@@ -25,11 +25,12 @@ import pyarrow.parquet as pq
 from minetl.contracts import raw_pack_path, raw_path, sha256_hex, sizes, snapshot_path, snapshot_prefix
 from minetl.core.arrow import parquet_bytes
 from minetl.landing.ports import Snapshot, UnitRecord
-from minetl.store.files import Files
+from minetl.store.files import Files, FsFiles
 
 PACK_SCHEMA = pa.schema(
     [("unit_id", pa.string()), ("sha256", pa.string()), ("ext", pa.string()), ("body", pa.binary())]
 )
+SOURCE_REPO = "drksci/minetl-source"  # the public dataset the raw files are published to
 PACK_ROW_GROUP = 8  # a few bodies a group, so one body is read without the whole pack
 
 
@@ -45,8 +46,9 @@ class _OpenPack:
 
 
 class StoreRaw:
-    def __init__(self, files: Files, scratch: Path | None = None) -> None:
+    def __init__(self, files: Files, scratch: Path | None = None, public: Files | None = None) -> None:
         self._files = files
+        self._public = public
         self._scratch = scratch or Path(tempfile.mkdtemp(prefix="minetl-scratch-"))
         self._open: _OpenPack | None = None
 
@@ -128,9 +130,18 @@ class StoreRaw:
         before = Snapshot.from_json(json.loads(await self._files.read(snapshot_path(source, parent))))
         return {u.sha256: u.pack for u in before.stored}
 
+    async def _holding(self, path: str) -> Files:
+        """The store to read a raw file from: this one, or the public dataset once it was cleared here."""
+        if await self._files.exists(path):
+            return self._files
+        if self._public is None:
+            self._public = FsFiles(f"hf://datasets/{SOURCE_REPO}")
+        return self._public
+
     async def open(self, source: str, unit: UnitRecord) -> bytes:
         if unit.pack is None:
-            body = await self._files.read(raw_path(source, unit.sha256, unit.ext))
+            path = raw_path(source, unit.sha256, unit.ext)
+            body = await (await self._holding(path)).read(path)
         else:
             body = await self._packed(source, unit.pack, unit.sha256)
         if sha256_hex(body) != unit.sha256:
@@ -142,8 +153,9 @@ class StoreRaw:
         snapshot_id, _, part = pack.rpartition("-")
         path = raw_pack_path(source, snapshot_id, int(part))
         if self._open is None or self._open.path != path:
-            local = self._files.local_path(path)
-            file = pq.ParquetFile(local or io.BytesIO(await self._files.read(path)))
+            files = await self._holding(path)
+            local = files.local_path(path)
+            file = pq.ParquetFile(local or io.BytesIO(await files.read(path)))
             group_of: dict[str, int] = {}
             for g in range(file.num_row_groups):
                 for digest in cast("list[str]", file.read_row_group(g, columns=["sha256"])["sha256"].to_pylist()):

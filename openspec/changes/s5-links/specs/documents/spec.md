@@ -7,10 +7,10 @@ Coordinates, map sheets and place names SHALL be extracted once per chunk into m
 
 #### Scenario: A new site appears
 - **WHEN** a site is added near a previously extracted coordinate
-- **THEN** only the resolution producer runs and a new `document_site` link appears
+- **THEN** only the resolution producer runs and a new `site_document` link appears
 
 ### Requirement: Evidence on every mention and link
-Every mention and link row SHALL carry evidence naming the document and character span from which it was read, and the page, element and bbox when the text tier supplied them.
+Every mention and link row SHALL carry evidence naming the document and what it was read from: the character span, with the page, element and bbox when the text tier supplied them, or for a stated extent the publisher's field.
 
 #### Scenario: A coordinate mention
 - **WHEN** a coordinate is read from a chunk
@@ -29,3 +29,14 @@ Rows derived from OpenStreetMap SHALL be written only to facet files stamped wit
 #### Scenario: Stamping
 - **WHEN** the pinned reports are run
 - **THEN** the `place`, `mention_place` and `document_place` files carry `ODbL-1.0` and no other facet file does
+
+### Requirement: Stated extents are kept as stated
+An extent a publisher states for a record SHALL be a `document_extent` row with `origin` = source and the field it came from, and an inferred extent MUST NOT replace it.
+
+#### Scenario: Search before text analysis
+- **WHEN** a document has a stated extent and no text has been read
+- **THEN** a search by area finds it and returns the extent and `stated_in`
+
+#### Scenario: A wide extent
+- **WHEN** a stated extent covers more sites than `extent_max_sites`
+- **THEN** no `site_document` link is made from it, and the extent is still searchable

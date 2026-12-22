@@ -188,6 +188,10 @@ the repository public (D4) and changing drksci.com routing (D8). Both are prepar
 The rebuild of the data layer (D172) records its choices as ADRs under `docs/minetl/rebuild/adr/`. All
 eight are accepted as D173.
 
+The rebuild's HTTP client also trusts the `certifi` bundle beside the system store (2026-12-23): a wider standard
+trust set, not a relaxation (verification and hostname checks stay on; rule 6 and D70 are unchanged). It unlocks
+`fi_gtk_arcgis` and `za_cgs_mineral_resources`.
+
 | ADR | Decision | Touches |
 |---|---|---|
 | [0001](minetl/rebuild/adr/0001-landing-outside-the-engine.md) | Fetching happens outside CocoIndex; the engine starts at stored bytes | D116 |

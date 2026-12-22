@@ -11,8 +11,9 @@ so a connector does not have to:
 - counts of requests, bytes, retries and 304s per host, for the run record.
 
 Errors once the retries are spent: `TransientError`, `RefusedError` (401, 403, 451: climb the access ladder,
-never call a source blocked untried), `UpstreamError` (any other status). TLS is always verified; D70's one
-pinned host (Northern Territory) completes its chain from `config.host_ca`, an intermediate trusted for that host only.
+never call a source blocked untried), `UpstreamError` (any other status). TLS is always verified against the system
+roots, plus any `ca_files` the caller adds; D70's one pinned host (Northern Territory) completes its chain from
+`config.host_ca`, an intermediate trusted for that host only.
 The User-Agent names the project and its repository, nothing personal.
 """
 
@@ -34,7 +35,7 @@ from contextlib import AbstractContextManager
 from typing import Any, Protocol, cast
 
 from minetl import __version__
-from minetl.core.errors import RefusedError, TransientError, UpstreamError
+from minetl.core.errors import CertificateError, RefusedError, TransientError, UpstreamError
 from minetl.core.http import FetchConfig, HostStats, HttpResponse, Validators
 from minetl.core.objects import ObjectStore
 from minetl.core.paths import staged_url_path
@@ -131,10 +132,12 @@ class Client:
         browser: BrowserFetcher | None = None,
         pinned: ObjectStore | None = None,
         runtime: str | None = None,
+        ca_files: Sequence[str] = (),
     ) -> None:
         self.config = config or FetchConfig()
         self.runtime = runtime  # the named runtime this process runs on (`MINETL_RUNTIME`), or None
         self._configured = config is not None
+        self._ca_files = tuple(ca_files)
         self._browser, self._pinned = browser, pinned
         self.retries, self.backoff, self.max_backoff = retries, backoff, max_backoff
         self.retry_after_cap, self.timeout, self.pause = retry_after_cap, timeout, pause
@@ -147,17 +150,20 @@ class Client:
         self._contexts: dict[str, ssl.SSLContext] = {}
 
     def _open(self, req: urllib.request.Request, host: str) -> AbstractContextManager[_Reply]:
-        """The opener; a host with a pinned intermediate (D70) verifies against it as well as the system roots."""
+        """The opener. `ca_files`, and a host's pinned intermediate (D70), are trusted beside the system roots."""
         pem = self.config.host_ca.get(host)
-        if pem is None or self._opener is not _urlopen:
+        extra = [*self._ca_files, *([pem] if pem else [])]
+        if not extra or self._opener is not _urlopen:
             return self._opener(req, self.timeout)
-        if host not in self._contexts:
+        key = host if pem else ""
+        if key not in self._contexts:
             context = ssl.create_default_context()
-            context.load_verify_locations(cafile=pem)
-            self._contexts[host] = context
+            for cafile in extra:
+                context.load_verify_locations(cafile=cafile)
+            self._contexts[key] = context
         return cast(
             "AbstractContextManager[_Reply]",
-            urllib.request.urlopen(req, timeout=self.timeout, context=self._contexts[host]),
+            urllib.request.urlopen(req, timeout=self.timeout, context=self._contexts[key]),
         )
 
     def stats(self) -> Mapping[str, HostStats]:
@@ -384,4 +390,7 @@ def _typed(failure: BaseException, host: str, transient: bool) -> Exception:
         return TransientError(message)
     if status in REFUSED_STATUS:
         return RefusedError(message)
+    reason = cast(object, failure.reason) if isinstance(failure, urllib.error.URLError) else failure
+    if isinstance(reason, ssl.SSLCertVerificationError):
+        return CertificateError(message)
     return UpstreamError(message, status=status)

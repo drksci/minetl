@@ -15,9 +15,12 @@
 
 ## 3. Links
 
-- [ ] 3.1 Implement `resolve_mentions` for `document_site` and `document_place` with scores from the catalogue. Verify: pinned links match; changing `near_m` changes the result with no code change.
+- [ ] 3.1 Implement `resolve_mentions` for `site_document` and `document_place` with scores from the catalogue. Verify: pinned links match; changing `near_m` changes the result with no code change.
 - [ ] 3.2 New-site test. Verify: adding a site near a pinned coordinate runs only `resolve_mentions` and adds one link.
 - [ ] 3.3 Version-bump test. Verify: only the bumped producer and `resolve_mentions` run; zero PDFs opened.
+
+- [ ] 3.4 Implement `document_extent` from the CKAN records' stated geometry. Verify: pinned expectations; zero PDFs opened; CRS converted, or recorded as unnamed.
+- [ ] 3.5 `site_document` with `method` = `extent`. Verify: a one-site extent links at `extent_score`; one over `extent_max_sites` gives no link.
 
 ## 4. Documentation and close
 

@@ -24,7 +24,7 @@ from pydantic import BaseModel, ConfigDict
 
 from minetl.connectors.arcgis_layer import LayerInfo
 from minetl.connectors.ports import PageCache, Probe
-from minetl.core.errors import ChangedShapeError, RefusedError, UpstreamError
+from minetl.core.errors import ChangedShapeError, NotStagedError, UpstreamError
 from minetl.core.objects import ObjectStore
 from minetl.core.paths import staged_path
 
@@ -106,7 +106,7 @@ class StagedLayer:
     def _verified(self, path: str, sha256: str, suffix: str) -> bytes:
         data = self._staging.get(path)
         if data is None:
-            raise RefusedError(f"staged layer {self._table}: {path} is not staged; run `minetl stage-evidence`")
+            raise NotStagedError(f"staged layer {self._table}: {path} is not staged; run `minetl stage-evidence`")
         if content_sha256(data, suffix) != sha256:
             raise ChangedShapeError(f"staged layer {self._table}: {path} does not hash to its name")
         return data

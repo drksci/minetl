@@ -45,6 +45,22 @@ class Source:
     state: str
 
 
+VERSIONS = """\
+A version of this dataset is a commit. `raw/` and `snapshots/` only ever gain files; a table is replaced at its
+own path, so name the commit to read it as it was:
+
+```python
+load_dataset("{repo}", "<config>", revision="<sha>")
+hf_hub_download("{repo}", "<path>", repo_type="dataset", revision="<sha>")
+```
+
+A single file: `https://huggingface.co/datasets/{repo}/resolve/<sha>/<path>`
+
+The message of the commit that added a snapshot holds its `snapshot_id`: search the
+[commit list](https://huggingface.co/datasets/{repo}/commits/main) for it.
+"""
+
+
 def _cell(text: str | None) -> str:
     return " ".join((text or "-").split()).replace("|", "\\|")
 
@@ -88,6 +104,9 @@ def render(repo_id: str, sources: Sequence[Source], paths: Sequence[str]) -> str
         "## Layout",
         "",
         LAYOUT,
+        "## Loading a table at a given commit",
+        "",
+        VERSIONS.format(repo=repo_id),
         "## Sources",
         "",
         "Rows are those of the published tables; bytes are those of the last fetch as served. `record only` means",

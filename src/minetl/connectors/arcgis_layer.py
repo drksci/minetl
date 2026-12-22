@@ -8,7 +8,7 @@ from typing import Any, cast
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from minetl.core.errors import ChangedShapeError, RefusedError, TransientError
+from minetl.core.errors import ChangedShapeError, HtmlAnswerError, RefusedError, TransientError
 
 JSON = "application/json"
 _TRANSIENT_CODES = frozenset({408, 425, 429, 500, 502, 503, 504})
@@ -77,6 +77,8 @@ def arcgis_json(body: bytes) -> dict[str, Any]:
         data = cast("object", json.loads(body))
     except ValueError:
         # An HTML error page from a proxy, or a body cut short: worth another try, so transient.
+        if body.removeprefix(b"\xef\xbb\xbf").lstrip().startswith(b"<"):
+            raise HtmlAnswerError(f"response is HTML, not JSON ({len(body)} bytes)") from None
         raise TransientError(f"response is not JSON ({len(body)} bytes)") from None
     if not isinstance(data, dict):
         raise ChangedShapeError("response is JSON but not an object")

@@ -18,6 +18,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+import certifi
+
 from minetl.contracts import jcs, sha256_hex
 from minetl.core.http import HostStats, HttpClient, HttpResponse, Validators
 
@@ -49,6 +51,8 @@ class Backoff:
             "retry_after_cap": self.retry_after_cap_s,
             "timeout": self.timeout_s,
             "pause": self.pause_s,
+            # some publishers chain to roots a machine's own store lacks (D173); added to it, never in its place
+            "ca_files": (certifi.where(),),
         }
 
 

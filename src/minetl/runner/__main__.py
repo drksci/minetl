@@ -24,12 +24,12 @@ import typer
 from minetl.landing.check import check as check_source
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land as land_source
-from minetl.landing.raw import StoreRaw
+from minetl.landing.raw import SOURCE_REPO, StoreRaw
 from minetl.landing.transport import Backoff
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.fill import PARALLEL, TABLE_KINDS, fill, status
-from minetl.runner.publish import BUFFER_BYTES, REPO_ID, publish, verify
+from minetl.runner.publish import BUFFER_BYTES, publish, verify
 from minetl.runner.run import run as run_sources
 from minetl.services.hf import HfRepo, client
 from minetl.services.http import Client
@@ -58,7 +58,9 @@ def check(source: str, store: Store = DEFAULT_STORE, catalog: Catalog = Path("ca
     plan, adapter = _adapter(catalog, store, source, limit=1)
     expect = (plan.entry.native_id,) if plan.entry.native_id else ()
     result = asyncio.run(check_source(adapter, expect_columns=expect))
-    typer.echo(f"{source}: {'ok' if result.is_ok else result.error_class} rows={result.row_count} {result.reason}")
+    verdict = "ok" if result.is_ok else result.error_class
+    detail = f" [{result.detail}]" if result.detail else ""
+    typer.echo(f"{source}: {verdict} rows={result.row_count} {result.reason}{detail}")
     raise typer.Exit(0 if result.is_ok else 1)
 
 
@@ -163,7 +165,7 @@ def publish_command(
     if not os.environ.get("HF_TOKEN") and not dry_run:
         typer.echo("HF_TOKEN is not set", err=True)
         raise typer.Exit(2)
-    repo = HfRepo(client(os.environ.get("HF_TOKEN")), REPO_ID)
+    repo = HfRepo(client(os.environ.get("HF_TOKEN")), SOURCE_REPO)
     report = publish(
         store, catalog, repo, sources or (), dry_run=dry_run, buffer_bytes=int(buffer_gb * 1e9), log=typer.echo
     )
@@ -173,7 +175,7 @@ def publish_command(
         typer.echo(f"failed: {source}: {why}", err=True)
     typer.echo(
         f"{'would upload' if dry_run else 'uploaded'}={report.uploaded} bytes={report.byte_count} "
-        f"commits={report.commits} changed_tables={len(report.changed_tables)} cleared={report.cleared}"
+        f"removed={report.removed} commits={report.commits} cleared={report.cleared}"
     )
     if report.failed:
         raise typer.Exit(1)
@@ -181,7 +183,7 @@ def publish_command(
 
 @app.command(name="verify")
 def verify_command(source: str, store: Store = DEFAULT_STORE, catalog: Catalog = Path("catalog")) -> None:
-    found = verify(store, catalog, HfRepo(client(None), REPO_ID), source)
+    found = verify(store, catalog, HfRepo(client(None), SOURCE_REPO), source)
     typer.echo(
         f"{source}: snapshot={'ok' if found.snapshot_ok else 'bad'} bodies ok={found.bodies_ok} "
         f"bad={found.bodies_bad} missing={found.bodies_missing} tables ok={found.tables_ok} "

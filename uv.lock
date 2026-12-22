@@ -724,6 +724,7 @@ version = "0.1.0"
 source = { editable = "." }
 default-groups = ["dev", "streams"]
 dependencies = [
+    { name = "certifi" },
     { name = "cocoindex" },
     { name = "duckdb" },
     { name = "fonttools" },
@@ -774,6 +775,7 @@ streams = [
 
 [package.metadata]
 requires-dist = [
+    { name = "certifi", specifier = ">=2024.2.2" },
     { name = "cocoindex", specifier = ">=1.4,<2" },
     { name = "duckdb", specifier = ">=2.0.1" },
     { name = "fonttools", specifier = ">=4.55" },

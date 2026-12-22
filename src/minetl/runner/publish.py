@@ -1,7 +1,8 @@
-"""`publish`: copy the local buffer store to the public source dataset (NAMING.md section 2), add only.
+"""`publish`: copy the local buffer store to the public source dataset (NAMING.md section 2).
 
 A source's raw files go first, then its tables, then its snapshots, so a snapshot is never public before what it
-names; a crash anywhere is repaired by running again. A path the dataset already has is never overwritten. What the
+names; a crash anywhere is repaired by running again. Raw files and snapshots are add only: a published path is never
+overwritten. Tables are current state: a table folder whose content changed is replaced whole in one commit. What the
 licence of a source does not clearly allow stays on this machine: only the record of what was fetched goes out.
 """
 
@@ -15,7 +16,7 @@ import tempfile
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, BinaryIO, cast
 from urllib.parse import parse_qsl, urlsplit
 
 import pyarrow as pa
@@ -25,14 +26,15 @@ from minetl.contracts import raw_path, raw_prefix, snapshot_path, snapshot_prefi
 from minetl.core.errors import StoreConflictError
 from minetl.core.remote import RemoteFile
 from minetl.core.sourceinfo import SourceInfo
+from minetl.engine.app import META_CONTENT
 from minetl.landing.ports import Snapshot
 from minetl.landing.raw import StoreRaw
 from minetl.runner import card
+from minetl.runner.run import META_SNAPSHOT
 from minetl.services.hf import HfRepo
 from minetl.sources.catalogue import load_source_infos
 from minetl.store.files import FsFiles
 
-REPO_ID = "drksci/minetl-source"
 README = "README.md"
 MAX_FILES = 99  # a commit holds fewer than a hundred files
 MAX_BYTES = 3 * 10**9
@@ -135,16 +137,56 @@ def _same(path: Path, remote: RemoteFile) -> bool:
     return git.hexdigest() == remote.blob_id
 
 
+def _decoded_from(path: Path) -> str:
+    """The snapshot a table was decoded from, read from its footer."""
+    footer: Any = cast("Any", pq).read_metadata(path)
+    return cast("dict[bytes, bytes]", footer.metadata or {}).get(META_SNAPSHOT.encode(), b"").decode()
+
+
+def _content_hash(file: Path | BinaryIO) -> bytes | None:
+    """The hash of a table file's rows and columns, read from its footer."""
+    footer: Any = cast("Any", pq).read_metadata(file)
+    metadata = cast("dict[bytes, bytes]", footer.metadata or {})
+    return metadata.get(META_CONTENT.encode())
+
+
+def _same_table(path: Path, remote: RemoteFile, repo: HfRepo, head: str) -> bool:
+    """Whether the dataset already holds this table: the same bytes, or else the same content by its footer, which
+    is read by range."""
+    if _same(path, remote):
+        return True
+    ours = _content_hash(path)
+    if ours is None:
+        return False
+    with repo.open(remote.path, head) as published:
+        return _content_hash(published) == ours
+
+
+def _published(buffer: Buffer, repo: HfRepo, head: str, tree: dict[str, RemoteFile]) -> Callable[[str], bool]:
+    """Whether the dataset, at `head`, already holds the local table at a path it lists."""
+    return lambda path: _same_table(buffer.root / path, tree[path], repo, head)
+
+
+@dataclass(frozen=True)
+class Step:
+    """Changes that must land in one commit."""
+
+    add: tuple[str, ...] = ()
+    delete: tuple[str, ...] = ()
+
+
 @dataclass
 class Changes:
     """What one source still has to send, in the order it must be sent."""
 
-    upload: list[str] = field(default_factory=list[str])
-    changed_tables: list[str] = field(default_factory=list[str])
+    steps: list[Step] = field(default_factory=list[Step])
     conflicts: list[str] = field(default_factory=list[str])
 
 
-def changes(buffer: Buffer, source: str, tree: dict[str, RemoteFile], *, held: bool) -> Changes:
+def changes(
+    buffer: Buffer, source: str, tree: dict[str, RemoteFile], *, held: bool, is_published: Callable[[str], bool]
+) -> Changes:
+    """`is_published` says whether the dataset already holds the table at a path it lists."""
     out = Changes()
     # Snapshots are listed before the files they name, so a fetch that runs meanwhile cannot get ahead of its bytes.
     complete = {snapshot_path(source, s.snapshot_id): s for s in buffer.snapshots(source) if s.is_complete}
@@ -152,36 +194,50 @@ def changes(buffer: Buffer, source: str, tree: dict[str, RemoteFile], *, held: b
         return out
     raw = [] if held else buffer.files(raw_prefix(source))
     tables = [] if held else buffer.files(tables_prefix(source))
+    whole = {s.snapshot_id for s in complete.values()}
+    new: list[Step] = []
     for path in [*raw, *complete]:
         there = tree.get(path)
         if there is None:
-            out.upload.append(path)
+            new.append(Step(add=(path,)))
         elif not _same(buffer.root / path, there):
             out.conflicts.append(path)
     folders: dict[str, list[str]] = {}
     for path in tables:
         folders.setdefault(path.rsplit("/", 1)[0], []).append(path)
-    new_tables: list[str] = []
-    for parts in folders.values():
-        differ = [p for p in parts if p in tree and not _same(buffer.root / p, tree[p])]
-        out.changed_tables += differ
-        if not differ:  # new parts beside stale ones would make a table that never existed
-            new_tables += [p for p in parts if p not in tree]
-    snapshots = [p for p in out.upload if p in complete]
-    out.upload = [p for p in out.upload if p not in complete] + new_tables + snapshots
+    replaced: list[Step] = []
+    # Only a folder that is here is compared: a table this machine lacks is never a reason to delete one.
+    for folder, parts in folders.items():
+        if any(_decoded_from(buffer.root / p) not in whole for p in parts):  # a sample never replaces a whole table
+            continue
+        stale = tuple(sorted(p for p in tree if p.rsplit("/", 1)[0] == folder and p not in parts))
+        if stale or not all(p in tree and is_published(p) for p in parts):
+            replaced.append(Step(add=tuple(parts), delete=stale))
+    snapshots = [s for s in new if s.add[0] in complete]
+    out.steps = [s for s in new if s.add[0] not in complete] + replaced + snapshots
     return out
 
 
-def batches(buffer: Buffer, paths: Sequence[str]) -> Iterator[list[str]]:
-    batch: list[str] = []
-    size = 0
-    for path in paths:
-        bytes_ = (buffer.root / path).stat().st_size
-        if batch and (len(batch) >= MAX_FILES or size + bytes_ > MAX_BYTES):
+def _message(source: str, add: Sequence[str]) -> str:
+    """A commit that carries a snapshot names its id, so the commit list can be searched for it."""
+    prefix = snapshot_prefix(source)
+    ids = [Path(p).stem for p in add if p.startswith(prefix)]
+    return f"{source}: {len(add)} files" + "".join(f"; snapshot {i}" for i in ids)
+
+
+def batches(buffer: Buffer, steps: Sequence[Step]) -> Iterator[list[Step]]:
+    """Group steps into commits. A step is never split, so a table larger than a commit's limits gets one of its own."""
+    batch: list[Step] = []
+    files = size = 0
+    for step in steps:
+        more_files = len(step.add) + len(step.delete)
+        more_bytes = sum((buffer.root / p).stat().st_size for p in step.add)
+        if batch and (files + more_files > MAX_FILES or size + more_bytes > MAX_BYTES):
             yield batch
-            batch, size = [], 0
-        batch.append(path)
-        size += bytes_
+            batch, files, size = [], 0, 0
+        batch.append(step)
+        files += more_files
+        size += more_bytes
     if batch:
         yield batch
 
@@ -189,10 +245,10 @@ def batches(buffer: Buffer, paths: Sequence[str]) -> Iterator[list[str]]:
 @dataclass
 class Report:
     uploaded: int = 0
+    removed: int = 0
     byte_count: int = 0
     commits: int = 0
     cleared: int = 0
-    changed_tables: set[str] = field(default_factory=set[str])
     held: dict[str, str] = field(default_factory=dict[str, str])
     failed: dict[str, str] = field(default_factory=dict[str, str])
 
@@ -233,28 +289,40 @@ def publish(
             continue
         for attempt in (1, 2):
             head, tree = _remote(repo) if exists else ("", {})
-            todo = changes(buffer, source, tree, held=reason is not None)
-            report.changed_tables.update(todo.changed_tables)
+            todo = changes(
+                buffer,
+                source,
+                tree,
+                held=reason is not None,
+                is_published=_published(buffer, repo, head, tree),
+            )
             if todo.conflicts:
                 report.failed[source] = f"the dataset holds other bytes at: {', '.join(todo.conflicts)}"
                 break
-            size = sum((buffer.root / p).stat().st_size for p in todo.upload)
-            log(f"{source}: {'would upload' if dry_run else 'uploading'} files={len(todo.upload)} bytes={size}")
+            add = [p for s in todo.steps for p in s.add]
+            removed = sum(len(s.delete) for s in todo.steps)
+            size = sum((buffer.root / p).stat().st_size for p in add)
+            would = "would upload" if dry_run else "uploading"
+            log(f"{source}: {would} files={len(add)} bytes={size} removing={removed}")
             if dry_run:
-                report.uploaded += len(todo.upload)
+                report.uploaded += len(add)
+                report.removed += removed
                 report.byte_count += size
                 break
             try:
-                for batch in batches(buffer, todo.upload):
+                for batch in batches(buffer, todo.steps):
+                    add = [p for s in batch for p in s.add]
+                    delete = [p for s in batch for p in s.delete]
                     head = repo.commit(
-                        add={p: buffer.root / p for p in batch},
-                        delete=(),
-                        message=f"{source}: {len(batch)} files",
+                        add={p: buffer.root / p for p in add},
+                        delete=delete,
+                        message=_message(source, add),
                         parent=head,
                     )
                     report.commits += 1
-                    report.uploaded += len(batch)
-                    report.byte_count += sum((buffer.root / p).stat().st_size for p in batch)
+                    report.uploaded += len(add)
+                    report.removed += len(delete)
+                    report.byte_count += sum((buffer.root / p).stat().st_size for p in add)
                 break
             except StoreConflictError:
                 if attempt == 2:
@@ -265,7 +333,13 @@ def publish(
     return report
 
 
-def _card_row(buffer: Buffer, source: str, info: SourceInfo | None, tree: dict[str, RemoteFile]) -> card.Source | None:
+def _card_row(
+    buffer: Buffer,
+    source: str,
+    info: SourceInfo | None,
+    tree: dict[str, RemoteFile],
+    is_published: Callable[[str], bool],
+) -> card.Source | None:
     public = [s for s in buffer.snapshots(source) if s.is_complete and snapshot_path(source, s.snapshot_id) in tree]
     if not public:
         return None
@@ -274,11 +348,9 @@ def _card_row(buffer: Buffer, source: str, info: SourceInfo | None, tree: dict[s
     state = f"record only: {reason}" if reason else "published"
     if reason is None:
         tables = [p for p in buffer.files(tables_prefix(source)) if p.endswith(".parquet")]
-        if all(p in tree and _same(buffer.root / p, tree[p]) for p in tables):
+        if tables and all(p in tree and is_published(p) for p in tables):  # else the published rows are not measured
             metadata = cast("Any", pq).read_metadata
-            rows = sum(int(metadata(buffer.root / p).num_rows) for p in tables) if tables else None
-        else:
-            state = "published; newer tables are not yet published"
+            rows = sum(int(metadata(buffer.root / p).num_rows) for p in tables)
     url = info.url if info and info.url and not has_secret(info.url) else None
     return card.Source(
         source_id=source,
@@ -299,7 +371,8 @@ def _write_card(buffer: Buffer, infos: dict[str, SourceInfo], repo: HfRepo, repo
     """Replace the dataset card when its text changed. It describes what the dataset holds, not what was asked for."""
     for attempt in (1, 2):
         head, tree = _remote(repo)
-        rows = [r for s in buffer.sources() if (r := _card_row(buffer, s, infos.get(s), tree))]
+        is_published = _published(buffer, repo, head, tree)
+        rows = [r for s in buffer.sources() if (r := _card_row(buffer, s, infos.get(s), tree, is_published))]
         if not rows:
             return
         text = card.render(repo.repo_id, rows, list(tree)).encode()
@@ -416,8 +489,11 @@ def verify(store: str, catalog: Path, repo: HfRepo, source: str) -> Check:
         for path in buffer.files(tables_prefix(source)):
             if path not in tree:
                 out.tables_missing += 1
-            elif _sha256(fetched(path)) == _sha256(buffer.root / path):
-                out.tables_ok += 1
-            else:
-                out.tables_differ += 1
+                continue
+            got, ours = fetched(path), buffer.root / path
+            is_ok = _sha256(got) == _sha256(ours)
+            if not is_ok and (content := _content_hash(ours)) is not None:
+                is_ok = _content_hash(got) == content
+            out.tables_ok += is_ok
+            out.tables_differ += not is_ok
     return out

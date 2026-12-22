@@ -752,7 +752,7 @@ every artefact is produced once, and nothing downstream re-reads a source file.
    S6, selected pages only:                                          │     ├─ embed_chunks ─► chunk_embedding
    PDF ─► ocr_pages ─► page.text (text_origin = ocr) ────────────────┘     ├─ coordinates_from_text ─► mention_coordinate ┐
    PDF ─► parse_layout ─► block · table · figure (+ class, crop)           ├─ mapsheets_from_text   ─► mention_mapsheet   ├─► resolve_mentions
-                                                                           └─ places_from_text      ─► mention_place      ┘   ─► document_site, document_place
+                                                                           └─ places_from_text      ─► mention_place      ┘   ─► site_document, document_place
 ```
 
 - **`text_origin`** on each page (or on the document when the tier has no pages): `publisher`,
@@ -785,7 +785,7 @@ every artefact is produced once, and nothing downstream re-reads a source file.
 | figure crop + caption | `classify_figures` | `figure.class`, `figure.class_confidence` | plan selection, posters, digitising |
 | table cells | `classify_tables` (header rules) | `table.class` (assay, drill log, production, other) | assay extraction (later) |
 | chunk text | `coordinates_from_text`, `mapsheets_from_text`, `leases_from_text`, `names_from_text` | `mention_coordinate`, `mention_mapsheet`, `mention_lease`, `mention_place` | `resolve_mentions` |
-| mentions + site, place (OSM), sheet index | `resolve_mentions` (spatial join, names) | links `document_site`, `document_place`, `document_tenure` | pages, search, dossiers |
+| mentions + site, place (OSM), sheet index | `resolve_mentions` (spatial join, names) | links `site_document`, `document_place`, `document_tenure` | pages, search, dossiers |
 
 - **Affinity is two steps on purpose.** Mentions are read once per chunk and never again. Resolution is a
   join over facets. A new node kind, or a better gazetteer, reruns the join, never the reading.
