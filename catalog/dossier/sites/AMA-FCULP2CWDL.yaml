@@ -1,0 +1,9 @@
+# Lady Jane. What a reviewer found on the first dossier run (2026-12-22); schema catalog/minetl/schemas/site_overrides.schema.json.
+name: Lady Jane
+plans:
+  hold:
+    - ref: urn:minetl:document:au/qld/gsq-reports/cr000108
+      reason: Broadhurst's 1953 Lady Jane plates 14-22 use a local mine grid with no surveyed tie; the site has no recorded openings and no imagery, so they are drawn apart, to scale
+notes:
+  - the CR108 plates share one mine grid in feet (Saddler Shaft at about 13348 E 11296 N, No. 2 Air Shaft at about 13696 E 11210 N on every plate), so one surveyed shaft collar or an imagery chip showing the Mullock Cut or the No. 2 Air Shaft would place them all
+  - no imagery chip was rendered at the recorded position; the record links the site to Kagara, so later open-pit work near Mungana may have overprinted the old workings
