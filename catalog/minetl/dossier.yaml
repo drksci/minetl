@@ -53,7 +53,11 @@ stages:
   - id: triage  # the reviewer's overrides first: the candidates and the triage apply them
     facets: [dossier/site_overrides, dossier/document_candidates, dossier/document_triage]
   - id: fetch
-    fetch: {from: dossier/document_triage, max_files: 8, max_bytes_per_file: 150000000}
+    fetch:  # sites in rank order; within a site, files whose catalogue name looks like a drawing first
+      from: dossier/document_triage
+      max_files: 8
+      max_bytes_per_file: 150000000
+      first: [PLAN, SECTION, FIGURE, MAP, PLATE, DRAWING, PROJECTION, LONGITUDINAL]
   - id: scan    # every fetched page read by OCR once per file (page_text), then tagged by rule (figure kind, scale,
     #             grid, north point): no model
     facets: [dossier/page_text, dossier/document_figures]

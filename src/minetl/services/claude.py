@@ -39,6 +39,7 @@ from pydantic import BaseModel, ConfigDict
 
 from minetl.core import telemetry
 from minetl.core.errors import MinetlError
+from minetl.core.files import write_atomic
 
 SESSION_MODEL = "claude-sonnet-5-5"
 
@@ -354,7 +355,7 @@ class SessionAdapter:
                             kept[cid] = text
             for r in todo:
                 kept[r.custom_id] = json.dumps(self._line(r), sort_keys=True)
-            self.requests_path.write_text("\n".join(kept.values()) + "\n")
+            write_atomic(self.requests_path, "\n".join(kept.values()) + "\n")
 
     def _line(self, request: AiRequest) -> dict[str, Any]:
         """The request line, its attachments written once by hash beside it and their paths in `meta`."""

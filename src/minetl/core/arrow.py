@@ -19,6 +19,15 @@ def read_parquet_bytes(data: bytes, schema: pa.Schema | None = None) -> pa.Table
     return pq.read_table(io.BytesIO(data), schema=schema)
 
 
+def read_parquet_matching(data: bytes, columns: tuple[str, ...], values: list[str]) -> pa.Table:
+    """The rows in which any of `columns` holds one of `values`, in file order. The match is made inside Arrow, so
+    only those rows ever become Python objects: a lookup in a large catalogue costs a scan, not a parse of it."""
+    if not values:
+        return pq.read_schema(io.BytesIO(data)).empty_table()
+    wanted = sorted(set(values))
+    return pq.read_table(io.BytesIO(data), filters=[[(column, "in", wanted)] for column in columns])
+
+
 def parquet_metadata(path: Path) -> dict[bytes, bytes]:
     """The key-value metadata of a Parquet file's Arrow schema."""
     return dict(pq.read_schema(path).metadata or {})

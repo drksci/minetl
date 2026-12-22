@@ -18,7 +18,7 @@ from typing import Any, cast
 
 from pydantic import BaseModel, ConfigDict
 
-from minetl.core.arrow import read_parquet_bytes
+from minetl.core.arrow import read_parquet_matching
 from minetl.core.canon import canonical_json, sha256_hex
 from minetl.core.errors import MinetlError, RefusedError
 from minetl.core.http import FetchConfig
@@ -60,7 +60,6 @@ class DocumentFile(BaseModel):
     size_bytes: int | None
     urls: tuple[str, ...]
     is_open: bool
-    role: str | None = None
 
 
 class FetchRecord(BaseModel):
@@ -125,28 +124,34 @@ class DocumentFetchHandler:
     # -- what the catalogue says --------------------------------------------------------------------------------------
 
     @staticmethod
-    def _table(ctx: Context, bucket: str, path: str) -> list[dict[str, Any]]:
+    def _rows(
+        ctx: Context, bucket: str, path: str, columns: tuple[str, ...], values: list[str]
+    ) -> list[dict[str, Any]]:
+        """The rows of a table naming one of `values`. A catalogue has hundreds of thousands of rows and every
+        request looks a few up, so the rest are never materialised (and nothing is cached that could go stale)."""
         data = ctx.objects[bucket].get(path)
-        return [] if data is None else read_parquet_bytes(data).to_pylist()
+        return [] if data is None else read_parquet_matching(data, columns, values).to_pylist()
 
-    def _files_of_source(self, ctx: Context, source_id: str) -> dict[str, DocumentFile]:
-        rows = self._table(ctx, SOURCES, source_table(source_id, "document_files"))
-        if not rows:
+    def _files_of(self, ctx: Context, source_id: str, documents: list[str]) -> list[DocumentFile]:
+        """The catalogue's files that are, or belong to, one of `documents`."""
+        data = ctx.objects[SOURCES].get(source_table(source_id, "document_files"))
+        if data is None:
             raise MinetlError(f"no document catalogue for {source_id}: ingest it first")
-        roles = {
-            r["urn"]: r["term"]
-            for r in self._table(ctx, DERIVED, facet_table("documents", "document_class"))
-            if r["level"] == "file"
-        }
-        return {r["urn"]: DocumentFile.model_validate({**r, "role": roles.get(r["urn"])}) for r in rows}
+        rows = read_parquet_matching(data, ("urn", "document_urn"), documents).to_pylist()
+        return [DocumentFile.model_validate(r) for r in rows]
+
+    def _roles(self, ctx: Context, files: list[str]) -> dict[str, str]:
+        table = facet_table("documents", "document_class")
+        rows = self._rows(ctx, DERIVED, table, ("urn",), files)
+        return {r["urn"]: r["term"] for r in rows if r["level"] == "file"}
 
     def _documents_of_site(self, ctx: Context, site: Urn, spec: RequestSpec) -> list[Urn]:
         levels = set(cast("list[str]", spec.params.get("levels") or ["site", "group"]))
-        site_id = from_urn(site).machine_id
+        table = facet_table("documents", "document_links")
         links = [
             r
-            for r in self._table(ctx, DERIVED, facet_table("documents", "document_links"))
-            if r["site_id"] == site_id and r["link_level"] in levels
+            for r in self._rows(ctx, DERIVED, table, ("site_id",), [from_urn(site).machine_id])
+            if r["link_level"] in levels
         ]
         best = sorted(links, key=lambda r: (-r["confidence"], r["document_urn"]))
         limit = int(spec.params.get("max_documents") or 3)
@@ -154,17 +159,26 @@ class DocumentFetchHandler:
 
     def _files(self, spec: RequestSpec, ctx: Context) -> list[DocumentFile]:
         roles = cast("list[str] | None", spec.params.get("roles"))
-        out: list[DocumentFile] = []
+        documents: list[Urn] = []
         for target in spec.targets:
-            documents = self._documents_of_site(ctx, target, spec) if target.kind is Kind.SITE else [target]
-            for document in documents:
-                files = self._files_of_source(ctx, source_of_document(document))
-                found = [f for f in files.values() if f.urn == str(document) or f.document_urn == str(document)]
-                if not found:
-                    raise MinetlError(f"{document} is not in the document catalogue")
-                if roles:
-                    found = [f for f in found if f.role in roles]
-                out.extend(found[: self._config.max_files_per_document])
+            documents += self._documents_of_site(ctx, target, spec) if target.kind is Kind.SITE else [target]
+        by_source: dict[str, list[str]] = {}
+        for document in documents:
+            by_source.setdefault(source_of_document(document), []).append(str(document))
+        catalogued: dict[str, list[DocumentFile]] = {}  # document or file urn -> its files
+        for source_id, wanted in by_source.items():
+            for f in self._files_of(ctx, source_id, wanted):
+                for urn in {f.urn, f.document_urn}:
+                    catalogued.setdefault(urn, []).append(f)
+        term = self._roles(ctx, sorted({f.urn for fs in catalogued.values() for f in fs})) if roles else {}
+        out: list[DocumentFile] = []
+        for document in documents:
+            found = catalogued.get(str(document))
+            if not found:
+                raise MinetlError(f"{document} is not in the document catalogue")
+            if roles:
+                found = [f for f in found if term.get(f.urn) in roles]
+            out.extend(found[: self._config.max_files_per_document])
         return out
 
     def _record(self, ctx: Context, file_urn: str) -> FetchRecord | None:
@@ -196,8 +210,9 @@ class DocumentFetchHandler:
             ctx.check_budget()
             ctx.progress(i / max(1, len(files)), f"{file.name} ({i + 1} of {len(files)})")
             if file.document_urn not in docs:
-                rows = self._table(ctx, SOURCES, source_table(file.source_id, "documents"))
-                docs.update({r["urn"]: r for r in rows if r["urn"] == file.document_urn})
+                wanted = sorted({f.document_urn for f in files if f.source_id == file.source_id})
+                table = source_table(file.source_id, "documents")
+                docs.update({r["urn"]: r for r in self._rows(ctx, SOURCES, table, ("urn",), wanted)})
             doc = docs.get(file.document_urn, {})
             with span("document.fetch file", **{"minetl.file": file.urn}), self._locks(file.urn):
                 result, record, cached = self._fetch(ctx, file, doc.get("licence"), doc.get("licence_url"))

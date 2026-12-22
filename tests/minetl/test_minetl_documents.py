@@ -10,25 +10,27 @@ import re
 import threading
 import urllib.error
 import urllib.parse
-from collections.abc import Generator, Mapping
+from collections.abc import Generator, Iterator, Mapping
 from contextlib import contextmanager
+from datetime import UTC, datetime
 from email.message import Message
 from pathlib import Path
 from typing import Any
 
+import pyarrow as pa
 import pytest
 import yaml
 
 from minetl.connectors.ckan import CkanConnector, CkanOptions
-from minetl.core.arrow import read_parquet_bytes
+from minetl.core.arrow import parquet_bytes, read_parquet_bytes
 from minetl.core.http import FetchConfig
 from minetl.core.ids import Kind, Urn, document_urn, to_urn
 from minetl.core.paths import DERIVED, OPS, ORIGINALS, SOURCES, facet_table, source_table, staged_url_path
 from minetl.facets.documents_classify import ClassifyDocuments
 from minetl.facets.documents_link import DocumentRef, KeyLink, LinkDocuments, Linker, SiteRef
 from minetl.jobs.wiring import load_params, wire
-from minetl.requests.handlers.document_fetch import sniff
-from minetl.requests.model import RequestSpec, State
+from minetl.requests.handlers.document_fetch import DocumentFile, sniff
+from minetl.requests.model import Request, RequestSpec, State
 from minetl.services.http import Client
 from minetl.sources.ingest import Scope, ingest
 
@@ -401,6 +403,54 @@ def test_a_site_target_fetches_its_linked_documents(tmp_path: Path) -> None:
         ),
     )
     assert done.state is State.SUCCEEDED and len(done.results) == 1
+
+
+def test_submit_cost_does_not_grow_with_stored_requests_or_catalogue_size(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A submit reads its own record and the catalogue rows it names: never every request, never the whole catalogue."""
+
+    def cost(root: Path, stored: int, extra: int) -> tuple[list[str], int]:
+        w = seeded(root, Web(routes={PORTAL: PDF}))
+        sources = w.buckets[SOURCES]
+        path = source_table(SOURCE, "document_files")
+        files = read_parquet_bytes(sources.get(path))
+        filler = [
+            {**files.to_pylist()[0], "urn": f"{RECORD}-{i}/f", "document_urn": f"{RECORD}-{i}"} for i in range(extra)
+        ]
+        grown = pa.Table.from_pylist([*files.to_pylist(), *filler], schema=files.schema)
+        sources.put(path, parquet_bytes(grown, {}), overwrite=True)
+        for i in range(stored):
+            w.engine.store.put(Request.new(fetch_spec(f"{RECORD}-{i}/f"), "1", None, datetime.now(UTC)))
+        ops = w.buckets[OPS]
+        reads: list[str] = []
+        parsed: list[object] = []
+        get, listing, validate = ops.get, ops.list, DocumentFile.model_validate
+
+        def counted_get(path: str) -> bytes | None:
+            reads.append("get")
+            return get(path)
+
+        def counted_list(prefix: str = "") -> Iterator[str]:
+            reads.append(f"list {prefix}")
+            return listing(prefix)
+
+        def counted_validate(row: object) -> DocumentFile:
+            parsed.append(row)
+            return validate(row)
+
+        monkeypatch.setattr(ops, "get", counted_get)
+        monkeypatch.setattr(ops, "list", counted_list)
+        monkeypatch.setattr(DocumentFile, "model_validate", counted_validate)
+        parent = Request.new(fetch_spec(RECORD), "1", None, datetime.now(UTC))
+        assert w.engine.run_inline(fetch_spec(), parent=parent).state is State.SUCCEEDED
+        monkeypatch.undo()
+        return reads, len(parsed)
+
+    small, large = cost(tmp_path / "a", 0, 0), cost(tmp_path / "b", 400, 2000)
+    assert large == small
+    assert not [r for r in large[0] if r.startswith("list")]
+    assert large[1] == 2  # the one file asked for, once to estimate and once to run
 
 
 def test_sniff_and_params() -> None:
