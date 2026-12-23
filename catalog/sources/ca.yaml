@@ -45,7 +45,7 @@ ca_naml_nami:
   status: planned
   verified: false
   note: "Orphaned and abandoned mines coordination; inventory publications; not verified: plain request returned HTTP 301"
-ca_fcsi:
+ca_tbs_fcsi:
   title: "Federal Contaminated Sites Inventory"
   publisher: "Treasury Board of Canada Secretariat"
   country: CA

@@ -221,7 +221,7 @@ xx_eiti_data:
   verified: true
   verified_on: 2026-12-21
   note: "Country reports and licence registers; mostly aggregate and contract data, few site-level coordinates. Licence not read this session."
-xx_resourceprojects:
+xx_resourceprojects_database:
   title: ResourceProjects.org extractive projects database
   publisher: PWYP / NRGI / partners
   country: XX
@@ -297,7 +297,7 @@ xx_gfw_data_api:
   verified: true
   verified_on: 2026-12-21
   note: Includes tree-cover-loss and some mining-area layers; licence differs per dataset so read each.
-xx_geonames:
+xx_geonames_gazetteer:
   title: "GeoNames gazetteer dump (mine and quarry feature codes MN, MNQR, MNA)"
   publisher: GeoNames
   country: XX
@@ -313,7 +313,7 @@ xx_geonames:
   verified: true
   verified_on: 2026-12-21
   note: "Feature codes MN (mine), MNQR (quarry), MNA (mining area) give place names and rough points worldwide."
-xx_naturalearth:
+xx_naturalearth_vectors:
   title: Natural Earth cultural/physical vectors
   publisher: Natural Earth
   country: XX
@@ -328,7 +328,7 @@ xx_naturalearth:
   verified: true
   verified_on: 2026-12-21
   note: "Boundaries and context only, not mine sites."
-xx_wdpa:
+xx_wdpa_protected_areas:
   title: World Database on Protected Areas
   publisher: UNEP-WCMC / IUCN (Protected Planet)
   country: XX
@@ -344,7 +344,7 @@ xx_wdpa:
   verified_on: 2026-12-21
   note: Hazard/constraint overlay; terms forbid redistribution so link only.
   link_only: true
-xx_africageoportal:
+xx_africageoportal_hub:
   title: Africa GeoPortal (Esri ArcGIS Hub)
   publisher: Esri / African Development Bank and partners
   country: XX

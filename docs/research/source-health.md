@@ -280,7 +280,7 @@ By error class:
 | ca_bc_aris | enrich | CA | html | down | connection_closed | www2.gov.bc.ca |
 | ca_bc_lidar | enrich | CA | cog | down | connection_closed | www2.gov.bc.ca |
 | au_sa_sarig | enrich | AU | html | down | connection_reset | map.sarig.sa.gov.au |
-| gr_igme | sources | GR | html | down | connection_reset | www.igme.gr |
+| gr_igme_website | sources | GR | html | down | connection_reset | www.igme.gr |
 | se_raa_fornsok | enrich | SE | api | down | connection_reset | fornsok.se |
 | se_riksarkivet | enrich | SE | other | down | connection_reset | www.riksarkivet.se |
 | us_usfs_edw | enrich | US | arcgis | down | connection_reset | data.fs.usda.gov |
@@ -293,15 +293,15 @@ By error class:
 | au_wa_geoview | enrich | AU | arcgis | down | dns | geoview.dmirs.wa.gov.au |
 | bg_data_gov | sources | BG | other | down | dns | data.gov.bg |
 | bo_ajam | enrich | BO | html | down | dns | www.ajam.gob.bo |
-| bo_sergeotecmin | sources | BO | html | down | dns | www.sergeotecmin.gob.bo |
+| bo_sergeotecmin_website | sources | BO | html | down | dns | www.sergeotecmin.gob.bo |
 | br_inpe_topodata | enrich | BR | cog | down | dns | www.dsr.inpe.br |
 | ca_nrcan_geoscan | enrich | CA | html | down | dns | geoscan.nrcan.gc.ca |
 | ca_qc_sites_miniers | sources | CA | html | down | dns | mern.gouv.qc.ca |
 | cd_cami_cadastre | sources | CD | html | down | dns | portals.flexicadastre.com |
 | cl_sernageomin_ide | sources | CL | arcgis | down | dns | geoportal.sernageomin.cl |
 | eu_inspire_geoportal | sources | EU | other | down | dns | inspire-geoportal.ec.europa.eu |
-| eu_minerals4eu | sources | EU | other | down | dns | minerals4eu.brgm-rec.fr |
-| eu_promine | sources | EU | html | down | dns | www.promine.gtk.fi |
+| eu_minerals4eu_knowledge_base | sources | EU | other | down | dns | minerals4eu.brgm-rec.fr |
+| eu_promine_deposits | sources | EU | html | down | dns | www.promine.gtk.fi |
 | gb_sg_scotland_lidar | enrich | GB | other | down | dns | remotesensing.gov.scot |
 | gh_gsa_minerals | sources | GH | html | down | dns | gsd.gov.gh |
 | ie_gsi_mines_inspire | sources | IE | other | down | dns | inspire-geoportal.ec.europa.eu |
@@ -317,9 +317,9 @@ By error class:
 | pl_geoportal_gugik | enrich | PL | other | down | dns | www.geoportal.gov.pl |
 | pt_dgeg_siorminp | sources | PT | other | down | dns | siorminp.dgeg.gov.pt |
 | ro_ancpi | enrich | RO | other | down | dns | geoportal.ancpi.ro |
-| ro_geo | sources | RO | html | down | dns | www.geo.edu.ro |
+| ro_geo_institute | sources | RO | html | down | dns | www.geo.edu.ro |
 | sa_sgs_data | sources | SA | html | down | dns | sgs.org.sa |
-| ve_ingeomin | sources | VE | html | down | dns | www.ingeomin.gob.ve |
+| ve_ingeomin_portal | sources | VE | html | down | dns | www.ingeomin.gob.ve |
 | vn_dgmv_geoscience | sources | VN | html | down | dns | dgm.gov.vn |
 | xx_flexicadastre | enrich | XX | html | down | dns | portals.flexicadastre.com |
 | za_ngi_aerial | enrich | ZA | html | down | dns | www.ngi.gov.za |
@@ -338,7 +338,7 @@ By error class:
 | ca_nt_reports | enrich | CA | html | down | http_504 | www.nwtgeoscience.ca |
 | au_qld_spatial_catalogue | enrich | AU | arcgis | down | redirect_loop | qldspatial.information.qld.gov.au |
 | il_gsi_data | sources | IL | html | down | tls | www.gsi.gov.il |
-| bg_mgu | sources | BG | html | down | tls_certificate | www.mgu.bg |
+| bg_mgu_minerals | sources | BG | html | down | tls_certificate | www.mgu.bg |
 | bw_dgs_mineral_occurrences | sources | BW | html | down | tls_certificate | www.gov.bw |
 | ca_on_afri | enrich | CA | html | down | tls_certificate | www.geologyontario.mndm.gov.on.ca |
 | ca_on_mdi | sources | CA | html | down | tls_certificate | www.geologyontario.mndm.gov.on.ca |
@@ -372,7 +372,7 @@ By error class:
 | au_wa_geodocs_wamex | enrich | AU | html | refused | http_403 | geodocs.dmirs.wa.gov.au |
 | br_hemeroteca | enrich | BR | html | refused | http_403 | bndigital.bn.gov.br |
 | ca_ab_lidar | enrich | CA | api | refused | http_403 | open.alberta.ca |
-| ca_fcsi | sources | CA | csv | refused | http_403 | www.tbs-sct.canada.ca |
+| ca_tbs_fcsi | sources | CA | csv | refused | http_403 | www.tbs-sct.canada.ca |
 | ca_lac | enrich | CA | html | refused | http_403 | recherche-collection-search.bac-lac.gc.ca |
 | ca_nb_geo | sources | CA | html | refused | http_403 | www2.gnb.ca |
 | ca_yt_aml | sources | CA | html | refused | http_403 | yukon.ca |
@@ -382,7 +382,7 @@ By error class:
 | ch_e_newspaperarchives | enrich | CH | other | refused | http_403 | www.e-newspaperarchives.ch |
 | cz_cuzk_geoportal | enrich | CZ | other | refused | http_403 | geoportal.cuzk.cz |
 | cz_mapy_arcanum | enrich | CZ | other | refused | http_403 | maps.arcanum.com |
-| do_sgn | sources | DO | html | refused | http_403 | sgn.gob.do |
+| do_sgn_website | sources | DO | html | refused | http_403 | sgn.gob.do |
 | es_bne_hemeroteca | enrich | ES | other | refused | http_403 | hemerotecadigital.bne.es |
 | eu_europeana | enrich | EU | api | refused | http_403 | www.europeana.eu |
 | fr_bnf_gallica | enrich | FR | api | refused | http_403 | gallica.bnf.fr |
@@ -393,14 +393,14 @@ By error class:
 | gb_hes_canmore | enrich | GB | other | refused | http_403 | canmore.org.uk |
 | gb_nlw_welsh_newspapers | enrich | GB | other | refused | http_403 | newspapers.library.wales |
 | gb_rcahmw_coflein | enrich | GB | other | refused | http_403 | coflein.gov.uk |
-| gl_greenmin | sources | GL | html | refused | http_403 | www.greenmin.gl |
+| gl_greenmin_portal | sources | GL | html | refused | http_403 | www.greenmin.gl |
 | hu_arcanum | enrich | HU | other | refused | http_403 | maps.arcanum.com |
 | kg_geology_data | sources | KG | html | refused | http_403 | geology.kg |
-| lt_lgt | sources | LT | html | refused | http_403 | www.lgt.lt |
+| lt_lgt_website | sources | LT | html | refused | http_403 | www.lgt.lt |
 | mx_sgm_dataset | sources | MX | api | refused | http_403 | datos.gob.mx |
 | ph_mgb_mineral_data | sources | PH | html | refused | http_403 | www.mgb.gov.ph |
 | pt_patrimonio | enrich | PT | other | refused | http_403 | www.patrimoniocultural.gov.pt |
-| sk_geology | sources | SK | html | refused | http_403 | www.geology.sk |
+| sk_geology_institute | sources | SK | html | refused | http_403 | www.geology.sk |
 | us_al_osm | sources | US | html | refused | http_403 | labor.alabama.gov |
 | us_az_asmi_aml | sources | US | html | refused | http_403 | asmi.az.gov |
 | us_az_memory | enrich | US | html | refused | http_403 | azmemory.azlibrary.gov |
@@ -439,7 +439,7 @@ By error class:
 | de_st_lagb | sources | DE | html | timeout | timeout | lagb.sachsen-anhalt.de |
 | es_pares | enrich | ES | other | timeout | timeout | pares.mcu.es |
 | fj_mrd_data | sources | FJ | html | timeout | timeout | www.mrd.gov.fj |
-| hu_mbfsz | sources | HU | html | timeout | timeout | www.mbfsz.gov.hu |
+| hu_mbfsz_website | sources | HU | html | timeout | timeout | www.mbfsz.gov.hu |
 | in_gsi_bhukosh | sources | IN | html | timeout | timeout | bhukosh.gsi.gov.in |
 | it_catalogo_beni | enrich | IT | other | timeout | timeout | www.catalogo.beniculturali.it |
 | pe_minem_pam | sources | PE | html | timeout | timeout | www.minem.gob.pe |
@@ -478,10 +478,10 @@ By error class:
 | nz_gns_geology | enrich | NZ | arcgis | unreadable | not_json | data.gns.cri.nz |
 | nz_gns_germ | sources | NZ | arcgis | unreadable | not_json | catalogue.data.govt.nz |
 | nz_nzpam_permits | sources | NZ | arcgis | unreadable | not_json | geodata.nzpam.govt.nz |
-| ph_geoportal | sources | PH | arcgis | unreadable | not_json | www.geoportal.gov.ph |
+| ph_geoportal_mining_layers | sources | PH | arcgis | unreadable | not_json | www.geoportal.gov.ph |
 | us_blm_geo | enrich | US | arcgis | unreadable | not_json | gbp-blm-egis.hub.arcgis.com |
 | us_ky_minemaps | enrich | US | arcgis | unreadable | not_json | minemaps.ky.gov |
-| xx_africageoportal | sources | XX | arcgis | unreadable | not_json | www.africageoportal.com |
+| xx_africageoportal_hub | sources | XX | arcgis | unreadable | not_json | www.africageoportal.com |
 | au_qld_silo_monthly_rain | enrich | AU | file | unreadable | templated_url | s3-ap-southeast-2.amazonaws.com |
 
 ## For the review
