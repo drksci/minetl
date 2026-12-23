@@ -29,7 +29,7 @@ from minetl.landing.land import land_collection
 from minetl.landing.raw import SOURCE_REPO, StoreRaw
 from minetl.landing.transport import Backoff
 from minetl.producers.statement import STATEMENT
-from minetl.runner.catalogue import Catalogue, SourcePlan
+from minetl.runner.catalogue import Catalogue, SourcePlan, document
 from minetl.runner.fill import (
     CAPPED,
     PARALLEL,
@@ -82,7 +82,7 @@ def _entries(catalog: Path, log: Log) -> list[tuple[str, dict[str, Any]]]:
     out: list[tuple[str, dict[str, Any]]] = []
     for path in sorted((catalog / "sources").glob("*.yaml")):
         try:
-            data: Any = yaml.load(path.read_text(), Loader=yaml.CSafeLoader) or {}
+            data: Any = document(path) or {}
         except yaml.YAMLError:  # one country's file being wrong does not stop the others
             log(f"{path.name}: not valid YAML; its sources are left out")
             continue

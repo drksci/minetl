@@ -137,3 +137,21 @@ for large files only.
 
 The text and page figures scale from a sample with larger files than average, so they lean high.
 `runner reports` today records each file's SHA-256 and URL but does not keep the file.
+
+## The catalogue parsed once (2026-12-23)
+
+`status --offline` on the real catalogue and store (525 sources), iMac, beside a live `run`, load average about 3.
+Old and new code run in turn, five times each.
+
+| | Seconds |
+|---|---|
+| Before | 2.5 to 3.2 (5.2 on the first run of a new checkout) |
+| After | 1.2 to 1.3 |
+
+- **Where the time went.** `Catalogue.source` called `load_entry`, which parses the source files in order with the
+  Python loader until it finds the id. In a profile of 5.6 s, five such calls took 3.7 s (88 parses). Imports took
+  1.3 s; they are now most of what is left.
+- **Same answer.** With `--all`, old and new print the same 526 lines.
+- The 40 to 90 s seen earlier was on a busy machine and was not measured again.
+- **Still parsed again:** `publish` and `publish_facets` call `load_source_infos`, which reads every source file at
+  each call (0.7 s a call).

@@ -1,20 +1,28 @@
-"""What a run reads from the catalogue, loaded once per run."""
+"""What a run reads from the catalogue, loaded once per run.
+
+A YAML file is read once and parsed once while it is unchanged, however many `Catalogue`s a command builds. What is
+handed out is shared: a caller reads it and does not alter it."""
 
 from __future__ import annotations
 
 import hashlib
 import re
 from dataclasses import dataclass
-from functools import cached_property
+from functools import cache, cached_property
 from pathlib import Path
 from typing import Any, cast
 
 import yaml
+from pydantic import ValidationError
 
 from minetl.contracts.columns import NOT_STATED_LICENCE
-from minetl.sources.catalogue import SourceEntry, load_entry
+from minetl.core.errors import ChangedShapeError
+from minetl.core.ids import source_id_to_path
+from minetl.sources.catalogue import SourceEntry, entry_hash
 from minetl.sources.crosswalk import Vocabularies
+from minetl.sources.study import StudyArea
 
+_LOADER: Any = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 _UNNAMED = re.compile(r"unknown|unclear|confirm|per[ -](item|dataset)", re.I)
 
 
@@ -33,8 +41,39 @@ def licence_label(licence: str | None) -> str:
     return str(licence) if names_licence(licence) else "not stated"
 
 
+@cache
+def _read(path: Path, mtime_ns: int, size: int) -> bytes:
+    return path.read_bytes()
+
+
+@cache
+def _parse(path: Path, mtime_ns: int, size: int) -> tuple[Any, yaml.YAMLError | None]:
+    text = _read(path, mtime_ns, size).decode()
+    try:
+        return yaml.load(text, Loader=_LOADER), None
+    except yaml.YAMLError:
+        try:
+            return yaml.safe_load(text), None
+        except yaml.YAMLError as exc:  # the Python loader's words: they quote the line that is wrong
+            return None, exc
+
+
+def _bytes(path: Path) -> bytes:
+    found = path.stat()
+    return _read(path, found.st_mtime_ns, found.st_size)
+
+
+def document(path: Path) -> Any:
+    """The YAML file, parsed. A broken file raises each time it is asked for, and is not parsed again."""
+    found = path.stat()
+    data, error = _parse(path, found.st_mtime_ns, found.st_size)
+    if error is not None:
+        raise error.with_traceback(None)
+    return data
+
+
 def _sha(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashlib.sha256(_bytes(path)).hexdigest()
 
 
 @dataclass(frozen=True)
@@ -47,7 +86,7 @@ class SourcePlan:
     def mapping(self) -> dict[str, Any]:
         if self.mapping_file is None:
             raise ValueError(f"{self.entry.source_id} has no mapping")
-        return cast("dict[str, Any]", yaml.safe_load(self.mapping_file.read_text()))
+        return cast("dict[str, Any]", document(self.mapping_file))
 
     @cached_property
     def mapping_sha256(self) -> str:
@@ -64,18 +103,56 @@ class Catalogue:
         self._sources: dict[str, SourcePlan] = {}
         self._files: dict[Path, dict[str, Any]] = {}
 
+    def _file(self, path: Path) -> dict[str, Any]:
+        """A file of named things, read at most once in this catalogue's life; empty when there is none."""
+        if path not in self._files:
+            data: Any = document(path) if path.is_file() else None
+            self._files[path] = cast("dict[str, Any]", data) if isinstance(data, dict) else {}
+        return self._files[path]
+
     @cached_property
     def vocabs(self) -> Vocabularies:
         return Vocabularies(self.root)
 
     def raw_entry(self, source_id: str) -> dict[str, Any]:
         """The entry as written, unvalidated; empty when there is none. The id's first part names the country file."""
-        path = self.root / "sources" / f"{source_id.split('_', 1)[0]}.yaml"
-        if path not in self._files:
-            text = path.read_text() if path.is_file() else ""
-            self._files[path] = cast("dict[str, Any]", yaml.load(text, Loader=yaml.CSafeLoader) or {})
-        found = self._files[path].get(source_id)
+        found = self._file(self._country_file(source_id)).get(source_id)
         return cast("dict[str, Any]", found) if isinstance(found, dict) else {}
+
+    def _country_file(self, source_id: str) -> Path:
+        return self.root / "sources" / f"{source_id.split('_', 1)[0]}.yaml"
+
+    def _with_envelopes(self, body: dict[str, Any]) -> dict[str, Any]:
+        """`sources.catalogue.load_entry`'s rule: an `arcgis` entry that names a study area reads the area's boxes."""
+        options = cast("dict[str, Any]", body.get("options") or {})
+        if body.get("kind") != "arcgis" or "study_area" not in options:
+            return body
+        path, name = self.root / "minetl" / "study_areas.yaml", str(options["study_area"])
+        area = self._file(path).get(name)
+        if not isinstance(area, dict):
+            raise ChangedShapeError(f"no study area {name!r} in {path}")
+        try:
+            boxes = StudyArea.model_validate(area).boxes()
+        except ValidationError as exc:
+            first = exc.errors()[0]
+            raise ChangedShapeError(f"study area {name}: {first['loc']}: {first['msg']}") from None
+        rest = {k: v for k, v in options.items() if k != "study_area"}
+        return {**body, "options": {**rest, "envelopes": [list(box) for box in boxes]}}
+
+    def _entry(self, source_id: str) -> SourceEntry:
+        """What `load_entry` returns, from the parsed country file."""
+        source_id_to_path(source_id)  # raises IdError outside the grammar
+        path, raw = self._country_file(source_id), self.raw_entry(source_id)
+        if not raw:
+            raise ChangedShapeError(f"no catalogue entry for {source_id} in {self.root / 'sources'}")
+        body = self._with_envelopes(raw)
+        try:
+            return SourceEntry.model_validate({**body, "source_id": source_id, "entry_sha256": entry_hash(body)})
+        except ValidationError as exc:
+            first = exc.errors()[0]
+            raise ChangedShapeError(
+                f"catalogue entry {source_id} in {path.name}: {first['loc']}: {first['msg']}"
+            ) from None
 
     def _licence(self, source_id: str) -> str:
         """The entry's SPDX id, or the none-stated token."""
@@ -91,7 +168,7 @@ class Catalogue:
 
     def source(self, source_id: str) -> SourcePlan:
         if source_id not in self._sources:
-            entry = load_entry(self.root, source_id)
+            entry = self._entry(source_id)
             stem = entry.mapping or source_id
             mfile = self.root / "mappings" / (stem if stem.endswith(".yaml") else f"{stem}.yaml")
             self._sources[source_id] = SourcePlan(entry, self._licence(source_id), mfile if mfile.is_file() else None)
