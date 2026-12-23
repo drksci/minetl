@@ -3,9 +3,9 @@
 
 One connector serves every CKAN portal; a source entry names the portal in `url`, the query and the CKAN keys that
 feed each
-column in `options` (PLATFORM 3.1, 3.2). `pages()` are the package JSON exactly as served (raw), paged by keyset
+column in `options` (PLATFORM 3.1, 3.2). The pages are the package JSON exactly as served (raw), paged by keyset
 (`sort=id asc`,
-`id:{last TO *}`), so a catalogue of any size is read without deep offsets; `decode()` turns them into two source-layer
+`id:{last TO *}`), so a catalogue of any size is read without deep offsets; `parse()` turns them into two source-layer
 tables, `documents` (one row per record) and `document_files` (one per listed file, with every URL it can be fetched
 from).
 Metadata only: no row holds bytes. Classification and linking are facets, not decoded here."""
@@ -13,7 +13,8 @@ Metadata only: no row holds bytes. Classification and linking are facets, not de
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass, replace
 from datetime import date, datetime
 from typing import Any, cast
 
@@ -21,19 +22,17 @@ import pyarrow as pa
 import shapely
 from pydantic import BaseModel, ConfigDict
 
-from minetl.connectors.kind import PointsAt, Traits
+from minetl.connectors.kind import Ask, Body, Fetched, Get, Paged, PointsAt, Traits, Unit
 from minetl.connectors.ports import (
     ConnectorContext,
     ConnectorSpec,
     FilteredOptions,
-    Page,
-    PageCache,
     PagedOptions,
     Probe,
 )
 from minetl.connectors.registry import connector
+from minetl.contracts.types import Storage
 from minetl.core.errors import ChangedShapeError, TransientError
-from minetl.core.http import HttpClient
 from minetl.core.ids import document_urn
 
 JSON = "application/json"
@@ -88,28 +87,37 @@ TABLES = {"documents": ("urn",), "document_files": ("urn",)}  # name -> key colu
 
 
 class Split(BaseModel):
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, use_attribute_docstrings=True)
 
     key: str
-    split: str | None = None  # a delimiter: one text value to a list
-    split_list: str | None = None  # `tail`: a list of URIs to the last path segment of each
+    """The CKAN key read."""
+    split: str | None = None
+    """A delimiter: one text value to a list."""
+    split_list: str | None = None
+    """`tail`: a list of URIs to the last path segment of each."""
 
 
 class Fields(BaseModel):
     """Which CKAN keys feed which column: first present wins. `landing` is a template over `{base}`, `{id}` and
     `{name}`."""
 
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, use_attribute_docstrings=True)
 
     record: Mapping[str, list[str] | Split | str]
+    """A column of `documents` -> the CKAN keys of a package that feed it."""
     file: Mapping[str, list[str]]
+    """A column of `document_files` -> the keys of a resource that feed it."""
 
 
 class CkanOptions(PagedOptions, FilteredOptions):
     q: str = "*:*"
-    page_size: int = 100  # sent as `rows`; `where` is sent as `fq`
-    extra: Mapping[str, str] = {}  # portal extension parameters, e.g. ext_bbox on the GSQ portal
+    """The search query (`q`)."""
+    page_size: int = 100
+    """Packages a page (`rows`); `where` is sent as `fq`."""
+    extra: Mapping[str, str] = {}
+    """Parameters of a portal's own extension, such as ext_bbox."""
     fields: Fields
+    """Which CKAN keys feed which column."""
 
 
 def _body(raw: bytes) -> dict[str, Any]:
@@ -125,78 +133,81 @@ def _body(raw: bytes) -> dict[str, Any]:
     return cast("dict[str, Any]", result)
 
 
-@connector("ckan")
-class CkanConnector:
-    """Implements `connectors.ports.Connector` for one portal query."""
+def _results(body: bytes) -> list[dict[str, Any]]:
+    return cast("list[dict[str, Any]]", _body(body).get("results") or [])
 
-    traits = Traits(points_at=PointsAt.RECORD, part_option="where")
+
+@dataclass(frozen=True)
+class _At:
+    index: int
+
+
+@connector("ckan")
+class CkanConnector(Paged):
+    """One query of one portal, paged by the id of the last package read."""
+
+    traits = Traits(storage=(Storage.KEEP, Storage.NEVER), points_at=PointsAt.RECORD, part_option="where")
     Options = CkanOptions
+    options: CkanOptions
+    stops_a_sample = False  # a sample keeps its first pages of a listing that is read to the end
 
     def __init__(self, spec: ConnectorSpec, options: CkanOptions, context: ConnectorContext) -> None:
-        self.source_id, self._base, self._o = spec.source_id, spec.url.rstrip("/"), options
-        self._http: HttpClient = context.http
-        self.cache: PageCache | None = None
-        self._count: int | None = None
+        super().__init__(spec, options, context)
+        self.source_id, self._base = spec.source_id, spec.url.rstrip("/")
 
-    @property
-    def state(self) -> Mapping[str, Any]:
-        return {}
-
-    def row_key(self, table: str) -> str | None:
-        return "urn"
-
-    def _search(self, fq: str | None, **params: str | int) -> bytes:
-        query: dict[str, str | int] = {"q": self._o.q, **self._o.extra, **params}
+    def _search(self, fq: str | None, *, hold: bool = False, **params: str | int) -> Ask:
+        query: dict[str, str | int] = {"q": self.options.q, **self.options.extra, **params}
         if fq:
             query["fq"] = fq
-        return self._http.get(f"{self._base}/api/3/action/package_search", query).body
+        return Ask(f"{self._base}/api/3/action/package_search", query, hold=hold)
 
-    def count(self) -> int | None:
-        if self._count is None:
-            value = _body(self._search(self._o.where, rows=0)).get("count")
-            if not isinstance(value, int):
-                raise ChangedShapeError("package_search gave no integer `count`")
-            self._count = value
-        return self._count
+    def total(self, get: Get) -> int | None:
+        value = _body(get(self._search(self.options.where, rows=0, hold=True)).body).get("count")
+        if not isinstance(value, int):
+            raise ChangedShapeError("package_search gave no integer `count`")
+        return value
 
-    def probe(self) -> Probe:
-        newest = _body(self._search(self._o.where, rows=1, sort="metadata_modified desc", fl="metadata_modified"))
-        results = cast("list[dict[str, Any]]", newest.get("results") or [])
+    def mark(self, get: Get) -> Mapping[str, Probe]:
+        ask = self._search(self.options.where, rows=1, sort="metadata_modified desc", fl="metadata_modified")
+        results = _results(get(ask).body)
         stamp = str(results[0].get("metadata_modified")) if results else None
         modified = datetime.fromisoformat(stamp) if stamp and stamp != "None" else None
-        fingerprint = f"count={self.count()};modified={stamp}"
-        return Probe(fingerprint=fingerprint, modified_at=modified, strong=modified is not None)  # a count is weak
+        fingerprint = f"count={self.total(get)};modified={stamp}"  # a count is weak
+        return {"documents": Probe(fingerprint=fingerprint, modified_at=modified, strong=modified is not None)}
 
-    def pages(self) -> Iterator[Page]:
+    def _page(self, index: int, last: str | None) -> Unit:
         """Keyset paging: each page asks for ids after the last one seen, so the cost of a page does not grow with
         its depth."""
-        last: str | None = None
-        index = 0
-        while True:
-            key = f"page-{index:06d}"
-            body = self.cache.get(key) if self.cache else None
-            if body is None:
-                fq = " AND ".join(x for x in (self._o.where, f'id:{{"{last}" TO *}}' if last else None) if x) or None
-                body = self._search(fq, rows=self._o.page_size, sort="id asc")
-                _body(body)
-                if self.cache:
-                    self.cache.put(key, body)
-            results = cast("list[dict[str, Any]]", _body(body).get("results") or [])
-            if not results:
-                return
-            yield Page(index=index, body=body, media_type=JSON)
-            index += 1
-            last = str(results[-1]["id"])
-            if len(results) < self._o.page_size:
-                return
+        after = f'id:{{"{last}" TO *}}' if last else None
+        fq = " AND ".join(x for x in (self.options.where, after) if x) or None
+        ask = self._search(fq, rows=self.options.page_size, sort="id asc")
+        return Unit("data", f"page-{index:06d}", ask, JSON, cached=True, at=_At(index))
 
-    # -- decode -----------------------------------------------------------------------------------------------------
+    def units(self, get: Get) -> Iterable[Unit]:
+        yield self._page(0, None)
 
-    def decode(self, pages: Iterable[Page]) -> Mapping[str, pa.Table]:
+    def after(self, unit: Unit, body: bytes) -> Unit | None:
+        results, at = _results(body), cast("_At", unit.at)
+        if len(results) < self.options.page_size:
+            return None
+        return self._page(at.index + 1, str(results[-1]["id"]))
+
+    def answered(self, unit: Unit, body: bytes) -> Fetched:
+        if not _results(body):
+            return Fetched(answer=body)  # past the last package: nothing to keep as a page
+        return super().answered(unit, body)
+
+    def key_column(self, table: str, parsed: pa.Table | None, bodies: Sequence[Body]) -> str | None:
+        return "urn"
+
+    # -- parse ------------------------------------------------------------------------------------------------------
+
+    def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
         docs: list[dict[str, Any]] = []
         files: list[dict[str, Any]] = []
-        for page in pages:
-            for package in cast("list[dict[str, Any]]", _body(page.body).get("results") or []):
+        for body in bodies:
+            data = body.data if isinstance(body.data, bytes) else body.data.read_bytes()
+            for package in _results(data):
                 d, f = self._map(package)
                 docs.append(d)
                 files.extend(f)
@@ -206,7 +217,7 @@ class CkanConnector:
         }
 
     def _field(self, package: dict[str, Any], name: str) -> Any:
-        spec = self._o.fields.record.get(name)
+        spec = self.options.fields.record.get(name)
         if spec is None:
             return None
         if isinstance(spec, Split):
@@ -222,7 +233,7 @@ class CkanConnector:
     def _map(self, package: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
         native = str(self._field(package, "native_id"))
         urn = str(document_urn(self.source_id, native))
-        fmap = self._o.fields.file
+        fmap = self.options.fields.file
         files: list[dict[str, Any]] = []
         for r in (
             r
@@ -245,14 +256,14 @@ class CkanConnector:
                     "urls": list(dict.fromkeys(str(r[k]) for k in fmap["urls"] if r.get(k))),
                 }
             )
-        template = self._o.fields.record.get("landing")
+        template = self.options.fields.record.get("landing")
         landing = (
             str(template).format(base=self._base, id=package.get("id", ""), name=package.get("name", ""))
             if template
             else None
         )
         code = str(self._field(package, "publisher_type") or "").rsplit("/", 1)[-1]
-        spec = self._o.fields.record.get("footprint")
+        spec = self.options.fields.record.get("footprint")
         keys = [spec] if isinstance(spec, str) else cast("list[str]", spec or [])
         footprint = next((k for k in keys if _pick(package, [k]) is not None), None)
         shape, crs, missing = _geometry(package[footprint] if footprint else None)
