@@ -379,7 +379,7 @@ def _kept(row: Row, published: Mapping[str, Any] | None) -> Row:
 
 def _connectors() -> list[Row]:
     """A row a registered kind, from its class. The contract suite runs the kinds that are fetched as whole tables, and
-    `test_catalog_connector` holds that this is so."""
+    `test_source_state.py` holds that this is so."""
     tables = registry.table_kinds()
     out: list[Row] = []
     for kind, cls in registry.registered().items():

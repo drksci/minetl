@@ -42,7 +42,7 @@ The catalogue loader SHALL reject a source, facet or property whose name breaks 
 ### Requirement: Fetch history on a source card
 The run history SHALL be published as the facet `run`, a run named in the column `run_id` and its times as timestamps, and a source card SHALL show from it, dated by its newest row: last checked, last successful update, state, latest error and success rate over 30 days.
 
-A source that has failed since that date shows in `status`, not on the card.
+Attempts alone make no commit: the times and the success rate go out with the next change. A source whose state changes is itself a change.
 
 #### Scenario: Nothing private is published
 - **WHEN** a history row holds a publisher's text, a local path or a token
@@ -61,7 +61,7 @@ A source that has failed since that date shows in `status`, not on the card.
 - **THEN** nothing is published and the error names the file
 
 ### Requirement: The documentation is one generated file
-The facets dataset SHALL hold one file, `docs.json`, written in the facets commit from what that commit publishes and from the code that made it: the datasets, every facet with its properties and counts, the producers, the sources, the commands and the enumerations. It SHALL hold no authored text of its own, no time and no commit, and SHALL validate against a published JSON Schema.
+The facets dataset SHALL hold one file, `docs.json`, written in the facets commit from what that commit publishes and from the code that made it: the datasets, every facet with its properties and counts, the producers, the sources, the commands and the enumerations. It SHALL hold no authored text of its own, no commit and no time of its own making (a source's measured times are data), and SHALL validate against a published JSON Schema.
 
 #### Scenario: Read with no token
 - **WHEN** `docs.json` is fetched from the public facets dataset
