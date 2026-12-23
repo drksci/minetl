@@ -11,6 +11,7 @@ import yaml
 
 from minetl.contracts import facet_card_path, facet_path, facet_prefix, source_card_path
 from minetl.contracts.columns import NOT_STATED_LICENCE
+from minetl.contracts.states import StatSubject
 from minetl.runner.catalogue import licence_label
 
 INTRO = """\
@@ -50,7 +51,7 @@ class _Catalogue:
 
     def fetch(self, source: str) -> dict[str, dict[str, Any]]:
         """What the run history published with these facets says of a source, by measure."""
-        return {s["property"]: s for s in self.stats if s["subject"] == "fetch" and s["source_id"] == source}
+        return {s["property"]: s for s in self.stats if s["subject"] == StatSubject.FETCH and s["source_id"] == source}
 
     def total(self, subject: str, *, source: str | None = None) -> int:
         found = self._counts.get((subject, None, source))
@@ -168,7 +169,7 @@ def render_readme(repo_id: str, tables: Mapping[str, pa.Table]) -> str:
         )
         for s in found.sources
         # an entry with no row here has no data to credit
-        if any(r["source_id"] == s["id"] and r["subject"] != "fetch" for r in found.stats)
+        if any(r["source_id"] == s["id"] and r["subject"] != StatSubject.FETCH for r in found.stats)
     ]
     lines = [
         "---",
@@ -218,7 +219,11 @@ def render_source_card(repo_id: str, tables: Mapping[str, pa.Table], source_id: 
     found = _Catalogue(tables)
     s = next(s for s in found.sources if s["id"] == source_id)
     stated = sorted(
-        (r for r in found.stats if r["subject"] == "record" and r["source_id"] == source_id and r["property"]),
+        (
+            r
+            for r in found.stats
+            if r["subject"] == StatSubject.RECORD and r["source_id"] == source_id and r["property"]
+        ),
         key=lambda r: r["property"],
     )
     facts = [

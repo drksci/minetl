@@ -22,6 +22,7 @@ from typing import Any
 import certifi
 
 from minetl.contracts import jcs, sha256_hex
+from minetl.contracts.states import Named
 from minetl.core.errors import UpstreamError
 from minetl.core.http import HostStats, HttpClient, HttpResponse, Validators
 from minetl.landing.ports import ScratchFullError
@@ -88,9 +89,15 @@ def request_key(url: str, params: Mapping[str, str | int] | None, byte_range: tu
     )
 
 
+class Rung(Named):
+    """The step of the access ladder the rebuild tells apart: the plain request, which is not recorded."""
+
+    PLAIN = "plain"
+
+
 def note_step(steps: set[str], reply: HttpResponse) -> None:
     """Add the step of the access ladder (D83) that gave `reply`, when it was not the plain request."""
-    if (step := reply.headers.get("x-minetl-rung", "plain")) != "plain":
+    if (step := reply.headers.get("x-minetl-rung", Rung.PLAIN)) != Rung.PLAIN:
         steps.add(step)
 
 

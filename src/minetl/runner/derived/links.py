@@ -15,6 +15,7 @@ import pyarrow as pa
 import pyarrow.compute as pc
 
 from minetl.contracts import input_hash
+from minetl.contracts.paths import ALL
 from minetl.engine.app import Step
 from minetl.producers.extent import COLUMNS as EXTENT_COLUMNS
 from minetl.producers.extent import EXTENT, extent_rows
@@ -22,7 +23,6 @@ from minetl.producers.resolve import RESOLVE, Resolver, load_params, params_file
 from minetl.runner.catalogue import document
 from minetl.runner.derived.reader import Reader
 
-ALL = "all"
 DOCUMENT_COLUMNS = ("urn", "native_id", "title", "permits", "geometry_wkb", "geometry_field", "crs")
 SITE_COLUMNS = ("id", "name", "lon", "lat", "licence")
 STATEMENT_COLUMNS = ("id", "source_table", "site_namespace", "site_key", "attribute", "v_ref_kind", "v_ref_key")

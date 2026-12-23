@@ -50,7 +50,9 @@ from minetl.contracts.metadata import (
     META_TABLES,
     META_VERSION,
 )
+from minetl.contracts.paths import ALL
 from minetl.contracts.records import RunRow
+from minetl.contracts.states import BuildStage, OutputKind, Part
 from minetl.core.errors import ChangedShapeError
 from minetl.core.objects import ObjectStore
 from minetl.engine.app import Counts, Engine, Step
@@ -71,8 +73,7 @@ from minetl.runner.holds import columns
 from minetl.runner.runlog import history, store_root
 from minetl.store.files import Files
 
-ALL = "all"
-STAGES = ("tables", "base", "derived")
+STAGES = tuple(BuildStage)
 # What `site` holds for each statement it joins: 4.20 GB at 2,484,972 statements (MEASUREMENTS.md, S7)
 BYTES_A_STATEMENT = 1700
 
@@ -241,7 +242,7 @@ async def _decode_step(
         return [(u, await raw.body(source, u)) for u in units]
 
     def compute(bodies: list[tuple[UnitRecord, bytes | Path]]) -> Mapping[str, pa.Table]:
-        if collection is None and not any(u.part == "rows" for u in units):
+        if collection is None and not any(u.part == Part.ROWS for u in units):
             raise ChangedShapeError(f"{source}: no readable body to decode")
         return decode_tables(adapter.parse(bodies))
 
@@ -271,7 +272,7 @@ async def _decoded_rows(store: Files, step: Step, files: Mapping[str, Sequence[s
     """The rows of a source's tables when everything this decode writes is already published, else None. A source
     that is unchanged is then not read again, also by a run that has lost the engine's state. Only the footers of the
     step's own part are read."""
-    name = published_path(Output("any", kind="table"), step.partition, step.part).rsplit("/", 1)[1]
+    name = published_path(Output("any", kind=OutputKind.TABLE), step.partition, step.part).rsplit("/", 1)[1]
     wrote = (step.producer.id, str(step.producer.version), step.input_hash)
     found: dict[str, tuple[dict[str, str], int]] = {}
     for path in files.get(name, ()):
@@ -281,7 +282,7 @@ async def _decoded_rows(store: Files, step: Step, files: Mapping[str, Sequence[s
     if not found:
         return None
     names = next(iter(found.values()))[0].get(META_TABLES, "").split(",")
-    paths = [published_path(Output(n, kind="table"), step.partition, step.part) for n in names if n]
+    paths = [published_path(Output(n, kind=OutputKind.TABLE), step.partition, step.part) for n in names if n]
     if not paths or any(p not in found for p in paths):
         return None
     return sum(found[p][1] for p in paths)
@@ -467,14 +468,14 @@ async def run(
             if not steps and producer != SITE.id:  # a declared producer with nothing to build has no stage
                 continue
             # a folder a producer, all under `derived`, which a run may trim
-            counts = await stage(producer, steps, work / "derived" / producer, one_at_a_time=True)
+            counts = await stage(producer, steps, work / BuildStage.DERIVED / producer, one_at_a_time=True)
             # some partitions failing leaves the rest, and their own last good files, for the readers to build from
             if counts.error or (steps and len(counts.failed) == len(steps)):
                 failed.add(producer)
 
     decode: list[Step] = []  # whole listings, decoded side by side
     batches: list[Step] = []  # the deltas of collections, one at a time: each loads a batch of files
-    for plan in plans if "tables" in stages else ():
+    for plan in plans if BuildStage.TABLES in stages else ():
         chain = await raw.chain(plan.entry.source_id)
         files = await _table_files(store, plan.entry.source_id)
         for n, snapshot in enumerate(chain):
@@ -486,15 +487,15 @@ async def run(
             else:
                 report.table_rows += rows
     decoded = True
-    for steps in [decode, *([s] for s in batches)] if "tables" in stages else ():
-        decoded = (await stage("tables", steps)).error is None and decoded
+    for steps in [decode, *([s] for s in batches)] if BuildStage.TABLES in stages else ():
+        decoded = (await stage(BuildStage.TABLES, steps)).error is None and decoded
         report.table_rows += sum(f.row_count for f in report.stages[-1].files)
     if not decoded:
         return report
-    if "base" in stages:
+    if BuildStage.BASE in stages:
         base = [s for s in [await _statement_step(p, catalogue, store) for p in plans] if s is not None]
-        if (await stage("base", base)).error or report.failed:
+        if (await stage(BuildStage.BASE, base)).error or report.failed:
             return report
-    if "derived" in stages:
+    if BuildStage.DERIVED in stages:
         await derive()
     return report

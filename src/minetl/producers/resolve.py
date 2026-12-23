@@ -39,13 +39,14 @@ import yaml
 from pydantic import BaseModel, ConfigDict
 
 from minetl.contracts import Origin
+from minetl.contracts.states import Cost
 from minetl.producers.spec import Output, ProducerSpec
 
 RESOLVE = ProducerSpec(
     id="resolve_mentions",
     version=2,
     outputs=(Output("site_document", id=("link_id",), origin=Origin.DERIVED),),
-    cost="cpu",
+    cost=Cost.CPU,
 )
 
 # Stated extents are read as longitude and latitude only in these; they differ by metres to a few hundred metres,

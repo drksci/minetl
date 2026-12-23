@@ -30,7 +30,7 @@ from minetl.connectors.ports import (
     PagedOptions,
     Probe,
 )
-from minetl.connectors.registry import connector
+from minetl.connectors.registry import PointsAt, Traits, connector
 from minetl.core.errors import ChangedShapeError, TransientError
 from minetl.core.http import HttpClient
 from minetl.core.ids import document_urn
@@ -128,6 +128,7 @@ def _body(raw: bytes) -> dict[str, Any]:
 class CkanConnector:
     """Implements `connectors.ports.Connector` for one portal query."""
 
+    traits = Traits(points_at=PointsAt.RECORD, part_option="where")
     Options = CkanOptions
 
     def __init__(self, spec: ConnectorSpec, options: CkanOptions, context: ConnectorContext) -> None:

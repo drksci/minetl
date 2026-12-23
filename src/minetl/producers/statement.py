@@ -20,6 +20,7 @@ import pyarrow as pa
 
 from minetl.contracts import Origin
 from minetl.contracts.metadata import META_TABLE
+from minetl.contracts.states import Cost
 from minetl.producers.spec import Output, ProducerSpec
 from minetl.sources.catalogue import SourceEntry
 from minetl.sources.crosswalk import Vocabularies
@@ -39,7 +40,7 @@ STATEMENT = ProducerSpec(
             is_base=True,
         ),
     ),
-    cost="cpu",
+    cost=Cost.CPU,
 )
 
 

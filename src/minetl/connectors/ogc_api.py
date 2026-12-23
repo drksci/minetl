@@ -27,7 +27,7 @@ from typing import Any, cast
 import pyarrow as pa
 
 from minetl.connectors.ports import ConnectorContext, ConnectorSpec, FormatOptions, Page, PageCache, PagedOptions, Probe
-from minetl.connectors.registry import connector
+from minetl.connectors.registry import PointsAt, Traits, connector
 from minetl.connectors.wfs import FEATURE_ID, build_table
 from minetl.core.errors import ChangedShapeError, OptionsError, TransientError
 
@@ -70,6 +70,13 @@ def _next(page: dict[str, Any], url: str) -> str | None:
 class OgcApiConnector:
     """Implements `connectors.ports.Connector` for the collections of one API."""
 
+    traits = Traits(
+        points_at=PointsAt.SERVER,
+        layer_in_path=r"^(?P<server>.*)/collections/(?P<layer>[^/]+)(/items)?$",
+        layers_option="collections",
+        layer_path="/collections/{}",
+        standard_crs="EPSG:4326",
+    )
     Options = OgcApiOptions
 
     def __init__(self, spec: ConnectorSpec, options: OgcApiOptions, context: ConnectorContext) -> None:

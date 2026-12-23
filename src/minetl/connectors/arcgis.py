@@ -53,7 +53,7 @@ from minetl.connectors.ports import (
     PageCache,
     Probe,
 )
-from minetl.connectors.registry import connector
+from minetl.connectors.registry import PointsAt, Traits, connector
 from minetl.core.errors import ChangedShapeError, TransientError
 from minetl.core.http import HttpClient, Validators
 
@@ -378,6 +378,13 @@ Layer = LiveLayer | StagedLayer
 class ArcgisConnector:
     """Implements `connectors.ports.Connector`: a source of one or more layers, live or staged."""
 
+    traits = Traits(
+        points_at=PointsAt.SERVER,
+        layer_in_path=r"/(?:MapServer|FeatureServer)/(?P<layer>\d+)$",
+        layers_option="layers",
+        layer_path="/{}",
+        reads_study_area=True,
+    )
     Options = ArcgisOptions
 
     def __init__(

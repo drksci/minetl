@@ -15,6 +15,7 @@ from typing import Any, Protocol, cast
 import pyarrow as pa
 
 from minetl.contracts import UnitStatus
+from minetl.contracts.states import Part
 
 
 class ScratchFullError(OSError):
@@ -78,7 +79,7 @@ class FetchUnit:
     resource: str  # the resource it belongs to (`contracts.resource_name` of the publisher's table)
     table: str  # the publisher's own name for that table or layer
     media_type: str
-    part: str = "rows"
+    part: str = Part.ROWS
     index: int = 0
     body: bytes | None = field(default=None, compare=False, repr=False)  # set when listing already fetched it
     path: Path | None = field(default=None, compare=False, repr=False)  # or the file it was downloaded to
@@ -101,7 +102,7 @@ class UnitRecord:
     table: str
     media_type: str
     ext: str
-    part: str = "rows"
+    part: str = Part.ROWS
     index: int = 0
     pack: str | None = None  # the stem of the pack file that holds the body; None for a large body kept on its own
     marker: str | None = None  # the listing's change marker when the unit was fetched

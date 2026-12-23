@@ -50,7 +50,7 @@ from shapely.geometry import shape
 
 from minetl.connectors.gml import GML_MEDIA, gml_page, gml_table, matched
 from minetl.connectors.ports import ConnectorContext, ConnectorSpec, HalvingOptions, Page, PageCache, Probe, own_name
-from minetl.connectors.registry import connector
+from minetl.connectors.registry import PointsAt, Traits, connector
 from minetl.core.errors import ChangedShapeError, TransientError, UpstreamError
 
 DATA = "data"
@@ -116,6 +116,7 @@ def _collection(body: bytes) -> dict[str, Any]:
 class WfsConnector:
     """Implements `connectors.ports.Connector` for one feature type."""
 
+    traits = Traits(points_at=PointsAt.SERVER, layer_in_query=("typenames", "typename"), part_option="type_name")
     Options = WfsOptions
 
     def __init__(

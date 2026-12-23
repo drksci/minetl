@@ -18,12 +18,12 @@ from dataclasses import replace
 from pathlib import Path
 
 from minetl.contracts import ErrorClass, UnitStatus, snapshot_id
+from minetl.contracts.states import Part
 from minetl.core.errors import NotStagedError, OptionsError
 from minetl.landing.check import classify
 from minetl.landing.connector import AUX
 from minetl.landing.ports import Adapter, Raw, Snapshot, UnitRecord
 
-ROWS = "rows"
 Body = tuple[UnitRecord, bytes | Path]
 
 
@@ -39,7 +39,7 @@ def quarantined_count(snapshot: Snapshot) -> int:
 def is_unreadable(snapshot: Snapshot) -> bool:
     """Whether no body of rows the publisher now serves can be read. What was kept is then all there is, and the
     source has failed."""
-    served = {u.unit_id for u in snapshot.units if u.part == ROWS}
+    served = {u.unit_id for u in snapshot.units if u.part == Part.ROWS}
     return bool(served) and served <= {u.unit_id for u in snapshot.units if u.status == UnitStatus.QUARANTINED}
 
 
@@ -95,15 +95,15 @@ async def quarantine(adapter: Adapter, raw: Raw, snapshot: Snapshot, *, only_qua
     aux = await _bodies(raw, source, [u for u in kept.values() if u.part == AUX])
     judged: dict[str, tuple[UnitRecord, ...]] = {}
     rows: list[Body] = []  # one readable body of rows a unit, for judging the other parts
-    for unit in sorted(newest.values(), key=lambda u: u.part != ROWS):  # rows first
+    for unit in sorted(newest.values(), key=lambda u: u.part != Part.ROWS):  # rows first
         uid = unit.unit_id
         if unit.part == AUX:
             continue
         if only_quarantined and uid not in bad:
-            if unit.part == ROWS and any(u.part != ROWS for u in bad.values()):
+            if unit.part == Part.ROWS and any(u.part != Part.ROWS for u in bad.values()):
                 rows += await _bodies(raw, source, [unit])
             continue
-        beside = [] if unit.part == ROWS else rows
+        beside = [] if unit.part == Part.ROWS else rows
         body = await _bodies(raw, source, [unit])
         if await _is_read(adapter, [*beside, *aux, *body]):
             status = UnitStatus.LANDED.value if uid in bad else unit.status
@@ -117,8 +117,8 @@ async def quarantine(adapter: Adapter, raw: Raw, snapshot: Snapshot, *, only_qua
                 if old is None and is_held_before:
                     return snapshot
             judged[uid] = (replace(unit, status=UnitStatus.QUARANTINED.value), *([old] if old else []))
-            readable = await _bodies(raw, source, [old]) if old and unit.part == ROWS else []
-        if unit.part == ROWS:
+            readable = await _bodies(raw, source, [old]) if old and unit.part == Part.ROWS else []
+        if unit.part == Part.ROWS:
             rows += readable
     as_is: dict[str, list[UnitRecord]] = {}
     for unit in snapshot.units:

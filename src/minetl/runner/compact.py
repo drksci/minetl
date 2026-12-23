@@ -17,6 +17,7 @@ import pyarrow.parquet as pq
 
 from minetl.contracts import facet_path, sha256_hex, table_path
 from minetl.contracts.metadata import META_CONTENT, META_INPUT, META_PRODUCER, META_VERSION
+from minetl.contracts.states import OutputKind
 from minetl.core.arrow import parquet_bytes
 from minetl.engine.app import ROW_GROUP, Step
 from minetl.producers.spec import Output
@@ -32,7 +33,7 @@ class Compacted:
 
 
 def published_path(output: Output, partition: str, part: int = 0) -> str:
-    if output.kind == "table":
+    if output.kind == OutputKind.TABLE:
         return table_path(partition, output.name, part)
     return facet_path(output.name, partition, part)
 
@@ -53,7 +54,7 @@ def _same(published: bytes, data: bytes, kind: str) -> bool:
         return True
     old = pq.read_schema(io.BytesIO(published)).metadata or {}
     new = pq.read_schema(io.BytesIO(data)).metadata or {}
-    keys = (META_CONTENT,) if kind == "table" else (META_CONTENT, META_PRODUCER, META_VERSION, META_INPUT)
+    keys = (META_CONTENT,) if kind == OutputKind.TABLE else (META_CONTENT, META_PRODUCER, META_VERSION, META_INPUT)
     return all(old.get(k.encode()) is not None and old.get(k.encode()) == new.get(k.encode()) for k in keys)
 
 

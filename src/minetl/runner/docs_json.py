@@ -25,6 +25,7 @@ import typer
 from minetl.contracts import docs_path, facet_card_path, facet_prefix, schema_path, source_card_path, types
 from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.contracts.paths import MANIFEST
+from minetl.contracts.states import StatSubject
 from minetl.landing.raw import SOURCE_REPO
 from minetl.producers.site import SITE
 from minetl.producers.spec import ProducerSpec
@@ -224,7 +225,7 @@ def _sources(tables: Mapping[str, pa.Table]) -> list[Row]:
             "row_counts": {
                 r["subject"]: r["total_count"]
                 for r in stats
-                if r["source_id"] == s["id"] and r["property"] is None and r["subject"] != "fetch"
+                if r["source_id"] == s["id"] and r["property"] is None and r["subject"] != StatSubject.FETCH
             },
         }
         for s in sorted(tables["catalog_source"].to_pylist(), key=lambda s: s["id"])

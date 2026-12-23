@@ -12,7 +12,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from minetl.contracts import ErrorClass
+from minetl.contracts import ErrorClass, UnitStatus
 from minetl.core.errors import (
     CertificateError,
     ChangedShapeError,
@@ -95,7 +95,7 @@ async def check(sample: Adapter, *, expect_columns: Sequence[str] = ()) -> Check
                         unit.unit_id,
                         "",
                         body.stat().st_size if isinstance(body, Path) else len(body),
-                        "landed",
+                        UnitStatus.LANDED.value,
                         unit.resource,
                         unit.table,
                         unit.media_type,

@@ -1,0 +1,178 @@
+"""A value with a meaning has one name (AGENTS.md, task 7.16): the rebuild's syntax trees hold no bare string where
+one is declared, and `runner` names no connector kind. What is declared is every member of a `StrEnum` of these
+packages and of the connector registry, and every constant of them whose value is one word.
+
+Read: comparisons (`==`, `!=`, `in`, `not in`), `match` cases and keyword arguments. Not read: positional arguments,
+dictionary keys and values, assignments, defaults and `startswith`; the type checker sees some of those."""
+
+from __future__ import annotations
+
+import ast
+import json
+import re
+from collections.abc import Iterable, Iterator, Mapping
+from pathlib import Path
+
+import pytest
+
+import minetl.runner.report_files  # noqa: F401  # pyright: ignore[reportUnusedImport]  registers the runner's kind
+from minetl.connectors.registry import kinds
+from minetl.contracts.states import Cost, PartitionedBy, SourceState
+from minetl.contracts.types import ErrorClass, Origin
+
+pytestmark = pytest.mark.fast
+
+SRC = Path(__file__).resolve().parents[3] / "src" / "minetl"
+PACKAGES = ("contracts", "store", "landing", "producers", "engine", "runner", "harness")
+ENUM_BASES = {"StrEnum", "Named"}
+# keyword arguments whose strings are names of things (a producer's id, columns), never one of these values
+NAMING = {"id", "optional_id", "unhashed"}
+
+# (file, function, literal) -> why the string is right there. One that is no longer needed fails the test.
+_DRAFT = "drafting logic: the kind is what the address or the answer is recognised as"
+_WALK = "drafting logic: this walker speaks one protocol and drafts entries of that kind"
+_LAYOUT = "a folder of the dataset's layout, not a stage"
+_ONTOLOGY = "the ontology's entity or the facet `site`, not the run history's row of that name"
+EXCEPTIONS: dict[tuple[str, str, str], str] = {
+    **{("runner/add.py", "kind_of_address", k): _DRAFT for k in
+       ("arcgis", "arcgis_image", "file", "wfs", "ogc_api", "ckan")},
+    **{("runner/add.py", "_kind_of_answer", k): _DRAFT for k in ("file", "wfs", "ogc_api")},
+    ("runner/discover.py", "_arcgis_service", "arcgis"): _WALK,
+    ("runner/discover.py", "_wfs", "wfs"): _WALK,
+    ("runner/discover.py", "_ogc", "ogc_api"): _WALK,
+    ("runner/add.py", "", "file"): "a key of the record fields CKAN serves, not the kind",
+    ("contracts/paths.py", "table_resource", "tables"): _LAYOUT,
+    ("contracts/paths.py", "facet_partition", "facets"): _LAYOUT,
+    ("runner/card.py", "configs", "tables"): _LAYOUT,
+    ("runner/add.py", "draft_mapping", "site"): _ONTOLOGY,
+    ("runner/catalog_tables.py", "_site_attributes", "site"): _ONTOLOGY,
+    ("runner/catalog_tables.py", "_definition", "site"): _ONTOLOGY,
+    ("runner/catalog_tables.py", "catalog_tables", "site"): _ONTOLOGY,
+    ("runner/facet_card.py", "__init__", "site"): _ONTOLOGY,
+    ("runner/catalog_tables.py", "catalog_tables", "run"): "the facet `run`, not a row kind",
+    ("runner/facet_card.py", "_history", "error"): "the name of a fetch statistic, not an error class",
+}  # fmt: skip
+
+
+def _modules() -> Iterator[tuple[str, ast.Module]]:
+    for path in [p for package in PACKAGES for p in (SRC / package).rglob("*.py")] + [SRC / "connectors/registry.py"]:
+        yield path.relative_to(SRC).as_posix(), ast.parse(path.read_text())
+
+
+def _text(node: ast.AST | None) -> str | None:
+    return node.value if isinstance(node, ast.Constant) and isinstance(node.value, str) else None
+
+
+def declared(trees: Iterable[ast.Module]) -> dict[str, set[str]]:
+    """Value -> the names that declare it."""
+    out: dict[str, set[str]] = {}
+    for tree in trees:
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ClassDef) and ENUM_BASES & {b.id for b in node.bases if isinstance(b, ast.Name)}:
+                for line in node.body:
+                    if isinstance(line, ast.Assign) and (value := _text(line.value)) is not None:
+                        out.setdefault(value, set()).add(f"{node.name}.{ast.unparse(line.targets[0])}")
+        for line in tree.body:
+            if isinstance(line, ast.Assign) and re.fullmatch(r"[a-z][a-z_]*", _text(line.value) or ""):
+                name = ast.unparse(line.targets[0])
+                if re.fullmatch(r"_?[A-Z][A-Z_]*", name):
+                    out.setdefault(_text(line.value) or "", set()).add(name)
+    return out
+
+
+def _literals(node: ast.AST) -> Iterator[ast.Constant]:
+    """The strings a compared or passed expression is, or chooses between."""
+    if _text(node) is not None:
+        assert isinstance(node, ast.Constant)
+        yield node
+    elif isinstance(node, (ast.Tuple, ast.List, ast.Set)):
+        for item in node.elts:
+            yield from _literals(item)
+    elif isinstance(node, ast.IfExp):
+        yield from _literals(node.body)
+        yield from _literals(node.orelse)
+    elif isinstance(node, ast.BoolOp):
+        for item in node.values:
+            yield from _literals(item)
+
+
+def _used(node: ast.AST) -> Iterator[ast.Constant]:
+    """The strings a node compares, matches or passes by keyword."""
+    if isinstance(node, ast.Compare) and isinstance(node.ops[0], (ast.Eq, ast.NotEq, ast.In, ast.NotIn)):
+        for side in (node.left, *node.comparators):
+            yield from _literals(side)
+    elif isinstance(node, ast.MatchValue) or (isinstance(node, ast.keyword) and node.arg not in NAMING):
+        yield from _literals(node.value)
+
+
+def _walk(node: ast.AST, function: str = "") -> Iterator[tuple[str, ast.AST]]:
+    """Every node with the function or class it is in."""
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        function = node.name
+    yield function, node
+    for child in ast.iter_child_nodes(node):
+        yield from _walk(child, function)
+
+
+def bare(path: str, tree: ast.Module, values: Mapping[str, set[str]], named: frozenset[str]) -> dict[
+    tuple[str, str, str], str
+]:  # fmt: skip
+    """What a file says as a bare string that has a name, by (file, function, literal)."""
+    out: dict[tuple[str, str, str], str] = {}
+    registrations: set[int] = set()
+    for function, node in _walk(tree):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "connector":
+            registrations.update(id(a) for a in node.args)
+        for found in _used(node):
+            if found.value in values:
+                key = (path, function, str(found.value))
+                out[key] = f"line {found.lineno}: {found.value!r} is {', '.join(sorted(values[str(found.value)]))}"
+        if path.startswith("runner/") and _text(node) in named and id(node) not in registrations:
+            assert isinstance(node, ast.Constant)
+            out[path, function, str(node.value)] = f"line {node.lineno}: {node.value!r} is a connector kind"
+    return out
+
+
+def test_no_bare_string_stands_for_a_declared_value_and_runner_names_no_kind() -> None:
+    modules = list(_modules())
+    values = declared(tree for _, tree in modules)
+    found: dict[tuple[str, str, str], str] = {}
+    for path, tree in modules:
+        if path != "connectors/registry.py":
+            found |= bare(path, tree, values, kinds())
+    assert not (new := {k: v for k, v in found.items() if k not in EXCEPTIONS}), "\n".join(
+        f"{path}, {why}" for (path, _, _), why in sorted(new.items())
+    )
+    assert not (spent := sorted(set(EXCEPTIONS) - set(found))), f"exceptions no longer needed: {spent}"
+
+
+@pytest.mark.parametrize(
+    "planted",
+    [
+        "if row.status == 'held': pass",
+        "if 'held' != row.status: pass",
+        "if row.status in ('nothing', 'held'): pass",
+        "if stage not in {'derived'}: pass",
+        "match row.status:\n    case 'held' | 'x': pass",
+        "row(status='held')",
+        "row(status='ok' if good else 'failed')",
+        "run(stages=('tables',))",
+        "if site == 'site': pass",
+        "if kind == 'arcgis': pass",
+        "KINDS = ('wfs', 'x')",
+    ],
+)
+def test_the_reading_finds_each_form(planted: str) -> None:
+    values = declared(tree for _, tree in _modules())
+    assert bare("runner/planted.py", ast.parse(planted), values, kinds())
+
+
+def test_the_lists_of_the_docs_schema_are_the_enumerations() -> None:
+    schema = json.loads((SRC / "contracts/schemas/docs.json").read_text())["properties"]
+    source = schema["sources"]["items"]["properties"]
+    facet = schema["facets"]["items"]["properties"]
+    assert source["state"]["enum"] == list(SourceState)
+    assert source["last_error_class"]["enum"] == [*ErrorClass, None]
+    assert facet["origin"]["enum"] == list(Origin)
+    assert sorted(facet["partitioned_by"]["enum"]) == sorted(PartitionedBy)
+    assert schema["producers"]["items"]["properties"]["cost"]["enum"] == list(Cost)

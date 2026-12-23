@@ -24,13 +24,14 @@ from typing import Any, cast
 import pyarrow as pa
 import pyarrow.compute as pc
 
+from minetl.contracts.states import Cost
 from minetl.producers.spec import Output, ProducerSpec
 
 READ_TEXT = ProducerSpec(
     id="read_text",
     version=2,
     outputs=(Output("document", id=("document_id",), unhashed=("accessed_at",)),),
-    cost="cpu",
+    cost=Cost.CPU,
 )
 WORD_NAME = "OCR extract"  # how the publisher names the file its OCR made
 MAIN_NAME = "Report_Main"

@@ -19,7 +19,9 @@ import pyarrow as pa
 
 from minetl.contracts import Origin, input_hash
 from minetl.contracts.columns import NOT_STATED_LICENCE
+from minetl.contracts.paths import ALL
 from minetl.contracts.records import RunRow
+from minetl.contracts.states import Cost, RunStatus, Unclassed
 from minetl.engine.app import Step
 from minetl.landing.check import REASONS
 from minetl.producers.site import SITE
@@ -32,9 +34,11 @@ RUN = ProducerSpec(
     id="run",
     version=2,
     outputs=(Output("run", id=("source", "run_id", "kind", "started_at"), origin=Origin.DERIVED),),
-    cost="cpu",  # not free: with the engine's state lost, the published rows are kept rather than made again
+    cost=Cost.CPU,  # not free: with the engine's state lost, the published rows are kept rather than made again
 )
-WORDS = {kind.value: words for kind, words in REASONS.items()} | {"error": "the run could not finish this"}
+WORDS = {kind.value: words for kind, words in REASONS.items()} | {
+    Unclassed.ERROR.value: "the run could not finish this"
+}
 HELD = "held until a person has looked at it"
 
 _TEXT, _COUNT, _NUMBER = pa.string(), pa.int64(), pa.float64()
@@ -69,7 +73,7 @@ SCHEMA = pa.schema(
 
 def _published(row: RunRow) -> dict[str, Any]:
     error = row.error_class if row.error_class in WORDS else None
-    message = HELD if row.status == "held" else WORDS[error] if error else None
+    message = HELD if row.status == RunStatus.HELD else WORDS[error] if error else None
     said = {
         "run_id": row.run,
         "started_at": datetime.fromisoformat(row.started_at),
@@ -105,7 +109,7 @@ async def run_steps(reader: Reader) -> Sequence[Step]:
     return [
         Step(
             producer=RUN,
-            partition="all",
+            partition=ALL,
             input_hash=input_hash(read, {}),
             load=load,
             compute=lambda history: {"run": table(history)},

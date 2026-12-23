@@ -250,9 +250,9 @@ def adapter_of(
     so a parse later builds the same connector. `to_end`, for a check, reads one page past the sample. `resume` is a
     scratch folder for pages already received, so a fetch that was interrupted goes on from where it stopped."""
 
-    # Only the file connector's state is handed back: its ETag saves the body. ArcGIS given its own would answer 304
+    # Only a kind that says so has its state handed back: its ETag saves the body. ArcGIS given its own would answer 304
     # and report no edit date, which makes its marker weak.
-    known: dict[str, Any] | None = {} if spec.kind == "file" else None
+    known: dict[str, Any] | None = {} if registry.traits(spec.kind).keeps_validators else None
 
     def build(client: HttpClient) -> Connector:
         context = ConnectorContext(http=client, staging=staging, known=dict(known or {}))

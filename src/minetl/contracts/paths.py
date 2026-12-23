@@ -13,6 +13,7 @@ from minetl.contracts.names import (
     check_source_id,
 )
 
+ALL = "all"  # the one partition of a facet that is not cut by source or area
 MANIFEST = "manifest.json"  # the facets dataset's list of its files, with their hashes; a version is a commit
 FACETS = "facets/"  # every facet file is under it
 DOCS = "docs.json"  # the documentation of the facets dataset as data, generated with each commit

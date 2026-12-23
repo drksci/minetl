@@ -35,8 +35,10 @@ from typing import Any, cast
 from urllib.parse import urlsplit
 
 from minetl.connectors.registry import kinds, table_kinds
-from minetl.contracts import facet_prefix
+from minetl.contracts import UnitStatus, facet_prefix
 from minetl.contracts.records import RunRow
+from minetl.contracts.states import AttemptStage, BuildStage, RowKind, RunStatus
+from minetl.contracts.types import ErrorClass
 from minetl.core.errors import ChangedShapeError, RefusedError, TransientError
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
@@ -58,7 +60,7 @@ LOCK = "fill.lock"
 PARALLEL = 4  # publishers asked at once
 SOURCE_CAP = timedelta(minutes=45)  # one source's fetch, so a huge or hanging one gives up its place
 HELD = "held: the fetch was far smaller than the last one; the last snapshot stays until the drop is accepted"
-UNFILLED = ("failed", "held")  # an attempt that filled nothing: tried again, with backoff
+UNFILLED = (RunStatus.FAILED, RunStatus.HELD)  # an attempt that filled nothing: tried again, with backoff
 CAPPED = "fetch: stopped at the time cap; the pages received are kept for the next attempt"
 UNREAD = "the catalogue entry or the stored snapshot could not be read"
 OVER_SCRATCH = "make the source a collection"  # the way out of the cap on what one fetch may hold
@@ -95,7 +97,7 @@ def last_fetch(rows: Sequence[RunRow], source: str) -> LastFetch | None:
     """What the source's last real whole fetch saw, from its run rows. A row that fetched nothing does not count, so
     skipping never renews the age of the fetch; a lost or unreadable history only means one full fetch."""
     for row in reversed(rows):
-        if row.source != source or row.kind != "run" or row.status not in ("ok", "unchanged"):
+        if row.source != source or row.kind != RowKind.RUN or row.status not in (RunStatus.OK, RunStatus.UNCHANGED):
             continue
         try:
             mark = FetchMark(**(row.watermark or {}))
@@ -147,7 +149,7 @@ def order(
     the same."""
     by_source: dict[str, list[RunRow]] = {}
     for row in rows:
-        if row.kind == "run":
+        if row.kind == RowKind.RUN:
             by_source.setdefault(row.source, []).append(row)
     due: list[tuple[str, str]] = []
     for source, (backoff, cadence) in paces.items():
@@ -255,7 +257,7 @@ async def fill(
         snapshot: Snapshot | None = None
         failure: Exception | None = None
         row_count = 0
-        stage = "source"
+        stage = AttemptStage.SOURCE
         is_capped = False
         marks: list[FetchMark] = []  # what the fetch saw, for the run row
         collection: CollectionAdapter | None = None
@@ -273,7 +275,7 @@ async def fill(
                     if on := await waiting_on(store, raw, collection):
                         log(f"{source}: waiting on {on}")
                         return
-                    stage = "fetch"
+                    stage = AttemptStage.FETCH
                     slice_ = await land_collection(
                         collection,
                         raw,
@@ -290,7 +292,7 @@ async def fill(
                         f"declared_bytes={slice_.todo_bytes} errors={slice_.errors}"
                     )
                 else:
-                    if previous is not None and not any(r.source == source and r.kind == "run" for r in rows):
+                    if previous is not None and not any(r.source == source and r.kind == RowKind.RUN for r in rows):
                         stored = previous.fetched_at[:10]
                         log(f"{source}: stored {stored}, no fetch recorded: fetching it whole")
                     adapter = adapter_of(
@@ -300,7 +302,7 @@ async def fill(
                         limits=Limits.of(plan.entry.options.get("limits")),
                         resume=work / "resume" / source,
                     )
-                    stage = "fetch"
+                    stage = AttemptStage.FETCH
                     deadline = asyncio.timeout(cap.total_seconds())
                     try:
                         async with deadline:
@@ -317,10 +319,10 @@ async def fill(
                         if is_capped:
                             raise TransientError(f"{source}: the fetch passed the time cap") from None
                         raise
-            stage = "decode"
+            stage = AttemptStage.DECODE
             async with decoding:
                 decode = partial(run, store, raw, work / "decode" / source, catalog_dir, [source])
-                decode = partial(decode, stages=("tables",), staging=staging)
+                decode = partial(decode, stages=(BuildStage.TABLES,), staging=staging)
                 if adapter is not None and snapshot is not None and quarantined_count(snapshot):
                     # a reader since mended takes them back, without a fetch
                     snapshot = await quarantine(adapter, raw, snapshot, only_quarantined=True)
@@ -339,10 +341,12 @@ async def fill(
             if slice_ is not None:  # what it did fetch is kept and decoded; a host that stopped it is backed off
                 why = slice_.stopped
                 if not slice_.fetched:
-                    why = why or next((k for k in ("refused", "transient") if k in slice_.errors), None)
+                    why = why or next(
+                        (k for k in (ErrorClass.REFUSED, ErrorClass.TRANSIENT) if k in slice_.errors), None
+                    )
                 if why:
-                    stage = "fetch"
-                    error = RefusedError if why == "refused" else TransientError
+                    stage = AttemptStage.FETCH
+                    error = RefusedError if why == ErrorClass.REFUSED else TransientError
                     raise error(f"{source}: the host stopped answering")
         except Exception as exc:
             failure = exc
@@ -360,7 +364,7 @@ async def fill(
             why = str(failure).removeprefix(f"{source}: ")
             message = f"{stage}: {why}; {OVER_SCRATCH}"
         elif kind:
-            message = UNREAD if stage == "source" else f"{stage}: {REASONS[kind]}"
+            message = UNREAD if stage == AttemptStage.SOURCE else f"{stage}: {REASONS[kind]}"
         elif snapshot is not None and quarantined_count(snapshot):
             message = f"{quarantined_count(snapshot)} {QUARANTINED}"
         elif marks and not marks[0].is_fetched:
@@ -373,14 +377,20 @@ async def fill(
             units = snapshot.units if snapshot else ()
             unit_count = len({u.unit_id for u in units})  # a quarantined unit is recorded beside its kept body
             byte_count = sum(u.byte_count for u in (snapshot.stored if snapshot else ()))
-            changed_unit_count = 0 if unchanged else sum(1 for u in units if u.status == "landed")
+            changed_unit_count = 0 if unchanged else sum(1 for u in units if u.status == UnitStatus.LANDED)
         row = RunRow(
             source=source,
             run=run_id,
-            kind="run",
+            kind=RowKind.RUN,
             started_at=started.isoformat(),
             ended_at=now().isoformat(),
-            status="held" if held else "failed" if failure else "unchanged" if unchanged and not is_capped else "ok",
+            status=RunStatus.HELD
+            if held
+            else RunStatus.FAILED
+            if failure
+            else RunStatus.UNCHANGED
+            if unchanged and not is_capped
+            else RunStatus.OK,
             error_class=kind.value if kind else None,
             message=message,
             unit_count=unit_count,
