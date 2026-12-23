@@ -41,11 +41,9 @@ nobody works on it.
 ### New Capabilities
 
 - `facets`: producing facets from decoded tables through memoised producers, staging files and compaction.
-- `naming-and-contracts`: the state of a cell. The capability is introduced by `s1-first-table`.
-
 ### Modified Capabilities
 
-None.
+- `naming-and-contracts`: the state of a cell.
 
 ## Impact
 
