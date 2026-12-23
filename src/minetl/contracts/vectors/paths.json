@@ -21,5 +21,9 @@
  {"fn": "snapshot_path", "name": "rejects a short id", "input": ["au_qld_minocc", "abc"], "error": true},
  {"fn": "tables_prefix", "name": "a source's tables", "input": ["au_qld_minocc"], "expected": "tables/au_qld_minocc/"},
  {"fn": "table_resource", "name": "resource of a table path", "input": ["tables/au_qld_minocc/data/part-00000.parquet"], "expected": "data"},
- {"fn": "table_resource", "name": "rejects a facet path", "input": ["facets/site/all/part-00000.parquet"], "error": true}
+ {"fn": "table_resource", "name": "rejects a facet path", "input": ["facets/site/all/part-00000.parquet"], "error": true},
+ {"fn": "source_card_path", "name": "source card", "input": ["au_qld_minocc"], "expected": "cards/sources/au_qld_minocc.md"},
+ {"fn": "facet_card_path", "name": "facet card", "input": ["site"], "expected": "cards/facets/site.md"},
+ {"fn": "schema_path", "name": "record schema", "input": ["manifest"], "expected": "schemas/manifest.json"},
+ {"fn": "schema_path", "name": "rejects a path as a name", "input": ["../manifest"], "error": true}
 ]

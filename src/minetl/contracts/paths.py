@@ -13,6 +13,8 @@ from minetl.contracts.names import (
 
 MANIFEST = "manifest.json"  # the facets dataset's list of its files, with their hashes; a version is a commit
 FACETS = "facets/"  # every facet file is under it
+CARDS = "cards/"  # the generated cards of the facets dataset
+SCHEMAS = "schemas/"  # JSON Schema of the records published
 
 
 def _part(n: int, stem: str) -> str:
@@ -84,6 +86,21 @@ def facet_partition(path: str) -> str:
     if len(parts) != 4 or parts[0] != "facets":
         raise ContractError(f"{path!r} is not a facet path")
     return check_partition(parts[2])
+
+
+def source_card_path(source: str) -> str:
+    """A source's card: `cards/sources/<source>.md`."""
+    return f"{CARDS}sources/{check_source_id(source)}.md"
+
+
+def facet_card_path(facet: str) -> str:
+    """A facet's card: `cards/facets/<facet>.md`."""
+    return f"{CARDS}facets/{check_name(facet, 'facet')}.md"
+
+
+def schema_path(name: str) -> str:
+    """The JSON Schema of a record: `schemas/<name>.json`."""
+    return f"{SCHEMAS}{check_name(name, 'schema')}.json"
 
 
 def staging_path(facet: str, partition: str, key: str) -> str:

@@ -221,7 +221,7 @@ def test_facets_are_one_commit_that_a_reader_can_check(tmp_path: Path) -> None:
     _run(tmp_path)
     root = tmp_path / "store"
     repo = _repo(tmp_path)
-    assert publish_facets(root, CATALOG, repo, dry_run=True).uploaded == 5 and repo.head() is None
+    assert publish_facets(root, CATALOG, repo, dry_run=True).uploaded == 11 and repo.head() is None
 
     first = publish_facets(root, CATALOG, repo)
     assert first.commit and first.commit == repo.head()

@@ -1,4 +1,4 @@
-"""The next run repairs an interrupted one: `run` in a child process, killed with SIGKILL at six points, started again,
+"""The next run repairs an interrupted one: `run` in a child process, killed at seven points, started again,
 ends with the same published tree as a run that was never killed.
 
 The child is this file. It puts a wrapper round the step a point names, which leaves a marker and waits to be killed;
@@ -24,12 +24,14 @@ import pytest
 
 from minetl.landing.land import land_collection
 from minetl.runner import run as run_module
+from minetl.runner.publish_facets import FACETS_REPO
 from minetl.store.files import FsFiles
 from minetl.store.publisher import FilePublisher
 from rebuild.test_cycle import FILES, GOOD, LISTING, Publishers, World, reports
 
 SOURCES = (GOOD, LISTING, FILES)
-POINTS = ("mid-fetch", "mid-decode", "mid-compact", "mid-upload", "after-commit", "in-batch")
+POINTS = ("mid-fetch", "mid-decode", "mid-compact", "mid-upload", "after-commit", "in-batch", "before-facets")
+COMMITS = "facets-commits"  # a line for each commit the facets dataset took, over both children
 MARKER = "reached"
 WAIT_S = 60
 
@@ -92,6 +94,7 @@ def child(tmp: Path, point: str) -> int:
     land_collection.__kwdefaults__["batch_bytes"] = 1  # a delta a file
     one = world(tmp)
     publishers = one.publishers
+    _count_facets_commits(tmp)
     if point == "mid-fetch":  # the second page of the layer
         _at(publishers.layer, "get", lambda url, params=None: int((params or {}).get("resultOffset", 0)) > 0, tmp)
     elif point == "mid-decode":
@@ -104,7 +107,22 @@ def child(tmp: Path, point: str) -> int:
         _at(FilePublisher, "commit", lambda *_: True, tmp, is_after=True)
     elif point == "in-batch":  # the second file of the collection, its first batch committed
         _at(publishers, "get", _second(lambda url, *_: url.endswith("/download/x")), tmp)
+    elif point == "before-facets":  # every facet file is uploaded and HEAD is not replaced
+        _at(FilePublisher, "_replace", lambda repo, *_: repo.repo_id == FACETS_REPO, tmp)
     return one.run()
+
+
+def _count_facets_commits(tmp: Path) -> None:
+    real = FilePublisher.commit
+
+    def counted(self: FilePublisher, *args: Any, **kw: Any) -> str:
+        out = real(self, *args, **kw)
+        if self.repo_id == FACETS_REPO:
+            with (tmp / COMMITS).open("a") as log:
+                log.write(f"{out}\n")
+        return out
+
+    setattr(FilePublisher, "commit", counted)  # noqa: B010
 
 
 def _start(tmp: Path, point: str) -> subprocess.Popen[str]:
@@ -144,6 +162,8 @@ def recovered(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path | Base
         tmp = tmp_path_factory.mktemp(point)
         try:
             _kill_at(tmp, point)
+            if point == "before-facets":
+                assert world(tmp).facets_repo.head() is None, "a reader saw part of the facets"
             _to_the_end(tmp)
         except BaseException as exc:  # each point's failure is its own test's
             return exc
@@ -164,6 +184,15 @@ def test_the_next_run_ends_as_one_never_killed_did(
     assert after.published == unkilled
     found = after.states(*SOURCES)
     assert {s.state for s in found.values()} == {"live"} and not any(s.needs_person for s in found.values())
+
+
+def test_a_run_killed_before_the_facets_commit_is_followed_by_exactly_one(
+    recovered: dict[str, Path | BaseException], unkilled: dict[str, str]
+) -> None:
+    tmp = recovered["before-facets"]
+    if isinstance(tmp, BaseException):
+        raise tmp
+    assert (tmp / COMMITS).read_text().split() == [world(tmp).facets_repo.head()]
 
 
 if __name__ == "__main__":

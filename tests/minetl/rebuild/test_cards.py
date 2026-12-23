@@ -1,0 +1,186 @@
+"""What `run` publishes about itself: the `catalog_*` tables, the cards rendered from them, the layout of both
+datasets and what is left in the work folder."""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+from pathlib import Path
+from typing import Any
+
+import duckdb
+import jsonschema
+import pyarrow.parquet as pq
+import yaml
+from fakes import FakeArcgis
+
+from minetl.contracts import (
+    COMMON_COLUMNS,
+    facet_card_path,
+    facet_path,
+    schema_path,
+    source_card_path,
+)
+from minetl.contracts.columns import NOT_STATED_LICENCE
+from minetl.runner.publish_facets import publish_facets
+from minetl.store.publisher import FilePublisher
+from rebuild.test_cycle import GOOD, World
+from rebuild.test_run import CATALOG, SOURCE, _repo, _run  # pyright: ignore[reportPrivateUsage]
+
+TABLES = ("source", "resource", "facet", "property", "mapping", "stat")
+FACETS = ("site", "statement", "site_member", "site_conflict", "site_alias")
+
+
+def _fetched(repo: FilePublisher, folder: Path) -> Path:
+    for path in repo.tree():
+        repo.fetch(path, folder)
+    return folder
+
+
+def _rows(folder: Path, facet: str, partition: str = "all") -> int:
+    return pq.read_metadata(folder / facet_path(facet, partition, 0)).num_rows
+
+
+def _share(table: Any, column: str) -> str:
+    return f"{1 - table[column].null_count / table.num_rows:.0%}"
+
+
+def _query(card: str, repo: FilePublisher, folder: Path) -> list[tuple[Any, ...]]:
+    """The card's own DuckDB query, run on the published files."""
+    sql = card.split("```sql\n")[1].split("```")[0]
+    return duckdb.sql(sql.replace(f"hf://datasets/{repo.repo_id}", str(folder))).fetchall()
+
+
+def test_the_cards_say_what_was_measured_from_the_facets(tmp_path: Path) -> None:
+    _run(tmp_path)
+    repo = _repo(tmp_path)
+    publish_facets(tmp_path / "store", CATALOG, repo)
+    out = _fetched(repo, tmp_path / "out")
+    source = (out / source_card_path(SOURCE)).read_text()
+    site = (out / facet_card_path("site")).read_text()
+    statements = pq.read_table(out / facet_path("statement", SOURCE, 0))
+    sites = pq.read_table(out / facet_path("site", "all", 0))
+
+    records = set(zip(statements["site_namespace"].to_pylist(), statements["site_key"].to_pylist(), strict=True))
+    named = {
+        (space, key)
+        for space, key, attribute in zip(
+            statements["site_namespace"].to_pylist(),
+            statements["site_key"].to_pylist(),
+            statements["attribute"].to_pylist(),
+            strict=True,
+        )
+        if attribute == "name"
+    }
+    assert "CC-BY-4.0" in source and f"| Records | {len(records):,} |" in source
+    assert f"| Statements | {statements.num_rows:,} |" in source
+    assert f"| name | {len(named):,} | {len(named) / len(records):.0%} |" in source
+    assert f"| Sites it is in | {sites.num_rows:,} |" in source
+
+    assert f"Rows: {sites.num_rows:,}." in site and "CC-BY-4.0" in site
+    for column in ("name", "status", "depth_m"):
+        line = next(line for line in site.splitlines() if line.startswith(f"| `{column}` |"))
+        assert line.endswith(f"| {_share(sites, column)} |"), line
+    assert len(_query(site, repo, out)) == min(10, sites.num_rows)
+    assert sum(n for _, n in _query(source, repo, out)) == statements.num_rows
+
+    readme = (out / "README.md").read_text()
+    configs = {c["config_name"] for c in yaml.safe_load(readme.split("---\n")[1])["configs"]}
+    assert configs == {*FACETS, *(f"catalog_{t}" for t in TABLES)}
+    assert f"| {sites.num_rows:,} | `id` |" in readme
+
+
+def test_the_catalogue_is_published_as_tables_and_authored_and_measured_share_no_column(tmp_path: Path) -> None:
+    _run(tmp_path)
+    repo = _repo(tmp_path)
+    publish_facets(tmp_path / "store", CATALOG, repo)
+    out = _fetched(repo, tmp_path / "out")
+    tables = {t: pq.read_table(out / facet_path(f"catalog_{t}", "all", 0)) for t in TABLES}
+    listed = {f["path"] for f in json.loads(repo.read("manifest.json"))["files"]}
+    for name, table in tables.items():
+        assert facet_path(f"catalog_{name}", "all", 0) in listed and set(COMMON_COLUMNS) <= set(table.schema.names)
+    own = {t: set(table.schema.names) - set(COMMON_COLUMNS) for t, table in tables.items()}
+    measured = {"total_count", "filled_count"}
+    assert measured <= own["stat"] and not any(own[t] & measured for t in TABLES if t != "stat")
+
+    [source] = tables["source"].to_pylist()
+    assert (source["id"], source["source"], source["licence"]) == (SOURCE, SOURCE, "CC-BY-4.0")
+    assert "note" not in source
+    assert {f["id"] for f in tables["facet"].to_pylist()} == set(FACETS)
+    mapped = {(m["column_name"], m["attribute"]) for m in tables["mapping"].to_pylist()}
+    assert ("occur_name", "name") in mapped and ("work_extent", "depth_m") in mapped
+
+
+def test_a_changed_count_reaches_the_cards_with_no_catalogue_edit(tmp_path: Path) -> None:
+    _run(tmp_path)
+    repo = _repo(tmp_path)
+    publish_facets(tmp_path / "store", CATALOG, repo)
+    before = repo.read(facet_card_path("statement")).decode()
+    fewer = FakeArcgis()
+    fewer.features = fewer.features[:-1]
+    shutil.rmtree(tmp_path / "store")
+    _run(tmp_path, fewer)
+    publish_facets(tmp_path / "store", CATALOG, repo, accept_gone=True)
+    after = repo.read(facet_card_path("statement")).decode()
+    rows = _rows(_fetched(repo, tmp_path / "out"), "statement", SOURCE)
+    assert after != before and f"Rows: {rows:,}." in after
+
+
+def test_a_card_says_a_licence_is_not_stated(tmp_path: Path) -> None:
+    catalog = tmp_path / "catalog"
+    shutil.copytree(CATALOG, catalog)
+    entries = yaml.safe_load((catalog / "sources" / "au.yaml").read_text())
+    del entries[SOURCE]["licence"]
+    (catalog / "sources" / "au.yaml").write_text(yaml.safe_dump(entries))
+    _run(tmp_path, catalog=catalog)
+    repo = _repo(tmp_path)
+    publish_facets(tmp_path / "store", catalog, repo)
+    assert "| Licence | not stated |" in repo.read(source_card_path(SOURCE)).decode()
+    out = _fetched(repo, tmp_path / "out")
+    [source] = pq.read_table(out / facet_path("catalog_source", "all", 0)).to_pylist()
+    assert source["licence"] == NOT_STATED_LICENCE
+
+
+HASH, ID = "[0-9a-f]{64}", "[a-z2-7]{26}"
+SOURCE_NAME, NAME, PART = "[a-z]{2}(_[a-z0-9]+){2,}", "[a-z][a-z0-9_]*", r"part-\d{5}\.parquet"
+LAYOUT = {  # NAMING.md section 2
+    "drksci/minetl-source": (
+        rf"raw/{SOURCE_NAME}/{ID}-\d{{5}}\.parquet",
+        rf"raw/{SOURCE_NAME}/[0-9a-f]{{2}}/{HASH}\.[a-z0-9]+",
+        rf"tables/{SOURCE_NAME}/{NAME}/{PART}",
+        rf"snapshots/{SOURCE_NAME}/{ID}\.json",
+        r"README\.md",
+    ),
+    "drksci/minetl-facets": (
+        rf"facets/{NAME}/(all|{SOURCE_NAME})/{PART}",
+        rf"cards/sources/{SOURCE_NAME}\.md",
+        rf"cards/facets/{NAME}\.md",
+        rf"schemas/{NAME}\.json",
+        r"manifest\.json",
+        r"README\.md",
+    ),
+}
+
+
+def test_both_datasets_hold_the_layout_and_the_manifest_fits_its_schema(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    assert world.run() == 0
+    for repo in (world.source_repo, world.facets_repo):
+        forms = LAYOUT[repo.repo_id]
+        paths = list(repo.tree())
+        assert not [p for p in paths if not any(re.fullmatch(form, p) for form in forms)]
+        assert all(any(re.fullmatch(form, p) for p in paths) for form in forms[1 if "source" in repo.repo_id else 0 :])
+    facets = world.facets_repo
+    record = json.loads(facets.read("manifest.json"))
+    jsonschema.validate(record, json.loads(facets.read(schema_path("manifest"))))
+    assert {f["path"] for f in record["files"]} == {p for p in facets.tree() if p.startswith("facets/")}
+    assert source_card_path(GOOD) in facets.tree()
+
+
+def test_a_run_leaves_no_unit_body_in_the_work_folder(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    assert world.run() == 0
+    left = {p.relative_to(world.work).as_posix() for p in world.work.rglob("*") if p.is_file()}
+    engine = re.compile(r"(base|derived|decode/[a-z0-9_]+/tables)/(state/mdb|files/staging)/.+")
+    assert not sorted(p for p in left if not engine.fullmatch(p) and p not in {"runs.jsonl", "fill.lock"})
