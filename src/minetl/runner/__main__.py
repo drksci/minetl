@@ -9,6 +9,7 @@
     verify <source>            read a published source back anonymously and check its bytes
     publish-facets             publish the statements and sites in the local store as one edition of the facets dataset
     verify-facets              read the current edition back anonymously and check every file it lists
+    probe <url>                one request to an address by hand; a host that keeps failing is left alone for a day
     reports [--limit N]        fetch report text files not yet read and extract their pages
 
 Every command prints counts, never rows.
@@ -25,6 +26,7 @@ from typing import Annotated, Any
 import typer
 import yaml
 
+from minetl.core.errors import MinetlError
 from minetl.core.http import FetchConfig
 from minetl.landing.check import check as check_source
 from minetl.landing.connector import adapter_of
@@ -34,6 +36,8 @@ from minetl.landing.transport import Backoff
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.fill import PARALLEL, TABLE_KINDS, fill, status
+from minetl.runner.probe import HostRestingError
+from minetl.runner.probe import probe as probe_url
 from minetl.runner.publish import BUFFER_BYTES, publish, verify
 from minetl.runner.publish_facets import FACETS_REPO, RefusedError, publish_facets, verify_facets
 from minetl.runner.reports import extract_reports
@@ -187,6 +191,22 @@ def fill_command(
         return
     failed, held = (sum(1 for r in rows if r.status == s) for s in ("failed", "held"))
     typer.echo(f"attempted={len(rows)} failed={failed} held={held}")
+
+
+@app.command()
+def probe(
+    url: str,
+    catalog: Catalog = Path("catalog"),
+    work: Annotated[Path, typer.Option()] = Path("out/work"),
+    show: Annotated[int, typer.Option(help="how many bytes of the answer to print")] = 400,
+) -> None:
+    try:
+        reply = probe_url(url, _client(catalog, Backoff()), work)
+    except (HostRestingError, MinetlError) as exc:
+        typer.echo(f"{type(exc).__name__}: {exc}", err=True)
+        raise typer.Exit(1) from None
+    typer.echo(f"{reply.status} {reply.headers.get('content-type', '-')} {len(reply.body)} bytes")
+    typer.echo(reply.body[:show].decode("utf-8", "replace"))
 
 
 @app.command(name="status")
