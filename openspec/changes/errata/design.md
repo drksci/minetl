@@ -23,10 +23,11 @@ Counts are from parsing the files. "Commits" leaves out merges.
 | **10. Parsing works round a fault** | 31 rules and 6 checks described; 8 settings for case; per-source options such as `encoding`, `min_page_size`, `gappy`, `staged` | `catalog/sources/au.yaml:509` (no geometry for objects 1210 to 9554), `:1363` (`encoding: cp1252`) | `src/minetl/connectors` 44, `core/rules.py` 1 | connectors yes |
 | **11. Words built into code** | 4 word lists for comparing names | `src/minetl/registry/sites.py:69`, `:73`, `:74`; `src/minetl/producers/resolve.py:56` | 3 for `sites.py` | `sites.py` yes; `producers/` no |
 
-One place in `src/minetl` names a source in code: `facets/dossier/assemble.py:338`, a label on a fact. No other was found. `catalog/enrich/` is a list of planned sources and holds no fix-ups; it starts no edition.
+One place in `src/minetl` names a source in code: `facets/dossier/assemble.py:338`, a label on a fact. No other was
+found. `catalog/enrich/` is a list of planned sources and holds no fix-ups; it starts no edition.
 
 What starts an edition is `DATA_PATHS` and `NOT_DATA` in `src/minetl/jobs/edition_schedule.py`: all of `catalog/` but
-`enrich/`, `minetl/prompts/`, `minetl/facets/dossier/` and three files. **There is no hosted CI** (no `.github/` folder).
+`enrich/`, `minetl/prompts/`, `minetl/facets/dossier/` and three files. **There is no hosted CI** (no `.github/` folder, no workflow on GitHub).
 The round the owner means is a pull request, the gate on the iMac (about 2 minutes) and the edition (about 90).
 
 **What this says.**
