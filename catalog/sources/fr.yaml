@@ -39,7 +39,7 @@ fr_brgm_mines:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "WFS with its own GeoJSON format name. Point layer; count not read (the service caps hits at 1000). The service states Fees: no conditions apply, AccessConstraints: None. It answers GeoJSON only as 'application/json; subtype=geojson; charset=utf-8', which the wfs connector asks for since 2026-12-24. A `check` of fr_brgm_mines that day read both its pages and failed: the features carry no id, and the wfs reader requires one."
+  note: "WFS with its own GeoJSON format name. Point layer; count not read (the service caps hits at 1000). The service states Fees: no conditions apply, AccessConstraints: None. It answers GeoJSON only as 'application/json; subtype=geojson; charset=utf-8', which the wfs connector asks for since 2026-12-24. The features carry no id, so feature_id is null; `check` passes since 2026-12-24. `hits` stops counting at 1000 while pages go on past it, so the paging ends at an empty page."
 
 fr_brgm_mineral_deposits:
   title: "France mineral deposits, gîtes (BRGM)"
@@ -59,7 +59,7 @@ fr_brgm_mineral_deposits:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "WFS with its own GeoJSON format name. Point layer; count not read (the service caps hits at 1000). The service states Fees: no conditions apply, AccessConstraints: None. It answers GeoJSON only as 'application/json; subtype=geojson; charset=utf-8', which the wfs connector asks for since 2026-12-24."
+  note: "WFS with its own GeoJSON format name. Point layer; count not read (the service caps hits at 1000). The service states Fees: no conditions apply, AccessConstraints: None. It answers GeoJSON only as 'application/json; subtype=geojson; charset=utf-8', which the wfs connector asks for since 2026-12-24. The features carry no id, so feature_id is null; `check` passes."
 
 fr_camino_mining_titles:
   title: "Camino mining titles and authorisations"
