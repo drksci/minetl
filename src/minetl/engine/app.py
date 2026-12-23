@@ -92,7 +92,9 @@ class Counts:
     reused: dict[str, int] = field(default_factory=lambda: {})  # producer id -> steps staged from published bytes
     rows: dict[str, int] = field(default_factory=lambda: {})  # output name -> rows written by calls of this run
     error: Exception | None = None  # the engine itself failed: nothing of the stage is published
-    failed: dict[tuple[str, str], Exception] = field(default_factory=lambda: {})  # (producer, partition) -> why
+    failed: dict[tuple[str, str, int], Exception] = field(
+        default_factory=lambda: {}
+    )  # (producer, partition, part) -> why
 
     @property
     def total_calls(self) -> int:
@@ -167,7 +169,7 @@ async def _step(step: Step, target: localfs.DirTarget) -> None:  # pyright: igno
         for name, data in files.items():
             target.declare_file(filename=Path(name), content=data, create_parent_dirs=True)
     except Exception as exc:  # one step's failure is its own: the other steps of the stage go on and are published
-        counts.failed[(step.producer.id, step.partition)] = exc
+        counts.failed[(step.producer.id, step.partition, step.part)] = exc
         raise
 
 
@@ -175,8 +177,8 @@ async def _step(step: Step, target: localfs.DirTarget) -> None:  # pyright: igno
 async def _main(steps: Sequence[Step]) -> None:
     target = await localfs.mount_dir_target(_FILES)
     for step in steps:
-        part = (step.part,) if step.part else ()
-        await coco.mount(coco.component_subpath(step.producer.id, step.partition, *part), _step, step, target)
+        # the part is always in the path: a path cannot be both a component and the parent of one
+        await coco.mount(coco.component_subpath(step.producer.id, step.partition, step.part), _step, step, target)
 
 
 class Engine:

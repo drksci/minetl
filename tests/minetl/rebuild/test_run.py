@@ -17,17 +17,28 @@ from fakes import FakeArcgis
 
 from minetl.connectors import registry
 from minetl.connectors.ports import ConnectorContext
-from minetl.contracts import BASE_COLUMNS, COMMON_COLUMNS, facet_path, table_path
+from minetl.contracts import (
+    BASE_COLUMNS,
+    COMMON_COLUMNS,
+    Origin,
+    facet_card_path,
+    facet_path,
+    input_hash,
+    source_card_path,
+    table_path,
+)
 from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.core.arrow import parquet_bytes
-from minetl.engine.app import META_CONTENT
+from minetl.engine.app import META_CONTENT, Step
 from minetl.engine.stamp import stamp, unstamp
 from minetl.harness.baseline import differences
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land
 from minetl.landing.raw import StoreRaw
 from minetl.producers.site import SITE
+from minetl.producers.spec import Output, ProducerSpec
 from minetl.producers.statement import STATEMENT, mapping_tables, with_record_ids
+from minetl.runner import derived
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.publish_facets import FACETS_REPO, RefusedError, publish_facets, verify_facets
 from minetl.runner.run import META_SOURCES, run
@@ -279,3 +290,200 @@ def test_many_site_ids_gone_with_no_alias_stop_the_publish(tmp_path: Path) -> No
     assert repo.head() == first.commit
     taken = publish_facets(root, CATALOG, repo, accept_gone=True)
     assert taken.commit == repo.head() != first.commit and taken.gone > 0
+
+
+# -- producers that join by declaration
+
+
+def _declared(
+    name: str,
+    after: tuple[str, ...] = (),
+    *,
+    reads: str = "statement",
+    partitions: tuple[str, ...] = ("all",),
+    parts: int = 1,
+    broken: str = "",
+) -> derived.Registered:
+    """A producer as one is written: how many rows the facet it reads holds. `broken` says where it fails: `steps`,
+    `compute` (every step), or one step as `<partition>/<part>`."""
+    spec = ProducerSpec(id=name, version=1, outputs=(Output(name, id=("note_id",), origin=Origin.DERIVED),))
+
+    async def steps(reader: derived.Reader) -> list[Step]:
+        if broken == "steps":
+            raise KeyError(name)
+        paths = [p for found in (await reader.facet(reads)).values() for p in found]
+        read = {p: await reader.content(p) for p in paths}
+
+        def step(partition: str, part: int) -> Step:
+            licence = reader.catalogue.source(SOURCE if partition == "all" else partition).licence
+
+            async def load() -> list[pa.Table]:
+                return [await reader.table(p) for p in paths]
+
+            def compute(tables: list[pa.Table]) -> dict[str, pa.Table]:
+                if broken in ("compute", f"{partition}/{part}"):
+                    raise ValueError(name)
+                rows = sum(t.num_rows for t in tables)
+                return {name: pa.table({"note_id": [f"{name}-{partition}-{part}"], "note_rows": [rows]})}
+
+            return Step(
+                producer=spec,
+                partition=partition,
+                input_hash=input_hash(read, {"licence": licence, "part": part}),
+                load=load,
+                compute=compute,
+                source=None if partition == "all" else partition,
+                licence=licence,
+                part=part,
+            )
+
+        return [step(partition, n) for partition in partitions for n in range(parts)] if paths else []
+
+    return derived.Registered(spec, after, steps)
+
+
+def _declare(monkeypatch: pytest.MonkeyPatch, *entries: derived.Registered) -> None:
+    monkeypatch.setattr(derived, "REGISTRY", entries)
+
+
+def _describe(catalog: Path, *names: str) -> Path:
+    """The facets' authored text, which nothing is published without."""
+    path = catalog / "minetl" / "rebuild" / "facets.yaml"
+    data = yaml.safe_load(path.read_text())
+    data["facets"] |= {n: {"title": n.title(), "summary": f"What {n} counts"} for n in names}
+    data["properties"]["note_rows"] = {"summary": "Rows read"}
+    path.write_text(yaml.safe_dump(data, sort_keys=False))
+    return catalog
+
+
+def _described(tmp: Path, *names: str) -> Path:
+    shutil.copytree(CATALOG, tmp / "catalog")
+    return _describe(tmp / "catalog", *names)
+
+
+def _built(tmp: Path) -> set[str]:
+    return {p.name for p in (tmp / "store" / "facets").iterdir()}
+
+
+SITE_FACETS = {"statement", "site", "site_member", "site_conflict", "site_alias"}
+
+
+def test_a_declared_producer_is_built_published_and_carded_and_not_called_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    catalog = _described(tmp_path, "tally", "recount")
+    _declare(monkeypatch, _declared("tally", ("statement",)), _declared("recount", ("tally",), reads="tally"))
+    _, first = _run(tmp_path, catalog=catalog)
+    assert first.error is None, first.error
+    assert [(s.name, s.counts.total_calls) for s in first.stages][2:] == [("derived", 1), ("tally", 1), ("recount", 1)]
+    statements = _facet(tmp_path, "statement", SOURCE).num_rows
+    assert _facet(tmp_path, "tally")["note_rows"].to_pylist() == [statements]
+    assert _facet(tmp_path, "recount")["note_rows"].to_pylist() == [1]
+
+    repo = _repo(tmp_path)
+    publish_facets(tmp_path / "store", catalog, repo)
+    files = _files(repo)
+    listed = {f["path"]: f for f in json.loads(files["manifest.json"])["files"]}
+    for name in ("tally", "recount"):
+        assert listed[facet_path(name, "all", 0)]["licence"] == "CC-BY-4.0"
+        assert f"What {name} counts" in files[facet_card_path(name)].decode()
+        assert f"({facet_card_path(name)})" in files["README.md"].decode()
+
+    _, second = _run(tmp_path, catalog=catalog)
+    assert second.calls == 0 and second.written == 0
+    assert publish_facets(tmp_path / "store", catalog, repo).commit is None
+
+
+def test_a_failing_producer_stops_only_those_that_read_it(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    names = ("broken", "reader", "further", "apart", "unplanned")
+    catalog = _described(tmp_path, *names)
+    _declare(
+        monkeypatch,
+        _declared("broken", broken="compute"),
+        _declared("reader", ("broken",)),
+        _declared("further", ("reader",)),
+        _declared("unplanned", broken="steps"),
+        _declared("apart"),
+    )
+    _, report = _run(tmp_path, catalog=catalog)
+    assert set(report.failed) == {"broken all", "unplanned all"}
+    assert report.error is not None and report.error.startswith("broken all: ValueError")
+    assert _built(tmp_path) == SITE_FACETS | {"apart"}
+    repo = _repo(tmp_path)
+    publish_facets(tmp_path / "store", catalog, repo)
+    assert facet_path("apart", "all", 0) in repo.tree() and facet_card_path("broken") not in repo.tree()
+
+
+def test_a_declared_producer_that_fails_is_in_status(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from rebuild.test_cycle import GOOD, World
+
+    world = World(tmp_path)
+    shutil.copytree(CATALOG / "minetl", world.catalog / "minetl")
+    _describe(world.catalog, "apart")
+    _declare(monkeypatch, _declared("broken", broken="compute"), _declared("apart"))
+    assert world.run() == 1, world.lines
+    site = world.states(GOOD)["site"]
+    assert site.needs_person and "broken all: ValueError" in site.line
+    assert f"drksci/minetl-facets/{facet_path('apart', 'all', 0)}" in world.published
+
+
+REPORTS = "au_qld_gsq_reports"  # in the catalogue; its rows are no site's records
+
+
+def test_a_facet_of_a_source_that_states_nothing_is_published_with_every_part(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    catalog = _described(tmp_path, "pages")
+    _declare(monkeypatch, _declared("pages", partitions=(REPORTS,), parts=2))
+    _, report = _run(tmp_path, catalog=catalog)
+    assert report.error is None, report.error
+    repo = _repo(tmp_path)
+    publish_facets(tmp_path / "store", catalog, repo)
+    files = _files(repo)
+    listed = {f["path"] for f in json.loads(files["manifest.json"])["files"]}
+    assert {facet_path("pages", REPORTS, 0), facet_path("pages", REPORTS, 1)} <= listed
+    card = files[source_card_path(REPORTS)].decode()
+    assert "| Licence |" in card and "Statements" not in card and "```sql" not in card
+    sources = pq.read_table(repo.fetch(facet_path("catalog_source", "all", 0), tmp_path / "out"))
+    assert set(sources["id"].to_pylist()) == {SOURCE, REPORTS}
+    facets = pq.read_table(repo.fetch(facet_path("catalog_facet", "all", 0), tmp_path / "out")).to_pylist()
+    by = {f["id"]: f["partitioned_by"] for f in facets}
+    assert (by["pages"], by["statement"], by["site"]) == ("source", "source", "all")
+    facet_card = files[facet_card_path("pages")].decode()
+    assert f"| [`{REPORTS}`](../sources/{REPORTS}.md) |" in facet_card and "| 2 |" in facet_card
+
+    entries = yaml.safe_load((catalog / "sources" / "au.yaml").read_text())
+    entries[REPORTS]["redistribute"] = False
+    (catalog / "sources" / "au.yaml").write_text(yaml.safe_dump(entries))
+    with pytest.raises(RefusedError, match=REPORTS):
+        publish_facets(tmp_path / "store", catalog, repo)
+
+
+def test_one_step_failing_leaves_the_rest_for_the_readers(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    catalog = _described(tmp_path, "pages", "reader")
+    reads_pages = _declared("reader", ("pages",), reads="pages")
+    good = _declared("pages", partitions=(SOURCE, REPORTS), parts=2)
+    _declare(monkeypatch, good, reads_pages)
+    _, first = _run(tmp_path, catalog=catalog)
+    assert first.error is None, first.error
+    parts = [(p, n) for p in (SOURCE, REPORTS) for n in (0, 1)]
+
+    def held() -> dict[tuple[str, int], bytes]:
+        return {(p, n): (tmp_path / "store" / facet_path("pages", p, n)).read_bytes() for p, n in parts}
+
+    before = held()
+    _declare(monkeypatch, _declared("pages", partitions=(SOURCE, REPORTS), parts=2, broken=f"{REPORTS}/1"), reads_pages)
+    changed = FakeArcgis()
+    changed.features = changed.features[:-1]
+    _, report = _run(tmp_path, changed, catalog=catalog)
+    assert set(report.failed) == {f"pages {REPORTS} part 1"}
+    after = held()
+    assert [k for k in parts if after[k] == before[k]] == [(REPORTS, 1)], "it keeps its last good file, alone"
+    calls = {s.name: s.counts.total_calls for s in report.stages}
+    assert calls["reader"] == 1 and _facet(tmp_path, "reader")["note_rows"].to_pylist() == [4]
+
+
+def test_a_producer_declared_before_what_it_reads_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _declare(monkeypatch, _declared("reader", ("later",)), _declared("later"))
+    with pytest.raises(ValueError, match="before what it reads: later"):
+        _run(tmp_path)

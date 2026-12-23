@@ -7,6 +7,7 @@ import os
 import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +22,7 @@ def child(tmp: Path) -> int:
     def killed(repo: FilePublisher, *_: Any) -> None:  # in place of the replacing of HEAD, which makes a commit
         if repo.repo_id == FACETS_REPO:
             os.kill(os.getpid(), signal.SIGKILL)
+            time.sleep(60)  # delivery is not immediate with several threads: nothing runs on
         real(repo, *_)
 
     real = FilePublisher._replace  # pyright: ignore[reportPrivateUsage]

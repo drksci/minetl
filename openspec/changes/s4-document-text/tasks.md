@@ -5,10 +5,10 @@ One pull request each, with its tests, this change's ticks and the documents und
 
 ## 1. Producers join `run` by declaration (worker 2.0)
 
-- [ ] 1.1 `runner/derived/__init__.py`: `Reader`, `Registered` and the list, as in the design. `run` builds each entry's steps after `site`, in order, one stage an entry. Verify: a producer registered by a test is built and compacted; a second run calls nothing.
-- [ ] 1.2 A producer that fails stops only the entries that name it in `after`. Verify: a test with three entries, the first failing, the third independent and published.
-- [ ] 1.3 `publish_facets` and the facet card take their facets from the list. Verify: the test producer's facet is in the facets commit and has a card, with no edit to either module for it.
-- [ ] 1.4 `site` stays as it is unless moving it into the list removes code; say which in the pull request. Verify: `test_run.py` and `test_recovery.py` pass and take no longer than before.
+- [x] 1.1 `runner/derived/__init__.py`: `Reader`, `Registered` and the list, as in the design. `run` builds each entry's steps after `site`, in order, one stage an entry. Verify: a producer registered by a test is built and compacted; a second run calls nothing.
+- [x] 1.2 A producer that fails stops only the entries that name it in `after`. Verify: a test with three entries, the first failing, the third independent and published.
+- [x] 1.3 `publish_facets` and the facet card take their facets from the list. Verify: the test producer's facet is in the facets commit and has a card, with no edit to either module for it.
+- [x] 1.4 `site` stays as it is unless moving it into the list removes code; say which in the pull request. Verify: `test_run.py` and `test_recovery.py` pass and take no longer than before.
 
 ## 2. `document` (worker 2.1)
 

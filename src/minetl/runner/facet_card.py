@@ -168,6 +168,11 @@ def render_source_card(repo_id: str, tables: Mapping[str, pa.Table], source_id: 
         ("Attribution", _cell(s["attribution"])),
         ("Covers", _cell(", ".join(p for p in (s["region"], s["country"]) if p))),
         ("Refreshed", _cell(s["cadence"])),
+    ]
+    head = [f"# {_cell(s['title'])}", "", f"`{source_id}`", "", *_said(s), WARNING]
+    if not found.total("statement", source=source_id):  # a source of documents or files: it states no records
+        return "\n".join([*head, *_table(("", ""), facts)]) + "\n"
+    facts += [
         ("Records", f"{found.total('record', source=source_id):,}"),
         ("Statements", f"{found.total('statement', source=source_id):,}"),
         ("Sites it is in", f"{found.total('site', source=source_id):,}"),
@@ -182,12 +187,7 @@ def render_source_card(repo_id: str, tables: Mapping[str, pa.Table], source_id: 
         for r in stated
     ]
     lines = [
-        f"# {_cell(s['title'])}",
-        "",
-        f"`{source_id}`",
-        "",
-        *_said(s),
-        WARNING,
+        *head,
         *_table(("", ""), facts),
         "",
         "## Columns mapped",
