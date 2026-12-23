@@ -52,4 +52,9 @@ class Registered:
     steps: Callable[[Reader], Awaitable[Sequence[Step]]]  # its steps for what is published now
 
 
-REGISTRY: tuple[Registered, ...] = ()  # in build order
+from minetl.runner.derived import text  # noqa: E402  (it reads the classes above)
+
+REGISTRY: tuple[Registered, ...] = (  # in build order
+    Registered(text.READ_TEXT, (), text.document_steps),
+    Registered(text.CHUNK_TEXT, (text.READ_TEXT.id,), text.chunk_steps),
+)
