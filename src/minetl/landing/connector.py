@@ -34,6 +34,7 @@ from minetl.connectors.kind import Kind
 from minetl.connectors.pagecache import DirPageCache
 from minetl.connectors.ports import GEOJSON, JSON, ConnectorContext, ConnectorSpec, Limits, Page, PageCache, Probe
 from minetl.contracts import Storage, jcs, resource_name, sha256_hex, unit_id
+from minetl.core.errors import UpstreamError
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
 from minetl.landing.ports import FetchUnit, FileBody, UnitRecord, Watermark
@@ -170,8 +171,13 @@ class ConnectorAdapter:
             for unit in kind.units(get):
                 size, version = unit.size_bytes, unit.version
                 if size is None or version is None:
-                    head = get(replace(unit.ask, byte_range=(0, 0), hold=False)).headers
-                    total = head.get("content-range", "").rpartition("/")[2]
+                    try:
+                        head = get(replace(unit.ask, byte_range=(0, 0), hold=False)).headers
+                        total = head.get("content-range", "").rpartition("/")[2]
+                    except UpstreamError as error:
+                        if error.status != 200:  # 200: the server ignores ranges, and its headers say the same
+                            raise
+                        head, total = error.headers, error.headers.get("content-length", "")
                     size = int(total) if size is None and total.isdigit() else size
                     version = version or head.get("etag") or head.get("last-modified")
                 rows.append(

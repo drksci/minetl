@@ -227,8 +227,10 @@ class Client:
         With a `session` it is the browser rung: it is asked for the URL with its query, and once it has answered for a
         host, later GETs to that host go straight to it (byte ranges and posts stay plain).
         Never solves a CAPTCHA, logs in or takes credentials. With `byte_range` only the plain rung is climbed and
-        the answer must be that part of the file (206). With `to` the body is written there as it arrives, the reply's
-        own body is empty, and the file is there only when the whole body is; a retry starts it again."""
+        the answer must be that part of the file (206); no more than the range's length is read of any answer, and the
+        `UpstreamError` of another one carries its status and headers. With `to` the body is written there
+        as it arrives, the reply's own body is empty, and the file is there only when the whole body is; a retry
+        starts it again."""
         log: list[str] = []
         parts = urllib.parse.urlsplit(url)
         rule = self.config.hosts.get(parts.netloc)
@@ -244,9 +246,12 @@ class Client:
             )
         if byte_range is not None:
             part = {"Range": f"bytes={byte_range[0]}-{byte_range[1]}"}
-            reply = self._attempt("GET", url, None, params, validators, retries, max_bytes, part)
+            length = byte_range[1] - byte_range[0] + 1
+            reply = self._attempt("GET", url, None, params, validators, retries, max_bytes, part, length=length)
             if reply.status != 206:
-                raise UpstreamError(f"{parts.netloc} did not serve the byte range asked", status=reply.status)
+                raise UpstreamError(
+                    f"{parts.netloc} did not serve the byte range asked", status=reply.status, headers=reply.headers
+                )
             return self._tag(reply, "plain", url, log)
         is_browsed = self._session is not None and self._session.answers(parts.netloc)
         if is_browsed:
@@ -352,6 +357,8 @@ class Client:
         max_bytes: int | None,
         extra: Mapping[str, str] | None = None,
         to: Path | None = None,
+        *,
+        length: int | None = None,
     ) -> HttpResponse:
         """One request with retries. Every call is a span with `http.*` attributes and records `http.request` and
         `http.bytes` usage against the current scope, a refused call too."""
@@ -363,7 +370,9 @@ class Client:
                 f"HTTP {method}",
                 **{"http.request.method": method, "server.address": host, "url.full": url.split("?")[0]},
             ) as s:
-                response, size = self._get(url, params, validators, retries, max_bytes, method, data, extra, to)
+                response, size = self._get(
+                    url, params, validators, retries, max_bytes, method, data, extra, to, length=length
+                )
                 s.set_attribute("http.response.status_code", response.status)
                 s.set_attribute("http.response.body.size", size)
         finally:
@@ -386,8 +395,11 @@ class Client:
         data: tuple[bytes, dict[str, str]] | None = None,
         extra: Mapping[str, str] | None = None,
         to: Path | None = None,
+        *,
+        length: int | None = None,
     ) -> tuple[HttpResponse, int]:
-        """The reply and the bytes received (those of `to` when the body went there)."""
+        """The reply and the bytes received (those of `to` when the body went there). `length` is all that is read of
+        the body, whatever is sent."""
         url = with_query(url, params)
         host = urllib.parse.urlsplit(url).netloc
         headers = {"User-Agent": USER_AGENT, "Accept-Encoding": "identity"}
@@ -414,7 +426,10 @@ class Client:
                         urllib.request.Request(url, data=data[0] if data else None, headers=headers, method=method),
                         host,
                     ) as reply:
-                        if to is None:
+                        if length is not None:
+                            body = _first(reply, length if max_bytes is None else min(length, max_bytes + 1))
+                            size = len(body)
+                        elif to is None:
                             body = reply.read() if max_bytes is None else reply.read(max_bytes + 1)
                             size = len(body)
                         else:
@@ -467,6 +482,15 @@ class _LocalWriteError(Exception):
     def __init__(self, cause: OSError) -> None:
         super().__init__(str(cause))
         self.cause = cause
+
+
+def _first(reply: _Reply, length: int) -> bytes:
+    """The first `length` bytes of the body, and the connection dropped before them is an error, as `read()` has it."""
+    said = reply.headers.get("Content-Length")
+    body = reply.read(length)
+    if said is not None and len(body) < min(length, int(said)):  # `read(n)` ends quietly
+        raise http.client.IncompleteRead(body, min(length, int(said)) - len(body))
+    return body
 
 
 def _receive(reply: _Reply, to: Path, max_bytes: int | None) -> int:
