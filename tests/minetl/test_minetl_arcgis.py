@@ -181,3 +181,29 @@ def test_layer_metadata_without_one_object_id_field_is_a_changed_shape() -> None
         LayerInfo.parse(json.dumps({"fields": [{"name": "a", "type": "esriFieldTypeString"}]}).encode(), None)
     with pytest.raises(ChangedShapeError):
         LayerInfo.parse(b'{"nofields": 1}', None)
+
+
+def test_a_layer_that_cannot_page_is_read_whole_by_object_id_without_paging_parameters() -> None:
+    fake = FakeArcgis()
+    fake.layer["advancedQueryCapabilities"] = {"supportsPagination": False}
+    fake.layer["maxRecordCount"] = 4
+    rows = {f["attributes"]["objectid"]: f for f in fake.features}
+    asked: list[list[int]] = []
+    original = fake.get
+
+    def unpaged(url: str, params: Any = None, **kw: Any) -> Any:
+        if params and params.get("returnIdsOnly"):
+            return fake._reply({"objectIds": list(rows)[::-1]})  # pyright: ignore[reportPrivateUsage]
+        if params and "objectIds" in params:
+            assert not {"resultOffset", "resultRecordCount"} & set(params)
+            asked.append([int(i) for i in params["objectIds"].split(",")])
+            return fake._reply({"features": [rows[i] for i in asked[-1]][: served[0]]})  # pyright: ignore[reportPrivateUsage]
+        return original(url, params, **kw)
+
+    fake.get = unpaged  # type: ignore[method-assign]
+    served = [4]
+    assert len(list(connector(fake).pages())) == 2
+    assert [len(c) for c in asked] == [4, 2] and [i for c in asked for i in c] == sorted(rows)
+    served = [3]  # the server cuts an answer short
+    with pytest.raises(ChangedShapeError):
+        list(connector(fake).pages())

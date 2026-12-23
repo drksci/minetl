@@ -6,7 +6,7 @@ pe_ingemmet_geocatmin:
   publisher: "INGEMMET"
   country: PE
   url: https://geocatmin.ingemmet.gob.pe/
-  kind: arcgis
+  kind: html
   licence: "unknown"
   redistribute: unclear
   cadence: unknown
@@ -14,7 +14,7 @@ pe_ingemmet_geocatmin:
   role: primary
   status: planned
   verified: false
-  note: "Metallogenic deposits, geology, concessions; not verified: plain request failed (curl exit 60: no response, DNS or TLS)"
+  note: "Metallogenic deposits, geology, concessions; not verified: plain request failed (curl exit 60: no response, DNS or TLS). 2026-12-23: certificate chain does not verify (system store and certifi); gob.pe/ingemmet still links this host."
 pe_ingemmet_datos:
   title: "INGEMMET open data"
   publisher: "INGEMMET"
