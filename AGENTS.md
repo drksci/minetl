@@ -24,6 +24,7 @@ Read these when the task needs them, not before.
 | The standing brief and the owner's decisions | `openspec/config.yaml` |
 | Which layer the owner has approved, and the state of each | `docs/minetl/rebuild/OPERATING.md` |
 | The design behind the specs | `docs/minetl/rebuild/PLAN.md`, `NAMING.md`, `adr/` |
+| What the rebuild must match before cutover | `docs/minetl/rebuild/PARITY.md` |
 | How a framework does something | its skill, loaded before designing with it: `cocoindex` (`.claude/skills/cocoindex`), `hf-cli`, `wrangler`; then its current documentation |
 
 OpenSpec is the one place for requirements and tasks. A requirement is written as a spec in a change, approved by the
