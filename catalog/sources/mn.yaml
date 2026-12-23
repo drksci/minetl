@@ -16,4 +16,5 @@ mn_mrpam_cadastre:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "cmcs.mrpam.gov.mn answered HTTP 503 (2026-12-23)."
+  not_filled: "down"
+  note: "cmcs.mrpam.gov.mn answered HTTP 503 (2026-12-23). 2026-12-24: cmcs.mrpam.gov.mn answered HTTP 503 on two tries; mrpam.gov.mn links no data file or service, and its open data link (opendata.gov.mn/data/5323533) is 404."
