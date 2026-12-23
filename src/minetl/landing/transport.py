@@ -3,7 +3,8 @@
 Retry with backoff, the pause per host, conditional requests and the access ladder (D83) are the existing client's
 (`services/http.Client`); `connectors.ports.Backoff` is how a source sets them, and a source overrides only what it
 needs. Two thin wrappers go round the client: `Recording` counts the requests and caps the bodies of a source, and
-`Replay` answers from stored bodies and refuses anything else.
+`Replay` answers from stored bodies and refuses anything else. A pin (`pins.py`) is what a `Recording` kept,
+answered again by a `Replay`.
 
 Places left for later policies, each a change to this file and to no connector: a circuit breaker per host and the
 automatic tuning of `Limits` (S7, from the run rows), one in-flight call per identical request, and resuming a large
@@ -13,6 +14,7 @@ Hugging Face are left to `huggingface_hub`, which already chunks, de-duplicates 
 
 from __future__ import annotations
 
+import urllib.parse
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -49,8 +51,10 @@ def note_step(steps: set[str], reply: HttpResponse) -> None:
 class Recording:
     """An `HttpClient` that passes every call on, counts what came back and caps a body at the source's scratch."""
 
-    def __init__(self, inner: HttpClient, max_scratch_bytes: int | None = None) -> None:
+    def __init__(self, inner: HttpClient, max_scratch_bytes: int | None = None, *, keep: bool = False) -> None:
+        """`keep` keeps every answer by its request, for a pin."""
         self._inner = inner
+        self.answers: dict[str, HttpResponse] | None = {} if keep else None
         self._cap = max_scratch_bytes
         self.max_file_bytes: int | None = None  # the source's scratch cap, for a body written to a file
         self.byte_count = 0
@@ -86,6 +90,9 @@ class Recording:
                 raise ScratchFullError(f"a body is over the {cap} bytes of scratch") from None
             raise
         self.request_count += 1
+        key = request_key(url, params, byte_range)
+        if self.answers is not None and (reply.status != 304 or key not in self.answers):  # a 304 has no body
+            self.answers[key] = reply._replace(body=to.read_bytes()) if to and reply.status == 200 else reply
         note_step(self.steps, reply)
         self.byte_count += to.stat().st_size if to is not None and reply.status == 200 else len(reply.body)
         return reply
@@ -98,10 +105,13 @@ class Recording:
 
 
 class Replay:
-    """An `HttpClient` that answers only from stored bodies. Anything else is a request a parse must not make."""
+    """An `HttpClient` that answers only from stored bodies. Anything else is a request that must not be made. With a
+    pin's `answers`, the status and headers each request got, a download is written to its file."""
 
-    def __init__(self, bodies: Mapping[str, bytes]) -> None:
-        self._bodies = bodies
+    def __init__(
+        self, bodies: Mapping[str, bytes], answers: Mapping[str, tuple[int, Mapping[str, str]]] | None = None
+    ) -> None:
+        self._bodies, self._answers = bodies, answers
 
     def get(
         self,
@@ -115,12 +125,19 @@ class Replay:
         byte_range: tuple[int, int] | None = None,
         to: Path | None = None,
     ) -> HttpResponse:
-        if to is not None:
+        if to is not None and self._answers is None:
             raise RuntimeError("parse tried to download a file")
-        body = self._bodies.get(request_key(url, params, byte_range))
+        key = request_key(url, params, byte_range)
+        body = self._bodies.get(key)
         if body is None:
-            raise RuntimeError("parse asked for a request that was not stored when the source was fetched")
-        return HttpResponse(206 if byte_range else 200, {}, body)
+            host = urllib.parse.urlsplit(url).netloc
+            raise RuntimeError(f"a request to {host} that was not stored when the source was fetched")
+        said: tuple[int, Mapping[str, str]] = (206 if byte_range else 200, {})
+        status, headers = said if self._answers is None else self._answers[key]
+        if to is None:
+            return HttpResponse(status, headers, body)
+        to.write_bytes(body)
+        return HttpResponse(status, headers, b"")
 
     def post(self, url: str, body: bytes, headers: Mapping[str, str]) -> HttpResponse:
         raise RuntimeError("parse tried to send a request")
