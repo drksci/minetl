@@ -201,5 +201,11 @@ Asked for by the owner, 2026-12-24. The lead asks each worker, and checks the di
 - **One pattern.** Every connector kind, producer and command has the same shape as its siblings, with only its own
   particulars inside. A branch on a kind's name outside that kind's module is a defect.
 - **Nothing a library in the project already does.**
+- **No sprawl.** A change adds the fewest files, modules, options and commands that do the job, and deletes what it
+  replaces in the same change. A new module, option or command says in the pull request why an existing one would not do.
+- **No debt in the end state.** Nothing is left "for later" in the code: no second copy, shim, flag, unused setting or
+  commented-out path. The one exception is what the frozen pipeline forces until the cutover. Each such item is a row of
+  "Held, and waiting" above, with the test that holds it and what is deleted at the cutover; anything not in that
+  table is a defect.
 
 What is found is fixed before the merge or named as a task. The lead's report gives the evidence.
