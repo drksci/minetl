@@ -101,5 +101,5 @@ ph_geoportal_mining_layers:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  not_filled: no dataset
-  note: "national portal front page; MGB's mining layers are ph_mgb_*."
+  not_filled: "no dataset"
+  note: "national portal front page; MGB's mining layers are ph_mgb_*. 2026-12-24: looked at www.geoportal.gov.ph: a map viewer with no data link."
