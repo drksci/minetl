@@ -38,6 +38,12 @@ facets:
     title: Text chunks
     summary: "One row is a passage of a document's text, at most 400 tokens of the bert-base-uncased tokenizer"
     caveats: "word_page is the page as numbered in the publisher's Word file, not the scan's page"
+  site_profile:
+    title: Site profiles
+    summary: One row is what a site's statements, taken together, say about it; a site they say nothing about has no row
+    caveats: >-
+      A yes or no column is true or empty, never false: a source that does not mention a thing has not said there was
+      none. An empty value means nothing was stated.
   run:
     title: Fetch history
     summary: One row is one attempt on a source, saying when it was made, how it ended and what it counted
@@ -165,3 +171,19 @@ properties:
   cost_usd: {summary: Money spent on the attempt, unit: USD}
   snapshot_id: {summary: The snapshot of the source the attempt left}
   edition: {summary: The publisher's edition, where it names one}
+  # site profiles
+  alt_names: {summary: "Names the sources give the site other than the one it is shown by"}
+  has_production: {summary: True when a source records an amount produced}
+  has_resource: {summary: True when the MINOCC database holds a resource estimate for the site}
+  working_type_codes: {summary: Kinds of working the sources state were present}
+  working_realm_codes: {summary: Where the workings are, as the vocabulary groups the kinds of working}
+  first_worked_year: {summary: Earliest year of a mining period the database records}
+  last_worked_year: {summary: Latest year of a mining period the database records}
+  deposit_type_codes: {summary: Deposit model terms}
+  deposit_style: {summary: Styles of deposit}
+  deposit_form: {summary: Forms of deposit}
+  ore_minerals: {summary: Ore minerals}
+  host_lithology: {summary: Kinds of host rock}
+  host_unit: {summary: Stratigraphic units of the host rock}
+  host_age: {summary: Ages of the host rock}
+  mineralisation_age: {summary: Ages of the mineralisation}
