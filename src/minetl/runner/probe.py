@@ -1,22 +1,33 @@
 """`probe <url>`: one look at an address by hand, through the shared client, so a person's or an agent's curiosity is
 as polite as a fill. One request, never retried. A host that has failed `STOP_AFTER` times in a day with no answer in
-between is not asked again that day; the count is kept in the work folder, so it holds from one command to the next."""
+between is not asked again that day; the count is kept in the work folder, so it holds from one command to the next.
+
+`probe --compare <source|url>...` tells a blocked source from one that is down or that only our client cannot read
+(AGENTS.md, D175): each host is asked once by the shared client and once by an ordinary headless Chrome, after a control
+address that must answer both. Every answer is a line of the same file, with the verdict."""
 
 from __future__ import annotations
 
 import json
+import re
+import subprocess
 import urllib.parse
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from minetl.connectors.ports import HttpClient
+from minetl.core.errors import MinetlError, RefusedError, TransientError
 from minetl.core.http import HttpResponse
 
 STOP_AFTER = 3
 WINDOW = timedelta(days=1)
 MAX_BYTES = 16 * 1024 * 1024
 FILE = "probes.jsonl"
+CONTROL = "https://huggingface.co/robots.txt"  # steady, open to all, and no publisher's server
+TIMEOUT_S = 20.0
 
 
 class HostRestingError(RuntimeError):
@@ -48,3 +59,124 @@ def probe(
         work.mkdir(parents=True, exist_ok=True)
         with log.open("a") as f:
             f.write(json.dumps({"host": host, "at": at.isoformat(), "ok": ok}) + "\n")
+
+
+@dataclass(frozen=True)
+class Look:
+    """What one arm got: `kind` is ok, refused, down (a server error), silent, or other (a 404, a certificate)."""
+
+    kind: str
+    status: int | None = None
+    content_type: str = ""
+    server: str = ""
+    detail: str = ""
+
+
+@dataclass(frozen=True)
+class Comparison:
+    url: str
+    verdict: str
+    client: Look
+    browser: Look
+
+
+Browser = Callable[[Sequence[str]], Mapping[str, Look]]
+_SILENT = re.compile(r"Timeout|ERR_(TIMED_OUT|CONNECTION_|EMPTY_RESPONSE|NAME_NOT_RESOLVED|ADDRESS_UNREACHABLE)")
+# Two arms that fail differently prove no more than the weaker of the two: the first of these that either arm gave.
+_VERDICTS = {"silent": "no answer", "down": "down", "other": "other answer", "refused": "refused"}
+
+
+def kind_of(status: int | None, headers: Mapping[str, str], error: str) -> str:
+    if status is None:
+        return "silent" if _SILENT.search(error) else "other"
+    if status in (401, 403, 451) or "x-amzn-waf-action" in headers or headers.get("cf-mitigated") == "challenge":
+        return "refused"
+    if status in (408, 425, 429) or status >= 500:
+        return "down"
+    return "ok" if status < 400 else "other"
+
+
+def verdict(client: Look, browser: Look) -> str:
+    if client.kind == "ok":
+        return "works"
+    if browser.kind == "ok":
+        return "our client"
+    return next(name for kind, name in _VERDICTS.items() if kind in (client.kind, browser.kind))
+
+
+def client_look(url: str, http: HttpClient) -> Look:
+    try:
+        reply = http.get(url, retries=0, max_bytes=MAX_BYTES)
+    except MinetlError as exc:
+        text = str(exc)
+        found = re.search(r"\bHTTP (\d{3})\b", text)
+        status = int(found[1]) if found else getattr(exc, "status", None)
+        if status == 413 and not found:  # it answered, with more than a look needs
+            return Look("ok", detail=text)
+        if isinstance(exc, RefusedError):
+            return Look("refused", status, detail=text)
+        return Look(kind_of(status, {}, "Timeout" if isinstance(exc, TransientError) else text), status, detail=text)
+    return Look("ok", reply.status, reply.headers.get("content-type", ""), reply.headers.get("server", ""))
+
+
+def chrome(script: Path, *, timeout_s: float = TIMEOUT_S) -> Browser:
+    """`scripts/browser_look.mjs` for a list of addresses. Needs `node`, and `playwright-core` on NODE_PATH."""
+
+    def look(urls: Sequence[str]) -> Mapping[str, Look]:
+        command = ["node", str(script), str(int(timeout_s * 1000)), *urls]
+        try:
+            done = subprocess.run(command, capture_output=True, text=True, timeout=timeout_s + 20, check=False)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            return {url: Look("other", detail=f"the browser did not run: {type(exc).__name__}") for url in urls}
+        out: dict[str, Look] = {}
+        for row in map(json.loads, done.stdout.splitlines()):
+            headers, status, error = row["headers"], row["status"], row["error"]
+            kind = kind_of(status, headers, error)
+            out[row["url"]] = Look(
+                kind, status, headers.get("content-type", ""), headers.get("server", ""), "" if status else error
+            )
+        error = (done.stderr.strip().splitlines() or ["no output"])[0]
+        return {url: out.get(url, Look("other", detail=f"the browser did not run: {error}")) for url in urls}
+
+    return look
+
+
+def compare(
+    urls: Sequence[str],
+    http: HttpClient,
+    browser: Browser,
+    work: Path,
+    *,
+    control: str = CONTROL,
+    now: Callable[[], datetime] = lambda: datetime.now(UTC),
+) -> list[Comparison]:
+    """The control first, alone, so a fault on our side asks nothing of a publisher; then every host at once."""
+    log, at = work / FILE, now()
+    hosts = [urllib.parse.urlsplit(url).netloc for url in (control, *urls)]
+    if twice := sorted({h for h in hosts if hosts.count(h) > 1}):
+        raise ValueError(f"one address a host: {', '.join(twice)}")
+    # a comparison is two requests, and both may fail
+    if resting := [h for h in hosts if _failures(log, h, at) + 2 > STOP_AFTER]:
+        raise HostRestingError(f"failed too often in the last day for two more requests: {', '.join(resting)}")
+
+    def both(some: Sequence[str]) -> list[Comparison]:
+        with ThreadPoolExecutor(len(some)) as pool:
+            asked = {url: pool.submit(client_look, url, http) for url in some}
+            ours = {url: look.result() for url, look in asked.items()}
+        theirs = browser(some)
+        out = [Comparison(url, verdict(ours[url], theirs[url]), ours[url], theirs[url]) for url in some]
+        work.mkdir(parents=True, exist_ok=True)
+        with log.open("a") as f:
+            for c in out:
+                for arm, look in (("client", c.client), ("browser", c.browser)):
+                    row = {"host": urllib.parse.urlsplit(c.url).netloc, "at": at.isoformat(), "ok": look.kind == "ok"}
+                    row |= {"url": c.url, "arm": arm, "verdict": c.verdict, **asdict(look)}
+                    f.write(json.dumps(row) + "\n")
+        return out
+
+    [first] = both([control])
+    if (first.client.kind, first.browser.kind) != ("ok", "ok"):
+        raise MinetlError(
+            f"the control did not pass, so nothing else was asked: client {first.client}, browser {first.browser}"
+        )
+    return [first, *(both(urls) if urls else [])]

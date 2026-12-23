@@ -10,6 +10,7 @@
     publish-facets             publish the statements and sites in the local store as one edition of the facets dataset
     verify-facets              read the current edition back anonymously and check every file it lists
     probe <url>                one request to an address by hand; a host that keeps failing is left alone for a day
+    probe --compare <source|url>...  is it blocked, or down, or our client? one request from ours and one from Chrome
     reports [--limit N]        fetch report text files not yet read and extract their pages
 
 Every command prints counts, never rows.
@@ -36,7 +37,8 @@ from minetl.landing.transport import Backoff
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.fill import PARALLEL, TABLE_KINDS, fill, status
-from minetl.runner.probe import HostRestingError
+from minetl.runner.probe import CONTROL, TIMEOUT_S, HostRestingError, chrome
+from minetl.runner.probe import compare as compare_urls
 from minetl.runner.probe import probe as probe_url
 from minetl.runner.publish import BUFFER_BYTES, publish, verify
 from minetl.runner.publish_facets import FACETS_REPO, RefusedError, publish_facets, verify_facets
@@ -195,14 +197,28 @@ def fill_command(
 
 @app.command()
 def probe(
-    url: str,
+    targets: Annotated[list[str], typer.Argument(help="an address; with --compare, addresses or source ids")],
     catalog: Catalog = Path("catalog"),
     work: Annotated[Path, typer.Option()] = Path("out/work"),
     show: Annotated[int, typer.Option(help="how many bytes of the answer to print")] = 400,
+    compare: Annotated[bool, typer.Option("--compare", help="ask with our client and with Chrome")] = False,
+    control: Annotated[str, typer.Option(help="the address that must answer both")] = CONTROL,
 ) -> None:
     try:
-        reply = probe_url(url, _client(catalog, Backoff()), work)
-    except (HostRestingError, MinetlError) as exc:
+        if compare:
+            entries = Catalogue(catalog)
+            urls = [t if "://" in t else entries.source(t).entry.url for t in targets]
+            http = _client(catalog, Backoff(timeout_s=TIMEOUT_S))
+            for c in compare_urls(urls, http, chrome(Path("scripts/browser_look.mjs")), work, control=control):
+                typer.echo(f"{c.verdict}: {c.url}")
+                for arm, look in (("client", c.client), ("chrome", c.browser)):
+                    seen = " ".join(str(v) for v in (look.status, look.content_type, look.server, look.detail) if v)
+                    typer.echo(f"  {arm}: {look.kind} {seen}"[:300])
+            return
+        if len(targets) != 1:
+            raise typer.BadParameter("one address at a time, or --compare")
+        reply = probe_url(targets[0], _client(catalog, Backoff()), work)
+    except (HostRestingError, MinetlError, ValueError) as exc:
         typer.echo(f"{type(exc).__name__}: {exc}", err=True)
         raise typer.Exit(1) from None
     typer.echo(f"{reply.status} {reply.headers.get('content-type', '-')} {len(reply.body)} bytes")
