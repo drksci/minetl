@@ -80,6 +80,8 @@ def _client(catalog: Path, backoff: Backoff, session: BrowserSession | None = No
 
     `probe` gives it no `session`: its first arm is the plain request alone."""
     config = FetchConfig.model_validate(yaml.safe_load((catalog / "minetl" / "fetch.yaml").read_text()))
+    pinned = {host: str(catalog / "certs" / name) for host, name in config.host_ca.items()}
+    config = config.model_copy(update={"host_ca": pinned})
     return Client(
         config=config, session=session, runtime=os.environ.get("MINETL_RUNTIME"), **backoff.client_arguments()
     )

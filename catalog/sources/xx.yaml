@@ -344,8 +344,10 @@ xx_naturalearth_vectors:
   title: Natural Earth cultural/physical vectors
   publisher: Natural Earth
   country: XX
-  url: "https://www.naturalearthdata.com/"
-  kind: zip
+  url: "https://naciscdn.org/naturalearth/packages/natural_earth_vector.gpkg.zip"
+  kind: file
+  options: {format: gpkg, archive: zip, member: packages/natural_earth_vector.gpkg}
+  crs: EPSG:4326
   licence: Public domain
   redistribute: yes
   cadence: irregular

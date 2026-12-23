@@ -301,8 +301,10 @@ ca_on_mineral_inventory:
   publisher: "Ontario Geological Survey"
   country: CA
   admin1: CA-ON
-  url: https://www.geologyontario.mndm.gov.on.ca/mines/data/google/mdi/OMI.kml
-  kind: kml
+  url: https://www.geologyontario.mndm.gov.on.ca/mines/data/google/MDI/files/MDI.kml
+  kind: file
+  options: {format: kml}
+  crs: EPSG:4326
   cadence: irregular
   language: en
   role: primary
@@ -320,8 +322,10 @@ ca_on_abandoned_mines:
   publisher: "Ontario Ministry of Energy and Mines"
   country: CA
   admin1: CA-ON
-  url: https://www.geologyontario.mndm.gov.on.ca/mines/data/google/amis/AMIS.kml
-  kind: kml
+  url: https://www.geologyontario.mndm.gov.on.ca/mines/data/google/AMIS/KML/Sites/Sites2026.kmz
+  kind: file
+  options: {format: kml, archive: zip, member: Sites2026.kml}
+  crs: EPSG:4326
   cadence: irregular
   language: en
   role: primary

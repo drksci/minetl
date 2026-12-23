@@ -85,8 +85,8 @@ pt_dados_gov:
   title: "dados.gov.pt open data catalogue"
   publisher: "AMA"
   country: PT
-  url: https://dados.gov.pt/
-  kind: other
+  url: https://servicos.dgterritorio.pt/SDISNITWFSSRUP_RG_PT1/WFService.aspx
+  kind: wfs
   cadence: irregular
   language: pt
   role: primary
