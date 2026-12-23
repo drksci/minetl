@@ -44,9 +44,9 @@ They are slow, shared, and not ours.
 
 - **Licence:** only what the publisher's own statement allows, with that statement recorded. Otherwise publish the
   record of the source and a link, and hold the data.
-- **People:** no names of private individuals, email addresses or other personal details, even when the publisher
-  shows them. Check a new source's columns and free text before its first publish.
-- **Safety:** never say or imply that a mine is open, safe or accessible. Judgements about access stay private.
+- **Source data is never altered.** Store and publish it exactly as the publisher served it: no redaction, anonymising,
+  filtering or corrections (D176). Anything we add or infer goes in separate tables that point back to the source.
+- **Safety:** in our own words, never say or imply that a mine is open, safe or accessible. Judgements about access stay private.
 - **Secrets:** never in code, logs, output or commits.
 - When checking data, print counts rather than rows.
 
