@@ -184,11 +184,15 @@ def test_documents_have_text_or_the_reason_they_have_none(tmp_path: Path) -> Non
         "Report cr1",
         "permit-report-annual",
     )
-    assert one["identifiers"] == [{"scheme": LISTING, "value": "cr1"}]
     assert one["publisher"] == yaml.safe_load((CATALOG / "sources" / "au.yaml").read_text())[LISTING]["publisher"]
     assert one["accessed_at"].isoformat() == FETCHED and one["source_url"] == "https://example.org/cr1"
-    assert (one["authors"], one["issued"], one["series"], one["language"]) == (None, None, None, None)
     assert (one["source"], one["licence"], one["origin"]) == (FILES, "CC-BY", "source")
+    schema = pq.read_schema(tmp_path / "store" / facet_path("document", FILES, 0))
+    assert schema.names == [
+        *("id", "title", "publisher", "type", "report_number", "source_url", "accessed_at", "text", "text_origin"),
+        *("text_missing", "word_pages", "usable_share", "character_count", "file_sha256"),
+        *("row_hash", "source", "licence", "origin", "producer", "producer_version", "input_hash"),
+    ]
 
 
 def test_chunks_are_spans_with_the_word_files_page_and_an_exact_count(tmp_path: Path) -> None:
@@ -223,15 +227,16 @@ def test_a_chunk_never_counts_past_its_target() -> None:
 def test_only_what_changed_is_read(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     store = _store(tmp_path)
     assert _calls(_run(tmp_path)) == {"read_text": 1, "chunk_text": 1}
-    read: list[str] = []
+    read: list[str] = []  # every read but the parts' file ids, which say what a later part holds
     table = StoreReader.table
 
     async def seen(self: StoreReader, path: str, columns: Any = None) -> pa.Table:
-        read.append(path)
+        if columns != ["file_id"]:
+            read.append(path)
         return await table(self, path, columns)
 
     monkeypatch.setattr(StoreReader, "table", seen)
-    assert _run(tmp_path).calls == 0 and read == [], "unchanged: nothing is read"
+    assert _run(tmp_path).calls == 0 and read == [], "unchanged: nothing but file ids is read"
 
     _part(store, 1, {"w7": [PROSE]}, [])
     second = _run(tmp_path)
@@ -247,6 +252,36 @@ def test_only_what_changed_is_read(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     assert sorted(read) == [facet_path("document", FILES, n) for n in (0, 1)], "no row of the publisher's tables"
 
 
+def test_a_file_fetched_again_is_one_row_and_rebuilds_only_the_part_that_had_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    store = _store(tmp_path)
+    _part(store, 1, {"w7": [PROSE]}, [])
+    _part(store, 2, {"w4": [PROSE]}, [])
+    assert _run(tmp_path).error is None
+    built: list[list[str]] = []  # the file ids of the words each call of `read_text` was given
+    read_text = derived.text.read_text
+
+    def computed(words: pa.Table, *args: Any, **kwargs: Any) -> Any:
+        built.append(sorted(set(cast("list[str]", words["file_id"].to_pylist()))))
+        return read_text(words, *args, **kwargs)
+
+    monkeypatch.setattr(derived.text, "read_text", computed)
+    changed = PROSE + "A sentence the publisher added.\n"
+    _part(store, 3, {"w1": [changed]}, ["m3"])  # a Word file and a `Report_Main`, both of part 0
+    report = _run(tmp_path)
+    assert report.error is None and _calls(report) == {"read_text": 2, "chunk_text": 2}
+    assert sorted(built) == [["gone", "w2", "w5", "w6", "x6"], ["w1"]], "part 0 without what part 3 holds, and part 3"
+    documents = [r for n in range(4) for r in _rows(tmp_path, "document", n)]
+    assert sorted(r["report_number"] for r in documents) == ["cr1", "cr2", "cr3", "cr4", "cr5", "cr6", "cr7"]
+    chunks = [r for n in range(4) for r in _rows(tmp_path, "chunk", n)]
+    assert len({r["id"] for r in chunks}) == len(chunks)
+    (one,) = [r for r in documents if r["report_number"] == "cr1"]
+    mine = [r for r in chunks if r["document_id"] == one["id"]]
+    assert one["text"] == changed and all(r["text"] == changed[r["span_start"] : r["span_end"]] for r in mine)
+    assert mine and _rows(tmp_path, "chunk", 3) == mine
+
+
 def test_one_part_is_loaded_and_computed_at_a_time(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     store = _store(tmp_path)
     for n in range(1, 8):
@@ -255,7 +290,7 @@ def test_one_part_is_loaded_and_computed_at_a_time(tmp_path: Path, monkeypatch: 
     table, read_text = StoreReader.table, derived.text.read_text
 
     async def seen(self: StoreReader, path: str, columns: Any = None) -> pa.Table:
-        if "ocr_text" in path:
+        if "ocr_text" in path and columns != ["file_id"]:
             events.append("load")
         return await table(self, path, columns)
 

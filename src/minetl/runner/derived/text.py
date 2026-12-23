@@ -2,6 +2,9 @@
 `document`. What each reads is named in `catalog/minetl/rebuild/document.yaml`; a catalogue without that file has no
 documents.
 
+A file fetched again is in a later part of the collection. A part is built without the files a later part holds, so an
+id is one row of its facet; their ids are in the part's input hash, so only a part that held one is built again.
+
 A part's text is large, so the steps of one producer load and compute one at a time: memory is one part's, however
 many parts there are.
 """
@@ -16,6 +19,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 import pyarrow as pa
+import pyarrow.compute as pc
 import yaml
 from pydantic import BaseModel, ConfigDict
 
@@ -146,7 +150,16 @@ async def _collection_steps(
             )
         return cache[0]
 
+    holds: dict[int, set[str]] = {}  # part -> the ids of its files
+    for part, path in words.items():
+        holds[part] = set()
+        for found in (path, mains.get(part)):
+            if found:
+                holds[part].update(cast("list[str]", (await reader.table(found, ["file_id"]))["file_id"].to_pylist()))
+
     async def step(part: int) -> Step:
+        later = set[str]().union(*(ids for n, ids in holds.items() if n > part))
+        superseded = sorted(holds[part] & later)
         read = dict(listed)
         for found in (words, mains):
             if part in found:
@@ -160,6 +173,9 @@ async def _collection_steps(
         def compute(loaded: tuple[pa.Table, list[str], Reports]) -> Mapping[str, pa.Table]:
             text, ids, known = loaded
             fetched = (text.schema.metadata or {}).get(FETCHED)
+            if superseded:
+                text = text.filter(pc.invert(pc.is_in(text["file_id"], value_set=pa.array(superseded, pa.string()))))
+                ids = sorted(set(ids) - set(superseded))
             return read_text(
                 text,
                 ids,
@@ -173,7 +189,7 @@ async def _collection_steps(
         return Step(
             producer=READ_TEXT,
             partition=collection,
-            input_hash=input_hash(read, params),
+            input_hash=input_hash(read, {**params, "superseded": superseded}),
             load=held_load,
             compute=held_compute,
             source=collection,

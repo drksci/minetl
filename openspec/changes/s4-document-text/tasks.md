@@ -32,8 +32,10 @@ One pull request each, with its tests, this change's ticks and the documents und
 5.1 and 5.2 are task 2.7, merged before `document` and `chunk` are first published. 5.3 to 5.6 are task 3.1, one pull
 request that changes no published byte. 5.7 and 5.8 are task 3.2.
 
-- [ ] 5.1 An id is one row: a part of `document` leaves out the files a later part of the collection holds, and that list is in its input hash. Verify: a Word file fetched again in part 3 leaves one `document` row and one set of chunks over all parts; `read_text` is called for part 3 and for the part that had the file, and for no other.
-- [ ] 5.2 `document` loses `authors`, `issued`, `series`, `language` and `identifiers`, in the schema and in `facets.yaml`. Verify: the schema in `test_documents.py`; the catalogue loads.
+- [x] 5.1 An id is one row: a part of `document` leaves out the files a later part of the collection holds, and that list is in its input hash. Verify: a Word file fetched again in part 3 leaves one `document` row and one set of chunks over all parts; `read_text` is called for part 3 and for the part that had the file, and for no other.
+  Proven by `tests/minetl/rebuild/test_documents.py::test_a_file_fetched_again_is_one_row_and_rebuilds_only_the_part_that_had_it`.
+- [x] 5.2 `document` loses `authors`, `issued`, `series`, `language` and `identifiers`, in the schema and in `facets.yaml`. Verify: the schema in `test_documents.py`; the catalogue loads.
+  Proven by `tests/minetl/rebuild/test_documents.py::test_documents_have_text_or_the_reason_they_have_none`.
 - [ ] 5.3 The engine runs a declared producer's steps one at a time; `_one_at_a_time` is deleted. Verify: with two parts, the second step's `load` is not called before the first step's file is written; `test_documents.py` passes unchanged.
 - [ ] 5.4 `runner/derived/reader.py` holds `Reader` and `Registered`; `__init__.py` is the list with its imports on top. The keys of a file's metadata are in `minetl/contracts/metadata.py` and nowhere else; the part of a path is read by a function of `contracts`. Verify: `git grep '"minetl\.'` finds the keys in that one file; the architecture test fails on an import of `run`, `fill`, `cycle`, `publish` or `publish_facets` from `runner/derived/`.
 - [ ] 5.5 `links.py` reads `redistribute` from the catalogue it is given and no longer calls `load_source_infos`. Verify: a test counts no read of a source file by `extent_steps` or `link_steps` beyond the catalogue's own.
