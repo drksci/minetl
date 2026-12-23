@@ -39,7 +39,7 @@ in the table with its date.
 
 | Layer | Change | Owner approved | State, 2026-12-24 |
 |---|---|---|---|
-| 1. Sources into tables | S1 (landing, adapter seam, `check`, decode), with the fetch half of S7 and the guardrails of S2 | yes, 2026-12-24 | being closed: the test over connector kinds is in (`test_adapter_kinds.py`); of the three guardrails the scratch cap and the disposable work folder are in, and memory holds for decoding but not for fetching (S2 task 2.2); what could not work yet was fixed in the common adapters and the catalogue (S1 section 7), quarantine of unreadable units included; open: that memory limit, S1 task 7.6 (one Norwegian service that answers 503, so its entry is not confirmed), the re-specified fetch step (held, below) |
+| 1. Sources into tables | S1 (landing, adapter seam, `check`, decode), with the fetch half of S7 and the guardrails of S2 | yes, 2026-12-24 | being closed: the test over connector kinds is in (`test_adapter_kinds.py`); of the three guardrails the scratch cap and the disposable work folder are in, and memory holds for decoding but not for fetching (S2 task 2.2); what could not work yet was fixed in the common adapters and the catalogue (`source-fixes`), quarantine of unreadable units included; open: that memory limit, `source-fixes` task 1.6 (one Norwegian service that answers 503, so its entry is not confirmed), the re-specified fetch step (held, below) |
 | 2. Mapping to the shared model | `statement` and `site` of S1 | **no** | the old interpreter wrapped as one step; 38 of 323 stored sources mapped |
 | 3. Everything above | S2 cards and facets, S4, S5, S7's facets stage, S8, S9 | **no** | built in part, unapproved; on hold |
 | later | S3, S6 | **no** | specified only |
@@ -51,6 +51,27 @@ moved out by a written ruling; it is never left behind.
 
 ## Milestones of layer 1
 
+Section 7 of `s1-first-table` is now four changes. The old ids, still used in pull requests, tests and code comments, are:
+
+| Old id | New id |
+|---|---|
+| 7.1 | `source-fixes` 1.1 |
+| 7.2 | `source-fixes` 1.2 |
+| 7.3 | `source-fixes` 1.3 |
+| 7.4 | `source-fixes` 1.4 |
+| 7.5 | `source-fixes` 1.5 |
+| 7.6 | `source-fixes` 1.6 |
+| 7.7 | `source-fixes` 1.7 |
+| 7.8 | `source-fixes` 1.8 |
+| 7.9 | `browser-access` 1.1 |
+| 7.10 | `browser-access` 1.2 |
+| 7.11 | `browser-access` 1.3 |
+| 7.12 | `source-metadata` 1.1 |
+| 7.13 | `source-metadata` 1.2 |
+| 7.14 | `source-metadata` 1.3 |
+| 7.15 | `source-metadata` 1.4 |
+| 7.16 | `named-values` 1.1 |
+
 A milestone is **PASSED** when every task of it is ticked by a check that was run, and the date and the proof are
 written here in the same merge. Until then it is **OPEN**. Tasks are in `openspec/changes/s1-first-table/tasks.md`
 unless another file is named; requirements are in the spec files listed.
@@ -60,9 +81,9 @@ unless another file is named; requirements are in the spec files listed.
 | M1 | A source is fetched, stored as served and decoded into its tables | 1.1 to 1.6, 2.1 to 2.4, 3.3, 3.5, 4.1 to 4.3, 5.1, 5.2, 6.1 to 6.3 | `specs/naming-and-contracts`, `specs/landing`, `specs/harness` of `s1-first-table` | **PASSED** 2026-12-24 | whole suite on `main`: 1000 passed, 2 skipped, 1 expected failure (#306). 1.3 removed by the owner's ruling (#307) |
 | M2 | Every kind of connector is proven, or says why not | SPRINTS.md 3.8 | `specs/harness` | **PASSED** 2026-12-24 | `test_adapter_kinds.py`: five kinds pass the contract suite, three are named with a reason (#300). The architect has still to read the three reasons |
 | M3 | A run cannot fill the disk, and its work folder can be deleted | `s2-first-publish/tasks.md` 2.1, 2.3 | `s2-first-publish/specs/landing` | **PASSED** 2026-12-24 | `test_large_bodies.py`, `test_cycle.py` (#305) |
-| M4 | The sources that failed on our side work, through options and the common adapters | 7.1 to 7.8 | `specs/landing` | OPEN, 7 of 8 | #308 to #310: 1033 passed. Left: 7.6, the Norwegian entry, whose service answered 503 |
-| M5 | A refused source is tried in a browser; one session a host; each blocked source is tested once | 7.9 to 7.11 | `specs/landing` | OPEN, tasks done | `test_browser_step.py`, with the real script and Chrome on the iMac; one pass of `probe --compare` on 13 sources (#314): none became fetchable. Left: `run.sh` gives the run node and playwright-core; the architect's drift check |
-| M6 | Sources and connectors describe themselves: state, health, the connector table, shared option names, named values | 7.12 to 7.16 | `s2-first-publish/specs/cards`, its last four requirements; `AGENTS.md` for 7.16 | OPEN, tasks done | `test_source_state.py` (#316), `test_option_names.py` (#315), `test_named_values.py` (#320). The WFS renames wait for the cutover (#313). Left: the architect's drift check |
+| M4 | The sources that failed on our side work, through options and the common adapters | `source-fixes` 1.1 to 1.8 | `source-fixes/specs/landing`, `source-fixes/specs/naming-and-contracts` | OPEN, 7 of 8 | #308 to #310: 1033 passed. Left: 1.6, the Norwegian entry, whose service answered 503 |
+| M5 | A refused source is tried in a browser; one session a host; each blocked source is tested once | `browser-access` 1.1 to 1.3 | `browser-access/specs/landing` | OPEN, tasks done | `test_browser_step.py`, with the real script and Chrome on the iMac; one pass of `probe --compare` on 13 sources (#314): none became fetchable. Left: `run.sh` gives the run node and playwright-core; the architect's drift check |
+| M6 | Sources and connectors describe themselves: state, health, the connector table, shared option names, named values | `source-metadata` 1.1 to 1.4, `named-values` 1.1 | `source-metadata/specs/cards`, `named-values/specs/naming-and-contracts` | OPEN, tasks done | `test_source_state.py` (#316), `test_option_names.py` (#315), `test_named_values.py` (#320). The WFS renames wait for the cutover (#313). Left: the architect's drift check |
 | M7 | Fetching runs as CocoIndex custom sources, within the memory limit | none yet; `s2-first-publish/tasks.md` 2.2 moves here | a new change, to be written by the architect with the `cocoindex` skill | OPEN, **not specified, needs the owner's approval** | replaces ADR 0001 |
 | M8 | Layer 1 closed | | all of the above, archived into `openspec/specs/` | OPEN | the architect's review, the commands run on the real store on the new code, shown to the owner |
 
@@ -79,13 +100,14 @@ is not passed.
 | `openspec/specs/` is empty: no change was ever archived, and the design lived in PLAN.md and a sprint table | 2026-12-24 | open: M8 archives layer 1 |
 | The browser step of the access ladder (D83) was left out of the rebuild's client | 2026-12-24 | put right (#314) |
 | Source health on the cards, promised in PLAN.md section 2, was not built; no table of connector kinds | 2026-12-24 | put right (#316) |
-| Values with a meaning typed as bare strings | 2026-12-24 | put right (#320) for the values 7.16 lists; column names, facet names and option keys, which the rule in `AGENTS.md` also names, are not converted |
+| Values with a meaning typed as bare strings | 2026-12-24 | put right (#320) for the values `named-values` 1.1 lists; column names, facet names and option keys, which the rule in `AGENTS.md` also names, are not converted |
+| `s1-first-table` promises what is not in the code, so it is not archived: `specs/harness` (pins, replay, expectations; tasks 5.1 and 5.2 are ticked, and there is no `tests/pins`), and in `specs/naming-and-contracts` "Record schemas" (dropped by the owner's ruling on task 1.3) and "Cell state"; `specs/facets` mixes the engine's part of layer 1 with layer 2, and its sorted compaction is not built | 2026-12-24 | open: the specs are made true and layer 2 is split out, then it is archived (M8) |
 | Designed and not built: source parameters from SQL (section 8), storage mode for each resource, `setup`, `plan`, alerts, leases, spans | 2026-12-24 | held for the owner; none is needed by layer 1 today |
 
 Built and passing but **not** a milestone of this layer, because the owner has not approved the layer they belong to:
 S1 tasks 3.1, 3.2, 5.3 (`statement`, `site`, the side by side).
 
-**What state each source is in is said by the data.** No entry or connector is removed because a source does not work: the published table `catalog_source` carries its `state` and `state_reason`, from the same code as `status` (S1 task 7.12). The sources that cannot work yet, and why, are that table filtered, not a list kept by hand.
+**What state each source is in is said by the data.** No entry or connector is removed because a source does not work: the published table `catalog_source` carries its `state` and `state_reason`, from the same code as `status` (`source-metadata` 1.1). The sources that cannot work yet, and why, are that table filtered, not a list kept by hand.
 
 **Whether a kind of source works is said by the tests.** `tests/minetl/rebuild/test_adapter_kinds.py` runs the adapter
 contract suite on a recorded body for each registered kind, and fails when a kind has neither that nor a written

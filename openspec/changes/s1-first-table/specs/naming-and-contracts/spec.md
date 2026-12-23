@@ -14,16 +14,6 @@ Every dataset path and key used by the rebuild SHALL be produced by a function o
 - **WHEN** a module outside `minetl.contracts` contains the string literal `"facets/site/v1"`
 - **THEN** the contracts test suite fails and names the file
 
-### Requirement: A publisher's column is never displaced
-When a publisher has a column of a name a reader adds, the table SHALL keep the publisher's column under its own name
-with its values, and SHALL write the reader's column as `minetl_<name>`, prefixed again while that name is taken. A
-connector's row key SHALL be the name the reader's identity column really has.
-
-#### Scenario: A property named like the feature id
-- **WHEN** a feature has properties named `feature_id` and `geometry_wkb`
-- **THEN** both are columns with the values served, and the feature's own id and geometry are `minetl_feature_id` and
-  `minetl_geometry_wkb`
-
 ### Requirement: Deterministic keys
 Keys and hashes SHALL be SHA-256 over RFC 8785 canonical JSON, encoded as lower-case hex or unpadded lower-case base32, and MUST NOT depend on time, run, machine, schema version or input order.
 

@@ -31,6 +31,11 @@ owner, built, and archived into `openspec/specs/`; nothing is built from a plan 
 the iMac: `openspec list`, `openspec show <change>`, `openspec validate --all --strict`
 (`PATH=$HOME/.local/node/bin:$HOME/minetl-runs/tools/openspec-cli/node_modules/.bin:$PATH`).
 
+Every piece of work is its own change, made with `openspec new change <name>`: proposal, tasks and spec deltas. The owner
+approves it before it is built, it passes `openspec validate --all --strict`, and it is archived when its tasks are done.
+Never add tasks to another change. Use the skills in `.claude/skills/`: `openspec-propose`, `openspec-update-change`,
+`openspec-apply-change`, `openspec-sync-specs`, `openspec-archive-change`; `openspec` says which one fits.
+
 ## How we build
 
 - **Choose the simplest thing that works.** Prefer what a library, Hugging Face or the file system already does. Add
