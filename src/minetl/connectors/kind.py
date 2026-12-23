@@ -89,6 +89,7 @@ class Traits:
     keeps_validators: bool = False  # the reader's state is kept and handed back: its validators save the body
     reads_study_area: bool = False  # an entry may name a study area, read as the `envelopes` option
     is_listing: bool = False  # its units are the publisher's own listing: stored and parsed, by reference too
+    needs_option: str = ""  # an option the kind cannot list without: an entry that does not set it waits
     # What `add` and `discover` recognise: a pattern over an address's path and query (of several kinds that match, the
     # one whose match ends last is the kind), and whether an answer is this kind's.
     address: str = ""

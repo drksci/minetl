@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import json
 import math
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Mapping
 from typing import Any, Literal, cast
 
 import pyarrow as pa
@@ -149,7 +149,9 @@ class ArcgisImageOptions(FilteredOptions, ViewedOptions):
 class ArcgisImageConnector(Kind):
     """An image service, listed by its catalogue of items or else its description; its pixels are not fetched."""
 
-    traits = Traits(storage=(Storage.REFERENCE, Storage.NEVER), address=r"/rest/services/.*ImageServer")
+    traits = Traits(
+        storage=(Storage.REFERENCE, Storage.NEVER), is_listing=True, address=r"/rest/services/.*ImageServer"
+    )
     Options = ArcgisImageOptions
     options: ArcgisImageOptions
 
@@ -199,12 +201,12 @@ class ArcgisImageConnector(Kind):
     def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
         held = list(bodies)
         description = beside(held, SERVICE)
-        pages = [b.read() for b in held if b.part != AUX]
-        if not pages or "features" not in _json(pages[0]):
+        pages = [b for b in held if b.part != AUX]  # each is read as its rows are built, not held: a listing is large
+        if not pages or "features" not in _json(pages[0].read()):
             return {DATA: self._service_row(description)}
-        return {DATA: self._items(LayerInfo.parse(description, None), pages)}
+        return {DATA: self._items(LayerInfo.parse(description, None), (b.read() for b in pages))}
 
-    def _items(self, layer: LayerInfo, pages: Sequence[bytes]) -> pa.Table:
+    def _items(self, layer: LayerInfo, pages: Iterable[bytes]) -> pa.Table:
         table = build_table(layer.model_copy(update={"geometry_type": POLYGON}), pages)
         addresses = [f"{self._url}/{oid}" for oid in table.column(layer.object_id_field).to_pylist()]
         return table.append_column(own_name("url", table.column_names), pa.array(addresses, type=pa.string()))

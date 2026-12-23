@@ -109,6 +109,7 @@ class StacConnector(Kind):
 
     traits = Traits(
         storage=(Storage.REFERENCE, Storage.NEVER),
+        is_listing=True,
         points_at=PointsAt.LISTING,
         address=r"(?i)/(catalog|collection)\.json(?=$|\?)|/stac(?=/?($|\?))",
         answers=_is_stac,

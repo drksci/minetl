@@ -41,6 +41,7 @@ class WmtsConnector(CapabilitiesKind):
 
     traits = Traits(
         storage=(Storage.REFERENCE, Storage.NEVER),
+        is_listing=True,
         layers_option="layers",
         layer_path="#{}",
         points_at=PointsAt.LISTING,

@@ -166,7 +166,7 @@ class _Cell:
 class CogGridConnector(Kind):
     """A grid of Cloud-Optimised GeoTIFFs, listed by the publisher's list of files; its pixels are not fetched."""
 
-    traits = Traits(storage=(Storage.REFERENCE, Storage.NEVER))
+    traits = Traits(storage=(Storage.REFERENCE, Storage.NEVER), is_listing=True, needs_option="tile_list")
     Options = CogGridOptions
     options: CogGridOptions
 

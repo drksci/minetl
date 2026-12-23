@@ -39,7 +39,7 @@ from minetl.landing.collection import collection_of
 from minetl.landing.land import land_collection
 from minetl.landing.raw import SOURCE_REPO, StoreRaw
 from minetl.producers.statement import STATEMENT
-from minetl.runner.catalogue import Catalogue, SourcePlan, document, is_on_demand
+from minetl.runner.catalogue import Catalogue, SourcePlan, document, is_on_demand, waits_for
 from minetl.runner.fill import CAPPED, PARALLEL, SOURCE_CAP, UNFILLED, fill, is_filled, last_fetch, listed, waiting_on
 from minetl.runner.holds import column_hold, columns
 from minetl.runner.publish import (
@@ -98,6 +98,7 @@ def catalogue_sources(catalog: Path, log: Log = lambda _: None) -> list[str]:
         if (
             not entry.get("not_filled")
             and not is_on_demand(entry)
+            and not waits_for(entry)
             and is_filled(catalogue, source, str(entry.get("kind")))
         ):
             out.append(source)

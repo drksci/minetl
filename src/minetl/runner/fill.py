@@ -49,7 +49,7 @@ from minetl.landing.connector import ConnectorAdapter, adapter_of
 from minetl.landing.land import Collected, SuspiciousDropError, land, land_collection
 from minetl.landing.ports import FetchMark, LastFetch, Raw, ScratchFullError, Snapshot
 from minetl.landing.quarantine import is_of_the_body, is_unreadable, quarantine, quarantined_count
-from minetl.runner.catalogue import Catalogue, is_on_demand
+from minetl.runner.catalogue import Catalogue, is_on_demand, waits_for
 from minetl.runner.run import NoNetwork, run
 from minetl.runner.runlog import history, record, store_root
 from minetl.runner.selection import selection
@@ -194,7 +194,7 @@ def _pace(catalogue: Catalogue, source: str) -> tuple[Backoff, timedelta] | None
     """How often a source may be asked; None when it is not one this fills. An entry that cannot be read is due like
     any other, so that the attempt records why."""
     entry = catalogue.raw_entry(source)
-    if is_on_demand(entry) or (entry and not is_filled(catalogue, source, str(entry.get("kind")))):
+    if is_on_demand(entry) or waits_for(entry) or (entry and not is_filled(catalogue, source, str(entry.get("kind")))):
         return None
     return pace(entry)
 

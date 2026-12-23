@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
+from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 from typing import Any, cast
 
 import pyarrow.parquet as pq
+import pytest
 from fakes import LAYER_URL, FakeArcgis
 
+from minetl.connectors.arcgis import ArcgisConnector
 from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import ConnectorSpec
 from minetl.contracts import ErrorClass, facet_path, source_card_path
@@ -20,10 +23,24 @@ from minetl.landing.connector import adapter_of
 from minetl.landing.land import land
 from minetl.landing.raw import StoreRaw
 from minetl.publish.stores import LocalObjectStore
+from minetl.runner.publish_facets import publish_facets
 from minetl.store.files import FsFiles
+from rebuild.serving import Served
+from rebuild.test_adapter_ows import BODIES as CAPABILITIES
+from rebuild.test_adapter_raster import CELLS, GRID, IMAGES, TILE, Images
+from rebuild.test_adapter_stac import CHILDREN, Releases
+from rebuild.test_adapter_stac import ROOT as CATALOGUE
 from rebuild.test_cycle import AT, BAD, ENTRIES, GOOD, World, catalogue
 
 URL = "https://example.org/register.csv"
+# a source of each kind whose units are the publisher's listing: its address, options and publisher
+LISTINGS: dict[str, tuple[str, dict[str, Any], Callable[[], object]]] = {
+    "arcgis_image": (IMAGES, {}, Images),
+    "cog_grid": (GRID, {"tile": TILE, "tile_list": "cells.txt"}, lambda: Served(CELLS)),
+    "stac": (CATALOGUE, {"children": CHILDREN}, Releases),
+    "wms": ("https://x.test/wms", {}, lambda: Served(CAPABILITIES["wms"])),
+    "wmts": ("https://x.test/wmts", {}, lambda: Served(CAPABILITIES["wmts"])),
+}
 
 
 def _spec(kind: str, url: str, storage: str | None = None, **options: Any) -> ConnectorSpec:
@@ -135,3 +152,33 @@ def test_a_stored_source_that_is_no_longer_kept_is_not_fetched_and_nothing_of_it
     assert "| Source state | on demand |" in card
     assert "| Stored | Not stored or published: read from the publisher when asked for |" in card
     assert "read on demand: nothing more is stored or published" in world.source_repo.read("README.md").decode()
+
+
+# -- a kind whose units are the publisher's listing
+
+
+@pytest.mark.parametrize("kind", ["arcgis_image", "cog_grid", "stac", "wms", "wmts"])
+def test_a_listing_is_stored_and_parsed_by_reference(kind: str, tmp_path: Path) -> None:
+    url, options, serve = LISTINGS[kind]
+    snapshot, tables = _landed(_spec(kind, url, "reference", **options), serve(), tmp_path)
+    assert snapshot.stored and "listing" not in {u.resource for u in snapshot.stored}
+    assert sum(t.num_rows for t in tables.values())
+
+
+# -- an entry that does not yet say what its kind lists from
+
+
+def test_an_entry_without_the_option_its_kind_lists_by_waits_and_is_not_fetched(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    traits = replace(ArcgisConnector.traits, needs_option="order_by")
+    monkeypatch.setattr(ArcgisConnector, "traits", traits)
+    world = World(tmp_path, GOOD)
+    world.run()
+    assert not world.publishers.layer.calls
+    said = world.states(GOOD)[GOOD]
+    assert said.state == "waiting" and not said.needs_person
+    assert said.reason == "waiting: its entry does not yet set `order_by`: the field the service sorts by"
+    publish_facets(world.root, world.catalog, world.facets_repo)
+    table = pq.read_table(world.facets_repo.fetch(facet_path("catalog_source", "all", 0), tmp_path))
+    assert {r["id"]: r["state"] for r in table.to_pylist()}[GOOD] == "waiting"
