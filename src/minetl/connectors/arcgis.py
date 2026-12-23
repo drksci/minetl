@@ -24,7 +24,8 @@ Behaviour of a live layer:
   field list and edit date with the count, and is strong only when the layer reports `editingInfo.lastEditDate`.
   (MINOCC's server sends a different `ETag` on each request, so the etag is a request saver, never the fingerprint.)
 - `pages()`: `orderByFields` the object id (unique and stable, unlike a publisher's own number), `resultOffset`
-  paging, in the order of the offset. The bodies are yielded exactly as served.
+  paging, in the order of the offset. The bodies are yielded exactly as served. A layer whose metadata says
+  `supportsPagination: false` is read by object id in chunks instead, and a chunk short of a row is an error.
 - Resumable: every page received is put in the `PageCache`; a rerun reads those first.
 - `decode()` builds the typed tables (`arcgis_table.py`); geometry is the one column `geometry_wkb`.
 """
@@ -152,7 +153,9 @@ class LiveLayer:
         """Every row with its attributes (and its geometry, unless the layer is gappy: see `geometry_pages`)."""
         if self._options.envelopes:
             return self._id_pages()
-        return self._keyset_pages() if self._options.gappy else self._offset_pages()
+        if self._options.gappy:
+            return self._keyset_pages()
+        return self._offset_pages() if self.layer().paginates else self._id_pages()
 
     def _offset_pages(self) -> Iterator[bytes]:
         offset = 0
@@ -184,13 +187,18 @@ class LiveLayer:
             last = last_id
 
     def _id_pages(self) -> Iterator[bytes]:
-        """A study area is read by object id, in chunks, so a feature in two boxes is fetched once."""
+        """A study area, or a layer that cannot page, is read by object id in chunks, so a feature in two boxes is
+        fetched once."""
         ids = self.object_ids()
-        for start in range(0, len(ids), ID_CHUNK):
-            params = self._query("1=1", order=self.layer().object_id_field)
+        layer = self.layer()
+        size = ID_CHUNK if layer.paginates else min(ID_CHUNK, layer.max_record_count or ID_CHUNK)
+        for start in range(0, len(ids), size):
+            params = self._query("1=1", order=layer.object_id_field)
             del params["where"]
-            params["objectIds"] = ",".join(str(i) for i in ids[start : start + ID_CHUNK])
-            yield self._cached(f"ids-{start:09d}", params)
+            chunk = ids[start : start + size]
+            params["objectIds"] = ",".join(str(i) for i in chunk)
+            key = f"ids-{start:09d}"
+            yield self._cached(key, params) if layer.paginates else self._whole_chunk(key, params, chunk)
 
     def geometry_pages(self) -> Iterator[bytes]:
         """Gappy layers only: the geometry of every row the server will give it for, over windows of object ids.
@@ -266,6 +274,19 @@ class LiveLayer:
         body = self.cache.get(key) if self.cache else None
         if body is None:
             body = self._fetch(params)
+            if self.cache:
+                self.cache.put(key, body)
+        return body
+
+    def _whole_chunk(self, key: str, params: dict[str, str | int], ids: list[int]) -> bytes:
+        """The rows of `ids` from a layer that cannot page: no `resultRecordCount`, and none may be missing."""
+        body = self.cache.get(key) if self.cache else None
+        if body is None:
+            body = self._http.get(f"{self._url}/query", params, retries=2).body
+            oid = self.layer().object_id_field
+            got = {cast("dict[str, Any]", f.get("attributes") or {}).get(oid) for f in self._features(body)}
+            if missing := set(ids) - got:
+                raise ChangedShapeError(f"a query by object id gave {len(missing)} of {len(ids)} rows too few")
             if self.cache:
                 self.cache.put(key, body)
         return body

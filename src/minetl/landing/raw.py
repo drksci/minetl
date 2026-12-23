@@ -11,10 +11,13 @@ is replayed after a crash have the same names and bytes, and those already there
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import io
 import json
 import shutil
 import tempfile
+import uuid
+from collections.abc import AsyncIterator
 from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
 from typing import cast
@@ -24,7 +27,8 @@ import pyarrow.parquet as pq
 
 from minetl.contracts import raw_pack_path, raw_path, sha256_hex, sizes, snapshot_path, snapshot_prefix
 from minetl.core.arrow import parquet_bytes
-from minetl.landing.ports import Snapshot, UnitRecord
+from minetl.landing.ports import FileBody, ScratchFullError, Snapshot, UnitRecord
+from minetl.landing.transport import Limits
 from minetl.store.files import Files, FsFiles
 
 PACK_SCHEMA = pa.schema(
@@ -32,6 +36,7 @@ PACK_SCHEMA = pa.schema(
 )
 SOURCE_REPO = "drksci/minetl-source"  # the public dataset the raw files are published to
 PACK_ROW_GROUP = 8  # a few bodies a group, so one body is read without the whole pack
+_PIECE = 8 * 1024 * 1024  # read from a remote store at a time
 
 
 @dataclass
@@ -46,25 +51,60 @@ class _OpenPack:
 
 
 class StoreRaw:
-    def __init__(self, files: Files, scratch: Path | None = None, public: Files | None = None) -> None:
+    def __init__(
+        self,
+        files: Files,
+        scratch: Path | None = None,
+        public: Files | None = None,
+        max_scratch_bytes: int = Limits().max_scratch_bytes,
+    ) -> None:
         self._files = files
+        self._cap = max_scratch_bytes
+        self._used: dict[str, int] = {}  # bytes waiting in scratch, by source
         self._public = public
         self._scratch = scratch or Path(tempfile.mkdtemp(prefix="minetl-scratch-"))
         self._open: _OpenPack | None = None
 
+    def scratch(self, source: str) -> Path:
+        return self._scratch / source
+
     def _waiting(self, source: str, sha256: str, ext: str) -> Path:
         return self._scratch / source / f"{sha256}.{ext}"
 
-    async def put(self, source: str, body: bytes, ext: str) -> str:
-        """Keep a body in scratch under its hash until its snapshot is committed. Idempotent."""
-        digest = sha256_hex(body)
-        path = self._waiting(source, digest, ext)
-        if not path.is_file():
-            path.parent.mkdir(parents=True, exist_ok=True)
-            tmp = path.with_name(f".{path.name}.tmp")
-            tmp.write_bytes(body)
-            tmp.replace(path)
-        return digest
+    async def put(self, source: str, chunks: AsyncIterator[bytes], ext: str) -> tuple[str, int]:
+        """Keep a body in scratch under its hash until its snapshot is committed; return the hash and the length. It is
+        written as it arrives, and takes its name only when whole. The file of a `FileBody` is renamed, not copied, and
+        is gone afterwards however this ends. Idempotent."""
+        folder = self.scratch(source)
+        folder.mkdir(parents=True, exist_ok=True)
+        used = self._used.get(source, 0)
+
+        def fits(size: int) -> None:
+            if used + size > self._cap:
+                raise ScratchFullError(f"{source}: more than {self._cap} bytes wait in scratch")
+
+        tmp = chunks.path if isinstance(chunks, FileBody) else folder / f".{uuid.uuid4().hex}.tmp"
+        try:
+            if isinstance(chunks, FileBody):
+                size = tmp.stat().st_size
+                fits(size)
+                with tmp.open("rb") as file:
+                    digest = await asyncio.to_thread(hashlib.file_digest, file, "sha256")
+            else:
+                digest, size = hashlib.sha256(), 0
+                with tmp.open("wb") as file:
+                    async for chunk in chunks:
+                        size += len(chunk)
+                        fits(size)
+                        digest.update(chunk)
+                        file.write(chunk)
+            path = self._waiting(source, digest.hexdigest(), ext)
+            if not path.is_file():
+                shutil.move(tmp, path)  # a rename on one disk
+                self._used[source] = used + size
+        finally:
+            tmp.unlink(missing_ok=True)
+        return digest.hexdigest(), size
 
     async def commit(self, snapshot: Snapshot) -> Snapshot:
         """Store the snapshot's new bodies, then the snapshot; return it with each unit's place filled in.
@@ -85,7 +125,7 @@ class StoreRaw:
                 held[unit.sha256] = None
                 path = raw_path(source, unit.sha256, unit.ext)
                 if not await self._files.exists(path):
-                    await self._files.write(path, self._waiting(source, unit.sha256, unit.ext).read_bytes())
+                    await self._files.put_file(path, self._waiting(source, unit.sha256, unit.ext))
                 continue
             if not parts or size + unit.byte_count > sizes.PACK_PART_BYTES:
                 parts.append([])
@@ -122,6 +162,7 @@ class StoreRaw:
     async def discard(self, source: str) -> None:
         """Drop the bodies waiting in scratch for a source (they are stored, or were not needed)."""
         shutil.rmtree(self._scratch / source, ignore_errors=True)
+        self._used.pop(source, None)
 
     async def _held(self, source: str, parent: str | None) -> dict[str, str | None]:
         """Body hash -> where the parent snapshot keeps it (a pack's stem, or None for a file of its own)."""
@@ -147,6 +188,32 @@ class StoreRaw:
         if sha256_hex(body) != unit.sha256:
             raise ValueError(f"{unit.unit_id}: the stored body does not have the hash its snapshot records")
         return body
+
+    async def path(self, source: str, unit: UnitRecord) -> Path:
+        """A large body (kept on its own) as a file: where a local store has it, else copied into scratch a piece at a
+        time."""
+        stored = raw_path(source, unit.sha256, unit.ext)
+        files = await self._holding(stored)
+        local = files.local_path(stored)
+        target = Path(local) if local else self._waiting(source, unit.sha256, unit.ext)
+        if not target.is_file():
+            if unit.byte_count > self._cap:
+                raise ScratchFullError(f"{unit.unit_id}: {unit.byte_count} bytes are over the scratch cap")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            tmp = target.with_name(f".{target.name}.tmp")
+            with tmp.open("wb") as file:
+                for start in range(0, unit.byte_count, _PIECE):
+                    end = min(start + _PIECE, unit.byte_count)
+                    file.write(await files.read_range(stored, start, end))
+            tmp.replace(target)
+        with target.open("rb") as file:
+            if (await asyncio.to_thread(hashlib.file_digest, file, "sha256")).hexdigest() != unit.sha256:
+                raise ValueError(f"{unit.unit_id}: the stored body does not have the hash its snapshot records")
+        return target
+
+    async def body(self, source: str, unit: UnitRecord) -> bytes | Path:
+        """What a parse is given: the bytes of a small body, the file of a large one."""
+        return await (self.path(source, unit) if unit.pack is None else self.open(source, unit))
 
     async def _packed(self, source: str, pack: str, sha256: str) -> bytes:
         """One body of a pack, reading only its row group from a local store."""

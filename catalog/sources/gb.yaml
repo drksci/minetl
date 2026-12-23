@@ -96,4 +96,4 @@ gb_bgs_ogc_services:
   role: primary
   status: planned
   verified: false
-  note: "ArcGIS REST service root; layer list and licences to be inspected in a later session. Not verified: plain request returned 403; access ladder (D83) not yet tried."
+  note: "ArcGIS REST service root; layer list and licences to be inspected in a later session. 2026-12-23, not read: (1) plain request to map.bgs.ac.uk: 403; (2) BGS's OGC API https://ogcapi.bgs.ac.uk/collections answered 200 once (mine_plans among the collections), then reset every connection; no OGC API connector exists; (3) headless Chrome on map.bgs.ac.uk: no page, one 403 in its network log; (4) a pinned copy needs a named dataset first: this entry is a service index."

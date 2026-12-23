@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import dataclasses
 import hashlib
-import pathlib
+import io
 import types
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import httpx2
@@ -162,7 +163,7 @@ class FakeHub:
         files = repo.commits[repo.resolve(revision)]
         if filename not in files:
             raise EntryNotFoundError(filename)
-        out = pathlib.Path(str(local_dir)) / filename
+        out = Path(str(local_dir)) / filename
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_bytes(files[filename])
         return str(out)
@@ -174,3 +175,43 @@ class FakeHub:
     def files(self, repo_id: str, rev: str = "main") -> dict[str, bytes]:
         repo = self.repos[repo_id]
         return repo.commits[repo.resolve(rev)]
+
+
+class Hub(FakeHub):
+    """The shared fake, plus what publishing needs: paths as content, LFS hashes for Parquet, a record of order."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.sent: list[list[str]] = []
+        self.messages: list[str] = []
+        self.fail_commit: int | None = None
+
+    def repo_exists(self, repo_id: str, *, repo_type: str | None = None) -> bool:
+        return repo_id in self.repos
+
+    def list_repo_tree(self, repo_id: str, **kw: Any) -> Any:
+        for f in super().list_repo_tree(repo_id, **kw):
+            if f.path.endswith(".parquet"):
+                data = self.repos[repo_id].commits[self.repos[repo_id].resolve(kw.get("revision"))][f.path]
+                f.lfs = types.SimpleNamespace(sha256=hashlib.sha256(data).hexdigest())
+                f.blob_id = "pointer"
+            yield f
+
+    def open(self, path: str, mode: str, *, block_size: int) -> io.BytesIO:
+        """The `HfFileSystem` side of the Hub: `datasets/<owner>/<name>@<revision>/<path>`."""
+        owner, rest = path.removeprefix("datasets/").split("/", 1)
+        name, rest = rest.split("@", 1)
+        revision, file = rest.split("/", 1)
+        return io.BytesIO(self.files(f"{owner}/{name}", revision)[file])
+
+    def create_commit(self, repo_id: str, operations: list[Any], **kw: Any) -> Any:
+        if self.fail_commit == len(self.sent) + 1:
+            self.fail_commit = None
+            raise ConnectionError("cut")
+        for op in operations:
+            if isinstance(op, Add) and isinstance(op.path_or_fileobj, Path):
+                op.path_or_fileobj = op.path_or_fileobj.read_bytes()
+        made = super().create_commit(repo_id, operations, **kw)
+        self.sent.append([op.path_in_repo for op in operations])
+        self.messages.append(kw["commit_message"])
+        return made

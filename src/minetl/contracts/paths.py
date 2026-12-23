@@ -14,6 +14,8 @@ from minetl.contracts.names import (
 )
 
 CURRENT = "current.json"  # the one mutable file of a dataset
+FACETS = "facets/"  # every facet file is under it
+EDITIONS = "editions/"  # every edition manifest is under it
 
 
 def _part(n: int, stem: str) -> str:
@@ -78,6 +80,19 @@ def facet_path(facet: str, version: int, partition: str, part: int) -> str:
         f"facets/{check_name(facet, 'facet')}/v{check_version(version)}/{check_partition(partition)}/"
         f"{_part(part, 'part')}"
     )
+
+
+def facet_prefix(facet: str, version: int) -> str:
+    """The folder that holds a facet's partitions."""
+    return f"facets/{check_name(facet, 'facet')}/v{check_version(version)}/"
+
+
+def facet_partition(path: str) -> str:
+    """The partition a facet path belongs to."""
+    parts = path.split("/")
+    if len(parts) != 5 or parts[0] != "facets":
+        raise ContractError(f"{path!r} is not a facet path")
+    return check_partition(parts[3])
 
 
 def history_path(facet: str, version: int, partition: str, part: int) -> str:

@@ -22,7 +22,7 @@ from pydantic import BaseModel, ConfigDict
 from minetl.connectors.ckan import TABLES as CKAN_TABLES
 from minetl.connectors.ckan import CkanConnector, CkanOptions
 from minetl.connectors.pagecache import DirPageCache
-from minetl.connectors.ports import Page
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page
 from minetl.core.arrow import parquet_bytes, read_parquet_bytes, sort_by
 from minetl.core.errors import ChangedShapeError
 from minetl.core.http import HttpClient
@@ -66,7 +66,7 @@ def source_entry(catalog: Path, source_id: str) -> dict[str, Any]:
 
 
 def connector_for(
-    source_id: str, entry: dict[str, Any], http: HttpClient, scope: Scope | None, cache_dir: Path
+    source_id: str, entry: dict[str, Any], context: ConnectorContext, scope: Scope | None, cache_dir: Path
 ) -> CkanConnector:
     if entry.get("kind") != "ckan":
         raise ChangedShapeError(f"{source_id}: kind {entry.get('kind')!r} does not decode to named tables here yet")
@@ -79,7 +79,10 @@ def connector_for(
                 "extra": {**options.extra, **scope.extra},
             }
         )
-    return CkanConnector(source_id, str(entry["url"]), options, http, cache=DirPageCache(cache_dir))
+    spec = ConnectorSpec(source_id=source_id, kind="ckan", url=str(entry["url"]))
+    connector = CkanConnector(spec, options, context)
+    connector.cache = DirPageCache(cache_dir)
+    return connector
 
 
 def upsert(existing: pa.Table | None, new: pa.Table, key: tuple[str, ...]) -> pa.Table:
@@ -106,7 +109,9 @@ def ingest(
     before = http.stats()
     for scope in chosen:
         key = hashlib.sha256(json.dumps(scope.model_dump() if scope else {}, sort_keys=True).encode()).hexdigest()[:12]
-        connector = connector_for(source_id, entry, http, scope, cache_root / source_id / key)
+        connector = connector_for(
+            source_id, entry, ConnectorContext(http, sources), scope, cache_root / source_id / key
+        )
         with span("ingest scope", **{"minetl.source": source_id, "minetl.scope": key}):
             for name, table in connector.decode(connector.pages()).items():
                 merged[name] = upsert(merged.get(name), table, CKAN_TABLES[name])

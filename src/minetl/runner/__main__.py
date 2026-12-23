@@ -7,6 +7,10 @@
     run <source>...            bring tables, statements and sites up to date from what is landed
     publish [source...]        copy what is new in the local store to the public source dataset
     verify <source>            read a published source back anonymously and check its bytes
+    publish-facets             publish the statements and sites in the local store as one edition of the facets dataset
+    verify-facets              read the current edition back anonymously and check every file it lists
+    probe <url>                one request to an address by hand; a host that keeps failing is left alone for a day
+    reports [--limit N]        fetch report text files not yet read and extract their pages
 
 Every command prints counts, never rows.
 """
@@ -20,7 +24,10 @@ from pathlib import Path
 from typing import Annotated, Any
 
 import typer
+import yaml
 
+from minetl.core.errors import MinetlError
+from minetl.core.http import FetchConfig
 from minetl.landing.check import check as check_source
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land as land_source
@@ -29,7 +36,11 @@ from minetl.landing.transport import Backoff
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.fill import PARALLEL, TABLE_KINDS, fill, status
+from minetl.runner.probe import HostRestingError
+from minetl.runner.probe import probe as probe_url
 from minetl.runner.publish import BUFFER_BYTES, publish, verify
+from minetl.runner.publish_facets import FACETS_REPO, RefusedError, publish_facets, verify_facets
+from minetl.runner.reports import extract_reports
 from minetl.runner.run import run as run_sources
 from minetl.services.hf import HfRepo, client
 from minetl.services.http import Client
@@ -42,15 +53,20 @@ Catalog = Annotated[Path, typer.Option(help="the catalogue folder", envvar="MINE
 DEFAULT_STORE = f"file://{Path.cwd() / 'out' / 'store'}"
 
 
+def _client(catalog: Path, backoff: Backoff) -> Client:
+    """The one client, under `fetch.yaml`'s rules: each host's headers, pause and runtime (`MINETL_RUNTIME`)."""
+    config = FetchConfig.model_validate(yaml.safe_load((catalog / "minetl" / "fetch.yaml").read_text()))
+    return Client(config=config, runtime=os.environ.get("MINETL_RUNTIME"), **backoff.client_arguments())
+
+
 def _staging() -> LocalObjectStore:
     return LocalObjectStore(Path(os.environ.get("MINETL_STAGING", "out/staged")))
 
 
-def _adapter(catalog: Path, store: str, source: str, limit: int | None):
+def _adapter(catalog: Path, store: str, source: str, limit: int | None, resume: Path | None = None):
     plan = Catalogue(catalog).source(source)
-    backoff = Backoff.of(plan.entry.options.get("backoff"))
-    http = Client(**backoff.client_arguments())
-    return plan, adapter_of(plan.entry.spec, http, _staging(), limit=limit)
+    http = _client(catalog, Backoff.of(plan.entry.options.get("backoff")))
+    return plan, adapter_of(plan.entry.spec, http, _staging(), limit=limit, resume=resume)
 
 
 @app.command()
@@ -70,11 +86,14 @@ def land(
     units: Annotated[int | None, typer.Option(help="read only this many pages or files")] = None,
     store: Store = DEFAULT_STORE,
     catalog: Catalog = Path("catalog"),
+    work: Annotated[Path | None, typer.Option(help="scratch: keeps received pages, so a stop resumes")] = None,
 ) -> None:
     plan, _ = _adapter(catalog, store, source, None)
     per_page = int(plan.entry.options.get("page_size") or 1)
-    _, adapter = _adapter(catalog, store, source, units * per_page if units else None)
-    snapshot = asyncio.run(land_source(adapter, StoreRaw(FsFiles(store)), is_complete=units is None))
+    resume = work / "resume" / source if work else None
+    _, adapter = _adapter(catalog, store, source, units * per_page if units else None, resume)
+    raw = StoreRaw(FsFiles(store), work / "scratch" if work else None)
+    snapshot = asyncio.run(land_source(adapter, raw, is_complete=units is None))
     size = sum(u.byte_count for u in snapshot.units)
     typer.echo(f"{source}: snapshot={snapshot.snapshot_id} units={len(snapshot.units)} bytes={size}")
 
@@ -96,10 +115,40 @@ def run(
         raise typer.Exit(1)
 
 
+@app.command()
+def reports(
+    source: str = "au_qld_gsq_reports",
+    store: Store = DEFAULT_STORE,
+    catalog: Catalog = Path("catalog"),
+    work: Annotated[Path, typer.Option(help="scratch: the spool and the run history")] = Path("out/work"),
+    near: Annotated[list[Path] | None, typer.Option(help="Parquet of known underground workings")] = None,
+    limit: Annotated[int | None, typer.Option(help="at most this many files")] = None,
+    dry_run: Annotated[bool, typer.Option("--dry-run", help="count the work and fetch nothing")] = False,
+) -> None:
+    plan = Catalogue(catalog).source(source)
+    http = _client(catalog, Backoff.of(plan.entry.options.get("backoff")))
+    result = asyncio.run(
+        extract_reports(
+            FsFiles(store),
+            work,
+            source,
+            http,
+            licence=plan.licence,
+            near=near or (),
+            limit=limit,
+            dry_run=dry_run,
+            max_bytes=http.config.max_bytes,
+            log=typer.echo,
+        )
+    )
+    for line in result.lines():
+        typer.echo(line)
+    if result.stopped:
+        raise typer.Exit(1)
+
+
 def _table_sources(catalog: Path) -> list[str]:
     """Every catalogue entry whose kind fills as whole tables."""
-    import yaml
-
     out: list[str] = []
     for path in sorted((catalog / "sources").glob("*.yaml")):
         try:
@@ -130,7 +179,7 @@ def fill_command(
             work,
             catalog,
             sources or _table_sources(catalog),
-            http=lambda backoff: Client(**backoff.client_arguments()),
+            http=lambda backoff: _client(catalog, backoff),
             staging=_staging(),
             run_id=run_id,
             accept_drop=accept_drop or (),
@@ -142,6 +191,22 @@ def fill_command(
         return
     failed, held = (sum(1 for r in rows if r.status == s) for s in ("failed", "held"))
     typer.echo(f"attempted={len(rows)} failed={failed} held={held}")
+
+
+@app.command()
+def probe(
+    url: str,
+    catalog: Catalog = Path("catalog"),
+    work: Annotated[Path, typer.Option()] = Path("out/work"),
+    show: Annotated[int, typer.Option(help="how many bytes of the answer to print")] = 400,
+) -> None:
+    try:
+        reply = probe_url(url, _client(catalog, Backoff()), work)
+    except (HostRestingError, MinetlError) as exc:
+        typer.echo(f"{type(exc).__name__}: {exc}", err=True)
+        raise typer.Exit(1) from None
+    typer.echo(f"{reply.status} {reply.headers.get('content-type', '-')} {len(reply.body)} bytes")
+    typer.echo(reply.body[:show].decode("utf-8", "replace"))
 
 
 @app.command(name="status")
@@ -191,6 +256,35 @@ def verify_command(source: str, store: Store = DEFAULT_STORE, catalog: Catalog =
         + (f" held for licence: {found.held}" if found.held else "")
     )
     raise typer.Exit(0 if found.is_ok else 1)
+
+
+@app.command(name="publish-facets")
+def publish_facets_command(
+    store: Store = DEFAULT_STORE,
+    catalog: Catalog = Path("catalog"),
+    dry_run: Annotated[bool, typer.Option(help="say what would be sent; needs no token")] = False,
+    accept_gone: Annotated[bool, typer.Option(help="publish though many site ids go with no alias")] = False,
+) -> None:
+    if not os.environ.get("HF_TOKEN") and not dry_run:
+        typer.echo("HF_TOKEN is not set", err=True)
+        raise typer.Exit(2)
+    repo = HfRepo(client(os.environ.get("HF_TOKEN")), FACETS_REPO)
+    root = Path(store.removeprefix("file://"))
+    try:
+        report = publish_facets(root, catalog, repo, dry_run=dry_run, accept_gone=accept_gone, log=typer.echo)
+    except RefusedError as exc:
+        typer.echo(f"refused: {exc}", err=True)
+        raise typer.Exit(1) from None
+    typer.echo(
+        f"edition={report.edition or 'unchanged'} {'would upload' if dry_run else 'uploaded'}={report.uploaded} "
+        f"bytes={report.byte_count}"
+    )
+
+
+@app.command(name="verify-facets")
+def verify_facets_command() -> None:
+    edition, rows = verify_facets(HfRepo(client(None), FACETS_REPO))
+    typer.echo(f"edition {edition}: every file is as listed; rows={rows}")
 
 
 if __name__ == "__main__":

@@ -109,7 +109,7 @@ timestamp, a run, a machine path, a version or a scope.
 |---|---|
 | `sha256` | of a blob's or unit body's bytes; 64 lower-case hex. A blob has no other id. |
 | `unit_id` | `<source>/<resource>/<kind>:<range or name>`, e.g. `au_qld_minocc/occurrence/oid:0-1999` |
-| `row_hash` | SHA-256 of the row as canonical JSON (geometry as hex WKB) |
+| `row_hash` | SHA-256 of the row as canonical JSON (geometry as hex WKB, a decimal as text) |
 | `input_hash` | SHA-256 of canonical JSON `{inputs, params}`, `inputs` what a producer read as name → content hash |
 | `params_hash` | SHA-256 of the resolved parameters |
 | `snapshot_id` | first 26 base32 characters of SHA-256 of `{source, parent, units: [[unit_id, sha256]…], params}`, units sorted by id |
@@ -132,7 +132,8 @@ Base-facet rows also carry `unit_id`. A property that can be missing has a sibli
 columns keeps them and gains `id`, their values joined by `|`. One identity column is optional:
 `source_id` of a `site_member` that no source lists (a key only another record states). Its part of `id` is
 empty, so the id is `<member_uid>|`. `row_hash` covers the columns the producer
-returned, under the producer's names, and nothing the engine adds; a file's `minetl.content_hash` metadata
+returned, under the producer's names, but those the facet declares `unhashed` (a statement's `retrieved_at`: when it
+was read, not what it says), and nothing the engine adds; a file's `minetl.content_hash` metadata
 is the SHA-256 of its `row_hash` values in order (a table resource's also covers its column names and types), and is what
 a later producer names as its input.
 
@@ -192,7 +193,7 @@ of section 1.
 
 | Thing | Names |
 |---|---|
-| commands, until the cutover | `python -m minetl.runner check`, `land`, `run`, `fill`, `status`, `publish`, `verify` (the `minetl` verbs are untouched) |
+| commands, until the cutover | `python -m minetl.runner check`, `land`, `run`, `fill`, `status`, `publish`, `verify`, `reports`, `publish-facets`, `verify-facets`, `probe` (the `minetl` verbs are untouched) |
 | flags | `--store`, `--catalog`, `--work`; `land --units <n>`; `run --pin`; `fill --accept-drop <source>` |
 | flags reserved (S7) | `--where <sql>`, `--until <time>`, `--max-usd <n>`, `--part <i/n>` |
 | packages | `contracts`, `landing`, `producers`, `engine`, `store`, `runner`, `harness` |

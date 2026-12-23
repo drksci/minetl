@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-import io
 import types
+from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -13,7 +13,7 @@ from typing import Any
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
-from hub_fake import Add, Delete, FakeHub
+from hub_fake import Add, Delete, Hub
 from typer.testing import CliRunner
 
 from minetl.contracts import UnitStatus, raw_path, raw_prefix, sizes, snapshot_id, snapshot_path, table_path
@@ -55,44 +55,8 @@ CATALOGUE = f"""
 """
 
 
-class Hub(FakeHub):
-    """The shared fake, plus what publishing needs: paths as content, LFS hashes for Parquet, a record of order."""
-
-    def __init__(self) -> None:
-        super().__init__()
-        self.sent: list[list[str]] = []
-        self.messages: list[str] = []
-        self.fail_commit: int | None = None
-
-    def repo_exists(self, repo_id: str, *, repo_type: str | None = None) -> bool:
-        return repo_id in self.repos
-
-    def list_repo_tree(self, repo_id: str, **kw: Any) -> Any:
-        for f in super().list_repo_tree(repo_id, **kw):
-            if f.path.endswith(".parquet"):
-                data = self.repos[repo_id].commits[self.repos[repo_id].resolve(kw.get("revision"))][f.path]
-                f.lfs = types.SimpleNamespace(sha256=hashlib.sha256(data).hexdigest())
-                f.blob_id = "pointer"
-            yield f
-
-    def open(self, path: str, mode: str, *, block_size: int) -> io.BytesIO:
-        """The `HfFileSystem` side of the Hub: `datasets/<owner>/<name>@<revision>/<path>`."""
-        owner, rest = path.removeprefix("datasets/").split("/", 1)
-        name, rest = rest.split("@", 1)
-        revision, file = rest.split("/", 1)
-        return io.BytesIO(self.files(f"{owner}/{name}", revision)[file])
-
-    def create_commit(self, repo_id: str, operations: list[Any], **kw: Any) -> Any:
-        if self.fail_commit == len(self.sent) + 1:
-            self.fail_commit = None
-            raise ConnectionError("cut")
-        for op in operations:
-            if isinstance(op, Add) and isinstance(op.path_or_fileobj, Path):
-                op.path_or_fileobj = op.path_or_fileobj.read_bytes()
-        made = super().create_commit(repo_id, operations, **kw)
-        self.sent.append([op.path_in_repo for op in operations])
-        self.messages.append(kw["commit_message"])
-        return made
+async def chunked(body: bytes) -> AsyncIterator[bytes]:
+    yield body
 
 
 class World:
@@ -118,7 +82,7 @@ class World:
     ) -> Snapshot:
         units = []
         for n, body in enumerate(bodies):
-            digest = asyncio.run(self.raw.put(source, body, "json"))
+            digest, _ = asyncio.run(self.raw.put(source, chunked(body), "json"))
             units.append(
                 UnitRecord(f"{source}/data/page:{n}", digest, len(body), UnitStatus.LANDED, "data", "t", "a/j", "json")
             )
@@ -164,7 +128,7 @@ class World:
         return pub.Buffer(self.url).files(raw_prefix(source))
 
 
-def _move_branch(hub: FakeHub, repo_id: str) -> None:
+def _move_branch(hub: Hub, repo_id: str) -> None:
     repo = hub.repos[repo_id]
     repo.branches["main"] = repo.new(repo.commits[repo.branches["main"]], "other writer")
 
@@ -230,7 +194,7 @@ def test_a_crash_is_repaired_by_running_again_and_a_moved_branch_is_reread_once(
     assert [p.split("/")[0] for p in world.remote()] == ["raw"]  # no snapshot before what it names
     assert world.publish().uploaded == 2
 
-    def once(hub: FakeHub, repo_id: str) -> None:
+    def once(hub: Hub, repo_id: str) -> None:
         hub.before_commit = None
         _move_branch(hub, repo_id)
 

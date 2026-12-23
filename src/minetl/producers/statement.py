@@ -2,10 +2,16 @@
 
 One row per value a source states about a site (`sources/statements.py`). Which records are one site is the `site`
 producer's to say.
+
+The interpreter names a statement by its row number in the source table, so one inserted row would rename every later
+statement. `record_ids` names it by the record it is about instead, and the row number stays on the row but out of its
+hash: it says where the value was found, not what it says.
 """
 
 from __future__ import annotations
 
+import hashlib
+from collections import Counter
 from collections.abc import Mapping
 from datetime import datetime
 from typing import Any, cast
@@ -21,8 +27,16 @@ from minetl.sources.statements import STATEMENT_SCHEMA
 
 STATEMENT = ProducerSpec(
     id="statement",
-    version=2,  # jobs/harmonise.py HARMONISE_VERSION: the interpreter this calls
-    outputs=(Output("statement", id=("statement_id",), origin=Origin.SOURCE, is_base=True),),
+    version=3,  # 2 was the interpreter alone (jobs/harmonise.py HARMONISE_VERSION)
+    outputs=(
+        Output(
+            "statement",
+            id=("statement_id",),
+            unhashed=("retrieved_at", "source_row"),
+            origin=Origin.SOURCE,
+            is_base=True,
+        ),
+    ),
     cost="cpu",
 )
 TABLE_KEY = b"minetl.table"  # the publisher's own name for a table, in its file's metadata
@@ -44,6 +58,37 @@ def mapping_tables(
     return out
 
 
+_NAMED_BY = (
+    "source_id",
+    "source_table",
+    "site_namespace",
+    "site_key",
+    "source_column",
+    "attribute",
+    "emit_key",
+    "of_term",
+)
+
+
+def record_ids(statements: pa.Table) -> list[str]:
+    """Each statement's id: from the record's own key, what was read from it and, when a record says a thing more than
+    once, which time this is in the table's order. A row added for one record leaves every other record's ids alone."""
+    columns = [statements[c].to_pylist() for c in _NAMED_BY]
+    seen: Counter[str] = Counter()
+    out: list[str] = []
+    for cells in zip(*columns, strict=True):
+        base = "\x1f".join("" if c is None else str(c) for c in cells)
+        n = seen[base]
+        seen[base] += 1
+        out.append(hashlib.sha256(f"{base}\x1f{n}".encode()).hexdigest()[:16])
+    return out
+
+
+def with_record_ids(statements: pa.Table) -> pa.Table:
+    at = statements.schema.get_field_index("statement_id")
+    return statements.set_column(at, "statement_id", pa.array(record_ids(statements), pa.string()))
+
+
 def statement_rows(
     tables: Mapping[str, pa.Table],
     entry: SourceEntry,
@@ -60,4 +105,5 @@ def statement_rows(
         vocabs=vocabs,
         crs=entry.crs,
     )
-    return {"statement": result.statements.cast(STATEMENT_SCHEMA).replace_schema_metadata(None)}
+    rows = result.statements.cast(STATEMENT_SCHEMA).replace_schema_metadata(None)
+    return {"statement": with_record_ids(rows)}

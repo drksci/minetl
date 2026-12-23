@@ -349,7 +349,7 @@ xx_africageoportal:
   publisher: Esri / African Development Bank and partners
   country: XX
   url: "https://www.africageoportal.com/"
-  kind: arcgis
+  kind: html
   licence: Per item
   redistribute: unclear
   cadence: continuous
@@ -358,7 +358,7 @@ xx_africageoportal:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: Hub with continental layers; search it for mining layers by country.
+  note: "Hub with continental layers; search it for mining layers by country. 2026-12-23: hub search for 'mine' (36 items) found user maps and dashboards, no authoritative mine layer."
 xx_copernicus_dem_glo30:
   title: "Copernicus DEM GLO-30 (30 m digital surface model, Cloud-Optimised GeoTIFF tiles on AWS Open Data)"
   publisher: "European Union and ESA (Copernicus); produced by Airbus Defence and Space GmbH"

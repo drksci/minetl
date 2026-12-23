@@ -1,7 +1,7 @@
 """`site`: the records of every registering source joined into sites, by the existing registry, unchanged.
 
 A derived producer over all `statement` partitions. Its memory is the data itself: the `site` and `site_alias`
-rows of the previous edition, which keep site ids stable from one edition to the next.
+rows it is given as the previous ones, which keep site ids stable.
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ def register_source(entry: SourceEntry, mapping: Mapping[str, Any]) -> RegisterS
 
 def _licence(sources: Sequence[str] | None, licences: Mapping[str, str]) -> str | None:
     """An SPDX expression for a row drawn from several sources: every source's licence applies."""
-    found = sorted({licences[s] for s in sources or () if s in licences})
+    found = sorted({licences[s] for s in sources or ()})
     return " AND ".join(found) if found else None
 
 

@@ -22,6 +22,7 @@ import pytest
 import yaml
 
 from minetl.connectors.ckan import CkanConnector, CkanOptions
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec
 from minetl.core.arrow import parquet_bytes, read_parquet_bytes
 from minetl.core.http import FetchConfig
 from minetl.core.ids import Kind, Urn, document_urn, to_urn
@@ -147,6 +148,11 @@ def client(web: Web, ops: Any = None, **kw: Any) -> Client:
     )
 
 
+def ckan(options_: CkanOptions, http: Any) -> CkanConnector:
+    none: Any = None
+    return CkanConnector(ConnectorSpec(source_id=SOURCE, kind="ckan", url=BASE), options_, ConnectorContext(http, none))
+
+
 def options(**kw: Any) -> CkanOptions:
     entry = yaml.safe_load((CATALOG / "sources" / "au.yaml").read_text())[SOURCE]
     return CkanOptions.model_validate({**entry["options"], **kw})
@@ -160,20 +166,31 @@ def test_decode_gives_documents_and_files_from_a_ckan_package() -> None:
     gj = json.dumps(
         {"type": "Polygon", "coordinates": [[[145.0, -17.5], [145.3, -17.5], [145.3, -17.3], [145.0, -17.5]]]}
     )
-    web = Web([package("cr015690", "REPORT ON THE VULCAN TIN PROSPECT", spatial=gj, n_files=2)])
-    c = CkanConnector(SOURCE, BASE, options(), client(web))
+    point = {
+        "type": "Point",
+        "coordinates": [145.1, -17.4],
+        "crs": {"type": "name", "properties": {"name": "EPSG:7844"}},
+    }
+    pkg = package("cr015690", "REPORT ON THE VULCAN TIN PROSPECT", spatial=gj, n_files=2)
+    web = Web([{**pkg, "GeoJSONextent": json.dumps(point), "was_generated_by": ["UK106648"]}])
+    c = ckan(options(), client(web))
     tables = c.decode(c.pages())
     d, f = tables["documents"].to_pylist()[0], tables["document_files"].to_pylist()
     assert d["urn"] == "urn:minetl:document:au/qld/gsq-reports/cr015690" and d["publisher_type"] == "any-other-report"
     assert d["permits"] == ["ML 201821", "ML 3845"] and d["commodities"] == ["tin"] and d["is_open"]
-    assert d["bbox"] == [145.0, -17.5, 145.3, -17.3] and d["landing_url"] == f"{BASE}/data/dataset/id-cr015690"
+    assert d["bbox"] == [145.1, -17.4, 145.1, -17.4] and d["landing_url"] == f"{BASE}/data/dataset/id-cr015690"
+    assert (d["geometry_field"], d["crs"], d["was_generated_by"]) == ("GeoJSONextent", "EPSG:7844", ["UK106648"])
+    assert d["geometry_wkb"] and d["geometry_missing"] is None
+    bad = ckan(options(), client(Web([package("cr1", "T", spatial='{"type": "Point", "coordinates": []}')])))
+    d1 = bad.decode(bad.pages())["documents"].to_pylist()[0]
+    assert (d1["geometry_wkb"], d1["bbox"], d1["geometry_missing"]) == (None, None, "invalid")
     assert next(x["urn"] for x in f) == "urn:minetl:document:au/qld/gsq-reports/cr015690/geo-doc1-cr015690"
     assert f[0]["size_bytes"] == int(1.5 * 1024**2) and f[0]["urls"] == [PORTAL, RAW] and d["file_count"] == 2
 
 
 def test_pages_are_keyset_paged_and_probe_is_strong() -> None:
     web = Web([package(f"cr{i}", f"T{i}") for i in range(5)])
-    c = CkanConnector(SOURCE, BASE, options(rows=2), client(web))
+    c = ckan(options(rows=2), client(web))
     assert c.count() == 5 and c.probe().strong
     assert [len(json.loads(p.body)["result"]["results"]) for p in c.pages()] == [2, 2, 1]
     assert not any("start=" in u for u in web.calls)  # no deep offsets
@@ -191,7 +208,7 @@ def test_document_urn_is_normalised() -> None:
 
 
 def tables_for(*pkgs: dict[str, Any]) -> tuple[Any, Any]:
-    c = CkanConnector(SOURCE, BASE, options(), client(Web(list(pkgs))))
+    c = ckan(options(), client(Web(list(pkgs))))
     t = c.decode(c.pages())
     return t["documents"].to_pylist(), t["document_files"].to_pylist()
 
@@ -223,9 +240,14 @@ def sites() -> list[SiteRef]:
 
 def test_linking_levels_and_the_footprint_never_gives_a_site_link() -> None:
     small = json.dumps(
-        {"type": "Polygon", "coordinates": [[[145.1, -17.5], [145.3, -17.5], [145.3, -17.4], [145.1, -17.4]]]}
+        {
+            "type": "Polygon",
+            "coordinates": [[[145.1, -17.5], [145.3, -17.5], [145.3, -17.4], [145.1, -17.4], [145.1, -17.5]]],
+        }
     )
-    huge = json.dumps({"type": "Polygon", "coordinates": [[[100, -40], [160, -40], [160, -10], [100, -10]]]})
+    huge = json.dumps(
+        {"type": "Polygon", "coordinates": [[[100, -40], [160, -40], [160, -10], [100, -10], [100, -40]]]}
+    )
     docs, _ = tables_for(
         package("cr1", "REPORT ON THE VULCAN TIN PROSPECT, IRVINEBANK"),
         package("cr2", "ANNUAL REPORT, CHARTERS TOWERS GOLDFIELD"),

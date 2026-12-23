@@ -12,6 +12,7 @@ import json
 import math
 from collections.abc import Iterable, Mapping, Sequence
 from datetime import date, datetime
+from decimal import Decimal
 from typing import Any, cast
 
 from minetl.contracts.errors import ContractError
@@ -112,13 +113,16 @@ def unit_id(source: str, resource: str, kind: str, ident: str) -> str:
 
 def plain(value: Any) -> Any:
     """A cell as the JSON value that is hashed: a time or date as ISO 8601 text, bytes (geometry as WKB) as lower-case
-    hex text, an integer beyond 2^53 as decimal text. Everything else is itself. One rule for every row hash."""
+    hex text, an integer beyond 2^53 or a decimal as decimal text (a
+    decimal keeps the scale it is stored with). Everything else is itself. One rule for every row hash."""
     if isinstance(value, (datetime, date)):
         return value.isoformat()
     if isinstance(value, (bytes, bytearray, memoryview)):
         return bytes(cast("bytes | bytearray | memoryview[int]", value)).hex()
     if isinstance(value, int) and not isinstance(value, bool) and abs(value) > 2**53:
         return str(value)
+    if isinstance(value, Decimal):
+        return format(value, "f")
     if isinstance(value, Mapping):
         return {k: plain(v) for k, v in value.items()}  # pyright: ignore[reportUnknownVariableType]
     if isinstance(value, (list, tuple)):

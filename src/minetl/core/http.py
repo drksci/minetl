@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from pathlib import Path
 from typing import NamedTuple, Protocol
 
 from pydantic import BaseModel, ConfigDict
@@ -78,7 +79,8 @@ class HttpClient(Protocol):
     `UpstreamError` (any other status). `max_bytes` caps a body (413). `post` sends a body once, without the ladder.
     A caller that can change the request (a pager that halves its page) asks for fewer `retries`. `byte_range`
     (first and last byte, inclusive) asks for part of a file (a Cloud-Optimised GeoTIFF's header or block): the answer
-    is 206; a refusal is raised as it is, the ladder's other rungs serving whole files only.
+    is 206; a refusal is raised as it is, the ladder's other rungs serving whole files only. `to` writes a whole body
+    to that file as it arrives, for one larger than memory; the reply's body is then empty.
     """
 
     def get(
@@ -91,6 +93,7 @@ class HttpClient(Protocol):
         max_bytes: int | None = None,
         alternates: Sequence[str] = (),
         byte_range: tuple[int, int] | None = None,
+        to: Path | None = None,
     ) -> HttpResponse: ...
 
     def post(self, url: str, body: bytes, headers: Mapping[str, str]) -> HttpResponse: ...

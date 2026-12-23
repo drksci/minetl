@@ -3,9 +3,11 @@
 1. tables: a source's latest snapshot decoded into its table resources (`decode`).
 2. base: each mapped source's tables expressed as statements (`statement`).
 3. derived: every registering source's statements joined into sites (`site`), with the previous `site` and
-   `site_alias` rows as its memory. The previous rows keep ids stable; they are recorded in the output's metadata
-   for provenance and are not part of the input hash, so an unchanged run calls nothing. Ids or aliases changed
-   by hand are an ordinary forced run (delete the stage's work folder and the published `site` files' reuse fails).
+   `site_alias` rows as its memory. It reads every published `statement` partition, whichever sources the run
+   names, so a run over a few never gives a partial list. The previous rows are an input like any other, so sites or
+   aliases changed by another hand are a changed input and the step runs. While the statements stay the same, the
+   previous rows are the ones the published sites were built from, not those sites themselves, so an unchanged run
+   calls nothing (`_previous`).
 
 Each stage is an `Engine` of its own, so one stage's staging files are never another's to remove. A stage's input
 hashes are read from the published files' metadata, never from a local record.
@@ -20,12 +22,18 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from minetl.contracts import facet_path, input_hash, table_resource, tables_prefix
+from minetl.contracts import (
+    facet_partition,
+    facet_prefix,
+    input_hash,
+    table_resource,
+    tables_prefix,
+)
 from minetl.core.objects import ObjectStore
 from minetl.engine.app import META_CONTENT, META_INPUT, META_PRODUCER, META_VERSION, Counts, Engine, Step
 from minetl.engine.stamp import unstamp
@@ -35,13 +43,15 @@ from minetl.producers.decode import DECODE, TABLES_KEY, decode_tables
 from minetl.producers.site import SITE, register_source, site_rows
 from minetl.producers.spec import Output
 from minetl.producers.statement import STATEMENT, statement_rows
-from minetl.runner.catalogue import Catalogue, SourcePlan
+from minetl.runner.catalogue import Catalogue, SourcePlan, names_licence
 from minetl.runner.compact import Compacted, compact, published_path
 from minetl.store.files import Files
 
 META_FETCHED = "minetl.fetched_at"
 META_SNAPSHOT = "minetl.snapshot"
 META_PREVIOUS = "minetl.previous"  # content hashes of the earlier rows a producer read as memory
+META_BASE = "minetl.base_hash"  # the input hash without those rows
+META_SOURCES = "minetl.sources"  # source -> content hash of the statements a derived facet was built from
 ALL = "all"
 STAGES = ("tables", "base", "derived")
 
@@ -154,10 +164,10 @@ async def _decode_step(plan: SourcePlan, snapshot: Snapshot, raw: Raw, staging: 
     # A layer read from pinned copies (D83) reads them again to decode; `staging` is local files, not the publisher.
     adapter = adapter_of(plan.entry.spec, none, staging or none, limit=int(limit) if limit else None)
 
-    async def load() -> list[tuple[UnitRecord, bytes]]:
-        return [(u, await raw.open(source, u)) for u in units]
+    async def load() -> list[tuple[UnitRecord, bytes | Path]]:
+        return [(u, await raw.body(source, u)) for u in units]
 
-    def compute(bodies: list[tuple[UnitRecord, bytes]]) -> Mapping[str, pa.Table]:
+    def compute(bodies: list[tuple[UnitRecord, bytes | Path]]) -> Mapping[str, pa.Table]:
         return decode_tables(adapter.parse(bodies))
 
     return Step(
@@ -206,6 +216,8 @@ async def _statement_step(plan: SourcePlan, catalogue: Catalogue, store: Files) 
         return {table_resource(p): await _table(store, p) for p in paths}
 
     def compute(tables: dict[str, pa.Table]) -> Mapping[str, pa.Table]:
+        if not names_licence(plan.licence):
+            raise ValueError(f"the catalogue entry names no licence (licence: {plan.licence})")
         return statement_rows(tables, plan.entry, plan.mapping, retrieved_at=retrieved, vocabs=catalogue.vocabs)
 
     return Step(
@@ -226,26 +238,58 @@ async def _statement_step(plan: SourcePlan, catalogue: Catalogue, store: Files) 
     )
 
 
-async def _site_step(plans: Sequence[SourcePlan], store: Files) -> Step | None:
+async def _previous(store: Files, base: str) -> dict[str, str]:
+    """The earlier `site` and `site_alias` rows this build remembers, as facet -> content hash.
+
+    When the published sites were built by this producer from these statements (`base`), they are the rows that build
+    read: the answer is then the same as before and nothing runs. Otherwise they are the published rows. A run stopped
+    between writing `site` and `site_alias` left the older aliases, which are the ones that build read.
+    """
+    metas: dict[str, dict[str, str]] = {}
+    for name in ("site", "site_alias"):
+        path = published_path(SITE.output(name), ALL)
+        if await store.exists(path):
+            metas[name] = await _meta(store, path)
+    published = {name: meta[META_CONTENT] for name, meta in metas.items()}
+
+    def is_ours(name: str) -> bool:
+        meta = metas.get(name, {})
+        wrote = (meta.get(META_PRODUCER), meta.get(META_VERSION), meta.get(META_BASE))
+        return wrote == (SITE.id, str(SITE.version), base)
+
+    if is_ours("site"):
+        read = cast("dict[str, str]", json.loads(metas["site"][META_PREVIOUS]))
+        if is_ours("site_alias") or published.get("site_alias") == read.get("site_alias"):
+            return read
+    return published
+
+
+async def _site_step(catalogue: Catalogue, store: Files) -> Step | None:
     statement = STATEMENT.output("statement")
-    paths = {p.entry.source_id: published_path(statement, p.entry.source_id) for p in plans if p.mapping_file}
-    paths = {s: p for s, p in paths.items() if await store.exists(p)}
+    found = await store.list(facet_prefix(statement.name, statement.version))
+    paths = {facet_partition(p): p for p in sorted(found) if p.endswith(".parquet")}
     if not paths:
         return None
-    by_source = {p.entry.source_id: p for p in plans}
-    register = [register_source(by_source[s].entry, by_source[s].mapping) for s in paths]
-    licences = {s: by_source[s].licence or "" for s in paths if by_source[s].licence}
-    previous = {name: facet_path(name, SITE.output(name).version, ALL, 0) for name in ("site", "site_alias")}
-    previous = {n: p for n, p in previous.items() if await store.exists(p)}
-    hashes = {s: (await _meta(store, p))[META_CONTENT] for s, p in paths.items()}
-    before = {n: (await _meta(store, p))[META_CONTENT] for n, p in previous.items()}
+    plans = {s: catalogue.source(s) for s in paths}
+    register = [register_source(p.entry, p.mapping) for p in plans.values()]
+    licences = {s: p.licence or "" for s, p in plans.items()}
+    inputs = {s: (await _meta(store, p))[META_CONTENT] for s, p in paths.items()}
+    params = {"register": [repr(r) for r in register], "licences": licences}
+    base = input_hash(inputs, params)
+    before = await _previous(store, base)
 
     async def load() -> tuple[list[pa.Table], dict[str, pa.Table]]:
         statements = [unstamp(await _table(store, p), statement, keep=("origin",)) for p in paths.values()]
-        return statements, {n: unstamp(await _table(store, p), SITE.output(n)) for n, p in previous.items()}
+        earlier: dict[str, pa.Table] = {}
+        for name, content in before.items():
+            path = published_path(SITE.output(name), ALL)
+            if (await _meta(store, path))[META_CONTENT] != content:
+                raise ValueError(f"the earlier {name} rows this build read are no longer in the store: put them back")
+            earlier[name] = unstamp(await _table(store, path), SITE.output(name))
+        return statements, earlier
 
-    def compute(inputs: tuple[list[pa.Table], dict[str, pa.Table]]) -> Mapping[str, pa.Table]:
-        statements, earlier = inputs
+    def compute(read: tuple[list[pa.Table], dict[str, pa.Table]]) -> Mapping[str, pa.Table]:
+        statements, earlier = read
         return site_rows(
             statements,
             register,
@@ -257,13 +301,14 @@ async def _site_step(plans: Sequence[SourcePlan], store: Files) -> Step | None:
     return Step(
         producer=SITE,
         partition=ALL,
-        input_hash=input_hash(
-            hashes,
-            {"register": [repr(r) for r in register], "licences": licences},
-        ),
+        input_hash=input_hash({**inputs, **{f"previous:{n}": h for n, h in before.items()}}, params),
         load=load,
         compute=compute,
-        metadata={META_PREVIOUS: json.dumps(before, sort_keys=True)},
+        metadata={
+            META_BASE: base,
+            META_PREVIOUS: json.dumps(before, sort_keys=True),
+            META_SOURCES: json.dumps(inputs, sort_keys=True),
+        },
     )
 
 
@@ -280,7 +325,8 @@ async def run(
     log: Callable[[str], None] = lambda _: None,
 ) -> RunReport:
     """Bring the store up to date for `sources` from what is already landed. Runs nothing whose inputs are unchanged.
-    `stages` limits the run (the source fill runs `tables` only); a failed step stops what depends on that source.
+    `stages` limits the run (the source fill runs `tables` only). A failed statement step stops the sites, which are
+    always built from every published statement.
     A sample (`land --units`) is decoded only with `pins`, so a pin never stands in for a whole fetch."""
     catalogue = Catalogue(catalog_dir)
     plans = [catalogue.source(s) for s in sources]
@@ -313,6 +359,6 @@ async def run(
     base = [s for s in [await _statement_step(p, catalogue, store) for p in plans] if s is not None]
     if not await stage("base", base) or "derived" not in stages or report.failed:
         return report
-    site = await _site_step(plans, store)
+    site = await _site_step(catalogue, store)
     await stage("derived", [site] if site is not None else [])
     return report

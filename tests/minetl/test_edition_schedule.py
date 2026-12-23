@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import types
 from datetime import UTC, datetime, timedelta
@@ -12,7 +13,7 @@ from typing import Any
 
 from hub_fake import Add, Delete, FakeHub
 
-from minetl.jobs.edition_schedule import affects_data, data_changed, due, record, scrub, trigger_of
+from minetl.jobs.edition_schedule import REBUILD, affects_data, data_changed, due, record, scrub, trigger_of
 from minetl.publish.stores import LocalObjectStore
 from minetl.services.hf import HfRepo
 
@@ -47,6 +48,17 @@ def test_a_merge_that_cannot_change_data_starts_nothing() -> None:
     later = NOW + timedelta(minutes=5)
     assert trigger_of(BUILT, main_sha="m2", results="r1", now=later, changed=unchanged) is None
     assert trigger_of(BUILT, main_sha="m2", results="r2", now=later, changed=unchanged) == "b"
+
+
+def test_the_rebuilds_own_packages_start_nothing_and_no_live_code_names_them() -> None:
+    assert not affects_data([f"src/minetl/{package}/x.py" for package in REBUILD])
+    for shared in ("connectors", "core", "services", "sources", "registry"):
+        assert affects_data([f"src/minetl/{shared}/x.py"])
+    named = re.compile(rf"minetl(\.|/| import .*\b)({'|'.join(REBUILD)})\b")
+    package = ROOT / "src" / "minetl"
+    live = [p for p in package.rglob("*.py") if p.relative_to(package).parts[0] not in REBUILD]
+    scheduler = package / "jobs" / "edition_schedule.py"
+    assert [str(p) for p in live if p != scheduler and named.search(p.read_text())] == []
 
 
 def test_the_change_between_two_commits_is_read_from_git(tmp_path: Path) -> None:

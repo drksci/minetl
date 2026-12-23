@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
+from pathlib import Path
 from typing import Any, Protocol
 
 import pyarrow as pa
@@ -28,15 +29,23 @@ class Probe(BaseModel):
 
 
 class Page(BaseModel):
-    """One response body exactly as served. Raw is kept byte for byte and addressed by its hash."""
+    """One response body exactly as served. Raw is kept byte for byte and addressed by its hash. A connector told to
+    spool (`spool_into`) gives a `path` that holds the body, and leaves `body` empty."""
 
     model_config = ConfigDict(frozen=True)
 
     index: int
-    body: bytes
+    body: bytes = b""
+    path: Path | None = None
     media_type: str
     table: str = "data"  # which of the source's tables the page belongs to
     part: str = "rows"  # `rows`, or `geometry` for a window of geometry that completes pages already given
+
+
+def spool_into(connector: object, folder: Path) -> bool:
+    """Tell a connector that can to download into `folder` and read pages from files; False for one that cannot."""
+    take = getattr(connector, "spool_into", None)
+    return bool(take and take(folder))
 
 
 class ViewOptions(BaseModel):

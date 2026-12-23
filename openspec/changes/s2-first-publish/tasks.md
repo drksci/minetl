@@ -1,19 +1,11 @@
 # Tasks
 
-## Must be settled before any facet is published
+## Settled before any facet is published
 
-- **`retrieved_at` is in a statement's row hash**, so an unchanged record gets a new hash after every refetch.
-  Settled when `row_hash` leaves it out, or it moves off the row, and a test refetches unchanged records to the
-  same hashes.
-- **`site` is built only from the sources named on the command line**, so a run over a few would replace the
-  whole table with a partial one. Settled when `site` always reads every published statement partition,
-  whatever was named, with a test.
-- **A forced `site` run is undefined**, including which previous edition it reads; ids stay stable through that
-  input. Settled when the design says which it reads and how to force it, and a test shows the ids unchanged.
-- **Statement ids depend on the row's position in the source table**, so an inserted row renames later ones.
-  Owner decision needed: accept it, or derive the id from the record's key or content.
-- **A source with no licence is silently left out of the `licence` expression on `site` rows**
-  (`producers/site.py`). Settled when such a source fails its own step with a clear reason and a test shows it.
+Each with a test in `test_run.py`: a statement is named by its record, not its row, so an added row renames no other;
+`retrieved_at` is left out of a statement's row hash; `site` reads every
+published statement partition; the earlier sites and aliases are part of the `site` input hash (s1 design); a source
+with no named licence fails its own step.
 
 ## 1. Publisher
 

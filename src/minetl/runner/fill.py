@@ -221,6 +221,7 @@ async def fill(
                 row_count = report.table_rows
             except Exception as exc:
                 failure = exc
+            await raw.discard(source)  # copies the decode made of bodies the store does not hold locally
             held = isinstance(failure, SuspiciousDropError)
             if snapshot is not None or held:  # the pages kept to resume a fetch are spent: the next one asks afresh
                 shutil.rmtree(work / "resume" / source, ignore_errors=True)
