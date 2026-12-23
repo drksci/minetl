@@ -20,7 +20,7 @@ from minetl.producers.extent import COLUMNS as EXTENT_COLUMNS
 from minetl.producers.extent import EXTENT, extent_rows
 from minetl.producers.resolve import RESOLVE, Resolver, load_params, params_files
 from minetl.runner.derived import Reader
-from minetl.runner.publish import hold_reason
+from minetl.runner.holds import hold_reason
 from minetl.sources.catalogue import load_source_infos
 
 ALL = "all"

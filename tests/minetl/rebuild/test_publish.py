@@ -22,6 +22,7 @@ from minetl.landing.ports import Snapshot, UnitRecord, Watermark
 from minetl.landing.raw import SOURCE_REPO, StoreRaw
 from minetl.runner import card
 from minetl.runner import publish as pub
+from minetl.runner.holds import hold_reason
 from minetl.runner.__main__ import app
 from minetl.sources.catalogue import load_source_infos
 from minetl.store.files import FsFiles
@@ -240,8 +241,8 @@ def test_a_source_that_may_not_be_redistributed_publishes_only_its_record_and_ke
     assert "record only" in text and "| not stated |" in text and "https://example.org/closed" in text
     for redistribute in (True, None):  # stated open, or nothing stated: neither holds, whatever the licence says
         info = types.SimpleNamespace(redistribute=redistribute, licence=None, licence_evidence=None)
-        assert pub.hold_reason(info) is None  # type: ignore[arg-type]
-    assert pub.hold_reason(None)
+        assert hold_reason(info) is None  # type: ignore[arg-type]
+    assert hold_reason(None)
 
 
 def test_a_credential_in_a_snapshot_stops_that_source_only(world: World) -> None:
