@@ -2,24 +2,17 @@
 
 ## Purpose
 
-Defines how a source is checked and fetched and how its responses are stored exactly as served, so that
-every later step works from immutable local bytes and never from the publisher.
+Defines how a source is checked and fetched, how its responses are stored exactly as served, and when they are decoded
+into its own tables, so that every later step works from stored bytes and never from the publisher.
 
 ## ADDED Requirements
 
 ### Requirement: Raw before snapshot
-The system SHALL make every unit's bytes durable before writing the snapshot that names them, and MUST NOT keep any other record of fetch progress.
+A snapshot SHALL be written last, after every body it names is stored, and a fetch that fails SHALL leave the previous snapshot current. Bodies SHALL wait in scratch until the fetch, or a collection's batch, is complete; a crash while storing them leaves at most files no snapshot names. Pages already received MAY be kept in the work folder for the next attempt.
 
 #### Scenario: Failure part-way through
-- **WHEN** fetching fails on the fifth of eight units
-- **THEN** four unit bodies are in the raw store, the previous snapshot remains the latest, and the next run fetches only the remaining four
-
-### Requirement: Content-addressed and append-only
-Unit bodies SHALL be stored under the SHA-256 of their bytes as served, and landing MUST NOT delete or overwrite a stored body.
-
-#### Scenario: The same body arrives twice
-- **WHEN** two units return identical bytes
-- **THEN** one body is stored and both unit records point to it
+- **WHEN** a fetch stops after some of its pages
+- **THEN** the store has no new snapshot, and the next attempt does not ask again for the pages kept
 
 ### Requirement: Unchanged sources are not fetched
 `land` SHALL keep the latest whole snapshot without fetching when the publisher's watermark is strong (an ETag or
@@ -40,26 +33,37 @@ SHALL NOT skip a fetch, and neither SHALL a fetch 30 days old or more.
 - **THEN** the source is fetched in full and the run does not fail
 
 ### Requirement: Stable unit keys
-A fetch unit SHALL have a key derived from what it covers, not from its position in a listing.
+A page of a table source SHALL be keyed by its table, part and place in the listing, and a file of a collection by the publisher's file id. Listing an unchanged source twice SHALL give the same keys in the same order. Records added at the end SHALL change at most two existing pages; records added elsewhere MAY change every later page.
 
-#### Scenario: Rows are inserted upstream
-- **WHEN** the publisher adds rows in the middle of a key range
-- **THEN** only the units whose key range contains those rows receive new content
+#### Scenario: Records are added at the end
+- **WHEN** a source is landed again with records added at its end
+- **THEN** every earlier key remains and at most two of the earlier pages have new content
 
 ### Requirement: Polite and bounded fetching
-Fetching SHALL respect a per-host rate and concurrency from the catalogue, SHALL retry transient failures with backoff, and MUST treat a refusal by following the access ladder of D83; a block stands unless the owner has decided otherwise for that source (D175).
+The requests of one source to a host SHALL be a pause apart, and one run SHALL fetch one source at a time from a host. A transient failure SHALL be retried with backoff. A refusal SHALL NOT be retried: the access ladder of D83 is followed. A block stands unless the owner decided otherwise for that source (D175).
 
 #### Scenario: Transient failure
-- **WHEN** a unit request returns 503 twice and then 200
-- **THEN** the unit is landed once and the attempts are recorded
+- **WHEN** a request returns 503, then 504, then 200
+- **THEN** the body is returned once, after a longer wait each time
 
 #### Scenario: Refusal
-- **WHEN** a unit request returns 403
-- **THEN** no snapshot is written, no further request is made to that source in that run, and the run reports the source as refused
+- **WHEN** a request returns 401, 403 or 451
+- **THEN** the same request is not sent again
 
-### Requirement: Async ports
-Every port that performs I/O SHALL be asynchronous with no synchronous twin, and unit bodies SHALL be hashed while streamed.
+### Requirement: Large bodies are streamed
+A file download SHALL be hashed and stored in pieces and never held whole in memory, and SHALL fail with a `resource` error when the source's scratch cap would be passed. A page of a paged source MAY be held in memory.
 
 #### Scenario: A large body
-- **WHEN** a unit body larger than the in-memory threshold is fetched
-- **THEN** it is hashed and stored without being held whole in memory
+- **WHEN** a file larger than the read size is downloaded
+- **THEN** it is read in pieces and its hash is that of the whole
+
+#### Scenario: Over the scratch cap
+- **WHEN** a source's bodies would pass its scratch cap
+- **THEN** the fetch fails as `resource` and no snapshot is written
+
+### Requirement: Unchanged tables are not decoded again
+A run over a source whose snapshot, catalogue entry and decoder version are unchanged SHALL decode nothing and write no table. When a source fetched whole has a new snapshot, its tables SHALL hold the rows of that snapshot only, and the earlier snapshots and their bodies SHALL be kept.
+
+#### Scenario: Second run
+- **WHEN** `run` is started twice over an unchanged source
+- **THEN** the second run calls no decoder, also when the engine's state was deleted between them

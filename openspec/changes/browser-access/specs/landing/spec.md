@@ -63,12 +63,12 @@ kept on disk. The browser SHALL be gone when the command ends, however it ends.
 - **THEN** no browser process is left
 
 ### Requirement: A blocked source has been tested beside a browser
-A catalogue entry marked `not_filled: blocked` SHALL say what `probe --compare` got from its host for our client and for a headless browser. The control site MUST have passed in that run. A source refused to both SHALL stay blocked unless the owner has decided otherwise for it (D175).
+An entry marked `not_filled: blocked` SHALL give in its note the date of a `probe --compare` whose control site passed, and what our client and a headless browser each got. An entry whose host refused both SHALL be marked `blocked` unless the owner decided otherwise (D175). One whose host answers SHALL NOT be.
 
 #### Scenario: Refused to both
 - **WHEN** a host refuses our client and the headless browser, and the control site passes
-- **THEN** the entry's note gives the date and both answers, and the entry stays `not_filled: blocked`
+- **THEN** the entry's note gives the date and both answers, and the entry is `not_filled: blocked`
 
 #### Scenario: The browser passes
 - **WHEN** a host refuses our client and serves the source's data to the headless browser
-- **THEN** the entry is no longer marked blocked and the source is fetched through the browser step
+- **THEN** the entry is not marked blocked and the source is fetched through the browser step

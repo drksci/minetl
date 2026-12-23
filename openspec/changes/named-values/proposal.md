@@ -30,12 +30,11 @@ converted; the frozen pipeline's packages.
 
 ### New Capabilities
 
-- `naming-and-contracts`: a value with a meaning has one name. The capability is introduced by `s1-first-table`; no
-  main spec exists yet.
+None.
 
 ### Modified Capabilities
 
-None.
+- `naming-and-contracts`: a value with a meaning has one name.
 
 ## Impact
 

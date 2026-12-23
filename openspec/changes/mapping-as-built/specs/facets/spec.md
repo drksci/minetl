@@ -15,7 +15,7 @@ A producer SHALL be a registered pure function with an id and an integer version
 - **THEN** the architecture test fails
 
 ### Requirement: No work for unchanged inputs
-A run over inputs, catalogue and producer versions that are all unchanged SHALL call no producer.
+A run over inputs, catalogue and producer versions that are all unchanged SHALL call no producer of a facet.
 
 #### Scenario: Second run of the pin
 - **WHEN** `minetl run --pin tests/pins/au_qld_minocc` is run twice
