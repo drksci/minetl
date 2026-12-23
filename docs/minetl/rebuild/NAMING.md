@@ -91,7 +91,7 @@ Nothing durable exists beside the data. What a run needs to know, it reads from 
 | Has a person accepted the drop? | `run --accept <source>`, for that run |
 | Is someone else working on this partition? | a lease file, transient |
 
-The run history is `runs.jsonl` in the work folder, published as the `run` table from S2.
+The run history is `runs.jsonl` in the root of the store, published as the `run` table from S2.
 
 A private working store (`MINETL_STATE_URL`) holds only transient things: lease files, a saved copy of
 engine state to spare a rebuild, and facets declared `visibility: private`. Deleting the first two costs
@@ -205,7 +205,7 @@ of section 1.
 | Thing | Names |
 |---|---|
 | commands, until the cutover | `python -m minetl.runner run`, `status`, `check`, `verify`, `probe`, `land` (the `minetl` verbs are untouched) |
-| flags | `--store`, `--catalog`, `--work`; `land --units <n>`; `run --dry-run`, `--offline`, `--rehearse`, `--keep`, `--accept <source>`, `--pin`; `status --all`, `--offline` |
+| flags | `--store`, `--catalog`, `--work`; `land --units <n>`; `run --dry-run`, `--offline`, `--rehearse`, `--keep`, `--accept <source>`; `status --all`, `--offline` |
 | flags reserved | `--where <sql>`, `--until <time>`, `--max-usd <n>`, `--part <i/n>` |
 | packages | `contracts`, `landing`, `producers`, `engine`, `store`, `runner`, `harness` |
 | ports | `Adapter`, `Raw`, `Files`, `Published`, `Publisher` (`HubPublisher`, `FilePublisher`); to come: `Staging`, `Lease` |

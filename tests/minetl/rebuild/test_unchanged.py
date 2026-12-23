@@ -193,7 +193,7 @@ def test_the_run_history_says_that_nothing_was_fetched_and_a_skip_renews_nothing
 
 def test_a_lost_history_means_one_full_fetch(tmp_path: Path) -> None:
     filled(tmp_path, AT)
-    (tmp_path / "work" / "runs.jsonl").unlink()
+    (tmp_path / "store" / "runs.jsonl").unlink()
     row, fake = filled(tmp_path, AT + timedelta(days=8))
     assert (row.status, row.error_class, row.message) == ("unchanged", None, None) and fake.page_calls
 
