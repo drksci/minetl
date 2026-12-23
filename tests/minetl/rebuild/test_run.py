@@ -416,7 +416,7 @@ def test_a_declared_producer_that_fails_is_in_status(tmp_path: Path, monkeypatch
     from rebuild.test_cycle import GOOD, World
 
     world = World(tmp_path)
-    shutil.copytree(CATALOG / "minetl", world.catalog / "minetl")
+    shutil.copytree(CATALOG / "minetl", world.catalog / "minetl", dirs_exist_ok=True)
     _describe(world.catalog, "apart")
     _declare(monkeypatch, _declared("broken", broken="compute"), _declared("apart"))
     assert world.run() == 1, world.lines

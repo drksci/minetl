@@ -4,13 +4,17 @@
 `catalog_stat` holds only counts measured from the facet files of the same commit. The sources are those whose
 statements are in it. The same files and catalogue always give the same rows.
 
-What is authored about facets and properties is in `catalog/minetl/rebuild/facets.yaml`, checked as it is loaded. A
-catalogue without that file says nothing about them.
+What is authored about facets and properties is in `catalog/minetl/rebuild/facets.yaml`, checked as it is loaded;
+without that file nothing is published.
+
+A source card's fetch history is measured here too, from the `run` facet's rows in the commit (`catalog_stat`,
+subject `fetch`), so it says what those rows say, as of the newest of them.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
 
@@ -89,6 +93,7 @@ TABLES: dict[str, tuple[tuple[str, pa.DataType], ...]] = {
         ("source_id", _TEXT),  # none: every source
         ("total_count", pa.int64()),
         ("filled_count", pa.int64()),
+        ("value", _TEXT),  # what a measure that is not a count found
     ),
 }
 
@@ -102,6 +107,7 @@ CATALOG = ProducerSpec(
 Row = dict[str, Any]
 
 QUANTITY_SUFFIXES = ("_m", "_usd")  # a quantity's name ends in its unit (NAMING.md section 1)
+RECENT = timedelta(days=30)  # what a success rate is over
 
 
 class CatalogueError(ValueError):
@@ -133,11 +139,11 @@ def _is_texts(values: object) -> bool:
     return isinstance(values, list) and all(isinstance(v, str) for v in cast("list[object]", values))
 
 
-def definitions(catalog: Path) -> tuple[dict[str, Row], dict[str, Row]] | None:
-    """The authored facets and properties, each by name; None when this catalogue has none."""
+def definitions(catalog: Path) -> tuple[dict[str, Row], dict[str, Row]]:
+    """The authored facets and properties, each by name."""
     path = catalog / "minetl" / "rebuild" / "facets.yaml"
     if not path.is_file():
-        return None
+        raise CatalogueError("the catalogue has no minetl/rebuild/facets.yaml, which says what the facets are")
     data: Any = yaml.safe_load(path.read_text())
     facets: dict[str, Row] = {}
     for key, entry in cast("dict[object, Row]", data["facets"]).items():
@@ -174,10 +180,8 @@ def _site_attributes(catalog: Path) -> dict[str, Row]:
     }
 
 
-def _definition(facet: str, name: str, authored: Mapping[str, Row] | None, site: Mapping[str, Row]) -> Row:
+def _definition(facet: str, name: str, authored: Mapping[str, Row], site: Mapping[str, Row]) -> Row:
     found = site.get(name) if facet == "site" else None
-    if authored is None:
-        return found or {"summary": None, "unit": None, "values": None, "content_type": None}
     if found is not None and name in authored:
         raise CatalogueError(f"property {name} is defined by the ontology and again in facets.yaml")
     if found is None:
@@ -196,7 +200,13 @@ def _rows_in(paths: Sequence[Path]) -> int:
 
 
 def _stat(
-    subject: str, total: int, *, of: str | None = None, source: str | None = None, filled: int | None = None
+    subject: str,
+    total: int | None,
+    *,
+    of: str | None = None,
+    source: str | None = None,
+    filled: int | None = None,
+    value: str | None = None,
 ) -> Row:
     return {
         "stat_id": f"{subject}/{of or ''}/{source or ''}",
@@ -205,6 +215,7 @@ def _stat(
         "source_id": source,
         "total_count": total,
         "filled_count": filled,
+        "value": value,
     }
 
 
@@ -245,6 +256,59 @@ def _source_stats(files: Mapping[str, Sequence[Path]], statements: Mapping[str, 
         out.append(_stat("site_member", rows.get(source, 0), source=source))
         for attribute, filled in sorted(_counts(stated, "attribute", "site_key").items()):
             out.append(_stat("record", records, of=attribute, source=source, filled=filled))
+    return out
+
+
+def _drawn_on(facet: str, paths: Sequence[Path]) -> list[Row]:
+    """For a facet whose partition is not a source: how many rows draw on each source, where the rows name it, and how
+    many carry each licence, which every row does."""
+    names = cast("list[str]", cast("Any", pq).read_schema(paths[0]).names)
+    named = next((c for c in ("sources", "source_id", "source") if c in names), None)
+    out: list[Row] = []
+    if named is not None:
+        found: dict[str, int] = {}
+        for value in _read(paths, [named])[named].to_pylist():
+            for source in set(cast("list[str]", value) if isinstance(value, list) else [value]) - {None}:
+                found[source] = found.get(source, 0) + 1
+        out = [_stat(facet, n, source=source) for source, n in sorted(found.items())]
+    licences: Any = _read(paths, ["licence"])
+    for licence, n in sorted(_counts(licences.drop_null(), "licence", "licence").items()):
+        out.append({**_stat(facet, n, of="licence", value=licence), "stat_id": f"{facet}/licence//{licence}"})
+    return out
+
+
+def _fetch_stats(paths: Sequence[Path], sources: Sequence[str]) -> list[Row]:
+    """What the `run` facet's rows say of each source, as of the newest of them."""
+    columns = ["source", "kind", "ended_at", "outcome", "message"]
+    rows: list[Row] = _read(paths, columns).to_pylist()
+    if not rows:
+        return []
+    for row in rows:
+        row["at"] = datetime.fromisoformat(row["ended_at"])
+    rows.sort(key=lambda r: r["at"])  # stable: of two at one time, the later recorded stands
+    newest = rows[-1]["at"]
+    out: list[Row] = []
+    for source in sources:
+        mine = [r for r in rows if r["source"] == source]
+        if not mine:
+            continue
+        asked = [r for r in mine if r["kind"] == "run"]
+        checks = [r for r in mine if r["kind"] == "check"]
+        bad = [r for r in mine if r["outcome"] in ("failed", "held")]
+        # what a stage after the fetch found wrong stands until it finds it right again
+        stands = checks[-1] if checks and (not asked or checks[-1]["outcome"] in ("failed", "held")) else asked[-1]
+        found: dict[str, str | None] = {"as_of": newest.date().isoformat(), "state": stands["outcome"]}
+        if asked:
+            found["checked"] = asked[-1]["at"].date().isoformat()
+        if updated := [r for r in asked if r["outcome"] == "ok"]:
+            found["updated"] = updated[-1]["at"].date().isoformat()
+        if bad:
+            found["error"] = bad[-1]["message"]
+            found["error_on"] = bad[-1]["at"].date().isoformat()
+        out += [_stat("fetch", None, of=of, source=source, value=value) for of, value in found.items()]
+        recent = [r for r in asked if r["at"] >= newest - RECENT]
+        good = sum(r["outcome"] in ("ok", "unchanged") for r in recent)
+        out.append(_stat("fetch", len(recent), of="recent", source=source, filled=good))
     return out
 
 
@@ -364,8 +428,7 @@ def catalog_tables(
     for path in sorted(files):
         partitions.setdefault(path.split("/")[1], {}).setdefault(facet_partition(path), []).append(files[path])
     statements = {facet_partition(p): files[p] for p in files if p.split("/")[1] == "statement"}
-    authored = definitions(catalog)
-    facets, properties = authored if authored is not None else (None, None)
+    facets, properties = definitions(catalog)
     site = _site_attributes(catalog)
 
     rows: dict[str, list[Row]] = {name: [] for name in TABLES}
@@ -381,13 +444,12 @@ def catalog_tables(
             inputs[f"mapping/{source}"] = plan.mapping_sha256
     for facet, paths in by_facet.items():
         spec = producers[facet]
-        if facets is not None and facet not in facets:
+        if facet not in facets:
             raise CatalogueError(f"facet {facet} has no definition")
-        said = facets[facet] if facets is not None else {"title": None, "summary": None, "caveats": None}
         rows["catalog_facet"].append(
             {
                 "facet": facet,
-                **said,
+                **facets[facet],
                 "built_by": spec.id,
                 "built_by_version": spec.version,
                 "partitioned_by": "source" if set(partitions[facet]) != {"all"} else "all",
@@ -414,6 +476,11 @@ def catalog_tables(
         for partition, paths in found.items()
         if partition != "all"
     ]
+    for facet, found in partitions.items():  # the rows of the sites and their members are counted with the records
+        if facet not in ("statement", "site", "site_member") and set(found) == {"all"}:
+            rows["catalog_stat"] += _drawn_on(facet, found["all"])
+    if "run" in by_facet:
+        rows["catalog_stat"] += _fetch_stats(by_facet["run"], sorted(infos))
 
     read = input_hash(inputs, {"facets": rows["catalog_facet"], "properties": rows["catalog_property"]})
     return {o.name: _stamped(o, rows[o.name], infos, read) for o in CATALOG.outputs}

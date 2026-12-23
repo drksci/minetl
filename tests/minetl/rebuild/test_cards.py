@@ -3,10 +3,12 @@ datasets and what is left in the work folder."""
 
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 import shutil
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
+from datetime import timedelta
 from pathlib import Path
 from typing import Any, cast
 
@@ -25,14 +27,26 @@ from minetl.contracts import (
     source_card_path,
 )
 from minetl.contracts.columns import NOT_STATED_LICENCE
+from minetl.contracts.records import RunRow
 from minetl.producers.site import SITE
 from minetl.producers.statement import STATEMENT
 from minetl.runner import derived
 from minetl.runner.catalog_tables import CatalogueError, definitions
+from minetl.runner.derived import history
 from minetl.runner.publish_facets import RefusedError, publish_facets
+from minetl.runner.runlog import history as recorded
+from minetl.runner.runlog import record
 from minetl.store.publisher import FilePublisher
-from rebuild.test_cycle import GOOD, World
-from rebuild.test_run import CATALOG, SOURCE, _repo, _run  # pyright: ignore[reportPrivateUsage]
+from rebuild.test_cycle import AT, GOOD, World
+from rebuild.test_run import (  # pyright: ignore[reportPrivateUsage]
+    CATALOG,
+    SOURCE,
+    _declare,
+    _declared,
+    _described,
+    _repo,
+    _run,
+)
 
 TABLES = ("source", "resource", "facet", "property", "mapping", "stat")
 FACETS = ("site", "statement", "site_member", "site_conflict", "site_alias")
@@ -190,7 +204,7 @@ def test_a_run_leaves_no_unit_body_in_the_work_folder(tmp_path: Path) -> None:
     world = World(tmp_path)
     assert world.run() == 0
     left = {p.relative_to(world.work).as_posix() for p in world.work.rglob("*") if p.is_file()}
-    engine = re.compile(r"(base|derived|decode/[a-z0-9_]+/tables)/(state/mdb|files/staging)/.+")
+    engine = re.compile(r"(base|derived(/[a-z0-9_]+)?|decode/[a-z0-9_]+/tables)/(state/mdb|files/staging)/.+")
     assert not sorted(p for p in left if not engine.fullmatch(p) and p not in {"runs.jsonl", "fill.lock"})
 
 
@@ -269,3 +283,162 @@ def test_nothing_is_published_from_a_catalogue_that_does_not_load(
     with pytest.raises(RefusedError, match=message):
         publish_facets(tmp_path / "store", _edited(tmp_path, name, edit), repo)
     assert repo.head() is None
+
+
+def test_a_catalogue_with_no_facets_file_publishes_nothing_and_names_the_file(tmp_path: Path) -> None:
+    catalog = tmp_path / "catalog"
+    shutil.copytree(CATALOG, catalog)
+    (catalog / FACETS_FILE).unlink()
+    _run(tmp_path, catalog=catalog)
+    repo = _repo(tmp_path)
+    with pytest.raises(RefusedError, match=re.escape(FACETS_FILE)):
+        publish_facets(tmp_path / "store", catalog, repo)
+    assert repo.head() is None
+
+
+# -- the `run` facet
+
+RUN_FILE = facet_path("run", "all", 0)
+
+
+def _published(world: World) -> list[dict[str, Any]]:
+    return pq.read_table(world.facets_repo.fetch(RUN_FILE, world.tmp / "got")).to_pylist()
+
+
+def test_run_rows_alone_make_no_commit_and_go_out_with_the_next_change(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    assert world.run() == 0
+    head, first = world.facets_repo.head(), _published(world)
+    assert first and {r["source"] for r in first} <= {r.source for r in recorded(world.root)}
+    later = AT + timedelta(days=31)
+    assert world.run(at=later) == 0  # asked again, nothing new: the history grew
+    assert len(recorded(world.root)) > len(first) and world.facets_repo.head() == head
+    shutil.rmtree(world.work)  # the engine's state is lost: the published rows are kept, not made again
+    assert world.run(at=later) == 0
+    assert world.facets_repo.head() == head and _published(world) == first
+
+    layer = world.publishers.layer
+    layer.features[0]["attributes"]["occur_name"] = "Renamed"
+    layer.layer = {**layer.layer, "editingInfo": {"lastEditDate": 1_760_000_000_000}}
+    assert world.run(at=later + timedelta(days=31)) == 0
+    assert world.facets_repo.head() != head
+    assert max(r["ended_at"] for r in _published(world)) >= later.isoformat()
+
+
+def _row(source: str, days_ago: int, status: str = "ok", **more: Any) -> RunRow:
+    at = (AT - timedelta(days=days_ago)).isoformat()
+    return RunRow(source, "urn:minetl:run:run/test", more.pop("kind", "run"), at, at, status, **more)
+
+
+def _card_of(tmp: Path, rows: Sequence[RunRow]) -> tuple[str, FilePublisher]:
+    for row in rows:
+        record(tmp / "store", row)
+    _run(tmp)
+    repo = _repo(tmp)
+    publish_facets(tmp / "store", CATALOG, repo)
+    return repo.read(source_card_path(SOURCE)).decode(), repo
+
+
+FAILED = {"status": "failed", "error_class": "transient"}
+
+
+def test_a_source_card_shows_the_fetch_history_as_of_its_newest_row(tmp_path: Path) -> None:
+    card, _ = _card_of(
+        tmp_path,
+        [_row(SOURCE, 40), _row(SOURCE, 2, **FAILED), _row(SOURCE, 1, **FAILED)],
+    )
+    words = history.WORDS["transient"]
+    assert "## Fetch history, as of 2026-12-22" in card
+    assert "| Last checked | 2026-12-22 |" in card
+    assert "| Last successful update | 2026-11-13 |" in card
+    assert "| State | failed |" in card
+    assert f"| Latest error | {words} (2026-12-22) |" in card
+    assert "| Succeeded in the 30 days to 2026-12-22 | 0 of 2 |" in card
+
+
+def test_the_card_lines_follow_the_rows(tmp_path: Path) -> None:
+    checked = {"kind": "check", "status": "held"}
+    card, _ = _card_of(tmp_path, [_row(SOURCE, 3, "unchanged"), _row(SOURCE, 2), _row(SOURCE, 1, **checked)])
+    assert "| State | held |" in card  # what a later step found stands over the fetch
+    assert f"| Latest error | {history.HELD} (2026-12-22) |" in card
+    assert "| Succeeded in the 30 days to 2026-12-22 | 2 of 2 |" in card
+
+
+def test_the_published_history_carries_nothing_private(tmp_path: Path) -> None:
+    secrets = ["/Users/someone/store", "host-01.local", "token=hunter2", "Traceback", "?apikey="]
+    leaky = " ".join(secrets)
+    url = {"value": f"https://example.org/x{leaky}", "state": leaky, "request": leaky}
+    rows = [
+        _row(SOURCE, 2, message=leaky, watermark=url, failed_units=(leaky,), **FAILED),
+        _row(SOURCE, 1, status="failed", error_class=leaky, message=leaky),
+    ]
+    _, repo = _card_of(tmp_path, rows)
+    out = _fetched(repo, tmp_path / "out")
+    said = [p.read_text() for p in out.rglob("*") if p.suffix in (".md", ".json")]
+    said += [repr(pq.read_table(p).to_pylist()) for p in out.rglob("*.parquet")]
+    assert not [s for s in secrets if any(s in text for text in said)]
+    published = pq.read_table(out / RUN_FILE).to_pylist()
+    assert [r["message"] for r in published] == [history.WORDS["transient"], None]
+    assert {r["licence"] for r in published} == {NOT_STATED_LICENCE}
+
+
+def test_the_run_history_is_the_last_declared_producer() -> None:
+    """A facet declared after it would not be in this run's hash, and its change would go out without the rows."""
+    assert derived.REGISTRY[-1].spec is history.RUN
+
+
+class _Asked:
+    def __init__(self) -> None:
+        self.facets: list[str] = []
+
+    async def history(self) -> list[RunRow]:
+        return [_row(SOURCE, 1)]
+
+    async def facet(self, name: str) -> dict[str, list[str]]:
+        self.facets.append(name)
+        return {}
+
+
+def test_the_history_step_is_keyed_by_every_other_declared_facet(monkeypatch: pytest.MonkeyPatch) -> None:
+    _declare(monkeypatch, _declared("added"), derived.REGISTRY[-1])
+    asked: Any = _Asked()
+    asyncio.run(history.run_steps(asked))
+    others = {o.name for spec in (STATEMENT, SITE, _declared("added").spec) for o in spec.outputs}
+    assert set(asked.facets) == others
+
+
+# -- citations and derived facets
+
+
+def test_each_dataset_and_source_card_gives_its_citation(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    assert world.run() == 0
+    for repo, path, what in (
+        (world.facets_repo, "README.md", "dataset:drksci/minetl-facets"),
+        (world.source_repo, "README.md", "dataset:drksci/minetl-source"),
+        (world.facets_repo, source_card_path(GOOD), f"source:{GOOD}"),
+    ):
+        card = repo.read(path).decode()
+        assert f"`urn:minetl:{what}@<commit>`" in card
+        assert f"https://huggingface.co/datasets/{repo.repo_id}/commits/main" in card
+
+
+def test_derived_facets_say_how_they_are_partitioned_and_what_they_draw_on(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    catalog = _described(tmp_path, "tally", "split")
+    _declare(monkeypatch, _declared("tally"), _declared("split", partitions=(SOURCE,)))
+    _run(tmp_path, catalog=catalog)
+    repo = _repo(tmp_path)
+    publish_facets(tmp_path / "store", catalog, repo)
+    out = _fetched(repo, tmp_path / "out")
+    found = {f["id"]: f for f in pq.read_table(out / facet_path("catalog_facet", "all", 0)).to_pylist()}
+    assert (found["split"]["partitioned_by"], found["tally"]["partitioned_by"]) == ("source", "all")
+    split = (out / facet_card_path("split")).read_text()
+    [line] = [line for line in split.splitlines() if line.startswith(f"| [`{SOURCE}`](../sources/{SOURCE}.md) |")]
+    assert "CC-BY-4.0" in line and line.endswith("| 1 |")
+    tally = (out / facet_card_path("tally")).read_text()
+    assert "## Sources" in tally and "| Licence | Rows |" in tally
+    sites = pq.read_table(out / facet_path("site_conflict", "all", 0)).num_rows
+    assert ("## Sources" in (out / facet_card_path("site_conflict")).read_text()) == bool(sites)
+    assert "## Sources" in (out / facet_card_path("site_alias")).read_text()

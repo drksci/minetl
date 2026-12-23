@@ -33,6 +33,8 @@ CATALOG_ABOUT = {
     "catalog_stat": "Counts measured from the facet files of the same commit",
 }
 
+CITE = "`<commit>` is the commit of this dataset that you read; they are listed in its [commit history]({url})."
+
 CHANGED = "Names, codes and positions have been brought to one form, so these rows are changed from what was published."
 
 
@@ -44,6 +46,10 @@ class _Catalogue:
         self.mappings = tables["catalog_mapping"].to_pylist()
         self.stats = tables["catalog_stat"].to_pylist()
         self._counts = {(s["subject"], s["property"], s["source_id"]): s for s in self.stats}
+
+    def fetch(self, source: str) -> dict[str, dict[str, Any]]:
+        """What the run history published with these facets says of a source, by measure."""
+        return {s["property"]: s for s in self.stats if s["subject"] == "fetch" and s["source_id"] == source}
 
     def total(self, subject: str, *, source: str | None = None) -> int:
         found = self._counts.get((subject, None, source))
@@ -74,6 +80,34 @@ def _table(head: Sequence[str], rows: Sequence[Sequence[str]]) -> list[str]:
 
 def _query(sql: str) -> list[str]:
     return ["## Query (DuckDB)", "", "```sql", sql, "```"]
+
+
+def _citation(repo_id: str, what: str) -> list[str]:
+    """A card cannot name the commit it is part of, so it says where the reader finds it."""
+    url = f"https://huggingface.co/datasets/{repo_id}/commits/main"
+    return ["## Citation", "", f"`urn:minetl:{what}@<commit>`", "", CITE.format(url=url)]
+
+
+def _history(found: _Catalogue, source: str) -> list[str]:
+    """The fetch history, dated: it is as old as the last commit that changed something else."""
+    said = found.fetch(source)
+    if not said:
+        return []
+
+    def value(of: str) -> str:
+        return _cell(said[of]["value"]) if of in said else "none recorded"
+
+    error = f"{value('error')} ({value('error_on')})" if "error" in said else "none recorded"
+    recent, as_of = said["recent"], value("as_of")
+    rows = [
+        ("Last checked", value("checked")),
+        ("Last successful update", value("updated")),
+        ("State", value("state")),
+        ("Latest error", error),
+        (f"Succeeded in the 30 days to {as_of}", f"{recent['filled_count']} of {recent['total_count']}"),
+    ]
+    return [f"## Fetch history, as of {as_of}", "", "What happened after that date is not shown here.", "",
+            *_table(("", ""), rows), ""]  # fmt: skip
 
 
 def _licence(source: Mapping[str, Any]) -> str:
@@ -151,6 +185,8 @@ def render_readme(repo_id: str, tables: Mapping[str, pa.Table]) -> str:
         CHANGED,
         "",
         *_table(("Source", "Publisher", "Licence", "Attribution"), sources),
+        "",
+        *_citation(repo_id, f"dataset:{repo_id}"),
     ]
     return "\n".join(lines) + "\n"
 
@@ -171,7 +207,8 @@ def render_source_card(repo_id: str, tables: Mapping[str, pa.Table], source_id: 
     ]
     head = [f"# {_cell(s['title'])}", "", f"`{source_id}`", "", *_said(s), WARNING]
     if not found.total("statement", source=source_id):  # a source of documents or files: it states no records
-        return "\n".join([*head, *_table(("", ""), facts)]) + "\n"
+        lines = [*head, *_table(("", ""), facts), "", *_history(found, source_id)]
+        return "\n".join([*lines, *_citation(repo_id, f"source:{source_id}")]) + "\n"
     facts += [
         ("Records", f"{found.total('record', source=source_id):,}"),
         ("Statements", f"{found.total('statement', source=source_id):,}"),
@@ -190,6 +227,7 @@ def render_source_card(repo_id: str, tables: Mapping[str, pa.Table], source_id: 
         *head,
         *_table(("", ""), facts),
         "",
+        *_history(found, source_id),
         "## Columns mapped",
         "",
         *_table(("Table", "Column", "Attribute"), columns),
@@ -207,6 +245,8 @@ def render_source_card(repo_id: str, tables: Mapping[str, pa.Table], source_id: 
         ),
         "",
         CHANGED,
+        "",
+        *_citation(repo_id, f"source:{source_id}"),
     ]
     return "\n".join(lines) + "\n"
 
@@ -238,7 +278,15 @@ def render_facet_card(repo_id: str, tables: Mapping[str, pa.Table], facet: str) 
         *_table(("Column", "Type", "Unit", "Meaning", "Filled"), properties),
         "",
     ]
+    licences = [
+        (_cell(licence_label(None if s["value"] == NOT_STATED_LICENCE else s["value"])), f"{s['total_count']:,}")
+        for s in found.stats
+        if s["subject"] == facet and s["property"] == "licence" and s["value"] is not None
+    ]
     if fed:
         lines += ["## Sources", "", *_table(("Source", "Licence", "Rows from it"), fed), ""]
+    elif licences:
+        lines += ["## Sources", "", "The rows name no one source. The licences they carry:", ""]
+        lines += [*_table(("Licence", "Rows"), licences), ""]
     lines += _query(f"SELECT * FROM 'hf://datasets/{repo_id}/{facet_prefix(facet)}*/part-*.parquet' LIMIT 10;")
     return "\n".join(lines) + "\n"

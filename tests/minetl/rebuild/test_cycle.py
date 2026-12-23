@@ -66,6 +66,9 @@ def catalogue(folder: Path, *sources: str, extra: Mapping[str, Any] | None = Non
     for name in ("crosswalks", "mappings", "model", "ontology"):
         shutil.copytree(CATALOG / name, folder / name, dirs_exist_ok=True)
     shutil.copy(CATALOG / "countries.yaml", folder / "countries.yaml")
+    facets = Path("minetl") / "rebuild" / "facets.yaml"
+    (folder / facets).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(CATALOG / facets, folder / facets)
     (folder / "sources").mkdir(exist_ok=True)
     entries = {s: COLLECTION if s == FILES else ENTRIES[s] for s in sources} | dict(extra or {})
     (folder / "sources" / "au.yaml").write_text(yaml.safe_dump(entries, sort_keys=False))

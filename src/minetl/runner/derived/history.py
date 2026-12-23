@@ -1,0 +1,102 @@
+"""The `run` facet: the run history (`runner/runlog.py`) as published rows, one an attempt on a source.
+
+The history grows on every run, and on its own it must not make a commit. So the step's input hash is the published
+content of every other facet, not the history: the rows are made again when something else in the commit changed, and
+otherwise the published ones stay. The newest row therefore says how old they are. This producer is the last of
+`REGISTRY`, so that what it hashes is this run's.
+
+Nothing private leaves: a row's message is our fixed words for its error class, never the one the history holds, and the
+watermark and the failed files, which hold what a publisher sent, are left out.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from typing import Any
+
+import pyarrow as pa
+
+from minetl.contracts import Origin, input_hash
+from minetl.contracts.columns import NOT_STATED_LICENCE
+from minetl.contracts.records import RunRow
+from minetl.engine.app import Step
+from minetl.landing.check import REASONS
+from minetl.producers.site import SITE
+from minetl.producers.spec import Output, ProducerSpec
+from minetl.producers.statement import STATEMENT
+from minetl.runner import derived
+from minetl.runner.derived import Reader
+
+RUN = ProducerSpec(
+    id="run",
+    version=1,
+    outputs=(Output("run", id=("source", "run", "kind", "started_at"), origin=Origin.DERIVED),),
+    cost="cpu",  # not free: with the engine's state lost, the published rows are kept rather than made again
+)
+WORDS = {kind.value: words for kind, words in REASONS.items()} | {"error": "the run could not finish this"}
+HELD = "held until a person has looked at it"
+
+_TEXT, _COUNT, _NUMBER = pa.string(), pa.int64(), pa.float64()
+SCHEMA = pa.schema(
+    [
+        ("source", _TEXT),
+        ("run", _TEXT),
+        ("kind", _TEXT),
+        ("started_at", _TEXT),
+        ("ended_at", _TEXT),
+        ("outcome", _TEXT),  # the record's `status`; a site's `status` is another thing
+        ("error_class", _TEXT),
+        ("message", _TEXT),
+        ("unit_count", _COUNT),
+        ("changed_unit_count", _COUNT),
+        ("held_unit_count", _COUNT),
+        ("row_count", _COUNT),
+        ("byte_count", _COUNT),
+        ("request_count", _COUNT),
+        ("retry_count", _COUNT),
+        ("cpu_seconds", _NUMBER),
+        ("peak_memory_bytes", _COUNT),
+        ("token_count", _COUNT),
+        ("cost_usd", _NUMBER),
+        ("snapshot_id", _TEXT),
+        ("edition", _TEXT),
+        ("licence", _TEXT),
+    ]
+)
+
+
+def _published(row: RunRow) -> dict[str, Any]:
+    error = row.error_class if row.error_class in WORDS else None
+    message = HELD if row.status == "held" else WORDS[error] if error else None
+    said = {"outcome": row.status, "error_class": error, "message": message, "licence": NOT_STATED_LICENCE}
+    return {name: said[name] if name in said else getattr(row, name) for name in SCHEMA.names}
+
+
+def table(history: Sequence[RunRow]) -> pa.Table:
+    """The rows to publish, in the order they were recorded. Of two with one identity, the later stands."""
+    found = {(r.source, r.run, r.kind, r.started_at): r for r in history}
+    return pa.Table.from_pylist([_published(r) for r in found.values()], schema=SCHEMA)
+
+
+async def run_steps(reader: Reader) -> Sequence[Step]:
+    if not await reader.history():
+        return []
+    specs = (STATEMENT, SITE, *(e.spec for e in derived.REGISTRY if e.spec.id != RUN.id))
+    read: dict[str, str] = {}
+    for output in (o for spec in specs for o in spec.outputs):
+        for paths in (await reader.facet(output.name)).values():
+            for path in paths:
+                read[path] = await reader.content(path)
+
+    async def load() -> Sequence[RunRow]:
+        return await reader.history()
+
+    return [
+        Step(
+            producer=RUN,
+            partition="all",
+            input_hash=input_hash(read, {}),
+            load=load,
+            compute=lambda history: {"run": table(history)},
+        )
+    ]
