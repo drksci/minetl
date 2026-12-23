@@ -24,7 +24,7 @@ context: |
   - No lock-in: open formats; storage, publish, leases, model provider and runtime behind narrow ports
     with one adapter each; CocoIndex state is a rebuildable cache and producers are plain Python.
   - One OCI image runs everywhere through launch configuration only.
-  - Tests are lean: a pin is a landing root; replay is the production path with the transport off;
+  - Tests are lean: a pin is the recorded answers of a real source; replay is the production path with the transport off;
     the pinned sample runs end to end in seconds.
   - Development and trial runs happen on the iMac. Nothing is installed on the laptop.
 

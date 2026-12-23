@@ -9,7 +9,7 @@ writes out the same members by hand, and nothing holds a kind to it but the type
 
 ## Goals and non-goals
 
-One contract, small enough that a new kind is its `Options`, `probe`, `pages` and `decode`. Not a framework: no
+One contract, small enough that a new kind is its `Options`, `units` and `parse`. Not a framework: no
 registry of steps, no plug-in points, no second client, no state kept beside the snapshot.
 
 ## Decisions
@@ -25,7 +25,7 @@ to implement, so this part is ours.
 class Kind(ABC):
     Options: ClassVar[type[Options]]
     traits: ClassVar[Traits]
-    def __init__(self, spec: ConnectorSpec, options: Any) -> None: ...
+    def __init__(self, spec: ConnectorSpec, options: Any, context: ConnectorContext) -> None: ...
     @abstractmethod
     def units(self, get: Get) -> Iterable[Unit]: ...                        # what exists: table, key, address, version
     @abstractmethod
@@ -35,8 +35,8 @@ class Kind(ABC):
 
 class Paged(Kind):
     @abstractmethod
-    def after(self, unit: Unit, body: Path) -> Unit | None: ...             # checks the page, names the next
-    def smaller(self, unit: Unit) -> Unit | None: ...                       # after a transient failure
+    def after(self, unit: Unit, body: bytes) -> Unit | None: ...            # checks the page, names the next
+    def smaller(self, unit: Unit, error: Exception) -> Unit | None: ...     # after a transient failure
 ```
 
 Five properties hold, each with a test: list, fetch one and parse are all a kind gives; a unit is plain frozen data;
@@ -140,8 +140,8 @@ is searched once by its public search address. What was looked at is written in 
 
 ## Risks
 
-- The frozen pipeline shares `connectors`. Its tests run in the gate, and a test compares the request hashes and entry
-  hashes of its sources before and after.
+- The frozen pipeline shares `connectors`. Its tests run in the gate, and `test_live_entries.py` holds the entry
+  hash and the request hash of each source it reads.
 - A pin ages: the publisher changes and the pin does not. That is what `check` against the live service is for.
 - `cocoindex-sources` would move listing and fetching into the engine. It is a draft for the owner. It gets its listing,
   fetch and parse from this contract; nothing here caches, schedules or remembers beyond what landing does today.

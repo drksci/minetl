@@ -105,13 +105,16 @@ def is_on_demand(entry: Mapping[str, Any]) -> bool:
 
 
 def waits_for(entry: Mapping[str, Any]) -> str | None:
-    """Why an entry cannot be listed yet: an option its kind cannot do without is not set. None: nothing is missing."""
+    """Why an entry cannot be listed yet: it says so itself (`waits_for`), or an option its kind cannot do without is
+    not set. None: nothing is missing."""
+    if said := entry.get("waits_for"):
+        return str(said)
     kind = str(entry.get("kind"))
     needed = registry.traits(kind).needs_option
     if not needed or (entry.get("options") or {}).get(needed):
         return None
-    said = " ".join((registry.options_model(kind).model_fields[needed].description or "").split()).rstrip(".")
-    return f"its entry does not yet set `{needed}`: {said[:1].lower()}{said[1:]}"
+    asked = " ".join((registry.options_model(kind).model_fields[needed].description or "").split()).rstrip(".")
+    return f"its entry does not yet set `{needed}`: {asked[:1].lower()}{asked[1:]}"
 
 
 class Catalogue:

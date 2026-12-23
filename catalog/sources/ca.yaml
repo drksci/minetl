@@ -318,8 +318,8 @@ ca_on_mineral_inventory:
   licence_url: https://www.ontario.ca/page/copyright-information
   redistribute: unclear
   licence_checked: 2026-12-23
-  not_filled: undecided
-  note: "2026-12-24: the host is read now. The KML holds no sites itself: it links to hundreds of small map-tile KMZ files that do, and no kind follows such links. The GeologyOntario application offers the inventory as one package, and no address of it was found. To decide: read the tile files one by one, or ask the publisher for the address of the package."
+  waits_for: "a kind that follows a KML's network links to its tile files (OpenSpec change kml-network-links)"
+  note: "2026-12-24: the host is read now. The KML holds no sites itself: it links to hundreds of small map-tile KMZ files that do, and no kind follows such links. The GeologyOntario application offers the inventory as one package, and no address of it was found. The tile files are to be read one by one, at the host's pause (D178). The one collection kind, ckan_files, lists its files from the stored tables of a CKAN portal, so it cannot list these without new code."
 
 ca_on_abandoned_mines:
   title: "Ontario Abandoned Mines Information System (AMIS)"
@@ -334,13 +334,13 @@ ca_on_abandoned_mines:
   language: en
   role: primary
   status: planned
-  verified: false
-  verified_on: 2026-12-23
   licence: "King's Printer for Ontario copyright"
   licence_url: https://www.ontario.ca/page/copyright-information
   redistribute: unclear
   licence_checked: 2026-12-23
   note: "KML file. KML. Not fetched: the certificate chain did not verify (CERTIFICATE_VERIFY_FAILED, 2026-12-23); TLS verification stays on. 2026-12-24: checked as kind file, format kml: the certificate still did not verify; not changed."
+  verified: false
+  verify_note: "never read yet: its certificate did not verify on 2026-12-23, and it has not been tried since the host's intermediate was supplied"
 
 ca_on_aggregate_unrehabilitated:
   title: "Ontario unrehabilitated aggregate sites"

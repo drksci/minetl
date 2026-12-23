@@ -88,16 +88,16 @@ written here in the same merge. Until then it is **OPEN**. M1's tasks are in
 
 | | Milestone | Tasks | Requirements | State | Proof, or what is left |
 |---|---|---|---|---|---|
-| M1 | A source is fetched, stored as served and decoded into its tables | 1.1 to 1.6, 2.1 to 2.4, 3.2, 3.3, 4.3, 6.1 to 6.3 of `s1-first-table`; `source-layer-defects` 1.1 to 4.2 | `openspec/specs/landing`, `openspec/specs/naming-and-contracts`; `source-layer-defects/specs` | OPEN (marked passed on 2026-12-24 in error) | whole suite on `main`: 1000 passed, 2 skipped, 1 expected failure (#306). Checked against the code: the nine requirements in force are held by tests. **Left:** `source-layer-defects`, not started and not yet approved: two counts published as 0, settings that do nothing, a pause not kept between two sources of one host, six tests. Task 4.2 (`run --pin`, `add <source>`) is not to be built |
-| M2 | Every kind of connector is proven, or says why not | SPRINTS.md 3.8 | `source-coverage/specs/harness` (the pins, not built) | **PASSED** 2026-12-24 | `test_adapter_kinds.py`: five kinds pass the contract suite, three are named with a reason (#300). The architect has still to read the three reasons |
+| M1 | A source is fetched, stored as served and decoded into its tables | 1.1 to 1.6, 2.1 to 2.4, 3.2, 3.3, 4.3, 6.1 to 6.3 of `s1-first-table`; `source-layer-defects` 1.1 to 4.2 | `openspec/specs/landing`, `openspec/specs/naming-and-contracts`; `source-layer-defects/specs` | OPEN (marked passed on 2026-12-24 in error) | whole suite on `main`: 1000 passed, 2 skipped, 1 expected failure (#306). Checked against the code: the nine requirements in force are held by tests. **Left:** `source-layer-defects`, approved and being built: two counts published as 0, settings that do nothing, a pause not kept between two sources of one host, six tests. Task 4.2 (`run --pin`, `add <source>`) is not to be built |
+| M2 | Every kind of connector is proven, or says why not | SPRINTS.md 3.8, `source-coverage` 1.5 and 1.6 | `source-coverage/specs/harness` | **PASSED** 2026-12-24 | `test_adapter_kinds.py` runs all eleven kinds through the contract suite with no network: eight on the recorded answers of a real publisher (`tests/pins`), three on a written body, each with its reason (README, "Kinds of source") |
 | M3 | A run cannot fill the disk, and its work folder can be deleted | `s2-first-publish/tasks.md` 2.1, 2.3 | `s2-first-publish/specs/landing` | **PASSED** 2026-12-24 | `test_large_bodies.py`, `test_cycle.py` (#305) |
 | M4 | The sources that failed on our side work, through options and the common adapters | `source-fixes` 1.1 to 1.8 | `source-fixes/specs/landing`, `source-fixes/specs/naming-and-contracts` | OPEN, 7 of 8 | #308 to #310: 1033 passed. Left: 1.6, the Norwegian entry, whose service answered 503 |
-| M5 | A refused source is tried in a browser; one session a host; each blocked source is tested once | `browser-access` 1.1 to 1.3, 2.1 to 2.3 | `browser-access/specs/landing` | OPEN, 3 of 6 | `test_browser_step.py`, with the real script and Chrome on the iMac; one pass of `probe --compare` on 13 sources (#314): none became fetchable. Left: tests that two hosts do not wait for one another, that a killed command leaves no browser, and of a blocked entry's note (2.1 to 2.3); four entries marked against their notes (`source-layer-defects` 4.2); `run.sh` gives the run node and playwright-core; the architect's drift check |
-| M6 | Sources and connectors describe themselves: state, health, the connector table, shared option names, named values | `source-metadata` 1.1 to 1.4, `named-values` 1.1 | `source-metadata/specs/cards`, `named-values/specs/naming-and-contracts` | OPEN, tasks done | `test_source_state.py` (#316), `test_option_names.py` (#315), `test_named_values.py` (#320). The WFS renames wait for the cutover (#313). Left: the architect's drift check |
+| M5 | A refused source is tried in a browser; one session a host; each blocked source is tested once | `browser-access` 1.1 to 1.3, 2.1 to 2.3 | `browser-access/specs/landing` | OPEN, 4 of 6 | `test_browser_step.py`, with the real script and Chrome on the iMac; one pass of `probe --compare` on 13 sources (#314): none became fetchable. Left: tests that two hosts do not wait for one another and that a killed command leaves no browser (2.1, 2.2); `run.sh` gives the run node and playwright-core; the architect's drift check |
+| M6 | Sources and connectors describe themselves: state, health, the connector table, shared option names, named values | `source-metadata` 1.1 to 1.4, `named-values` 1.1 | `source-metadata/specs/cards`, `openspec/specs/naming-and-contracts` | OPEN, tasks done | `test_source_state.py` (#316), `test_option_names.py` (#315), `test_named_values.py` (#320). The WFS renames wait for the cutover (#313). Left: the architect's drift check |
 | M7 | Fetching runs as CocoIndex custom sources, within the memory limit | `cocoindex-sources` 1.1 to 5.3; the fetching part of `s2-first-publish/tasks.md` 2.2 moves here | `cocoindex-sources/specs/landing` | OPEN, **specified and approved by the architect 2026-12-24, not built** | replaces ADR 0001 with ADR 0009. Six experiments on cocoindex 1.4.0 are in its design, section 11. Built after `source-coverage` and then `source-layer-defects` have merged. Not yet measured: the 20% memory limit with pages read |
 | M8 | Layer 1 closed | | all of the above, archived into `openspec/specs/` | OPEN | the architect's review, the commands run on the real store on the new code, shown to the owner |
 | M9 | A correction to one record, committed to a Hugging Face dataset, is checked and reported by the next run, with no merge | `errata` 1.1 to 2.5; 3.1 to 3.5 with the mapping layer | `errata/specs/{errata,errata-application,landing}` | OPEN, **approved by the architect 2026-12-24, not built** | ADR 0010. Groups 1 and 2 after `source-coverage` and then `source-layer-defects` have merged |
-| M10 | Every catalogue entry is read into its own tables, or says why it cannot be | `source-coverage` 1.1 to 5.1 | `source-coverage/specs/{cards,harness,landing}` | **built 2026-12-24** | One contract for every kind (`connectors/kind.py`); what is kept of a source is set by its entry; map, tile, image and STAC services by reference; `test_catalogue_reasons.py` holds that no entry is without a working kind or a dated reason. A `check` reads a sample: no source was loaded |
+| M10 | Every catalogue entry has a kind that reads it, or says why it is not read | `source-coverage` 1.1 to 5.1 | `source-coverage/specs/{cards,harness,landing}` | **built 2026-12-24**, open until its change is archived | `test_catalogue_reasons.py`: an entry says the day it was read, or that it never was and what the last try got, or what it waits for, or why it is never fetched. It proves what each entry says, not that a service answers today: that is `check`, one source at a time |
 
 **What the check against the code found, 2026-12-24** (each requirement and ticked task of four changes, the code and its
 test opened; counts are of the text as it stood before it was corrected):
@@ -129,7 +129,7 @@ is not passed.
 | `s1-first-table` promised what was not in the code: a harness, record schemas, a cell state, sorted compaction, keys by range | 2026-12-24 | put right: the text says what is built, layer 2 is `mapping-as-built`, the harness is specified anew in `source-coverage`, record schemas are deleted (the owner's ruling) |
 | Settings a source accepts and nothing reads (`backoff.pause_s`, three of `limits`), and request and retry counts always published as 0 | 2026-12-24 | open: `source-layer-defects` 1.1 to 1.4 |
 | The pause of a host is not kept from one source to the next | 2026-12-24 | open: `source-layer-defects` 2.1 |
-| Four catalogue entries whose `blocked` mark, or lack of one, contradicts their probe note | 2026-12-24 | open: `source-layer-defects` 4.2 |
+| Four catalogue entries whose `blocked` mark, or lack of one, contradicts their probe note | 2026-12-24 | put right: `test_catalogue_reasons.py` holds the mark to the note |
 | Designed and not built: source parameters from SQL (section 8), storage mode for each resource, `setup`, `plan`, alerts, leases, spans | 2026-12-24 | held for the owner; none is needed by layer 1 today |
 
 Built and passing but **not** a milestone of this layer, because the owner has not approved the layer they belong to:
@@ -142,11 +142,18 @@ contract suite on a recorded body for each registered kind, and fails when a kin
 reason; the table by kind is in [README.md](README.md#kinds-of-source). `status` says why a single source cannot work. How much has been fetched is the run's
 business and is not a measure of anything here.
 
+## Publisher breakage seen
+
+What a publisher's server did that our side cannot mend. Nothing is changed for it; the next `run` asks again.
+
+| Source | Seen | What |
+|---|---|---|
+| `au_qld_gsq_maps`, and any search of the same portal | 2026-12-23 22:49 UTC | `geoscience.data.qld.gov.au/api/3/action/package_search` answered HTTP 200 with a web page (`text/html`), not JSON, to our client and to headless Chrome alike |
+
 ## Held, and waiting for the owner
 
 | What | Why | Asked |
 |---|---|---|
-| `source-layer-defects`: may it be built | proposed from the check of 2026-12-24; every change is approved before it is built | 2026-12-24 |
 | Layer 2 (`mapping-as-built`): is wrapping the old mapping interpreter what is wanted, or a new mapping layer | PLAN.md says wrap it; the owner had not planned beyond layer 1 | 2026-12-24 |
 | Source parameters worked out by SQL (PLAN.md section 8) and a storage mode for each resource of one source | designed in PLAN.md, never built; no source needs either today. A mode for each source is built (`source-coverage`) | 2026-12-24 |
 | Rename the `wfs` options `sort_by` to `order_by`, `output_format` to `format` and `cql_filter` to `where` | the current pipeline's live edition reads 10 `wfs` sources through the same model: a rename would change their entry hash and ask their publishers again, and no alias is kept (D174). To do when its fetches stop; `test_option_names.py` names the three | at the cutover |
@@ -155,6 +162,7 @@ business and is not a measure of anything here.
 | Add `tile_list: tileList.txt` to the options of `xx_copernicus_dem_glo30` | the live edition reads this entry for its terrain captures, and its entry hashes are frozen (D172). The kind is proven on a copy of the catalogue; until then the entry's state is `waiting`, with that reason | at the cutover |
 | Always read the attributes of XML elements, and delete the `file` option `attributes` | the XML reader drops them, which leaves out part of what `au_qld_heritage_register` serves. The live edition reads that source through the same code, so its table is held (D172); an entry that needs its attributes sets the option | at the cutover |
 | What comes after layer 1, and in what order | nothing above it is approved | when layer 1 is closed |
+| The intermediate certificate for `geocatmin.ingemmet.gob.pe`, `www.onhym.com` and `mining.onhym.com` | each server leaves it out, so verification fails; D70 allows it for one host and "never another". `pe_ingemmet_geocatmin` and `ma_onhym_mining` are `undecided` until it is decided | 2026-12-24 |
 | A scheduled `run` | `AGENTS.md` and PLAN.md section 2: no schedule without the owner's decision | when layer 1 is closed |
 | `mx_sgm_geoinfomex` and the other refused sources | a block stands unless the owner decides (D175) | at the cutover |
 
@@ -191,6 +199,7 @@ business and is not a measure of anything here.
 | OpenSpec | `PATH=$HOME/.local/node/bin:$HOME/minetl-runs/tools/openspec-cli/node_modules/.bin:$PATH openspec validate --all --strict` |
 | The real store | `~/minetl-runs/source` (`code` a checkout of `main`, `store`, `work`, `logs`); `bash ~/minetl-runs/source/run.sh <command>` runs `python -m minetl.runner` on it and reads the token itself |
 | The frozen edition | `~/minetl-runs/rebuild-baseline/` (edition 13 and 12), for the comparisons of CUTOVER.md |
+| The live edition's job | launchd `space.drksci.minetl-edition` is not loaded (seen 2026-12-24); only the owner loads it. Its clone, `~/minetl-runs/minetl`, is 85 commits behind `main`, and its environment has neither OWSLib nor pystac until its own `uv run --frozen` next syncs it |
 | Not to be touched | `~/minetl-runs/{home,home-edition,edition-state,minetl}` and `~/prospect-atlas`: the old pipeline |
 
 A `run` on the real store is started by hand, detached, and left: nobody watches it, and a kill is safe.

@@ -7,8 +7,8 @@ and with no network.
 
 ## ADDED Requirements
 
-### Requirement: A pin is a landing root
-A pin SHALL be the answers that one `check` of a real source received, as served, recorded by `check --record` through the production client, with the entry's settings and what the tables came to. Each kind SHALL have one, in `tests/pins/<kind>/`, of at most 1 MB. It is not a landing root: a landing root holds the stored units, and cannot prove the listing or the change marker.
+### Requirement: A pin is recorded from a real source
+A pin SHALL be the answers that one `check` of a real source received, as served, recorded by `check --record` through the production client, with the entry's settings and what the tables came to. It SHALL be in `tests/pins/<kind>/` and at most 1 MB.
 
 #### Scenario: Recording a pin
 - **WHEN** `check <source> --record <folder>` is run on a source that works
@@ -30,7 +30,7 @@ The adapter contract suite SHALL run every registered kind on its pin: listing, 
 - **THEN** the suite fails and names the kind, unless the kind is listed with the reason no publisher could be recorded, in which case the suite runs it on a written body
 
 ### Requirement: Expectations are not edited to pass
-A pin SHALL state the tables it decodes to: each table's columns and types, its row count and a hash of its content. They SHALL change only by recording again, in a pull request that says why the output changed.
+A pin SHALL state the tables it decodes to: each table's columns and types, its row count and a hash of its content, from every body the pin holds. They SHALL change only by recording again, in a pull request that says why the output changed.
 
 #### Scenario: Output drifts
 - **WHEN** a code change alters a table decoded from a pin

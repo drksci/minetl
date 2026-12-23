@@ -66,7 +66,7 @@ builds it, for a whole entry and not for each resource, because no entry mixes m
 
 | Command, on the iMac | Expected | Limit |
 |---|---|---|
-| `pytest tests/minetl/rebuild/test_adapter_kinds.py` | every registered kind replays its pin; none is left out | 60 s |
+| `pytest tests/minetl/rebuild/test_adapter_kinds.py` | every registered kind runs the contract suite, on its pin or on a written body with the reason | 60 s |
 | `pytest tests/minetl/rebuild/test_catalogue_reasons.py` | every entry has a registered kind or a dated reason | 10 s |
 | `python -m minetl.runner check <source>` for each entry this change makes work | `ok` | 2 minutes each |
 | `openspec validate --all --strict` | passes | 30 s |

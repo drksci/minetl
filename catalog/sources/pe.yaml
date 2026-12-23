@@ -15,7 +15,7 @@ pe_ingemmet_geocatmin:
   verified: true
   licence: "unknown"
   redistribute: unclear
-  note: "Not read: geocatmin.ingemmet.gob.pe serves an incomplete TLS chain (certificate verify failed, 2026-12-23); verification stays on. 2026-12-24: geocatmin.ingemmet.gob.pe again failed certificate verification. 2026-12-24: the server sends its own certificate without the intermediate (Sectigo Public Server Authentication CA OV R36). Reading it with verification on needs that intermediate pinned for this host, which D70 allows for one host: the owner's decision."
+  note: "Not read: geocatmin.ingemmet.gob.pe serves an incomplete TLS chain (certificate verify failed, 2026-12-23); verification stays on. 2026-12-24: geocatmin.ingemmet.gob.pe again failed certificate verification. 2026-12-24: the server sends its own certificate without the intermediate (Sectigo Public Server Authentication CA OV R36). Reading it with verification on needs that intermediate supplied for this host: it waits for a decision on D70."
 pe_ingemmet_datos:
   title: "INGEMMET open data"
   publisher: "INGEMMET"

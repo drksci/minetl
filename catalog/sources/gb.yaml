@@ -12,13 +12,13 @@ gb_mra_coal_mine_entry:
   language: en
   role: primary
   status: planned
-  verified: true
-  verified_on: 2026-12-23
   licence: "OGL-UK-3.0"
   licence_url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
   redistribute: yes
   licence_evidence: inferred
   note: "Open distribution is map tiles only; no vector download or feature service (2026-12-23). Listed by the WMTS capabilities (2026-12-24). Publisher's page: https://www.data.gov.uk/dataset/aa8b7478-6c90-4314-95ab-6b69a309955f/coal-mine-entry"
+  verified: true
+  verified_on: 2026-12-24
 
 gb_mra_shallow_coal_workings:
   title: "Shallow coal workings"
@@ -30,13 +30,13 @@ gb_mra_shallow_coal_workings:
   language: en
   role: primary
   status: planned
-  verified: true
-  verified_on: 2026-12-23
   licence: "OGL-UK-3.0"
   licence_url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
   redistribute: yes
   licence_evidence: inferred
   note: "Open distribution is map tiles only; no vector download or feature service (2026-12-23). Listed by the WMTS capabilities (2026-12-24). Publisher's page: https://www.gov.uk/government/publications/coal-mining-data-past-shallow-coal-mine-workings/shallow-coal-workings-dataset-user-guide"
+  verified: true
+  verified_on: 2026-12-24
 
 gb_mra_probable_coal_workings:
   title: "Probable coal mine workings"
@@ -48,13 +48,13 @@ gb_mra_probable_coal_workings:
   language: en
   role: primary
   status: planned
-  verified: true
-  verified_on: 2026-12-23
   licence: "OGL-UK-3.0"
   licence_url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
   redistribute: yes
   licence_evidence: inferred
   note: "Open distribution is map tiles only; no vector download or feature service (2026-12-23). Listed by the WMTS capabilities (2026-12-24). Publisher's page: https://www.gov.uk/government/publications/coal-mining-data-probable-coal-mine-workings/probable-coal-mine-workings-data-set-user-guide"
+  verified: true
+  verified_on: 2026-12-24
 
 gb_bgs_britpits:
   title: "BRITPITS - British pits and mineral workings database"
@@ -83,12 +83,12 @@ gb_bgs_mine_plans:
   language: en
   role: primary
   status: planned
-  verified: true
-  verified_on: 2026-12-23
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
   note: "OGC API features without a string id. 131,768 records on 2026-12-23. OGC API Features. GeoIndex map layers on map.bgs.ac.uk refused our client (403)."
+  verified: false
+  verify_note: "never read yet: the last try, 2026-12-23, failed as changed_shape"
 
 gb_bgs_ogc_services:
   title: "BGS web map and feature services"

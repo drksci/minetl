@@ -34,5 +34,6 @@ ar_segemar_geoservices:
   language: es
   role: primary
   status: planned
-  verified: false
   note: "GeoServer instance; layers incl. mineral occurrences; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
+  verified: false
+  verify_note: "never read yet: the last try, 2026-12-23, failed as refused"

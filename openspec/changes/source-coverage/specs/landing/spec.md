@@ -59,7 +59,7 @@ For an entry in mode `reference`, landing SHALL store the listing as the publish
 - **THEN** its table has one row with the address, size and change marker the server states, and the file is not downloaded
 
 ### Requirement: A pass-through source keeps nothing
-For an entry in mode `never`, the source SHALL be read and decoded when it is asked for, and nothing of it SHALL be written to the store or published. `run` SHALL NOT fetch it, and `status` SHALL say that it is read on demand.
+For an entry in mode `never`, nothing of the source SHALL be written to the store or published, `run` SHALL NOT fetch it, and `status` SHALL say that it is read on demand. `check` SHALL read and decode a sample of it. No command reads it whole.
 
 #### Scenario: Read on demand
 - **WHEN** `check` is run on an entry with `storage: never`
@@ -112,17 +112,35 @@ The kind `wfs` SHALL read a service whose GeoJSON features carry no id: `feature
 - **WHEN** every feature of a page has no `id`
 - **THEN** each becomes a row with a null `feature_id`, in the order served
 
-### Requirement: An entry works or says why not
-Every catalogue entry SHALL have a registered kind, or a `not_filled` reason from one list: `blocked`, `terms`, `login`, `no dataset`, `down`, `covered`, `undecided`. An entry with a reason SHALL say in its note the date and what was looked at, and one that is `covered` SHALL name the entry that covers it.
+### Requirement: An entry says whether it is read
+Every catalogue entry without `waits_for` or `not_filled` SHALL have a registered kind and say either `verified: true` with, in `verified_on`, the day a check or fetch of it passed, or `verified: false` with, in `verify_note`, the day of the last try and what it got. The day of an entry of the live pipeline, which cannot be edited before the cutover, is kept beside its hashes in the test.
 
-#### Scenario: A web page
-- **WHEN** an entry points at a publisher's web page and no dataset was found behind it
-- **THEN** it has `not_filled: no dataset`, and its note gives the date and the addresses looked at
-
-#### Scenario: Only the owner can settle it
-- **WHEN** a source could be read, but only by a choice that is the owner's, such as an exception to a rule or a very large download
-- **THEN** it has `not_filled: undecided`, and its note says what has to be decided
+#### Scenario: Never read
+- **WHEN** no check or fetch of a source has passed
+- **THEN** its entry says `verified: false`, the day of the last try and the class of its failure
 
 #### Scenario: A kind nobody reads
 - **WHEN** an entry has a kind that is not registered and no reason
 - **THEN** a test fails and names the entry
+
+### Requirement: An entry that is not read says why
+An entry that is never fetched SHALL have a `not_filled` reason from one list: `blocked`, `terms`, `login`, `no dataset`, `down`, `covered`, `undecided`. An entry that only waits SHALL say for what in `waits_for`, and its state is `waiting`. Either SHALL say in its note the date and what was looked at, and one that is `covered` SHALL name in `covered_by` an entry that is read.
+
+#### Scenario: A web page
+- **WHEN** an entry points at a publisher's web page and no dataset was found behind it
+- **THEN** it has `not_filled: no dataset`, and its note gives the date and what was looked at
+
+#### Scenario: Only the owner can settle it
+- **WHEN** a source could be read, but only by a choice that is the owner's, such as an exception to a rule
+- **THEN** it has `not_filled: undecided`, and its note says what has to be decided
+
+#### Scenario: Only waiting
+- **WHEN** an entry says `waits_for: "its regions"`
+- **THEN** `run` does not fetch it, and its state is `waiting` with that reason
+
+### Requirement: The live pipeline's entries stay as they are
+Until the cutover, the entry hash and the request hash of every entry the live pipeline reads SHALL be those recorded when the rebuild began, so that no publisher is asked again because the rebuild changed.
+
+#### Scenario: A live entry is edited
+- **WHEN** any key of such an entry changes, or a change to a connector alters the requests it is asked with
+- **THEN** a test fails and names the source
