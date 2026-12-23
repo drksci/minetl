@@ -32,6 +32,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable, Mapping, Sequence
 from contextlib import AbstractContextManager
+from pathlib import Path
 from typing import Any, Protocol, cast
 
 from minetl import __version__
@@ -44,6 +45,7 @@ from minetl.core.telemetry import emit, span
 USER_AGENT = f"minetl/{__version__} (+https://github.com/drksci/minetl)"
 TRANSIENT_STATUS = frozenset({408, 425, 429, 500, 502, 503, 504, 520, 521, 522, 523, 524})
 REFUSED_STATUS = frozenset({401, 403, 451})
+_CHUNK = 1 << 20
 
 
 def _stderr(message: str) -> None:
@@ -203,6 +205,7 @@ class Client:
         max_bytes: int | None = None,
         alternates: Sequence[str] = (),
         byte_range: tuple[int, int] | None = None,
+        to: Path | None = None,
     ) -> HttpResponse:
         """One GET, through the access ladder of D83 when the server refuses it (401, 403, 451, a bot challenge):
         rung two
@@ -210,7 +213,8 @@ class Client:
         staged in `minetl-ops/staged/` by the SHA-256 of the URL. The rung that answered is in the `x-minetl-rung`
         header, the URL in `x-minetl-url`, earlier refusals in `x-minetl-ladder`. A body over `max_bytes` is 413.
         Never solves a CAPTCHA, logs in or takes credentials. With `byte_range` only the plain rung is climbed and
-        the answer must be that part of the file (206)."""
+        the answer must be that part of the file (206). With `to` the body is written there as it arrives, the reply's
+        own body is empty, and the file is there only when the whole body is; a retry starts it again."""
         log: list[str] = []
         parts = urllib.parse.urlsplit(url)
         rule = self.config.hosts.get(parts.netloc)
@@ -231,7 +235,7 @@ class Client:
                 raise UpstreamError(f"{parts.netloc} did not serve the byte range asked", status=reply.status)
             return self._tag(reply, "plain", url, log)
         try:
-            reply = self._attempt("GET", url, None, params, validators, retries, max_bytes)
+            reply = self._attempt("GET", url, None, params, validators, retries, max_bytes, to=to)
             return self._tag(reply, "plain", url, log)
         except RefusedError as exc:
             log.append(f"plain: {exc}")
@@ -239,9 +243,8 @@ class Client:
             if rung == "alternate_url":
                 for alt in alternates:
                     try:
-                        return self._tag(
-                            self._attempt("GET", alt, None, None, None, retries, max_bytes), rung, alt, log
-                        )
+                        reply = self._attempt("GET", alt, None, None, None, retries, max_bytes, to=to)
+                        return self._tag(reply, rung, alt, log)
                     except RefusedError as exc:
                         log.append(f"alternate_url: {exc}")
             elif rung == "browser":
@@ -251,7 +254,7 @@ class Client:
                 try:
                     with span("fetch browser", **{"minetl.rung": "browser"}):
                         body = self._browser.fetch(url, max_bytes=max_bytes or self.config.max_bytes)
-                    return self._tag(HttpResponse(200, {}, body), rung, url, log)
+                    return self._tag(self._whole(body, to), rung, url, log)
                 except RefusedError as exc:
                     log.append(f"browser: {exc}")
             elif rung == "pinned":
@@ -263,8 +266,16 @@ class Client:
                 if kept is None:
                     log.append("pinned: none staged")
                     continue
-                return self._tag(HttpResponse(200, {}, kept), rung, url, log)
+                return self._tag(self._whole(kept, to), rung, url, log)
         raise RefusedError(f"{url}: no rung of the ladder gave the file. " + "; ".join(log))
+
+    @staticmethod
+    def _whole(body: bytes, to: Path | None) -> HttpResponse:
+        """The reply for a body a later rung gave whole."""
+        if to is None:
+            return HttpResponse(200, {}, body)
+        to.write_bytes(body)
+        return HttpResponse(200, {}, b"")
 
     @staticmethod
     def _tag(reply: HttpResponse, rung: str, url: str, log: list[str]) -> HttpResponse:
@@ -286,23 +297,25 @@ class Client:
         retries: int | None,
         max_bytes: int | None,
         extra: Mapping[str, str] | None = None,
+        to: Path | None = None,
     ) -> HttpResponse:
         """One request with retries. Every call is a span with `http.*` attributes and records `http.request` and
         `http.bytes` usage against the current scope, a refused call too."""
         host = urllib.parse.urlsplit(url).netloc
         response: HttpResponse | None = None
+        size = 0
         try:
             with span(
                 f"HTTP {method}",
                 **{"http.request.method": method, "server.address": host, "url.full": url.split("?")[0]},
             ) as s:
-                response = self._get(url, params, validators, retries, max_bytes, method, data, extra)
+                response, size = self._get(url, params, validators, retries, max_bytes, method, data, extra, to)
                 s.set_attribute("http.response.status_code", response.status)
-                s.set_attribute("http.response.body.size", len(response.body))
+                s.set_attribute("http.response.body.size", size)
         finally:
             emit("http.request", 1, "request", host=host)
             if response is not None:
-                emit("http.bytes", len(response.body), "byte", host=host)
+                emit("http.bytes", size, "byte", host=host)
         assert response is not None  # set unless `_get` raised
         if "x-amzn-waf-action" in response.headers:
             raise RefusedError(f"{host} answered with a bot challenge (HTTP {response.status}); not attempted further")
@@ -318,7 +331,9 @@ class Client:
         method: str = "GET",
         data: tuple[bytes, dict[str, str]] | None = None,
         extra: Mapping[str, str] | None = None,
-    ) -> HttpResponse:
+        to: Path | None = None,
+    ) -> tuple[HttpResponse, int]:
+        """The reply and the bytes received (those of `to` when the body went there)."""
         if params:
             url = f"{url}{'&' if '?' in url else '?'}{urllib.parse.urlencode(params)}"
         host = urllib.parse.urlsplit(url).netloc
@@ -346,14 +361,18 @@ class Client:
                         urllib.request.Request(url, data=data[0] if data else None, headers=headers, method=method),
                         host,
                     ) as reply:
-                        body = reply.read() if max_bytes is None else reply.read(max_bytes + 1)
-                        if max_bytes is not None and len(body) > max_bytes:
+                        if to is None:
+                            body = reply.read() if max_bytes is None else reply.read(max_bytes + 1)
+                            size = len(body)
+                        else:
+                            body, size = b"", _receive(reply, to, max_bytes)
+                        if max_bytes is not None and size > max_bytes:
                             raise _TooLarge(f"body is over {max_bytes} bytes ({host})")
                         status = reply.status
                         reply_headers = {k.lower(): v for k, v in cast("dict[str, str]", dict(reply.headers)).items()}
                     self._count(host, "requests")
-                    self._count(host, "bytes", len(body))
-                    return HttpResponse(status, reply_headers, body)
+                    self._count(host, "bytes", size)
+                    return HttpResponse(status, reply_headers, body), size
                 except _TooLarge as exc:
                     self._count(host, "requests")
                     raise UpstreamError(str(exc), status=413) from None
@@ -361,9 +380,12 @@ class Client:
                     self._count(host, "requests")
                     if exc.code == 304 and validators:
                         self._count(host, "not_modified")
-                        return HttpResponse(304, {k.lower(): v for k, v in exc.headers.items()}, b"")
+                        return HttpResponse(304, {k.lower(): v for k, v in exc.headers.items()}, b""), 0
                     failure = exc
                     retry_after = retry_after_seconds(exc.headers.get("Retry-After") if exc.headers else None)
+                except _LocalWriteError as exc:
+                    self._count(host, "requests")
+                    raise exc.cause from None  # this machine's disk, not the publisher: no retry
                 except Exception as exc:
                     self._count(host, "requests")
                     failure = exc
@@ -381,6 +403,35 @@ class Client:
 
 class _TooLarge(Exception):
     """A response body past the caller's cap; never retried."""
+
+
+class _LocalWriteError(Exception):
+    def __init__(self, cause: OSError) -> None:
+        super().__init__(str(cause))
+        self.cause = cause
+
+
+def _receive(reply: _Reply, to: Path, max_bytes: int | None) -> int:
+    """Write the body to `to` as it arrives and return its length; `to` appears only when the body is whole."""
+    part = to.with_name(f"{to.name}.part")
+    length = reply.headers.get("Content-Length")
+    size = 0
+    try:
+        with part.open("wb") as file:
+            while chunk := reply.read(_CHUNK):
+                size += len(chunk)
+                if max_bytes is not None and size > max_bytes:
+                    raise _TooLarge(f"body is over {max_bytes} bytes")
+                try:
+                    file.write(chunk)
+                except OSError as exc:
+                    raise _LocalWriteError(exc) from exc
+        if length is not None and size < int(length):  # `read(n)` ends quietly when the connection drops
+            raise http.client.IncompleteRead(b"", int(length) - size)
+        part.replace(to)
+    finally:
+        part.unlink(missing_ok=True)
+    return size
 
 
 def _typed(failure: BaseException, host: str, transient: bool) -> Exception:

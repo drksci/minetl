@@ -28,8 +28,8 @@ from minetl.landing.raw import StoreRaw
 from minetl.store.files import FsFiles
 
 
-async def _bodies(raw: StoreRaw, source: str, units: Sequence[UnitRecord]) -> list[tuple[UnitRecord, bytes]]:
-    return [(u, await raw.open(source, u)) for u in units]
+async def _bodies(raw: StoreRaw, source: str, units: Sequence[UnitRecord]) -> list[tuple[UnitRecord, bytes | Path]]:
+    return [(u, await raw.body(source, u)) for u in units]
 
 
 async def _listing(adapter: Adapter) -> list[str]:
@@ -64,7 +64,8 @@ async def assert_adapter_contract(
     raw = StoreRaw(store)
     one = await land(make(), raw)
     assert [u.unit_id for u in one.units] == first
-    for unit, body in await _bodies(raw, source, one.stored):
+    for unit, held in await _bodies(raw, source, one.stored):
+        body = held.read_bytes() if isinstance(held, Path) else held
         assert sha256_hex(body) == unit.sha256 and len(body) == unit.byte_count
     files_before = await store.list("")
     two = await land(make(), raw)

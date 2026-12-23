@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import types
+from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -54,6 +55,10 @@ CATALOGUE = f"""
 """
 
 
+async def chunked(body: bytes) -> AsyncIterator[bytes]:
+    yield body
+
+
 class World:
     def __init__(self, tmp: Path) -> None:
         self.root = tmp / "store"
@@ -77,7 +82,7 @@ class World:
     ) -> Snapshot:
         units = []
         for n, body in enumerate(bodies):
-            digest = asyncio.run(self.raw.put(source, body, "json"))
+            digest, _ = asyncio.run(self.raw.put(source, chunked(body), "json"))
             units.append(
                 UnitRecord(f"{source}/data/page:{n}", digest, len(body), UnitStatus.LANDED, "data", "t", "a/j", "json")
             )

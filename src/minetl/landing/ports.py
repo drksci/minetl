@@ -8,11 +8,36 @@ from __future__ import annotations
 
 from collections.abc import AsyncGenerator, AsyncIterator, Iterable, Mapping
 from dataclasses import asdict, dataclass, field
+from pathlib import Path
 from typing import Any, Protocol
 
 import pyarrow as pa
 
 from minetl.contracts import UnitStatus
+
+
+class ScratchFullError(OSError):
+    """What waits to be stored passed the scratch cap (`Limits.max_scratch_bytes`); error class `resource`."""
+
+
+class FileBody:
+    """A body that is already a file: the iterator of its chunks, and the path by which `Raw.put` takes the file over
+    instead of writing a second copy."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self._chunks = self._read()  # opens nothing until the first chunk is asked for
+
+    def __aiter__(self) -> AsyncIterator[bytes]:
+        return self
+
+    async def __anext__(self) -> bytes:
+        return await anext(self._chunks)
+
+    async def _read(self) -> AsyncGenerator[bytes]:
+        with self.path.open("rb") as file:
+            while chunk := file.read(1 << 20):
+                yield chunk
 
 
 @dataclass(frozen=True)
@@ -35,6 +60,7 @@ class FetchUnit:
     part: str = "rows"
     index: int = 0
     body: bytes | None = field(default=None, compare=False, repr=False)  # set when listing already fetched it
+    path: Path | None = field(default=None, compare=False, repr=False)  # or the file it was downloaded to
 
 
 @dataclass(frozen=True)
@@ -92,12 +118,16 @@ class Adapter(Protocol):
     """Reads one source over one protocol. Read-only; every request goes through the shared polite HTTP client.
 
     `units` lists what there is to fetch, in a stable order; `fetch` yields one unit's body in chunks, exactly as
-    served; `parse` turns stored bodies back into the source's tables (publisher's table name -> table, geometry as
-    the one column `geometry_wkb`) and never touches the network.
+    served; `parse` turns stored bodies (their bytes, or the file of a large one) back into the source's tables
+    (publisher's table name -> table, geometry as the one column `geometry_wkb`) and never touches the network.
     """
 
     source: str
     params: Mapping[str, Any]
+
+    def download_into(self, folder: Path) -> None:
+        """Where files are downloaded to from now on; the caller removes it."""
+        ...
 
     async def probe(self) -> Watermark: ...
 
@@ -105,17 +135,27 @@ class Adapter(Protocol):
 
     def fetch(self, unit: FetchUnit) -> AsyncIterator[bytes]: ...
 
-    def parse(self, bodies: Iterable[tuple[UnitRecord, bytes]]) -> Mapping[str, pa.Table]: ...
+    def parse(self, bodies: Iterable[tuple[UnitRecord, bytes | Path]]) -> Mapping[str, pa.Table]: ...
 
 
 class Raw(Protocol):
     """Unit bodies and snapshots. Add only. Bodies wait in local scratch until their snapshot is committed."""
 
-    async def put(self, source: str, body: bytes, ext: str) -> str: ...
+    async def put(self, source: str, chunks: AsyncIterator[bytes], ext: str) -> tuple[str, int]:
+        """Keep a body as it arrives, or take over the file of a `FileBody`; return its SHA-256 and length."""
+        ...
+
+    def scratch(self, source: str) -> Path:
+        """The folder of what waits for this source; `discard` removes it."""
+        ...
 
     async def commit(self, snapshot: Snapshot) -> Snapshot: ...
 
     async def open(self, source: str, unit: UnitRecord) -> bytes: ...
+
+    async def path(self, source: str, unit: UnitRecord) -> Path: ...
+
+    async def body(self, source: str, unit: UnitRecord) -> bytes | Path: ...
 
     async def discard(self, source: str) -> None: ...
 

@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
+from pathlib import Path
 
 from minetl.contracts import ErrorClass
 from minetl.core.errors import (
@@ -85,15 +86,15 @@ async def check(sample: Adapter, *, expect_columns: Sequence[str] = ()) -> Check
     failure of the source: the result names the error class."""
     try:
         watermark = await sample.probe()
-        bodies: list[tuple[UnitRecord, bytes]] = []
+        bodies: list[tuple[UnitRecord, bytes | Path]] = []
         async for unit in sample.units():
-            body = b"".join([chunk async for chunk in sample.fetch(unit)])
+            body = unit.path or b"".join([chunk async for chunk in sample.fetch(unit)])
             bodies.append(
                 (
                     UnitRecord(
                         unit.unit_id,
                         "",
-                        len(body),
+                        body.stat().st_size if isinstance(body, Path) else len(body),
                         "landed",
                         unit.resource,
                         unit.table,

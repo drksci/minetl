@@ -7,8 +7,8 @@ connector makes, `Needed` finds which of them a decode reads, and `Replay` answe
 refuses anything else.
 
 Places left for later policies, each a change to this file and to no connector: a circuit breaker per host and the
-automatic tuning of `Limits` (S7, from the run rows), one in-flight call per identical request, a scratch cap (S2),
-and resuming a large download by range after a break (S4; resume matters more than parallel parts). Uploads to
+automatic tuning of `Limits` (S7, from the run rows), one in-flight call per identical request, and resuming a large
+download by range after a break (S4; a broken one starts again now; resume matters more than parallel parts). Uploads to
 Hugging Face are left to `huggingface_hub`, which already chunks, de-duplicates and runs in parallel.
 """
 
@@ -16,12 +16,15 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import certifi
 
 from minetl.contracts import jcs, sha256_hex
+from minetl.core.errors import UpstreamError
 from minetl.core.http import HostStats, HttpClient, HttpResponse, Validators
+from minetl.landing.ports import ScratchFullError
 
 
 @dataclass(frozen=True)
@@ -66,7 +69,7 @@ class Limits:
     requests_per_host: int | None = None  # concurrent requests; automatic starts at DEFAULT_REQUESTS_PER_HOST
     page_rows: int | None = None  # rows a request; a unit may take several requests, so this never moves a boundary
     buffer_units: int = 2  # units waiting between fetch and store: the bound on bodies held in memory
-    max_body_bytes: int = 512 * 1024 * 1024  # a larger body is refused (error class `resource`) until S4 streams it
+    max_scratch_bytes: int = 2 * 1024**3  # on disk for what waits to be stored; past it, error class `resource`
     cpu_workers: int | None = None
 
     @staticmethod
@@ -88,9 +91,9 @@ def request_key(url: str, params: Mapping[str, str | int] | None, byte_range: tu
 class Recording:
     """An `HttpClient` that passes every call on and remembers the body of each successful GET, by request key."""
 
-    def __init__(self, inner: HttpClient, max_body_bytes: int | None = None) -> None:
+    def __init__(self, inner: HttpClient, max_scratch_bytes: int | None = None) -> None:
         self._inner = inner
-        self._cap = max_body_bytes
+        self._cap = max_scratch_bytes
         self.bodies: dict[str, bytes] = {}
         self.byte_count = 0
         self.request_count = 0
@@ -106,17 +109,25 @@ class Recording:
         max_bytes: int | None = None,
         alternates: Sequence[str] = (),
         byte_range: tuple[int, int] | None = None,
+        to: Path | None = None,
     ) -> HttpResponse:
         if self.is_closed:
             raise RuntimeError("the listing was left; no more requests are made for it")
         extra: dict[str, Any] = {"byte_range": byte_range} if byte_range is not None else {}
-        cap = min(c for c in (max_bytes, self._cap) if c is not None) if (max_bytes or self._cap) else None
-        reply = self._inner.get(
-            url, params, validators=validators, retries=retries, max_bytes=cap, alternates=alternates, **extra
-        )
+        if to is not None:
+            extra["to"] = to
+        cap = min((c for c in (max_bytes, self._cap) if c is not None), default=None)
+        try:
+            reply = self._inner.get(
+                url, params, validators=validators, retries=retries, max_bytes=cap, alternates=alternates, **extra
+            )
+        except UpstreamError as exc:
+            if exc.status == 413 and cap == self._cap and cap != max_bytes:
+                raise ScratchFullError(f"a body is over the {cap} bytes of scratch") from None
+            raise
         self.request_count += 1
-        self.byte_count += len(reply.body)
-        if reply.status in (200, 206):
+        self.byte_count += to.stat().st_size if to is not None and reply.status == 200 else len(reply.body)
+        if to is None and reply.status in (200, 206):  # a body written to a file is kept as that file
             self.bodies[request_key(url, params, byte_range)] = reply.body
         return reply
 
@@ -150,7 +161,10 @@ class Needed:
         max_bytes: int | None = None,
         alternates: Sequence[str] = (),
         byte_range: tuple[int, int] | None = None,
+        to: Path | None = None,
     ) -> HttpResponse:
+        if to is not None:
+            raise RuntimeError("a decode tried to download a file")
         key = request_key(url, params, byte_range)
         self.keys.add(key)
         body = self._recording.bodies.get(key)
@@ -181,7 +195,10 @@ class Replay:
         max_bytes: int | None = None,
         alternates: Sequence[str] = (),
         byte_range: tuple[int, int] | None = None,
+        to: Path | None = None,
     ) -> HttpResponse:
+        if to is not None:
+            raise RuntimeError("parse tried to download a file")
         body = self._bodies.get(request_key(url, params, byte_range))
         if body is None:
             raise RuntimeError("parse asked for a request that was not stored when the source was fetched")

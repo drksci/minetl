@@ -11,12 +11,13 @@ from __future__ import annotations
 import importlib
 import pkgutil
 from collections.abc import Callable, Iterable, Iterator, Mapping
+from pathlib import Path
 from typing import Any, cast
 
 import pyarrow as pa
 from pydantic import ValidationError
 
-from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec, Page, PageCache, Probe
+from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec, Page, PageCache, Probe, spool_into
 from minetl.core.errors import ChangedShapeError, OptionsError
 
 _KINDS: dict[str, type[Any]] = {}
@@ -76,6 +77,9 @@ class Sampled:
     @cache.setter
     def cache(self, value: PageCache | None) -> None:
         self._inner.cache = value
+
+    def spool_into(self, folder: Path) -> bool:
+        return spool_into(self._inner, folder)
 
     @property
     def state(self) -> Mapping[str, Any]:

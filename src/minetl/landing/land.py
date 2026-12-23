@@ -34,26 +34,35 @@ async def land(
 ) -> Snapshot:
     """Store every unit of the source and record them as one snapshot.
 
-    Bodies are kept as they arrive, so memory holds one at a time; they enter the store with the snapshot, after the
-    last one, so a run that fails part-way leaves the previous snapshot current. An unchanged source gives no new
-    snapshot.
+    A body goes to scratch as it arrives and is never joined up in memory; bodies enter the store with the snapshot,
+    after the last one, so a run that fails part-way leaves the previous snapshot current. An unchanged source gives no
+    new snapshot.
     """
+    await raw.discard(adapter.source)  # what a run that was killed left behind
+    adapter.download_into(raw.scratch(adapter.source) / "download")
+    try:
+        return await _land(adapter, raw, is_complete, accept_drop, now)
+    finally:
+        await raw.discard(adapter.source)
+
+
+async def _land(
+    adapter: Adapter, raw: Raw, is_complete: bool, accept_drop: bool, now: Callable[[], datetime]
+) -> Snapshot:
     previous = await raw.snapshot(adapter.source, complete=False)
     known = {u.unit_id: u.sha256 for u in previous.units} if previous else {}
     watermark = await adapter.probe()
     records: list[UnitRecord] = []
     async with aclosing(adapter.units()) as units:  # a failure below ends the listing and its thread at once
         async for unit in units:
-            chunks = [chunk async for chunk in adapter.fetch(unit)]
-            body = chunks[0] if len(chunks) == 1 else b"".join(chunks)
             ext = ext_of(unit.media_type)
-            digest = await raw.put(adapter.source, body, ext)
+            digest, byte_count = await raw.put(adapter.source, adapter.fetch(unit), ext)
             status = UnitStatus.UNCHANGED if known.get(unit.unit_id) == digest else UnitStatus.LANDED
             records.append(
                 UnitRecord(
                     unit_id=unit.unit_id,
                     sha256=digest,
-                    byte_count=len(body),
+                    byte_count=byte_count,
                     status=status.value,
                     resource=unit.resource,
                     table=unit.table,
@@ -70,13 +79,11 @@ async def land(
         and same
         and all((a.unit_id, a.sha256) == (b.unit_id, b.sha256) for a, b in zip(previous.units, records, strict=True))
     ):
-        await raw.discard(adapter.source)
         return previous
     whole = await raw.snapshot(adapter.source) if is_complete and not accept_drop else None
     if whole is not None and dict(whole.params) == params:
         before, after = _row_bytes(whole.units), _row_bytes(records)
         if after < before * (1 - MAX_DROP):
-            await raw.discard(adapter.source)
             raise SuspiciousDropError(f"{adapter.source}: {after} bytes where the last whole fetch had {before}")
     parent = previous.snapshot_id if previous else None
     snapshot = Snapshot(

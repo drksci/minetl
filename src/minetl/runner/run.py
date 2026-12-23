@@ -164,10 +164,10 @@ async def _decode_step(plan: SourcePlan, snapshot: Snapshot, raw: Raw, staging: 
     # A layer read from pinned copies (D83) reads them again to decode; `staging` is local files, not the publisher.
     adapter = adapter_of(plan.entry.spec, none, staging or none, limit=int(limit) if limit else None)
 
-    async def load() -> list[tuple[UnitRecord, bytes]]:
-        return [(u, await raw.open(source, u)) for u in units]
+    async def load() -> list[tuple[UnitRecord, bytes | Path]]:
+        return [(u, await raw.body(source, u)) for u in units]
 
-    def compute(bodies: list[tuple[UnitRecord, bytes]]) -> Mapping[str, pa.Table]:
+    def compute(bodies: list[tuple[UnitRecord, bytes | Path]]) -> Mapping[str, pa.Table]:
         return decode_tables(adapter.parse(bodies))
 
     return Step(

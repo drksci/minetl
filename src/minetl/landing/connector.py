@@ -13,6 +13,7 @@ the stored bytes with no network.
 from __future__ import annotations
 
 import asyncio
+import tempfile
 import threading
 from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Mapping
 from pathlib import Path
@@ -22,12 +23,12 @@ import pyarrow as pa
 
 from minetl.connectors import registry
 from minetl.connectors.pagecache import DirPageCache
-from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec, Page
+from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec, Page, spool_into
 from minetl.contracts import resource_name, unit_id
 from minetl.core.errors import RefusedError, TransientError, UpstreamError
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
-from minetl.landing.ports import FetchUnit, UnitRecord, Watermark
+from minetl.landing.ports import FetchUnit, FileBody, UnitRecord, Watermark
 from minetl.landing.transport import Limits, Needed, Recording, Replay
 
 EXTENSIONS = {
@@ -65,13 +66,28 @@ class ConnectorAdapter:
         self.params: Mapping[str, Any] = dict(params or {})
         self._build = build
         self._limits = limits or Limits()
-        self._recording = Recording(http, self._limits.max_body_bytes)
+        self._recording = Recording(http, self._limits.max_scratch_bytes)
         self._live: Connector | None = None
+        self._folder: Path | None = None
+        self._own: tempfile.TemporaryDirectory[str] | None = None  # for a caller that names no folder
+
+    def download_into(self, folder: Path) -> None:
+        self._folder = folder
+        if self._live is not None:
+            spool_into(self._live, self._downloads())
+
+    def _downloads(self) -> Path:
+        if self._folder is None:
+            self._own = tempfile.TemporaryDirectory(prefix="minetl-download-")  # gone with the adapter
+            self._folder = Path(self._own.name)
+        self._folder.mkdir(parents=True, exist_ok=True)
+        return self._folder
 
     def _connector(self) -> Connector:
         """The one live connector of this adapter: what `probe` read is not asked for again by `units`."""
         if self._live is None:
             self._live = self._build(self._recording)
+            spool_into(self._live, self._downloads())
         return self._live
 
     async def probe(self) -> Watermark:
@@ -95,7 +111,8 @@ class ConnectorAdapter:
                 for page in connector.pages():
                     if stop.is_set():
                         return
-                    recording.forget(page.body)
+                    if page.path is None:
+                        recording.forget(page.body)
                     hand(page)
                 # A trial decode of nothing shows what the connector reads to decode (layer metadata). A connector
                 # that cannot decode nothing reads nothing more; the contract test (parse with no network) fails
@@ -132,7 +149,8 @@ class ConnectorAdapter:
                     media_type=page.media_type,
                     part=page.part,
                     index=page.index,
-                    body=page.body,
+                    body=None if page.path else page.body,
+                    path=page.path,
                 )
             for key in sorted(needed.keys & set(recording.bodies)):
                 yield FetchUnit(
@@ -150,22 +168,42 @@ class ConnectorAdapter:
                 queue.get_nowait()
             await asyncio.to_thread(pumping.join, STOP_WAIT_S)
 
-    async def fetch(self, unit: FetchUnit) -> AsyncIterator[bytes]:
+    def fetch(self, unit: FetchUnit) -> AsyncIterator[bytes]:
+        if unit.path is not None:
+            return FileBody(unit.path)
         if unit.body is None:
             raise ValueError(f"{unit.unit_id}: a connector's page is fetched while it is listed")
-        yield unit.body
+        return _one(unit.body)
 
-    def parse(self, bodies: Iterable[tuple[UnitRecord, bytes]]) -> Mapping[str, pa.Table]:
-        pages: list[Page] = []
+    def parse(self, bodies: Iterable[tuple[UnitRecord, bytes | Path]]) -> Mapping[str, pa.Table]:
+        held: list[tuple[UnitRecord, bytes | Path]] = []
         aux: dict[str, bytes] = {}
         for unit, body in bodies:
             if unit.part == AUX:
-                aux[unit.table] = body
+                aux[unit.table] = body.read_bytes() if isinstance(body, Path) else body
             else:
-                pages.append(
-                    Page(index=unit.index, body=body, media_type=unit.media_type, table=unit.table, part=unit.part)
+                held.append((unit, body))
+        connector = self._build(Replay(aux))
+        takes_files = spool_into(connector, self._folder or Path(tempfile.gettempdir()))  # nothing is written
+        pages: list[Page] = []
+        for unit, body in held:
+            if isinstance(body, Path) and not takes_files:
+                body = body.read_bytes()
+            pages.append(
+                Page(
+                    index=unit.index,
+                    body=b"" if isinstance(body, Path) else body,
+                    path=body if isinstance(body, Path) else None,
+                    media_type=unit.media_type,
+                    table=unit.table,
+                    part=unit.part,
                 )
-        return self._build(Replay(aux)).decode(pages)
+            )
+        return connector.decode(pages)
+
+
+async def _one(body: bytes) -> AsyncIterator[bytes]:
+    yield body
 
 
 def adapter_of(
