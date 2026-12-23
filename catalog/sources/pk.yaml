@@ -16,5 +16,5 @@ pk_gsp_data:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  not_filled: no dataset
-  note: "the survey's site links no data service or file."
+  not_filled: "no dataset"
+  note: "the survey's site links no data service or file. 2026-12-24: www.gsp.gov.pk links no data file; its geodata portal (geodata.gsp.gov.pk) fails certificate verification and was not read."
