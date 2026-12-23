@@ -97,9 +97,9 @@ def _layer(path: str, layer: str | None, kind: str, crs: str | None) -> pa.Table
         raise ChangedShapeError("a column is named geometry_wkb, geometry_error or decode_error")
     if geometry in table.column_names:
         columns["geometry_wkb"] = table[geometry].cast(pa.binary())
-        errors = [("; ".join(said) if said and v is None else None) for v in columns["geometry_wkb"].to_pylist()]
-        if any(errors):
-            columns["geometry_error"] = pa.array(errors, type=pa.string())
+        if said and columns["geometry_wkb"].null_count:  # asked first: a list of every geometry is large
+            missing = columns["geometry_wkb"].is_null().to_pylist()
+            columns["geometry_error"] = pa.array(["; ".join(said) if m else None for m in missing], type=pa.string())
     if failed:
         columns["decode_error"] = pa.array(
             [f"not valid text: {', '.join(failed[i])}" if i in failed else None for i in range(table.num_rows)],
