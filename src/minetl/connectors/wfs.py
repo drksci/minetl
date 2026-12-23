@@ -97,6 +97,7 @@ class WfsConnector:
         self._size = options.page_size
         self._count: int | None = None
         self.cache: PageCache | None = None
+        self.max_pages: int | None = None  # a sample stops after this many pages
 
     @property
     def state(self) -> Mapping[str, Any]:
@@ -154,7 +155,7 @@ class WfsConnector:
             index += 1
             start += len(features)
             matched = page.get("numberMatched")
-            if not features or (isinstance(matched, int) and start >= matched):
+            if not features or (isinstance(matched, int) and start >= matched) or index == self.max_pages:
                 return
 
     def _fetch(self, start: int) -> bytes:

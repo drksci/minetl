@@ -58,3 +58,12 @@ def test_stored_bodies_decode_to_what_the_connector_decodes(tmp_path: Path) -> N
 
     tables = asyncio.run(go())
     assert set(tables) == set(expected) and all(tables[n].equals(expected[n]) for n in expected)
+
+
+def test_a_sample_asks_for_one_page() -> None:
+    fake = FakeWfs()
+    spec = ConnectorSpec(source_id=SOURCE, kind="wfs", url=URL, options={"type_name": "mines:all", "page_size": 2})
+    context = ConnectorContext(http=cast("HttpClient", fake), staging=None)  # type: ignore[arg-type]
+    connector = registry.build(spec, context, limit=1)
+    assert connector.decode(list(connector.pages()))["data"].num_rows == 1
+    assert [p["startIndex"] for p in fake.requests if "startIndex" in p] == [0]
