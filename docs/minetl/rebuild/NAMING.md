@@ -123,9 +123,9 @@ timestamp, a run, a machine path, a version or a scope.
 
 A source that is many files (connector kind `ckan_files`, listed from the tables of the source named in
 `options.from`) is fetched by `fill` like any other, a time slice at a time, once that source has a complete snapshot.
-`options.select`, `{near: <facet>, within_km: <km>}`, orders the files by their distance from the facet's rows (where the
-facet has `depth_m`, those that record a depth) and, with `within_km`, leaves the farther ones out; without it every file
-is taken, in id order. It is not part of a snapshot's identity. A file that failed is asked for after the others: the run
+`options.select`, `{near: <facet>, has: <column>, within_km: <km>}`, orders the files by their distance from the facet's
+rows (with `has`, only those with a value above zero in that column) and, with `within_km`, leaves the farther ones out.
+Distances are approximate, good within one publisher's region. Without `select` every file is taken, in id order. It is not part of a snapshot's identity. A file that failed is asked for after the others: the run
 row of a slice names them (`failed_units`). Each batch is one snapshot with `is_delta` true: its `units` are added
 to, or replace, those of the parent chain. Its unit ids are `<source>/<resource>/id:<publisher's file id>`, and a
 unit's `marker` is the listing's change marker (size and modified time): a file is fetched again only when it changes.

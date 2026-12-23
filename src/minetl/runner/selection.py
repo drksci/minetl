@@ -1,9 +1,12 @@
 """Which files of a collection are asked for, and in what order.
 
 The catalogue entry says (`options.select`): `near` names a facet in the store, and files are ordered by their distance
-from its points and, with `within_km`, bounded by it. Where the facet records depths, only the rows with one count:
-those are the known underground workings. A file's distance is its record's footprint, from the listing source's
+from its points and, with `within_km`, bounded by it. `has` names a column a row must have a value above zero in to
+count; without it every row with a point counts. A file's distance is its record's footprint, from the listing source's
 `documents` table. Without `select` the order is by record and file id. Nothing here is part of a snapshot's identity.
+
+Distances are approximate: a degree of longitude is shortened by the cosine of the mean latitude of the footprints
+being scored, which is good within one publisher's region and not across a continent.
 
 A file that failed before goes to the end, fewest failures first, so a few dead ones at the head never hold up the rest.
 """
@@ -24,23 +27,21 @@ from minetl.landing.ports import FetchUnit
 from minetl.store.files import Files
 
 KM_PER_DEGREE = 111.2
-MID_LATITUDE = 22.0  # Queensland: longitudes are shortened by its cosine before distances are taken
 
 
 async def _parquet(store: Files, path: str) -> Any:
     return store.local_path(path) or io.BytesIO(await store.read(path))
 
 
-async def anchor_points(store: Files, facet: str) -> list[tuple[float, float]]:
-    """(lon, lat) of the facet's rows; where it has `depth_m`, only of rows that record a depth."""
+async def anchor_points(store: Files, facet: str, has: str | None) -> list[tuple[float, float]]:
+    """(lon, lat) of the facet's rows; with `has`, only of rows whose value in that column is above zero."""
     points: list[tuple[float, float]] = []
     for path in await store.list(facet_prefix(facet)):
         if not path.endswith(".parquet"):
             continue
         read = await _parquet(store, path)
-        depth = ["depth_m"] if "depth_m" in pq.read_schema(read).names else []
-        for row in pq.read_table(read, columns=["lon", "lat", *depth]).to_pylist():
-            if row["lon"] is not None and row["lat"] is not None and (not depth or (row["depth_m"] or 0) > 0):
+        for row in pq.read_table(read, columns=["lon", "lat", *([has] if has else [])]).to_pylist():
+            if row["lon"] is not None and row["lat"] is not None and (not has or (row[has] or 0) > 0):
                 points.append((row["lon"], row["lat"]))
     return points
 
@@ -52,8 +53,8 @@ def scores(boxes: Sequence[Sequence[float] | None], points: Sequence[tuple[float
     have = [i for i, b in enumerate(boxes) if b]
     if not have:
         return out
-    k = math.cos(math.radians(MID_LATITUDE))
     corners = [b for b in boxes if b]
+    k = math.cos(math.radians(sum(y0 + y1 for _, y0, _, y1 in corners) / (2 * len(corners))))
     shapes = [shapely.box(x0 * k, y0, x1 * k, y1) for x0, y0, x1, y1 in corners]
     tree = shapely.STRtree(shapely.points([(x * k, y) for x, y in points]))
     nearest: Any = cast("Any", tree).query_nearest(shapes, return_distance=True, all_matches=False)
@@ -64,9 +65,9 @@ def scores(boxes: Sequence[Sequence[float] | None], points: Sequence[tuple[float
     return out
 
 
-async def record_scores(store: Files, source: str, near: str) -> dict[str, float]:
+async def record_scores(store: Files, source: str, near: str, has: str | None) -> dict[str, float]:
     """Record id -> score, from the footprints in the listing source's `documents` table."""
-    points = await anchor_points(store, near)
+    points = await anchor_points(store, near, has)
     if not points:  # every footprint would be at no distance, and the bound would let in the whole set
         raise ValueError(f"the facet {near} has no points to measure from")
     boxes: dict[str, Any] = {}
@@ -82,7 +83,7 @@ async def selection(
 ) -> Callable[[list[FetchUnit]], list[FetchUnit]]:
     """What `land.land_collection` is given to pick and order the listed files."""
     near, within_km = collection.near, collection.within_km
-    score = await record_scores(store, collection.from_source, near) if near else {}
+    score = await record_scores(store, collection.from_source, near, collection.has) if near else {}
 
     def select(units: list[FetchUnit]) -> list[FetchUnit]:
         def key(u: FetchUnit) -> tuple[int, float, str, str]:

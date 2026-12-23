@@ -60,6 +60,7 @@ class Select(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     near: str  # a facet in the store with `lon` and `lat`
+    has: str | None = None  # a column of it: only rows with a value above zero count; absent: every row
     within_km: float | None = None  # absent: every file
 
 
@@ -87,6 +88,7 @@ class CkanFilesConnector:
         self.from_source = options.from_source
         self.max_bytes = options.max_bytes
         self.near = options.select.near if options.select else None
+        self.has = options.select.has if options.select else None
         self.within_km = options.select.within_km if options.select else None
         self.cache: PageCache | None = None
 

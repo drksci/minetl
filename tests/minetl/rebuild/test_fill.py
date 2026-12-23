@@ -46,7 +46,7 @@ from minetl.runner.compact import published_path
 from minetl.runner.fill import CAPPED, fill, next_try, status
 from minetl.runner.publish import publish, verify
 from minetl.runner.run import run
-from minetl.runner.selection import selection
+from minetl.runner.selection import anchor_points, selection
 from minetl.store.files import FsFiles
 from minetl.store.publisher import FilePublisher
 
@@ -54,6 +54,23 @@ CATALOG = Path(__file__).resolve().parents[3] / "catalog"
 GOOD, BAD = "au_qld_minocc", "au_qld_mineopenings"  # both ArcGIS layers; the fake serves one of them
 WEEK = timedelta(days=7)
 AT = datetime(2026, 12, 23, tzinfo=UTC)
+
+
+def _entries(country: str) -> dict[str, Any]:
+    return yaml.load((CATALOG / "sources" / f"{country}.yaml").read_text(), Loader=yaml.CSafeLoader)
+
+
+ENTRIES: dict[str, Any] = _entries("au") | _entries("nz")
+
+
+def _catalog(folder: Path, *sources: str) -> Path:
+    """A catalogue of these real entries only: every lookup parses the files again, which is slow for the whole one."""
+    (folder / "sources").mkdir(parents=True, exist_ok=True)
+    (folder / "countries.yaml").write_text("AU:\n  name: Australia\n")
+    for country in {s.split("_")[0] for s in sources}:
+        entries = {s: ENTRIES[s] for s in sources if s.startswith(f"{country}_")}
+        (folder / "sources" / f"{country}.yaml").write_text(yaml.safe_dump(entries))
+    return folder
 
 
 class Server(FakeArcgis):
@@ -71,12 +88,13 @@ def _fill(
     at: datetime,
     sources: tuple[str, ...] = (GOOD, BAD),
     *,
-    catalog: Path = CATALOG,
+    catalog: Path | None = None,
     **options: Any,
 ) -> Any:
     store = FsFiles(f"file://{tmp / 'store'}")
     none: Any = None
     options.setdefault("now", lambda: at)
+    catalog = catalog or _catalog(tmp / "real", GOOD, BAD, "nz_gns_germ")
     return asyncio.run(
         fill(
             store,
@@ -141,13 +159,13 @@ def test_a_hanging_fetch_holds_up_no_other_publisher_and_resumes_after_the_cap(t
                 return FakeArcgis().get(url, params, **kw)
             if int(cast("dict[str, Any]", params or {}).get("resultOffset", 0)) > 0:
                 overlapped.append(asked_elsewhere.wait(10))
-                release.wait(20)
+                release.wait(2.5)  # past the cap; the run then waits for this thread to end
             return super().get(url, params, **kw)
 
     server = Hanging()
     server.max_per_page = 2
     try:
-        rows = {r.source: r for r in _fill(tmp_path, server, at, (GOOD, elsewhere), cap=timedelta(seconds=3))}
+        rows = {r.source: r for r in _fill(tmp_path, server, at, (GOOD, elsewhere), cap=timedelta(seconds=2))}
     finally:
         release.set()
     assert overlapped == [True] and rows[elsewhere].status == "ok"
@@ -443,12 +461,14 @@ def test_the_catalogue_says_which_files_and_the_facet_orders_them(tmp_path: Path
     boxes = {"cr1": None, "cr2": [150.0, -25.0, 150.01, -24.99], "cr3": [140.0, -20.0, 140.01, -19.99]}
     world = World(tmp_path, {**boxes, "cr4": [138.0, -28.0, 153.0, -10.0]})
     server = FileServer({f"u/f-cr{n}": docx(para(f"report {n}")) for n in range(1, 5)})
-    world.select("{near: site, within_km: 5}")
+    world.select("{near: site, has: depth_m, within_km: 5}")
     assert world.fill(server) == [] and server.asked == [], "waiting: the facet is not built yet"
     world.sites([140.0, 150.0], [-20.0, -25.0], [30.0, None])
     world.fill(server)
     assert server.asked == ["u/f-cr3"]  # cr2's mine records no depth
-    world.select("{near: site}")
+    every, deep = (asyncio.run(anchor_points(world.store, "site", has)) for has in (None, "depth_m"))
+    assert (len(every), deep) == (2, [(140.0, -20.0)])
+    world.select("{near: site, has: depth_m}")
     world.fill(server, AT + WEEK)
     assert server.asked == ["u/f-cr3", "u/f-cr2", "u/f-cr4", "u/f-cr1"]  # cr4 covers the state; cr1 has no footprint
     assert len(world.rows()) == 4
@@ -476,10 +496,8 @@ def test_a_slice_that_reaches_the_cap_is_ok_and_the_next_goes_on(tmp_path: Path)
 
 
 def test_a_collection_waits_for_its_listing_and_is_fetched_after_it_in_the_same_pass(tmp_path: Path) -> None:
-    listing: Any = yaml.safe_load((CATALOG / "sources" / "au.yaml").read_text())[LISTING]
-    (tmp_path / "sources").mkdir()
-    (tmp_path / "countries.yaml").write_text("AU:\n  name: Australia\n")
-    (tmp_path / "sources" / "au.yaml").write_text(yaml.safe_dump({LISTING: listing}) + entry())
+    with (_catalog(tmp_path, LISTING) / "sources" / "au.yaml").open("a") as file:
+        file.write(entry())
     packages = [package(f"cr{n}", f"Report {n}") for n in (1, 2)]
     routes: dict[str, Any] = {}
     for p in packages:

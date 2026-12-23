@@ -746,7 +746,7 @@ au_qld_gsq_report_files:
   url: https://geoscience.data.qld.gov.au
   options:
     from: au_qld_gsq_reports   # the files that source's tables list; no request to list them
-    select: {near: site, within_km: 5}   # nearest known underground workings (sites with a depth) first
+    select: {near: site, has: depth_m, within_km: 5}   # nearest known underground workings (sites with a depth) first
   cadence: weekly
   licence: CC-BY
   licence_url: http://www.opendefinition.org/licenses/cc-by
