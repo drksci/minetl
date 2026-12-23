@@ -91,7 +91,8 @@ Nothing durable exists beside the data. What a run needs to know, it reads from 
 | Has a person accepted the drop? | `run --accept <source>`, for that run |
 | Is someone else working on this partition? | a lease file, transient |
 
-The run history is `runs.jsonl` in the root of the store, published as the `run` table from S2.
+The run history is `runs.jsonl` in the root of the store, published as the facet `run`: the run row of section 7
+without `watermark` and `failed_units`, with `status` as `outcome` and `message` in our own words.
 
 A private working store (`MINETL_STATE_URL`) holds only transient things: lease files, a saved copy of
 engine state to spare a rebuild, and facets declared `visibility: private`. Deleting the first two costs

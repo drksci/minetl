@@ -439,6 +439,6 @@ def test_derived_facets_say_how_they_are_partitioned_and_what_they_draw_on(
     assert "CC-BY-4.0" in line and line.endswith("| 1 |")
     tally = (out / facet_card_path("tally")).read_text()
     assert "## Sources" in tally and "| Licence | Rows |" in tally
-    sites = pq.read_table(out / facet_path("site_conflict", "all", 0)).num_rows
-    assert ("## Sources" in (out / facet_card_path("site_conflict")).read_text()) == bool(sites)
-    assert "## Sources" in (out / facet_card_path("site_alias")).read_text()
+    for facet in ("site_conflict", "site_alias"):  # one with no rows draws on nothing
+        has_rows = pq.read_table(out / facet_path(facet, "all", 0)).num_rows > 0
+        assert ("## Sources" in (out / facet_card_path(facet)).read_text()) == has_rows, facet
