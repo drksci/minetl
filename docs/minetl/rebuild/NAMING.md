@@ -1,7 +1,7 @@
 # Rebuild naming and contracts
 
 **Status:** S1 is built: `minetl.contracts`, the store, landing, the engine and the runner, against one store.
-Editions, `current.json`, cards, schemas, the blob table, the two datasets and leases are specified, not built.
+Both datasets have a publisher and a card. The other cards, schemas, the blob table and leases are specified, not built.
 
 Every name, path and key in the rebuild is produced by one module, `minetl.contracts`, and nowhere else.
 The module is pure (no I/O, no clock, no environment), so the same rules can be implemented in TypeScript
@@ -32,7 +32,7 @@ ontology's names keeps the S1 comparison a plain equality with no mapping table.
 
 ## 2. Where things are
 
-`dataset / layer / name / version / partition / file`
+`dataset / layer / name / partition / file`
 
 ### `drksci/minetl-source`: what publishers serve, as served
 
@@ -41,22 +41,20 @@ ontology's names keeps the S1 comparison a plain equality with no mapping table.
 | `raw/<source>/<snapshot_id>-<n>.parquet` | packs: unit bodies under 8 MB, as served (`unit_id`, `sha256`, `ext`, `body`); `<n>` is five digits, the parts of one snapshot's pack | add only |
 | `raw/<source>/<aa>/<sha256>.<ext>` | a unit body of 8 MB or more, in its own file (`aa` = first two hex digits) | add only |
 | `blobs/<aa>/<sha256>.<ext>` | source files: report PDFs, scans | add only |
-| `tables/<source>/<resource>/v<N>/part-<n>.parquet` | table resources, decoded, in the publisher's own columns | replaced by commit |
+| `tables/<source>/<resource>/part-<n>.parquet` | table resources, decoded, in the publisher's own columns | replaced by commit |
 | `snapshots/<source>/<snapshot_id>.json` | snapshots | add only |
-| `blob/v<N>/<source>/part-<n>.parquet` | the blob table: one row per source blob | replaced by commit |
+| `blob/<source>/part-<n>.parquet` | the blob table: one row per source blob | replaced by commit |
 
 ### `drksci/minetl-facets`: the same data through the ontology
 
 | Path | Holds | Changes |
 |---|---|---|
-| `facets/<facet>/v<N>/<partition>/part-<n>.parquet` | current rows | replaced by commit |
-| `facets/<facet>/v<N>/<partition>/history-<n>.parquet` | withdrawn and superseded rows | add only |
+| `facets/<facet>/<partition>/part-<n>.parquet` | the rows | replaced by commit |
 | `blobs/<aa>/<sha256>.<ext>` | derived files that pages link to: renders, posters | add only |
-| `views/<facet>.sql` | views | per edition |
-| `cards/sources/<source>.md`, `cards/facets/<facet>.md` | generated cards | per edition |
-| `schemas/<name>.json` | JSON Schema of every record and facet | per edition |
-| `editions/<edition>.json` | edition manifests | add only |
-| `current.json` | the current edition | the one mutable file |
+| `views/<facet>.sql` | views | per commit |
+| `cards/sources/<source>.md`, `cards/facets/<facet>.md` | generated cards | per commit |
+| `schemas/<name>.json` | JSON Schema of every record and facet | per commit |
+| `manifest.json` | every facet file with its hash, and what they were built from | replaced by commit |
 
 ### Both
 
@@ -64,17 +62,16 @@ ontology's names keeps the S1 comparison a plain equality with no mapping table.
 |---|---|
 | `README.md` | the generated dataset card with viewer configs |
 
-- A version of `minetl-source` is a commit: it has no editions and no `current.json`. Those, and the `edition`
-  and `current` records of section 7, are for `minetl-facets` only and are settled when facets are published.
+- A version of either dataset is a commit (D174). A changed schema or layout is rebuilt from the stored originals and
+  replaced in one commit; no path, column or file names a version.
 - `raw/` and `snapshots/` are add-only and named by content. Tables and facets are current-state files
   replaced by commit; an earlier table is addressed by its commit and can be rebuilt from raw and its snapshot.
 - A snapshot packs only the bodies its parent does not hold. Each unit's `pack` is the stem of the pack file
   that has its body (the parent's or an older one for an unchanged body), and is empty for a body in its own file.
 - **Partition** is the source id for a base facet, `h3r<res>-<cell>` for a derived spatial facet, `all`
   for a small global one. Reserved: `t<period>` (`t2026-12`) and two levels. Never `key=value`.
-- **Version** `v<N>` is one integer per facet, bumped only by a breaking change.
 - The catalogue itself is published as facets: `catalog_source`, `catalog_resource`, `catalog_facet`,
-  `catalog_property`, `catalog_mapping`, and `catalog_stat` (measured per edition).
+  `catalog_property`, `catalog_mapping`, and `catalog_stat` (measured per commit).
 - Small blobs in bulk (crops, thumbnails) are rows of a facet with a bytes column, not files (PLAN.md
   section 2a).
 
@@ -114,7 +111,6 @@ timestamp, a run, a machine path, a version or a scope.
 | `params_hash` | SHA-256 of the resolved parameters |
 | `snapshot_id` | first 26 base32 characters of SHA-256 of `{source, parent, units: [[unit_id, sha256]…], params}`, units sorted by id |
 | `cell_id` | `<facet>/<id>/<property>` |
-| `edition` | `<UTC date>.<n>`, the existing form: `2026-12-23.1` |
 
 - Canonical JSON is RFC 8785. base32 is RFC 4648, lower case, unpadded. Only SHA-256 is used: it is what
   Web Crypto provides.
@@ -124,7 +120,7 @@ timestamp, a run, a machine path, a version or a scope.
 
 ## 4. Columns on every facet row
 
-`id`, `row_hash`, `source`, `licence`, `origin`, `producer`, `producer_version`, `input_hash`, `row_status`.
+`id`, `row_hash`, `source`, `licence`, `origin`, `producer`, `producer_version`, `input_hash`.
 Base-facet rows also carry `unit_id`. A property that can be missing has a sibling `<property>_missing`.
 
 `id` is the one name for a facet's own identity: `site.id`, `statement.id`, never `site.site_id`. The name
@@ -158,7 +154,6 @@ blob table holds the measured media type and a mismatch with the allowed list fa
 |---|---|
 | `origin` | `source`, `derived`, `inferred` (existing) |
 | `missing` | `not_asked`, `pending`, `error`, `invalid`, `not_fillable` |
-| `row_status` | `current`, `superseded`, `withdrawn` |
 | resource `kind` | `table`, `files`, `raster`, `service` |
 | `storage` | `keep`, `reference`, `never` (a mode per resource; when unsure, `keep`; see PLAN.md section 1b) |
 | `completion` | `all`, `metadata`, `sample` (how much a backfill fetches; PLAN.md section 1b) |
@@ -175,8 +170,7 @@ From S2 each has a JSON Schema in `src/minetl/contracts/schemas/`, published und
 | snapshot | `snapshot_id`, `source`, `parent`, `watermark`, `fetched_at`, `is_complete`, `params` (name → `value`, `sql`, `edition`), `units` in the adapter's order (`unit_id`, `sha256`, `byte_count`, `status`, `resource`, `table`, `media_type`, `ext`, `part`, `index`, `pack`) |
 | blob row | `sha256`, `media_type`, `byte_count`, `kind`, `source`, `url`, `unit_id`, `producer`, `producer_version`, `input_hash`, `licence`, `storage`, `path` |
 | run row | `source`, `run`, `kind` (`run`, `check`), `started_at`, `ended_at`, `status` (`ok`, `unchanged`, `held`, `failed`), `error_class`, `message`, `unit_count`, `changed_unit_count`, `held_unit_count`, `row_count`, `byte_count`, `request_count`, `retry_count`, `cpu_seconds`, `peak_memory_bytes`, `token_count`, `cost_usd`, `snapshot_id`, `edition` (`contracts/records.py`) |
-| edition | `edition`, `parent`, `code`, `catalog_hash`, `facets` (name → version), `snapshots` (source → `snapshot_id`), `files` (`path`, `media_type`, `sha256`, `byte_count`, `row_count`, `partition`, `licence`, `bbox`) |
-| current | `edition`, `published_at` |
+| manifest | `code`, `catalog_hash`, `snapshots` (source → `snapshot_id`), `files` (`path`, `media_type`, `sha256`, `byte_count`, `row_count`, `partition`, `licence`, `bbox`) |
 | lease | `partition`, `runner`, `expires_at` |
 | inference call (later) | `call_id`, `task`, `model`, `prompt_version`, `input_hash`, `lessons_hash`, `lesson_ids`, `output`, `usage`, `cost_usd`, `status` |
 | claim (later) | `cell_id`, `priority`, `deadline_at`, `payer`, `count`, `first_at` |

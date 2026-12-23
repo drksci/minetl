@@ -198,7 +198,7 @@ class Pages:
         self.spool = work / "spool" / "page" / source
 
     async def _parts(self) -> list[str]:
-        folder = facet_path(PAGE.name, PAGE.version, self.source, 0).rsplit("/", 1)[0]
+        folder = facet_path(PAGE.name, self.source, 0).rsplit("/", 1)[0]
         return [p for p in await self.store.list(folder) if p.endswith(".parquet")]
 
     async def _published(self) -> set[tuple[Any, ...]]:
@@ -235,7 +235,7 @@ class Pages:
         if fresh:
             table = pa.concat_tables([pq.read_table(p) for p in fresh])
             taken = [int(p.rsplit("-", 1)[1].split(".")[0]) for p in await self._parts()]
-            path = facet_path(PAGE.name, PAGE.version, self.source, max(taken, default=-1) + 1)
+            path = facet_path(PAGE.name, self.source, max(taken, default=-1) + 1)
             await self.store.write(path, parquet_bytes(table, {"minetl.producer": DOCX_TEXT.id}))
         for path in spooled:
             path.unlink()

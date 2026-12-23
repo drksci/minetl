@@ -1,8 +1,8 @@
-"""`publish-facets`: the facets in the local store to the public facets dataset, as one edition (NAMING.md section 2).
+"""`publish-facets`: the facets in the local store to the public facets dataset, in one commit (NAMING.md section 2).
 
-An edition is one commit: the facet files that changed, `editions/<edition>.json` that lists every file of it,
-`current.json` that names it, and the card. A reader never sees half of one, and the commit is refused when the
-dataset moved meanwhile. Nothing is sent when no facet file changed.
+The commit is the version. It holds the facet files that changed, `manifest.json` that lists every file with its
+hash, and the card. A reader never sees half of one, and the commit is refused when the dataset moved meanwhile.
+Nothing is sent when no facet file changed.
 
 It refuses, and sends nothing, when a source the rows came from may not be redistributed, when `site` was not built
 from exactly the statements beside it, or when more than `MAX_GONE` of the published sites would lose their id with no
@@ -17,15 +17,13 @@ import subprocess
 import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
 
 import pyarrow.parquet as pq
 
-from minetl.contracts import edition_path, facet_partition, facet_path, facet_prefix, tables_prefix
-from minetl.contracts.paths import CURRENT, EDITIONS, FACETS
-from minetl.core.remote import RemoteFile
+from minetl.contracts import facet_partition, facet_path, facet_prefix, tables_prefix
+from minetl.contracts.paths import FACETS, MANIFEST
 from minetl.engine.app import META_CONTENT
 from minetl.producers.site import SITE
 from minetl.producers.spec import Output
@@ -47,7 +45,7 @@ class RefusedError(ValueError):
 
 @dataclass
 class FacetReport:
-    edition: str | None = None  # None: nothing changed
+    commit: str | None = None  # None: nothing was sent
     uploaded: int = 0
     byte_count: int = 0
     rows: dict[str, int] = field(default_factory=dict[str, int])
@@ -66,7 +64,7 @@ def _footer(path: Path) -> tuple[dict[str, str], int]:
 
 
 def _partitions(root: Path, output: Output) -> dict[str, Path]:
-    prefix = facet_prefix(output.name, output.version)
+    prefix = facet_prefix(output.name)
     found = sorted((root / prefix).glob("*/*.parquet"))
     return {facet_partition(p.relative_to(root).as_posix()): p for p in found}
 
@@ -83,12 +81,6 @@ def _snapshots(root: Path, sources: list[str]) -> dict[str, str]:
             if found := _footer(path)[0].get(META_SNAPSHOT):
                 out[source] = max(found, out.get(source, ""))
     return out
-
-
-def _next_edition(tree: dict[str, RemoteFile], now: datetime) -> str:
-    day = now.astimezone(UTC).strftime("%Y-%m-%d")
-    names = [Path(p).name.removesuffix(".json") for p in tree if p.startswith(f"{EDITIONS}{day}.")]
-    return f"{day}.{max((int(n.rsplit('.', 1)[1]) for n in names), default=0) + 1}"
 
 
 def _code() -> str:
@@ -119,7 +111,6 @@ def publish_facets(
     *,
     dry_run: bool = False,
     accept_gone: bool = False,
-    now: Callable[[], datetime] = lambda: datetime.now(UTC),
     log: Callable[[str], None] = lambda _: None,
 ) -> FacetReport:
     infos = load_source_infos(catalog)
@@ -129,7 +120,7 @@ def publish_facets(
     files: dict[str, Path] = {p.relative_to(root).as_posix(): p for p in statements.values()}
     inputs = {s: _footer(p)[0].get(META_CONTENT) for s, p in statements.items()}
     for output in SITE.outputs:
-        path = root / facet_path(output.name, output.version, ALL, 0)
+        path = root / facet_path(output.name, ALL, 0)
         if not path.is_file():
             raise RefusedError(f"{output.name} is not in the store")
         if json.loads(_footer(path)[0].get(META_SOURCES, "{}")) != inputs:
@@ -146,12 +137,12 @@ def publish_facets(
     stale = [p for p in tree if p.startswith(FACETS) and p not in files]
 
     site = SITE.output("site")
-    site_path = facet_path(site.name, site.version, ALL, 0)
+    site_path = facet_path(site.name, ALL, 0)
     if head and site_path in tree and site_path in changed:
         with tempfile.TemporaryDirectory(prefix="minetl-facets-") as tmp:
             before = _ids(repo.fetch(site_path, head, Path(tmp)))
         alias = SITE.output("site_alias")
-        report.gone = len(before - _ids(files[site_path]) - _ids(files[facet_path(alias.name, alias.version, ALL, 0)]))
+        report.gone = len(before - _ids(files[site_path]) - _ids(files[facet_path(alias.name, ALL, 0)]))
         if report.gone > MAX_GONE * len(before) and not accept_gone:
             raise RefusedError(f"{report.gone} of {len(before)} published site ids would be gone with no alias")
 
@@ -177,57 +168,45 @@ def publish_facets(
     if not changed and not stale:
         return report
 
-    at = now()
-    report.edition = _next_edition(tree, at)
     report.uploaded, report.byte_count = len(changed), sum(files[p].stat().st_size for p in changed)
     if dry_run:
         return report
     assert head is not None
-    current = repo.read(CURRENT, head)
     outputs = (*STATEMENT.outputs, *SITE.outputs)
-    edition = {
-        "edition": report.edition,
-        "parent": json.loads(current)["edition"] if current else None,
+    manifest = {
         "code": _code(),
         "catalog_hash": _catalog_hash(catalog),
-        "facets": {o.name: o.version for o in outputs},
         "snapshots": _snapshots(root, list(statements)),
         "files": entries,
     }
-    card = facet_card.render(repo.repo_id, report.edition, outputs, files, [infos[s] for s in statements])
-    pointer = {"edition": report.edition, "published_at": at.astimezone(UTC).isoformat(timespec="seconds")}
-    repo.commit(
+    card = facet_card.render(repo.repo_id, outputs, files, [infos[s] for s in statements])
+    report.commit = repo.commit(
         add={
             **{p: files[p] for p in changed},
-            edition_path(report.edition): (json.dumps(edition, indent=1, sort_keys=True) + "\n").encode(),
-            CURRENT: (json.dumps(pointer, sort_keys=True) + "\n").encode(),
+            MANIFEST: (json.dumps(manifest, indent=1, sort_keys=True) + "\n").encode(),
             README: card.encode(),
         },
         delete=stale,
-        message=f"edition {report.edition}",
+        message=f"facets: {len(changed)} files",
         parent=head,
     )
     return report
 
 
 def verify_facets(repo: HfRepo) -> tuple[str, dict[str, int]]:
-    """Read the current edition back as any reader would (`repo` is anonymous): every file it lists is fetched, and its
-    bytes and rows are what the edition says. Returns the edition and its rows by facet."""
+    """Read the dataset back as any reader would (`repo` is anonymous): every file its manifest lists is fetched, and
+    its bytes and rows are what the manifest says. Returns the commit and its rows by facet."""
     head = repo.head()
-    current = repo.read(CURRENT, head) if head else None
-    if head is None or current is None:
-        raise RefusedError(f"{repo.repo_id} has no current edition")
-    name = str(json.loads(current)["edition"])
-    record = repo.read(edition_path(name), head)
-    if record is None:
-        raise RefusedError(f"edition {name} has no record")
+    record = repo.read(MANIFEST, head) if head else None
+    if head is None or record is None:
+        raise RefusedError(f"{repo.repo_id} has no manifest")
     rows: dict[str, int] = {}
     for entry in json.loads(record)["files"]:
         path = str(entry["path"])
         with tempfile.TemporaryDirectory(prefix="minetl-facets-") as tmp:
             got = repo.fetch(path, head, Path(tmp))
             if _sha256(got) != entry["sha256"] or _footer(got)[1] != entry["row_count"]:
-                raise RefusedError(f"{path} is not what edition {name} lists")
+                raise RefusedError(f"{path} is not what the manifest at {head} lists")
         facet = path.split("/")[1]
         rows[facet] = rows.get(facet, 0) + int(entry["row_count"])
-    return name, rows
+    return head, rows

@@ -25,7 +25,7 @@ LAYOUT = """\
 | Path | Holds |
 |---|---|
 | `raw/<source>/` | what the publisher served: large bodies as files, small ones packed in Parquet (`body` column) |
-| `tables/<source>/<resource>/v<N>/` | the decoded tables, in the publisher's columns, geometry as WKB |
+| `tables/<source>/<resource>/` | the decoded tables, in the publisher's columns, geometry as WKB |
 | `snapshots/<source>/<snapshot_id>.json` | the record of one fetch: each unit's SHA-256, size and place |
 """
 
@@ -70,16 +70,12 @@ def _link(text: str, url: str | None) -> str:
 
 
 def configs(paths: Sequence[str]) -> list[dict[str, str]]:
-    """One viewer config per published table resource (its newest version), at most `MAX_CONFIGS`."""
-    newest: dict[tuple[str, str], int] = {}
-    for path in paths:
-        parts = path.split("/")
-        if parts[0] == "tables" and path.endswith(".parquet"):
-            key = (parts[1], table_resource(path))
-            newest[key] = max(newest.get(key, 0), int(parts[3].removeprefix("v")))
+    """One viewer config per published table resource, at most `MAX_CONFIGS`."""
+    tables = [p for p in paths if p.split("/")[0] == "tables" and p.endswith(".parquet")]
+    found = {(p.split("/")[1], table_resource(p)) for p in tables}
     return [
-        {"config_name": f"{source}.{resource}", "data_files": f"{tables_prefix(source)}{resource}/v{v}/part-*.parquet"}
-        for (source, resource), v in sorted(newest.items())[:MAX_CONFIGS]
+        {"config_name": f"{source}.{resource}", "data_files": f"{tables_prefix(source)}{resource}/part-*.parquet"}
+        for source, resource in sorted(found)[:MAX_CONFIGS]
     ]
 
 

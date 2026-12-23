@@ -11,6 +11,5 @@ COMMON_COLUMNS = (
     "producer",
     "producer_version",
     "input_hash",
-    "row_status",
 )
 BASE_COLUMNS = (*COMMON_COLUMNS, "unit_id")  # a base facet's rows also say which unit they came from

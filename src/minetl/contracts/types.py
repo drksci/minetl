@@ -23,12 +23,6 @@ class Missing(StrEnum):
     NOT_FILLABLE = "not_fillable"
 
 
-class RowStatus(StrEnum):
-    CURRENT = "current"
-    SUPERSEDED = "superseded"
-    WITHDRAWN = "withdrawn"
-
-
 class UnitStatus(StrEnum):
     LANDED = "landed"
     UNCHANGED = "unchanged"

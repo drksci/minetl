@@ -30,7 +30,6 @@ META_PRODUCER = "minetl.producer"
 META_VERSION = "minetl.producer_version"
 META_INPUT = "minetl.input_hash"
 META_CONTENT = "minetl.content_hash"
-META_OUTPUT_VERSION = "minetl.version"
 META_KIND = "minetl.kind"
 ROW_GROUP = ROW_GROUP_ROWS
 
@@ -113,7 +112,6 @@ def _file(table: pa.Table, step: Step, output: Output, content: str) -> bytes:
         META_VERSION: str(step.producer.version),
         META_INPUT: step.input_hash,
         META_CONTENT: content,
-        META_OUTPUT_VERSION: str(output.version),
         META_KIND: output.kind,
     }
     kept = {k.decode(): v.decode() for k, v in (table.schema.metadata or {}).items() if not k.startswith(b"ARROW")}

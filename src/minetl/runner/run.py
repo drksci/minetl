@@ -266,7 +266,7 @@ async def _previous(store: Files, base: str) -> dict[str, str]:
 
 async def _site_step(catalogue: Catalogue, store: Files) -> Step | None:
     statement = STATEMENT.output("statement")
-    found = await store.list(facet_prefix(statement.name, statement.version))
+    found = await store.list(facet_prefix(statement.name))
     paths = {facet_partition(p): p for p in sorted(found) if p.endswith(".parquet")}
     if not paths:
         return None

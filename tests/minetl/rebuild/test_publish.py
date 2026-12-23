@@ -111,7 +111,7 @@ class World:
         of: str | None = None,
     ) -> str:
         """A table decoded from snapshot `of`, by default one the store has."""
-        path = table_path(source, "data", 1, part)
+        path = table_path(source, "data", part)
         (self.root / path).parent.mkdir(parents=True, exist_ok=True)
         of = of or next((self.root / "snapshots" / source).glob("*.json")).stem
         meta = {"minetl.content_hash": content or str(rows), "minetl.snapshot": of, "note": note}
@@ -283,7 +283,7 @@ def test_the_card_is_deterministic_and_public_and_publishing_needs_a_token(
     row = card.Source("b", "B|b", "p", None, None, None, None, "2026-12-01", None, 1, "published")
     other = card.Source("a", "A", "p", "CC0-1.0", None, None, None, "2026-12-01", 2, 1, "published")
     assert card.render(REPO, [row, other], []) == card.render(REPO, [other, row], [])
-    many = [table_path(f"au_qld_s{n:03d}", "r", 1, 0) for n in range(60)]
+    many = [table_path(f"au_qld_s{n:03d}", "r", 0) for n in range(60)]
     assert len(card.configs(many)) == card.MAX_CONFIGS
     monkeypatch.delenv("HF_TOKEN", raising=False)
     result = CliRunner().invoke(app, ["publish"])

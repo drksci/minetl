@@ -11,7 +11,6 @@ _SOURCE = re.compile(r"[a-z]{2}(_[a-z0-9]+){2,}")
 _HEX64 = re.compile(r"[0-9a-f]{64}")
 _PARTITION = re.compile(r"all|h3r\d{1,2}-[0-9a-f]{15}|t\d{4}(-\d{2}){0,2}|[a-z]{2}(_[a-z0-9]+){2,}")
 _EXT = re.compile(r"[a-z0-9]{1,8}")
-_EDITION = re.compile(r"\d{4}-\d{2}-\d{2}\.\d+")
 
 
 def check_name(value: str, what: str = "name") -> str:
@@ -53,12 +52,6 @@ def check_partition(value: str) -> str:
 def check_ext(value: str) -> str:
     if not _EXT.fullmatch(value):
         raise ContractError(f"file extension {value!r} is not 1 to 8 lower-case letters or digits")
-    return value
-
-
-def check_edition(value: str) -> str:
-    if not _EDITION.fullmatch(value):
-        raise ContractError(f"edition {value!r} is not <UTC date>.<n>")
     return value
 
 

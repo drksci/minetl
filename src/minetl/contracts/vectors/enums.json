@@ -1,7 +1,6 @@
 {
  "Origin": ["source", "derived", "inferred"],
  "Missing": ["not_asked", "pending", "error", "invalid", "not_fillable"],
- "RowStatus": ["current", "superseded", "withdrawn"],
  "UnitStatus": ["landed", "unchanged", "quarantined", "gone"],
  "ResourceKind": ["table", "files", "raster", "service"],
  "Storage": ["keep", "reference", "never"],

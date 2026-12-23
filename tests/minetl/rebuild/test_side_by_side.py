@@ -57,7 +57,7 @@ def test_the_new_path_gives_the_rows_of_the_frozen_edition(tmp_path: Path) -> No
         problems: list[str] = []
         renamed: list[pa.Table] = []
         for source in chosen:
-            new = pq.read_table(out / "store" / facet_path("statement", 1, source, 0))
+            new = pq.read_table(out / "store" / facet_path("statement", source, 0))
             was = with_record_ids(pq.read_table(old / "harmonised" / source / "statements.parquet"))
             renamed.append(was)
             problems += [
@@ -78,7 +78,7 @@ def test_the_new_path_gives_the_rows_of_the_frozen_edition(tmp_path: Path) -> No
                 ("site_conflict", frozen.conflicts, ["site_id", "attribute"]),
                 ("site_alias", frozen.aliases, ["alias_id"]),
             ):
-                new = pq.read_table(out / "store" / facet_path(facet, 1, "all", 0))
+                new = pq.read_table(out / "store" / facet_path(facet, "all", 0))
                 problems += [f"{facet}: {d}" for d in differences(new, was, SITE.output(facet), key=key)]
         second = await run(store, StoreRaw(store), out / "work", CATALOG, chosen, log=print)
         if second.calls or second.written:

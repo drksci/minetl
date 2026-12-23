@@ -21,7 +21,6 @@ from minetl.engine.app import (
     META_CONTENT,
     META_INPUT,
     META_KIND,
-    META_OUTPUT_VERSION,
     META_PRODUCER,
     META_VERSION,
     ROW_GROUP,
@@ -60,11 +59,10 @@ async def import_tables(store: Files, old: Path, source: str) -> int:
             META_VERSION: "1",
             META_INPUT: digest,
             META_CONTENT: digest,
-            META_OUTPUT_VERSION: "1",
             META_KIND: "table",
         }
         data = parquet_bytes(table, meta, row_group_size=ROW_GROUP)
-        await store.write(table_path(source, resource_name(path.stem), 1, 0), data)
+        await store.write(table_path(source, resource_name(path.stem), 0), data)
     return len(paths)
 
 
@@ -87,7 +85,6 @@ async def seed_previous(store: Files, sites: Path, aliases: Path) -> None:
             META_VERSION: "1",
             META_INPUT: digest,
             META_CONTENT: content,
-            META_OUTPUT_VERSION: str(output.version),
             META_KIND: "facet",
         }
         await store.write(published_path(output, ALL), parquet_bytes(table, meta, row_group_size=ROW_GROUP))

@@ -21,11 +21,9 @@ from minetl.contracts.keys import (
 from minetl.contracts.names import check_name, check_source_id, resource_name
 from minetl.contracts.paths import (
     blob_path,
-    edition_path,
     facet_partition,
     facet_path,
     facet_prefix,
-    history_path,
     raw_pack_path,
     raw_path,
     raw_prefix,
@@ -37,7 +35,7 @@ from minetl.contracts.paths import (
     table_staging_path,
     tables_prefix,
 )
-from minetl.contracts.types import Completion, ErrorClass, Missing, Origin, ResourceKind, RowStatus, Storage, UnitStatus
+from minetl.contracts.types import Completion, ErrorClass, Missing, Origin, ResourceKind, Storage, UnitStatus
 
 __all__ = [
     "BASE_COLUMNS",
@@ -48,7 +46,6 @@ __all__ = [
     "Missing",
     "Origin",
     "ResourceKind",
-    "RowStatus",
     "Storage",
     "UnitStatus",
     "base32",
@@ -56,11 +53,9 @@ __all__ = [
     "cell_id",
     "check_name",
     "check_source_id",
-    "edition_path",
     "facet_partition",
     "facet_path",
     "facet_prefix",
-    "history_path",
     "input_hash",
     "jcs",
     "params_hash",
