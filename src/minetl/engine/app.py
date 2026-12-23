@@ -11,27 +11,26 @@ hash is not run again: the published bytes are staged as they are (`Published`).
 from __future__ import annotations
 
 import asyncio
+import os
 import shutil
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
+os.environ["COCOINDEX_DISABLE_USAGE_TRACKING"] = "1"  # before the import: it sends usage events otherwise
+
 import cocoindex as coco
 import pyarrow as pa
 from cocoindex.connectors import localfs
 
 from minetl.contracts import staging_path, table_staging_path
+from minetl.contracts.metadata import META_CONTENT, META_INPUT, META_KIND, META_PRODUCER, META_VERSION
 from minetl.contracts.sizes import ROW_GROUP_ROWS
 from minetl.core.arrow import parquet_bytes
 from minetl.engine.stamp import stamp, table_hash
 from minetl.producers.spec import Output, ProducerSpec
 
-META_PRODUCER = "minetl.producer"
-META_VERSION = "minetl.producer_version"
-META_INPUT = "minetl.input_hash"
-META_CONTENT = "minetl.content_hash"
-META_KIND = "minetl.kind"
 ROW_GROUP = ROW_GROUP_ROWS
 _UNREADABLE = ("MDB_INVALID", "MDB_CORRUPTED", "MDB_VERSION_MISMATCH", "MDB_PAGE_NOTFOUND")  # what LMDB says of state
 
@@ -174,11 +173,15 @@ async def _step(step: Step, target: localfs.DirTarget) -> None:  # pyright: igno
 
 
 @coco.fn
-async def _main(steps: Sequence[Step]) -> None:
+async def _main(steps: Sequence[Step], one_at_a_time: bool) -> None:
     target = await localfs.mount_dir_target(_FILES)
     for step in steps:
         # the part is always in the path: a path cannot be both a component and the parent of one
-        await coco.mount(coco.component_subpath(step.producer.id, step.partition, step.part), _step, step, target)
+        handle = await coco.mount(
+            coco.component_subpath(step.producer.id, step.partition, step.part), _step, step, target
+        )
+        if one_at_a_time:  # the gate: ready once the step's files are written, or it has failed or been cancelled
+            await handle.ready()
 
 
 class Engine:
@@ -200,9 +203,15 @@ class Engine:
         )
 
     def update(
-        self, steps: Sequence[Step], published: Published | None = None, log: Callable[[str], None] = lambda _: None
+        self,
+        steps: Sequence[Step],
+        published: Published | None = None,
+        log: Callable[[str], None] = lambda _: None,
+        *,
+        one_at_a_time: bool = False,
     ) -> Counts:
-        """`log` is told of each step as it is done, with its counts."""
+        """`log` is told of each step as it is done, with its counts. With `one_at_a_time` a step is loaded only when
+        the one before it has written its files, so the stage holds one step's inputs and rows."""
         keys = [(s.producer.id, s.partition, s.part) for s in steps]
         if len(set(keys)) != len(keys):
             raise ValueError(f"stage {self.name}: a producer is asked for the same partition twice")
@@ -218,7 +227,9 @@ class Engine:
             shutil.rmtree(self.work)  # state that cannot be read is discarded: what is published is reused by its hash
             env = self._open(builder)
         try:
-            app = coco.App(coco.AppConfig(name=f"minetl_{self.name}", environment=env), _main, tuple(steps))
+            app = coco.App(
+                coco.AppConfig(name=f"minetl_{self.name}", environment=env), _main, tuple(steps), one_at_a_time
+            )
             try:
                 app.update_blocking()
             except Exception as exc:

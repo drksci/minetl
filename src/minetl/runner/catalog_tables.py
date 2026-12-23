@@ -32,9 +32,10 @@ from minetl.contracts import (
     input_hash,
 )
 from minetl.contracts.columns import NOT_STATED_LICENCE
+from minetl.contracts.metadata import META_CONTENT, META_INPUT, META_PRODUCER, META_VERSION
 from minetl.core.arrow import parquet_bytes
 from minetl.core.sourceinfo import SourceInfo
-from minetl.engine.app import META_CONTENT, META_INPUT, META_PRODUCER, META_VERSION, ROW_GROUP
+from minetl.engine.app import ROW_GROUP
 from minetl.engine.stamp import stamp
 from minetl.producers.spec import Output, ProducerSpec
 from minetl.runner.catalogue import Catalogue, licence_id, names_licence

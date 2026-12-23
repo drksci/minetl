@@ -26,7 +26,7 @@ from minetl.producers.site import SITE
 from minetl.producers.spec import Output, ProducerSpec
 from minetl.producers.statement import STATEMENT
 from minetl.runner import derived
-from minetl.runner.derived import Reader
+from minetl.runner.derived.reader import Reader
 
 RUN = ProducerSpec(
     id="run",

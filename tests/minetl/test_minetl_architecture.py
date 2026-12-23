@@ -57,3 +57,14 @@ def test_packages_import_only_downwards() -> None:
             if parts[1] != package and RANK[parts[1]] >= mine:
                 offenders.append(f"{path.relative_to(SRC)} imports {name}")
     assert not offenders, offenders
+
+
+def test_a_declared_producer_does_not_import_what_runs_it() -> None:
+    above = {f"minetl.runner.{name}" for name in ("run", "fill", "cycle", "publish", "publish_facets")}
+    offenders: list[str] = []
+    for path in (SRC / "runner" / "derived").rglob("*.py"):
+        nodes = list(ast.walk(ast.parse(path.read_text())))
+        names = set(_imports(path))
+        names |= {f"{n.module}.{a.name}" for n in nodes if isinstance(n, ast.ImportFrom) for a in n.names}
+        offenders += [f"{path.name} imports {name}" for name in sorted(names & above)]
+    assert not offenders, offenders

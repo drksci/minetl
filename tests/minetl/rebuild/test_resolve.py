@@ -17,8 +17,8 @@ import yaml
 from fakes import FakeArcgis
 
 from minetl.contracts import facet_card_path, facet_path, table_path
+from minetl.contracts.metadata import META_CONTENT
 from minetl.core.arrow import parquet_bytes
-from minetl.engine.app import META_CONTENT
 from minetl.engine.stamp import stamp, table_hash
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land

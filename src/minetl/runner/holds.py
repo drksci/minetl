@@ -18,12 +18,12 @@ from typing import Any, cast
 import pyarrow.parquet as pq
 
 from minetl.contracts import facet_path, table_resource, tables_prefix
+from minetl.contracts.metadata import META_COLUMNS
 from minetl.core.sourceinfo import SourceInfo
 from minetl.producers.statement import STATEMENT, mapping_tables
 from minetl.runner.catalogue import SourcePlan
 from minetl.store.files import Files
 
-META_COLUMNS = "minetl.columns"  # mapping table -> column -> type, of the columns the statements were read from
 _NOT_READ = frozenset({"exclude", "absent", "deferred", "unlisted"})
 _SLOT = re.compile(r"\{([^}]+)\}")
 

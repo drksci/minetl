@@ -16,22 +16,16 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from minetl.contracts import COMMON_COLUMNS, resource_name, table_path
+from minetl.contracts.metadata import META_CONTENT, META_FETCHED, META_INPUT, META_KIND, META_PRODUCER, META_VERSION
 from minetl.core.arrow import parquet_bytes
-from minetl.engine.app import (
-    META_CONTENT,
-    META_INPUT,
-    META_KIND,
-    META_PRODUCER,
-    META_VERSION,
-    ROW_GROUP,
-)
+from minetl.engine.app import ROW_GROUP
 from minetl.engine.stamp import stamp, unstamp
 from minetl.jobs.harmonise import retrieval_time
 from minetl.producers.site import SITE
 from minetl.producers.spec import Output
 from minetl.producers.statement import TABLE_KEY
 from minetl.runner.compact import published_path
-from minetl.runner.run import ALL, META_FETCHED
+from minetl.runner.run import ALL
 from minetl.store.files import Files
 
 IMPORT = "import"

@@ -28,8 +28,9 @@ from minetl.contracts import (
     table_path,
 )
 from minetl.contracts.columns import NOT_STATED_LICENCE
+from minetl.contracts.metadata import META_CONTENT, META_SOURCES
 from minetl.core.arrow import parquet_bytes
-from minetl.engine.app import META_CONTENT, Step
+from minetl.engine.app import Step
 from minetl.engine.stamp import stamp, unstamp
 from minetl.harness.baseline import differences
 from minetl.landing.connector import adapter_of
@@ -40,8 +41,10 @@ from minetl.producers.spec import Output, ProducerSpec
 from minetl.producers.statement import STATEMENT, mapping_tables, with_record_ids
 from minetl.runner import derived
 from minetl.runner.catalogue import Catalogue
+from minetl.runner.derived import links
+from minetl.runner.derived.reader import Reader, Registered
 from minetl.runner.publish_facets import FACETS_REPO, RefusedError, publish_facets, verify_facets
-from minetl.runner.run import META_SOURCES, StoreReader, run
+from minetl.runner.run import StoreReader, run
 from minetl.sources.harmonise import harmonise
 from minetl.sources.statements import STATEMENT_SCHEMA
 from minetl.store.files import FsFiles
@@ -107,7 +110,7 @@ def test_published_rows_are_reused_when_the_engine_state_is_lost(tmp_path: Path)
     _, again = _run(tmp_path)
     by_stage = {s.name: s.counts for s in again.stages}
     assert by_stage["base"].total_calls == 0 and by_stage["base"].reused == {"statement": 1}
-    assert by_stage["derived"].total_calls == 0 and by_stage["derived"].reused == {"site": 1}
+    assert by_stage["site"].total_calls == 0 and by_stage["site"].reused == {"site": 1}
     assert again.written == 0
 
 
@@ -301,12 +304,12 @@ def _declared(
     partitions: tuple[str, ...] = ("all",),
     parts: int = 1,
     broken: str = "",
-) -> derived.Registered:
+) -> Registered:
     """A producer as one is written: how many rows the facet it reads holds. `broken` says where it fails: `steps`,
     `compute` (every step), or one step as `<partition>/<part>`."""
     spec = ProducerSpec(id=name, version=1, outputs=(Output(name, id=("note_id",), origin=Origin.DERIVED),))
 
-    async def steps(reader: derived.Reader) -> list[Step]:
+    async def steps(reader: Reader) -> list[Step]:
         if broken == "steps":
             raise KeyError(name)
         paths = [p for found in (await reader.facet(reads)).values() for p in found]
@@ -337,10 +340,10 @@ def _declared(
 
         return [step(partition, n) for partition in partitions for n in range(parts)] if paths else []
 
-    return derived.Registered(spec, after, steps)
+    return Registered(spec, after, steps)
 
 
-def _declare(monkeypatch: pytest.MonkeyPatch, *entries: derived.Registered) -> None:
+def _declare(monkeypatch: pytest.MonkeyPatch, *entries: Registered) -> None:
     monkeypatch.setattr(derived, "REGISTRY", entries)
 
 
@@ -373,7 +376,7 @@ def test_a_declared_producer_is_built_published_and_carded_and_not_called_again(
     _declare(monkeypatch, _declared("tally", ("statement",)), _declared("recount", ("tally",), reads="tally"))
     _, first = _run(tmp_path, catalog=catalog)
     assert first.error is None, first.error
-    assert [(s.name, s.counts.total_calls) for s in first.stages][2:] == [("derived", 1), ("tally", 1), ("recount", 1)]
+    assert [(s.name, s.counts.total_calls) for s in first.stages][2:] == [("site", 1), ("tally", 1), ("recount", 1)]
     statements = _facet(tmp_path, "statement", SOURCE).num_rows
     assert _facet(tmp_path, "tally")["note_rows"].to_pylist() == [statements]
     assert _facet(tmp_path, "recount")["note_rows"].to_pylist() == [1]
@@ -493,3 +496,15 @@ def test_a_producer_reads_only_the_columns_it_names(tmp_path: Path) -> None:
     whole = asyncio.run(reader.table(path))
     some = asyncio.run(reader.table(path, ["attribute", "id"]))
     assert some.schema.names == ["attribute", "id"] and some.num_rows == whole.num_rows > 0
+
+
+def test_the_links_read_no_source_file_the_catalogue_has_not(tmp_path: Path) -> None:
+    from rebuild.test_catalogue_load import opened
+
+    root = Path(shutil.copytree(CATALOG, tmp_path / "catalog"))
+    reader = StoreReader(FsFiles(f"file://{tmp_path / 'store'}"), Catalogue(root))
+    with opened(root) as (anyone, ours):
+        for steps in (links.extent_steps, links.link_steps, links.extent_steps, links.link_steps):
+            assert asyncio.run(steps(reader)) == []
+    read = {name: n for name, n in anyone.items() if name.startswith("sources/")}
+    assert read["sources/au.yaml"] == 1 and read == {n: c for n, c in ours.items() if n.startswith("sources/")}
