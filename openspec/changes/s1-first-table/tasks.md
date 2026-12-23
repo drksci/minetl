@@ -5,6 +5,7 @@
 - [x] 1.1 Create `src/minetl/contracts/` with `types.py` (enums, dataclasses), `paths.py`, `keys.py`, `errors.py`. Verify: `pyright` strict passes on the package.
 - [x] 1.2 Implement `jcs`, `sha256_hex`, `base32`; include the RFC 8785 appendix cases as vectors. Verify: vector test passes.
 - [ ] 1.3 (moved to S2) Write JSON Schemas for snapshot, blob row, manifest, lease, inference call and claim under `contracts/schemas/`. Verify: each schema validates its valid vector and rejects its invalid one.
+  Not met, checked 2026-12-24: `contracts/schemas/` holds `manifest` and `docs` only, and no task of S2 names the others.
 - [x] 1.4 Write `contracts/vectors/*.json` for every function of `paths.py` and `keys.py` and a test that runs them all. Verify: `pytest tests/minetl/rebuild/test_contracts.py` passes in under 2 s.
 - [x] 1.5 Add the test that fails on a dataset path literal outside `contracts`. Verify: it fails when a literal is planted, passes when removed.
 - [x] 1.6 Update `docs/minetl/rebuild/NAMING.md` for anything the implementation had to decide. Verify: every table row in NAMING.md sections 1 and 2 has a vector.
@@ -41,4 +42,6 @@
 - [x] 6.2 Update `docs/minetl/rebuild/README.md` status and this change's spec deltas for anything that differed. Verify: `openspec validate --all --strict` passes.
 **Sprint 1** (`docs/minetl/rebuild/SPRINTS.md`, task 1.7): 6.3 is ticked from the full run recorded in #271, then this change is archived.
 
-- [ ] 6.3 (once, at the end of the sprint: D173's testing rule) Run `uv run pytest -q` once and write the result in the pull request.
+- [x] 6.3 (once, at the end of the sprint: D173's testing rule) Run `uv run pytest -q` once and write the result in the pull request.
+  Run on the iMac on `ff98dc17`, 2026-12-24: 1000 passed, 2 skipped, 1 expected failure, 261 s. Then `-m slow`: 4 passed,
+  2 skipped, 1 expected failure (fetching memory, S2 task 2.2), 61 s.
