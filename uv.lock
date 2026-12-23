@@ -733,6 +733,7 @@ dependencies = [
     { name = "numpy" },
     { name = "opentelemetry-sdk" },
     { name = "osmium" },
+    { name = "owslib" },
     { name = "pillow" },
     { name = "pyarrow" },
     { name = "pydantic" },
@@ -741,6 +742,7 @@ dependencies = [
     { name = "pypdfium2" },
     { name = "pyproj", version = "3.7.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'" },
     { name = "pyproj", version = "3.8.0", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'" },
+    { name = "pystac-core" },
     { name = "python-docx" },
     { name = "pyyaml" },
     { name = "resvg-py" },
@@ -789,6 +791,7 @@ requires-dist = [
     { name = "numpy", specifier = ">=2" },
     { name = "opentelemetry-sdk", specifier = ">=1.46.2" },
     { name = "osmium", specifier = ">=4.0" },
+    { name = "owslib", specifier = ">=0.36" },
     { name = "pillow", specifier = ">=11" },
     { name = "pyarrow", specifier = ">=18" },
     { name = "pydantic", specifier = ">=2.9" },
@@ -797,6 +800,7 @@ requires-dist = [
     { name = "pypdfium2", specifier = ">=4.30" },
     { name = "pyproj", marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'", specifier = ">=3.8" },
     { name = "pyproj", marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'", specifier = ">=3.7.2,<3.8" },
+    { name = "pystac-core", specifier = ">=1.16.1,<2" },
     { name = "python-docx", specifier = ">=1.2.0" },
     { name = "pyyaml", specifier = ">=6" },
     { name = "resvg-py", specifier = ">=0.5" },
@@ -1157,6 +1161,21 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/85/81/91668802605878372860e87cc5af22f73ac0395c11eb16050d4253118a7e/osmium-4.4.0-cp315-cp315t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:e8fff24982abf602c5021ebe4567b8f08038a5ebfed455a9e66cec458ac8659f", size = 1905676, upload-time = "2026-12-10T13:50:12.876Z" },
     { url = "https://files.pythonhosted.org/packages/19/21/07fceb24fb0affe8ca335dd84ee12ac63489eb904fd65dbb9d51a90fc3ed/osmium-4.4.0-cp315-cp315t-win_amd64.whl", hash = "sha256:d9d877a20ef1e4da65e5a1450fa77bbaf37933f1dbdb0197077e7cf861d65e89", size = 1990108, upload-time = "2026-12-10T13:50:15.831Z" },
     { url = "https://files.pythonhosted.org/packages/f8/8a/ee8fdbf73ea085d21f6a505aa1796b4fe5ab6be83f34160860e23eaa9b9c/osmium-4.4.0-cp315-cp315t-win_arm64.whl", hash = "sha256:a7c7251806dbaa2c88d126b381db3de55da7d0b0791cb063af8dec843402fbcb", size = 2118656, upload-time = "2026-12-10T13:50:19.34Z" },
+]
+
+[[package]]
+name = "owslib"
+version = "0.36.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "lxml" },
+    { name = "python-dateutil" },
+    { name = "pyyaml" },
+    { name = "requests" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/10/5d/f2b14a61454bc290c48786c1521f7c9e60996cb0d207b544feb722c82dee/owslib-0.36.0.tar.gz", hash = "sha256:b1ea352ee84f37a1a8ae44122b13cbd3b5b7bf9af0f74d84fe9ed7d9613b9543", size = 196090, upload-time = "2026-06-04T07:05:57.616Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/68/71/c64b65fba54bda45948aec187b5199ccee01c538214e51aff1fc795b5cc0/owslib-0.36.0-py3-none-any.whl", hash = "sha256:ffe9168684fe091b18985e9368ff88b8419634d773c8566f14347c0ff6fc5aff", size = 241300, upload-time = "2026-06-04T07:05:56.194Z" },
 ]
 
 [[package]]
@@ -1880,6 +1899,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/e1/1b/244c7b710031ada80f27e579ec20d28a2285dfc318fed0339866b1047f12/pyright-1.1.414.tar.gz", hash = "sha256:523c0a97c60da6333234955c277730c9cf4f5bd6d5399e7b7d2b0fc5d3599524", size = 4154638, upload-time = "2026-09-10T12:26:53.181Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d7/ba/18b6e682ead424ad24bcc134339ae5d1b931cd9ae260540592a058a91279/pyright-1.1.414-py3-none-any.whl", hash = "sha256:2a6b4b3298c9eec174c5ed83bd338de6eee82df2992f3e1930e6199d381be36f", size = 6225049, upload-time = "2026-09-10T12:26:51.427Z" },
+]
+
+[[package]]
+name = "pystac-core"
+version = "1.16.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "python-dateutil" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/69/16/d98e4354a7750be11f2fec204c5d9e3f6ee9fa36cca04f677f590559d26e/pystac_core-1.16.1.tar.gz", hash = "sha256:a55f135b535e2fc154981fd73ed407329cc24ee584e768f840036383c9b9b113", size = 94775, upload-time = "2026-11-19T15:57:14.551Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/30/ed/1ea3ad730ed143ee91b1928d5d03d8f914f12ef2b1cf376d161bf91e110e/pystac_core-1.16.1-py3-none-any.whl", hash = "sha256:a194274553dc2d20c28998473b7635557ad4b7a799b7a5315484467bf4177b02", size = 118323, upload-time = "2026-11-19T15:57:13.328Z" },
 ]
 
 [[package]]
