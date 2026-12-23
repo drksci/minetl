@@ -16,28 +16,40 @@ registry of steps, no plug-in points, no second client, no state kept beside the
 
 ### 1. The base class
 
+The contract is the one the draft change `cocoindex-sources` designed (its section 5), in `connectors/kind.py` with
+its names, so that kinds carry over to it unchanged. It imports no CocoIndex: CocoIndex has no interface for a source
+to implement, so this part is ours.
+
 ```python
-# connectors/ports.py
-class BaseConnector(ABC):
+# connectors/kind.py
+class Kind(ABC):
     Options: ClassVar[type[Options]]
-    traits: ClassVar[Traits]            # what code outside a kind has to know, `storage` included
-    cache: PageCache | None = None
-    max_pages: int | None = None        # a sample stops here
-    def __init__(self, spec, options, context) -> None: ...
+    traits: ClassVar[Traits]
+    def __init__(self, spec: ConnectorSpec, options: Any) -> None: ...
     @abstractmethod
-    def probe(self) -> Probe: ...                                       # the change marker
+    def units(self, get: Get) -> Iterable[Unit]: ...                        # what exists: table, key, address, version
     @abstractmethod
-    def pages(self) -> Iterator[Page]: ...                              # list and fetch, in a stable order
+    def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]: ...  # no request
+    def mark(self, get: Get) -> Mapping[str, Probe]: ...                    # change markers; default: none
+    def fetch(self, unit: Unit, get: Get) -> Fetched: ...                   # the bodies as served, and the next unit
+
+class Paged(Kind):
     @abstractmethod
-    def decode(self, pages: Iterable[Page]) -> Mapping[str, pa.Table]: ...
-    state = {}; row_key(table) -> None; count() -> None; left_out = {}  # defaults a kind may refine
+    def after(self, unit: Unit, body: Path) -> Unit | None: ...             # checks the page, names the next
+    def smaller(self, unit: Unit) -> Unit | None: ...                       # after a transient failure
 ```
 
+Five properties hold, each with a test: list, fetch one and parse are all a kind gives; a unit is plain frozen data;
+`fetch` returns the next unit, so no kind has a page loop; a kind keeps nothing on itself between calls; a kind does
+not import CocoIndex, write to the store or read `storage`. The driver here is a loop in `landing`.
+
 `@connector(kind)` refuses a class that is not one, that leaves an abstract member open, that has no first docstring
-line, or that states no storage mode. The `Connector` protocol goes: one description of the contract, not two.
-A collection lists from stored tables and fetches file by file, so it has `listing` and `decode_files` in place of
-`pages` and `decode` (a second base with the same settings); `CollectionAdapter` gives `units`, so `check` and the
-contract suite run it like any adapter.
+line, or that states no storage mode. The frozen pipeline calls `pages`, `decode` and `cache`: one bridge in the base
+answers them until the cutover and is then deleted. It sends the same requests in the same order, and its tests pass
+unchanged.
+
+A collection lists from stored tables and is not taken whole or not at all (`is_whole = False`); `check` and the
+contract suite run it like any kind.
 
 **Settings.** `SourceSettings` (in `connectors/ports.py`, the lowest package that needs it) declares `kind`, `url`,
 `options`, `storage`, `cadence`, `crs`, `backoff` and `limits`; `SourceEntry` extends it and `ConnectorSpec` is it plus
@@ -59,12 +71,14 @@ are "never stored", which is that. `Traits.storage` is the modes a kind supports
 | `arcgis`, `wfs`, `ogc_api`, `ckan` | `keep`, `never` | their items are rows, with no address of their own |
 | `file` | `keep`, `reference`, `never` | one item, one address |
 | `ckan_files` | `keep` | by reference is what its listing source, a `ckan` entry, already stores |
-| `arcgis_image`, `cog_grid`, `wms`, `wmts`, `stac` | `reference`, `never` | what they list is by address: pixels, tiles, large files |
+| `arcgis_image`, `cog_grid`, `wms`, `wmts`, `stac` | `reference`, `never` | what they list is by address: pixels, tiles, large files; the listing is what is stored |
 
-A `reference` connector's `pages` are the listing, so landing, decoding and quarantine need no branch for it. `file`
-is the one kind where the mode changes what is asked: a one-byte range request, whose headers are the listing. `never`
-is one condition in `fill` (not due), `status` (a state, `on demand`) and publishing (nothing added); `check` already
-fetches and decodes without a store. The mode enters the request hash only when it is not the default, so no source is
+The mode is applied by the driver, and no kind sees it. A `file` by reference is listed and not fetched: where the
+listing states no size or version, one request for its first byte gives both from the headers. The kinds of the last
+row list documents that are themselves the publisher's listing (capabilities, items, a list of files), so those are
+stored and parsed as served; a trait says so. `never` is one condition in `fill` (not due), `status` (a state, `on
+demand`), the cards and publishing (nothing added); `check` already fetches and decodes without a store. No entry is
+switched to `never` or `reference` here but the raster and tile services. The mode enters the request hash only when it is not the default, so no source is
 fetched again because this was built.
 
 The four existing raster entries state no mode and get `reference` from their kind, because the frozen pipeline
@@ -88,7 +102,7 @@ expectations for each facet (facets are layer 2).
 | Reader | By | Claim, and where it was verified |
 |---|---|---|
 | `wms`, `wmts` | OWSLib 0.36 | takes a stored document: `WebMapService(url, version, xml=...)`, `WebMapTileService(url, xml=...)`; read in its source, 2026-12-24. That it then makes no request is held by the replay |
-| `stac` | `pystac-core` 1.x | reads through a `StacIO` the caller supplies (`read_text`); read in its source. `pystac-client` is for STAC APIs and brings its own HTTP client, so it is not used; `pystac` adds twenty extension packages nothing here reads |
+| `stac` | `pystac-core` 1.x | reads through a `StacIO` the caller supplies (`read_text`); read in its source. `pystac-client` is for STAC APIs and brings its own HTTP client, so it is not used; `pystac` adds twenty extension packages nothing here reads. On PyPI, 2026-12-24: 1.16.1 is released by the workflow of `stac-utils/pystac` (attested), `pystac` requires it, 7 releases since 2026-05-13, Apache-2.0. OWSLib 0.36.0: the geopython organisation, 73 releases since 2006, BSD-3-Clause |
 | Parquet | `pyarrow` | here already |
 | Nested XML | `xml.etree`, extending `file_tables.xml_table` | here already |
 
@@ -119,5 +133,5 @@ is searched once by its public search address. What was looked at is written in 
 - The frozen pipeline shares `connectors`. Its tests run in the gate, and a test compares the request hashes and entry
   hashes of its sources before and after.
 - A pin ages: the publisher changes and the pin does not. That is what `check` against the live service is for.
-- `cocoindex-sources` will move listing and fetching into the engine. It gets its listing, fetch and decode from this
-  contract; nothing here caches, schedules or remembers.
+- `cocoindex-sources` would move listing and fetching into the engine. It is a draft for the owner. It gets its listing,
+  fetch and parse from this contract; nothing here caches, schedules or remembers beyond what landing does today.
