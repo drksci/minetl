@@ -96,7 +96,7 @@ entity_kinds:
     core:
       - {name: party_id, type: string}
       - {name: name, type: string}                  # the most frequent spelling among the rows that share the key
-      - {name: party_kind, type: string}            # party_kind term (party_kind_v1); PERSON and UNKNOWN are withheld from public views
+      - {name: party_kind, type: string}            # party_kind term (party_kind_v1)
       - {name: jurisdiction, type: string}
     parquet: canonical/parties/<jurisdiction>.parquet
   tenure:
