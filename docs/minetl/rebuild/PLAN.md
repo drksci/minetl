@@ -1,6 +1,6 @@
 # minetl rebuild: source to facets on CocoIndex v1
 
-**Status:** plan, 2026-12-23. S1 and the source dataset's fill and publisher are built; [README.md](README.md)
+**Status:** plan, 2026-12-23. S1 and S7 are built; [README.md](README.md)
 has the state of each step. Specs: `openspec/changes/`. Words: [GLOSSARY.md](GLOSSARY.md).
 Names, paths and keys: [NAMING.md](NAMING.md). Decisions: [adr/](adr/).
 
@@ -29,7 +29,8 @@ change to today's datasets, Worker or jobs.
 ## 1a. It should just work
 
 **Built (S7):** `run`, `status`, holds (a fetch under half, a column a facet reads, lost site ids) and recovery
-from a kill; `minetl` here is `python -m minetl.runner`. `setup`, `add`, a separate `plan` (`run --dry-run` does its
+from a kill or from engine state that cannot be read; `minetl` here is `python -m minetl.runner`. It has not yet
+published from the real store (MEASUREMENTS.md, S7). `setup`, `add`, a separate `plan` (`run --dry-run` does its
 work), alerts, limits and the licence-text hold below are not built.
 
 **Daily use is five commands.**
@@ -93,7 +94,7 @@ are deliberate: a pull request that passes the pins.
 **What was cut to meet this.** Separate `pin`, `publish`, `card` and `check` commands; a required runner
 name (it is detected); required layout settings on a facet; a state-restore step a person must run.
 
-**Tests of it:** S1 and S2, one source from a clean checkout to a published table in one command. S7, kill the run at five
+**Tests of it:** S1 and S2, one source from a clean checkout to a published table in one command. S7, kill the run at eight
 points and show the next run finishes correctly; `setup` and `status`. S8, `add` on a source it has not seen.
 
 ## 1b. Principles the build added

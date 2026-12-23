@@ -2,6 +2,43 @@
 
 Every measured number of the rebuild, with the machine and the command.
 
+## S7 on the real store (2026-12-23)
+
+Machine: the iMac, with the end of a live edition beside the offline run. Code `1ff4b487`, store
+`~/minetl-runs/source/store` (3.6 GB, 98 sources), work folder `~/minetl-runs/source/work`. Commands as in
+[README.md](README.md#running-it).
+
+**The history was in two folders.** `source/work/runs.jsonl` had 102 rows. 43 more, of the last fill, were in
+`rebuild-trial/out/work/runs.jsonl`, because that fill was started without `--work`. Until they were joined, `status`
+showed 282 sources as due, 42 of them stored that day.
+
+| Command | Result |
+|---|---|
+| `status` | live 95, stored 1, due 242, failing 7, not filled 97, no reader 83; exit 0; 5 s |
+| `run --dry-run` | 241 whole fetches, and 5,219 report files left (5.86 GB declared); no file of the store changed; 8 s |
+| `run --offline` | exit 1; 10 min 1 s, 343 s of processor time, 3.79 GB peak memory |
+| `run --rehearse`, `run` | not run: the comparison below was not clean |
+
+**The facets after `run --offline`, against the public ones (commit `6e0088e9`)**
+
+| Files | Result |
+|---|---|
+| 22 `statement` files, 968 columns | equal but for `input_hash` |
+| `site` (141,656 rows), `site_alias` (49,812), `site_member` (191,437), `site_conflict` (25,643) | every column but `input_hash` equal; no site id gone or new; the file hashes differ |
+| `statement` files not in the public dataset | 14, each with 0 rows |
+| `statement` files that could not be built | 2: `au_qld_coal`, `au_qld_miningresources` |
+
+The 14 are the whole of the difference. In a copy of the store, the same code over the 22 public sources gave the four
+site files byte for byte as published. The 14 are reference layers (streams, basins, map sheets, gauges) whose mapping
+says nothing about a site. The earlier facets were built from a list of 22 sources; the cycle builds every stored source
+that has a mapping. 9 of the 22 public `statement` files have 0 rows too.
+
+The two failures are mappings that have never been run. `au_qld_coal` has a format 1 mapping, which names no tables;
+14 of the 21 tables in that of `au_qld_miningresources` have no `row`. Until they are mended, or their sources left out,
+every `run` exits 1.
+
+**Kill tests:** eight points and the two-starts test take 20 s together on the memory disk.
+
 ## S3 part A: publisher's report text (2026-12-23)
 
 Machine: the iMac (i5-7500, 4 cores, macOS 13.7.8), load 2.2 to 5.4 while other work ran. Source

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import functools
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -173,6 +174,20 @@ def test_the_next_run_ends_as_one_never_killed_did(
     assert after.published == unkilled
     found = after.states(*SOURCES)
     assert {s.state for s in found.values()} == {"live"} and not any(s.needs_person for s in found.values())
+
+
+def test_engine_state_that_cannot_be_read_is_discarded(tmp_path: Path) -> None:
+    one = World(tmp_path)
+    assert one.run() == 0
+    before = one.published
+    states = list(one.work.rglob("data.mdb"))
+    assert len(states) == 3, "the tables, base and derived stages"
+    for state in states:
+        state.write_bytes(b"not a database" * 1000)
+    shutil.rmtree(tmp_path / "store" / "facets")  # so that every stage after the tables has work
+    shutil.rmtree(tmp_path / "store" / "tables")
+    assert one.run() == 0, one.lines
+    assert one.published == before
 
 
 HOLDS = f"""

@@ -11,6 +11,7 @@ hash is not run again: the published bytes are staged as they are (`Published`).
 from __future__ import annotations
 
 import asyncio
+import shutil
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -32,6 +33,7 @@ META_INPUT = "minetl.input_hash"
 META_CONTENT = "minetl.content_hash"
 META_KIND = "minetl.kind"
 ROW_GROUP = ROW_GROUP_ROWS
+_UNREADABLE = ("MDB_INVALID", "MDB_CORRUPTED", "MDB_VERSION_MISMATCH", "MDB_PAGE_NOTFOUND")  # what LMDB says of state
 
 
 @dataclass(frozen=True)
@@ -181,6 +183,15 @@ class Engine:
         self.name = name
         self.files = work / "files"
 
+    def _open(self, builder: coco.EnvironmentBuilder) -> coco.Environment:
+        state = self.work / "state"
+        state.mkdir(parents=True, exist_ok=True)
+        return coco.Environment(
+            coco.Settings(db_path=state),
+            name=str(state),
+            context_provider=builder._context_provider,  # pyright: ignore[reportPrivateUsage]
+        )
+
     def update(self, steps: Sequence[Step], published: Published | None = None) -> Counts:
         keys = [(s.producer.id, s.partition, s.part) for s in steps]
         if len(set(keys)) != len(keys):
@@ -189,13 +200,13 @@ class Engine:
         builder = coco.EnvironmentBuilder()
         builder.provide(_SERVICES, _Services(counts, published or NothingPublished()))
         builder.provide(_FILES, self.files)
-        state = self.work / "state"
-        state.mkdir(parents=True, exist_ok=True)
-        env = coco.Environment(
-            coco.Settings(db_path=state),
-            name=str(state),
-            context_provider=builder._context_provider,  # pyright: ignore[reportPrivateUsage]
-        )
+        try:
+            env = self._open(builder)
+        except RuntimeError as exc:
+            if not any(word in str(exc) for word in _UNREADABLE):
+                raise
+            shutil.rmtree(self.work)  # state that cannot be read is discarded: what is published is reused by its hash
+            env = self._open(builder)
         try:
             app = coco.App(coco.AppConfig(name=f"minetl_{self.name}", environment=env), _main, tuple(steps))
             try:

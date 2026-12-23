@@ -186,12 +186,12 @@ kind (`geojson`, `kml`, `shp_zip`) in place of `other`, so `status` can say whic
 
 `tests/minetl/rebuild/test_recovery.py`: the cycle runs in a child process on the pinned source and a three-file
 collection, with a file transport and `FilePublisher`. The child is sent SIGKILL when a marker file for the named
-point appears (the fakes write the marker; no production code knows about the test). Six points: mid-fetch,
+point appears (the fakes write the marker; no production code knows about the test). The first six points: mid-fetch,
 mid-decode, mid-compact, mid-upload, after a source commit, inside a collection batch. After each, a second child
 runs to the end; the published tree's file hashes equal those of an unkilled run, and `status` exits 0.
-Unconfirmed: that the engine's state survives SIGKILL mid-produce without a manual step (PLAN.md section 10, U7);
-this test settles it, and if it does not hold, the cycle discards engine state it cannot open and reuses published
-rows by input hash.
+Two more points were added at the close: before the facets commit, and in the run that is repairing a kill. The
+engine's state survived SIGKILL at every point (PLAN.md section 10, U7). State that cannot be opened is discarded by
+the engine, which then reuses published rows by input hash; a test overwrites it.
 
 ## 7. What is deliberately left out
 

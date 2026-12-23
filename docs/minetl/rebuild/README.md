@@ -3,9 +3,11 @@
 The rebuild of minetl's data layer, from source to facets, on CocoIndex v1. It is built beside the
 current pipeline, which is frozen (D172) and deleted at cutover.
 
-**Status, 2026-12-23:** S1 is built and merged. The source fill and its publisher are built too, and
-[`drksci/minetl-source`](https://huggingface.co/datasets/drksci/minetl-source) holds 52 sources with data.
-`drksci/minetl-facets` does not exist yet, and nothing in the live app has changed.
+**Status, 2026-12-23:** S1 and S7 are built. Both datasets are public:
+[`drksci/minetl-source`](https://huggingface.co/datasets/drksci/minetl-source) (95 sources are live) and
+[`drksci/minetl-facets`](https://huggingface.co/datasets/drksci/minetl-facets) (`statement` for 22 sources, and the
+sites built from them). `run` has not published to them yet: its first check against the real store found a
+difference to decide on ([MEASUREMENTS.md](MEASUREMENTS.md), S7). Nothing in the live app has changed.
 
 | Read | For |
 |---|---|
@@ -25,12 +27,12 @@ current pipeline, which is frozen (D172) and deleted at cutover.
 | Step | Change | State |
 |---|---|---|
 | S1 first table | `openspec/changes/s1-first-table` | built; record schemas moved to S2 |
-| S2 first publish | `openspec/changes/s2-first-publish` | specified; the publisher of the source dataset came ahead of it, facets are not published |
+| S2 first publish | `openspec/changes/s2-first-publish` | specified; both publishers came ahead of it, and both datasets are public |
 | S3 reader proof | `openspec/changes/s3-reader-proof` | specified |
 | S4 document text | `openspec/changes/s4-document-text` | specified |
 | S5 links | `openspec/changes/s5-links` | specified |
 | S6 document layout | `openspec/changes/s6-document-layout` | specified; depends on S3's decision |
-| S7 live and self-healing | `openspec/changes/s7-live-self-healing` | built (`run`, holds, `status`, kill tests); the run on the real store (task D.2) is still to do |
+| S7 live and self-healing | `openspec/changes/s7-live-self-healing` | built (`run`, holds, `status`, kill tests); on the real store only `status`, `--dry-run` and `--offline` have run (task D.2 is open) |
 | S8 `add` | `openspec/changes/s8-add-source` | outline |
 | Later | `openspec/changes/later-shared-work` | outline |
 
@@ -59,6 +61,7 @@ The public dataset is filled from one store, on the owner's iMac, where the comm
 export PATH=$HOME/.local/bin:$HOME/.local/mdbtools-env/bin:$PATH      # mdbtools, for Access databases
 base=$HOME/minetl-runs/source
 export MINETL_STORE=file://$base/store MINETL_STAGING=$base/staging PYTHONPATH=$base/code/src
+export MINETL_RUNTIME=home-imac-01                                    # the report files' host answers only here
 cd "$base/code"                                                       # a checkout of main
 python=$HOME/minetl-runs/rebuild/.venv/bin/python
 
