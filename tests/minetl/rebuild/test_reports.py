@@ -126,7 +126,7 @@ def test_a_stopped_pass_goes_on_and_fetches_nothing_twice(tmp_path: Path) -> Non
     rows = parts(store)
     assert [r["text"] for r in rows] == ["report 1", "report 2", "report 3"] and {
         r["producer_version"] for r in rows
-    } == {1}
+    } == {2}
 
 
 def test_a_bad_file_is_recorded_and_passed_over_and_refusals_stop_the_pass(tmp_path: Path) -> None:
@@ -142,3 +142,16 @@ def test_a_bad_file_is_recorded_and_passed_over_and_refusals_stop_the_pass(tmp_p
     again = run(store, tmp_path, server)  # what failed before goes last, so the pass gets past the dead files
     assert (again.fetched, again.stopped, server.asked) == (1, "refused", ["u/cr6", "u/cr3", "u/cr4", "u/cr5"])
     assert run(store, tmp_path, server, dry_run=True).todo == 3  # refused files are asked again, the bad one is not
+
+
+def test_no_column_states_the_scans_page(tmp_path: Path) -> None:
+    store = tables(tmp_path, {"cr1": None, "cr2": None})
+    paged = para("one", section='<w:type w:val="nextPage"/>') + para("two", section='<w:type w:val="nextPage"/>')
+    run(store, tmp_path, Server({"u/cr1": docx(paged), "u/cr2": docx(para("no breaks"))}))
+    rows = parts(store)
+    assert "page" not in rows[0]
+    assert [(r["report_id"], r["word_page"], r["id"].removeprefix(r["document_id"])) for r in rows] == [
+        ("cr1", 1, "/w1"),
+        ("cr1", 2, "/w2"),
+        ("cr2", None, ""),
+    ]

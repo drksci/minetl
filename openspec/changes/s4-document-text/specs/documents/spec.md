@@ -21,6 +21,10 @@ Document text SHALL be taken from the publisher's text file, else the PDF's text
 ### Requirement: Pages are never invented
 A chunk SHALL name a page only when the tier that supplied its text gave page boundaries or an exact match to a page's text layer; otherwise its anchor SHALL be the document and a character span.
 
+#### Scenario: A Word file's own numbering
+- **WHEN** text is read from a publisher's Word file that has page breaks
+- **THEN** its number is recorded as the page as numbered in that file, and it is not used as the scan's page or as a `page_id`
+
 #### Scenario: Publisher text without page boundaries
 - **WHEN** chunks are made from a text file that has no page boundaries
 - **THEN** every such chunk has a null `page_id` and a span into the document text
