@@ -347,17 +347,53 @@ and writes sprint 4's tasks from what 3.4 showed.
 ## Sprint 4: the app's tables
 
 **Goal.** Every table the atlas build reads has a producer in the rebuild and equals the frozen edition, so the
-owner can start the cutover. This is S9 (`openspec/changes/s9-app-tables`). Its tasks are written at sprint 3's
-review. In outline, one worker a row, each an existing executor called unchanged behind the seam and compared with
-edition 2026-12-22.13:
+owner can start the cutover. This is S9 (`openspec/changes/s9-app-tables`). Tasks written 2026-12-24 by the architect,
+from what 3.4 showed and from the rule files in `catalog/minetl/facets/`.
 
-| Id | What (CUTOVER.md's rows) | After | Model |
+**What 3.4 showed.** A table through the seam is about 40 minutes of one worker, 25 of them the same for any rule:
+bind the rule file's inputs to published files, hash them, stamp, give the columns their text, prove a no-op. That is
+the second case, so it is written once (4.0) and a table is then a registry line, its text and its comparison.
+
+**What each table reads** (checked against the real store on 2026-12-24):
+
+| Table | Rule | Reads | In the store |
 |---|---|---|---|
-| 4.1 | `geo/site-geography`, `geo/vocabulary`, `geo/site-neighbours` | 3.4 | Sonnet |
-| 4.2 | `access/site-land`, `access/site-access` | 3.4 | Sonnet |
-| 4.3 | `ground/site-ground`, `terrain/site-scene` (rasters by reference; measured first) | 3.4 | Sonnet, after Opus has sized it |
-| 4.4 | the five place tables (OpenStreetMap, ODbL on their files only) | 3.4 | Sonnet |
-| 4.5 | `registry/sources` read from `catalog_source`; `CUTOVER.md` says "ready" for every row | all | Opus, then Fable |
+| `geo/vocabulary` | `vocabulary` | `catalog/ontology/*.yaml` | yes |
+| `geo/site-geography` | `areas_of` | `site`, states, LGAs, localities, mining districts | yes |
+| `geo/site-neighbours` | `near` | `site` twice | yes |
+| `discovery/heritage_links` (not read by the app; `site-land` reads it) | `link_by_name` | `site`, `site_geography`, heritage register | yes |
+| `access/site-land` | `project`, `overlay` | `site`, tenements, protected areas, three fossicking layers, `heritage_links` | yes |
+| `access/site-access` | `decide` | `site`, `site_land`, `rules/au_qld_fossicking.yaml` | yes |
+| `geo/places` | `gazetteer` | OSM places and boundaries, Wikidata places | yes |
+| `geo/site-places`, `geo/place-places`, `places/site-public-places` | `near` | `site`, `places` | yes |
+| `geo/nearest-cities` | `near` | `site`, OSM places | yes |
+| `hydrology/nearest_state_watercourse`, `terrain/site_terrain` (not read by the app; `site-ground` reads them) | `near`, `terrain_summary` | stream order; `imagery/terrain_products` | streams yes; **imagery no** |
+| `ground/site-ground` | `decide` | `site`, the two above, stream order, `rules/ground_advice.yaml` | waits for imagery |
+| `terrain/site-scene` | `site_scene` | `site`, `imagery/elevation_tiles`, openings, workings, outlines, MINOCC tables | **imagery no** |
+
+So eleven of the thirteen need nothing fetched. The two imagery tables are captures the old jobs made
+(`jobs/capture.py`, `jobs/views.py`); they are the only unknown and are measured (4.4a) before their task is written.
+
+| Id | What | Files owned | After | Model | Verified by | Time |
+|---|---|---|---|---|---|---|
+| 4.0 | One adaptor for an existing rule file: `declared(facet_id, licence=...)` gives a `Registered` whose step binds each input of the rule file (`registry/sites` to `site`, a source and part to its table, a facet to the declared producer that writes it, a catalogue glob to its files), by the columns the rule names, hashes those files and the rule file, calls the executors unchanged and casts to the declared types. `after` comes from `depends_on` and the bindings. `site_profile` moves onto it only if no byte of its output changes. The manifest's catalogue hash covers `catalog/minetl/facets/` and `catalog/minetl/rules/`. A slow comparison test parameterised by table, reading the frozen file from `MINETL_BASELINE` | a new `runner/derived/rule.py`, `runner/derived/__init__.py`, `runner/derived/profile.py`, `_catalog_hash` in `publish_facets.py`, `test_rule_adaptor.py`, a new `test_app_tables_side_by_side.py` | 3.4 | Sonnet; Fable reads it before 4.1 to 4.3 start | `vocabulary` and `site_neighbours` declared with one line each, built, published, carded and a no-op on the second run, with no edit to `run.py`; a changed rule file runs only its producer; an input not yet published builds nothing and says which | 2 h |
+| 4.1 | `vocabulary`, `site_geography`, `site_neighbours`, then `heritage_links`, `site_land`, `site_access` | registry lines, their text in `facets.yaml`, rows of `CUTOVER.md` | 4.0 | Sonnet; Opus runs the comparisons | each equal to edition 13 by key on every old column, or the difference written down | 2 h |
+| 4.2 | `places`, `site_places`, `place_places`, `site_public_places`, `nearest_cities`: ODbL stamped on these files by the adaptor from the licences of what they read, and a test that no other facet file carries ODbL | registry lines, text, rows of `CUTOVER.md`, one test | 4.0 | Sonnet; Opus measures `place_places` (9.3 million rows) alone on the iMac before it is declared | equal to edition 13; peak memory under half the machine, or the facet is partitioned by state | 2 h and one measurement |
+| 4.3 | `nearest_state_watercourse` now; `site_terrain`, `site_ground` and `site_scene` once 4.4a says where the imagery comes from | registry lines, text | 4.0, 4.4a | Sonnet | equal to edition 13 | written after 4.4a |
+| 4.4a | Measure the imagery (lead, no code): rows and bytes of `imagery/terrain_products` and `imagery/elevation_tiles` in edition 13; what `capture.py` and `views.py` fetch, from which hosts, how long and how many bytes for the whole collection; whether the frozen tables can be landed as a source's table as they are | `MEASUREMENTS.md` | | Opus | the numbers, and one recommendation: land the frozen tables as a collection, or capture again through a connector | 45 min |
+| 4.5 | `registry/sources` read from `catalog_source`; every row of `CUTOVER.md` says "proven equal" or names an intended difference | `CUTOVER.md` | all | Opus, then Fable | the table | 1 h |
+
+**Order.** 4.0 alone, with 4.4a beside it (no code). Then 4.1, 4.2 and the first part of 4.3 side by side: each adds
+lines to `runner/derived/__init__.py` and `facets.yaml`, which the lead merges in the order 4.1, 4.2, 4.3. The
+comparisons are heavy commands and run one at a time. The frozen tables are fetched once, before 4.1 starts, from
+`drksci/minetl-derived` at `2995835c` into `~/minetl-runs/rebuild-baseline/edition-13/derived/` (every file under
+`facets/geo`, `facets/access`, `facets/places`, `facets/ground`, `facets/terrain`, `facets/hydrology`,
+`facets/discovery/heritage-links`).
+**Critical path:** 4.0, then 4.1 (the chain to `site_access` is four deep), then 4.5. Beside it: 4.4a, which decides
+how long 4.3 takes and is the only place the sprint can slip.
+**Elapsed:** about 8 hours with three workers, plus whatever 4.4a finds.
+**Not needed at the cutover, by what this repository says:** `nearest_towns`, `site_map_areas`, `area_waypoints`,
+`nearest_geofabric_stream` and every `dossier/*` rule are not in CUTOVER.md's table, so they are not built.
 
 **Milestone: ready to cut over.** Every row of CUTOVER.md's table says "proven equal" or names an intended
 difference. The cutover itself is the owner's (decision 7).
