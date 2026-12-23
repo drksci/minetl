@@ -41,7 +41,7 @@ from minetl.producers.statement import STATEMENT, mapping_tables, with_record_id
 from minetl.runner import derived
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.publish_facets import FACETS_REPO, RefusedError, publish_facets, verify_facets
-from minetl.runner.run import META_SOURCES, run
+from minetl.runner.run import META_SOURCES, StoreReader, run
 from minetl.sources.harmonise import harmonise
 from minetl.sources.statements import STATEMENT_SCHEMA
 from minetl.store.files import FsFiles
@@ -485,3 +485,12 @@ def test_a_producer_declared_before_what_it_reads_is_refused(tmp_path: Path, mon
     _declare(monkeypatch, _declared("reader", ("later",)), _declared("later"))
     with pytest.raises(ValueError, match="before what it reads: later"):
         _run(tmp_path)
+
+
+def test_a_producer_reads_only_the_columns_it_names(tmp_path: Path) -> None:
+    _run(tmp_path)
+    reader = StoreReader(FsFiles(f"file://{tmp_path / 'store'}"), Catalogue(CATALOG))
+    path = facet_path("statement", SOURCE, 0)
+    whole = asyncio.run(reader.table(path))
+    some = asyncio.run(reader.table(path, ["attribute", "id"]))
+    assert some.schema.names == ["attribute", "id"] and some.num_rows == whole.num_rows > 0

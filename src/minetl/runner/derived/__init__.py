@@ -40,7 +40,9 @@ class Reader(Protocol):
         """A published file's content hash, from its footer alone."""
         ...
 
-    async def table(self, path: str) -> pa.Table: ...
+    async def table(self, path: str, columns: Sequence[str] | None = None) -> pa.Table:
+        """A published file, or only the named columns of it."""
+        ...
 
 
 @dataclass(frozen=True)
