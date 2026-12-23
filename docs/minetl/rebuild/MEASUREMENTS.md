@@ -2,6 +2,61 @@
 
 Every measured number of the rebuild, with the machine and the command.
 
+## S7 on the real store (2026-12-23)
+
+Machine: the iMac. Code: #271 before its rebase, `63dbbd4d`; the first offline run used `1ff4b487`. Store
+`~/minetl-runs/source/store` (3.6 GB, 98 sources), work folder `~/minetl-runs/source/work`. Commands as in
+[README.md](README.md#running-it).
+
+**The history was in two folders.** `source/work/runs.jsonl` had 102 rows. 43 more, of the last fill, were in
+`rebuild-trial/out/work/runs.jsonl`, because that fill was started without `--work`. Until they were joined, `status`
+showed 282 sources as due, 42 of them already stored. Two still are: `au_qld_gsq_reports` and its files, landed by hand
+with no run row, so the listing will be fetched whole once more.
+
+| Command | Result |
+|---|---|
+| `status` | live 95, stored 1, due 242, failing 7, not filled 97, no reader 83; exit 0; 5 s |
+| `run --dry-run` | 241 whole fetches, and 5,219 report files left (5.86 GB declared); 8 s |
+| first `run --offline` (`1ff4b487`) | exit 1, two mappings could not be read; 10 min 1 s, 3.79 GB peak memory |
+| second `run --offline`, mappings mended | exit 0; 3 min 26 s, 150 s of processor time, 4.20 GB peak memory |
+| `run --rehearse` | exit 0; 98 sources and every facet read back, no folder left; 5 min 38 s, 0.55 GB peak memory |
+| `run`, killed after ten minutes | was sending the 47 changed files (1.21 GB) of `au_qld_gsq_report_files`; 28 were up, nothing committed; 0.16 GB peak memory |
+| `run`, started again | sent none of the 28 again and committed all 47 five minutes after its start, `5468b373` of `drksci/minetl-source` |
+
+`run` was then left alone, checked once at 8 min 22 s: still working through the stored sources, 0.15 GB, no error. At
+that check it had not reached the 241 whole fetches or the facets, so neither is measured here.
+
+**The facets after the first offline run, against the public ones (commit `6e0088e9`)**
+
+| Files | Result |
+|---|---|
+| 22 `statement` files, 968 columns | equal but for `input_hash` |
+| `site` (141,656 rows), `site_alias` (49,812), `site_member` (191,437), `site_conflict` (25,643) | equal but for `input_hash`; no site id gone or new |
+| `statement` files not in the public dataset | 14, each with 0 rows; accepted |
+
+The 14 are reference layers (streams, basins, map sheets, gauges) whose mapping says nothing about a site, and they are
+the whole of that difference: over the 22 public sources alone the same code gave the four site files byte for byte. The
+cycle builds every stored source that has a mapping, where the earlier facets came from a list of 22.
+
+**What mending `au_qld_coal` and `au_qld_miningresources` added.** Coal's entry named a format 1 mapping, which has no
+tables; the statement step did not skip the `staged_only` tables of the other. After the second offline run:
+
+| Facet | Rows | Difference from the public files, `input_hash` aside |
+|---|---|---|
+| `site` | 142,061 | no id gone; 405 new, all of `au_qld_coal` alone; 1 kept site gained its coal record |
+| `site_member` | 191,843 | none lost, 406 new, all coal |
+| `site_alias` | 49,813 | none lost, 1 new |
+| `site_conflict` | 25,647 | 4 more; 3 changed |
+| `statement` | 2,484,972 | the 22 public files equal; coal 5,757 rows, `au_qld_miningresources` 0 |
+
+Up to 34 of the new coal sites lie near 47 sites of the national layers and are not joined to them, so some may be the
+same mine twice.
+
+**A hard restart as a kill test.** The iMac locked up under load and was restarted on 2026-12-23. Afterwards 331 Parquet files opened, 62 raw bodies matched their hashes, and the 3,957 bodies named by 102
+snapshots were all there. `status` gave the counts it gave before, and the next `run --offline` needed no repair.
+
+**Kill tests:** eight points and the two-starts test take 20 s together on the memory disk.
+
 ## S3 part A: publisher's report text (2026-12-23)
 
 Machine: the iMac (i5-7500, 4 cores, macOS 13.7.8), load 2.2 to 5.4 while other work ran. Source

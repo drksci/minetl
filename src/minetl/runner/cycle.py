@@ -43,7 +43,7 @@ from minetl.runner.fill import (
     record,
     waiting_on,
 )
-from minetl.runner.holds import column_hold
+from minetl.runner.holds import column_hold, columns
 from minetl.runner.publish import Buffer, card_and_clear, publish, verify
 from minetl.runner.publish_facets import FACETS_REPO, GoneError, RefusedError, publish_facets, verify_facets
 from minetl.runner.rehearse import Rehearsal
@@ -120,6 +120,21 @@ def published_paths(repo: Publisher) -> set[str]:
     return set(repo.tree()) if repo.head() else set()
 
 
+def _build_failure(catalogue: Catalogue, partition: str, exc: Exception) -> str:
+    """Why a facet's step failed, in words a person can act on: the key or column, and the file to edit. The text of
+    an error other than a missing name may quote the data, so only its kind is said."""
+    why = str(exc.args[0]) if isinstance(exc, KeyError) and exc.args else type(exc).__name__
+    if isinstance(exc, yaml.MarkedYAMLError) and exc.problem_mark is not None:
+        why = f"not valid YAML at line {exc.problem_mark.line + 1}"
+    try:
+        file = catalogue.source(partition).mapping_file
+    except Exception:  # `all`, or an entry that cannot be read
+        file = None
+    return f"{partition}: {why.removeprefix(f'{partition}: ')}" + (
+        f" (edit catalog/mappings/{file.name})" if file is not None else ""
+    )
+
+
 def _refused_credential(exc: Exception) -> bool:
     return getattr(getattr(exc, "response", None), "status_code", None) in (401, 403)
 
@@ -187,7 +202,14 @@ class _Cycle:
                 if plan is not None:
                     work = self.work / "decode" / source
                     report = await run(
-                        self.store, self.raw, work, self.catalog, [source], stages=("tables",), staging=self.staging
+                        self.store,
+                        self.raw,
+                        work,
+                        self.catalog,
+                        [source],
+                        stages=("tables",),
+                        staging=self.staging,
+                        log=self._stage_log(source),
                     )
                     await self.raw.discard(source)
                     if report.failure is not None:
@@ -219,21 +241,37 @@ class _Cycle:
                 self.broken = "the Hub refused the credential"
             self._failed(source, stage, exc)
 
+    def _stage_log(self, source: str | None = None) -> Log:
+        """Says what a stage did, of a source when one is named; nothing when it had nothing to do."""
+
+        def say(line: str) -> None:
+            if "steps=0 " not in line:
+                self.log(f"{source}: {line}" if source else line)
+
+        return say
+
     async def _after_fetch(self, row: RunRow) -> None:
         if not (row.message or "").startswith("decode:"):  # the row already says it failed
             await self.finish(row.source)
 
     # -- the facets
 
-    async def _held_sources(self, stored: Sequence[str]) -> tuple[list[str], set[str]]:
-        """The mapped sources whose statements may be built, and those held."""
+    async def _held_sources(self, stored: Sequence[str], problems: list[str]) -> tuple[list[str], set[str]]:
+        """The mapped sources whose statements may be built, and those that keep the ones they have: held, or with a
+        mapping that cannot be read, which is added to `problems`."""
         mapped: list[str] = []
         held: set[str] = set()
         for source in stored:
             plan = _plan_of(self.catalogue, source)
             if plan is None or plan.mapping_file is None or not await self.store.list(tables_prefix(source)):
                 continue
-            if source not in self.options.accept and await column_hold(self.store, plan):
+            try:
+                await columns(self.store, plan)  # what the statement step reads of the mapping before it runs
+                is_held = source not in self.options.accept and await column_hold(self.store, plan) is not None
+            except Exception as exc:
+                problems.append(_build_failure(self.catalogue, source, exc))
+                is_held = True
+            if is_held:
                 held.add(source)
             elif self._in_scope(source):
                 mapped.append(source)
@@ -241,17 +279,24 @@ class _Cycle:
 
     async def facets(self) -> None:
         """Build the statements and sites that are out of date (the engine skips the rest) and publish them. A source
-        whose statements fail keeps the ones it had."""
+        whose statements fail keeps the ones it had, and the others go on."""
+        problems: list[str] = []
         try:
-            mapped, held = await self._held_sources(Buffer(self.url).sources())
-            problems: list[str] = []
+            mapped, held = await self._held_sources(Buffer(self.url).sources(), problems)
             for stages, sources in ((("base",), mapped), (("derived",), list[str]())):
                 if stages == ("base",) and not sources:
                     continue
                 report = await run(
-                    self.store, self.raw, self.work, self.catalog, sources, stages=stages, staging=self.staging
+                    self.store,
+                    self.raw,
+                    self.work,
+                    self.catalog,
+                    sources,
+                    stages=stages,
+                    staging=self.staging,
+                    log=self._stage_log(),
                 )
-                problems += [f"{p}: {type(why).__name__}" for p, why in sorted(report.failed.items())]
+                problems += [_build_failure(self.catalogue, p, why) for p, why in sorted(report.failed.items())]
                 if report.failure is not None and not report.failed:
                     problems.append(type(report.failure).__name__)
             statements = await self.store.list(facet_prefix(STATEMENT.output("statement").name))
@@ -266,7 +311,7 @@ class _Cycle:
                     log=self.log,
                 )
             if problems:
-                self.note(SITE_ROW, "failed", f"build: {', '.join(problems)}", "error")
+                self.note(SITE_ROW, "failed", f"build: {'; '.join(problems)}", "error")
             else:
                 self.note(SITE_ROW, "ok")
         except GoneError as exc:
@@ -276,7 +321,10 @@ class _Cycle:
         except Exception as exc:
             if _refused_credential(exc):
                 self.broken = "the Hub refused the credential"
-            self._failed(SITE_ROW, "facets", exc)
+            if problems:  # the cause: the sites are not built without every mapping, and the last good ones stay
+                self.note(SITE_ROW, "failed", f"build: {'; '.join(problems)}", "error")
+            else:
+                self._failed(SITE_ROW, "facets", exc)
 
     # -- the passes
 

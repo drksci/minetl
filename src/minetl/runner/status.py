@@ -70,7 +70,8 @@ def _trouble(source: str, runs: Sequence[RunRow], checks: Sequence[RunRow], back
         reason += f"  next try {when:%Y-%m-%dT%H:%MZ}" if when and when > now else "  next try: the next run"
         # a later stage failing for any other reason than the network is ours to fix, so it is said at once
         needs = is_long or (is_check and rows[-1].error_class != "transient")
-        return State(source, "failing", reason, needs_person=needs, is_listed=needs or len(failed) >= MANY)
+        command = f"check {source}" if is_check and source != SITE_ROW else ""
+        return State(source, "failing", reason, command, needs_person=needs, is_listed=needs or len(failed) >= MANY)
     return None
 
 

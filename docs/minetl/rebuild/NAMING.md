@@ -1,7 +1,7 @@
 # Rebuild naming and contracts
 
-**Status:** S1 is built: `minetl.contracts`, the store, landing, the engine and the runner, against one store.
-Both datasets have a publisher and a card. The other cards, schemas, the blob table and leases are specified, not built.
+**Status:** S1 and S7 are built: `minetl.contracts`, the store, landing, the engine, the runner and both
+publishers with their cards. The other cards, schemas, the blob table and leases are specified, not built.
 
 Every name, path and key in the rebuild is produced by one module, `minetl.contracts`, and nowhere else.
 The module is pure (no I/O, no clock, no environment), so the same rules can be implemented in TypeScript
@@ -206,13 +206,13 @@ of section 1.
 |---|---|
 | commands, until the cutover | `python -m minetl.runner run`, `status`, `check`, `verify`, `probe`, `land` (the `minetl` verbs are untouched) |
 | flags | `--store`, `--catalog`, `--work`; `land --units <n>`; `run --dry-run`, `--offline`, `--rehearse`, `--keep`, `--accept <source>`, `--pin`; `status --all`, `--offline` |
-| flags reserved (S7) | `--where <sql>`, `--until <time>`, `--max-usd <n>`, `--part <i/n>` |
+| flags reserved | `--where <sql>`, `--until <time>`, `--max-usd <n>`, `--part <i/n>` |
 | packages | `contracts`, `landing`, `producers`, `engine`, `store`, `runner`, `harness` |
-| ports | `Adapter`, `Raw`, `Files`, `Published`; to come: `Publisher`, `Staging`, `Lease` |
+| ports | `Adapter`, `Raw`, `Files`, `Published`, `Publisher` (`HubPublisher`, `FilePublisher`); to come: `Staging`, `Lease` |
 | runners (later) | `imac`, `cloud`, `burst` (`catalog/minetl/runners.yaml`; detected, not required) |
 | image (later) | `ghcr.io/drksci/minetl:<git sha>`, targets `net` and `doc` |
 | environment | `MINETL_STORE`, `MINETL_CATALOG`, `MINETL_STAGING`; with two datasets (S2): `MINETL_SOURCE_URL`, `MINETL_FACETS_URL`, `MINETL_STATE_URL`, `MINETL_WORK_DIR` |
-| source YAML keys read today | `kind`, `url`, `options` (with `backoff`, `limits`, `page_size`), `native_id`, `crs`, `cadence`, `mapping`, `licence` |
+| source YAML keys read today | `kind`, `url`, `options` (with `backoff`, `limits`, `page_size`), `native_id`, `crs`, `cadence`, `mapping`, `licence`, `redistribute`, `not_filled`; a collection's `options.from` and `options.select` |
 | source YAML keys to come | `resources` (each with `kind`, `media_type`, optional `text_of`, `match`), `unit`, `watermark`, `rate`, `completion`, `storage`, `params`, `title`, `summary`, `caveats` |
 | facet YAML keys | `id`, `title`, `summary`, `producer`, `partition`, `properties`, `visibility` |
 | property YAML keys | `name`, `type`, `unit`, `content_type`, `summary`, `values`, `to`, `is_many`, `required` |

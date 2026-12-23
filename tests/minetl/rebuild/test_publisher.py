@@ -11,6 +11,7 @@ import httpx2
 import pytest
 from hub_fake import Add, Delete, Hub
 from huggingface_hub.errors import HfHubHTTPError
+from huggingface_hub.utils import are_progress_bars_disabled, enable_progress_bars
 from typer.testing import CliRunner
 
 from minetl.core.remote import RemoteFile, git_blob_id
@@ -137,6 +138,12 @@ def test_a_client_built_for_the_hub_refuses_to_write_under_pytest(tmp_path: Path
         repo.ensure()
     with pytest.raises(RuntimeError, match="may not write"):
         repo.commit("0" * 40, {"one": _file(tmp_path, "one", b"1")}, [], "one")
+
+
+def test_an_upload_draws_no_progress_bar_in_the_log() -> None:
+    enable_progress_bars()
+    client(None)
+    assert are_progress_bars_disabled()
 
 
 @pytest.fixture
