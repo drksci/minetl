@@ -47,7 +47,7 @@ from minetl.runner.holds import column_hold, columns
 from minetl.runner.publish import Buffer, card_and_clear, publish, verify
 from minetl.runner.publish_facets import FACETS_REPO, GoneError, RefusedError, publish_facets, verify_facets
 from minetl.runner.rehearse import Rehearsal
-from minetl.runner.run import NoNetwork, run
+from minetl.runner.run import NoNetwork, SiteMemoryError, run
 from minetl.runner.selection import selection
 from minetl.runner.status import SITE_ROW, State, states, summary
 from minetl.store.files import FsFiles
@@ -123,7 +123,8 @@ def published_paths(repo: Publisher) -> set[str]:
 def _build_failure(catalogue: Catalogue, partition: str, exc: Exception) -> str:
     """Why a facet's step failed, in words a person can act on: the key or column, and the file to edit. The text of
     an error other than a missing name may quote the data, so only its kind is said."""
-    why = str(exc.args[0]) if isinstance(exc, KeyError) and exc.args else type(exc).__name__
+    is_said = isinstance(exc, (KeyError, SiteMemoryError)) and exc.args  # a name, or our own counts
+    why = str(exc.args[0]) if is_said else type(exc).__name__
     if isinstance(exc, yaml.MarkedYAMLError) and exc.problem_mark is not None:
         why = f"not valid YAML at line {exc.problem_mark.line + 1}"
     try:
@@ -281,6 +282,7 @@ class _Cycle:
         """Build the statements and sites that are out of date (the engine skips the rest) and publish them. A source
         whose statements fail keeps the ones it had, and the others go on."""
         problems: list[str] = []
+        error_class = "error"
         try:
             mapped, held = await self._held_sources(Buffer(self.url).sources(), problems)
             for stages, sources in ((("base",), mapped), (("derived",), list[str]())):
@@ -297,6 +299,8 @@ class _Cycle:
                     log=self._stage_log(),
                 )
                 problems += [_build_failure(self.catalogue, p, why) for p, why in sorted(report.failed.items())]
+                if any(isinstance(why, SiteMemoryError) for why in report.failed.values()):
+                    error_class = "resource"
                 if report.failure is not None and not report.failed:
                     problems.append(type(report.failure).__name__)
             statements = await self.store.list(facet_prefix(STATEMENT.output("statement").name))
@@ -311,18 +315,21 @@ class _Cycle:
                     log=self.log,
                 )
             if problems:
-                self.note(SITE_ROW, "failed", f"build: {'; '.join(problems)}", "error")
+                self.note(SITE_ROW, "failed", f"build: {'; '.join(problems)}", error_class)
             else:
                 self.note(SITE_ROW, "ok")
         except GoneError as exc:
             self.note(SITE_ROW, "held", str(exc))
         except RefusedError as exc:
-            self.note(SITE_ROW, "failed", f"publish: {exc}", "error")
+            if problems:  # the cause: what was not built cannot be published
+                self.note(SITE_ROW, "failed", f"build: {'; '.join(problems)}", error_class)
+            else:
+                self.note(SITE_ROW, "failed", f"publish: {exc}", "error")
         except Exception as exc:
             if _refused_credential(exc):
                 self.broken = "the Hub refused the credential"
             if problems:  # the cause: the sites are not built without every mapping, and the last good ones stay
-                self.note(SITE_ROW, "failed", f"build: {'; '.join(problems)}", "error")
+                self.note(SITE_ROW, "failed", f"build: {'; '.join(problems)}", error_class)
             else:
                 self._failed(SITE_ROW, "facets", exc)
 
