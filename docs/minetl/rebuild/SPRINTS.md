@@ -13,6 +13,13 @@ never how much data has landed. Nobody watches a run: a run that needs a hand is
 
 **Rules for every sprint**
 
+- **One milestone at a time, closed before the next is built on** (owner, 2026-12-24). A sprint is closed when every
+  task of its changes is ticked by a check that was run, its milestone's commands have been run on the real store and
+  what they printed is in [MEASUREMENTS.md](MEASUREMENTS.md), and the architect has reviewed it. Until then no work of
+  a later sprint is merged and no worker is started on one. An open item is finished or moved out by a written
+  ruling; it is never left behind. **State, 2026-12-24:** sprints 1 and 2 are being closed in that order; sprint 3's
+  merged work stands but its milestone has not been run; sprint 4 is on hold, with one pull request (the adaptor,
+  task 4.0) held unmerged.
 - A worker owns the files in its row and touches no others. If it needs one, it says so and stops.
 - At most three workers at once (four cores). While working, a worker runs its own test files only. The fast tier
   runs once a pull request, one run at a time, on the RAM disk of [NOTES.md](NOTES.md) (108 s becomes 11 s).
