@@ -27,6 +27,7 @@ from typing import Annotated, Any
 import typer
 import yaml
 
+from minetl.connectors.registry import table_kinds
 from minetl.core.errors import MinetlError
 from minetl.core.http import FetchConfig
 from minetl.landing.check import check as check_source
@@ -36,7 +37,7 @@ from minetl.landing.raw import SOURCE_REPO, StoreRaw
 from minetl.landing.transport import Backoff
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner.catalogue import Catalogue
-from minetl.runner.fill import PARALLEL, TABLE_KINDS, fill, status
+from minetl.runner.fill import PARALLEL, fill, status
 from minetl.runner.probe import CONTROL, TIMEOUT_S, HostRestingError, chrome
 from minetl.runner.probe import compare as compare_urls
 from minetl.runner.probe import probe as probe_url
@@ -152,13 +153,14 @@ def reports(
 def _table_sources(catalog: Path) -> list[str]:
     """Every catalogue entry whose kind fills as whole tables."""
     out: list[str] = []
+    kinds = table_kinds()
     for path in sorted((catalog / "sources").glob("*.yaml")):
         try:
             data: Any = yaml.safe_load(path.read_text()) or {}
         except yaml.YAMLError:  # one country's file being wrong does not stop the others
             typer.echo(f"{path.name}: not valid YAML; its sources are left out", err=True)
             continue
-        out += [str(k) for k, v in data.items() if isinstance(v, dict) and v.get("kind") in TABLE_KINDS]
+        out += [str(k) for k, v in data.items() if isinstance(v, dict) and v.get("kind") in kinds]
     return out
 
 

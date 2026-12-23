@@ -48,6 +48,24 @@ def kinds() -> frozenset[str]:
     return frozenset(_KINDS)
 
 
+def table_kinds() -> frozenset[str]:
+    """The kinds whose sources `fill` fetches as whole tables: every registered kind but those left out here for what
+    they are, so a new kind that reads tables is filled without being listed anywhere."""
+    _load()
+    return frozenset(kind for kind, cls in _KINDS.items() if _not_filled(kind, cls) is None)
+
+
+def _not_filled(kind: str, cls: type[Any]) -> str | None:
+    """Why `fill` leaves a kind out; None for a table source."""
+    if hasattr(cls, "export_box"):
+        return "a raster: windows are captured from it, and it has no rows"
+    if hasattr(cls, "decode_files"):
+        return "a collection (`landing.collection.CollectionConnector`): many files, landed a batch at a time"
+    if kind == "ckan":
+        return "a portal's record listing, the list its file collection is read from: landed on its own"
+    return None
+
+
 def options_model(kind: str) -> type[Any]:
     """The `Options` model of a kind, for a job that reads an entry's options without building the connector."""
     _load()

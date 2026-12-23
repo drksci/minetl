@@ -13,10 +13,12 @@ from typing import Any
 import pytest
 from fakes import FakeArcgis, transient
 
+from minetl.connectors import registry
 from minetl.contracts import table_path
 from minetl.contracts.records import RunRow
 from minetl.landing.raw import StoreRaw
 from minetl.landing.transport import Backoff
+from minetl.runner.__main__ import _table_sources  # pyright: ignore[reportPrivateUsage]
 from minetl.runner.fill import fill, next_try, status
 from minetl.store.files import FsFiles
 
@@ -148,3 +150,25 @@ def test_a_fetch_held_for_its_drop_is_recorded_as_held_and_tried_again(tmp_path:
     assert [r.status for r in _fill(tmp_path, gutted, at + WEEK + timedelta(hours=1), (GOOD,))] == ["held"]
     assert next_try([held] * 3, Backoff(), WEEK) == at + WEEK + timedelta(minutes=15)
     assert [r.status for r in _fill(tmp_path, FakeArcgis(), at + WEEK * 2, (GOOD,))] == ["unchanged"]
+
+
+def test_every_table_kind_is_filled_without_being_listed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    class Tables: ...
+
+    class Raster:
+        def export_box(self) -> None: ...
+
+    class Collection:
+        def decode_files(self) -> None: ...
+
+    registry.kinds()  # load the built kinds before adding to them
+    for kind, cls in (("new_tables", Tables), ("new_raster", Raster), ("new_collection", Collection)):
+        monkeypatch.setitem(registry._KINDS, kind, cls)  # pyright: ignore[reportPrivateUsage]
+    filled = registry.table_kinds()
+    assert {"arcgis", "wfs", "file", "new_tables"} <= filled
+    assert not filled & {"arcgis_image", "cog_grid", "ckan", "new_raster", "new_collection"}
+    assert registry.kinds() - filled == {"arcgis_image", "cog_grid", "ckan", "new_raster", "new_collection"}
+
+    (tmp_path / "sources").mkdir()
+    (tmp_path / "sources" / "au.yaml").write_text("au_x_new: {kind: new_tables}\nau_x_raster: {kind: new_raster}\n")
+    assert _table_sources(tmp_path) == ["au_x_new"]

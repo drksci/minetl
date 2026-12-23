@@ -27,6 +27,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from minetl.connectors.registry import table_kinds
 from minetl.contracts.records import RunRow
 from minetl.core.errors import TransientError
 from minetl.core.http import HttpClient
@@ -41,8 +42,6 @@ from minetl.runner.run import run
 from minetl.store.files import Files
 
 CADENCE = {"daily": timedelta(days=1), "weekly": timedelta(days=7), "monthly": timedelta(days=30)}
-# Stage A fills whole tables. Collections of files (`ckan`) and large single files join with their own fill level.
-TABLE_KINDS = frozenset({"arcgis", "wfs", "file", "file_tables", "access"})
 HISTORY = "runs.jsonl"
 LOCK = "fill.lock"
 PARALLEL = 4  # publishers asked at once
@@ -130,7 +129,7 @@ def _pace(catalogue: Catalogue, source: str) -> tuple[Backoff, timedelta] | None
     any other, so that the attempt records why."""
     try:
         entry = catalogue.source(source).entry
-        if entry.kind not in TABLE_KINDS:
+        if entry.kind not in table_kinds():
             return None
         return Backoff.of(entry.options.get("backoff")), CADENCE.get(entry.cadence, CADENCE["weekly"])
     except Exception:
