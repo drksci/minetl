@@ -12,7 +12,6 @@
     verify-facets              read the facets dataset back anonymously and check every file its manifest lists
     probe <url>                one request to an address by hand; a host that keeps failing is left alone for a day
     probe --compare <source|url>...  is it blocked, or down, or our client? one request from ours and one from Chrome
-    reports [--limit N]        land a collection of report files as served and decode them
 
 Every command prints counts, never rows.
 """
@@ -23,12 +22,11 @@ import asyncio
 import os
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, cast
 
 import typer
 import yaml
 
-from minetl.connectors.registry import table_kinds
 from minetl.contracts import snapshot_prefix
 from minetl.core.errors import MinetlError
 from minetl.core.http import FetchConfig
@@ -39,7 +37,7 @@ from minetl.landing.raw import SOURCE_REPO, StoreRaw
 from minetl.landing.transport import Backoff
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner.catalogue import Catalogue
-from minetl.runner.fill import PARALLEL, fill, status
+from minetl.runner.fill import PARALLEL, fill, is_filled, status
 from minetl.runner.hub import HubPublisher
 from minetl.runner.probe import CONTROL, TIMEOUT_S, HostRestingError, chrome
 from minetl.runner.probe import compare as compare_urls
@@ -47,7 +45,6 @@ from minetl.runner.probe import probe as probe_url
 from minetl.runner.publish import BUFFER_BYTES, Buffer, Check, publish, verify
 from minetl.runner.publish_facets import FACETS_REPO, RefusedError, publish_facets, verify_facets
 from minetl.runner.rehearse import RehearsalFullError, rehearsal
-from minetl.runner.reports import extract_reports
 from minetl.runner.run import run as run_sources
 from minetl.services.hf import client
 from minetl.services.http import Client
@@ -125,51 +122,22 @@ def run(
         raise typer.Exit(1)
 
 
-@app.command()
-def reports(
-    source: str = "au_qld_gsq_report_files",
-    store: Store = DEFAULT_STORE,
-    catalog: Catalog = Path("catalog"),
-    work: Annotated[Path, typer.Option(help="scratch: downloads and the run history")] = Path("out/work"),
-    near: Annotated[list[Path] | None, typer.Option(help="Parquet of known underground workings")] = None,
-    within_km: Annotated[float | None, typer.Option(help="only reports this near to the `--near` sites")] = None,
-    limit: Annotated[int | None, typer.Option(help="at most this many files")] = None,
-    dry_run: Annotated[bool, typer.Option("--dry-run", help="count the work and fetch nothing")] = False,
-) -> None:
-    plan = Catalogue(catalog).source(source)
-    http = _client(catalog, Backoff.of(plan.entry.options.get("backoff")))
-    result = asyncio.run(
-        extract_reports(
-            FsFiles(store),
-            work,
-            catalog,
-            source,
-            http,
-            staging=_staging(),
-            near=near or (),
-            within_km=within_km,
-            limit=limit,
-            dry_run=dry_run,
-            log=typer.echo,
-        )
-    )
-    for line in result.lines():
-        typer.echo(line)
-    if not result.is_ok:
-        raise typer.Exit(1)
+def _kind(entry: Any) -> str:
+    return str(cast("dict[str, Any]", entry).get("kind")) if isinstance(entry, dict) else ""
 
 
 def _table_sources(catalog: Path) -> list[str]:
-    """Every catalogue entry whose kind fills as whole tables."""
+    """Every catalogue entry `fill` fetches."""
     out: list[str] = []
-    kinds = table_kinds()
+    catalogue = Catalogue(catalog)
     for path in sorted((catalog / "sources").glob("*.yaml")):
         try:
             data: Any = yaml.safe_load(path.read_text()) or {}
         except yaml.YAMLError:  # one country's file being wrong does not stop the others
             typer.echo(f"{path.name}: not valid YAML; its sources are left out", err=True)
             continue
-        out += [str(k) for k, v in data.items() if isinstance(v, dict) and v.get("kind") in kinds]
+        entries = cast("dict[str, Any]", data).items()
+        out += [k for k, v in entries if is_filled(catalogue, k, _kind(v))]
     return out
 
 

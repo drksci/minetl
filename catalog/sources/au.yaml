@@ -744,7 +744,9 @@ au_qld_gsq_report_files:
   stream: documents
   kind: ckan_files
   url: https://geoscience.data.qld.gov.au
-  options: {from: au_qld_gsq_reports}   # the files that source's tables list; no request to list them
+  options:
+    from: au_qld_gsq_reports   # the files that source's tables list; no request to list them
+    select: {near: site, has: depth_m, within_km: 5}   # nearest known underground workings (sites with a depth) first
   cadence: weekly
   licence: CC-BY
   licence_url: http://www.opendefinition.org/licenses/cc-by
@@ -755,7 +757,7 @@ au_qld_gsq_report_files:
   licence_statement_url: https://geoscience.data.qld.gov.au/api/3/action/package_show?id=cr015690
   licence_checked: 2026-12-22
   licence_conditions: [attribution]
-  note: "The OCR Word file and Report_Main JSON of each open report, as served. About 0.30 TB of Word files (mostly pictures) for the whole set; the pass runs by hand with `reports`."
+  note: "The OCR Word file and Report_Main JSON of each open report, as served. About 0.30 TB of Word files (mostly pictures) for the whole set; `fill` takes it a time slice at a time."
 
 au_qld_gsq_maps:
   title: GSQ map collections (mine maps, geological and soil maps)

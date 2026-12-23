@@ -44,6 +44,13 @@ class Source:
     row_count: int | None  # None: not measured, or no tables published
     byte_count: int
     state: str
+    is_delta: bool = False  # a collection: its tables are in parts, one a batch of files
+
+
+PARTS = (
+    "`{source}`: a file that changed is in more than one table part; for each `file_id`, take the rows of the "
+    "highest-numbered part that holds it."
+)
 
 
 VERSIONS = """\
@@ -124,4 +131,7 @@ def render(repo_id: str, sources: Sequence[Source], paths: Sequence[str]) -> str
             _cell(s.state),
         ]
         lines.append(f"| {' | '.join(cells)} |")
+    for s in sorted(sources, key=lambda s: s.source_id):
+        if s.is_delta and s.row_count is not None:
+            lines += ["", PARTS.format(source=s.source_id)]
     return "\n".join(lines) + "\n"

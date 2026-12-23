@@ -54,11 +54,22 @@ MAIN_SCHEMA = pa.schema(
 )
 
 
+class Select(BaseModel):
+    """Which files are wanted and in what order: those nearest the points of a facet first."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    near: str  # a facet in the store with `lon` and `lat`
+    has: str | None = None  # a column of it: only rows with a value above zero count; absent: every row
+    within_km: float | None = None  # absent: every file
+
+
 class CkanFilesOptions(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     from_source: str = Field(alias="from")  # the `ckan` source whose tables list the files
     max_bytes: int = 268_435_456  # a larger file is recorded as failed, not truncated
+    select: Select | None = None  # absent: every file, in id order
 
 
 @connector("ckan_files")
@@ -76,6 +87,9 @@ class CkanFilesConnector:
         self.source_id = spec.source_id
         self.from_source = options.from_source
         self.max_bytes = options.max_bytes
+        self.near = options.select.near if options.select else None
+        self.has = options.select.has if options.select else None
+        self.within_km = options.select.within_km if options.select else None
         self.cache: PageCache | None = None
 
     def listing(self, tables: Mapping[str, list[pa.Table]]) -> list[FetchUnit]:
@@ -138,7 +152,7 @@ class CkanFilesConnector:
         return None
 
     def pages(self) -> Iterator[Page]:
-        raise ChangedShapeError(f"{self.source_id}: a collection is fetched with `reports`, not as pages")
+        raise ChangedShapeError(f"{self.source_id}: a collection is fetched file by file, not as pages")
 
     def decode(self, pages: Iterable[Page]) -> Mapping[str, pa.Table]:
         raise ChangedShapeError(f"{self.source_id}: a collection is decoded from its files")

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -39,3 +39,5 @@ class RunRow:
     edition: str | None = None
     # `value`, `is_strong`, `request` (a hash of what was asked), `state` (an ETag) and `is_fetched`
     watermark: Mapping[str, Any] | None = None
+    # files of a collection asked for and not got: the next slices ask for them last
+    failed_units: Sequence[str] = ()

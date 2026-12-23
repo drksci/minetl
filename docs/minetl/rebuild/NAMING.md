@@ -122,7 +122,11 @@ timestamp, a run, a machine path, a version or a scope.
 ### Collections
 
 A source that is many files (connector kind `ckan_files`, listed from the tables of the source named in
-`options.from`) is fetched a batch at a time. Each batch is one snapshot with `is_delta` true: its `units` are added
+`options.from`) is fetched by `fill` like any other, a time slice at a time, once that source has a complete snapshot.
+`options.select`, `{near: <facet>, has: <column>, within_km: <km>}`, orders the files by their distance from the facet's
+rows (with `has`, only those with a value above zero in that column) and, with `within_km`, leaves the farther ones out.
+Distances are approximate, good within one publisher's region. Without `select` every file is taken, in id order. It is not part of a snapshot's identity. A file that failed is asked for after the others: the run
+row of a slice names them (`failed_units`). Each batch is one snapshot with `is_delta` true: its `units` are added
 to, or replace, those of the parent chain. Its unit ids are `<source>/<resource>/id:<publisher's file id>`, and a
 unit's `marker` is the listing's change marker (size and modified time): a file is fetched again only when it changes.
 
@@ -200,7 +204,7 @@ of section 1.
 
 | Thing | Names |
 |---|---|
-| commands, until the cutover | `python -m minetl.runner check`, `land`, `run`, `fill`, `status`, `publish`, `verify`, `reports`, `publish-facets`, `verify-facets`, `probe` (the `minetl` verbs are untouched) |
+| commands, until the cutover | `python -m minetl.runner check`, `land`, `run`, `fill`, `status`, `publish`, `verify`, `publish-facets`, `verify-facets`, `probe` (the `minetl` verbs are untouched) |
 | flags | `--store`, `--catalog`, `--work`; `land --units <n>`; `run --pin`; `fill --accept-drop <source>` |
 | flags reserved (S7) | `--where <sql>`, `--until <time>`, `--max-usd <n>`, `--part <i/n>` |
 | packages | `contracts`, `landing`, `producers`, `engine`, `store`, `runner`, `harness` |

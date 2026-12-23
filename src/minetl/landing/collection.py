@@ -34,6 +34,9 @@ class CollectionConnector(Protocol):
     inputs: Mapping[str, tuple[str, ...]]  # resource -> the columns the listing reads
     parse_version: str  # part of the decode's input hash: a change decodes the stored files again
     max_bytes: int
+    near: str | None  # the facet whose points order the files and, with `within_km`, bound them
+    has: str | None  # a column of that facet a row needs a value above zero in
+    within_km: float | None
 
     def listing(self, tables: Mapping[str, list[pa.Table]]) -> list[FetchUnit]: ...
 
@@ -47,6 +50,9 @@ class CollectionAdapter:
         self.source = source
         self.parse_version = connector.parse_version
         self.from_source = connector.from_source
+        self.near = connector.near
+        self.has = connector.has
+        self.within_km = connector.within_km
         self._connector = connector
         self._http = http
         self._files = files
