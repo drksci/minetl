@@ -1,5 +1,8 @@
 """The `ckan_files` connector kind: the files of the records a `ckan` source lists, as a collection.
 
+It is a rebuild package's connector, not one of `minetl.connectors`: it reads the rebuild's snapshots and producers,
+which the frozen pipeline's packages do not import. Importing this module registers it; `run` does so.
+
 Nothing is asked of the publisher to list them: the listing is that source's `document_files` table as already stored,
 and only the files of open records are taken. Two resources: `ocr_text`, the publisher's OCR Word file of a report, and
 `report_main`, its `Report_Main` JSON. A unit is one file, named by the publisher's file id; its change marker is the
