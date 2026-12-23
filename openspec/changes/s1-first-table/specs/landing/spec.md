@@ -21,6 +21,24 @@ Unit bodies SHALL be stored under the SHA-256 of their bytes as served, and land
 - **WHEN** two units return identical bytes
 - **THEN** one body is stored and both unit records point to it
 
+### Requirement: Unchanged sources are not fetched
+`land` SHALL keep the latest whole snapshot without fetching when the publisher's watermark is strong (an ETag or
+content hash, or the publisher's own edit stamp), equals the watermark of the last whole fetch, and that fetch asked
+for the same thing, as the run history records it. A weak watermark, such as a row count or an answer with no stamp,
+SHALL NOT skip a fetch, and neither SHALL a fetch 30 days old or more.
+
+#### Scenario: Unchanged edit date
+- **WHEN** a source is landed again and its strong watermark is unchanged
+- **THEN** no unit is requested and the snapshot is the same
+
+#### Scenario: Stuck watermark
+- **WHEN** the last whole fetch is 30 days old and the watermark is unchanged
+- **THEN** the source is fetched in full, and runs that skipped have not renewed that age
+
+#### Scenario: History lost
+- **WHEN** the run history holds no whole fetch of the source
+- **THEN** the source is fetched in full and the run does not fail
+
 ### Requirement: Stable unit keys
 A fetch unit SHALL have a key derived from what it covers, not from its position in a listing.
 

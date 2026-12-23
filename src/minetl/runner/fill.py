@@ -35,7 +35,7 @@ from minetl.core.objects import ObjectStore
 from minetl.landing.check import REASONS, classify
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import SuspiciousDropError, land
-from minetl.landing.ports import Raw, Snapshot
+from minetl.landing.ports import FetchMark, LastFetch, Raw, Snapshot
 from minetl.landing.transport import Backoff, Limits
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.run import run
@@ -50,6 +50,7 @@ HELD = "held: the fetch was far smaller than the last one; the last snapshot sta
 UNFILLED = ("failed", "held")  # an attempt that filled nothing: tried again, with backoff
 CAPPED = "fetch: stopped at the time cap; the pages received are kept for the next attempt"
 UNREAD = "the catalogue entry or the stored snapshot could not be read"
+BY_WATERMARK = "nothing fetched: the publisher's watermark has not changed"
 
 
 def history(work: Path) -> list[RunRow]:
@@ -85,6 +86,21 @@ def _only_run(work: Path) -> Generator[bool]:
             yield False
             return
         yield True
+
+
+def last_fetch(rows: Sequence[RunRow], source: str) -> LastFetch | None:
+    """What the source's last real whole fetch saw, from its run rows. A row that fetched nothing does not count, so
+    skipping never renews the age of the fetch; a lost or unreadable history only means one full fetch."""
+    for row in reversed(rows):
+        if row.source != source or row.kind != "run" or row.status not in ("ok", "unchanged"):
+            continue
+        try:
+            mark = FetchMark(**(row.watermark or {}))
+        except TypeError:
+            continue
+        if mark.is_fetched and row.snapshot_id:
+            return LastFetch(row.snapshot_id, row.started_at, mark)
+    return None
 
 
 def next_try(rows: Sequence[RunRow], backoff: Backoff, cadence: timedelta) -> datetime | None:
@@ -169,6 +185,7 @@ async def fill(
         catalogue = Catalogue(catalog_dir)
         paces = {s: pace for s in sources if (pace := _pace(catalogue, s)) is not None}
         recorded: list[RunRow] = []
+        rows = history(work)
         slots = asyncio.Semaphore(parallel)
         hosts: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
         decoding = asyncio.Lock()  # also the one user of the store's open pack and of the engine
@@ -181,6 +198,7 @@ async def fill(
             row_count = 0
             stage = "source"
             is_capped = False
+            marks: list[FetchMark] = []  # what the fetch saw, for the run row
             try:  # whatever goes wrong is this source's failure, recorded by class; the others go on
                 async with hosts[_host(catalogue, source)], slots:
                     started = now()
@@ -198,7 +216,14 @@ async def fill(
                     deadline = asyncio.timeout(cap.total_seconds())
                     try:
                         async with deadline:
-                            snapshot = await land(adapter, raw, accept_drop=source in accept_drop, now=now)
+                            snapshot = await land(
+                                adapter,
+                                raw,
+                                accept_drop=source in accept_drop,
+                                now=now,
+                                last=last_fetch(rows, source),
+                                on_mark=marks.append,
+                            )
                     except TimeoutError:
                         is_capped = deadline.expired()
                         if is_capped:
@@ -232,6 +257,8 @@ async def fill(
                 message = CAPPED
             elif kind:
                 message = UNREAD if stage == "source" else f"{stage}: {REASONS[kind]}"
+            elif marks and not marks[0].is_fetched:
+                message = BY_WATERMARK
             unchanged = snapshot is not None and previous is not None and snapshot.snapshot_id == previous.snapshot_id
             row = RunRow(
                 source=source,
@@ -250,6 +277,7 @@ async def fill(
                 byte_count=sum(u.byte_count for u in snapshot.units) if snapshot else 0,
                 peak_memory_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
                 snapshot_id=snapshot.snapshot_id if snapshot else None,
+                watermark=asdict(marks[0]) if marks else None,
             )
             _record(work, row)  # no await inside: rows of sources side by side never interleave
             recorded.append(row)
@@ -257,7 +285,7 @@ async def fill(
             log(f"{source}: {row.status}{detail} units={row.unit_count} bytes={row.byte_count}")
 
         async with asyncio.TaskGroup() as group:  # the locks are first come, first served: the order holds
-            for source in order(paces, history(work), now()):
+            for source in order(paces, rows, now()):
                 group.create_task(attempt(source))
         return recorded
 

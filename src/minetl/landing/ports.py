@@ -1,7 +1,8 @@
 """The ports of landing (PLAN.md section 7): `Adapter` reads one source, `Raw` keeps what was served.
 
 Every call that waits on a network or a disk is async; `parse` is pure CPU and sync. There is no state beside the
-data: a source's memory is its latest snapshot, and `land` can always be run again.
+data: a source's memory is its latest snapshot, and `land` can always be run again. A caller that keeps a run history
+may pass in what its last whole fetch saw (`LastFetch`); without it everything is fetched.
 """
 
 from __future__ import annotations
@@ -47,6 +48,26 @@ class Watermark:
     value: str | None = None
     is_strong: bool = False
     modified_at: str | None = None
+
+
+@dataclass(frozen=True)
+class FetchMark:
+    """What one `land` saw and asked, for the caller's run history."""
+
+    value: str | None  # the watermark observed
+    is_strong: bool
+    request: str  # `Adapter.request`
+    state: Mapping[str, Any]  # `Adapter.state`
+    is_fetched: bool  # false when the watermark decided and nothing was fetched
+
+
+@dataclass(frozen=True)
+class LastFetch:
+    """The last whole fetch of a source, as the caller's history has it: what `land` compares."""
+
+    snapshot_id: str  # the whole snapshot that holds what it fetched
+    fetched_at: str  # UTC, ISO 8601
+    mark: FetchMark
 
 
 @dataclass(frozen=True)
@@ -142,6 +163,20 @@ class Adapter(Protocol):
 
     source: str
     params: Mapping[str, Any]
+
+    @property
+    def request(self) -> str:
+        """A hash of everything that decides what is asked of the publisher; empty: always fetch."""
+        ...
+
+    @property
+    def state(self) -> Mapping[str, Any]:
+        """What to hand back to `recall` next time, such as an ETag."""
+        ...
+
+    def recall(self, state: Mapping[str, Any]) -> None:
+        """The state of an earlier fetch of the same request, given before `probe`."""
+        ...
 
     def download_into(self, folder: Path) -> None:
         """Where files are downloaded to from now on; the caller removes it."""
