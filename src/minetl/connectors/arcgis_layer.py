@@ -33,6 +33,7 @@ class LayerInfo(BaseModel):
     object_id_field: str
     fields: tuple[LayerField, ...]
     max_record_count: int | None = None
+    paginates: bool = True  # false only when the layer says it takes no `resultOffset` or `resultRecordCount`
     last_edit_ms: int | None = None
     etag: str | None = None
     digest: str = ""  # of the field list, the geometry type and the edit date: what a schema change would move
@@ -51,6 +52,7 @@ class LayerInfo(BaseModel):
         last_edit = editing.get("lastEditDate")
         max_records = data.get("maxRecordCount")
         geometry_type = cast("str | None", data.get("geometryType"))
+        can = cast("dict[str, Any]", data.get("advancedQueryCapabilities") or {})
         shape = "|".join(f"{f.name}:{f.type}" for f in fields) + f"|{geometry_type}|{last_edit}"
         return cls(
             digest=hashlib.sha256(shape.encode()).hexdigest()[:16],
@@ -59,6 +61,7 @@ class LayerInfo(BaseModel):
             fields=fields,
             max_record_count=max_records if isinstance(max_records, int) else None,
             last_edit_ms=last_edit if isinstance(last_edit, int) else None,
+            paginates=can.get("supportsPagination") is not False,
             etag=etag,
         )
 

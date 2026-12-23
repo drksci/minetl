@@ -134,3 +134,28 @@ def test_esri_paths_become_a_line_or_a_multi_line() -> None:
     assert polyline_wkb([]) is None and polyline_wkb(None) is None
     with pytest.raises(ChangedShapeError):
         polyline_wkb([[[0, 0]]])
+
+
+def test_date_only_and_the_other_iso_8601_types_are_kept_as_served() -> None:
+    raw = copy.deepcopy(recorded_layer())
+    kinds = {"day": "DateOnly", "hour": "TimeOnly", "at": "TimestampOffset"}
+    raw["fields"] += [{"name": n, "type": f"esriFieldType{k}"} for n, k in kinds.items()]
+    served = {"day": "2024-02-29", "hour": "13:05:00", "at": "2024-02-29T13:05:00+10:00"}
+    table = build_table(
+        LayerInfo.parse(json.dumps(raw).encode(), None), [page([{"attributes": {"objectid": 1, **served}}])]
+    )
+    assert {n: table[n][0].as_py() for n in kinds} == served
+
+
+def test_a_self_crossing_ring_that_is_clockwise_by_area_is_an_outer_ring() -> None:
+    import shapely
+
+    from minetl.connectors.arcgis_table import polygon_wkb
+
+    # a clockwise square with a tiny loop on its top edge, which makes the orientation test call it counter-clockwise
+    ring = [[0, 0], [0, 10], [5, 10], [5.01, 10.01], [4.99, 10.01], [5, 10], [10, 10], [10, 0], [0, 0]]
+    assert shapely.LinearRing(ring).is_ccw
+    kept: Any = wkb.loads(cast("bytes", polygon_wkb([ring])))
+    assert [list(p) for p in kept.exterior.coords] == ring, "the ring is kept as published, not repaired"
+    with pytest.raises(ChangedShapeError):
+        polygon_wkb([[[2, 2], [4, 2], [4, 4], [2, 4], [2, 2]]])  # truly counter-clockwise: still refused

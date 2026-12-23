@@ -44,11 +44,13 @@ _ARROW: dict[str, pa.DataType] = {
     "esriFieldTypeGUID": pa.string(),
     "esriFieldTypeGlobalID": pa.string(),
     "esriFieldTypeDate": pa.timestamp("ms", tz="UTC"),
+    "esriFieldTypeDateOnly": pa.string(),  # these three are served as ISO 8601 text and kept as it
+    "esriFieldTypeTimeOnly": pa.string(),
+    "esriFieldTypeTimestampOffset": pa.string(),  # a timestamp column would lose the offset
     "esriFieldTypeBlob": pa.binary(),  # served as base64 text; stored as the bytes
 }
 _INTS = frozenset({"esriFieldTypeOID", "esriFieldTypeInteger", "esriFieldTypeSmallInteger", "esriFieldTypeBigInteger"})
 _FLOATS = frozenset({"esriFieldTypeDouble", "esriFieldTypeSingle"})
-_STRINGS = frozenset({"esriFieldTypeString", "esriFieldTypeGUID", "esriFieldTypeGlobalID"})
 _BLOB = "esriFieldTypeBlob"
 _GEOMETRY = "esriFieldTypeGeometry"
 
@@ -76,7 +78,7 @@ def _checker(field: LayerField) -> Callable[[object], bool]:
         return lambda v: isinstance(v, int) and not isinstance(v, bool)
     if kind in _FLOATS:
         return lambda v: isinstance(v, int | float) and not isinstance(v, bool)
-    return lambda v: isinstance(v, str)  # _STRINGS and blobs; the others were refused by arrow_schema
+    return lambda v: isinstance(v, str)  # text types and blobs; the others were refused by arrow_schema
 
 
 def _number(value: object) -> float | None:
@@ -110,10 +112,20 @@ def polyline_wkb(paths: object) -> bytes | None:
     return bytes(shapely.to_wkb(shape, byte_order=1))
 
 
+def _area_is_clockwise(ring: Any) -> bool:
+    """Which way a ring winds by the sign of its whole area (shoelace, from its first point)."""
+    x0, y0 = ring.coords[0][:2]
+    pairs = zip(ring.coords, ring.coords[1:], strict=False)
+    return sum((a[0] - x0) * (b[1] - y0) - (b[0] - x0) * (a[1] - y0) for a, b in pairs) < 0
+
+
 def polygon_wkb(rings: object) -> bytes | None:
     """The WKB of an Esri polygon (`rings`): clockwise rings are shells, counter-clockwise rings are holes, each hole
     goes to the shell that contains it. None when the server gave no rings. The shapes are kept as published, so an
-    invalid polygon stays invalid."""
+    invalid polygon stays invalid.
+
+    A ring that crosses itself can be judged counter-clockwise from a tiny loop at its top. Only when no ring at all
+    is a shell, a ring whose area is mostly clockwise is taken as one."""
     if not isinstance(rings, list) or not rings:
         return None
     shells: list[Polygon] = []
@@ -127,6 +139,9 @@ def polygon_wkb(rings: object) -> bytes | None:
             holes.append(line)
         else:
             shells.append(Polygon(line))
+    if not shells:
+        shells = [Polygon(hole) for hole in holes if _area_is_clockwise(hole)]
+        holes = [hole for hole in holes if not _area_is_clockwise(hole)]
     if not shells:
         raise ChangedShapeError("a polygon has holes and no outer ring")
     parts = [(shell, []) for shell in shells]
