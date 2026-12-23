@@ -33,7 +33,7 @@ SHALL NOT skip a fetch, and neither SHALL a fetch 30 days old or more.
 - **THEN** the source is fetched in full and the run does not fail
 
 ### Requirement: Stable unit keys
-A page of a table source SHALL be keyed by its table, part and place in the listing, and a file of a collection by the publisher's file id. Listing an unchanged source twice SHALL give the same keys in the same order. Records added at the end SHALL change at most two existing pages; records added elsewhere MAY change every later page.
+A page of a table source SHALL be keyed by its table, part and place in the listing, and a file of a collection by the publisher's file id. Listing an unchanged source twice SHALL give the same keys in the same order. Records added at the end SHALL change at most two existing pages; records added elsewhere, or a page halved after a failure, MAY change every later page.
 
 #### Scenario: Records are added at the end
 - **WHEN** a source is landed again with records added at its end
@@ -62,7 +62,7 @@ A file download SHALL be hashed and stored in pieces and never held whole in mem
 - **THEN** the fetch fails as `resource` and no snapshot is written
 
 ### Requirement: Unchanged tables are not decoded again
-A run over a source whose snapshot, catalogue entry and decoder version are unchanged SHALL decode nothing and write no table. When a source fetched whole has a new snapshot, its tables SHALL hold the rows of that snapshot only, and the earlier snapshots and their bodies SHALL be kept.
+A run over a source whose snapshot, catalogue entry and decoder version are unchanged SHALL decode nothing and write no table. When a source fetched whole has a new snapshot, its tables SHALL, once decoded, hold the rows of that snapshot only, and the earlier snapshots and their bodies SHALL be kept. Units in quarantine MAY be tried again.
 
 #### Scenario: Second run
 - **WHEN** `run` is started twice over an unchanged source

@@ -1,7 +1,8 @@
 # Tasks
 
 Checked against the code on 2026-12-24. The tasks of layer 2 (3.1, 4.1, 5.3, and the `statement` and `site` parts of 3.2,
-3.3, 3.5 and 4.3) are now in `mapping-as-built`.
+3.3, 3.5 and 4.3) are now in `mapping-as-built`. Four tasks are open and are not left behind: 3.5 is `source-layer-defects` 3.5,
+5.1 and 5.2 are `source-coverage` 1.5 and 1.6, and 4.2 is not to be built.
 
 ## 1. Contracts
 
@@ -46,10 +47,9 @@ Checked against the code on 2026-12-24. The tasks of layer 2 (3.1, 4.1, 5.3, and
 ## 6. Documentation and close
 
 - [x] 6.1 Update `docs/minetl/PLATFORM.md` package table and `tests/minetl/test_minetl_architecture.py` ranks after the lead records the decision. Verify: architecture test passes.
-- [ ] 6.2 Update `docs/minetl/rebuild/README.md` status and this change's spec deltas for anything that differed. Verify: `openspec validate --all --strict` passes.
-  Unticked 2026-12-24 (audit): the deltas had not been updated.
-**Sprint 1** (`docs/minetl/rebuild/SPRINTS.md`, task 1.7): 6.3 is ticked from the full run recorded in #271, then this change is archived.
-
+- [x] 6.2 Update `docs/minetl/rebuild/README.md` status and this change's spec deltas for anything that differed. Verify: `openspec validate --all --strict` passes.
+  Unticked 2026-12-24 (audit): the deltas had not been updated. Done the same day, before this change was archived: the
+  deltas, the design and the README say what was built.
 - [x] 6.3 (once, at the end of the sprint: D173's testing rule) Run `uv run pytest -q` once and write the result in the pull request.
   Run on the iMac on `ff98dc17`, 2026-12-24: 1000 passed, 2 skipped, 1 expected failure, 261 s. Then `-m slow`: 4 passed,
   2 skipped, 1 expected failure (fetching memory, S2 task 2.2), 61 s.

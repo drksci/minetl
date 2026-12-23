@@ -8,7 +8,7 @@ that an implementation in any language must pass.
 ## ADDED Requirements
 
 ### Requirement: Single origin of names
-A path in the store or a published dataset SHALL be built by a function or constant of `minetl.contracts`. No module of `store`, `landing`, `producers`, `engine`, `harness` or `runner` SHALL contain a string literal that starts with `raw/`, `blobs/`, `tables/`, `facets/`, `snapshots/` or `staging/`.
+A path in a folder of the store or of a published dataset SHALL be built by a function or constant of `minetl.contracts`. No module of `store`, `landing`, `producers`, `engine`, `harness` or `runner` SHALL contain a string literal that starts with `raw/`, `blobs/`, `tables/`, `facets/`, `snapshots/` or `staging/`.
 
 #### Scenario: A literal path is planted
 - **WHEN** a module of these packages contains the literal `"facets/site"`

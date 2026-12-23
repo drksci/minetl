@@ -12,3 +12,7 @@ proposal for what the check of that day found.
 - [x] 1.5 (4.1; as built: a copy; see design) Implement `runner/compact.py`. Verify: output sorted by `(h3_fine, id)`; file metadata carries licence and source id.
 - [x] 1.6 (part of 4.3; a second run writes no file) Test byte stability of compaction across two runs. Verify: identical SHA-256, or record the finding and switch the criterion to row hashes.
 - [x] 1.7 (5.3) Write `test_side_by_side.py`. Verify: zero differing rows on shared columns.
+
+## 2. The owner's decision
+
+- [ ] 2.1 (added 2026-12-24, so that this change does not read as finished) The owner decides what the mapping layer is to be. Verify: the decision and its date are in the layer table of `docs/minetl/rebuild/OPERATING.md`. Until then this change is neither built on nor archived.
