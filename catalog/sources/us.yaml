@@ -766,7 +766,7 @@ us_usgs_usmin:
   licence_statement_url: https://www.usgs.gov/data/consolidated-prospect-and-mine-related-features-us-geological-survey-75-and-15-minute
   licence_checked: 2026-12-21
   licence_conditions: []
-  access: "ScienceBase item JSON: timeout, then HTTP 502; item page 403 to WebFetch; the v10 file URL answered a HEAD (149,254,907 bytes). Ladder step 1 partly fails: S3 pins the file by hash"
+  access: "ScienceBase item JSON: timeout, then HTTP 502; item page 403 to WebFetch; the v10 file URL answered a HEAD (149,254,907 bytes). Ladder step 1 partly fails: S3 pins the file by hash. 2026-12-23: the item JSON answered; the consolidated files are a geodatabase (193 MB) and shapefiles (401 MB, over the 256 MiB cap), and no connector reads either"
   mapping: catalog/mappings/us_usgs_usmin.yaml
 
 us_usgs_mrds:
@@ -801,4 +801,4 @@ us_usgs_mrds:
   licence_checked: 2026-12-21
   licence_conditions: []
   access: plain
-  notes: "One product worldwide: 38,033 of its rows are outside the US. The source's country is its publisher's; each row keeps its own country (global-sources.md, schema fit F13). dev_stat: Past Producer 128,823, Occurrence 67,526, Producer 42,879, Prospect 35,587, Unknown 26,809, Plant 3,008. Record grade `score` A to E."
+  notes: "One product worldwide: 38,033 of its rows are outside the US. The source's country is its publisher's; each row keeps its own country (global-sources.md, schema fit F13). dev_stat: Past Producer 128,823, Occurrence 67,526, Producer 42,879, Prospect 35,587, Unknown 26,809, Plant 3,008. Record grade `score` A to E. 2026-12-23: the file connector should read it as format csv inside the zip (member to confirm), but mrdata.usgs.gov timed out on six tries; not changed."

@@ -12,7 +12,9 @@ from __future__ import annotations
 import csv
 import io
 import json
+import sqlite3
 import xml.etree.ElementTree as ET
+from pathlib import Path
 from typing import Any, cast
 
 import pyarrow as pa
@@ -20,6 +22,7 @@ import shapely
 from pydantic import BaseModel, ConfigDict
 from pyproj import Transformer
 
+from minetl.connectors.access import slugs
 from minetl.core.errors import ChangedShapeError
 
 
@@ -149,3 +152,77 @@ def sparql_json_table(body: bytes) -> pa.Table:
         for v in variables:
             columns[v].append(str(b[v]["value"]) if v in b else None)
     return _table(columns, set())
+
+
+_ENVELOPE = (0, 32, 48, 48, 64)  # bytes of a GeoPackage geometry header's envelope, by its indicator
+_SQLITE = {
+    "BOOLEAN": pa.bool_(),
+    "TINYINT": pa.int64(),
+    "SMALLINT": pa.int64(),
+    "MEDIUMINT": pa.int64(),
+    "INT": pa.int64(),
+    "INTEGER": pa.int64(),
+    "FLOAT": pa.float64(),
+    "DOUBLE": pa.float64(),
+    "REAL": pa.float64(),
+    "BLOB": pa.binary(),
+}
+
+
+def _quoted(name: str) -> str:
+    return '"' + name.replace('"', '""') + '"'
+
+
+def _wkb_of(blob: object) -> bytes | None:
+    """The WKB inside a GeoPackage geometry, as written: the header before it is dropped, nothing is re-encoded."""
+    if blob is None:
+        return None
+    if not isinstance(blob, bytes) or blob[:2] != b"GP" or len(blob) < 8 or (blob[3] >> 1) & 7 >= len(_ENVELOPE):
+        raise ChangedShapeError("a geometry is not a GeoPackage geometry")
+    return None if blob[3] & 0x10 else blob[8 + _ENVELOPE[(blob[3] >> 1) & 7] :]  # 0x10: the empty geometry
+
+
+def gpkg_tables(path: Path, crs: str | None) -> dict[str, pa.Table]:
+    """Every feature and attribute table of a GeoPackage, typed by the column's declared type, the geometry as
+    `geometry_wkb`. A `crs` the entry names must be the one the geometries are stored in: nothing is reprojected."""
+    database = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro&immutable=1", uri=True)
+    try:
+        contents = database.execute(
+            "SELECT table_name FROM gpkg_contents WHERE data_type IN ('features', 'attributes') ORDER BY table_name"
+        ).fetchall()
+        if not contents:
+            raise ChangedShapeError("the GeoPackage holds no table")
+        names = slugs([str(row[0]) for row in contents])
+        return {slug: _gpkg_table(database, table, crs) for table, slug in names.items()}
+    except sqlite3.Error as exc:
+        raise ChangedShapeError(f"not a readable GeoPackage: {exc}") from None
+    finally:
+        database.close()
+
+
+def _gpkg_table(database: sqlite3.Connection, table: str, crs: str | None) -> pa.Table:
+    found = database.execute(
+        "SELECT g.column_name, s.organization, s.organization_coordsys_id FROM gpkg_geometry_columns g "
+        "JOIN gpkg_spatial_ref_sys s ON s.srs_id = g.srs_id WHERE g.table_name = ?",
+        (table,),
+    ).fetchone()
+    geometry = str(found[0]) if found else None
+    if found and crs and f"{found[1]}:{found[2]}".upper() != crs.upper():
+        raise ChangedShapeError(f"{table} is stored in {found[1]}:{found[2]}, not the entry's {crs}")
+    declared = [(str(r[1]), str(r[2])) for r in database.execute(f"PRAGMA table_info({_quoted(table)})")]
+    rows = database.execute(f"SELECT {', '.join(_quoted(n) for n, _ in declared)} FROM {_quoted(table)}").fetchall()
+    arrays: list[pa.Array] = []
+    fields: list[pa.Field[Any]] = []
+    for i, (name, kind) in enumerate(declared):
+        values: list[Any] = [row[i] for row in rows]
+        dtype = _SQLITE.get(kind.split("(")[0].strip().upper(), pa.string())  # TEXT, DATE and DATETIME are text
+        if name == geometry:
+            name, dtype, values = "geometry_wkb", pa.binary(), [_wkb_of(v) for v in values]
+        elif pa.types.is_boolean(dtype):
+            values = [None if v is None else bool(v) for v in values]
+        try:
+            arrays.append(pa.array(values, type=dtype))
+        except (pa.ArrowInvalid, pa.ArrowTypeError, OverflowError) as exc:
+            raise ChangedShapeError(f"column {name!r} does not fit {dtype}: {exc}") from None
+        fields.append(pa.field(name, dtype))
+    return pa.Table.from_arrays(arrays, schema=pa.schema(fields))
