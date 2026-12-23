@@ -53,7 +53,10 @@ kind. Each has a test on a recorded body through the adapter contract suite. No 
 a source.
 
 - [x] 7.1 `wfs`: a last page that is an empty collection with no `features` list ends the paging. Verify: a recorded two-page body ends cleanly; `check` reads to the end of a short source, not one record. (test_an_empty_last_page_with_no_features_list_ends_the_paging, test_check_reads_a_short_source_to_its_end)
+  Live, 2026-12-24: `check de_bb_mining_rights` is ok; its second page is such a collection.
 - [x] 7.2 `wfs`: the output format is the one the server's capabilities list for JSON, or the entry's `output_format` option. Verify: a recorded capabilities body that lists only `application/json; subtype=geojson` is read. (test_the_json_format_the_capabilities_list_is_asked_for_and_read)
+  Live, 2026-12-24: `check fr_brgm_mines` was served GeoJSON in the listed format; it still fails, because its features
+  carry no id and the reader requires one. That is not a task here.
 - [x] 7.3 `arcgis`: a field of a type the reader cannot hold (raster) is left out and named in the snapshot; the other columns are kept as served. Verify: a recorded layer with such a field gives its table. (test_arcgis_leaves_out_a_field_it_cannot_hold_and_the_snapshot_names_it)
 - [x] 7.4 Every table kind: a publisher's column whose name is one we add is kept under the publisher's name, and ours moves. Verify: a recorded body with `feature_id` and `geometry_wkb` columns loses neither. (test_table_columns.py: test_*_keeps_*)
 - [x] 7.5 `file` (CSV): the field size limit is the body's size. Verify: a recorded row with a 200,000 character field is read. (test_a_csv_field_longer_than_the_readers_default_is_read)
