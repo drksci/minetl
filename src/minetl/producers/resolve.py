@@ -1,8 +1,8 @@
-"""`resolve_mentions`: reports tied to sites by what their publisher states about them (step S5, first slice).
+"""Ties reports to mine sites by what their publisher states about them.
 
-A join over rows already decoded: the report table (`title`, `permits`, the stated extent), the publisher's own
-report-to-mine links, and `site`, `site_member` and `statement`. It reads no document and changes no source row:
-`site_document` is a table of its own that points back to both (D176).
+The `resolve_mentions` producer: a join over rows already decoded: the report table (`title`, `permits`, the stated
+extent), the publisher's own report-to-mine links, and `site`, `site_member` and `statement`. It reads no document
+and changes no source row: `site_document` is a table of its own that points back to both (D176).
 
 `stated` is the publisher's own link and outranks the rest: a record that names a mine site as a report's (the
 statements of `reference_systems`), or the mine names of a report's `report_main` row, each matched as a whole name to

@@ -28,9 +28,13 @@ from minetl.contracts import (
     source_card_path,
 )
 from minetl.contracts.columns import NOT_STATED_LICENCE
+from minetl.contracts.metadata import META_CONTENT
 from minetl.contracts.records import RunRow
+from minetl.core.arrow import parquet_bytes
+from minetl.engine.stamp import stamp
 from minetl.producers.site import SITE
 from minetl.producers.statement import STATEMENT
+from minetl.producers.text import DOCUMENT_SCHEMA, READ_TEXT
 from minetl.runner import derived
 from minetl.runner.catalog_tables import CatalogueError, definitions
 from minetl.runner.derived import history
@@ -180,6 +184,7 @@ LAYOUT = {  # NAMING.md section 2
         rf"cards/facets/{NAME}\.md",
         rf"schemas/{NAME}\.json",
         r"manifest\.json",
+        r"docs\.json",
         r"README\.md",
     ),
 }
@@ -427,6 +432,47 @@ def test_each_dataset_and_source_card_gives_its_citation(tmp_path: Path) -> None
         card = repo.read(path).decode()
         assert f"`urn:minetl:{what}@<commit>`" in card
         assert f"https://huggingface.co/datasets/{repo.repo_id}/commits/main" in card
+
+
+def test_publishing_ten_times_the_parts_holds_one_part_of_text(tmp_path: Path) -> None:
+    rows = [
+        {"document_id": f"d{n}", "title": None if n % 4 == 0 else "Report", "text": f"{n} " + "ore " * 5000}
+        for n in range(200)
+    ]
+    table, content = stamp(
+        pa.Table.from_pylist(rows, schema=DOCUMENT_SCHEMA),
+        READ_TEXT.outputs[0],
+        producer=READ_TEXT.id,
+        producer_version=READ_TEXT.version,
+        input_hash="0" * 64,
+        source=SOURCE,
+        licence="CC-BY-4.0",
+    )
+    data = parquet_bytes(table, {META_CONTENT: content})
+
+    def publish(parts: int) -> int:
+        """The most Arrow memory publishing held, with `document` in so many parts."""
+        tmp = tmp_path / str(parts)
+        _run(tmp)
+        for n in range(parts):
+            path = tmp / "store" / facet_path("document", SOURCE, n)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        repo, usual = _repo(tmp), pa.default_memory_pool()
+        pool = pa.proxy_memory_pool(usual)
+        pa.set_memory_pool(pool)
+        try:
+            publish_facets(tmp / "store", CATALOG, repo)
+        finally:
+            pa.set_memory_pool(usual)
+        stats = pq.read_table(_fetched(repo, tmp / "out") / facet_path("catalog_stat", "all", 0)).to_pylist()
+        filled = {s["property"]: s["filled_count"] for s in stats if s["subject"] == "document"}
+        assert (filled["text"], filled["title"], filled["report_number"]) == (200 * parts, 150 * parts, 0)
+        return int(cast("int", pool.max_memory()))
+
+    one, ten = publish(1), publish(10)
+    assert one > 200 * 20_000, "the text was counted"
+    assert ten < 1.2 * one, f"{one:,} bytes for one part, {ten:,} for ten"
 
 
 def test_derived_facets_say_how_they_are_partitioned_and_what_they_draw_on(

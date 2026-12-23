@@ -2,6 +2,10 @@
 `document`. What each reads is named in `catalog/minetl/rebuild/document.yaml`; a catalogue without that file has no
 documents.
 
+A part of `document` is keyed by what it reads: its own files and the listing's rows of the reports in it. Those rows
+are found by reading the listing's columns at every run; a listing that changes other reports' rows leaves the part as
+it is.
+
 A file fetched again is in a later part of the collection. A part is built without the files a later part holds, so an
 id is one row of its facet; their ids are in the part's input hash, so only a part that held one is built again.
 
@@ -11,6 +15,7 @@ many parts there are.
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 from collections.abc import Mapping, Sequence
 from datetime import datetime
@@ -26,7 +31,16 @@ from minetl.contracts import input_hash, part_number
 from minetl.contracts.metadata import META_FETCHED
 from minetl.engine.app import Step
 from minetl.producers.chunk import CHUNK_TEXT, bert_tokenizer, chunk_text
-from minetl.producers.text import FILE_COLUMNS, READ_TEXT, RECORD_COLUMNS, Reports, Usability, read_text, reports
+from minetl.producers.text import (
+    FILE_COLUMNS,
+    READ_TEXT,
+    RECORD_COLUMNS,
+    Reports,
+    Usability,
+    of_files,
+    read_text,
+    reports,
+)
 from minetl.runner.derived.reader import Reader
 
 SETTINGS = ("minetl", "rebuild", "document.yaml")
@@ -91,9 +105,6 @@ async def _collection_steps(
     plan = reader.catalogue.source(collection)
     listing = str(plan.entry.options["from"])
     publisher = str(reader.catalogue.raw_entry(listing)["publisher"])
-    records = await reader.tables(listing, "documents")
-    files = await reader.tables(listing, "document_files")
-    listed = {p: await reader.content(p) for p in (*records, *files)}
     rules = Usability(**settings.usability.model_dump())
     params = {
         "usability": settings.usability.model_dump(),
@@ -101,19 +112,7 @@ async def _collection_steps(
         "publisher": publisher,
         "from": listing,
     }
-    cache: list[Reports] = []  # the listing is read once, and only when a part must be read
-
-    async def read_listing() -> Reports:
-        if not cache:
-            if not records or not files:
-                raise ValueError(f"{collection} has files and {listing} has no tables to say what they are")
-            cache.append(
-                reports(
-                    [await reader.table(p, RECORD_COLUMNS) for p in records],
-                    [await reader.table(p, FILE_COLUMNS) for p in files],
-                )
-            )
-        return cache[0]
+    listed = await _listing(reader, listing)
 
     holds: dict[int, set[str]] = {}  # part -> the ids of its files
     for part, path in words.items():
@@ -125,15 +124,18 @@ async def _collection_steps(
     async def step(part: int) -> Step:
         later = set[str]().union(*(ids for n, ids in holds.items() if n > part))
         superseded = sorted(holds[part] & later)
-        read = dict(listed)
+        known = None if listed is None else of_files(listed, holds[part] - later)
+        read: dict[str, str] = {}
         for found in (words, mains):
             if part in found:
                 read[found[part]] = await reader.content(found[part])
 
         async def load() -> tuple[pa.Table, list[str], Reports]:
+            if known is None:
+                raise ValueError(f"{collection} has files and {listing} has no tables to say what they are")
             text = await reader.table(words[part], WORD_COLUMNS)
             ids = (await reader.table(mains[part], ["file_id"]))["file_id"].to_pylist() if part in mains else []
-            return text, cast("list[str]", ids), await read_listing()
+            return text, cast("list[str]", ids), known
 
         def compute(loaded: tuple[pa.Table, list[str], Reports]) -> Mapping[str, pa.Table]:
             text, ids, known = loaded
@@ -153,7 +155,9 @@ async def _collection_steps(
         return Step(
             producer=READ_TEXT,
             partition=collection,
-            input_hash=input_hash(read, {**params, "superseded": superseded}),
+            input_hash=input_hash(
+                read, {**params, "superseded": superseded, "listing": known and dataclasses.asdict(known)}
+            ),
             load=load,
             compute=compute,
             source=collection,
@@ -162,6 +166,17 @@ async def _collection_steps(
         )
 
     return [await step(part) for part in sorted(words)]
+
+
+async def _listing(reader: Reader, source: str) -> Reports | None:
+    """What the report source lists, read by column; None when it has no tables."""
+    records = await reader.tables(source, "documents")
+    files = await reader.tables(source, "document_files")
+    if not records or not files:
+        return None
+    return reports(
+        [await reader.table(p, RECORD_COLUMNS) for p in records], [await reader.table(p, FILE_COLUMNS) for p in files]
+    )
 
 
 async def chunk_steps(reader: Reader) -> Sequence[Step]:

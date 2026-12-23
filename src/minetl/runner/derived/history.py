@@ -1,9 +1,9 @@
-"""The `run` facet: the run history (`runner/runlog.py`) as published rows, one an attempt on a source.
+"""Publishes the history of the attempts made on each source, one row an attempt.
 
-The history grows on every run, and on its own it must not make a commit. So the step's input hash is the published
-content of every other facet, not the history: the rows are made again when something else in the commit changed, and
-otherwise the published ones stay. The newest row therefore says how old they are. This producer is the last of
-`REGISTRY`, so that what it hashes is this run's.
+The `run` facet, from the run history (`runner/runlog.py`). The history grows on every run, and on its own it must
+not make a commit. So the step's input hash is the published content of every other facet, not the history: the rows
+are made again when something else in the commit changed, and otherwise the published ones stay. The newest row
+therefore says how old they are. This producer is the last of `REGISTRY`, so that what it hashes is this run's.
 
 Nothing private leaves: a row's message is our fixed words for its error class, never the one the history holds, and the
 watermark and the failed files, which hold what a publisher sent, are left out.
