@@ -12,7 +12,8 @@ __pycache__/
 /.minetl/
 
 # Local tool state
-.claude/
+.claude/*
+!.claude/skills/
 
 # Default store and work folders of `python -m minetl.runner`
 /out/
