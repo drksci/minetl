@@ -88,6 +88,12 @@ def request_key(url: str, params: Mapping[str, str | int] | None, byte_range: tu
     )
 
 
+def note_step(steps: set[str], reply: HttpResponse) -> None:
+    """Add the step of the access ladder (D83) that gave `reply`, when it was not the plain request."""
+    if (step := reply.headers.get("x-minetl-rung", "plain")) != "plain":
+        steps.add(step)
+
+
 class Recording:
     """An `HttpClient` that passes every call on and remembers the body of each successful GET, by request key."""
 
@@ -98,6 +104,7 @@ class Recording:
         self.bodies: dict[str, bytes] = {}
         self.byte_count = 0
         self.request_count = 0
+        self.steps: set[str] = set()  # of the access ladder, other than the plain request, that answered
         self.is_closed = False  # set when nobody waits for the answers any more: a listing left behind stops here
 
     def get(
@@ -128,6 +135,7 @@ class Recording:
                 raise ScratchFullError(f"a body is over the {cap} bytes of scratch") from None
             raise
         self.request_count += 1
+        note_step(self.steps, reply)
         self.byte_count += to.stat().st_size if to is not None and reply.status == 200 else len(reply.body)
         if to is None and reply.status in (200, 206):  # a body written to a file is kept as that file
             self.bodies[request_key(url, params, byte_range)] = reply.body
