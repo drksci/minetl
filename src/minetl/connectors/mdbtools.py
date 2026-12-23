@@ -17,6 +17,7 @@ import tempfile
 from collections.abc import Iterator
 from dataclasses import dataclass
 
+from minetl.connectors.ports import allow_field_size
 from minetl.core.errors import ChangedShapeError, MinetlError, TransientError
 
 # What `mdb-export -0` prints for a NULL, so that "" and NULL stay different.
@@ -111,6 +112,7 @@ def rows(
 ) -> Iterator[tuple[list[str], list[str | None]]]:
     """Stream `mdb-export`: yields (columns, values) per row; NULL is None and "" stays "". The tool's exit status is
     checked at the end, so a failure part-way raises instead of yielding a short table."""
+    allow_field_size(2 * path.stat().st_size)  # no field is longer than the database; `-b hex` writes two per byte
     args = ["mdb-export", "-D", DATE_FORMAT, "-T", DATE_FORMAT, "-0", NULL_SENTINEL, "-b", "hex", str(path), table]
     with tempfile.TemporaryFile() as err:
         try:
@@ -145,6 +147,7 @@ def _read(stream: io.TextIOBase, declared: list[str] | None) -> Iterator[tuple[l
 
 def parse_csv(text: str, declared: list[str] | None = None) -> tuple[list[str], list[list[str | None]]]:
     """The whole of `mdb-export` output, for tests on recorded text."""
+    allow_field_size(len(text))
     cols: list[str] = []
     out: list[list[str | None]] = []
     for cols, values in _read(io.StringIO(text, newline=""), declared):  # noqa: B007

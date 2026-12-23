@@ -81,6 +81,10 @@ class ConnectorAdapter:
         self._own: tempfile.TemporaryDirectory[str] | None = None  # for a caller that names no folder
 
     @property
+    def left_out(self) -> Mapping[str, tuple[str, ...]]:
+        return dict(getattr(self._live, "left_out", {}))
+
+    @property
     def request(self) -> str:
         return self._request() if self._request else ""
 

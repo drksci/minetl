@@ -21,6 +21,7 @@ import pyarrow as pa
 import shapely
 from pydantic import BaseModel, ConfigDict
 
+from minetl.connectors.ports import own_name
 from minetl.core.errors import ChangedShapeError
 
 
@@ -77,17 +78,18 @@ def _read(
 
 
 def _row(osm_id: str, obj: Any, spec: OsmTable, shape: Any) -> dict[str, Any]:
-    row: dict[str, Any] = {"osm_id": osm_id} | {tag: obj.tags.get(tag) for tag in spec.keep}
+    row: dict[str, Any] = {own_name("osm_id", spec.keep): osm_id} | {tag: obj.tags.get(tag) for tag in spec.keep}
     if spec.geometry == "point":
-        row |= {"lon": round(shape.x, 7), "lat": round(shape.y, 7)}
-    row["geometry_wkb"] = shapely.to_wkb(shape)
+        row |= {own_name("lon", spec.keep): round(shape.x, 7), own_name("lat", spec.keep): round(shape.y, 7)}
+    row[own_name("geometry_wkb", spec.keep)] = shapely.to_wkb(shape)
     return row
 
 
 def _table(rows: list[dict[str, Any]], spec: OsmTable) -> pa.Table:
-    fields: list[pa.Field[Any]] = [pa.field(c, pa.string()) for c in ("osm_id", *spec.keep)]
+    osm_id = own_name("osm_id", spec.keep)
+    fields: list[pa.Field[Any]] = [pa.field(c, pa.string()) for c in (osm_id, *spec.keep)]
     if spec.geometry == "point":
-        fields += [pa.field("lon", pa.float64()), pa.field("lat", pa.float64())]
-    fields.append(pa.field("geometry_wkb", pa.binary()))
-    ordered = sorted(rows, key=lambda r: (r["osm_id"][0], int(r["osm_id"][1:])))
+        fields += [pa.field(own_name(c, spec.keep), pa.float64()) for c in ("lon", "lat")]
+    fields.append(pa.field(own_name("geometry_wkb", spec.keep), pa.binary()))
+    ordered = sorted(rows, key=lambda r: (r[osm_id][0], int(r[osm_id][1:])))
     return pa.Table.from_pylist(ordered, schema=pa.schema(fields))

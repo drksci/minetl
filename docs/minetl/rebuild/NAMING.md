@@ -156,6 +156,15 @@ was read, not what it says), and nothing the engine adds; a file's `minetl.conte
 is the SHA-256 of its `row_hash` values in order (a table resource's also covers its column names and types), and is what
 a later producer names as its input.
 
+### Columns of a table resource
+
+A table under `tables/` has the publisher's own columns, under the publisher's names. A reader adds a few of its own:
+`feature_id`, `geometry_wkb`, `geometry_error`, `decode_error`, KML's `folder`, a geodatabase's object id, and an
+OpenStreetMap table's `osm_id`, `lon` and `lat`. When the publisher has a column of one of those names, theirs keeps the
+name and its values, and ours is written `minetl_<name>`, prefixed again while that is taken too
+(`connectors.ports.own_name`). In KML, `name` and `description` are a placemark's own elements, so an `ExtendedData`
+value of either name is `extended_<name>`.
+
 ## 5. Types
 
 | Value type | Notes |

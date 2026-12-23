@@ -26,6 +26,7 @@ from typing import NamedTuple
 
 import pyarrow as pa
 
+from minetl.connectors.ports import own_name
 from minetl.core.errors import ChangedShapeError, TransientError
 
 GML_MEDIA = "application/gml+xml"
@@ -163,9 +164,7 @@ def gml_table(bodies: Iterable[bytes], crs: str | None) -> pa.Table:
     if len(set(served)) != len(served):
         raise ChangedShapeError("a WFS feature id is served twice")
     names = list(dict.fromkeys(n for f in features for n in f.values))
-    if {"feature_id", "geometry_wkb", "geometry_error"} & set(names):
-        raise ChangedShapeError("a property is named feature_id, geometry_wkb or geometry_error")
-    columns: dict[str, pa.Array] = {"feature_id": pa.array(ids, type=pa.string())}
+    columns: dict[str, pa.Array] = {own_name("feature_id", names): pa.array(ids, type=pa.string())}
     for name in names:
         values = [f.values.get(name) for f in features]
         if any(v is not None and len(v) > 1 for v in values):
@@ -177,10 +176,10 @@ def gml_table(bodies: Iterable[bytes], crs: str | None) -> pa.Table:
             f.error or ("GDAL could not read the geometry" if f.has_geometry and g is None else None)
             for f, g in zip(features, wkb, strict=True)
         ]
-        columns["geometry_wkb"] = pa.array(
+        columns[own_name("geometry_wkb", names)] = pa.array(
             [None if e else g for e, g in zip(errors, wkb, strict=True)], type=pa.binary()
         )
         if any(errors):
-            columns["geometry_error"] = pa.array(errors, type=pa.string())
+            columns[own_name("geometry_error", names)] = pa.array(errors, type=pa.string())
     result = pa.Table.from_pydict(columns)
     return result.take(pa.array(sorted(range(len(ids)), key=lambda i: ids[i] or ""), type=pa.int64()))

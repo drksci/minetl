@@ -43,7 +43,7 @@ from pydantic import BaseModel, ConfigDict
 
 from minetl.connectors.arcgis_layer import JSON, ArcgisQueryError, LayerInfo, arcgis_json
 from minetl.connectors.arcgis_staged import StagedLayer, StagedOptions
-from minetl.connectors.arcgis_table import build_table
+from minetl.connectors.arcgis_table import build_table, left_out
 from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page, PageCache, Probe
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, TransientError
@@ -111,6 +111,11 @@ class LiveLayer:
         return self._layer.etag if self._layer else self._known_etag
 
     # -- metadata ---------------------------------------------------------------------------------------------------
+
+    @property
+    def left_out(self) -> tuple[str, ...]:
+        """The fields the table will not have, from the metadata already read; it is never fetched for this."""
+        return left_out(self._layer) if self._layer else ()
 
     def layer(self) -> LayerInfo:
         """The layer's metadata, fetched once."""
@@ -420,6 +425,11 @@ class ArcgisConnector:
             "etags": {n: layer.etag for n, layer in self._layers.items()},
             "digests": {n: layer.digest for n, layer in self._layers.items()},
         }
+
+    @property
+    def left_out(self) -> Mapping[str, tuple[str, ...]]:
+        """Table -> the fields it will not have, for the snapshot; layers with none are not named."""
+        return {name: layer.left_out for name, layer in self._layers.items() if layer.left_out}
 
     def row_key(self, table: str) -> str | None:
         return self._layers[table].layer().object_id_field
