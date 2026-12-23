@@ -16,7 +16,7 @@ from minetl.core.errors import MinetlError
 from minetl.store.publisher import FilePublisher
 
 MARKER = ".minetl-rehearsal"
-CAP_BYTES = 2 * 10**9  # of the files in the folder, cloned or copied
+CAP_BYTES = 2 * 10**9  # of bytes really copied; a clone takes no disk and does not count
 FREE_BYTES = 10**9  # left on the disk if every byte had to be copied
 
 
@@ -24,20 +24,22 @@ class RehearsalFullError(MinetlError):
     """The rehearsal folder would pass its cap, or the disk is too full for it."""
 
 
-@dataclass(frozen=True)
+@dataclass
 class Rehearsal:
     folder: Path
+    copied_bytes: int = 0
 
     def publisher(self, repo_id: str) -> FilePublisher:
-        return FilePublisher(self.folder / repo_id.rsplit("/", 1)[-1], repo_id, before_write=self._make_room)
+        return FilePublisher(self.folder / repo_id.rsplit("/", 1)[-1], repo_id, before_copy=self._make_room)
 
     def _make_room(self, byte_count: int) -> None:
-        held = sum(p.stat().st_size for p in self.folder.rglob("*") if p.is_file())
-        if held + byte_count > CAP_BYTES:
-            raise RehearsalFullError(f"the rehearsal would hold {held + byte_count} bytes; the cap is {CAP_BYTES}")
+        total = self.copied_bytes + byte_count
+        if total > CAP_BYTES:
+            raise RehearsalFullError(f"the rehearsal would copy {total} bytes; the cap is {CAP_BYTES}")
         free = shutil.disk_usage(self.folder).free
         if free - byte_count < FREE_BYTES:
             raise RehearsalFullError(f"{free} bytes free on the disk; a rehearsal of {byte_count} more needs more")
+        self.copied_bytes = total
 
 
 def _remove_leftovers(root: Path) -> None:

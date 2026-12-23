@@ -67,7 +67,8 @@ class HubPublisher:
 
     def commit(self, parent: str | None, add: Mapping[str, Path], delete: Sequence[str], message: str) -> str:
         """Any refusal by the Hub is `Stale`, as what it raises for a moved parent is not yet confirmed (S2 task
-        1.3). A failure worth retrying as it is stays `TransientError`."""
+        1.3), except a refused credential (401, 403), raised as it is. A failure worth retrying as it is stays
+        `TransientError`."""
         self._check_may_write()
         if parent is None:
             raise Stale(f"{self.repo_id} has no head to commit on")
@@ -78,7 +79,7 @@ class HubPublisher:
         except StoreConflictError as exc:
             raise Stale(str(exc)) from exc
         except Exception as exc:
-            if getattr(getattr(exc, "response", None), "status_code", None) is None:
+            if getattr(getattr(exc, "response", None), "status_code", None) in (None, 401, 403):
                 raise
             raise Stale(f"{self.repo_id}: the Hub refused the commit: {exc}") from exc
         return self._at

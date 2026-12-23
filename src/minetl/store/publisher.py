@@ -26,30 +26,39 @@ from minetl.store.ports import Stale
 _FICLONE = 0x40049409  # linux/fs.h
 
 
-def clone(source: Path, target: Path) -> None:
-    """`target`, which must not exist, gets the bytes of `source` without sharing later writes with it."""
+def _reflink(source: Path, target: Path) -> bool:
+    """Clone a file if the file system can; False, with no `target`, if it cannot."""
     if sys.platform == "darwin":
         libc = ctypes.CDLL(None, use_errno=True)
-        if libc.clonefile(os.fsencode(source), os.fsencode(target), 0) == 0:
-            return
-    elif sys.platform == "linux":
+        return libc.clonefile(os.fsencode(source), os.fsencode(target), 0) == 0
+    if sys.platform == "linux":
         try:
-            with source.open("rb") as src, target.open("wb") as dst:
+            with source.open("rb") as src, target.open("xb") as dst:
                 fcntl.ioctl(dst.fileno(), _FICLONE, src.fileno())
-            return
+            return True
         except OSError:
-            pass  # not a file system that clones
+            target.unlink(missing_ok=True)
+    return False
+
+
+def clone(source: Path, target: Path, before_copy: Callable[[int], None] = lambda _: None) -> bool:
+    """`target`, which must not exist, gets the bytes of `source` without sharing later writes with it: True when
+    cloned, which takes no disk. Otherwise `before_copy` is told the size, may refuse by raising, and it is copied."""
+    if _reflink(source, target):
+        return True
+    before_copy(source.stat().st_size)
     shutil.copyfile(source, target)
+    return False
 
 
 class FilePublisher:
     def __init__(
-        self, folder: Path, repo_id: str | None = None, *, before_write: Callable[[int], None] | None = None
+        self, folder: Path, repo_id: str | None = None, *, before_copy: Callable[[int], None] = lambda _: None
     ) -> None:
-        """`before_write` is told how many bytes a commit is about to add, and refuses by raising."""
+        """`before_copy` is told the size of each file a commit cannot clone, and refuses by raising."""
         self.folder = folder
         self.repo_id = repo_id or folder.name
-        self._before_write = before_write
+        self._before_copy = before_copy
 
     def ensure(self) -> None:
         (self.folder / "objects").mkdir(parents=True, exist_ok=True)
@@ -96,8 +105,6 @@ class FilePublisher:
             head, files = self._record()
             if parent != head:
                 raise Stale(f"{self.repo_id} is at {str(head)[:12]}, not {str(parent)[:12]}; nothing was written")
-            if self._before_write:
-                self._before_write(sum(p.stat().st_size for p in add.values()))
             for path in delete:
                 files.pop(path, None)
             for path, source in add.items():
@@ -113,7 +120,7 @@ class FilePublisher:
     def _keep(self, source: Path) -> dict[str, Any]:
         """Store a file under its hash; return what the tree lists of it, measured from the stored bytes."""
         tmp = self.folder / "objects" / f".tmp-{uuid.uuid4().hex}"
-        clone(source, tmp)
+        clone(source, tmp, self._before_copy)
         size = tmp.stat().st_size
         with tmp.open("rb") as f:
             sha256 = hashlib.file_digest(f, "sha256").hexdigest()

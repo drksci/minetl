@@ -7,8 +7,10 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+import httpx2
 import pytest
 from hub_fake import Add, Delete, Hub
+from huggingface_hub.errors import HfHubHTTPError
 from typer.testing import CliRunner
 
 from minetl.core.remote import RemoteFile, git_blob_id
@@ -17,6 +19,7 @@ from minetl.runner import publish as pub
 from minetl.runner import rehearse
 from minetl.runner.hub import HubPublisher
 from minetl.services.hf import client
+from minetl.store import publisher as folder_module
 from minetl.store.ports import Publisher, Stale
 from minetl.store.publisher import FilePublisher
 from rebuild.test_publish import OPEN, REPO, World
@@ -60,6 +63,43 @@ def test_a_commit_with_a_stale_parent_raises_and_changes_nothing(tmp_path: Path,
         assert f.read() == b"1"
     with pytest.raises(FileNotFoundError):
         repo.read("two")
+
+
+@pytest.mark.parametrize("status", [401, 403])
+def test_a_refused_credential_is_not_a_stale_parent(tmp_path: Path, status: int) -> None:
+    class Refusing(Hub):
+        def create_commit(self, *_: Any, **__: Any) -> Any:
+            response = httpx2.Response(status, request=httpx2.Request("POST", "https://huggingface.co/api/fake"))
+            raise HfHubHTTPError(f"{status}", response=response)
+
+    repo = HubPublisher(Refusing(), "a/b", add_op=Add, delete_op=Delete)
+    repo.ensure()
+    with pytest.raises(HfHubHTTPError) as raised:
+        repo.commit(repo.head(), {"one": _file(tmp_path, "one", b"1")}, [], "one")
+    assert raised.value.response.status_code == status
+
+
+def _no_clone(source: Path, target: Path) -> bool:
+    return False
+
+
+def _cloned(source: Path, target: Path) -> bool:
+    """A clone as the publisher sees one, whatever this file system can do."""
+    target.write_bytes(source.read_bytes())
+    return True
+
+
+def test_only_a_file_that_cannot_be_cloned_is_counted_before_it_is_copied(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    counted: list[int] = []
+    repo = FilePublisher(tmp_path / "remote", before_copy=counted.append)
+    monkeypatch.setattr(folder_module, "_reflink", _cloned)
+    head = repo.commit(None, {"one": _file(tmp_path, "one", b"1")}, [], "one")
+    assert counted == []
+    monkeypatch.setattr(folder_module, "_reflink", _no_clone)
+    repo.commit(head, {"two": _file(tmp_path, "two", b"22")}, [], "two")
+    assert counted == [2] and repo.read("two") == b"22"
 
 
 def test_the_folder_shares_no_bytes_with_the_store_and_a_cut_commit_shows_nothing(
@@ -156,6 +196,10 @@ def test_a_rehearsal_that_fails_or_would_pass_the_cap_leaves_nothing(
         failed = _rehearse("publish", world.url, world.catalog)
     assert failed.exit_code == 1 and "failed to read back" in failed.output and _rehearsals(temp) == []
     monkeypatch.setattr(rehearse, "CAP_BYTES", 100)
+    with monkeypatch.context() as patch:
+        patch.setattr(folder_module, "_reflink", _cloned)
+        assert _rehearse("publish", world.url, world.catalog).exit_code == 0  # clones do not count
+    monkeypatch.setattr(folder_module, "_reflink", _no_clone)
     full = _rehearse("publish", world.url, world.catalog)
     assert full.exit_code == 1 and "the cap is 100" in full.output and _rehearsals(temp) == []
     with pytest.raises(KeyError), rehearse.rehearsal():

@@ -50,7 +50,7 @@ The rebuild runs **by hand**. Nothing fetches or publishes on a schedule, and no
 | `reports [--near <sites> --within-km <n> --limit <n>]` | lands the report files not yet held, as served, and decodes each batch; `--dry-run` counts them |
 | `verify <source>` | reads a published source back without a token and checks its bytes |
 
-A rehearsal folder holds at most 2 GB; one that a killed run left is removed by the next rehearsal.
+A rehearsal copies at most 2 GB (cloned files take no disk and do not count); one that a killed run left is removed by the next rehearsal.
 
 `land` fetches a small sample for a test pin. By default everything is written under `out/` in the current folder.
 The public dataset is filled from one store, on the owner's iMac, where the commands are:
