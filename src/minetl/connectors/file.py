@@ -26,7 +26,7 @@ import zipfile
 from collections.abc import Generator, Iterable, Mapping
 from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
-from typing import Any, Literal
+from typing import IO, Any, Literal
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -91,6 +91,8 @@ class FileOptions(FormatOptions):
     """The field delimiter of a csv."""
     record_tag: str | None = None
     """The element of an xml that is one record."""
+    attributes: bool = False
+    """An xml's attributes are columns too: `@name` for the record's own, `path@name` below it."""
     query_params: Mapping[str, str | int] = {}
     """Sent with the request (a SPARQL query, an export format)."""
     archive: Literal["zip"] | None = None
@@ -131,6 +133,8 @@ class FileConnector(Kind):
             raise OptionsError(f"{spec.source_id}: options.archive and options.member go together")
         if isinstance(options.member, tuple) and options.format not in ("shapefile", "gdb"):
             raise OptionsError(f"{spec.source_id}: options.member is one name for {options.format}")
+        if options.attributes and options.format != "xml":
+            raise OptionsError(f"{spec.source_id}: options.attributes is for xml")
         if options.position is not None and options.format != "csv":
             raise OptionsError(f"{spec.source_id}: options.position is for csv")
         super().__init__(spec, options, context)
@@ -189,8 +193,10 @@ class FileConnector(Kind):
             if o.archive is None:
                 with _as_file(path, held) as file:
                     return gpkg_tables(file, self.spec.crs)
-            with _as_file(None, [Body(DATA, _member(_document(path, held), str(o.member)))]) as file:
-                return gpkg_tables(file, self.spec.crs)
+            with self._open(path, held) as (stream, _), tempfile.NamedTemporaryFile() as copy:
+                shutil.copyfileobj(stream, copy)
+                copy.flush()
+                return gpkg_tables(Path(copy.name), self.spec.crs)
         if o.format == "shapefile" or o.format == "gdb":
             with _as_file(path, held) as file:
                 named = o.member if isinstance(o.member, tuple) else (o.member,) if o.member else ()
@@ -202,10 +208,10 @@ class FileConnector(Kind):
                     if o.format == "osm_pbf"
                     else _access_tables(file, str(o.member) if o.member else None)
                 )
-        if o.archive is not None:
-            body = _member(_document(path, held), str(o.member))
-        else:
-            body = path.read_bytes() if path else _joined(held)
+        with self._open(path, held) as (stream, _):
+            if o.format == "xml":
+                return {DATA: xml_table(stream, record_tag=str(o.record_tag), attributes=o.attributes)}
+            body = stream.read()
         if o.format == "csv":
             table = csv_table(body, encoding=o.encoding, delimiter=o.delimiter)
             if o.position is not None:
@@ -216,19 +222,34 @@ class FileConnector(Kind):
             return {DATA: geojson_table(body, self.spec.crs)}
         if o.format == "kml":
             return {DATA: kml_table(body, self.spec.crs)}
-        if o.format == "xml":
-            return {DATA: xml_table(body, record_tag=str(o.record_tag))}
         if o.format == "parquet":
             return {DATA: parquet_table(body, self.spec.crs)}
         return {DATA: sparql_json_table(body)}
 
+    @contextmanager
+    def _open(self, path: Path | None, bodies: list[Body]) -> Generator[tuple[IO[bytes], int]]:
+        """The document to read, or the `member` of its zip, as a stream with its size."""
+        if self.options.archive is None:
+            if path is None:
+                data = _joined(bodies)
+                yield io.BytesIO(data), len(data)
+            else:
+                with path.open("rb") as file:
+                    yield file, path.stat().st_size
+            return
+        name = str(self.options.member)
+        try:
+            with zipfile.ZipFile(path or io.BytesIO(_joined(bodies))) as archive:
+                if name not in archive.namelist():
+                    raise ChangedShapeError(f"the zip has no member {name!r}: {archive.namelist()[:5]}")
+                with archive.open(name) as file:
+                    yield file, archive.getinfo(name).file_size
+        except zipfile.BadZipFile:
+            raise ChangedShapeError("the document is not a zip") from None
+
 
 def _joined(bodies: list[Body]) -> bytes:
     return b"".join(b.read() for b in bodies)
-
-
-def _document(path: Path | None, bodies: list[Body]) -> bytes | Path:
-    return path or _joined(bodies)
 
 
 @contextmanager
@@ -258,13 +279,3 @@ def _access_tables(archive: Path, member: str | None) -> dict[str, pa.Table]:
             slug: pq.read_table(pa.BufferReader(export_table(database, table, declared.get(table)).data))
             for table, slug in tables.items()
         }
-
-
-def _member(document: bytes | Path, name: str) -> bytes:
-    try:
-        with zipfile.ZipFile(io.BytesIO(document) if isinstance(document, bytes) else document) as archive:
-            if name not in archive.namelist():
-                raise ChangedShapeError(f"the zip has no member {name!r}: {archive.namelist()[:5]}")
-            return archive.read(name)
-    except zipfile.BadZipFile:
-        raise ChangedShapeError("the document is not a zip") from None

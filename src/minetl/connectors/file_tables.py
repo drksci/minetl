@@ -5,7 +5,7 @@ their types, which are kept. KML holds text.
 
 `source/` keeps what was published (ARCHITECTURE section 2): nothing is typed, mapped or dropped here, so the
 heritage XML, the CSVs and the SPARQL answer each become one table whose columns are the publisher's
-own. Repeated XML elements become a list of strings. Typing and meaning are the business of harmonise and facets.
+own. Repeated XML elements become a list. Typing and meaning are the business of harmonise and facets.
 """
 
 from __future__ import annotations
@@ -16,10 +16,11 @@ import csv
 import io
 import json
 import sqlite3
+import sys
 import xml.etree.ElementTree as ET
 from collections.abc import Iterator
 from pathlib import Path
-from typing import Any, cast
+from typing import IO, Any, cast
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -32,6 +33,12 @@ from minetl.connectors.ogr import require_crs
 from minetl.connectors.ports import allow_field_size, own_name
 from minetl.connectors.wfs import build_table, typed_array
 from minetl.core.errors import ChangedShapeError
+
+_Path = tuple[str, ...]  # the element names that lead from an XML record to a value
+# an XML element's children by name, its attributes under `@name`; one with neither is its text, and `_TEXT` holds the
+# text of one that has attributes
+_Node = dict[str, list["_Node | str"]]
+_TEXT = ""
 
 
 class Position(BaseModel):
@@ -126,32 +133,121 @@ def _local(tag: str) -> str:
     return tag.rsplit("}", 1)[-1]
 
 
-def xml_table(body: bytes, *, record_tag: str) -> pa.Table:
-    """One row per `record_tag` element; each child element a column, text stripped, repeats a list."""
+def xml_table(source: bytes | IO[bytes], *, record_tag: str, attributes: bool = False) -> pa.Table:
+    """One row per `record_tag` element. An element with text is a column named by the path of element names that
+    leads to it from the record (`Contaminant.Name`), its text stripped; one that repeats anywhere makes a list, a
+    list of lists where an element above it repeats too, so each value stays with the elements that held it. An
+    element that mixes text and elements is one value, all its text. With `attributes`, an element's attributes are
+    columns too: `@name` for the record's own, `path@name` below it, listed as their element is."""
     try:
-        root = ET.fromstring(body)
+        records = list(_records(io.BytesIO(source) if isinstance(source, bytes) else source, record_tag, attributes))
     except ET.ParseError as exc:
         raise ChangedShapeError(f"the XML does not parse: {exc}") from None
-    records = [e for e in root.iter() if _local(e.tag) == record_tag]
     if not records:
         raise ChangedShapeError(f"the XML has no <{record_tag}> elements")
-    rows: list[dict[str, list[str]]] = []
-    names: dict[str, None] = {}
-    for rec in records:
-        row: dict[str, list[str]] = {}
-        for child in rec:
-            text = " ".join("".join(child.itertext()).split())
-            row.setdefault(_local(child.tag), []).append(text)
-            names.setdefault(_local(child.tag))
-        rows.append(row)
-    repeated = {n for r in rows for n, v in r.items() if len(v) > 1}
-    columns: dict[str, list[Any]] = {}
-    for name in sorted(names):
-        if name in repeated:
-            columns[name] = [r.get(name, []) for r in rows]
+    leaves: set[_Path] = set()
+    parents: set[_Path] = set()
+    texts: set[_Path] = set()
+    repeated: set[_Path] = set()
+    for record in records:
+        _scan(record, (), leaves, parents, texts, repeated)
+    # an element that is empty here and holds others elsewhere is no column of its own
+    paths = sorted((_column(p), p) for p in leaves if p not in parents or p in texts)
+    if len({name for name, _ in paths}) != len(paths):
+        raise ChangedShapeError("two elements of the XML have one column name")
+    columns: dict[str, pa.Array] = {}
+    for name, path in paths:
+        depth = sum(path[: i + 1] in repeated for i in range(len(path)))
+        dtype = pa.string()
+        for _ in range(depth):
+            dtype = pa.list_(dtype)
+        values = [_value(record, path, 0, repeated) for record in records]
+        columns[name] = pa.array(values if depth else [v or None for v in values], type=dtype)
+    return pa.Table.from_pydict(columns)
+
+
+def _records(source: IO[bytes], record_tag: str, attributes: bool) -> Iterator[_Node]:
+    """Every record of the document, in the order it starts. Parsed element by element, and each is let go of once it
+    is read, so that the document is never held as a tree."""
+    held: list[ET.Element] = []  # the elements still open
+    inside = 0  # of them, how many are records
+    for event, element in ET.iterparse(source, events=("start", "end")):
+        is_record = _local(element.tag) == record_tag
+        if event == "start":
+            held.append(element)
+            inside += is_record
+            continue
+        held.pop()
+        inside -= is_record
+        if inside:
+            continue
+        if is_record:
+            yield from (_node(e, attributes) for e in element.iter() if _local(e.tag) == record_tag)
+        if held:
+            held[-1].remove(element)
+
+
+def _node(element: ET.Element, attributes: bool) -> _Node:
+    found = _attributes(element) if attributes else {}
+    for child in element:
+        mixed = (child.text or "").strip() or any((c.tail or "").strip() for c in child)
+        value: _Node | str
+        if len(child) and not mixed:
+            value = _node(child, attributes)
         else:
-            columns[name] = [(r[name][0] or None) if name in r else None for r in rows]
-    return _table(columns, repeated)
+            value = text = " ".join("".join(child.itertext()).split())
+            if attributes and child.attrib:
+                value = _attributes(child)
+                value[_TEXT] = [text]
+        found.setdefault(sys.intern(_local(child.tag)), []).append(value)
+    return found
+
+
+def _attributes(element: ET.Element) -> _Node:
+    found: _Node = {}
+    for name, value in element.attrib.items():
+        found.setdefault(sys.intern(f"@{_local(name)}"), []).append(value)
+    return found
+
+
+def _column(path: _Path) -> str:
+    """`Contaminant.Name`, and `Contaminant@code` for an attribute."""
+    return "".join(n if n.startswith("@") or not i else f".{n}" for i, n in enumerate(path))
+
+
+def _scan(
+    node: _Node | str, at: _Path, leaves: set[_Path], parents: set[_Path], texts: set[_Path], repeated: set[_Path]
+) -> None:
+    """Note where `node`, at the path `at`, has values, elements and repeats."""
+    if isinstance(node, str):
+        leaves.add(at)
+        if node:
+            texts.add(at)
+        return
+    for name, values in node.items():
+        if name == _TEXT:
+            _scan(values[0], at, leaves, parents, texts, repeated)
+        elif name.startswith("@"):
+            leaves.add((*at, name))
+        else:
+            parents.add(at)
+            if len(values) > 1:
+                repeated.add((*at, name))
+            for value in values:
+                _scan(value, (*at, name), leaves, parents, texts, repeated)
+
+
+def _value(node: _Node | str | None, path: _Path, i: int, repeated: set[_Path]) -> Any:
+    """What the column of `path` holds under `node`, `i` names down it. An element that is not there where others are
+    listed leaves a null in its place, so that item n of every list under one element is of the same one."""
+    if i == len(path):
+        if isinstance(node, dict):
+            node = node[_TEXT][0] if _TEXT in node else None
+        return node if isinstance(node, str) else None
+    found = node.get(path[i], []) if isinstance(node, dict) else []
+    if path[: i + 1] in repeated:
+        return [_value(child, path, i + 1, repeated) for child in found]
+    return _value(found[0] if found else None, path, i + 1, repeated)
 
 
 def sparql_json_table(body: bytes) -> pa.Table:

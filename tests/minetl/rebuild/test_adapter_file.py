@@ -119,3 +119,65 @@ NOT_4283: list[dict[str, Any]] = [{}, {"crs": None}, {"crs": CRS("EPSG:3857").to
 def test_a_geoparquet_in_another_crs_than_the_entrys_is_refused(geo: dict[str, Any]) -> None:
     with pytest.raises(ChangedShapeError, match="EPSG:4283"):  # no `crs` key is CRS84; a null one is unknown
         read({"format": "parquet"}, parquet(geo))
+
+
+def test_a_nested_element_is_a_column_by_its_path_and_a_repeated_one_a_list() -> None:
+    site = (
+        "<Site><Id>1</Id><Place><Name>A</Name></Place>"
+        "<Contaminant><Name>lead</Name><Media>soil</Media></Contaminant>"
+        "<Contaminant><Name>zinc</Name><Media>water</Media></Contaminant></Site>"
+    )
+    bare = "<Site><Id>2</Id><Place/></Site>"
+    table = read({"format": "xml", "record_tag": "Site"}, f"<r xmlns='urn:x'>{site}{bare}</r>".encode())
+    assert table.column_names == ["Contaminant.Media", "Contaminant.Name", "Id", "Place.Name"]
+    assert table.to_pylist() == [
+        {"Contaminant.Media": ["soil", "water"], "Contaminant.Name": ["lead", "zinc"], "Id": "1", "Place.Name": "A"},
+        {"Contaminant.Media": [], "Contaminant.Name": [], "Id": "2", "Place.Name": None},
+    ]
+
+
+def test_each_value_stays_with_the_element_that_held_it() -> None:
+    body = b"<r><Site><C><Name>lead</Name><M>soil</M><M>air</M></C><C><Name>zinc</Name></C><C/></Site></r>"
+    row = read({"format": "xml", "record_tag": "Site"}, body).to_pylist()[0]
+    assert row == {"C.M": [["soil", "air"], [], []], "C.Name": ["lead", "zinc", None]}
+
+
+def test_flat_records_and_mixed_content_read_as_before() -> None:
+    """The shapes of the XML read today: flat records, repeated elements, one absent, one empty, records in a group."""
+    body = (
+        b"<places><group><place type='x'><name> A  b </name><alt>1</alt><alt></alt><note/></place></group>"
+        b"<place><name>C</name><history>Some <i>old</i> mine</history></place></places>"
+    )
+    assert read({"format": "xml", "record_tag": "place"}, body).to_pylist() == [
+        {"alt": ["1", ""], "history": None, "name": "A b", "note": None},
+        {"alt": [], "history": "Some old mine", "name": "C", "note": None},
+    ]
+
+
+def test_the_lists_under_one_element_stay_aligned_over_a_gap() -> None:
+    year = '<AnnualData FiscalYear="{}">{}</AnnualData>'
+    held = year.format("2001", "<Amount>1</Amount><Closed>no</Closed>")
+    gap = year.format("2002", "<Closed>no</Closed>")
+    last = "<AnnualData><Amount unit='t'>3</Amount><Closed>yes</Closed></AnnualData>"
+    body = f"<r><Site id='7'>{held}{gap}{last}</Site></r>".encode()
+    row = read({"format": "xml", "record_tag": "Site", "attributes": True}, body).to_pylist()[0]
+    assert row == {
+        "@id": "7",
+        "AnnualData.Amount": ["1", None, "3"],
+        "AnnualData.Amount@unit": [None, None, "t"],
+        "AnnualData.Closed": ["no", "no", "yes"],
+        "AnnualData@FiscalYear": ["2001", "2002", None],
+    }
+
+
+def test_attributes_of_a_text_element_and_of_one_that_holds_others_are_columns() -> None:
+    body = (
+        b"<r><Site><Name xml:lang='en'>A</Name><Media code='s'><EN>soil</EN></Media></Site>"
+        b"<Site><Name>B</Name><Media code=''/></Site></r>"
+    )
+    table = read({"format": "xml", "record_tag": "Site", "attributes": True}, body)
+    assert table.to_pylist() == [
+        {"Media.EN": "soil", "Media@code": "s", "Name": "A", "Name@lang": "en"},
+        {"Media.EN": None, "Media@code": None, "Name": "B", "Name@lang": None},
+    ]
+    assert read({"format": "xml", "record_tag": "Site"}, body).column_names == ["Media.EN", "Name"]

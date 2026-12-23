@@ -208,8 +208,9 @@ ca_tbs_fcsi:
   title: "Federal Contaminated Sites Inventory"
   publisher: "Treasury Board of Canada Secretariat"
   country: CA
-  url: https://www.tbs-sct.canada.ca/fcsi-rscf/home-accueil-eng.aspx
-  kind: csv
+  url: https://map-carte.tbs-sct.gc.ca/fcsi-rscf/oddo/fcsi-rscf.zip
+  kind: file
+  options: {format: xml, record_tag: Site, attributes: true, archive: zip, member: fcsi-rscf.xml}
   licence: "Open Government Licence - Canada"
   licence_url: https://open.canada.ca/en/open-government-licence-canada
   redistribute: yes
@@ -217,8 +218,10 @@ ca_tbs_fcsi:
   language: en
   role: primary
   status: planned
-  verified: false
-  note: "The inventory is a zip of one 287 MB XML file (https://map-carte.tbs-sct.gc.ca/fcsi-rscf/oddo/fcsi-rscf.zip, record Site, Open Government Licence - Canada on open.canada.ca). Not filled: the xml reader would join each site's nested elements into one string. 2026-12-24: stays as it is for that reason."
+  verified: true
+  verified_on: 2026-12-24
+  native_id: "@FederalSiteIdentifier"
+  note: "A zip of one 287 MB XML file, one row a Site (24,433 on 2026-12-24). Attributes are read: @FederalSiteIdentifier is the site identifier. The home page is https://www.tbs-sct.canada.ca/fcsi-rscf/home-accueil-eng.aspx."
 
 ca_bc_mineral_tenures:
   title: "BC mineral, placer and coal tenures"
