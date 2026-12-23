@@ -35,8 +35,9 @@ ie_gsi_mineral_localities_catalogue:
   licence_url: https://creativecommons.org/licenses/by/4.0/
   redistribute: yes
   licence_evidence: inferred
-  not_filled: no dataset
-  note: "Catalogue record of the layer already registered as ie_gsi_mineral_localities; no separate dataset."
+  not_filled: "covered"
+  covered_by: "ie_gsi_mineral_localities"
+  note: "Catalogue record of the layer already registered as ie_gsi_mineral_localities; no separate dataset. 2026-12-24: https://data.gov.ie/dataset/mineral-localities-ireland-roi-itm is the record of the layer ie_gsi_mineral_localities reads."
 
 ie_gsi_mines_inspire:
   title: "Mines in Ireland (INSPIRE Mineral Resources)"

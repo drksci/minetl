@@ -15,7 +15,8 @@ gr_igme_website:
   role: primary
   status: planned
   verified: false
-  note: "connection reset."
+  not_filled: "down"
+  note: "connection reset. 2026-12-24: https://www.igme.gr/ reset the connection for our client and Chrome, the second day."
 
 gr_data_gov:
   title: "data.gov.gr"

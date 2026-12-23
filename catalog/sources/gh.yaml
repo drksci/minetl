@@ -16,7 +16,8 @@ gh_gsa_minerals:
   status: planned
   verified: false
   verify_note: plain request timed out or got no response (curl 15s)
-  note: "host name does not resolve."
+  not_filled: "down"
+  note: "host name does not resolve. 2026-12-24: gsd.gov.gh does not resolve for our client or Chrome, the second day."
 
 gh_mincom_cadastre:
   title: Ghana Minerals Commission mining cadastre
@@ -33,4 +34,4 @@ gh_mincom_cadastre:
   verified: true
   verified_on: 2026-12-21
   not_filled: no dataset
-  note: "the site offers documents only, no data layer."
+  note: "the site offers documents only, no data layer. 2026-12-24: https://www.mincom.gov.gh/ links https://ghana.revenuedev.org/map (a JavaScript cadastre viewer) and miningrepository.mincom.gov.gh, which failed our client's TLS handshake; no download or service."

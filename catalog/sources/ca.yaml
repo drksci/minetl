@@ -202,7 +202,7 @@ ca_naml_nami:
   licence: "unknown"
   redistribute: unclear
   not_filled: no dataset
-  note: "No dataset: programme publications only. Quebec publishes its part as ca_qc_abandoned_mines."
+  note: "No dataset: programme publications only. Quebec publishes its part as ca_qc_abandoned_mines. 2026-12-24: https://www.abandoned-mines.org/ no longer belongs to the initiative: it serves casino advertising."
 
 ca_tbs_fcsi:
   title: "Federal Contaminated Sites Inventory"
@@ -687,7 +687,7 @@ ca_nt_aml:
   licence: "unknown"
   redistribute: unclear
   not_filled: no dataset
-  note: "No territorial dataset located; northern contaminated sites are in the Federal Contaminated Sites Inventory (ca_fcsi)."
+  note: "No territorial dataset located; northern contaminated sites are in the Federal Contaminated Sites Inventory (ca_fcsi). 2026-12-24: https://www.gov.nt.ca/ links no abandoned-mine dataset."
 
 ca_nu_mineral_claims:
   title: "Nunavut mineral claims"
@@ -1187,7 +1187,9 @@ ca_ns_opendata:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Socrata portal; search abandoned mine openings and mineral occurrences"
+  not_filled: "covered"
+  covered_by: "ca_ns_abandoned_mine_openings"
+  note: "Socrata portal; search abandoned mine openings and mineral occurrences. 2026-12-24: the abandoned mine openings and mineral occurrences the portal was to be searched for are read by ca_ns_abandoned_mine_openings and ca_ns_mineral_occurrences (catalogue compared)."
 
 ca_nl_mineral_occurrences:
   title: "Newfoundland and Labrador mineral occurrences (MODS)"

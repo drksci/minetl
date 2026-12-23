@@ -16,4 +16,5 @@ cd_cami_cadastre:
   status: planned
   verified: false
   verify_note: plain request timed out or got no response (curl 15s)
-  note: "host name does not resolve."
+  not_filled: "down"
+  note: "host name does not resolve. 2026-12-24: portals.flexicadastre.com does not resolve for our client or Chrome, the second day."

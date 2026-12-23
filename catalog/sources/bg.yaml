@@ -15,7 +15,8 @@ bg_mgu_minerals:
   role: primary
   status: planned
   verified: false
-  note: "certificate does not match the host name (our client); Chrome aborted the load too (probe --compare)."
+  not_filled: "down"
+  note: "certificate does not match the host name (our client); Chrome aborted the load too (probe --compare). 2026-12-24: https://www.mgu.bg/ again: certificate for another host name (our client), load aborted (Chrome)."
 
 bg_data_gov:
   title: "data.egov.bg catalogue"

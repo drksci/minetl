@@ -76,7 +76,7 @@ de_ni_lbeg:
   licence: "unknown"
   redistribute: unclear
   not_filled: no dataset
-  note: "Authority web site; its layers are on NIBIS (de_ni_*). Other permit types are further NIBIS NodeIds, not located."
+  note: "Authority web site; its layers are on NIBIS (de_ni_*). Other permit types are further NIBIS NodeIds, not located. 2026-12-24: https://www.lbeg.niedersachsen.de/ front page links authority pages, no download; its layers are de_ni_*."
 
 de_by_lfu_rohstoffe:
   title: "Bayern LfU geology and raw materials"
@@ -97,21 +97,23 @@ de_by_lfu_rohstoffe:
   note: "No feature download located: LfU shows extraction sites and raw materials in UmweltAtlas Bayern (map service) and PDF maps (searched 2026-12-23)."
 
 de_bw_lgrb:
-  title: "LGRB Baden-Wuerttemberg (geology, raw materials, Altbergbau)"
+  title: "Baden-Wuerttemberg mines (LGRB, INSPIRE Minerals4EU)"
   publisher: "Landesamt fuer Geologie, Rohstoffe und Bergbau"
   country: DE
   admin1: DE-BW
-  url: https://lgrb-bw.de/
-  kind: html
+  url: "https://services.lgrb-bw.de/m4eu/services/m4eu"
+  kind: "wfs"
   cadence: irregular
   language: de
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-23
-  licence: "unknown"
-  redistribute: unclear
-  note: "INSPIRE (Mintell4EU) WFS https://services.lgrb-bw.de/m4eu/services/m4eu answers capabilities but 500 on GetFeature (2026-12-23); try another day. Extraction-site and old-mining downloads not located."
+  licence: "not stated"
+  redistribute: "unclear"
+  options: {"type_name": "mr-m4eu:Mine_Extension", "output_format": "text/xml; subtype=gml/3.2.1"}
+  crs: "EPSG:4258"
+  note: "Reads the WFS layer mr-m4eu:Mine_Extension (941 features counted by discover), 2026-12-24; on 2026-12-23 GetFeature answered 500. Also served: mr-m4eu:MineralOccurrence_Extension (2169), MiningActivity_Extension (888) and mr-core:MiningFeatureOccurrence (1829)."
 
 de_nw_geoportal:
   title: "Geoportal.NRW"
@@ -129,7 +131,7 @@ de_nw_geoportal:
   licence: "unknown"
   redistribute: unclear
   not_filled: no dataset
-  note: "Catalogue; the mining-rights dataset it lists is de_nw_mining_rights."
+  note: "Catalogue; the mining-rights dataset it lists is de_nw_mining_rights. 2026-12-24: https://www.geoportal.nrw/ links its catalogue search and ATOM feed only; the mining-rights dataset is de_nw_mining_rights."
 
 de_nw_mining_rights:
   title: "North Rhine-Westphalia mining rights (Bergbauberechtigungen)"
@@ -316,7 +318,8 @@ de_st_lagb:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "A WFS exists (https://www.geodatenportal.sachsen-anhalt.de/wss/service/INSPIRE_LAGB_MR_Bergbau_WFS/guest, valid mining rights) but the host did not answer our client (handshake timeout, 2026-12-23); try another day."
+  not_filled: "down"
+  note: "A WFS exists (https://www.geodatenportal.sachsen-anhalt.de/wss/service/INSPIRE_LAGB_MR_Bergbau_WFS/guest, valid mining rights) but the host did not answer our client (handshake timeout, 2026-12-23); try another day. 2026-12-24: the INSPIRE_LAGB_MR_Bergbau_WFS at www.geodatenportal.sachsen-anhalt.de timed out in the TLS handshake again, the second day."
 
 de_he_hlnug:
   title: "HLNUG Hessen (geology, Altbergbau)"
@@ -351,4 +354,5 @@ de_rp_lgb:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "Only map services located for mining rights (mapserver.lgb-rlp.de); no WFS or download found (2026-12-23)."
+  not_filled: "no dataset"
+  note: "Only map services located for mining rights (mapserver.lgb-rlp.de); no WFS or download found (2026-12-23). 2026-12-24: not asked again: only map services were located on 2026-12-23."

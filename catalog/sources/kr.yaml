@@ -17,7 +17,7 @@ kr_kigam_data:
   verified: true
   verified_on: 2026-12-21
   not_filled: no dataset
-  note: "institute web site; open Korean data is under kr_data_go_kr."
+  note: "institute web site; open Korean data is under kr_data_go_kr. 2026-12-24: https://www.kigam.re.kr/ links https://data.kigam.re.kr, a research-data platform; its mineral-resources search page links no open file or service."
 
 kr_mireco_abandoned_mines:
   title: MIRECO abandoned mine data
@@ -33,20 +33,24 @@ kr_mireco_abandoned_mines:
   status: planned
   verified: false
   verify_note: plain request timed out or got no response (curl 15s)
-  note: "host name does not resolve."
+  not_filled: "covered"
+  covered_by: "kr_data_go_kr"
+  note: "host name does not resolve. 2026-12-24: www.mireco.or.kr does not resolve; MIRECO is now KOMIR, whose abandoned mine locations kr_data_go_kr reads."
 
 kr_data_go_kr:
-  title: data.go.kr public data portal (mine datasets)
-  publisher: Government of Korea
+  title: "Korea abandoned mine locations (KOMIR)"
+  publisher: "Korea Mine Rehabilitation and Mineral Resources Corporation (KOMIR)"
   country: KR
-  url: "https://www.data.go.kr/"
-  kind: api
-  licence: KOGL / per dataset
-  redistribute: unclear
+  url: "https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId=FILE_000000003178743&fileDetailSn=1"
+  kind: "file"
+  licence: "이용허락범위 제한 없음 (use not restricted)"
+  redistribute: true
   cadence: continuous
   language: ko
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: Search for 폐광산 (abandoned mine) datasets.
+  options: {"format": "csv", "encoding": "cp949"}
+  licence_url: "https://www.data.go.kr/ugs/selectPortalPolicyView.do"
+  note: "Reads the CSV of data.go.kr dataset 15117195 (전국 폐광산 위치 정보, version 20241231): abandoned mines by address down to ri, no coordinates. No login; a new version gets a new atchFileId. Found by a search for 폐광산 on 2026-12-24; also listed: 15179248 (mine status with prevention facilities) and survey summaries."

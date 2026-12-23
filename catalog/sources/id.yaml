@@ -188,4 +188,4 @@ id_modi_minerba:
   verified: true
   verified_on: 2026-12-21
   not_filled: no dataset
-  note: "permit lookup pages; the permit layer is id_esdm_mining_permits."
+  note: "permit lookup pages; the permit layer is id_esdm_mining_permits. 2026-12-24: https://modi.esdm.go.id/ links company lookup pages only; the permit layer is id_esdm_mining_permits."
