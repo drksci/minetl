@@ -234,7 +234,7 @@ us_msha_data:
   stream: hazards
   status: planned
   verified: false
-  note: "Mine data, accidents, injuries; bulk pipe-delimited files; not verified: plain request returned HTTP 202"
+  note: "Mine data, accidents, injuries; bulk pipe-delimited files; not verified: plain request returned HTTP 202. 2026-12-24: stays as it is: the url is a web page, not a file, so there is nothing for the file reader to read."
 us_msha_mdrs:
   title: "MSHA Mine Data Retrieval System"
   publisher: "Mine Safety and Health Administration"

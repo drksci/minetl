@@ -6,8 +6,9 @@ no_ngu_m4eu_wfs:
   title: "NGU INSPIRE Mineral Resources WFS"
   publisher: "Geological Survey of Norway"
   country: "NO"
-  url: https://geo.ngu.no/m4eu/services?SERVICE=WFS&Request=GetCapabilities
+  url: https://geo.ngu.no/m4eu/services
   kind: wfs
+  options: {type_name: 'mr-core:MineralOccurrence', output_format: 'application/gml+xml; version=3.2'}
   licence: "CC-BY-4.0"
   licence_url: https://creativecommons.org/licenses/by/4.0/
   redistribute: yes
@@ -17,7 +18,7 @@ no_ngu_m4eu_wfs:
   status: planned
   licence_evidence: confirmed
   verified: false
-  note: "Mineral occurrences and resources. 2026-12-23, not read: (1) plain GetCapabilities: 503 'No server is available' (2026-12-22 and twice on 2026-12-23); (2) NGU's OGC API https://geo.ngu.no/api/features/mineralressurser_3_0 answers (21 collections; NLOD licence; same publisher's resource data, not the INSPIRE schema) but no connector reads OGC API Features, and the nedlasting.ngu.no download feed serves formats the file connector does not read; (3) headless browser not tried: a 503 is not a client check; (4) not needed: the same publisher's resource data is read as no_ngu_mineral_resources."
+  note: "Mineral occurrences and resources. 2026-12-23, not read: (1) plain GetCapabilities: 503 'No server is available' (2026-12-22 and twice on 2026-12-23); (2) NGU's OGC API https://geo.ngu.no/api/features/mineralressurser_3_0 answers (21 collections; NLOD licence; same publisher's resource data, not the INSPIRE schema) but no connector reads OGC API Features, and the nedlasting.ngu.no download feed serves formats the file connector does not read; (3) headless browser not tried: a 503 is not a client check; (4) not needed: the same publisher's resource data is read as no_ngu_mineral_resources. 2026-12-24: type_name and output_format are those of the INSPIRE Mineral Resources schema, not read from this service, which answered 503 again; confirm them against its capabilities when it answers."
   licence_statement: "Geonorge metadata record 'INSPIRE Mineral Resources WFS' (Norges geologiske undersøkelse): 'Åpne data'; 'Creative Commons BY 4.0 (CC BY 4.0)'."
   licence_statement_url: https://kartkatalog.geonorge.no/metadata/uuid/a65f69bf-de94-4121-91fb-c325f16807ae
   licence_checked: 2026-12-23

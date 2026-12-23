@@ -58,5 +58,10 @@ a source.
 - [ ] 7.4 Every table kind: a publisher's column whose name is one we add is kept under the publisher's name, and ours moves. Verify: a recorded body with `feature_id` and `geometry_wkb` columns loses neither.
 - [ ] 7.5 `file` (CSV): the field size limit is the body's size. Verify: a recorded row with a 200,000 character field is read.
 - [ ] 7.6 Catalogue: `no_ngu_m4eu_wfs` names its `type_name`; `nz_gns_germ` points at its layer or is marked as having no dataset.
-- [ ] 7.7 Catalogue: the entries of kinds `zip`, `csv`, `kml` and `csv_zip` become kind `file` with a `format` where that reader already reads them. Verify: `check` on each; one that does not pass stays as it is, with the reason.
+  2026-12-24: `nz_gns_germ` is marked. `no_ngu_m4eu_wfs` names the INSPIRE schema's type, but the service answered 503,
+  so neither the type nor the format is confirmed: open until one `check` of it passes.
+- [x] 7.7 Catalogue: the entries of kinds `zip`, `csv`, `kml` and `csv_zip` become kind `file` with a `format` where that reader already reads them. Verify: `check` on each; one that does not pass stays as it is, with the reason.
+  2026-12-24, 12 entries: `ca_ab_mineral_occurrences` passes and is now `file`. `us_usgs_mrds` (timed out) and the two
+  `ca_on` KML files (certificate not verified) were tried as `file` and do not pass. The other eight name no file the reader
+  reads. Each entry's note says which.
 - [ ] 7.8 Unreadable units are quarantined, as the landing spec requires. Verify: a body that cannot be parsed is recorded `quarantined` and the last readable body stays current.
