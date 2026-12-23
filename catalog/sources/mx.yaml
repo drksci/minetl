@@ -32,4 +32,5 @@ mx_sgm_dataset:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Search SGM mining datasets on datos.gob.mx; confirm exact dataset"
+  not_filled: "blocked"
+  note: "Search SGM mining datasets on datos.gob.mx; confirm exact dataset. 2026-12-24: probe --compare: datos.gob.mx answered 403 to our client and to headless Chrome: refused to both, the block stands (D175)."
