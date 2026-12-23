@@ -2,7 +2,8 @@
 
 GDAL reads the GML (through `pyogrio`), told to report every value as the text served: it guesses no types. Columns are
 those GDAL names from the elements and attributes, a repeated element is a list of strings, and the feature's `gml:id`
-is `feature_id`. Coordinates come out as x = longitude or easting, whatever axis order the CRS declares. Nothing is
+is `feature_id`; where a service gives its features none, it is null, nothing is numbered and the table has no row
+key. Coordinates come out as x = longitude or easting, whatever axis order the CRS declares. Nothing is
 reprojected: a `srsName` that is not the entry's `crs` refuses the page.
 
 GDAL reads a coordinate that is not a number as zero, so the coordinates are checked here first: such a feature has a
@@ -120,8 +121,23 @@ def _read(body: bytes) -> pa.Table:
     return table.rename_columns(names).replace_schema_metadata()
 
 
+def _without_id(table: pa.Table, fids: list[str | None]) -> pa.Table:
+    """The page's table without GDAL's column of feature ids. A property may also be named `gml_id`, and stays."""
+    served = [i or "" for i in fids]
+    for i, name in enumerate(table.column_names):
+        if name == "gml_id" and [v or "" for v in table.column(i).to_pylist()] == served:
+            table = table.remove_column(i)
+            break
+    else:
+        if any(served):
+            raise ChangedShapeError("GDAL read the features in another order than the page's")
+    if len(set(table.column_names)) != len(table.column_names):
+        raise ChangedShapeError("two properties of a WFS feature have one name")
+    return table
+
+
 def gml_table(bodies: Iterable[bytes], crs: str | None) -> pa.Table:
-    """Every page's features as one table, sorted by `feature_id`."""
+    """Every page's features as one table, sorted by `feature_id`, or as served when they have none."""
     code = crs.rsplit(":", 1)[-1] if crs else None
     features: list[Feature] = []
     pages: list[tuple[pa.Table, int]] = []
@@ -131,16 +147,18 @@ def gml_table(bodies: Iterable[bytes], crs: str | None) -> pa.Table:
             continue
         here = [_feature(e, code) for e in elements]
         table = _read(body)
-        if table.num_rows != len(here) or "gml_id" not in table.column_names:
-            raise ChangedShapeError("a WFS feature has no string id")
-        if table["gml_id"].to_pylist() != [f.fid for f in here]:
-            raise ChangedShapeError("GDAL read the features in another order than the page's")
+        if table.num_rows != len(here):
+            raise ChangedShapeError("GDAL read another number of features than the page holds")
+        table = _without_id(table, [f.fid for f in here])
         features.extend(here)
         pages.append((table, table.num_rows))
     ids = [f.fid for f in features]
-    if len(set(ids)) != len(ids):
+    served = [i for i in ids if i is not None]
+    if served and len(served) != len(ids):
+        raise ChangedShapeError("some WFS features have an id and some have none")
+    if len(set(served)) != len(served):
         raise ChangedShapeError("a WFS feature id is served twice")
-    names = list(dict.fromkeys(n for t, _ in pages for n in t.column_names if n not in ("gml_id", "\0geometry")))
+    names = list(dict.fromkeys(n for t, _ in pages for n in t.column_names if n != "\0geometry"))
     if {"feature_id", "geometry_wkb", "geometry_error"} & set(names):
         raise ChangedShapeError("a property is named feature_id, geometry_wkb or geometry_error")
     columns: dict[str, pa.Array] = {"feature_id": pa.array(ids, type=pa.string())}

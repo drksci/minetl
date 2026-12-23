@@ -101,6 +101,7 @@ class WfsConnector:
         self._spec, self._options, self._http = spec, options, context.http
         self._log = log or _stderr
         self._size = options.page_size
+        self._unkeyed = False  # a GML service whose features have no id
         self._gml = "gml" in options.output_format.lower()
         self._count: int | None = None
         self.cache: PageCache | None = None
@@ -111,7 +112,7 @@ class WfsConnector:
         return {}
 
     def row_key(self, table: str) -> str | None:
-        return FEATURE_ID
+        return None if self._unkeyed else FEATURE_ID
 
     # -- requests ---------------------------------------------------------------------------------------------------
 
@@ -197,7 +198,9 @@ class WfsConnector:
 
     def decode(self, pages: Iterable[Page]) -> Mapping[str, pa.Table]:
         if self._gml:
-            return {DATA: gml_table((page.body for page in pages), self._spec.crs)}
+            table = gml_table((page.body for page in pages), self._spec.crs)
+            self._unkeyed = bool(table.num_rows) and table[FEATURE_ID].null_count == table.num_rows
+            return {DATA: table}
         features: list[dict[str, Any]] = []
         for page in pages:
             features.extend(cast("list[dict[str, Any]]", _collection(page.body)["features"]))

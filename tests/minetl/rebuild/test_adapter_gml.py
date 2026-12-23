@@ -108,7 +108,25 @@ def test_a_coordinate_that_is_not_a_number_is_null_with_the_reason() -> None:
     table = connector.decode(list(connector.pages()))["data"]
     assert table["geometry_error"].to_pylist() == ["a coordinate is not a number", None, None]
     wkb = table["geometry_wkb"].to_pylist()
-    assert wkb[0] is None and shapely.from_wkb(wkb[1]).equals(shapely.Point(-50.25, 70.5))
+    assert wkb[0] is None and wkb[1] == bytes(shapely.to_wkb(shapely.Point(-50.25, 70.5), byte_order=1))
+
+
+def test_a_property_named_gml_id_is_kept_beside_the_feature_id() -> None:
+    connector = build(Served([member(7, "<ms:gml_id>served.1</ms:gml_id>", point("70", "-50"))]))
+    table = connector.decode(list(connector.pages()))["data"]
+    assert (table["feature_id"].to_pylist(), table["gml_id"].to_pylist()) == (["mine.7"], ["served.1"])
+
+
+def test_features_without_an_id_are_kept_in_order_and_the_table_has_no_row_key() -> None:
+    members = [
+        member(n, f"<ms:gml_id>served.{n}</ms:gml_id>", point("70", "-50")).replace(f' gml:id="mine.{n}"', "")
+        for n in (2, 1)
+    ]
+    connector = build(Served(members))
+    table = connector.decode(list(connector.pages()))["data"]
+    assert table["feature_id"].to_pylist() == [None, None]
+    assert table["gml_id"].to_pylist() == ["served.2", "served.1"]
+    assert connector.row_key("data") is None
 
 
 def test_gml_in_another_crs_is_refused() -> None:
