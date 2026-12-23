@@ -51,7 +51,7 @@ CATALOGUE = f"""
   kind: html
   url: https://example.org/closed
   licence: unknown
-  redistribute: unclear
+  redistribute: no
 """
 
 
@@ -207,18 +207,18 @@ def test_a_crash_is_repaired_by_running_again_and_a_moved_branch_is_reread_once(
         world.publish()
 
 
-def test_without_a_clear_licence_only_the_record_is_published_and_nothing_is_cleared(world: World) -> None:
+def test_a_source_that_may_not_be_redistributed_publishes_only_its_record_and_keeps_its_files(
+    world: World,
+) -> None:
     world.fetch(CLOSED, b"secretive")
     report = world.publish(buffer_bytes=0)
     assert list(report.held) == [CLOSED] and report.cleared == 0 and world.raw_files(CLOSED)
     assert {p.split("/")[0] for p in world.remote()} == {"snapshots", "README.md"}
     text = world.remote()["README.md"].decode()
-    assert "record only" in text and "https://example.org/closed" in text
-    for licence in (None, "unknown", "Per item", "CC-BY-4.0 (per dataset)", "terms, to confirm"):
-        info = types.SimpleNamespace(redistribute=True, licence=licence, licence_evidence="confirmed")
-        assert pub.hold_reason(info)  # type: ignore[arg-type]
-    inferred = types.SimpleNamespace(redistribute=True, licence="CC-BY-4.0", licence_evidence="inferred")
-    assert pub.hold_reason(inferred)  # type: ignore[arg-type]
+    assert "record only" in text and "| not stated |" in text and "https://example.org/closed" in text
+    for redistribute in (True, None):  # stated open, or nothing stated: neither holds, whatever the licence says
+        info = types.SimpleNamespace(redistribute=redistribute, licence=None, licence_evidence=None)
+        assert pub.hold_reason(info) is None  # type: ignore[arg-type]
     assert pub.hold_reason(None)
 
 

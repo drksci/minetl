@@ -123,6 +123,7 @@ timestamp, a run, a machine path, a version or a scope.
 ## 4. Columns on every facet row
 
 `id`, `row_hash`, `source`, `licence`, `origin`, `producer`, `producer_version`, `input_hash`.
+`licence` is the recorded licence, or `LicenseRef-minetl-not-stated` where none is recorded (D177); it grants nothing.
 Base-facet rows also carry `unit_id`. A property that can be missing has a sibling `<property>_missing`.
 
 `id` is the one name for a facet's own identity: `site.id`, `statement.id`, never `site.site_id`. The name

@@ -16,7 +16,7 @@ Descriptive text for sources, facets and properties SHALL be authored only in th
 
 #### Scenario: A source without a licence
 - **WHEN** a published source has no licence
-- **THEN** loading fails and the error names the source
+- **THEN** its card says the licence is not stated
 
 ### Requirement: Metadata is data
 The catalogue SHALL be available as the tables `catalog_source`, `catalog_resource`, `catalog_facet`, `catalog_property` and `catalog_mapping`, and measured statistics as `catalog_stat`; authored and measured values MUST NOT share a column.

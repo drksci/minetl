@@ -8,6 +8,7 @@ from dataclasses import dataclass
 import yaml
 
 from minetl.contracts import table_resource, tables_prefix
+from minetl.runner.catalogue import licence_label, names_licence
 
 MAX_CONFIGS = 20  # the viewer shows a few tables; a list of hundreds would help nobody
 
@@ -106,7 +107,7 @@ def render(repo_id: str, sources: Sequence[Source], paths: Sequence[str]) -> str
         "## Sources",
         "",
         "Rows are those of the published tables; bytes are those of the last fetch as served. `record only` means",
-        "the licence does not clearly allow republication: only the record of the fetch is here.",
+        "the publisher's terms rule out redistribution: only the record of the fetch is here.",
         "",
         "| Source | Publisher | Licence | Attribution | Last fetched | Rows | Bytes | State |",
         "|---|---|---|---|---|---|---|---|",
@@ -115,7 +116,7 @@ def render(repo_id: str, sources: Sequence[Source], paths: Sequence[str]) -> str
         cells = [
             f"{_link(_cell(s.title), s.url)}<br>`{s.source_id}`",
             _cell(s.publisher),
-            _link(_cell(s.licence), s.licence_url),
+            _link(_cell(licence_label(s.licence)), s.licence_url if names_licence(s.licence) else None),
             _cell(s.attribution),
             s.fetched_on,
             "-" if s.row_count is None else str(s.row_count),
