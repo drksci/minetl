@@ -61,8 +61,8 @@ unless another file is named; requirements are in the spec files listed.
 | M2 | Every kind of connector is proven, or says why not | SPRINTS.md 3.8 | `specs/harness` | **PASSED** 2026-12-24 | `test_adapter_kinds.py`: five kinds pass the contract suite, three are named with a reason (#300). The architect has still to read the three reasons |
 | M3 | A run cannot fill the disk, and its work folder can be deleted | `s2-first-publish/tasks.md` 2.1, 2.3 | `s2-first-publish/specs/landing` | **PASSED** 2026-12-24 | `test_large_bodies.py`, `test_cycle.py` (#305) |
 | M4 | The sources that failed on our side work, through options and the common adapters | 7.1 to 7.8 | `specs/landing` | OPEN, 7 of 8 | #308 to #310: 1033 passed. Left: 7.6, the Norwegian entry, whose service answered 503 |
-| M5 | A refused source is tried in a browser; one session a host; each blocked source is tested once | 7.9 to 7.11 | `specs/landing` (to be added with the tasks) | OPEN, being built | |
-| M6 | Sources and connectors describe themselves: state, health, the connector table, shared option names, named values | 7.12 to 7.16 | `s2-first-publish/specs/cards`, its last four requirements; `AGENTS.md` for 7.16 | OPEN, queued behind M5 | the WFS renames may wait for the cutover (#313) |
+| M5 | A refused source is tried in a browser; one session a host; each blocked source is tested once | 7.9 to 7.11 | `specs/landing` | OPEN, tasks done | `test_browser_step.py`, with the real script and Chrome on the iMac; one pass of `probe --compare` on 13 sources (#314): none became fetchable. Left: `run.sh` gives the run node and playwright-core; the architect's drift check |
+| M6 | Sources and connectors describe themselves: state, health, the connector table, shared option names, named values | 7.12 to 7.16 | `s2-first-publish/specs/cards`, its last four requirements; `AGENTS.md` for 7.16 | OPEN, tasks done | `test_source_state.py` (#316), `test_option_names.py` (#315), `test_named_values.py` (#320). The WFS renames wait for the cutover (#313). Left: the architect's drift check |
 | M7 | Fetching runs as CocoIndex custom sources, within the memory limit | none yet; `s2-first-publish/tasks.md` 2.2 moves here | a new change, to be written by the architect with the `cocoindex` skill | OPEN, **not specified, needs the owner's approval** | replaces ADR 0001 |
 | M8 | Layer 1 closed | | all of the above, archived into `openspec/specs/` | OPEN | the architect's review, the commands run on the real store on the new code, shown to the owner |
 
@@ -77,9 +77,9 @@ is not passed.
 | Fetching was built outside CocoIndex (ADR 0001); the owner intended connectors as CocoIndex custom sources | 2026-12-24 | open: M7 |
 | Work ran past the layer the owner approved (mapping, cards, text, links, app tables) | 2026-12-24 | stopped; held for the owner |
 | `openspec/specs/` is empty: no change was ever archived, and the design lived in PLAN.md and a sprint table | 2026-12-24 | open: M8 archives layer 1 |
-| The browser step of the access ladder (D83) was left out of the rebuild's client | 2026-12-24 | open: M5 |
-| Source health on the cards, promised in PLAN.md section 2, was not built; no table of connector kinds | 2026-12-24 | open: M6 |
-| Values with a meaning typed as bare strings | 2026-12-24 | open: M6 |
+| The browser step of the access ladder (D83) was left out of the rebuild's client | 2026-12-24 | put right (#314) |
+| Source health on the cards, promised in PLAN.md section 2, was not built; no table of connector kinds | 2026-12-24 | put right (#316) |
+| Values with a meaning typed as bare strings | 2026-12-24 | put right (#320) for the values 7.16 lists; column names, facet names and option keys, which the rule in `AGENTS.md` also names, are not converted |
 | Designed and not built: source parameters from SQL (section 8), storage mode for each resource, `setup`, `plan`, alerts, leases, spans | 2026-12-24 | held for the owner; none is needed by layer 1 today |
 
 Built and passing but **not** a milestone of this layer, because the owner has not approved the layer they belong to:
