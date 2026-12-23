@@ -241,12 +241,12 @@ class _Cycle:
                 self.broken = "the Hub refused the credential"
             self._failed(source, stage, exc)
 
-    def _stage_log(self, source: str) -> Log:
-        """Says what was decoded of a source; nothing when all of it was already."""
+    def _stage_log(self, source: str | None = None) -> Log:
+        """Says what a stage did, of a source when one is named; nothing when it had nothing to do."""
 
         def say(line: str) -> None:
             if "steps=0 " not in line:
-                self.log(f"{source}: {line}")
+                self.log(f"{source}: {line}" if source else line)
 
         return say
 
@@ -294,7 +294,7 @@ class _Cycle:
                     sources,
                     stages=stages,
                     staging=self.staging,
-                    log=self.log,
+                    log=self._stage_log(),
                 )
                 problems += [_build_failure(self.catalogue, p, why) for p, why in sorted(report.failed.items())]
                 if report.failure is not None and not report.failed:
