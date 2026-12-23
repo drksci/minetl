@@ -21,7 +21,6 @@ from minetl.connectors.kind import Traits
 from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec, Page, PageCache, Probe, spool_into
 from minetl.core.errors import ChangedShapeError, OptionsError
 
-
 _KINDS: dict[str, type[Any]] = {}
 _loaded = False
 

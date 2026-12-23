@@ -27,8 +27,8 @@ from pyproj import CRS
 from pyproj.exceptions import CRSError
 
 from minetl.connectors import registry
-from minetl.connectors.ports import HttpClient, geometry_column
 from minetl.connectors.kind import PointsAt
+from minetl.connectors.ports import HttpClient, geometry_column
 from minetl.core.errors import MinetlError, RefusedError, UpstreamError
 from minetl.core.http import HostStats, HttpResponse, Validators
 from minetl.core.objects import ObjectStore

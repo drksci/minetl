@@ -66,6 +66,7 @@ _MEDIA = {
     "kml": "application/vnd.google-earth.kml+xml",
 }
 _ZIP = "application/zip"
+DATA = "data"
 
 
 class Pin(BaseModel):
@@ -91,7 +92,7 @@ class FileOptions(FormatOptions):
     archive: Literal["zip"] | None = None
     """The document is a zip holding `member`, which is read as `format`."""
     member: str | tuple[str, ...] | None = None
-    """The file of the zip; not needed for mdb (its first database), shapefile or gdb (every one), which may name more."""
+    """The file of the zip; mdb (its first database), shapefile and gdb (all) need none, and the last two take many."""
     pin: Pin | None = None
     """Read the owner's pinned copy from the staging store instead of asking the publisher."""
     position: Position | None = None

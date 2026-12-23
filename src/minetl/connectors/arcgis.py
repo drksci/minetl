@@ -43,6 +43,7 @@ import pyarrow as pa
 from minetl.connectors.arcgis_layer import JSON, ArcgisQueryError, LayerInfo, arcgis_json
 from minetl.connectors.arcgis_staged import StagedLayer, StagedOptions
 from minetl.connectors.arcgis_table import build_table, left_out
+from minetl.connectors.kind import PointsAt, Traits
 from minetl.connectors.ports import (
     ConnectorContext,
     ConnectorSpec,
@@ -53,7 +54,6 @@ from minetl.connectors.ports import (
     PageCache,
     Probe,
 )
-from minetl.connectors.kind import PointsAt, Traits
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, TransientError
 from minetl.core.http import HttpClient, Validators

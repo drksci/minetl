@@ -7,8 +7,8 @@ root, and each collection named is a table of that name.
     page_size             features a page (`limit`)
     format: json          the `f` query parameter of the first request; null sends none
 
-- the change marker: `numberMatched` of a one-feature request for each collection. A count can stay equal while rows change, so
-  the fingerprint is weak; a service that gives no count is read once each cadence period.
+- the change marker: `numberMatched` of a one-feature request for each collection. A count can stay equal while rows
+  change, so the fingerprint is weak; a service that gives no count is read once each cadence period.
 - the pages: the first page of `items`, then the `next` link each page serves, on the same host only. Bodies are kept
   exactly as served.
 - `parse()`: the columns of `wfs.py` (`feature_id`, every property, `geometry_wkb`); a numeric id is written as text,

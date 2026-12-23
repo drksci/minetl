@@ -21,6 +21,7 @@ import pyarrow as pa
 import shapely
 from pydantic import BaseModel, ConfigDict
 
+from minetl.connectors.kind import PointsAt, Traits
 from minetl.connectors.ports import (
     ConnectorContext,
     ConnectorSpec,
@@ -30,7 +31,6 @@ from minetl.connectors.ports import (
     PagedOptions,
     Probe,
 )
-from minetl.connectors.kind import PointsAt, Traits
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, TransientError
 from minetl.core.http import HttpClient

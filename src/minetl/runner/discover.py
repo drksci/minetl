@@ -28,8 +28,8 @@ import yaml
 
 from minetl.connectors import registry
 from minetl.connectors.gml import gml_table
-from minetl.connectors.ports import HttpClient, geometry_column
 from minetl.connectors.kind import PointsAt
+from minetl.connectors.ports import HttpClient, geometry_column
 from minetl.connectors.wfs import geojson_format, get_feature_formats, local_name
 from minetl.contracts import ErrorClass
 from minetl.contracts.states import Named
