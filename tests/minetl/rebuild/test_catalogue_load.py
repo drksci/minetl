@@ -63,7 +63,7 @@ def test_a_whole_status_opens_each_yaml_file_once(tmp_path: Path) -> None:
     world = World(tmp_path, *SOURCES)
     world.run()
     fresh = Path(shutil.copytree(world.catalog, tmp_path / "fresh"))
-    args = ["status", "--offline", "--store", world.url, "--work", str(world.work), "--catalog", str(fresh)]
+    args = ["status", "--offline", "--store", world.url, "--catalog", str(fresh)]
     with opened(fresh) as (anyone, _):
         result = CliRunner().invoke(app, args)
     assert result.exit_code in (0, 1), result.output
@@ -82,7 +82,7 @@ def test_a_whole_cycle_reads_each_yaml_file_once_through_the_catalogue(tmp_path:
 
 @pytest.mark.xfail(
     strict=True,
-    reason="publish.py and publish_facets.py call `load_source_infos`, which reads every source file itself",
+    reason="`load_source_infos`, called once, opens each source file beside the catalogue, which has it open already",
 )
 def test_a_whole_cycle_opens_each_source_file_once(tmp_path: Path) -> None:
     world = World(tmp_path, *SOURCES)

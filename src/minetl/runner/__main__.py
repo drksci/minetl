@@ -14,6 +14,9 @@
     probe <url>                one request to an address by hand; a host that keeps failing is left alone for a day
     probe --compare <source|url>...  is it blocked, or down, or our client? one request from ours and one from Chrome
 
+The run history and the lock are in the store's root, so `status` and `run` need `--store` (or `MINETL_STORE`) and
+nothing else: the work folder holds only what a run can make again.
+
 Every command prints counts, never rows. `run` exits 0 when nothing needs a person, 1 when something does and 2 when
 it could not work.
 """
@@ -41,7 +44,7 @@ from minetl.runner.catalogue import Catalogue
 from minetl.runner.cycle import Options, all_sources, cycle, plan, published_paths, rehearse
 from minetl.runner.discover import StoppingClient
 from minetl.runner.discover import discover as discover_url
-from minetl.runner.fill import only_run
+from minetl.runner.fill import is_working, only_run, store_root
 from minetl.runner.hub import HubPublisher
 from minetl.runner.probe import CONTROL, TIMEOUT_S, HostRestingError, chrome
 from minetl.runner.probe import compare as compare_urls
@@ -59,13 +62,20 @@ app = typer.Typer(no_args_is_help=True, add_completion=False, pretty_exceptions_
 Store = Annotated[str, typer.Option(help="the store's root URL", envvar="MINETL_STORE")]
 Catalog = Annotated[Path, typer.Option(help="the catalogue folder", envvar="MINETL_CATALOG")]
 DEFAULT_STORE = f"file://{Path.cwd() / 'out' / 'store'}"
-Work = Annotated[Path, typer.Option(help="scratch: staging files, resume pages, engine state, run history")]
+Work = Annotated[Path, typer.Option(help="scratch: staging files, resume pages, engine state")]
 
 
 def _client(catalog: Path, backoff: Backoff) -> Client:
     """The one client, under `fetch.yaml`'s rules: each host's headers, pause and runtime (`MINETL_RUNTIME`)."""
     config = FetchConfig.model_validate(yaml.safe_load((catalog / "minetl" / "fetch.yaml").read_text()))
     return Client(config=config, runtime=os.environ.get("MINETL_RUNTIME"), **backoff.client_arguments())
+
+
+def _root(store: str) -> Path:
+    try:
+        return store_root(FsFiles(store))
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc)) from None
 
 
 def _staging() -> LocalObjectStore:
@@ -123,6 +133,7 @@ def run(
 ) -> None:
     if keep and not rehearsed:
         raise typer.BadParameter("--keep is for --rehearse")
+    root = _root(store)
     if dry_run:
         if rehearsed:
             raise typer.BadParameter("--dry-run writes nothing, so there is nothing to rehearse")
@@ -133,7 +144,7 @@ def run(
     if not token and not offline and not rehearsed:
         typer.echo("HF_TOKEN is not set", err=True)
         raise typer.Exit(2)
-    with only_run(work) as is_ours:
+    with only_run(root) as is_ours:
         if not is_ours:
             typer.echo("another run is working; nothing done")
             return
@@ -236,10 +247,12 @@ def status_command(
     sources: Annotated[list[str] | None, typer.Argument()] = None,
     store: Store = DEFAULT_STORE,
     catalog: Catalog = Path("catalog"),
-    work: Work = Path("out/work"),
     every: Annotated[bool, typer.Option("--all", help="a line for every source")] = False,
     offline: Annotated[bool, typer.Option("--offline", help="do not ask the dataset what it holds")] = False,
 ) -> None:
+    root = _root(store)
+    if is_working(root):
+        typer.echo("a run is working")
     files = FsFiles(store)
     published = None
     if not offline:
@@ -250,8 +263,7 @@ def status_command(
     found = asyncio.run(
         states(
             files,
-            StoreRaw(files, work / "scratch"),
-            work,
+            StoreRaw(files, root),  # only its snapshot reading is used: nothing is written
             catalog,
             sources or all_sources(catalog),
             published,

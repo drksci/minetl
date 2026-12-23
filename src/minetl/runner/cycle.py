@@ -1,9 +1,10 @@
 """`run`: the whole cycle. Fetch what is due, decode, build the facets, publish both datasets, say what needs a person.
 
 It composes the stages (`fill`, `run`, `publish`, `publish_facets`) and keeps no state of its own: what is left to do
-is worked out from the catalogue, the store, the datasets and the run history, so the next run repairs one that was
-killed. It starts by bringing what is already stored up to date (decode, publish, facets), then fetches in passes until
-nothing more is due that it can fetch. A source that fails or is held is left for a later run.
+is worked out from the catalogue, the store, the datasets and the run history (a file in the store's root), so the
+next run repairs one that was killed. It starts by bringing what is already stored up to date (decode, publish,
+facets), then fetches in passes until nothing more is due that it can fetch. A source that fails or is held is left for
+a later run.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ import shutil
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from functools import cached_property
 from pathlib import Path
 from typing import Any, cast
 
@@ -42,6 +44,7 @@ from minetl.runner.fill import (
     last_fetch,
     listed,
     record,
+    store_root,
     waiting_on,
 )
 from minetl.runner.holds import column_hold, columns
@@ -168,6 +171,7 @@ class _Cycle:
         self.source_repo, self.facets_repo = ReadOnce(source_repo), facets_repo
         self.http, self.staging, self.now, self.log = http, staging, now, log
         self.store = FsFiles(url)
+        self.root = store_root(self.store)
         self.raw = StoreRaw(self.store, work / "scratch")
         self.catalogue = Catalogue(catalog)
         self.run_id = f"urn:minetl:run:run/{now().astimezone(UTC).strftime('%Y-%m-%dt%H%M%Sz')}"
@@ -185,11 +189,11 @@ class _Cycle:
 
     def note(self, source: str, status: str, message: str | None = None, error_class: str | None = None) -> None:
         """What a stage after the fetch found, as a `check` row, written when it differs from the last one."""
-        last = next((r for r in reversed(history(self.work)) if r.kind == "check" and r.source == source), None)
+        last = next((r for r in reversed(history(self.root)) if r.kind == "check" and r.source == source), None)
         if (last is None and status == "ok") or (last and (last.status, last.message) == (status, message)):
             return
         at = self.now().isoformat()
-        record(self.work, RunRow(source, self.run_id, "check", at, at, status, error_class, message))
+        record(self.root, RunRow(source, self.run_id, "check", at, at, status, error_class, message))
         self.log(f"{source}: {status}" + (f": {message}" if message else ""))
 
     def _failed(self, source: str, stage: str, exc: Exception) -> None:
@@ -438,7 +442,7 @@ class _Cycle:
             except Exception as exc:  # the rest is still true without it
                 self.log(f"the source dataset could not be read ({type(exc).__name__})")
         sources = list(self.options.sources) or all_sources(self.catalog)
-        return await states(self.store, self.raw, self.work, self.catalog, sources, published, self.now())
+        return await states(self.store, self.raw, self.catalog, sources, published, self.now())
 
 
 async def cycle(
@@ -454,7 +458,7 @@ async def cycle(
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
     log: Log = lambda _: None,
 ) -> int:
-    """One run over the local store at `url`; the caller holds the work folder (`fill.only_run`). Returns the exit
+    """One run over the local store at `url`; the caller holds the store (`fill.only_run`). Returns the exit
     code: 0 when nothing needs a person, 1 when something does, 2 when the run itself could not work."""
     work.mkdir(parents=True, exist_ok=True)
     one = _Cycle(url, work, catalog, source_repo, facets_repo, options, http=http, staging=staging, now=now, log=log)
@@ -468,10 +472,10 @@ async def plan(
     store = FsFiles(url)
     raw = StoreRaw(store, work / "scratch")
     catalogue = Catalogue(catalog)
-    rows = history(work)
+    rows = history(store_root(store))
     at = now or datetime.now(UTC)
     wanted = list(sources) or all_sources(catalog)
-    found_states = await states(store, raw, work, catalog, wanted, None, at)
+    found_states = await states(store, raw, catalog, wanted, None, at)
     out: list[str] = []
     for state in found_states:
         line = state.line

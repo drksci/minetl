@@ -95,5 +95,5 @@ async def column_hold(store: Files, plan: SourcePlan) -> str | None:
             found = now.get(name, {}).get(column)
             if found != kind:
                 what = "is gone" if found is None else f"was {kind} and is now {found}"
-                return f"column {column} of table {name} {what}"
+                return f"column {column} of table {name} {what} (edit catalog/mappings/{plan.mapping_file.name})"
     return None
