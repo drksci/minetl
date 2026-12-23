@@ -124,10 +124,19 @@ def _code() -> str:
 
 
 def _catalog_hash(catalog: Path) -> str:
-    """The parts of the catalogue a facet depends on: source entries, mappings, crosswalks and the ontology."""
+    """The parts of the catalogue a facet depends on: source entries, mappings, crosswalks, the ontology, and the rule
+    files with what they decide by."""
     lines = [
         f"{p.relative_to(catalog).as_posix()}={_sha256(p)}\n"
-        for folder in ("sources", "mappings", "crosswalks", "ontology", "minetl/rebuild")
+        for folder in (
+            "sources",
+            "mappings",
+            "crosswalks",
+            "ontology",
+            "minetl/rebuild",
+            "minetl/facets",
+            "minetl/rules",
+        )
         for p in sorted((catalog / folder).rglob("*"))
         if p.is_file()
     ]

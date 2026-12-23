@@ -44,6 +44,13 @@ facets:
     caveats: >-
       A yes or no column is true or empty, never false: a source that does not mention a thing has not said there was
       none. An empty value means nothing was stated.
+  vocabulary:
+    title: Vocabularies
+    summary: One row is one term of a vocabulary of the ontology, with its label, description and parent
+  site_neighbours:
+    title: Neighbouring sites
+    summary: One row is one of the nearest sites within 10 km of a site, at most 25 of them, with distance and bearing
+    caveats: Distance is in a straight line between recorded positions; it says nothing about a route or about access.
   run:
     title: Fetch history
     summary: One row is one attempt on a source, saying when it was made, how it ended and what it counted
@@ -187,3 +194,17 @@ properties:
   host_unit: {summary: Stratigraphic units of the host rock}
   host_age: {summary: Ages of the host rock}
   mineralisation_age: {summary: Ages of the mineralisation}
+  # vocabularies and neighbouring sites
+  vocabulary_id: {summary: The vocabulary the term belongs to}
+  term_id: {summary: The term within its vocabulary}
+  label: {summary: The name of the term}
+  description: {summary: What the term means, content_type: text/plain}
+  parent: {summary: The term or group this term belongs under}
+  version: {summary: Version of the vocabulary}
+  rank: {summary: "Order by distance, 1 for the nearest"}
+  neighbour_id: {summary: The neighbouring site}
+  neighbour_name: {summary: Name of the neighbouring site}
+  target_class: {summary: Class of the neighbour; empty between sites}
+  distance_km: {summary: Great-circle distance, unit: km}
+  bearing_deg: {summary: Initial bearing to the neighbour, unit: degrees}
+  bearing: {summary: That bearing as a 16-point compass name}
