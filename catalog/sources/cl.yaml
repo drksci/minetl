@@ -27,7 +27,6 @@ cl_sernageomin_mining_liabilities:
   cadence: irregular
   language: es
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "unknown"
@@ -44,7 +43,6 @@ cl_sernageomin_tailings:
   cadence: irregular
   language: es
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "Free use and reproduction citing the source"
@@ -67,7 +65,6 @@ cl_sernageomin_mine_installations:
   cadence: continuous
   language: es
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "unknown"
@@ -84,7 +81,6 @@ cl_sernageomin_exploration_projects:
   cadence: continuous
   language: es
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "unknown"
@@ -101,7 +97,6 @@ cl_sernageomin_metallogenic_belts:
   cadence: irregular
   language: es
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "unknown"
@@ -118,7 +113,6 @@ cl_sernageomin_mining_concessions:
   cadence: continuous
   language: es
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "SERNAGEOMIN terms of use: referential, no modification, sharing with citation"

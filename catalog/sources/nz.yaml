@@ -16,7 +16,7 @@ nz_gns_germ:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Inventory of mineral, aggregate, coal and other occurrences. Terms read via search only; likely restrictive, confirm at the GNS page. 2026-12-23: the CKAN record names http://data.gns.cri.nz/germ/, a query web app with no layer or file service found; licence there is 'other'."
+  note: "Inventory of mineral, aggregate, coal and other occurrences. Terms read via search only; likely restrictive, confirm at the GNS page. 2026-12-23: the CKAN record names http://data.gns.cri.nz/germ/, a query web app with no layer or file service found; licence there is 'other'. 2026-12-23 check: the url is a data catalogue page, not a feature layer."
 nz_gns_data_portal:
   title: GNS Science data portal
   publisher: GNS Science

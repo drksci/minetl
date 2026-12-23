@@ -13,7 +13,6 @@ id_esdm_metal_minerals:
   cadence: irregular
   language: id
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "ESDM: access limited, public may view on the geoportal"
@@ -34,7 +33,6 @@ id_esdm_nonmetal_minerals:
   cadence: irregular
   language: id
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "ESDM: access limited, public may view on the geoportal"
@@ -55,7 +53,6 @@ id_esdm_coal_resources:
   cadence: irregular
   language: id
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "unknown"
@@ -73,7 +70,6 @@ id_esdm_coal_formations:
   cadence: irregular
   language: id
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "unknown"
@@ -90,7 +86,6 @@ id_esdm_bitumen:
   cadence: irregular
   language: id
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "unknown"
@@ -107,7 +102,6 @@ id_esdm_rare_earths:
   cadence: irregular
   language: id
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "ESDM: access limited, public may view on the geoportal"
@@ -128,7 +122,6 @@ id_esdm_marine_minerals:
   cadence: irregular
   language: id
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "ESDM: access limited, public may view on the geoportal"
@@ -149,7 +142,6 @@ id_esdm_mining_permits:
   cadence: irregular
   language: id
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "unknown"
@@ -167,7 +159,6 @@ id_esdm_lithology:
   cadence: irregular
   language: id
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "unknown"
