@@ -37,7 +37,7 @@ de_ni_exploration_permits:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "needs a reader: 108 features on 2026-12-23. Answers GML only, which the wfs connector does not read."
+  note: "needs a reader: GML-only WFS. 108 features on 2026-12-23. Answers GML only, which the wfs connector does not read."
 
 de_ni_mining_property:
   title: "Lower Saxony mining property (Bergwerkseigentum)"
@@ -57,7 +57,7 @@ de_ni_mining_property:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "needs a reader: 757 features on 2026-12-23. Answers GML only, which the wfs connector does not read."
+  note: "needs a reader: GML-only WFS. 757 features on 2026-12-23. Answers GML only, which the wfs connector does not read."
 
 de_ni_lbeg:
   title: "LBEG mining and raw-materials data"
@@ -132,10 +132,8 @@ de_nw_mining_rights:
   publisher: "Bezirksregierung Arnsberg (Land NRW)"
   country: DE
   admin1: DE-NW
-  url: https://ogc-api.nrw.de/inspire-am-bergbauberechtigungen/v1/collections/managementrestrictionorregulationzone/items
+  url: https://ogc-api.nrw.de/inspire-am-bergbauberechtigungen/v1/collections/managementrestrictionorregulationzone
   kind: ogc_api
-  native_id: "id"
-  crs: EPSG:25832
   cadence: irregular
   language: de
   role: primary
@@ -148,7 +146,7 @@ de_nw_mining_rights:
   redistribute: yes
   licence_evidence: inferred
   licence_checked: 2026-12-23
-  note: "needs a reader: 5,362 features on 2026-12-23. OGC API Features; open.nrw also has Shape and GeoJSON downloads."
+  note: "5,362 features on 2026-12-23. OGC API Features; open.nrw also has Shape and GeoJSON downloads."
 
 de_th_tlubn:
   title: "TLUBN Thueringen (geology and mining)"
@@ -191,7 +189,7 @@ de_bb_mine_operating_sites:
   licence_statement_url: https://inspire.brandenburg.de/services/bergbau_wfs?SERVICE=WFS&REQUEST=GetCapabilities
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: the WFS refuses the wfs reader's JSON output format (HTTP 400). 242 features on 2026-12-23. GeoJSON is offered as application/geo+json, which the wfs connector does not ask for."
+  note: "needs a reader: WFS with its own GeoJSON format name. 242 features on 2026-12-23. GeoJSON is offered as application/geo+json, which the wfs connector does not ask for."
 
 de_bb_mining_rights:
   title: "Brandenburg mining rights"
@@ -218,7 +216,7 @@ de_bb_mining_rights:
   licence_statement_url: https://inspire.brandenburg.de/services/bergbau_wfs?SERVICE=WFS&REQUEST=GetCapabilities
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: the WFS refuses the wfs reader's JSON output format (HTTP 400). 240 features on 2026-12-23. GeoJSON is offered as application/geo+json, which the wfs connector does not ask for."
+  note: "needs a reader: WFS with its own GeoJSON format name. 240 features on 2026-12-23. GeoJSON is offered as application/geo+json, which the wfs connector does not ask for."
 
 de_bb_old_mining_areas:
   title: "Brandenburg old mining areas (Altbergbau)"
@@ -244,7 +242,7 @@ de_bb_old_mining_areas:
   licence_statement_url: https://inspire.brandenburg.de/services/bergbau_wfs?SERVICE=WFS&REQUEST=GetCapabilities
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: the WFS refuses the wfs reader's JSON output format (HTTP 400). Count not read. GeoJSON is offered as application/geo+json, which the wfs connector does not ask for."
+  note: "needs a reader: WFS with its own GeoJSON format name. Count not read. GeoJSON is offered as application/geo+json, which the wfs connector does not ask for."
 
 de_bb_mining_supervision_areas:
   title: "Brandenburg areas under mining supervision"
@@ -270,7 +268,7 @@ de_bb_mining_supervision_areas:
   licence_statement_url: https://inspire.brandenburg.de/services/bergbau_wfs?SERVICE=WFS&REQUEST=GetCapabilities
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: the WFS refuses the wfs reader's JSON output format (HTTP 400). Count not read. GeoJSON is offered as application/geo+json, which the wfs connector does not ask for."
+  note: "needs a reader: WFS with its own GeoJSON format name. Count not read. GeoJSON is offered as application/geo+json, which the wfs connector does not ask for."
 
 de_bb_lignite_old_mining_limits:
   title: "Brandenburg limits of influence of old lignite mining"
@@ -296,7 +294,7 @@ de_bb_lignite_old_mining_limits:
   licence_statement_url: https://inspire.brandenburg.de/services/am_bgalt_wfs?SERVICE=WFS&REQUEST=GetCapabilities
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: the WFS refuses the wfs reader's JSON output format (HTTP 400). 443 features on 2026-12-23. GML only."
+  note: "needs a reader: WFS with its own GeoJSON format name. 443 features on 2026-12-23. GML only."
 
 de_st_lagb:
   title: "LAGB Sachsen-Anhalt"

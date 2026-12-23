@@ -329,7 +329,7 @@ ca_on_mineral_inventory:
   licence_url: https://www.ontario.ca/page/copyright-information
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "needs a reader: KML, updated monthly. Not fetched: the certificate of this host did not verify (2026-12-23)."
+  note: "needs a reader: KML file. KML, updated monthly. Not fetched: the certificate of this host did not verify (2026-12-23)."
 
 ca_on_abandoned_mines:
   title: "Ontario Abandoned Mines Information System (AMIS)"
@@ -348,7 +348,7 @@ ca_on_abandoned_mines:
   licence_url: https://www.ontario.ca/page/copyright-information
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "needs a reader: KML. Not fetched: the certificate chain did not verify (CERTIFICATE_VERIFY_FAILED, 2026-12-23); TLS verification stays on."
+  note: "needs a reader: KML file. KML. Not fetched: the certificate chain did not verify (CERTIFICATE_VERIFY_FAILED, 2026-12-23); TLS verification stays on."
 
 ca_on_aggregate_unrehabilitated:
   title: "Ontario unrehabilitated aggregate sites"
@@ -1197,7 +1197,7 @@ ca_ab_mineral_occurrences:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "needs a reader: Tab-delimited table in a zip; page https://ags.aer.ca/node/21977. Record count not read."
+  note: "needs a reader: zipped tab-delimited file. Tab-delimited table in a zip; page https://ags.aer.ca/node/21977. Record count not read."
 
 ca_ab_coal_mine_shapes:
   title: "Coal mines in Alberta (AER shapefile)"
@@ -1216,7 +1216,7 @@ ca_ab_coal_mine_shapes:
   licence_url: https://www.aer.ca/copyright-disclaimer
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "needs a reader: Shapefile zip, updated monthly, listed on https://www.aer.ca/node/4553. Record count not read. The AER map services answered 504 on 2026-12-23."
+  note: "needs a reader: zipped shapefile. Shapefile zip, updated monthly, listed on https://www.aer.ca/node/4553. Record count not read. The AER map services answered 504 on 2026-12-23."
 
 ca_nb_geo:
   title: "New Brunswick mineral occurrence database"
@@ -1310,7 +1310,7 @@ ca_ns_tailings_areas:
   licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/c77a941c63b24137b755049ea0865fa9?f=json
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: the arcgis reader fails on a Single field holding integers too large for it. 219 polygon features on 2026-12-23."
+  note: "needs a reader: arcgis Single field with integers too large for it. 219 polygon features on 2026-12-23."
 
 ca_ns_coal_workings:
   title: "Nova Scotia underground coal mine workings"

@@ -20,7 +20,7 @@ gl_mineral_occurrences:
   licence_url: http://data.geus.dk/geusmap/terms_20140620.pdf
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "needs a reader: 1,274 features on 2026-12-23. GML only (GeoJSON answered 500), which the wfs connector does not read."
+  note: "needs a reader: GML-only WFS. 1,274 features on 2026-12-23."
 
 gl_exploitation_licences:
   title: "Greenland mineral exploitation licences"
@@ -40,7 +40,7 @@ gl_exploitation_licences:
   licence_url: http://data.geus.dk/geusmap/terms_20140620.pdf
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "needs a reader: 9 features on 2026-12-23. GML only (GeoJSON answered 500), which the wfs connector does not read."
+  note: "needs a reader: GML-only WFS. 9 features on 2026-12-23."
 
 gl_exploration_licences:
   title: "Greenland mineral exploration licences"
@@ -60,7 +60,7 @@ gl_exploration_licences:
   licence_url: http://data.geus.dk/geusmap/terms_20140620.pdf
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "needs a reader: 86 features on 2026-12-23. GML only (GeoJSON answered 500), which the wfs connector does not read."
+  note: "needs a reader: GML-only WFS. 86 features on 2026-12-23."
 
 gl_small_scale_exploration_licences:
   title: "Greenland small-scale exploration licences"
@@ -80,7 +80,7 @@ gl_small_scale_exploration_licences:
   licence_url: http://data.geus.dk/geusmap/terms_20140620.pdf
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "needs a reader: 17 features on 2026-12-23. GML only (GeoJSON answered 500), which the wfs connector does not read."
+  note: "needs a reader: GML-only WFS. 17 features on 2026-12-23."
 
 gl_historical_licences:
   title: "Greenland historical mineral licences"
@@ -100,4 +100,4 @@ gl_historical_licences:
   licence_url: http://data.geus.dk/geusmap/terms_20140620.pdf
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "needs a reader: 193 features on 2026-12-23. GML only (GeoJSON answered 500), which the wfs connector does not read."
+  note: "needs a reader: GML-only WFS. 193 features on 2026-12-23."

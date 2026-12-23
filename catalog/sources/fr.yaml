@@ -38,7 +38,7 @@ fr_brgm_mines:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "needs a reader: the WFS offers GeoJSON only under its own MIME type (HTTP 400). Point layer; count not read (the service caps hits at 1000). The service states Fees: no conditions apply, AccessConstraints: None. It answers GeoJSON only as 'application/json; subtype=geojson; charset=utf-8', which the wfs connector does not ask for."
+  note: "needs a reader: WFS with its own GeoJSON format name. Point layer; count not read (the service caps hits at 1000). The service states Fees: no conditions apply, AccessConstraints: None. It answers GeoJSON only as 'application/json; subtype=geojson; charset=utf-8', which the wfs connector does not ask for."
 
 fr_brgm_mineral_deposits:
   title: "France mineral deposits, gîtes (BRGM)"
@@ -58,7 +58,7 @@ fr_brgm_mineral_deposits:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "needs a reader: the WFS offers GeoJSON only under its own MIME type (HTTP 400). Point layer; count not read (the service caps hits at 1000). The service states Fees: no conditions apply, AccessConstraints: None. It answers GeoJSON only as 'application/json; subtype=geojson; charset=utf-8', which the wfs connector does not ask for."
+  note: "needs a reader: WFS with its own GeoJSON format name. Point layer; count not read (the service caps hits at 1000). The service states Fees: no conditions apply, AccessConstraints: None. It answers GeoJSON only as 'application/json; subtype=geojson; charset=utf-8', which the wfs connector does not ask for."
 
 fr_camino_mining_titles:
   title: "Camino mining titles and authorisations"

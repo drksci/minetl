@@ -24,7 +24,7 @@ ch_swisstopo_metal_occurrences:
   licence_statement_url: https://ckan.opendata.swiss/api/3/action/package_search?fq=organization%3Abundesamt-fur-landestopografie-swisstopo&q=rohstoffe
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read. No connector for GeoJSON files."
+  note: "needs a reader: GeoJSON file. GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
 
 ch_swisstopo_energy_raw_materials:
   title: "Switzerland energy raw material occurrences"
@@ -48,7 +48,7 @@ ch_swisstopo_energy_raw_materials:
   licence_statement_url: https://ckan.opendata.swiss/api/3/action/package_search?fq=organization%3Abundesamt-fur-landestopografie-swisstopo&q=rohstoffe
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read. No connector for GeoJSON files."
+  note: "needs a reader: GeoJSON file. GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
 
 ch_swisstopo_salt_extraction:
   title: "Switzerland salt extraction and processing sites"
@@ -72,7 +72,7 @@ ch_swisstopo_salt_extraction:
   licence_statement_url: https://ckan.opendata.swiss/api/3/action/package_search?fq=organization%3Abundesamt-fur-landestopografie-swisstopo&q=rohstoffe
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read. No connector for GeoJSON files."
+  note: "needs a reader: GeoJSON file. GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
 
 ch_swisstopo_gravel_sand_sites:
   title: "Switzerland gravel and sand production sites"
@@ -96,7 +96,7 @@ ch_swisstopo_gravel_sand_sites:
   licence_statement_url: https://ckan.opendata.swiss/api/3/action/package_search?fq=organization%3Abundesamt-fur-landestopografie-swisstopo&q=rohstoffe
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read. No connector for GeoJSON files."
+  note: "needs a reader: GeoJSON file. GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
 
 ch_swisstopo_cement_sites:
   title: "Switzerland cement raw material sites"
@@ -120,7 +120,7 @@ ch_swisstopo_cement_sites:
   licence_statement_url: https://ckan.opendata.swiss/api/3/action/package_search?fq=organization%3Abundesamt-fur-landestopografie-swisstopo&q=rohstoffe
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read. No connector for GeoJSON files."
+  note: "needs a reader: GeoJSON file. GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
 
 ch_swisstopo_brick_clay_sites:
   title: "Switzerland brick clay extraction sites"
@@ -144,7 +144,7 @@ ch_swisstopo_brick_clay_sites:
   licence_statement_url: https://ckan.opendata.swiss/api/3/action/package_search?fq=organization%3Abundesamt-fur-landestopografie-swisstopo&q=rohstoffe
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read. No connector for GeoJSON files."
+  note: "needs a reader: GeoJSON file. GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
 
 ch_swisstopo_gypsum_sites:
   title: "Switzerland gypsum extraction and processing sites"
@@ -168,7 +168,7 @@ ch_swisstopo_gypsum_sites:
   licence_statement_url: https://ckan.opendata.swiss/api/3/action/package_search?fq=organization%3Abundesamt-fur-landestopografie-swisstopo&q=rohstoffe
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read. No connector for GeoJSON files."
+  note: "needs a reader: GeoJSON file. GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
 
 ch_swisstopo_crushed_rock_quarries:
   title: "Switzerland crushed rock quarries"
@@ -192,7 +192,7 @@ ch_swisstopo_crushed_rock_quarries:
   licence_statement_url: https://ckan.opendata.swiss/api/3/action/package_search?fq=organization%3Abundesamt-fur-landestopografie-swisstopo&q=rohstoffe
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read. No connector for GeoJSON files."
+  note: "needs a reader: GeoJSON file. GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
 
 ch_geoadmin_map_viewer:
   title: "map.geo.admin.ch"

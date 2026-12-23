@@ -76,10 +76,8 @@ gb_bgs_mine_plans:
   title: "BGS mine plans catalogue"
   publisher: "British Geological Survey"
   country: GB
-  url: https://ogcapi.bgs.ac.uk/collections/mine_plans/items
+  url: https://ogcapi.bgs.ac.uk/collections/mine_plans
   kind: ogc_api
-  native_id: "feature_id"
-  crs: EPSG:4326
   cadence: irregular
   language: en
   role: primary
@@ -89,7 +87,7 @@ gb_bgs_mine_plans:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "needs a reader: 131,768 records on 2026-12-23. OGC API Features. GeoIndex map layers on map.bgs.ac.uk refused our client (403)."
+  note: "needs a reader: OGC API features without a string id. 131,768 records on 2026-12-23. OGC API Features. GeoIndex map layers on map.bgs.ac.uk refused our client (403)."
 
 gb_bgs_ogc_services:
   title: "BGS web map and feature services"
