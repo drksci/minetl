@@ -14,4 +14,4 @@ bo_sergeotecmin_website:
   role: primary
   status: planned
   verified: false
-  note: "down: host name does not resolve."
+  note: "host name does not resolve."

@@ -16,7 +16,8 @@ ua_geo_survey:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: agency site; its open tables are on data.gov.ua (see ua_data_gov)."
+  not_filled: no dataset
+  note: "agency site; its open tables are on data.gov.ua (see ua_data_gov)."
 ua_data_gov:
   title: "data.gov.ua"
   publisher: "Ukrainian government"

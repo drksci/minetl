@@ -15,7 +15,7 @@ pt_lneg_main:
   verified: true
   licence: "unknown"
   redistribute: unclear
-  note: "down: LNEG's services (sig.lneg.pt) timed out on 2026-12-23; see pt_lneg_geoportal."
+  note: "LNEG's services (sig.lneg.pt) timed out on 2026-12-23; see pt_lneg_geoportal."
 pt_lneg_geoportal:
   title: "LNEG geoportal"
   publisher: "LNEG"
@@ -29,7 +29,7 @@ pt_lneg_geoportal:
   verified: true
   licence: "unknown"
   redistribute: unclear
-  note: "down: geoportal.lneg.pt and sig.lneg.pt timed out on the TLS handshake (2026-12-23)."
+  note: "geoportal.lneg.pt and sig.lneg.pt timed out on the TLS handshake (2026-12-23)."
 pt_dgeg_siorminp:
   title: "Portugal mining concessions for mineral deposits"
   publisher: "DGEG, Direcao-Geral de Energia e Geologia"
@@ -95,4 +95,4 @@ pt_dados_gov:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "needs a reader: DGT's SRUP Recursos Geologicos WFS (servicos.dgterritorio.pt/SDISNITWFSSRUP_RG_PT1, cc-by on dados.gov.pt) refuses a GeoJSON GetFeature (400), so it is GML only."
+  note: "DGT's SRUP Recursos Geologicos WFS (servicos.dgterritorio.pt/SDISNITWFSSRUP_RG_PT1, cc-by on dados.gov.pt) refuses a GeoJSON GetFeature (400), so it is GML only."

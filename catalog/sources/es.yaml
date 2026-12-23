@@ -122,7 +122,8 @@ es_igme_main:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: Data is in es_igme_mine_workings, es_igme_mineral_indications, es_igme_tailings_ponds, es_igme_waste_dumps and es_igme_galicia_mining_heritage."
+  not_filled: no dataset
+  note: "Data is in es_igme_mine_workings, es_igme_mineral_indications, es_igme_tailings_ponds, es_igme_waste_dumps and es_igme_galicia_mining_heritage."
 
 es_igme_site:
   title: "IGME site"
@@ -138,4 +139,5 @@ es_igme_site:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: Parent web site, no dataset of its own; see the es_igme_* layers."
+  not_filled: no dataset
+  note: "Parent web site, no dataset of its own; see the es_igme_* layers."

@@ -15,7 +15,7 @@ ar_segemar_sigam:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "down: SEGEMAR GeoServer answered 500."
+  note: "SEGEMAR GeoServer answered 500."
 
 ar_segemar_geoservices:
   title: "SEGEMAR WMS/WFS services"

@@ -15,7 +15,8 @@ cl_sernageomin_faenas:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "no dataset: web page; its data is registered as cl_sernageomin_tailings and cl_sernageomin_mine_installations."
+  not_filled: no dataset
+  note: "web page; its data is registered as cl_sernageomin_tailings and cl_sernageomin_mine_installations."
 
 cl_sernageomin_mining_liabilities:
   title: "Mining environmental liabilities (abandoned or stopped sites)"
@@ -143,4 +144,5 @@ cl_sernageomin_pasivos:
   role: primary
   status: planned
   verified: false
-  note: "no dataset: web page; its data is registered as cl_sernageomin_mining_liabilities."
+  not_filled: no dataset
+  note: "web page; its data is registered as cl_sernageomin_mining_liabilities."

@@ -17,7 +17,8 @@ de_sn_geomis:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: Metadata catalogue only; the Saxon mining-rights and raw-material WFS addresses tried answered 404 (2026-12-23)."
+  not_filled: no dataset
+  note: "Metadata catalogue only; the Saxon mining-rights and raw-material WFS addresses tried answered 404 (2026-12-23)."
 
 de_ni_exploration_permits:
   title: "Lower Saxony mining exploration permits (Erlaubnisse)"
@@ -37,7 +38,7 @@ de_ni_exploration_permits:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "needs a reader: GML-only WFS. 108 features on 2026-12-23. Answers GML only, which the wfs connector does not read."
+  note: "GML-only WFS. 108 features on 2026-12-23. Answers GML only, which the wfs connector does not read."
 
 de_ni_mining_property:
   title: "Lower Saxony mining property (Bergwerkseigentum)"
@@ -57,7 +58,7 @@ de_ni_mining_property:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "needs a reader: GML-only WFS. 757 features on 2026-12-23. Answers GML only, which the wfs connector does not read."
+  note: "GML-only WFS. 757 features on 2026-12-23. Answers GML only, which the wfs connector does not read."
 
 de_ni_lbeg:
   title: "LBEG mining and raw-materials data"
@@ -74,7 +75,8 @@ de_ni_lbeg:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: Authority web site; its layers are on NIBIS (de_ni_*). Other permit types are further NIBIS NodeIds, not located."
+  not_filled: no dataset
+  note: "Authority web site; its layers are on NIBIS (de_ni_*). Other permit types are further NIBIS NodeIds, not located."
 
 de_by_lfu_rohstoffe:
   title: "Bayern LfU geology and raw materials"
@@ -91,7 +93,8 @@ de_by_lfu_rohstoffe:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: No feature download located: LfU shows extraction sites and raw materials in UmweltAtlas Bayern (map service) and PDF maps (searched 2026-12-23)."
+  not_filled: no dataset
+  note: "No feature download located: LfU shows extraction sites and raw materials in UmweltAtlas Bayern (map service) and PDF maps (searched 2026-12-23)."
 
 de_bw_lgrb:
   title: "LGRB Baden-Wuerttemberg (geology, raw materials, Altbergbau)"
@@ -108,7 +111,7 @@ de_bw_lgrb:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "down: INSPIRE (Mintell4EU) WFS https://services.lgrb-bw.de/m4eu/services/m4eu answers capabilities but 500 on GetFeature (2026-12-23); try another day. Extraction-site and old-mining downloads not located."
+  note: "INSPIRE (Mintell4EU) WFS https://services.lgrb-bw.de/m4eu/services/m4eu answers capabilities but 500 on GetFeature (2026-12-23); try another day. Extraction-site and old-mining downloads not located."
 
 de_nw_geoportal:
   title: "Geoportal.NRW"
@@ -125,7 +128,8 @@ de_nw_geoportal:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: Catalogue; the mining-rights dataset it lists is de_nw_mining_rights."
+  not_filled: no dataset
+  note: "Catalogue; the mining-rights dataset it lists is de_nw_mining_rights."
 
 de_nw_mining_rights:
   title: "North Rhine-Westphalia mining rights (Bergbauberechtigungen)"
@@ -163,7 +167,8 @@ de_th_tlubn:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: No feature service located for mining rights or old mining (searched 2026-12-23)."
+  not_filled: no dataset
+  note: "No feature service located for mining rights or old mining (searched 2026-12-23)."
 
 de_bb_mine_operating_sites:
   title: "Brandenburg mining operating sites"
@@ -294,7 +299,7 @@ de_bb_lignite_old_mining_limits:
   licence_statement_url: https://inspire.brandenburg.de/services/am_bgalt_wfs?SERVICE=WFS&REQUEST=GetCapabilities
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: WFS with its own GeoJSON format name. 443 features on 2026-12-23. GML only."
+  note: "WFS with its own GeoJSON format name. 443 features on 2026-12-23. GML only."
 
 de_st_lagb:
   title: "LAGB Sachsen-Anhalt"
@@ -311,7 +316,7 @@ de_st_lagb:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "down: A WFS exists (https://www.geodatenportal.sachsen-anhalt.de/wss/service/INSPIRE_LAGB_MR_Bergbau_WFS/guest, valid mining rights) but the host did not answer our client (handshake timeout, 2026-12-23); try another day."
+  note: "A WFS exists (https://www.geodatenportal.sachsen-anhalt.de/wss/service/INSPIRE_LAGB_MR_Bergbau_WFS/guest, valid mining rights) but the host did not answer our client (handshake timeout, 2026-12-23); try another day."
 
 de_he_hlnug:
   title: "HLNUG Hessen (geology, Altbergbau)"
@@ -328,7 +333,8 @@ de_he_hlnug:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: No open feature service located for extraction sites or old mining (searched 2026-12-23)."
+  not_filled: no dataset
+  note: "No open feature service located for extraction sites or old mining (searched 2026-12-23)."
 
 de_rp_lgb:
   title: "LGB Rheinland-Pfalz (geology and mining)"
@@ -345,4 +351,4 @@ de_rp_lgb:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "needs a reader: Only map services located for mining rights (mapserver.lgb-rlp.de); no WFS or download found (2026-12-23)."
+  note: "Only map services located for mining rights (mapserver.lgb-rlp.de); no WFS or download found (2026-12-23)."

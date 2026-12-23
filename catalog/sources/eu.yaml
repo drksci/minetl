@@ -19,7 +19,7 @@ eu_egdi_mines:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "down: check got HTTP 500. 62,409 features on 2026-12-23. A GeoJSON GetFeature answered 500 that day."
+  note: "check got HTTP 500. 62,409 features on 2026-12-23. A GeoJSON GetFeature answered 500 that day."
 
 eu_egdi_mineral_occurrences:
   title: "European mineral occurrences, INSPIRE (EGDI)"
@@ -38,7 +38,7 @@ eu_egdi_mineral_occurrences:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "down: check got HTTP 500. 187,386 features on 2026-12-23. A GeoJSON GetFeature answered 500 that day."
+  note: "check got HTTP 500. 187,386 features on 2026-12-23. A GeoJSON GetFeature answered 500 that day."
 
 eu_egdi_critical_raw_materials:
   title: "European critical raw material occurrences 2025 (EGDI)"
@@ -57,7 +57,7 @@ eu_egdi_critical_raw_materials:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "down: check got HTTP 500. 28,320 features on 2026-12-23. A GeoJSON GetFeature answered 500 that day."
+  note: "check got HTTP 500. 28,320 features on 2026-12-23. A GeoJSON GetFeature answered 500 that day."
 
 eu_egdi_mining_waste:
   title: "European mining waste sites (EGDI)"
@@ -76,7 +76,7 @@ eu_egdi_mining_waste:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "down: check got HTTP 500. Count not read. A GeoJSON GetFeature on this server answered 500 on 2026-12-23."
+  note: "check got HTTP 500. Count not read. A GeoJSON GetFeature on this server answered 500 on 2026-12-23."
 
 eu_egdi_metadata:
   title: "EGDI metadata catalogue"
@@ -92,7 +92,8 @@ eu_egdi_metadata:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: Metadata catalogue only; the data layers are eu_egdi_*."
+  not_filled: no dataset
+  note: "Metadata catalogue only; the data layers are eu_egdi_*."
 
 eu_minerals4eu_knowledge_base:
   title: "Minerals4EU knowledge base"
@@ -108,7 +109,8 @@ eu_minerals4eu_knowledge_base:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: Superseded: the Minerals4EU mine and occurrence records are served by EGDI (eu_egdi_*)."
+  not_filled: no dataset
+  note: "Superseded: the Minerals4EU mine and occurrence records are served by EGDI (eu_egdi_*)."
 
 eu_inspire_geoportal:
   title: "INSPIRE Geoportal (Mineral Resources theme)"
@@ -124,7 +126,8 @@ eu_inspire_geoportal:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: Catalogue of national services, no dataset of its own; national layers are registered per country."
+  not_filled: no dataset
+  note: "Catalogue of national services, no dataset of its own; national layers are registered per country."
 
 eu_data_europa:
   title: "data.europa.eu search for mine datasets"
@@ -140,7 +143,8 @@ eu_data_europa:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: Portal search, not a dataset."
+  not_filled: no dataset
+  note: "Portal search, not a dataset."
 
 eu_rmis_website:
   title: "Raw Materials Information System"
@@ -156,7 +160,8 @@ eu_rmis_website:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: Information system over EGDI and statistics; no separate mine-site layer located."
+  not_filled: no dataset
+  note: "Information system over EGDI and statistics; no separate mine-site layer located."
 
 eu_promine_deposits:
   title: "ProMine (pan-European mineral deposits)"
@@ -172,7 +177,8 @@ eu_promine_deposits:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: Archived project site; no current dataset. European deposits are in eu_egdi_*."
+  not_filled: no dataset
+  note: "Archived project site; no current dataset. European deposits are in eu_egdi_*."
 
 eu_mining_waste:
   title: "Mining waste directive (2006/21/EC) inventories"
@@ -188,7 +194,8 @@ eu_mining_waste:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: Directive page; no EU dataset. Mining waste sites are eu_egdi_mining_waste."
+  not_filled: no dataset
+  note: "Directive page; no EU dataset. Mining waste sites are eu_egdi_mining_waste."
 
 eu_eea_data_hub:
   title: "European Environment Agency data hub"
@@ -204,7 +211,8 @@ eu_eea_data_hub:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: No mine-site dataset located at the data hub."
+  not_filled: no dataset
+  note: "No mine-site dataset located at the data hub."
 
 eu_onegeology_portal:
   title: "OneGeology portal"
@@ -220,4 +228,5 @@ eu_onegeology_portal:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: Geological map portal; no mine-site dataset."
+  not_filled: no dataset
+  note: "Geological map portal; no mine-site dataset."

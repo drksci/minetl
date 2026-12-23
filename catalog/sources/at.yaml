@@ -16,7 +16,7 @@ at_gba_main:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "down: Institute web site. No open feature service located: the data server gis.geologie.ac.at cut off its WFS answer and rejected the ArcGIS directory (400) on 2026-12-23."
+  note: "Institute web site. No open feature service located: the data server gis.geologie.ac.at cut off its WFS answer and rejected the ArcGIS directory (400) on 2026-12-23."
 
 at_gba_gis:
   title: "GBA GIS services"
@@ -32,7 +32,7 @@ at_gba_gis:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "down: No open feature service located: WFS capabilities answer cut off and the ArcGIS directory rejected (400), 2026-12-23; try another day."
+  note: "No open feature service located: WFS capabilities answer cut off and the ArcGIS directory rejected (400), 2026-12-23; try another day."
 
 at_data_gv:
   title: "data.gv.at open data"
@@ -48,4 +48,5 @@ at_data_gv:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: Portal search, not a dataset; its old CKAN address answers 404."
+  not_filled: no dataset
+  note: "Portal search, not a dataset; its old CKAN address answers 404."

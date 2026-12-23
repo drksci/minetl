@@ -61,7 +61,7 @@ no_ngu_minerals_page:
   licence_url: https://data.norge.no/nlod/en/2.0
   redistribute: yes
   licence_evidence: inferred
-  note: "needs a reader: NGU's mineral resources (5a887d78-07ef-44c6-8941-cb8017c6328c), gravel and hard rock (a26e57bc-15bd-46db-8504-6c6ed1e7c501) and mining rights (b3c319bd-910d-4663-8ce8-23a246afe879) are ordered through the Geonorge download API."
+  note: "NGU's mineral resources (5a887d78-07ef-44c6-8941-cb8017c6328c), gravel and hard rock (a26e57bc-15bd-46db-8504-6c6ed1e7c501) and mining rights (b3c319bd-910d-4663-8ce8-23a246afe879) are ordered through the Geonorge download API."
 no_ngu_mining_sites:
   title: "Former mining activity sites (Geonorge record)"
   publisher: "NGU via Geonorge"

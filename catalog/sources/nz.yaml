@@ -31,7 +31,8 @@ nz_gns_data_portal:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "no dataset: Entry point for GERM, QMap and other geological layers."
+  not_filled: no dataset
+  note: "Entry point for GERM, QMap and other geological layers."
 nz_nzpam_permits:
   title: "New Zealand active mineral permits"
   publisher: "New Zealand Petroleum & Minerals"
@@ -238,4 +239,5 @@ nz_doc_abandoned_mines:
   verified_on: 2026-12-21
   licence: "CC-BY-4.0 (DOC open data, to confirm per layer)"
   redistribute: unclear
-  note: "no dataset: No mine dataset: DOC's hub (https://doc-deptconservation.opendata.arcgis.com/, 736 items) returned no item for mine, mining, shaft or quarry on 2026-12-23."
+  not_filled: no dataset
+  note: "No mine dataset: DOC's hub (https://doc-deptconservation.opendata.arcgis.com/, 736 items) returned no item for mine, mining, shaft or quarry on 2026-12-23."

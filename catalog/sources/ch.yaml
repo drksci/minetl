@@ -216,7 +216,8 @@ ch_geoadmin_map_viewer:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: Viewer; its raw-material layers are ch_swisstopo_*."
+  not_filled: no dataset
+  note: "Viewer; its raw-material layers are ch_swisstopo_*."
 
 ch_opendata_swiss:
   title: "opendata.swiss"
@@ -232,4 +233,5 @@ ch_opendata_swiss:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: Portal search, not a dataset; the swisstopo raw-material datasets it lists are ch_swisstopo_*."
+  not_filled: no dataset
+  note: "Portal search, not a dataset; the swisstopo raw-material datasets it lists are ch_swisstopo_*."

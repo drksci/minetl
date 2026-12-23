@@ -14,4 +14,4 @@ ve_ingeomin_portal:
   role: primary
   status: planned
   verified: false
-  note: "down: www.ingeomin.gob.ve did not resolve (2026-12-23)."
+  note: "www.ingeomin.gob.ve did not resolve (2026-12-23)."

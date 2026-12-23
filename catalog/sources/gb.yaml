@@ -18,7 +18,7 @@ gb_mra_coal_mine_entry:
   licence_url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
   redistribute: yes
   licence_evidence: inferred
-  note: "needs a reader: Open distribution is raster map tiles only (WMTS https://tiles-eu1.arcgis.com/Qn4lKcPDVHNivEyr/arcgis/rest/services/Mine_Entries_2026/MapServer/WMTS/1.0.0/WMTSCapabilities.xml); no vector download or feature service (2026-12-23)."
+  note: "Open distribution is raster map tiles only (WMTS https://tiles-eu1.arcgis.com/Qn4lKcPDVHNivEyr/arcgis/rest/services/Mine_Entries_2026/MapServer/WMTS/1.0.0/WMTSCapabilities.xml); no vector download or feature service (2026-12-23)."
 
 gb_mra_shallow_coal_workings:
   title: "Shallow coal workings"
@@ -36,7 +36,7 @@ gb_mra_shallow_coal_workings:
   licence_url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
   redistribute: yes
   licence_evidence: inferred
-  note: "needs a reader: Open distribution is raster map tiles only (WMTS https://tiles-eu1.arcgis.com/Qn4lKcPDVHNivEyr/arcgis/rest/services/Past_Shallow_Coal_Mine_Workings_2026/MapServer/WMTS/1.0.0/WMTSCapabilities.xml); no vector download or feature service (2026-12-23)."
+  note: "Open distribution is raster map tiles only (WMTS https://tiles-eu1.arcgis.com/Qn4lKcPDVHNivEyr/arcgis/rest/services/Past_Shallow_Coal_Mine_Workings_2026/MapServer/WMTS/1.0.0/WMTSCapabilities.xml); no vector download or feature service (2026-12-23)."
 
 gb_mra_probable_coal_workings:
   title: "Probable coal mine workings"
@@ -54,7 +54,7 @@ gb_mra_probable_coal_workings:
   licence_url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
   redistribute: yes
   licence_evidence: inferred
-  note: "needs a reader: Open distribution is raster map tiles only (WMTS https://tiles-eu1.arcgis.com/Qn4lKcPDVHNivEyr/arcgis/rest/services/Probable_Shallow_Coal_Mine_Workings_2026/MapServer/WMTS/1.0.0/WMTSCapabilities.xml); no vector download or feature service (2026-12-23)."
+  note: "Open distribution is raster map tiles only (WMTS https://tiles-eu1.arcgis.com/Qn4lKcPDVHNivEyr/arcgis/rest/services/Probable_Shallow_Coal_Mine_Workings_2026/MapServer/WMTS/1.0.0/WMTSCapabilities.xml); no vector download or feature service (2026-12-23)."
 
 gb_bgs_britpits:
   title: "BRITPITS - British pits and mineral workings database"
@@ -70,7 +70,8 @@ gb_bgs_britpits:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "terms: No open distribution of BritPits located (licensed BGS product); map.bgs.ac.uk refused our client (403, 2026-12-23)."
+  not_filled: terms
+  note: "No open distribution of BritPits located (licensed BGS product); map.bgs.ac.uk refused our client (403, 2026-12-23)."
 
 gb_bgs_mine_plans:
   title: "BGS mine plans catalogue"
@@ -87,7 +88,7 @@ gb_bgs_mine_plans:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "needs a reader: OGC API features without a string id. 131,768 records on 2026-12-23. OGC API Features. GeoIndex map layers on map.bgs.ac.uk refused our client (403)."
+  note: "OGC API features without a string id. 131,768 records on 2026-12-23. OGC API Features. GeoIndex map layers on map.bgs.ac.uk refused our client (403)."
 
 gb_bgs_ogc_services:
   title: "BGS web map and feature services"

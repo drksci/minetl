@@ -16,7 +16,8 @@ nl_dinoloket_subsurface:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: borehole and subsurface model viewer, no mine or tenure layer."
+  not_filled: no dataset
+  note: "borehole and subsurface model viewer, no mine or tenure layer."
 nl_nlog_data:
   title: "NLOG (oil, gas, mining)"
   publisher: "TNO/EBN"
@@ -31,4 +32,4 @@ nl_nlog_data:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "down: the published licence WFS on www.gdngeoservices.nl returns 404 (2026-12-23)."
+  note: "the published licence WFS on www.gdngeoservices.nl returns 404 (2026-12-23)."

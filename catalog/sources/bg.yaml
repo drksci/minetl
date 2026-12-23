@@ -15,7 +15,7 @@ bg_mgu_minerals:
   role: primary
   status: planned
   verified: false
-  note: "down: certificate does not match the host name (our client); Chrome aborted the load too (probe --compare)."
+  note: "certificate does not match the host name (our client); Chrome aborted the load too (probe --compare)."
 
 bg_data_gov:
   title: "data.egov.bg catalogue"
@@ -30,4 +30,5 @@ bg_data_gov:
   role: primary
   status: planned
   verified: false
-  note: "blocked: data.egov.bg answered 403 to our client and to Chrome (probe --compare)."
+  not_filled: blocked
+  note: "data.egov.bg answered 403 to our client and to Chrome (probe --compare)."

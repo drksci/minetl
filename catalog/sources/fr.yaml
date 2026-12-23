@@ -18,7 +18,8 @@ fr_brgm_infoterre:
   licence_url: https://www.etalab.gouv.fr/licence-ouverte-open-licence/
   redistribute: yes
   licence_evidence: inferred
-  note: "no dataset: Viewer only; its mine and deposit layers are fr_brgm_mines and fr_brgm_mineral_deposits."
+  not_filled: no dataset
+  note: "Viewer only; its mine and deposit layers are fr_brgm_mines and fr_brgm_mineral_deposits."
 
 fr_brgm_mines:
   title: "France mines and exploitation points (BRGM)"
@@ -38,7 +39,7 @@ fr_brgm_mines:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "needs a reader: WFS with its own GeoJSON format name. Point layer; count not read (the service caps hits at 1000). The service states Fees: no conditions apply, AccessConstraints: None. It answers GeoJSON only as 'application/json; subtype=geojson; charset=utf-8', which the wfs connector does not ask for."
+  note: "WFS with its own GeoJSON format name. Point layer; count not read (the service caps hits at 1000). The service states Fees: no conditions apply, AccessConstraints: None. It answers GeoJSON only as 'application/json; subtype=geojson; charset=utf-8', which the wfs connector does not ask for."
 
 fr_brgm_mineral_deposits:
   title: "France mineral deposits, gîtes (BRGM)"
@@ -58,7 +59,7 @@ fr_brgm_mineral_deposits:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "needs a reader: WFS with its own GeoJSON format name. Point layer; count not read (the service caps hits at 1000). The service states Fees: no conditions apply, AccessConstraints: None. It answers GeoJSON only as 'application/json; subtype=geojson; charset=utf-8', which the wfs connector does not ask for."
+  note: "WFS with its own GeoJSON format name. Point layer; count not read (the service caps hits at 1000). The service states Fees: no conditions apply, AccessConstraints: None. It answers GeoJSON only as 'application/json; subtype=geojson; charset=utf-8', which the wfs connector does not ask for."
 
 fr_camino_mining_titles:
   title: "Camino mining titles and authorisations"
@@ -99,7 +100,8 @@ fr_brgm_datagouv:
   licence_url: https://www.etalab.gouv.fr/licence-ouverte-open-licence/
   redistribute: yes
   licence_evidence: inferred
-  note: "no dataset: Organisation page, not a dataset. Mine layers are fr_brgm_mines and fr_brgm_mineral_deposits; titles are fr_camino_mining_titles."
+  not_filled: no dataset
+  note: "Organisation page, not a dataset. Mine layers are fr_brgm_mines and fr_brgm_mineral_deposits; titles are fr_camino_mining_titles."
 
 fr_georisques_api:
   title: "Georisques API (hazards incl. cavities and mining)"
@@ -133,4 +135,5 @@ fr_geoderis_website:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: No dataset located: the site publishes hazard studies, and answered 403 earlier. Cavity and ground-movement records are in fr_georisques_api."
+  not_filled: no dataset
+  note: "No dataset located: the site publishes hazard studies, and answered 403 earlier. Cavity and ground-movement records are in fr_georisques_api."

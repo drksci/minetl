@@ -35,7 +35,8 @@ ie_gsi_mineral_localities_catalogue:
   licence_url: https://creativecommons.org/licenses/by/4.0/
   redistribute: yes
   licence_evidence: inferred
-  note: "no dataset: Catalogue record of the layer already registered as ie_gsi_mineral_localities; no separate dataset."
+  not_filled: no dataset
+  note: "Catalogue record of the layer already registered as ie_gsi_mineral_localities; no separate dataset."
 
 ie_gsi_mines_inspire:
   title: "Mines in Ireland (INSPIRE Mineral Resources)"
@@ -53,7 +54,8 @@ ie_gsi_mines_inspire:
   licence_url: https://creativecommons.org/licenses/by/4.0/
   redistribute: yes
   licence_evidence: inferred
-  note: "no dataset: No service located: the GSI Minerals folder has no mines layer (2026-12-23)."
+  not_filled: no dataset
+  note: "No service located: the GSI Minerals folder has no mines layer (2026-12-23)."
 
 ie_gsi_quarry_directory:
   title: "Ireland quarry directory 2014 (GSI)"

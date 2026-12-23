@@ -16,7 +16,8 @@ kr_kigam_data:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "no dataset: institute web site; open Korean data is under kr_data_go_kr."
+  not_filled: no dataset
+  note: "institute web site; open Korean data is under kr_data_go_kr."
 
 kr_mireco_abandoned_mines:
   title: MIRECO abandoned mine data
@@ -32,7 +33,7 @@ kr_mireco_abandoned_mines:
   status: planned
   verified: false
   verify_note: plain request timed out or got no response (curl 15s)
-  note: "down: host name does not resolve."
+  note: "host name does not resolve."
 
 kr_data_go_kr:
   title: data.go.kr public data portal (mine datasets)
