@@ -12,9 +12,10 @@ from pathlib import Path
 from typing import Any, Literal, cast
 
 import yaml
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import BaseModel, ConfigDict, ValidationError, model_validator
 
-from minetl.connectors.ports import ConnectorSpec
+from minetl.connectors import registry
+from minetl.connectors.ports import ConnectorSpec, SourceSettings
 from minetl.core.errors import ChangedShapeError, IdError
 from minetl.core.ids import source_id_to_path
 from minetl.core.sourceinfo import SourceInfo
@@ -73,28 +74,30 @@ class Identity(BaseModel):
     compare_with: tuple[IdentityPeer, ...] = ()
 
 
-class SourceEntry(BaseModel):
-    """The fields extraction reads. Licence and attribution fields stay in the file for the gate and the cards."""
+class SourceEntry(SourceSettings):
+    """The fields extraction reads: a source's settings and what says whose it is. Licence and attribution fields stay
+    in the file for the gate and the cards."""
 
     model_config = ConfigDict(frozen=True, extra="ignore")
 
     source_id: str
-    kind: str  # a connector kind (connectors/registry.py): a protocol, never a source
-    url: str
-    options: dict[str, Any] = {}  # the kind's own keys, validated by its `Options` model when the connector is built
     country: str
-    cadence: str = "weekly"  # weekly or monthly
     native_id: str = ""  # the publisher's key column; a raster source has none
     priority: int = 100  # lower outranks when two sources state the same site
-    crs: str | None = None  # "EPSG:4283"
     mapping: str | None = None  # the stem of `catalog/mappings/<stem>.yaml` that expresses the source's rows
     admission: Admission = Admission()
     identity: Identity | None = None  # present when rows of several layers can be one site
     entry_sha256: str = ""
 
+    @model_validator(mode="after")
+    def _storage_its_kind_supports(self) -> SourceEntry:
+        registry.check_storage(self.kind, self.storage)
+        return self
+
     @property
     def spec(self) -> ConnectorSpec:
-        return ConnectorSpec(source_id=self.source_id, kind=self.kind, url=self.url, crs=self.crs, options=self.options)
+        settings = {name: getattr(self, name) for name in SourceSettings.model_fields}
+        return ConnectorSpec(source_id=self.source_id, **settings)
 
     def mapping_table(self, table: str) -> str:
         """The mapping's table for one of the source's tables: the layer itself, or for a single layer its id."""

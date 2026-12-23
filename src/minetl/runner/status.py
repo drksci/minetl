@@ -16,13 +16,13 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from minetl.connectors.ports import Backoff
 from minetl.contracts import snapshot_path
 from minetl.contracts.records import RunRow
 from minetl.contracts.states import AttemptStage, RowKind, RunStatus, SourceState, Unclassed
 from minetl.contracts.types import ErrorClass
 from minetl.landing.ports import Raw
-from minetl.landing.transport import Backoff
-from minetl.runner.catalogue import Catalogue
+from minetl.runner.catalogue import Catalogue, is_on_demand, waits_for
 from minetl.runner.derived.history import HELD
 from minetl.runner.fill import CADENCE, CAPPED, OVER_SCRATCH, UNFILLED, is_filled, listed, next_try, pace, waiting_on
 from minetl.runner.runlog import history, store_root
@@ -112,6 +112,10 @@ async def _state(
     entry: dict[str, Any] = catalogue.raw_entry(source)
     if word := entry.get("not_filled"):
         return State(source, SourceState.NOT_FILLED, str(word))
+    if is_on_demand(entry):
+        return State(source, SourceState.ON_DEMAND, "read when asked for: not stored or published")
+    if why := waits_for(entry):
+        return State(source, SourceState.WAITING, f"waiting: {why}")
     if not is_filled(catalogue, source, str(entry.get("kind"))):
         return State(source, SourceState.NO_READER, f"kind {entry.get('kind')}")
     backoff, cadence = pace(entry)

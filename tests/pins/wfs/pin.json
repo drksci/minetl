@@ -1,0 +1,77 @@
+{
+ "limit": 1,
+ "requests": {
+  "837d5f255cacbcd206d508e9ea148d9c4b4b09344e875f7b7c6a2d7620babf16": {
+   "headers": {
+    "content-type": "application/xml"
+   },
+   "status": 200
+  },
+  "b4f0b109ec98f60dd214aab9dc4d04c829904a2c7a98dd9a9dc4113849ff74bb": {
+   "headers": {
+    "content-type": "text/xml"
+   },
+   "status": 200
+  },
+  "d6e6f723449cc87453eeff52b138957887ed3618dcd8ea70af7fcc569279a7e2": {
+   "headers": {
+    "content-type": "application/json;charset=UTF-8"
+   },
+   "status": 200
+  },
+  "f6715954071b1df8e825601fd6f04f0a47ff882f282a937fc23697042c9be87a": {
+   "headers": {
+    "content-type": "application/json;charset=UTF-8"
+   },
+   "status": 200
+  }
+ },
+ "settings": {
+  "cadence": "irregular",
+  "crs": "EPSG:3059",
+  "kind": "wfs",
+  "options": {
+   "page_size": 5,
+   "sort_by": "id",
+   "type_name": "ZDz:geoserver_atradnes"
+  },
+  "source_id": "lv_lvgmc_website",
+  "url": "https://geoserver.lvgmc.lv/geoserver/ZDz/ows"
+ },
+ "tables": {
+  "data": {
+   "columns": [
+    [
+     "feature_id",
+     "string"
+    ],
+    [
+     "id",
+     "int64"
+    ],
+    [
+     "numurs",
+     "string"
+    ],
+    [
+     "nosaukums",
+     "string"
+    ],
+    [
+     "ieraksta_veids",
+     "string"
+    ],
+    [
+     "veids",
+     "string"
+    ],
+    [
+     "geometry_wkb",
+     "binary"
+    ]
+   ],
+   "rows": 1,
+   "sha256": "fa84a0d723de4257bf71b95e8f51e43bba78f59c101e58115ca6eda1c4b3d4af"
+  }
+ }
+}

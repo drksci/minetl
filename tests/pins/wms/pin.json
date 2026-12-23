@@ -1,0 +1,67 @@
+{
+ "limit": 1,
+ "requests": {
+  "5d3b661237c4bd100af6be105f0bf3cabaf8aaca4c1e8401ac9700eea59fe047": {
+   "headers": {
+    "content-length": "18719",
+    "content-type": "text/xml; charset=utf-8",
+    "etag": "\"ecbf5dced2501cd7c9baf0f6a306e280\"",
+    "last-modified": "Thu, 17 Dec 2026 15:15:26 GMT"
+   },
+   "status": 200
+  }
+ },
+ "settings": {
+  "kind": "wms",
+  "source_id": "ca_bc_mineral_tenures_wms",
+  "url": "https://openmaps.gov.bc.ca/geo/pub/WHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW/ows"
+ },
+ "tables": {
+  "layers": {
+   "columns": [
+    [
+     "name",
+     "string"
+    ],
+    [
+     "title",
+     "string"
+    ],
+    [
+     "abstract",
+     "string"
+    ],
+    [
+     "styles",
+     "list<item: string>"
+    ],
+    [
+     "formats",
+     "list<item: string>"
+    ],
+    [
+     "addresses",
+     "list<item: string>"
+    ],
+    [
+     "crs",
+     "list<item: string>"
+    ],
+    [
+     "geometry_wkb",
+     "binary"
+    ],
+    [
+     "fees",
+     "string"
+    ],
+    [
+     "access_constraints",
+     "string"
+    ]
+   ],
+   "rows": 1,
+   "sha256": "7a412643296589c69e7821a8e45cc81e88cbb27dc1aea23bbe083976b0fbee8c"
+  }
+ }
+}

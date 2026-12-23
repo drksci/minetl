@@ -25,6 +25,7 @@ from fakes import FakeArcgis, transient
 from test_minetl_documents import Web, client, package
 
 from minetl.connectors import registry
+from minetl.connectors.ports import Backoff
 from minetl.contracts import raw_prefix, snapshot_id, table_path
 from minetl.contracts.records import RunRow
 from minetl.core.arrow import parquet_bytes
@@ -35,7 +36,6 @@ from minetl.landing.collection import collection_of
 from minetl.landing.land import Collected, land_collection
 from minetl.landing.ports import Snapshot, UnitRecord, Watermark
 from minetl.landing.raw import SOURCE_REPO, StoreRaw
-from minetl.landing.transport import Backoff
 from minetl.producers.docx_text import docx_pages
 from minetl.producers.spec import Output
 from minetl.runner import run as run_module
@@ -94,7 +94,7 @@ def _fill(
     store = FsFiles(f"file://{tmp / 'store'}")
     none: Any = None
     options.setdefault("now", lambda: at)
-    catalog = catalog or _catalog(tmp / "real", GOOD, BAD, "nz_gns_germ")
+    catalog = catalog or _catalog(tmp / "real", GOOD, BAD, "nz_nzpam_permits")
     return asyncio.run(
         fill(
             store,
@@ -151,7 +151,7 @@ def test_each_source_fails_or_fills_on_its_own(tmp_path: Path, monkeypatch: pyte
 
 def test_a_hanging_fetch_holds_up_no_other_publisher_and_resumes_after_the_cap(tmp_path: Path) -> None:
     at = datetime(2026, 12, 23, tzinfo=UTC)
-    elsewhere = "nz_gns_germ"  # another host, later in the order than the source that hangs
+    elsewhere = "nz_nzpam_permits"  # another host, later in the order than the source that hangs
     asked_elsewhere, release = threading.Event(), threading.Event()
     overlapped: list[bool] = []
 
@@ -213,24 +213,19 @@ def test_a_fetch_held_for_its_drop_is_recorded_as_held_and_tried_again(tmp_path:
 def test_every_table_kind_is_filled_without_being_listed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     class Tables: ...
 
-    class Raster:
-        def export_box(self) -> None: ...
-
     class Collection:
-        def decode_files(self) -> None: ...
+        is_whole = False
 
     registry.kinds()  # load the built kinds before adding to them
-    for kind, cls in (("new_tables", Tables), ("new_raster", Raster), ("new_collection", Collection)):
+    for kind, cls in (("new_tables", Tables), ("new_collection", Collection)):
         monkeypatch.setitem(registry._KINDS, kind, cls)  # pyright: ignore[reportPrivateUsage]
     filled = registry.table_kinds()
-    assert {"arcgis", "wfs", "file", "ckan", "new_tables"} <= filled
-    assert not filled & {"arcgis_image", "cog_grid", "new_raster", "new_collection"}
+    assert {"arcgis", "arcgis_image", "cog_grid", "wfs", "file", "ckan", "new_tables"} <= filled
     # `ckan_files` is a collection the runner registers, so it is there only once `runner.run` is imported
-    left_out = {"arcgis_image", "cog_grid", "new_raster", "new_collection"}
-    assert left_out <= registry.kinds() - filled <= left_out | {"ckan_files"}
+    assert {"new_collection"} <= registry.kinds() - filled <= {"new_collection", "ckan_files"}
 
     (tmp_path / "sources").mkdir()
-    (tmp_path / "sources" / "au.yaml").write_text("au_x_new: {kind: new_tables}\nau_x_raster: {kind: new_raster}\n")
+    (tmp_path / "sources" / "au.yaml").write_text("au_x_new: {kind: new_tables}\nau_x_many: {kind: new_collection}\n")
     assert catalogue_sources(tmp_path) == ["au_x_new"]
 
 

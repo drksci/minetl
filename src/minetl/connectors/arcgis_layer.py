@@ -1,16 +1,19 @@
-"""What an ArcGIS layer says about itself, and how its JSON answers are read (shared by the live and staged layers)."""
+"""What an ArcGIS layer says about itself, how its JSON answers are read, and how it is queried by object id (shared by
+the live and staged layers and the image service's catalogue)."""
 
 from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Sequence
 from typing import Any, cast
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
+from minetl.connectors.drive import Ask, Get
 from minetl.core.errors import ChangedShapeError, HtmlAnswerError, RefusedError, TransientError
 
-JSON = "application/json"
+ID_CHUNK = 100  # object ids a request names (200 seven-digit ids made a URL a host refused)
 _TRANSIENT_CODES = frozenset({408, 425, 429, 500, 502, 503, 504})
 _REFUSED_CODES = frozenset({401, 403, 498, 499})
 
@@ -97,3 +100,66 @@ def arcgis_json(body: bytes) -> dict[str, Any]:
             raise RefusedError(text)
         raise ArcgisQueryError(text, code=code if isinstance(code, int) else None)
     return obj
+
+
+def query_params(
+    where: str,
+    *,
+    crs: str | None,
+    order: str | None = None,
+    offset: int | None = None,
+    geometry: bool = True,
+    out_fields: str = "*",
+) -> dict[str, str | int]:
+    """The parameters of a `/query`, with geometry in `crs` when it is an EPSG code."""
+    params: dict[str, str | int] = {
+        "where": where,
+        "outFields": out_fields,
+        "returnGeometry": "true" if geometry else "false",
+        "f": "json",
+    }
+    if order is not None:
+        params["orderByFields"] = order
+    if offset is not None:
+        params["resultOffset"] = offset
+    if crs is not None and crs.startswith("EPSG:") and crs[5:].isdigit():
+        params["outSR"] = int(crs[5:])
+    return params
+
+
+def object_ids(
+    get: Get, url: str, where: str, envelopes: Sequence[tuple[float, float, float, float]] = ()
+) -> tuple[int, ...]:
+    """Every object id a `/query` address gives, sorted: one request, or one for each envelope of a study area."""
+    found: set[int] = set()
+    for envelope in envelopes or (None,):
+        params: dict[str, str | int] = {"where": where, "returnIdsOnly": "true", "f": "json"}
+        if envelope is not None:
+            params |= {
+                "geometry": ",".join(f"{v:.6f}" for v in envelope),
+                "geometryType": "esriGeometryEnvelope",
+                "inSR": 4326,
+                "spatialRel": "esriSpatialRelIntersects",
+            }
+        ids = arcgis_json(get(Ask(url, params, hold=True)).body).get("objectIds")
+        if ids is not None and not (
+            isinstance(ids, list) and all(isinstance(i, int) for i in cast("list[object]", ids))
+        ):
+            raise ChangedShapeError("returnIdsOnly gave no list of integer `objectIds`")
+        found |= set(cast("list[int]", ids or []))
+    return tuple(sorted(found))
+
+
+def features_of(body: bytes) -> list[Any]:
+    """The `features` of a query page."""
+    features = arcgis_json(body).get("features")
+    if not isinstance(features, list):
+        raise ChangedShapeError("a query page has no `features` list")
+    return cast("list[Any]", features)
+
+
+def require_rows(body: bytes, oid: str, ids: Sequence[int]) -> None:
+    """A query by object id gives every row asked for."""
+    got = {cast("dict[str, Any]", f.get("attributes") or {}).get(oid) for f in features_of(body)}
+    if missing := set(ids) - got:
+        raise ChangedShapeError(f"a query by object id gave {len(missing)} of {len(ids)} rows too few")

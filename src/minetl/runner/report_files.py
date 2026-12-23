@@ -16,23 +16,20 @@ text, with its id and its mine links beside it.
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Iterable, Mapping
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, ClassVar, cast
 
 import pyarrow as pa
 import pyarrow.compute as pc
-from pydantic import BaseModel, ConfigDict, Field
 
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Options, Page, PageCache, Probe
+from minetl.connectors.kind import LISTED, Ask, Body, Collection, Get, Traits, Unit
+from minetl.connectors.ports import JSON
 from minetl.connectors.registry import connector
-from minetl.contracts import Missing, unit_id
-from minetl.core.errors import ChangedShapeError
-from minetl.landing.ports import FetchUnit, UnitRecord
+from minetl.contracts import Missing, Storage
 from minetl.producers.docx_text import VERSION, DocxError, docx_pages
 
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-JSON = "application/json"
 OCR_SCHEMA = pa.schema(
     [
         ("file_id", pa.string()),
@@ -54,45 +51,22 @@ MAIN_SCHEMA = pa.schema(
 )
 
 
-class Select(BaseModel):
-    """Which files are wanted and in what order: those nearest the points of a facet first."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-    near: str  # a facet in the store with `lon` and `lat`
-    has: str | None = None  # a column of it: only rows with a value above zero count; absent: every row
-    within_km: float | None = None  # absent: every file
-
-
-class CkanFilesOptions(Options):
-    from_source: str = Field(alias="from")  # the `ckan` source whose tables list the files
-    max_bytes: int = 268_435_456  # a larger file is recorded as failed, not truncated
-    select: Select | None = None  # absent: every file, in id order
-
-
 @connector("ckan_files")
-class CkanFilesConnector:
-    """A `landing.collection.CollectionConnector`. It has no pages: a collection is fetched file by file."""
+class CkanFilesConnector(Collection):
+    """A collection: the files a `ckan` source lists."""
 
-    Options = CkanFilesOptions
+    traits = Traits(storage=(Storage.KEEP,))
     parse_version = str(VERSION)
-    inputs: Mapping[str, tuple[str, ...]] = {
+    inputs: ClassVar[Mapping[str, tuple[str, ...]]] = {
         "documents": ("urn", "native_id"),
         "document_files": ("document_urn", "file_id", "name", "format", "size_bytes", "modified_at", "urls", "is_open"),
     }
 
-    def __init__(self, spec: ConnectorSpec, options: CkanFilesOptions, context: ConnectorContext) -> None:
-        self.source_id = spec.source_id
-        self.from_source = options.from_source
-        self.max_bytes = options.max_bytes
-        self.near = options.select.near if options.select else None
-        self.has = options.select.has if options.select else None
-        self.within_km = options.select.within_km if options.select else None
-        self.cache: PageCache | None = None
-
-    def listing(self, tables: Mapping[str, list[pa.Table]]) -> list[FetchUnit]:
+    def units(self, get: Get) -> Iterable[Unit]:
+        """The listing source's stored tables, given as `known`: nothing is asked of the publisher."""
+        tables = cast("Mapping[str, list[pa.Table]]", self.context.known[LISTED])
         records = {r["urn"]: r["native_id"] for t in tables["documents"] for r in t.to_pylist()}
-        out: dict[str, FetchUnit] = {}
+        out: dict[str, Unit] = {}
         for table in tables["document_files"]:
             wanted = table.filter(pc.field("format").isin(["docx", "json"]) & pc.field("is_open"))
             for row in wanted.to_pylist():
@@ -104,56 +78,35 @@ class CkanFilesConnector:
                     continue
                 if not row["urls"]:
                     continue
-                ident = unit_id(self.source_id, resource, "id", str(row["file_id"]))
+                file_id, urls = str(row["file_id"]), row["urls"]
+                ask = Ask(urls[0], alternates=tuple(urls[1:]), max_bytes=self.options.max_bytes)
                 out.setdefault(
-                    ident,
-                    FetchUnit(
-                        unit_id=ident,
-                        resource=resource,
-                        table=resource,
-                        media_type=media_type,
-                        urls=tuple(row["urls"]),
-                        marker=f"{row['size_bytes']}/{row['modified_at']}",
+                    f"{resource}/{file_id}",
+                    Unit(
+                        resource,
+                        file_id,
+                        ask,
+                        media_type,
+                        version=f"{row['size_bytes']}/{row['modified_at']}",
                         size_bytes=row["size_bytes"],
-                        record=records[row["document_urn"]],
+                        at=records[row["document_urn"]],  # the record the file belongs to
                     ),
                 )
         return list(out.values())
 
-    def decode_files(self, files: Iterable[tuple[UnitRecord, bytes | Path]]) -> Mapping[str, pa.Table]:
+    def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
         words: list[dict[str, Any]] = []
         mains: list[dict[str, Any]] = []
-        for unit, body in sorted(files, key=lambda f: f[0].unit_id):
-            base = {"file_id": unit.unit_id.partition("/id:")[2], "sha256": unit.sha256}
-            if unit.resource == "ocr_text":
-                words += [{**base, **row} for row in _word_rows(body)]
+        for body in bodies:
+            base = {"file_id": body.key, "sha256": body.sha256}
+            if body.table == "ocr_text":
+                words += [{**base, **row} for row in _word_rows(body.data)]
             else:
-                mains.append({**base, **_main_row(body)})
+                mains.append({**base, **_main_row(body.data)})
         return {
             "ocr_text": pa.Table.from_pylist(words, schema=OCR_SCHEMA),
             "report_main": pa.Table.from_pylist(mains, schema=MAIN_SCHEMA),
         }
-
-    # -- the page protocol, which a collection does not have --------------------------------------------------------
-
-    @property
-    def state(self) -> Mapping[str, Any]:
-        return {}
-
-    def row_key(self, table: str) -> str | None:
-        return None
-
-    def probe(self) -> Probe:
-        return Probe()
-
-    def count(self) -> int | None:
-        return None
-
-    def pages(self) -> Iterator[Page]:
-        raise ChangedShapeError(f"{self.source_id}: a collection is fetched file by file, not as pages")
-
-    def decode(self, pages: Iterable[Page]) -> Mapping[str, pa.Table]:
-        raise ChangedShapeError(f"{self.source_id}: a collection is decoded from its files")
 
 
 def _word_rows(body: bytes | Path) -> list[dict[str, Any]]:

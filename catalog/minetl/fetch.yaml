@@ -36,3 +36,5 @@ evidence_root: ""   # the bucket holds <product>/<table>/<sha>.<suffix> at its t
 # verification is never switched off.
 host_ca:
   geology.data.nt.gov.au: digicert-g5-tls-rsa4096-sha384-2021-ca1.pem
+  # sends its own certificate alone (2026-12-24); the same intermediate, which chains to a root in the public bundle
+  www.geologyontario.mndm.gov.on.ca: digicert-g5-tls-rsa4096-sha384-2021-ca1.pem

@@ -9,7 +9,7 @@ be "structured and generic and standardised for all connectors other than their 
 for how a source is kept to be a choice of its entry, a "pass-through without persistence" included. And no kind is
 proven on recorded bytes of a real publisher: `tests/pins` and `harness.replay` were ticked in S1 and never existed.
 
-**Milestone M9, every source works or says why not.** It demonstrates that each entry either passes `check` or
+**Milestone M10, every source works or says why not.** It demonstrates that each entry either passes `check` or
 carries a dated reason, and that every kind meets one contract, proven with no network.
 **Time target:** one working session, about 3 hours; most of it is publishers' pauses and the gates.
 **Implementer:** Sonnet, up to three at once. **Lead and reviewer:** Opus.
@@ -36,12 +36,13 @@ state of its own); the `wfs` option names held for the cutover (`source-metadata
 
 ### New Capabilities
 
-None.
+- `harness`: pins and replay. `s1-first-table` once promised them; they were never built, so no spec in force has them.
 
 ### Modified Capabilities
 
 - `landing`: the connector contract, storage modes, services read by reference, the reasons an entry may give.
-- `harness`: pins and replay, as built.
+- `cards`: `catalog_connector` gives the storage modes of a kind, and loses `is_filled` and `not_filled_reason`, which
+  would say the same of every kind now (`source-metadata` adds the requirement, so it is archived first).
 
 ## Impact
 

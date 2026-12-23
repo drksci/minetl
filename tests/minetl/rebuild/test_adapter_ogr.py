@@ -8,7 +8,6 @@ import asyncio
 import io
 import tempfile
 import zipfile
-from collections.abc import Mapping
 from functools import cache
 from pathlib import Path
 from typing import Any, cast
@@ -21,32 +20,17 @@ from test_minetl_wfs import URL
 
 from minetl.connectors import registry
 from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec
-from minetl.core.errors import ChangedShapeError, TransientError
-from minetl.core.http import HttpClient, HttpResponse
+from minetl.core.errors import ChangedShapeError
+from minetl.core.http import HttpClient
 from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing.check import check
 from minetl.landing.connector import ConnectorAdapter, adapter_of
+from rebuild.serving import Down, Served
 
 SOURCE = "xx_test_ogr"
 POINT = bytes(shapely.to_wkb(shapely.Point(1, 2), byte_order=1))
 NAMES = {"shapefile": "mines.shp", "gdb": "mines.gdb"}
 DRIVERS = {"shapefile": "ESRI Shapefile", "gdb": "OpenFileGDB"}
-
-
-class Served:
-    def __init__(self, body: bytes) -> None:
-        self.body = body
-
-    def get(self, url: str, params: Mapping[str, str | int] | None = None, **kw: Any) -> HttpResponse:
-        if to := kw.get("to"):
-            to.write_bytes(self.body)
-            return HttpResponse(200, {}, b"")
-        return HttpResponse(200, {}, self.body)
-
-
-class Down:
-    def get(self, url: str, params: Mapping[str, str | int] | None = None, **kw: Any) -> HttpResponse:
-        raise TransientError("HTTP 503")
 
 
 @cache

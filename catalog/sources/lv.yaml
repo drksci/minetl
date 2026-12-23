@@ -85,4 +85,6 @@ lv_data_gov:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "data.gov.lv's deposit packages are DPPS downloads (geo-dpps.viss.gov.lv), CC0; the LVGMC WFS layers are lv_lvgmc*."
+  not_filled: "covered"
+  covered_by: "lv_lvgmc_website"
+  note: "data.gov.lv's deposit packages are DPPS downloads (geo-dpps.viss.gov.lv), CC0; the LVGMC WFS layers are lv_lvgmc*. 2026-12-24: one package search of data.gov.lv/dati for mineral deposits (izrakteņu, 16 datasets): LVGMC's point to the GeoServer layers lv_lvgmc_website* read; the deposit packages on geo-dpps.viss.gov.lv did not answer (two tries)."

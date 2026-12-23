@@ -16,8 +16,8 @@ ng_ngsa_geoscience:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  not_filled: no dataset
-  note: "the agency's site describes its data centre but links no open service or file."
+  not_filled: "no dataset"
+  note: "the agency's site describes its data centre but links no open service or file. 2026-12-24: looked at ngsa.gov.ng, its database and EM data download pages: no data file or service; www.ngsa.gov.ng/GeoMaps is 404."
 ng_mmsd_cadastre:
   title: Nigeria Mining Cadastre Office portal
   publisher: Ministry of Mines and Steel Development
@@ -32,4 +32,5 @@ ng_mmsd_cadastre:
   status: planned
   verified: false
   verify_note: plain request timed out or got no response (curl 15s)
-  note: "portal.mmsd.gov.ng did not resolve (2026-12-23)."
+  not_filled: "down"
+  note: "portal.mmsd.gov.ng did not resolve (2026-12-23). 2026-12-24: portal.mmsd.gov.ng again did not resolve."

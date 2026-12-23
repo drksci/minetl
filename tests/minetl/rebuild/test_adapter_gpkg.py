@@ -18,32 +18,18 @@ from test_minetl_wfs import URL
 
 from minetl.connectors import registry
 from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec
-from minetl.core.errors import ChangedShapeError, TransientError
-from minetl.core.http import HttpClient, HttpResponse
+from minetl.core.errors import ChangedShapeError
+from minetl.core.http import HttpClient
 from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing.connector import ConnectorAdapter
+from rebuild.serving import Down, Served
 
 SOURCE = "xx_test_gpkg"
 SQUARE = shapely.to_wkb(shapely.box(0, 0, 1, 1), byte_order=1)
 
 
-class Served:
-    def __init__(self, body: bytes) -> None:
-        self.body = body
-
-    def get(self, url: str, params: Mapping[str, str | int] | None = None, **kw: Any) -> HttpResponse:
-        if to := kw.get("to"):
-            to.write_bytes(self.body)
-            return HttpResponse(200, {}, b"")
-        return HttpResponse(200, {}, self.body)
-
-
-class Down:
-    def get(self, url: str, params: Mapping[str, str | int] | None = None, **kw: Any) -> HttpResponse:
-        raise TransientError("HTTP 503")
-
-
-def geopackage() -> bytes:
+def geopackage(undefined: tuple[int, bytes | None] | None = None) -> bytes:
+    """With `undefined`, the srs_id and only geometry of a second layer, `names`."""
     header = b"GP\x00\x03" + struct.pack("<i4d", 4326, 0, 1, 0, 1)  # little endian, with an xy envelope
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "a.gpkg"
@@ -64,6 +50,13 @@ def geopackage() -> bytes:
             'INSERT INTO "mining polygons" VALUES (?, ?, ?, ?, ?)',
             [(1, header + SQUARE, "CHL", 1.5, 1), (2, None, None, None, None)],
         )
+        if undefined is not None:
+            srs_id, geometry = undefined
+            database.execute("CREATE TABLE names (fid INTEGER PRIMARY KEY, geom POINT, name TEXT)")
+            database.execute("INSERT INTO gpkg_contents VALUES ('names', 'features')")
+            database.execute("INSERT INTO gpkg_geometry_columns VALUES ('names', 'geom', ?)", (srs_id,))
+            database.execute("INSERT INTO gpkg_spatial_ref_sys VALUES (?, 'NONE', ?)", (srs_id, srs_id))
+            database.execute("INSERT INTO names VALUES (1, ?, 'x')", (geometry,))
         database.commit()
         database.close()
         return path.read_bytes()
@@ -117,4 +110,16 @@ def test_columns_keep_their_declared_types_and_the_geometry_its_bytes(case: str)
 def test_an_entry_in_another_crs_is_refused() -> None:
     connector = build({}, Served(BODY), crs="EPSG:3857")
     with pytest.raises(ChangedShapeError, match="EPSG:4326"):
+        connector.decode(list(connector.pages()))
+
+
+@pytest.mark.parametrize("srs_id", [0, -1])
+def test_a_layer_in_an_undefined_crs_with_no_geometry_is_a_table_without_one(srs_id: int) -> None:
+    connector = build({}, Served(geopackage((srs_id, None))))
+    assert connector.decode(list(connector.pages()))["names"].to_pylist() == [{"fid": 1, "name": "x"}]
+
+
+def test_a_geometry_in_an_undefined_crs_is_refused() -> None:
+    connector = build({}, Served(geopackage((0, b"GP\x00\x01\x00\x00\x00\x00" + SQUARE))))
+    with pytest.raises(ChangedShapeError, match="NONE:0"):
         connector.decode(list(connector.pages()))

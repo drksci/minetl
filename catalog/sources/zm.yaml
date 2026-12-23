@@ -16,4 +16,5 @@ zm_mmmd_cadastre:
   status: planned
   verified: false
   verify_note: plain request timed out or got no response (curl 15s)
-  note: "the public cadastre is the Landfolio map portal portals.landfolio.com/Zambia, with no open service or file linked."
+  not_filled: "terms"
+  note: "the public cadastre is the Landfolio map portal portals.landfolio.com/Zambia, with no open service or file linked. 2026-12-24: www.mmmd.gov.zm fails certificate verification; the disclaimer of the cadastre portal portals.landfolio.com/Zambia forbids republishing or redistributing its material without written permission."

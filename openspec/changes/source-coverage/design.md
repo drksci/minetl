@@ -41,7 +41,8 @@ class Paged(Kind):
 
 Five properties hold, each with a test: list, fetch one and parse are all a kind gives; a unit is plain frozen data;
 `fetch` returns the next unit, so no kind has a page loop; a kind keeps nothing on itself between calls; a kind does
-not import CocoIndex, write to the store or read `storage`. The driver here is a loop in `landing`.
+not import CocoIndex, write to the store or read `storage`. The driver is one loop, `walk` in
+`connectors/drive.py`, which `landing` and the frozen pipeline's bridge both run.
 
 `@connector(kind)` refuses a class that is not one, that leaves an abstract member open, that has no first docstring
 line, or that states no storage mode. The frozen pipeline calls `pages`, `decode` and `cache`: one bridge in the base
@@ -57,6 +58,14 @@ the source's id. `backoff` and `limits` move out of `options`, where `fill` read
 model refuses them; no entry sets either, so nothing is rewritten. `cadence` keeps the publisher's words: a value with
 no period (`irregular`, `unknown`) is asked weekly, as today. What is said for a host and not a source stays in
 `catalog/minetl/fetch.yaml`, the one place for it.
+
+**Names repeated until the cutover.** `connectors` cannot import `contracts` yet. Two tests of the frozen pipeline
+forbid it and stay as they are: `test_the_rebuilds_own_packages_start_nothing_and_no_live_code_names_them`
+(`test_edition_schedule.py`), because a change to `contracts` must not start a live edition, and
+`test_packages_import_only_downwards` (`test_minetl_architecture.py`), which also keeps `contracts` from importing a
+shared package that both could read. So `connectors/mirrored.py` repeats the few enums `connectors` itself reads,
+`Storage` first, and a test holds each equal to the one in `contracts`, every name and value, both ways. The rest of
+the rebuild imports `contracts`. The module is deleted at the cutover.
 
 **Descriptions** are docstrings under each field (`ConfigDict(use_attribute_docstrings=True)`), which pydantic puts in
 the JSON Schema that `catalog_connector` already publishes.
@@ -86,6 +95,7 @@ records those entries' hashes.
 
 ### 3. Pins
 
+The code is `landing/pins.py`: `harness` ranks above `runner`, so `check` could not import it from there.
 `check --record <folder>` puts `Recording` around the client and, when the check is ok, writes each answer as a file
 named by its request key, and `pin.json`: the settings, the sample's limit, each request's status and the headers a
 connector reads, and the expected tables. A paged source is recorded with a small `page_size`. The suite answers from

@@ -33,7 +33,9 @@ xx_usgs_mineral_facilities_global:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "USGS map services for this catalogue item answered 503 or could not check permissions (2026-12-23)."
+  not_filled: "covered"
+  covered_by: "xx_usgs_critical_minerals_global"
+  note: "USGS map services for this catalogue item answered 503 or could not check permissions (2026-12-23). 2026-12-24: this catalogue record (doi 10.5066/F7GH9GQR, ScienceBase item 594d3c8ee4b062508e39b332) is the release xx_usgs_critical_minerals_global reads."
 xx_usgs_indo_pacific_minerals_gis:
   title: Compilation of geospatial data (GIS) for mineral industries and infrastructure of select Indo-Pacific countries
   publisher: US Geological Survey
@@ -104,6 +106,7 @@ xx_gem_coal_mine_tracker:
   country: XX
   url: "https://globalenergymonitor.org/projects/global-coal-mine-tracker/"
   kind: csv
+  not_filled: login
   licence: unknown
   redistribute: unclear
   cadence: semi-annual
@@ -112,13 +115,14 @@ xx_gem_coal_mine_tracker:
   status: planned
   verified: false
   verify_note: plain request returned HTTP 403; not retried through the D83 ladder
-  note: "Mine-level coal inventory GEM states most trackers are CC BY 4.0, to be confirmed. 2026-12-24: stays as it is: the url is a web page, not a file, so there is nothing for the file reader to read."
+  note: "Mine-level coal inventory GEM states most trackers are CC BY 4.0, to be confirmed. 2026-12-24: stays as it is: the url is a web page, not a file, so there is nothing for the file reader to read. 2026-12-24: the page answers now; its data is behind a form that asks for a name and an email address (https://globalenergymonitor.org/download-data), under CC BY 4.0. A copy supplied by the owner could be read."
 xx_gem_iron_ore_mine_tracker:
   title: Global Iron Ore Mine Tracker
   publisher: Global Energy Monitor
   country: XX
   url: "https://globalenergymonitor.org/projects/global-iron-ore-mine-tracker/"
   kind: csv
+  not_filled: login
   licence: unknown
   redistribute: unclear
   cadence: irregular
@@ -127,13 +131,14 @@ xx_gem_iron_ore_mine_tracker:
   status: planned
   verified: false
   verify_note: plain request returned HTTP 403; not retried through the D83 ladder
-  note: "Same terms question as the coal tracker; 403 on plain request. 2026-12-24: stays as it is: the url is a web page, not a file, so there is nothing for the file reader to read."
+  note: "Same terms question as the coal tracker; 403 on plain request. 2026-12-24: stays as it is: the url is a web page, not a file, so there is nothing for the file reader to read. 2026-12-24: the page answers now; its data is behind a form that asks for a name and an email address (https://globalenergymonitor.org/download-data), under CC BY 4.0. A copy supplied by the owner could be read."
 xx_osm_planet:
   title: "OpenStreetMap planet extract (mine, quarry, adit, shaft tags)"
   publisher: OpenStreetMap contributors
   country: XX
   url: "https://planet.openstreetmap.org/"
   kind: other
+  not_filled: undecided
   licence: ODbL-1.0
   licence_url: "https://opendatacommons.org/licenses/odbl/1-0/"
   redistribute: yes
@@ -143,13 +148,14 @@ xx_osm_planet:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "the whole-planet file is far beyond one fill; regional extracts are xx_osm_geofabrik."
+  note: "the whole-planet file is far beyond one fill; regional extracts are xx_osm_geofabrik. 2026-12-24: the osm_pbf reader could take it; whether so large a download is wanted, or a list of regional extracts instead, is the owner's decision."
 xx_osm_geofabrik:
   title: Geofabrik regional OpenStreetMap extracts
   publisher: Geofabrik GmbH (OpenStreetMap data)
   country: XX
   url: "https://download.geofabrik.de/"
   kind: zip
+  not_filled: undecided
   licence: ODbL-1.0
   licence_url: "https://opendatacommons.org/licenses/odbl/1-0/"
   redistribute: yes
@@ -159,7 +165,7 @@ xx_osm_geofabrik:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Per-country PBF; cheaper than the planet file for regional runs. 2026-12-24: stays as it is: the url is an index of files, not one file; an entry has to name the file it reads."
+  note: "Per-country PBF; cheaper than the planet file for regional runs. 2026-12-24: stays as it is: the url is an index of files, not one file; an entry has to name the file it reads. The osm_pbf reader takes any one extract (au_nat_osm reads Australia's); which regions are wanted is the owner's decision."
 xx_osm_overpass:
   title: Overpass API (OpenStreetMap query service)
   publisher: OpenStreetMap contributors
@@ -175,7 +181,8 @@ xx_osm_overpass:
   status: planned
   verified: false
   verify_note: plain request timed out or got no response (curl 15s)
-  note: "Interactive endpoint; status Use for small targeted queries, not bulk extraction."
+  not_filled: "no dataset"
+  note: "Interactive endpoint; status Use for small targeted queries, not bulk extraction. 2026-12-24: a query service over OpenStreetMap, not a dataset; not asked."
 xx_wikidata_mines:
   title: Wikidata mines (instances of mine and subclasses) via SPARQL
   publisher: Wikimedia Foundation
@@ -213,7 +220,9 @@ xx_wikidata_dump:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "whole-Wikidata JSON dump; mine items are read by xx_wikidata_mines."
+  not_filled: "covered"
+  covered_by: "xx_wikidata_mines"
+  note: "whole-Wikidata JSON dump; mine items are read by xx_wikidata_mines. 2026-12-24: xx_wikidata_mines reads every instance of a mine or its subclasses, which is all the dump would be filtered to."
 xx_mindat_localities:
   title: Mindat.org mine and mineral localities
   publisher: Hudson Institute of Mineralogy (Mindat)
@@ -228,8 +237,8 @@ xx_mindat_localities:
   status: planned
   verified: false
   verify_note: plain request returned HTTP 403; not retried through the D83 ladder
-  not_filled: terms
-  note: "Mindat's terms restrict reuse; link only."
+  not_filled: "terms"
+  note: "Mindat's terms restrict reuse; link only. 2026-12-24: www.mindat.org answered 403 to our client, so the terms were not read again."
   link_only: true
 xx_eiti_data:
   title: "EITI summary data and open data (revenues, licences, contracts)"
@@ -245,7 +254,8 @@ xx_eiti_data:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Country reports and licence registers; mostly aggregate and contract data, few site-level coordinates. Licence not read this session."
+  not_filled: "no dataset"
+  note: "Country reports and licence registers; mostly aggregate and contract data, few site-level coordinates. Licence not read this session. 2026-12-24: looked at eiti.org and eiti.org/open-data: company payment, revenue and country summary data, no mine or tenure layer."
 xx_resourceprojects_database:
   title: ResourceProjects.org extractive projects database
   publisher: PWYP / NRGI / partners
@@ -260,7 +270,8 @@ xx_resourceprojects_database:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "a JavaScript app over payment data; no file or service linked from its page."
+  not_filled: "no dataset"
+  note: "a JavaScript app over payment data; no file or service linked from its page. 2026-12-24: resourceprojects.org is a JavaScript app over payment data and links no file."
 xx_onegeology_portal:
   title: OneGeology global geological map services
   publisher: OneGeology / national geological surveys
@@ -275,8 +286,8 @@ xx_onegeology_portal:
   status: planned
   verified: false
   verify_note: plain request timed out or got no response (curl 15s)
-  not_filled: no dataset
-  note: "a portal to national surveys' map services."
+  not_filled: "no dataset"
+  note: "a portal to national surveys' map services. 2026-12-24: www.onegeology.org serves a certificate for another name, so it was not read; the entry is a portal of geological map services."
 xx_ccgm_world_geology:
   title: Commission for the Geological Map of the World (CGMW) maps
   publisher: CCGM-CGMW
@@ -291,14 +302,16 @@ xx_ccgm_world_geology:
   status: planned
   verified: false
   verify_note: no plain-request check made this session (URL from web search results)
-  not_filled: no dataset
-  note: "published maps are sold; no open data file or service."
+  not_filled: "no dataset"
+  note: "published maps are sold; no open data file or service. 2026-12-24: looked at ccgm.org: geological and tectonic maps, no mine dataset or data file."
 xx_overture_places:
   title: Overture Maps (places and land-use themes)
   publisher: Overture Maps Foundation
   country: XX
-  url: "https://docs.overturemaps.org/"
-  kind: other
+  url: https://stac.overturemaps.org/catalog.json
+  kind: stac
+  options:
+    children: [latest, places, place]
   licence: CDLA-Permissive-2.0 / ODbL by theme (see docs)
   redistribute: unclear
   cadence: monthly
@@ -307,7 +320,7 @@ xx_overture_places:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "GeoParquet releases."
+  note: "GeoParquet releases, listed by the publisher's STAC catalogue (2026-12-24): the files of the places theme. Documentation: https://docs.overturemaps.org/"
 xx_gfw_data_api:
   title: Global Forest Watch data API (mining-related layers)
   publisher: World Resources Institute
@@ -323,29 +336,41 @@ xx_gfw_data_api:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: Includes tree-cover-loss and some mining-area layers; licence differs per dataset so read each.
+  not_filled: "login"
+  note: "Includes tree-cover-loss and some mining-area layers; licence differs per dataset so read each. 2026-12-24: data-api.globalforestwatch.org lists gfw_mining_concessions (v2025), not downloadable; its query address answers 403 without an API key."
 xx_geonames_gazetteer:
   title: "GeoNames gazetteer dump (mine and quarry feature codes MN, MNQR, MNA)"
   publisher: GeoNames
   country: XX
-  url: "https://download.geonames.org/export/dump/"
-  kind: zip
+  url: "https://download.geonames.org/export/dump/allCountries.zip"
+  kind: file
+  options:
+    format: csv
+    archive: zip
+    member: allCountries.txt
+    delimiter: "\t"
+    quoting: false
+    columns: [geonameid, name, asciiname, alternatenames, latitude, longitude, feature class, feature code, country code, cc2,
+      admin1 code, admin2 code, admin3 code, admin4 code, population, elevation, dem, timezone, modification date]
+  native_id: geonameid
   licence: CC-BY-4.0
   licence_url: "https://creativecommons.org/licenses/by/4.0/"
   redistribute: yes
-  cadence: daily
+  cadence: monthly
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Feature codes MN (mine), MNQR (quarry), MNA (mining area) give place names and rough points worldwide. 2026-12-24: stays as it is: the url is an index of files, not one file; an entry has to name the file it reads."
+  verified_on: 2026-12-24
+  note: "Every feature of the gazetteer, tab-delimited with no header and no quoting; the column names are those of readme.txt beside it. Feature codes MN (mine), MNQR (quarry) and MNA (mining area) give place names and rough points worldwide. The publisher rebuilds the file daily; it is read monthly, because it is 422 MB and 13.5 million rows (2026-12-24)."
 xx_naturalearth_vectors:
   title: Natural Earth cultural/physical vectors
   publisher: Natural Earth
   country: XX
-  url: "https://www.naturalearthdata.com/"
-  kind: zip
+  url: "https://naciscdn.org/naturalearth/packages/natural_earth_vector.gpkg.zip"
+  kind: file
+  options: {format: gpkg, archive: zip, member: packages/natural_earth_vector.gpkg}
+  crs: EPSG:4326
   licence: Public domain
   redistribute: yes
   cadence: irregular
@@ -353,8 +378,8 @@ xx_naturalearth_vectors:
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Boundaries and context only, not mine sites. 2026-12-24: stays as it is: the url is a web page, not a file, so there is nothing for the file reader to read."
+  verified_on: 2026-12-24
+  note: "Boundaries and context only, not mine sites. The one GeoPackage of every layer, 183 tables; `check` passes (2026-12-24)."
 xx_wdpa_protected_areas:
   title: World Database on Protected Areas
   publisher: UNEP-WCMC / IUCN (Protected Planet)
@@ -369,7 +394,8 @@ xx_wdpa_protected_areas:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: Hazard/constraint overlay; terms forbid redistribution so link only.
+  not_filled: "terms"
+  note: "Hazard/constraint overlay; terms forbid redistribution so link only. 2026-12-24: Protected Planet's terms, as recorded here, forbid redistribution; not asked."
   link_only: true
 xx_africageoportal_hub:
   title: Africa GeoPortal (Esri ArcGIS Hub)
@@ -385,8 +411,8 @@ xx_africageoportal_hub:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  not_filled: no dataset
-  note: "a hub search for mines found user maps and dashboards, no authoritative layer."
+  not_filled: "no dataset"
+  note: "a hub search for mines found user maps and dashboards, no authoritative layer. 2026-12-24: one hub search of www.africageoportal.com for 'mine' (36 items): user maps, dashboards and general layers, no authoritative mine layer."
 xx_copernicus_dem_glo30:
   title: "Copernicus DEM GLO-30 (30 m digital surface model, Cloud-Optimised GeoTIFF tiles on AWS Open Data)"
   publisher: "European Union and ESA (Copernicus); produced by Airbus Defence and Space GmbH"

@@ -9,7 +9,7 @@ from typing import Any
 import pyarrow as pa
 import yaml
 
-from minetl.contracts import facet_card_path, facet_path, facet_prefix, source_card_path
+from minetl.contracts import Storage, facet_card_path, facet_path, facet_prefix, source_card_path
 from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.contracts.states import StatSubject
 from minetl.runner.catalogue import licence_label
@@ -132,6 +132,13 @@ def _state(source: Mapping[str, Any]) -> list[str]:
     return ["## State", "", *_table(("", ""), rows), ""]
 
 
+# what a source's page says when its bytes are not kept
+KEPT = {
+    Storage.REFERENCE: "By reference: the publisher's listing is kept, not the items",
+    Storage.NEVER: "Not stored or published: read from the publisher when asked for",
+}
+
+
 def _licence(source: Mapping[str, Any]) -> str:
     licence = None if source["licence"] == NOT_STATED_LICENCE else source["licence"]
     return _link(_cell(licence_label(licence)), source["licence_url"])
@@ -232,6 +239,7 @@ def render_source_card(repo_id: str, tables: Mapping[str, pa.Table], source_id: 
         ("Attribution", _cell(s["attribution"])),
         ("Covers", _cell(", ".join(p for p in (s["region"], s["country"]) if p))),
         ("Refreshed", _cell(s["cadence"])),
+        *([("Stored", KEPT[s["storage"]])] if s["storage"] in KEPT else []),
     ]
     head = [f"# {_cell(s['title'])}", "", f"`{source_id}`", "", *_said(s), WARNING]
     if not found.total("statement", source=source_id):  # a source of documents or files: it states no records

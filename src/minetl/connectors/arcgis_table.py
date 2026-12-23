@@ -114,6 +114,10 @@ def _wkb(geometry_type: str | None, geometry: dict[str, Any]) -> bytes | None:
     return polygon_wkb(geometry.get("rings"))
 
 
+def _points(part: object) -> list[tuple[float, float]]:
+    return [(float(p[0]), float(p[1])) for p in cast("list[list[float]]", part)]
+
+
 def polyline_wkb(paths: object) -> bytes | None:
     """The WKB of an Esri polyline (`paths`): one line, or a multi-line when it has several parts. None when the
     server gave no paths. A part is kept as published."""
@@ -121,7 +125,7 @@ def polyline_wkb(paths: object) -> bytes | None:
         return None
     parts: list[LineString] = []
     for path in cast("list[Any]", paths):
-        coords = [(float(p[0]), float(p[1])) for p in cast("list[list[float]]", path)]
+        coords = _points(path)
         if len(coords) < 2:
             raise ChangedShapeError("a polyline path has fewer than two points")
         parts.append(LineString(coords))
@@ -148,7 +152,7 @@ def polygon_wkb(rings: object) -> bytes | None:
     shells: list[Polygon] = []
     holes: list[Any] = []
     for ring in cast("list[Any]", rings):
-        coords = [(float(p[0]), float(p[1])) for p in cast("list[list[float]]", ring)]
+        coords = _points(ring)
         if len(coords) < 4:
             raise ShortRingError("a polygon ring has fewer than four points")
         line = shapely.LinearRing(coords)

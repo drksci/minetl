@@ -28,8 +28,8 @@ import yaml
 
 from minetl.connectors import registry
 from minetl.connectors.gml import gml_table
-from minetl.connectors.ports import HttpClient, geometry_column
-from minetl.connectors.registry import PointsAt
+from minetl.connectors.kind import PointsAt
+from minetl.connectors.ports import JSON, HttpClient, geometry_column
 from minetl.connectors.wfs import geojson_format, get_feature_formats, local_name
 from minetl.contracts import ErrorClass
 from minetl.contracts.states import Named
@@ -291,11 +291,11 @@ def _arcgis_service(server: _Server, url: str, only: int | None = None) -> None:
         layer.count = counted.get("count") if counted else None
 
 
-def _arcgis(server: _Server, url: str) -> None:
+def _arcgis(server: _Server, url: str) -> bool:
     clean = url.split("?")[0].rstrip("/")
     if service := re.match(r"(.*/(?:MapServer|FeatureServer))(?:/(\d+))?$", clean):
         _arcgis_service(server, service[1], int(service[2]) if service[2] else None)
-        return
+        return True
     root = clean[: clean.index("/rest/services") + len("/rest/services")]
     folders = [clean]
     services: dict[str, str] = {}
@@ -314,6 +314,7 @@ def _arcgis(server: _Server, url: str) -> None:
         _arcgis_service(server, f"{root}/{name}/{kind}")
     if len(services) > MAX_SERVICES:
         server.walk.problems.append(f"stopped after {MAX_SERVICES} of {len(services)} services; name a folder")
+    return True
 
 
 def _page_size(layer: Layer, allowed: object) -> None:
@@ -374,7 +375,7 @@ def _wfs(server: _Server, url: str) -> bool:
         own = _texts(node, "Format")
         # GML only where the service offers no GeoJSON
         chosen = geojson_format(own or offered) or gml_format(own or offered)
-        if chosen and chosen != "application/json":
+        if chosen and chosen != JSON:
             layer.options["output_format"] = chosen
         server.walk.layers.append(layer)
         # a wanted layer only: two requests each, and a large server has hundreds of types
@@ -387,7 +388,7 @@ def _wfs(server: _Server, url: str) -> bool:
             if (own or offered) and not chosen:
                 server.walk.problems.append(f"{name}: the service lists no GeoJSON or GML format")
                 continue
-            _sample(server, base, layer, ask, chosen or "application/json")
+            _sample(server, base, layer, ask, chosen or JSON)
     return True
 
 
@@ -452,10 +453,14 @@ def walk(url: str, http: HttpClient, work: Path, *, every: bool = False, only: s
     guard = http if isinstance(http, StoppingClient) else StoppingClient(http)
     server = _Server(guard, work, found, every, only)
     try:
-        if "/rest/services" in url:
-            _arcgis(server, url)
-        elif re.search(r"service=wfs|/(wfs|ows)/?(\?|$)|WFSServer|WFService", url, re.I) or not _ogc(server, url):
-            _wfs(server, url)
+        said = registry.kind_of_address(url)
+        kind = said[0] if said else ""
+        if registry.traits(kind).points_at is PointsAt.LISTING:
+            found.problems.append(f"{url}: kind {kind} is a listing, not a server's layers; `add` drafts it")
+        else:
+            for walker in (_WALKERS[kind],) if kind in _WALKERS else (_ogc, _wfs):
+                if walker(server, url):
+                    break
     except HostRestingError as exc:
         found.kinds_of_failure.add(Failure.DOWN)
         found.problems.append(str(exc))
@@ -463,6 +468,10 @@ def walk(url: str, http: HttpClient, work: Path, *, every: bool = False, only: s
         pass  # the reason is on the client, and the request that caused it is among the problems
     found.stopped = guard.stopped
     return found
+
+
+# the walker of a server whose address says its protocol; an address that says neither is tried as each of the others
+_WALKERS: dict[str, Callable[[_Server, str], bool]] = {"arcgis": _arcgis, "wfs": _wfs}
 
 
 def slug(text: str) -> str:

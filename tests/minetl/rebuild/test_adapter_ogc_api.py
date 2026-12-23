@@ -13,13 +13,11 @@ import pytest
 
 from minetl.connectors import registry
 from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec
-from minetl.core.errors import ChangedShapeError, OptionsError, TransientError
+from minetl.core.errors import ChangedShapeError, OptionsError
 from minetl.core.http import HttpClient, HttpResponse
 from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing.connector import ConnectorAdapter
-from minetl.landing.land import land
-from minetl.landing.raw import StoreRaw
-from minetl.store.files import FsFiles
+from rebuild.serving import Down, parsed_from_store
 
 SOURCE = "no_test_ogc"
 ROOT = "https://example.test/api/minerals"
@@ -55,11 +53,6 @@ class FakeApi:
         return HttpResponse(200, {}, json.dumps({**page, "links": links}).encode())
 
 
-class Down:
-    def get(self, url: str, params: Any = None, **kw: Any) -> HttpResponse:
-        raise TransientError("HTTP 503")
-
-
 def make(http: object, *, crs: str | None = None, limit: int | None = None) -> Connector:
     spec = ConnectorSpec(
         source_id=SOURCE, kind="ogc_api", url=ROOT, crs=crs, options={"collections": list(ROWS), "page_size": 2}
@@ -87,12 +80,7 @@ def test_every_next_link_is_followed_and_each_collection_is_a_table(tmp_path: Pa
     assert expected["points"]["feature_id"].to_pylist() == ["1", "2", "3"]
     assert connector.count() == 4
 
-    async def go() -> Any:
-        raw = StoreRaw(FsFiles(f"file://{tmp_path}"))
-        snapshot = await land(adapter(FakeApi()), raw)
-        return adapter(Down()).parse([(u, await raw.open(SOURCE, u)) for u in snapshot.stored])
-
-    tables = asyncio.run(go())
+    tables = parsed_from_store(adapter(FakeApi()), adapter(Down()), tmp_path)
     assert set(tables) == set(expected) and all(tables[n].equals(expected[n]) for n in expected)
 
 

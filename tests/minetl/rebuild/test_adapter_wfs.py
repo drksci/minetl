@@ -19,11 +19,9 @@ from minetl.core.errors import ChangedShapeError, RefusedError, TransientError
 from minetl.core.http import HttpClient, HttpResponse
 from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing.connector import ConnectorAdapter
-from minetl.landing.land import land
-from minetl.landing.raw import StoreRaw
 from minetl.runner import __main__ as cli
 from minetl.runner.discover import check_draft
-from minetl.store.files import FsFiles
+from rebuild.serving import Down, parsed_from_store
 
 SOURCE = "au_test_wfs"
 
@@ -39,13 +37,8 @@ def make_connector(http: HttpClient) -> Connector:
     return registry.build(spec, ConnectorContext(http=http, staging=None))  # type: ignore[arg-type]
 
 
-def adapter(fake: FakeWfs) -> ConnectorAdapter:
+def adapter(fake: object) -> ConnectorAdapter:
     return ConnectorAdapter(SOURCE, make_connector, cast("HttpClient", fake))  # FakeWfs.get predates byte_range
-
-
-class Down(FakeWfs):
-    def get(self, url: str, params: Any = None, **kw: Any) -> Any:
-        raise TransientError("503")
 
 
 def test_the_wfs_connector_passes_the_adapter_contract(tmp_path: Path) -> None:
@@ -58,12 +51,7 @@ def test_stored_bodies_decode_to_what_the_connector_decodes(tmp_path: Path) -> N
     connector = make_connector(cast("HttpClient", FakeWfs()))
     expected = connector.decode(list(connector.pages()))
 
-    async def go() -> Any:
-        raw = StoreRaw(FsFiles(f"file://{tmp_path}"))
-        snapshot = await land(adapter(FakeWfs()), raw)
-        return adapter(Down()).parse([(u, await raw.open(SOURCE, u)) for u in snapshot.stored])
-
-    tables = asyncio.run(go())
+    tables = parsed_from_store(adapter(FakeWfs()), adapter(Down()), tmp_path)
     assert set(tables) == set(expected) and all(tables[n].equals(expected[n]) for n in expected)
 
 
@@ -102,7 +90,7 @@ def capabilities(*formats: str) -> bytes:
 class Recorded:
     """Answers `GetFeature` by `startIndex` with a recorded page, `hits` with its count and capabilities as given."""
 
-    def __init__(self, pages: Mapping[int, bytes], offered: bytes = b"", count: int = 2) -> None:
+    def __init__(self, pages: Mapping[int, bytes], offered: bytes = b"", count: int | None = 2) -> None:
         self.pages, self.offered, self.count = pages, offered, count
         self.asked: list[dict[str, Any]] = []
 
@@ -112,7 +100,8 @@ class Recorded:
         if p["request"] == "GetCapabilities":
             return HttpResponse(200, {}, self.offered)
         if p.get("resultType") == "hits":
-            return HttpResponse(200, {}, f'<wfs:FeatureCollection numberMatched="{self.count}"/>'.encode())
+            matched = "" if self.count is None else f' numberMatched="{self.count}"'
+            return HttpResponse(200, {}, f"<FeatureCollection{matched}/>".encode())
         return HttpResponse(200, {}, self.pages[p["startIndex"]])
 
 
@@ -257,3 +246,26 @@ def test_the_entrys_format_wins_and_a_refused_or_failed_capabilities_request_is_
 
         with pytest.raises(type(error)):
             listed(Failing({}))
+
+
+def test_features_without_an_id_are_rows_in_the_order_served_with_no_row_key() -> None:
+    bare = [{"type": "Feature", "geometry": None, "properties": {"name": n}} for n in ("b", "a")]
+    spec = ConnectorSpec(source_id=SOURCE, kind="wfs", url=URL, options={"type_name": "mines:all", "page_size": 2})
+    http = Recorded({0: page(bare, 2)})
+    connector = registry.build(spec, ConnectorContext(http=cast("HttpClient", http), staging=None))  # type: ignore[arg-type]
+    table = connector.decode(list(connector.pages()))["data"]
+    assert table.to_pylist() == [{"feature_id": None, "name": "b"}, {"feature_id": None, "name": "a"}]
+    assert connector.row_key("data") is None
+
+
+def test_ids_on_some_features_only_are_a_changed_shape() -> None:
+    some = Recorded({0: page([feature(1), {"type": "Feature", "properties": {}}], 2)})
+    with pytest.raises(ChangedShapeError, match="some have none"):
+        listed(some)
+
+
+def test_hits_with_no_count_leave_it_unknown_and_paging_still_reaches_the_end() -> None:
+    http = Recorded({0: page([feature(1), feature(2)]), 2: page(None)}, count=None)
+    connector = recorded_adapter(http)
+    assert asyncio.run(connector.probe()).value is None
+    assert listed(http) == 2 and starts(http) == [0, 2]

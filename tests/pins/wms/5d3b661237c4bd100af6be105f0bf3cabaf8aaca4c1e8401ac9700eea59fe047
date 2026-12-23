@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="UTF-8"?><WMS_Capabilities version="1.3.0" updateSequence="2188590" xmlns="http://www.opengis.net/wms" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.opengis.net/wms https://openmaps.gov.bc.ca/geo/schemas/wms/1.3.0/capabilities_1_3_0.xsd">
+  <Service>
+    <Name>WMS</Name>
+    <Title>DataBC Public Web Map Service</Title>
+    <Abstract>A compliant implementation of WMS plus most of the SLD extension (dynamic styling). Can also generate PDF, SVG, KML, GeoRSS</Abstract>
+    <KeywordList>
+      <Keyword>WFS</Keyword>
+      <Keyword>WMS</Keyword>
+      <Keyword>GEOSERVER</Keyword>
+    </KeywordList>
+    <OnlineResource xlink:type="simple" xlink:href="https://openmaps.gov.bc.ca/geo/pub/ows"/>
+    <ContactInformation>
+      <ContactPersonPrimary>
+        <ContactPerson>DataBC</ContactPerson>
+        <ContactOrganization>DataBC</ContactOrganization>
+      </ContactPersonPrimary>
+      <ContactPosition/>
+      <ContactAddress>
+        <AddressType/>
+        <Address/>
+        <City>Victoria</City>
+        <StateOrProvince/>
+        <PostCode/>
+        <Country>Canada</Country>
+      </ContactAddress>
+      <ContactVoiceTelephone/>
+      <ContactFacsimileTelephone/>
+      <ContactElectronicMailAddress>datamaps@gov.bc.ca</ContactElectronicMailAddress>
+    </ContactInformation>
+    <Fees>NONE</Fees>
+    <AccessConstraints>NONE</AccessConstraints>
+  </Service>
+  <Capability>
+    <Request>
+      <GetCapabilities>
+        <Format>text/xml</Format>
+        <DCPType>
+          <HTTP>
+            <Get>
+              <OnlineResource xlink:type="simple" xlink:href="https://openmaps.gov.bc.ca/geo/pub/WHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW/ows?SERVICE=WMS&amp;"/>
+            </Get>
+            <Post>
+              <OnlineResource xlink:type="simple" xlink:href="https://openmaps.gov.bc.ca/geo/pub/WHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW/ows?SERVICE=WMS&amp;"/>
+            </Post>
+          </HTTP>
+        </DCPType>
+      </GetCapabilities>
+      <GetMap>
+        <Format>image/png</Format>
+        <Format>application/atom+xml</Format>
+        <Format>application/json;type=geojson</Format>
+        <Format>application/json;type=topojson</Format>
+        <Format>application/json;type=utfgrid</Format>
+        <Format>application/pdf</Format>
+        <Format>application/rss+xml</Format>
+        <Format>application/vnd.google-earth.kml+xml</Format>
+        <Format>application/vnd.google-earth.kml+xml;mode=networklink</Format>
+        <Format>application/vnd.google-earth.kmz</Format>
+        <Format>application/vnd.mapbox-vector-tile</Format>
+        <Format>image/geotiff</Format>
+        <Format>image/geotiff8</Format>
+        <Format>image/gif</Format>
+        <Format>image/jpeg</Format>
+        <Format>image/png; mode=8bit</Format>
+        <Format>image/svg+xml</Format>
+        <Format>image/tiff</Format>
+        <Format>image/tiff8</Format>
+        <Format>image/vnd.jpeg-png</Format>
+        <Format>image/vnd.jpeg-png8</Format>
+        <Format>text/html; subtype=openlayers</Format>
+        <Format>text/html; subtype=openlayers2</Format>
+        <Format>text/html; subtype=openlayers3</Format>
+        <DCPType>
+          <HTTP>
+            <Get>
+              <OnlineResource xlink:type="simple" xlink:href="https://openmaps.gov.bc.ca/geo/pub/WHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW/ows?SERVICE=WMS&amp;"/>
+            </Get>
+          </HTTP>
+        </DCPType>
+      </GetMap>
+      <GetFeatureInfo>
+        <Format>text/plain</Format>
+        <Format>application/vnd.ogc.gml</Format>
+        <Format>text/xml</Format>
+        <Format>application/vnd.ogc.gml/3.1.1</Format>
+        <Format>text/xml; subtype=gml/3.1.1</Format>
+        <Format>text/html</Format>
+        <Format>text/javascript</Format>
+        <Format>application/json</Format>
+        <DCPType>
+          <HTTP>
+            <Get>
+              <OnlineResource xlink:type="simple" xlink:href="https://openmaps.gov.bc.ca/geo/pub/WHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW/ows?SERVICE=WMS&amp;"/>
+            </Get>
+          </HTTP>
+        </DCPType>
+      </GetFeatureInfo>
+    </Request>
+    <Exception>
+      <Format>XML</Format>
+      <Format>INIMAGE</Format>
+      <Format>BLANK</Format>
+      <Format>JSON</Format>
+      <Format>JSONP</Format>
+    </Exception>
+    <Layer>
+      <Title>DataBC Public Web Map Service</Title>
+      <Abstract>A compliant implementation of WMS plus most of the SLD extension (dynamic styling). Can also generate PDF, SVG, KML, GeoRSS</Abstract>
+      <!--Limited list of EPSG projections:-->
+      <CRS>EPSG:4326</CRS>
+      <CRS>EPSG:3005</CRS>
+      <CRS>EPSG:3857</CRS>
+      <CRS>EPSG:26907</CRS>
+      <CRS>EPSG:26707</CRS>
+      <CRS>EPSG:32607</CRS>
+      <CRS>EPSG:42102</CRS>
+      <CRS>EPSG:4269</CRS>
+      <CRS>EPSG:26708</CRS>
+      <CRS>EPSG:26709</CRS>
+      <CRS>EPSG:26710</CRS>
+      <CRS>EPSG:26711</CRS>
+      <CRS>EPSG:26712</CRS>
+      <CRS>EPSG:26908</CRS>
+      <CRS>EPSG:26909</CRS>
+      <CRS>EPSG:26910</CRS>
+      <CRS>EPSG:26911</CRS>
+      <CRS>EPSG:26912</CRS>
+      <CRS>EPSG:32608</CRS>
+      <CRS>EPSG:32609</CRS>
+      <CRS>EPSG:32610</CRS>
+      <CRS>EPSG:32611</CRS>
+      <CRS>EPSG:32612</CRS>
+      <CRS>EPSG:54004</CRS>
+      <CRS>CRS:84</CRS>
+      <EX_GeographicBoundingBox>
+        <westBoundLongitude>-139.1782824917356</westBoundLongitude>
+        <eastBoundLongitude>-110.35337939457779</eastBoundLongitude>
+        <southBoundLatitude>47.60393449638617</southBoundLatitude>
+        <northBoundLatitude>60.593907018763396</northBoundLatitude>
+      </EX_GeographicBoundingBox>
+      <BoundingBox CRS="CRS:84" minx="-139.1782824917356" miny="47.60393449638617" maxx="-110.35337939457779" maxy="60.593907018763396"/>
+      <BoundingBox CRS="EPSG:4326" minx="47.60393449638617" miny="-139.1782824917356" maxx="60.593907018763396" maxy="-110.35337939457779"/>
+      <BoundingBox CRS="EPSG:3005" minx="11383.896226835088" miny="288569.2531855025" maxx="2171005.4369569723" maxy="1829233.9918365725"/>
+      <BoundingBox CRS="EPSG:3857" minx="-1.5493255536462387E7" miny="6041214.772851668" maxx="-1.2284482001521327E7" maxy="8533168.554633766"/>
+      <BoundingBox CRS="EPSG:26907" minx="599775.7392758505" miny="5273888.542431664" maxx="2788489.948327872" maxy="7112253.905770663"/>
+      <BoundingBox CRS="EPSG:26707" minx="599878.9831791433" miny="5273701.296326296" maxx="2788602.8489653124" maxy="7112077.545834877"/>
+      <BoundingBox CRS="EPSG:32607" minx="599775.7393581767" miny="5273888.537850421" maxx="2788489.950315626" maxy="7112253.903119246"/>
+      <BoundingBox CRS="EPSG:42102" minx="11383.895358992158" miny="288569.24849725416" maxx="2171005.4379849234" maxy="1829233.988903584"/>
+      <BoundingBox CRS="EPSG:4269" minx="47.603934538704884" miny="-139.1782824917356" maxx="60.593907045851424" maxy="-110.35337939457779"/>
+      <BoundingBox CRS="EPSG:26708" minx="186063.30918546446" miny="5272276.707201717" maxx="2345818.1171831805" maxy="6971918.831635783"/>
+      <BoundingBox CRS="EPSG:26709" minx="-264581.9422416851" miny="5272238.68984017" maxx="1899019.682160936" maxy="6862693.610980955"/>
+      <BoundingBox CRS="EPSG:26710" minx="-714310.7540107258" miny="5273587.275332078" maxx="1449902.6667336486" maxy="6826653.765696187"/>
+      <BoundingBox CRS="EPSG:26711" minx="-1162226.9355741912" miny="5272225.294774994" maxx="999548.7219339006" maxy="6923234.202248258"/>
+      <BoundingBox CRS="EPSG:26712" minx="-1606917.5649691522" miny="5272274.128723342" maxx="548649.8127433778" maxy="7050616.000493531"/>
+      <BoundingBox CRS="EPSG:26908" minx="185965.89193638263" miny="5272470.470818057" maxx="2345718.072926999" maxy="6972104.822249621"/>
+      <BoundingBox CRS="EPSG:26909" minx="-264667.3758602892" miny="5272438.09578092" maxx="1898932.8203290857" maxy="6862887.856665264"/>
+      <BoundingBox CRS="EPSG:26910" minx="-714384.0280982261" miny="5273791.392779183" maxx="1449829.109849573" maxy="6826860.888409248"/>
+      <BoundingBox CRS="EPSG:26911" minx="-1162287.8252062874" miny="5272432.417897204" maxx="999488.4977918008" maxy="6923447.156769796"/>
+      <BoundingBox CRS="EPSG:26912" minx="-1606965.8139779782" miny="5272483.263280573" maxx="548602.9317426292" maxy="7050833.758229287"/>
+      <BoundingBox CRS="EPSG:32608" minx="185965.8916855171" miny="5272470.466236639" maxx="2345718.0744835055" maxy="6972104.819506931"/>
+      <BoundingBox CRS="EPSG:32609" minx="-264667.3764760655" miny="5272438.091199498" maxx="1898932.8214812973" maxy="6862887.853855253"/>
+      <BoundingBox CRS="EPSG:32610" minx="-714384.0290905696" miny="5273791.388197928" maxx="1449829.110618468" maxy="6826860.885577778"/>
+      <BoundingBox CRS="EPSG:32611" minx="-1162287.82659353" miny="5272432.41331578" maxx="999488.4981918125" maxy="6923447.153996695"/>
+      <BoundingBox CRS="EPSG:32612" minx="-1606965.8157847123" miny="5272483.258699156" maxx="548602.9317813937" maxy="7050833.755537202"/>
+      <Layer queryable="1" opaque="0">
+        <Name>pub:WHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW</Name>
+        <Title>MTA  - Mineral, Placer and Coal Tenure Spatial View</Title>
+        <Abstract/>
+        <KeywordList>
+          <Keyword>features</Keyword>
+          <Keyword>MTA_ACQUIRED_TENURE_SVW</Keyword>
+        </KeywordList>
+        <CRS>EPSG:3005</CRS>
+        <CRS>CRS:84</CRS>
+        <EX_GeographicBoundingBox>
+          <westBoundLongitude>-139.1782824917356</westBoundLongitude>
+          <eastBoundLongitude>-110.35337939457779</eastBoundLongitude>
+          <southBoundLatitude>47.60393449638617</southBoundLatitude>
+          <northBoundLatitude>60.593907018763396</northBoundLatitude>
+        </EX_GeographicBoundingBox>
+        <BoundingBox CRS="CRS:84" minx="-139.1782824917356" miny="47.60393449638617" maxx="-110.35337939457779" maxy="60.593907018763396"/>
+        <BoundingBox CRS="EPSG:3005" minx="273875.663" miny="362346.895" maxx="1870571.76" maxy="1735670.856"/>
+        <BoundingBox CRS="EPSG:4326" minx="47.63214148300111" miny="-139.0522011144567" maxx="60.59852438195631" maxy="-110.42769916022716"/>
+        <BoundingBox CRS="EPSG:3857" minx="-1.5479220221745186E7" miny="6045873.025097161" maxx="-1.2292755239989292E7" maxy="8534215.485472914"/>
+        <BoundingBox CRS="EPSG:26907" minx="608633.1155209602" miny="5310743.68736684" maxx="2489004.922568892" maxy="7022746.286274036"/>
+        <BoundingBox CRS="EPSG:26707" minx="608737.826737501" miny="5310579.341685906" maxx="2489112.9609170603" maxy="7022584.255365305"/>
+        <BoundingBox CRS="EPSG:32607" minx="608633.1154328941" miny="5310743.691971398" maxx="2489004.920914909" maxy="7022746.289149817"/>
+        <BoundingBox CRS="EPSG:42102" minx="273875.663" miny="362346.895" maxx="1870571.76" maxy="1735670.856"/>
+        <BoundingBox CRS="EPSG:4269" minx="47.632141442571694" miny="-139.0522011144567" maxx="60.5985243564883" maxy="-110.42769916022715"/>
+        <BoundingBox CRS="EPSG:26708" minx="274167.66390435566" miny="5297186.859784028" maxx="2043675.1561838842" maxy="6879932.60272478"/>
+        <BoundingBox CRS="EPSG:26709" minx="-59153.859382476774" miny="5318706.578076724" maxx="1595431.734925385" maxy="6768971.125318979"/>
+        <BoundingBox CRS="EPSG:26710" minx="-449523.47189385816" miny="5311137.585449591" maxx="1204021.1665862529" maxy="6760195.781351968"/>
+        <BoundingBox CRS="EPSG:26711" minx="-896573.157092022" miny="5278488.3010683535" maxx="869134.4143169211" maxy="6857409.911460594"/>
+        <BoundingBox CRS="EPSG:26712" minx="-1341182.228377958" miny="5280832.009678405" maxx="532223.2393010119" maxy="6985918.286202747"/>
+        <BoundingBox CRS="EPSG:26908" minx="274072.1447494604" miny="5297358.943724438" maxx="2043578.8945985697" maxy="6880104.842861226"/>
+        <BoundingBox CRS="EPSG:26909" minx="-59239.671226500766" miny="5318885.369223795" maxx="1595347.5271617183" maxy="6769152.252250057"/>
+        <BoundingBox CRS="EPSG:26910" minx="-449595.5893819964" miny="5311325.806992711" maxx="1203946.0758007073" maxy="6760380.662877047"/>
+        <BoundingBox CRS="EPSG:26911" minx="-896634.5955650182" miny="5278681.783425622" maxx="869071.2893419269" maxy="6857601.223297737"/>
+        <BoundingBox CRS="EPSG:26912" minx="-1341232.8609729207" miny="5281029.640646346" maxx="532172.4227683961" maxy="6986115.184984054"/>
+        <BoundingBox CRS="EPSG:32608" minx="274072.1449327306" miny="5297358.948330993" maxx="2043578.8933468354" maxy="6880104.84582768"/>
+        <BoundingBox CRS="EPSG:32609" minx="-59239.670770931174" miny="5318885.373827097" maxx="1595347.526290244" maxy="6769152.255283084"/>
+        <BoundingBox CRS="EPSG:32610" minx="-449595.58862640825" miny="5311325.811602584" maxx="1203946.0752225548" maxy="6760380.665884494"/>
+        <BoundingBox CRS="EPSG:32611" minx="-896634.5944347288" miny="5278681.788040246" maxx="869071.289040559" maxy="6857601.226247884"/>
+        <BoundingBox CRS="EPSG:32612" minx="-1341232.859448059" miny="5281029.645260644" maxx="532172.4227421816" maxy="6986115.187854405"/>
+        <MetadataURL type="TC211">
+          <Format>text/plain</Format>
+          <OnlineResource xlink:type="simple" xlink:href="https://catalogue.data.gov.bc.ca/dataset/923c5330-c798-4276-82c1-705000c5caac"/>
+        </MetadataURL>
+        <Style>
+          <Name>10525</Name>
+          <Title>Placer_Claim_Applications</Title>
+          <LegendURL width="22" height="20">
+            <Format>image/png</Format>
+            <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://openmaps.gov.bc.ca/geo/pub/WHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW/ows?service=WMS&amp;version=1.3.0&amp;request=GetLegendGraphic&amp;format=image%2Fpng&amp;width=20&amp;height=20&amp;layer=pub%3AWHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW"/>
+          </LegendURL>
+        </Style>
+        <Style>
+          <Name>3646</Name>
+          <Title>Coal_Licences</Title>
+          <LegendURL width="22" height="20">
+            <Format>image/png</Format>
+            <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://openmaps.gov.bc.ca/geo/pub/WHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW/ows?service=WMS&amp;version=1.3.0&amp;request=GetLegendGraphic&amp;format=image%2Fpng&amp;width=20&amp;height=20&amp;layer=pub%3AWHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW&amp;style=3646"/>
+          </LegendURL>
+        </Style>
+        <Style>
+          <Name>3638</Name>
+          <Title>Coal_Licence_Applications</Title>
+          <LegendURL width="22" height="20">
+            <Format>image/png</Format>
+            <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://openmaps.gov.bc.ca/geo/pub/WHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW/ows?service=WMS&amp;version=1.3.0&amp;request=GetLegendGraphic&amp;format=image%2Fpng&amp;width=20&amp;height=20&amp;layer=pub%3AWHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW&amp;style=3638"/>
+          </LegendURL>
+        </Style>
+        <Style>
+          <Name>3641</Name>
+          <Title>Placer_Claims</Title>
+          <LegendURL width="22" height="20">
+            <Format>image/png</Format>
+            <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://openmaps.gov.bc.ca/geo/pub/WHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW/ows?service=WMS&amp;version=1.3.0&amp;request=GetLegendGraphic&amp;format=image%2Fpng&amp;width=20&amp;height=20&amp;layer=pub%3AWHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW&amp;style=3641"/>
+          </LegendURL>
+        </Style>
+        <Style>
+          <Name>10526</Name>
+          <Title>Mineral_Claim_Applications</Title>
+          <LegendURL width="22" height="20">
+            <Format>image/png</Format>
+            <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://openmaps.gov.bc.ca/geo/pub/WHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW/ows?service=WMS&amp;version=1.3.0&amp;request=GetLegendGraphic&amp;format=image%2Fpng&amp;width=20&amp;height=20&amp;layer=pub%3AWHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW&amp;style=10526"/>
+          </LegendURL>
+        </Style>
+        <Style>
+          <Name>3643</Name>
+          <Title>Mineral_Claims</Title>
+          <LegendURL width="22" height="20">
+            <Format>image/png</Format>
+            <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://openmaps.gov.bc.ca/geo/pub/WHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW/ows?service=WMS&amp;version=1.3.0&amp;request=GetLegendGraphic&amp;format=image%2Fpng&amp;width=20&amp;height=20&amp;layer=pub%3AWHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW&amp;style=3643"/>
+          </LegendURL>
+        </Style>
+        <Style>
+          <Name>3644</Name>
+          <Title>Mining_Leases</Title>
+          <LegendURL width="22" height="20">
+            <Format>image/png</Format>
+            <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://openmaps.gov.bc.ca/geo/pub/WHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW/ows?service=WMS&amp;version=1.3.0&amp;request=GetLegendGraphic&amp;format=image%2Fpng&amp;width=20&amp;height=20&amp;layer=pub%3AWHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW&amp;style=3644"/>
+          </LegendURL>
+        </Style>
+        <Style>
+          <Name>3647</Name>
+          <Title>Coal_Leases</Title>
+          <LegendURL width="22" height="20">
+            <Format>image/png</Format>
+            <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://openmaps.gov.bc.ca/geo/pub/WHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW/ows?service=WMS&amp;version=1.3.0&amp;request=GetLegendGraphic&amp;format=image%2Fpng&amp;width=20&amp;height=20&amp;layer=pub%3AWHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW&amp;style=3647"/>
+          </LegendURL>
+        </Style>
+        <Style>
+          <Name>3642</Name>
+          <Title>Placer_Leases</Title>
+          <LegendURL width="22" height="20">
+            <Format>image/png</Format>
+            <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://openmaps.gov.bc.ca/geo/pub/WHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW/ows?service=WMS&amp;version=1.3.0&amp;request=GetLegendGraphic&amp;format=image%2Fpng&amp;width=20&amp;height=20&amp;layer=pub%3AWHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW&amp;style=3642"/>
+          </LegendURL>
+        </Style>
+        <MaxScaleDenominator>2500000.0</MaxScaleDenominator>
+      </Layer>
+    </Layer>
+  </Capability>
+</WMS_Capabilities>

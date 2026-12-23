@@ -34,6 +34,7 @@ from pathlib import Path
 from typing import Any, cast
 from urllib.parse import urlsplit
 
+from minetl.connectors.ports import Backoff
 from minetl.connectors.registry import kinds, table_kinds
 from minetl.contracts import UnitStatus, facet_prefix
 from minetl.contracts.records import RunRow
@@ -48,8 +49,7 @@ from minetl.landing.connector import ConnectorAdapter, adapter_of
 from minetl.landing.land import Collected, SuspiciousDropError, land, land_collection
 from minetl.landing.ports import FetchMark, LastFetch, Raw, ScratchFullError, Snapshot
 from minetl.landing.quarantine import is_of_the_body, is_unreadable, quarantine, quarantined_count
-from minetl.landing.transport import Backoff, Limits
-from minetl.runner.catalogue import Catalogue
+from minetl.runner.catalogue import Catalogue, is_on_demand, waits_for
 from minetl.runner.run import NoNetwork, run
 from minetl.runner.runlog import history, record, store_root
 from minetl.runner.selection import selection
@@ -185,9 +185,8 @@ def pace(entry: Mapping[str, Any]) -> tuple[Backoff, timedelta]:
     """How an entry says a source may be asked."""
     cadence = CADENCE.get(str(entry.get("cadence")), CADENCE["weekly"])
     try:
-        options = cast("dict[str, Any]", entry.get("options") or {})
-        return Backoff.of(options.get("backoff")), cadence
-    except (TypeError, AttributeError):
+        return Backoff.of(cast("Mapping[str, Any] | None", entry.get("backoff"))), cadence
+    except (TypeError, ValueError):
         return Backoff(), cadence
 
 
@@ -195,7 +194,7 @@ def _pace(catalogue: Catalogue, source: str) -> tuple[Backoff, timedelta] | None
     """How often a source may be asked; None when it is not one this fills. An entry that cannot be read is due like
     any other, so that the attempt records why."""
     entry = catalogue.raw_entry(source)
-    if entry and not is_filled(catalogue, source, str(entry.get("kind"))):
+    if is_on_demand(entry) or waits_for(entry) or (entry and not is_filled(catalogue, source, str(entry.get("kind")))):
         return None
     return pace(entry)
 
@@ -210,10 +209,11 @@ def _host(catalogue: Catalogue, source: str) -> str:
 
 async def waiting_on(store: Files, raw: Raw, collection: CollectionAdapter) -> str | None:
     """What a collection cannot be listed or ordered without and is not stored yet."""
-    if await raw.snapshot(collection.from_source) is None:
-        return collection.from_source
-    if collection.near and not await store.list(facet_prefix(collection.near)):
-        return f"the facet {collection.near}"
+    listing, pick = collection.options.from_source, collection.options.select
+    if await raw.snapshot(listing) is None:
+        return listing
+    if pick and not await store.list(facet_prefix(pick.near)):
+        return f"the facet {pick.near}"
     return None
 
 
@@ -268,7 +268,7 @@ async def fill(
             async with hosts[_host(catalogue, source)], slots:
                 started = now()
                 plan = catalogue.source(source)
-                backoff = Backoff.of(plan.entry.options.get("backoff"))
+                backoff = plan.entry.backoff
                 previous = await raw.snapshot(source)
                 collection = collection_of(plan.entry.spec, http(backoff), staging, store)
                 if collection is not None:
@@ -299,7 +299,7 @@ async def fill(
                         plan.entry.spec,
                         http(backoff),
                         staging,
-                        limits=Limits.of(plan.entry.options.get("limits")),
+                        limits=plan.entry.limits,
                         resume=work / "resume" / source,
                     )
                     stage = AttemptStage.FETCH
@@ -410,7 +410,7 @@ async def fill(
         if then is not None:
             await then(row)
 
-    after = {s: c.from_source for s in paces if (c := listed(catalogue, s)) is not None}
+    after = {s: c.options.from_source for s in paces if (c := listed(catalogue, s)) is not None}
     tasks: dict[str, asyncio.Task[None]] = {}
     async with asyncio.TaskGroup() as group:  # the locks are first come, first served: the order holds
         for source in order(paces, rows, now(), after, accept):

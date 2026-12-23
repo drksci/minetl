@@ -6,8 +6,8 @@ gb_mra_coal_mine_entry:
   title: "Coal mine entries (entrance points)"
   publisher: "Mining Remediation Authority (Coal Authority)"
   country: GB
-  url: https://www.data.gov.uk/dataset/aa8b7478-6c90-4314-95ab-6b69a309955f/coal-mine-entry
-  kind: other
+  url: https://tiles-eu1.arcgis.com/Qn4lKcPDVHNivEyr/arcgis/rest/services/Mine_Entries_2026/MapServer/WMTS/1.0.0/WMTSCapabilities.xml
+  kind: wmts
   cadence: irregular
   language: en
   role: primary
@@ -18,14 +18,14 @@ gb_mra_coal_mine_entry:
   licence_url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
   redistribute: yes
   licence_evidence: inferred
-  note: "Open distribution is raster map tiles only (WMTS https://tiles-eu1.arcgis.com/Qn4lKcPDVHNivEyr/arcgis/rest/services/Mine_Entries_2026/MapServer/WMTS/1.0.0/WMTSCapabilities.xml); no vector download or feature service (2026-12-23)."
+  note: "Open distribution is map tiles only; no vector download or feature service (2026-12-23). Listed by the WMTS capabilities (2026-12-24). Publisher's page: https://www.data.gov.uk/dataset/aa8b7478-6c90-4314-95ab-6b69a309955f/coal-mine-entry"
 
 gb_mra_shallow_coal_workings:
   title: "Shallow coal workings"
   publisher: "Mining Remediation Authority (Coal Authority)"
   country: GB
-  url: https://www.gov.uk/government/publications/coal-mining-data-past-shallow-coal-mine-workings/shallow-coal-workings-dataset-user-guide
-  kind: other
+  url: https://tiles-eu1.arcgis.com/Qn4lKcPDVHNivEyr/arcgis/rest/services/Past_Shallow_Coal_Mine_Workings_2026/MapServer/WMTS/1.0.0/WMTSCapabilities.xml
+  kind: wmts
   cadence: irregular
   language: en
   role: primary
@@ -36,14 +36,14 @@ gb_mra_shallow_coal_workings:
   licence_url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
   redistribute: yes
   licence_evidence: inferred
-  note: "Open distribution is raster map tiles only (WMTS https://tiles-eu1.arcgis.com/Qn4lKcPDVHNivEyr/arcgis/rest/services/Past_Shallow_Coal_Mine_Workings_2026/MapServer/WMTS/1.0.0/WMTSCapabilities.xml); no vector download or feature service (2026-12-23)."
+  note: "Open distribution is map tiles only; no vector download or feature service (2026-12-23). Listed by the WMTS capabilities (2026-12-24). Publisher's page: https://www.gov.uk/government/publications/coal-mining-data-past-shallow-coal-mine-workings/shallow-coal-workings-dataset-user-guide"
 
 gb_mra_probable_coal_workings:
   title: "Probable coal mine workings"
   publisher: "Mining Remediation Authority (Coal Authority)"
   country: GB
-  url: https://www.gov.uk/government/publications/coal-mining-data-probable-coal-mine-workings/probable-coal-mine-workings-data-set-user-guide
-  kind: other
+  url: https://tiles-eu1.arcgis.com/Qn4lKcPDVHNivEyr/arcgis/rest/services/Probable_Shallow_Coal_Mine_Workings_2026/MapServer/WMTS/1.0.0/WMTSCapabilities.xml
+  kind: wmts
   cadence: irregular
   language: en
   role: primary
@@ -54,7 +54,7 @@ gb_mra_probable_coal_workings:
   licence_url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
   redistribute: yes
   licence_evidence: inferred
-  note: "Open distribution is raster map tiles only (WMTS https://tiles-eu1.arcgis.com/Qn4lKcPDVHNivEyr/arcgis/rest/services/Probable_Shallow_Coal_Mine_Workings_2026/MapServer/WMTS/1.0.0/WMTSCapabilities.xml); no vector download or feature service (2026-12-23)."
+  note: "Open distribution is map tiles only; no vector download or feature service (2026-12-23). Listed by the WMTS capabilities (2026-12-24). Publisher's page: https://www.gov.uk/government/publications/coal-mining-data-probable-coal-mine-workings/probable-coal-mine-workings-data-set-user-guide"
 
 gb_bgs_britpits:
   title: "BRITPITS - British pits and mineral workings database"
@@ -103,4 +103,5 @@ gb_bgs_ogc_services:
   role: primary
   status: planned
   verified: false
+  not_filled: "blocked"
   note: "ArcGIS REST service root; layer list and licences to be inspected in a later session. 2026-12-23, not read: (1) plain request to map.bgs.ac.uk: 403; (2) BGS's OGC API https://ogcapi.bgs.ac.uk/collections answered 200 once (mine_plans among the collections), then reset every connection; no OGC API connector exists; (3) headless Chrome on map.bgs.ac.uk: no page, one 403 in its network log; (4) a pinned copy needs a named dataset first: this entry is a service index. 2026-12-23 check: HTTP 403 to the project client; no headless browser available to compare. probe --compare 2026-12-24: map.bgs.ac.uk answered 403 to our client and to headless Chrome: refused to both, the block stands (D175)."

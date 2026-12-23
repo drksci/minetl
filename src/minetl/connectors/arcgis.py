@@ -19,300 +19,337 @@ One kind for every ArcGIS server and every shape of one. The catalogue entry's `
 
 Behaviour of a live layer:
 
-- `probe()`: the layer's metadata by a conditional request (`If-None-Match` with the last `ETag`, so an unchanged
-  layer costs no body where the server honours it), plus `returnCountOnly`. The fingerprint is a digest of the
+- the change marker: the layer's metadata by a conditional request (`If-None-Match` with the last `ETag`, so an
+  unchanged layer costs no body where the server honours it), plus `returnCountOnly`. The fingerprint is a digest of the
   field list and edit date with the count, and is strong only when the layer reports `editingInfo.lastEditDate`.
   (MINOCC's server sends a different `ETag` on each request, so the etag is a request saver, never the fingerprint.)
-- `pages()`: `orderByFields` the object id (unique and stable, unlike a publisher's own number), `resultOffset`
+- the pages: `orderByFields` the object id (unique and stable, unlike a publisher's own number), `resultOffset`
   paging, in the order of the offset. The bodies are yielded exactly as served. A layer whose metadata says
   `supportsPagination: false` is read by object id in chunks instead, and a chunk short of a row is an error.
 - Resumable: every page received is put in the `PageCache`; a rerun reads those first.
-- `decode()` builds the typed tables (`arcgis_table.py`); geometry is the one column `geometry_wkb`.
+- A sample (`max_pages`) caps the pages and the geometry windows of each layer.
+- `parse()` builds the typed tables (`arcgis_table.py`); geometry is the one column `geometry_wkb`.
 """
 
 from __future__ import annotations
 
-import itertools
-import sys
-from collections.abc import Callable, Iterable, Iterator, Mapping
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
-from typing import Any, cast
+from enum import StrEnum
+from typing import Any, ClassVar, cast
 
 import pyarrow as pa
 
-from minetl.connectors.arcgis_layer import JSON, ArcgisQueryError, LayerInfo, arcgis_json
+from minetl.connectors.arcgis_layer import (
+    ID_CHUNK,
+    ArcgisQueryError,
+    LayerInfo,
+    arcgis_json,
+    features_of,
+    object_ids,
+    query_params,
+    require_rows,
+)
 from minetl.connectors.arcgis_staged import StagedLayer, StagedOptions
 from minetl.connectors.arcgis_table import build_table, left_out
+from minetl.connectors.kind import AUX, Ask, Body, Fetched, Get, Paged, PointsAt, Traits, Unit, beside
+from minetl.connectors.mirrored import Part, Storage
 from minetl.connectors.ports import (
-    ConnectorContext,
-    ConnectorSpec,
+    DATA,
+    JSON,
     FilteredOptions,
     HalvingOptions,
+    LayeredOptions,
     OrderedOptions,
-    Page,
-    PageCache,
     Probe,
 )
-from minetl.connectors.registry import PointsAt, Traits, connector
+from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, TransientError
-from minetl.core.http import HttpClient, Validators
-
-DATA = "data"
-ID_CHUNK = 100  # object ids a request names when a study area is read (200 seven-digit ids made a URL a host refused)
+from minetl.core.http import Validators
 
 
-def _stderr(message: str) -> None:
-    print(message, file=sys.stderr)
-
-
-class ArcgisOptions(HalvingOptions, FilteredOptions, OrderedOptions):
+class ArcgisOptions(HalvingOptions, FilteredOptions, OrderedOptions, LayeredOptions):
     """The keys of `options:` this kind reads. Any other key is refused."""
 
     page_size: int = 2000
+    """Rows a page (`resultRecordCount`); a page that keeps failing is retried at half the size."""
     gappy: bool = False
+    """The server cannot give geometry for some rows: attributes are read first, then geometry over windows."""
     geometry_window: int = 2000
-    layers: tuple[str, ...] = ()
+    """Object ids a geometry window of a gappy layer spans."""
     staged: StagedOptions | None = None
-    envelopes: tuple[tuple[float, float, float, float], ...] = ()  # lon/lat boxes: only features that touch one
-    max_allowable_offset: float | None = None  # `maxAllowableOffset` (output units) generalises geometry server-side
+    """The layers are read from pinned copies in the staging store, not the server."""
+    envelopes: tuple[tuple[float, float, float, float], ...] = ()
+    """Lon/lat boxes: only features that touch one."""
+    max_allowable_offset: float | None = None
+    """`maxAllowableOffset` (output units), which generalises geometry on the server."""
 
 
-class LiveLayer:
-    """One layer on a server."""
+class _Mode(StrEnum):
+    """How a layer's units are asked for."""
 
-    def __init__(
-        self,
-        url: str,
-        options: ArcgisOptions,
-        out_sr: int | None,
-        http: HttpClient,
-        *,
-        known_etag: str | None,
-        known_digest: str | None,
-        log: Callable[[str], None],
-    ) -> None:
-        self._url = url.rstrip("/")
-        self._options = options
-        self._out_sr = out_sr
-        self._http = http
-        self.cache: PageCache | None = None
-        self._known_etag = known_etag
-        self._known_digest = known_digest
-        self._log = log
-        self._layer: LayerInfo | None = None
-        self._count: int | None = None
-        self._ids: list[int] | None = None
-        self._size = options.page_size
-        self._where = options.where or "1=1"  # a layer that mixes kinds of feature has a filter
-        self._order = options.order_by or "objectid"
+    OFFSET = "offset"  # `resultOffset` paging
+    KEYSET = "keyset"  # a gappy layer's attributes, by the ids after the last one received
+    IDS = "ids"  # chunks of object ids
+    WINDOW = "window"  # a gappy layer's geometry over a window of object ids
+    STAGED = "staged"  # pinned copies, no requests
 
-    @property
-    def digest(self) -> str | None:
-        return self._layer.digest if self._layer else self._known_digest
 
-    @property
-    def etag(self) -> str | None:
-        """The layer's etag as last seen: from the response, or the one given when a 304 said nothing changed."""
-        return self._layer.etag if self._layer else self._known_etag
+@dataclass(frozen=True)
+class _At:
+    mode: _Mode
+    url: str = ""
+    oid: str = ""  # the object id field
+    start: int = 0  # the offset, the last id, or the place of a chunk in `ids`
+    ids: tuple[int, ...] = ()
+    size: int = 0  # ids a chunk holds
+    whole: bool = False  # a layer that cannot page: every row of a chunk, or an error
+    todo: tuple[tuple[int, int], ...] = ()  # windows still to cover, as slices of `ids`
+    probes: tuple[int, ...] = ()  # the single rows still to try in the first window of `todo`
 
-    # -- metadata ---------------------------------------------------------------------------------------------------
 
-    @property
-    def left_out(self) -> tuple[str, ...]:
-        """The fields the table will not have, from the metadata already read; it is never fetched for this."""
-        return left_out(self._layer) if self._layer else ()
+@connector("arcgis")
+class ArcgisConnector(Paged):
+    """One or more layers of an ArcGIS service, live or staged."""
 
-    def layer(self) -> LayerInfo:
-        """The layer's metadata, fetched once."""
-        if self._layer is None:
-            reply = self._http.get(self._url, {"f": "json"})
-            self._layer = LayerInfo.parse(reply.body, reply.headers.get("etag"))
-        return self._layer
+    traits = Traits(
+        storage=(Storage.KEEP, Storage.NEVER),
+        points_at=PointsAt.SERVER,
+        layer_in_path=r"/(?:MapServer|FeatureServer)/(?P<layer>\d+)$",
+        layers_option="layers",
+        layer_path="/{}",
+        reads_study_area=True,
+        address=r"/rest/services",
+    )
+    Options = ArcgisOptions
+    options: ArcgisOptions
+    retries_on: ClassVar[tuple[type[Exception], ...]] = (TransientError, ArcgisQueryError)
 
-    def probe(self) -> Probe:
+    # -- the layers -------------------------------------------------------------------------------------------------
+
+    def _names(self) -> tuple[str, ...]:
+        return self.options.layers or (DATA,)
+
+    def _url(self, name: str) -> str:
+        url = f"{self.spec.url.rstrip('/')}/{name}" if self.options.layers else self.spec.url
+        return url.rstrip("/")
+
+    def _staged(self, name: str) -> StagedLayer | None:
+        if self.options.staged is None:
+            return None
+        return StagedLayer(self.context.staging, self.options.staged, name)
+
+    def _metadata(self, name: str, validators: Validators | None = None) -> Ask:
+        return Ask(self._url(name), {"f": "json"}, validators=validators, hold=True)
+
+    def _layer(self, name: str, get: Get) -> LayerInfo:
+        """The layer's metadata, asked once."""
+        reply = get(self._metadata(name))
+        return LayerInfo.parse(reply.body, reply.headers.get("etag"))
+
+    def _known(self, what: str, name: str) -> str | None:
+        return cast("Mapping[str, str | None]", self.context.known.get(what) or {}).get(name)
+
+    def _where(self) -> str:
+        return self.options.where or "1=1"  # a layer that mixes kinds of feature has a filter
+
+    # -- marker and counts ------------------------------------------------------------------------------------------
+
+    def mark(self, get: Get) -> Mapping[str, Probe]:
+        return {name: self._mark_layer(name, get) for name in self._names()}
+
+    def _mark_layer(self, name: str, get: Get) -> Probe:
         """Cheap: the metadata by a conditional request (a 304 costs no body) and the row count."""
-        etag = self._known_etag
-        modified: datetime | None = None
-        edit: int | None = None
-        reply = self._http.get(self._url, {"f": "json"}, validators=Validators(etag=etag) if etag else None)
+        if staged := self._staged(name):
+            return staged.probe()
+        etag = self._known("etags", name)
+        digest, edit = self._known("digests", name), None
+        reply = get(self._metadata(name, Validators(etag=etag) if etag else None), fresh=True)
         if reply.status != 304:
-            self._layer = LayerInfo.parse(reply.body, reply.headers.get("etag"))
-            edit = self._layer.last_edit_ms
-        if edit is not None:
-            modified = datetime.fromtimestamp(edit / 1000, tz=UTC)
-        count = self.count()
+            layer = LayerInfo.parse(reply.body, reply.headers.get("etag"))
+            digest, edit = layer.digest, layer.last_edit_ms
+        modified = None if edit is None else datetime.fromtimestamp(edit / 1000, tz=UTC)
+        count = self._count(name, get)
         # Not the etag: this server gives a different one on every request, so it says nothing about the data.
-        return Probe(fingerprint=f"layer={self.digest};count={count}", modified_at=modified, strong=edit is not None)
+        return Probe(fingerprint=f"layer={digest};count={count}", modified_at=modified, strong=edit is not None)
 
-    def count(self) -> int | None:
-        if self._count is None and self._options.envelopes:
-            self._count = len(self.object_ids())
-        elif self._count is None:
-            reply = self._http.get(f"{self._url}/query", {"where": self._where, "returnCountOnly": "true", "f": "json"})
-            value = arcgis_json(reply.body).get("count")
-            if not isinstance(value, int):
-                raise ChangedShapeError("returnCountOnly gave no integer `count`")
-            self._count = value
-        return self._count
+    def _count(self, name: str, get: Get) -> int | None:
+        if self.options.staged is not None:
+            return None  # a staged file does not report a count of its own to check the rows against
+        if self.options.envelopes:
+            return len(self._object_ids(name, get))
+        params: dict[str, str | int] = {"where": self._where(), "returnCountOnly": "true", "f": "json"}
+        value = arcgis_json(get(Ask(f"{self._url(name)}/query", params, hold=True)).body).get("count")
+        if not isinstance(value, int):
+            raise ChangedShapeError("returnCountOnly gave no integer `count`")
+        return value
 
-    # -- paging -----------------------------------------------------------------------------------------------------
+    def total(self, get: Get) -> int | None:
+        counts = [self._count(name, get) for name in self._names()]
+        return None if any(c is None for c in counts) else sum(cast("list[int]", counts))
 
-    def pages(self) -> Iterator[bytes]:
-        """Every row with its attributes (and its geometry, unless the layer is gappy: see `geometry_pages`)."""
-        if self._options.envelopes:
-            return self._id_pages()
-        if self._options.gappy:
-            return self._keyset_pages()
-        return self._offset_pages() if self.layer().paginates else self._id_pages()
+    def _object_ids(self, name: str, get: Get) -> tuple[int, ...]:
+        return object_ids(get, f"{self._url(name)}/query", self._where(), self.options.envelopes)
 
-    def _offset_pages(self) -> Iterator[bytes]:
-        offset, order = 0, self._order
-        while True:
-            params = self._query(self._where, order=order, offset=offset)
-            try:
-                body = self._cached(f"offset-{offset:09d}", params)
-            except ArcgisQueryError as exc:
-                # A layer whose object id has another name refuses the default order. Only the default is replaced.
-                oid = self.layer().object_id_field
-                if exc.code != 400 or "order_by" in self._options.model_fields_set or order == oid:
-                    raise
-                order = oid
+    # -- units ------------------------------------------------------------------------------------------------------
+
+    def units(self, get: Get) -> Iterable[Unit]:
+        """Layer by layer: every row with its attributes (and its geometry, unless the layer is gappy, whose geometry
+        follows as windows of object ids)."""
+        for name in self._names():
+            if self.options.staged is not None:
+                yield Unit(name, f"{name}-staged", Ask(""), JSON, at=_At(_Mode.STAGED))
                 continue
-            features = self._features(body)
-            yield body
-            if not arcgis_json(body).get("exceededTransferLimit") or not features:
-                return
-            offset += len(features)
+            url = self._url(name)
+            if self.options.envelopes:
+                yield from self._id_units(name, url, self._object_ids(name, get), self._layer(name, get))
+            else:
+                layer = self._layer(name, get)
+                if self.options.gappy:
+                    yield self._keyset(name, url, layer.object_id_field, -1, self.options.page_size)
+                elif layer.paginates:
+                    order = self.options.order_by or "objectid"
+                    yield self._offset(name, url, layer.object_id_field, 0, order, self.options.page_size)
+                else:
+                    yield from self._id_units(name, url, self._object_ids(name, get), layer)
+            if self.options.gappy:
+                ids = self._object_ids(name, get)
+                oid = self._layer(name, get).object_id_field if ids else ""
+                step = self.options.geometry_window
+                for start in range(0, len(ids), step):
+                    at = _At(_Mode.WINDOW, url, oid, ids=ids, todo=((start, min(start + step, len(ids))),))
+                    yield self._window(name, at)
 
-    def _keyset_pages(self) -> Iterator[bytes]:
+    def _page(self, name: str, key: str, at: _At, params: dict[str, str | int]) -> Unit:
+        return Unit(
+            name, f"{name}-{key}", Ask(f"{at.url}/query", params, retries=2), JSON, cached=True, at=at
+        )  # fmt: skip
+
+    def _offset(self, name: str, url: str, oid: str, offset: int, order: str, size: int) -> Unit:
+        params = self._query(self._where(), order=order, offset=offset) | {"resultRecordCount": size}
+        return self._page(name, f"offset-{offset:09d}", _At(_Mode.OFFSET, url, oid, offset), params)
+
+    def _keyset(self, name: str, url: str, oid: str, last: int, size: int) -> Unit:
         """Attributes only, by object id: each page asks for the ids after the last one received."""
-        oid = self.layer().object_id_field
-        last = -1
-        while True:
-            params = self._query(f"{oid}>{last}", order=oid, geometry=False)
-            body = self._cached(f"after-{last:09d}", params)
-            features = self._features(body)
-            yield body
-            if not features:
-                return
-            last_id = cast("dict[str, Any]", features[-1]["attributes"]).get(oid)
-            if not isinstance(last_id, int):
-                raise ChangedShapeError(f"a feature has no integer {oid}")
-            if len(features) < self._size and not arcgis_json(body).get("exceededTransferLimit"):
-                return
-            last = last_id
+        params = self._query(f"{oid}>{last}", order=oid, geometry=False) | {"resultRecordCount": size}
+        return self._page(name, f"after-{last:09d}", _At(_Mode.KEYSET, url, oid, last), params)
 
-    def _id_pages(self) -> Iterator[bytes]:
+    def _id_units(self, name: str, url: str, ids: tuple[int, ...], layer: LayerInfo) -> Iterable[Unit]:
         """A study area, or a layer that cannot page, is read by object id in chunks, so a feature in two boxes is
         fetched once."""
-        ids = self.object_ids()
-        layer = self.layer()
         size = ID_CHUNK if layer.paginates else min(ID_CHUNK, layer.max_record_count or ID_CHUNK)
-        for start in range(0, len(ids), size):
-            params = self._query("1=1", order=layer.object_id_field)
-            del params["where"]
-            chunk = ids[start : start + size]
-            params["objectIds"] = ",".join(str(i) for i in chunk)
-            key = f"ids-{start:09d}"
-            yield self._cached(key, params) if layer.paginates else self._whole_chunk(key, params, chunk)
+        if ids:
+            at = _At(_Mode.IDS, url, layer.object_id_field, ids=ids, size=size, whole=not layer.paginates)
+            yield self._chunk(name, at, self.options.page_size)
 
-    def geometry_pages(self) -> Iterator[bytes]:
-        """Gappy layers only: the geometry of every row the server will give it for, over windows of object ids.
+    def _chunk(self, name: str, at: _At, size: int) -> Unit:
+        params = self._query("1=1", order=at.oid)
+        del params["where"]
+        params["objectIds"] = ",".join(str(i) for i in at.ids[at.start : at.start + at.size])
+        if not at.whole:
+            params["resultRecordCount"] = size
+        return self._page(name, f"ids-{at.start:09d}", at, params)
 
-        Each is a window's response as served (the object id and the geometry); a window the server failed is
-        not a page. Rows with no geometry afterwards are the layer's gap.
-        """
-        if not self._options.gappy:
-            return
-        ids = self.object_ids()
-        step = self._options.geometry_window
-        for start in range(0, len(ids), step):
-            yield from self._cover(ids[start : start + step])
+    def _window(self, name: str, at: _At) -> Unit:
+        """The next request of a gappy layer's geometry: the first window still to cover, or one of its probes."""
+        if at.probes:
+            lo = hi = at.probes[0]
+        else:
+            start, end = at.todo[0]
+            lo, hi = at.ids[start], at.ids[end - 1]
+        params = self._query(f"{at.oid}>={lo} AND {at.oid}<={hi}", out_fields=at.oid)
+        unit = self._page(name, f"geometry-{lo:09d}-{hi:09d}", at, params)
+        return replace(unit, part=Part.GEOMETRY)
 
-    def object_ids(self) -> list[int]:
-        """Every object id the source reads, sorted: one request, or one for each envelope of a study area."""
-        if self._ids is None:
-            found: set[int] = set()
-            for envelope in self._options.envelopes or (None,):
-                params: dict[str, str | int] = {"where": self._where, "returnIdsOnly": "true", "f": "json"}
-                if envelope is not None:
-                    params |= {
-                        "geometry": ",".join(f"{v:.6f}" for v in envelope),
-                        "geometryType": "esriGeometryEnvelope",
-                        "inSR": 4326,
-                        "spatialRel": "esriSpatialRelIntersects",
-                    }
-                ids = arcgis_json(self._http.get(f"{self._url}/query", params).body).get("objectIds")
-                if ids is not None and not (
-                    isinstance(ids, list) and all(isinstance(i, int) for i in cast("list[object]", ids))
-                ):
-                    raise ChangedShapeError("returnIdsOnly gave no list of integer `objectIds`")
-                found |= set(cast("list[int]", ids or []))
-            self._ids = sorted(found)
-        return self._ids
+    # -- fetching ---------------------------------------------------------------------------------------------------
 
-    def _cover(self, ids: list[int]) -> Iterator[bytes]:
-        body = self._window(ids[0], ids[-1])
-        if body is not None:
-            yield body
-            return
-        if len(ids) == 1:
-            return
-        n = len(ids)
-        probes = sorted({ids[0], ids[n // 4], ids[n // 2], ids[(3 * n) // 4], ids[-1]})
-        if all(self._window(i, i) is None for i in probes):
-            return  # first, quarter, middle, three-quarter and last all fail: the window is taken as failing
-        mid = n // 2
-        yield from self._cover(ids[:mid])
-        yield from self._cover(ids[mid:])
+    def fetch(self, unit: Unit, get: Get) -> Fetched:
+        at = cast("_At", unit.at)
+        if at.mode is _Mode.STAGED:
+            staged = cast("StagedLayer", self._staged(unit.table))
+            return Fetched(staged.pages())
+        if at.mode is _Mode.WINDOW:
+            return self.answered(unit, get(unit.ask).body)
+        if at.whole:  # no `resultRecordCount`, and no row may be missing
+            body = get(unit.ask).body
+            require_rows(body, at.oid, at.ids[at.start : at.start + at.size])
+            return self.answered(unit, body)
+        return super().fetch(unit, get)
 
-    def _window(self, lo: int, hi: int) -> bytes | None:
-        """The response for object ids `lo` to `hi`, or None when the server fails the query (a gap, not an error)."""
-        oid = self.layer().object_id_field
-        key = f"geometry-{lo:09d}-{hi:09d}"
-        body = self.cache.get(key) if self.cache else None
-        if body is None:
-            params = self._query(f"{oid}>={lo} AND {oid}<={hi}", out_fields=oid)
-            body = self._http.get(f"{self._url}/query", params, retries=2).body
-            if self.cache:
-                self.cache.put(key, body)
+    def smaller(self, unit: Unit, error: Exception) -> Unit | None:
+        """Half the page size after a transient failure; after a refused default order, the object id's own."""
+        at, params = cast("_At", unit.at), dict(unit.ask.params or {})
+        if isinstance(error, ArcgisQueryError):
+            # A layer whose object id has another name refuses the default order. Only the default is replaced.
+            refused = at.mode is _Mode.OFFSET and error.code == 400 and self.options.order_by is None
+            if not refused or params["orderByFields"] == at.oid:
+                return None
+            return replace(unit, ask=replace(unit.ask, params=params | {"orderByFields": at.oid}))
+        other = self.halved(unit, "resultRecordCount") if "resultRecordCount" in params else None
+        if other is not None:
+            size = (other.ask.params or {})["resultRecordCount"]
+            self._log(f"  page {params.get('where')} failed ({error}); trying {size} rows a page")
+        return other
+
+    def answered(self, unit: Unit, body: bytes) -> Fetched:
+        if cast("_At", unit.at).mode is not _Mode.WINDOW:
+            return super().answered(unit, body)
+        return self._covered(unit, body)
+
+    def _covered(self, unit: Unit, body: bytes) -> Fetched:
+        """A window the server gave is a page. One it fails is probed at five single rows and, if all fail, taken as
+        failing whole, else bisected. A row the server will not give geometry for stays without one."""
+        at = cast("_At", unit.at)
         try:
             arcgis_json(body)
+            given = True
         except ArcgisQueryError as exc:
-            if exc.code == 400:
+            if exc.code != 400:
+                raise
+            given = False
+        (start, end), rest = at.todo[0], at.todo[1:]
+        n = end - start
+        pages: tuple[bytes, ...] = ()
+        if not at.probes:
+            if given:
+                pages = (body,)
+            elif n > 1:
+                ids = at.ids
+                spread = (start, start + n // 4, start + n // 2, start + 3 * n // 4, end - 1)
+                probes = sorted({ids[i] for i in spread})
+                return Fetched(next=self._window(unit.table, replace(at, probes=tuple(probes))), answer=body)
+        elif given:  # not the whole window: each half on its own
+            mid = start + n // 2
+            rest = ((start, mid), (mid, end), *rest)
+        elif len(at.probes) > 1:
+            return Fetched(next=self._window(unit.table, replace(at, probes=at.probes[1:])), answer=body)
+        following = self._window(unit.table, replace(at, todo=rest, probes=())) if rest else None
+        return Fetched(pages, following, body)
+
+    def after(self, unit: Unit, body: bytes) -> Unit | None:
+        at, params = cast("_At", unit.at), dict(unit.ask.params or {})
+        size = int(params.get("resultRecordCount", self.options.page_size))
+        features = features_of(body)
+        more = arcgis_json(body).get("exceededTransferLimit")
+        if at.mode is _Mode.IDS:
+            following = at.start + at.size
+            return self._chunk(unit.table, replace(at, start=following), size) if following < len(at.ids) else None
+        if not features:
+            return None
+        if at.mode is _Mode.OFFSET:
+            if not more:
                 return None
-            raise
-        return body
+            order = str(params["orderByFields"])
+            return self._offset(unit.table, at.url, at.oid, at.start + len(features), order, size)
+        last_id = cast("dict[str, Any]", features[-1]["attributes"]).get(at.oid)
+        if not isinstance(last_id, int):
+            raise ChangedShapeError(f"a feature has no integer {at.oid}")
+        if len(features) < size and not more:
+            return None
+        return self._keyset(unit.table, at.url, at.oid, last_id, size)
 
     # -- requests ---------------------------------------------------------------------------------------------------
-
-    def _cached(self, key: str, params: dict[str, str | int]) -> bytes:
-        body = self.cache.get(key) if self.cache else None
-        if body is None:
-            body = self._fetch(params)
-            if self.cache:
-                self.cache.put(key, body)
-        return body
-
-    def _whole_chunk(self, key: str, params: dict[str, str | int], ids: list[int]) -> bytes:
-        """The rows of `ids` from a layer that cannot page: no `resultRecordCount`, and none may be missing."""
-        body = self.cache.get(key) if self.cache else None
-        if body is None:
-            body = self._http.get(f"{self._url}/query", params, retries=2).body
-            oid = self.layer().object_id_field
-            got = {cast("dict[str, Any]", f.get("attributes") or {}).get(oid) for f in self._features(body)}
-            if missing := set(ids) - got:
-                raise ChangedShapeError(f"a query by object id gave {len(missing)} of {len(ids)} rows too few")
-            if self.cache:
-                self.cache.put(key, body)
-        return body
-
-    @staticmethod
-    def _features(body: bytes) -> list[Any]:
-        features = arcgis_json(body).get("features")
-        if not isinstance(features, list):
-            raise ChangedShapeError("a query page has no `features` list")
-        return cast("list[Any]", features)
 
     def _query(
         self,
@@ -323,164 +360,56 @@ class LiveLayer:
         geometry: bool = True,
         out_fields: str = "*",
     ) -> dict[str, str | int]:
-        """Query parameters; paged (`resultRecordCount` is set at fetch) when `order` is given."""
-        params: dict[str, str | int] = {
-            "where": where,
-            "outFields": out_fields,
-            "returnGeometry": "true" if geometry else "false",
-            "f": "json",
-        }
-        if order is not None:
-            params["orderByFields"] = order
-        if offset is not None:
-            params["resultOffset"] = offset
-        if self._out_sr is not None:
-            params["outSR"] = self._out_sr
-        if geometry and self._options.max_allowable_offset is not None:
-            params["maxAllowableOffset"] = str(self._options.max_allowable_offset)
+        """Query parameters; a page adds its `resultRecordCount`."""
+        params = query_params(
+            where, crs=self.spec.crs, order=order, offset=offset, geometry=geometry, out_fields=out_fields
+        )
+        if geometry and self.options.max_allowable_offset is not None:
+            params["maxAllowableOffset"] = str(self.options.max_allowable_offset)
         return params
 
-    def _fetch(self, params: dict[str, str | int]) -> bytes:
-        """One page, retried; a transient failure halves the page size (`resultRecordCount`) and tries again."""
-        while True:
-            params = {**params, "resultRecordCount": self._size}
-            try:
-                body = self._http.get(f"{self._url}/query", params, retries=2).body
-                arcgis_json(body)  # an error body or a cut-short body is raised here, so it can be halved
-                return body
-            except TransientError as exc:
-                if self._size // 2 < self._options.min_page_size:
-                    raise
-                self._size //= 2
-                self._log(f"  page {params.get('where')} failed ({exc}); trying {self._size} rows a page")
+    # -- parsing ----------------------------------------------------------------------------------------------------
 
+    def aux(self) -> Mapping[str, Ask]:
+        if self.options.staged is not None:
+            return {}
+        return {name: self._metadata(name) for name in self._names()}
 
-class _Prefixed:
-    """A `PageCache` seen through a name, so the layers of one source do not share keys."""
+    def _stored_layer(self, name: str, bodies: Sequence[Body]) -> LayerInfo:
+        if staged := self._staged(name):
+            return staged.layer()
+        return LayerInfo.parse(beside(bodies, name), None)
 
-    def __init__(self, cache: PageCache, prefix: str) -> None:
-        self._cache, self._prefix = cache, prefix
-
-    def get(self, key: str) -> bytes | None:
-        return self._cache.get(f"{self._prefix}-{key}")
-
-    def put(self, key: str, body: bytes) -> None:
-        self._cache.put(f"{self._prefix}-{key}", body)
-
-    def clear(self) -> None:
-        self._cache.clear()
-
-
-Layer = LiveLayer | StagedLayer
-
-
-@connector("arcgis")
-class ArcgisConnector:
-    """Implements `connectors.ports.Connector`: a source of one or more layers, live or staged."""
-
-    traits = Traits(
-        points_at=PointsAt.SERVER,
-        layer_in_path=r"/(?:MapServer|FeatureServer)/(?P<layer>\d+)$",
-        layers_option="layers",
-        layer_path="/{}",
-        reads_study_area=True,
-    )
-    Options = ArcgisOptions
-
-    def __init__(
-        self,
-        spec: ConnectorSpec,
-        options: ArcgisOptions,
-        context: ConnectorContext,
-        *,
-        log: Callable[[str], None] | None = None,
-    ) -> None:
-        self._options = options
-        self._cache: PageCache | None = None
-        etags = cast("Mapping[str, str | None]", context.known.get("etags") or {})
-        digests = cast("Mapping[str, str | None]", context.known.get("digests") or {})
-        out_sr = _epsg(spec.crs)
-        names = options.layers or (DATA,)
-        self._layers: dict[str, Layer] = {}
-        for name in names:
-            if options.staged is not None:
-                self._layers[name] = StagedLayer(context.staging, options.staged, name)
-            else:
-                url = f"{spec.url.rstrip('/')}/{name}" if options.layers else spec.url
-                self._layers[name] = LiveLayer(
-                    url,
-                    options,
-                    out_sr,
-                    context.http,
-                    known_etag=etags.get(name),
-                    known_digest=digests.get(name),
-                    log=log or _stderr,
-                )
-
-    # -- the port ---------------------------------------------------------------------------------------------------
-
-    @property
-    def cache(self) -> PageCache | None:
-        return self._cache
-
-    @cache.setter
-    def cache(self, cache: PageCache | None) -> None:
-        self._cache = cache
-        for name, layer in self._layers.items():
-            layer.cache = _Prefixed(cache, name) if cache is not None else None
-
-    @property
-    def state(self) -> Mapping[str, Any]:
+    def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
+        rows: dict[str, list[bytes]] = {name: [] for name in self._names()}
+        geometry: dict[str, list[bytes]] = {name: [] for name in self._names()}
+        metadata: list[Body] = []
+        for body in bodies:
+            if body.part == AUX:
+                metadata.append(body)
+                continue
+            (geometry if body.part == Part.GEOMETRY else rows)[body.table].append(body.read())
         return {
-            "etags": {n: layer.etag for n, layer in self._layers.items()},
-            "digests": {n: layer.digest for n, layer in self._layers.items()},
+            name: build_table(self._stored_layer(name, metadata), rows[name], geometry[name]) for name in self._names()
         }
 
-    @property
-    def left_out(self) -> Mapping[str, tuple[str, ...]]:
-        """Table -> the fields it will not have, for the snapshot; layers with none are not named."""
-        return {name: layer.left_out for name, layer in self._layers.items() if layer.left_out}
+    def key_column(self, table: str, parsed: pa.Table | None, bodies: Sequence[Body]) -> str | None:
+        return self._stored_layer(table, bodies).object_id_field
 
-    def row_key(self, table: str) -> str | None:
-        return self._layers[table].layer().object_id_field
+    def left_out_of(self, bodies: Sequence[Body]) -> Mapping[str, tuple[str, ...]]:
+        """Table -> the fields it will not have (a raster, say); layers with none are not named."""
+        fields = {name: left_out(self._stored_layer(name, bodies)) for name in self._names()}
+        return {name: found for name, found in fields.items() if found}
 
-    def probe(self) -> Probe:
-        probes = {name: layer.probe() for name, layer in self._layers.items()}
-        if len(probes) == 1:
-            return next(iter(probes.values()))
-        modified = [p.modified_at for p in probes.values() if p.modified_at is not None]
-        return Probe(
-            fingerprint=";".join(f"{n}={p.fingerprint}" for n, p in sorted(probes.items())),
-            modified_at=max(modified) if modified else None,
-            strong=all(p.strong for p in probes.values()),
-        )
-
-    def count(self) -> int | None:
-        counts = [layer.count() for layer in self._layers.values()]
-        return None if any(c is None for c in counts) else sum(cast("list[int]", counts))
-
-    # A cap on the pages read from each layer: set only by a sampled run (`registry.Sampled`), never by a catalogue.
-    max_pages: int | None = None
-
-    def pages(self) -> Iterator[Page]:
-        index = 0
-        for name, layer in self._layers.items():
-            for body in itertools.islice(layer.pages(), self.max_pages):
-                yield Page(index=index, body=body, media_type=JSON, table=name)
-                index += 1
-            for body in itertools.islice(layer.geometry_pages(), self.max_pages):
-                yield Page(index=index, body=body, media_type=JSON, table=name, part="geometry")
-                index += 1
-
-    def decode(self, pages: Iterable[Page]) -> Mapping[str, pa.Table]:
-        rows: dict[str, list[bytes]] = {name: [] for name in self._layers}
-        geometry: dict[str, list[bytes]] = {name: [] for name in self._layers}
-        for page in pages:
-            (geometry if page.part == "geometry" else rows)[page.table].append(page.body)
-        return {name: build_table(layer.layer(), rows[name], geometry[name]) for name, layer in self._layers.items()}
-
-
-def _epsg(crs: str | None) -> int | None:
-    if crs is None or not crs.startswith("EPSG:") or not crs[5:].isdigit():
-        return None
-    return int(crs[5:])
+    def remember(self, get: Get) -> Mapping[str, Any]:
+        etags: dict[str, str | None] = {}
+        digests: dict[str, str | None] = {}
+        for name in self._names():
+            if self.options.staged is not None:
+                etags[name], digests[name] = None, self.options.staged.pins[name].layer[:16]
+            elif held := get.held(self._metadata(name)):
+                etags[name] = held.reply.headers.get("etag")
+                digests[name] = LayerInfo.parse(held.reply.body, etags[name]).digest
+            else:  # a 304 said nothing changed
+                etags[name], digests[name] = self._known("etags", name), self._known("digests", name)
+        return {"etags": etags, "digests": digests}

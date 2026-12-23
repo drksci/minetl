@@ -20,7 +20,7 @@ from minetl.engine.app import Step
 from minetl.producers.extent import COLUMNS as EXTENT_COLUMNS
 from minetl.producers.extent import EXTENT, extent_rows
 from minetl.producers.resolve import RESOLVE, Resolver, load_params, params_files
-from minetl.runner.catalogue import document
+from minetl.runner.catalogue import document, is_on_demand
 from minetl.runner.derived.reader import Reader
 
 DOCUMENT_COLUMNS = ("urn", "native_id", "title", "permits", "geometry_wkb", "geometry_field", "crs")
@@ -43,7 +43,8 @@ async def _sources(reader: Reader) -> list[_Source]:
     named = {s for f in files_of_entries for s in cast("dict[str, Any]", document(f) or {})}
     for source_id in sorted(named):
         entry = reader.catalogue.raw_entry(source_id)
-        if entry.get("stream") != "documents" or entry.get("redistribute") is False:  # the publisher's terms (D177)
+        is_barred = entry.get("redistribute") is False or is_on_demand(entry)  # the publisher's terms (D177), ours
+        if entry.get("stream") != "documents" or is_barred:
             continue
         documents = await reader.tables(source_id, "documents")
         files = await reader.tables(source_id, "document_files")

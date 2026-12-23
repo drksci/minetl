@@ -27,8 +27,8 @@ from pyproj import CRS
 from pyproj.exceptions import CRSError
 
 from minetl.connectors import registry
+from minetl.connectors.kind import Answer, PointsAt
 from minetl.connectors.ports import HttpClient, geometry_column
-from minetl.connectors.registry import PointsAt
 from minetl.core.errors import MinetlError, RefusedError, UpstreamError
 from minetl.core.http import HostStats, HttpResponse, Validators
 from minetl.core.objects import ObjectStore
@@ -53,7 +53,6 @@ REFUSED = (
     "nothing is worked round. Next: python -m minetl.runner probe --compare {url}"
 )
 NOT_FILE = frozenset({"pdf", "doc", "docx", "xls", "xlsx", "html", "htm", "tif", "tiff", "jpg", "png", "kmz", "xml"})
-FILE_ENDINGS = frozenset({"geojson", "json", "csv", "gpkg", "kml", "zip"})
 # the standard keys of any CKAN 2.x, as the catalogue's own portal entries write them
 CKAN_FIELDS: dict[str, Any] = {
     "record": {
@@ -109,53 +108,33 @@ def _ending(path: str) -> str:
 
 
 def kind_of_address(url: str) -> str | None:
-    """The kind an address says it is; None when only an answer can tell."""
+    """The kind an address says it is, or the ending of a file nothing reads; None when only an answer can tell."""
     parts = urllib.parse.urlsplit(url)
-    path, query = parts.path, parts.query.lower()
-    if "/rest/services" in path:
-        return "arcgis_image" if "/ImageServer" in path else "arcgis"
-    if "service=wms" in query or re.search(r"/wms/?$|WMSServer", path, re.I):
-        return "wms"
-    ending = _ending(path)
-    if ending in FILE_ENDINGS:
-        return "file"
-    if ending in NOT_FILE:
+    found = registry.kind_of_address(parts.path + (f"?{parts.query}" if parts.query else ""))
+    ending = _ending(parts.path)
+    if ending in NOT_FILE and (found is None or found[1] < len(parts.path)):
         return ending
-    if "service=wfs" in query or re.search(r"/(wfs|ows)/?$|WFSServer|WFService", path, re.I):
-        return "wfs"
-    if re.search(r"/collections(/|$)", path):
-        return "ogc_api"
-    if "/dataset/" in path or path.endswith("/action/package_show"):
-        return "ckan"
-    return None
+    return found[0] if found else None
 
 
 def _kind_of_answer(reply: HttpResponse) -> str:
-    """`wfs`, `ogc_api`, `file`, or the name of a kind with no connector."""
+    """The kind an answer is, or the name of what has no connector."""
     body = reply.body.lstrip()
     head = body[:4096].lower()
-    if body.startswith(b"PK\x03\x04"):
-        return "file"
     if body.startswith(b"%PDF"):
         return "pdf"
-    if b"wfs_capabilities" in head:
-        return "wfs"
-    if b"wms_capabilities" in head or b"wmt_ms_capabilities" in head:
-        return "wms"
-    if head.startswith((b"<!doctype html", b"<html")):
-        return "html"
+    data = None
     if body.startswith(b"{"):
         try:
             data = cast("dict[str, Any]", json.loads(body))
         except ValueError:
             return "unreadable JSON"
-        if data.get("type") == "FeatureCollection":
-            return "file"
-        if "collections" in data or "conformsTo" in data:
-            return "ogc_api"
-        return "json"
     content = reply.headers.get("content-type", "").split(";")[0]
-    return "file" if content == "text/csv" else content or "unknown"
+    if found := registry.kind_of_answer(Answer(body, head, data, content)):
+        return found
+    if head.startswith((b"<!doctype html", b"<html")):
+        return "html"
+    return "json" if data is not None else content or "unknown"
 
 
 # -- a server ---------------------------------------------------------------------------------------------------------
@@ -369,6 +348,20 @@ def _from_file(url: str, kind: str, path: Path) -> tuple[Layer, list[str]]:
     return Layer(name=name, kind=kind, url=url, crs=crs, options=options), []
 
 
+# -- a listing --------------------------------------------------------------------------------------------------------
+
+
+def _from_listing(url: str, kind: str, layer: str | None) -> tuple[Layer, list[str]]:
+    """The listing's own address as it is, limited to a layer when the address or `--layer` names one."""
+    traits = registry.traits(kind)
+    wanted = _picked(url, kind, layer)[1]
+    if wanted and not traits.layers_option:
+        raise NoDraftError(f"--layer is for a server that lists layers, and this is {kind}")
+    name = wanted or urllib.parse.unquote(PurePosixPath(urllib.parse.urlsplit(url).path).stem) or "data"
+    options = {traits.layers_option: [wanted]} if wanted else {}
+    return Layer(name=name, kind=kind, url=url, options=options), []
+
+
 # -- the mapping ------------------------------------------------------------------------------------------------------
 
 
@@ -498,8 +491,8 @@ def _draft(
     draft.write_text(yaml.safe_dump({sid: entry}, sort_keys=False, allow_unicode=True, width=1000))
     lines = [ANSWERED, f"kind: {entry['kind']}", f"id: {sid}", f"entry: {draft}", *missing(entry, found)]
     mapping: Path | None = None
-    if registry.traits(entry["kind"]).points_at is PointsAt.RECORD:
-        lines.append("no mapping: document records are read without one")
+    if registry.traits(entry["kind"]).points_at in (PointsAt.RECORD, PointsAt.LISTING):
+        lines.append("no mapping: what it lists is read without one")
     elif checked.tables:
         mapping = folder / "mapping.yaml"
         text, said = draft_mapping(catalog, sid, entry, checked.tables)
@@ -547,6 +540,8 @@ def add(
                 found, said = _from_server(url, kind, guard, work, layer, catalogued(catalog)[1])
                 if found is None:
                     return said, 0
+            elif points_at is PointsAt.LISTING:
+                found, said = _from_listing(url, kind, layer)
             elif layer is not None:
                 raise NoDraftError(f"--layer is for a server, and this is {kind}")
             elif points_at is PointsAt.RECORD:

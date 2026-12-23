@@ -8,6 +8,7 @@ ma_onhym_mining:
   country: MA
   url: "https://www.onhym.com/"
   kind: html
+  not_filled: undecided
   licence: unknown
   redistribute: unclear
   cadence: irregular
@@ -16,4 +17,4 @@ ma_onhym_mining:
   status: planned
   verified: false
   verify_note: plain request timed out or got no response (curl 15s)
-  note: "www.onhym.com fails certificate verification; TLS checks left on (2026-12-23)."
+  note: "www.onhym.com fails certificate verification; TLS checks left on (2026-12-23). 2026-12-24: www.onhym.com again failed certificate verification; no answer is read with TLS checks left on. 2026-12-24: the server sends its own certificate without the intermediate (Sectigo Public Server Authentication CA OV R36). Reading it with verification on needs that intermediate pinned for this host, which D70 allows for one host: the owner's decision."

@@ -1,0 +1,107 @@
+{
+ "limit": 1,
+ "requests": {
+  "0096881a070c48794d1bc983dbe37bcf76f584d0ff4836934003dcb06c732a9f": {
+   "headers": {
+    "content-type": "application/json",
+    "etag": "W/\"37c9b9b9392ba0d8339a319c8dff1cb2\"",
+    "last-modified": "Sat, 19 Dec 2026 21:54:54 GMT"
+   },
+   "status": 200
+  },
+  "0d03fde3699a5cebe270a5a15d7ce44a30807b6b9b371b36ff4eee3f7194c131": {
+   "headers": {
+    "content-type": "application/json",
+    "etag": "W/\"9834976e7b08a65e426ab38253ba5514\"",
+    "last-modified": "Sat, 19 Dec 2026 21:54:54 GMT"
+   },
+   "status": 200
+  },
+  "9fdcaf59c8b0a0f8da870681ec331ed697b986819bb9d1a0c2dc761f5ca0cee2": {
+   "headers": {
+    "content-type": "application/json",
+    "etag": "W/\"010992c3db39a3a23141651c5233ccfa\"",
+    "last-modified": "Mon, 21 Dec 2026 15:13:14 GMT"
+   },
+   "status": 200
+  },
+  "a544e885cf38ab9b631456f4da353db87f4098e050a9df003382659819e35382": {
+   "headers": {
+    "content-length": "780",
+    "content-type": "application/json",
+    "etag": "\"9b99f8cfae03df60080397cead470e55\"",
+    "last-modified": "Sat, 19 Dec 2026 21:54:54 GMT"
+   },
+   "status": 200
+  },
+  "b47756922d6d0d6a8dfac96756d3f124f1fd1662a5017d27d237a8cd04c7c27f": {
+   "headers": {
+    "content-type": "application/json",
+    "etag": "W/\"b246e680ea86bf591a459b2e4bce2e11\"",
+    "last-modified": "Sat, 19 Dec 2026 21:54:54 GMT"
+   },
+   "status": 200
+  },
+  "ebd21c0b995c87b759fa53079a570e40f590cd2d34858739207df6baff21327f": {
+   "headers": {
+    "content-type": "application/json",
+    "etag": "W/\"fdc70ce9d9d0d772ac6b5038733fb67e\"",
+    "last-modified": "Sat, 19 Dec 2026 21:54:54 GMT"
+   },
+   "status": 200
+  }
+ },
+ "settings": {
+  "cadence": "monthly",
+  "kind": "stac",
+  "options": {
+   "children": [
+    "latest",
+    "places",
+    "place"
+   ]
+  },
+  "source_id": "xx_overture_places",
+  "url": "https://stac.overturemaps.org/catalog.json"
+ },
+ "tables": {
+  "data": {
+   "columns": [
+    [
+     "id",
+     "string"
+    ],
+    [
+     "collection",
+     "string"
+    ],
+    [
+     "datetime",
+     "string"
+    ],
+    [
+     "start_datetime",
+     "string"
+    ],
+    [
+     "end_datetime",
+     "string"
+    ],
+    [
+     "properties",
+     "string"
+    ],
+    [
+     "assets",
+     "list<item: struct<name: string, href: string, type: string, title: string, roles: list<item: string>>>"
+    ],
+    [
+     "geometry_wkb",
+     "binary"
+    ]
+   ],
+   "rows": 1,
+   "sha256": "d15f2283976b9d2deb63e02c3372173aec3be59b07127688e2ab70dbfb7481b4"
+  }
+ }
+}

@@ -7,6 +7,7 @@ pe_ingemmet_geocatmin:
   country: PE
   url: https://geocatmin.ingemmet.gob.pe/
   kind: html
+  not_filled: undecided
   cadence: unknown
   language: es
   role: primary
@@ -14,7 +15,7 @@ pe_ingemmet_geocatmin:
   verified: true
   licence: "unknown"
   redistribute: unclear
-  note: "Not read: geocatmin.ingemmet.gob.pe serves an incomplete TLS chain (certificate verify failed, 2026-12-23); verification stays on."
+  note: "Not read: geocatmin.ingemmet.gob.pe serves an incomplete TLS chain (certificate verify failed, 2026-12-23); verification stays on. 2026-12-24: geocatmin.ingemmet.gob.pe again failed certificate verification. 2026-12-24: the server sends its own certificate without the intermediate (Sectigo Public Server Authentication CA OV R36). Reading it with verification on needs that intermediate pinned for this host, which D70 allows for one host: the owner's decision."
 pe_ingemmet_datos:
   title: "INGEMMET open data"
   publisher: "INGEMMET"
@@ -29,8 +30,8 @@ pe_ingemmet_datos:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  not_filled: no dataset
-  note: "Institution page; INGEMMET layers are on geocatmin.ingemmet.gob.pe (see pe_ingemmet_geocatmin)."
+  not_filled: "no dataset"
+  note: "Institution page; INGEMMET layers are on geocatmin.ingemmet.gob.pe (see pe_ingemmet_geocatmin). 2026-12-24: looked at www.gob.pe/ingemmet, its catalogues and maps page and www.gob.pe/i/2023221: the mining cadastre's KMZ there (2 KB) holds no features, only a link to a map on geocatmin.ingemmet.gob.pe; its layers are on geocatmin.ingemmet.gob.pe (see pe_ingemmet_geocatmin)."
 pe_minem_pam:
   title: "Inventario de pasivos ambientales mineros"
   publisher: "Ministerio de Energia y Minas del Peru"
@@ -44,4 +45,5 @@ pe_minem_pam:
   verified: true
   licence: "unknown"
   redistribute: unclear
-  note: "The inventory (6,115 sites, RM 269-2026-MINEM/DM) is an annex to the resolution on the MINEM site; no data file or service address found (2026-12-23)."
+  not_filled: "no dataset"
+  note: "The inventory (6,115 sites, RM 269-2026-MINEM/DM) is an annex to the resolution on the MINEM site; no data file or service address found (2026-12-23). 2026-12-24: from the check of 2026-12-23 above; not asked again."

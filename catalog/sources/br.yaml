@@ -73,7 +73,7 @@ br_sgb_rigeo:
   licence: "unknown"
   redistribute: unclear
   not_filled: no dataset
-  note: "Document repository, no single mine dataset. The occurrence layers are br_sgb_*."
+  note: "Document repository, no single mine dataset. The occurrence layers are br_sgb_*. 2026-12-24: https://rigeo.sgb.gov.br/ is a DSpace document repository; its front page links no mine dataset."
 
 br_anm_sigmine:
   title: "SIGMINE mining rights geodata"
@@ -90,4 +90,5 @@ br_anm_sigmine:
   licence: "CC-BY-4.0 (dados.gov.br default; confirm)"
   licence_url: https://creativecommons.org/licenses/by/4.0/
   redistribute: unclear
-  note: "Official download https://app.anm.gov.br/SIGMINE/ and map server geo.anm.gov.br: both dropped our client on 2026-12-23 (connection reset, handshake timeout). Try another day."
+  not_filled: "down"
+  note: "Official download https://app.anm.gov.br/SIGMINE/ and map server geo.anm.gov.br: both dropped our client on 2026-12-23 (connection reset, handshake timeout). Try another day. 2026-12-24: https://app.anm.gov.br/SIGMINE/ and https://geo.anm.gov.br/ answered neither our client nor Chrome (reset, timeout), the second day. The dados.gov.br dataset page answers but is a JavaScript page."

@@ -1,0 +1,453 @@
+{
+ "limit": 1,
+ "requests": {
+  "17f68c7fd67c144da1afa87ec6cc24350ebe05c052d4b1c89361b370b1f8e004": {
+   "headers": {
+    "content-type": "application/json"
+   },
+   "status": 200
+  },
+  "3e7d3e8f542b23eecf77ba706f416dd107f803f28b3000a92a8d3419ec73bb3d": {
+   "headers": {
+    "content-type": "application/json"
+   },
+   "status": 200
+  },
+  "6561dc9a7b1713839972a2d54e5873e946d3d9f9aaa3f8e144c220c34f0d0bc4": {
+   "headers": {
+    "content-type": "application/json"
+   },
+   "status": 200
+  },
+  "6667ce09ef4a36c85138464056d784f5b79adde23bba31f51bda40ef60443752": {
+   "headers": {
+    "content-type": "application/json"
+   },
+   "status": 200
+  },
+  "97f0cc78bad635314b3a3ed1ea1f11d1086f73df2a4ae69d86c4f7e56a29ecf5": {
+   "headers": {
+    "content-type": "application/json"
+   },
+   "status": 200
+  },
+  "c88abfbb6247263054969d5216b4b8f6e915d87185660cdcde53cc7702b22f52": {
+   "headers": {
+    "content-type": "application/json"
+   },
+   "status": 200
+  }
+ },
+ "settings": {
+  "cadence": "irregular",
+  "crs": "EPSG:4326",
+  "kind": "ogc_api",
+  "options": {
+   "collections": [
+    "mineralresurser",
+    "referenslista"
+   ],
+   "page_size": 5
+  },
+  "source_id": "se_sgu_oppnadata",
+  "url": "https://api.sgu.se/oppnadata/mineralresurser/ogc/features/v1"
+ },
+ "tables": {
+  "mineralresurser": {
+   "columns": [
+    [
+     "feature_id",
+     "string"
+    ],
+    [
+     "name",
+     "string"
+    ],
+    [
+     "id_code",
+     "string"
+    ],
+    [
+     "alt_id",
+     "string"
+    ],
+    [
+     "fodd_id",
+     "string"
+    ],
+    [
+     "alt_name",
+     "string"
+    ],
+    [
+     "alt_name2",
+     "string"
+    ],
+    [
+     "ore_field",
+     "string"
+    ],
+    [
+     "coord_qlt",
+     "string"
+    ],
+    [
+     "n_sweref",
+     "int64"
+    ],
+    [
+     "e_sweref",
+     "int64"
+    ],
+    [
+     "sq_sweref",
+     "string"
+    ],
+    [
+     "n_rt90",
+     "int64"
+    ],
+    [
+     "e_rt90",
+     "int64"
+    ],
+    [
+     "map_rt90",
+     "string"
+    ],
+    [
+     "sq_rt90",
+     "string"
+    ],
+    [
+     "county",
+     "string"
+    ],
+    [
+     "municipal",
+     "string"
+    ],
+    [
+     "type_o_dep",
+     "string"
+    ],
+    [
+     "main_type",
+     "string"
+    ],
+    [
+     "main_t_cde",
+     "int64"
+    ],
+    [
+     "othr_commo",
+     "string"
+    ],
+    [
+     "main_commo",
+     "string"
+    ],
+    [
+     "mode_o_occ",
+     "string"
+    ],
+    [
+     "host_rock",
+     "string"
+    ],
+    [
+     "dep_min",
+     "string"
+    ],
+    [
+     "other_min",
+     "string"
+    ],
+    [
+     "wall_rock",
+     "string"
+    ],
+    [
+     "alteration",
+     "string"
+    ],
+    [
+     "age",
+     "string"
+    ],
+    [
+     "ref_abbrev",
+     "string"
+    ],
+    [
+     "ref_id_pge",
+     "string"
+    ],
+    [
+     "comments",
+     "string"
+    ],
+    [
+     "date_o_rev",
+     "string"
+    ],
+    [
+     "name_o_rev",
+     "string"
+    ],
+    [
+     "econ_stat",
+     "string"
+    ],
+    [
+     "e_stat_cde",
+     "int64"
+    ],
+    [
+     "tonn_mton",
+     "string"
+    ],
+    [
+     "prod_mton",
+     "string"
+    ],
+    [
+     "prod_ini",
+     "string"
+    ],
+    [
+     "prod_compl",
+     "string"
+    ],
+    [
+     "type_sampl",
+     "string"
+    ],
+    [
+     "nat_inter",
+     "string"
+    ],
+    [
+     "length_m",
+     "string"
+    ],
+    [
+     "depth_m",
+     "string"
+    ],
+    [
+     "width_m",
+     "string"
+    ],
+    [
+     "symb_txt",
+     "string"
+    ],
+    [
+     "symb_code",
+     "int64"
+    ],
+    [
+     "size_cat",
+     "string"
+    ],
+    [
+     "dep_sub_cd",
+     "int64"
+    ],
+    [
+     "dep_sub_tx",
+     "string"
+    ],
+    [
+     "m4eu_deptp",
+     "string"
+    ],
+    [
+     "m4eu_depgr",
+     "string"
+    ],
+    [
+     "ag_ppm",
+     "string"
+    ],
+    [
+     "al2o3_pct",
+     "string"
+    ],
+    [
+     "as_pct",
+     "string"
+    ],
+    [
+     "au_ppm",
+     "string"
+    ],
+    [
+     "ba_pct",
+     "string"
+    ],
+    [
+     "bi_ppm",
+     "string"
+    ],
+    [
+     "co_pct",
+     "string"
+    ],
+    [
+     "cr_pct",
+     "string"
+    ],
+    [
+     "cu_pct",
+     "string"
+    ],
+    [
+     "fe_pct",
+     "string"
+    ],
+    [
+     "mg_pct",
+     "string"
+    ],
+    [
+     "mn_pct",
+     "string"
+    ],
+    [
+     "mo_pct",
+     "string"
+    ],
+    [
+     "ni_pct",
+     "string"
+    ],
+    [
+     "p_pct",
+     "string"
+    ],
+    [
+     "pb_pct",
+     "string"
+    ],
+    [
+     "pd_ppm",
+     "string"
+    ],
+    [
+     "pt_ppm",
+     "string"
+    ],
+    [
+     "s_pct",
+     "string"
+    ],
+    [
+     "sn_ppm",
+     "string"
+    ],
+    [
+     "th_ppm",
+     "string"
+    ],
+    [
+     "ti_pct",
+     "string"
+    ],
+    [
+     "u_ppm",
+     "string"
+    ],
+    [
+     "v_ppm",
+     "string"
+    ],
+    [
+     "y_ppm",
+     "string"
+    ],
+    [
+     "zn_pct",
+     "string"
+    ],
+    [
+     "w_pct",
+     "string"
+    ],
+    [
+     "geometry_wkb",
+     "binary"
+    ]
+   ],
+   "rows": 1,
+   "sha256": "cf03ebb8f3f75af95892ebcd000f283b09a8f5b25e68c22dd2fb1a0c0fea28e0"
+  },
+  "referenslista": {
+   "columns": [
+    [
+     "feature_id",
+     "string"
+    ],
+    [
+     "r_ref_id",
+     "int64"
+    ],
+    [
+     "r_author",
+     "string"
+    ],
+    [
+     "r_title",
+     "string"
+    ],
+    [
+     "r_publ",
+     "string"
+    ],
+    [
+     "r_year",
+     "int64"
+    ],
+    [
+     "r_id",
+     "string"
+    ],
+    [
+     "mapinfo_id",
+     "int64"
+    ],
+    [
+     "georegister_id",
+     "string"
+    ],
+    [
+     "url",
+     "string"
+    ],
+    [
+     "total_pages",
+     "string"
+    ],
+    [
+     "ser",
+     "string"
+    ],
+    [
+     "vol",
+     "string"
+    ],
+    [
+     "page_int",
+     "string"
+    ],
+    [
+     "ref_short",
+     "string"
+    ]
+   ],
+   "rows": 1,
+   "sha256": "9cc5b4dde37eb85c6c98f97d77ec8b43c29b6993c30a47151d6ae84d6c94e417"
+  }
+ }
+}

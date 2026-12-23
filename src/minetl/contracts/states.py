@@ -38,11 +38,24 @@ class SourceState(Named):
     LIVE = "live"
     STORED = "stored"
     DUE = "due"
+    ON_DEMAND = "on demand"
     WAITING = "waiting"
     FAILING = "failing"
     HELD = "held"
     NOT_FILLED = "not filled"
     NO_READER = "no reader"
+
+
+class NotFilled(Named):
+    """Why a catalogue entry is never fetched (`not_filled`). Its note gives the date and what was looked at."""
+
+    BLOCKED = "blocked"  # refused to our client and to an ordinary browser
+    TERMS = "terms"  # the publisher's terms forbid passing it on
+    LOGIN = "login"  # an account, a key, a form or a CAPTCHA stands before it
+    NO_DATASET = "no dataset"  # nothing at the address, or behind it, that is data
+    DOWN = "down"  # no answer, or a server error, on two separate occasions
+    COVERED = "covered"  # another entry reads it: `covered_by` names that entry
+    UNDECIDED = "undecided"  # it could be read, and the owner has to say whether or how
 
 
 class BuildStage(Named):

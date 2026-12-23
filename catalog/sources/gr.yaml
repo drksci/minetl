@@ -15,7 +15,8 @@ gr_igme_website:
   role: primary
   status: planned
   verified: false
-  note: "connection reset."
+  not_filled: "down"
+  note: "connection reset. 2026-12-24: https://www.igme.gr/ reset the connection for our client and Chrome, the second day."
 
 gr_data_gov:
   title: "data.gov.gr"
@@ -31,5 +32,5 @@ gr_data_gov:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  not_filled: no dataset
-  note: "portal front page; no mine dataset located."
+  not_filled: "down"
+  note: "portal front page; no mine dataset located. 2026-12-24: a search of data.gov.gr (api/3/action/package_search, μεταλλεία) found one mine dataset, quarries and mines of Lesvos (WFS https://gis.mwlesvos.gr/geoserver/wfs, lesvosvec:min_pol_latomeia_metalleia, no licence stated); that server answered HTTP 502 at 20:35 and again at 20:49 UTC, less than 30 minutes apart, and the client then rested the host. Ask it again another day."

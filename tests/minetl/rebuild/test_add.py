@@ -30,6 +30,8 @@ from minetl.runner.add import add, kind_of_address
 from minetl.runner.discover import catalogued
 from minetl.sources.catalogue import load_entry
 from minetl.sources.crosswalk import Vocabularies
+from rebuild.test_adapter_ows import BODIES as CAPABILITIES
+from rebuild.test_adapter_stac import ROOT, Releases
 
 CATALOG = Path(__file__).parents[3] / "catalog"
 ARC = "https://gis.agency.test/arcgis/rest/services/Geo/Base/MapServer"
@@ -270,10 +272,8 @@ def test_a_server_is_listed_until_a_layer_is_named(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("url", "body", "kind"),
     [
-        ("https://m.test/geoserver/wms?service=WMS", b"", "wms"),
         ("https://m.test/report.pdf", b"", "pdf"),
         ("https://m.test/mines", b"<!DOCTYPE html><html></html>", "html"),
-        ("https://m.test/mines", b'<WMS_Capabilities version="1.3.0"/>', "wms"),
         ("https://m.test/arcgis/rest/services/A/ImageServer", b"", "arcgis_image"),
     ],
 )
@@ -370,3 +370,33 @@ def test_an_address_alone_names_the_kind_where_it_can() -> None:
         None,
         "file",
     ]
+
+
+@pytest.mark.parametrize(
+    ("url", "kind", "options"),
+    [
+        ("https://m.test/a/WMTS/1.0.0/WMTSCapabilities.xml", "wmts", {}),
+        ("https://m.test/geoserver/wms?service=WMS&layers=sites", "wms", {"layers": ["sites"]}),
+        ("https://m.test/mines", "wms", {}),  # told by the answer
+        ("https://m.test/mines/map", "wmts", {}),
+        ("https://m.test/stac/catalog.json", "stac", {}),
+        ("https://m.test/mines/releases", "stac", {}),
+    ],
+)
+def test_a_service_or_catalogue_is_drafted_as_its_listing(
+    tmp_path: Path, url: str, kind: str, options: dict[str, Any]
+) -> None:
+    catalogue = Releases().documents[ROOT]["links"][0] | {"rel": "item", "href": "./item.json"}
+    stac = {**Releases().documents[ROOT], "links": [catalogue]}
+    item = Releases().documents["https://x.test/stac/r1/places/x/r1-1.json"]
+
+    def answer(address: str, query: dict[str, str]) -> Any:
+        if kind != "stac":
+            return CAPABILITIES[kind]
+        return item if address.endswith("item.json") else stac
+
+    lines, code = _add(tmp_path, url, Publisher(answer))
+    assert code == 0, lines
+    _, entry, folder = _drafted(tmp_path)
+    assert (entry["kind"], entry.get("options", {}), entry["url"]) == (kind, options, url)
+    assert "no mapping: what it lists is read without one" in lines and not (folder / "mapping.yaml").exists()

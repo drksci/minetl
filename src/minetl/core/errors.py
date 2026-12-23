@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+
 
 class MinetlError(Exception):
     """Base of every error minetl raises on purpose."""
@@ -36,9 +38,10 @@ class NotStagedError(RefusedError):
 class UpstreamError(MinetlError):
     """An upstream answered with a status that waiting will not fix and that is not a refusal (404, 400, 410)."""
 
-    def __init__(self, message: str, *, status: int | None = None) -> None:
+    def __init__(self, message: str, *, status: int | None = None, headers: Mapping[str, str] | None = None) -> None:
         super().__init__(message)
         self.status = status
+        self.headers = dict(headers or {})  # of an answer whose body was not wanted
 
 
 class CertificateError(UpstreamError):

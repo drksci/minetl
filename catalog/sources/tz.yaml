@@ -16,8 +16,8 @@ tz_madini_cadastre:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  not_filled: no dataset
-  note: "the cadastre portal's page links no open service or file."
+  not_filled: "no dataset"
+  note: "the cadastre portal's page links no open service or file. 2026-12-24: portal.madini.go.tz is a Landfolio JavaScript page that names no map service or file."
 tz_gst_geoscience:
   title: Geological Survey of Tanzania data
   publisher: Geological Survey of Tanzania
@@ -32,5 +32,5 @@ tz_gst_geoscience:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  not_filled: no dataset
-  note: "the survey's site links no data service or file."
+  not_filled: "no dataset"
+  note: "the survey's site links no data service or file. 2026-12-24: looked at www.gst.go.tz: maps and digital data are sold by price list; no data file or service."

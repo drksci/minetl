@@ -16,7 +16,8 @@ jp_gsj_gbank:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "the site shows a maintenance page."
+  not_filled: "down"
+  note: "the site shows a maintenance page. 2026-12-24: https://gbank.gsj.jp/ again shows only its maintenance page."
 
 jp_mlit_ksj_mines:
   title: National Land Numerical Information (mine and quarry related layers)
@@ -24,6 +25,7 @@ jp_mlit_ksj_mines:
   country: JP
   url: "https://nlftp.mlit.go.jp/ksj/index.html"
   kind: zip
+  not_filled: no dataset
   licence: "MLIT terms (CC BY 4.0-compatible, to confirm per dataset)"
   redistribute: unclear
   cadence: irregular
@@ -32,4 +34,4 @@ jp_mlit_ksj_mines:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "GML/Shapefile downloads per dataset; mine-related ones need identifying. 2026-12-24: stays as it is: the url is a web page, not a file, so there is nothing for the file reader to read."
+  note: "GML/Shapefile downloads per dataset; mine-related ones need identifying. 2026-12-24: stays as it is: the url is a web page, not a file, so there is nothing for the file reader to read. 2026-12-24: the list of datasets on the page (https://nlftp.mlit.go.jp/ksj/index.html) names no layer of mines or quarries."

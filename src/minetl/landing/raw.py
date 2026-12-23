@@ -25,11 +25,11 @@ from typing import cast
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from minetl.connectors.ports import Limits
 from minetl.contracts import raw_pack_path, raw_path, sha256_hex, sizes, snapshot_path, snapshot_prefix
 from minetl.contracts.metadata import META_SNAPSHOT, META_SOURCE
 from minetl.core.arrow import parquet_bytes
 from minetl.landing.ports import FileBody, ScratchFullError, Snapshot, UnitRecord
-from minetl.landing.transport import Limits
 from minetl.store.files import Files, FsFiles
 
 PACK_SCHEMA = pa.schema(

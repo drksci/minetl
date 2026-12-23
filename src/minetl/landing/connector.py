@@ -1,13 +1,16 @@
 """Every existing `Connector` as an `Adapter`, unchanged.
 
-The connector is sync and fetches while it lists, so `units` runs it in a thread and hands pages over a bounded
-queue: at most `Limits.buffer_units` page bodies wait in memory. A unit is one page as served; its id is the
-page's place in the connector's stable order within its table and part (`<part>-<n>`), which is all a connector says
-about a page.
+The kind is sync and fetches while it lists, so `units` runs its loop (`connectors.drive.walk`) in a thread and
+hands pages over a bounded queue: at most `Limits.buffer_units` page bodies wait in memory. A unit is one page as
+served; its id is the page's place in the connector's stable order within its table and part (`<part>-<n>`), which is
+all a connector says about a page.
 
-A connector may need more than its pages to decode them (ArcGIS reads the layer's metadata for the column types).
-Each such request is kept as a unit of part `aux`, named by its request, so `parse` runs the same connector against
-the stored bytes with no network.
+What is kept of a source (`storage_of`) is applied here and no kind sees it. By reference, a kind whose units are not
+themselves the publisher's listing is listed and not fetched: one stored unit of ours, the table `listing`, with the
+address, size and version of each item, asking for an item's first byte only when its listing states neither.
+
+A connector may need more than its pages to parse them (ArcGIS reads the layer's metadata for the column types).
+It names those requests (`Kind.aux`), and each answer is kept as a unit of part `aux`, named by its request.
 """
 
 from __future__ import annotations
@@ -19,24 +22,28 @@ import sys
 import tempfile
 import threading
 from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Mapping
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, cast
 
 import pyarrow as pa
 
 from minetl.connectors import registry
+from minetl.connectors.drive import AUX, Body, Getter, aux_bodies, combined, cut, sample_cap, walk
+from minetl.connectors.kind import Kind
 from minetl.connectors.pagecache import DirPageCache
-from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec, Page, spool_into
-from minetl.contracts import resource_name, unit_id
-from minetl.core.errors import RefusedError, TransientError, UpstreamError
+from minetl.connectors.ports import GEOJSON, JSON, ConnectorContext, ConnectorSpec, Limits, Page, PageCache, Probe
+from minetl.contracts import Storage, jcs, resource_name, sha256_hex, unit_id
+from minetl.core.errors import UpstreamError
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
 from minetl.landing.ports import FetchUnit, FileBody, UnitRecord, Watermark
-from minetl.landing.transport import Limits, Needed, Recording, Replay
+from minetl.landing.transport import Recording, Replay, request_key
+from minetl.services.http import with_query
 
 EXTENSIONS = {
-    "application/json": "json",
-    "application/geo+json": "geojson",
+    JSON: "json",
+    GEOJSON: "geojson",
     "text/csv": "csv",
     "application/xml": "xml",
     "text/xml": "xml",
@@ -46,9 +53,19 @@ EXTENSIONS = {
     "application/octet-stream": "bin",
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
 }
-AUX = "aux"  # a unit that is not a page of a table: a request the connector needs again to decode
-_DONE = object()
+LISTING = "listing"  # the one table of a source kept by reference, and the resource of its one unit
+LISTING_SCHEMA = pa.schema(
+    [("table", pa.string()), ("url", pa.string()), ("media_type", pa.string()), ("size_bytes", pa.int64()),
+     ("version", pa.string())]
+)  # fmt: skip
 STOP_WAIT_S = 5.0  # for a listing left early; one stuck in a request is left to end by itself
+
+
+def storage_of(kind: str, declared: str | None) -> Storage | None:
+    """What is kept of a source: what its entry says, else its kind's first mode. None for a kind that is not built."""
+    modes = registry.traits(kind).storage
+    mode = declared or (modes[0] if modes else None)
+    return None if mode is None else Storage(mode)
 
 
 def ext_of(media_type: str) -> str:
@@ -56,33 +73,45 @@ def ext_of(media_type: str) -> str:
 
 
 class ConnectorAdapter:
-    """`build` makes the connector over a given HTTP client: the live one to list and fetch, a replay to parse."""
+    """`build` makes the `Kind` over a given HTTP client: the live one to list and fetch, a replay to parse. What lasts
+    between calls is held here, never on the kind: the client with its held answers, the resume cache, a sample's cap
+    and the download folder."""
 
     def __init__(
         self,
         source: str,
-        build: Callable[[HttpClient], Connector],
+        build: Callable[[HttpClient], object],
         http: HttpClient,
         params: Mapping[str, Any] | None = None,
         limits: Limits | None = None,
         request: Callable[[], str] | None = None,
         known: dict[str, Any] | None = None,
+        *,
+        limit: int | None = None,
+        to_end: bool = False,
+        cache: PageCache | None = None,
+        by_reference: bool = False,
     ) -> None:
         """`request` hashes what is asked (without it the source is always fetched); `known` is the mapping `build`
-        hands the connector as its remembered state, for a connector whose state is kept between runs."""
+        hands the kind as its remembered state, for a kind whose state is kept between runs. `limit` reads a sample,
+        `to_end` one page past it (`drive.sample_cap`). `by_reference` lists and fetches no item."""
         self._request, self._known = request, known
         self.source = source
         self.params: Mapping[str, Any] = dict(params or {})
         self._build = build
         self._limits = limits or Limits()
         self._recording = Recording(http, self._limits.max_scratch_bytes)
-        self._live: Connector | None = None
+        self._live: tuple[Kind, Getter] | None = None
+        self._limit, self._to_end, self._cache = limit, to_end, cache
+        self._by_reference = by_reference
+        self._listed: list[dict[str, Any]] | None = None  # by reference: asked once, for the marker and the unit
+        self._left_out: Mapping[str, tuple[str, ...]] = {}
         self._folder: Path | None = None
         self._own: tempfile.TemporaryDirectory[str] | None = None  # for a caller that names no folder
 
     @property
     def left_out(self) -> Mapping[str, tuple[str, ...]]:
-        return dict(getattr(self._live, "left_out", {}))
+        return dict(self._left_out)
 
     @property
     def answered_by(self) -> tuple[str, ...]:
@@ -94,7 +123,10 @@ class ConnectorAdapter:
 
     @property
     def state(self) -> Mapping[str, Any]:
-        return dict(self._live.state) if self._known is not None and self._live is not None else {}
+        if self._known is None or self._live is None or self._by_reference:
+            return {}
+        kind, get = self._live
+        return dict(kind.remember(get))
 
     def recall(self, state: Mapping[str, Any]) -> None:
         if self._known is not None:
@@ -104,7 +136,7 @@ class ConnectorAdapter:
         self._folder = folder
         self._recording.max_file_bytes = max_bytes
         if self._live is not None:
-            spool_into(self._live, self._downloads())
+            self._spool(*self._live)
 
     def _downloads(self) -> Path:
         if self._folder is None:
@@ -113,24 +145,80 @@ class ConnectorAdapter:
         self._folder.mkdir(parents=True, exist_ok=True)
         return self._folder
 
-    def _connector(self) -> Connector:
-        """The one live connector of this adapter: what `probe` read is not asked for again by `units`."""
+    def _kind(self, http: HttpClient) -> Kind:
+        built = self._build(http)
+        if not isinstance(built, Kind):
+            raise TypeError(f"{self.source}: {type(built).__name__} is not a Kind")
+        return built
+
+    def _spool(self, kind: Kind, get: Getter) -> None:
+        if kind.spools:
+            get.folder = self._downloads()
+
+    def _connected(self) -> tuple[Kind, Getter]:
+        """The one live kind of this adapter and its client: what `probe` read is not asked for again by `units`."""
         if self._live is None:
-            self._live = self._build(self._recording)
-            spool_into(self._live, self._downloads())
+            self._live = self._kind(self._recording), Getter(self._recording)
+            self._spool(*self._live)
         return self._live
 
+    def _listing(self) -> list[dict[str, Any]]:
+        """The items of a source kept by reference. Size and version are what the listing states; where it states
+        neither one nor the other, the headers of a request for the item's first byte."""
+        if self._listed is None:
+            kind, get = self._connected()
+            rows: list[dict[str, Any]] = []
+            for unit in kind.units(get):
+                size, version = unit.size_bytes, unit.version
+                if size is None or version is None:
+                    try:
+                        head = get(replace(unit.ask, byte_range=(0, 0), hold=False)).headers
+                        total = head.get("content-range", "").rpartition("/")[2]
+                    except UpstreamError as error:
+                        if error.status != 200:  # 200: the server ignores ranges, and its headers say the same
+                            raise
+                        head, total = error.headers, error.headers.get("content-length", "")
+                    size = int(total) if size is None and total.isdigit() else size
+                    version = version or head.get("etag") or head.get("last-modified")
+                rows.append(
+                    {
+                        "table": unit.table,
+                        "url": with_query(unit.ask.url, unit.ask.params),
+                        "media_type": unit.media_type,
+                        "size_bytes": size,
+                        "version": version,
+                    }
+                )
+            self._listed = rows
+        return self._listed
+
     async def probe(self) -> Watermark:
-        p = await asyncio.to_thread(lambda: self._connector().probe())
+        if self._by_reference:
+            rows = await asyncio.to_thread(self._listing)
+            return Watermark(sha256_hex(jcs(rows)), all(r["version"] for r in rows), None)
+
+        def mark() -> Probe:
+            kind, get = self._connected()
+            return combined(kind.mark(get))
+
+        p = await asyncio.to_thread(mark)
         return Watermark(p.fingerprint, p.strong, p.modified_at.isoformat() if p.modified_at else None)
 
     async def units(self) -> AsyncGenerator[FetchUnit, None]:
+        if self._by_reference:
+            yield FetchUnit(
+                unit_id=unit_id(self.source, LISTING, "request", LISTING),
+                resource=LISTING,
+                table=LISTING,
+                media_type=JSON,
+                body=jcs(await asyncio.to_thread(self._listing)),
+            )
+            return
         loop = asyncio.get_running_loop()
         queue: asyncio.Queue[Any] = asyncio.Queue(maxsize=self._limits.buffer_units)
         stop = threading.Event()
         recording = self._recording
-        needed = Needed(recording)
-        connector = self._connector()
+        kind, get = self._connected()
 
         def hand(item: Any) -> None:
             if not stop.is_set():
@@ -138,22 +226,15 @@ class ConnectorAdapter:
 
         def pump() -> None:
             try:
-                for page in connector.pages():
+                cap = sample_cap(kind, self._limit, to_end=self._to_end) if self._limit else None
+                for page in walk(kind, get, cache=self._cache, cap=cap):
                     if stop.is_set():
                         return
-                    if page.path is None:
-                        recording.forget(page.body)
                     hand(page)
-                # A trial decode of nothing shows what the connector reads to decode (layer metadata). A connector
-                # that cannot decode nothing reads nothing more; the contract test (parse with no network) fails
-                # for one that needs more than this keeps.
-                try:
-                    self._build(needed).decode([])
-                except (TransientError, RefusedError, UpstreamError):
-                    raise  # a request the decode needs failed: the listing is not complete
-                except Exception:
-                    pass
-                hand(_DONE)
+                # then what `parse` reads beside the pages: a layer's metadata is held, so it is not asked again
+                asks, found = kind.aux(), list(aux_bodies(kind, get))
+                self._left_out = kind.left_out_of(found)
+                hand({request_key(asks[b.table].url, asks[b.table].params): b.read() for b in found})
             except BaseException as exc:  # the consumer raises it: a failure in the thread is never lost
                 hand(exc)
 
@@ -164,7 +245,7 @@ class ConnectorAdapter:
         try:
             while True:
                 item = await queue.get()
-                if item is _DONE:
+                if isinstance(item, dict):  # the listing is complete
                     is_done = True
                     break
                 if isinstance(item, BaseException):
@@ -182,14 +263,15 @@ class ConnectorAdapter:
                     body=None if page.path else page.body,
                     path=page.path,
                 )
-            for key in sorted(needed.keys & set(recording.bodies)):
+            beside = cast("dict[str, bytes]", item)
+            for key in sorted(beside):
                 yield FetchUnit(
                     unit_id=unit_id(self.source, AUX, "request", key),
                     resource=AUX,
                     table=key,
                     media_type="application/octet-stream",
                     part=AUX,
-                    body=recording.bodies[key],
+                    body=beside[key],
                 )
         finally:
             stop.set()  # a listing that is left early lets the thread end instead of waiting on a full queue
@@ -206,30 +288,22 @@ class ConnectorAdapter:
         return _one(unit.body)
 
     def parse(self, bodies: Iterable[tuple[UnitRecord, bytes | Path]]) -> Mapping[str, pa.Table]:
-        held: list[tuple[UnitRecord, bytes | Path]] = []
-        aux: dict[str, bytes] = {}
-        for unit, body in bodies:
-            if unit.part == AUX:
-                aux[unit.table] = body.read_bytes() if isinstance(body, Path) else body
-            else:
-                held.append((unit, body))
-        connector = self._build(Replay(aux))
-        takes_files = spool_into(connector, self._folder or Path(tempfile.gettempdir()))  # nothing is written
-        pages: list[Page] = []
-        for unit, body in held:
-            if isinstance(body, Path) and not takes_files:
-                body = body.read_bytes()
-            pages.append(
-                Page(
-                    index=unit.index,
-                    body=b"" if isinstance(body, Path) else body,
-                    path=body if isinstance(body, Path) else None,
-                    media_type=unit.media_type,
-                    table=unit.table,
-                    part=unit.part,
-                )
-            )
-        return connector.decode(pages)
+        if self._by_reference:
+            rows = [r for _, body in bodies for r in json.loads(body.read_bytes() if isinstance(body, Path) else body)]
+            return {LISTING: pa.Table.from_pylist(rows, schema=LISTING_SCHEMA)}
+        kind = self._kind(Replay({}))  # `parse` makes no request
+
+        names = {request_key(ask.url, ask.params): name for name, ask in kind.aux().items()}
+
+        def stored() -> Iterable[Body]:
+            for unit, body in bodies:
+                if isinstance(body, Path) and (unit.part == AUX or not kind.spools):
+                    body = body.read_bytes()
+                table = names.get(unit.table, unit.table) if unit.part == AUX else unit.table
+                yield Body(table, body, unit.part, unit.media_type)
+
+        tables = kind.parse(stored())
+        return cut(tables, self._limit) if self._limit else tables
 
 
 async def _one(body: bytes) -> AsyncIterator[bytes]:
@@ -254,19 +328,24 @@ def adapter_of(
     # and report no edit date, which makes its marker weak.
     known: dict[str, Any] | None = {} if registry.traits(spec.kind).keeps_validators else None
 
-    def build(client: HttpClient) -> Connector:
-        context = ConnectorContext(http=client, staging=staging, known=dict(known or {}))
-        connector = registry.build(spec, context)
-        if limit:
-            if hasattr(connector, "max_features"):  # before it is wrapped: the reader itself stops there
-                connector.max_features = limit  # pyright: ignore[reportAttributeAccessIssue]
-            connector = cast("Connector", registry.Sampled(connector, limit, to_end=to_end))
-        if resume is not None:
-            connector.cache = DirPageCache(resume)
-        return connector
+    def build(client: HttpClient) -> object:
+        context = ConnectorContext(http=client, staging=staging, known=dict(known or {}), sample=limit)
+        return registry.build(spec, context)
 
-    params = {"limit": limit} if limit else {}
-    return ConnectorAdapter(spec.source_id, build, http, params, limits, lambda: _request_hash(spec, limit), known)
+    return ConnectorAdapter(
+        spec.source_id,
+        build,
+        http,
+        {"limit": limit} if limit else {},
+        limits,
+        lambda: _request_hash(spec, limit),
+        known,
+        limit=limit,
+        to_end=to_end,
+        cache=None if resume is None else DirPageCache(resume),
+        by_reference=storage_of(spec.kind, spec.storage) is Storage.REFERENCE
+        and not registry.traits(spec.kind).is_listing,
+    )
 
 
 def _request_hash(spec: ConnectorSpec, limit: int | None) -> str:
@@ -275,4 +354,7 @@ def _request_hash(spec: ConnectorSpec, limit: int | None) -> str:
     bytes it stores; any other edit to a connector leaves the hash as it was, so nothing is fetched again."""
     module = sys.modules[registry.options_model(spec.kind).__module__]
     asked = [spec.kind, spec.url, spec.crs, dict(spec.options), limit, getattr(module, "REQUESTS", 1)]
+    mode = storage_of(spec.kind, spec.storage)
+    if mode is not None and mode != storage_of(spec.kind, None):  # the default is not said: no stored hash changes
+        asked.append(mode.value)
     return hashlib.sha256(json.dumps(asked, sort_keys=True, default=str).encode()).hexdigest()

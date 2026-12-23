@@ -15,7 +15,8 @@ pt_lneg_main:
   verified: true
   licence: "unknown"
   redistribute: unclear
-  note: "LNEG's services (sig.lneg.pt) timed out on 2026-12-23; see pt_lneg_geoportal."
+  not_filled: "down"
+  note: "LNEG's services (sig.lneg.pt) timed out on 2026-12-23; see pt_lneg_geoportal. 2026-12-24: www.lneg.pt timed out on the TLS handshake on two tries."
 pt_lneg_geoportal:
   title: "LNEG geoportal"
   publisher: "LNEG"
@@ -29,7 +30,8 @@ pt_lneg_geoportal:
   verified: true
   licence: "unknown"
   redistribute: unclear
-  note: "geoportal.lneg.pt and sig.lneg.pt timed out on the TLS handshake (2026-12-23)."
+  not_filled: "down"
+  note: "geoportal.lneg.pt and sig.lneg.pt timed out on the TLS handshake (2026-12-23). 2026-12-24: geoportal.lneg.pt timed out on the TLS handshake again."
 pt_dgeg_siorminp:
   title: "Portugal mining concessions for mineral deposits"
   publisher: "DGEG, Direcao-Geral de Energia e Geologia"
@@ -85,14 +87,17 @@ pt_dados_gov:
   title: "dados.gov.pt open data catalogue"
   publisher: "AMA"
   country: PT
-  url: https://dados.gov.pt/
-  kind: other
+  url: https://servicos.dgterritorio.pt/SDISNITWFSSRUP_RG_PT1/WFService.aspx
+  kind: wfs
+  options: {type_name: "gmgml:Pedreiras_-_Concessão_Mineira", output_format: "text/xml; subtype=gml/3.2"}
+  crs: EPSG:3763
   cadence: irregular
   language: pt
   role: primary
+  not_filled: down
   status: planned
   verified: true
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "DGT's SRUP Recursos Geologicos WFS (servicos.dgterritorio.pt/SDISNITWFSSRUP_RG_PT1, cc-by on dados.gov.pt) refuses a GeoJSON GetFeature (400), so it is GML only."
+  note: "DGT's SRUP Recursos Geologicos WFS (servicos.dgterritorio.pt/SDISNITWFSSRUP_RG_PT1, cc-by on dados.gov.pt) refuses a GeoJSON GetFeature (400), so it is GML only. 2026-12-24: timed out or answered HTTP 500 on every retry at two separate times. The entry is ready to be read: delete `not_filled` when the service answers."
