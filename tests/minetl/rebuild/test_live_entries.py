@@ -8,8 +8,8 @@ import json
 from pathlib import Path
 from typing import Any, cast
 
-import minetl.runner.report_files  # noqa: F401  (the runner registers a kind of its own)
 from minetl.landing.connector import _request_hash  # pyright: ignore[reportPrivateUsage]
+from minetl.runner import report_files
 from minetl.runner.catalogue import Catalogue, document
 
 CATALOG = Path(__file__).resolve().parents[3] / "catalog"
@@ -17,6 +17,7 @@ LIVE: dict[str, dict[str, Any]] = json.loads(Path(__file__).with_name("live_entr
 
 
 def test_no_entry_of_the_live_pipeline_has_changed() -> None:
+    assert report_files.CkanFilesConnector  # the runner registers a kind of its own
     catalogue = Catalogue(CATALOG)
     now = {source: catalogue.source(source).entry for source in LIVE}
     assert {s: e.entry_sha256 for s, e in now.items()} == {s: held["entry"] for s, held in LIVE.items()}
