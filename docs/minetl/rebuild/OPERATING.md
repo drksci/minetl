@@ -34,8 +34,9 @@ without that approval; their code is on `main` and their data is public, and non
 - a plan, ruling or task contradicts a decision in `openspec/config.yaml` or PLAN.md section 17;
 - the next task would be built on a layer that is not closed.
 
-An architect's review, a sprint plan or a passing test is not approval. Only the owner's word is, and it is recorded
-in the table with its date.
+The owner approves a layer, and that is recorded in the table with its date. Inside an approved layer the architect
+decides and approves each change (owner, 2026-12-24: "you are the architect and dev manager"), writes the approval
+and its date in the change's `proposal.md`, and reports it. A passing test or a sprint plan is not approval.
 
 | Layer | Change | Owner approved | State, 2026-12-24 |
 |---|---|---|---|

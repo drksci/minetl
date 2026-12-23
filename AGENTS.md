@@ -31,8 +31,9 @@ owner, built, and archived into `openspec/specs/`; nothing is built from a plan 
 the iMac: `openspec list`, `openspec show <change>`, `openspec validate --all --strict`
 (`PATH=$HOME/.local/node/bin:$HOME/minetl-runs/tools/openspec-cli/node_modules/.bin:$PATH`).
 
-Every piece of work is its own change, made with `openspec new change <name>`: proposal, tasks and spec deltas. The owner
-approves it before it is built, it passes `openspec validate --all --strict`, and it is archived when its tasks are done.
+Every piece of work is its own change, made with `openspec new change <name>`: proposal, tasks and spec deltas. Inside a layer the
+owner has approved, the architect approves a change; a new layer, a change that contradicts a recorded decision, and
+anything under "Live systems" go to the owner. An approved change is built, it passes `openspec validate --all --strict`, and it is archived when its tasks are done.
 Never add tasks to another change. Use the skills in `.claude/skills/`: `openspec-propose`, `openspec-update-change`,
 `openspec-apply-change`, `openspec-sync-specs`, `openspec-archive-change`; `openspec` says which one fits.
 

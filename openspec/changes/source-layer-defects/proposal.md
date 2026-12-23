@@ -61,3 +61,7 @@ None.
   them wait for it and say so.
 - **Owner decisions touched, none contradicted:** no compatibility layers (D174); the ladder of D83 and the block that
   stands (D175); nothing twice (D79).
+
+## Approval
+
+Approved by the architect, 2026-12-24, inside the source layer the owner approved. Built after `source-coverage` merges, since both change the same files.
