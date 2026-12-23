@@ -25,10 +25,9 @@ import pyarrow.compute as pc
 from pydantic import BaseModel, ConfigDict, Field
 
 from minetl.connectors.kind import Ask, Body, Get, Kind, Traits, Unit
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Options
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Options, Storage
 from minetl.connectors.registry import connector
 from minetl.contracts import Missing, unit_id
-from minetl.contracts.types import Storage
 from minetl.landing.ports import FetchUnit, UnitRecord
 from minetl.producers.docx_text import VERSION, DocxError, docx_pages
 

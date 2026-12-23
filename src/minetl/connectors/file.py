@@ -47,10 +47,16 @@ from minetl.connectors.file_tables import (
 from minetl.connectors.kind import AUX, Ask, Body, Fetched, Get, Kind, PointsAt, Traits, Unit
 from minetl.connectors.ogr import vector_tables
 from minetl.connectors.osm_pbf import OsmTable, osm_tables
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec, FormatOptions, Probe, own_name
+from minetl.connectors.ports import (
+    ConnectorContext,
+    ConnectorSpec,
+    FormatOptions,
+    Probe,
+    Storage,
+    own_name,
+)
 from minetl.connectors.registry import connector
 from minetl.connectors.staged import ACCESS_SUFFIXES
-from minetl.contracts.types import Storage
 from minetl.core.errors import ChangedShapeError, NotStagedError, OptionsError
 from minetl.core.http import Validators
 from minetl.core.paths import staged_path

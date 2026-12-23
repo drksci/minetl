@@ -26,10 +26,16 @@ from pyproj import Transformer
 
 from minetl.connectors.arcgis_layer import arcgis_json as _json
 from minetl.connectors.kind import Body, Get, Kind, Traits, Unit
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec, FilteredOptions, Probe, ViewedOptions
+from minetl.connectors.ports import (
+    ConnectorContext,
+    ConnectorSpec,
+    FilteredOptions,
+    Probe,
+    Storage,
+    ViewedOptions,
+)
 from minetl.connectors.ports import ViewOptions as ViewOptions  # the type of `options.views`
 from minetl.connectors.registry import connector
-from minetl.contracts.types import Storage
 from minetl.core.errors import ChangedShapeError, UpstreamError
 
 WEB_MERCATOR = 3857

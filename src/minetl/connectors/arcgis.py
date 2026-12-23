@@ -37,6 +37,7 @@ import sys
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
+from enum import StrEnum
 from typing import Any, ClassVar, cast
 
 import pyarrow as pa
@@ -52,14 +53,14 @@ from minetl.connectors.ports import (
     HalvingOptions,
     OrderedOptions,
     Probe,
+    Storage,
 )
 from minetl.connectors.registry import connector
-from minetl.contracts.states import Named, Part
-from minetl.contracts.types import Storage
 from minetl.core.errors import ChangedShapeError, TransientError
 from minetl.core.http import Validators
 
 DATA = "data"
+GEOMETRY = "geometry"  # the `Page.part` of a window of geometry
 ID_CHUNK = 100  # object ids a request names when a study area is read (200 seven-digit ids made a URL a host refused)
 
 
@@ -86,7 +87,7 @@ class ArcgisOptions(HalvingOptions, FilteredOptions, OrderedOptions):
     """`maxAllowableOffset` (output units), which generalises geometry on the server."""
 
 
-class _Mode(Named):
+class _Mode(StrEnum):
     """How a layer's units are asked for."""
 
     OFFSET = "offset"  # `resultOffset` paging
@@ -287,7 +288,7 @@ class ArcgisConnector(Paged):
             lo, hi = at.ids[start], at.ids[end - 1]
         params = self._query(f"{at.oid}>={lo} AND {at.oid}<={hi}", out_fields=at.oid)
         unit = self._page(name, f"geometry-{lo:09d}-{hi:09d}", at, params)
-        return replace(unit, part=Part.GEOMETRY)
+        return replace(unit, part=GEOMETRY)
 
     # -- fetching ---------------------------------------------------------------------------------------------------
 
@@ -417,15 +418,15 @@ class ArcgisConnector(Paged):
 
     # -- parsing ----------------------------------------------------------------------------------------------------
 
-    def aux(self) -> Iterable[Ask]:
+    def aux(self) -> Mapping[str, Ask]:
         if self.options.staged is not None:
-            return ()
-        return tuple(self._metadata(name) for name in self._names())
+            return {}
+        return {name: self._metadata(name) for name in self._names()}
 
     def _stored_layer(self, name: str, bodies: Sequence[Body]) -> LayerInfo:
         if staged := self._staged(name):
             return staged.layer()
-        return LayerInfo.parse(beside(bodies, self._metadata(name)), None)
+        return LayerInfo.parse(beside(bodies, name), None)
 
     def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
         rows: dict[str, list[bytes]] = {name: [] for name in self._names()}
@@ -436,7 +437,7 @@ class ArcgisConnector(Paged):
                 metadata.append(body)
                 continue
             data = body.data if isinstance(body.data, bytes) else body.data.read_bytes()
-            (geometry if body.part == Part.GEOMETRY else rows)[body.table].append(data)
+            (geometry if body.part == GEOMETRY else rows)[body.table].append(data)
         return {
             name: build_table(self._stored_layer(name, metadata), rows[name], geometry[name]) for name in self._names()
         }

@@ -17,7 +17,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from minetl.connectors.drive import request_key
+from minetl.contracts import jcs, sha256_hex
 from minetl.contracts.states import Named
 from minetl.core.errors import UpstreamError
 from minetl.core.http import HostStats, HttpClient, HttpResponse, Validators
@@ -25,6 +25,13 @@ from minetl.landing.ports import ScratchFullError
 
 DEFAULT_REQUESTS_PER_HOST = 2
 MAX_REQUESTS_PER_HOST = 4  # across every source on one host: many share one government server
+
+
+def request_key(url: str, params: Mapping[str, str | int] | None, byte_range: tuple[int, int] | None = None) -> str:
+    """One name for one request: the same URL, parameters and range give the same key, in any order."""
+    return sha256_hex(
+        jcs({"url": url, "params": {k: str(v) for k, v in (params or {}).items()}, "range": list(byte_range or ())})
+    )
 
 
 class Rung(Named):

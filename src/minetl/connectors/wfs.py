@@ -51,9 +51,15 @@ from shapely.geometry import shape
 
 from minetl.connectors.gml import GML_MEDIA, gml_page, gml_table, matched
 from minetl.connectors.kind import Ask, Body, Fetched, Get, Paged, PointsAt, Traits, Unit
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec, HalvingOptions, Probe, own_name
+from minetl.connectors.ports import (
+    ConnectorContext,
+    ConnectorSpec,
+    HalvingOptions,
+    Probe,
+    Storage,
+    own_name,
+)
 from minetl.connectors.registry import connector
-from minetl.contracts.types import Storage
 from minetl.core.errors import ChangedShapeError, TransientError, UpstreamError
 
 DATA = "data"

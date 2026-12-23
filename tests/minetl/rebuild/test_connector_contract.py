@@ -23,10 +23,10 @@ from test_minetl_wfs import CSV, URL, FakeWfs
 
 import minetl.runner.report_files as report_files  # registers the kind `ckan_files`
 from minetl.connectors import registry
-from minetl.connectors.drive import Getter, request_key, walk
+from minetl.connectors.drive import Getter, walk
 from minetl.connectors.kind import AUX, Ask, Body, Get, Kind, Paged, Traits, Unit
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Options
-from minetl.contracts.types import Storage
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Options, Storage
+from minetl.contracts.types import Storage as ContractStorage
 from minetl.core.errors import ChangedShapeError, OptionsError
 from minetl.core.http import HttpClient, HttpResponse
 from minetl.landing.connector import ConnectorAdapter
@@ -130,7 +130,7 @@ def drive(kind_for_call: Callable[[], Kind], get_for_call: Callable[[], Get]) ->
                 bodies.append(Body(unit.table, data, unit.part, unit.media_type))
             unit = fetched.next
     get = get_for_call()
-    aux = [Body(request_key(a.url, a.params), get(a).body, AUX) for a in kind_for_call().aux()]
+    aux = [Body(name, get(a).body, AUX) for name, a in kind_for_call().aux().items()]
     tables = kind_for_call().parse([*bodies, *aux])
     return Listed(units, [cast("bytes", b.data) for b in bodies], tables)
 
@@ -341,7 +341,7 @@ def test_what_was_found_out_is_a_result_and_what_was_known_is_an_argument() -> N
     assert make(arcgis()).total(get) == len(fake.features)
     fake.layer = fake.layer | {"fields": [*fake.layer["fields"], {"name": "scan", "type": "esriFieldTypeRaster"}]}
     kind = make(arcgis())
-    aux = [Body(request_key(a.url, a.params), Getter(cast("HttpClient", fake))(a).body, AUX) for a in kind.aux()]
+    aux = [Body(name, Getter(cast("HttpClient", fake))(a).body, AUX) for name, a in kind.aux().items()]
     assert kind.left_out_of(aux) == {"data": ("scan (esriFieldTypeRaster)",)}
     assert make(arcgis()).key_column("data", None, aux) == "objectid"
 
@@ -427,6 +427,10 @@ NEEDS: dict[str, dict[str, Any]] = {  # what a kind cannot be built without
 def entry(kind: str, **settings: Any) -> dict[str, Any]:
     base = {"source_id": "xx_yy_z", "kind": kind, "url": "https://x.test/a", "country": "xx"}
     return {**base, "options": NEEDS.get(kind, {}), **settings}
+
+
+def test_the_modes_are_those_of_the_contracts() -> None:
+    assert [(m.name, m.value) for m in Storage] == [(m.name, m.value) for m in ContractStorage]
 
 
 def test_every_kind_states_its_storage_modes_the_first_its_default() -> None:

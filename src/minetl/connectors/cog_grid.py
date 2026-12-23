@@ -20,9 +20,14 @@ import pyarrow as pa
 from pyproj import Transformer
 
 from minetl.connectors.kind import Body, Get, Kind, Traits, Unit
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Probe, ViewedOptions
+from minetl.connectors.ports import (
+    ConnectorContext,
+    ConnectorSpec,
+    Probe,
+    Storage,
+    ViewedOptions,
+)
 from minetl.connectors.registry import connector
-from minetl.contracts.types import Storage
 from minetl.core.errors import ChangedShapeError, UpstreamError
 from minetl.core.http import HttpClient
 

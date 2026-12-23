@@ -14,21 +14,12 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol, cast
 
 from minetl.connectors.ports import Page, PageCache
-from minetl.contracts import jcs, sha256_hex
-from minetl.contracts.states import Part
 from minetl.core.http import HttpClient, HttpResponse, Validators
 
 if TYPE_CHECKING:
     from minetl.connectors.kind import Kind, Paged
 
 AUX = "aux"  # the part of a body that is no page of a table: an answer `parse` reads beside the pages
-
-
-def request_key(url: str, params: Mapping[str, str | int] | None, byte_range: tuple[int, int] | None = None) -> str:
-    """One name for one request: the same URL, parameters and range give the same key, in any order."""
-    return sha256_hex(
-        jcs({"url": url, "params": {k: str(v) for k, v in (params or {}).items()}, "range": list(byte_range or ())})
-    )
 
 
 @dataclass(frozen=True)
@@ -52,7 +43,7 @@ class Unit:
     key: str  # what it is within the table; a page: its position. Also its name in the resume cache
     ask: Ask
     media_type: str
-    part: str = Part.ROWS
+    part: str = "rows"  # as `Page.part`
     version: str | None = None  # of this unit; None: the table's
     size_bytes: int | None = None  # as the listing declares it
     cached: bool = False  # an interrupted fetch resumes from the pages it kept
@@ -72,12 +63,17 @@ class Fetched:
 class Body:
     """One body handed to `parse`."""
 
-    table: str  # for an `AUX` body, the key of its request
+    table: str  # for an `AUX` body, the name `Kind.aux` gave its request
     data: bytes | Path
-    part: str = Part.ROWS
+    part: str = "rows"  # as `Page.part`
     media_type: str = ""
     key: str = ""  # of a file of a collection
     sha256: str = ""  # of a file of a collection
+
+
+def _of(ask: Ask) -> tuple[str, tuple[tuple[str, str], ...]]:
+    """What makes two asks one request: the address and the parameters."""
+    return ask.url, tuple(sorted((k, str(v)) for k, v in (ask.params or {}).items()))
 
 
 class Held:
@@ -109,7 +105,7 @@ class Getter:
 
     def __init__(self, http: HttpClient) -> None:
         self._http = http
-        self._held: dict[str, Held] = {}
+        self._held: dict[tuple[str, tuple[tuple[str, str], ...]], Held] = {}
         self.folder: Path | None = None  # set to download whole documents to files
 
     def __call__(self, ask: Ask, to: Path | None = None, *, fresh: bool = False) -> HttpResponse:
@@ -126,14 +122,14 @@ class Getter:
         }
         reply = self._http.get(ask.url, ask.params, **{k: v for k, v in said.items() if v is not None})
         if ask.hold and reply.status == 200:
-            self._held[request_key(ask.url, ask.params)] = Held(reply, to)
+            self._held[_of(ask)] = Held(reply, to)
         return reply
 
     def spool(self, name: str) -> Path | None:
         return self.folder / name if self.folder else None
 
     def held(self, ask: Ask) -> Held | None:
-        return self._held.get(request_key(ask.url, ask.params))
+        return self._held.get(_of(ask))
 
 
 def walk(kind: Kind, get: Get, *, cache: PageCache | None = None, cap: int | None = None) -> Iterator[Page]:

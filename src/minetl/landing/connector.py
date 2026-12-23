@@ -24,7 +24,7 @@ from typing import Any, cast
 import pyarrow as pa
 
 from minetl.connectors import registry
-from minetl.connectors.drive import AUX, Body, request_key, walk
+from minetl.connectors.drive import AUX, Body, walk
 from minetl.connectors.kind import Kind
 from minetl.connectors.pagecache import DirPageCache
 from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec, Limits, Page, spool_into
@@ -32,7 +32,7 @@ from minetl.contracts import resource_name, unit_id
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
 from minetl.landing.ports import FetchUnit, FileBody, UnitRecord, Watermark
-from minetl.landing.transport import Recording, Replay
+from minetl.landing.transport import Recording, Replay, request_key
 
 EXTENSIONS = {
     "application/json": "json",
@@ -141,9 +141,9 @@ class ConnectorAdapter:
                         return
                     hand(page)
                 # then what `parse` reads beside the pages: a layer's metadata is held, so it is not asked again
-                beside = {request_key(a.url, a.params): kind.get(a).body for a in kind.aux()}
-                self._left_out = kind.left_out_of([Body(key, body, AUX) for key, body in beside.items()])
-                hand(beside)
+                answers = {name: (ask, kind.get(ask).body) for name, ask in kind.aux().items()}
+                self._left_out = kind.left_out_of([Body(name, body, AUX) for name, (_, body) in answers.items()])
+                hand({request_key(ask.url, ask.params): body for ask, body in answers.values()})
             except BaseException as exc:  # the consumer raises it: a failure in the thread is never lost
                 hand(exc)
 
@@ -201,11 +201,14 @@ class ConnectorAdapter:
         kind = cast("Kind", connector).kind
         takes_files = spool_into(connector, self._folder or Path(tempfile.gettempdir()))  # nothing is written
 
+        names = {request_key(ask.url, ask.params): name for name, ask in kind.aux().items()}
+
         def stored() -> Iterable[Body]:
             for unit, body in bodies:
                 if isinstance(body, Path) and (unit.part == AUX or not takes_files):
                     body = body.read_bytes()
-                yield Body(unit.table, body, unit.part, unit.media_type)
+                table = names.get(unit.table, unit.table) if unit.part == AUX else unit.table
+                yield Body(table, body, unit.part, unit.media_type)
 
         tables = kind.parse(stored())
         return connector.cut(tables) if isinstance(connector, registry.Sampled) else tables

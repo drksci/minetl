@@ -26,9 +26,9 @@ from minetl.connectors.ports import (
     Page,
     PageCache,
     Probe,
+    Storage,
     spool_into,
 )
-from minetl.contracts.types import Storage
 from minetl.core.errors import ChangedShapeError, OptionsError
 
 _KINDS: dict[str, type[Any]] = {}

@@ -29,9 +29,9 @@ from minetl.connectors.ports import (
     FilteredOptions,
     PagedOptions,
     Probe,
+    Storage,
 )
 from minetl.connectors.registry import connector
-from minetl.contracts.types import Storage
 from minetl.core.errors import ChangedShapeError, TransientError
 from minetl.core.ids import document_urn
 

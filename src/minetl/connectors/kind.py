@@ -26,9 +26,14 @@ from typing import Any, ClassVar
 import pyarrow as pa
 
 from minetl.connectors.bridge import Bridged
-from minetl.connectors.drive import AUX, Ask, Body, Fetched, Get, Unit, request_key
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Options, Probe
-from minetl.contracts.types import Storage
+from minetl.connectors.drive import AUX, Ask, Body, Fetched, Get, Unit
+from minetl.connectors.ports import (
+    ConnectorContext,
+    ConnectorSpec,
+    Options,
+    Probe,
+    Storage,
+)
 from minetl.core.errors import TransientError
 
 __all__ = ["AUX", "Ask", "Body", "Fetched", "Get", "Kind", "Paged", "PointsAt", "Traits", "Unit", "beside"]
@@ -95,9 +100,9 @@ class Kind(Bridged, ABC):
         """The number of records upstream, when the protocol can say."""
         return None
 
-    def aux(self) -> Iterable[Ask]:
-        """The requests whose answers `parse` reads beside the pages (a layer's metadata)."""
-        return ()
+    def aux(self) -> Mapping[str, Ask]:
+        """The requests whose answers `parse` reads beside the pages (a layer's metadata), by a name of the kind's."""
+        return {}
 
     def key_column(self, table: str, parsed: pa.Table | None, bodies: Sequence[Body]) -> str | None:
         """The column the service guarantees unique, for the duplicate check; `bodies` are the `aux` ones."""
@@ -140,10 +145,9 @@ class Paged(Kind):
                 unit = other
 
 
-def beside(bodies: Sequence[Body], ask: Ask) -> bytes:
-    """The stored answer to one of a kind's `aux` requests."""
-    key = request_key(ask.url, ask.params)
+def beside(bodies: Sequence[Body], name: str) -> bytes:
+    """The stored answer to the `aux` request of this name."""
     for body in bodies:
-        if body.part == AUX and body.table == key:
+        if body.part == AUX and body.table == name:
             return body.data if isinstance(body.data, bytes) else body.data.read_bytes()
     raise RuntimeError("parse asked for a request that was not stored when the source was fetched")

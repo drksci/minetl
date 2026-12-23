@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any, ClassVar, cast
 
 import pyarrow as pa
 
-from minetl.connectors.drive import AUX, Body, Getter, request_key, walk
+from minetl.connectors.drive import AUX, Body, Getter, walk
 from minetl.connectors.ports import Page, PageCache, Probe
 from minetl.core.errors import ChangedShapeError
 from minetl.core.http import HttpClient
@@ -75,8 +75,8 @@ class Bridged:
         return self._parsed
 
     def _aux(self) -> Iterator[Body]:
-        for ask in self.kind.aux():
-            yield Body(table=request_key(ask.url, ask.params), data=self.get(ask).body, part=AUX)
+        for name, ask in self.kind.aux().items():
+            yield Body(table=name, data=self.get(ask).body, part=AUX)
 
 
 def combined(marks: Mapping[str, Probe]) -> Probe:
