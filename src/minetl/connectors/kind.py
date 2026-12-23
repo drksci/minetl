@@ -39,7 +39,19 @@ from minetl.connectors.ports import (
 )
 from minetl.core.errors import TransientError
 
-__all__ = ["AUX", "LISTED", "Answer", "Ask", "Body", "Collection", "CollectionOptions", "Fetched", "Get", "Kind", "Paged"]
+__all__ = [
+    "AUX",
+    "LISTED",
+    "Answer",
+    "Ask",
+    "Body",
+    "Collection",
+    "CollectionOptions",
+    "Fetched",
+    "Get",
+    "Kind",
+    "Paged",
+]
 __all__ += ["PointsAt", "Select", "Traits", "Unit", "beside"]
 
 LISTED = "tables"  # the key of `known` under which a collection is given its listing source's stored tables
