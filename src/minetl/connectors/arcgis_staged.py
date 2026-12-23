@@ -37,17 +37,21 @@ PAGE_SIZE = 2000
 class LayerPin(BaseModel):
     """The two files of one staged layer, by hash."""
 
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid", use_attribute_docstrings=True)
 
-    layer: str  # sha256 of `<sha256>.layer.json`
-    rows: str  # sha256 of the ndjson inside `<sha256>.ndjson.zst`
+    layer: str
+    """The sha256 of `<sha256>.layer.json`."""
+    rows: str
+    """The sha256 of the ndjson inside `<sha256>.ndjson.zst`."""
 
 
 class StagedOptions(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid", use_attribute_docstrings=True)
 
-    product: str  # the folder the layers are filed under
-    pins: dict[str, LayerPin]  # table -> its files
+    product: str
+    """The folder the layers are filed under."""
+    pins: dict[str, LayerPin]
+    """Table -> its files."""
 
 
 def content_sha256(data: bytes, suffix: str) -> str:
@@ -84,7 +88,7 @@ def acquire(
 
 
 class StagedLayer:
-    """One staged layer, with the surface `LiveLayer` has."""
+    """One staged layer: its metadata, probe and pages."""
 
     def __init__(self, staging: ObjectStore, options: StagedOptions, table: str, *, page_size: int = PAGE_SIZE) -> None:
         pin = options.pins.get(table)

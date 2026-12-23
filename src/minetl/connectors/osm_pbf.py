@@ -26,11 +26,14 @@ from minetl.core.errors import ChangedShapeError
 
 
 class OsmTable(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid", use_attribute_docstrings=True)
 
-    match: Mapping[str, tuple[str, ...]]  # tag -> the values kept; an object must satisfy every tag
-    keep: tuple[str, ...]  # the tags that become columns
+    match: Mapping[str, tuple[str, ...]]
+    """Tag -> the values kept; an object must satisfy every tag."""
+    keep: tuple[str, ...]
+    """The tags that become columns."""
     geometry: Literal["point", "area"]
+    """What geometry a kept object gives."""
 
 
 def osm_tables(extract: Path, tables: Mapping[str, OsmTable]) -> dict[str, pa.Table]:

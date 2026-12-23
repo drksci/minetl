@@ -36,14 +36,20 @@ class Position(BaseModel):
     """Where a csv row's point is: `lon` and `lat` columns, or the `easting`, `northing` and `zone` of a grid
     (the zone added to `epsg_base`, 28300 for MGA94, is the grid's EPSG code)."""
 
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid", use_attribute_docstrings=True)
 
     lon: str | None = None
+    """The longitude column."""
     lat: str | None = None
+    """The latitude column."""
     easting: str | None = None
+    """The easting column of a grid."""
     northing: str | None = None
+    """The northing column of a grid."""
     zone: str | None = None
+    """The grid's zone column."""
     epsg_base: int | None = None
+    """Added to the zone for the grid's EPSG code (28300 for MGA94)."""
 
 
 def _number(value: object) -> float | None:

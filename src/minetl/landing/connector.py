@@ -1,9 +1,9 @@
 """Every existing `Connector` as an `Adapter`, unchanged.
 
 The kind is sync and fetches while it lists, so `units` runs its loop (`connectors.drive.walk`) in a thread and
-hands pages over a bounded queue: at most `Limits.buffer_units` page bodies wait in memory. A unit is one page as served; its id is the
-page's place in the connector's stable order within its table and part (`<part>-<n>`), which is all a connector says
-about a page.
+hands pages over a bounded queue: at most `Limits.buffer_units` page bodies wait in memory. A unit is one page as
+served; its id is the page's place in the connector's stable order within its table and part (`<part>-<n>`), which is
+all a connector says about a page.
 
 A connector may need more than its pages to parse them (ArcGIS reads the layer's metadata for the column types).
 It names those requests (`Kind.aux`), and each answer is kept as a unit of part `aux`, named by its request.
