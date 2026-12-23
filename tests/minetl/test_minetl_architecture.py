@@ -2,6 +2,8 @@
 
 import ast
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parents[2] / "src" / "minetl"
@@ -83,3 +85,46 @@ def test_a_file_metadata_key_is_written_in_contracts_alone() -> None:
             if isinstance(text, str) and re.fullmatch(r"minetl\.[a-z_]+", text):
                 offenders.append(f"{path.relative_to(SRC)} writes {text}")
     assert not offenders, offenders
+
+
+# What the connectors share. Any other library is one kind's or one format's own, and is imported where it is used.
+SHARED = {
+    "certifi", "cocoindex", "numpy", "pyarrow", "pydantic", "pyproj", "shapely", "zstandard",
+}  # fmt: skip
+
+
+def test_no_connector_module_needs_a_library_of_its_own_to_load() -> None:
+    offenders: list[str] = []
+    for path in (SRC / "connectors").rglob("*.py"):
+        for node in ast.parse(path.read_text()).body:
+            names = [a.name for a in node.names] if isinstance(node, ast.Import) else []
+            names += [node.module or ""] if isinstance(node, ast.ImportFrom) else []
+            packages = {name.split(".")[0] for name in names} - sys.stdlib_module_names - SHARED - {"minetl"}
+            offenders += [f"{path.name} imports {name} on loading" for name in sorted(packages)]
+    assert not offenders, offenders
+
+
+def test_every_entry_loads_with_the_libraries_of_single_kinds_missing() -> None:
+    """In a process of its own, where importing any of them fails as if it were not installed."""
+    script = """
+import sys
+for name in ("osmium", "owslib", "pyogrio", "pystac", "rasterio"):
+    sys.modules[name] = None
+from pathlib import Path
+from minetl.connectors import registry
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec
+from minetl.sources.catalogue import load_entry
+entry = load_entry(Path(sys.argv[1]), "au_qld_minocc")
+assert entry.kind == "arcgis" and {"file", "stac", "wms", "wmts"} <= registry.kinds()
+context = ConnectorContext(http=None, staging=None)
+for kind in ("stac", "wms", "wmts"):
+    built = registry.build(ConnectorSpec(source_id="xx_test_kind", kind=kind, url="https://example.test/"), context)
+    try:
+        list(built.units(None))
+    except ImportError:
+        continue
+    raise AssertionError(f"{kind} did not need its library")
+"""
+    catalog = SRC.parents[1] / "catalog"
+    done = subprocess.run([sys.executable, "-c", script, str(catalog)], capture_output=True, text=True, check=False)
+    assert done.returncode == 0, done.stderr

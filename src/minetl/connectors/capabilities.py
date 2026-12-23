@@ -96,7 +96,7 @@ class CapabilitiesKind(Kind):
             raise HtmlAnswerError(f"the service answered HTML, not capabilities ({len(body)} bytes)")
         try:
             found = self.read(body)
-        except ChangedShapeError:
+        except (ChangedShapeError, ImportError):  # OWSLib missing here is no fault of the document
             raise
         except Exception as exc:  # OWSLib meets a document that is not what it expects with whatever breaks first
             raise ChangedShapeError(f"the capabilities cannot be read: {type(exc).__name__}: {exc}"[:300]) from None

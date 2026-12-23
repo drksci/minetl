@@ -10,7 +10,6 @@ from __future__ import annotations
 # pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false, reportMissingTypeStubs=false
 # (OWSLib ships no types)
 import pyarrow as pa
-from owslib.wmts import WebMapTileService, WMTSCapabilitiesReader
 
 from minetl.connectors.capabilities import TEXTS, CapabilitiesKind, Read, columns, footprint
 from minetl.connectors.kind import PointsAt, Traits
@@ -52,9 +51,13 @@ class WmtsConnector(CapabilitiesKind):
     schema = columns(pa.field("tile_matrix_sets", TEXTS))
 
     def capabilities_url(self) -> str:
+        from owslib.wmts import WMTSCapabilitiesReader
+
         return WMTSCapabilitiesReader(VERSION).capabilities_url(self.spec.url)
 
     def read(self, body: bytes) -> Read:
+        from owslib.wmts import WebMapTileService
+
         service = WebMapTileService(self.spec.url, version=VERSION, xml=body)
         if not service.contents and not service.tilematrixsets:
             raise ChangedShapeError("the document lists no layer and no tile matrix set")

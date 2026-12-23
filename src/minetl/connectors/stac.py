@@ -21,10 +21,9 @@ import os
 import posixpath
 import urllib.parse
 from collections.abc import Iterable, Mapping
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import pyarrow as pa
-import pystac
 import shapely
 from shapely.geometry import shape
 
@@ -34,6 +33,9 @@ from minetl.connectors.ports import DATA, GEOJSON, JSON, Options, Probe
 from minetl.connectors.registry import connector
 from minetl.core.canon import sha256_hex
 from minetl.core.errors import ChangedShapeError
+
+if TYPE_CHECKING:
+    import pystac
 
 LATEST = "latest"  # a step of `children`: the child the publisher marks as the latest
 CATALOGS = "catalogs"  # the documents followed to the items
@@ -60,18 +62,18 @@ class StacOptions(Options):
     """The children followed from `url` to the items, a level each: a title or folder name, or `latest`."""
 
 
-class _Reader(pystac.StacIO):
+def _reader(get: Get) -> pystac.StacIO:
     """Every document `pystac` reads comes through the shared client, once a run."""
+    import pystac
 
-    def __init__(self, get: Get) -> None:
-        super().__init__()
-        self._get = get
+    class Reader(pystac.StacIO):
+        def read_text(self, source: pystac.link.HREF, *args: Any, **kwargs: Any) -> str:
+            return get(Ask(os.fspath(source), hold=True)).body.decode()
 
-    def read_text(self, source: pystac.link.HREF, *args: Any, **kwargs: Any) -> str:
-        return self._get(Ask(os.fspath(source), hold=True)).body.decode()
+        def write_text(self, dest: pystac.link.HREF, txt: str, *args: Any, **kwargs: Any) -> None:
+            raise NotImplementedError("a source is only read")
 
-    def write_text(self, dest: pystac.link.HREF, txt: str, *args: Any, **kwargs: Any) -> None:
-        raise NotImplementedError("a source is only read")
+    return Reader()
 
 
 def _folder(href: str) -> str:
@@ -92,7 +94,9 @@ def _child(links: list[pystac.Link], step: str) -> str:
     return str(found[0].get_absolute_href())
 
 
-def _read(href: str, reader: _Reader) -> pystac.STACObject:
+def _read(href: str, reader: pystac.StacIO) -> pystac.STACObject:
+    import pystac
+
     try:
         return pystac.read_file(href, stac_io=reader)
     except (pystac.STACError, ValueError, KeyError) as exc:
@@ -119,7 +123,9 @@ class StacConnector(Kind):
 
     def _follow(self, get: Get) -> tuple[list[str], list[str]]:
         """(the addresses of the documents followed, those of the items of the last)."""
-        reader, followed = _Reader(get), [self.spec.url]
+        import pystac
+
+        reader, followed = _reader(get), [self.spec.url]
         document = _read(followed[0], reader)
         for step in self.options.children:
             followed.append(_child(document.get_links(pystac.RelType.CHILD), step))
@@ -145,6 +151,8 @@ class StacConnector(Kind):
 
 
 def _row(body: bytes) -> dict[str, Any]:
+    import pystac
+
     try:
         served = cast("dict[str, Any]", json.loads(body))
         item = pystac.Item.from_dict(served)

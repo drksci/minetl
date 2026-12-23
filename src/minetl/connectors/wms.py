@@ -12,8 +12,6 @@ from __future__ import annotations
 import xml.etree.ElementTree as ET
 
 import pyarrow as pa
-from owslib.map.common import WMSCapabilitiesReader
-from owslib.wms import WebMapService
 
 from minetl.connectors.capabilities import TEXTS, CapabilitiesKind, Read, columns, footprint
 from minetl.connectors.kind import PointsAt, Traits
@@ -42,9 +40,13 @@ class WmsConnector(CapabilitiesKind):
     schema = columns(pa.field("crs", TEXTS))
 
     def capabilities_url(self) -> str:
+        from owslib.map.common import WMSCapabilitiesReader
+
         return WMSCapabilitiesReader(VERSION).capabilities_url(self.spec.url)
 
     def read(self, body: bytes) -> Read:
+        from owslib.wms import WebMapService
+
         version = ET.fromstring(body).get("version")
         if version not in VERSIONS:
             raise ChangedShapeError(f"the document is no WMS capabilities of version {' or '.join(VERSIONS)}")
