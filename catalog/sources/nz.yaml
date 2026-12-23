@@ -7,7 +7,7 @@ nz_gns_germ:
   publisher: GNS Science
   country: NZ
   url: "https://catalogue.data.govt.nz/dataset/new-zealand-geological-resource-map-germ"
-  kind: html
+  kind: arcgis
   licence: "GNS Science terms (personal, non-exclusive licence)"
   redistribute: unclear
   cadence: irregular
