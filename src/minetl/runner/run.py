@@ -148,9 +148,11 @@ async def _meta(store: Files, path: str) -> dict[str, str]:
     return (await _footer(store, path))[0]
 
 
-async def _table(store: Files, path: str) -> pa.Table:
+async def _table(store: Files, path: str, columns: Sequence[str] | None = None) -> pa.Table:
     local = store.local_path(path)
-    return pq.read_table(local) if local else pq.read_table(io.BytesIO(await store.read(path)))
+    return pq.read_table(
+        local or io.BytesIO(await store.read(path)), columns=None if columns is None else list(columns)
+    )
 
 
 class StorePublished:
@@ -193,8 +195,8 @@ class StoreReader:
     async def content(self, path: str) -> str:
         return (await _meta(self._store, path))[META_CONTENT]
 
-    async def table(self, path: str) -> pa.Table:
-        return await _table(self._store, path)
+    async def table(self, path: str, columns: Sequence[str] | None = None) -> pa.Table:
+        return await _table(self._store, path, columns)
 
 
 class NoNetwork:
@@ -446,6 +448,8 @@ async def run(
                 report.stages.append(StageReport(name, 0, Counts(failed={(producer, ALL, 0): exc}), []))
                 log(f"{producer}: {type(exc).__name__}")
                 failed.add(producer)
+                continue
+            if not steps and producer != SITE.id:  # a declared producer with nothing to build has no stage
                 continue
             counts = await stage(name, steps, folder)
             # some partitions failing leaves the rest, and their own last good files, for the readers to build from

@@ -155,3 +155,50 @@ Old and new code run in turn, five times each.
 - The 40 to 90 s seen earlier was on a busy machine and was not measured again.
 - **Still parsed again:** `publish` and `publish_facets` call `load_source_infos`, which reads every source file at
   each call (0.7 s a call).
+
+## S5 group A: links from what the publisher states (2026-12-23)
+
+`extent` and `resolve_mentions` on a copy of the real store's inputs (309 MB: the three `documents` tables present,
+`document_files`, `report_main`, `statement`, `site`, `site_member`), iMac.
+
+| | |
+|---|---|
+| Time, both producers | 75 s; a second pass calls nothing |
+| Peak memory | 1.92 GB |
+| `document_extent` | 112,676 rows, 102 MB; 11,714 with no reference system named |
+| `site_document` | 357,038 rows, 18 MB; 50,648 documents have a link |
+
+| Method | Links | Documents |
+|---|---|---|
+| `stated`, site found | 28,758 (28,502 from MINOCC company reports, 256 from `report_main`) | 8,205 |
+| `stated`, unresolved | 1,353 | 903 |
+| `tenement_name` | 2,652 | 2,602 |
+| `name` | 12,878 | 9,069 |
+| `tenement` | 59,566 | 13,825 |
+| `extent` | 251,831 | 39,034 |
+
+Unresolved: 809 where no site holds the MINOCC record that names the report, 534 names of `report_main` with no site of
+that name in the report's extent, 10 with several.
+
+**Not linked.** MINOCC's `Biblio` references (62,045 statements, 7,013 documents) name `minocc-br` documents, which no
+report source lists, so there is no report to link. Of 8,366 company report numbers it names, 157 are not in the GSQ
+report table. Both stay as statements.
+
+`REPORT_IS_OF_SITE_MINE`, counted before the code was written: 1,080 rows of `report_main`, 678 `[]`, 402 text. Each
+text is a mine name or several separated by `;` (144 rows), never a key.
+
+**Precision.** 30 links of each method, ordered by a hash of the link id and `seed-1`, read by hand against the titles
+(2026-12-23, one reader). A title cannot say whether a link is right, only whether it agrees.
+
+| Method | What the titles show |
+|---|---|
+| `stated` (`report_main`) | 30 of 30 agree; none contradicts |
+| `stated` (company reports, in the draw of all `stated`) | the publisher's records; 1 title names the site, none contradicts |
+| `tenement_name` | 30 of 30 name the site |
+| `name` | 23 plausible, 6 a town or district of the same name (Charters Towers, Ravenswood, Atherton, Gympie, Clermont), 1 wrong (a soil atlas of Australia linked to "AUSTRALIAN") |
+| `tenement` | 30 of 30 titles list the tenement; which of its sites is meant cannot be told |
+| `extent` | only says the site lies in the report's area; 3 titles name the site. Petroleum reports link to coal and mineral sites |
+
+The first draw of `name` had 6 map sheets written `1:100000`, which the area rule missed; fixed with a test, and `name`
+drawn again. Rules tuned on a sample are not measured by it: the other counts above are one draw of the final rules.
+`extent` is 71% of all links and the weakest.
