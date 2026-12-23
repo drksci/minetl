@@ -5,7 +5,8 @@ Hugging Face as tables that share one ontology. Applications that use the data l
 
 Two pipelines share this repository ([README](README.md)):
 
-- **The rebuild** is where new data-layer work goes. Start at `docs/minetl/rebuild/README.md`.
+- **The rebuild** is where new data-layer work goes. Start at `docs/minetl/rebuild/README.md`. To lead or review it, read
+  `docs/minetl/rebuild/OPERATING.md` first: the method, the state of each step and what is held for the owner.
 - **The current pipeline** feeds the live site and is frozen (D172): fixes for live breakage or security only. Read
   `docs/minetl/ARCHITECTURE.md` and `docs/minetl/PLATFORM.md` before changing it.
 
