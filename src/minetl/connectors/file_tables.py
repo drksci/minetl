@@ -365,12 +365,12 @@ def _kml_geometry(element: ET.Element) -> shapely.Geometry:
         return shapely.Polygon(_ring(outer[0]), holes)
     if tag == "MultiGeometry":
         parts = [_kml_geometry(c) for c in element if _local(c.tag) in _KML_GEOMETRIES]
-        kinds = {p.geom_type for p in parts}
-        if kinds == {"Point"}:
+        kinds = {type(p) for p in parts}
+        if kinds == {shapely.Point}:
             return shapely.MultiPoint(cast("list[shapely.Point]", parts))
-        if kinds == {"LineString"}:
+        if kinds == {shapely.LineString}:
             return shapely.MultiLineString(cast("list[shapely.LineString]", parts))
-        if kinds == {"Polygon"}:
+        if kinds == {shapely.Polygon}:
             return shapely.MultiPolygon(cast("list[shapely.Polygon]", parts))
         return shapely.GeometryCollection(parts)
     raise ValueError(f"a {tag} geometry is not read")

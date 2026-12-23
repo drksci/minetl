@@ -32,8 +32,10 @@ _GML_CONFIG = {
     "GML_SKIP_RESOLVE_ELEMS": "ALL",
 }
 _COORDINATES = ("pos", "posList", "coordinates", "X", "Y", "Z", "lowerCorner", "upperCorner")
-_GEOMETRIES = ("Point", "LineString", "Curve", "Polygon", "Surface", "CompositeSurface", "CompositeCurve")
-_GEOMETRIES += ("MultiPoint", "MultiLineString", "MultiCurve", "MultiPolygon", "MultiSurface", "MultiGeometry")
+_GEOMETRIES = (
+    *("Point", "LineString", "Curve", "Polygon", "Surface", "CompositeSurface", "CompositeCurve"),
+    *("MultiPoint", "MultiLineString", "MultiCurve", "MultiPolygon", "MultiSurface", "MultiGeometry"),
+)
 
 
 class Feature(NamedTuple):

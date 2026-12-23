@@ -108,7 +108,7 @@ def test_a_coordinate_that_is_not_a_number_is_null_with_the_reason() -> None:
     table = connector.decode(list(connector.pages()))["data"]
     assert table["geometry_error"].to_pylist() == ["a coordinate is not a number", None, None]
     wkb = table["geometry_wkb"].to_pylist()
-    assert wkb[0] is None and shapely.from_wkb(wkb[1]).coords[0] == (-50.25, 70.5)
+    assert wkb[0] is None and shapely.from_wkb(wkb[1]).equals(shapely.Point(-50.25, 70.5))
 
 
 def test_gml_in_another_crs_is_refused() -> None:
