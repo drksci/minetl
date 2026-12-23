@@ -1,49 +1,92 @@
 # primary mine-site sources for BR (one file per country; id = <iso2>_<agency>_<dataset>), status: planned.
 # Survey 2026-12-21. verified: true = a plain request succeeded this session; false entries carry a note saying why.
 # Licence unknown means none was found; redistribute: unclear until confirmed. link_only: true = terms forbid copying, link only.
-br_sgb_geosgb:
-  title: "GeoSGB geological and mineral data"
-  publisher: "Servico Geologico do Brasil (SGB/CPRM)"
+br_sgb_mineral_occurrences:
+  title: "Brazil mineral occurrences (GeoBank)"
+  publisher: "Serviço Geológico do Brasil (SGB/CPRM)"
   country: BR
-  url: https://geosgb.sgb.gov.br/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://geoportal.sgb.gov.br/server/rest/services/geologia/ocorrencias/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:4326
+  cadence: irregular
   language: pt
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Mineral occurrences (GEOBANK), geology, services"
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "36,484 point features on 2026-12-23. Substances are table 1 of the service."
+
+br_sgb_kimberlite_outcrops:
+  title: "Brazil kimberlite outcrops"
+  publisher: "Serviço Geológico do Brasil (SGB/CPRM)"
+  country: BR
+  url: https://geoportal.sgb.gov.br/server/rest/services/geologia/diamante_brasil/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:4674
+  cadence: irregular
+  language: pt
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "1,365 point features on 2026-12-23."
+
+br_sgb_diamond_occurrences:
+  title: "Brazil diamond occurrences"
+  publisher: "Serviço Geológico do Brasil (SGB/CPRM)"
+  country: BR
+  url: https://geoportal.sgb.gov.br/server/rest/services/geologia/diamante_brasil/MapServer/2
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:4674
+  cadence: irregular
+  language: pt
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "1,095 point features on 2026-12-23."
+
 br_sgb_rigeo:
   title: "RIGeo geoscience repository"
   publisher: "Servico Geologico do Brasil"
   country: BR
   url: https://rigeo.sgb.gov.br/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: unknown
   language: pt
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Repository of reports and datasets"
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "no dataset: Document repository, no single mine dataset. The occurrence layers are br_sgb_*."
+
 br_anm_sigmine:
   title: "SIGMINE mining rights geodata"
   publisher: "Agencia Nacional de Mineracao"
   country: BR
   url: https://dados.gov.br/dados/conjuntos-dados/sistema-de-informacoes-geograficas-da-mineracao-sigmine
   kind: html
-  licence: "CC-BY-4.0 (dados.gov.br default; confirm)"
-  licence_url: https://creativecommons.org/licenses/by/4.0/
-  redistribute: unclear
   cadence: unknown
   language: pt
   role: primary
   status: planned
-  verified: true
-  verified_on: 2026-12-21
-  note: "Mining titles; also applies as tenure source"
+  verified: false
+  verified_on: 2026-12-23
+  licence: "CC-BY-4.0 (dados.gov.br default; confirm)"
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  redistribute: unclear
+  note: "down: Official download https://app.anm.gov.br/SIGMINE/ and map server geo.anm.gov.br: both dropped our client on 2026-12-23 (connection reset, handshake timeout). Try another day."

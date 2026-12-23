@@ -8,68 +8,99 @@ fr_brgm_infoterre:
   country: FR
   url: https://infoterre.brgm.fr/
   kind: other
-  licence: "Licence Ouverte 2.0 (Etalab)"
-  licence_url: https://www.etalab.gouv.fr/licence-ouverte-open-licence/
-  redistribute: yes
   cadence: irregular
   language: fr
   role: primary
   status: planned
-  licence_evidence: inferred
   verified: true
-  verified_on: 2026-12-21
-  note: "Hub for subsurface, mines and quarries layers; per-layer licence."
-fr_brgm_geoservices:
-  title: "BRGM geoservices (WMS/WFS)"
+  verified_on: 2026-12-23
+  licence: "Licence Ouverte 2.0 (Etalab)"
+  licence_url: https://www.etalab.gouv.fr/licence-ouverte-open-licence/
+  redistribute: yes
+  licence_evidence: inferred
+  note: "no dataset: Viewer only; its mine and deposit layers are fr_brgm_mines and fr_brgm_mineral_deposits."
+
+fr_brgm_mines:
+  title: "France mines and exploitation points (BRGM)"
   publisher: "BRGM"
   country: FR
   url: https://geoservices.brgm.fr/geologie
-  kind: other
-  licence: "Licence Ouverte 2.0 (Etalab)"
-  licence_url: https://www.etalab.gouv.fr/licence-ouverte-open-licence/
-  redistribute: yes
+  kind: wfs
+  native_id: "gid"
+  crs: EPSG:4326
+  options: {type_name: 'ms:MINES_PT'}
   cadence: irregular
   language: fr
   role: primary
   status: planned
-  licence_evidence: inferred
   verified: true
-  verified_on: 2026-12-21
-  note: "OGC services for geology and mining layers; layer licences to inspect."
-fr_brgm_mineralinfo:
-  title: "Mineralinfo (mineral resources information)"
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "needs a reader: the WFS offers GeoJSON only under its own MIME type (HTTP 400). Point layer; count not read (the service caps hits at 1000). The service states Fees: no conditions apply, AccessConstraints: None. It answers GeoJSON only as 'application/json; subtype=geojson; charset=utf-8', which the wfs connector does not ask for."
+
+fr_brgm_mineral_deposits:
+  title: "France mineral deposits, gîtes (BRGM)"
   publisher: "BRGM"
   country: FR
-  url: https://www.mineralinfo.fr/
-  kind: html
-  licence: "Licence Ouverte 2.0 (Etalab)"
-  licence_url: https://www.etalab.gouv.fr/licence-ouverte-open-licence/
-  redistribute: yes
+  url: https://geoservices.brgm.fr/geologie
+  kind: wfs
+  native_id: "gid"
+  crs: EPSG:4326
+  options: {type_name: 'ms:GITES_PT'}
   cadence: irregular
   language: fr
   role: primary
   status: planned
-  licence_evidence: inferred
   verified: true
-  verified_on: 2026-12-21
-  note: "Mining titles, deposits and French mineral resource documentation."
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "needs a reader: the WFS offers GeoJSON only under its own MIME type (HTTP 400). Point layer; count not read (the service caps hits at 1000). The service states Fees: no conditions apply, AccessConstraints: None. It answers GeoJSON only as 'application/json; subtype=geojson; charset=utf-8', which the wfs connector does not ask for."
+
+fr_camino_mining_titles:
+  title: "Camino mining titles and authorisations"
+  publisher: "Ministère de la Transition écologique (Camino)"
+  country: FR
+  url: https://api.camino.beta.gouv.fr/titres?format=csv
+  kind: file
+  options: {format: csv}
+  cadence: irregular
+  language: fr
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Licence Ouverte 2.0"
+  licence_url: https://www.etalab.gouv.fr/licence-ouverte-open-licence/
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "data.gouv.fr lists the dataset Cadastre minier Camino under licence lov2"
+  licence_statement_url: https://www.data.gouv.fr/api/1/datasets/cadastre-minier/
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "CSV feed, updated daily; a GeoJSON feed is at the same address with format=geojson. Row count not read."
+
 fr_brgm_datagouv:
   title: "BRGM datasets on data.gouv.fr"
   publisher: "BRGM"
   country: FR
   url: https://www.data.gouv.fr/fr/organizations/bureau-de-recherches-geologiques-et-minieres/
   kind: other
-  licence: "Licence Ouverte 2.0 (Etalab)"
-  licence_url: https://www.etalab.gouv.fr/licence-ouverte-open-licence/
-  redistribute: yes
   cadence: irregular
   language: fr
   role: primary
   status: planned
-  licence_evidence: inferred
   verified: true
-  verified_on: 2026-12-21
-  note: "Catalogue of BRGM open datasets; look for mine and title datasets."
+  verified_on: 2026-12-23
+  licence: "Licence Ouverte 2.0 (Etalab)"
+  licence_url: https://www.etalab.gouv.fr/licence-ouverte-open-licence/
+  redistribute: yes
+  licence_evidence: inferred
+  note: "no dataset: Organisation page, not a dataset. Mine layers are fr_brgm_mines and fr_brgm_mineral_deposits; titles are fr_camino_mining_titles."
+
 fr_georisques_api:
   title: "Georisques API (hazards incl. cavities and mining)"
   publisher: "Ministere de la Transition ecologique / BRGM"
@@ -87,17 +118,19 @@ fr_georisques_api:
   verified: true
   verified_on: 2026-12-21
   note: "REST API for hazard layers; mining-related coverage to confirm."
+
 fr_geoderis_website:
   title: "GEODERIS (post-mining hazard expertise)"
   publisher: "GEODERIS"
   country: FR
   url: https://www.geoderis.fr/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: fr
   role: primary
   status: planned
   verified: false
-  note: "Abandoned mine hazard studies; data availability unknown. Not verified: plain request returned 403; access ladder (D83) not yet tried."
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "no dataset: No dataset located: the site publishes hazard studies, and answered 403 earlier. Cavity and ground-movement records are in fr_georisques_api."

@@ -18,7 +18,8 @@ fi_gtk_hakku:
   licence_evidence: inferred
   verified: true
   verified_on: 2026-12-21
-  note: "Mineral deposits and mines search; GTK open data CC BY 4.0."
+  note: "no dataset: search interface; GTK layers are registered as fi_gtk_mineral_deposits."
+
 fi_gtk_mineral_deposits:
   title: "Mineral deposits of Finland (all)"
   publisher: "Geological Survey of Finland"
@@ -37,6 +38,7 @@ fi_gtk_mineral_deposits:
   licence_url: https://www.gtk.fi/en/basic-licence/
   redistribute: unclear
   note: "1,094 point features on 2026-12-23. Layer 55 of Mines_deposits; the commodity and mine-status layers are subsets of it. GTK's open licence (CC BY 4.0) covers some datasets and its basic licence online services unless stated; neither is stated here (read 2026-12-23). Found from the root https://gtkdata.gtk.fi/arcgis/rest/services; Nodd and Fodd folders also hold Fennoscandian compilations split by commodity."
+
 fi_tukes_exploration_permits:
   title: "Exploration permit areas in force"
   publisher: "Finnish Safety and Chemicals Agency (Tukes), served by GTK"
@@ -54,6 +56,7 @@ fi_tukes_exploration_permits:
   licence: "unknown"
   redistribute: unclear
   note: "418 polygon features on 2026-12-23. Mine register (Kaivosrekisteri) service on the GTK server; no licence text on the service, tukes.fi refused (403). Applications, expired areas and claims (0 features) are further layers."
+
 fi_tukes_reservations:
   title: "Reservation notices in force"
   publisher: "Finnish Safety and Chemicals Agency (Tukes), served by GTK"
@@ -71,6 +74,7 @@ fi_tukes_reservations:
   licence: "unknown"
   redistribute: unclear
   note: "71 polygon features on 2026-12-23. Mine register (Kaivosrekisteri) service on the GTK server; no licence text on the service, tukes.fi refused (403)."
+
 fi_tukes_mining_areas:
   title: "Mining areas in force"
   publisher: "Finnish Safety and Chemicals Agency (Tukes), served by GTK"
@@ -88,6 +92,7 @@ fi_tukes_mining_areas:
   licence: "unknown"
   redistribute: unclear
   note: "132 polygon features on 2026-12-23. Mine register (Kaivosrekisteri) service on the GTK server; no licence text on the service, tukes.fi refused (403). The older mining districts layer 12 held 0 features."
+
 fi_tukes_gold_panning_areas:
   title: "Gold panning areas in force"
   publisher: "Finnish Safety and Chemicals Agency (Tukes), served by GTK"
@@ -105,6 +110,7 @@ fi_tukes_gold_panning_areas:
   licence: "unknown"
   redistribute: unclear
   note: "417 polygon features on 2026-12-23. Mine register (Kaivosrekisteri) service on the GTK server; no licence text on the service, tukes.fi refused (403)."
+
 fi_gtk_main:
   title: "GTK main site"
   publisher: "GTK"
@@ -121,4 +127,4 @@ fi_gtk_main:
   licence_evidence: inferred
   verified: true
   verified_on: 2026-12-21
-  note: "Open data policy and datasets."
+  note: "no dataset: institute web site; layers are fi_gtk_* and fi_tukes_*."

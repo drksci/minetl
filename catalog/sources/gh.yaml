@@ -16,7 +16,8 @@ gh_gsa_minerals:
   status: planned
   verified: false
   verify_note: plain request timed out or got no response (curl 15s)
-  note: Mineral occurrence maps and reports.
+  note: "down: host name does not resolve."
+
 gh_mincom_cadastre:
   title: Ghana Minerals Commission mining cadastre
   publisher: Minerals Commission
@@ -31,4 +32,4 @@ gh_mincom_cadastre:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: Online licence cadastre exists; URL not requested this session.
+  note: "no dataset: the site offers documents only, no data layer."

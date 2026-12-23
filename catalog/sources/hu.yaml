@@ -15,7 +15,8 @@ hu_mbfsz_website:
   role: primary
   status: planned
   verified: false
-  note: "Mining data. Not verified: plain request returned no response (timeout or TLS failure); access ladder (D83) not yet tried."
+  note: "down: TLS handshake timed out."
+
 hu_mbfsz_map:
   title: "MBFSZ map viewer"
   publisher: "MBFSZ"
@@ -29,4 +30,4 @@ hu_mbfsz_map:
   role: primary
   status: planned
   verified: false
-  note: "Map services. Not verified: plain request returned no response (timeout or TLS failure); access ladder (D83) not yet tried."
+  note: "down: certificate does not match the host name, for our client and Chrome."
