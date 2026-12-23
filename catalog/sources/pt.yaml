@@ -15,7 +15,8 @@ pt_lneg_main:
   verified: true
   licence: "unknown"
   redistribute: unclear
-  note: "LNEG's services (sig.lneg.pt) timed out on 2026-12-23; see pt_lneg_geoportal."
+  not_filled: "down"
+  note: "LNEG's services (sig.lneg.pt) timed out on 2026-12-23; see pt_lneg_geoportal. 2026-12-24: www.lneg.pt timed out on the TLS handshake on two tries."
 pt_lneg_geoportal:
   title: "LNEG geoportal"
   publisher: "LNEG"
@@ -29,7 +30,8 @@ pt_lneg_geoportal:
   verified: true
   licence: "unknown"
   redistribute: unclear
-  note: "geoportal.lneg.pt and sig.lneg.pt timed out on the TLS handshake (2026-12-23)."
+  not_filled: "down"
+  note: "geoportal.lneg.pt and sig.lneg.pt timed out on the TLS handshake (2026-12-23). 2026-12-24: geoportal.lneg.pt timed out on the TLS handshake again."
 pt_dgeg_siorminp:
   title: "Portugal mining concessions for mineral deposits"
   publisher: "DGEG, Direcao-Geral de Energia e Geologia"
