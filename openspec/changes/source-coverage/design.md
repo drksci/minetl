@@ -95,6 +95,7 @@ records those entries' hashes.
 
 ### 3. Pins
 
+The code is `landing/pins.py`: `harness` ranks above `runner`, so `check` could not import it from there.
 `check --record <folder>` puts `Recording` around the client and, when the check is ok, writes each answer as a file
 named by its request key, and `pin.json`: the settings, the sample's limit, each request's status and the headers a
 connector reads, and the expected tables. A paged source is recorded with a small `page_size`. The suite answers from

@@ -6,7 +6,7 @@
 - [x] 1.2 `SourceSettings`: one declaration and validation of the common settings, `backoff` and `limits` included (`connectors/ports.py`, `sources/catalogue.py`, `runner/{catalogue,fill,__main__}.py`); a docstring on every option. Verify: `test_connector_contract.py` refuses an unknown `storage` and `backoff` key on an entry of every kind, and finds a description in the schema of every option.
 - [ ] 1.3 Storage modes: `Traits.storage`, the check at loading, `file` by reference, `never` in `fill`, `status` and publishing, the columns `catalog_source.storage` and `catalog_connector.storage_modes` (`connectors/file.py`, `landing/connector.py`, `runner/{fill,status,catalog_tables,holds,publish}.py`, `catalog/minetl/rebuild/facets.yaml`). Verify: `test_storage_modes.py`, one test a scenario of the three storage requirements; and the request hash of every fillable entry is the same as on `main` before the change.
 - [ ] 1.4 `CollectionAdapter` gives `units`, so `check` runs a collection (`landing/collection.py`, `runner/__main__.py`). Verify: `test_connector_contract.py` checks a collection over a stored listing.
-- [ ] 1.5 Pins: `check --record`, the replaying client, the expectations, and the contract suite run on `tests/pins` (`runner/__main__.py`, `harness/pins.py`, `landing/transport.py`, `tests/minetl/rebuild/test_adapter_kinds.py`). Verify: a planted extra request fails and names its host; a changed table fails and names it.
+- [ ] 1.5 Pins: `check --record`, the replaying client, the expectations, and the contract suite run on `tests/pins` (`runner/__main__.py`, `landing/pins.py`, `landing/transport.py`, `tests/minetl/rebuild/test_adapter_kinds.py`). Verify: a planted extra request fails and names its host; a changed table fails and names it.
 - [ ] 1.6 One pin of a real source for each existing kind, recorded with `check --record` in one polite pass (`tests/pins/**`). Verify: `test_adapter_kinds.py` runs each kind on its pin; a kind no publisher could be recorded for is listed with the reason.
 
 ## 2. Services and rasters by reference
@@ -37,4 +37,4 @@
 
 ## Workflow follow-up
 
-- `s1-first-table` is archived and has no harness requirements, so this change waits for no other to be archived.
+- Archive after `source-metadata`: this change modifies its requirement on `catalog_connector`.

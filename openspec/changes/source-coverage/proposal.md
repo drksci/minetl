@@ -41,6 +41,8 @@ state of its own); the `wfs` option names held for the cutover (`source-metadata
 ### Modified Capabilities
 
 - `landing`: the connector contract, storage modes, services read by reference, the reasons an entry may give.
+- `cards`: `catalog_connector` gives the storage modes of a kind, and loses `is_filled` and `not_filled_reason`, which
+  would say the same of every kind now (`source-metadata` adds the requirement, so it is archived first).
 
 ## Impact
 
