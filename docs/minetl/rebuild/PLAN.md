@@ -762,7 +762,8 @@ every artefact is produced once, and nothing downstream re-reads a source file.
   detects them by name or type. Which other states offer this is unknown until measured.
 - **What is known about Queensland's repository** (2026-12-23): 77% of 107,812 reports list an "OCR
   extract" DOCX (lead's count). One extract examined: 54,410 characters, 9 tables, 135 section breaks, no
-  explicit page breaks, no heading styles. Ten report PDFs examined: none had a text layer. The contents
+  explicit page breaks, no heading styles. S3 part A (MEASUREMENTS.md) found a text
+  layer in 7 of 8 PDFs, and that Word section numbers are not reliably the scan's pages. The contents
   of `Report_Main_<id>.json` are unknown. The files answer 403 to a plain request; the D83 route applies.
   These are thin samples; S3 part A measures about 10 reports before S4 starts.
 - **Places come from OpenStreetMap** (owner decision): one source for names, localities, boundaries, roads

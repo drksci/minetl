@@ -1,9 +1,11 @@
 """`docx_text`: the text of one OCR Word file as pages. Pure: bytes in, `(page, text)` out.
 
-The publisher's OCR software writes each scanned page as a Word section that starts a new page, or ends it with a hard
-page break, so those two markers give the page number. A file with neither has no page boundaries: its text is one
-entry with page None (pages are never invented). Text in a text box is read once (Word writes a second, fallback copy,
-which is skipped); headers and footers are page furniture and are not read.
+The publisher's OCR software starts a new Word section or puts a hard page break where it saw a new page, and those
+two markers give the number: the page as numbered in the publisher's Word file. It is not the scan's page. A scanned
+page can lack a section of its own, and every later number is then low (docs/minetl/rebuild/MEASUREMENTS.md). A file
+with neither marker has no page boundaries: its text is one entry with None (pages are never invented). Text in a text
+box is read once (Word writes a second, fallback copy, which is skipped); headers and footers are page furniture and
+are not read.
 
 `word/document.xml` is streamed with lxml rather than opened with python-docx, which builds the whole tree and whose
 paragraph list leaves out text boxes and table cells.
@@ -23,7 +25,7 @@ from minetl.contracts import Origin
 from minetl.producers.spec import Output, ProducerSpec
 
 DOCX_TEXT = ProducerSpec(
-    id="docx_text", version=1, outputs=(Output("page", id=("id",), origin=Origin.SOURCE),), cost="cpu"
+    id="docx_text", version=2, outputs=(Output("page", id=("id",), origin=Origin.SOURCE),), cost="cpu"
 )
 
 MAX_XML_BYTES = 512 * 1024 * 1024  # an uncompressed `document.xml` past this is refused (a zip bomb, not a report)

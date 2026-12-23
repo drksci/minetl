@@ -115,7 +115,9 @@ timestamp, a run, a machine path, a version or a scope.
 - Canonical JSON is RFC 8785. base32 is RFC 4648, lower case, unpadded. Only SHA-256 is used: it is what
   Web Crypto provides.
 - Row ids keep the forms of IDENTIFIERS.md. Added for document elements: `<document_id>/p<page>` for a
-  page; `<page_id>/<b|t|f><ordinal>` for a block, table or figure; `<document_id>/c<ordinal>` for a chunk.
+  page; `<page_id>/<b|t|f><ordinal>` for a block, table or figure; `<document_id>/c<ordinal>` for a chunk. Text read by the
+  Word file's own numbering is `<document_id>/w<word_page>`: that number is not the scan's page, so it never takes
+  the `/p` form.
 - CocoIndex's memo keys are its own and are not a contract.
 
 ## 4. Columns on every facet row

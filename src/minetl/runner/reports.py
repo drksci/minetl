@@ -55,7 +55,7 @@ ROWS = pa.schema(
         ("document_id", pa.string()),
         ("report_id", pa.string()),
         ("file_id", pa.string()),
-        ("page", pa.int32()),
+        pa.field("word_page", pa.int32(), metadata={"description": "page as numbered in the publisher's Word file"}),
         ("text", pa.string()),
         ("text_missing", pa.string()),
         ("sha256", pa.string()),
@@ -259,7 +259,7 @@ class Attempts:
 def page_table(
     source: str, licence: str | None, wanted: Wanted, url: str, body: bytes | None, missing: str | None, at: str
 ) -> pa.Table:
-    """The rows of one file: a row a page, or one row that says why there is no text."""
+    """The rows of one file: a row for each page the Word file numbers, or one that says why there is no text."""
     document = str(document_urn(source, wanted.report_id, wanted.file_id))
     digest = sha256_hex(body) if body is not None else None
     pages: list[tuple[int | None, str | None]] = [(None, None)]
@@ -270,11 +270,11 @@ def page_table(
             missing = "invalid"
     rows = [
         {
-            "id": document if page is None else f"{document}/p{page}",
+            "id": document if page is None else f"{document}/w{page}",
             "document_id": document,
             "report_id": wanted.report_id,
             "file_id": wanted.file_id,
-            "page": page,
+            "word_page": page,
             "text": text,
             "text_missing": missing,
             "sha256": digest,

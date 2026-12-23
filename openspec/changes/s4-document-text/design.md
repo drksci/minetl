@@ -8,7 +8,9 @@ What is known about the Queensland report repository on 2026-12-23, and how well
 |---|---|---|
 | 77% of 107,812 reports list an "OCR extract" resource (DOCX) | lead's count from catalogue metadata | good |
 | One extract examined: 54,410 characters in 1,484 paragraphs, 9 tables, 135 section breaks, no explicit page breaks, no heading styles | one file already on the iMac | **one sample**; whether a section break is a page is unknown |
-| 10 report PDFs examined: none had a text layer on its first five pages | files already on the iMac, `pypdf` | small sample; these are scans |
+| 7 of 8 report PDFs have a usable text layer on at least one of their first five pages; where both exist it has the same words as the Word file | `docs/minetl/rebuild/MEASUREMENTS.md`, S3 part A | small sample |
+| Word section numbers are not reliably the scan's pages: one report has 12 PDF pages and 9 numbers | the same | one of six compared |
+| Ranged reads of the Word file's text part work and are not used: the extra request costs more pause than the bytes save, and the file would not be kept as served | the same | measured |
 | `Report_Main_<id>.json` exists for every report | lead's sample of 600 | contents unknown: none has been fetched |
 | Direct requests for the files return 403 without the site's session | lead, twice | the D83 route applies |
 
@@ -53,8 +55,9 @@ class PageText: number: int; text: str
 - The usability check is per page when pages exist, else per document: at least 200 characters per page
   on average, at least 70% of tokens alphabetic or numeric, fewer than 1% control characters. The
   thresholds are catalogue values.
-- **Pages are never invented.** If the publisher's text has reliable page boundaries (S3 decides whether
-  DOCX section breaks are that), `page` rows carry text and chunks carry `page_id`. If not, `page` rows
+- **Pages are never invented.** S3 found that DOCX section breaks are not reliable page boundaries, so the
+  Word file's numbering is kept only as `word_page` and gives no `page_id`. Where a tier does have the scan's
+  pages, `page` rows carry text and chunks carry `page_id`. If not, `page` rows
   exist with their numbers and sizes (from the PDF's page count, which is cheap) but without text,
   `document.text_origin = publisher`, and chunks have `page_id` null: their anchor is the document and a
   character span in the document text. `chunk.page_id` is therefore an optional relation.
