@@ -340,8 +340,17 @@ xx_geonames_gazetteer:
   title: "GeoNames gazetteer dump (mine and quarry feature codes MN, MNQR, MNA)"
   publisher: GeoNames
   country: XX
-  url: "https://download.geonames.org/export/dump/"
-  kind: zip
+  url: "https://download.geonames.org/export/dump/allCountries.zip"
+  kind: file
+  options:
+    format: csv
+    archive: zip
+    member: allCountries.txt
+    delimiter: "\t"
+    quoting: false
+    columns: [geonameid, name, asciiname, alternatenames, latitude, longitude, feature class, feature code, country code, cc2,
+      admin1 code, admin2 code, admin3 code, admin4 code, population, elevation, dem, timezone, modification date]
+  native_id: geonameid
   licence: CC-BY-4.0
   licence_url: "https://creativecommons.org/licenses/by/4.0/"
   redistribute: yes
@@ -350,8 +359,8 @@ xx_geonames_gazetteer:
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Feature codes MN (mine), MNQR (quarry), MNA (mining area) give place names and rough points worldwide. 2026-12-24: stays as it is: the url is an index of files, not one file; an entry has to name the file it reads."
+  verified_on: 2026-12-24
+  note: "Every feature of the gazetteer, tab-delimited with no header and no quoting; the column names are those of readme.txt beside it. Feature codes MN (mine), MNQR (quarry) and MNA (mining area) give place names and rough points worldwide."
 xx_naturalearth_vectors:
   title: Natural Earth cultural/physical vectors
   publisher: Natural Earth

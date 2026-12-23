@@ -1,10 +1,11 @@
 """The `file` connector: a source served as one downloadable document or one query (PLATFORM 3.2).
 
-`options.format` says how to read the body: `csv` (`encoding`, `delimiter`), `geojson`, `xml` (`record_tag`),
-`sparql_json` (`query_params` are sent with the request), `osm_pbf` (`tables`, `osm_pbf.py`), `mdb` (every table of an
-Access database, `access.py`), `gpkg` (every table of a GeoPackage, alone or as the `member` of a zip), `shapefile` or
-`gdb` (every shapefile or geodatabase layer of a zip, or those `member` names, `ogr.py`) or `kml`. `csv`,
-`geojson`, `kml`, `xml` and `sparql_json` are one table, `data`, exactly as served (`file_tables.py`).
+`options.format` says how to read the body: `csv` (`encoding`, `delimiter`, `columns`, `quoting`), `geojson`, `xml`
+(`record_tag`, `attributes`), `sparql_json` (`query_params` are sent with the request), `osm_pbf` (`tables`,
+`osm_pbf.py`), `mdb` (every table of an Access database, `access.py`), `parquet` (GeoParquet included), `gpkg` (every
+table of a GeoPackage, alone or as the `member` of a zip), `shapefile` or `gdb` (every shapefile or geodatabase layer
+of a zip, or those `member` names, `ogr.py`) or `kml`. `csv`, `geojson`, `kml`, `parquet`, `xml` and `sparql_json`
+are one table, `data`, exactly as served (`file_tables.py`).
 `pin: {sha256}` reads the owner's pinned copy from the staging store instead of asking the publisher (D83).
 Told to spool, the document is downloaded to a file and read from there, so it may be larger than memory.
 `archive: zip` with `member` reads one file of a zip (the raw page is the zip as served). `position` gives a csv its
@@ -25,7 +26,7 @@ import zipfile
 from collections.abc import Generator, Iterable, Mapping
 from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
-from typing import Any, Literal
+from typing import IO, Any, Literal
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -39,6 +40,7 @@ from minetl.connectors.file_tables import (
     geojson_table,
     gpkg_tables,
     kml_table,
+    parquet_table,
     point_column,
     sparql_json_table,
     xml_table,
@@ -64,6 +66,7 @@ _MEDIA = {
     "mdb": "application/x-msaccess",
     "gpkg": "application/geopackage+sqlite3",
     "kml": "application/vnd.google-earth.kml+xml",
+    "parquet": "application/vnd.apache.parquet",
 }
 _ZIP = "application/zip"
 
@@ -78,14 +81,22 @@ class Pin(BaseModel):
 class FileOptions(FormatOptions):
     """The keys of `options:` this kind reads. Any other key is refused."""
 
-    format: Literal["csv", "geojson", "xml", "sparql_json", "osm_pbf", "mdb", "gpkg", "kml", "shapefile", "gdb"]  # pyright: ignore[reportIncompatibleVariableOverride]
+    format: Literal[  # pyright: ignore[reportIncompatibleVariableOverride]
+        "csv", "geojson", "xml", "sparql_json", "osm_pbf", "mdb", "gpkg", "kml", "shapefile", "gdb", "parquet"
+    ]
     """The decoder that reads the file: this kind's own fixed list, and it must be given."""
     encoding: str = "utf-8-sig"
     """The text encoding of a csv."""
     delimiter: str = Field(default=",", min_length=1, max_length=1)
     """The field delimiter of a csv."""
+    columns: tuple[str, ...] = ()
+    """The column names of a csv that has no header row."""
+    quoting: bool = True
+    """Off: a quote in a csv is an ordinary character, and no field is quoted."""
     record_tag: str | None = None
     """The element of an xml that is one record."""
+    attributes: bool = False
+    """An xml's attributes are columns too: `@name` for the record's own, `path@name` below it."""
     query_params: Mapping[str, str | int] = {}
     """Sent with the request (a SPARQL query, an export format)."""
     archive: Literal["zip"] | None = None
@@ -126,8 +137,11 @@ class FileConnector(Kind):
             raise OptionsError(f"{spec.source_id}: options.archive and options.member go together")
         if isinstance(options.member, tuple) and options.format not in ("shapefile", "gdb"):
             raise OptionsError(f"{spec.source_id}: options.member is one name for {options.format}")
-        if options.position is not None and options.format != "csv":
-            raise OptionsError(f"{spec.source_id}: options.position is for csv")
+        if options.attributes and options.format != "xml":
+            raise OptionsError(f"{spec.source_id}: options.attributes is for xml")
+        csv_only = options.position is not None or options.columns or not options.quoting
+        if csv_only and options.format != "csv":
+            raise OptionsError(f"{spec.source_id}: options.position, columns and quoting are for csv")
         super().__init__(spec, options, context)
 
     def _ask(self, validators: Validators | None = None) -> Ask:
@@ -184,8 +198,10 @@ class FileConnector(Kind):
             if o.archive is None:
                 with _as_file(path, held) as file:
                     return gpkg_tables(file, self.spec.crs)
-            with _as_file(None, [Body(DATA, _member(_document(path, held), str(o.member)))]) as file:
-                return gpkg_tables(file, self.spec.crs)
+            with self._open(path, held) as (stream, _), tempfile.NamedTemporaryFile() as copy:
+                shutil.copyfileobj(stream, copy)
+                copy.flush()
+                return gpkg_tables(Path(copy.name), self.spec.crs)
         if o.format == "shapefile" or o.format == "gdb":
             with _as_file(path, held) as file:
                 named = o.member if isinstance(o.member, tuple) else (o.member,) if o.member else ()
@@ -197,31 +213,49 @@ class FileConnector(Kind):
                     if o.format == "osm_pbf"
                     else _access_tables(file, str(o.member) if o.member else None)
                 )
-        if o.archive is not None:
-            body = _member(_document(path, held), str(o.member))
-        else:
-            body = path.read_bytes() if path else _joined(held)
-        if o.format == "csv":
-            table = csv_table(body, encoding=o.encoding, delimiter=o.delimiter)
-            if o.position is not None:
-                name = own_name("geometry_wkb", table.column_names)
-                table = table.append_column(name, point_column(table, o.position, self.spec.crs))
-            return {DATA: table}
-        if o.format == "geojson":
-            return {DATA: geojson_table(body, self.spec.crs)}
-        if o.format == "kml":
-            return {DATA: kml_table(body, self.spec.crs)}
-        if o.format == "xml":
-            return {DATA: xml_table(body, record_tag=str(o.record_tag))}
-        return {DATA: sparql_json_table(body)}
+        with self._open(path, held) as (stream, size):
+            if o.format == "xml":
+                return {DATA: xml_table(stream, record_tag=str(o.record_tag), attributes=o.attributes)}
+            if o.format == "csv":
+                return {DATA: self._csv(stream, size)}
+            body = stream.read()
+        by_crs = {"geojson": geojson_table, "kml": kml_table, "parquet": parquet_table}.get(o.format)
+        return {DATA: by_crs(body, self.spec.crs) if by_crs else sparql_json_table(body)}
+
+    def _csv(self, stream: IO[bytes], size: int) -> pa.Table:
+        o = self.options
+        table = csv_table(
+            stream, size=size, encoding=o.encoding, delimiter=o.delimiter, columns=o.columns, quoting=o.quoting
+        )
+        if o.position is None:
+            return table
+        name = own_name("geometry_wkb", table.column_names)
+        return table.append_column(name, point_column(table, o.position, self.spec.crs))
+
+    @contextmanager
+    def _open(self, path: Path | None, bodies: list[Body]) -> Generator[tuple[IO[bytes], int]]:
+        """The document to read, or the `member` of its zip, as a stream with its size."""
+        if self.options.archive is None:
+            if path is None:
+                data = _joined(bodies)
+                yield io.BytesIO(data), len(data)
+            else:
+                with path.open("rb") as file:
+                    yield file, path.stat().st_size
+            return
+        name = str(self.options.member)
+        try:
+            with zipfile.ZipFile(path or io.BytesIO(_joined(bodies))) as archive:
+                if name not in archive.namelist():
+                    raise ChangedShapeError(f"the zip has no member {name!r}: {archive.namelist()[:5]}")
+                with archive.open(name) as file:
+                    yield file, archive.getinfo(name).file_size
+        except zipfile.BadZipFile:
+            raise ChangedShapeError("the document is not a zip") from None
 
 
 def _joined(bodies: list[Body]) -> bytes:
     return b"".join(b.read() for b in bodies)
-
-
-def _document(path: Path | None, bodies: list[Body]) -> bytes | Path:
-    return path or _joined(bodies)
 
 
 @contextmanager
@@ -251,13 +285,3 @@ def _access_tables(archive: Path, member: str | None) -> dict[str, pa.Table]:
             slug: pq.read_table(pa.BufferReader(export_table(database, table, declared.get(table)).data))
             for table, slug in tables.items()
         }
-
-
-def _member(document: bytes | Path, name: str) -> bytes:
-    try:
-        with zipfile.ZipFile(io.BytesIO(document) if isinstance(document, bytes) else document) as archive:
-            if name not in archive.namelist():
-                raise ChangedShapeError(f"the zip has no member {name!r}: {archive.namelist()[:5]}")
-            return archive.read(name)
-    except zipfile.BadZipFile:
-        raise ChangedShapeError("the document is not a zip") from None

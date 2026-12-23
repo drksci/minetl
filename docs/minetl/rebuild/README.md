@@ -39,7 +39,7 @@ kind is neither run by the adapter contract suite nor listed with a reason, or w
 <!-- kinds: from test_adapter_kinds.py -->
 | Kind | Run by the adapter contract suite |
 |---|---|
-| `arcgis` | yes, on a fake layer serving recorded features |
+| `arcgis` | yes, on a pin of `au_qld_gauges_closed` |
 | `arcgis_image` | no: raster by reference: windows of an image service, no rows and no pages |
 | `ckan` | yes, on a fake portal of five packages |
 | `ckan_files` | no: a collection, not an `Adapter`: fetched file by file (`land_collection`, `test_fill.py`) |

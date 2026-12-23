@@ -19,9 +19,9 @@
 
 ## 3. Formats
 
-- [ ] 3.1 `file` reads Parquet (`connectors/{file,file_tables}.py`). Verify: `test_adapter_file.py` keeps the declared types and a geometry column.
-- [ ] 3.2 `file` reads nested XML (`connectors/file_tables.py`). Verify: the scenario in `test_adapter_file.py`; the tables of the XML sources read today are the same; a live `check` of `ca_tbs_fcsi`.
-- [ ] 3.3 `wfs` reads features without an id (`connectors/wfs.py`). Verify: the scenario in `test_adapter_wfs.py`, and a live `check` of `fr_brgm_mines` and `fr_brgm_mineral_deposits`.
+- [x] 3.1 `file` reads Parquet (`connectors/{file,file_tables}.py`). Verify: `test_adapter_file.py` keeps the declared types and a geometry column.
+- [x] 3.2 `file` reads nested XML (`connectors/file_tables.py`). Verify: the scenario in `test_adapter_file.py`; the tables of the XML sources read today are the same; a live `check` of `ca_tbs_fcsi`.
+- [x] 3.3 `wfs` reads features without an id (`connectors/wfs.py`). Verify: the scenario in `test_adapter_wfs.py`, and a live `check` of `fr_brgm_mines` and `fr_brgm_mineral_deposits`.
 
 ## 4. The catalogue
 

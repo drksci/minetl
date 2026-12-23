@@ -1,0 +1,95 @@
+{
+ "limit": 1,
+ "requests": {
+  "16fa5f3b3c187b76c4b481fedeaaa464ec990e9e08845baafa6d61297678822d": {
+   "headers": {
+    "content-length": "6161",
+    "content-type": "application/json;charset=UTF-8",
+    "etag": "\"cdc23865\""
+   },
+   "status": 200
+  },
+  "7e6f456bc422b6254a4a48f9599ca53ea5346dd7d11cd6821c6a548881a07a0d": {
+   "headers": {
+    "content-length": "13",
+    "content-type": "application/json;charset=UTF-8",
+    "etag": "\"9c5e39e0\""
+   },
+   "status": 200
+  },
+  "9e19fcd94a65d510145a4cb4e87316cc3154fd1b7a566b5b5e42bd6e58e4e665": {
+   "headers": {
+    "content-length": "3247",
+    "content-type": "application/json;charset=UTF-8",
+    "etag": "\"a85d3b87\""
+   },
+   "status": 200
+  },
+  "a82ad49e81f9600bdf62e5b2ee1a01c0fc608ce2b77264133bee9ae2b57652e2": {
+   "headers": {
+    "content-length": "3230",
+    "content-type": "application/json;charset=UTF-8",
+    "etag": "\"81d906c8\""
+   },
+   "status": 200
+  }
+ },
+ "settings": {
+  "cadence": "monthly",
+  "crs": "EPSG:4283",
+  "kind": "arcgis",
+  "options": {
+   "page_size": 5
+  },
+  "source_id": "au_qld_gauges_closed",
+  "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/InlandWaters/GroundAndSurfaceWaterMonitoring/MapServer/14"
+ },
+ "tables": {
+  "data": {
+   "columns": [
+    [
+     "identifier",
+     "string"
+    ],
+    [
+     "title",
+     "string"
+    ],
+    [
+     "latitude",
+     "double"
+    ],
+    [
+     "longitude",
+     "double"
+    ],
+    [
+     "commence",
+     "timestamp[ms, tz=UTC]"
+    ],
+    [
+     "cease",
+     "timestamp[ms, tz=UTC]"
+    ],
+    [
+     "urlstation",
+     "string"
+    ],
+    [
+     "urlbasin",
+     "string"
+    ],
+    [
+     "objectid",
+     "int64"
+    ],
+    [
+     "geometry_wkb",
+     "binary"
+    ]
+   ],
+   "rows": 1,
+   "sha256": "d603cb8f80ff30f640f7bd7ccbf40c8aa34c0e027466c20a751ba22421e7966e"
+  }
+ }
+}

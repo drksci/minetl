@@ -7,7 +7,7 @@
     run --accept <source>      release the hold on a source (`site`: publish though many site ids are gone)
     run --rehearse [--keep]    publish the store into a temporary folder, read it back, remove it; no token, no Hub
     status [source...]         counts by state and a line for what needs a person (--all: every source)
-    check <source>             one cheap pass that says whether the source still works
+    check <source>             one cheap pass that says whether the source still works (--record: keep it as a pin)
     discover <url>             list a server's layers, draft entries for the mining ones and check each
     add <url> --licence <id>   draft one source's entry and mapping under the work folder and check it
     land <source> --units N    fetch N pages or files into the store: a pin, never data that is published
@@ -36,10 +36,12 @@ import yaml
 from minetl.connectors.ports import Backoff
 from minetl.core.errors import MinetlError
 from minetl.core.http import FetchConfig
+from minetl.landing import pins
 from minetl.landing.check import check as check_source
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land as land_source
 from minetl.landing.raw import SOURCE_REPO, StoreRaw
+from minetl.landing.transport import Recording
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner.add import add as add_url
 from minetl.runner.catalogue import Catalogue
@@ -105,26 +107,39 @@ def _adapter(
     limit: int | None,
     session: BrowserSession,
     resume: Path | None = None,
-    *,
-    to_end: bool = False,
 ):
     plan = Catalogue(catalog).source(source)
     http = _client(catalog, plan.entry.backoff, session)
-    return plan, adapter_of(plan.entry.spec, http, _staging(), limit=limit, to_end=to_end, resume=resume)
+    return plan, adapter_of(plan.entry.spec, http, _staging(), limit=limit, resume=resume)
 
 
 @app.command()
-def check(source: str, store: Store = DEFAULT_STORE, catalog: Catalog = Path("catalog")) -> None:
+def check(
+    source: str,
+    store: Store = DEFAULT_STORE,
+    catalog: Catalog = Path("catalog"),
+    record: Annotated[Path | None, typer.Option(help="write the answers of a check that is ok as a pin here")] = None,
+) -> None:
     """Read one record of a source, to say whether the source still works.
 
     A paged source is asked for one page more, so a short one is read to its end."""
+    plan = Catalogue(catalog).source(source)
+    spec = plan.entry.spec if record is None else pins.pin_spec(plan.entry.spec)
     with _session() as session:
-        plan, adapter = _adapter(catalog, store, source, 1, session, to_end=True)
+        http = Recording(_client(catalog, plan.entry.backoff, session), keep=record is not None)
+        adapter = adapter_of(spec, http, _staging(), limit=pins.LIMIT, to_end=True)
         expect = (plan.entry.native_id,) if plan.entry.native_id else ()
         result = asyncio.run(check_source(adapter, expect_columns=expect))
     verdict = "ok" if result.is_ok else result.error_class
     detail = f" [{result.detail}]" if result.detail else ""
     typer.echo(f"{source}: {verdict} rows={result.row_count} {result.reason}{detail}")
+    if record is not None and result.is_ok and http.answers is not None:
+        try:
+            size = asyncio.run(pins.write(record, spec, http.answers, _staging()))
+        except pins.PinError as exc:
+            typer.echo(f"{source}: no pin, {exc}")
+            raise typer.Exit(1) from None
+        typer.echo(f"{source}: pin answers={len(http.answers)} bytes={size}")
     raise typer.Exit(0 if result.is_ok else 1)
 
 

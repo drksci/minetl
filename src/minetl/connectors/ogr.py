@@ -38,6 +38,15 @@ def _datasets(archive: Path, kind: str) -> list[str]:
     return sorted({"/".join(p[: i + 1]) for p in folders for i, part in enumerate(p) if part.lower().endswith(".gdb")})
 
 
+def require_crs(stored: object, crs: str, what: str) -> None:
+    """Refuse `what` when the CRS it states is not the entry's, or it states none: nothing is reprojected."""
+    if not stored:
+        raise ChangedShapeError(f"{what} has no stated CRS, not the entry's {crs}")
+    found = CRS.from_user_input(stored)
+    if not found.equals(CRS.from_user_input(crs), ignore_axis_order=True):
+        raise ChangedShapeError(f"{what} is in {found.name}, not the entry's {crs}")
+
+
 def vector_tables(
     archive: Path,
     kind: Literal["shapefile", "gdb"],
@@ -85,10 +94,7 @@ def _layer(path: str, layer: str | None, kind: str, crs: str | None, max_feature
             raise ChangedShapeError(f"a number cannot be read: {message}")
     geometry = str(meta.get("geometry_name") or "wkb_geometry")
     if geometry in table.column_names and crs:
-        stored = meta.get("crs")
-        if not stored or not CRS.from_user_input(stored).equals(CRS.from_user_input(crs), ignore_axis_order=True):
-            name = CRS.from_user_input(stored).name if stored else "no stated CRS"
-            raise ChangedShapeError(f"the layer is in {name}, not the entry's {crs}")
+        require_crs(meta.get("crs"), crs, "the layer")
     theirs = set(table.column_names) - {geometry, "OGC_FID"}
     fid = own_name(str(meta.get("fid_column") or "OBJECTID"), theirs)
     columns: dict[str, Any] = {}

@@ -14,7 +14,6 @@ from pathlib import Path
 from typing import Any, cast
 
 import pytest
-from fakes import LAYER_URL, FakeArcgis
 from test_minetl_documents import BASE
 from test_minetl_documents import options as ckan_options
 from test_minetl_wfs import CSV, URL, FakeWfs
@@ -24,13 +23,16 @@ from minetl.connectors import registry
 from minetl.connectors.ports import ConnectorContext, ConnectorSpec
 from minetl.core.http import HttpClient
 from minetl.harness.adapter_contract import assert_adapter_contract
+from minetl.landing import pins
 from minetl.landing.connector import ConnectorAdapter
+from minetl.publish.stores import LocalObjectStore
 from rebuild.serving import Down
 from rebuild.test_adapter_ckan import portal
 from rebuild.test_adapter_file import Served
 from rebuild.test_adapter_ogc_api import ROOT, ROWS, FakeApi
 
 README = Path(__file__).resolve().parents[3] / "docs" / "minetl" / "rebuild" / "README.md"
+PINS = Path(__file__).resolve().parents[2] / "pins"
 START, END = "<!-- kinds: from test_adapter_kinds.py -->\n", "<!-- /kinds -->"
 
 
@@ -47,12 +49,6 @@ def _spec(kind: str, url: str, crs: str | None = None, **options: Any) -> Connec
 
 
 CASES = (
-    Case(
-        _spec("arcgis", LAYER_URL, "EPSG:4283", page_size=2, min_page_size=1),
-        FakeArcgis,
-        "objectid",
-        "a fake layer serving recorded features",
-    ),
     Case(
         _spec("ckan", BASE, **ckan_options(page_size=2).model_dump(mode="json", by_alias=True)),
         portal,
@@ -86,7 +82,11 @@ def _adapter(spec: ConnectorSpec, http: object) -> ConnectorAdapter:
     return ConnectorAdapter(spec.source_id, build, cast("HttpClient", http))
 
 
-@pytest.mark.parametrize("case", CASES, ids=[c.spec.kind for c in CASES])
+PINNED = {folder.name: pins.load(folder) for folder in sorted(PINS.glob("*")) if (folder / pins.MANIFEST).is_file()}
+WRITTEN = [c for c in CASES if c.spec.kind not in PINNED]  # the kinds with no pin yet
+
+
+@pytest.mark.parametrize("case", WRITTEN, ids=[c.spec.kind for c in WRITTEN])
 def test_the_kind_passes_the_adapter_contract(case: Case, tmp_path: Path) -> None:
     asyncio.run(
         assert_adapter_contract(
@@ -98,8 +98,22 @@ def test_the_kind_passes_the_adapter_contract(case: Case, tmp_path: Path) -> Non
     )
 
 
+@pytest.mark.parametrize("kind", PINNED)
+def test_the_kind_passes_the_adapter_contract_on_its_pin(kind: str, tmp_path: Path) -> None:
+    pin, staging = PINNED[kind], LocalObjectStore(tmp_path / "staging")
+    assert pin.spec.kind == kind, "a pin is in the folder of its kind"
+    assert sum(f.stat().st_size for f in (PINS / kind).iterdir()) <= pins.MAX_BYTES
+    asyncio.run(
+        assert_adapter_contract(
+            lambda: pin.adapter(staging), lambda: pin.adapter(staging, cast("HttpClient", Down())), tmp_path
+        )
+    )
+    tables = asyncio.run(pins.decoded(pin, tmp_path / "pinned", staging))
+    assert not pins.differences(pin.tables, tables)
+
+
 def test_every_registered_kind_is_run_by_the_suite_or_has_a_reason() -> None:
-    kinds, run = registry.kinds(), {c.spec.kind for c in CASES}
+    kinds, run = registry.kinds(), {c.spec.kind for c in CASES} | PINNED.keys()
     missing = sorted(kinds - run - NOT_RUN.keys())
     assert not missing, f"no contract test and no reason for: {', '.join(missing)}"
     stale = sorted(NOT_RUN.keys() & run)
@@ -110,6 +124,7 @@ def test_every_registered_kind_is_run_by_the_suite_or_has_a_reason() -> None:
 
 def table() -> str:
     rows = {c.spec.kind: f"yes, on {c.body}" for c in CASES} | {k: f"no: {why}" for k, why in NOT_RUN.items()}
+    rows |= {kind: f"yes, on a pin of `{pin.spec.source_id}`" for kind, pin in PINNED.items()}
     lines = ["| Kind | Run by the adapter contract suite |", "|---|---|"]
     return "\n".join(lines + [f"| `{kind}` | {rows[kind]} |" for kind in sorted(rows)]) + "\n"
 
