@@ -9,6 +9,7 @@ import asyncio
 import io
 import json
 import zipfile
+from collections import Counter
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, cast
@@ -27,6 +28,8 @@ from minetl.landing.ports import Snapshot
 from minetl.landing.raw import SOURCE_REPO, StoreRaw
 from minetl.producers.docx_text import docx_pages
 from minetl.producers.spec import Output
+from minetl.runner import publish as publish_module
+from minetl.runner import run as run_module
 from minetl.runner.compact import published_path
 from minetl.runner.publish import publish, verify
 from minetl.runner.reports import extract_reports
@@ -301,7 +304,34 @@ def test_publish_and_verify_cover_the_whole_chain(tmp_path: Path) -> None:
     assert not report.failed and not report.held
     checked = verify(world.url, world.catalog, repo, SOURCE)
     assert (checked.is_ok, checked.bodies_ok, checked.tables_ok) == (True, 2, 4)
+    head, _ = publish_module._remote(repo)  # pyright: ignore[reportPrivateUsage]
+    text = repo.fetch("README.md", head, tmp_path / "card").read_text()
+    assert f"`{SOURCE}`: a file that changed is in more than one table part" in text
     assert [p for p in asyncio.run(world.store.list(raw_prefix(SOURCE)))], "the packs are what was published"
+
+
+def test_reads_grow_with_the_batches_not_with_their_square(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    batches = 10  # the counts are exact, so ten show the growth as well as fifty, at a fifth of the time
+    world = World(tmp_path, {f"cr{n:02d}": None for n in range(batches)})
+    server = Server({f"u/f-cr{n:02d}": docx(para(f"report {n}")) for n in range(batches)})
+    reads: Counter[str] = Counter()
+    read, footer = FsFiles.read, run_module._footer  # pyright: ignore[reportPrivateUsage]
+
+    async def counted_read(store: FsFiles, path: str) -> bytes:
+        reads[path.split("/")[0]] += 1
+        return await read(store, path)
+
+    async def counted_footer(store: Any, path: str) -> Any:
+        reads["footer"] += 1
+        return await footer(store, path)
+
+    monkeypatch.setattr(FsFiles, "read", counted_read)
+    monkeypatch.setattr(run_module, "_footer", counted_footer)
+    world.run(server, batch_bytes=1)
+    assert (len(world.chain()), reads["snapshots"] - batches, reads["footer"]) == (batches, 0, 0)
+    reads.clear()
+    world.run(server)  # nothing new: each snapshot is read once, and each part's two footers once
+    assert (reads["snapshots"], reads["footer"]) == (batches, 2 * batches)
 
 
 def test_the_default_part_and_a_whole_listing_are_written_as_before() -> None:

@@ -64,6 +64,7 @@ class StoreRaw:
         self._public = public
         self._scratch = scratch or Path(tempfile.mkdtemp(prefix="minetl-scratch-"))
         self._open: _OpenPack | None = None
+        self._read: dict[str, Snapshot] = {}  # snapshots read or written, by path: add only, so never stale
 
     def scratch(self, source: str) -> Path:
         return self._scratch / source
@@ -139,10 +140,9 @@ class StoreRaw:
                 data = await asyncio.to_thread(self._pack_bytes, source, snapshot.snapshot_id, part)
                 await self._files.write(path, data)
         done = replace(snapshot, units=tuple(replace(u, pack=held[u.sha256]) for u in snapshot.units))
-        await self._files.write(
-            snapshot_path(source, snapshot.snapshot_id),
-            (json.dumps(done.to_json(), indent=1, sort_keys=True) + "\n").encode(),
-        )
+        path = snapshot_path(source, snapshot.snapshot_id)
+        await self._files.write(path, (json.dumps(done.to_json(), indent=1, sort_keys=True) + "\n").encode())
+        self._read[path] = done
         await self.discard(source)
         return done
 
@@ -171,7 +171,7 @@ class StoreRaw:
         held: dict[str, str | None] = {}
         next_id: str | None = parent
         while next_id is not None:  # a delta holds only what it added: its parents hold the rest
-            before = Snapshot.from_json(json.loads(await self._files.read(snapshot_path(source, next_id))))
+            before = await self._snapshot_at(snapshot_path(source, next_id))
             held.update({u.sha256: u.pack for u in before.stored if u.sha256 not in held})
             next_id = before.parent if before.is_delta else None
         return held
@@ -262,9 +262,14 @@ class StoreRaw:
     async def _snapshots(self, source: str) -> dict[str, Snapshot]:
         found: dict[str, Snapshot] = {}
         for path in await self._files.list(snapshot_prefix(source)):
-            s = Snapshot.from_json(json.loads(await self._files.read(path)))
+            s = await self._snapshot_at(path)
             found[s.snapshot_id] = s
         return found
+
+    async def _snapshot_at(self, path: str) -> Snapshot:
+        if path not in self._read:
+            self._read[path] = Snapshot.from_json(json.loads(await self._files.read(path)))
+        return self._read[path]
 
     @staticmethod
     def _latest(found: dict[str, Snapshot], complete: bool) -> Snapshot | None:
