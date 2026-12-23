@@ -31,7 +31,7 @@ us_co_dnr_gis:
   verified: true
   licence: "unknown"
   redistribute: unclear
-  not_filled: blocked
+  not_filled: "no dataset"
   note: "No dataset found: the path is 404 and dnr.colorado.gov refused (403) (2026-12-23). probe --compare 2026-12-23: dnr.colorado.gov answered 403 to our client and to headless Chrome. probe --compare 2026-12-24: dnrgis.state.co.us/arcgis/rest/services answered 404 to our client and to headless Chrome."
 us_co_cgs_mines:
   title: "Colorado Geological Survey mineral and mine data"
@@ -1737,8 +1737,8 @@ us_pa_pasda:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  not_filled: no dataset
-  note: "No separate dataset: the DEP mining layers are filled from DEP's own service (us_pa_dep_*)."
+  not_filled: "down"
+  note: "No separate dataset: the DEP mining layers are filled from DEP's own service (us_pa_dep_*). 2026-12-24: a search of www.pasda.psu.edu for 'mine' timed out on the TLS handshake on three tries."
 us_wv_dep_aml:
   title: "West Virginia DEP abandoned mine lands"
   publisher: "West Virginia Department of Environmental Protection"
@@ -1754,7 +1754,8 @@ us_wv_dep_aml:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "Not read: tagis.dep.wv.gov, which lists WVDEP_enterprise/abandoned_mine_lands/MapServer, reset the connection on 2026-12-23; not tried further."
+  not_filled: "down"
+  note: "Not read: tagis.dep.wv.gov, which lists WVDEP_enterprise/abandoned_mine_lands/MapServer, reset the connection on 2026-12-23; not tried further. 2026-12-24: probe --compare: tagis.dep.wv.gov reset our client and headless Chrome."
 us_wv_tagis:
   title: "West Virginia TAGIS mining layers"
   publisher: "WV GIS Technical Center"
@@ -1770,7 +1771,8 @@ us_wv_tagis:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "Not read: tagis.dep.wv.gov reset the connection on 2026-12-23. The WV GIS Tech Center's public services hold geology but no mine layer."
+  not_filled: "down"
+  note: "Not read: tagis.dep.wv.gov reset the connection on 2026-12-23. The WV GIS Tech Center's public services hold geology but no mine layer. 2026-12-24: probe --compare: tagis.dep.wv.gov reset our client and headless Chrome."
 us_ky_eec_mine_permits:
   title: "Kentucky permitted mine boundaries"
   publisher: "Kentucky Energy and Environment Cabinet and Division of Geographic Information"
