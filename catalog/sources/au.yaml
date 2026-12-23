@@ -442,7 +442,6 @@ au_vic_shafts:
   licence_statement_url: https://discover.data.vic.gov.au/dataset/historical-mining-activity
   licence_checked: 2026-12-13
   licence_conditions: [attribution]
-  redact_emails: true               # a free-text field names a private individual's e-mail address (SPEC section 13: no personal details)
   site_ref_source: au_vic_minsite   # `site_native_ref` is a native id of this site source (SPEC section 9)
   verified: true
   verified_on: 2026-12-23
