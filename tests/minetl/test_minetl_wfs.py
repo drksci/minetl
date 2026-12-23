@@ -6,12 +6,14 @@ from __future__ import annotations
 # (shapely and pyarrow ship partial types)
 import io
 import json
+import urllib.parse
 import zipfile
 from collections.abc import Mapping, Sequence
 from typing import Any
 
 import pytest
 import shapely
+from test_minetl_http import Reply, Script, client, http_error
 
 from minetl.connectors import registry
 from minetl.connectors.file import FileConnector
@@ -246,3 +248,15 @@ def test_a_geojson_file_keeps_its_ids_as_served_and_needs_none() -> None:
 def test_a_geojson_file_in_another_crs_or_shape_is_refused(body: bytes) -> None:
     with pytest.raises(ChangedShapeError):
         decoded(format_connector(format="geojson"), body)
+
+
+def test_a_500_on_the_first_page_is_asked_three_times_in_all_and_then_fails() -> None:
+    hits = Reply(body=b'<wfs:FeatureCollection numberMatched="9"/>')
+    script = Script(hits, http_error(500), http_error(500), http_error(500))
+    spec = ConnectorSpec(source_id="gl_test_wfs", kind="wfs", url=URL, options={"type_name": "a:b"})
+    connector = registry.build(spec, ConnectorContext(http=client(script, []), staging=None))  # type: ignore[arg-type]
+    assert connector.count() == 9
+    with pytest.raises(TransientError, match="HTTP 500"):
+        list(connector.pages())
+    asked = [dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(r.full_url).query)) for r in script.seen]
+    assert [q.get("count") for q in asked] == [None, "2000", "2000", "1000"]

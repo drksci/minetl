@@ -3,7 +3,8 @@
 One kind for every service that answers `GetFeature` with GeoJSON. The catalogue entry's `options:` say how:
 
     type_name         the feature type (`prefix:name`); required
-    page_size         features a page (`count`); a page that keeps failing is retried at half the size
+    page_size         features a page (`count`); a page that keeps failing is retried at half the size. A first page
+                      answered with a 500 is tried twice more, the last time at half the size, and no further
     sort_by           a property that orders pages (`sortBy`), so `startIndex` paging is stable; the service's own
                       feature id order when absent
     cql_filter        a CQL filter, for a layer that mixes jurisdictions or kinds of feature
@@ -160,16 +161,23 @@ class WfsConnector:
                 return
 
     def _fetch(self, start: int) -> bytes:
-        """One page, retried; a transient failure halves the page size and tries again."""
+        """One page, retried; a transient failure halves the page size and tries again.
+
+        A 500 on the first page says the service will not answer this request, not that the page is too big, so it
+        gets one smaller size and no more.
+        """
+        last_try = False
         while True:
             params = {**self._params(), "startIndex": start, "count": self._size}
             try:
-                body = self._http.get(self._spec.url, params, retries=2).body
+                retries = 0 if last_try else 1 if start == 0 and self._size == self._options.page_size else 2
+                body = self._http.get(self._spec.url, params, retries=retries).body
                 _collection(body)  # an exception report or a cut-short body is raised here, so it can be halved
                 return body
             except TransientError as exc:
-                if self._size // 2 < self._options.min_page_size:
+                if last_try or self._size // 2 < self._options.min_page_size:
                     raise
+                last_try = start == 0 and exc.status == 500
                 self._size //= 2
                 self._log(f"  page at {start} failed ({exc}); trying {self._size} features a page")
 
