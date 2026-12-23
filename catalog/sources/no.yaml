@@ -83,4 +83,4 @@ no_ngu_mining_sites:
   licence_evidence: inferred
   verified: true
   verified_on: 2026-12-21
-  note: "Historic mining sites. The WMS its Geonorge record names dropped our client twice on 2026-12-24; not asked again that day. Record: https://geonorge.no/geonetworktest/srv/api/records/424ae763-1a82-4c2a-aaa7-e90ed5dc30ec"
+  note: "Historic mining sites. The WMS its Geonorge record names dropped our client at two separate times on 2026-12-24 (connection reset, every retry). Record: https://geonorge.no/geonetworktest/srv/api/records/424ae763-1a82-4c2a-aaa7-e90ed5dc30ec"

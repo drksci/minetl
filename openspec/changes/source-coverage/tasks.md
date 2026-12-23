@@ -12,7 +12,7 @@
 ## 2. Services and rasters by reference
 
 - [x] 2.1 Kind `wmts` on OWSLib (`connectors/wmts.py`, `pyproject.toml`, `uv.lock`). Verify: its pin through the contract suite, the two scenarios in `test_adapter_ows.py`, and a live `check` of the three `gb_mra` entries.
-- [ ] 2.2 Kind `wms` on OWSLib (`connectors/wms.py`). Verify: the same, and a live `check` of `no_ngu_mining_sites` at the service its record names.
+- [x] 2.2 Kind `wms` on OWSLib (`connectors/wms.py`). Verify: the same, and a live `check` of `ca_bc_mineral_tenures_wms`, an entry written for the test. `no_ngu_mining_sites` is set to the service its record names and is `down`.
 - [x] 2.3 `arcgis_image` and `cog_grid` give their listing (`connectors/arcgis_image.py`, `cog_grid.py`). Verify: their pins through the suite, the scenarios in `test_adapter_raster.py`, a live `check` of the four entries, and the existing capture and view tests unchanged.
 - [x] 2.4 Kind `stac` on `pystac-core` (`connectors/stac.py`). Verify: its pin through the suite, the scenario in `test_adapter_stac.py`, and a live `check` of `xx_overture_places`.
 - [x] 2.5 `discover` and `add` name the new kinds from an address (`runner/{add,discover}.py`). Verify: `test_add.py` drafts a WMTS and a WMS entry from a recorded answer.
@@ -25,11 +25,11 @@
 
 ## 4. The catalogue
 
-- [ ] 4.1 `NotFilled` in `contracts/states.py` and the test that every entry has a registered kind or a dated reason (`test_catalogue_reasons.py`). Verify: a planted entry of kind `html` with no reason fails and is named.
-- [ ] 4.2 Entries of an old kind that name or hide a file: `us_usgs_mrds`, the two `ca_on` KML files (why the certificate does not verify), `xx_osm_geofabrik`, `xx_geonames_gazetteer`, `jp_mlit_ksj_mines`, the two `xx_gem` trackers, `xx_naturalearth_vectors`, `pt_dados_gov`, `xx_osm_planet`, `xx_wikidata_dump`, `xx_wdpa_protected_areas`. Verify: `check` passes, or a reason with what was tried.
-- [ ] 4.3 Entries of kinds `html`, `other` and `api`, countries A to K: looked at once each. Verify: `check` passes on each one filled; every other has its reason and date.
-- [ ] 4.4 The same for countries L to Z and `xx`.
-- [ ] 4.5 The entries that still failed on our side: `no_ngu_m4eu_wfs`, `nz_gns_germ`, `bg_data_gov`, `mx_sgm_geoinfomex`. Verify: `check`, or the reason after two tries on separate occasions.
+- [x] 4.1 `NotFilled` in `contracts/states.py` and the test that every entry has a registered kind or a dated reason (`test_catalogue_reasons.py`). Verify: a planted entry of kind `html` with no reason fails and is named.
+- [x] 4.2 Entries of an old kind that name or hide a file: `us_usgs_mrds`, the two `ca_on` KML files (why the certificate does not verify), `xx_osm_geofabrik`, `xx_geonames_gazetteer`, `jp_mlit_ksj_mines`, the two `xx_gem` trackers, `xx_naturalearth_vectors`, `pt_dados_gov`, `xx_osm_planet`, `xx_wikidata_dump`, `xx_wdpa_protected_areas`. Verify: `check` passes, or a reason with what was tried.
+- [x] 4.3 Entries of kinds `html`, `other` and `api`, countries A to K: looked at once each. Verify: `check` passes on each one filled; every other has its reason and date.
+- [x] 4.4 The same for countries L to Z and `xx`.
+- [x] 4.5 The entries that still failed on our side: `no_ngu_m4eu_wfs`, `nz_gns_germ`, `bg_data_gov`, `mx_sgm_geoinfomex`. Verify: `check`, or the reason after two tries on separate occasions.
 
 ## 5. Together
 

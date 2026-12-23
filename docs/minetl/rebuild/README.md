@@ -42,8 +42,8 @@ kind is neither run by the adapter contract suite nor listed with a reason, or w
 |---|---|
 | `arcgis` | yes, on a pin of `au_qld_gauges_closed` |
 | `arcgis_image` | yes, on a pin of `au_qld_dem_latest` |
-| `ckan_files` | yes, on a Word file named by a stored listing the test writes; no pin: its listing is another source's stored tables, which a pin does not hold |
 | `ckan` | yes, on a fake portal of five packages; no pin: a search of the portals tried takes over the 1 MB of a pin, or was not answered with JSON (2026-12-24) |
+| `ckan_files` | yes, on a Word file named by a stored listing the test writes; no pin: its listing is another source's stored tables, which a pin does not hold |
 | `cog_grid` | yes, on a list of cells written by the test |
 | `file` | yes, on a pin of `ca_qc_orphaned_mines` |
 | `ogc_api` | yes, on a pin of `se_sgu_oppnadata` |
@@ -59,7 +59,7 @@ The rebuild runs **by hand**. Nothing fetches or publishes on a schedule, and no
 
 | Command (`python -m minetl.runner …`) | Does |
 |---|---|
-| `check <source>` | one cheap pass that says whether the source still works |
+| `check <source>` | one cheap pass that says whether the source still works; `--record <folder>` also writes its answers as the pin the kind is tested on |
 | `run [source...]` | the whole cycle: fetches what is due, decodes, builds the facets, publishes both datasets and says what needs a person; a source that is many files is fetched a time slice at a time, once its listing source is stored; one run at a time; the next run repairs a killed one |
 | `run --dry-run`, `run --offline` | what a run would do; decode and build from what is landed, with no fetch and no publish |
 | `land <source> --units N` | fetches N pages or files into the store: a test pin, never published |
