@@ -76,7 +76,7 @@ def test_each_source_fails_or_fills_on_its_own(tmp_path: Path, monkeypatch: pyte
 
     again = {r.source: r for r in _fill(tmp_path, Server(), at + timedelta(hours=1), asked)}
     assert again[GOOD].status == "unchanged" and again[GOOD].row_count > 0
-    assert (tmp_path / "store" / table_path(GOOD, "data", 1, 0)).is_file()
+    assert (tmp_path / "store" / table_path(GOOD, "data", 0)).is_file()
 
     shutil.rmtree(tmp_path / "work" / "decode")  # the engine's state is lost: what is published is not decoded again
     monkeypatch.setattr("minetl.runner.run.decode_tables", broken)

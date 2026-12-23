@@ -71,7 +71,7 @@ def tables(tmp_path: Path, reports: Mapping[str, list[float] | None]) -> FsFiles
         }
     )
     for name, table in (("documents", docs), ("document_files", files)):
-        asyncio.run(store.write(table_path(SOURCE, name, 1, 0), parquet_bytes(table, {})))
+        asyncio.run(store.write(table_path(SOURCE, name, 0), parquet_bytes(table, {})))
     return store
 
 
@@ -80,7 +80,7 @@ def run(store: FsFiles, tmp_path: Path, server: Server, **kw: Any) -> Any:
 
 
 def parts(store: FsFiles) -> list[dict[str, Any]]:
-    paths = asyncio.run(store.list(f"facets/page/v1/{SOURCE}"))
+    paths = asyncio.run(store.list(f"facets/page/{SOURCE}"))
     return [r for p in paths for r in pq.read_table(store.local_path(p)).to_pylist()]
 
 

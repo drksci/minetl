@@ -4,18 +4,15 @@ from __future__ import annotations
 
 from minetl.contracts.errors import ContractError
 from minetl.contracts.names import (
-    check_edition,
     check_ext,
     check_name,
     check_partition,
     check_sha256,
     check_source_id,
-    check_version,
 )
 
-CURRENT = "current.json"  # the one mutable file of a dataset
+MANIFEST = "manifest.json"  # the facets dataset's list of its files, with their hashes; a version is a commit
 FACETS = "facets/"  # every facet file is under it
-EDITIONS = "editions/"  # every edition manifest is under it
 
 
 def _part(n: int, stem: str) -> str:
@@ -48,12 +45,9 @@ def blob_path(sha256: str, ext: str) -> str:
     return f"blobs/{sha256[:2]}/{sha256}.{check_ext(ext)}"
 
 
-def table_path(source: str, resource: str, version: int, part: int) -> str:
-    """A table resource in the publisher's own columns: `tables/<source>/<resource>/v<N>/part-<n>.parquet`."""
-    return (
-        f"tables/{check_source_id(source)}/{check_name(resource, 'resource')}/v{check_version(version)}/"
-        f"{_part(part, 'part')}"
-    )
+def table_path(source: str, resource: str, part: int) -> str:
+    """A table resource in the publisher's own columns: `tables/<source>/<resource>/part-<n>.parquet`."""
+    return f"tables/{check_source_id(source)}/{check_name(resource, 'resource')}/{_part(part, 'part')}"
 
 
 def tables_prefix(source: str) -> str:
@@ -69,38 +63,27 @@ def raw_prefix(source: str) -> str:
 def table_resource(path: str) -> str:
     """The resource a table path belongs to."""
     parts = path.split("/")
-    if len(parts) != 5 or parts[0] != "tables":
+    if len(parts) != 4 or parts[0] != "tables":
         raise ContractError(f"{path!r} is not a table path")
     return check_name(parts[2], "resource")
 
 
-def facet_path(facet: str, version: int, partition: str, part: int) -> str:
-    """Current rows of a facet partition: `facets/<facet>/v<N>/<partition>/part-<n>.parquet`."""
-    return (
-        f"facets/{check_name(facet, 'facet')}/v{check_version(version)}/{check_partition(partition)}/"
-        f"{_part(part, 'part')}"
-    )
+def facet_path(facet: str, partition: str, part: int) -> str:
+    """Rows of a facet partition: `facets/<facet>/<partition>/part-<n>.parquet`."""
+    return f"facets/{check_name(facet, 'facet')}/{check_partition(partition)}/{_part(part, 'part')}"
 
 
-def facet_prefix(facet: str, version: int) -> str:
+def facet_prefix(facet: str) -> str:
     """The folder that holds a facet's partitions."""
-    return f"facets/{check_name(facet, 'facet')}/v{check_version(version)}/"
+    return f"facets/{check_name(facet, 'facet')}/"
 
 
 def facet_partition(path: str) -> str:
     """The partition a facet path belongs to."""
     parts = path.split("/")
-    if len(parts) != 5 or parts[0] != "facets":
+    if len(parts) != 4 or parts[0] != "facets":
         raise ContractError(f"{path!r} is not a facet path")
-    return check_partition(parts[3])
-
-
-def history_path(facet: str, version: int, partition: str, part: int) -> str:
-    """Withdrawn and superseded rows of a facet partition, beside its current files."""
-    return (
-        f"facets/{check_name(facet, 'facet')}/v{check_version(version)}/{check_partition(partition)}/"
-        f"{_part(part, 'history')}"
-    )
+    return check_partition(parts[2])
 
 
 def staging_path(facet: str, partition: str, key: str) -> str:
@@ -124,8 +107,3 @@ def snapshot_path(source: str, snapshot_id: str) -> str:
     """A snapshot: `snapshots/<source>/<snapshot_id>.json`."""
     _check_snapshot_id(snapshot_id)
     return f"snapshots/{check_source_id(source)}/{snapshot_id}.json"
-
-
-def edition_path(edition: str) -> str:
-    """An edition manifest: `editions/<edition>.json`."""
-    return f"editions/{check_edition(edition)}.json"

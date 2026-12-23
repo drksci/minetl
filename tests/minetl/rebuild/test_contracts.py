@@ -60,7 +60,7 @@ def test_enums_match_the_vectors() -> None:
         assert [m.value for m in getattr(types, name)] == values, name
 
 
-LITERAL = re.compile(r"""["'](raw|blobs|tables|facets|snapshots|editions|staging)/""")
+LITERAL = re.compile(r"""["'](raw|blobs|tables|facets|snapshots|staging)/""")
 REBUILD_PACKAGES = ("store", "landing", "producers", "engine", "harness", "runner")
 
 
@@ -75,12 +75,12 @@ def test_no_dataset_path_literal_outside_contracts() -> None:
 
 
 def test_the_literal_check_catches_a_planted_path() -> None:
-    assert LITERAL.search('path = "facets/site/v1"')
-    assert not LITERAL.search("path = contracts.facet_path('site', 1, 'all', 0)")
+    assert LITERAL.search('path = "facets/site"')
+    assert not LITERAL.search("path = contracts.facet_path('site', 'all', 0)")
 
 
-def test_current_is_the_one_mutable_name() -> None:
-    assert paths.CURRENT == "current.json"
+def test_the_manifest_has_one_name() -> None:
+    assert paths.MANIFEST == "manifest.json"
 
 
 def test_the_engine_hashes_rows_as_the_contract_does() -> None:

@@ -2,7 +2,7 @@
 
 S1 has one step per partition and output, so a partition's published file is its staging file, byte for byte. Several
 staging files of one partition are concatenated in the order of their keys. A partition whose content is already
-published is not written again. History files (withdrawn and superseded rows) arrive with S2.
+published is not written again.
 """
 
 from __future__ import annotations
@@ -32,8 +32,8 @@ class Compacted:
 
 def published_path(output: Output, partition: str) -> str:
     if output.kind == "table":
-        return table_path(partition, output.name, output.version, 0)
-    return facet_path(output.name, output.version, partition, 0)
+        return table_path(partition, output.name, 0)
+    return facet_path(output.name, partition, 0)
 
 
 def _merge(blobs: Sequence[bytes]) -> bytes:

@@ -54,9 +54,7 @@ def _filled(path: Path) -> list[tuple[str, str, str]]:
     return out
 
 
-def render(
-    repo_id: str, edition: str, outputs: Sequence[Output], files: Mapping[str, Path], sources: Sequence[SourceInfo]
-) -> str:
+def render(repo_id: str, outputs: Sequence[Output], files: Mapping[str, Path], sources: Sequence[SourceInfo]) -> str:
     front = {
         "pretty_name": "minetl facets",
         "license": "other",
@@ -64,7 +62,7 @@ def render(
         "license_link": f"https://huggingface.co/datasets/{repo_id}#sources-and-licences",
         "tags": ["mining", "geology", "geospatial", "open-government-data"],
         "configs": [
-            {"config_name": o.name, "data_files": f"{facet_prefix(o.name, o.version)}*/part-*.parquet"}
+            {"config_name": o.name, "data_files": f"{facet_prefix(o.name)}*/part-*.parquet"}
             for o in sorted(outputs, key=lambda o: o.name != "site")
         ],
     }
@@ -76,23 +74,23 @@ def render(
         "# minetl facets",
         "",
         INTRO,
-        f"## Tables in edition {edition}",
+        "## Tables",
         "",
         "| Table | Rows | Key | What a row is |",
         "|---|---|---|---|",
     ]
     for o in sorted(outputs, key=lambda o: o.name != "site"):
-        prefix = facet_prefix(o.name, o.version)
+        prefix = facet_prefix(o.name)
         rows = sum(
             int(cast("Any", pq).read_metadata(p).num_rows) for path, p in files.items() if path.startswith(prefix)
         )
         lines.append(f"| `{o.name}` | {rows:,} | `id` | {ABOUT[o.name]} |")
     site = next(o for o in outputs if o.name == "site")
-    path = facet_path(site.name, site.version, ALL, 0)
+    path = facet_path(site.name, ALL, 0)
     lines += [
         "",
-        "Every row also has `row_hash`, `source`, `licence`, `origin`, `producer`, `producer_version`, `input_hash`",
-        "and `row_status`. In `site`, each attribute has columns that say where its value came from:",
+        "Every row also has `row_hash`, `source`, `licence`, `origin`, `producer`, `producer_version` and",
+        "`input_hash`. In `site`, each attribute has columns that say where its value came from:",
         "`<attribute>__source_id`, `__origin`, `__confidence`, `__statement_id` and `__n_values`.",
         "",
         "## Reading it",
@@ -101,8 +99,8 @@ def render(
         f"SELECT id, name, status, lon, lat FROM 'hf://datasets/{repo_id}/{path}' LIMIT 10;",
         "```",
         "",
-        "`current.json` names the current edition, and `editions/<edition>.json` lists its files with their SHA-256.",
-        "An edition is one commit, so name the commit to read it as it was.",
+        "`manifest.json` lists the files with their SHA-256. A version of this dataset is a commit, so name the commit",
+        "to read it as it was.",
         "",
         "## Columns of `site`",
         "",

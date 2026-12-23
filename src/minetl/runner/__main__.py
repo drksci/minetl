@@ -7,8 +7,8 @@
     run <source>...            bring tables, statements and sites up to date from what is landed
     publish [source...]        copy what is new in the local store to the public source dataset
     verify <source>            read a published source back anonymously and check its bytes
-    publish-facets             publish the statements and sites in the local store as one edition of the facets dataset
-    verify-facets              read the current edition back anonymously and check every file it lists
+    publish-facets             publish the statements and sites in the local store to the facets dataset, in one commit
+    verify-facets              read the facets dataset back anonymously and check every file its manifest lists
     probe <url>                one request to an address by hand; a host that keeps failing is left alone for a day
     reports [--limit N]        fetch report text files not yet read and extract their pages
 
@@ -276,15 +276,15 @@ def publish_facets_command(
         typer.echo(f"refused: {exc}", err=True)
         raise typer.Exit(1) from None
     typer.echo(
-        f"edition={report.edition or 'unchanged'} {'would upload' if dry_run else 'uploaded'}={report.uploaded} "
+        f"commit={report.commit or 'none'} {'would upload' if dry_run else 'uploaded'}={report.uploaded} "
         f"bytes={report.byte_count}"
     )
 
 
 @app.command(name="verify-facets")
 def verify_facets_command() -> None:
-    edition, rows = verify_facets(HfRepo(client(None), FACETS_REPO))
-    typer.echo(f"edition {edition}: every file is as listed; rows={rows}")
+    commit, rows = verify_facets(HfRepo(client(None), FACETS_REPO))
+    typer.echo(f"commit {commit}: every file is as listed; rows={rows}")
 
 
 if __name__ == "__main__":

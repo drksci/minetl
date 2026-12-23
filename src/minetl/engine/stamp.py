@@ -10,7 +10,7 @@ from typing import Any
 import pyarrow as pa
 import pyarrow.compute as pc
 
-from minetl.contracts import COMMON_COLUMNS, RowStatus
+from minetl.contracts import COMMON_COLUMNS
 from minetl.contracts.keys import _number, jcs, plain  # pyright: ignore[reportPrivateUsage]
 from minetl.producers.spec import Output
 
@@ -113,7 +113,6 @@ def stamp(
         "producer": const(producer),
         "producer_version": const(producer_version, pa.int32()),
         "input_hash": const(input_hash),
-        "row_status": const(RowStatus.CURRENT.value),
     }
     if output.is_base:
         stamped["unit_id"] = const(unit_id)
