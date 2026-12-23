@@ -12,15 +12,15 @@ One pull request each, with its tests, this change's ticks and the documents und
 
 ## 2. `document` (worker 2.1)
 
-- [ ] 2.1 Declare `document` and `chunk` under `catalog/minetl/rebuild/`, with a summary for every property. Verify: the catalogue loads; a missing summary fails the load.
-- [ ] 2.2 `producers/text.py` `read_text`: one `document` row a report, from `documents` and `ocr_text`. Verify: fixture expectations; a report with no Word file has a row with `text_missing = pending` and no text.
-- [ ] 2.3 The usability check, thresholds from the catalogue. Verify: a garbage fixture fails and a good one passes; the result and its reason are on the row.
+- [x] 2.1 Declare `document` and `chunk` under `catalog/minetl/rebuild/`, with a summary for every property. Verify: the catalogue loads; a missing summary fails the load.
+- [x] 2.2 `producers/text.py` `read_text`: one `document` row a report, from `documents` and `ocr_text`. Verify: fixture expectations; a report with no Word file has a row with `text_missing = pending` and no text.
+- [x] 2.3 The usability check, thresholds from the catalogue. Verify: a garbage fixture fails and a good one passes; the result and its reason are on the row.
 
 ## 3. `chunk` (worker 2.1)
 
-- [ ] 3.1 `producers/chunk.py` `chunk_text`. Verify: the chunk text equals the document text at its span; `word_page` is the Word file's number or null; no column is called `page_id`.
-- [ ] 3.2 Token counts by the tokenizer named in the catalogue, its file pinned by hash. Verify: every `token_count` equals a fresh count.
-- [ ] 3.3 Register both in `runner/derived/text.py`, a step a part of the collection. Verify: a second batch of files builds steps for that part only; with `chunk_text` at version 2, `read_text` is not called.
+- [x] 3.1 `producers/chunk.py` `chunk_text`. Verify: the chunk text equals the document text at its span; `word_page` is the Word file's number or null; no column is called `page_id`.
+- [x] 3.2 Token counts by the tokenizer named in the catalogue, its file pinned by hash. Verify: every `token_count` equals a fresh count.
+- [x] 3.3 Register both in `runner/derived/text.py`, a step a part of the collection. Verify: a second batch of files builds steps for that part only; with `chunk_text` at version 2, `read_text` is not called.
 
 ## 4. Proof and close (worker 2.1, then the lead)
 

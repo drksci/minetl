@@ -53,6 +53,12 @@ dev = [
     "pyright>=1.1.390",
     "pyarrow-stubs>=26.0.1.20261221",
 ]
+# Chunks of document text and their token counts (rebuild: producers/chunk.py). Small wheels, so on by default: `run`
+# needs them.
+doc = [
+    "semantic-text-splitter>=0.28",
+    "tokenizers>=0.22,<1",
+]
 # OCR for the page text facet (dossier/page_text): Apple Vision through ocrmac where the runtime is macOS, RapidOCR on
 # ONNX Runtime (open models) on any platform. Optional. Bounded to the releases with wheels for x86_64 macOS (the
 # owner's iMac) as well as Linux.
@@ -81,7 +87,7 @@ markers = [
 addopts = "-m 'not slow and not live'"
 
 [tool.uv]
-default-groups = ["dev", "streams"]
+default-groups = ["dev", "streams", "doc"]
 
 [tool.ruff]
 line-length = 120

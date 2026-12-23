@@ -29,7 +29,7 @@ Nothing in the live app has changed.
 | S1 first table | `openspec/changes/s1-first-table` | built; record schemas moved to S2 |
 | S2 first publish | `openspec/changes/s2-first-publish` | specified; both publishers came ahead of it, and both datasets are public |
 | S3 reader proof | `openspec/changes/s3-reader-proof` | specified |
-| S4 document text | `openspec/changes/s4-document-text` | specified |
+| S4 document text | `openspec/changes/s4-document-text` | built (`document`, `chunk`); the real-store run is left |
 | S5 links | `openspec/changes/s5-links` | specified |
 | S6 document layout | `openspec/changes/s6-document-layout` | specified; depends on S3's decision |
 | S7 live and self-healing | `openspec/changes/s7-live-self-healing` | built (`run`, holds, `status`, kill tests); run, killed and run again on the real store |

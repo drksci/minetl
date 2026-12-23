@@ -82,7 +82,8 @@ run, derived stages: site first, then each entry of REGISTRY:
 |---|---|
 | `id` | the document's id by NAMING.md section 3, from the publisher's record id |
 | `title`, `authors`, `publisher`, `issued`, `type`, `report_number`, `series`, `language`, `identifiers`, `source_url`, `accessed_at` | as the publisher worded them; absent where the record has none |
-| `text` | the Word file's text, sections joined in order; null when missing |
+| `text` | the Word file's text, sections joined in order by a newline; null when missing |
+| `word_pages` | where each section starts in `text` (`span_start`) and its `word_page`: what `chunk_text` reads |
 | `text_origin` | `publisher`, or null |
 | `text_missing` | `pending` (no Word file, or it failed the check), `invalid` (the file is not a readable document) |
 | `usable_share`, `character_count` | the usability check's result |
@@ -94,6 +95,13 @@ run, derived stages: site first, then each entry of REGISTRY:
   are catalogue values in `catalog/minetl/rebuild/document.yaml`.
 - A report whose record is stored and whose Word file is not yet fetched has no row: the collection is still
   arriving, and the row appears with the part that brings its file.
+- A report with no Word file to fetch (none listed as open) has a row with `pending` when its `Report_Main` arrives,
+  so `read_text` also reads the `file_id` column of `report_main`. A report with neither file has no row.
+- A report has one row, so one Word file is read: the one named `OCR extract ...`, else the first by name. 25 of
+  84,054 reports with an open Word file have more than one (the authors' own files and appendices, not read). The
+  choice is made from `document_files`, not from what has arrived, so two parts never give two rows for one report.
+- `authors`, `issued`, `series` and `language` are empty: `documents` has none of them. `Report_Main` states an
+  author (`REPORT_AUTHOR`); reading it is not in this design.
 - When a file is fetched again (a later part), the later part's row is the current one; this is the rule the
   collection's tables already follow.
 
@@ -101,8 +109,8 @@ run, derived stages: site first, then each entry of REGISTRY:
 
 | Producer | Reads | Writes | Cost | Notes |
 |---|---|---|---|---|
-| `read_text` | `ocr_text`, `documents`, `document_files` | `document` | cpu | the only producer that reads a source's tables |
-| `chunk_text` | `document` | `chunk` | cpu | paragraph-scoped; `semantic-text-splitter` with the named tokenizer; target 400 tokens |
+| `read_text` | `ocr_text`, `report_main` (`file_id`), `documents`, `document_files` | `document` | cpu | the only producer that reads a source's tables |
+| `chunk_text` | `document` (`id`, `text`, `word_pages`) | `chunk` | cpu | paragraph-scoped; `semantic-text-splitter` with the named tokenizer; at most 400 tokens |
 
 A `chunk` row: `id` (`<document id>/c<ordinal>`), `document_id`, `span_start`, `span_end` (characters of
 `document.text`), `text`, `word_page` (the Word file's number for the section the chunk starts in, or null),
@@ -110,9 +118,13 @@ A `chunk` row: `id` (`<document id>/c<ordinal>`), `document_id`, `span_start`, `
 
 - **Pages are never invented.** `word_page` is the publisher's Word numbering and nothing else. There is no
   `page_id` until S6 reads the scan's pages; it then adds the column and D174 covers the rebuild.
-- The tokenizer is named in the catalogue with the SHA-256 of its file, which is fetched once into the work folder
-  and checked. Unconfirmed: which tokenizer file is small and under a licence we can name on the card; task 3.2
-  settles it and writes the choice into the facet's summary. It is the one download of this step.
+- The tokenizer is `bert-base-uncased` (30,522 words, Apache-2.0), the vocabulary `bge-small-en-v1.5` also uses.
+  Its file is kept beside `catalog/minetl/rebuild/document.yaml` and checked against the SHA-256 named there: a
+  producer has no work folder and no network through `Reader`, and 232 KB in the repository needs neither.
+  `token_count` includes `[CLS]` and `[SEP]`; the splitter sizes without them, so it is given two fewer than the
+  target.
+- A step is one part, and a producer's steps load and compute one at a time, so memory is one part's (the listing
+  is read once, by column).
 - `chunk_text` is `cpu`, not `free`, so a lost engine state reuses the published chunks instead of splitting 240 MB
   of text again.
 
