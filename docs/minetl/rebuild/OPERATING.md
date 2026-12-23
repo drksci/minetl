@@ -189,3 +189,17 @@ business and is not a measure of anything here.
 | Not to be touched | `~/minetl-runs/{home,home-edition,edition-state,minetl}` and `~/prospect-atlas`: the old pipeline |
 
 A `run` on the real store is started by hand, detached, and left: nobody watches it, and a kill is safe.
+
+## The design check at every gate
+
+Asked for by the owner, 2026-12-24. The lead asks each worker, and checks the diff itself, before a branch merges:
+
+- **Nothing repetitive.** A step done the same way for many entries or kinds is one function, one parametrised test
+  or one reviewed script, not the same edit made by hand many times.
+- **Nothing duplicated.** Search before writing. Logic lives once, in the base or a shared helper; a second copy is
+  moved, not kept. Give the result of a duplicate check over the changed packages.
+- **One pattern.** Every connector kind, producer and command has the same shape as its siblings, with only its own
+  particulars inside. A branch on a kind's name outside that kind's module is a defect.
+- **Nothing a library in the project already does.**
+
+What is found is fixed before the merge or named as a task. The lead's report gives the evidence.
