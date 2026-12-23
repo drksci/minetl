@@ -2,21 +2,112 @@
 # id = <iso2 lower>_<agency>_<dataset>; EU-wide entries use cc `eu`. Same schema as catalog/sources/au.yaml, minus pipeline fields.
 # verified: true means one plain HEAD/GET succeeded on 2026-12-21; licences marked licence_evidence: inferred were NOT read, only recalled or seen in search snippets.
 # link_only: true entries must not be copied or redistributed; terms forbid or are unread.
-es_igme_arcgis:
-  title: "IGME ArcGIS REST services"
-  publisher: "Instituto Geologico y Minero de Espana"
+es_igme_mine_workings:
+  title: "BDMIN mine and quarry workings (rocks and industrial minerals)"
+  publisher: "Instituto Geologico y Minero de Espana (IGME)"
   country: ES
-  url: https://mapas.igme.es/gis/rest/services
+  url: https://mapas.igme.es/gis/rest/services/BasesDatos/IGME_BDMIN_Explotaciones/MapServer/1
   kind: arcgis
-  licence: "unknown"
-  redistribute: unclear
+  options: {order_by: ESRI_OID}
+  native_id: Codigo_roca
+  crs: EPSG:4326
   cadence: irregular
   language: es
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Includes mineral resource and mining layers; layer-level licences to inspect."
+  verified_on: 2026-12-23
+  licence: "IGME terms: no paid value-added service without contacting IGME"
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "No está permitido implementar un servicio de valor añadido no gratuito sin establecer contacto con el IGME"
+  licence_statement_url: https://mapas.igme.es/gis/rest/services/BasesDatos/IGME_BDMIN_Explotaciones/MapServer/info/iteminfo?f=json
+  licence_checked: 2026-12-23
+  note: "18,829 point features on 2026-12-23. Layer 0 is the same records at another scale. Found from the root https://mapas.igme.es/gis/rest/services (Geologia folders not catalogued). igme.es refused (403)."
+es_igme_mineral_indications:
+  title: "BDMIN mineral occurrences (indicios)"
+  publisher: "Instituto Geologico y Minero de Espana (IGME)"
+  country: ES
+  url: https://mapas.igme.es/gis/rest/services/BasesDatos/IGME_BDMIN_Indicios/MapServer/1
+  kind: arcgis
+  options: {order_by: ESRI_OID}
+  native_id: Codigo_indicio
+  crs: EPSG:4326
+  cadence: irregular
+  language: es
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "11,732 point features on 2026-12-23. Layer 0 is the same records at another scale. This service states no licence; its sibling IGME services restrict paid reuse."
+es_igme_tailings_ponds:
+  title: "National inventory of tailings ponds (2002)"
+  publisher: "Instituto Geologico y Minero de Espana (IGME)"
+  country: ES
+  url: https://mapas.igme.es/gis/rest/services/BasesDatos/IGME_InventarioBalsas/MapServer/0
+  kind: arcgis
+  native_id: ClaveNueva
+  crs: EPSG:4326
+  cadence: one-off
+  language: es
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "IGME terms: no paid value-added service without contacting IGME"
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "No está permitido implementar un servicio de valor añadido no gratuito sin establecer contacto con el IGME"
+  licence_statement_url: https://mapas.igme.es/gis/rest/services/BasesDatos/IGME_InventarioBalsas/MapServer/info/iteminfo?f=json
+  licence_checked: 2026-12-23
+  note: "988 point features on 2026-12-23."
+es_igme_waste_dumps:
+  title: "National inventory of mine waste dumps (1989)"
+  publisher: "Instituto Geologico y Minero de Espana (IGME)"
+  country: ES
+  url: https://mapas.igme.es/gis/rest/services/BasesDatos/IGME_InventarioEscombreras/MapServer/0
+  kind: arcgis
+  options: {order_by: ESRI_OID}
+  native_id: ESRI_OID
+  crs: EPSG:4326
+  cadence: one-off
+  language: es
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "IGME terms: no paid value-added service without contacting IGME"
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "No está permitido implementar un servicio de valor añadido no gratuito sin establecer contacto con el IGME"
+  licence_statement_url: https://mapas.igme.es/gis/rest/services/BasesDatos/IGME_InventarioEscombreras/MapServer/info/iteminfo?f=json
+  licence_checked: 2026-12-23
+  note: "6,051 point features on 2026-12-23."
+es_igme_galicia_mining_heritage:
+  title: "Mining heritage of Galicia: mines"
+  publisher: "Instituto Geologico y Minero de Espana (IGME)"
+  country: ES
+  admin1: ES-GA
+  url: https://mapas.igme.es/gis/rest/services/Cartografia_Tematica/IGME_Mapa_Patrimonio_Minero_Galicia/MapServer/0
+  kind: arcgis
+  options: {order_by: FID}
+  native_id: REGISTRO
+  crs: EPSG:25829
+  cadence: irregular
+  language: es
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "IGME terms: no paid value-added service without contacting IGME"
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "No está permitido implementar un servicio de valor añadido no gratuito sin establecer contacto con el IGME"
+  licence_statement_url: https://mapas.igme.es/gis/rest/services/Cartografia_Tematica/IGME_Mapa_Patrimonio_Minero_Galicia/MapServer/info/iteminfo?f=json
+  licence_checked: 2026-12-23
+  note: "98 point features on 2026-12-23."
 es_igme_main:
   title: "IGME data portal"
   publisher: "IGME-CSIC"

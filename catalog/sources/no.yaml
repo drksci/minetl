@@ -17,7 +17,7 @@ no_ngu_m4eu_wfs:
   status: planned
   licence_evidence: inferred
   verified: false
-  note: "Mineral occurrences and resources; Geonorge lists open data, no explicit licence on service. Not verified: plain request returned 503; access ladder (D83) not yet tried."
+  note: "Mineral occurrences and resources; Geonorge lists open data, no explicit licence on service. Not verified: plain request returned 503; access ladder (D83) not yet tried. 2026-12-23: 503 on three tries; Geonorge still lists this address, and also an OGC API Features service https://geo.ngu.no/api/features/mineralressurser_3_0 (no connector kind for it)."
 no_ngu_minerals_page:
   title: "NGU maps and data for the mineral industry"
   publisher: "NGU"

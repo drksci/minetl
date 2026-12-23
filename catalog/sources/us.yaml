@@ -22,7 +22,7 @@ us_co_dnr_gis:
   country: US
   admin1: US-CO
   url: https://dnrgis.state.co.us/arcgis/rest/services
-  kind: arcgis
+  kind: html
   licence: "unknown"
   redistribute: unclear
   cadence: unknown
@@ -30,7 +30,7 @@ us_co_dnr_gis:
   role: primary
   status: planned
   verified: false
-  note: "ArcGIS REST root; enumerate for DRMS mine layers; not verified: plain request returned HTTP 404"
+  note: "ArcGIS REST root; enumerate for DRMS mine layers; not verified: plain request returned HTTP 404. 2026-12-23: the path is 404 (the host is a bare IIS page); dnr.colorado.gov and drms.colorado.gov refused (403)."
 us_co_cgs_mines:
   title: "Colorado Geological Survey mineral and mine data"
   publisher: "Colorado Geological Survey"
