@@ -26,7 +26,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Options, Page, PageCache, Probe
 from minetl.connectors.registry import connector
-from minetl.contracts import unit_id
+from minetl.contracts import Missing, unit_id
 from minetl.core.errors import ChangedShapeError
 from minetl.landing.ports import FetchUnit, UnitRecord
 from minetl.producers.docx_text import VERSION, DocxError, docx_pages
@@ -160,7 +160,7 @@ def _word_rows(body: bytes | Path) -> list[dict[str, Any]]:
     try:
         pages = docx_pages(body) or [(None, "")]
     except DocxError:
-        return [{"word_page": None, "text": None, "text_missing": "invalid"}]
+        return [{"word_page": None, "text": None, "text_missing": Missing.INVALID.value}]
     return [{"word_page": page, "text": text, "text_missing": None} for page, text in pages]
 
 
@@ -170,7 +170,7 @@ def _main_row(body: bytes | Path) -> dict[str, Any]:
         report = cast("dict[str, Any]", cast("dict[str, Any]", data)["Open_Report"])
         ident, mines = report.get("REPORT_ID"), report.get("REPORT_IS_OF_SITE_MINE")
     except (ValueError, KeyError, TypeError, AttributeError):
-        return {"open_report_missing": "invalid"}
+        return {"open_report_missing": Missing.INVALID.value}
     return {
         "REPORT_ID": _text(ident),
         "REPORT_IS_OF_SITE_MINE": _text(mines),

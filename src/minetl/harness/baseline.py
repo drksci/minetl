@@ -25,6 +25,7 @@ from minetl.contracts.metadata import (
     META_TABLE,
     META_VERSION,
 )
+from minetl.contracts.states import OutputKind
 from minetl.core.arrow import parquet_bytes
 from minetl.engine.app import ROW_GROUP
 from minetl.engine.stamp import stamp, unstamp
@@ -60,7 +61,7 @@ async def import_tables(store: Files, old: Path, source: str) -> int:
             META_VERSION: "1",
             META_INPUT: digest,
             META_CONTENT: digest,
-            META_KIND: "table",
+            META_KIND: OutputKind.TABLE,
         }
         data = parquet_bytes(table, meta, row_group_size=ROW_GROUP)
         await store.write(table_path(source, resource_name(path.stem), 0), data)
@@ -86,7 +87,7 @@ async def seed_previous(store: Files, sites: Path, aliases: Path) -> None:
             META_VERSION: "1",
             META_INPUT: digest,
             META_CONTENT: content,
-            META_KIND: "facet",
+            META_KIND: OutputKind.FACET,
         }
         await store.write(published_path(output, ALL), parquet_bytes(table, meta, row_group_size=ROW_GROUP))
 

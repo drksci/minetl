@@ -13,6 +13,7 @@ from typing import Any
 import pyarrow as pa
 
 from minetl.contracts import Origin
+from minetl.contracts.states import Cost
 from minetl.producers.spec import Output, ProducerSpec
 from minetl.registry.sites import MatchRule, RegisterSource, build_registry
 from minetl.sources.catalogue import SourceEntry
@@ -28,7 +29,7 @@ SITE = ProducerSpec(
         Output("site_conflict", id=("site_id", "attribute"), origin=Origin.DERIVED),
         Output("site_alias", id=("alias_id",), origin=Origin.DERIVED),
     ),
-    cost="cpu",
+    cost=Cost.CPU,
 )
 
 

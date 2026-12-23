@@ -18,13 +18,14 @@ import shapely
 from pyproj import Transformer
 from pyproj.exceptions import CRSError
 
+from minetl.contracts.states import Cost
 from minetl.producers.spec import Output, ProducerSpec
 
 EXTENT = ProducerSpec(
     id="extent",
     version=1,
     outputs=(Output("document_extent", id=("document_id", "stated_in")),),
-    cost="cpu",
+    cost=Cost.CPU,
 )
 COLUMNS = ("urn", "geometry_wkb", "geometry_field", "crs")  # of `documents`
 SCHEMA = pa.schema(

@@ -26,9 +26,13 @@ import pyarrow as pa
 import shapely
 import yaml
 
+from minetl.connectors import registry
 from minetl.connectors.gml import gml_table
 from minetl.connectors.ports import HttpClient, geometry_column
+from minetl.connectors.registry import PointsAt
 from minetl.connectors.wfs import geojson_format, get_feature_formats, local_name
+from minetl.contracts import ErrorClass
+from minetl.contracts.states import Named
 from minetl.core.errors import MinetlError, RefusedError, TransientError
 from minetl.core.http import HostStats, HttpResponse, Validators
 from minetl.core.objects import ObjectStore
@@ -51,6 +55,13 @@ REFUSED_CODES = frozenset({401, 403, 498, 499})  # an ArcGIS error body's own co
 STOP_CODES = REFUSED_CODES | {429, 500}
 # what WFS capabilities write when there is no term
 NO_TERMS = frozenset({"", "none", "no", "no conditions apply", "nil", "na", "n a", "-"})
+
+
+class Failure(Named):
+    """Why a walk may have missed layers."""
+
+    BLOCKED = "blocked"
+    DOWN = "down"
 
 
 class HostStoppedError(RuntimeError):
@@ -170,14 +181,14 @@ class Layer:
 class Walk:
     layers: list[Layer] = field(default_factory=list[Layer])
     problems: list[str] = field(default_factory=list[str])  # one line each
-    kinds_of_failure: set[str] = field(default_factory=set[str])  # blocked, down
+    kinds_of_failure: set[str] = field(default_factory=set[str])  # `Failure`s
     stopped: str = ""  # why the host was asked nothing more
 
     def reason(self) -> str:
         """Why nothing is marked, as far as this walk saw. It is for the person reading; nothing writes it down."""
-        if "blocked" in self.kinds_of_failure:
+        if Failure.BLOCKED in self.kinds_of_failure:
             return "blocked (unconfirmed: run probe --compare first)"
-        return "down" if "down" in self.kinds_of_failure else "no dataset"
+        return "down" if Failure.DOWN in self.kinds_of_failure else "no dataset"
 
 
 class _Server:
@@ -199,9 +210,9 @@ class _Server:
             raise
         except MinetlError as exc:
             if isinstance(exc, RefusedError):
-                self.walk.kinds_of_failure.add("blocked")
+                self.walk.kinds_of_failure.add(Failure.BLOCKED)
             elif isinstance(exc, TransientError):
-                self.walk.kinds_of_failure.add("down")
+                self.walk.kinds_of_failure.add(Failure.DOWN)
             self.walk.problems.append(f"{url}: {type(exc).__name__}: {exc}"[:300])
             return None
 
@@ -219,7 +230,7 @@ class _Server:
         reply = cast("dict[str, Any]", data)
         if error := reply.get("error"):
             code = cast("dict[str, Any]", error).get("code") if isinstance(error, dict) else None
-            self.walk.kinds_of_failure.add("blocked" if code in REFUSED_CODES else "down")
+            self.walk.kinds_of_failure.add(Failure.BLOCKED if code in REFUSED_CODES else Failure.DOWN)
             self.walk.problems.append(f"{url}: error {error}"[:300])
             return None
         return reply
@@ -446,7 +457,7 @@ def walk(url: str, http: HttpClient, work: Path, *, every: bool = False, only: s
         elif re.search(r"service=wfs|/(wfs|ows)/?(\?|$)|WFSServer|WFService", url, re.I) or not _ogc(server, url):
             _wfs(server, url)
     except HostRestingError as exc:
-        found.kinds_of_failure.add("down")
+        found.kinds_of_failure.add(Failure.DOWN)
         found.problems.append(str(exc))
     except HostStoppedError:
         pass  # the reason is on the client, and the request that caused it is among the problems
@@ -472,7 +483,12 @@ def missing(entry: dict[str, Any], layer: Layer) -> list[str]:
     """What the server did not state for a draft, and what was guessed: a person checks each before it is merged."""
     host = urllib.parse.urlsplit(layer.url).hostname
     absent = [k for k in ("crs", "native_id", "summary") if k not in entry] + ["language"]
-    if layer.kind in ("arcgis", "wfs", "ogc_api") and "page_size" not in layer.options:
+    is_server = registry.traits(layer.kind).points_at is PointsAt.SERVER
+    if (
+        is_server
+        and "page_size" in registry.options_model(layer.kind).model_fields
+        and "page_size" not in layer.options
+    ):
         absent.append("page_size")
     if layer.count is None:
         absent.append("count")
@@ -494,13 +510,10 @@ def _address(url: str) -> str:
 
 def keys_of(kind: str, url: str, options: Mapping[str, Any]) -> list[tuple[str, str]]:
     """What an entry reads, as (address, part) pairs: two entries with one pair read the same thing."""
-    base = _address(url)
-    if kind == "arcgis" and options.get("layers"):
-        return [(f"{base}/{n}", "") for n in cast("list[Any]", options["layers"])]
-    if kind == "ogc_api" and options.get("collections"):
-        return [(f"{base}/collections/{c}", "") for c in cast("list[Any]", options["collections"])]
-    part = {"wfs": "type_name", "ckan": "where"}.get(kind, "query_params")
-    return [(base, str(options.get(part) or ""))]
+    base, traits = _address(url), registry.traits(kind)
+    if traits.layers_option and options.get(traits.layers_option):
+        return [(base + traits.layer_path.format(n), "") for n in cast("list[Any]", options[traits.layers_option])]
+    return [(base, str(options.get(traits.part_option) or ""))]
 
 
 def catalogued(catalog: Path) -> tuple[set[str], dict[tuple[str, str], str]]:
@@ -608,7 +621,7 @@ def check_draft(catalog: Path, source: str, http: HttpClient, staging: ObjectSto
         result = asyncio.run(check(cast("Adapter", adapter), expect_columns=expect))  # check reads four of its methods
     except (MinetlError, KeyError, ValueError) as exc:
         why = f"{type(exc).__name__}: {exc}"
-        return Checked(CheckResult(False, "invalid", why), f"{source}: needs a reader ({why})"[:300])
+        return Checked(CheckResult(False, ErrorClass.INVALID.value, why), f"{source}: needs a reader ({why})"[:300])
     verdict = "ok" if result.is_ok else result.error_class
     detail = f" [{result.detail}]" if result.detail else ""
     line = f"{source}: {verdict} rows={result.row_count} {result.reason}{detail}"[:300]

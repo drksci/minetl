@@ -26,11 +26,14 @@ import yaml
 from pyproj import CRS
 from pyproj.exceptions import CRSError
 
+from minetl.connectors import registry
 from minetl.connectors.ports import HttpClient, geometry_column
+from minetl.connectors.registry import PointsAt
 from minetl.core.errors import MinetlError, RefusedError, UpstreamError
 from minetl.core.http import HostStats, HttpResponse, Validators
 from minetl.core.objects import ObjectStore
 from minetl.runner.discover import (
+    Failure,
     Layer,
     StoppingClient,
     catalogued,
@@ -44,7 +47,6 @@ from minetl.runner.discover import (
 )
 from minetl.runner.probe import HostRestingError, probe
 
-SERVERS = ("arcgis", "wfs", "ogc_api")
 ANSWERED = "answered: a plain request from our client (rung 1 of D83)"
 REFUSED = (
     "refused: a plain request from our client (rung 1 of D83) was refused; nothing more is asked of the host and "
@@ -161,17 +163,12 @@ def _kind_of_answer(reply: HttpResponse) -> str:
 
 def _picked(url: str, kind: str, layer: str | None) -> tuple[str, str | None]:
     """(the address to walk, the layer it or `--layer` names)."""
-    parts = urllib.parse.urlsplit(url)
-    if kind == "arcgis":
-        clean = url.split("?")[0].rstrip("/")
-        found = re.search(r"/(?:MapServer|FeatureServer)/(\d+)$", clean)
-        return clean, layer or (found[1] if found else None)
-    if kind == "ogc_api":
-        if found := re.match(r"(.*)/collections/([^/]+)(/items)?/?$", url.split("?")[0]):
-            return found[1], layer or urllib.parse.unquote(found[2])
-        return url, layer
-    asked = {k.lower(): v for k, v in urllib.parse.parse_qsl(parts.query)}
-    return url, layer or asked.get("typenames") or asked.get("typename")
+    traits = registry.traits(kind)
+    path = url.split("?")[0].rstrip("/")
+    if traits.layer_in_path and (found := re.search(traits.layer_in_path, path)):
+        return found.groupdict().get("server") or url, layer or urllib.parse.unquote(found["layer"])
+    asked = {k.lower(): v for k, v in urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query)}
+    return url, next((v for v in (layer, *(asked.get(name) for name in traits.layer_in_query)) if v), None)
 
 
 def _from_server(
@@ -181,7 +178,7 @@ def _from_server(
     address, wanted = _picked(url, kind, layer)
     found = walk(address, http, work, only=wanted)
     lines = [f"problem: {p}" for p in found.problems]
-    if found.stopped or (not found.layers and "blocked" in found.kinds_of_failure):
+    if found.stopped or (not found.layers and Failure.BLOCKED in found.kinds_of_failure):
         why = [f"stopped: {found.stopped}"] if found.stopped else []
         raise NoDraftError(*lines, *why, REFUSED.format(url=url), "nothing drafted")
     if not found.layers:
@@ -201,7 +198,7 @@ def _from_server(
 # -- a CKAN record ----------------------------------------------------------------------------------------------------
 
 
-def _from_ckan(url: str, http: StoppingClient, work: Path) -> tuple[Layer, list[str]]:
+def _from_ckan(url: str, kind: str, http: StoppingClient, work: Path) -> tuple[Layer, list[str]]:
     parts = urllib.parse.urlsplit(url)
     origin = f"{parts.scheme}://{parts.netloc}"
     if parts.path.endswith("/action/package_show"):
@@ -232,7 +229,7 @@ def _from_ckan(url: str, http: StoppingClient, work: Path) -> tuple[Layer, list[
     stated = record.get("license_title") or record.get("license_id")
     layer = Layer(
         name=name,
-        kind="ckan",
+        kind=kind,
         url=base,
         title=str(record.get("title") or ""),
         summary=" ".join(str(record.get("notes") or "").split())[:600],
@@ -363,13 +360,13 @@ def _file_options(path: Path) -> tuple[dict[str, Any], str | None]:
     return {"format": "csv"} | ({} if delimiter == "," else {"delimiter": delimiter}), None
 
 
-def _from_file(url: str, path: Path) -> tuple[Layer, list[str]]:
+def _from_file(url: str, kind: str, path: Path) -> tuple[Layer, list[str]]:
     try:
         options, crs = _file_options(path)
     except zipfile.BadZipFile:
         raise _no_connector("unreadable zip") from None
     name = urllib.parse.unquote(PurePosixPath(urllib.parse.urlsplit(url).path).stem) or "data"
-    return Layer(name=name, kind="file", url=url, crs=crs, options=options), []
+    return Layer(name=name, kind=kind, url=url, crs=crs, options=options), []
 
 
 # -- the mapping ------------------------------------------------------------------------------------------------------
@@ -418,22 +415,22 @@ def draft_mapping(
     catalog: Path, source: str, entry: Mapping[str, Any], tables: Mapping[str, pa.Table]
 ) -> tuple[str, list[str]]:
     """The mapping's text, every line of it a suggestion, and what to say about it."""
-    registry = cast("dict[str, Any]", yaml.safe_load((catalog / "model" / "attributes.yaml").read_text()))
+    model = cast("dict[str, Any]", yaml.safe_load((catalog / "model" / "attributes.yaml").read_text()))
     attributes = {
         str(a["id"]): str(a.get("value_type", "text"))
-        for a in cast("list[dict[str, Any]]", registry["attributes"])
+        for a in cast("list[dict[str, Any]]", model["attributes"])
         if a.get("entity") == "site"
     }
     crs = entry.get("crs")
     said: list[str] = []
     # these formats are longitude and latitude by their own standard when they name nothing else
-    standard = entry["kind"] == "ogc_api" or cast("dict[str, Any]", entry.get("options") or {}).get("format") in (
-        "geojson",
-        "kml",
+    written = cast("dict[str, Any]", entry.get("options") or {}).get("format")
+    standard = registry.traits(str(entry["kind"])).standard_crs or (
+        "EPSG:4326" if written in ("geojson", "kml") else ""
     )
     if not crs and standard:
-        crs = "EPSG:4326"
-        said.append("mapping crs: EPSG:4326, the format's own standard; the publisher names none")
+        crs = standard
+        said.append(f"mapping crs: {standard}, the format's own standard; the publisher names none")
     country = str(entry["country"]).lower()
     text = [
         f"# Mapping, format 2, for {source}: drafted by add. Every line marked `suggested` is a reading of a column's",
@@ -501,7 +498,7 @@ def _draft(
     draft.write_text(yaml.safe_dump({sid: entry}, sort_keys=False, allow_unicode=True, width=1000))
     lines = [ANSWERED, f"kind: {entry['kind']}", f"id: {sid}", f"entry: {draft}", *missing(entry, found)]
     mapping: Path | None = None
-    if entry["kind"] == "ckan":
+    if registry.traits(entry["kind"]).points_at is PointsAt.RECORD:
         lines.append("no mapping: document records are read without one")
     elif checked.tables:
         mapping = folder / "mapping.yaml"
@@ -542,19 +539,20 @@ def add(
                 reply = probe(url, guard, work)
                 held.write_bytes(reply.body)
                 kind = _kind_of_answer(reply)
-            elif kind == "file":
+            elif registry.traits(kind).points_at is PointsAt.FILE:
                 guard.get(url, to=held)
             client: HttpClient = guard
-            if kind in SERVERS:
+            points_at = registry.traits(kind).points_at
+            if points_at is PointsAt.SERVER:
                 found, said = _from_server(url, kind, guard, work, layer, catalogued(catalog)[1])
                 if found is None:
                     return said, 0
             elif layer is not None:
                 raise NoDraftError(f"--layer is for a server, and this is {kind}")
-            elif kind == "ckan":
-                found, said = _from_ckan(url, guard, work)
-            elif kind == "file":
-                found, said = _from_file(url, held)
+            elif points_at is PointsAt.RECORD:
+                found, said = _from_ckan(url, kind, guard, work)
+            elif points_at is PointsAt.FILE:
+                found, said = _from_file(url, kind, held)
                 client = _Held(guard, url, held)
             else:
                 raise _no_connector(kind)

@@ -14,6 +14,8 @@ from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 
 from minetl.contracts import UnitStatus, snapshot_id
+from minetl.contracts.states import Unclassed
+from minetl.contracts.types import ErrorClass
 from minetl.core.errors import ChangedShapeError, RefusedError, TransientError, UpstreamError
 from minetl.landing.collection import CollectionAdapter
 from minetl.landing.connector import AUX, ext_of
@@ -243,21 +245,21 @@ async def land_collection(
                 digest, byte_count = await raw.put(source, collection.fetch(unit), ext)
             except (RefusedError, TransientError, UpstreamError) as exc:
                 kind = (
-                    "refused"
+                    ErrorClass.REFUSED
                     if isinstance(exc, RefusedError)
-                    else "transient"
+                    else ErrorClass.TRANSIENT
                     if isinstance(exc, TransientError)
-                    else "error"
+                    else Unclassed.ERROR
                 )
                 result.failed += 1
-                result.errors[kind] = result.errors.get(kind, 0) + 1
+                result.errors[kind.value] = result.errors.get(kind.value, 0) + 1
                 on_failure(unit.unit_id)
-                if kind == "error":  # gone (404, 410) or too large: that file's answer, so the host is serving
+                if kind == Unclassed.ERROR:  # gone (404, 410) or too large: that file's answer, so the host is serving
                     refused = transient = 0
-                refused += kind == "refused"
-                transient += kind == "transient"
+                refused += kind == ErrorClass.REFUSED
+                transient += kind == ErrorClass.TRANSIENT
                 if refused >= STOP_REFUSED or transient >= STOP_TRANSIENT:
-                    result.stopped = kind
+                    result.stopped = kind.value
                     break
                 continue
             refused = transient = 0

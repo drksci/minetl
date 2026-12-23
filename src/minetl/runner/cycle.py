@@ -28,6 +28,7 @@ import yaml
 
 from minetl.contracts import ErrorClass, facet_prefix, snapshot_prefix, tables_prefix
 from minetl.contracts.records import RunRow
+from minetl.contracts.states import AttemptStage, BuildStage, RowKind, RunStatus, SourceState, Unclassed
 from minetl.core.errors import MinetlError
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
@@ -64,7 +65,13 @@ from minetl.store.files import FsFiles
 from minetl.store.ports import Publisher
 
 FLOOR_BYTES = 5 * 10**9  # free on the disk of the work folder before a run starts
-TRANSIENT = ("scratch", "resume", "decode", "base", "derived")  # in the work folder; all can be made again
+TRANSIENT = (
+    "scratch",
+    "resume",
+    "decode",
+    BuildStage.BASE,
+    BuildStage.DERIVED,
+)  # in the work folder; all can be made again
 SEND_AFTER = timedelta(minutes=10)  # the longest a source waits for company in a commit
 TICK_S = 30.0  # how often that is looked at while nothing finishes
 PAUSE = timedelta(minutes=10)  # after a 429 that names no time
@@ -202,22 +209,22 @@ class _Cycle:
     def _in_scope(self, source: str) -> bool:
         return not self.options.sources or source in self.options.sources
 
-    def note(self, source: str, status: str, message: str | None = None, error_class: str | None = None) -> None:
+    def note(self, source: str, status: RunStatus, message: str | None = None, error_class: str | None = None) -> None:
         """What a stage after the fetch found, as a `check` row, written when it differs from the last one."""
-        last = next((r for r in reversed(history(self.root)) if r.kind == "check" and r.source == source), None)
-        if (last is None and status == "ok") or (last and (last.status, last.message) == (status, message)):
+        last = next((r for r in reversed(history(self.root)) if r.kind == RowKind.CHECK and r.source == source), None)
+        if (last is None and status == RunStatus.OK) or (last and (last.status, last.message) == (status, message)):
             return
         at = self.now().isoformat()
-        record(self.root, RunRow(source, self.run_id, "check", at, at, status, error_class, message))
+        record(self.root, RunRow(source, self.run_id, RowKind.CHECK, at, at, status, error_class, message))
         self.log(f"{source}: {status}" + (f": {message}" if message else ""))
 
-    def _failed(self, source: str, stage: str, exc: Exception) -> None:
+    def _failed(self, source: str, stage: AttemptStage, exc: Exception) -> None:
         kind, why = classify(exc), None
-        if stage != "decode" and (status := answered(exc)) is not None:
+        if stage != AttemptStage.DECODE and (status := answered(exc)) is not None:
             why = f"the Hub answered {status}"
             if status >= 500:
                 kind = ErrorClass.TRANSIENT
-        self.note(source, "failed", f"{stage}: {why or REASONS[kind]} ({type(exc).__name__})", kind.value)
+        self.note(source, RunStatus.FAILED, f"{stage}: {why or REASONS[kind]} ({type(exc).__name__})", kind.value)
 
     # -- one source after its fetch
 
@@ -238,7 +245,7 @@ class _Cycle:
                         work,
                         self.catalog,
                         [source],
-                        stages=("tables",),
+                        stages=(BuildStage.TABLES,),
                         staging=self.staging,
                         log=self._stage_log(source),
                     )
@@ -248,13 +255,13 @@ class _Cycle:
                     if source not in self.options.accept:
                         hold = await column_hold(self.store, plan)
             if hold:
-                self.note(source, "held", hold)
+                self.note(source, RunStatus.HELD, hold)
             elif not self.options.is_offline and self.broken is None:
                 return True
             else:
-                self.note(source, "ok")
+                self.note(source, RunStatus.OK)
         except Exception as exc:  # one source's failure is its own
-            self._failed(source, "decode", exc)
+            self._failed(source, AttemptStage.DECODE, exc)
         return False
 
     # -- publishing
@@ -330,15 +337,15 @@ class _Cycle:
             if _refused_credential(exc):
                 self.broken = "the Hub refused the credential"
             for source in errors or sources:
-                self._failed(source, "publish", errors.get(source, exc))
+                self._failed(source, AttemptStage.PUBLISH, errors.get(source, exc))
             return True
         for source in sources:
             if source in errors:
-                self._failed(source, "publish", errors[source])
+                self._failed(source, AttemptStage.PUBLISH, errors[source])
             elif why := sent.failed.get(source):
-                self.note(source, "failed", f"publish: {why}", "error")
+                self.note(source, RunStatus.FAILED, f"{AttemptStage.PUBLISH}: {why}", Unclassed.ERROR)
             else:
-                self.note(source, "ok")
+                self.note(source, RunStatus.OK)
         return True
 
     async def drain(self) -> None:
@@ -354,10 +361,12 @@ class _Cycle:
             return
         kept = [f"{len(self.waiting)} sources"] * bool(self.waiting) + ["the facets"] * self.owes_facets
         if kept:
-            said = f"publish: the Hub answered 429: {' and '.join(kept)} stay in the store for the next run"
-            self.note(PUBLISH_ROW, "failed", said, ErrorClass.TRANSIENT.value)
+            said = (
+                f"{AttemptStage.PUBLISH}: the Hub answered 429: {' and '.join(kept)} stay in the store for the next run"
+            )
+            self.note(PUBLISH_ROW, RunStatus.FAILED, said, ErrorClass.TRANSIENT.value)
         else:
-            self.note(PUBLISH_ROW, "ok")
+            self.note(PUBLISH_ROW, RunStatus.OK)
 
     def _stage_log(self, source: str | None = None) -> Log:
         """Says what a stage did, of a source when one is named; nothing when it had nothing to do."""
@@ -369,7 +378,7 @@ class _Cycle:
         return say
 
     async def _after_fetch(self, row: RunRow) -> None:
-        is_said = (row.message or "").startswith("decode:")  # the row already says it failed
+        is_said = (row.message or "").startswith(f"{AttemptStage.DECODE}:")  # the row already says it failed
         if not is_said and await self.finish(row.source):
             await self.queue(row.source)
 
@@ -400,11 +409,11 @@ class _Cycle:
         """Build the statements and sites that are out of date (the engine skips the rest) and publish them. A source
         whose statements fail keeps the ones it had, and the others go on."""
         problems: list[str] = []
-        error_class = "error"
+        error_class: str = Unclassed.ERROR
         try:
             mapped, held = await self._held_sources(Buffer(self.url).sources(), problems)
-            for stages, sources in ((("base",), mapped), (("derived",), list[str]())):
-                if stages == ("base",) and not sources:
+            for stages, sources in (((BuildStage.BASE,), mapped), ((BuildStage.DERIVED,), list[str]())):
+                if stages == (BuildStage.BASE,) and not sources:
                     continue
                 report = await run(
                     self.store,
@@ -418,30 +427,30 @@ class _Cycle:
                 )
                 problems += [_build_failure(self.catalogue, p, why) for p, why in sorted(report.failed.items())]
                 if any(isinstance(why, SiteMemoryError) for why in report.failed.values()):
-                    error_class = "resource"
+                    error_class = ErrorClass.RESOURCE.value
                 if report.failure is not None and not report.failed:
                     problems.append(type(report.failure).__name__)
             statements = await self.store.list(facet_prefix(STATEMENT.output("statement").name))
             if statements and not self.options.is_offline and self.broken is None:
                 await self._publish_facets(frozenset(held))
             if problems:
-                self.note(SITE_ROW, "failed", f"build: {'; '.join(problems)}", error_class)
+                self.note(SITE_ROW, RunStatus.FAILED, f"{AttemptStage.BUILD}: {'; '.join(problems)}", error_class)
             else:
-                self.note(SITE_ROW, "ok")
+                self.note(SITE_ROW, RunStatus.OK)
         except GoneError as exc:
-            self.note(SITE_ROW, "held", str(exc))
+            self.note(SITE_ROW, RunStatus.HELD, str(exc))
         except RefusedError as exc:
             if problems:  # the cause: what was not built cannot be published
-                self.note(SITE_ROW, "failed", f"build: {'; '.join(problems)}", error_class)
+                self.note(SITE_ROW, RunStatus.FAILED, f"{AttemptStage.BUILD}: {'; '.join(problems)}", error_class)
             else:
-                self.note(SITE_ROW, "failed", f"publish: {exc}", "error")
+                self.note(SITE_ROW, RunStatus.FAILED, f"{AttemptStage.PUBLISH}: {exc}", Unclassed.ERROR)
         except Exception as exc:
             if _refused_credential(exc):
                 self.broken = "the Hub refused the credential"
             if problems:  # the cause: the sites are not built without every mapping, and the last good ones stay
-                self.note(SITE_ROW, "failed", f"build: {'; '.join(problems)}", error_class)
+                self.note(SITE_ROW, RunStatus.FAILED, f"{AttemptStage.BUILD}: {'; '.join(problems)}", error_class)
             else:
-                self._failed(SITE_ROW, "facets", exc)
+                self._failed(SITE_ROW, AttemptStage.FACETS, exc)
 
     async def _publish_facets(self, held: frozenset[str]) -> None:
         self.owes_facets = True
@@ -612,7 +621,7 @@ async def plan(
     out: list[str] = []
     for state in found_states:
         line = state.line
-        if state.state in ("due", "stored") and (entry := catalogue.raw_entry(state.source)):
+        if state.state in (SourceState.DUE, SourceState.STORED) and (entry := catalogue.raw_entry(state.source)):
             none: Any = NoNetwork()
             collection = listed(catalogue, state.source)
             if collection is not None and await waiting_on(store, raw, collection) is None:
@@ -622,7 +631,7 @@ async def plan(
                     pick = await selection(store, reader, {})
                     found = await land_collection(reader, raw, select=pick, dry_run=True)
                     line += f"  files left={found.todo} declared_bytes={found.todo_bytes}"
-            elif state.state == "due" and entry:
+            elif state.state == SourceState.DUE and entry:
                 line += "  watermark first" if last_fetch(rows, state.source) else "  whole fetch"
         out.append(line)
     return [summary(found_states)[0], *out]

@@ -18,6 +18,7 @@ from typing import Any
 
 from minetl.contracts import snapshot_path
 from minetl.contracts.records import RunRow
+from minetl.contracts.states import AttemptStage, RowKind, RunStatus, SourceState, Unclassed
 from minetl.contracts.types import ErrorClass
 from minetl.landing.ports import Raw
 from minetl.landing.transport import Backoff
@@ -29,7 +30,7 @@ from minetl.store.files import Files
 
 SITE_ROW = "site"  # the facets stage in the run history, and what `--accept` names to take lost site ids
 PUBLISH_ROW = "publish"  # what a run could not send because the Hub answered 429, in one row
-STATES = ("live", "stored", "due", "waiting", "failing", "held", "not filled", "no reader")
+STATES = tuple(SourceState)
 LONG = timedelta(days=1)  # a publisher that has failed this long needs a person
 MANY = 3  # failed attempts in a row that are worth a line
 
@@ -37,7 +38,7 @@ MANY = 3  # failed attempts in a row that are worth a line
 @dataclass(frozen=True)
 class State:
     source: str
-    state: str
+    state: SourceState
     reason: str = ""
     command: str = ""
     needs_person: bool = False
@@ -67,11 +68,13 @@ def _trouble(source: str, runs: Sequence[RunRow], checks: Sequence[RunRow], back
              now: datetime) -> State | None:  # fmt: skip
     """Held or failing, from the latest fetch row and the latest row of a later stage (`kind="check"`)."""
     latest = [rows[-1] for rows in (runs, checks) if rows]
-    if any(r.status == "held" for r in latest):
-        why = next(r.message or "" for r in latest if r.status == "held")
-        return State(source, "held", why, f"run --accept {source}", needs_person=True, is_listed=True, public=HELD)
+    if any(r.status == RunStatus.HELD for r in latest):
+        why = next(r.message or "" for r in latest if r.status == RunStatus.HELD)
+        return State(
+            source, SourceState.HELD, why, f"run --accept {source}", needs_person=True, is_listed=True, public=HELD
+        )
     for rows, is_check in ((runs, False), (checks, True)):
-        if not rows or rows[-1].status != "failed" or rows[-1].message == CAPPED:
+        if not rows or rows[-1].status != RunStatus.FAILED or rows[-1].message == CAPPED:
             continue
         failed = trailing(rows)
         since = datetime.fromisoformat(failed[0].started_at)
@@ -80,17 +83,19 @@ def _trouble(source: str, runs: Sequence[RunRow], checks: Sequence[RunRow], back
         message = rows[-1].message or ""
         is_over = OVER_SCRATCH in message  # no later run gets further
         said = rows[-1].error_class
-        public = f"{said if said in set(ErrorClass) else 'error'} since {since:%Y-%m-%d}"
-        reason = f"{rows[-1].error_class or 'error'} since {since:%Y-%m-%d} ({len(failed)} tries)"
+        public = f"{said if said in set(ErrorClass) else Unclassed.ERROR} since {since:%Y-%m-%d}"
+        reason = f"{rows[-1].error_class or Unclassed.ERROR} since {since:%Y-%m-%d} ({len(failed)} tries)"
         if is_check or is_over:
             reason += f": {message}"
         reason += f"  next try {when:%Y-%m-%dT%H:%MZ}" if when and when > now else "  next try: the next run"
         # a later stage failing for any other reason than the network is ours to fix, so it is said at once
-        needs = is_long or is_over or (is_check and rows[-1].error_class != "transient")
+        needs = is_long or is_over or (is_check and rows[-1].error_class != ErrorClass.TRANSIENT)
         # `check` asks the publisher, so it helps only with what could not be read
-        command = f"check {source}" if message.startswith("decode:") and source != SITE_ROW else ""
+        command = f"check {source}" if message.startswith(f"{AttemptStage.DECODE}:") and source != SITE_ROW else ""
         is_listed = needs or len(failed) >= MANY
-        return State(source, "failing", reason, command, needs_person=needs, is_listed=is_listed, public=public)
+        return State(
+            source, SourceState.FAILING, reason, command, needs_person=needs, is_listed=is_listed, public=public
+        )
     return None
 
 
@@ -106,32 +111,32 @@ async def _state(
 ) -> State:
     entry: dict[str, Any] = catalogue.raw_entry(source)
     if word := entry.get("not_filled"):
-        return State(source, "not filled", str(word))
+        return State(source, SourceState.NOT_FILLED, str(word))
     if not is_filled(catalogue, source, str(entry.get("kind"))):
-        return State(source, "no reader", f"kind {entry.get('kind')}")
+        return State(source, SourceState.NO_READER, f"kind {entry.get('kind')}")
     backoff, cadence = pace(entry)
     if trouble := _trouble(source, runs, checks, backoff, cadence, now):
         return trouble
     collection = listed(catalogue, source)
     if collection and (on := await waiting_on(store, raw, collection)):
-        return State(source, "waiting", f"waiting on {on}")
+        return State(source, SourceState.WAITING, f"waiting on {on}")
     when = next_try(runs, backoff, cadence)
     snapshot = await raw.snapshot(source)
     if not runs and snapshot is not None:  # a lost or unmoved history: said, so it is not fetched again unawares
         then = "goes on with it" if collection else "fetches it whole"
         reason = f"stored {snapshot.fetched_at[:10]}, no fetch recorded: the next run {then}"
-        return State(source, "due", reason, is_listed=True)
+        return State(source, SourceState.DUE, reason, is_listed=True)
     if not runs or when is None or when <= now:
-        return State(source, "due", "never fetched" if not runs else "")
+        return State(source, SourceState.DUE, "never fetched" if not runs else "")
     if snapshot is None:
-        return State(source, "stored", "nothing to fetch yet")
+        return State(source, SourceState.STORED, "nothing to fetch yet")
     if entry.get("redistribute") is False:
-        return State(source, "stored", "the publisher's terms keep it here")
+        return State(source, SourceState.STORED, "the publisher's terms keep it here")
     if published is None:
-        return State(source, "stored", "publication not checked")
+        return State(source, SourceState.STORED, "publication not checked")
     if snapshot_path(source, snapshot.snapshot_id) in published:
-        return State(source, "live")
-    return State(source, "due", "not published yet")
+        return State(source, SourceState.LIVE)
+    return State(source, SourceState.DUE, "not published yet")
 
 
 async def states(
@@ -147,7 +152,7 @@ async def states(
     runs: dict[str, list[RunRow]] = {}
     checks: dict[str, list[RunRow]] = {}
     for row in history(store_root(store)):
-        (runs if row.kind == "run" else checks).setdefault(row.source, []).append(row)
+        (runs if row.kind == RowKind.RUN else checks).setdefault(row.source, []).append(row)
     out = [await _state(catalogue, store, raw, s, runs.get(s, []), checks.get(s, []), published, now) for s in sources]
     if site := _trouble(SITE_ROW, [], checks.get(SITE_ROW, []), Backoff(), CADENCE["weekly"], now):
         out.append(site)
@@ -155,7 +160,7 @@ async def states(
         is_long = now - datetime.fromisoformat(waiting[0].started_at) >= LONG
         message = f"{waiting[-1].message}"
         command = "run" if is_long else ""
-        out.append(State(PUBLISH_ROW, "waiting", message, command, needs_person=is_long, is_listed=True))
+        out.append(State(PUBLISH_ROW, SourceState.WAITING, message, command, needs_person=is_long, is_listed=True))
     return out
 
 

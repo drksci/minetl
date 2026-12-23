@@ -19,6 +19,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from minetl.connectors.ports import HttpClient
+from minetl.contracts.states import Named
 from minetl.core.errors import MinetlError, RefusedError, TransientError
 from minetl.core.http import HttpResponse
 
@@ -28,6 +29,27 @@ MAX_BYTES = 16 * 1024 * 1024
 FILE = "probes.jsonl"
 CONTROL = "https://huggingface.co/robots.txt"  # steady, open to all, and no publisher's server
 TIMEOUT_S = 20.0
+
+
+class LookKind(Named):
+    """What one arm of a comparison got."""
+
+    OK = "ok"
+    REFUSED = "refused"
+    DOWN = "down"
+    SILENT = "silent"
+    OTHER = "other"
+
+
+class Verdict(Named):
+    """What a comparison of the two arms says of an address."""
+
+    WORKS = "works"
+    OUR_CLIENT = "our client"
+    NO_ANSWER = "no answer"
+    DOWN = "down"
+    OTHER_ANSWER = "other answer"
+    REFUSED = "refused"
 
 
 class HostRestingError(RuntimeError):
@@ -63,7 +85,7 @@ def probe(
 
 @dataclass(frozen=True)
 class Look:
-    """What one arm got: `kind` is ok, refused, down (a server error), silent, or other (a 404, a certificate)."""
+    """What one arm got: `kind` is a `LookKind`; down is a server error, other a 404 or a certificate."""
 
     kind: str
     status: int | None = None
@@ -75,7 +97,7 @@ class Look:
 @dataclass(frozen=True)
 class Comparison:
     url: str
-    verdict: str
+    verdict: str  # a `Verdict`
     client: Look
     browser: Look
 
@@ -83,24 +105,29 @@ class Comparison:
 Browser = Callable[[Sequence[str]], Mapping[str, Look]]
 _SILENT = re.compile(r"Timeout|ERR_(TIMED_OUT|CONNECTION_|EMPTY_RESPONSE|NAME_NOT_RESOLVED|ADDRESS_UNREACHABLE)")
 # Two arms that fail differently prove no more than the weaker of the two: the first of these that either arm gave.
-_VERDICTS = {"silent": "no answer", "down": "down", "other": "other answer", "refused": "refused"}
+_VERDICTS = {
+    LookKind.SILENT: Verdict.NO_ANSWER,
+    LookKind.DOWN: Verdict.DOWN,
+    LookKind.OTHER: Verdict.OTHER_ANSWER,
+    LookKind.REFUSED: Verdict.REFUSED,
+}
 
 
-def kind_of(status: int | None, headers: Mapping[str, str], error: str) -> str:
+def kind_of(status: int | None, headers: Mapping[str, str], error: str) -> LookKind:
     if status is None:
-        return "silent" if _SILENT.search(error) else "other"
+        return LookKind.SILENT if _SILENT.search(error) else LookKind.OTHER
     if status in (401, 403, 451) or "x-amzn-waf-action" in headers or headers.get("cf-mitigated") == "challenge":
-        return "refused"
+        return LookKind.REFUSED
     if status in (408, 425, 429) or status >= 500:
-        return "down"
-    return "ok" if status < 400 else "other"
+        return LookKind.DOWN
+    return LookKind.OK if status < 400 else LookKind.OTHER
 
 
 def verdict(client: Look, browser: Look) -> str:
-    if client.kind == "ok":
-        return "works"
-    if browser.kind == "ok":
-        return "our client"
+    if client.kind == LookKind.OK:
+        return Verdict.WORKS
+    if browser.kind == LookKind.OK:
+        return Verdict.OUR_CLIENT
     return next(name for kind, name in _VERDICTS.items() if kind in (client.kind, browser.kind))
 
 
@@ -112,11 +139,11 @@ def client_look(url: str, http: HttpClient) -> Look:
         found = re.search(r"\bHTTP (\d{3})\b", text)
         status = int(found[1]) if found else getattr(exc, "status", None)
         if status == 413 and not found:  # it answered, with more than a look needs
-            return Look("ok", detail=text)
+            return Look(LookKind.OK, detail=text)
         if isinstance(exc, RefusedError):
-            return Look("refused", status, detail=text)
+            return Look(LookKind.REFUSED, status, detail=text)
         return Look(kind_of(status, {}, "Timeout" if isinstance(exc, TransientError) else text), status, detail=text)
-    return Look("ok", reply.status, reply.headers.get("content-type", ""), reply.headers.get("server", ""))
+    return Look(LookKind.OK, reply.status, reply.headers.get("content-type", ""), reply.headers.get("server", ""))
 
 
 def chrome(script: Path, *, timeout_s: float = TIMEOUT_S) -> Browser:
@@ -127,7 +154,7 @@ def chrome(script: Path, *, timeout_s: float = TIMEOUT_S) -> Browser:
         try:
             done = subprocess.run(command, capture_output=True, text=True, timeout=timeout_s + 20, check=False)
         except (OSError, subprocess.TimeoutExpired) as exc:
-            return {url: Look("other", detail=f"the browser did not run: {type(exc).__name__}") for url in urls}
+            return {url: Look(LookKind.OTHER, detail=f"the browser did not run: {type(exc).__name__}") for url in urls}
         out: dict[str, Look] = {}
         for row in map(json.loads, done.stdout.splitlines()):
             headers, status, error = row["headers"], row["status"], row["error"]
@@ -136,7 +163,7 @@ def chrome(script: Path, *, timeout_s: float = TIMEOUT_S) -> Browser:
                 kind, status, headers.get("content-type", ""), headers.get("server", ""), "" if status else error
             )
         error = (done.stderr.strip().splitlines() or ["no output"])[0]
-        return {url: out.get(url, Look("other", detail=f"the browser did not run: {error}")) for url in urls}
+        return {url: out.get(url, Look(LookKind.OTHER, detail=f"the browser did not run: {error}")) for url in urls}
 
     return look
 
@@ -169,13 +196,17 @@ def compare(
         with log.open("a") as f:
             for c in out:
                 for arm, look in (("client", c.client), ("browser", c.browser)):
-                    row = {"host": urllib.parse.urlsplit(c.url).netloc, "at": at.isoformat(), "ok": look.kind == "ok"}
+                    row = {
+                        "host": urllib.parse.urlsplit(c.url).netloc,
+                        "at": at.isoformat(),
+                        "ok": look.kind == LookKind.OK,
+                    }
                     row |= {"url": c.url, "arm": arm, "verdict": c.verdict, **asdict(look)}
                     f.write(json.dumps(row) + "\n")
         return out
 
     [first] = both([control])
-    if (first.client.kind, first.browser.kind) != ("ok", "ok"):
+    if (first.client.kind, first.browser.kind) != (LookKind.OK, LookKind.OK):
         raise MinetlError(
             f"the control did not pass, so nothing else was asked: client {first.client}, browser {first.browser}"
         )

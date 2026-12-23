@@ -15,6 +15,7 @@ from typing import Any, cast
 import yaml
 from pydantic import ValidationError
 
+from minetl.connectors import registry
 from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.core.errors import ChangedShapeError
 from minetl.core.ids import source_id_to_path
@@ -123,9 +124,10 @@ class Catalogue:
         return self.root / "sources" / f"{source_id.split('_', 1)[0]}.yaml"
 
     def _with_envelopes(self, body: dict[str, Any]) -> dict[str, Any]:
-        """`sources.catalogue.load_entry`'s rule: an `arcgis` entry that names a study area reads the area's boxes."""
+        """`sources.catalogue.load_entry`'s rule: an entry that names a study area reads the area's boxes, when its
+        kind reads one."""
         options = cast("dict[str, Any]", body.get("options") or {})
-        if body.get("kind") != "arcgis" or "study_area" not in options:
+        if not registry.traits(str(body.get("kind"))).reads_study_area or "study_area" not in options:
             return body
         path, name = self.root / "minetl" / "study_areas.yaml", str(options["study_area"])
         area = self._file(path).get(name)

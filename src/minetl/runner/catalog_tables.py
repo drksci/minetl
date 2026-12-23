@@ -41,7 +41,9 @@ from minetl.contracts import (
 )
 from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.contracts.metadata import META_CONTENT, META_INPUT, META_PRODUCER, META_VERSION
+from minetl.contracts.paths import ALL
 from minetl.contracts.records import RunRow
+from minetl.contracts.states import Cost, PartitionedBy, RowKind, RunStatus, StatSubject
 from minetl.core.arrow import parquet_bytes
 from minetl.core.sourceinfo import SourceInfo
 from minetl.engine.app import ROW_GROUP
@@ -131,7 +133,7 @@ CATALOG = ProducerSpec(
     id="catalog",
     version=2,
     outputs=tuple(Output(name, id=(columns[0][0],), origin=Origin.DERIVED) for name, columns in TABLES.items()),
-    cost="free",
+    cost=Cost.FREE,
 )
 
 Row = dict[str, Any]
@@ -139,7 +141,7 @@ Row = dict[str, Any]
 QUANTITY_SUFFIXES = ("_m", "_usd")  # a quantity's name ends in its unit (NAMING.md section 1)
 RECENT = timedelta(days=30)  # what a success rate is over
 MOVING = ("last_checked_at", "last_ok_at", "success_rate_30d")  # move with every attempt, however it ends
-GOOD = ("ok", "unchanged")
+GOOD = (RunStatus.OK, RunStatus.UNCHANGED)
 
 
 class CatalogueError(ValueError):
@@ -284,11 +286,11 @@ def _source_stats(files: Mapping[str, Sequence[Path]], statements: Mapping[str, 
         stated: Any = _read([path], [*record, "attribute"]).group_by([*record, "attribute"]).aggregate([])
         records = int(stated.group_by(record).aggregate([]).num_rows)
         out.append(_stat("statement", _rows_in([path]), source=source))
-        out.append(_stat("record", records, source=source))
+        out.append(_stat(StatSubject.RECORD, records, source=source))
         out.append(_stat("site", sites.get(source, 0), source=source))
         out.append(_stat("site_member", rows.get(source, 0), source=source))
         for attribute, filled in sorted(_counts(stated, "attribute", "site_key").items()):
-            out.append(_stat("record", records, of=attribute, source=source, filled=filled))
+            out.append(_stat(StatSubject.RECORD, records, of=attribute, source=source, filled=filled))
     return out
 
 
@@ -323,30 +325,34 @@ def _fetch_stats(paths: Sequence[Path], sources: Sequence[str]) -> list[Row]:
         mine = [r for r in rows if r["source"] == source]
         if not mine:
             continue
-        asked = [r for r in mine if r["kind"] == "run"]
-        checks = [r for r in mine if r["kind"] == "check"]
-        bad = [r for r in mine if r["outcome"] in ("failed", "held")]
+        asked = [r for r in mine if r["kind"] == RowKind.RUN]
+        checks = [r for r in mine if r["kind"] == RowKind.CHECK]
+        bad = [r for r in mine if r["outcome"] in (RunStatus.FAILED, RunStatus.HELD)]
         # what a stage after the fetch found wrong stands until it finds it right again
-        stands = checks[-1] if checks and (not asked or checks[-1]["outcome"] in ("failed", "held")) else asked[-1]
+        stands = (
+            checks[-1]
+            if checks and (not asked or checks[-1]["outcome"] in (RunStatus.FAILED, RunStatus.HELD))
+            else asked[-1]
+        )
         found: dict[str, str | None] = {"as_of": newest.date().isoformat(), "state": stands["outcome"]}
         if asked:
             found["checked"] = asked[-1]["ended_at"].date().isoformat()
-        if updated := [r for r in asked if r["outcome"] == "ok"]:
+        if updated := [r for r in asked if r["outcome"] == RunStatus.OK]:
             found["updated"] = updated[-1]["ended_at"].date().isoformat()
         if bad:
             found["error"] = bad[-1]["message"]
             found["error_on"] = bad[-1]["ended_at"].date().isoformat()
-        out += [_stat("fetch", None, of=of, source=source, value=value) for of, value in found.items()]
+        out += [_stat(StatSubject.FETCH, None, of=of, source=source, value=value) for of, value in found.items()]
         recent = [r for r in asked if r["ended_at"] >= newest - RECENT]
-        good = sum(r["outcome"] in ("ok", "unchanged") for r in recent)
-        out.append(_stat("fetch", len(recent), of="recent", source=source, filled=good))
+        good = sum(r["outcome"] in GOOD for r in recent)
+        out.append(_stat(StatSubject.FETCH, len(recent), of="recent", source=source, filled=good))
     return out
 
 
 def _health(rows: Sequence[RunRow], as_of: datetime | None) -> Row:
     """What the run history says of one source; `as_of` is the end of the newest attempt on any. None: not known."""
-    runs = [r for r in rows if r.kind == "run"]
-    checks = [r for r in rows if r.kind == "check"]
+    runs = [r for r in rows if r.kind == RowKind.RUN]
+    checks = [r for r in rows if r.kind == RowKind.CHECK]
     ended = datetime.fromisoformat
     good = [r for r in runs if r.status in GOOD]
     since = [ended(found[0].started_at) for each in (runs, checks)
@@ -526,7 +532,7 @@ def catalog_tables(
 
     rows: dict[str, list[Row]] = {name: [] for name in TABLES}
     inputs = {path: _content(file) for path, file in files.items()}
-    drawn = {facet_partition(p) for p in files} - {"all"}  # whose rows are in these files
+    drawn = {facet_partition(p) for p in files} - {ALL}  # whose rows are in these files
     as_of = max((datetime.fromisoformat(r.ended_at) for r in history), default=None)
     attempts: dict[str, list[RunRow]] = {}
     for attempt in history:
@@ -559,7 +565,7 @@ def catalog_tables(
                 **facets[facet],
                 "built_by": spec.id,
                 "built_by_version": spec.version,
-                "partitioned_by": "source" if set(partitions[facet]) != {"all"} else "all",
+                "partitioned_by": PartitionedBy.SOURCE if set(partitions[facet]) != {ALL} else PartitionedBy.ALL,
             }
         )
         columns, stats = _columns(facet, paths)
@@ -581,11 +587,11 @@ def catalog_tables(
         for facet, found in partitions.items()
         if facet != "statement"
         for partition, paths in found.items()
-        if partition != "all"
+        if partition != ALL
     ]
     for facet, found in partitions.items():  # the rows of the sites and their members are counted with the records
-        if facet not in ("statement", "site", "site_member") and set(found) == {"all"}:
-            rows["catalog_stat"] += _drawn_on(facet, found["all"], drawn)
+        if facet not in ("statement", "site", "site_member") and set(found) == {ALL}:
+            rows["catalog_stat"] += _drawn_on(facet, found[ALL], drawn)
     if "run" in by_facet:
         rows["catalog_stat"] += _fetch_stats(by_facet["run"], sorted(infos))
 

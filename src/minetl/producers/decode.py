@@ -9,9 +9,10 @@ import pyarrow as pa
 
 from minetl.contracts import resource_name
 from minetl.contracts.metadata import META_TABLE, META_TABLES
+from minetl.contracts.states import Cost
 from minetl.producers.spec import ProducerSpec
 
-DECODE = ProducerSpec(id="decode", version=1, outputs=(), cost="free")  # its outputs are the source's own tables
+DECODE = ProducerSpec(id="decode", version=1, outputs=(), cost=Cost.FREE)  # its outputs are the source's own tables
 
 
 def decode_tables(decoded: Mapping[str, pa.Table]) -> dict[str, pa.Table]:

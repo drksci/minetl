@@ -17,13 +17,14 @@ from semantic_text_splitter import TextSplitter
 from tokenizers import Tokenizer, models, normalizers, pre_tokenizers, processors
 
 from minetl.contracts import Origin
+from minetl.contracts.states import Cost
 from minetl.producers.spec import Output, ProducerSpec
 
 CHUNK_TEXT = ProducerSpec(
     id="chunk_text",
     version=1,
     outputs=(Output("chunk", id=("chunk_id",), origin=Origin.DERIVED),),
-    cost="cpu",
+    cost=Cost.CPU,
 )
 
 CHUNK_SCHEMA = pa.schema(

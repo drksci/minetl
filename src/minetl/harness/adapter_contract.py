@@ -21,6 +21,7 @@ from pathlib import Path
 from minetl.contracts import ErrorClass, sha256_hex
 from minetl.contracts.names import check_name
 from minetl.contracts.sizes import MAX_UNITS_CHANGED_BY_GROWTH
+from minetl.contracts.states import Part
 from minetl.landing.check import check
 from minetl.landing.land import land
 from minetl.landing.ports import Adapter, UnitRecord
@@ -102,8 +103,8 @@ async def assert_adapter_contract(
     # 6. stable boundaries
     if make_grown is not None:
         grown = await land(make_grown(), raw)
-        before = {u.unit_id: u.sha256 for u in one.units if u.part == "rows"}
-        after = {u.unit_id: u.sha256 for u in grown.units if u.part == "rows"}
+        before = {u.unit_id: u.sha256 for u in one.units if u.part == Part.ROWS}
+        after = {u.unit_id: u.sha256 for u in grown.units if u.part == Part.ROWS}
         assert set(before) <= set(after), "a unit that existed is gone after the source grew"
         changed = [u for u in before if after[u] != before[u]]
         assert len(changed) <= MAX_UNITS_CHANGED_BY_GROWTH, f"growth changed {len(changed)} existing units"

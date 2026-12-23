@@ -18,10 +18,10 @@ class RunRow:
 
     source: str
     run: str  # urn:minetl:run:<id>
-    kind: str  # run | check
+    kind: str  # `states.RowKind`
     started_at: str
     ended_at: str
-    status: str  # ok | unchanged | held | failed
+    status: str  # `states.RunStatus`
     error_class: str | None = None
     message: str | None = None
     unit_count: int = 0

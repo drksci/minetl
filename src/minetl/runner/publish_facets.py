@@ -38,7 +38,7 @@ from minetl.contracts import (
 )
 from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.contracts.metadata import META_CONTENT, META_SNAPSHOT, META_SOURCES
-from minetl.contracts.paths import CARDS, FACETS, MANIFEST, SCHEMAS
+from minetl.contracts.paths import ALL, CARDS, FACETS, MANIFEST, SCHEMAS
 from minetl.contracts.records import RunRow
 from minetl.core.remote import RemoteFile
 from minetl.core.sourceinfo import SourceInfo
@@ -51,7 +51,6 @@ from minetl.runner.catalog_tables import CatalogueError, catalog_bytes, catalog_
 from minetl.runner.catalogue import licence_id
 from minetl.runner.holds import hold_reason
 from minetl.runner.publish import README
-from minetl.runner.run import ALL
 from minetl.runner.runlog import history
 from minetl.runner.status import State, states
 from minetl.sources.catalogue import load_source_infos

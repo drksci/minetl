@@ -27,6 +27,7 @@ from cocoindex.connectors import localfs
 from minetl.contracts import staging_path, table_staging_path
 from minetl.contracts.metadata import META_CONTENT, META_INPUT, META_KIND, META_PRODUCER, META_VERSION
 from minetl.contracts.sizes import ROW_GROUP_ROWS
+from minetl.contracts.states import Cost, OutputKind
 from minetl.core.arrow import parquet_bytes
 from minetl.engine.stamp import stamp, table_hash
 from minetl.producers.spec import Output, ProducerSpec
@@ -66,10 +67,10 @@ class Step:
             return [(o, root / self.staged(o)) for o in self.writes]
         tables = (root / table_staging_path(self.partition, "any", self.input_hash)).parent.parent
         files = sorted(tables.glob(f"*/{self.input_hash}.parquet"))
-        return [(Output(f.parent.name, kind="table"), f) for f in files]
+        return [(Output(f.parent.name, kind=OutputKind.TABLE), f) for f in files]
 
     def staged(self, output: Output) -> str:
-        if output.kind == "table":
+        if output.kind == OutputKind.TABLE:
             return table_staging_path(self.partition, output.name, self.input_hash)
         return staging_path(output.name, self.partition, self.input_hash)
 
@@ -129,10 +130,10 @@ def _produce(step: Step, inputs: Any) -> tuple[dict[str, bytes], int]:
     out: dict[str, bytes] = {}
     rows = 0
     tables = step.compute(inputs)
-    for output in step.writes or tuple(Output(name, kind="table") for name in tables):
+    for output in step.writes or tuple(Output(name, kind=OutputKind.TABLE) for name in tables):
         table = tables[output.name]
         rows += table.num_rows
-        if output.kind == "table":
+        if output.kind == OutputKind.TABLE:
             content = table_hash(table)
         else:
             table, content = stamp(
@@ -155,7 +156,7 @@ async def _step(step: Step, target: localfs.DirTarget) -> None:  # pyright: igno
     counts = services.counts
     try:
         files: dict[str, bytes] = {}
-        if step.producer.cost != "free":
+        if step.producer.cost != Cost.FREE:
             found = {o.name: await services.published.lookup(step, o) for o in step.writes}
             if found and all(v is not None for v in found.values()):
                 files = {step.staged(o): found[o.name] or b"" for o in step.writes}

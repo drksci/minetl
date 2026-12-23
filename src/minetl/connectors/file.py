@@ -47,7 +47,7 @@ from minetl.connectors.file_tables import (
 from minetl.connectors.ogr import vector_tables
 from minetl.connectors.osm_pbf import OsmTable, osm_tables
 from minetl.connectors.ports import ConnectorContext, ConnectorSpec, FormatOptions, Page, PageCache, Probe, own_name
-from minetl.connectors.registry import connector
+from minetl.connectors.registry import PointsAt, Traits, connector
 from minetl.connectors.staged import ACCESS_SUFFIXES
 from minetl.core.errors import ChangedShapeError, NotStagedError, OptionsError
 from minetl.core.http import HttpResponse, Validators
@@ -94,6 +94,7 @@ class FileOptions(FormatOptions):
 class FileConnector:
     """Implements `connectors.ports.Connector` for one document."""
 
+    traits = Traits(points_at=PointsAt.FILE, keeps_validators=True)
     Options = FileOptions
 
     # A sample's cap on the features read from each layer of a shapefile or geodatabase, set by `adapter_of` and never
