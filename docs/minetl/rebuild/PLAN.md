@@ -465,6 +465,9 @@ drksci/minetl-facets   facets/<facet>/<partition>/part-*.parquet   blobs/<aa>/<s
 
 ## 4. Steps
 
+**The order and state of the remaining work are in [SPRINTS.md](SPRINTS.md)** (2026-12-23). The table below is the
+plan as first written: S7 was built ahead of S3 to S6, and S4 to S6 and S8 have been cut to what S7 left to do.
+
 Sequential except S3, which can run beside S1. Each ends in something that can be looked at and is one or
 two reviewable pull requests; none is reworked by a later one. Work is done by agents, so a target is
 **agent time** (derived from the task list: tasks of 5 to 15 minutes plus review) and the **machine time

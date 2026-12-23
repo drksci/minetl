@@ -7,6 +7,10 @@ cannot give is structure: tables with cells, figures with captions and classes, 
 have none. This step adds a layout parse and OCR, run only where they are needed: pages without usable
 text, and documents picked by a rule. Design: `docs/minetl/rebuild/PLAN.md` section 9.
 
+**Sprint 4** (`docs/minetl/rebuild/SPRINTS.md`). It takes over from S4 the PDF text layer, `page`, `files` resources
+and `text_of`, which need the PDFs this step fetches. This proposal and its tasks are rewritten at sprint 3's review,
+from S3's numbers.
+
 **Step S6, document layout.** Agent time about 2.5 hours (13 tasks). Gating machine time on the iMac:
 as measured in S3 (image, models, seconds per page); one pass over the pages that need it in the pin.
 Depends on S3's decision and S4's facets.

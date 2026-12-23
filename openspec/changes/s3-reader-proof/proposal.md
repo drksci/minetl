@@ -9,6 +9,10 @@ parser runs on the iMac's four 2015-era cores, for the tables and figures the ch
 This step measures both on a small sample and decides. It depends on nothing else and can run beside S1.
 Design: `docs/minetl/rebuild/PLAN.md` section 9.
 
+**Sprint 3** (`docs/minetl/rebuild/SPRINTS.md`, task 3.6), part B only. Part A was run on 2026-12-23
+(`docs/minetl/rebuild/MEASUREMENTS.md`): 88% of pages are usable from the publisher's text, so S4 and S5 run with no
+container and no model. The rest of this proposal is revised at sprint 2's review.
+
 **Step S3, reader proof.** Agent time about 1.5 hours (9 tasks). Gating machine time on the iMac: part A
 (cheap path) minutes, plus fetching about 10 reports by the D83 route (unmeasured; may be the slowest
 part). Part B (layout), all unmeasured: Colima 15 to 30 minutes; two environments 30 to 90 minutes on the

@@ -6,6 +6,10 @@ One machine is enough until it is not. This records, as an outline, what is adde
 really needed, and the other work that the design reserves room for and does not build. Nothing here is
 approved to build. Design: `docs/minetl/rebuild/PLAN.md` sections 11, 12, 16.
 
+**After sprint 4** (`docs/minetl/rebuild/SPRINTS.md`): nothing here is in a sprint. Moved here on 2026-12-23:
+embeddings (`chunk_embedding`, the `Embedder` port and batched producers, from S4) until the query side that reads
+them is built; `site_profile` (#255) and the other tables only the app reads.
+
 ## What Changes
 
 **Shared work, when a second machine is needed**

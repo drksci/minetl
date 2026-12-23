@@ -17,6 +17,7 @@ current pipeline, which is frozen (D172) and deleted at cutover.
 | [CUTOVER.md](CUTOVER.md) | One page: what the app reads, what replaces each table, the proof, the switch, the way back. |
 | [NOTES.md](NOTES.md) | Friction notes from the build: one line each, deleted when resolved. |
 | `openspec/` (repository root) | The work, as OpenSpec changes: `s1-first-table` to `s8-add-source`, and `later-shared-work`. |
+| [SPRINTS.md](SPRINTS.md) | The remaining work as four sprints: goal, milestone, tasks, who owns which files, the owner's decisions. |
 | [MEASUREMENTS.md](MEASUREMENTS.md) | Every measured number, with the machine and the command. |
 
 ## Steps

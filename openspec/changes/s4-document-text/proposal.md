@@ -2,68 +2,81 @@
 
 ## Why
 
-Most of what the data needs from a report is its text, and many publishers already provide it: as a
-separate text file, or as a text layer in the PDF. Decision D102 sets the order (publisher's text, then
-the text layer, then our OCR only for pages that fail), and this step builds the first two tiers for every
-report with no model but the embedder. Structure and OCR come later and only where needed (S6).
-Design: `docs/minetl/rebuild/PLAN.md` section 9.
+Most of what the data needs from a report is its text, and the publisher already provides it. Decision D102 sets
+the order (publisher's text, then the text layer, then our OCR only for pages that fail). S3 part A measured the
+first tier on 2026-12-23: 88% of pages are usable from the publisher's OCR Word file, and where a PDF text layer
+exists it holds the same words (`docs/minetl/rebuild/MEASUREMENTS.md`). So this step builds the first tier for every
+stored report, with no model, and leaves the rest to S6. Design: `docs/minetl/rebuild/PLAN.md` section 9.
 
-**Step S4, document text.** Agent time about 2.5 hours (13 tasks). Gating machine time: none heavy;
-native `uv` on the iMac; a small embedding model download (tens of MB for a static model). No container
-if S3 confirms the cheap path. Depends on S1; publishes through S2.
-**Implementer:** Sonnet. **Reviewer:** Opus, for the text-tier rules and the anchor model.
+**Step S4, document text. Sprint 2** (`docs/minetl/rebuild/SPRINTS.md`, tasks 2.0 and 2.1).
+**Demonstrates:** `run` turns every stored report's Word text into `document` and `chunk` rows, and a producer joins
+`run` by one module and one line.
+**Time target:** agent time about 4 hours (11 tasks) across two implementers, one after the other. Gating machine
+time: none; native `uv` on the iMac; one tokenizer file.
+**Implementer:** Sonnet. **Reviewer:** Opus, for the registry and the anchor rule. Architect: Fable.
+
+Rewritten on 2026-12-23 after S7: the report files are fetched and decoded by `run` as the collection
+`au_qld_gsq_report_files` (tables `ocr_text` and `report_main`), so this step fetches nothing and opens no file.
 
 ## What Changes
 
-- `files` resources in landing, with companion resources (`text_of`): a report's PDF and the publisher's
-  text extract are both fetched as units, stored as blobs, and tied together in the blob table.
-- Port `TextReader` with three implementations, all without models: publisher DOCX or text file;
-  PDF text layer (pypdfium2); none (the page is marked `missing = pending` for S6's OCR).
-- A per-page usability check (characters, share of plausible tokens, control characters) as in D102.
-- Producers `read_text` (document, page), `chunk_text`, `embed_chunks`; port `Embedder`.
-- Facets `document`, `page` (with `text_origin`: `publisher`, `text_layer`, `ocr`, or missing), `chunk`,
-  `chunk_embedding`.
-- Relations with `required` validated at compaction; batched producers.
-- Pin `tests/pins/au_qld_gsq_reports/`: about 10 reports chosen in S3, with their publisher text where it
-  exists. Bodies over the 5 MB git limit are named by SHA-256 and fetched into the pin cache.
+- **A producer joins `run` by declaration.** `runner/derived/` holds one list of producers; each entry says which
+  producers it reads and builds its own steps from published files. `run` builds them in order after `site`, and
+  the facets commit and the cards take their facets from the same list. `runner/run.py` is not edited again for a
+  new producer.
+- Producer `read_text`: the collection's `ocr_text` table and the report source's `documents` table give `document`
+  (bibliographic properties as the publisher worded them, `text_origin`, the usability result). A per-document
+  usability check as in D102, its thresholds in the catalogue.
+- Producer `chunk_text`: `chunk`, with a character span into the document's text, the Word file's own page number
+  as `word_page`, and a token count by a tokenizer named on the row.
+- Facets `document` and `chunk`, declared under `catalog/minetl/rebuild/` (the frozen facet runner loads every file
+  under `catalog/minetl/facets/`).
 
-**Files touched:** `src/minetl/producers/**`, `src/minetl/landing/**`, `src/minetl/engine/**` (batching),
-`catalog/minetl/facets/documents/**`, `catalog/sources/au.yaml` (rebuild keys of `au_qld_gsq_reports`),
-`tests/minetl/rebuild/**`, `tests/pins/au_qld_gsq_reports/**`, `pyproject.toml` (`doc` group),
-`docs/minetl/rebuild/**`.
+**Moved out** (SPRINTS.md, "Dropped or deferred"): the PDF text layer, the `page` facet, `files` resources and
+`text_of` go to S6, which is the step that fetches PDFs. Embeddings, the `Embedder` port and batched producers go to
+`later-shared-work` until something reads a vector (owner decision 3). Required relations are checked in S5, where
+the first relation that can dangle appears.
 
-**Success criteria** (iMac, native `uv`):
+**Files touched:** `src/minetl/runner/derived/**`, `src/minetl/runner/run.py`, `src/minetl/runner/publish_facets.py`,
+`src/minetl/runner/facet_card.py`, `src/minetl/producers/text.py`, `src/minetl/producers/chunk.py`,
+`catalog/minetl/rebuild/document*.yaml`, `tests/minetl/rebuild/**`, `pyproject.toml` and `uv.lock` (a `doc` group),
+`docs/minetl/rebuild/**`, this change. Nothing under `landing/`, `engine/`, `connectors/`, `core/`, `services/`,
+`sources/` or `jobs/`.
+
+## Success criteria
+
+On fixtures, with the folder publisher, in the fast tier:
 
 | Command | Expected | Limit |
 |---|---|---|
-| `minetl run --pin tests/pins/au_qld_gsq_reports` | `document`, `page`, `chunk`, `chunk_embedding` match expectations; every page has a `text_origin` or a missing reason; reports per hour printed | 5 min |
-| the same command again | zero producer calls; zero files opened | 10 s |
-| bump `chunk_text` to version 2 | only it and `embed_chunks` run; zero source files opened; old rows replaced | 2 min |
-| recount tokens for every chunk with the named tokenizer | all equal | 30 s |
+| `pytest tests/minetl/rebuild/test_run.py -k registry` | a producer registered by the test is built and published; a second run calls nothing; a producer that fails stops only the producers that read it | 10 s |
+| `pytest tests/minetl/rebuild/test_documents.py` | `document` and `chunk` match the expectations; every document has a `text_origin` or a missing reason; every token count equals a fresh count; with `chunk_text` at version 2 only it runs and no `ocr_text` row is read | 10 s |
+| `git diff --stat` of the pull request for `read_text` and `chunk_text` | no line of `runner/run.py`, `runner/cycle.py` or `engine/` | |
+
+Once, on the iMac's real store (nobody watches it; the result is read when it has exited):
+
+| Command | Expected | Limit |
+|---|---|---|
+| `python -m minetl.runner run --offline` | `document` and `chunk` are built for every decoded report; reports a second, chunks a second and peak memory go into `MEASUREMENTS.md` | 30 min |
+| the same command again | `calls=0` on every stage | 2 min |
+| `python -m minetl.runner run --rehearse` | both facets are published to a folder and read back | 10 min |
 
 ## Capabilities
 
 ### New Capabilities
 
-- `documents`: document text by tiers, pages, chunks with exact token counts, and embeddings.
+- `documents`: document text from the publisher's tier, and chunks with exact token counts.
 
 ### Modified Capabilities
 
-- `landing`: adds `files` resources and companion resources.
-- `facets`: adds declared relations with required and optional validated, and batched producers.
+- `landing`: a source that is many files is landed in batches, and its bodies are kept as served (built in S7).
+- `facets`: producers join the cycle by declaration.
 
 ## Impact
 
-- New dependencies in a `doc` group: `pypdfium2`, `python-docx` or direct XML reading (decided in task 2.1),
-  `semantic-text-splitter`, `tokenizers`, an embedder (`model2vec`, or ONNX Runtime in the container if
-  S3 and task 3.3 choose the transformer).
-- Publisher files that need the website's session are fetched only by the existing D83 route; a file that
-  cannot be fetched that way is left, and its document has `missing = error` on text. A block stands unless the owner decides otherwise (D175).
-- Revisits D151 (embeddings "not taken"): the lead records the new decision at merge.
-
-## Added by the owner, 2026-12-23 (PLAN.md section 1b)
-
-- Documents carry bibliographic properties that map to CSL-JSON and Dublin Core (title, authors, publisher, issued
-  date, type, report number, series, language, pages, identifiers, source URL, accessed date), with the publisher's
-  wording beside any cleaned value.
-- Large downloads resume by range after a break, in the transport seam; size and hash are checked at the end.
+- New dependencies in a `doc` group: `semantic-text-splitter` and `tokenizers`. No model, no container.
+- `document` and `chunk` become public with the next `run`. Under D174 a later change of their schema rebuilds and
+  replaces them.
+- `document` carries the bibliographic properties the owner asked for on 2026-12-23 (PLAN.md section 1b): title,
+  authors, publisher, issued date, type, report number, series, language, identifiers, source URL, accessed date,
+  each as the publisher worded it. They map to CSL-JSON and Dublin Core on the card; no cleaned value is added here.

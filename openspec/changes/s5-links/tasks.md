@@ -1,28 +1,21 @@
 # Tasks
 
-## 1. Reference inputs
+Group A is sprint 2 (task 2.2 of `docs/minetl/rebuild/SPRINTS.md`), one worker, and finishes #246. Group B is sprint 3
+(tasks 3.1 to 3.4): B.1, B.2 and B.3 are three workers side by side, each with its own files; B.4 follows them.
 
-- [ ] 1.1 Add the map-sheet index and an OSM place extract (filtered while reading, through `osm_pbf`; never the public API in bulk) to the pin. Verify: under 2 MB; counts only printed; the extract is read as a stream within the scratch cap.
-- [ ] 1.2 Measure the OSM miss rate. Verify: share of hand-listed place names in the pinned reports that OSM lacks, in `MEASUREMENTS.md`, with the names grouped by kind (locality, goldfield, historic).
+## A. Links from what the publisher states (sprint 2)
 
-## 2. Mentions
+- [x] A.0 `site_document` from title, tenement and stated extent; tests in `tests/minetl/rebuild/test_resolve.py` (#246).
+- [ ] A.1 Wire it: an entry in `runner/derived/links.py`, parameters and the stop-word list in its input hash. Verify: `run` on the fixtures builds and publishes `site_document`; a second run calls nothing; adding a site runs only this producer.
+- [ ] A.2 The publisher's own links, `method` = `stated`. Verify: counts of what `REPORT_IS_OF_SITE_MINE` holds are in the pull request before any code; fixture expectations; a stated link outranks every other method for the same pair.
+- [ ] A.3 `document_extent` from the records' stated geometry (`producers/extent.py`). Verify: fixture expectations; the CRS is converted, or recorded as unnamed; an envelope that only repeats a finer shape gets no row.
+- [ ] A.4 Precision. Verify: 30 links of each method, drawn with a fixed seed from the real store, read by hand against the titles; the counts are in `MEASUREMENTS.md`, and the "Hill Prospect" case of #246 is a test.
+- [ ] A.5 Summaries for both facets; `README.md`. Verify: cards render; `openspec validate --all --strict`; the fast tier once, with the result in the pull request.
 
-- [ ] 2.1 Write `coordinates.tsv` with at least twenty real formats from the pinned reports and implement `coordinates_from_text`. Verify: every line passes; pinned expectations match.
-- [ ] 2.2 Implement `mapsheets_from_text`. Verify: pinned expectations.
-- [ ] 2.3 Implement `places_from_text`. Verify: pinned expectations; "Mt Morgan" and "Mount Morgan" resolve to one place.
-- [ ] 2.4 Evidence check. Verify: for every mention the text at `evidence.span` equals `as_written`; no mention has a page its chunk lacks.
-- [ ] 2.5 Licence stamping. Verify: `place`, `mention_place` and `document_place` files carry `ODbL-1.0` in metadata and the manifest; no other facet file does.
+## B. Mentions read from text (sprint 3)
 
-## 3. Links
-
-- [ ] 3.1 Implement `resolve_mentions` for `site_document` and `document_place` with scores from the catalogue. Verify: pinned links match; changing `near_m` changes the result with no code change.
-- [ ] 3.2 New-site test. Verify: adding a site near a pinned coordinate runs only `resolve_mentions` and adds one link.
-- [ ] 3.3 Version-bump test. Verify: only the bumped producer and `resolve_mentions` run; zero PDFs opened.
-
-- [ ] 3.4 Implement `document_extent` from the CKAN records' stated geometry. Verify: pinned expectations; zero PDFs opened; CRS converted, or recorded as unnamed.
-- [ ] 3.5 `site_document` with `method` = `extent`. Verify: a one-site extent links at `extent_score`; one over `extent_max_sites` gives no link.
-
-## 4. Documentation and close
-
-- [ ] 4.1 Write facet summaries and property summaries for the five facets; update `EXAMPLE.md` if a name changed. Verify: cards render; `openspec validate --all --strict`.
-- [ ] 4.2 Run `uv run pytest -q` once and write the result in the pull request.
+- [ ] B.1 `coordinates_from_text`: write `coordinates.tsv` with at least twenty real formats from stored reports, then the producer and its entry. Verify: every line passes; the text at `evidence.span` equals `as_written`; a value outside the source's bbox is rejected.
+- [ ] B.2 `mapsheets_from_text`, with the 1:100k and 1:250k index as a source in the catalogue. Verify: fixture expectations; the index is fetched by `run` like any source.
+- [ ] B.3 `places_from_text`, with an OpenStreetMap extract as a source (filtered while reading, through `osm_pbf`; never the public API in bulk). Verify: "Mt Morgan" and "Mount Morgan" give one place; `place`, `mention_place` and `document_place` files carry `ODbL-1.0` and no other facet file does; the share of hand-listed place names OSM lacks is in `MEASUREMENTS.md`, grouped by kind.
+- [ ] B.4 `resolve_mentions` adds its methods to `site_document` and writes `document_place`, scores from the catalogue; required relations are checked at compaction. Verify: changing `near_m` changes the result with no code change; the new-site test; the version-bump test; a link to a site id that is gone is left out and counted.
+- [ ] B.5 Summaries for the five facets; `EXAMPLE.md` if a name changed. Verify: cards render; `openspec validate --all --strict`; the fast tier once, with the result in the pull request.

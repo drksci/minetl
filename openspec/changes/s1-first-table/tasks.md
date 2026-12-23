@@ -39,4 +39,6 @@
 
 - [x] 6.1 Update `docs/minetl/PLATFORM.md` package table and `tests/minetl/test_minetl_architecture.py` ranks after the lead records the decision. Verify: architecture test passes.
 - [x] 6.2 Update `docs/minetl/rebuild/README.md` status and this change's spec deltas for anything that differed. Verify: `openspec validate --all --strict` passes.
+**Sprint 1** (`docs/minetl/rebuild/SPRINTS.md`, task 1.7): 6.3 is ticked from the full run recorded in #271, then this change is archived.
+
 - [ ] 6.3 (once, at the end of the sprint: D173's testing rule) Run `uv run pytest -q` once and write the result in the pull request.
