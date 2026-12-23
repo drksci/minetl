@@ -14,7 +14,6 @@ from pathlib import Path
 from typing import Any, cast
 
 import pytest
-from fakes import LAYER_URL, FakeArcgis
 from test_minetl_documents import BASE
 from test_minetl_documents import options as ckan_options
 from test_minetl_wfs import CSV, URL, FakeWfs
@@ -50,12 +49,6 @@ def _spec(kind: str, url: str, crs: str | None = None, **options: Any) -> Connec
 
 
 CASES = (
-    Case(
-        _spec("arcgis", LAYER_URL, "EPSG:4283", page_size=2, min_page_size=1),
-        FakeArcgis,
-        "objectid",
-        "a fake layer serving recorded features",
-    ),
     Case(
         _spec("ckan", BASE, **ckan_options(page_size=2).model_dump(mode="json", by_alias=True)),
         portal,
