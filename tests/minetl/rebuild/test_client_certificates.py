@@ -5,7 +5,7 @@ from __future__ import annotations
 import ssl
 from pathlib import Path
 
-from minetl.landing.transport import Backoff
+from minetl.connectors.ports import Backoff
 from minetl.runner.__main__ import _client  # pyright: ignore[reportPrivateUsage]
 
 CATALOG = Path(__file__).resolve().parents[3] / "catalog"
