@@ -11,8 +11,8 @@ They apply to people and to coding agents.
   [docs/minetl/PLATFORM.md](docs/minetl/PLATFORM.md). A merge that touches `src/minetl/`, `catalog/`, `pyproject.toml` or
   `uv.lock` starts an edition on the live system
   ([ARCHITECTURE.md](docs/minetl/ARCHITECTURE.md) section 6.1).
-- **A new source** is an entry in `catalog/sources/`. Record its licence, and the evidence for it, before setting
-  `redistribute: true`.
+- **A new source** is an entry in `catalog/sources/`. Record its licence and where the publisher states it, or
+  that none is stated. `redistribute: no` is for terms that rule out passing the data on; quote them (D177).
 
 ## Working
 
