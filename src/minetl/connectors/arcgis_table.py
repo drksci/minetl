@@ -12,6 +12,9 @@ points has no WKB: its row keeps a null geometry and the reason in `geometry_err
 row needs it (the rings stay in the raw page). A `Single` field that holds an integer beyond single precision is stored
 as double, so the number is the one served.
 
+A field of a type with no column type here (a raster) is left out and named in the snapshot; values a page carries for
+it are ignored. A field with the name of one of our two columns keeps it, and ours is renamed (`own_name`).
+
 Rows are sorted by object id, the schema comes from the layer's metadata and not from the data, and the file
 carries no clock, so identical input gives identical bytes (checked by hash in the tests and on the live run).
 When the retrieval time is needed it is in the run record, not in the file.
@@ -31,6 +34,7 @@ import shapely
 from shapely.geometry import LineString, MultiLineString, MultiPolygon, Point, Polygon
 
 from minetl.connectors.arcgis_layer import LayerField, LayerInfo
+from minetl.connectors.ports import own_name
 from minetl.core.errors import ChangedShapeError
 
 GEOMETRY_WKB = "geometry_wkb"
@@ -67,19 +71,21 @@ class ShortRingError(ChangedShapeError):
 
 
 def attribute_fields(layer: LayerInfo) -> tuple[LayerField, ...]:
-    return tuple(f for f in layer.fields if f.type != _GEOMETRY)
+    """The fields that become columns: those of a type this reader holds."""
+    return tuple(f for f in layer.fields if f.type in _ARROW)
+
+
+def left_out(layer: LayerInfo) -> tuple[str, ...]:
+    """The fields the table does not have (a raster, say), as `<field> (<publisher's type>)`, for the snapshot."""
+    return tuple(f"{f.name} ({f.type})" for f in layer.fields if f.type != _GEOMETRY and f.type not in _ARROW)
 
 
 def arrow_schema(layer: LayerInfo) -> pa.Schema:
     if layer.geometry_type not in (None, POINT, POLYLINE, POLYGON):
         raise ChangedShapeError(f"geometry type {layer.geometry_type} is not supported yet by the arcgis table")
-    columns: list[pa.Field] = []
-    for field in attribute_fields(layer):
-        if field.type not in _ARROW:
-            raise ChangedShapeError(f"field {field.name} has type {field.type}, which the arcgis table does not read")
-        columns.append(pa.field(field.name, _ARROW[field.type]))
+    columns: list[pa.Field] = [pa.field(f.name, _ARROW[f.type]) for f in attribute_fields(layer)]
     if layer.geometry_type is not None:
-        columns.append(pa.field(GEOMETRY_WKB, pa.binary()))
+        columns.append(pa.field(own_name(GEOMETRY_WKB, [f.name for f in columns]), pa.binary()))
     return pa.schema(columns)
 
 
@@ -174,12 +180,15 @@ def build_table(layer: LayerInfo, bodies: Iterable[bytes], geometry_bodies: Iter
     schema = arrow_schema(layer)
     fields = attribute_fields(layer)
     known = {f.name: _checker(f) for f in fields}
+    ignored = {f.name for f in layer.fields if f.type != _GEOMETRY} - known.keys()
     rows: list[tuple[int, dict[str, Any], dict[str, Any]]] = []
     for body in bodies:
         page = cast("dict[str, Any]", json.loads(body))
         for feature in cast("list[dict[str, Any]]", page["features"]):
             attributes = cast("dict[str, Any]", feature.get("attributes") or {})
             for name, value in attributes.items():
+                if name in ignored:
+                    continue
                 if name not in known:
                     raise ChangedShapeError(f"a feature has attribute {name!r}, which the layer's field list lacks")
                 if value is not None and not known[name](value):
@@ -199,19 +208,20 @@ def build_table(layer: LayerInfo, bodies: Iterable[bytes], geometry_bodies: Iter
         raise ChangedShapeError("a geometry window gives rows the attribute pages did not")
     rows.sort(key=lambda r: r[0])
     columns: dict[str, list[object]] = {name: [] for name in schema.names}
+    wkb_name, error_name = own_name(GEOMETRY_WKB, known), own_name(GEOMETRY_ERROR, known)
     errors: list[str | None] = []
     for oid, attributes, own in rows:
         geometry = windowed.get(oid, own)
         for field in fields:
             value = attributes.get(field.name)
             columns[field.name].append(base64.b64decode(value) if field.type == _BLOB and value is not None else value)
-        if GEOMETRY_WKB in columns:
+        if layer.geometry_type is not None:
             error = None
             try:
                 wkb = _wkb(layer.geometry_type, geometry)
             except ShortRingError as exc:
                 wkb, error = None, str(exc)
-            columns[GEOMETRY_WKB].append(wkb)
+            columns[wkb_name].append(wkb)
             errors.append(error)
     for i, field in enumerate(fields):
         if field.type == "esriFieldTypeSingle" and any(
@@ -219,10 +229,8 @@ def build_table(layer: LayerInfo, bodies: Iterable[bytes], geometry_bodies: Iter
         ):
             schema = schema.set(i, pa.field(field.name, pa.float64()))
     if any(errors):
-        if GEOMETRY_ERROR in columns:
-            raise ChangedShapeError(f"the layer has its own {GEOMETRY_ERROR} field")
-        schema = schema.append(pa.field(GEOMETRY_ERROR, pa.string()))
-        columns[GEOMETRY_ERROR] = list(errors)
+        schema = schema.append(pa.field(error_name, pa.string()))
+        columns[error_name] = list(errors)
     try:
         return pa.Table.from_arrays([pa.array(columns[f.name], type=f.type) for f in schema], schema=schema)
     except (pa.ArrowInvalid, pa.ArrowTypeError, OverflowError) as exc:

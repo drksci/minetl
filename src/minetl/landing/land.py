@@ -120,8 +120,9 @@ async def _land(
                     index=unit.index,
                 )
             )
-    params = dict(adapter.params)
+    params, left_out = dict(adapter.params), dict(adapter.left_out)
     same = previous is not None and dict(previous.params) == params and len(previous.units) == len(records)
+    same = same and previous is not None and dict(previous.left_out) == left_out
     if (
         previous is not None
         and same
@@ -143,6 +144,7 @@ async def _land(
         is_complete=is_complete,
         params=params,
         units=tuple(records),
+        left_out=left_out,
     )
     return mark(await raw.commit(snapshot), is_fetched=True)
 

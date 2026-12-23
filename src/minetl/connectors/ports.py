@@ -1,6 +1,9 @@
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator, Mapping
+import csv
+import re
+import threading
+from collections.abc import Container, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -46,6 +49,31 @@ def spool_into(connector: object, folder: Path) -> bool:
     """Tell a connector that can to download into `folder` and read pages from files; False for one that cannot."""
     take = getattr(connector, "spool_into", None)
     return bool(take and take(folder))
+
+
+def own_name(name: str, taken: Container[str]) -> str:
+    """The name a column of ours is written under: `name`, or `minetl_<name>` while the publisher has a column of that
+    name (`taken`). The publisher's column keeps its name and values."""
+    while name in taken:
+        name = f"minetl_{name}"
+    return name
+
+
+def geometry_column(schema: pa.Schema) -> str | None:
+    """The geometry column a reader added (see `own_name`): the binary `geometry_wkb` with the most prefixes."""
+    ours = (f.name for f in schema if re.fullmatch("(minetl_)*geometry_wkb", f.name) and pa.types.is_binary(f.type))
+    return max(ours, key=len, default=None)
+
+
+_CSV_LIMIT = threading.Lock()
+
+
+def allow_field_size(size: int) -> None:
+    """Let `csv` read a field as long as `size`, the body's own. The limit is the process's and readers may run in
+    threads, so it is only ever raised."""
+    with _CSV_LIMIT:
+        if size > csv.field_size_limit():
+            csv.field_size_limit(size)
 
 
 class ViewOptions(BaseModel):

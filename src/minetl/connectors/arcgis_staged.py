@@ -23,6 +23,7 @@ import zstandard
 from pydantic import BaseModel, ConfigDict
 
 from minetl.connectors.arcgis_layer import LayerInfo
+from minetl.connectors.arcgis_table import left_out
 from minetl.connectors.ports import PageCache, Probe
 from minetl.core.errors import ChangedShapeError, NotStagedError, UpstreamError
 from minetl.core.objects import ObjectStore
@@ -102,6 +103,10 @@ class StagedLayer:
     @property
     def etag(self) -> str | None:
         return None
+
+    @property
+    def left_out(self) -> tuple[str, ...]:
+        return left_out(self._info) if self._info else ()
 
     def _verified(self, path: str, sha256: str, suffix: str) -> bytes:
         data = self._staging.get(path)
