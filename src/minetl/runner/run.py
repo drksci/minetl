@@ -193,16 +193,26 @@ async def _decode_step(
     )
 
 
-async def _decoded_rows(store: Files, step: Step) -> int | None:
+async def _table_files(store: Files, source: str) -> Mapping[str, list[str]]:
+    """A source's table files by file name, which names the part."""
+    out: dict[str, list[str]] = {}
+    for path in await store.list(tables_prefix(source)):
+        if path.endswith(".parquet"):
+            out.setdefault(path.rsplit("/", 1)[1], []).append(path)
+    return out
+
+
+async def _decoded_rows(store: Files, step: Step, files: Mapping[str, Sequence[str]]) -> int | None:
     """The rows of a source's tables when everything this decode writes is already published, else None. A source
-    that is unchanged is then not read again, also by a run that has lost the engine's state."""
+    that is unchanged is then not read again, also by a run that has lost the engine's state. Only the footers of the
+    step's own part are read."""
+    name = published_path(Output("any", kind="table"), step.partition, step.part).rsplit("/", 1)[1]
     wrote = (step.producer.id, str(step.producer.version), step.input_hash)
     found: dict[str, tuple[dict[str, str], int]] = {}
-    for path in await store.list(tables_prefix(step.partition)):
-        if path.endswith(".parquet"):
-            meta, rows = await _footer(store, path)
-            if (meta.get(META_PRODUCER), meta.get(META_VERSION), meta.get(META_INPUT)) == wrote:
-                found[path] = (meta, rows)
+    for path in files.get(name, ()):
+        meta, rows = await _footer(store, path)
+        if (meta.get(META_PRODUCER), meta.get(META_VERSION), meta.get(META_INPUT)) == wrote:
+            found[path] = (meta, rows)
     if not found:
         return None
     names = next(iter(found.values()))[0].get(TABLES_KEY.decode(), "").split(",")
@@ -352,10 +362,11 @@ async def run(
     batches: list[Step] = []  # the deltas of collections, one at a time: each loads a batch of files
     for plan in plans:
         chain = await raw.chain(plan.entry.source_id, complete=not pins)
+        files = await _table_files(store, plan.entry.source_id)
         for n, snapshot in enumerate(chain):
             part = n if chain[-1].is_delta else None
             step = await _decode_step(plan, snapshot, raw, staging, part)
-            rows = await _decoded_rows(store, step)
+            rows = await _decoded_rows(store, step, files)
             if rows is None:
                 (decode if part is None else batches).append(step)
             else:

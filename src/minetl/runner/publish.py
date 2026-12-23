@@ -360,6 +360,7 @@ def _card_row(
         row_count=rows,
         byte_count=sum(u.byte_count for u in held.values()),
         state=state,
+        is_delta=last.is_delta,
     )
 
 
