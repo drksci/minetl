@@ -18,8 +18,12 @@
 - **THEN** the same `run` fetches its files in time slices until none is left, publishing each batch
 
 #### Scenario: Another run is working
-- **WHEN** `run` is started while one holds the work folder
+- **WHEN** `run` is started while one holds the store, from any folder and with any work folder
 - **THEN** it says so, changes nothing and exits 0
+
+#### Scenario: The work folder is lost
+- **WHEN** the work folder is deleted and `run` is started again
+- **THEN** no source is fetched that was not due, because the run history is in the store
 
 ### Requirement: The next run repairs an interrupted one
 A run that is killed at any point SHALL leave the published datasets readable and complete as of their last commit, and the next `run` SHALL finish the work with no manual step.
@@ -57,6 +61,14 @@ A source whose fetch is under half the bytes of its last one, or that no longer 
 #### Scenario: A judgement
 - **WHEN** an entry carries `not_filled: no dataset`
 - **THEN** `status` shows it as not filled and `run` makes no request for it
+
+#### Scenario: Stored with no record of the fetch
+- **WHEN** a source has a whole snapshot in the store and no row in the run history
+- **THEN** `status` says it is stored, when, and that the next run fetches it whole
+
+#### Scenario: The facets need more memory than the machine has
+- **WHEN** the statements in the store would take more than half the machine's memory to join into sites
+- **THEN** the build is refused before it starts, the published facets stay, and `status` gives both numbers and exits 1
 
 ### Requirement: A run can be rehearsed
 `run --rehearse` SHALL publish into a temporary folder in place of both datasets, verify it by reading it back, and remove it.
