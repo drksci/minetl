@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
 from fakes import FakeArcgis, make_connector, recorded_features, transient
@@ -217,14 +217,15 @@ def test_a_layer_is_ordered_by_its_object_id_only_when_it_refuses_the_default(oi
     asked: list[str] = []
     fake = FakeArcgis()
     fake.layer = {**fake.layer, "objectIdField": oid}
-    fake.layer["fields"] = [{**f, "name": oid} if f["type"] == "esriFieldTypeOID" else f for f in fake.layer["fields"]]
+    fields = cast("list[dict[str, Any]]", fake.layer["fields"])
+    fake.layer["fields"] = [{**f, "name": oid} if f["type"] == "esriFieldTypeOID" else f for f in fields]
     original = fake.get
 
     def strict(url: str, params: Any = None, **kw: Any) -> Any:
         if params and "resultOffset" in params:
             asked.append(params["orderByFields"])
             if params["orderByFields"] != oid:
-                return fake._reply({"error": {"code": 400, "message": "Invalid or missing input parameters."}}, {})
+                return fake._reply({"error": {"code": 400, "message": "Invalid or missing input parameters."}}, {})  # pyright: ignore[reportPrivateUsage]
         return original(url, params, **kw)
 
     fake.get = strict  # type: ignore[method-assign]

@@ -24,6 +24,10 @@ SOURCE = "au_test_file"
 GRID = {"easting": "E", "northing": "N", "zone": "Z", "epsg_base": 28300}
 CASES: dict[str, tuple[dict[str, Any], bytes]] = {
     "csv": ({}, CSV.encode()),
+    "geojson": (
+        {"format": "geojson"},
+        b'{"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": null, "properties": {"ID": 1}}]}',
+    ),
     "zip": ({"archive": "zip", "member": "a.csv", "position": GRID}, zipped("a.csv", CSV)),
 }
 

@@ -1,4 +1,7 @@
-"""Tables of the document-shaped sources, as served: every field a string, every name as the publisher spelled it.
+"""Tables of the document-shaped sources, as served: every name as the publisher spelled it.
+
+CSV, XML and SPARQL answers hold text, so every field of theirs is a string. A GeoPackage and a GeoJSON document say
+their types, which are kept.
 
 `source/` keeps what was published (ARCHITECTURE section 2): nothing is typed, mapped or dropped here, so the
 heritage XML, the CSVs and the SPARQL answer each become one table whose columns are the publisher's
@@ -23,6 +26,7 @@ from pydantic import BaseModel, ConfigDict
 from pyproj import Transformer
 
 from minetl.connectors.access import slugs
+from minetl.connectors.wfs import build_table
 from minetl.core.errors import ChangedShapeError
 
 
@@ -88,8 +92,8 @@ def _table(columns: dict[str, list[Any]], lists: set[str]) -> pa.Table:
     return pa.Table.from_pydict(arrays)
 
 
-def csv_table(body: bytes, *, encoding: str = "utf-8-sig") -> pa.Table:
-    reader = csv.reader(io.StringIO(body.decode(encoding)))
+def csv_table(body: bytes, *, encoding: str = "utf-8-sig", delimiter: str = ",") -> pa.Table:
+    reader = csv.reader(io.StringIO(body.decode(encoding)), delimiter=delimiter)
     try:
         header = next(reader)
     except StopIteration:
@@ -152,6 +156,25 @@ def sparql_json_table(body: bytes) -> pa.Table:
         for v in variables:
             columns[v].append(str(b[v]["value"]) if v in b else None)
     return _table(columns, set())
+
+
+def geojson_table(body: bytes, crs: str | None) -> pa.Table:
+    """A GeoJSON FeatureCollection as `wfs.build_table` types it; a feature's id is optional and not assumed unique.
+    A `crs` the document names must be the entry's: nothing is reprojected."""
+    try:
+        data = cast("object", json.loads(body))
+    except ValueError as exc:
+        raise ChangedShapeError(f"the GeoJSON does not parse: {exc}") from None
+    page = cast("dict[str, Any]", data) if isinstance(data, dict) else {}
+    if page.get("type") != "FeatureCollection" or not isinstance(page.get("features"), list):
+        raise ChangedShapeError("the document is not a GeoJSON FeatureCollection")
+    member = cast("dict[str, Any]", page.get("crs") or {})
+    name = str(cast("dict[str, Any]", member.get("properties") or {}).get("name") or "")
+    if name and crs:
+        code = "4326" if name.endswith("CRS84") else name.rsplit(":", 1)[-1]
+        if f"EPSG:{code}" != crs.upper():
+            raise ChangedShapeError(f"the GeoJSON is in {name}, not the entry's {crs}")
+    return build_table(cast("list[dict[str, Any]]", page["features"]), require_id=False, unique_ids=False)
 
 
 _ENVELOPE = (0, 32, 48, 48, 64)  # bytes of a GeoPackage geometry header's envelope, by its indicator
