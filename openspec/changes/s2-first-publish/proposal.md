@@ -23,23 +23,26 @@ first live publish.
 - Cards: the catalogue as tables (`catalog_source`, `catalog_resource`, `catalog_facet`,
   `catalog_property`, `catalog_mapping`, `catalog_stat`) and one source card and one facet card rendered
   from them.
-- `minetl run` (without `--pin`) publishes to the configured stores.
+- `run` publishes to the two datasets.
 
 **Files touched:** `src/minetl/store/**`, `src/minetl/runner/**`, `src/minetl/cards/**` (existing package,
 extended; D156 is the prior art), `src/minetl/contracts/**` (schema of the manifest), `catalog/**` (descriptive keys for `au_qld_minocc` and `site`), `tests/minetl/rebuild/**`,
 `docs/minetl/rebuild/**`, `docs/COSTS.md` (Hugging Face storage row).
 
-**Success criteria** (iMac, native `uv`, `MINETL_SOURCE_URL` and `MINETL_FACETS_URL` set to `file://` paths):
+**Success criteria** (`python -m minetl.runner run` against folder publishers, `FilePublisher`, the same port as the
+Hub; the tests use fake publishers' servers, `run --rehearse` does the same for a real store):
 
-| Command | Expected | Limit |
-|---|---|---|
-| `minetl run --pin tests/pins/au_qld_minocc` with `MINETL_SCRATCH_CAP=2MB` | both stores hold the layout of NAMING.md section 2; `manifest.json` lists the facet files; scratch never above the cap | 20 s |
-| inspect the work directory after the run | engine state only; no unit body, no staging file | |
-| the same command again | no commit; no file written | 5 s |
-| kill the run after the data commit and before the facets commit, then run again | one facets commit; no reader saw a partial one | 30 s |
-| a second runner publishes from a stale head (test) | its commit is refused; it re-plans | |
-| open `cards/sources/au_qld_minocc.md` and `cards/facets/site.md` | licence, row count and fill rates equal those measured from the facet; a runnable DuckDB query | |
-| with the owner's OK: the same run against the two Hugging Face datasets | `load_dataset("drksci/minetl-facets", "site")` returns the pinned rows | 2 min |
+| Run | Expected |
+|---|---|
+| `run` on a clean store | both datasets hold the layout of NAMING.md section 2; `manifest.json` lists the facet files |
+| with a scratch cap smaller than the data | the run passes and scratch is never above the cap |
+| the work folder after a run | engine state and run history only; no unit body |
+| `run` again | no commit |
+| `run` killed at any point, then run again | the same published tree as a run never killed; no reader saw a partial commit |
+| a commit whose parent is no longer the head | refused; the run re-plans |
+| `cards/sources/au_qld_minocc.md`, `cards/facets/site.md` | licence, row count and fill rates equal those measured from the facet; a runnable DuckDB query |
+| `run --rehearse` | both datasets published to a temporary folder and read back; the store is not changed |
+| live, with the owner's OK only | task 1.3; then `load_dataset("drksci/minetl-facets", "site")` returns the rows |
 
 ## Capabilities
 
@@ -66,8 +69,5 @@ extended; D156 is the prior art), `src/minetl/contracts/**` (schema of the manif
   successful update, state, latest error, success rate over 30 days. A failed publish is visible in `status`.
 - Citations on the cards for the dataset and each source: the `urn:minetl:…` id with its commit and the resolver URL.
   No DOI is created. Dataset, source and document carry `identifiers` (`scheme`, `value`).
-- Where files live is decided before any file is published: the recommendation and its trade-off are in PLAN.md
-  section 1b ("Files people can browse and cite"); two facts are to be tested first (CORS on bucket URLs, quota for
-  identical bytes).
 - Publishing is idempotent by key: the content and its parent commit. Uploads are left to `huggingface_hub`.
 - Reads from Hugging Face are range reads of the bytes needed, neighbouring ranges merged.

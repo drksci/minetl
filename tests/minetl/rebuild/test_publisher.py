@@ -66,8 +66,8 @@ def test_a_commit_with_a_stale_parent_raises_and_changes_nothing(tmp_path: Path,
         repo.read("two")
 
 
-@pytest.mark.parametrize("status", [401, 403])
-def test_a_refused_credential_is_not_a_stale_parent(tmp_path: Path, status: int) -> None:
+@pytest.mark.parametrize("status", [400, 401, 403, 404])
+def test_only_a_moved_parent_is_stale(tmp_path: Path, status: int) -> None:
     class Refusing(Hub):
         def create_commit(self, *_: Any, **__: Any) -> Any:
             response = httpx2.Response(status, request=httpx2.Request("POST", "https://huggingface.co/api/fake"))
