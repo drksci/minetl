@@ -42,12 +42,11 @@ The rebuild runs **by hand**. Nothing fetches or publishes on a schedule, and no
 | Command (`python -m minetl.runner …`) | Does |
 |---|---|
 | `check <source>` | one cheap pass that says whether the source still works |
-| `fill [source...]` | fetches every due source, or those named, and decodes their tables; one run at a time |
+| `fill [source...]` | fetches every due source, or those named, and decodes their tables; a source that is many files is fetched a time slice at a time, once its listing source is stored; one run at a time |
 | `status [source...]` | one line a source from the run history |
 | `run <source>...` | brings tables, statements and sites up to date from what is landed |
 | `publish [source...]` | sends what is new to `drksci/minetl-source`; `--dry-run` says what it would send |
 | `publish [source...] --rehearse`, `publish-facets --rehearse` | publishes into a temporary folder instead, reads it back and removes it; no token; `--keep` leaves it |
-| `reports [--near <sites> --within-km <n> --limit <n>]` | lands the report files not yet held, as served, and decodes each batch; `--dry-run` counts them |
 | `verify <source>` | reads a published source back without a token and checks its bytes |
 
 A rehearsal copies at most 2 GB (cloned files take no disk and do not count); one that a killed run left is removed by the next rehearsal.

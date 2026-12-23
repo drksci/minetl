@@ -5,11 +5,11 @@ tests, this spec's ticks and the documents under `docs/minetl/rebuild/`.
 
 ## A. Collections in the fetch stage (worker A)
 
-- [ ] A.1 `fill.attempt` lands a collection for one time slice with `land_collection`; a slice that reaches the cap is recorded `ok` with `CAPPED`. Verify: `test_fill.py`, a five-file collection with a cap after two files takes three calls and fetches each file once.
-- [ ] A.2 A collection is due only when its `from` source has a complete snapshot, and is ordered after it. Verify: a test with both sources new in one pass.
-- [ ] A.3 The selection is read from `options.select`; the points come from the store's facet. Verify: the dry run on the iMac lists the same 7,171 files as the flags did on 2026-12-23, or the difference is explained in the pull request.
-- [ ] A.4 Delete the `reports` command and `runner/reports.py`'s own loop, run-history writer and attempts note. Verify: `git grep` finds no caller; `test_reports.py` is folded into `test_fill.py`.
-- [ ] A.5 Bring in #258 with its read-count test at two and four batches. Verify: the fast tier's time for that file is under 5 s.
+- [x] A.1 `fill.attempt` lands a collection for one time slice with `land_collection`; a slice that reaches the cap is recorded `ok` with `CAPPED`. Verify: `test_fill.py`, a five-file collection with a cap after two files takes three calls and fetches each file once.
+- [x] A.2 A collection is due only when its `from` source has a complete snapshot, and is ordered after it. Verify: a test with both sources new in one pass.
+- [x] A.3 The selection is read from `options.select`; the points come from the store's facet. Verify: the dry run on the iMac lists the same 7,171 files as the flags did on 2026-12-23, or the difference is explained in the pull request.
+- [x] A.4 Delete the `reports` command and `runner/reports.py`'s own loop, run-history writer and attempts note. Verify: `git grep` finds no caller; `test_reports.py` is folded into `test_fill.py`.
+- [x] A.5 Bring in #258 with its read-count test at two and four batches. Verify: the fast tier's time for that file is under 5 s.
 
 ## B. The publisher port and the folder backend (worker B)
 

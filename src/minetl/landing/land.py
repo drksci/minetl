@@ -157,6 +157,7 @@ class Collected:
     todo_bytes: int = 0  # as the listing declares them
     fetched: int = 0
     failed: int = 0
+    is_capped: bool = False  # the deadline came with files still to fetch
     byte_count: int = 0
     snapshot_count: int = 0
     stopped: str | None = None
@@ -168,8 +169,8 @@ async def land_collection(
     raw: Raw,
     *,
     select: Callable[[list[FetchUnit]], list[FetchUnit]] = lambda units: units,
-    limit: int | None = None,
     dry_run: bool = False,
+    deadline: datetime | None = None,
     batch_bytes: int = BATCH_BYTES,
     on_failure: Callable[[str], None] = lambda _: None,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
@@ -177,14 +178,14 @@ async def land_collection(
 ) -> Collected:
     """Fetch every selected file the source does not hold with the same marker, in the order `select` gives, and
     commit a delta snapshot each `batch_bytes`. A file that fails is left out, so a later run asks again; a host
-    that starts refusing or keeps failing ends the pass, and what was fetched is committed. There is no drop to
-    hold: a delta only adds."""
+    that starts refusing or keeps failing ends the pass, and what was fetched is committed. No file is started after
+    `deadline`, though the first always is, so every slice gets somewhere. There is no drop to hold: a delta only
+    adds."""
     source = collection.source
     held = await raw.units(source, complete=False)
     listed = select(await collection.listing())
     todo = [u for u in listed if u.unit_id not in held or held[u.unit_id].marker != u.marker]
     result = Collected(listed=len(listed), held=len(listed) - len(todo))
-    todo = todo[:limit] if limit is not None else todo
     result.todo, result.todo_bytes = len(todo), sum(u.size_bytes or 0 for u in todo)
     if dry_run or not todo:
         return result
@@ -220,7 +221,10 @@ async def land_collection(
     await raw.discard(source)  # what a run that was killed left behind
     collection.download_into(raw.scratch(source) / "download")
     try:
-        for unit in todo:
+        for n, unit in enumerate(todo):
+            if n and deadline is not None and now() >= deadline:
+                result.is_capped = True
+                break
             ext = ext_of(unit.media_type)
             try:
                 digest, byte_count = await raw.put(source, collection.fetch(unit), ext)
