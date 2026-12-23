@@ -1,0 +1,87 @@
+# Spec Delta
+
+## Purpose
+
+Defines the public list of corrections minetl makes to publishers' data: what an entry of it says, how the list is
+checked, and how its effect is counted before anything is built from it.
+
+## ADDED Requirements
+
+### Requirement: A correction is our statement
+Errata SHALL be kept in one list, apart from every source's stored bytes and tables, and SHALL point to what they correct. No erratum SHALL change a stored body, a snapshot or a table of the source it is about.
+
+#### Scenario: The source stays as served
+- **WHEN** an erratum for a source is added and `run` is started
+- **THEN** every stored body and table of that source is byte for byte the same
+
+### Requirement: One shape for every correction
+An erratum SHALL state its id, the source and table, the operation, a reason, evidence, its author and its date, and a guard: a column of the record and the publisher's value of it when the erratum was written. It SHALL either name one record by a publisher's column and value, or name none and apply to every row the guard fits. The operation SHALL be one of `replace`, `clear`, `exclude`, `set_crs`, `set_unit`, `set_term`, `link`, `unlink` and `note`.
+
+#### Scenario: An unknown operation
+- **WHEN** a row has an operation that is not in the enumeration
+- **THEN** the list is refused, and the message names the row's id and the column
+
+#### Scenario: No guard
+- **WHEN** an `exclude` names a record and no column to compare
+- **THEN** the list is refused, and the message names the row's id
+
+### Requirement: A correction needs no release
+A change to the list SHALL be picked up by the next `run`, with no change to code or catalogue.
+
+#### Scenario: Two corrections in a day
+- **WHEN** the list is changed an hour after a run that read it, and `run` is started
+- **THEN** the new list is landed
+
+### Requirement: The list is taken whole or not at all
+A list with any row that breaks its schema, or with a repeated id, SHALL NOT come into use. The last good list SHALL stay in use, and `status` SHALL say that the newer one was refused.
+
+#### Scenario: One bad row
+- **WHEN** a list of ten errata is landed and one has no reason
+- **THEN** the errata in use are those of the list before it, and none of the ten new rows is used
+
+#### Scenario: The list cannot be reached
+- **WHEN** the dataset does not answer
+- **THEN** the last good list stays in use and `status` shows the source as failing
+
+### Requirement: An erratum applies only to what it was written against
+The guard SHALL be compared with the publisher's value as decoded, and never with a value another erratum gave. An erratum whose guard does not fit SHALL be `stale`, or `adopted` when the publisher's value is now the corrected one, and SHALL NOT be used.
+
+#### Scenario: The publisher changes the value
+- **WHEN** a guard says `2015` and the publisher now serves `205`
+- **THEN** the erratum is `stale`
+
+#### Scenario: The publisher makes the correction
+- **WHEN** an erratum replaces `2015` with `20.15` and the publisher now serves `20.15`
+- **THEN** the erratum is `adopted`
+
+### Requirement: Conflicts do not depend on order
+For one column of one record at most one erratum SHALL be used. One that names the record SHALL take precedence over one that matches by value; two of equal scope SHALL both be `conflict`, and neither SHALL be used. The order of rows in the list SHALL have no effect.
+
+#### Scenario: A rule and an exception
+- **WHEN** one erratum clears `-999` in a column and another replaces it for one named record
+- **THEN** the named record has the replacement and every other matching row is cleared
+
+#### Scenario: Two for one cell
+- **WHEN** two errata name the same record and column and both guards fit
+- **THEN** both are `conflict`, whichever comes first in the list
+
+### Requirement: Reach is stated
+An erratum SHALL touch at most one row unless it states a larger number. One that fits more rows than it states SHALL be `over_limit` and SHALL NOT be used.
+
+#### Scenario: A guard that fits too much
+- **WHEN** an erratum states no number and its guard fits 40 rows
+- **THEN** it is `over_limit`, and the count shown is 40
+
+### Requirement: A dry run
+The command `errata` SHALL say, for the list in use or for a file given to it, the state of each erratum and how many rows it touches. It SHALL write nothing and SHALL print no publisher's value.
+
+#### Scenario: Before committing
+- **WHEN** `errata --file <path>` is run on a changed list
+- **THEN** each erratum's id, state and row count is printed, and the store is the same as before
+
+### Requirement: Withdrawal
+An erratum SHALL be withdrawn by removing its row, and SHALL then have no effect from the next run. The landed snapshots SHALL keep the list as it was.
+
+#### Scenario: A row is removed
+- **WHEN** a row is removed from the list and `run` is started
+- **THEN** the erratum is not in use, and the earlier snapshot still holds it
