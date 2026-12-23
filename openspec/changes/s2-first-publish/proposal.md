@@ -35,8 +35,8 @@ Hub; the tests use fake publishers' servers, `run --rehearse` does the same for 
 | Run | Expected |
 |---|---|
 | `run` on a clean store | both datasets hold the layout of NAMING.md section 2; `manifest.json` lists the facet files |
-| with a scratch cap smaller than the data | the run passes and scratch is never above the cap |
-| the work folder after a run | engine state and run history only; no unit body |
+| a whole listing larger than the scratch cap | that source fails as `resource` and publishes nothing; scratch is never above the cap; the others go on |
+| the work folder deleted after a run, then `run` | nothing fetched that was not due; nothing published again |
 | `run` again | no commit |
 | `run` killed at any point, then run again | the same published tree as a run never killed; no reader saw a partial commit |
 | a commit whose parent is no longer the head | refused; the run re-plans |
@@ -67,7 +67,9 @@ Hub; the tests use fake publishers' servers, `run --rehearse` does the same for 
   file splitting at `contracts/sizes.TARGET_FILE_BYTES`, DuckDB compaction for partitions with several staging files.
 - The `run` table (NAMING.md section 7) is published with the facets and shown on the cards: last checked, last
   successful update, state, latest error, success rate over 30 days. A failed publish is visible in `status`.
-- Citations on the cards for the dataset and each source: the `urn:minetl:…` id with its commit and the resolver URL.
-  No DOI is created. Dataset, source and document carry `identifiers` (`scheme`, `value`).
+  Tasks 6.2 and 6.3 (sprint 2).
+- Citations on the cards for the dataset and each source: the `urn:minetl:…` id with `@<commit>` and where the
+  commit is read (a card cannot name the commit it is part of); the resolver URL when there is a resolver.
+  No DOI is created. Dataset, source and document carry `identifiers` (`scheme`, `value`). Task 6.4 (sprint 2).
 - Publishing is idempotent by key: the content and its parent commit. Uploads are left to `huggingface_hub`.
 - Reads from Hugging Face are range reads of the bytes needed, neighbouring ranges merged.

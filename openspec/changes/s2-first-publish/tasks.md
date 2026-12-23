@@ -18,12 +18,14 @@ with no named licence carries `LicenseRef-minetl-not-stated`.
 
 ## 2. Scratch and streaming
 
-- [ ] 2.1 Implement `Scratch` with a hard cap and backpressure. Verify: with a 2 MB cap and a 5 MB pin the run passes and sampled scratch use never exceeds the cap.
-  Partly: a hard cap (`test_large_bodies.py::test_more_than_the_scratch_cap_is_a_resource_error`), no waiting. See the design.
-- [ ] 2.2 Memory test: the pin repeated ten times as synthetic units. Verify: peak RSS grows by less than 20%.
-  Not met: statements and sites are built from everything at once. See the design.
-- [ ] 2.3 Footprint test. Verify: after a run the work directory holds engine state only; its size is written to `MEASUREMENTS.md`.
-  Not met as written: `tests/minetl/rebuild/test_cards.py::test_a_run_leaves_no_unit_body_in_the_work_folder` shows only the engine's folders and the run history are left, staging files among them, and `MEASUREMENTS.md` has no size.
+Restated at the review of sprint 1 (`docs/minetl/rebuild/SPRINTS.md`, rulings 1 and 2; the design's Scratch section).
+
+- [ ] 2.1 A hard cap on a source's scratch; past it the source fails as `resource` and publishes nothing. Verify: `test_large_bodies.py::test_more_than_the_scratch_cap_is_a_resource_error`; `status` on such a source names the cap and says to make it a collection.
+  The cap is built and tested. The line of `status` is task E.3 of S7 (SPRINTS 1.8); the lead ticks this with it.
+- [ ] 2.2 Memory: ten sources of one size in place of one. Verify: the peak of fetching, decoding, statements and publishing grows by less than 20%; with the limit set under what the statements need, the `site` build fails as `resource` before it reads them and the published facets stay.
+  The refusal is task E.6 of S7 (SPRINTS 1.8). `site` itself grows with every statement, by design until the cutover.
+- [ ] 2.3 The work folder holds only what a run can make again. Verify: the work folder is deleted after a run; the next run fetches no source that was not due and publishes nothing; the folder's size after the pinned run (230 KB in #273) is in `MEASUREMENTS.md`.
+  Waits for the history and the lock to move to the store: task E.1 of S7 (SPRINTS 1.8).
 
 ## 3. Commit sequence
 
@@ -49,3 +51,12 @@ with no named licence carries `LicenseRef-minetl-not-stated`.
   Partly: the specs of this change, with the Hub exception. `NAMING.md`, `PLAN.md` and `COSTS.md` are not updated.
 - [ ] 5.2 Run `uv run pytest -q` once and write the result in the pull request.
   Not run.
+
+## 6. What the owner added and no task held (sprint 2, task 2.5 of `SPRINTS.md`)
+
+One worker, one pull request, after #277 and SPRINTS 1.8. Its `catalog/` file goes in sprint 2's batch.
+
+- [ ] 6.1 A catalogue without `facets.yaml` that has a facet to publish does not load. Verify: with the file removed, `publish_facets` refuses and names the file; the catalogues of `test_cycle.py` and `test_recovery.py` copy it and no other test changes.
+- [ ] 6.2 The `run` facet: a declared producer (`runner/derived/history.py`) over the store's run history, with its text in `facets.yaml`. Verify: it is built and published with no edit to `run.py`; a run whose only new thing is run rows makes no commit; no row holds a URL with a query, a token or a raw response.
+- [ ] 6.3 A source card shows, from the `run` facet: last checked, last successful update, state, latest error, success rate over 30 days. Verify: a source whose last two runs failed shows the error class's plain words and 0 of 2; no value is a literal.
+- [ ] 6.4 Each dataset and source card gives its citation: the URN with `@<commit>` and where the commit is read. `catalog_facet.partitioned_by` is right for a per-source facet that is not a base facet, and a derived facet's card has its Sources section (left by #277). Verify: a test for each.

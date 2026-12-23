@@ -57,12 +57,24 @@ The local store is the buffer (S7 design section 1), so there are no commits of 
 
 ### Scratch
 
-Not built as designed. `StoreRaw` has a hard cap per source (2 GB) and raises `ScratchFullError` past it; fetching
-does not wait, and a body stays in scratch until its snapshot is committed. A whole listing larger than the cap
-therefore fails. Waiting would deadlock unless a snapshot in progress can be committed, so backpressure needs that
-first. Collections commit a delta every 256 MB.
+Restated at the review of sprint 1 (`docs/minetl/rebuild/SPRINTS.md`, rulings 1 and 2). Fetching does not wait at the
+cap: the local store is the buffer and a body stays in scratch until its snapshot is committed, so waiting would
+never end.
 
-Memory grows with the number of units, so the requirement is not met. Peak per stage, each in its own process, on the
+- **Scratch.** It holds at most the bodies of the snapshot being fetched, to a cap (2 GB a source, `StoreRaw`). Past
+  it the source fails as `resource` (`ScratchFullError`) and publishes nothing; `status` names the cap and the way
+  out, which is to make the source a collection (an entry's `limits.max_scratch_bytes` caps one body, not the total). A collection commits a delta every 256 MB.
+- **The work folder** holds only what a run can make again: engine state with its staged outputs, the scratch of a
+  fetch in progress, the pages of a listing cut by the time cap. The run history and the lock are in the store (S7
+  design section 1), so the folder can be deleted at any time.
+- **Memory.** No stage's memory grows with the number of sources. Decoding and statements hold one source at a
+  time. `site` holds every statement: 4.20 GB at 2,484,972 statements on the real store, about 1.7 GB a million. A
+  build whose statements, at that rate, would pass half the machine's memory is refused as `resource` before it
+  starts; the last good facets stay and `status` says so. On the 16 GB iMac that is about 4.5 million statements.
+  The join is the frozen pipeline's (`registry/sites.py`) and is made to work in blocks after the cutover. A
+  producer declared from sprint 2 on reads by part and by column.
+
+Peak per stage, each in its own process, on the
 iMac, 2026-12-23, for 2,000 and 20,000 rows (2 and 20 units) over the ArcGIS fake, with 115 MB of imports in each:
 
 | Stage | 2 units | 20 units | Grows by |
@@ -88,8 +100,14 @@ can be made again, and a run short of disk trims them.
 - The load fails, and nothing is published, when a facet or property lacks a summary, a quantity (a name ending `_m`
   or `_usd`) lacks a unit, a name breaks NAMING.md section 1, a published column has no definition, or a source's
   string is not a string. A source with no licence is not refused: its card says not stated (D177).
-- A catalogue without `facets.yaml` is published with no authored text: the partial catalogues of the cycle tests
-  have none.
+- A catalogue without `facets.yaml` that has a facet to publish does not load, like one that lacks a summary. The
+  partial catalogues of the tests copy the file (sprint 1 review, ruling 2; task 6.1).
+- The `run` facet (NAMING.md section 7) is a declared producer over the run history, partition `all`. Its rows go out
+  with a facets commit that something else caused; alone it never makes one, so a run with nothing to do still
+  commits nothing. A source card shows from it: last checked, last successful update, state, the latest error in
+  plain words, the success rate over 30 days. Thinning old rows waits until there are 90 days of them.
+- A card gives the citation of its dataset or source: the `urn:minetl:…` id with `@<commit>`, and where the commit is
+  read. A card cannot name the commit it is part of. The resolver URL is added when there is a resolver.
 - The six `catalog_*` tables (`runner/catalog_tables.py`) hold that and, in `catalog_stat`, counts measured from the
   facet files; they are facets with partition `all`. A published source is one whose statements are in the commit.
 - Cards (`runner/facet_card.py`) are rendered from those tables only: `README.md`, one a source, one a facet.
