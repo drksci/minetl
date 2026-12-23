@@ -7,6 +7,7 @@
     run <source>...            bring tables, statements and sites up to date from what is landed
     publish [source...]        copy what is new in the local store to the public source dataset
     verify <source>            read a published source back anonymously and check its bytes
+    reports [--limit N]        fetch report text files not yet read and extract their pages
 
 Every command prints counts, never rows.
 """
@@ -20,7 +21,9 @@ from pathlib import Path
 from typing import Annotated, Any
 
 import typer
+import yaml
 
+from minetl.core.http import FetchConfig
 from minetl.landing.check import check as check_source
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land as land_source
@@ -30,6 +33,7 @@ from minetl.publish.stores import LocalObjectStore
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.fill import PARALLEL, TABLE_KINDS, fill, status
 from minetl.runner.publish import BUFFER_BYTES, publish, verify
+from minetl.runner.reports import extract_reports
 from minetl.runner.run import run as run_sources
 from minetl.services.hf import HfRepo, client
 from minetl.services.http import Client
@@ -42,15 +46,20 @@ Catalog = Annotated[Path, typer.Option(help="the catalogue folder", envvar="MINE
 DEFAULT_STORE = f"file://{Path.cwd() / 'out' / 'store'}"
 
 
+def _client(catalog: Path, backoff: Backoff) -> Client:
+    """The one client, under `fetch.yaml`'s rules: each host's headers, pause and runtime (`MINETL_RUNTIME`)."""
+    config = FetchConfig.model_validate(yaml.safe_load((catalog / "minetl" / "fetch.yaml").read_text()))
+    return Client(config=config, runtime=os.environ.get("MINETL_RUNTIME"), **backoff.client_arguments())
+
+
 def _staging() -> LocalObjectStore:
     return LocalObjectStore(Path(os.environ.get("MINETL_STAGING", "out/staged")))
 
 
-def _adapter(catalog: Path, store: str, source: str, limit: int | None):
+def _adapter(catalog: Path, store: str, source: str, limit: int | None, resume: Path | None = None):
     plan = Catalogue(catalog).source(source)
-    backoff = Backoff.of(plan.entry.options.get("backoff"))
-    http = Client(**backoff.client_arguments())
-    return plan, adapter_of(plan.entry.spec, http, _staging(), limit=limit)
+    http = _client(catalog, Backoff.of(plan.entry.options.get("backoff")))
+    return plan, adapter_of(plan.entry.spec, http, _staging(), limit=limit, resume=resume)
 
 
 @app.command()
@@ -70,11 +79,14 @@ def land(
     units: Annotated[int | None, typer.Option(help="read only this many pages or files")] = None,
     store: Store = DEFAULT_STORE,
     catalog: Catalog = Path("catalog"),
+    work: Annotated[Path | None, typer.Option(help="scratch: keeps received pages, so a stop resumes")] = None,
 ) -> None:
     plan, _ = _adapter(catalog, store, source, None)
     per_page = int(plan.entry.options.get("page_size") or 1)
-    _, adapter = _adapter(catalog, store, source, units * per_page if units else None)
-    snapshot = asyncio.run(land_source(adapter, StoreRaw(FsFiles(store)), is_complete=units is None))
+    resume = work / "resume" / source if work else None
+    _, adapter = _adapter(catalog, store, source, units * per_page if units else None, resume)
+    raw = StoreRaw(FsFiles(store), work / "scratch" if work else None)
+    snapshot = asyncio.run(land_source(adapter, raw, is_complete=units is None))
     size = sum(u.byte_count for u in snapshot.units)
     typer.echo(f"{source}: snapshot={snapshot.snapshot_id} units={len(snapshot.units)} bytes={size}")
 
@@ -96,10 +108,40 @@ def run(
         raise typer.Exit(1)
 
 
+@app.command()
+def reports(
+    source: str = "au_qld_gsq_reports",
+    store: Store = DEFAULT_STORE,
+    catalog: Catalog = Path("catalog"),
+    work: Annotated[Path, typer.Option(help="scratch: the spool and the run history")] = Path("out/work"),
+    near: Annotated[list[Path] | None, typer.Option(help="Parquet of known underground workings")] = None,
+    limit: Annotated[int | None, typer.Option(help="at most this many files")] = None,
+    dry_run: Annotated[bool, typer.Option("--dry-run", help="count the work and fetch nothing")] = False,
+) -> None:
+    plan = Catalogue(catalog).source(source)
+    http = _client(catalog, Backoff.of(plan.entry.options.get("backoff")))
+    result = asyncio.run(
+        extract_reports(
+            FsFiles(store),
+            work,
+            source,
+            http,
+            licence=plan.licence,
+            near=near or (),
+            limit=limit,
+            dry_run=dry_run,
+            max_bytes=http.config.max_bytes,
+            log=typer.echo,
+        )
+    )
+    for line in result.lines():
+        typer.echo(line)
+    if result.stopped:
+        raise typer.Exit(1)
+
+
 def _table_sources(catalog: Path) -> list[str]:
     """Every catalogue entry whose kind fills as whole tables."""
-    import yaml
-
     out: list[str] = []
     for path in sorted((catalog / "sources").glob("*.yaml")):
         try:
@@ -130,7 +172,7 @@ def fill_command(
             work,
             catalog,
             sources or _table_sources(catalog),
-            http=lambda backoff: Client(**backoff.client_arguments()),
+            http=lambda backoff: _client(catalog, backoff),
             staging=_staging(),
             run_id=run_id,
             accept_drop=accept_drop or (),

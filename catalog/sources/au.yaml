@@ -705,13 +705,16 @@ au_qld_gsq_reports:
         licence: [license_title, license_id]
         licence_url: [license_url]
         is_open: [isopen]
-        footprint: [spatial]           # GeoJSON text, reduced to a bounding box
+        footprint: [GeoJSONextent, spatial]  # GeoJSON text: the publisher's shape; `spatial` is only its bounding box
+        was_generated_by: [was_generated_by]
+        map_series: [map_series]
         landing: "{base}/data/dataset/{id}"
       file:
         file_id: [id]
         name: [name, "resource:description"]
         format: [format, "resource:format"]
-        size: ["resource:size"]        # "1.47 MB"
+        size: [size, "resource:size"]  # bytes, else text such as "1.47 MB"
+        modified_at: [last_modified, created]
         urls: [download_url, url]      # fetch candidates in order: the publisher's portal link, then the raw object URL
   native_id: name
   cadence: weekly
@@ -724,7 +727,7 @@ au_qld_gsq_reports:
   licence_statement_url: https://geoscience.data.qld.gov.au/api/3/action/package_show?id=cr015690
   licence_checked: 2026-12-22
   licence_conditions: [attribution]
-  note: "107,791 reports (2026-12-22). File bytes (company report scans and OCR text, 54 to 194 GB) are on request only (docs/research/irvinebank-source-yield.md)."
+  note: "107,791 reports (2026-12-22). File bytes are on request only: about 2.4 TB in all (PDFs 0.63 TB, image scans 0.44 TB, archives 0.93 TB, OCR text DOCX 0.30 TB, other 0.11 TB; sample of 2,400 of 107,812 packages, 2026-12-23). The DOCX are mostly pictures; their text is about 2 GB as zstd Parquet."
 au_qld_gsq_maps:
   title: GSQ map collections (mine maps, geological and soil maps)
   publisher: Geological Survey of Queensland, Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development

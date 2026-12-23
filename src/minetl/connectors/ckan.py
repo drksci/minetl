@@ -18,9 +18,11 @@ from datetime import date, datetime
 from typing import Any, cast
 
 import pyarrow as pa
+import shapely
 from pydantic import BaseModel, ConfigDict
 
-from minetl.connectors.ports import Page, PageCache, Probe
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page, PageCache, Probe
+from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, TransientError
 from minetl.core.http import HttpClient
 from minetl.core.ids import document_urn
@@ -49,6 +51,13 @@ DOCUMENT_SCHEMA = pa.schema(
         ("licence_url", pa.string()),
         ("is_open", pa.bool_()),
         ("bbox", pa.list_(pa.float64())),
+        # the publisher's shape as published: no repair, no reprojection, the CRS only as it states it
+        ("geometry_wkb", pa.binary()),
+        ("geometry_field", pa.string()),  # the CKAN key it came from: the first present of `fields.record.footprint`
+        ("crs", pa.string()),
+        ("geometry_missing", pa.string()),  # `invalid`: a shape was published and could not be read
+        ("was_generated_by", pa.list_(pa.string())),
+        ("map_series", pa.list_(pa.string())),
         ("file_count", pa.int64()),
     ]
 )
@@ -61,6 +70,7 @@ FILE_SCHEMA = pa.schema(
         ("name", pa.string()),
         ("format", pa.string()),
         ("size_bytes", pa.int64()),
+        ("modified_at", pa.string()),  # when the publisher last changed the file: with the size, its change marker
         ("urls", pa.list_(pa.string())),
         ("is_open", pa.bool_()),
     ]
@@ -109,20 +119,24 @@ def _body(raw: bytes) -> dict[str, Any]:
     return cast("dict[str, Any]", result)
 
 
+@connector("ckan")
 class CkanConnector:
-    kind = "ckan"
+    """Implements `connectors.ports.Connector` for one portal query."""
 
-    def __init__(
-        self, source_id: str, base_url: str, options: CkanOptions, http: HttpClient, *, cache: PageCache | None = None
-    ) -> None:
-        self.source_id, self._base, self._o, self._http, self.cache = (
-            source_id,
-            base_url.rstrip("/"),
-            options,
-            http,
-            cache,
-        )
+    Options = CkanOptions
+
+    def __init__(self, spec: ConnectorSpec, options: CkanOptions, context: ConnectorContext) -> None:
+        self.source_id, self._base, self._o = spec.source_id, spec.url.rstrip("/"), options
+        self._http: HttpClient = context.http
+        self.cache: PageCache | None = None
         self._count: int | None = None
+
+    @property
+    def state(self) -> Mapping[str, Any]:
+        return {}
+
+    def row_key(self, table: str) -> str | None:
+        return "urn"
 
     def _search(self, fq: str | None, **params: str | int) -> bytes:
         query: dict[str, str | int] = {"q": self._o.q, **self._o.extra, **params}
@@ -218,6 +232,7 @@ class CkanConnector:
                     "name": str(_pick(r, fmap["name"]) or file_id),
                     "format": str(fmt).lower() if fmt else None,
                     "size_bytes": _size(_pick(r, fmap["size"])),
+                    "modified_at": _pick(r, fmap.get("modified_at", [])),
                     "is_open": bool(package.get("isopen", False)),
                     "urls": list(dict.fromkeys(str(r[k]) for k in fmap["urls"] if r.get(k))),
                 }
@@ -229,7 +244,11 @@ class CkanConnector:
             else None
         )
         code = str(self._field(package, "publisher_type") or "").rsplit("/", 1)[-1]
-        doc = {
+        spec = self._o.fields.record.get("footprint")
+        keys = [spec] if isinstance(spec, str) else cast("list[str]", spec or [])
+        footprint = next((k for k in keys if _pick(package, [k]) is not None), None)
+        shape, crs, missing = _geometry(package[footprint] if footprint else None)
+        doc: dict[str, Any] = {
             "urn": urn,
             "source_id": self.source_id,
             "native_id": native,
@@ -248,7 +267,13 @@ class CkanConnector:
             "licence": self._field(package, "licence"),
             "licence_url": self._field(package, "licence_url"),
             "is_open": bool(self._field(package, "is_open")),
-            "bbox": list(b) if (b := _bbox(self._field(package, "footprint"))) else None,
+            "bbox": list(shape.bounds) if shape is not None else None,
+            "geometry_wkb": None if shape is None else shapely.to_wkb(shape),
+            "geometry_field": None if shape is None else footprint,
+            "crs": crs,
+            "geometry_missing": missing,
+            "was_generated_by": _strings(self._field(package, "was_generated_by")),
+            "map_series": _strings(self._field(package, "map_series")),
             "file_count": len(files),
         }
         return doc, files
@@ -270,6 +295,9 @@ def _date(value: object) -> date | None:
 
 
 def _size(text: object) -> int | None:
+    """Bytes from CKAN's own `size` number, or from a portal's text such as "1.47 MB"."""
+    if isinstance(text, int):
+        return text
     parts = str(text).split() if text not in (None, "", "None") else []
     if len(parts) != 2 or parts[1].upper() not in _UNITS:
         return None
@@ -279,26 +307,23 @@ def _size(text: object) -> int | None:
         return None
 
 
-def _bbox(spatial: object) -> tuple[float, float, float, float] | None:
-    if not spatial:
-        return None
+def _strings(value: object) -> list[str]:
+    if value is None:
+        return []
+    return [str(v) for v in cast("list[Any]", value)] if isinstance(value, list) else [str(value)]
+
+
+def _geometry(text: object) -> tuple[Any, str | None, str | None]:
+    """A GeoJSON text as (shape, the CRS it names, why there is none). Bad or empty geometry is a null and a reason,
+    never a failed page."""
+    if not text:
+        return None, None, None
     try:
-        geometry = cast("dict[str, Any]", json.loads(str(spatial)))
-    except ValueError:
-        return None
-    points: list[tuple[float, float]] = []
-
-    def walk(node: Any) -> None:
-        if isinstance(node, list):
-            items = cast("list[Any]", node)
-            if len(items) >= 2 and all(isinstance(v, int | float) for v in items[:2]):
-                points.append((float(items[0]), float(items[1])))
-            else:
-                for child in items:
-                    walk(child)
-
-    walk(geometry.get("coordinates"))
-    if not points:
-        return None
-    xs, ys = [p[0] for p in points], [p[1] for p in points]
-    return min(xs), min(ys), max(xs), max(ys)
+        data = cast("dict[str, Any]", json.loads(str(text)))
+        crs = cast("dict[str, Any]", (data.get("crs") or {}).get("properties") or {}).get("name")
+        shape: Any = shapely.from_geojson(json.dumps(data), on_invalid="ignore")
+    except (ValueError, AttributeError, TypeError):
+        return None, None, "invalid"
+    if shape is None or shape.is_empty:
+        return None, crs, "invalid"
+    return shape, crs, None
