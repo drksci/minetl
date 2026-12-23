@@ -88,7 +88,7 @@ Nothing durable exists beside the data. What a run needs to know, it reads from 
 | What does a collection hold? | the union of its chain of delta snapshots, the later unit winning |
 | Is this work already done? | published rows with the same producer, version and input hash |
 | Is a fetch suspiciously small? | under half the bytes of the last whole fetch: it is held (run status `held`), the last snapshot stays |
-| Has a person accepted the drop? | `fill --accept-drop <source>`, for that run |
+| Has a person accepted the drop? | `run --accept <source>`, for that run |
 | Is someone else working on this partition? | a lease file, transient |
 
 The run history is `runs.jsonl` in the work folder, published as the `run` table from S2.
@@ -122,7 +122,7 @@ timestamp, a run, a machine path, a version or a scope.
 ### Collections
 
 A source that is many files (connector kind `ckan_files`, listed from the tables of the source named in
-`options.from`) is fetched by `fill` like any other, a time slice at a time, once that source has a complete snapshot.
+`options.from`) is fetched by `run` like any other, a time slice at a time, once that source has a complete snapshot.
 `options.select`, `{near: <facet>, has: <column>, within_km: <km>}`, orders the files by their distance from the facet's
 rows (with `has`, only those with a value above zero in that column) and, with `within_km`, leaves the farther ones out.
 Distances are approximate, good within one publisher's region. Without `select` every file is taken, in id order. It is not part of a snapshot's identity. A file that failed is asked for after the others: the run
@@ -204,8 +204,8 @@ of section 1.
 
 | Thing | Names |
 |---|---|
-| commands, until the cutover | `python -m minetl.runner check`, `land`, `run`, `fill`, `status`, `publish`, `verify`, `publish-facets`, `verify-facets`, `probe` (the `minetl` verbs are untouched) |
-| flags | `--store`, `--catalog`, `--work`; `land --units <n>`; `run --pin`; `fill --accept-drop <source>` |
+| commands, until the cutover | `python -m minetl.runner run`, `status`, `check`, `verify`, `probe`, `land` (the `minetl` verbs are untouched) |
+| flags | `--store`, `--catalog`, `--work`; `land --units <n>`; `run --dry-run`, `--offline`, `--rehearse`, `--keep`, `--accept <source>`, `--pin`; `status --all`, `--offline` |
 | flags reserved (S7) | `--where <sql>`, `--until <time>`, `--max-usd <n>`, `--part <i/n>` |
 | packages | `contracts`, `landing`, `producers`, `engine`, `store`, `runner`, `harness` |
 | ports | `Adapter`, `Raw`, `Files`, `Published`; to come: `Publisher`, `Staging`, `Lease` |

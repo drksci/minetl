@@ -28,6 +28,10 @@ change to today's datasets, Worker or jobs.
 
 ## 1a. It should just work
 
+**Built (S7):** `run`, `status`, holds (a fetch under half, a column a facet reads, lost site ids) and recovery
+from a kill; `minetl` here is `python -m minetl.runner`. `setup`, `add`, a separate `plan` (`run --dry-run` does its
+work), alerts, limits and the licence-text hold below are not built.
+
 **Daily use is five commands.**
 
 | Command | Does |
@@ -77,7 +81,7 @@ columns mean; nothing else.
 
 **A person is needed only for:** an expired credential; a source that changed shape or licence; a spending
 limit; an ambiguous mapping. **Recovery never hides wrong data:** a source whose fetch drops to under half the
-last one's bytes (`fill --accept-drop <source>` accepts it), whose columns change, or whose licence text
+last one's bytes (`run --accept <source>` accepts it), whose columns change, or whose licence text
 changes is *held*, its last good data stays live, and it waits for a person.
 
 **Telling the owner.** Silent when healthy. `minetl status` is the one view. One alert per problem, raised

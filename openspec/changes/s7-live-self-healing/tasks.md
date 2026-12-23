@@ -20,12 +20,12 @@ tests, this spec's ticks and the documents under `docs/minetl/rebuild/`.
 
 ## C. The cycle, holds and `status` (worker C, after A and B)
 
-- [ ] C.1 `runner/cycle.py` and `run` with no arguments, `--dry-run`, `--offline`, `--rehearse`, `--accept`. Delete the commands `fill`, `publish`, `publish-facets`; `verify` with no argument verifies the facets. Verify: the first two scenarios of the spec as tests.
-- [ ] C.2 Publish each source as it lands and the facets once a pass. Verify: a test with two sources, the second failing, in which the first is published.
-- [ ] C.3 The column hold and the one `--accept`. Verify: the two hold scenarios as tests.
-- [ ] C.4 `status` as in the design, and the `not_filled` field with its one-off catalogue script. Verify: a test for each state; the script's diff touches only `note` and `not_filled`; the script is not committed.
-- [ ] C.5 `test_recovery.py`, six kill points. Verify: each passes ten times in a row on the iMac's memory disk.
-- [ ] C.6 Free-disk floor and trim at the start of a run. Verify: a test with a small floor.
+- [x] C.1 `runner/cycle.py` and `run` with no arguments, `--dry-run`, `--offline`, `--rehearse`, `--accept`. Delete the commands `fill`, `publish`, `publish-facets`; `verify` with no argument verifies the facets. Verify: the first two scenarios of the spec as tests.
+- [x] C.2 Publish each source as it lands and the facets once a pass. Verify: a test with two sources, the second failing, in which the first is published.
+- [x] C.3 The column hold and the one `--accept`. Verify: the two hold scenarios as tests.
+- [x] C.4 `status` as in the design, and the `not_filled` field with its one-off catalogue script. Verify: a test for each state; the script's diff touches only `note` and `not_filled`; the script is not committed.
+- [x] C.5 `test_recovery.py`, six kill points. Verify: each passes ten times in a row on the iMac's memory disk.
+- [x] C.6 Free-disk floor and trim at the start of a run. Verify: a test with a small floor.
 
 ## D. Close (reviewer, Opus)
 
