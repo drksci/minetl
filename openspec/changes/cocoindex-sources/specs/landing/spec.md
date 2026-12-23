@@ -18,37 +18,73 @@ Each unit of a source SHALL be fetched by one CocoIndex component, keyed by a st
 - **THEN** no unit is requested because of the edit
 
 ### Requirement: The engine never deletes what is stored
-The engine's tracked files SHALL be in the work folder only. A stored body, snapshot or pack MUST NOT be changed or removed because a publisher dropped a unit, a listing was partial, or a component was not mounted.
+The files CocoIndex tracks SHALL be in the work folder only. A stored body, snapshot or pack MUST NOT be changed or removed because a publisher dropped a unit, a listing was partial, or a component was not mounted.
 
 #### Scenario: A layer shrinks
-- **WHEN** a layer that had ten pages is fetched again and has eight
+- **WHEN** a layer that had ten pages is fetched again, has eight, and the publisher's count agrees
 - **THEN** the new snapshot lists eight, and all ten earlier bodies are still in the store
 
 #### Scenario: The listing fails
-- **WHEN** listing raises an error after some units were mounted
+- **WHEN** listing raises an error
 - **THEN** no snapshot is written, no record of an earlier unit is removed, and the store is unchanged
 
-#### Scenario: The work folder is lost
-- **WHEN** the work folder is deleted and a source with an unchanged strong marker is due
-- **THEN** no unit is requested
+### Requirement: A short listing is an error
+A listing that is empty, or has fewer units or tables than that of the last whole fetch, SHALL fail before anything is mounted, unless the publisher's own count confirms it or a person has accepted it. A table that ends with fewer rows than the publisher counts SHALL fail the fetch.
+
+#### Scenario: Nothing listed
+- **WHEN** a publisher answers a listing with no items and no error, and the last fetch had items
+- **THEN** the source fails, no record is removed, and the previous snapshot stays current
+
+#### Scenario: A smaller listing that is counted
+- **WHEN** the listing has fewer units than the last one and the publisher's count agrees with it
+- **THEN** the source is fetched and the new snapshot lists what is there now
+
+#### Scenario: Accepted by a person
+- **WHEN** a table has gone, the publisher gives no count, and `run --accept <source>` is started
+- **THEN** the shorter listing is taken
+
+### Requirement: A record without its body is not trusted
+Before a snapshot is written, every unit of the fetch SHALL have a readable record and a body that is waiting or stored. When one is missing, the source's fetch folder SHALL be discarded and the source fetched again.
+
+#### Scenario: A body removed by hand
+- **WHEN** a waiting body is deleted between two runs
+- **THEN** the next run fetches the source again and writes a snapshot in which every body can be read
+
+#### Scenario: A record removed by hand
+- **WHEN** a unit's record is deleted and its version is unchanged
+- **THEN** no snapshot is written without that unit
 
 ### Requirement: A killed fetch goes on
-A run that is killed or reaches its time cap SHALL leave the units it had received usable by the next run, for a source whose marker has not changed.
+A run killed at any point SHALL cost at most the requests that were in flight: units finished before it are not requested again by the next run, for a source whose marker has not changed. Units of an unfinished fetch with a weak marker SHALL be used for at most 12 hours.
 
 #### Scenario: Killed in the fourth page of five
 - **WHEN** a run is killed while it fetches the fourth page and is started again
 - **THEN** only the fourth and fifth pages are requested
 
 #### Scenario: Killed before the commit
-- **WHEN** a run is killed after the last page arrived and before the snapshot was written
+- **WHEN** a run is killed after the last page was finished and before the snapshot was written
 - **THEN** the next run writes the snapshot and requests no page
 
 #### Scenario: Pages that are too old
 - **WHEN** a source has a weak marker and the first page of its unfinished fetch is older than 12 hours
 - **THEN** the next run requests every page
 
+### Requirement: The time cap ends a fetch from inside
+A source's time cap SHALL be applied within each unit's own fetch, and an update MUST NOT be ended by cancelling it. After the cap no further unit SHALL be requested, and finished units SHALL be kept for the next run.
+
+#### Scenario: A hanging server
+- **WHEN** a request is still waiting when the source's cap is reached
+- **THEN** the update ends by itself as `transient`, no other unit of the source is requested, and other hosts are not held up
+
+### Requirement: No unit is asked for twice at once
+A source's engine state SHALL NOT be opened again, and its host SHALL NOT be given to another source, while a request of the source is in flight. This SHALL hold after the time cap and after a cancelled run.
+
+#### Scenario: Opened again after a cancel
+- **WHEN** a fetch is cancelled during a request and the source is started again in the same process
+- **THEN** the publisher never has two requests of that source at the same time
+
 ### Requirement: Whole sources and collections fail differently
-A source of tables SHALL give no snapshot unless every unit arrived. In a collection a file that fails SHALL be left out and recorded with its error class. A host that keeps refusing or failing SHALL be asked for nothing more in that run.
+A source of tables SHALL give no snapshot unless every unit arrived. In a collection a file that fails SHALL be left out and recorded with its error class, also when the update itself reports no error. A host that keeps refusing or failing SHALL be asked for nothing more in that run.
 
 #### Scenario: A page fails
 - **WHEN** the third page of a table fails after its retries
@@ -63,76 +99,19 @@ A source of tables SHALL give no snapshot unless every unit arrived. In a collec
 - **THEN** no further request is made to that host in that run, and what was fetched is committed
 
 ### Requirement: Fetching memory is bounded
-Bodies SHALL be written to disk as they arrive, and at most one page SHALL be read into memory at a time in a run, however many hosts are asked. Waiting for a publisher MUST NOT hold up the reading of another's page.
+Page bodies SHALL be written to disk as they arrive, and at most one page SHALL be read into memory at a time in a run, however many hosts are asked. Waiting for a publisher MUST NOT hold up the reading of another's page.
 
 #### Scenario: Ten times the sources
-- **WHEN** ten sources of one size are fetched in place of one, with hosts asked side by side
+- **WHEN** ten paged sources of one size are fetched in place of one, with hosts asked side by side
 - **THEN** peak memory grows by less than 20 percent
 
 #### Scenario: A slow host
 - **WHEN** one host does not answer while another serves its pages
 - **THEN** the second source is fetched to its end
 
-### Requirement: One contract for every kind
-A connector kind SHALL supply only its options, how to list units, how to fetch one and how to parse them. Versions, paging, retries, the access ladder, `check`, error classes, snapshots, state and storage SHALL come from the shared base. A kind MUST NOT keep anything between two calls.
+### Requirement: A source that is not stored leaves no engine state
+For an entry with `storage: never` the engine SHALL keep nothing: no work folder, no record and no memo entry that holds a body or a row of the source.
 
-#### Scenario: The smallest kind
-- **WHEN** a kind that defines only how to list and how to parse is registered
-- **THEN** it passes the contract suite, and `check`, fetching, resuming and `status` work for its sources
-
-#### Scenario: A kind that remembers
-- **WHEN** a kind keeps a value from one fetch that the next one needs
-- **THEN** the contract suite fails and names the kind
-
-### Requirement: Storage is a setting of the entry
-A catalogue entry SHALL say how its source is stored: `keep`, `reference` or `pass_through`, and `keep` when it says nothing. Every kind that `run` fetches SHALL accept each mode without code of its own. A change of mode MUST NOT delete anything published.
-
-#### Scenario: No setting
-- **WHEN** an entry has no `storage` key
-- **THEN** its bodies are stored as served, decoded and published, and the files are the same as before this change
-
-#### Scenario: An unknown setting
-- **WHEN** an entry has a `storage` value that is not one of the three
-- **THEN** the entry is refused with the source and the value named
-
-### Requirement: A reference source stores its listing only
-For a source stored as `reference` the system SHALL store and publish the listing, with each item's address, marker and declared size, and MUST NOT request or store an item.
-
-#### Scenario: A listing of large files
-- **WHEN** a `reference` source that lists five files is run
-- **THEN** a table of five addresses is stored, no file is requested, and `status` says the source is a reference
-
-### Requirement: A pass-through source leaves nothing behind
-A `pass_through` source SHALL be fetched and parsed only when something reads it. Its bodies and rows MUST NOT be left in the store, the work folder or the engine's state, and MUST NOT be published. A reader SHALL call it as it calls a stored source.
-
-#### Scenario: Read once
-- **WHEN** a component reads a `pass_through` source and the run ends
-- **THEN** the component got its tables, and no byte of a served body is in the store, the work folder or the engine's state
-
-#### Scenario: Nobody reads it
-- **WHEN** `run` is started and nothing reads the source
-- **THEN** no request is made to its publisher
-
-#### Scenario: The same reader for each mode
-- **WHEN** the mode of a source changes from `keep` to `pass_through`
-- **THEN** a component that reads its tables needs no change
-
-## MODIFIED Requirements
-
-### Requirement: Raw before snapshot
-The system SHALL make every unit's bytes durable before writing the snapshot that names them. The progress of an unfinished fetch SHALL be kept in the work folder only, and deleting that folder MUST cost no more than requests.
-
-#### Scenario: Failure part-way through
-- **WHEN** fetching fails on the fifth of eight units
-- **THEN** four bodies wait in the work folder, the previous snapshot remains the latest, and the next run fetches only the remaining four
-
-#### Scenario: The folder is deleted after a failure
-- **WHEN** the work folder is deleted after that failure and the source is run again
-- **THEN** all eight units are fetched and the snapshot is the same as if nothing had failed
-
-### Requirement: Async ports
-Every port that performs I/O SHALL be asynchronous with no synchronous twin, except the methods of a connector kind, which are plain functions that the base runs in a thread. Unit bodies SHALL be hashed without being held whole in memory.
-
-#### Scenario: A large body
-- **WHEN** a unit body larger than the in-memory threshold is fetched
-- **THEN** it is hashed and stored without being held whole in memory
+#### Scenario: Checked and run
+- **WHEN** `check` and then `run` are started on an entry with `storage: never`
+- **THEN** there is no fetch folder for the source, and no byte of a served body is in the work folder
