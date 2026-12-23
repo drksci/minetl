@@ -17,6 +17,7 @@ from typing import Protocol
 
 import pyarrow as pa
 
+from minetl.contracts.records import RunRow
 from minetl.engine.app import Step
 from minetl.producers.spec import ProducerSpec
 from minetl.runner.catalogue import Catalogue
@@ -44,6 +45,11 @@ class Reader(Protocol):
         """A published file, or only the named columns of it."""
         ...
 
+    async def history(self) -> Sequence[RunRow]:
+        """The run history: the one thing read that is not published. It grows as a run works, so a step made of it
+        is not to be keyed by it (`history.py`)."""
+        ...
+
 
 @dataclass(frozen=True)
 class Registered:
@@ -52,11 +58,12 @@ class Registered:
     steps: Callable[[Reader], Awaitable[Sequence[Step]]]  # its steps for what is published now
 
 
-from minetl.runner.derived import links, text  # noqa: E402  # below the classes its modules import
+from minetl.runner.derived import history, links, text  # noqa: E402  # below the classes their modules import
 
-REGISTRY: tuple[Registered, ...] = (  # in build order
+REGISTRY: tuple[Registered, ...] = (  # in build order; `run` stays last: it is made when anything before it changed
     Registered(links.EXTENT, (), links.extent_steps),
     Registered(links.RESOLVE, ("statement", "site"), links.link_steps),
     Registered(text.READ_TEXT, (), text.document_steps),
     Registered(text.CHUNK_TEXT, (text.READ_TEXT.id,), text.chunk_steps),
+    Registered(history.RUN, (), history.run_steps),
 )

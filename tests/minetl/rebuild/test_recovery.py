@@ -3,6 +3,9 @@ again, ends with the same published tree as a run that was never killed.
 
 The child is this file. It puts a wrapper round the step a point names, which leaves a marker and waits to be killed;
 nothing in the runner knows of it. The publishers are fakes, both datasets are folders and the clock stands still.
+
+The tree compared leaves out the run history: the `run` facet records what happened, a killed run included, so the child
+runs without that producer.
 """
 
 # pyright: reportUnknownLambdaType=false, reportUnknownArgumentType=false
@@ -24,7 +27,9 @@ from typing import Any
 import pytest
 
 from minetl.landing.land import land_collection
+from minetl.runner import derived
 from minetl.runner import run as run_module
+from minetl.runner.derived import history
 from minetl.runner.publish_facets import FACETS_REPO
 from minetl.store.files import FsFiles
 from minetl.store.publisher import FilePublisher
@@ -93,6 +98,7 @@ def _second(match: Callable[..., bool]) -> Callable[..., bool]:
 def child(tmp: Path, point: str) -> int:
     assert land_collection.__kwdefaults__ is not None
     land_collection.__kwdefaults__["batch_bytes"] = 1  # a delta a file
+    derived.REGISTRY = tuple(e for e in derived.REGISTRY if e.spec is not history.RUN)
     one = world(tmp)
     publishers = one.publishers
     if point == "mid-fetch":  # the second page of the layer
@@ -181,7 +187,7 @@ def test_engine_state_that_cannot_be_read_is_discarded(tmp_path: Path) -> None:
     assert one.run() == 0
     before = one.published
     states = list(one.work.rglob("data.mdb"))
-    assert len(states) == 3, "the tables, base and derived stages"
+    assert len(states) == 4, "the tables, base, derived and run history stages"
     for state in states:
         state.write_bytes(b"not a database" * 1000)
     shutil.rmtree(tmp_path / "store" / "facets")  # so that every stage after the tables has work

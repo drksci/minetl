@@ -102,10 +102,20 @@ can be made again, and a run short of disk trims them.
   string is not a string. A source with no licence is not refused: its card says not stated (D177).
 - A catalogue without `facets.yaml` that has a facet to publish does not load, like one that lacks a summary. The
   partial catalogues of the tests copy the file (sprint 1 review, ruling 2; task 6.1).
-- The `run` facet (NAMING.md section 7) is a declared producer over the run history, partition `all`. Its rows go out
-  with a facets commit that something else caused; alone it never makes one, so a run with nothing to do still
-  commits nothing. A source card shows from it: last checked, last successful update, state, the latest error in
-  plain words, the success rate over 30 days. Thinning old rows waits until there are 90 days of them.
+- The `run` facet (NAMING.md section 7) is a declared producer over the run history (`runner/derived/history.py`),
+  partition `all`, the last of the registry. Its step is keyed by the published content of every other declared facet,
+  not by the history, so its rows go out with a commit that something else caused; alone it never makes one. Its cost
+  is `cpu`, so with the engine's state lost the published file is reused. It reads the history through
+  `derived.Reader.history`, the one thing read that is not published.
+- A source card shows from it, dated by the newest row: last checked, last successful update, state, the latest error
+  in plain words, the success rate over the 30 days to that date. A later failure shows in `status`, not on the card,
+  until something else changes. The figures are `catalog_stat` rows of subject `fetch` (the `value` column). Thinning
+  old rows waits until there are 90 days of them.
+- A published row's `message` is our own words for its error class or for a hold; the watermark and the failed file
+  ids are left out; the record's `status` is the column `outcome`, since a site has a `status` of its own, and
+  `token_count` is `model_token_count`, since a chunk has one.
+- A facet whose partition is not a source counts its rows in `catalog_stat` by the source they name (`sources`,
+  `source_id` or `source`), and by licence; its card lists the licences when the rows name no source.
 - A card gives the citation of its dataset or source: the `urn:minetl:…` id with `@<commit>`, and where the commit is
   read. A card cannot name the commit it is part of. The resolver URL is added when there is a resolver.
 - The six `catalog_*` tables (`runner/catalog_tables.py`) hold that and, in `catalog_stat`, counts measured from the

@@ -37,6 +37,12 @@ facets:
     title: Text chunks
     summary: "One row is a passage of a document's text, at most 400 tokens of the bert-base-uncased tokenizer"
     caveats: "word_page is the page as numbered in the publisher's Word file, not the scan's page. Take each document's chunks from the highest part that has the document"
+  run:
+    title: Fetch history
+    summary: One row is one attempt on a source, saying when it was made, how it ended and what it counted
+    caveats: >-
+      The rows are published with a commit that changed something else, so the newest of them says how old they are.
+      What happened later is not here.
 properties:
   id: {summary: The identity of the row in its facet}
   alias_kind: {summary: What kind of other id this is, values: [native, future, retired]}
@@ -142,3 +148,24 @@ properties:
   usable_share: {summary: "Share of the Word file's sections that pass the usability check, from 0 to 1"}
   word_page: {summary: "Page as numbered in the publisher's Word file; not the scan's page"}
   word_pages: {summary: "Where each section of the Word file starts in the text, with its number in that file"}
+  # the run history (facet `run`)
+  run: {summary: The run that made the attempt}
+  kind: {summary: "Whether the publisher was asked, or a later step was checked", values: [run, check]}
+  started_at: {summary: When the attempt started}
+  ended_at: {summary: When the attempt ended}
+  outcome: {summary: How the attempt ended, values: [ok, unchanged, held, failed]}
+  error_class: {summary: The class of the failure, values: [transient, refused, changed_shape, invalid, resource, error]}
+  message: {summary: The plain words for the class of the failure or for a hold, content_type: text/plain}
+  unit_count: {summary: Parts of the source the attempt asked for}
+  changed_unit_count: {summary: Parts that were new or had changed}
+  held_unit_count: {summary: Parts held back}
+  row_count: {summary: Rows decoded}
+  byte_count: {summary: Bytes of the parts}
+  request_count: {summary: Requests made of the publisher}
+  retry_count: {summary: Requests made again}
+  cpu_seconds: {summary: "Processor time, in seconds, where it was measured"}
+  peak_memory_bytes: {summary: "Highest memory of the run's process by the end of the attempt, as the system counts it"}
+  model_token_count: {summary: Model tokens used}
+  cost_usd: {summary: Money spent on the attempt, unit: USD}
+  snapshot_id: {summary: The snapshot of the source the attempt left}
+  edition: {summary: The publisher's edition, where it names one}
