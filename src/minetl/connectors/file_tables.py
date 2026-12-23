@@ -1,7 +1,7 @@
 """Tables of the document-shaped sources, as served: every name as the publisher spelled it.
 
 CSV, XML and SPARQL answers hold text, so every field of theirs is a string. A GeoPackage and a GeoJSON document say
-their types, which are kept.
+their types, which are kept. KML holds text.
 
 `source/` keeps what was published (ARCHITECTURE section 2): nothing is typed, mapped or dropped here, so the
 heritage XML, the CSVs and the SPARQL answer each become one table whose columns are the publisher's
@@ -17,6 +17,7 @@ import io
 import json
 import sqlite3
 import xml.etree.ElementTree as ET
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any, cast
 
@@ -249,3 +250,127 @@ def _gpkg_table(database: sqlite3.Connection, table: str, crs: str | None) -> pa
             raise ChangedShapeError(f"column {name!r} does not fit {dtype}: {exc}") from None
         fields.append(pa.field(name, dtype))
     return pa.Table.from_arrays(arrays, schema=pa.schema(fields))
+
+
+_KML_GEOMETRIES = ("Point", "LineString", "LinearRing", "Polygon", "MultiGeometry", "Model", "Track", "MultiTrack")
+_KML_STYLING = ("Style", "StyleMap", "LookAt", "Camera", "Region")  # how to draw a placemark, not what it is
+
+
+def kml_table(body: bytes, crs: str | None) -> pa.Table:
+    """One row per `Placemark`: its id, the names of the folders that hold it, each of its own elements and
+    `ExtendedData` values as the text served, and `geometry_wkb`. A geometry that cannot be read is null, with the
+    reason in `geometry_error`; no ring is closed and no coordinate guessed."""
+    if crs and crs.upper() != "EPSG:4326":
+        raise ChangedShapeError(f"KML is in EPSG:4326, not the entry's {crs}")
+    try:
+        root = ET.fromstring(body)
+    except ET.ParseError as exc:
+        raise ChangedShapeError(f"the KML does not parse: {exc}") from None
+    placemarks = list(_placemarks(root, ()))
+    if not placemarks:
+        raise ChangedShapeError("the KML has no placemarks")
+    rows: list[dict[str, list[str]]] = []
+    wkb: list[bytes | None] = []
+    errors: list[str | None] = []
+    for folders, placemark in placemarks:
+        row: dict[str, list[str]] = {}
+        if placemark.get("id"):
+            row["feature_id"] = [str(placemark.get("id"))]
+        if folders:
+            row["folder"] = ["/".join(folders)]
+        shape: bytes | None = None
+        error: str | None = None
+        for child in placemark:
+            tag = _local(child.tag)
+            if tag in _KML_GEOMETRIES:
+                try:
+                    shape = bytes(shapely.to_wkb(_kml_geometry(child), byte_order=1))
+                except (ValueError, shapely.errors.GEOSException) as exc:
+                    error = str(exc)
+            elif tag == "ExtendedData":
+                for name, value in _extended(child):
+                    reserved = ("feature_id", "folder", "name", "description", "geometry_wkb", "geometry_error")
+                    row.setdefault(f"extended_{name}" if name in reserved else name, []).append(value)
+            elif tag not in _KML_STYLING:
+                for leaf in [e for e in child.iter() if len(e) == 0]:  # a TimeStamp's `when`, say
+                    row.setdefault(_local(leaf.tag), []).append(leaf.text or "")
+        rows.append(row)
+        wkb.append(shape)
+        errors.append(error)
+    names = dict.fromkeys(["feature_id", *(n for r in rows for n in r)])
+    repeated = {n for r in rows for n, v in r.items() if len(v) > 1}
+    columns: dict[str, list[Any]] = {
+        n: [r.get(n, []) if n in repeated else (r[n][0] or None) if n in r else None for r in rows] for n in names
+    }
+    table = _table(columns, repeated).append_column("geometry_wkb", pa.array(wkb, type=pa.binary()))
+    return table.append_column("geometry_error", pa.array(errors, type=pa.string())) if any(errors) else table
+
+
+def _placemarks(element: ET.Element, folders: tuple[str, ...]) -> Iterator[tuple[tuple[str, ...], ET.Element]]:
+    for child in element:
+        tag = _local(child.tag)
+        if tag == "Placemark":
+            yield folders, child
+        elif tag == "Folder":
+            name = next((c.text or "" for c in child if _local(c.tag) == "name"), "")
+            yield from _placemarks(child, (*folders, name))
+        else:
+            yield from _placemarks(child, folders)
+
+
+def _extended(data: ET.Element) -> Iterator[tuple[str, str]]:
+    for element in data.iter():
+        tag, name = _local(element.tag), element.get("name")
+        if tag == "SimpleData" and name:
+            yield name, element.text or ""
+        elif tag == "Data" and name:
+            yield name, next((c.text or "" for c in element if _local(c.tag) == "value"), "")
+
+
+def _points(element: ET.Element) -> list[tuple[float, ...]]:
+    text = next((c.text or "" for c in element if _local(c.tag) == "coordinates"), "")
+    try:
+        points = [tuple(float(v) for v in token.split(",")) for token in text.split()]
+    except ValueError:
+        raise ValueError("a coordinate is not a number") from None
+    if not points or any(len(p) not in (2, 3) for p in points) or len({len(p) for p in points}) > 1:
+        raise ValueError("the coordinates are not lon,lat or lon,lat,altitude")
+    return points
+
+
+def _ring(boundary: ET.Element) -> list[tuple[float, ...]]:
+    rings = [c for c in boundary if _local(c.tag) == "LinearRing"]
+    if len(rings) != 1:
+        raise ValueError("a polygon boundary is not one ring")
+    points = _points(rings[0])
+    if len(points) < 4 or points[0] != points[-1]:
+        raise ValueError("a ring is under four points or not closed")
+    return points
+
+
+def _kml_geometry(element: ET.Element) -> shapely.Geometry:
+    tag = _local(element.tag)
+    if tag == "Point":
+        points = _points(element)
+        if len(points) != 1:
+            raise ValueError("a point has more than one position")
+        return shapely.Point(points[0])
+    if tag in ("LineString", "LinearRing"):
+        return shapely.LineString(_points(element))
+    if tag == "Polygon":
+        outer = [c for c in element if _local(c.tag) == "outerBoundaryIs"]
+        if len(outer) != 1:
+            raise ValueError("a polygon has no single outer boundary")
+        holes = [_ring(c) for c in element if _local(c.tag) == "innerBoundaryIs"]
+        return shapely.Polygon(_ring(outer[0]), holes)
+    if tag == "MultiGeometry":
+        parts = [_kml_geometry(c) for c in element if _local(c.tag) in _KML_GEOMETRIES]
+        kinds = {p.geom_type for p in parts}
+        if kinds == {"Point"}:
+            return shapely.MultiPoint(cast("list[shapely.Point]", parts))
+        if kinds == {"LineString"}:
+            return shapely.MultiLineString(cast("list[shapely.LineString]", parts))
+        if kinds == {"Polygon"}:
+            return shapely.MultiPolygon(cast("list[shapely.Polygon]", parts))
+        return shapely.GeometryCollection(parts)
+    raise ValueError(f"a {tag} geometry is not read")

@@ -1,6 +1,7 @@
-"""The `wfs` connector kind: OGC WFS 2.0 feature types read as GeoJSON pages (PLATFORM 3.2).
+"""The `wfs` connector kind: OGC WFS 2.0 feature types read as GeoJSON or GML pages (PLATFORM 3.2).
 
-One kind for every service that answers `GetFeature` with GeoJSON. The catalogue entry's `options:` say how:
+One kind for every service that answers `GetFeature` with GeoJSON, or with GML only (`gml.py`).
+The catalogue entry's `options:` say how:
 
     type_name         the feature type (`prefix:name`); required
     page_size         features a page (`count`); a page that keeps failing is retried at half the size. A first page
@@ -8,20 +9,22 @@ One kind for every service that answers `GetFeature` with GeoJSON. The catalogue
     sort_by           a property that orders pages (`sortBy`), so `startIndex` paging is stable; the service's own
                       feature id order when absent
     cql_filter        a CQL filter, for a layer that mixes jurisdictions or kinds of feature
-    output_format     the service's own name for GeoJSON, as its capabilities list it (`application/json` when unset)
+    output_format     the service's own name for GeoJSON, as its capabilities list it (`application/json` when unset),
+                      or its name for GML where it serves no GeoJSON: a name holding `gml` is read as GML
 
 Behaviour:
 
 - `probe()`: `resultType=hits` gives `numberMatched`; the fingerprint is that count, which is weak (a count can stay
   equal while rows change), so a weekly source is fetched once a week regardless (PIPELINE 4.2).
-- `pages()`: `startIndex` paging in order, every body exactly as served (GeoJSON). The geometry is asked for in the
+- `pages()`: `startIndex` paging in order, every body exactly as served. The geometry is asked for in the
   catalogue's `crs`. A service that answers an `ExceptionReport` with status 200 is a failed page, never data.
 - `decode()`: one table, `data`. Every property is a column under its own name; a feature's id (not a property) is
   `feature_id`, which the service guarantees unique. Column types come from the values served, since an
   app-schema service gives `DescribeFeatureType` no field list: all integers is `int64`, integers and decimals is
   `float64`, booleans `bool`, text (dates included, as served) `string`, an object or list its JSON text, and a
   column that is null throughout `string`. Two kinds of value in one column is a changed shape. Geometry is the one
-  column `geometry_wkb`, as published (no repair, no reprojection). Rows are sorted by `feature_id`.
+  column `geometry_wkb`, as published (no repair, no reprojection). Rows are sorted by `feature_id`. A GML page's
+  values are all text, as served (`gml.py`).
 """
 
 from __future__ import annotations
@@ -39,6 +42,7 @@ import shapely
 from pydantic import BaseModel, ConfigDict
 from shapely.geometry import shape
 
+from minetl.connectors.gml import GML_MEDIA, gml_page, gml_table, matched
 from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page, PageCache, Probe
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, TransientError
@@ -97,6 +101,7 @@ class WfsConnector:
         self._spec, self._options, self._http = spec, options, context.http
         self._log = log or _stderr
         self._size = options.page_size
+        self._gml = "gml" in options.output_format.lower()
         self._count: int | None = None
         self.cache: PageCache | None = None
         self.max_pages: int | None = None  # a sample stops after this many pages
@@ -151,14 +156,21 @@ class WfsConnector:
                 body = self._fetch(start)
                 if self.cache:
                     self.cache.put(key, body)
-            page = _collection(body)
-            features = cast("list[object]", page["features"])
-            yield Page(index=index, body=body, media_type=JSON)
+            returned, total = self._counts(body)
+            yield Page(index=index, body=body, media_type=GML_MEDIA if self._gml else JSON)
             index += 1
-            start += len(features)
-            matched = page.get("numberMatched")
-            if not features or (isinstance(matched, int) and start >= matched) or index == self.max_pages:
+            start += returned
+            if not returned or (total is not None and start >= total) or index == self.max_pages:
                 return
+
+    def _counts(self, body: bytes) -> tuple[int, int | None]:
+        """The features a page holds and the number matched, if it says; a body that is no page is refused."""
+        if self._gml:
+            root, features = gml_page(body)
+            return len(features), matched(root)
+        page = _collection(body)
+        total = page.get("numberMatched")
+        return len(cast("list[object]", page["features"])), total if isinstance(total, int) else None
 
     def _fetch(self, start: int) -> bytes:
         """One page, retried; a transient failure halves the page size and tries again.
@@ -172,7 +184,7 @@ class WfsConnector:
             try:
                 retries = 0 if last_try else 1 if start == 0 and self._size == self._options.page_size else 2
                 body = self._http.get(self._spec.url, params, retries=retries).body
-                _collection(body)  # an exception report or a cut-short body is raised here, so it can be halved
+                self._counts(body)  # an exception report or a cut-short body is raised here, so it can be halved
                 return body
             except TransientError as exc:
                 if last_try or self._size // 2 < self._options.min_page_size:
@@ -184,6 +196,8 @@ class WfsConnector:
     # -- decoding ---------------------------------------------------------------------------------------------------
 
     def decode(self, pages: Iterable[Page]) -> Mapping[str, pa.Table]:
+        if self._gml:
+            return {DATA: gml_table((page.body for page in pages), self._spec.crs)}
         features: list[dict[str, Any]] = []
         for page in pages:
             features.extend(cast("list[dict[str, Any]]", _collection(page.body)["features"]))

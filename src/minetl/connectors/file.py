@@ -2,8 +2,9 @@
 
 `options.format` says how to read the body: `csv` (`encoding`, `delimiter`), `geojson`, `xml` (`record_tag`),
 `sparql_json` (`query_params` are sent with the request), `osm_pbf` (`tables`, `osm_pbf.py`), `mdb` (every table of an
-Access database, `access.py`) or `gpkg` (every table of a GeoPackage, alone or as the `member` of a zip). `csv`,
-`geojson`, `xml` and `sparql_json` are one table, `data`, exactly as served (`file_tables.py`).
+Access database, `access.py`), `gpkg` (every table of a GeoPackage, alone or as the `member` of a zip), `shapefile` or
+`gdb` (every shapefile or geodatabase layer of a zip, or the one `member` names, `ogr.py`) or `kml`. `csv`,
+`geojson`, `kml`, `xml` and `sparql_json` are one table, `data`, exactly as served (`file_tables.py`).
 `pin: {sha256}` reads the owner's pinned copy from the staging store instead of asking the publisher (D83).
 Told to spool, the document is downloaded to a file and read from there, so it may be larger than memory.
 `archive: zip` with `member` reads one file of a zip (the raw page is the zip as served). `position` gives a csv its
@@ -38,10 +39,12 @@ from minetl.connectors.file_tables import (
     csv_table,
     geojson_table,
     gpkg_tables,
+    kml_table,
     point_column,
     sparql_json_table,
     xml_table,
 )
+from minetl.connectors.ogr import vector_tables
 from minetl.connectors.osm_pbf import OsmTable, osm_tables
 from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page, PageCache, Probe
 from minetl.connectors.registry import connector
@@ -58,6 +61,7 @@ _MEDIA = {
     "osm_pbf": "application/vnd.openstreetmap.data+pbf",
     "mdb": "application/x-msaccess",
     "gpkg": "application/geopackage+sqlite3",
+    "kml": "application/vnd.google-earth.kml+xml",
 }
 _ZIP = "application/zip"
 
@@ -73,7 +77,7 @@ class FileOptions(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    format: Literal["csv", "geojson", "xml", "sparql_json", "osm_pbf", "mdb", "gpkg"]
+    format: Literal["csv", "geojson", "xml", "sparql_json", "osm_pbf", "mdb", "gpkg", "kml", "shapefile", "gdb"]
     encoding: str = "utf-8-sig"  # csv
     delimiter: str = Field(default=",", min_length=1, max_length=1)  # csv
     record_tag: str | None = None  # xml: the element that is one record
@@ -97,7 +101,11 @@ class FileConnector:
             raise OptionsError(f"{spec.source_id}: options.format xml needs options.record_tag")
         if options.format == "mdb" and options.archive is None:
             raise OptionsError(f"{spec.source_id}: options.format mdb is read from a zip (options.archive)")
-        if options.format != "mdb" and (options.archive is None) != (options.member is None):
+        if options.format in ("shapefile", "gdb") and options.archive is None:
+            raise OptionsError(
+                f"{spec.source_id}: options.format {options.format} is read from a zip (options.archive)"
+            )
+        if options.format not in ("mdb", "shapefile", "gdb") and (options.archive is None) != (options.member is None):
             raise OptionsError(f"{spec.source_id}: options.archive and options.member go together")
         if options.position is not None and options.format != "csv":
             raise OptionsError(f"{spec.source_id}: options.position is for csv")
@@ -191,6 +199,9 @@ class FileConnector:
                 None, [Page(index=0, body=_member(_document(path, held), str(o.member)), media_type="")]
             ) as file:
                 return gpkg_tables(file, self._spec.crs)
+        if o.format == "shapefile" or o.format == "gdb":
+            with _as_file(path, held) as file:
+                return vector_tables(file, o.format, o.member, self._spec.crs)
         if o.format in ("osm_pbf", "mdb"):
             with _as_file(path, held) as file:
                 return osm_tables(file, o.tables) if o.format == "osm_pbf" else _access_tables(file, o.member)
@@ -205,6 +216,8 @@ class FileConnector:
             return {"data": table}
         if o.format == "geojson":
             return {"data": geojson_table(body, self._spec.crs)}
+        if o.format == "kml":
+            return {"data": kml_table(body, self._spec.crs)}
         if o.format == "xml":
             return {"data": xml_table(body, record_tag=str(o.record_tag))}
         return {"data": sparql_json_table(body)}
