@@ -27,7 +27,7 @@ import shapely
 import yaml
 
 from minetl.connectors.gml import gml_table
-from minetl.connectors.ports import HttpClient
+from minetl.connectors.ports import HttpClient, geometry_column
 from minetl.connectors.wfs import geojson_format, get_feature_formats, local_name
 from minetl.core.errors import MinetlError, RefusedError, TransientError
 from minetl.core.http import HostStats, HttpResponse, Validators
@@ -394,7 +394,8 @@ def _sample(server: _Server, base: str, layer: Layer, ask: dict[str, str | int],
             server.walk.problems.append(f"{layer.name}: {type(exc).__name__}: {exc}"[:300])
             return
         names = table.column_names
-        if "geometry_wkb" in names and table.num_rows and (wkb := table["geometry_wkb"][0].as_py()):
+        geometry = geometry_column(table.schema)
+        if geometry and table.num_rows and (wkb := table[geometry][0].as_py()):
             layer.geometry = shapely.from_wkb(wkb).geom_type
     else:
         for feature in _list(server.json(base, **ask) or {}, "features")[:1]:

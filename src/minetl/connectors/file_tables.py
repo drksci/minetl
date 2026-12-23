@@ -27,6 +27,7 @@ from pydantic import BaseModel, ConfigDict
 from pyproj import Transformer
 
 from minetl.connectors.access import slugs
+from minetl.connectors.ports import allow_field_size, own_name
 from minetl.connectors.wfs import build_table
 from minetl.core.errors import ChangedShapeError
 
@@ -94,6 +95,7 @@ def _table(columns: dict[str, list[Any]], lists: set[str]) -> pa.Table:
 
 
 def csv_table(body: bytes, *, encoding: str = "utf-8-sig", delimiter: str = ",") -> pa.Table:
+    allow_field_size(len(body))
     reader = csv.reader(io.StringIO(body.decode(encoding)), delimiter=delimiter)
     try:
         header = next(reader)
@@ -241,7 +243,8 @@ def _gpkg_table(database: sqlite3.Connection, table: str, crs: str | None) -> pa
         values: list[Any] = [row[i] for row in rows]
         dtype = _SQLITE.get(kind.split("(")[0].strip().upper(), pa.string())  # TEXT, DATE and DATETIME are text
         if name == geometry:
-            name, dtype, values = "geometry_wkb", pa.binary(), [_wkb_of(v) for v in values]
+            name = own_name("geometry_wkb", [n for n, _ in declared if n != geometry])
+            dtype, values = pa.binary(), [_wkb_of(v) for v in values]
         elif pa.types.is_boolean(dtype):
             values = [None if v is None else bool(v) for v in values]
         try:
@@ -259,7 +262,8 @@ _KML_STYLING = ("Style", "StyleMap", "LookAt", "Camera", "Region")  # how to dra
 def kml_table(body: bytes, crs: str | None) -> pa.Table:
     """One row per `Placemark`: its id, the names of the folders that hold it, each of its own elements and
     `ExtendedData` values as the text served, and `geometry_wkb`. A geometry that cannot be read is null, with the
-    reason in `geometry_error`; no ring is closed and no coordinate guessed."""
+    reason in `geometry_error`; no ring is closed and no coordinate guessed. A value of the publisher's with the name of
+    one of our columns keeps it, and ours is renamed (`own_name`)."""
     if crs and crs.upper() != "EPSG:4326":
         raise ChangedShapeError(f"KML is in EPSG:4326, not the entry's {crs}")
     try:
@@ -269,15 +273,11 @@ def kml_table(body: bytes, crs: str | None) -> pa.Table:
     placemarks = list(_placemarks(root, ()))
     if not placemarks:
         raise ChangedShapeError("the KML has no placemarks")
-    rows: list[dict[str, list[str]]] = []
+    found: list[tuple[str | None, str, dict[str, list[str]]]] = []  # id, folder, the publisher's own values
     wkb: list[bytes | None] = []
     errors: list[str | None] = []
     for folders, placemark in placemarks:
-        row: dict[str, list[str]] = {}
-        if placemark.get("id"):
-            row["feature_id"] = [str(placemark.get("id"))]
-        if folders:
-            row["folder"] = ["/".join(folders)]
+        theirs: dict[str, list[str]] = {}
         shape: bytes | None = None
         error: str | None = None
         for child in placemark:
@@ -289,21 +289,29 @@ def kml_table(body: bytes, crs: str | None) -> pa.Table:
                     error = str(exc)
             elif tag == "ExtendedData":
                 for name, value in _extended(child):
-                    reserved = ("feature_id", "folder", "name", "description", "geometry_wkb", "geometry_error")
-                    row.setdefault(f"extended_{name}" if name in reserved else name, []).append(value)
+                    # a placemark has a `name` and a `description` of its own
+                    theirs.setdefault(f"extended_{name}" if name in ("name", "description") else name, []).append(value)
             elif tag not in _KML_STYLING:
                 for leaf in [e for e in child.iter() if len(e) == 0]:  # a TimeStamp's `when`, say
-                    row.setdefault(_local(leaf.tag), []).append(leaf.text or "")
-        rows.append(row)
+                    theirs.setdefault(_local(leaf.tag), []).append(leaf.text or "")
+        found.append((placemark.get("id"), "/".join(folders), theirs))
         wkb.append(shape)
         errors.append(error)
-    names = dict.fromkeys(["feature_id", *(n for r in rows for n in r)])
+    taken = {name for *_, theirs in found for name in theirs}
+    id_name, folder_name = own_name("feature_id", taken), own_name("folder", taken)
+    rows: list[dict[str, list[str]]] = []
+    for fid, folder, theirs in found:
+        ours = ({id_name: [fid]} if fid else {}) | ({folder_name: [folder]} if folder else {})
+        rows.append(ours | theirs)
+    names = dict.fromkeys([id_name, *(n for r in rows for n in r)])
     repeated = {n for r in rows for n, v in r.items() if len(v) > 1}
     columns: dict[str, list[Any]] = {
         n: [r.get(n, []) if n in repeated else (r[n][0] or None) if n in r else None for r in rows] for n in names
     }
-    table = _table(columns, repeated).append_column("geometry_wkb", pa.array(wkb, type=pa.binary()))
-    return table.append_column("geometry_error", pa.array(errors, type=pa.string())) if any(errors) else table
+    table = _table(columns, repeated).append_column(own_name("geometry_wkb", taken), pa.array(wkb, type=pa.binary()))
+    if not any(errors):
+        return table
+    return table.append_column(own_name("geometry_error", taken), pa.array(errors, type=pa.string()))
 
 
 def _placemarks(element: ET.Element, folders: tuple[str, ...]) -> Iterator[tuple[tuple[str, ...], ET.Element]]:

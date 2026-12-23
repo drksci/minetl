@@ -50,7 +50,7 @@ from pydantic import BaseModel, ConfigDict
 from shapely.geometry import shape
 
 from minetl.connectors.gml import GML_MEDIA, gml_page, gml_table, matched
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page, PageCache, Probe
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page, PageCache, Probe, own_name
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, TransientError, UpstreamError
 
@@ -134,6 +134,7 @@ class WfsConnector:
         self._log = log or _stderr
         self._size = options.page_size
         self._unkeyed = False  # a GML service whose features have no id
+        self._id = FEATURE_ID  # our id column, as `decode` named it
         self._gml = "gml" in (options.output_format or "").lower()
         self._format = options.output_format  # None until the first page asks the capabilities
         self._count: int | None = None
@@ -145,7 +146,7 @@ class WfsConnector:
         return {}
 
     def row_key(self, table: str) -> str | None:
-        return None if self._unkeyed else FEATURE_ID
+        return None if self._unkeyed else self._id
 
     # -- requests ---------------------------------------------------------------------------------------------------
 
@@ -248,12 +249,15 @@ class WfsConnector:
     def decode(self, pages: Iterable[Page]) -> Mapping[str, pa.Table]:
         if self._gml:
             table = gml_table((page.body for page in pages), self._spec.crs)
-            self._unkeyed = bool(table.num_rows) and table[FEATURE_ID].null_count == table.num_rows
+            self._id = table.column_names[0]
+            self._unkeyed = bool(table.num_rows) and table[self._id].null_count == table.num_rows
             return {DATA: table}
         features: list[dict[str, Any]] = []
         for page in pages:
             features.extend(cast("list[dict[str, Any]]", _collection(page.body).get("features") or []))
-        return {DATA: build_table(features)}
+        table = build_table(features)
+        self._id = table.column_names[0]
+        return {DATA: table}
 
 
 def _kind(values: Sequence[object]) -> str:
@@ -280,7 +284,8 @@ def _kind(values: Sequence[object]) -> str:
 
 
 def build_table(features: list[dict[str, Any]], *, require_id: bool = True, unique_ids: bool = True) -> pa.Table:
-    """The features as one table: feature id, every property, and `geometry_wkb` when any feature has geometry.
+    """The features as one table: feature id first, every property, and `geometry_wkb` when any feature has geometry.
+    A property with the name of one of our two columns keeps it, and ours is renamed (`own_name`).
 
     WFS guarantees a string id. Other GeoJSON does not (`require_id=False`): a numeric id is written as text, a feature
     with no id has a null `feature_id` and follows the others in the order served. Nothing is numbered for it.
@@ -302,10 +307,8 @@ def build_table(features: list[dict[str, Any]], *, require_id: bool = True, uniq
         for name in cast("dict[str, Any]", f.get("properties") or {}):
             if name not in names:
                 names.append(name)
-    if FEATURE_ID in names or GEOMETRY_WKB in names:
-        raise ChangedShapeError(f"a property is named {FEATURE_ID} or {GEOMETRY_WKB}")
     arrays: list[pa.Array] = [pa.array([ids[i] for i in order], type=pa.string())]
-    fields: list[pa.Field[Any]] = [pa.field(FEATURE_ID, pa.string())]
+    fields: list[pa.Field[Any]] = [pa.field(own_name(FEATURE_ID, names), pa.string())]
     for name in names:
         values = [cast("dict[str, Any]", features[i].get("properties") or {}).get(name) for i in order]
         kind = _kind(values)
@@ -322,7 +325,7 @@ def build_table(features: list[dict[str, Any]], *, require_id: bool = True, uniq
     geometries = [features[i].get("geometry") for i in order]
     if any(g is not None for g in geometries):
         arrays.append(pa.array([_wkb(g) for g in geometries], type=pa.binary()))
-        fields.append(pa.field(GEOMETRY_WKB, pa.binary()))
+        fields.append(pa.field(own_name(GEOMETRY_WKB, names), pa.binary()))
     return pa.Table.from_arrays(arrays, schema=pa.schema(fields))
 
 

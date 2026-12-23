@@ -46,7 +46,7 @@ from minetl.connectors.file_tables import (
 )
 from minetl.connectors.ogr import vector_tables
 from minetl.connectors.osm_pbf import OsmTable, osm_tables
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page, PageCache, Probe
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page, PageCache, Probe, own_name
 from minetl.connectors.registry import connector
 from minetl.connectors.staged import ACCESS_SUFFIXES
 from minetl.core.errors import ChangedShapeError, NotStagedError, OptionsError
@@ -224,7 +224,8 @@ class FileConnector:
         if o.format == "csv":
             table = csv_table(body, encoding=o.encoding, delimiter=o.delimiter)
             if o.position is not None:
-                table = table.append_column("geometry_wkb", point_column(table, o.position, self._spec.crs))
+                name = own_name("geometry_wkb", table.column_names)
+                table = table.append_column(name, point_column(table, o.position, self._spec.crs))
             return {"data": table}
         if o.format == "geojson":
             return {"data": geojson_table(body, self._spec.crs)}

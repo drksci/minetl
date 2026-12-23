@@ -232,6 +232,7 @@ class Parts:
 
     source = "au_test_parts"
     params: Mapping[str, Any] = {}
+    left_out: Mapping[str, tuple[str, ...]] = {}
 
     def __init__(self, rows: bytes, geometry: bytes) -> None:
         self.bodies = {"rows": rows, "geometry": geometry}

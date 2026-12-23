@@ -46,6 +46,26 @@ A fetch unit SHALL have a key derived from what it covers, not from its position
 - **WHEN** the publisher adds rows in the middle of a key range
 - **THEN** only the units whose key range contains those rows receive new content
 
+### Requirement: A column that cannot be held is named, not fatal
+A field of a type the reader has no column type for SHALL be left out of the table, a value served for it SHALL be
+ignored, and the other fields SHALL be kept as served. The snapshot SHALL name each such field and its publisher's type,
+by table, without asking the publisher for anything more. The names MUST NOT change what counts as the same request.
+
+#### Scenario: A raster field
+- **WHEN** a layer has a raster field beside its text fields
+- **THEN** its table has the other fields and the snapshot names the raster field
+
+#### Scenario: The latest snapshot does not name it yet
+- **WHEN** a source is fetched, its bodies are unchanged and its latest snapshot names no left-out field
+- **THEN** a snapshot that names it is written, and the fetch after that writes none
+
+### Requirement: A long CSV field is read
+A CSV reader SHALL read a field of any length the body holds.
+
+#### Scenario: A field longer than the reader's default limit
+- **WHEN** a row holds a field of 200,000 characters
+- **THEN** the table holds it whole
+
 ### Requirement: Polite and bounded fetching
 Fetching SHALL respect a per-host rate and concurrency from the catalogue, SHALL retry transient failures with backoff, and MUST treat a refusal by following the access ladder of D83; a block stands unless the owner has decided otherwise for that source (D175).
 
