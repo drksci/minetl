@@ -6,7 +6,6 @@ the Word files are made here and the collection's catalogue is a fixture."""
 from __future__ import annotations
 
 import asyncio
-import fcntl
 import io
 import json
 import shutil
@@ -40,13 +39,14 @@ from minetl.landing.transport import Backoff
 from minetl.producers.docx_text import docx_pages
 from minetl.producers.spec import Output
 from minetl.runner import run as run_module
-from minetl.runner.__main__ import _table_sources  # pyright: ignore[reportPrivateUsage]
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.compact import published_path
-from minetl.runner.fill import CAPPED, fill, next_try, status
+from minetl.runner.cycle import catalogue_sources
+from minetl.runner.fill import CAPPED, fill, next_try
 from minetl.runner.publish import publish, verify
 from minetl.runner.run import run
 from minetl.runner.selection import anchor_points, selection
+from minetl.runner.status import states
 from minetl.store.files import FsFiles
 from minetl.store.publisher import FilePublisher
 
@@ -110,6 +110,13 @@ def _fill(
     )
 
 
+def _states(tmp: Path, sources: tuple[str, ...], at: datetime) -> dict[str, Any]:
+    store = FsFiles(f"file://{tmp / 'store'}")
+    raw = StoreRaw(store, tmp / "work" / "scratch")
+    found = asyncio.run(states(store, raw, tmp / "work", tmp / "real", sources, None, at))
+    return {s.source: s for s in found}
+
+
 def test_each_source_fails_or_fills_on_its_own(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     at = datetime(2026, 12, 23, tzinfo=UTC)
     unknown = "au_qld_minobs"  # not in the catalogue; asked between the source that is down and the good one
@@ -127,10 +134,6 @@ def test_each_source_fails_or_fills_on_its_own(tmp_path: Path, monkeypatch: pyte
     assert rows[GOOD].snapshot_id and (rows[GOOD].message or "").startswith("decode:")
     assert not list((tmp_path / "work" / "scratch").glob("*/*")), "scratch is empty once a snapshot is committed"
 
-    with (tmp_path / "work" / "fill.lock").open("a") as other:
-        fcntl.flock(other, fcntl.LOCK_EX)
-        assert _fill(tmp_path, Server(), at, asked) is None
-
     again = {r.source: r for r in _fill(tmp_path, Server(), at + timedelta(hours=1), asked)}
     assert again[GOOD].status == "unchanged" and again[GOOD].row_count > 0
     assert (tmp_path / "store" / table_path(GOOD, "data", 0)).is_file()
@@ -141,9 +144,9 @@ def test_each_source_fails_or_fills_on_its_own(tmp_path: Path, monkeypatch: pyte
     assert later[GOOD].status == "unchanged" and later[GOOD].row_count == again[GOOD].row_count
 
     assert [r.source for r in _fill(tmp_path, Server(), at + WEEK + timedelta(hours=2, minutes=1), asked)] == []
-    lines = status(tmp_path / "work", [GOOD, unknown, BAD])
-    assert lines[0].startswith(f"{GOOD}: filled") and lines[3] == "filled 1 of 3 (33%)"
-    assert "failing x3" in lines[1] and "failing x3 (transient)" in lines[2]
+    found = _states(tmp_path, asked, at + WEEK + timedelta(hours=2, minutes=1))
+    assert (found[GOOD].state, found[unknown].state, found[BAD].state) == ("stored", "no reader", "failing")
+    assert "transient since" in found[BAD].reason and "(3 tries)" in found[BAD].reason
 
 
 def test_a_hanging_fetch_holds_up_no_other_publisher_and_resumes_after_the_cap(tmp_path: Path) -> None:
@@ -201,7 +204,7 @@ def test_a_fetch_held_for_its_drop_is_recorded_as_held_and_tried_again(tmp_path:
     gutted.features = gutted.features[:1]
     held = _fill(tmp_path, gutted, at + WEEK, (GOOD,))[0]
     assert held.status == "held" and held.snapshot_id is None and "held" in (held.message or "")
-    assert status(tmp_path / "work", [GOOD])[0].startswith(f"{GOOD}: held x1")
+    assert _states(tmp_path, (GOOD,), at + WEEK)[GOOD].state == "held"
     assert [r.status for r in _fill(tmp_path, gutted, at + WEEK + timedelta(hours=1), (GOOD,))] == ["held"]
     assert next_try([held] * 3, Backoff(), WEEK) == at + WEEK + timedelta(minutes=15)
     assert [r.status for r in _fill(tmp_path, FakeArcgis(), at + WEEK * 2, (GOOD,))] == ["unchanged"]
@@ -228,7 +231,7 @@ def test_every_table_kind_is_filled_without_being_listed(tmp_path: Path, monkeyp
 
     (tmp_path / "sources").mkdir()
     (tmp_path / "sources" / "au.yaml").write_text("au_x_new: {kind: new_tables}\nau_x_raster: {kind: new_raster}\n")
-    assert _table_sources(tmp_path) == ["au_x_new"]
+    assert catalogue_sources(tmp_path) == ["au_x_new"]
 
 
 # -- collections -----------------------------------------------------------------------------------------------------

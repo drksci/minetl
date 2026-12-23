@@ -1,19 +1,21 @@
 """The rebuild's commands, beside the frozen `minetl` CLI until the cutover: `python -m minetl.runner <command>`.
 
+    run [source...]            fetch what is due, decode, build the facets, publish both datasets, say what needs a
+                               person; exits when nothing is left that it can do; safe to run at any time
+    run --dry-run              what a run would do; no request, no write
+    run --offline              no fetch and no publish: decode and build from what is landed
+    run --accept <source>      release the hold on a source (`site`: publish though many site ids are gone)
+    run --rehearse [--keep]    publish the store into a temporary folder, read it back, remove it; no token, no Hub
+    run --pin <source>...      decode and build from a sample landed with `land --units`; nothing is published
+    status [source...]         counts by state and a line for what needs a person (--all: every source)
     check <source>             one cheap pass that says whether the source still works
-    fill [source...]           fetch every due source in a fair order and decode its tables; safe to run at any time
-    status [source...]         one line a source from the run history
     land <source> [--units N]  fetch into the store (N pages or files only: a pin, never data that is published)
-    run <source>...            bring tables, statements and sites up to date from what is landed
-    publish [source...]        copy what is new in the local store to the public source dataset
-    verify <source>            read a published source back anonymously and check its bytes
-    publish-facets             publish the statements and sites in the local store to the facets dataset, in one commit
-    publish[-facets] --rehearse [--keep]  the same into a temporary folder, read back and removed; no token, no Hub
-    verify-facets              read the facets dataset back anonymously and check every file its manifest lists
+    verify [source]            read a published source, or without one the facets, back anonymously and check it
     probe <url>                one request to an address by hand; a host that keeps failing is left alone for a day
     probe --compare <source|url>...  is it blocked, or down, or our client? one request from ours and one from Chrome
 
-Every command prints counts, never rows.
+Every command prints counts, never rows. `run` exits 0 when nothing needs a person, 1 when something does and 2 when
+it could not work.
 """
 
 from __future__ import annotations
@@ -22,12 +24,11 @@ import asyncio
 import os
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Annotated, Any, cast
+from typing import Annotated
 
 import typer
 import yaml
 
-from minetl.contracts import snapshot_prefix
 from minetl.core.errors import MinetlError
 from minetl.core.http import FetchConfig
 from minetl.landing.check import check as check_source
@@ -37,27 +38,27 @@ from minetl.landing.raw import SOURCE_REPO, StoreRaw
 from minetl.landing.transport import Backoff
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner.catalogue import Catalogue
-from minetl.runner.fill import PARALLEL, fill, is_filled, status
+from minetl.runner.cycle import Options, all_sources, cycle, plan, published_paths, rehearse
+from minetl.runner.fill import only_run
 from minetl.runner.hub import HubPublisher
 from minetl.runner.probe import CONTROL, TIMEOUT_S, HostRestingError, chrome
 from minetl.runner.probe import compare as compare_urls
 from minetl.runner.probe import probe as probe_url
-from minetl.runner.publish import BUFFER_BYTES, Buffer, Check, publish, verify
-from minetl.runner.publish_facets import FACETS_REPO, RefusedError, publish_facets, verify_facets
+from minetl.runner.publish import Check, verify
+from minetl.runner.publish_facets import FACETS_REPO, verify_facets
 from minetl.runner.rehearse import RehearsalFullError, rehearsal
-from minetl.runner.run import run as run_sources
+from minetl.runner.run import run as run_stages
+from minetl.runner.status import states, summary
 from minetl.services.hf import client
 from minetl.services.http import Client
 from minetl.store.files import FsFiles
-from minetl.store.ports import Publisher
 
 # A traceback that printed local variables could print the Hub token.
 app = typer.Typer(no_args_is_help=True, add_completion=False, pretty_exceptions_show_locals=False)
 Store = Annotated[str, typer.Option(help="the store's root URL", envvar="MINETL_STORE")]
 Catalog = Annotated[Path, typer.Option(help="the catalogue folder", envvar="MINETL_CATALOG")]
 DEFAULT_STORE = f"file://{Path.cwd() / 'out' / 'store'}"
-Rehearse = Annotated[bool, typer.Option("--rehearse", help="publish into a temporary folder, read it back, remove it")]
-Keep = Annotated[bool, typer.Option("--keep", help="leave the folder of a rehearsal")]
+Work = Annotated[Path, typer.Option(help="scratch: staging files, resume pages, engine state, run history")]
 
 
 def _client(catalog: Path, backoff: Backoff) -> Client:
@@ -107,71 +108,82 @@ def land(
 
 @app.command()
 def run(
-    sources: list[str],
+    sources: Annotated[list[str] | None, typer.Argument()] = None,
     store: Store = DEFAULT_STORE,
     catalog: Catalog = Path("catalog"),
-    work: Annotated[Path, typer.Option(help="scratch: staging files and engine state")] = Path("out/work"),
-    pin: Annotated[bool, typer.Option(help="decode a sample landed with --units")] = False,
+    work: Work = Path("out/work"),
+    dry_run: Annotated[bool, typer.Option("--dry-run", help="say what would be done; no request, no write")] = False,
+    offline: Annotated[bool, typer.Option("--offline", help="no fetch and no publish")] = False,
+    accept: Annotated[list[str] | None, typer.Option(help="a source, or `site`, whose hold is released")] = None,
+    rehearsed: Annotated[
+        bool, typer.Option("--rehearse", help="publish into a temporary folder and remove it")
+    ] = False,
+    keep: Annotated[bool, typer.Option("--keep", help="leave the folder of a rehearsal")] = False,
+    pin: Annotated[bool, typer.Option(help="decode and build a sample landed with --units")] = False,
 ) -> None:
+    if keep and not rehearsed:
+        raise typer.BadParameter("--keep is for --rehearse")
+    if dry_run:
+        if rehearsed:
+            raise typer.BadParameter("--dry-run writes nothing, so there is nothing to rehearse")
+        for line in asyncio.run(plan(store, work, catalog, sources or ())):
+            typer.echo(line)
+        return
+    if pin:
+        _pin(store, catalog, work, sources or [])
+        return
+    token = os.environ.get("HF_TOKEN")
+    if not token and not offline and not rehearsed:
+        typer.echo("HF_TOKEN is not set", err=True)
+        raise typer.Exit(2)
+    with only_run(work) as is_ours:
+        if not is_ours:
+            typer.echo("another run is working; nothing done")
+            return
+        if rehearsed:
+            _rehearse(store, catalog, sources or [], frozenset(accept or ()), keep=keep)
+            return
+        options = Options(tuple(sources or ()), is_offline=offline, accept=frozenset(accept or ()))
+        try:
+            code = asyncio.run(
+                cycle(
+                    store,
+                    work,
+                    catalog,
+                    _hub(SOURCE_REPO, token),
+                    _hub(FACETS_REPO, token),
+                    options,
+                    http=lambda backoff: _client(catalog, backoff),
+                    staging=_staging(),
+                    log=typer.echo,
+                )
+            )
+        except Exception as exc:  # not one source's failure: the run itself
+            typer.echo(f"the run could not work: {type(exc).__name__}", err=True)
+            raise typer.Exit(2) from None
+    raise typer.Exit(code)
+
+
+def _pin(store: str, catalog: Path, work: Path, sources: list[str]) -> None:
     files = FsFiles(store)
     report = asyncio.run(
-        run_sources(files, StoreRaw(files), work, catalog, sources, pins=pin, staging=_staging(), log=typer.echo)
+        run_stages(files, StoreRaw(files), work, catalog, sources, pins=True, staging=_staging(), log=typer.echo)
     )
     if report.error:
         typer.echo(report.error, err=True)
         raise typer.Exit(1)
 
 
-def _kind(entry: Any) -> str:
-    return str(cast("dict[str, Any]", entry).get("kind")) if isinstance(entry, dict) else ""
-
-
-def _table_sources(catalog: Path) -> list[str]:
-    """Every catalogue entry `fill` fetches."""
-    out: list[str] = []
-    catalogue = Catalogue(catalog)
-    for path in sorted((catalog / "sources").glob("*.yaml")):
-        try:
-            data: Any = yaml.safe_load(path.read_text()) or {}
-        except yaml.YAMLError:  # one country's file being wrong does not stop the others
-            typer.echo(f"{path.name}: not valid YAML; its sources are left out", err=True)
-            continue
-        entries = cast("dict[str, Any]", data).items()
-        out += [k for k, v in entries if is_filled(catalogue, k, _kind(v))]
-    return out
-
-
-@app.command(name="fill")
-def fill_command(
-    sources: Annotated[list[str] | None, typer.Argument()] = None,
-    store: Store = DEFAULT_STORE,
-    catalog: Catalog = Path("catalog"),
-    work: Annotated[Path, typer.Option(help="scratch: staging files, resume pages, run history")] = Path("out/work"),
-    accept_drop: Annotated[list[str] | None, typer.Option(help="a source whose large drop in size is real")] = None,
-    parallel: Annotated[int, typer.Option(min=1, help="publishers asked at once")] = PARALLEL,
-) -> None:
-    files = FsFiles(store)
-    raw = StoreRaw(files, work / "scratch")
-    run_id = f"urn:minetl:run:fill/{datetime.now(UTC).strftime('%Y-%m-%dt%H%M%Sz')}"
-    rows = asyncio.run(
-        fill(
-            files,
-            raw,
-            work,
-            catalog,
-            sources or _table_sources(catalog),
-            http=lambda backoff: _client(catalog, backoff),
-            staging=_staging(),
-            run_id=run_id,
-            accept_drop=accept_drop or (),
-            log=typer.echo,
-            parallel=parallel,
-        )
-    )
-    if rows is None:
-        return
-    failed, held = (sum(1 for r in rows if r.status == s) for s in ("failed", "held"))
-    typer.echo(f"attempted={len(rows)} failed={failed} held={held}")
+def _rehearse(store: str, catalog: Path, sources: list[str], accept: frozenset[str], *, keep: bool) -> None:
+    try:
+        with rehearsal(is_kept=keep) as trial:
+            is_ok = rehearse(store, catalog, trial, sources, accept=accept, log=typer.echo)
+            typer.echo(f"rehearsal {'passed' if is_ok else 'failed'}" + (f": kept {trial.folder}" if keep else ""))
+    except RehearsalFullError as exc:
+        typer.echo(f"refused: {exc}", err=True)
+        raise typer.Exit(1) from None
+    if not is_ok:
+        raise typer.Exit(1)
 
 
 @app.command()
@@ -207,64 +219,37 @@ def probe(
 @app.command(name="status")
 def status_command(
     sources: Annotated[list[str] | None, typer.Argument()] = None,
+    store: Store = DEFAULT_STORE,
     catalog: Catalog = Path("catalog"),
-    work: Annotated[Path, typer.Option()] = Path("out/work"),
+    work: Work = Path("out/work"),
+    every: Annotated[bool, typer.Option("--all", help="a line for every source")] = False,
+    offline: Annotated[bool, typer.Option("--offline", help="do not ask the dataset what it holds")] = False,
 ) -> None:
-    for line in status(work, sources or _table_sources(catalog)):
+    files = FsFiles(store)
+    published = None
+    if not offline:
+        try:
+            published = published_paths(_hub(SOURCE_REPO, None))
+        except Exception as exc:  # the rest is still true without it
+            typer.echo(f"the source dataset could not be read ({type(exc).__name__})", err=True)
+    found = asyncio.run(
+        states(
+            files,
+            StoreRaw(files, work / "scratch"),
+            work,
+            catalog,
+            sources or all_sources(catalog),
+            published,
+            datetime.now(UTC),
+        )
+    )
+    for line in summary(found, is_all=every or bool(sources)):
         typer.echo(line)
+    raise typer.Exit(1 if any(s.needs_person for s in found) else 0)
 
 
 def _hub(repo_id: str, token: str | None) -> HubPublisher:
     return HubPublisher(client(token), repo_id)
-
-
-def _check_options(*, dry_run: bool, rehearse: bool, keep: bool) -> None:
-    if dry_run and rehearse:
-        raise typer.BadParameter("--dry-run writes nothing, so there is nothing to rehearse")
-    if keep and not rehearse:
-        raise typer.BadParameter("--keep is for --rehearse")
-    if not os.environ.get("HF_TOKEN") and not dry_run and not rehearse:
-        typer.echo("HF_TOKEN is not set", err=True)
-        raise typer.Exit(2)
-
-
-def _publish_sources(
-    store: str,
-    catalog: Path,
-    repo: Publisher,
-    sources: list[str] | None,
-    *,
-    dry_run: bool = False,
-    buffer_bytes: int | None,
-) -> bool:
-    """Publish and print the outcome; False when a source failed."""
-    report = publish(store, catalog, repo, sources or (), dry_run=dry_run, buffer_bytes=buffer_bytes, log=typer.echo)
-    for source, why in sorted(report.held.items()):
-        typer.echo(f"held for licence: {source}: {why}")
-    for source, why in sorted(report.failed.items()):
-        typer.echo(f"failed: {source}: {why}", err=True)
-    typer.echo(
-        f"{'would upload' if dry_run else 'uploaded'}={report.uploaded} bytes={report.byte_count} "
-        f"removed={report.removed} commits={report.commits} cleared={report.cleared}"
-    )
-    return not report.failed
-
-
-def _read_back(store: str, catalog: Path, repo: Publisher, sources: list[str] | None) -> bool:
-    """Verify every source the rehearsal published."""
-    buffer = Buffer(store)
-    published = list(repo.tree()) if repo.head() else list[str]()
-    checked = bad = 0
-    for source in sources or buffer.sources():
-        if not any(p.startswith(snapshot_prefix(source)) for p in published):
-            continue  # a sample, or a source that failed and said so
-        found = verify(store, catalog, repo, source)
-        checked += 1
-        if not found.is_ok:
-            bad += 1
-            typer.echo(f"failed to read back: {source}: {_found(found)}", err=True)
-    typer.echo(f"read back: sources={checked} bad={bad}")
-    return not bad
 
 
 def _found(found: Check) -> str:
@@ -276,81 +261,19 @@ def _found(found: Check) -> str:
     )
 
 
-@app.command(name="publish")
-def publish_command(
-    sources: Annotated[list[str] | None, typer.Argument()] = None,
+@app.command(name="verify")
+def verify_command(
+    source: Annotated[str | None, typer.Argument()] = None,
     store: Store = DEFAULT_STORE,
     catalog: Catalog = Path("catalog"),
-    dry_run: Annotated[bool, typer.Option(help="say what would be sent; needs no token")] = False,
-    buffer_gb: Annotated[float, typer.Option(help="clear published raw files above this size")] = BUFFER_BYTES / 1e9,
-    rehearse: Rehearse = False,
-    keep: Keep = False,
 ) -> None:
-    _check_options(dry_run=dry_run, rehearse=rehearse, keep=keep)
-    if not rehearse:
-        repo = _hub(SOURCE_REPO, os.environ.get("HF_TOKEN"))
-        is_ok = _publish_sources(store, catalog, repo, sources, dry_run=dry_run, buffer_bytes=int(buffer_gb * 1e9))
-    else:
-        try:
-            with rehearsal(is_kept=keep) as trial:
-                repo = trial.publisher(SOURCE_REPO)
-                # never cleared: what the rehearsal holds is about to be removed
-                is_sent = _publish_sources(store, catalog, repo, sources, buffer_bytes=None)
-                is_ok = _read_back(store, catalog, repo, sources) and is_sent
-                typer.echo(f"rehearsal {'passed' if is_ok else 'failed'}" + (f": kept {trial.folder}" if keep else ""))
-        except RehearsalFullError as exc:
-            typer.echo(f"refused: {exc}", err=True)
-            raise typer.Exit(1) from None
-    if not is_ok:
-        raise typer.Exit(1)
-
-
-@app.command(name="verify")
-def verify_command(source: str, store: Store = DEFAULT_STORE, catalog: Catalog = Path("catalog")) -> None:
+    if source is None:
+        commit, rows = verify_facets(_hub(FACETS_REPO, None))
+        typer.echo(f"commit {commit}: every file is as listed; rows={rows}")
+        return
     found = verify(store, catalog, _hub(SOURCE_REPO, None), source)
     typer.echo(f"{source}: {_found(found)}")
     raise typer.Exit(0 if found.is_ok else 1)
-
-
-def _publish_the_facets(root: Path, catalog: Path, repo: Publisher, *, dry_run: bool, accept_gone: bool) -> None:
-    report = publish_facets(root, catalog, repo, dry_run=dry_run, accept_gone=accept_gone, log=typer.echo)
-    typer.echo(
-        f"commit={report.commit or 'none'} {'would upload' if dry_run else 'uploaded'}={report.uploaded} "
-        f"bytes={report.byte_count}"
-    )
-
-
-@app.command(name="publish-facets")
-def publish_facets_command(
-    store: Store = DEFAULT_STORE,
-    catalog: Catalog = Path("catalog"),
-    dry_run: Annotated[bool, typer.Option(help="say what would be sent; needs no token")] = False,
-    accept_gone: Annotated[bool, typer.Option(help="publish though many site ids go with no alias")] = False,
-    rehearse: Rehearse = False,
-    keep: Keep = False,
-) -> None:
-    _check_options(dry_run=dry_run, rehearse=rehearse, keep=keep)
-    root = Path(store.removeprefix("file://"))
-    try:
-        if not rehearse:
-            repo = _hub(FACETS_REPO, os.environ.get("HF_TOKEN"))
-            _publish_the_facets(root, catalog, repo, dry_run=dry_run, accept_gone=accept_gone)
-            return
-        with rehearsal(is_kept=keep) as trial:
-            repo = trial.publisher(FACETS_REPO)
-            _publish_the_facets(root, catalog, repo, dry_run=False, accept_gone=accept_gone)
-            commit, rows = verify_facets(repo)
-            typer.echo(f"read back commit {commit}: every file is as listed; rows={rows}")
-            typer.echo("rehearsal passed" + (f": kept {trial.folder}" if keep else ""))
-    except (RefusedError, RehearsalFullError) as exc:
-        typer.echo(f"refused: {exc}", err=True)
-        raise typer.Exit(1) from None
-
-
-@app.command(name="verify-facets")
-def verify_facets_command() -> None:
-    commit, rows = verify_facets(_hub(FACETS_REPO, None))
-    typer.echo(f"commit {commit}: every file is as listed; rows={rows}")
 
 
 if __name__ == "__main__":

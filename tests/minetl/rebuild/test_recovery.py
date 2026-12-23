@@ -1,0 +1,170 @@
+"""The next run repairs an interrupted one: `run` in a child process, killed with SIGKILL at six points, started again,
+ends with the same published tree as a run that was never killed.
+
+The child is this file. It puts a wrapper round the step a point names, which leaves a marker and waits to be killed;
+nothing in the runner knows of it. The publishers are fakes, both datasets are folders and the clock stands still.
+"""
+
+# pyright: reportUnknownLambdaType=false, reportUnknownArgumentType=false
+
+from __future__ import annotations
+
+import functools
+import os
+import signal
+import subprocess
+import sys
+import time
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from minetl.landing.land import land_collection
+from minetl.runner import run as run_module
+from minetl.store.files import FsFiles
+from minetl.store.publisher import FilePublisher
+from rebuild.test_cycle import FILES, GOOD, LISTING, Publishers, World, reports
+
+SOURCES = (GOOD, LISTING, FILES)
+POINTS = ("mid-fetch", "mid-decode", "mid-compact", "mid-upload", "after-commit", "in-batch")
+MARKER = "reached"
+WAIT_S = 60
+
+
+def world(tmp: Path) -> World:
+    """The pinned layer in three pages, and a collection of three files, a batch each."""
+    portal = reports(3)
+    publishers = Publishers(portal)
+    publishers.layer.max_per_page = 2
+    return World(tmp, *SOURCES, publishers=publishers)
+
+
+def _stop(tmp: Path) -> None:
+    (tmp / MARKER).touch()
+    time.sleep(WAIT_S)  # to be killed here
+
+
+def _at(owner: Any, name: str, when: Callable[..., bool], tmp: Path, *, is_after: bool = False) -> None:
+    """Stop at the first call of `owner.name` for which `when` says so, before it or after it."""
+    real = getattr(owner, name)
+
+    if name == "write":  # the one coroutine
+
+        @functools.wraps(real)
+        async def waited(*args: Any, **kw: Any) -> Any:
+            out = await real(*args, **kw)
+            if when(*args):
+                _stop(tmp)
+            return out
+
+        setattr(owner, name, waited)
+        return
+
+    @functools.wraps(real)
+    def wrapped(*args: Any, **kw: Any) -> Any:
+        is_here = when(*args)
+        if is_here and not is_after:
+            _stop(tmp)
+        out = real(*args, **kw)
+        if is_here and is_after:
+            _stop(tmp)
+        return out
+
+    setattr(owner, name, wrapped)
+
+
+def _second(match: Callable[..., bool]) -> Callable[..., bool]:
+    seen: list[None] = []
+
+    def when(*args: Any) -> bool:
+        if match(*args):
+            seen.append(None)
+        return len(seen) == 2
+
+    return when
+
+
+def child(tmp: Path, point: str) -> int:
+    assert land_collection.__kwdefaults__ is not None
+    land_collection.__kwdefaults__["batch_bytes"] = 1  # a delta a file
+    one = world(tmp)
+    publishers = one.publishers
+    if point == "mid-fetch":  # the second page of the layer
+        _at(publishers.layer, "get", lambda url, params=None: int((params or {}).get("resultOffset", 0)) > 0, tmp)
+    elif point == "mid-decode":
+        _at(run_module, "decode_tables", lambda *_: True, tmp)
+    elif point == "mid-compact":  # `site` is in the store and `site_alias` is not
+        _at(FsFiles, "write", lambda _, path, data: path.startswith("facets/site/"), tmp)
+    elif point == "mid-upload":  # one file of a commit is in the folder and its HEAD is not replaced
+        _at(FilePublisher, "_keep", _second(lambda *_: True), tmp)
+    elif point == "after-commit":
+        _at(FilePublisher, "commit", lambda *_: True, tmp, is_after=True)
+    elif point == "in-batch":  # the second file of the collection, its first batch committed
+        _at(publishers, "get", _second(lambda url, *_: url.endswith("/download/x")), tmp)
+    return one.run()
+
+
+def _start(tmp: Path, point: str) -> subprocess.Popen[str]:
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join(p for p in sys.path if p)}
+    args = [sys.executable, __file__, str(tmp), point]
+    return subprocess.Popen(args, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+
+
+def _to_the_end(tmp: Path) -> None:
+    process = _start(tmp, "none")
+    out, _ = process.communicate(timeout=WAIT_S)
+    assert process.returncode == 0, out[-4000:]
+
+
+def _kill_at(tmp: Path, point: str) -> None:
+    process = _start(tmp, point)
+    deadline = time.monotonic() + WAIT_S
+    while not (tmp / MARKER).exists() and process.poll() is None and time.monotonic() < deadline:
+        time.sleep(0.02)
+    process.send_signal(signal.SIGKILL)
+    out, _ = process.communicate(timeout=WAIT_S)
+    assert (tmp / MARKER).exists() and process.returncode == -signal.SIGKILL, f"{point} not reached: {out[-4000:]}"
+
+
+@pytest.fixture(scope="module")
+def unkilled(tmp_path_factory: pytest.TempPathFactory) -> dict[str, str]:
+    tmp = tmp_path_factory.mktemp("unkilled")
+    _to_the_end(tmp)
+    return world(tmp).published
+
+
+@pytest.fixture(scope="module")
+def recovered(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path | BaseException]:
+    """Each point's folder after a killed run and the next one; the points are worked side by side."""
+
+    def one(point: str) -> Path | BaseException:
+        tmp = tmp_path_factory.mktemp(point)
+        try:
+            _kill_at(tmp, point)
+            _to_the_end(tmp)
+        except BaseException as exc:  # each point's failure is its own test's
+            return exc
+        return tmp
+
+    with ThreadPoolExecutor(len(POINTS)) as pool:
+        return dict(zip(POINTS, pool.map(one, POINTS), strict=True))
+
+
+@pytest.mark.parametrize("point", POINTS)
+def test_the_next_run_ends_as_one_never_killed_did(
+    point: str, unkilled: dict[str, str], recovered: dict[str, Path | BaseException]
+) -> None:
+    tmp = recovered[point]
+    if isinstance(tmp, BaseException):
+        raise tmp
+    after = world(tmp)
+    assert after.published == unkilled
+    found = after.states(*SOURCES)
+    assert {s.state for s in found.values()} == {"live"} and not any(s.needs_person for s in found.values())
+
+
+if __name__ == "__main__":
+    sys.exit(child(Path(sys.argv[1]), sys.argv[2]))

@@ -42,8 +42,19 @@ A pass in which a collection used its whole time slice leaves it due, so the loo
 are not due again until their cadence, so the loop ends when the collections are complete. The run is still a program
 started by hand that exits when its work is done.
 
-`--dry-run` runs the same code with a transport and publishers that refuse to send, and prints per source: due or
-why not, expected requests where known (watermark only, pages left, files left and their declared bytes).
+As built (`runner/cycle.py`):
+
+- A run starts by finishing what an earlier one stored: decode, publish and build the facets for every stored source,
+  then the passes. This is what repairs a kill after a fetch was recorded and before it was published.
+- A source that failed or was held, and a collection slice that fetched no file, are not tried again in the same
+  run, so every run ends. A whole listing cut by the
+  time cap is tried again while its resume folder still grows.
+- The dataset card and the clearing of published raw files happen once, at the end of the run.
+- `--dry-run` is a plan read from the history and the store (no request, no write): each source's state and, where
+  known, `watermark first`, `whole fetch`, or a collection's files left and their declared bytes.
+- `--offline` still takes the floor, decodes, builds and exits by the same codes.
+- `run --pin <source>...` is kept as it was (decode and build a sample landed with `land --units`, publish nothing):
+  the cycle never reads a sample. Open for the reviewer: keep it or delete it.
 
 **Commands after this step:** `run`, `status`, `check`, `verify`, `probe`, `land` (a test pin), and S8's `add`.
 `fill`, `reports`, `publish` and `publish-facets` are deleted as commands; their modules stay as the stages.
@@ -55,25 +66,23 @@ why not, expected requests where known (watermark only, pages left, files left a
   and records `status="ok"`, `message=CAPPED`, so `next_try` is now.
 - A collection is due only when the source named in `options.from` has a complete snapshot; until then `status`
   says `waiting on <source>`. `order` puts a collection after its `from` source in the same pass.
-- Selection moves from flags to the entry:
+- A collection also waits while its `near` facet is not in the store. On a clean store the cycle therefore builds the
+  facets and comes back to the collection in a later pass of the same run; `status` shows `waiting on the facet site`.
+- A collection is published after each slice; `publish` splits it into commits by size.
+- The entry's selection is `select: {near, has, within_km}`:
 
   ```yaml
   au_qld_gsq_report_files:
     kind: ckan_files
     options:
       from: au_qld_gsq_reports
-      select: {near: site, within_km: 5}   # absent: every file, in id order
+      select: {near: site, has: depth_m, within_km: 5}   # absent: every file, in id order
   ```
 
-  `near` names a facet in the store whose points order and bound the selection. The implementer finds what the
-  hand-made `sites.parquet` of 2026-12-23 held and derives the same points from the store; if they cannot be derived
-  from a facet and one filter, that is a finding to bring back, not something to work around.
-- The failure counts that order a collection's files move from the work folder's note into run rows (`kind="unit"`
-  is not added: one row a slice carries `errors`, and a file that failed is simply absent from the snapshot and so
-  asked again, last in the order). Unconfirmed: whether the order needs per-file counts at all once 404 and 410 no
-  longer stop a pass; test with three dead files at the head.
-- `#258` (snapshots read once, one part's footers) is merged as part of this group, its read-count test reduced to
-  two and four batches.
+  `near` names a facet in the store whose points order and bound the selection; `has` names a column a row needs a
+  value above zero in.
+- Per-file failure counts are kept (`RunRow.failed_units`): a file that failed is asked for after the others. A slice
+  that fetched nothing and met a refusal or a timeout is a failed attempt and backs off.
 
 ## 3. Publishing
 
@@ -104,6 +113,8 @@ class Publisher(Protocol):              # reads are of the commit last returned 
   and until then `HubPublisher` maps any refused commit to `Stale` and re-plans once.
 - `publish.publish` and `publish_facets.publish_facets` take a `Publisher`. The two in-memory hubs in
   `test_publish.py` and `test_run.py` are replaced by `FilePublisher` on `tmp_path`.
+- `--rehearse` and `--keep` are options of `run`, under the run's lock. A rehearsal publishes what is in the store: it
+  fetches, decodes and builds nothing and writes no run history, so no file of the store changes.
 - `run --rehearse`: both publishers are `FilePublisher` on a fresh folder under the system temporary directory,
   marked by a file `.minetl-rehearsal`; the run verifies by reading back, prints the result and removes the folder,
   also on failure. A start removes every folder that carries the marker and nothing else, which is safe once
@@ -124,7 +135,18 @@ never stored as state. The last good snapshot, tables and facets stay published.
 | a column a facet mapping reads is missing or has another type | after decode, against the mapping | a catalogue change, or `--accept` once the mapping is fixed |
 | more site ids lost than `MAX_GONE` of the published ones (built as `accept_gone`) | before the facets commit | `run --accept site` |
 
-`--accept-drop` and `accept_gone` become the one option `--accept`.
+`--accept-drop` and `accept_gone` become the one option `--accept`; `--accept <source>` also makes that source due.
+
+The column hold compares with what the statements in the store were read from: each `statement` file records, in its
+metadata (`minetl.columns`), the columns its mapping read and their types. A column the mapping no longer reads holds
+nothing. Statements built before this record existed cannot be checked, so the statement step's parameters changed
+once: every mapped source's statements are rebuilt, and are protected from then on. A held source is not published to
+the source dataset (the card shows its row count as not measured) and keeps its statements; the facets are built and
+published from those.
+
+A hold or a failure found after the fetch is a run row of `kind: check` (the fetch keeps its own row, so a held source
+is not fetched again before its cadence). It is written when it differs from the last one. The facets stage writes
+under the name `site`.
 
 ## 5. `status`
 
@@ -136,7 +158,10 @@ held     au_x_example      fetch 41% of the last one's bytes      run --accept a
 failing  pt_lneg_geoportal down since 2026-12-23 (3 tries)         next try 2026-12-24T03:10Z
 ```
 
-One line for each source is printed with `status --all` or `status <source>...`. The state of a source, first match:
+One line for each source is printed with `status --all` or `status <source>...`. A held source always has a line; a
+failing one has a line after three tries or a day. A person is needed (exit 1) for a hold, for a publisher failing for
+a day, and at once for a decode, publish or facets failure that is not the network's. `status` asks the source dataset
+for its file list, anonymously; `--offline` does not, and then shows `stored` where it cannot say `live`. The state of a source, first match:
 
 | State | When |
 |---|---|

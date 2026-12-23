@@ -1,4 +1,4 @@
-"""`publish`: copy the local buffer store to the public source dataset (NAMING.md section 2).
+"""The source stage of publishing: copy the local buffer store to the public source dataset (NAMING.md section 2).
 
 A source's raw files go first, then its tables, then its snapshots, so a snapshot is never public before what it
 names; a crash anywhere is repaired by running again. Raw files and snapshots are add only: a published path is never
@@ -261,9 +261,11 @@ def publish(
     *,
     dry_run: bool = False,
     buffer_bytes: int | None = BUFFER_BYTES,
+    is_carded: bool = True,
     log: Callable[[str], None] = lambda _: None,
 ) -> Report:
-    """`buffer_bytes=None` never clears the store: for a publisher whose copy does not last."""
+    """`buffer_bytes=None` never clears the store: for a publisher whose copy does not last. With `is_carded` false,
+    the card and the clearing are left to `card_and_clear`, once for many sources."""
     buffer, infos, report = Buffer(store), load_source_infos(catalog), Report()
     if not dry_run:
         repo.ensure()
@@ -320,10 +322,23 @@ def publish(
             except Stale:
                 if attempt == 2:
                     raise
-    if not dry_run:
-        _write_card(buffer, infos, repo, report)
-        if buffer_bytes is not None:
-            report.cleared = clear(buffer, infos, _remote(repo)[1], buffer_bytes)
+    if not dry_run and is_carded:
+        _card_and_clear(buffer, infos, repo, report, buffer_bytes)
+    return report
+
+
+def _card_and_clear(
+    buffer: Buffer, infos: dict[str, SourceInfo], repo: Publisher, report: Report, buffer_bytes: int | None
+) -> None:
+    _write_card(buffer, infos, repo, report)
+    if buffer_bytes is not None:
+        report.cleared = clear(buffer, infos, _remote(repo)[1], buffer_bytes)
+
+
+def card_and_clear(store: str, catalog: Path, repo: Publisher, buffer_bytes: int | None = BUFFER_BYTES) -> Report:
+    """Bring the dataset card up to what the dataset holds, and clear published raw files over the buffer's size."""
+    report = Report()
+    _card_and_clear(Buffer(store), load_source_infos(catalog), repo, report, buffer_bytes)
     return report
 
 

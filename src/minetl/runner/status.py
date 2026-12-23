@@ -1,0 +1,137 @@
+"""`status`: every source in exactly one state, with its reason and, where a person is needed, the command.
+
+Nothing here is written down to make it true: the state is read from the run history, the store and the catalogue. The
+first state that matches is the source's: `not filled`, `no reader`, `held`, `failing`, `waiting`, `due`, `live`,
+`stored`. The facets stage has one line of its own, `site`, shown only when it is held or failing.
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+from collections.abc import Collection, Sequence
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+from minetl.contracts import snapshot_path
+from minetl.contracts.records import RunRow
+from minetl.landing.ports import Raw
+from minetl.landing.transport import Backoff
+from minetl.runner.catalogue import Catalogue
+from minetl.runner.fill import CADENCE, CAPPED, UNFILLED, history, is_filled, listed, next_try, pace, waiting_on
+from minetl.store.files import Files
+
+SITE_ROW = "site"  # the facets stage in the run history, and what `--accept` names to take lost site ids
+STATES = ("live", "stored", "due", "waiting", "failing", "held", "not filled", "no reader")
+LONG = timedelta(days=1)  # a publisher that has failed this long needs a person
+MANY = 3  # failed attempts in a row that are worth a line
+
+
+@dataclass(frozen=True)
+class State:
+    source: str
+    state: str
+    reason: str = ""
+    command: str = ""
+    needs_person: bool = False
+    is_listed: bool = False  # worth a line of its own in the summary
+
+    @property
+    def line(self) -> str:
+        return "  ".join(p for p in (f"{self.state:<10}", self.source, self.reason, self.command) if p)
+
+
+def _trailing(rows: Sequence[RunRow]) -> list[RunRow]:
+    """The unbroken run of failed rows at the end, oldest first."""
+    n = len(rows)
+    while n and rows[n - 1].status in UNFILLED:
+        n -= 1
+    return list(rows[n:])
+
+
+def _trouble(source: str, runs: Sequence[RunRow], checks: Sequence[RunRow], backoff: Backoff, cadence: timedelta,
+             now: datetime) -> State | None:  # fmt: skip
+    """Held or failing, from the latest fetch row and the latest row of a later stage (`kind="check"`)."""
+    latest = [rows[-1] for rows in (runs, checks) if rows]
+    if any(r.status == "held" for r in latest):
+        why = next(r.message or "" for r in latest if r.status == "held")
+        return State(source, "held", why, f"run --accept {source}", needs_person=True, is_listed=True)
+    for rows, is_check in ((runs, False), (checks, True)):
+        if not rows or rows[-1].status != "failed" or rows[-1].message == CAPPED:
+            continue
+        failed = _trailing(rows)
+        since = datetime.fromisoformat(failed[0].started_at)
+        when = None if is_check else next_try(rows, backoff, cadence)
+        is_long = now - since >= LONG
+        reason = f"{rows[-1].error_class or 'error'} since {since:%Y-%m-%d} ({len(failed)} tries)"
+        if is_check:
+            reason += f": {rows[-1].message}"
+        reason += f"  next try {when:%Y-%m-%dT%H:%MZ}" if when and when > now else "  next try: the next run"
+        # a later stage failing for any other reason than the network is ours to fix, so it is said at once
+        needs = is_long or (is_check and rows[-1].error_class != "transient")
+        return State(source, "failing", reason, needs_person=needs, is_listed=needs or len(failed) >= MANY)
+    return None
+
+
+async def _state(
+    catalogue: Catalogue,
+    store: Files,
+    raw: Raw,
+    source: str,
+    runs: Sequence[RunRow],
+    checks: Sequence[RunRow],
+    published: Collection[str] | None,
+    now: datetime,
+) -> State:
+    entry: dict[str, Any] = catalogue.raw_entry(source)
+    if word := entry.get("not_filled"):
+        return State(source, "not filled", str(word))
+    if not is_filled(catalogue, source, str(entry.get("kind"))):
+        return State(source, "no reader", f"kind {entry.get('kind')}")
+    backoff, cadence = pace(entry)
+    if trouble := _trouble(source, runs, checks, backoff, cadence, now):
+        return trouble
+    if (collection := listed(catalogue, source)) and (on := await waiting_on(store, raw, collection)):
+        return State(source, "waiting", f"waiting on {on}")
+    when = next_try(runs, backoff, cadence)
+    if not runs or when is None or when <= now:
+        return State(source, "due", "never fetched" if not runs else "")
+    snapshot = await raw.snapshot(source)
+    if snapshot is None:
+        return State(source, "stored", "nothing to fetch yet")
+    if entry.get("redistribute") is False:
+        return State(source, "stored", "the publisher's terms keep it here")
+    if published is None:
+        return State(source, "stored", "publication not checked")
+    if snapshot_path(source, snapshot.snapshot_id) in published:
+        return State(source, "live")
+    return State(source, "due", "not published yet")
+
+
+async def states(
+    store: Files,
+    raw: Raw,
+    work: Path,
+    catalog_dir: Path,
+    sources: Sequence[str],
+    published: Collection[str] | None,
+    now: datetime,
+) -> list[State]:
+    """`published` is the paths the source dataset holds, or None when it was not asked."""
+    catalogue = Catalogue(catalog_dir)
+    runs: dict[str, list[RunRow]] = {}
+    checks: dict[str, list[RunRow]] = {}
+    for row in history(work):
+        (runs if row.kind == "run" else checks).setdefault(row.source, []).append(row)
+    out = [await _state(catalogue, store, raw, s, runs.get(s, []), checks.get(s, []), published, now) for s in sources]
+    if site := _trouble(SITE_ROW, [], checks.get(SITE_ROW, []), Backoff(), CADENCE["weekly"], now):
+        out.append(site)
+    return out
+
+
+def summary(found: Sequence[State], *, is_all: bool = False) -> list[str]:
+    """Counts by state, then a line for each source that is worth one (all of them with `is_all`)."""
+    counts = Counter(s.state for s in found if s.source != SITE_ROW)
+    head = "   ".join(f"{name} {counts[name]}" for name in STATES if counts[name])
+    return [head or "no sources", *(s.line for s in found if is_all or s.is_listed)]

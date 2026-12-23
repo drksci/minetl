@@ -1,4 +1,5 @@
-"""`publish-facets`: the facets in the local store to the public facets dataset, in one commit (NAMING.md section 2).
+"""The facets stage of publishing: the local store's facets to the public facets dataset, in one commit (NAMING.md
+section 2).
 
 The commit is the version. It holds the facet files that changed, `manifest.json` that lists every file with its
 hash, and the card. A reader never sees half of one, and the commit is refused when the dataset moved meanwhile.
@@ -43,6 +44,10 @@ PARQUET = "application/vnd.apache.parquet"
 
 class RefusedError(ValueError):
     """What is in the store must not be published; the message says why."""
+
+
+class GoneError(RefusedError):
+    """More published site ids would go than `MAX_GONE`: held until a person accepts it (`run --accept site`)."""
 
 
 @dataclass
@@ -113,13 +118,16 @@ def publish_facets(
     *,
     dry_run: bool = False,
     accept_gone: bool = False,
+    held: frozenset[str] = frozenset(),
     log: Callable[[str], None] = lambda _: None,
 ) -> FacetReport:
-    """A dataset that moved meanwhile is read again and re-planned once."""
+    """`held` sources have statements from an earlier snapshot than their tables, so the manifest names none.
+
+    A dataset that moved meanwhile is read again and re-planned once."""
     try:
-        return _publish_once(root, catalog, repo, dry_run=dry_run, accept_gone=accept_gone, log=log)
+        return _publish_once(root, catalog, repo, dry_run=dry_run, accept_gone=accept_gone, held=held, log=log)
     except Stale:
-        return _publish_once(root, catalog, repo, dry_run=dry_run, accept_gone=accept_gone, log=log)
+        return _publish_once(root, catalog, repo, dry_run=dry_run, accept_gone=accept_gone, held=held, log=log)
 
 
 def _publish_once(
@@ -129,12 +137,13 @@ def _publish_once(
     *,
     dry_run: bool = False,
     accept_gone: bool = False,
+    held: frozenset[str] = frozenset(),
     log: Callable[[str], None] = lambda _: None,
 ) -> FacetReport:
     infos = load_source_infos(catalog)
     statements = _partitions(root, STATEMENT.output("statement"))
-    if held := {s: why for s in statements if (why := hold_reason(infos.get(s)))}:
-        raise RefusedError(f"not redistributable: {'; '.join(f'{s}: {why}' for s, why in sorted(held.items()))}")
+    if barred := {s: why for s in statements if (why := hold_reason(infos.get(s)))}:
+        raise RefusedError(f"not redistributable: {'; '.join(f'{s}: {why}' for s, why in sorted(barred.items()))}")
     files: dict[str, Path] = {p.relative_to(root).as_posix(): p for p in statements.values()}
     inputs = {s: _footer(p)[0].get(META_CONTENT) for s, p in statements.items()}
     for output in SITE.outputs:
@@ -162,7 +171,7 @@ def _publish_once(
         alias = SITE.output("site_alias")
         report.gone = len(before - _ids(files[site_path]) - _ids(files[facet_path(alias.name, ALL, 0)]))
         if report.gone > MAX_GONE * len(before) and not accept_gone:
-            raise RefusedError(f"{report.gone} of {len(before)} published site ids would be gone with no alias")
+            raise GoneError(f"{report.gone} of {len(before)} published site ids would be gone with no alias")
 
     entries: list[dict[str, Any]] = []
     for path in sorted(files):
@@ -193,7 +202,7 @@ def _publish_once(
     manifest = {
         "code": _code(),
         "catalog_hash": _catalog_hash(catalog),
-        "snapshots": _snapshots(root, list(statements)),
+        "snapshots": _snapshots(root, [s for s in statements if s not in held]),
         "files": entries,
     }
     card = facet_card.render(repo.repo_id, outputs, files, [infos[s] for s in statements])

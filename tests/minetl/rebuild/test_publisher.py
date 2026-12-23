@@ -15,8 +15,8 @@ from typer.testing import CliRunner
 
 from minetl.core.remote import RemoteFile, git_blob_id
 from minetl.runner import __main__ as cli
+from minetl.runner import cycle, rehearse
 from minetl.runner import publish as pub
-from minetl.runner import rehearse
 from minetl.runner.hub import HubPublisher
 from minetl.services.hf import client
 from minetl.store import publisher as folder_module
@@ -154,8 +154,10 @@ def temp(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return folder
 
 
-def _rehearse(command: str, store: str, catalog: Path, *more: str) -> Any:
-    return CliRunner().invoke(cli.app, [command, "--rehearse", "--store", store, "--catalog", str(catalog), *more])
+def _rehearse(store: str, catalog: Path, *more: str) -> Any:
+    work = Path(store.removeprefix("file://")).parent / "rehearsal-work"
+    args = ["run", "--rehearse", "--store", store, "--catalog", str(catalog), "--work", str(work), *more]
+    return CliRunner().invoke(cli.app, args)
 
 
 def _rehearsals(temp: Path) -> list[Path]:
@@ -171,13 +173,13 @@ def test_a_rehearsal_reads_back_and_leaves_nothing_but_with_keep(tmp_path: Path,
         folder.mkdir()
     (leftover / rehearse.MARKER).touch()
 
-    done = _rehearse("publish", world.url, world.catalog, "--buffer-gb", "0")
+    done = _rehearse(world.url, world.catalog)
     assert done.exit_code == 0, done.output
     assert "read back: sources=1 bad=0" in done.output and "rehearsal passed" in done.output
     assert _rehearsals(temp) == [] and other.is_dir()
-    assert _hashes(world.root) == before  # nothing is cleared, whatever the cap on the store
+    assert _hashes(world.root) == before  # nothing is cleared
 
-    assert _rehearse("publish", world.url, world.catalog, "--keep").exit_code == 0
+    assert _rehearse(world.url, world.catalog, "--keep").exit_code == 0
     [kept] = _rehearsals(temp)
     assert FilePublisher(kept / REPO.rsplit("/", 1)[-1]).head()
 
@@ -192,15 +194,15 @@ def test_a_rehearsal_that_fails_or_would_pass_the_cap_leaves_nothing(
     world = World(tmp_path)
     world.fetch(OPEN, b"small")
     with monkeypatch.context() as patch:
-        patch.setattr(cli, "verify", _unreadable)  # what was read back is not what was sent
-        failed = _rehearse("publish", world.url, world.catalog)
+        patch.setattr(cycle, "verify", _unreadable)  # what was read back is not what was sent
+        failed = _rehearse(world.url, world.catalog)
     assert failed.exit_code == 1 and "failed to read back" in failed.output and _rehearsals(temp) == []
     monkeypatch.setattr(rehearse, "CAP_BYTES", 100)
     with monkeypatch.context() as patch:
         patch.setattr(folder_module, "_reflink", _cloned)
-        assert _rehearse("publish", world.url, world.catalog).exit_code == 0  # clones do not count
+        assert _rehearse(world.url, world.catalog).exit_code == 0  # clones do not count
     monkeypatch.setattr(folder_module, "_reflink", _no_clone)
-    full = _rehearse("publish", world.url, world.catalog)
+    full = _rehearse(world.url, world.catalog)
     assert full.exit_code == 1 and "the cap is 100" in full.output and _rehearsals(temp) == []
     with pytest.raises(KeyError), rehearse.rehearsal():
         raise KeyError
@@ -223,7 +225,7 @@ def test_replacing_a_table_in_a_rehearsal_leaves_the_store_as_it_was(tmp_path: P
 def test_the_facets_are_rehearsed_and_read_back(tmp_path: Path, temp: Path) -> None:
     run_the_pin(tmp_path)
     before = _hashes(tmp_path / "store")
-    done = _rehearse("publish-facets", f"file://{tmp_path / 'store'}", CATALOG)
+    done = _rehearse(f"file://{tmp_path / 'store'}", CATALOG)
     assert done.exit_code == 0, done.output
     assert "every file is as listed" in done.output and _rehearsals(temp) == []
     assert _hashes(tmp_path / "store") == before

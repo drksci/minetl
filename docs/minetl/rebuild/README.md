@@ -29,7 +29,7 @@ current pipeline, which is frozen (D172) and deleted at cutover.
 | S4 document text | `openspec/changes/s4-document-text` | specified |
 | S5 links | `openspec/changes/s5-links` | specified |
 | S6 document layout | `openspec/changes/s6-document-layout` | specified; depends on S3's decision |
-| S7 live and self-healing | `openspec/changes/s7-live-self-healing` | specified; the folder backend and `--rehearse` are built |
+| S7 live and self-healing | `openspec/changes/s7-live-self-healing` | built (`run`, holds, `status`, kill tests); the run on the real store (task D.2) is still to do |
 | S8 `add` | `openspec/changes/s8-add-source` | outline |
 | Later | `openspec/changes/later-shared-work` | outline |
 
@@ -42,12 +42,12 @@ The rebuild runs **by hand**. Nothing fetches or publishes on a schedule, and no
 | Command (`python -m minetl.runner …`) | Does |
 |---|---|
 | `check <source>` | one cheap pass that says whether the source still works |
-| `fill [source...]` | fetches every due source, or those named, and decodes their tables; a source that is many files is fetched a time slice at a time, once its listing source is stored; one run at a time |
-| `status [source...]` | one line a source from the run history |
-| `run <source>...` | brings tables, statements and sites up to date from what is landed |
-| `publish [source...]` | sends what is new to `drksci/minetl-source`; `--dry-run` says what it would send |
-| `publish [source...] --rehearse`, `publish-facets --rehearse` | publishes into a temporary folder instead, reads it back and removes it; no token; `--keep` leaves it |
-| `verify <source>` | reads a published source back without a token and checks its bytes |
+| `run [source...]` | the whole cycle: fetches what is due, decodes, builds the facets, publishes both datasets and says what needs a person; a source that is many files is fetched a time slice at a time, once its listing source is stored; one run at a time; the next run repairs a killed one |
+| `run --dry-run`, `run --offline` | what a run would do; decode and build from what is landed, with no fetch and no publish |
+| `run --accept <source>` | releases the hold on a source (`site`: publishes though many site ids are gone) |
+| `run --rehearse [--keep]` | publishes the store into a temporary folder, reads it back and removes it; no token; the store is not changed |
+| `status [source...]` | counts by state and a line for each thing that needs a person; `--all` for every source |
+| `verify [source]` | reads a published source, or without one the facets, back without a token and checks its bytes |
 
 A rehearsal copies at most 2 GB (cloned files take no disk and do not count); one that a killed run left is removed by the next rehearsal.
 
@@ -61,8 +61,8 @@ export MINETL_STORE=file://$base/store MINETL_STAGING=$base/staging PYTHONPATH=$
 cd "$base/code"                                                       # a checkout of main
 python=$HOME/minetl-runs/rebuild/.venv/bin/python
 
-"$python" -m minetl.runner fill --work "$base/work"
-HF_TOKEN=$(cat ~/.config/minetl/hf_token) HF_HUB_DISABLE_XET=1 "$python" -m minetl.runner publish
+HF_TOKEN=$(cat ~/.config/minetl/hf_token) HF_HUB_DISABLE_XET=1 "$python" -m minetl.runner run --work "$base/work"
+"$python" -m minetl.runner status --work "$base/work"
 ```
 
 `HF_HUB_DISABLE_XET=1` works around a hang described in [NOTES.md](NOTES.md).

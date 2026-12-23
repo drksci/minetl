@@ -307,5 +307,5 @@ def test_the_card_is_deterministic_and_public_and_publishing_needs_a_token(
     many = [table_path(f"au_qld_s{n:03d}", "r", 0) for n in range(60)]
     assert len(card.configs(many)) == card.MAX_CONFIGS
     monkeypatch.delenv("HF_TOKEN", raising=False)
-    result = CliRunner().invoke(app, ["publish"])
+    result = CliRunner().invoke(app, ["run"])
     assert result.exit_code == 2 and "HF_TOKEN is not set" in result.output
