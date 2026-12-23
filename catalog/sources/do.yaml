@@ -16,3 +16,20 @@ do_sgn:
   verified: true
   verified_on: 2026-12-21
   note: "Geological and mineral map data"
+do_dgm_mining_rights:
+  title: "Dominican Republic mining rights (1:250,000 cadastre)"
+  publisher: "Direccion General de Mineria (DO), served by IGME"
+  country: DO
+  url: https://mapas.igme.es/gis/rest/services/Catastro_Minero_DOM/DOM_250K_DGM_Catastro_Minero/MapServer/0
+  kind: arcgis
+  native_id: idDM
+  crs: EPSG:4326
+  cadence: unknown
+  language: es
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "454 polygon features on 2026-12-23. Hosted on IGME's server, folder Catastro_Minero_DOM; no licence on the service and no edition date."

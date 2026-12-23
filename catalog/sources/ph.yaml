@@ -22,7 +22,7 @@ ph_geoportal:
   publisher: NAMRIA
   country: PH
   url: "https://www.geoportal.gov.ph/"
-  kind: arcgis
+  kind: html
   licence: unknown
   redistribute: unclear
   cadence: continuous
@@ -31,4 +31,4 @@ ph_geoportal:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: Hosts MGB layers; check for mining tenement services.
+  note: "Hosts MGB layers; check for mining tenement services. 2026-12-23: the geoportal's map apps name no mining service; nothing to fetch."

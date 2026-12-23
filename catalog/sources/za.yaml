@@ -2,21 +2,160 @@
 # Every entry is status: planned. verified: true only after a plain request succeeded on 2026-12-21.
 # Licence recorded as found; unknown means not read, redistribute: unclear. link_only: true = terms forbid copying.
 
-za_cgs_mineral_resources:
-  title: RSA mineral resources (metallogenic commodity points and mineral lines)
-  publisher: Council for Geoscience
+za_cgs_mineral_points:
+  title: "Metallogenic commodity points (1:250,000)"
+  publisher: "Council for Geoscience"
   country: ZA
-  url: "https://maps.geoscience.org.za/hosting/rest/services"
+  url: https://maps.geoscience.org.za/hosting/rest/services/RSA_MINERAL_RESOURCE_V2_MIL1/MapServer/5
   kind: arcgis
-  licence: unknown
-  redistribute: unclear
+  native_id: OBJECTID
+  crs: EPSG:3857
   cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "ArcGIS service RSA_MINERAL_RESOURCE_V2_MIL1 seen in search results (layers 5 and 6); data requests via data@geoscience.org.za."
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "4,905 point features on 2026-12-23. RSA_MINERAL_RESOURCE_V2 service; no licence text on it, data requests via data@geoscience.org.za. Found from the root https://maps.geoscience.org.za/hosting/rest/services; folders 14_data_request, MEWMP and OAGS need a token."
+za_cgs_mineral_fields:
+  title: "Mineral fields, reviewed"
+  publisher: "Council for Geoscience"
+  country: ZA
+  url: https://maps.geoscience.org.za/hosting/rest/services/RSA_MINERAL_RESOURCE_V2_MIL1/MapServer/2
+  kind: arcgis
+  options: {order_by: FID}
+  native_id: FID
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "189 polygon features on 2026-12-23. RSA_MINERAL_RESOURCE_V2 service; no licence text on it, data requests via data@geoscience.org.za."
+za_cgs_mineral_polygons:
+  title: "Geological mineral polygons (1:250,000)"
+  publisher: "Council for Geoscience"
+  country: ZA
+  url: https://maps.geoscience.org.za/hosting/rest/services/RSA_MINERAL_RESOURCE_V2_MIL1/MapServer/9
+  kind: arcgis
+  native_id: OBJECTID
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "83 polygon features on 2026-12-23. RSA_MINERAL_RESOURCE_V2 service; no licence text on it, data requests via data@geoscience.org.za."
+za_cgs_mineral_lines:
+  title: "Mineral lines (1:250,000)"
+  publisher: "Council for Geoscience"
+  country: ZA
+  url: https://maps.geoscience.org.za/hosting/rest/services/RSA_MINERAL_RESOURCE_V2_MIL1/MapServer/6
+  kind: arcgis
+  native_id: OBJECTID
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "3 polyline features on 2026-12-23. RSA_MINERAL_RESOURCE_V2 service; no licence text on it, data requests via data@geoscience.org.za."
+za_cgs_mineral_regional_lines:
+  title: "Regional mineral lines (1:250,000)"
+  publisher: "Council for Geoscience"
+  country: ZA
+  url: https://maps.geoscience.org.za/hosting/rest/services/RSA_MINERAL_RESOURCE_V2_MIL1/MapServer/7
+  kind: arcgis
+  native_id: OBJECTID
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "108 polyline features on 2026-12-23. RSA_MINERAL_RESOURCE_V2 service; no licence text on it, data requests via data@geoscience.org.za."
+za_cgs_geology_polygons:
+  title: "Geological polygons of the metallogenic map (1:250,000)"
+  publisher: "Council for Geoscience"
+  country: ZA
+  url: https://maps.geoscience.org.za/hosting/rest/services/RSA_MINERAL_RESOURCE_V2_MIL1/MapServer/10
+  kind: arcgis
+  native_id: OBJECTID
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "37,204 polygon features on 2026-12-23. RSA_MINERAL_RESOURCE_V2 service; no licence text on it, data requests via data@geoscience.org.za. The service's 91,413 tectonic lines (layer 8) are not catalogued."
+za_cgs_coal_boreholes:
+  title: "Coal boreholes"
+  publisher: "Council for Geoscience"
+  country: ZA
+  url: https://maps.geoscience.org.za/hosting/rest/services/RSA_MINERAL_RESOURCE_V2_MIL1/MapServer/0
+  kind: arcgis
+  native_id: OBJECTID
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "123,045 point features on 2026-12-23. RSA_MINERAL_RESOURCE_V2 service; no licence text on it, data requests via data@geoscience.org.za. BoreholeID repeats."
+za_cgs_core_boreholes:
+  title: "Core boreholes"
+  publisher: "Council for Geoscience"
+  country: ZA
+  url: https://maps.geoscience.org.za/hosting/rest/services/RSA_MINERAL_RESOURCE_V2_MIL1/MapServer/1
+  kind: arcgis
+  native_id: OBJECTID
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "90,505 point features on 2026-12-23. RSA_MINERAL_RESOURCE_V2 service; no licence text on it, data requests via data@geoscience.org.za. Boreholeid repeats."
+za_cgs_gold_mine_boundaries:
+  title: "Gold mine lease boundaries"
+  publisher: "Council for Geoscience"
+  country: ZA
+  url: https://maps.geoscience.org.za/hosting/rest/services/Hosted/Gold_Mine_Boundaries_1c41a3c928e042b595aef2e2a2e83533/FeatureServer/0
+  kind: arcgis
+  native_id: objectid
+  crs: EPSG:4148
+  cadence: unknown
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "149 polygon features on 2026-12-23. Hosted layer with no description, owner or licence."
 za_sanbi_active_abandoned_mines:
   title: Active and abandoned mines 2012 (SANBI BGIS)
   publisher: SANBI (data from Council for Geoscience)

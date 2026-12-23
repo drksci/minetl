@@ -142,23 +142,126 @@ ca_on_amis:
   status: planned
   verified: false
   note: "Abandoned mine hazard inventory; not verified: plain request returned HTTP 404"
-ca_on_geohub:
-  title: "Ontario GeoHub (mining layers)"
+ca_on_aggregate_unrehabilitated:
+  title: "Ontario unrehabilitated aggregate sites"
   publisher: "Land Information Ontario"
   country: CA
   admin1: CA-ON
-  url: https://geohub.lio.gov.on.ca/
+  url: https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA/LIO_Open05/MapServer/25
   kind: arcgis
-  licence: "Open Government Licence - Ontario"
-  licence_url: https://www.ontario.ca/page/open-government-licence-ontario
-  redistribute: yes
-  cadence: unknown
+  native_id: OGF_ID
+  crs: EPSG:4269
+  cadence: continuous
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "ArcGIS Hub open data incl. mines and mineral resources"
+  verified_on: 2026-12-23
+  licence: "Open Government Licence - Ontario"
+  licence_url: https://www.ontario.ca/page/open-government-licence-ontario
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "https://www.ontario.ca/page/open-government-licence-ontario (the layer's copyrightText; the licence page itself refused a fetch, 403)"
+  licence_statement_url: https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA/LIO_Open05/MapServer/25?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "1,360 point features on 2026-12-23. Found through https://geohub.lio.gov.on.ca/ and LIO_OPEN_DATA, which hold no mineral deposit, abandoned mine (AMIS) or claim layer."
+ca_on_aggregate_active:
+  title: "Ontario authorised aggregate sites, active"
+  publisher: "Land Information Ontario"
+  country: CA
+  admin1: CA-ON
+  url: https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA/LIO_Open05/MapServer/17
+  kind: arcgis
+  native_id: OGF_ID
+  crs: EPSG:4269
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Open Government Licence - Ontario"
+  licence_url: https://www.ontario.ca/page/open-government-licence-ontario
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "https://www.ontario.ca/page/open-government-licence-ontario (the layer's copyrightText; the licence page itself refused a fetch, 403)"
+  licence_statement_url: https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA/LIO_Open05/MapServer/17?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "5,580 polygon features on 2026-12-23. ALPS_ID repeats."
+ca_on_aggregate_inactive:
+  title: "Ontario authorised aggregate sites, inactive"
+  publisher: "Land Information Ontario"
+  country: CA
+  admin1: CA-ON
+  url: https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA/LIO_Open05/MapServer/16
+  kind: arcgis
+  native_id: OGF_ID
+  crs: EPSG:4269
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Open Government Licence - Ontario"
+  licence_url: https://www.ontario.ca/page/open-government-licence-ontario
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "https://www.ontario.ca/page/open-government-licence-ontario (the layer's copyrightText; the licence page itself refused a fetch, 403)"
+  licence_statement_url: https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA/LIO_Open05/MapServer/16?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "2,802 polygon features on 2026-12-23. ALPS_ID repeats."
+ca_on_aggregate_partial_surrender:
+  title: "Ontario aggregate sites, partial surrender"
+  publisher: "Land Information Ontario"
+  country: CA
+  admin1: CA-ON
+  url: https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA/LIO_Open05/MapServer/23
+  kind: arcgis
+  native_id: OGF_ID
+  crs: EPSG:4269
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Open Government Licence - Ontario"
+  licence_url: https://www.ontario.ca/page/open-government-licence-ontario
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "https://www.ontario.ca/page/open-government-licence-ontario (the layer's copyrightText; the licence page itself refused a fetch, 403)"
+  licence_statement_url: https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA/LIO_Open05/MapServer/23?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "80 polygon features on 2026-12-23. ALPS_ID repeats."
+ca_on_aggregate_extraction:
+  title: "Ontario aggregate extraction areas"
+  publisher: "Land Information Ontario"
+  country: CA
+  admin1: CA-ON
+  url: https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA/LIO_Open05/MapServer/24
+  kind: arcgis
+  native_id: OGF_ID
+  crs: EPSG:4269
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Open Government Licence - Ontario"
+  licence_url: https://www.ontario.ca/page/open-government-licence-ontario
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "https://www.ontario.ca/page/open-government-licence-ontario (the layer's copyrightText; the licence page itself refused a fetch, 403)"
+  licence_statement_url: https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA/LIO_Open05/MapServer/24?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "3,984 polygon features on 2026-12-23."
 ca_qc_sigeom:
   title: "Quebec SIGEOM (mineral occurrences, mines)"
   publisher: "Ministere de l'Energie et des Ressources naturelles du Quebec"
@@ -304,17 +407,176 @@ ca_sk_smdi:
   publisher: "Saskatchewan Geological Survey"
   country: CA
   admin1: CA-SK
-  url: https://geohub.saskatchewan.ca/
+  url: https://gis.saskatchewan.ca/egis/rest/services/Economy/Mineral_Exploration/MapServer/2
   kind: arcgis
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  native_id: SMDI
+  crs: EPSG:2957
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Mineral deposit index; also on geohub"
+  verified_on: 2026-12-23
+  licence: "Government of Saskatchewan Standard Unrestricted Use Data Licence 2.0"
+  licence_url: https://gisappl.saskatchewan.ca/Html5Ext/Resources/GOS_Standard_Unrestricted_Use_Data_Licence_v2.0.pdf
+  attribution: "Contains information licensed under the Government of Saskatchewan Standard Unrestricted Use Data Licence (Version 2.0)."
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "This product contains information licensed under the Government of Saskatchewan Standard Unrestricted Use Data License (Version 2.0)."
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/2ba80b329aad4018b6eacd56220dc10b?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "6,070 point features on 2026-12-23. Found through the GeoHub search API."
+ca_sk_mine_locations:
+  title: "Saskatchewan mine locations"
+  publisher: "Saskatchewan Geological Survey"
+  country: CA
+  admin1: CA-SK
+  url: https://gis.saskatchewan.ca/egis/rest/services/Economy/Mineral_Exploration/MapServer/1
+  kind: arcgis
+  native_id: SMDI
+  crs: EPSG:2957
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Government of Saskatchewan Standard Unrestricted Use Data Licence 2.0"
+  licence_url: https://gisappl.saskatchewan.ca/Html5Ext/Resources/GOS_Standard_Unrestricted_Use_Data_Licence_v2.0.pdf
+  attribution: "Contains information licensed under the Government of Saskatchewan Standard Unrestricted Use Data Licence (Version 2.0)."
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "This product contains information licensed under the Government of Saskatchewan Standard Unrestricted Use Data License (Version 2.0)."
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/ee0f5c42235c4b5db6905209f9cb4557?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "140 point features on 2026-12-23."
+ca_sk_drillholes:
+  title: "Saskatchewan mineral and Quaternary drillhole compilation"
+  publisher: "Saskatchewan Geological Survey"
+  country: CA
+  admin1: CA-SK
+  url: https://gis.saskatchewan.ca/egis/rest/services/Economy/Mineral_Exploration/MapServer/3
+  kind: arcgis
+  native_id: OBJECTID
+  crs: EPSG:2957
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Government of Saskatchewan Standard Unrestricted Use Data Licence 2.0"
+  licence_url: https://gisappl.saskatchewan.ca/Html5Ext/Resources/GOS_Standard_Unrestricted_Use_Data_Licence_v2.0.pdf
+  attribution: "Contains information licensed under the Government of Saskatchewan Standard Unrestricted Use Data Licence (Version 2.0)."
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "https://gisappl.saskatchewan.ca/Html5Ext/Resources/GOS_Standard_Unrestricted_Use_Data_Licence_v2.0.pdf (the item's licenseInfo)"
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/5f130690279d4949a22c64caab1bd94d?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "33,490 point features on 2026-12-23. GOS_UNIQUE_DRILLHOLE_ID repeats."
+ca_sk_mineral_potential:
+  title: "Saskatchewan mineral resource assessment"
+  publisher: "Saskatchewan Geological Survey"
+  country: CA
+  admin1: CA-SK
+  url: https://gis.saskatchewan.ca/egis/rest/services/Economy/Mineral_Exploration/MapServer/5
+  kind: arcgis
+  native_id: OBJECTID
+  crs: EPSG:2957
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Government of Saskatchewan Standard Unrestricted Use Data Licence 2.0"
+  licence_url: https://gisappl.saskatchewan.ca/Html5Ext/Resources/GOS_Standard_Unrestricted_Use_Data_Licence_v2.0.pdf
+  attribution: "Contains information licensed under the Government of Saskatchewan Standard Unrestricted Use Data Licence (Version 2.0)."
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "https://gisappl.saskatchewan.ca/Html5Ext/Resources/GOS_Standard_Unrestricted_Use_Data_Licence_v2.0.pdf (the item's licenseInfo)"
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/27775ff0afeb4c2a8ccbd1fe2c01d274?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "2,664 polygon features on 2026-12-23."
+ca_sk_kimberlites:
+  title: "Saskatchewan kimberlite occurrences"
+  publisher: "Saskatchewan Geological Survey"
+  country: CA
+  admin1: CA-SK
+  url: https://gis.saskatchewan.ca/egis/rest/services/Economy/Regional_Datasets_and_Compilations/FeatureServer/2
+  kind: arcgis
+  native_id: OBJECTID
+  crs: EPSG:2957
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Government of Saskatchewan Standard Unrestricted Use Data Licence 2.0"
+  licence_url: https://gisappl.saskatchewan.ca/Html5Ext/Resources/GOS_Standard_Unrestricted_Use_Data_Licence_v2.0.pdf
+  attribution: "Contains information licensed under the Government of Saskatchewan Standard Unrestricted Use Data Licence (Version 2.0)."
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "https://gisappl.saskatchewan.ca/Html5Ext/Resources/GOS_Standard_Unrestricted_Use_Data_Licence_v2.0.pdf (the item's licenseInfo)"
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/c32ac715d48d4b9fa9bdc2bda452489d?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "83 point features on 2026-12-23. BODY_ID repeats."
+ca_sk_uranium_footprints:
+  title: "Saskatchewan uranium deposit footprints"
+  publisher: "Saskatchewan Geological Survey"
+  country: CA
+  admin1: CA-SK
+  url: https://gis.saskatchewan.ca/egis/rest/services/Economy/Regional_Datasets_and_Compilations/FeatureServer/5
+  kind: arcgis
+  native_id: OBJECTID
+  crs: EPSG:2957
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Government of Saskatchewan Standard Unrestricted Use Data Licence 2.0"
+  licence_url: https://gisappl.saskatchewan.ca/Html5Ext/Resources/GOS_Standard_Unrestricted_Use_Data_Licence_v2.0.pdf
+  attribution: "Contains information licensed under the Government of Saskatchewan Standard Unrestricted Use Data Licence (Version 2.0)."
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "https://gisappl.saskatchewan.ca/Html5Ext/Resources/GOS_Standard_Unrestricted_Use_Data_Licence_v2.0.pdf (the item's licenseInfo)"
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/a28006e8c03243c8888013d1ea4805e1?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "200 polygon features on 2026-12-23."
+ca_sk_bedrock_geology:
+  title: "Saskatchewan 1:250,000 bedrock geology"
+  publisher: "Saskatchewan Geological Survey"
+  country: CA
+  admin1: CA-SK
+  url: https://gis.saskatchewan.ca/egis/rest/services/Economy/250K_Scale_Geology/FeatureServer/3
+  kind: arcgis
+  native_id: GLOBALID
+  crs: EPSG:2957
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Government of Saskatchewan Standard Unrestricted Use Data Licence 2.0"
+  licence_url: https://gisappl.saskatchewan.ca/Html5Ext/Resources/GOS_Standard_Unrestricted_Use_Data_Licence_v2.0.pdf
+  attribution: "Contains information licensed under the Government of Saskatchewan Standard Unrestricted Use Data Licence (Version 2.0)."
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "https://gisappl.saskatchewan.ca/Html5Ext/Resources/GOS_Standard_Unrestricted_Use_Data_Licence_v2.0.pdf (the item's licenseInfo)"
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/7a3a1287f24c4260bb756482cd2d6630?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "9,596 polygon features on 2026-12-23."
 ca_ab_ags:
   title: "Alberta Geological Survey mineral data"
   publisher: "Alberta Energy Regulator / AGS"
