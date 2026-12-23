@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import types
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -13,7 +13,6 @@ from typing import Any
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
-from hub_fake import Add, Delete, Hub
 from typer.testing import CliRunner
 
 from minetl.contracts import UnitStatus, raw_path, raw_prefix, sizes, snapshot_id, snapshot_path, table_path
@@ -24,9 +23,9 @@ from minetl.landing.raw import SOURCE_REPO, StoreRaw
 from minetl.runner import card
 from minetl.runner import publish as pub
 from minetl.runner.__main__ import app
-from minetl.services.hf import HfRepo
 from minetl.sources.catalogue import load_source_infos
 from minetl.store.files import FsFiles
+from minetl.store.publisher import FilePublisher
 
 REPO = SOURCE_REPO
 SMALL = 100
@@ -59,6 +58,31 @@ async def chunked(body: bytes) -> AsyncIterator[bytes]:
     yield body
 
 
+class Folder(FilePublisher):
+    """The folder backend, recording what each commit sends, with a cut connection and another writer to order."""
+
+    def __init__(self, folder: Path, repo_id: str) -> None:
+        super().__init__(folder, repo_id)
+        self.sent: list[list[str]] = []
+        self.messages: list[str] = []
+        self.fail_commit: int | None = None
+        self.before_commit: Callable[[Folder], None] | None = None
+
+    def commit(self, parent: str | None, add: Mapping[str, Path], delete: Sequence[str], message: str) -> str:
+        if self.fail_commit == len(self.sent) + 1:
+            self.fail_commit = None
+            raise ConnectionError("cut")
+        if self.before_commit:
+            self.before_commit(self)
+        made = super().commit(parent, add, delete, message)
+        self.sent.append([*sorted(add), *sorted(delete)])
+        self.messages.append(message)
+        return made
+
+    def files(self) -> dict[str, bytes]:
+        return {path: self.read(path) for path in self.tree()}
+
+
 class World:
     def __init__(self, tmp: Path) -> None:
         self.root = tmp / "store"
@@ -68,8 +92,7 @@ class World:
         (self.catalog / "countries.yaml").write_text("AU:\n  name: Australia\n")
         (self.catalog / "sources" / "au.yaml").write_text(CATALOGUE)
         self.raw = StoreRaw(FsFiles(self.url), tmp / "scratch")
-        self.hub = Hub()
-        self.repo = HfRepo(self.hub, REPO, add_op=Add, delete_op=Delete, filesystem=self.hub)
+        self.hub = self.repo = Folder(tmp / "remote", REPO)
 
     def fetch(
         self,
@@ -122,15 +145,14 @@ class World:
         return pub.publish(self.url, self.catalog, self.repo, sources, **kw)
 
     def remote(self) -> dict[str, bytes]:
-        return self.hub.files(REPO)
+        return self.hub.files()
 
     def raw_files(self, source: str) -> list[str]:
         return pub.Buffer(self.url).files(raw_prefix(source))
 
 
-def _move_branch(hub: Hub, repo_id: str) -> None:
-    repo = hub.repos[repo_id]
-    repo.branches["main"] = repo.new(repo.commits[repo.branches["main"]], "other writer")
+def _move_branch(hub: Folder) -> None:
+    FilePublisher.commit(hub, hub.head(), {}, [], "other writer")
 
 
 @pytest.fixture
@@ -194,9 +216,9 @@ def test_a_crash_is_repaired_by_running_again_and_a_moved_branch_is_reread_once(
     assert [p.split("/")[0] for p in world.remote()] == ["raw"]  # no snapshot before what it names
     assert world.publish().uploaded == 2
 
-    def once(hub: Hub, repo_id: str) -> None:
+    def once(hub: Folder) -> None:
         hub.before_commit = None
-        _move_branch(hub, repo_id)
+        _move_branch(hub)
 
     world.fetch(OPEN, b"other", day=2)
     world.hub.before_commit = once
@@ -240,7 +262,7 @@ def test_only_raw_files_confirmed_remote_are_cleared_over_the_cap_and_are_then_r
     first = world.fetch(OPEN, _big(b"a"))
     second = world.fetch(OPEN, _big(b"b"), b"small", parent=first.snapshot_id, day=2)
     dry = world.publish(dry_run=True, buffer_bytes=0)
-    assert dry.uploaded == 6 and not world.hub.repos  # nothing sent, no repository needed
+    assert dry.uploaded == 6 and not world.hub.folder.exists()  # nothing sent, no repository needed
     buffer, infos = pub.Buffer(world.url), load_source_infos(world.catalog)
     assert pub.clear(buffer, infos, {}, 0) == 0 and len(world.raw_files(OPEN)) == 3  # nothing is remote yet
     assert world.publish().cleared == 0
@@ -263,10 +285,9 @@ def test_verify_reads_every_body_and_table_back_and_finds_corruption(world: Worl
     world.publish()
     good = pub.verify(world.url, world.catalog, world.repo, OPEN)
     assert good.is_ok and good.bodies_ok == 2 and good.tables_ok == 1
-    repo = world.hub.repos[REPO]
-    files = repo.commits[repo.branches["main"]]
-    for path in [p for p in files if p.startswith("raw/")]:
-        files[path] = b"rubbish"
+    for path, file in world.hub.tree().items():
+        if path.startswith("raw/"):
+            (world.hub.folder / "objects" / str(file.lfs_sha256)).write_bytes(b"rubbish")
     bad = pub.verify(world.url, world.catalog, world.repo, OPEN)
     assert not bad.is_ok and bad.bodies_bad == 2 and bad.tables_ok == 1
 

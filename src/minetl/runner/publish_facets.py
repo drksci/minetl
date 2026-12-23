@@ -15,7 +15,7 @@ import hashlib
 import json
 import subprocess
 import tempfile
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, cast
@@ -24,6 +24,7 @@ import pyarrow.parquet as pq
 
 from minetl.contracts import facet_partition, facet_path, facet_prefix, tables_prefix
 from minetl.contracts.paths import FACETS, MANIFEST
+from minetl.core.remote import RemoteFile
 from minetl.engine.app import META_CONTENT
 from minetl.producers.site import SITE
 from minetl.producers.spec import Output
@@ -32,8 +33,8 @@ from minetl.runner import facet_card
 from minetl.runner.catalogue import licence_id
 from minetl.runner.publish import README, hold_reason
 from minetl.runner.run import ALL, META_SNAPSHOT, META_SOURCES
-from minetl.services.hf import HfRepo
 from minetl.sources.catalogue import load_source_infos
+from minetl.store.ports import Publisher, Stale
 
 FACETS_REPO = "drksci/minetl-facets"
 MAX_GONE = 0.01  # of the published site ids; more is a source that failed quietly, not publishers' withdrawals
@@ -108,7 +109,23 @@ def _catalog_hash(catalog: Path) -> str:
 def publish_facets(
     root: Path,
     catalog: Path,
-    repo: HfRepo,
+    repo: Publisher,
+    *,
+    dry_run: bool = False,
+    accept_gone: bool = False,
+    log: Callable[[str], None] = lambda _: None,
+) -> FacetReport:
+    """A dataset that moved meanwhile is read again and re-planned once."""
+    try:
+        return _publish_once(root, catalog, repo, dry_run=dry_run, accept_gone=accept_gone, log=log)
+    except Stale:
+        return _publish_once(root, catalog, repo, dry_run=dry_run, accept_gone=accept_gone, log=log)
+
+
+def _publish_once(
+    root: Path,
+    catalog: Path,
+    repo: Publisher,
     *,
     dry_run: bool = False,
     accept_gone: bool = False,
@@ -131,8 +148,8 @@ def publish_facets(
     report = FacetReport()
     if not dry_run:
         repo.ensure()
-    head = repo.head() if not dry_run or repo.exists() else None
-    tree = repo.tree(head) if head else {}
+    head = repo.head()
+    tree: Mapping[str, RemoteFile] = repo.tree() if head else {}
     hashes = {p: _sha256(path) for p, path in files.items()}
     changed = [p for p in files if p not in tree or tree[p].lfs_sha256 != hashes[p]]
     stale = [p for p in tree if p.startswith(FACETS) and p not in files]
@@ -141,7 +158,7 @@ def publish_facets(
     site_path = facet_path(site.name, ALL, 0)
     if head and site_path in tree and site_path in changed:
         with tempfile.TemporaryDirectory(prefix="minetl-facets-") as tmp:
-            before = _ids(repo.fetch(site_path, head, Path(tmp)))
+            before = _ids(repo.fetch(site_path, Path(tmp)))
         alias = SITE.output("site_alias")
         report.gone = len(before - _ids(files[site_path]) - _ids(files[facet_path(alias.name, ALL, 0)]))
         if report.gone > MAX_GONE * len(before) and not accept_gone:
@@ -172,7 +189,6 @@ def publish_facets(
     report.uploaded, report.byte_count = len(changed), sum(files[p].stat().st_size for p in changed)
     if dry_run:
         return report
-    assert head is not None
     outputs = (*STATEMENT.outputs, *SITE.outputs)
     manifest = {
         "code": _code(),
@@ -181,31 +197,34 @@ def publish_facets(
         "files": entries,
     }
     card = facet_card.render(repo.repo_id, outputs, files, [infos[s] for s in statements])
-    report.commit = repo.commit(
-        add={
-            **{p: files[p] for p in changed},
-            MANIFEST: (json.dumps(manifest, indent=1, sort_keys=True) + "\n").encode(),
-            README: card.encode(),
-        },
-        delete=stale,
-        message=f"facets: {len(changed)} files",
-        parent=head,
-    )
+    with tempfile.TemporaryDirectory(prefix="minetl-facets-") as tmp:
+        written = {MANIFEST: json.dumps(manifest, indent=1, sort_keys=True) + "\n", README: card}
+        for name, text in written.items():
+            (Path(tmp) / name).write_bytes(text.encode())
+        report.commit = repo.commit(
+            add={**{p: files[p] for p in changed}, **{name: Path(tmp) / name for name in written}},
+            delete=stale,
+            message=f"facets: {len(changed)} files",
+            parent=head,
+        )
     return report
 
 
-def verify_facets(repo: HfRepo) -> tuple[str, dict[str, int]]:
+def verify_facets(repo: Publisher) -> tuple[str, dict[str, int]]:
     """Read the dataset back as any reader would (`repo` is anonymous): every file its manifest lists is fetched, and
     its bytes and rows are what the manifest says. Returns the commit and its rows by facet."""
     head = repo.head()
-    record = repo.read(MANIFEST, head) if head else None
+    try:
+        record = repo.read(MANIFEST) if head else None
+    except FileNotFoundError:
+        record = None
     if head is None or record is None:
         raise RefusedError(f"{repo.repo_id} has no manifest")
     rows: dict[str, int] = {}
     for entry in json.loads(record)["files"]:
         path = str(entry["path"])
         with tempfile.TemporaryDirectory(prefix="minetl-facets-") as tmp:
-            got = repo.fetch(path, head, Path(tmp))
+            got = repo.fetch(path, Path(tmp))
             if _sha256(got) != entry["sha256"] or _footer(got)[1] != entry["row_count"]:
                 raise RefusedError(f"{path} is not what the manifest at {head} lists")
         facet = path.split("/")[1]

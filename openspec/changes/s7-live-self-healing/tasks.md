@@ -13,10 +13,10 @@ tests, this spec's ticks and the documents under `docs/minetl/rebuild/`.
 
 ## B. The publisher port and the folder backend (worker B)
 
-- [ ] B.1 `store/ports.py` `Publisher` and `Stale`; `FilePublisher`; `HubPublisher` over the unchanged `HfRepo`. Verify: a commit with a stale parent raises `Stale` and changes nothing, on both (the Hub one against the existing test double).
-- [ ] B.2 `publish` and `publish_facets` take a `Publisher`; the two in-memory hubs are deleted. Verify: `test_publish.py` and `test_run.py` pass on `FilePublisher` and take no longer than before.
-- [ ] B.3 `--rehearse` and `--keep` as in the design, on `publish` for now. Verify: tests for clean-up after a pass, after a failure and of a marked leftover; the cap; a store file's hash unchanged after a table is replaced.
-- [ ] B.4 A Hub client refuses to commit under pytest. Verify: a test.
+- [x] B.1 `store/ports.py` `Publisher` and `Stale`; `FilePublisher`; `HubPublisher` over the unchanged `HfRepo`. Verify: a commit with a stale parent raises `Stale` and changes nothing, on both (the Hub one against the existing test double).
+- [x] B.2 `publish` and `publish_facets` take a `Publisher`; the two in-memory hubs are deleted. Verify: `test_publish.py` and `test_run.py` pass on `FilePublisher` and take no longer than before.
+- [x] B.3 `--rehearse` and `--keep` as in the design, on `publish` for now. Verify: tests for clean-up after a pass, after a failure and of a marked leftover; the cap; a store file's hash unchanged after a table is replaced.
+- [x] B.4 A Hub client refuses to commit under pytest. Verify: a test.
 
 ## C. The cycle, holds and `status` (worker C, after A and B)
 

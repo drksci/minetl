@@ -29,7 +29,7 @@ current pipeline, which is frozen (D172) and deleted at cutover.
 | S4 document text | `openspec/changes/s4-document-text` | specified |
 | S5 links | `openspec/changes/s5-links` | specified |
 | S6 document layout | `openspec/changes/s6-document-layout` | specified; depends on S3's decision |
-| S7 live and self-healing | `openspec/changes/s7-live-self-healing` | outline |
+| S7 live and self-healing | `openspec/changes/s7-live-self-healing` | specified; the folder backend and `--rehearse` are built |
 | S8 `add` | `openspec/changes/s8-add-source` | outline |
 | Later | `openspec/changes/later-shared-work` | outline |
 
@@ -46,8 +46,11 @@ The rebuild runs **by hand**. Nothing fetches or publishes on a schedule, and no
 | `status [source...]` | one line a source from the run history |
 | `run <source>...` | brings tables, statements and sites up to date from what is landed |
 | `publish [source...]` | sends what is new to `drksci/minetl-source`; `--dry-run` says what it would send |
+| `publish [source...] --rehearse`, `publish-facets --rehearse` | publishes into a temporary folder instead, reads it back and removes it; no token; `--keep` leaves it |
 | `reports [--near <sites> --within-km <n> --limit <n>]` | lands the report files not yet held, as served, and decodes each batch; `--dry-run` counts them |
 | `verify <source>` | reads a published source back without a token and checks its bytes |
+
+A rehearsal folder holds at most 2 GB; one that a killed run left is removed by the next rehearsal.
 
 `land` fetches a small sample for a test pin. By default everything is written under `out/` in the current folder.
 The public dataset is filled from one store, on the owner's iMac, where the commands are:

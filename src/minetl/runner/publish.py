@@ -13,7 +13,7 @@ import hashlib
 import json
 import re
 import tempfile
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, BinaryIO, cast
@@ -23,7 +23,6 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from minetl.contracts import raw_path, raw_prefix, snapshot_path, snapshot_prefix, tables_prefix
-from minetl.core.errors import StoreConflictError
 from minetl.core.remote import RemoteFile
 from minetl.core.sourceinfo import SourceInfo
 from minetl.engine.app import META_CONTENT
@@ -31,9 +30,9 @@ from minetl.landing.ports import Snapshot
 from minetl.landing.raw import StoreRaw
 from minetl.runner import card
 from minetl.runner.run import META_SNAPSHOT
-from minetl.services.hf import HfRepo
 from minetl.sources.catalogue import load_source_infos
 from minetl.store.files import FsFiles
+from minetl.store.ports import Publisher, Stale
 
 README = "README.md"
 MAX_FILES = 99  # a commit holds fewer than a hundred files
@@ -145,7 +144,7 @@ def _content_hash(file: Path | BinaryIO) -> bytes | None:
     return metadata.get(META_CONTENT.encode())
 
 
-def _same_table(path: Path, remote: RemoteFile, repo: HfRepo, head: str) -> bool:
+def _same_table(path: Path, remote: RemoteFile, repo: Publisher) -> bool:
     """Whether the dataset already holds this table: the same bytes, or else the same content by its footer, which
     is read by range."""
     if _same(path, remote):
@@ -153,13 +152,13 @@ def _same_table(path: Path, remote: RemoteFile, repo: HfRepo, head: str) -> bool
     ours = _content_hash(path)
     if ours is None:
         return False
-    with repo.open(remote.path, head) as published:
+    with repo.open(remote.path) as published:
         return _content_hash(published) == ours
 
 
-def _published(buffer: Buffer, repo: HfRepo, head: str, tree: dict[str, RemoteFile]) -> Callable[[str], bool]:
-    """Whether the dataset, at `head`, already holds the local table at a path it lists."""
-    return lambda path: _same_table(buffer.root / path, tree[path], repo, head)
+def _published(buffer: Buffer, repo: Publisher, tree: Mapping[str, RemoteFile]) -> Callable[[str], bool]:
+    """Whether the dataset, whose head has this tree, already holds the local table at a path it lists."""
+    return lambda path: _same_table(buffer.root / path, tree[path], repo)
 
 
 @dataclass(frozen=True)
@@ -179,7 +178,7 @@ class Changes:
 
 
 def changes(
-    buffer: Buffer, source: str, tree: dict[str, RemoteFile], *, held: bool, is_published: Callable[[str], bool]
+    buffer: Buffer, source: str, tree: Mapping[str, RemoteFile], *, held: bool, is_published: Callable[[str], bool]
 ) -> Changes:
     """`is_published` says whether the dataset already holds the table at a path it lists."""
     out = Changes()
@@ -248,27 +247,26 @@ class Report:
     failed: dict[str, str] = field(default_factory=dict[str, str])
 
 
-def _remote(repo: HfRepo) -> tuple[str, dict[str, RemoteFile]]:
+def _remote(repo: Publisher) -> tuple[str | None, Mapping[str, RemoteFile]]:
+    """The head and its files; a dataset that is not there yet has neither."""
     head = repo.head()
-    if head is None:
-        raise StoreConflictError(f"{repo.repo_id} has no main branch")
-    return head, repo.tree(head)
+    return head, repo.tree() if head else {}
 
 
 def publish(
     store: str,
     catalog: Path,
-    repo: HfRepo,
+    repo: Publisher,
     sources: Sequence[str] = (),
     *,
     dry_run: bool = False,
-    buffer_bytes: int = BUFFER_BYTES,
+    buffer_bytes: int | None = BUFFER_BYTES,
     log: Callable[[str], None] = lambda _: None,
 ) -> Report:
+    """`buffer_bytes=None` never clears the store: for a publisher whose copy does not last."""
     buffer, infos, report = Buffer(store), load_source_infos(catalog), Report()
     if not dry_run:
         repo.ensure()
-    exists = not dry_run or repo.exists()
     for source in sources or buffer.sources():
         reason = hold_reason(infos.get(source))
         snapshots = buffer.snapshots(source)
@@ -283,13 +281,13 @@ def publish(
             report.failed[source] = f"{path} holds what looks like a credential; nothing of this source was sent"
             continue
         for attempt in (1, 2):
-            head, tree = _remote(repo) if exists else ("", {})
+            head, tree = _remote(repo)
             todo = changes(
                 buffer,
                 source,
                 tree,
                 held=reason is not None,
-                is_published=_published(buffer, repo, head, tree),
+                is_published=_published(buffer, repo, tree),
             )
             if todo.conflicts:
                 report.failed[source] = f"the dataset holds other bytes at: {', '.join(todo.conflicts)}"
@@ -319,12 +317,13 @@ def publish(
                     report.removed += len(delete)
                     report.byte_count += sum((buffer.root / p).stat().st_size for p in add)
                 break
-            except StoreConflictError:
+            except Stale:
                 if attempt == 2:
                     raise
     if not dry_run:
         _write_card(buffer, infos, repo, report)
-        report.cleared = clear(buffer, infos, _remote(repo)[1], buffer_bytes)
+        if buffer_bytes is not None:
+            report.cleared = clear(buffer, infos, _remote(repo)[1], buffer_bytes)
     return report
 
 
@@ -332,7 +331,7 @@ def _card_row(
     buffer: Buffer,
     source: str,
     info: SourceInfo | None,
-    tree: dict[str, RemoteFile],
+    tree: Mapping[str, RemoteFile],
     is_published: Callable[[str], bool],
 ) -> card.Source | None:
     public = [s for s in buffer.snapshots(source) if s.is_complete and snapshot_path(source, s.snapshot_id) in tree]
@@ -364,11 +363,11 @@ def _card_row(
     )
 
 
-def _write_card(buffer: Buffer, infos: dict[str, SourceInfo], repo: HfRepo, report: Report) -> None:
+def _write_card(buffer: Buffer, infos: dict[str, SourceInfo], repo: Publisher, report: Report) -> None:
     """Replace the dataset card when its text changed. It describes what the dataset holds, not what was asked for."""
     for attempt in (1, 2):
         head, tree = _remote(repo)
-        is_published = _published(buffer, repo, head, tree)
+        is_published = _published(buffer, repo, tree)
         rows = [r for s in buffer.sources() if (r := _card_row(buffer, s, infos.get(s), tree, is_published))]
         if not rows:
             return
@@ -377,15 +376,18 @@ def _write_card(buffer: Buffer, infos: dict[str, SourceInfo], repo: HfRepo, repo
         if held is not None and held.blob_id == hashlib.sha1(b"blob %d\0" % len(text) + text).hexdigest():
             return
         try:
-            repo.commit(add={README: text}, delete=(), message="dataset card", parent=head)
+            with tempfile.TemporaryDirectory(prefix="minetl-card-") as tmp:
+                file = Path(tmp) / README
+                file.write_bytes(text)
+                repo.commit(add={README: file}, delete=(), message="dataset card", parent=head)
             report.commits += 1
             return
-        except StoreConflictError:
+        except Stale:
             if attempt == 2:
                 raise
 
 
-def clear(buffer: Buffer, infos: dict[str, SourceInfo], tree: dict[str, RemoteFile], cap: int) -> int:
+def clear(buffer: Buffer, infos: dict[str, SourceInfo], tree: Mapping[str, RemoteFile], cap: int) -> int:
     """While the store is over `cap`, delete raw files the dataset holds with the same hash, those last named by the
     oldest snapshots first. Snapshots and tables stay; so does anything held for licence or named by no snapshot."""
     size = buffer.size()
@@ -446,18 +448,18 @@ def _pack_hashes(path: Path) -> set[str]:
         return set()
 
 
-def verify(store: str, catalog: Path, repo: HfRepo, source: str) -> Check:
+def verify(store: str, catalog: Path, repo: Publisher, source: str) -> Check:
     """Read a source back from the dataset (`repo` is anonymous) and compare it with what the snapshot records."""
     buffer = Buffer(store)
     out = Check(held=hold_reason(load_source_infos(catalog).get(source)))
     chain = buffer.chain(source)
     if not chain:
         raise ValueError(f"{source}: no whole snapshot in the store")
-    head, tree = _remote(repo)
+    tree = _remote(repo)[1]
     with tempfile.TemporaryDirectory(prefix="minetl-verify-") as tmp:
 
         def fetched(path: str) -> Path:
-            return repo.fetch(path, head, Path(tmp))
+            return repo.fetch(path, Path(tmp))
 
         records = [snapshot_path(source, s.snapshot_id) for s in chain]
         out.snapshot_ok = all(r in tree and fetched(r).read_bytes() == (buffer.root / r).read_bytes() for r in records)

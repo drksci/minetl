@@ -81,16 +81,22 @@ why not, expected requests where known (watermark only, pages left, files left a
 # store/ports.py
 class Stale(Exception): ...            # the parent named is no longer the head
 
-class Publisher(Protocol):
+class Publisher(Protocol):              # reads are of the commit last returned by head or commit
+    repo_id: str                        # the dataset's name, for its card
+    def ensure(self) -> None: ...       # create the dataset if absent
     def head(self) -> str | None: ...
     def tree(self) -> Mapping[str, RemoteFile]: ...
     def read(self, path: str) -> bytes: ...
+    def open(self, path: str) -> BinaryIO: ...              # by range: a table's footer alone
+    def fetch(self, path: str, folder: Path) -> Path: ...   # a copy on disk, never held in memory
     def commit(self, parent: str | None, add: Mapping[str, Path], delete: Sequence[str], message: str) -> str: ...
 ```
 
-- `HubPublisher` wraps today's `services.hf.HfRepo` without changing it (that file is shared with the frozen
-  pipeline). `FilePublisher(folder)` keeps a tree and a `HEAD` file; a commit writes files by temporary name and
-  rename, then replaces `HEAD`; a commit whose `parent` is not `HEAD` raises `Stale` and changes nothing.
+- `HubPublisher` (`runner/hub.py`; `store` may not import `services`) wraps today's `services.hf.HfRepo` without
+  changing it (that file is shared with the frozen pipeline). `FilePublisher(folder)` keeps a `HEAD` file that lists
+  the tree, and each file's bytes under `objects/<sha256>`; a commit writes objects by temporary name and rename,
+  then replaces `HEAD`, so a killed commit shows nothing; a commit whose `parent` is not `HEAD` raises `Stale` and
+  changes nothing.
   Unconfirmed: the exception the Hub raises for a stale `parent_commit`; S2 task 1.3 settles it with the owner's OK,
   and until then `HubPublisher` maps any refused commit to `Stale` and re-plans once.
 - `publish.publish` and `publish_facets.publish_facets` take a `Publisher`. The two in-memory hubs in
@@ -99,7 +105,8 @@ class Publisher(Protocol):
   marked by a file `.minetl-rehearsal`; the run verifies by reading back, prints the result and removes the folder,
   also on failure. A start removes earlier folders that carry the marker and nothing else. Cap 2 GB and a free-disk
   check before writing; files are cloned where the file system allows and copied otherwise, never hard-linked, so a
-  store file cannot be written through. `--keep` leaves the folder.
+  store file cannot be written through. `--keep` leaves the folder. A rehearsal never clears the store's raw files:
+  its copy of them does not last.
 - A client built for the Hub refuses to commit when `PYTEST_CURRENT_TEST` is set.
 
 ## 4. Holds
