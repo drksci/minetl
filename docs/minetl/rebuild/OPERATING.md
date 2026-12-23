@@ -49,6 +49,26 @@ commands have been run on the real store with what they printed in [MEASUREMENTS
 has reviewed it against its spec and PLAN.md, and the owner has been shown the result. An open task is finished, or
 moved out by a written ruling; it is never left behind.
 
+## Milestones of layer 1
+
+A milestone is **PASSED** when every task of it is ticked by a check that was run, and the date and the proof are
+written here in the same merge. Until then it is **OPEN**. Tasks are in `openspec/changes/s1-first-table/tasks.md`
+unless another file is named; requirements are in the spec files listed.
+
+| | Milestone | Tasks | Requirements | State | Proof, or what is left |
+|---|---|---|---|---|---|
+| M1 | A source is fetched, stored as served and decoded into its tables | 1.1 to 1.6, 2.1 to 2.4, 3.3, 3.5, 4.1 to 4.3, 5.1, 5.2, 6.1 to 6.3 | `specs/naming-and-contracts`, `specs/landing`, `specs/harness` of `s1-first-table` | **PASSED** 2026-12-24 | whole suite on `main`: 1000 passed, 2 skipped, 1 expected failure (#306). 1.3 removed by the owner's ruling (#307) |
+| M2 | Every kind of connector is proven, or says why not | SPRINTS.md 3.8 | `specs/harness` | **PASSED** 2026-12-24 | `test_adapter_kinds.py`: five kinds pass the contract suite, three are named with a reason (#300). The architect has still to read the three reasons |
+| M3 | A run cannot fill the disk, and its work folder can be deleted | `s2-first-publish/tasks.md` 2.1, 2.3 | `s2-first-publish/specs/landing` | **PASSED** 2026-12-24 | `test_large_bodies.py`, `test_cycle.py` (#305) |
+| M4 | The sources that failed on our side work, through options and the common adapters | 7.1 to 7.8 | `specs/landing` | OPEN, 7 of 8 | #308 to #310: 1033 passed. Left: 7.6, the Norwegian entry, whose service answered 503 |
+| M5 | A refused source is tried in a browser; one session a host; each blocked source is tested once | 7.9 to 7.11 | `specs/landing` (to be added with the tasks) | OPEN, being built | |
+| M6 | Sources and connectors describe themselves: state, health, the connector table, shared option names, named values | 7.12 to 7.16 | `s2-first-publish/specs/cards`, its last four requirements; `AGENTS.md` for 7.16 | OPEN, queued behind M5 | the WFS renames may wait for the cutover (#313) |
+| M7 | Fetching runs as CocoIndex custom sources, within the memory limit | none yet; `s2-first-publish/tasks.md` 2.2 moves here | a new change, to be written by the architect with the `cocoindex` skill | OPEN, **not specified, needs the owner's approval** | replaces ADR 0001 |
+| M8 | Layer 1 closed | | all of the above, archived into `openspec/specs/` | OPEN | the architect's review, the commands run on the real store on the new code, shown to the owner |
+
+Built and passing but **not** a milestone of this layer, because the owner has not approved the layer they belong to:
+S1 tasks 3.1, 3.2, 5.3 (`statement`, `site`, the side by side).
+
 **What state each source is in is said by the data.** No entry or connector is removed because a source does not work: the published table `catalog_source` carries its `state` and `state_reason`, from the same code as `status` (S1 task 7.12). The sources that cannot work yet, and why, are that table filtered, not a list kept by hand.
 
 **Whether a kind of source works is said by the tests.** `tests/minetl/rebuild/test_adapter_kinds.py` runs the adapter
