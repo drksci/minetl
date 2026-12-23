@@ -1,0 +1,34 @@
+# Tasks
+
+Three implementers. A and B start together; C starts when both are merged. One pull request a group, each with its
+tests, this spec's ticks and the documents under `docs/minetl/rebuild/`.
+
+## A. Collections in the fetch stage (worker A)
+
+- [ ] A.1 `fill.attempt` lands a collection for one time slice with `land_collection`; a slice that reaches the cap is recorded `ok` with `CAPPED`. Verify: `test_fill.py`, a five-file collection with a cap after two files takes three calls and fetches each file once.
+- [ ] A.2 A collection is due only when its `from` source has a complete snapshot, and is ordered after it. Verify: a test with both sources new in one pass.
+- [ ] A.3 The selection is read from `options.select`; the points come from the store's facet. Verify: the dry run on the iMac lists the same 7,171 files as the flags did on 2026-12-23, or the difference is explained in the pull request.
+- [ ] A.4 Delete the `reports` command and `runner/reports.py`'s own loop, run-history writer and attempts note. Verify: `git grep` finds no caller; `test_reports.py` is folded into `test_fill.py`.
+- [ ] A.5 Bring in #258 with its read-count test at two and four batches. Verify: the fast tier's time for that file is under 5 s.
+
+## B. The publisher port and the folder backend (worker B)
+
+- [ ] B.1 `store/ports.py` `Publisher` and `Stale`; `FilePublisher`; `HubPublisher` over the unchanged `HfRepo`. Verify: a commit with a stale parent raises `Stale` and changes nothing, on both (the Hub one against the existing test double).
+- [ ] B.2 `publish` and `publish_facets` take a `Publisher`; the two in-memory hubs are deleted. Verify: `test_publish.py` and `test_run.py` pass on `FilePublisher` and take no longer than before.
+- [ ] B.3 `--rehearse` and `--keep` as in the design, on `publish` for now. Verify: tests for clean-up after a pass, after a failure and of a marked leftover; the cap; a store file's hash unchanged after a table is replaced.
+- [ ] B.4 A Hub client refuses to commit under pytest. Verify: a test.
+
+## C. The cycle, holds and `status` (worker C, after A and B)
+
+- [ ] C.1 `runner/cycle.py` and `run` with no arguments, `--dry-run`, `--offline`, `--rehearse`, `--accept`. Delete the commands `fill`, `publish`, `publish-facets`; `verify` with no argument verifies the facets. Verify: the first two scenarios of the spec as tests.
+- [ ] C.2 Publish each source as it lands and the facets once a pass. Verify: a test with two sources, the second failing, in which the first is published.
+- [ ] C.3 The column hold and the one `--accept`. Verify: the two hold scenarios as tests.
+- [ ] C.4 `status` as in the design, and the `not_filled` field with its one-off catalogue script. Verify: a test for each state; the script's diff touches only `note` and `not_filled`; the script is not committed.
+- [ ] C.5 `test_recovery.py`, six kill points. Verify: each passes ten times in a row on the iMac's memory disk.
+- [ ] C.6 Free-disk floor and trim at the start of a run. Verify: a test with a small floor.
+
+## D. Close (reviewer, Opus)
+
+- [ ] D.1 Review C.5 and C.3 against the design; try one kill point the tests do not have.
+- [ ] D.2 On the iMac: `run --rehearse` on the real store; then `run`, killed after ten minutes and started again. Record both in `MEASUREMENTS.md`. Remove `~/minetl-runs/tools/settle/` and `~/minetl-runs/source/work-reports/`.
+- [ ] D.3 `README.md`, `PLAN.md` section 1a and `NAMING.md` say what is built. `openspec validate --all --strict`. The full suite once, slow tests included, with the result in the pull request.
