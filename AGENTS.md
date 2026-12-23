@@ -16,6 +16,10 @@ Two pipelines share this repository ([README](README.md)):
 
 - **Choose the simplest thing that works.** Prefer what a library, Hugging Face or the file system already does. Add
   an abstraction when a second case needs it.
+- **Nothing bespoke unless the owner agreed to it.** Before designing or building anything, find out how the
+  framework in use (CocoIndex, Hugging Face, Cloudflare) already does it: load its skill and read its current
+  documentation, not memory. If it has a way, use it. Building our own in its place needs the owner's agreement first,
+  with the reason, and is recorded as an ADR.
 - **The published data can change at any time.** When a schema, id or layout changes, rebuild from the stored
   originals and replace it. No migrations, aliases, deprecated fields or compatibility layers (D174).
 - **Stay within the task.** If the design is silent or looks wrong, say so in the pull request instead of guessing.
