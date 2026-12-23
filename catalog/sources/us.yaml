@@ -2665,6 +2665,8 @@ us_usgs_mrds:
   country: US
   admin1: null
   kind: csv_zip
+  not_filled: down
+  note: "2026-12-24: https://mrdata.usgs.gov/mrds/mrds-csv.zip timed out for our client on 2026-12-23 and again on 2026-12-24, so the file inside the zip is not known yet. The file connector reads a csv in a zip; name the member when the host answers."
   url: https://mrdata.usgs.gov/mrds/mrds-csv.zip
   alternate_distributions:
     - {what: "WFS 1.1.0, one layer `mrds` (304,632) [T 2026-12-21]", url: "https://mrdata.usgs.gov/services/wfs/mrds"}

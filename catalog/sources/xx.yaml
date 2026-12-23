@@ -138,6 +138,7 @@ xx_osm_planet:
   country: XX
   url: "https://planet.openstreetmap.org/"
   kind: other
+  not_filled: undecided
   licence: ODbL-1.0
   licence_url: "https://opendatacommons.org/licenses/odbl/1-0/"
   redistribute: yes
@@ -147,13 +148,14 @@ xx_osm_planet:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "the whole-planet file is far beyond one fill; regional extracts are xx_osm_geofabrik."
+  note: "the whole-planet file is far beyond one fill; regional extracts are xx_osm_geofabrik. 2026-12-24: the osm_pbf reader could take it; whether so large a download is wanted, or a list of regional extracts instead, is the owner's decision."
 xx_osm_geofabrik:
   title: Geofabrik regional OpenStreetMap extracts
   publisher: Geofabrik GmbH (OpenStreetMap data)
   country: XX
   url: "https://download.geofabrik.de/"
   kind: zip
+  not_filled: undecided
   licence: ODbL-1.0
   licence_url: "https://opendatacommons.org/licenses/odbl/1-0/"
   redistribute: yes
@@ -163,7 +165,7 @@ xx_osm_geofabrik:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Per-country PBF; cheaper than the planet file for regional runs. 2026-12-24: stays as it is: the url is an index of files, not one file; an entry has to name the file it reads."
+  note: "Per-country PBF; cheaper than the planet file for regional runs. 2026-12-24: stays as it is: the url is an index of files, not one file; an entry has to name the file it reads. The osm_pbf reader takes any one extract (au_nat_osm reads Australia's); which regions are wanted is the owner's decision."
 xx_osm_overpass:
   title: Overpass API (OpenStreetMap query service)
   publisher: OpenStreetMap contributors

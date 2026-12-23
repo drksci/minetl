@@ -113,11 +113,15 @@ The kind `wfs` SHALL read a service whose GeoJSON features carry no id: `feature
 - **THEN** each becomes a row with a null `feature_id`, in the order served
 
 ### Requirement: An entry works or says why not
-Every catalogue entry SHALL have a registered kind, or a `not_filled` reason from one list: `blocked`, `terms`, `login`, `no dataset`, `down`, `covered`. An entry with a reason SHALL say in its note the date and what was looked at, and one that is `covered` SHALL name the entry that covers it.
+Every catalogue entry SHALL have a registered kind, or a `not_filled` reason from one list: `blocked`, `terms`, `login`, `no dataset`, `down`, `covered`, `undecided`. An entry with a reason SHALL say in its note the date and what was looked at, and one that is `covered` SHALL name the entry that covers it.
 
 #### Scenario: A web page
 - **WHEN** an entry points at a publisher's web page and no dataset was found behind it
 - **THEN** it has `not_filled: no dataset`, and its note gives the date and the addresses looked at
+
+#### Scenario: Only the owner can settle it
+- **WHEN** a source could be read, but only by a choice that is the owner's, such as an exception to a rule or a very large download
+- **THEN** it has `not_filled: undecided`, and its note says what has to be decided
 
 #### Scenario: A kind nobody reads
 - **WHEN** an entry has a kind that is not registered and no reason
