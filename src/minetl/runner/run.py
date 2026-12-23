@@ -362,7 +362,7 @@ async def run(
             log(report.lines()[-1])
             return True
         engine = Engine(work / name, name)
-        counts = await asyncio.to_thread(engine.update, steps, published)
+        counts = await asyncio.to_thread(engine.update, steps, published, log)
         good = [s for s in steps if (s.producer.id, s.partition) not in counts.failed]
         files = [] if counts.error else await compact(engine.files, good, store)
         report.stages.append(StageReport(name, len(steps), counts, files))
@@ -383,7 +383,7 @@ async def run(
             else:
                 report.table_rows += rows
     decoded = True
-    for steps in [decode, *([s] for s in batches)]:
+    for steps in [decode, *([s] for s in batches)] if "tables" in stages else ():
         decoded = await stage("tables", steps) and decoded
         report.table_rows += sum(f.row_count for f in report.stages[-1].files)
     if not decoded:

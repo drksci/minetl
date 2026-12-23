@@ -39,11 +39,11 @@ templates:
       occur_name: {map: name, name: {kind: preferred, lang: en}}
       site_locality: {text: {attribute: locality, kind: LOCALITY, facets: [{mode: display}]}}
       loc_method: {map: location_method, crosswalk: location_method}
-      loc_accuracy: {part_of: shape, as: accuracy_m, op: float, confidence: 0.8, note: "metres (alias 'Location accuracy (m)')"}
+      loc_accuracy: {part_of: latitude, note: "metres (alias 'Location accuracy (m)')"}
       sheet_100_no: {relate: {kind: place, place_kind: MAP_SHEET, key: "sheet100k-{sheet_100_no}", name_from: sheet_100_name, relation: site_place}}
       sheet_100_name: {part_of: sheet_100_no}
-      latitude: {part_of: shape, as: compat_lat, op: float, note: "gold lat reads this field, as today (catalog/mappings/au_qld_minocc.yaml)"}
-      longitude: {part_of: shape, as: compat_lon, op: float}
+      latitude: {map: position, lon: longitude, accuracy_m: loc_accuracy, crs: "EPSG:4283", represents: SITE_CENTRE}   # as catalog/mappings/au_qld_minocc.yaml reads it
+      longitude: {part_of: latitude}
       zone: {exclude: {reason: projection_of, of: [latitude, longitude]}}
       easting: {exclude: {reason: projection_of, of: [latitude, longitude]}}
       northing: {exclude: {reason: projection_of, of: [latitude, longitude]}}
@@ -59,12 +59,11 @@ templates:
       work_extent_comments: {text: {attribute: description, kind: WORKINGS, confidence: 0.8, facets: [{mode: rule, rule: depth_phrase_v1, attributes: [depth_m]}, {mode: infer, attributes: [working_presence, working_count, depth_m]}, {mode: display}]}}
       deposit_size: {map: size_class, crosswalk: deposit_size, basis: deposit}
       main_commodity: {part_of: main_commodity_code, as: label}
-      main_commodity_code: {map: primary_commodity_code, op: upper, confidence: 0.9}
+      main_commodity_code: {map: primary_commodity_code, crosswalk: commodity_code, case: upper, confidence: 0.9}
       main_occur_size: {map: commodity_size_class, crosswalk: deposit_size, of_term: {from: main_commodity_code, crosswalk: commodity_code}}
       main_occur_size_def: {map: main_commodity_size, rule: size_band_v2}
       all_commodities: {map: [commodity_codes, commodity, commodity_size_class], rule: commodity_list_v1, sep: ";", crosswalk: commodity_code, size_crosswalk: commodity_size, confidence: 0.9}
       contact: {exclude: {reason: constant, note: "the publisher's enquiry address, one value on every row; recorded once in the product catalogue"}}
-      shape: {map: position, geometry: true, accuracy_m: loc_accuracy, represents: SITE_CENTRE, check: "geometry equals (longitude, latitude) within 1e-7 degrees"}
 
 tables:
   "12":   # Mines and mineral occurrence by status: 21,380 rows, one per site_no. Today's source au_qld_minocc.
@@ -87,7 +86,7 @@ tables:
     constants: {coal_layer: COAL_MINE}
     columns: &coal_cols
       site_type: {map: site_kind, crosswalk: coal_site_type, note: "COAL RESOURCE (MEASURED+INDICATED) and (INFERRED) -> DEPOSIT; COAL OCCURRENCE -> OCCURRENCE; the resource class is kept in original"}
-      main_commodity_code: {map: primary_commodity_code, op: upper, confidence: 0.9, crosswalk: coal_commodity}
+      main_commodity_code: {map: primary_commodity_code, case: upper, confidence: 0.9, crosswalk: coal_commodity}
       all_commodities: {map: [commodity_codes, commodity, commodity_size_class], rule: commodity_list_v1, sep: ";", crosswalk: coal_commodity, size_crosswalk: commodity_size, confidence: 0.9}
       main_occur_size: {map: commodity_size_class, crosswalk: deposit_size, of_term: {from: main_commodity_code, crosswalk: coal_commodity}}
   "101": {disposition: map, use: minocc_site, namespace: au_qld_coal, constants: {coal_layer: COAL_MINE_CARE_MAINTENANCE}, columns: *coal_cols}   # 24

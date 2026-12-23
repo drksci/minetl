@@ -13,6 +13,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+import pytest
 import yaml
 from fakes import FakeArcgis, transient
 from test_minetl_documents import Web, client, package
@@ -224,6 +225,73 @@ def test_one_source_failing_leaves_the_others_published(tmp_path: Path) -> None:
     bad = world.states(BAD, at=AT + timedelta(minutes=2))[BAD]
     assert bad.is_listed and "transient since 2026-12-23 (3 tries)  next try 2026-12-23T00:17Z" in bad.line
     assert world.run(AT + timedelta(days=1, hours=1)) == 1, "failed for a day: a person is told"
+
+
+SECOND = "au_qld_second"  # the minocc layer again under another name, with a mapping of its own
+BROKEN = {
+    "a table with no row": ("tables: {data: {disposition: map}}", "table data has no `row` and is not set aside"),
+    "a table it does not name": ("tables: {other: {row: {kind: site}}}", "the mapping names no table ['12']"),
+    "not YAML": ("tables: {data: [", "not valid YAML at line 1"),
+}
+
+
+@pytest.mark.parametrize("broken", BROKEN)
+def test_one_mapping_that_cannot_be_read_leaves_the_rest_published_and_says_what_to_edit(
+    tmp_path: Path, broken: str
+) -> None:
+    text, why = BROKEN[broken]
+    world = World(tmp_path)
+    catalogue(world.catalog, GOOD, extra={SECOND: ENTRIES[GOOD]})
+    mapping = world.catalog / "mappings" / f"{SECOND}.yaml"
+    mapping.write_text(text)
+    assert world.run() == 1, world.lines
+    assert {s.state for s in world.states(GOOD, SECOND).values() if s.source != "site"} == {"live"}
+    assert f"drksci/minetl-facets/{facet_path('site', 'all', 0)}" in world.published
+    assert f"drksci/minetl-facets/{facet_path('statement', GOOD, 0)}" in world.published
+    site = world.states(GOOD, SECOND)["site"]
+    assert site.needs_person and f"{SECOND}: {why} (edit catalog/mappings/{SECOND}.yaml)" in site.line
+    before = world.published
+    assert world.run(AT + timedelta(hours=1)) == 1 and world.published == before, "said again, and nothing is sent"
+    mapping.unlink()
+    assert world.run(AT + timedelta(hours=2)) == 0, world.lines
+
+
+def test_a_mapping_that_breaks_later_keeps_the_last_good_facets(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    assert world.run() == 0
+    before = _data(world)
+    (world.catalog / "mappings" / f"{GOOD}.yaml").write_text("tables: {data: [")
+    assert world.run(AT + timedelta(hours=1)) == 1 and _data(world) == before
+    assert f"edit catalog/mappings/{GOOD}.yaml" in world.states(GOOD)["site"].line
+
+
+def test_a_run_says_each_source_and_facet_as_it_is_built(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    world.run()
+    shutil.rmtree(tmp_path / "store" / "facets")
+    shutil.rmtree(tmp_path / "store" / "tables")
+    for stage in ("base", "derived"):  # with the engine's memory of them
+        shutil.rmtree(world.work / stage)
+    world.lines.clear()
+    assert world.run(is_offline=True) == 0
+    expected = (
+        f"{GOOD}: tables: steps=1",
+        f"statement {GOOD}: files=1 rows=",
+        "base: steps=1",
+        "site all: files=4 rows=",
+    )
+    said = [next((i for i, line in enumerate(world.lines) if line.startswith(what)), -1) for what in expected]
+    assert -1 not in said, world.lines
+    assert said == sorted(said)
+
+
+def test_a_later_stage_that_failed_names_the_command_to_look_with(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    world.work.mkdir()
+    at = AT.isoformat()
+    record(world.work, RunRow(GOOD, "r", "check", at, at, "failed", "invalid", "decode: could not be read"))
+    found = world.states(GOOD)[GOOD]
+    assert (found.state, found.command, found.needs_person) == ("failing", f"check {GOOD}", True)
 
 
 def _without_column(layer: FakeArcgis, column: str) -> None:

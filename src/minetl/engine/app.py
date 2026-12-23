@@ -103,6 +103,7 @@ class Counts:
 class _Services:
     counts: Counts
     published: Published
+    log: Callable[[str], None]
 
 
 _SERVICES = coco.ContextKey[_Services]("minetl_engine_services")
@@ -122,11 +123,14 @@ def _file(table: pa.Table, step: Step, output: Output, content: str) -> bytes:
     return parquet_bytes(table, {**kept, **meta}, row_group_size=ROW_GROUP)
 
 
-def _produce(step: Step, inputs: Any) -> dict[str, bytes]:
+def _produce(step: Step, inputs: Any) -> tuple[dict[str, bytes], int]:
+    """The staging files a step writes, and their rows."""
     out: dict[str, bytes] = {}
+    rows = 0
     tables = step.compute(inputs)
     for output in step.writes or tuple(Output(name, kind="table") for name in tables):
         table = tables[output.name]
+        rows += table.num_rows
         if output.kind == "table":
             content = table_hash(table)
         else:
@@ -141,7 +145,7 @@ def _produce(step: Step, inputs: Any) -> dict[str, bytes]:
                 unit_id=step.unit_id,
             )
         out[step.staged(output)] = _file(table, step, output, content)
-    return out
+    return out, rows
 
 
 @coco.fn(memo=True)
@@ -157,7 +161,8 @@ async def _step(step: Step, target: localfs.DirTarget) -> None:  # pyright: igno
                 counts.reused[step.producer.id] = counts.reused.get(step.producer.id, 0) + 1
         if not files:
             inputs = await step.load()
-            files = await asyncio.to_thread(_produce, step, inputs)
+            files, rows = await asyncio.to_thread(_produce, step, inputs)
+            services.log(f"{step.producer.id} {step.partition}: files={len(files)} rows={rows}")
             counts.calls[step.producer.id] = counts.calls.get(step.producer.id, 0) + 1
         for name, data in files.items():
             target.declare_file(filename=Path(name), content=data, create_parent_dirs=True)
@@ -192,13 +197,16 @@ class Engine:
             context_provider=builder._context_provider,  # pyright: ignore[reportPrivateUsage]
         )
 
-    def update(self, steps: Sequence[Step], published: Published | None = None) -> Counts:
+    def update(
+        self, steps: Sequence[Step], published: Published | None = None, log: Callable[[str], None] = lambda _: None
+    ) -> Counts:
+        """`log` is told of each step as it is done, with its counts."""
         keys = [(s.producer.id, s.partition, s.part) for s in steps]
         if len(set(keys)) != len(keys):
             raise ValueError(f"stage {self.name}: a producer is asked for the same partition twice")
         counts = Counts()
         builder = coco.EnvironmentBuilder()
-        builder.provide(_SERVICES, _Services(counts, published or NothingPublished()))
+        builder.provide(_SERVICES, _Services(counts, published or NothingPublished(), log))
         builder.provide(_FILES, self.files)
         try:
             env = self._open(builder)

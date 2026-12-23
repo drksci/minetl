@@ -64,7 +64,9 @@ au_qld_coal:
   identity:      # one site_no is in two layers: one site, the first layer then object id kept (registry/identity.py)
     key: site_no
     compare_with: [{source: au_qld_minocc}, {source: au_qld_miningresources}, {source: au_qld_minocc_db, column: SITE_NO}]
+    match: {within_m: 1000, reason: "D73: a layer added to the registry never moves a published id; as an anchor it retired 47 (measured 2026-12-23)"}
   native_id: site_no   # 407 rows, 406 sites (one site_no is in two layers; silver collapses them, ordered by layer then objectid)
+  mapping: au_qld_miningresources    # catalog/mappings/ (format 2): the service's one mapping names the coal layers too
   crs: EPSG:4283
   cadence: weekly
   licence: CC-BY-4.0
