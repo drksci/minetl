@@ -545,7 +545,7 @@ au_qld_silo_stations:
   stream: rainfall
   status: planned
   verified: false
-  verify_note: "A plain request returned an empty answer: the API wants a free `apikey` (an email address). A credential, so not worked around (AGENTS rule 6); the owner can supply one, or the Bureau's station list (terms forbid scraping) is not used."
+  verify_note: "A plain request returned an empty answer: the API wants a free `apikey` (an email address). A credential, so not worked around (AGENTS); the owner can supply one, or the Bureau's station list (terms forbid scraping) is not used."
 au_qld_historic_mining_fields:
   title: Historic goldfield and mineral field boundaries (Palmer, Hodgkinson, Etheridge, Herberton and others)
   publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
