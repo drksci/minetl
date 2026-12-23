@@ -27,7 +27,6 @@ do_dgm_mining_rights:
   cadence: unknown
   language: es
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "unknown"

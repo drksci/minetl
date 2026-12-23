@@ -30,7 +30,6 @@ fi_gtk_mineral_deposits:
   cadence: irregular
   language: en
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "GTK licence (basic or open not stated for this service)"
@@ -48,7 +47,6 @@ fi_tukes_exploration_permits:
   cadence: continuous
   language: fi
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "unknown"
@@ -65,7 +63,6 @@ fi_tukes_reservations:
   cadence: continuous
   language: fi
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "unknown"
@@ -82,7 +79,6 @@ fi_tukes_mining_areas:
   cadence: continuous
   language: fi
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "unknown"
@@ -99,7 +95,6 @@ fi_tukes_gold_panning_areas:
   cadence: continuous
   language: fi
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "unknown"

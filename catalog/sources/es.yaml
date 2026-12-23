@@ -14,7 +14,6 @@ es_igme_mine_workings:
   cadence: irregular
   language: es
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "IGME terms: no paid value-added service without contacting IGME"
@@ -36,7 +35,6 @@ es_igme_mineral_indications:
   cadence: irregular
   language: es
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "unknown"
@@ -53,7 +51,6 @@ es_igme_tailings_ponds:
   cadence: one-off
   language: es
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "IGME terms: no paid value-added service without contacting IGME"
@@ -75,7 +72,6 @@ es_igme_waste_dumps:
   cadence: one-off
   language: es
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "IGME terms: no paid value-added service without contacting IGME"
@@ -98,7 +94,6 @@ es_igme_galicia_mining_heritage:
   cadence: irregular
   language: es
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "IGME terms: no paid value-added service without contacting IGME"

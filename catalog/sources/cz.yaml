@@ -43,6 +43,7 @@ cz_cgs_dulni_dila:
   access: plain
   mapping: catalog/mappings/cz_cgs_dulni_dila.yaml
   notes: "The layer 'Oznámená důlní díla' (3,184, Dulni_Dila/Oznamena_dulni_dila) is the subset with a notification number (`id_sdd` filled on exactly 3,184 rows here) and is not catalogued separately. The same 30,966 rows are republished in Popularizace/pozustatky_po_tezbe layer 1."
+  note: "2026-12-23 check: the service answers ArcGIS error 499 'Token Required'; refused, not retried."
 
 cz_cgs_poddolovana_uzemi:
   status: planned
@@ -77,6 +78,7 @@ cz_cgs_poddolovana_uzemi:
   licence_conditions: [attribution, indicate-changes]
   access: plain
   notes: "20,526 of 30,966 mine workings carry `cis_podd_uzemi`, the number of the undermined area they lie in: a publisher join from feature to area. Fields: stari (age class), projevy (surface expression: dumps, open shafts, sinkholes), presnost (precision), verohodno (reliability), rozsah (isolated or system)."
+  note: "2026-12-23 check: the service answers ArcGIS error 499 'Token Required'; refused, not retried."
 
 cz_cgs_loziska:
   status: planned
@@ -111,6 +113,7 @@ cz_cgs_loziska:
   licence_conditions: [attribution, indicate-changes]
   access: plain
   notes: "Fields include `tezba` (mining: not yet mined 843, former surface 612, current surface 563, former underground 259, ... ) which joins status and method in one value, and `organizace`/`ico`, the operator and its company number (a company, not a person). Only 2,592 deposits: the register of reserved deposits, not every occurrence."
+  note: "2026-12-23: not asked, after two other services on mapy.geology.cz answered 'Token Required'."
 
 cz_cgs_ulozna_mista:
   status: planned
@@ -145,3 +148,4 @@ cz_cgs_ulozna_mista:
   licence_conditions: [attribution, indicate-changes]
   access: plain
   notes: "Heap volume, height and area, reclamation (rekult, rekult_rok), environmental risk scores, `provozovatel` (operator) and `res_ico`. `druh` is coded (ODV 5,190, VYS 1,238, HAL 362, ...): the code list must be read before mapping."
+  note: "2026-12-23: not asked, after two other services on mapy.geology.cz answered 'Token Required'."

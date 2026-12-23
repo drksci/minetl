@@ -161,7 +161,6 @@ ca_on_aggregate_unrehabilitated:
   cadence: continuous
   language: en
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "Open Government Licence - Ontario"
@@ -185,7 +184,6 @@ ca_on_aggregate_active:
   cadence: continuous
   language: en
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "Open Government Licence - Ontario"
@@ -209,7 +207,6 @@ ca_on_aggregate_inactive:
   cadence: continuous
   language: en
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "Open Government Licence - Ontario"
@@ -233,7 +230,6 @@ ca_on_aggregate_partial_surrender:
   cadence: continuous
   language: en
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "Open Government Licence - Ontario"
@@ -257,7 +253,6 @@ ca_on_aggregate_extraction:
   cadence: continuous
   language: en
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "Open Government Licence - Ontario"
@@ -476,7 +471,6 @@ ca_sk_smdi:
   cadence: irregular
   language: en
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "Government of Saskatchewan Standard Unrestricted Use Data Licence 2.0"
@@ -501,7 +495,6 @@ ca_sk_mine_locations:
   cadence: irregular
   language: en
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "Government of Saskatchewan Standard Unrestricted Use Data Licence 2.0"
@@ -526,7 +519,6 @@ ca_sk_drillholes:
   cadence: irregular
   language: en
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "Government of Saskatchewan Standard Unrestricted Use Data Licence 2.0"
@@ -551,7 +543,6 @@ ca_sk_mineral_potential:
   cadence: irregular
   language: en
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "Government of Saskatchewan Standard Unrestricted Use Data Licence 2.0"
@@ -576,7 +567,6 @@ ca_sk_kimberlites:
   cadence: irregular
   language: en
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "Government of Saskatchewan Standard Unrestricted Use Data Licence 2.0"
@@ -601,7 +591,6 @@ ca_sk_uranium_footprints:
   cadence: irregular
   language: en
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "Government of Saskatchewan Standard Unrestricted Use Data Licence 2.0"
@@ -626,7 +615,6 @@ ca_sk_bedrock_geology:
   cadence: irregular
   language: en
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "Government of Saskatchewan Standard Unrestricted Use Data Licence 2.0"
