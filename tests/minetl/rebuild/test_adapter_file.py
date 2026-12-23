@@ -33,6 +33,9 @@ class Served:
         self.body = body
 
     def get(self, url: str, params: Mapping[str, str | int] | None = None, **kw: Any) -> HttpResponse:
+        if to := kw.get("to"):
+            to.write_bytes(self.body)
+            return HttpResponse(200, {}, b"")
         return HttpResponse(200, {}, self.body)
 
 
