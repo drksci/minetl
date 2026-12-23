@@ -9,6 +9,7 @@
     status [source...]         counts by state and a line for what needs a person (--all: every source)
     check <source>             one cheap pass that says whether the source still works
     discover <url>             list a server's layers, draft entries for the mining ones and check each
+    add <url> --licence <id>   draft one source's entry and mapping under the work folder and check it
     land <source> --units N    fetch N pages or files into the store: a pin, never data that is published
     verify [source]            read a published source, or without one the facets, back anonymously and check it
     probe <url>                one request to an address by hand; a host that keeps failing is left alone for a day
@@ -40,9 +41,10 @@ from minetl.landing.land import land as land_source
 from minetl.landing.raw import SOURCE_REPO, StoreRaw
 from minetl.landing.transport import Backoff
 from minetl.publish.stores import LocalObjectStore
+from minetl.runner.add import add as add_url
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.cycle import Options, all_sources, cycle, plan, published_paths, rehearse
-from minetl.runner.discover import StoppingClient
+from minetl.runner.discover import StoppingClient, check_draft
 from minetl.runner.discover import discover as discover_url
 from minetl.runner.fill import is_working, only_run
 from minetl.runner.hub import HubPublisher
@@ -228,19 +230,27 @@ def discover_command(
     http = StoppingClient(_client(catalog, Backoff(timeout_s=TIMEOUT_S)))
 
     def check_one(trial: Path, source: str) -> tuple[bool, str]:
-        try:
-            plan = Catalogue(trial).source(source)
-            adapter = adapter_of(plan.entry.spec, http, _staging(), limit=1)
-            expect = (plan.entry.native_id,) if plan.entry.native_id else ()
-            result = asyncio.run(check_source(adapter, expect_columns=expect))
-        except (MinetlError, KeyError, ValueError) as exc:
-            return False, f"{source}: needs a reader ({type(exc).__name__}: {exc})"[:300]
-        verdict = "ok" if result.is_ok else result.error_class
-        detail = f" [{result.detail}]" if result.detail else ""
-        return result.is_ok, f"{source}: {verdict} rows={result.row_count} {result.reason}{detail}"[:300]
+        checked = check_draft(trial, source, http, _staging())
+        return checked.result.is_ok, checked.line
 
     for line in discover_url(url, http, work, catalog, check_one, prefix=prefix, out=out, every=every):
         typer.echo(line)
+
+
+@app.command(name="add")
+def add_command(
+    url: Annotated[str, typer.Argument(help="a layer, server, CKAN dataset page or data file")],
+    licence: Annotated[str, typer.Option(help="the licence as you know it; `not stated` if none")],
+    layer: Annotated[str | None, typer.Option(help="which layer of a server: its name or number")] = None,
+    prefix: Annotated[str | None, typer.Option(help="the drafted id starts with this, e.g. us_co_drms")] = None,
+    catalog: Catalog = Path("catalog"),
+    work: Work = Path("out/work"),
+) -> None:
+    http = _client(catalog, Backoff(timeout_s=TIMEOUT_S))
+    lines, code = add_url(url, licence, http, work, catalog, _staging(), layer=layer, prefix=prefix)
+    for line in lines:
+        typer.echo(line)
+    raise typer.Exit(code)
 
 
 @app.command(name="status")

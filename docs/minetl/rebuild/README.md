@@ -33,7 +33,7 @@ Nothing in the live app has changed.
 | S5 links | `openspec/changes/s5-links` | specified |
 | S6 document layout | `openspec/changes/s6-document-layout` | specified; depends on S3's decision |
 | S7 live and self-healing | `openspec/changes/s7-live-self-healing` | built (`run`, holds, `status`, kill tests); run, killed and run again on the real store |
-| S8 `add` | `openspec/changes/s8-add-source` | outline |
+| S8 `add` | `openspec/changes/s8-add-source` | group A (`add`) built; the demonstration (task A.6) and group B are still to do |
 | Later | `openspec/changes/later-shared-work` | outline |
 
 S1 stays under `openspec/changes/` until its last task, one run of the full suite, is done. Then `openspec archive s1-first-table` moves it.
@@ -51,6 +51,7 @@ The rebuild runs **by hand**. Nothing fetches or publishes on a schedule, and no
 | `run --accept <source>` | releases the hold on a source (`site`: publishes though many site ids are gone) |
 | `run --rehearse [--keep]` | publishes the store into a temporary folder, reads it back and removes it; no token; the store is not changed |
 | `status [source...]` | counts by state and a line for each thing that needs a person; `--all` for every source |
+| `add <url> --licence <id>` | drafts one source's entry and mapping under `out/work/add/<id>/` and runs `check` on it; for a server, lists its layers until `--layer` names one; kinds: ArcGIS, WFS, OGC API, a CKAN dataset page, a GeoJSON, CSV, GeoPackage, KML, shapefile or geodatabase file. A person reads the suggestions and moves both files into `catalog/` |
 | `verify [source]` | reads a published source, or without one the facets, back without a token and checks its bytes |
 
 A rehearsal copies at most 2 GB (cloned files take no disk and do not count); one that a killed run left is removed by the next rehearsal.

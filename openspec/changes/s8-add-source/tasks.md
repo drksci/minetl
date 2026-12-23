@@ -5,10 +5,10 @@
 
 ## A. The command (sprint 2)
 
-- [ ] A.1 `runner/add.py` and the `add` command: recognise the kind from the URL and one `probe`; a server goes through `discover`. Verify: recorded responses for an ArcGIS layer, a WFS, an OGC API and a CKAN record each give the right kind; a kind with no connector exits 1 and names it.
-- [ ] A.2 Draft the entry: key, watermark, page size, CRS, licence as given, title and summary from the publisher's metadata. Verify: the draft loads through the catalogue's own loader; every inferred value is written in the file; a value not found is absent from the file and named in the output.
-- [ ] A.3 Draft the mapping: column-to-property suggestions from names and types against the ontology, every line marked as suggested. Verify: a fixture layer with `NAME`, `COMMODITY` and a geometry gets three suggestions; a column with no match gets none and is listed.
-- [ ] A.4 Run `check` on the draft against a temporary copy of the catalogue, as `discover` does; print the next step. Verify: `catalog/` is unchanged after the command; a failing `check` prints its error class and exits 1.
+- [x] A.1 `runner/add.py` and the `add` command: recognise the kind from the URL and one `probe`; a server goes through `discover`. Verify: recorded responses for an ArcGIS layer, a WFS, an OGC API and a CKAN record each give the right kind; a kind with no connector exits 1 and names it.
+- [x] A.2 Draft the entry: key, watermark, page size, CRS, licence as given, title and summary from the publisher's metadata. Verify: the draft loads through the catalogue's own loader; every inferred value is written in the file; a value not found is absent from the file and named in the output.
+- [x] A.3 Draft the mapping: column-to-property suggestions from names and types against the ontology, every line marked as suggested. Verify: a fixture layer with `NAME`, `COMMODITY` and a geometry gets three suggestions; a column with no match gets none and is listed.
+- [x] A.4 Run `check` on the draft against a temporary copy of the catalogue, as `discover` does; print the next step. Verify: `catalog/` is unchanged after the command; a failing `check` prints its error class and exits 1.
 - [ ] A.5 `README.md` (the command table) and `PLAN.md` section 1a say what is built. Verify: `openspec validate --all --strict`; the fast tier once, with the result in the pull request.
 - [ ] A.6 (lead) The demonstration on the iMac, on one source from `status`'s `no reader` lines. Verify: `status <source>` says `live`.
 
