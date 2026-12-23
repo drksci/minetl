@@ -24,21 +24,22 @@ from test_minetl_wfs import CSV, URL, FakeWfs
 
 import minetl.runner.report_files as report_files  # registers the kind `ckan_files`
 from minetl.connectors import mirrored, registry
-from minetl.connectors.drive import Getter, walk
-from minetl.connectors.kind import AUX, Ask, Body, Get, Kind, Paged, Traits, Unit
+from minetl.connectors.bridge import Bridged
+from minetl.connectors.drive import Getter, aux_bodies, walk
+from minetl.connectors.kind import Ask, Body, Get, Kind, Paged, Traits, Unit
 from minetl.connectors.mirrored import Part, Storage
 from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Options
 from minetl.contracts.states import Part as ContractPart
 from minetl.contracts.types import Storage as ContractStorage
 from minetl.core.errors import ChangedShapeError, OptionsError
 from minetl.core.http import HttpClient, HttpResponse
-from minetl.landing.connector import ConnectorAdapter
+from minetl.landing.connector import ConnectorAdapter, adapter_of
 from minetl.landing.land import land
 from minetl.landing.raw import StoreRaw
 from minetl.sources.catalogue import SourceEntry
 from minetl.store.files import FsFiles
+from rebuild.serving import Down, Served
 from rebuild.test_adapter_ckan import portal
-from rebuild.test_adapter_file import Served
 from rebuild.test_adapter_ogc_api import ROOT, ROWS, FakeApi
 
 pytestmark = pytest.mark.fast
@@ -133,7 +134,7 @@ def drive(kind_for_call: Callable[[], Kind], get_for_call: Callable[[], Get]) ->
                 bodies.append(Body(unit.table, data, unit.part, unit.media_type))
             unit = fetched.next
     get = get_for_call()
-    aux = [Body(name, get(a).body, AUX) for name, a in kind_for_call().aux().items()]
+    aux = list(aux_bodies(kind_for_call(), get))
     tables = kind_for_call().parse([*bodies, *aux])
     return Listed(units, [cast("bytes", b.data) for b in bodies], tables)
 
@@ -340,7 +341,7 @@ def test_what_was_found_out_is_a_result_and_what_was_known_is_an_argument() -> N
     assert make(arcgis()).total(get) == len(fake.features)
     fake.layer = fake.layer | {"fields": [*fake.layer["fields"], {"name": "scan", "type": "esriFieldTypeRaster"}]}
     kind = make(arcgis())
-    aux = [Body(name, Getter(cast("HttpClient", fake))(a).body, AUX) for name, a in kind.aux().items()]
+    aux = list(aux_bodies(kind, Getter(cast("HttpClient", fake))))
     assert kind.left_out_of(aux) == {"data": ("scan (esriFieldTypeRaster)",)}
     assert make(arcgis()).key_column("data", None, aux) == "objectid"
 
@@ -404,6 +405,43 @@ def test_a_raster_kind_lists_nothing_yet(kind: str) -> None:
     with pytest.raises(ChangedShapeError, match="captured as windows"):
         list(built.units(Getter(cast("HttpClient", Unused()))))
     assert built.traits.storage == (Storage.REFERENCE, Storage.NEVER)
+
+
+# -- the rebuild does not use the frozen pipeline's bridge --------------------------------------------------------
+
+FROZEN = ("pages", "decode", "probe", "count", "row_key", "state", "cache", "max_pages", "get", "kind")
+
+
+def test_landing_runner_harness_and_the_kinds_do_not_import_the_bridge() -> None:
+    modules = [p for package in ("landing", "runner", "harness") for p in (SRC / package).rglob("*.py")]
+    modules += [Path(inspect.getfile(cls)) for cls in registry.registered().values()]
+    for path in modules:
+        assert "connectors.bridge" not in path.read_text(), path
+
+
+@pytest.mark.parametrize("limit", [None, 1], ids=["whole", "sample"])
+@BY_NAME
+def test_a_source_is_landed_and_parsed_without_the_bridge(
+    case: Case, limit: int | None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def refused(_: object) -> None:
+        raise AssertionError("the frozen pipeline's interface was used on a kind")
+
+    for name in FROZEN:
+        monkeypatch.setattr(Bridged, name, property(refused))
+    served = cast("HttpClient", case.serve())
+
+    async def go() -> None:
+        raw = StoreRaw(FsFiles(f"file://{tmp_path}"))
+        none = cast("Any", None)
+        live = adapter_of(case.spec, served, none, limit=limit, resume=tmp_path / "resume")
+        await live.probe()
+        snapshot = await land(live, raw)
+        stored = [(u, await raw.open(case.spec.source_id, u)) for u in snapshot.stored]
+        assert adapter_of(case.spec, cast("HttpClient", Down()), none, limit=limit).parse(stored)
+        assert isinstance(live.state, Mapping) and isinstance(live.left_out, Mapping)
+
+    asyncio.run(go())
 
 
 # -- the settings every source has (task 1.2) --------------------------------------------------------------------

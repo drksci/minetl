@@ -27,13 +27,7 @@ from pyproj import Transformer
 from minetl.connectors.arcgis_layer import arcgis_json as _json
 from minetl.connectors.kind import Body, Get, Kind, Traits, Unit
 from minetl.connectors.mirrored import Storage
-from minetl.connectors.ports import (
-    ConnectorContext,
-    ConnectorSpec,
-    FilteredOptions,
-    Probe,
-    ViewedOptions,
-)
+from minetl.connectors.ports import DATA, ConnectorContext, ConnectorSpec, FilteredOptions, Probe, ViewedOptions
 from minetl.connectors.ports import ViewOptions as ViewOptions  # the type of `options.views`
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, UpstreamError
@@ -136,7 +130,7 @@ class ArcgisImageConnector(Kind):
 
     def mark(self, get: Get) -> Mapping[str, Probe]:
         info = self.info()
-        return {"data": Probe(fingerprint=f"{info.native_cell};{info.wkid}", strong=False)}
+        return {DATA: Probe(fingerprint=f"{info.native_cell};{info.wkid}", strong=False)}
 
     def units(self, get: Get) -> Iterable[Unit]:
         raise ChangedShapeError("an image service is captured as windows (`minetl capture`), not extracted as rows")

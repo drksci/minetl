@@ -29,7 +29,7 @@ import yaml
 from minetl.connectors import registry
 from minetl.connectors.gml import gml_table
 from minetl.connectors.kind import PointsAt
-from minetl.connectors.ports import HttpClient, geometry_column
+from minetl.connectors.ports import JSON, HttpClient, geometry_column
 from minetl.connectors.wfs import geojson_format, get_feature_formats, local_name
 from minetl.contracts import ErrorClass
 from minetl.contracts.states import Named
@@ -374,7 +374,7 @@ def _wfs(server: _Server, url: str) -> bool:
         own = _texts(node, "Format")
         # GML only where the service offers no GeoJSON
         chosen = geojson_format(own or offered) or gml_format(own or offered)
-        if chosen and chosen != "application/json":
+        if chosen and chosen != JSON:
             layer.options["output_format"] = chosen
         server.walk.layers.append(layer)
         # a wanted layer only: two requests each, and a large server has hundreds of types
@@ -387,7 +387,7 @@ def _wfs(server: _Server, url: str) -> bool:
             if (own or offered) and not chosen:
                 server.walk.problems.append(f"{name}: the service lists no GeoJSON or GML format")
                 continue
-            _sample(server, base, layer, ask, chosen or "application/json")
+            _sample(server, base, layer, ask, chosen or JSON)
     return True
 
 

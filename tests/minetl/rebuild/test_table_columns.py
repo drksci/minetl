@@ -25,7 +25,6 @@ from test_minetl_wfs import URL
 
 from minetl.connectors import registry
 from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec, geometry_column, own_name
-from minetl.core.errors import TransientError
 from minetl.core.http import HttpClient, HttpResponse
 from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing.connector import ConnectorAdapter
@@ -33,23 +32,11 @@ from minetl.landing.land import land
 from minetl.landing.raw import StoreRaw
 from minetl.runner.add import suggestions
 from minetl.store.files import FsFiles
+from rebuild.serving import Down, Served
 
 SOURCE = "xx_test_columns"
 POINT = bytes(shapely.to_wkb(shapely.Point(1, 2), byte_order=1))
 THEIRS = {"feature_id": "their id", "geometry_wkb": "their shape", "minetl_feature_id": "their other id"}
-
-
-class Served:
-    """One document for every request."""
-
-    def __init__(self, body: bytes) -> None:
-        self.body = body
-
-    def get(self, url: str, params: Mapping[str, str | int] | None = None, **kw: Any) -> HttpResponse:
-        if to := kw.get("to"):
-            to.write_bytes(self.body)
-            return HttpResponse(200, {}, b"")
-        return HttpResponse(200, {}, self.body)
 
 
 class Paged:
@@ -60,11 +47,6 @@ class Paged:
 
     def get(self, url: str, params: Mapping[str, str | int] | None = None, **kw: Any) -> HttpResponse:
         return HttpResponse(200, {}, self.hits if (params or {}).get("resultType") == "hits" else self.page)
-
-
-class Down:
-    def get(self, url: str, params: Mapping[str, str | int] | None = None, **kw: Any) -> HttpResponse:
-        raise TransientError("HTTP 503")
 
 
 def run_contract(

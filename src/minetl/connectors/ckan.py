@@ -24,18 +24,11 @@ from pydantic import BaseModel, ConfigDict
 
 from minetl.connectors.kind import Ask, Body, Fetched, Get, Paged, PointsAt, Traits, Unit
 from minetl.connectors.mirrored import Storage
-from minetl.connectors.ports import (
-    ConnectorContext,
-    ConnectorSpec,
-    FilteredOptions,
-    PagedOptions,
-    Probe,
-)
+from minetl.connectors.ports import DATA, JSON, ConnectorContext, ConnectorSpec, FilteredOptions, PagedOptions, Probe
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, TransientError
 from minetl.core.ids import document_urn
 
-JSON = "application/json"
 _UNITS = {"B": 1, "KB": 1024, "MB": 1024**2, "GB": 1024**3}
 
 DOCUMENT_SCHEMA = pa.schema(
@@ -181,7 +174,7 @@ class CkanConnector(Paged):
         after = f'id:{{"{last}" TO *}}' if last else None
         fq = " AND ".join(x for x in (self.options.where, after) if x) or None
         ask = self._search(fq, rows=self.options.page_size, sort="id asc")
-        return Unit("data", f"page-{index:06d}", ask, JSON, cached=True, at=_At(index))
+        return Unit(DATA, f"page-{index:06d}", ask, JSON, cached=True, at=_At(index))
 
     def units(self, get: Get) -> Iterable[Unit]:
         yield self._page(0, None)
@@ -206,8 +199,7 @@ class CkanConnector(Paged):
         docs: list[dict[str, Any]] = []
         files: list[dict[str, Any]] = []
         for body in bodies:
-            data = body.data if isinstance(body.data, bytes) else body.data.read_bytes()
-            for package in _results(data):
+            for package in _results(body.read()):
                 d, f = self._map(package)
                 docs.append(d)
                 files.extend(f)

@@ -17,9 +17,10 @@ thing: `total`, `aux`, `key_column`, `left_out_of` and `remember`.
 
 from __future__ import annotations
 
+import sys
 from abc import ABC, abstractmethod
-from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Any, ClassVar
 
@@ -37,6 +38,10 @@ from minetl.connectors.ports import (
 from minetl.core.errors import TransientError
 
 __all__ = ["AUX", "Ask", "Body", "Fetched", "Get", "Kind", "Paged", "PointsAt", "Traits", "Unit", "beside"]
+
+
+def _stderr(message: str) -> None:
+    print(message, file=sys.stderr)
 
 
 class PointsAt(StrEnum):
@@ -79,10 +84,11 @@ class Kind(Bridged, ABC):
     Options: ClassVar[type[Options]]
     traits: ClassVar[Traits] = Traits()
     is_whole: ClassVar[bool] = True  # every unit, or no snapshot
+    spools: ClassVar[bool] = False  # its bodies can be files on disk
+    stops_a_sample: ClassVar[bool] = True  # a sample asks it for no unit past its cap
 
     def __init__(self, spec: ConnectorSpec, options: Any, context: ConnectorContext) -> None:
         self.spec, self.options, self.context = spec, options, context
-        self._bridge(context.http)
 
     @abstractmethod
     def units(self, get: Get) -> Iterable[Unit]:
@@ -126,6 +132,25 @@ class Paged(Kind):
 
     retries_on: ClassVar[tuple[type[Exception], ...]] = (TransientError,)  # what `smaller` is asked about
 
+    def __init__(
+        self,
+        spec: ConnectorSpec,
+        options: Any,
+        context: ConnectorContext,
+        *,
+        log: Callable[[str], None] | None = None,
+    ) -> None:
+        super().__init__(spec, options, context)
+        self._log = log or _stderr
+
+    def halved(self, unit: Unit, size_of: str) -> Unit | None:
+        """The same page asked for at half the size, the parameter `size_of`; None at the entry's `min_page_size`."""
+        params = dict(unit.ask.params or {})
+        size = int(params[size_of]) // 2
+        if size < self.options.min_page_size:
+            return None
+        return replace(unit, ask=replace(unit.ask, params=params | {size_of: size}))
+
     @abstractmethod
     def after(self, unit: Unit, body: bytes) -> Unit | None:
         """Check the page (raising for one that is no page) and name the next; None: it was the last."""
@@ -153,5 +178,5 @@ def beside(bodies: Sequence[Body], name: str) -> bytes:
     """The stored answer to the `aux` request of this name."""
     for body in bodies:
         if body.part == AUX and body.table == name:
-            return body.data if isinstance(body.data, bytes) else body.data.read_bytes()
+            return body.read()
     raise RuntimeError("parse asked for a request that was not stored when the source was fetched")

@@ -18,7 +18,6 @@ client.
 
 from __future__ import annotations
 
-import hashlib
 import io
 import shutil
 import tempfile
@@ -48,22 +47,17 @@ from minetl.connectors.kind import AUX, Ask, Body, Fetched, Get, Kind, PointsAt,
 from minetl.connectors.mirrored import Storage
 from minetl.connectors.ogr import vector_tables
 from minetl.connectors.osm_pbf import OsmTable, osm_tables
-from minetl.connectors.ports import (
-    ConnectorContext,
-    ConnectorSpec,
-    FormatOptions,
-    Probe,
-    own_name,
-)
+from minetl.connectors.ports import DATA, GEOJSON, ConnectorContext, ConnectorSpec, FormatOptions, Probe, own_name
 from minetl.connectors.registry import connector
 from minetl.connectors.staged import ACCESS_SUFFIXES
+from minetl.core.canon import sha256_hex
 from minetl.core.errors import ChangedShapeError, NotStagedError, OptionsError
 from minetl.core.http import Validators
 from minetl.core.paths import staged_path
 
 _MEDIA = {
     "csv": "text/csv",
-    "geojson": "application/geo+json",
+    "geojson": GEOJSON,
     "xml": "application/xml",
     "sparql_json": "application/sparql-results+json",
     "osm_pbf": "application/vnd.openstreetmap.data+pbf",
@@ -72,7 +66,6 @@ _MEDIA = {
     "kml": "application/vnd.google-earth.kml+xml",
 }
 _ZIP = "application/zip"
-DATA = "data"
 
 
 class Pin(BaseModel):
@@ -120,10 +113,6 @@ class FileConnector(Kind):
     options: FileOptions
     spools = True
 
-    # A sample's cap on the features read from each layer of a shapefile or geodatabase, set by `adapter_of` and never
-    # by a catalogue. The other formats are read whole.
-    max_features: int | None = None
-
     def __init__(self, spec: ConnectorSpec, options: FileOptions, context: ConnectorContext) -> None:
         if options.format == "xml" and not options.record_tag:
             raise OptionsError(f"{spec.source_id}: options.format xml needs options.record_tag")
@@ -160,7 +149,7 @@ class FileConnector(Kind):
         data = self.context.staging.get(path)
         if data is None:
             raise NotStagedError(f"{self.spec.source_id}: the pinned copy {path} is not staged")
-        if hashlib.sha256(data).hexdigest() != sha256:
+        if sha256_hex(data) != sha256:
             raise ChangedShapeError(f"{path} does not hash to its name")
         if to is None:
             return Fetched((data,))
@@ -200,7 +189,7 @@ class FileConnector(Kind):
         if o.format == "shapefile" or o.format == "gdb":
             with _as_file(path, held) as file:
                 named = o.member if isinstance(o.member, tuple) else (o.member,) if o.member else ()
-                return vector_tables(file, o.format, named, self.spec.crs, self.max_features)
+                return vector_tables(file, o.format, named, self.spec.crs, self.context.sample)
         if o.format in ("osm_pbf", "mdb"):
             with _as_file(path, held) as file:
                 return (
@@ -217,18 +206,18 @@ class FileConnector(Kind):
             if o.position is not None:
                 name = own_name("geometry_wkb", table.column_names)
                 table = table.append_column(name, point_column(table, o.position, self.spec.crs))
-            return {"data": table}
+            return {DATA: table}
         if o.format == "geojson":
-            return {"data": geojson_table(body, self.spec.crs)}
+            return {DATA: geojson_table(body, self.spec.crs)}
         if o.format == "kml":
-            return {"data": kml_table(body, self.spec.crs)}
+            return {DATA: kml_table(body, self.spec.crs)}
         if o.format == "xml":
-            return {"data": xml_table(body, record_tag=str(o.record_tag))}
-        return {"data": sparql_json_table(body)}
+            return {DATA: xml_table(body, record_tag=str(o.record_tag))}
+        return {DATA: sparql_json_table(body)}
 
 
 def _joined(bodies: list[Body]) -> bytes:
-    return b"".join(b.data if isinstance(b.data, bytes) else b.data.read_bytes() for b in bodies)
+    return b"".join(b.read() for b in bodies)
 
 
 def _document(path: Path | None, bodies: list[Body]) -> bytes | Path:

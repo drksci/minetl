@@ -33,9 +33,14 @@ class Probe(BaseModel):
     strong: bool = False
 
 
+DATA = "data"  # the one table of a source whose publisher names none
+JSON = "application/json"
+GEOJSON = "application/geo+json"
+
+
 class Page(BaseModel):
     """One response body exactly as served. Raw is kept byte for byte and addressed by its hash. A connector told to
-    spool (`spool_into`) gives a `path` that holds the body, and leaves `body` empty."""
+    spool (`Kind.spools`) gives a `path` that holds the body, and leaves `body` empty."""
 
     model_config = ConfigDict(frozen=True)
 
@@ -43,14 +48,8 @@ class Page(BaseModel):
     body: bytes = b""
     path: Path | None = None
     media_type: str
-    table: str = "data"  # which of the source's tables the page belongs to
+    table: str = DATA  # which of the source's tables the page belongs to
     part: str = Part.ROWS  # or `GEOMETRY`, for a window of geometry that completes pages already given
-
-
-def spool_into(connector: object, folder: Path) -> bool:
-    """Tell a connector that can to download into `folder` and read pages from files; False for one that cannot."""
-    take = getattr(connector, "spool_into", None)
-    return bool(take and take(folder))
 
 
 def own_name(name: str, taken: Container[str]) -> str:
@@ -226,6 +225,7 @@ class ConnectorContext:
     http: HttpClient
     staging: ObjectStore
     known: Mapping[str, Any] = field(default_factory=lambda: {})  # the connector's `state` from the last run
+    sample: int | None = None  # a sample wants no more features of a layer than this
 
 
 class Connector(Protocol):

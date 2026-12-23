@@ -15,10 +15,11 @@ from test_minetl_wfs import URL
 
 from minetl.connectors import registry
 from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec, Page
-from minetl.core.errors import ChangedShapeError, TransientError
+from minetl.core.errors import ChangedShapeError
 from minetl.core.http import HttpClient, HttpResponse
 from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing.connector import ConnectorAdapter
+from rebuild.serving import Down
 
 SOURCE = "xx_test_gml"
 FORMAT = "text/xml; subtype=gml/3.2.1"
@@ -60,11 +61,6 @@ class Served:
             return HttpResponse(200, {}, collection([], len(self.members)))
         start, count = int(p["startIndex"]), int(p["count"])
         return HttpResponse(200, {}, collection(self.members[start : start + count], len(self.members)))
-
-
-class Down:
-    def get(self, url: str, params: Mapping[str, str | int] | None = None, **kw: Any) -> HttpResponse:
-        raise TransientError("HTTP 503")
 
 
 def build(http: object, crs: str = "EPSG:4326") -> Connector:

@@ -28,7 +28,7 @@ from pyproj import Transformer
 
 from minetl.connectors.access import slugs
 from minetl.connectors.ports import allow_field_size, own_name
-from minetl.connectors.wfs import build_table
+from minetl.connectors.wfs import build_table, typed_array
 from minetl.core.errors import ChangedShapeError
 
 
@@ -253,10 +253,7 @@ def _gpkg_table(database: sqlite3.Connection, table: str, crs: str | None) -> pa
             dtype, values = pa.binary(), [_wkb_of(v) for v in values]
         elif pa.types.is_boolean(dtype):
             values = [None if v is None else bool(v) for v in values]
-        try:
-            arrays.append(pa.array(values, type=dtype))
-        except (pa.ArrowInvalid, pa.ArrowTypeError, OverflowError) as exc:
-            raise ChangedShapeError(f"column {name!r} does not fit {dtype}: {exc}") from None
+        arrays.append(typed_array(name, values, dtype))
         fields.append(pa.field(name, dtype))
     return pa.Table.from_arrays(arrays, schema=pa.schema(fields))
 

@@ -10,7 +10,6 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 from minetl.core.errors import ChangedShapeError, HtmlAnswerError, RefusedError, TransientError
 
-JSON = "application/json"
 _TRANSIENT_CODES = frozenset({408, 425, 429, 500, 502, 503, 504})
 _REFUSED_CODES = frozenset({401, 403, 498, 499})
 

@@ -19,11 +19,9 @@ from minetl.core.errors import ChangedShapeError, RefusedError, TransientError
 from minetl.core.http import HttpClient, HttpResponse
 from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing.connector import ConnectorAdapter
-from minetl.landing.land import land
-from minetl.landing.raw import StoreRaw
 from minetl.runner import __main__ as cli
 from minetl.runner.discover import check_draft
-from minetl.store.files import FsFiles
+from rebuild.serving import Down, parsed_from_store
 
 SOURCE = "au_test_wfs"
 
@@ -39,13 +37,8 @@ def make_connector(http: HttpClient) -> Connector:
     return registry.build(spec, ConnectorContext(http=http, staging=None))  # type: ignore[arg-type]
 
 
-def adapter(fake: FakeWfs) -> ConnectorAdapter:
+def adapter(fake: object) -> ConnectorAdapter:
     return ConnectorAdapter(SOURCE, make_connector, cast("HttpClient", fake))  # FakeWfs.get predates byte_range
-
-
-class Down(FakeWfs):
-    def get(self, url: str, params: Any = None, **kw: Any) -> Any:
-        raise TransientError("503")
 
 
 def test_the_wfs_connector_passes_the_adapter_contract(tmp_path: Path) -> None:
@@ -58,12 +51,7 @@ def test_stored_bodies_decode_to_what_the_connector_decodes(tmp_path: Path) -> N
     connector = make_connector(cast("HttpClient", FakeWfs()))
     expected = connector.decode(list(connector.pages()))
 
-    async def go() -> Any:
-        raw = StoreRaw(FsFiles(f"file://{tmp_path}"))
-        snapshot = await land(adapter(FakeWfs()), raw)
-        return adapter(Down()).parse([(u, await raw.open(SOURCE, u)) for u in snapshot.stored])
-
-    tables = asyncio.run(go())
+    tables = parsed_from_store(adapter(FakeWfs()), adapter(Down()), tmp_path)
     assert set(tables) == set(expected) and all(tables[n].equals(expected[n]) for n in expected)
 
 

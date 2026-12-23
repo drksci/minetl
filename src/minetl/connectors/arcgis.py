@@ -33,8 +33,7 @@ Behaviour of a live layer:
 
 from __future__ import annotations
 
-import sys
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -42,29 +41,17 @@ from typing import Any, ClassVar, cast
 
 import pyarrow as pa
 
-from minetl.connectors.arcgis_layer import JSON, ArcgisQueryError, LayerInfo, arcgis_json
+from minetl.connectors.arcgis_layer import ArcgisQueryError, LayerInfo, arcgis_json
 from minetl.connectors.arcgis_staged import StagedLayer, StagedOptions
 from minetl.connectors.arcgis_table import build_table, left_out
 from minetl.connectors.kind import AUX, Ask, Body, Fetched, Get, Paged, PointsAt, Traits, Unit, beside
 from minetl.connectors.mirrored import Part, Storage
-from minetl.connectors.ports import (
-    ConnectorContext,
-    ConnectorSpec,
-    FilteredOptions,
-    HalvingOptions,
-    OrderedOptions,
-    Probe,
-)
+from minetl.connectors.ports import DATA, JSON, FilteredOptions, HalvingOptions, OrderedOptions, Probe
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, TransientError
 from minetl.core.http import Validators
 
-DATA = "data"
 ID_CHUNK = 100  # object ids a request names when a study area is read (200 seven-digit ids made a URL a host refused)
-
-
-def _stderr(message: str) -> None:
-    print(message, file=sys.stderr)
 
 
 class ArcgisOptions(HalvingOptions, FilteredOptions, OrderedOptions):
@@ -124,17 +111,6 @@ class ArcgisConnector(Paged):
     Options = ArcgisOptions
     options: ArcgisOptions
     retries_on: ClassVar[tuple[type[Exception], ...]] = (TransientError, ArcgisQueryError)
-
-    def __init__(
-        self,
-        spec: ConnectorSpec,
-        options: ArcgisOptions,
-        context: ConnectorContext,
-        *,
-        log: Callable[[str], None] | None = None,
-    ) -> None:
-        super().__init__(spec, options, context)
-        self._log = log or _stderr
 
     # -- the layers -------------------------------------------------------------------------------------------------
 
@@ -316,11 +292,11 @@ class ArcgisConnector(Paged):
             if not refused or params["orderByFields"] == at.oid:
                 return None
             return replace(unit, ask=replace(unit.ask, params=params | {"orderByFields": at.oid}))
-        if "resultRecordCount" not in params or int(params["resultRecordCount"]) // 2 < self.options.min_page_size:
-            return None
-        size = int(params["resultRecordCount"]) // 2
-        self._log(f"  page {params.get('where')} failed ({error}); trying {size} rows a page")
-        return replace(unit, ask=replace(unit.ask, params=params | {"resultRecordCount": size}))
+        other = self.halved(unit, "resultRecordCount") if "resultRecordCount" in params else None
+        if other is not None:
+            size = (other.ask.params or {})["resultRecordCount"]
+            self._log(f"  page {params.get('where')} failed ({error}); trying {size} rows a page")
+        return other
 
     def answered(self, unit: Unit, body: bytes) -> Fetched:
         if cast("_At", unit.at).mode is not _Mode.WINDOW:
@@ -435,8 +411,7 @@ class ArcgisConnector(Paged):
             if body.part == AUX:
                 metadata.append(body)
                 continue
-            data = body.data if isinstance(body.data, bytes) else body.data.read_bytes()
-            (geometry if body.part == Part.GEOMETRY else rows)[body.table].append(data)
+            (geometry if body.part == Part.GEOMETRY else rows)[body.table].append(body.read())
         return {
             name: build_table(self._stored_layer(name, metadata), rows[name], geometry[name]) for name in self._names()
         }

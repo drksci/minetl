@@ -3,24 +3,17 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
 from test_minetl_documents import SOURCE, Web, ckan, client, options, package
 
-from minetl.core.errors import TransientError
-from minetl.core.http import HttpResponse
 from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing.connector import ConnectorAdapter
 from minetl.landing.land import land
 from minetl.landing.raw import StoreRaw
 from minetl.store.files import FsFiles
-
-
-class Down:
-    def get(self, url: str, params: Mapping[str, str | int] | None = None, **kw: Any) -> HttpResponse:
-        raise TransientError("HTTP 503")
+from rebuild.serving import Down
 
 
 def portal() -> Any:

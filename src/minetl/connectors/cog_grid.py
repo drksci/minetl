@@ -21,12 +21,7 @@ from pyproj import Transformer
 
 from minetl.connectors.kind import Body, Get, Kind, Traits, Unit
 from minetl.connectors.mirrored import Storage
-from minetl.connectors.ports import (
-    ConnectorContext,
-    ConnectorSpec,
-    Probe,
-    ViewedOptions,
-)
+from minetl.connectors.ports import DATA, ConnectorContext, ConnectorSpec, Probe, ViewedOptions
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, UpstreamError
 from minetl.core.http import HttpClient
@@ -149,7 +144,7 @@ class CogGridConnector(Kind):
 
     def mark(self, get: Get) -> Mapping[str, Probe]:
         # the files of a release do not change
-        return {"data": Probe(fingerprint=f"{self._url}/{self.options.tile}", strong=False)}
+        return {DATA: Probe(fingerprint=f"{self._url}/{self.options.tile}", strong=False)}
 
     def units(self, get: Get) -> Iterable[Unit]:
         raise ChangedShapeError("a raster grid is captured as windows (`minetl capture-views`), not extracted as rows")

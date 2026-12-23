@@ -5,9 +5,8 @@ from __future__ import annotations
 # pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false
 # (shapely and pyarrow ship partial types)
 import asyncio
-from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, cast
+from typing import cast
 
 import pytest
 import shapely
@@ -15,10 +14,11 @@ from test_minetl_wfs import URL
 
 from minetl.connectors import registry
 from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec
-from minetl.core.errors import ChangedShapeError, TransientError
-from minetl.core.http import HttpClient, HttpResponse
+from minetl.core.errors import ChangedShapeError
+from minetl.core.http import HttpClient
 from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing.connector import ConnectorAdapter
+from rebuild.serving import Down, Served
 
 SOURCE = "xx_test_kml"
 BODY = b"""<?xml version="1.0" encoding="UTF-8"?>
@@ -33,22 +33,6 @@ BODY = b"""<?xml version="1.0" encoding="UTF-8"?>
 <Polygon><outerBoundaryIs><LinearRing><coordinates>0,0 1,0 1,1</coordinates></LinearRing></outerBoundaryIs></Polygon>
 </Placemark></Folder>
 </Document></kml>"""
-
-
-class Served:
-    def __init__(self, body: bytes) -> None:
-        self.body = body
-
-    def get(self, url: str, params: Mapping[str, str | int] | None = None, **kw: Any) -> HttpResponse:
-        if to := kw.get("to"):
-            to.write_bytes(self.body)
-            return HttpResponse(200, {}, b"")
-        return HttpResponse(200, {}, self.body)
-
-
-class Down:
-    def get(self, url: str, params: Mapping[str, str | int] | None = None, **kw: Any) -> HttpResponse:
-        raise TransientError("HTTP 503")
 
 
 def build(http: object, crs: str = "EPSG:4326") -> Connector:

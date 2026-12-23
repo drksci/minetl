@@ -1,22 +1,22 @@
 """The one bridge to the frozen pipeline, which calls `pages`, `decode`, `probe`, `count`, `row_key`, `state` and
-`cache` on a connector. It answers them over `units`, `fetch` and `parse`, and holds what has to last between those
-calls (the client with its held answers, the resume cache, a sample's cap), so that no kind holds it. It is deleted at
-the cutover.
+`cache` on what `registry.build` gives it. `Bridged` answers them over `units`, `fetch` and `parse`, and holds what
+has to last between those calls (the client with its held answers, the resume cache, a sample's cap), so that no kind
+holds it. `Kind` inherits it because the frozen pipeline also builds kind classes itself. The rebuild calls none of
+it. At the cutover this module is deleted, with the base class of `Kind` and the `limit` of `registry.build`.
 """
 
 from __future__ import annotations
 
 import itertools
 from collections.abc import Iterable, Iterator, Mapping
-from pathlib import Path
-from typing import TYPE_CHECKING, Any, ClassVar, cast
+from functools import cached_property
+from typing import TYPE_CHECKING, Any, cast
 
 import pyarrow as pa
 
-from minetl.connectors.drive import AUX, Body, Getter, walk
+from minetl.connectors.drive import Body, Getter, aux_bodies, combined, cut, sample_cap, walk
 from minetl.connectors.ports import Page, PageCache, Probe
 from minetl.core.errors import ChangedShapeError
-from minetl.core.http import HttpClient
 
 if TYPE_CHECKING:
     from minetl.connectors.kind import Kind
@@ -26,26 +26,22 @@ class Bridged:
     """Implements `connectors.ports.Connector` over a `Kind`, which is the only class that inherits it."""
 
     cache: PageCache | None = None
-    max_pages: int | None = None  # a sample's cap, set by `registry.Sampled`, never by a catalogue
-
-    spools: ClassVar[bool] = False  # its bodies can be files on disk
-    stops_a_sample: ClassVar[bool] = True
-
-    get: Getter
-
-    def _bridge(self, http: HttpClient) -> None:
-        self.get = Getter(http)
-        self._parsed: Mapping[str, pa.Table] = {}
+    row_limit: int | None = None  # of a sample, with `max_pages`; set by `sample`, never by a catalogue
+    max_pages: int | None = None
+    _parsed: Mapping[str, pa.Table] | None = None
 
     @property
     def kind(self) -> Kind:
         return cast("Kind", self)
 
-    def spool_into(self, folder: Path) -> bool:
-        if not self.spools:
-            return False
-        self.get.folder = folder
-        return True
+    @cached_property
+    def get(self) -> Getter:
+        return Getter(self.kind.context.http)
+
+    def sample(self, limit: int) -> None:
+        """Read only the first `limit` rows of each table: for a local check of a source, never for data that is kept
+        (a run that samples says so in its run record and publishes nothing)."""
+        self.row_limit, self.max_pages = limit, sample_cap(self.kind, limit)  # the loop stops fetching
 
     @property
     def state(self) -> Mapping[str, Any]:
@@ -55,10 +51,11 @@ class Bridged:
         return combined(self.kind.mark(self.get))
 
     def count(self) -> int | None:
-        return self.kind.total(self.get)
+        return None if self.row_limit else self.kind.total(self.get)  # the upstream counts the whole
 
     def row_key(self, table: str) -> str | None:
-        return self.kind.key_column(table, self._parsed.get(table), list(self._aux()))
+        parsed = (self._parsed or {}).get(table)
+        return self.kind.key_column(table, parsed, list(aux_bodies(self.kind, self.get)))
 
     def pages(self) -> Iterator[Page]:
         if not self.kind.is_whole:
@@ -71,23 +68,5 @@ class Bridged:
         bodies = (
             Body(table=p.table, data=p.path or p.body, part=p.part, media_type=p.media_type) for p in pages
         )  # one at a time: the pages are consumed as the kind reads them, and only then what goes beside them
-        self._parsed = self.kind.parse(itertools.chain(bodies, self._aux()))
-        return self._parsed
-
-    def _aux(self) -> Iterator[Body]:
-        for name, ask in self.kind.aux().items():
-            yield Body(table=name, data=self.get(ask).body, part=AUX)
-
-
-def combined(marks: Mapping[str, Probe]) -> Probe:
-    """The one change marker of a source, from the marker of each of its tables."""
-    if not marks:
-        return Probe()
-    if len(marks) == 1:
-        return next(iter(marks.values()))
-    modified = [p.modified_at for p in marks.values() if p.modified_at is not None]
-    return Probe(
-        fingerprint=";".join(f"{n}={p.fingerprint}" for n, p in sorted(marks.items())),
-        modified_at=max(modified) if modified else None,
-        strong=all(p.strong for p in marks.values()),
-    )
+        self._parsed = self.kind.parse(itertools.chain(bodies, aux_bodies(self.kind, self.get)))
+        return cut(self._parsed, self.row_limit) if self.row_limit else self._parsed

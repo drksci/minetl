@@ -12,13 +12,13 @@ from test_minetl_wfs import CSV, URL, zipped
 
 from minetl.connectors import registry
 from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec
-from minetl.core.errors import TransientError
-from minetl.core.http import HttpClient, HttpResponse
+from minetl.core.http import HttpClient
 from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing.connector import ConnectorAdapter
 from minetl.landing.land import land
 from minetl.landing.raw import StoreRaw
 from minetl.store.files import FsFiles
+from rebuild.serving import Down, Served
 
 SOURCE = "au_test_file"
 GRID = {"easting": "E", "northing": "N", "zone": "Z", "epsg_base": 28300}
@@ -30,22 +30,6 @@ CASES: dict[str, tuple[dict[str, Any], bytes]] = {
     ),
     "zip": ({"archive": "zip", "member": "a.csv", "position": GRID}, zipped("a.csv", CSV)),
 }
-
-
-class Served:
-    def __init__(self, body: bytes) -> None:
-        self.body = body
-
-    def get(self, url: str, params: Mapping[str, str | int] | None = None, **kw: Any) -> HttpResponse:
-        if to := kw.get("to"):
-            to.write_bytes(self.body)
-            return HttpResponse(200, {}, b"")
-        return HttpResponse(200, {}, self.body)
-
-
-class Down:
-    def get(self, url: str, params: Mapping[str, str | int] | None = None, **kw: Any) -> HttpResponse:
-        raise TransientError("HTTP 503")
 
 
 def build(options: Mapping[str, Any], http: HttpClient) -> Connector:

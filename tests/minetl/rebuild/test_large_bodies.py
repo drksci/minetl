@@ -33,6 +33,7 @@ from minetl.publish.stores import LocalObjectStore
 from minetl.runner.fill import fill
 from minetl.services.http import Client
 from minetl.store.files import FsFiles
+from rebuild.serving import Down
 
 URL = "https://files.test/extract"
 CSV_OPTIONS = {"format": "csv"}
@@ -76,11 +77,6 @@ def adapter(
     return ConnectorAdapter(
         source, lambda h: registry.build(spec, ConnectorContext(http=h, staging=staging)), http, limits=limits
     )
-
-
-class Down:
-    def get(self, url: str, params: Any = None, **kw: Any) -> HttpResponse:
-        raise TransientError("HTTP 503")
 
 
 def contract(body: bytes, options: Mapping[str, Any], tmp: Path, columns: tuple[str, ...]) -> None:

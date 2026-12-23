@@ -39,7 +39,6 @@ from __future__ import annotations
 import contextlib
 import json
 import re
-import sys
 import xml.etree.ElementTree as ET
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -53,6 +52,9 @@ from minetl.connectors.gml import GML_MEDIA, gml_page, gml_table, matched
 from minetl.connectors.kind import Ask, Body, Fetched, Get, Paged, PointsAt, Traits, Unit
 from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import (
+    DATA,
+    GEOJSON,
+    JSON,
     ConnectorContext,
     ConnectorSpec,
     HalvingOptions,
@@ -62,15 +64,9 @@ from minetl.connectors.ports import (
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, TransientError, UpstreamError
 
-DATA = "data"
-JSON = "application/json"
 FEATURE_ID = "feature_id"
 GEOMETRY_WKB = "geometry_wkb"
 _MATCHED = re.compile(rb'numberMatched="(\d+)"')
-
-
-def _stderr(message: str) -> None:
-    print(message, file=sys.stderr)
 
 
 class WfsOptions(HalvingOptions):
@@ -104,7 +100,7 @@ def get_feature_formats(root: ET.Element) -> list[str]:
 
 def geojson_format(offered: list[str]) -> str | None:
     """The service's own name for GeoJSON; None when it lists no JSON format."""
-    for want in (JSON, "application/geo+json"):
+    for want in (JSON, GEOJSON):
         if want in offered:
             return want
     for part in ("geojson", "json"):
@@ -113,17 +109,28 @@ def geojson_format(offered: list[str]) -> str | None:
     return None
 
 
-def _collection(body: bytes) -> dict[str, Any]:
-    """The page as a GeoJSON feature collection; an XML exception report or any other body is refused."""
+def feature_collection(body: bytes, what: str, *, requires_features: bool = False) -> dict[str, Any]:
+    """The page `what` as a GeoJSON feature collection. An exception report or any other body is refused; one the
+    server stopped sending is transient."""
     if body.lstrip()[:1] != b"{":
-        raise ChangedShapeError(f"a WFS page is not JSON: {body[:200]!r}")
+        raise ChangedShapeError(f"{what} is not JSON: {body[:200]!r}")
     try:
         page = cast("dict[str, Any]", json.loads(body))
     except ValueError as exc:
-        raise TransientError(f"a WFS page is cut short: {exc}") from None  # a body the server stopped sending
-    if page.get("type") != "FeatureCollection" or not isinstance(page.get("features", []), list | None):
-        raise ChangedShapeError("a WFS page is not a GeoJSON FeatureCollection")
+        raise TransientError(f"{what} is cut short: {exc}") from None
+    features = page.get("features")
+    held = isinstance(features, list) or (features is None and not requires_features)
+    if page.get("type") != "FeatureCollection" or not held:
+        raise ChangedShapeError(f"{what} is not a GeoJSON FeatureCollection")
     return page
+
+
+def typed_array(name: str, values: list[Any], dtype: pa.DataType) -> pa.Array:
+    """A column of the publisher's values as `dtype`; values that do not fit it are a changed shape."""
+    try:
+        return pa.array(values, type=dtype)
+    except (pa.ArrowInvalid, pa.ArrowTypeError, OverflowError) as exc:
+        raise ChangedShapeError(f"column {name!r} does not fit {dtype}: {exc}") from None
 
 
 @dataclass(frozen=True)
@@ -154,8 +161,7 @@ class WfsConnector(Paged):
         *,
         log: Callable[[str], None] | None = None,
     ) -> None:
-        super().__init__(spec, options, context)
-        self._log = log or _stderr
+        super().__init__(spec, options, context, log=log)
         self._gml = "gml" in (options.output_format or "").lower()
 
     # -- requests ---------------------------------------------------------------------------------------------------
@@ -216,14 +222,15 @@ class WfsConnector(Paged):
     def smaller(self, unit: Unit, error: Exception) -> Unit | None:
         """Half the size. A 500 on the first page says the service will not answer this request, not that the page is
         too big, so it gets one smaller size and no more."""
-        at, params = cast("_At", unit.at), dict(unit.ask.params or {})
-        size = int(params["count"])
-        if at.last_try or size // 2 < self.options.min_page_size:
+        at = cast("_At", unit.at)
+        other = None if at.last_try else self.halved(unit, "count")
+        if other is None:
             return None
         last_try = at.start == 0 and cast("TransientError", error).status == 500
-        self._log(f"  page at {at.start} failed ({error}); trying {size // 2} features a page")
-        ask = replace(unit.ask, params=params | {"count": size // 2}, retries=0 if last_try else 2)
-        return replace(unit, ask=ask, at=replace(at, last_try=last_try))
+        size = (other.ask.params or {})["count"]
+        self._log(f"  page at {at.start} failed ({error}); trying {size} features a page")
+        ask = replace(other.ask, retries=0 if last_try else 2)
+        return replace(other, ask=ask, at=replace(at, last_try=last_try))
 
     def after(self, unit: Unit, body: bytes) -> Unit | None:
         at, params = cast("_At", unit.at), dict(unit.ask.params or {})
@@ -245,7 +252,7 @@ class WfsConnector(Paged):
         if self._gml:
             root, features = gml_page(body)
             return len(features), matched(root)
-        page = _collection(body)
+        page = feature_collection(body, "a WFS page")
         total = page.get("numberMatched")
         features = cast("list[object] | None", page.get("features"))
         return None if features is None else len(features), total if isinstance(total, int) else None
@@ -259,12 +266,12 @@ class WfsConnector(Paged):
         return None if parsed.num_rows and parsed[column].null_count == parsed.num_rows else column
 
     def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
-        pages = (b.data if isinstance(b.data, bytes) else b.data.read_bytes() for b in bodies)
+        pages = (b.read() for b in bodies)
         if self._gml:
             return {DATA: gml_table(pages, self.spec.crs)}
         features: list[dict[str, Any]] = []
         for page in pages:
-            features.extend(cast("list[dict[str, Any]]", _collection(page).get("features") or []))
+            features.extend(cast("list[dict[str, Any]]", feature_collection(page, "a WFS page").get("features") or []))
         return {DATA: build_table(features)}
 
 
@@ -325,10 +332,7 @@ def build_table(features: list[dict[str, Any]], *, require_id: bool = True, uniq
         elif kind == "text":
             values = [None if v is None else str(v) for v in values]
         dtype = {"bool": pa.bool_(), "int": pa.int64(), "float": pa.float64()}.get(kind, pa.string())
-        try:
-            arrays.append(pa.array(values, type=dtype))
-        except (pa.ArrowInvalid, pa.ArrowTypeError, OverflowError) as exc:
-            raise ChangedShapeError(f"column {name!r} does not fit {dtype}: {exc}") from None
+        arrays.append(typed_array(name, values, dtype))
         fields.append(pa.field(name, dtype))
     geometries = [features[i].get("geometry") for i in order]
     if any(g is not None for g in geometries):

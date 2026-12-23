@@ -19,7 +19,6 @@ root, and each collection named is a table of that name.
 
 from __future__ import annotations
 
-import json
 import urllib.parse
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -29,19 +28,12 @@ import pyarrow as pa
 
 from minetl.connectors.kind import Ask, Body, Get, Paged, PointsAt, Traits, Unit
 from minetl.connectors.mirrored import Storage
-from minetl.connectors.ports import (
-    ConnectorContext,
-    ConnectorSpec,
-    FormatOptions,
-    PagedOptions,
-    Probe,
-)
+from minetl.connectors.ports import DATA, GEOJSON, ConnectorContext, ConnectorSpec, FormatOptions, PagedOptions, Probe
 from minetl.connectors.registry import connector
-from minetl.connectors.wfs import FEATURE_ID, build_table
-from minetl.core.errors import ChangedShapeError, OptionsError, TransientError
+from minetl.connectors.wfs import FEATURE_ID, build_table, feature_collection
+from minetl.core.errors import ChangedShapeError, OptionsError
 
-DATA = "data"
-GEOJSON = "application/geo+json"
+PAGE = "an OGC API page"
 
 
 class OgcApiOptions(PagedOptions, FormatOptions):
@@ -53,18 +45,6 @@ class OgcApiOptions(PagedOptions, FormatOptions):
     """Features a page (`limit`)."""
     format: str | None = "json"
     """The `f` query parameter of the first request; null sends none."""
-
-
-def _collection(body: bytes) -> dict[str, Any]:
-    if body.lstrip()[:1] != b"{":
-        raise ChangedShapeError(f"an OGC API page is not JSON: {body[:200]!r}")
-    try:
-        page = cast("dict[str, Any]", json.loads(body))
-    except ValueError as exc:
-        raise TransientError(f"an OGC API page is cut short: {exc}") from None
-    if page.get("type") != "FeatureCollection" or not isinstance(page.get("features"), list):
-        raise ChangedShapeError("an OGC API page is not a GeoJSON FeatureCollection")
-    return page
 
 
 def _next(page: dict[str, Any], url: str) -> str | None:
@@ -120,7 +100,9 @@ class OgcApiConnector(Paged):
     def _matched(self, get: Get) -> list[int | None]:
         found: list[int | None] = []
         for _, url in self._tables():
-            matched = _collection(get(Ask(url, self._params(1))).body).get("numberMatched")
+            matched = feature_collection(get(Ask(url, self._params(1))).body, PAGE, requires_features=True).get(
+                "numberMatched"
+            )
             found.append(matched if isinstance(matched, int) else None)
         return found
 
@@ -138,7 +120,8 @@ class OgcApiConnector(Paged):
             yield Unit(table, f"{table}-{0:06d}", ask, GEOJSON, cached=True, at=_At(0, frozenset({items})))
 
     def after(self, unit: Unit, body: bytes) -> Unit | None:
-        page, at = _collection(body), cast("_At", unit.at)  # an error document is never kept
+        page = feature_collection(body, PAGE, requires_features=True)  # an error document is never kept
+        at = cast("_At", unit.at)
         following = _next(page, unit.ask.url)
         if following is None or not page["features"]:
             return None
@@ -157,6 +140,6 @@ class OgcApiConnector(Paged):
         features: dict[str, list[dict[str, Any]]] = {}
         for body in bodies:
             rows = features.setdefault(body.table, [])
-            data = body.data if isinstance(body.data, bytes) else body.data.read_bytes()
-            rows.extend(cast("list[dict[str, Any]]", _collection(data)["features"]))
+            page = feature_collection(body.read(), PAGE, requires_features=True)
+            rows.extend(cast("list[dict[str, Any]]", page["features"]))
         return {table: build_table(rows, require_id=False) for table, rows in features.items()}

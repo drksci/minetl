@@ -7,14 +7,17 @@ data is here, below `kind.py`, only so that the loop and the bridge need not imp
 
 from __future__ import annotations
 
-import hashlib
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol, cast
 
+import pyarrow as pa
+
 from minetl.connectors.mirrored import Part
-from minetl.connectors.ports import Page, PageCache
+from minetl.connectors.ports import Page, PageCache, Probe
+from minetl.connectors.staged import sha256_of
+from minetl.core.canon import sha256_hex
 from minetl.core.http import HttpClient, HttpResponse, Validators
 
 if TYPE_CHECKING:
@@ -71,6 +74,9 @@ class Body:
     key: str = ""  # of a file of a collection
     sha256: str = ""  # of a file of a collection
 
+    def read(self) -> bytes:
+        return self.data if isinstance(self.data, bytes) else self.data.read_bytes()
+
 
 def _of(ask: Ask) -> tuple[str, tuple[tuple[str, str], ...]]:
     """What makes two asks one request: the address and the parameters."""
@@ -83,11 +89,7 @@ class Held:
 
     def __init__(self, reply: HttpResponse, path: Path | None) -> None:
         self.reply, self.path = reply, path
-        if path is None:
-            self.digest = hashlib.sha256(reply.body).hexdigest()
-        else:
-            with path.open("rb") as file:
-                self.digest = hashlib.file_digest(file, "sha256").hexdigest()
+        self.digest = sha256_hex(reply.body) if path is None else sha256_of(path)
 
 
 class Get(Protocol):
@@ -161,6 +163,39 @@ def walk(kind: Kind, get: Get, *, cache: PageCache | None = None, cap: int | Non
                 if cap is not None and kind.stops_a_sample and seen[of] >= cap:
                     break
             unit = fetched.next
+
+
+def aux_bodies(kind: Kind, get: Get) -> Iterator[Body]:
+    """The answers `parse` reads beside the pages, each asked for as it is taken."""
+    for name, ask in kind.aux().items():
+        yield Body(table=name, data=get(ask).body, part=AUX)
+
+
+def combined(marks: Mapping[str, Probe]) -> Probe:
+    """The one change marker of a source, from the marker of each of its tables."""
+    if not marks:
+        return Probe()
+    if len(marks) == 1:
+        return next(iter(marks.values()))
+    modified = [p.modified_at for p in marks.values() if p.modified_at is not None]
+    return Probe(
+        fingerprint=";".join(f"{n}={p.fingerprint}" for n, p in sorted(marks.items())),
+        modified_at=max(modified) if modified else None,
+        strong=all(p.strong for p in marks.values()),
+    )
+
+
+def sample_cap(kind: Kind, limit: int, *, to_end: bool = False) -> int:
+    """The pages of each table a sample of `limit` rows reads: `options.page_size` rows a page, else one row a page.
+    With `to_end` one more, so that a source that fits in a page is read to where its paging ends: a last page the
+    reader cannot take is found by a check, not first by the fetch."""
+    per_page = max(1, int(getattr(kind.options, "page_size", 1) or 1))
+    return -(-limit // per_page) + to_end
+
+
+def cut(tables: Mapping[str, pa.Table], limit: int) -> Mapping[str, pa.Table]:
+    """The first `limit` rows of each table."""
+    return {name: table.slice(0, limit) for name, table in tables.items()}
 
 
 def _fetched(kind: Kind, unit: Unit, get: Get, cache: PageCache | None) -> Fetched:

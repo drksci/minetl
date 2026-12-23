@@ -8,7 +8,7 @@ The table by kind in `docs/minetl/rebuild/README.md` is `table()`.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
@@ -22,10 +22,10 @@ from test_minetl_wfs import CSV, URL, FakeWfs
 import minetl.runner.run  # noqa: F401  # pyright: ignore[reportUnusedImport]  registers the kinds the runner adds
 from minetl.connectors import registry
 from minetl.connectors.ports import ConnectorContext, ConnectorSpec
-from minetl.core.errors import TransientError
-from minetl.core.http import HttpClient, HttpResponse
+from minetl.core.http import HttpClient
 from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing.connector import ConnectorAdapter
+from rebuild.serving import Down
 from rebuild.test_adapter_ckan import portal
 from rebuild.test_adapter_file import Served
 from rebuild.test_adapter_ogc_api import ROOT, ROWS, FakeApi
@@ -77,11 +77,6 @@ NOT_RUN = {
     "ckan_files": "a collection, not an `Adapter`: fetched file by file (`land_collection`, `test_fill.py`)",
     "cog_grid": "raster by reference: windows of cloud-optimised GeoTIFFs, no rows and no pages",
 }
-
-
-class Down:
-    def get(self, url: str, params: Mapping[str, str | int] | None = None, **kw: Any) -> HttpResponse:
-        raise TransientError("HTTP 503")
 
 
 def _adapter(spec: ConnectorSpec, http: object) -> ConnectorAdapter:

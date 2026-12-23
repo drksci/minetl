@@ -10,25 +10,14 @@ from __future__ import annotations
 
 import importlib
 import pkgutil
-from collections.abc import Callable, Iterable, Iterator, Mapping
-from pathlib import Path
+from collections.abc import Callable, Mapping
 from typing import Any, cast
 
-import pyarrow as pa
 from pydantic import ValidationError
 
 from minetl.connectors.kind import Kind, Traits
 from minetl.connectors.mirrored import Storage
-from minetl.connectors.ports import (
-    Connector,
-    ConnectorContext,
-    ConnectorSpec,
-    Options,
-    Page,
-    PageCache,
-    Probe,
-    spool_into,
-)
+from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec, Options
 from minetl.core.errors import ChangedShapeError, OptionsError
 
 _KINDS: dict[str, type[Any]] = {}
@@ -129,60 +118,6 @@ def traits(kind: str) -> Traits:
     return getattr(_KINDS.get(kind), "traits", None) or Traits()
 
 
-class Sampled:
-    """A connector that reads only the first `limit` rows of each table: for a local check of a source, never for data
-    that is kept (a run that samples says so in its run record and publishes nothing). Pages are read until a table
-    has `limit` rows' worth (`options.page_size` rows a page, else one row a page), then the decoded tables are cut.
-
-    With `to_end` one page more is read, so that a source that fits in a page is read to where its paging ends: a last
-    page the reader cannot take is found by a check, not first by the fetch."""
-
-    def __init__(self, inner: Connector, limit: int, *, to_end: bool = False) -> None:
-        self._inner = inner
-        self._limit = limit
-        self.kind = cast("Kind", inner).kind
-        per_page = max(1, int(getattr(self.kind.options, "page_size", 1) or 1))
-        self.kind.max_pages = -(-limit // per_page) + to_end  # the loop stops fetching
-
-    @property
-    def cache(self) -> PageCache | None:
-        return self._inner.cache
-
-    @cache.setter
-    def cache(self, value: PageCache | None) -> None:
-        self._inner.cache = value
-
-    def spool_into(self, folder: Path) -> bool:
-        return spool_into(self._inner, folder)
-
-    @property
-    def state(self) -> Mapping[str, Any]:
-        return self._inner.state
-
-    def row_key(self, table: str) -> str | None:
-        return self._inner.row_key(table)
-
-    def probe(self) -> Probe:
-        return self._inner.probe()
-
-    def count(self) -> int | None:
-        return None  # the upstream's count is of the whole, and a sample never matches it
-
-    def pages(self) -> Iterator[Page]:
-        seen: dict[tuple[str, str], int] = {}
-        for page in self._inner.pages():
-            of = (page.table, page.part)
-            seen[of] = seen.get(of, 0) + 1
-            if seen[of] <= cast("int", self.kind.max_pages):  # a kind that reads to the end gives more
-                yield page
-
-    def decode(self, pages: Iterable[Page]) -> Mapping[str, pa.Table]:
-        return self.cut(self._inner.decode(pages))
-
-    def cut(self, tables: Mapping[str, pa.Table]) -> Mapping[str, pa.Table]:
-        return {name: table.slice(0, self._limit) for name, table in tables.items()}
-
-
 def build(spec: ConnectorSpec, context: ConnectorContext, *, limit: int | None = None) -> Connector:
     _load()
     cls = _KINDS.get(spec.kind)
@@ -197,5 +132,7 @@ def build(spec: ConnectorSpec, context: ConnectorContext, *, limit: int | None =
         check_storage(spec.kind, spec.storage)
     except ValueError as exc:
         raise OptionsError(f"{spec.source_id}: {exc}") from None
-    connector = cast("Connector", cls(spec, options, context))
-    return cast("Connector", Sampled(connector, limit)) if limit else connector
+    kind = cast("Kind", cls(spec, options, context))
+    if limit:
+        kind.sample(limit)
+    return kind
