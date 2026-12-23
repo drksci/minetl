@@ -14,6 +14,7 @@ The documentation of the datasets, as data, is generated with each publish of th
 
 | Read | For |
 |---|---|
+| [OPERATING.md](OPERATING.md) | **Start here to work on it:** how the work is run, the state of each step, what is held for the owner, the iMac. |
 | [PLAN.md](PLAN.md) | The design: goals, components, steps, and every table the owner asked for. Start at sections 1 to 6. |
 | [EXAMPLE.md](EXAMPLE.md) | One record and one report followed from source to published facet: YAML, paths, SQL, commands, cards. |
 | [GLOSSARY.md](GLOSSARY.md) | The vocabulary. Twenty words. |
@@ -27,20 +28,7 @@ The documentation of the datasets, as data, is generated with each publish of th
 
 ## Steps
 
-| Step | Change | State |
-|---|---|---|
-| S1 first table | `openspec/changes/s1-first-table` | built; record schemas moved to S2 |
-| S2 first publish | `openspec/changes/s2-first-publish` | specified; both publishers came ahead of it, and both datasets are public |
-| S3 reader proof | `openspec/changes/s3-reader-proof` | specified |
-| S4 document text | `openspec/changes/s4-document-text` | built (`document`, `chunk`); the real-store run is left |
-| S5 links | `openspec/changes/s5-links` | specified |
-| S6 document layout | `openspec/changes/s6-document-layout` | specified; depends on S3's decision |
-| S7 live and self-healing | `openspec/changes/s7-live-self-healing` | built (`run`, holds, `status`, kill tests); run, killed and run again on the real store |
-| S8 `add` | `openspec/changes/s8-add-source` | group A (`add`) built; the demonstration (task A.6) is still to do; group B is after the cutover |
-| S9 the app's tables | `openspec/changes/s9-app-tables` | proposed by the review of sprint 2; `site_profile` first (sprint 3), the rest in sprint 4 |
-| Later | `openspec/changes/later-shared-work` | outline |
-
-S1 stays under `openspec/changes/` until its last task, one run of the full suite, is done. Then `openspec archive s1-first-table` moves it.
+The state of each step is the ladder in [OPERATING.md](OPERATING.md), and nowhere else.
 
 ## Running it
 
