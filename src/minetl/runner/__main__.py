@@ -10,7 +10,7 @@
     status [source...]         counts by state and a line for what needs a person (--all: every source)
     check <source>             one cheap pass that says whether the source still works
     discover <url>             list a server's layers, draft entries for the mining ones and check each
-    land <source> [--units N]  fetch into the store (N pages or files only: a pin, never data that is published)
+    land <source> --units N    fetch N pages or files into the store: a pin, never data that is published
     verify [source]            read a published source, or without one the facets, back anonymously and check it
     probe <url>                one request to an address by hand; a host that keeps failing is left alone for a day
     probe --compare <source|url>...  is it blocked, or down, or our client? one request from ours and one from Chrome
@@ -94,7 +94,7 @@ def check(source: str, store: Store = DEFAULT_STORE, catalog: Catalog = Path("ca
 @app.command()
 def land(
     source: str,
-    units: Annotated[int | None, typer.Option(help="read only this many pages or files")] = None,
+    units: Annotated[int, typer.Option(help="read this many pages or files; a whole fetch is `run <source>`")],
     store: Store = DEFAULT_STORE,
     catalog: Catalog = Path("catalog"),
     work: Annotated[Path | None, typer.Option(help="scratch: keeps received pages, so a stop resumes")] = None,
@@ -102,9 +102,9 @@ def land(
     plan, _ = _adapter(catalog, store, source, None)
     per_page = int(plan.entry.options.get("page_size") or 1)
     resume = work / "resume" / source if work else None
-    _, adapter = _adapter(catalog, store, source, units * per_page if units else None, resume)
+    _, adapter = _adapter(catalog, store, source, units * per_page, resume)
     raw = StoreRaw(FsFiles(store), work / "scratch" if work else None)
-    snapshot = asyncio.run(land_source(adapter, raw, is_complete=units is None))
+    snapshot = asyncio.run(land_source(adapter, raw, is_complete=False))
     size = sum(u.byte_count for u in snapshot.units)
     typer.echo(f"{source}: snapshot={snapshot.snapshot_id} units={len(snapshot.units)} bytes={size}")
 
