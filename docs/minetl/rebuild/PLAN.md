@@ -872,8 +872,8 @@ its paid minute. Entry point `minetl run`; configuration by environment and flag
 
 | Target | Free allowance | Limits | Beyond free | Fit |
 |---|---|---|---|---|
-| iMac (launchd; native `uv` for `net`; Colima for `doc`) | unlimited | 4 cores, 16 GB, slow disk | power | **Primary.** Heavy and model-session work. |
-| HF Jobs `cpu-basic` | none (prepaid credit) | 2 vCPU, 16 GB, 50 GB; timeout settable; cron; bucket volumes | $0.01/h, about $1/month at 3 h/day | **Fallback and schedule** when the iMac is off. |
+| iMac (native `uv` for `net`; Colima for `doc`) | unlimited | 4 cores, 16 GB, slow disk | power | **Primary.** Heavy and model-session work. |
+| HF Jobs `cpu-basic` | none (prepaid credit) | 2 vCPU, 16 GB, 50 GB; timeout settable; cron; bucket volumes | $0.01/h, about $1/month at 3 h/day | **Fallback** when the iMac is off. |
 | GitHub Actions | 2,000 min/month private; free if public | 2 vCPU, 8 GB, 14 GB, 6 h/job | $0.008/min | Free fallback if the repository is public (owner treats minutes as metered, D-rule of AGENTS.md 3). |
 | Cloud Run Jobs | 240k vCPU-s + 450k GiB-s/month (about 33 h at 2 vCPU) | 8 vCPU, 32 GB, 168 h/task, memory-backed disk | about $0.19/h at 2 vCPU, 8 GB | **Burst** for a backfill; needs a billing account. |
 | Cloudflare Containers | none | needs Workers Paid | $5/month + usage | Not used. |

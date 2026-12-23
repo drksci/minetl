@@ -37,7 +37,7 @@ S1 stays under `openspec/changes/` until its last task, one run of the full suit
 
 ## Running it
 
-The rebuild runs **by hand**. Nothing fetches or publishes on a schedule; a schedule is part of S7.
+The rebuild runs **by hand**. Nothing fetches or publishes on a schedule, and none is added without the owner.
 
 | Command (`python -m minetl.runner …`) | Does |
 |---|---|
