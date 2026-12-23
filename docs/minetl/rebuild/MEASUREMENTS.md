@@ -57,6 +57,29 @@ snapshots were all there. `status` gave the counts it gave before, and the next 
 
 **Kill tests:** eight points and the two-starts test take 20 s together on the memory disk.
 
+## Sprint 2 on the real store (2026-12-23)
+
+Machine: the iMac. Code `a44fc8d7`, store `~/minetl-runs/source/store`. The offline build ran before the real `run`
+that published its facets (`e46ee287` of `drksci/minetl-facets`).
+
+| Command | Result |
+|---|---|
+| `run --offline` | 12 min 3 s, 554 s of processor time, 3.4 GB peak memory; it decoded sources as well as building the facets |
+| the next `run`, facets | `calls=0` on every producer; 21 files published |
+| `check us_usgs_usmin` | 159 MB peak memory; 1.31 GB before #283 |
+
+| Facet | Rows |
+|---|---|
+| `site_document` | 106,542 |
+| `document_extent` | 112,676 |
+| `document` | 1,310, in 6 parts |
+| `chunk` | 25,798, in 6 parts |
+| `run` | 490 |
+
+**Several sources in a commit (#285).** The start of that `run` sent 44 waiting sources, 133 files, in 2 commits of
+`drksci/minetl-source` (`01fa2873` with 32, `baa9da37` with 12), seven seconds apart, with no 429. Before, 44 sources
+were 44 commits.
+
 ## S3 part A: publisher's report text (2026-12-23)
 
 Machine: the iMac (i5-7500, 4 cores, macOS 13.7.8), load 2.2 to 5.4 while other work ran. Source
