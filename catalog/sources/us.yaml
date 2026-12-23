@@ -15,7 +15,7 @@ us_co_drms_mines:
   verified: true
   licence: "unknown"
   redistribute: unclear
-  note: "blocked: No dataset found: drms.colorado.gov refused plain requests (403) and no official permit service turned up (2026-12-23)."
+  note: "blocked: No dataset found: drms.colorado.gov refused plain requests (403) and no official permit service turned up (2026-12-23). probe --compare 2026-12-23: drms.colorado.gov answered 403 to our client and to headless Chrome."
 us_co_dnr_gis:
   title: "Colorado DNR GIS services (mining layers)"
   publisher: "Colorado Department of Natural Resources"
@@ -30,7 +30,7 @@ us_co_dnr_gis:
   verified: true
   licence: "unknown"
   redistribute: unclear
-  note: "blocked: No dataset found: the path is 404 and dnr.colorado.gov refused (403) (2026-12-23)."
+  note: "blocked: No dataset found: the path is 404 and dnr.colorado.gov refused (403) (2026-12-23). probe --compare 2026-12-23: dnr.colorado.gov answered 403 to our client and to headless Chrome."
 us_co_cgs_mines:
   title: "Colorado Geological Survey mineral and mine data"
   publisher: "Colorado Geological Survey"
@@ -2216,7 +2216,7 @@ us_mn_dnr_mines:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "blocked: Not read: dnr.state.mn.us refused (403) on 2026-12-23. Its Central Iron Range underground mine shapefiles are the dataset to ask for."
+  note: "blocked: Not read: dnr.state.mn.us refused (403) on 2026-12-23. Its Central Iron Range underground mine shapefiles are the dataset to ask for. probe --compare 2026-12-23: www.dnr.state.mn.us answered 403 to our client and to headless Chrome."
 us_mi_egle:
   title: "Michigan EGLE mine data"
   publisher: "Michigan Department of Environment, Great Lakes and Energy"
@@ -2232,7 +2232,7 @@ us_mi_egle:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "blocked: Not read: EGLE/GrmdOpenData/MapServer on gisagoegle.state.mi.us (layer 4 inactive coal mine extents, 5 inactive mine features, 7 sand and gravel) timed out twice and www.michigan.gov refused (403) on 2026-12-23."
+  note: "blocked: Not read: EGLE/GrmdOpenData/MapServer on gisagoegle.state.mi.us (layer 4 inactive coal mine extents, 5 inactive mine features, 7 sand and gravel) timed out twice and www.michigan.gov refused (403) on 2026-12-23. probe --compare 2026-12-23: www.michigan.gov answered 403 to our client and to headless Chrome."
 us_mo_dnr_aml:
   title: "Missouri abandoned mine land projects"
   publisher: "Missouri Department of Natural Resources"
@@ -2313,7 +2313,7 @@ us_tn_dep:
   verified: true
   licence: "unknown"
   redistribute: unclear
-  note: "blocked: Not read: tdeconline.tn.gov refused (403) on 2026-12-23; a DMGR_Permits map service is listed there."
+  note: "blocked: Not read: tdeconline.tn.gov refused (403) on 2026-12-23; a DMGR_Permits map service is listed there. probe --compare 2026-12-23: tdeconline.tn.gov answered 403 to our client and to headless Chrome."
 us_al_osm:
   title: "Alabama abandoned mine land data"
   publisher: "Alabama Department of Labor, Abandoned Mine Land Division"

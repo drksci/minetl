@@ -15,5 +15,5 @@ sa_sgs_data:
   verified: true
   licence: "unknown"
   redistribute: unclear
-  note: "blocked: the National Geological Database (ngd.sgs.gov.sa) hands data out on request through its portal; no open service."
+  note: "no dataset: the National Geological Database (ngd.sgs.gov.sa) hands data out on request through its portal; no open service. probe --compare 2026-12-23: both clients reach the portal."
   verify_note: "plain request timed out or got no response (curl 15s)"
