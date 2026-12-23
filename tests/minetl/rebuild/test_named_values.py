@@ -29,17 +29,14 @@ ENUM_BASES = {"StrEnum", "Named"}
 NAMING = {"id", "optional_id", "unhashed"}
 
 # (file, function, literal) -> why the string is right there. One that is no longer needed fails the test.
-_DRAFT = "drafting logic: the kind is what the address or the answer is recognised as"
 _WALK = "drafting logic: this walker speaks one protocol and drafts entries of that kind"
 _LAYOUT = "a folder of the dataset's layout, not a stage"
 _ONTOLOGY = "the ontology's entity or the facet `site`, not the run history's row of that name"
 EXCEPTIONS: dict[tuple[str, str, str], str] = {
-    **{("runner/add.py", "kind_of_address", k): _DRAFT for k in
-       ("arcgis", "arcgis_image", "file", "wfs", "ogc_api", "ckan")},
-    **{("runner/add.py", "_kind_of_answer", k): _DRAFT for k in ("file", "wfs", "ogc_api")},
     ("runner/discover.py", "_arcgis_service", "arcgis"): _WALK,
     ("runner/discover.py", "_wfs", "wfs"): _WALK,
     ("runner/discover.py", "_ogc", "ogc_api"): _WALK,
+    **{("runner/discover.py", "", k): _WALK for k in ("arcgis", "wfs")},
     ("runner/add.py", "", "file"): "a key of the record fields CKAN serves, not the kind",
     ("contracts/paths.py", "table_resource", "tables"): _LAYOUT,
     ("contracts/paths.py", "facet_partition", "facets"): _LAYOUT,

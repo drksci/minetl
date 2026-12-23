@@ -26,7 +26,7 @@ from typing import Any, cast
 
 import pyarrow as pa
 
-from minetl.connectors.kind import Ask, Body, Get, Paged, PointsAt, Traits, Unit
+from minetl.connectors.kind import Answer, Ask, Body, Get, Paged, PointsAt, Traits, Unit
 from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import DATA, GEOJSON, ConnectorContext, ConnectorSpec, FormatOptions, PagedOptions, Probe
 from minetl.connectors.registry import connector
@@ -58,6 +58,11 @@ def _next(page: dict[str, Any], url: str) -> str | None:
     return None
 
 
+def _is_ogc_api(answer: Answer) -> bool:
+    data = answer.data or {}
+    return ("collections" in data or "conformsTo" in data) and "stac_version" not in data  # not a STAC document
+
+
 @dataclass(frozen=True)
 class _At:
     number: int
@@ -75,6 +80,8 @@ class OgcApiConnector(Paged):
         layers_option="collections",
         layer_path="/collections/{}",
         standard_crs="EPSG:4326",
+        address=r"/collections(?=/|$|\?)",
+        answers=_is_ogc_api,
     )
     Options = OgcApiOptions
     options: OgcApiOptions

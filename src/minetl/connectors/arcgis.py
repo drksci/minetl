@@ -46,7 +46,15 @@ from minetl.connectors.arcgis_staged import StagedLayer, StagedOptions
 from minetl.connectors.arcgis_table import build_table, left_out
 from minetl.connectors.kind import AUX, Ask, Body, Fetched, Get, Paged, PointsAt, Traits, Unit, beside
 from minetl.connectors.mirrored import Part, Storage
-from minetl.connectors.ports import DATA, JSON, FilteredOptions, HalvingOptions, OrderedOptions, Probe
+from minetl.connectors.ports import (
+    DATA,
+    JSON,
+    FilteredOptions,
+    HalvingOptions,
+    LayeredOptions,
+    OrderedOptions,
+    Probe,
+)
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, TransientError
 from minetl.core.http import Validators
@@ -54,7 +62,7 @@ from minetl.core.http import Validators
 ID_CHUNK = 100  # object ids a request names when a study area is read (200 seven-digit ids made a URL a host refused)
 
 
-class ArcgisOptions(HalvingOptions, FilteredOptions, OrderedOptions):
+class ArcgisOptions(HalvingOptions, FilteredOptions, OrderedOptions, LayeredOptions):
     """The keys of `options:` this kind reads. Any other key is refused."""
 
     page_size: int = 2000
@@ -63,8 +71,6 @@ class ArcgisOptions(HalvingOptions, FilteredOptions, OrderedOptions):
     """The server cannot give geometry for some rows: attributes are read first, then geometry over windows."""
     geometry_window: int = 2000
     """Object ids a geometry window of a gappy layer spans."""
-    layers: tuple[str, ...] = ()
-    """Several layers of one service, a table each; `url` is then the service."""
     staged: StagedOptions | None = None
     """The layers are read from pinned copies in the staging store, not the server."""
     envelopes: tuple[tuple[float, float, float, float], ...] = ()
@@ -107,6 +113,7 @@ class ArcgisConnector(Paged):
         layers_option="layers",
         layer_path="/{}",
         reads_study_area=True,
+        address=r"/rest/services",
     )
     Options = ArcgisOptions
     options: ArcgisOptions

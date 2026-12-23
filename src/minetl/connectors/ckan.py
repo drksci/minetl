@@ -139,7 +139,12 @@ class _At:
 class CkanConnector(Paged):
     """One query of one portal, paged by the id of the last package read."""
 
-    traits = Traits(storage=(Storage.KEEP, Storage.NEVER), points_at=PointsAt.RECORD, part_option="where")
+    traits = Traits(
+        storage=(Storage.KEEP, Storage.NEVER),
+        points_at=PointsAt.RECORD,
+        part_option="where",
+        address=r"/dataset/|/action/package_show",
+    )
     Options = CkanOptions
     options: CkanOptions
     stops_a_sample = False  # a sample keeps its first pages of a listing that is read to the end

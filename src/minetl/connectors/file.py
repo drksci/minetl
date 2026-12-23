@@ -43,7 +43,7 @@ from minetl.connectors.file_tables import (
     sparql_json_table,
     xml_table,
 )
-from minetl.connectors.kind import AUX, Ask, Body, Fetched, Get, Kind, PointsAt, Traits, Unit
+from minetl.connectors.kind import AUX, Answer, Ask, Body, Fetched, Get, Kind, PointsAt, Traits, Unit
 from minetl.connectors.mirrored import Storage
 from minetl.connectors.ogr import vector_tables
 from minetl.connectors.osm_pbf import OsmTable, osm_tables
@@ -102,12 +102,22 @@ class FileOptions(FormatOptions):
     """`cadence`: not probed, fetched once in each cadence period (a large document rebuilt more often than wanted)."""
 
 
+def _is_file(answer: Answer) -> bool:
+    if answer.body.startswith(b"PK\x03\x04") or (answer.data or {}).get("type") == "FeatureCollection":
+        return True
+    return answer.content_type == "text/csv" and not answer.head.startswith((b"<", b"{"))
+
+
 @connector("file")
 class FileConnector(Kind):
     """One document, read by the decoder its options name."""
 
     traits = Traits(
-        storage=(Storage.KEEP, Storage.REFERENCE, Storage.NEVER), points_at=PointsAt.FILE, keeps_validators=True
+        storage=(Storage.KEEP, Storage.REFERENCE, Storage.NEVER),
+        points_at=PointsAt.FILE,
+        keeps_validators=True,
+        address=r"(?i)\.(geojson|json|csv|gpkg|kml|zip)(?=$|\?)",
+        answers=_is_file,
     )
     Options = FileOptions
     options: FileOptions

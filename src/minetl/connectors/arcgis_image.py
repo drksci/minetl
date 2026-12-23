@@ -118,7 +118,7 @@ class ArcgisImageConnector(Kind):
     """A raster protocol: windows, not rows. It lists nothing and reads no tables, because bytes of a raster are
     captured by `jobs/capture.py`, never tabulated."""
 
-    traits = Traits(storage=(Storage.REFERENCE, Storage.NEVER))
+    traits = Traits(storage=(Storage.REFERENCE, Storage.NEVER), address=r"/rest/services/.*ImageServer")
     Options = ArcgisImageOptions
     options: ArcgisImageOptions
 

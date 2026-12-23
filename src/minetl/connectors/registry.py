@@ -10,12 +10,13 @@ from __future__ import annotations
 
 import importlib
 import pkgutil
+import re
 from collections.abc import Callable, Mapping
 from typing import Any, cast
 
 from pydantic import ValidationError
 
-from minetl.connectors.kind import Kind, Traits
+from minetl.connectors.kind import Answer, Kind, Traits
 from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec, Options
 from minetl.core.errors import ChangedShapeError, OptionsError
@@ -122,6 +123,25 @@ def traits(kind: str) -> Traits:
     """The traits of a kind; the defaults for one that declares none or is not registered."""
     _load()
     return getattr(_KINDS.get(kind), "traits", None) or Traits()
+
+
+def kind_of_address(address: str) -> tuple[str, int] | None:
+    """(the kind an address's path and query say it is, where in them the pattern that says so ends)."""
+    _load()
+    found = [
+        (match.end(), match.end() - match.start(), kind)
+        for kind in _KINDS
+        if (pattern := traits(kind).address)
+        for match in re.finditer(pattern, address)
+    ]
+    return (max(found)[2], max(found)[0]) if found else None
+
+
+def kind_of_answer(answer: Answer) -> str | None:
+    """The kind an answer is, by what each kind says of its own."""
+    _load()
+    said = (kind for kind in sorted(_KINDS) if (is_one := traits(kind).answers) is not None and is_one(answer))
+    return next(said, None)
 
 
 def build(spec: ConnectorSpec, context: ConnectorContext, *, limit: int | None = None) -> Connector:

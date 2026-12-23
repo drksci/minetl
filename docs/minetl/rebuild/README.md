@@ -47,6 +47,8 @@ kind is neither run by the adapter contract suite nor listed with a reason, or w
 | `file` | yes, on a CSV written by the test |
 | `ogc_api` | yes, on a fake API of two collections |
 | `wfs` | yes, on a fake GeoServer |
+| `wms` | yes, on a pin of `ca_bc_mineral_tenures_wms` |
+| `wmts` | yes, on a pin of `gb_mra_coal_mine_entry` |
 <!-- /kinds -->
 
 ## Running it

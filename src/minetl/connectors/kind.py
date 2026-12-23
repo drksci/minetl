@@ -39,7 +39,7 @@ from minetl.connectors.ports import (
 )
 from minetl.core.errors import TransientError
 
-__all__ = ["AUX", "LISTED", "Ask", "Body", "Collection", "CollectionOptions", "Fetched", "Get", "Kind", "Paged"]
+__all__ = ["AUX", "LISTED", "Answer", "Ask", "Body", "Collection", "CollectionOptions", "Fetched", "Get", "Kind", "Paged"]
 __all__ += ["PointsAt", "Select", "Traits", "Unit", "beside"]
 
 LISTED = "tables"  # the key of `known` under which a collection is given its listing source's stored tables
@@ -55,6 +55,17 @@ class PointsAt(StrEnum):
     SERVER = "server"  # a server that lists layers, one of which is named
     RECORD = "record"  # a catalogue's record of a dataset; what the entry reads are document records, with no mapping
     FILE = "file"  # one file, downloaded once and read from that copy
+    LISTING = "listing"  # the publisher's own listing, drafted as it is; its rows are read without a mapping
+
+
+@dataclass(frozen=True)
+class Answer:
+    """What one request to an address gave, to tell the kind of what answered."""
+
+    body: bytes  # without leading white space
+    head: bytes  # its first 4 KiB, in lower case
+    data: Mapping[str, Any] | None  # the body, when it is a JSON object
+    content_type: str
 
 
 @dataclass(frozen=True)
@@ -78,6 +89,10 @@ class Traits:
     keeps_validators: bool = False  # the reader's state is kept and handed back: its validators save the body
     reads_study_area: bool = False  # an entry may name a study area, read as the `envelopes` option
     is_listing: bool = False  # its units are the publisher's own listing: stored and parsed, by reference too
+    # What `add` and `discover` recognise: a pattern over an address's path and query (of several kinds that match, the
+    # one whose match ends last is the kind), and whether an answer is this kind's.
+    address: str = ""
+    answers: Callable[[Answer], bool] | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "storage", tuple(Storage(mode) for mode in self.storage))

@@ -67,7 +67,7 @@ no_ngu_mining_sites:
   title: "Former mining activity sites (Geonorge record)"
   publisher: "NGU via Geonorge"
   country: "NO"
-  url: https://geonorge.no/geonetworktest/srv/api/records/424ae763-1a82-4c2a-aaa7-e90ed5dc30ec
+  url: https://kart.dirmin.no/dirmin/services/GruvesikringsregisterBeta/MapServer/WmsServer
   kind: wms
   licence: "NLOD-2.0"
   licence_url: https://data.norge.no/nlod/en/2.0
@@ -75,8 +75,9 @@ no_ngu_mining_sites:
   cadence: irregular
   language: "no"
   role: primary
+  not_filled: down
   status: planned
   licence_evidence: inferred
   verified: true
   verified_on: 2026-12-21
-  note: "Historic mining sites WMS record."
+  note: "Historic mining sites. The WMS its Geonorge record names dropped our client twice on 2026-12-24; not asked again that day. Record: https://geonorge.no/geonetworktest/srv/api/records/424ae763-1a82-4c2a-aaa7-e90ed5dc30ec"

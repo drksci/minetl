@@ -43,11 +43,13 @@ from minetl.store.files import FsFiles
 from rebuild.serving import Down, Served, docx, listed_tables, stored_listing
 from rebuild.test_adapter_ckan import portal
 from rebuild.test_adapter_ogc_api import ROOT, ROWS, FakeApi
+from rebuild.test_adapter_ows import BODIES as CAPABILITIES
 
 pytestmark = pytest.mark.fast
 
 SRC = Path(__file__).resolve().parents[3] / "src" / "minetl"
 RASTERS = {"arcgis_image", "cog_grid"}  # they list nothing until task 2.3
+SERVICES = {"wms", "wmts"}  # what they list is by address
 FIRST_ID = recorded_features()[0]["attributes"]["objectid"]
 
 
@@ -107,6 +109,8 @@ CASES = (
     ),
     Case("ckan", spec("ckan", BASE, **ckan_options(page_size=2).model_dump(mode="json", by_alias=True)), portal),
     Case("file", spec("file", "https://x.test/a.csv", format="csv"), lambda: Served(CSV.encode())),
+    Case("wms", spec("wms", "https://x.test/wms"), lambda: Served(CAPABILITIES["wms"])),
+    Case("wmts", spec("wmts", "https://x.test/wmts"), lambda: Served(CAPABILITIES["wmts"])),
 )
 BY_NAME = pytest.mark.parametrize("case", CASES, ids=[c.name for c in CASES])
 
@@ -451,7 +455,7 @@ MODES: dict[str, tuple[Storage, ...]] = {
     **{k: (Storage.KEEP, Storage.NEVER) for k in ("arcgis", "wfs", "ogc_api", "ckan")},
     "file": (Storage.KEEP, Storage.REFERENCE, Storage.NEVER),
     "ckan_files": (Storage.KEEP,),
-    **{k: (Storage.REFERENCE, Storage.NEVER) for k in RASTERS},
+    **{k: (Storage.REFERENCE, Storage.NEVER) for k in RASTERS | SERVICES},
 }
 NEEDS: dict[str, dict[str, Any]] = {  # what a kind cannot be built without
     "ckan": {"fields": {"record": {}, "file": {}}},
