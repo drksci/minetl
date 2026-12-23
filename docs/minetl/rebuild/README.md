@@ -3,7 +3,9 @@
 The rebuild of minetl's data layer, from source to facets, on CocoIndex v1. It is built beside the
 current pipeline, which is frozen (AGENTS.md rule 11, D172) and deleted at cutover.
 
-**Status, 2026-12-23:** S1 is built (branch `rebuild-s1`); the source fill runs; nothing in the live app has changed.
+**Status, 2026-12-23:** S1 is built and merged. The source fill and its publisher are built too, and
+[`drksci/minetl-source`](https://huggingface.co/datasets/drksci/minetl-source) holds 52 sources with data.
+`drksci/minetl-facets` does not exist yet, and nothing in the live app has changed.
 
 | Read | For |
 |---|---|
@@ -22,7 +24,7 @@ current pipeline, which is frozen (AGENTS.md rule 11, D172) and deleted at cutov
 | Step | Change | State |
 |---|---|---|
 | S1 first table | `openspec/changes/s1-first-table` | built; history files and record schemas moved to S2 |
-| S2 first publish | `openspec/changes/s2-first-publish` | specified |
+| S2 first publish | `openspec/changes/s2-first-publish` | specified; the publisher of the source dataset came ahead of it, facets are not published |
 | S3 reader proof | `openspec/changes/s3-reader-proof` | specified |
 | S4 document text | `openspec/changes/s4-document-text` | specified |
 | S5 links | `openspec/changes/s5-links` | specified |
@@ -30,6 +32,38 @@ current pipeline, which is frozen (AGENTS.md rule 11, D172) and deleted at cutov
 | S7 live and self-healing | `openspec/changes/s7-live-self-healing` | outline |
 | S8 `add` | `openspec/changes/s8-add-source` | outline |
 | Later | `openspec/changes/later-shared-work` | outline |
+
+S1 stays under `openspec/changes/` until its last task, one run of the full suite, is done and its `facets` spec no
+longer promises the history files that moved to S2. Then `openspec archive s1-first-table` moves it.
+
+## Running it
+
+The rebuild runs **by hand**. Nothing fetches or publishes on a schedule; a schedule is part of S7.
+
+| Command (`python -m minetl.runner …`) | Does |
+|---|---|
+| `check <source>` | one cheap pass that says whether the source still works |
+| `fill [source...]` | fetches every due source, or those named, and decodes their tables; one run at a time |
+| `status [source...]` | one line a source from the run history |
+| `run <source>...` | brings tables, statements and sites up to date from what is landed |
+| `publish [source...]` | sends what is new to `drksci/minetl-source`; `--dry-run` says what it would send |
+| `verify <source>` | reads a published source back without a token and checks its bytes |
+
+`land` fetches a small sample for a test pin. By default everything is written under `out/` in the current folder.
+The public dataset is filled from one store, on the owner's iMac, where the commands are:
+
+```sh
+export PATH=$HOME/.local/bin:$HOME/.local/mdbtools-env/bin:$PATH      # mdbtools, for Access databases
+base=$HOME/minetl-runs/source
+export MINETL_STORE=file://$base/store MINETL_STAGING=$base/staging PYTHONPATH=$base/code/src
+cd "$base/code"                                                       # a checkout of main
+python=$HOME/minetl-runs/rebuild/.venv/bin/python
+
+"$python" -m minetl.runner fill --work "$base/work"
+HF_TOKEN=$(cat ~/.config/minetl/hf_token) HF_HUB_DISABLE_XET=1 "$python" -m minetl.runner publish
+```
+
+`HF_HUB_DISABLE_XET=1` works around a hang described in [NOTES.md](NOTES.md).
 
 ## Rules for anyone working here
 

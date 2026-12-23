@@ -1,5 +1,9 @@
 # Backlog: minetl
 
+> **Frozen (D172, 2026-12-23).** This is the current pipeline's list, as it stood at the freeze. No item here is
+> started unless it fixes live breakage or security; new data-layer work is specified in
+> [openspec/changes/](../openspec/changes/) (see [minetl/rebuild/README.md](minetl/rebuild/README.md)).
+
 One prioritised list for the data product described in [minetl/ARCHITECTURE.md](minetl/ARCHITECTURE.md)
 (decisions D91 to D163); names are in [minetl/IDENTIFIERS.md](minetl/IDENTIFIERS.md). Delivery to consumers is in [minetl/DELIVERY.md](minetl/DELIVERY.md). Briefs are in [DELEGATION.md](DELEGATION.md); detail of each part is in
 [minetl/PIPELINE.md](minetl/PIPELINE.md).
@@ -247,12 +251,6 @@ in session for the trial and through the batch adapter after.
 | EV4 drillholes, geophysics; MD6 to MD8 lode plane, paleo-surface, workings from plans | one exemplar with its uncertainty | MD5 | L | Opus (cross-cutting geometry), then Sonnet 5.5 | designed | never drawn unmarked |
 | GT2; other states' catalogues and facets; EV5 tenements nationally | dossiers beyond Queensland | statewide work | L | Sonnet 5.5; Opus reads licences | designed | per facet: yield and precision |
 | PP10 registry as one memoised component | faster builds | slices 9 to 19 | M | Sonnet 5.5 | designed | only if the measured build time warrants it |
-
-## Ready to start now
-
-1. **MT0**, the package skeleton. Nothing blocks it. (The Worker's landing page, part of S1.6, is already in progress.)
-2. **Merge PR 107** (PP0), then **S1.2a**, **S1.2b** and **S1.3** as soon as MT0 merges (three at once is the limit).
-3. **Merge PR 108** (EX1, done), and **STG1** once MT0 is in, since the owner must run it.
 
 ## Decisions only the owner can make
 

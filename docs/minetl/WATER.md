@@ -9,7 +9,7 @@ access likely to be cut. Published by Goldspur as a "conditions" view and as bad
 AMA site cards. **It is not a safety forecast** and says so wherever it appears.
 
 Weather terms were read on 2026-12-13
-([research/weather-sources.md](research/weather-sources.md)).
+(`docs/research/weather-sources.md` at `ama-final`).
 
 ## 1. Weather sources
 
@@ -63,7 +63,7 @@ runs, calls made). Whether 100 coordinates a request is accepted is untested.
 Light, explainable and per catchment; every number has a stated source.
 
 **Reuse, not write** (owner direction; libraries read on 2026-12-13,
-[research/hydrology-libraries.md](research/hydrology-libraries.md)):
+`docs/research/hydrology-libraries.md` at `ama-final`):
 
 | Job | Library | Why |
 |---|---|---|
