@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from minetl.contracts.errors import ContractError
 from minetl.contracts.names import (
     check_ext,
@@ -15,12 +17,21 @@ MANIFEST = "manifest.json"  # the facets dataset's list of its files, with their
 FACETS = "facets/"  # every facet file is under it
 CARDS = "cards/"  # the generated cards of the facets dataset
 SCHEMAS = "schemas/"  # JSON Schema of the records published
+_PART = re.compile(r"part-([0-9]{5})\.parquet")  # the name `_part` writes
 
 
 def _part(n: int, stem: str) -> str:
     if not 0 <= n <= 99999:
         raise ContractError(f"part number {n} is outside 0..99999")
     return f"{stem}-{n:05d}.parquet"
+
+
+def part_number(path: str) -> int:
+    """The part of a table or facet file: the `<n>` of `part-<n>.parquet`."""
+    found = _PART.fullmatch(path.rsplit("/", 1)[-1])
+    if not found:
+        raise ContractError(f"{path!r} is not the path of a part")
+    return int(found[1])
 
 
 def _check_snapshot_id(snapshot_id: str) -> None:

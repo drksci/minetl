@@ -228,7 +228,7 @@ def test_engine_state_that_cannot_be_read_is_discarded(tmp_path: Path) -> None:
     assert one.run() == 0
     before = one.published
     states = list(one.work.rglob("data.mdb"))
-    assert len(states) == 4, "the tables, base, derived and run history stages"
+    assert len(states) == 4, "the tables, base, site and run history stages"
     for state in states:
         state.write_bytes(b"not a database" * 1000)
     shutil.rmtree(tmp_path / "store" / "facets")  # so that every stage after the tables has work

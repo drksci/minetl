@@ -32,7 +32,7 @@ Today `runner/run.py` names its three stages and builds the `site` step itself. 
 wired the same way (#246, and this step's), and S5 and S6 add eight more. So the wiring becomes one list.
 
 ```python
-# runner/derived/__init__.py
+# runner/derived/reader.py (the list, REGISTRY, is in runner/derived/__init__.py)
 class Reader(Protocol):
     """What a producer may read: files already published in the store, and the catalogue."""
     catalogue: Catalogue

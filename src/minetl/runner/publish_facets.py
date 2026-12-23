@@ -34,10 +34,10 @@ from minetl.contracts import (
     tables_prefix,
 )
 from minetl.contracts.columns import NOT_STATED_LICENCE
+from minetl.contracts.metadata import META_CONTENT, META_SNAPSHOT, META_SOURCES
 from minetl.contracts.paths import CARDS, FACETS, MANIFEST, SCHEMAS
 from minetl.core.remote import RemoteFile
 from minetl.core.sourceinfo import SourceInfo
-from minetl.engine.app import META_CONTENT
 from minetl.producers.site import SITE
 from minetl.producers.spec import Output
 from minetl.producers.statement import STATEMENT
@@ -46,7 +46,7 @@ from minetl.runner.catalog_tables import CatalogueError, catalog_bytes, catalog_
 from minetl.runner.catalogue import licence_id
 from minetl.runner.holds import hold_reason
 from minetl.runner.publish import README
-from minetl.runner.run import ALL, META_SNAPSHOT, META_SOURCES
+from minetl.runner.run import ALL
 from minetl.sources.catalogue import load_source_infos
 from minetl.store.ports import Publisher, Stale
 

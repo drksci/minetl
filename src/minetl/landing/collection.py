@@ -20,6 +20,7 @@ import pyarrow.parquet as pq
 from minetl.connectors import registry
 from minetl.connectors.ports import ConnectorContext, ConnectorSpec
 from minetl.contracts import table_resource, tables_prefix
+from minetl.contracts.metadata import META_SNAPSHOT
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
 from minetl.landing.ports import FetchUnit, UnitRecord, Watermark
@@ -83,7 +84,7 @@ class CollectionAdapter:
         """What the listing was read from: the snapshot of the listing source's tables."""
         found: set[str] = set()
         for tables in (await self.tables(self._connector.inputs)).values():
-            found.update((t.schema.metadata or {}).get(b"minetl.snapshot", b"").decode() for t in tables)
+            found.update((t.schema.metadata or {}).get(META_SNAPSHOT.encode(), b"").decode() for t in tables)
         return Watermark(",".join(sorted(found - {""})) or None)
 
     async def fetch(self, unit: FetchUnit) -> AsyncIterator[bytes]:

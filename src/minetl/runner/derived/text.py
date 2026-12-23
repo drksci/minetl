@@ -5,34 +5,31 @@ documents.
 A file fetched again is in a later part of the collection. A part is built without the files a later part holds, so an
 id is one row of its facet; their ids are in the part's input hash, so only a part that held one is built again.
 
-A part's text is large, so the steps of one producer load and compute one at a time: memory is one part's, however
+A part's text is large. The engine runs a declared producer's steps one at a time, so memory is one part's, however
 many parts there are.
 """
 
 from __future__ import annotations
 
-import asyncio
 import hashlib
-from collections.abc import Awaitable, Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from datetime import datetime
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, cast
+from typing import cast
 
 import pyarrow as pa
 import pyarrow.compute as pc
 import yaml
 from pydantic import BaseModel, ConfigDict
 
-from minetl.contracts import input_hash
+from minetl.contracts import input_hash, part_number
+from minetl.contracts.metadata import META_FETCHED
 from minetl.engine.app import Step
 from minetl.producers.chunk import CHUNK_TEXT, bert_tokenizer, chunk_text
 from minetl.producers.text import FILE_COLUMNS, READ_TEXT, RECORD_COLUMNS, Reports, Usability, read_text, reports
-
-if TYPE_CHECKING:
-    from minetl.runner.derived import Reader
+from minetl.runner.derived.reader import Reader
 
 SETTINGS = ("minetl", "rebuild", "document.yaml")
-FETCHED = b"minetl.fetched_at"  # `runner.run.META_FETCHED`, which this module is imported by
 WORD_COLUMNS = ("file_id", "word_page", "text", "text_missing", "sha256")
 
 
@@ -71,47 +68,16 @@ def _settings(root: Path) -> Settings | None:
     return Settings.model_validate(yaml.safe_load(path.read_text())) if path.is_file() else None
 
 
-def _part(path: str) -> int:
-    return int(path.rsplit("/part-", 1)[1].split(".", 1)[0])
-
-
-def _one_at_a_time(
-    gate: asyncio.Semaphore,
-    load: Callable[[], Awaitable[Any]],
-    compute: Callable[[Any], Mapping[str, pa.Table]],
-) -> tuple[Callable[[], Awaitable[Any]], Callable[[Any], Mapping[str, pa.Table]]]:
-    """`load` and `compute` of a step that holds `gate` from the first read to the last row. The engine calls
-    `compute` in a thread, after a `load` that succeeded."""
-
-    async def held_load() -> tuple[Any, asyncio.AbstractEventLoop]:
-        await gate.acquire()
-        try:
-            return await load(), asyncio.get_running_loop()
-        except BaseException:
-            gate.release()
-            raise
-
-    def held_compute(read: tuple[Any, asyncio.AbstractEventLoop]) -> Mapping[str, pa.Table]:
-        data, loop = read
-        try:
-            return compute(data)
-        finally:
-            loop.call_soon_threadsafe(gate.release)
-
-    return held_load, held_compute
-
-
 async def document_steps(reader: Reader) -> Sequence[Step]:
     settings = _settings(reader.catalogue.root)
     if settings is None:
         return []
-    gate = asyncio.Semaphore(1)
     steps: list[Step] = []
     for collection in settings.collections:
-        words = {_part(p): p for p in await reader.tables(collection, "ocr_text")}
-        mains = {_part(p): p for p in await reader.tables(collection, "report_main")}
+        words = {part_number(p): p for p in await reader.tables(collection, "ocr_text")}
+        mains = {part_number(p): p for p in await reader.tables(collection, "report_main")}
         if words or mains:
-            steps += await _collection_steps(reader, settings, collection, words, mains, gate)
+            steps += await _collection_steps(reader, settings, collection, words, mains)
     return steps
 
 
@@ -121,7 +87,6 @@ async def _collection_steps(
     collection: str,
     words: Mapping[int, str],
     mains: Mapping[int, str],
-    gate: asyncio.Semaphore,
 ) -> list[Step]:
     plan = reader.catalogue.source(collection)
     listing = str(plan.entry.options["from"])
@@ -172,7 +137,7 @@ async def _collection_steps(
 
         def compute(loaded: tuple[pa.Table, list[str], Reports]) -> Mapping[str, pa.Table]:
             text, ids, known = loaded
-            fetched = (text.schema.metadata or {}).get(FETCHED)
+            fetched = (text.schema.metadata or {}).get(META_FETCHED.encode())
             if superseded:
                 text = text.filter(pc.invert(pc.is_in(text["file_id"], value_set=pa.array(superseded, pa.string()))))
                 ids = sorted(set(ids) - set(superseded))
@@ -185,13 +150,12 @@ async def _collection_steps(
                 accessed_at=datetime.fromisoformat(fetched.decode()) if fetched else None,
             )
 
-        held_load, held_compute = _one_at_a_time(gate, load, compute)
         return Step(
             producer=READ_TEXT,
             partition=collection,
             input_hash=input_hash(read, {**params, "superseded": superseded}),
-            load=held_load,
-            compute=held_compute,
+            load=load,
+            compute=compute,
             source=collection,
             licence=plan.licence,
             part=part,
@@ -209,7 +173,6 @@ async def chunk_steps(reader: Reader) -> Sequence[Step]:
     if hashlib.sha256(vocabulary).hexdigest() != chunk.tokenizer.sha256:
         raise ValueError(f"{chunk.tokenizer.file} is not the tokenizer file document.yaml names")
     tokenizer = bert_tokenizer(vocabulary.decode())
-    gate = asyncio.Semaphore(1)
 
     async def step(partition: str, path: str) -> Step:
         licence = reader.catalogue.source(partition).licence
@@ -220,17 +183,16 @@ async def chunk_steps(reader: Reader) -> Sequence[Step]:
         def compute(documents: pa.Table) -> Mapping[str, pa.Table]:
             return chunk_text(documents, tokenizer, name=chunk.tokenizer.name, target_tokens=chunk.target_tokens)
 
-        held_load, held_compute = _one_at_a_time(gate, load, compute)
         params = {"target_tokens": chunk.target_tokens, "tokenizer": chunk.tokenizer.sha256, "licence": licence}
         return Step(
             producer=CHUNK_TEXT,
             partition=partition,
             input_hash=input_hash({path: await reader.content(path)}, params),
-            load=held_load,
-            compute=held_compute,
+            load=load,
+            compute=compute,
             source=partition,
             licence=licence,
-            part=_part(path),
+            part=part_number(path),
         )
 
     return [await step(partition, path) for partition, paths in sorted(found.items()) for path in paths]

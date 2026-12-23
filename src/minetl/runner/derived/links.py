@@ -9,7 +9,7 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import cast
+from typing import Any, cast
 
 import pyarrow as pa
 import pyarrow.compute as pc
@@ -19,9 +19,8 @@ from minetl.engine.app import Step
 from minetl.producers.extent import COLUMNS as EXTENT_COLUMNS
 from minetl.producers.extent import EXTENT, extent_rows
 from minetl.producers.resolve import RESOLVE, Resolver, load_params, params_files
-from minetl.runner.derived import Reader
-from minetl.runner.holds import hold_reason
-from minetl.sources.catalogue import load_source_infos
+from minetl.runner.catalogue import document
+from minetl.runner.derived.reader import Reader
 
 ALL = "all"
 DOCUMENT_COLUMNS = ("urn", "native_id", "title", "permits", "geometry_wkb", "geometry_field", "crs")
@@ -40,8 +39,11 @@ class _Source:
 
 async def _sources(reader: Reader) -> list[_Source]:
     out: list[_Source] = []
-    for source_id, info in sorted(load_source_infos(reader.catalogue.root).items()):
-        if reader.catalogue.raw_entry(source_id).get("stream") != "documents" or hold_reason(info):
+    files_of_entries = (reader.catalogue.root / "sources").glob("*.yaml")
+    named = {s for f in files_of_entries for s in cast("dict[str, Any]", document(f) or {})}
+    for source_id in sorted(named):
+        entry = reader.catalogue.raw_entry(source_id)
+        if entry.get("stream") != "documents" or entry.get("redistribute") is False:  # the publisher's terms (D177)
             continue
         documents = await reader.tables(source_id, "documents")
         files = await reader.tables(source_id, "document_files")

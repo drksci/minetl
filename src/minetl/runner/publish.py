@@ -26,15 +26,14 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from minetl.contracts import raw_path, raw_prefix, snapshot_path, snapshot_prefix, tables_prefix
+from minetl.contracts.metadata import META_CONTENT, META_SNAPSHOT
 from minetl.core.errors import TransientError
 from minetl.core.remote import RemoteFile
 from minetl.core.sourceinfo import SourceInfo
-from minetl.engine.app import META_CONTENT
 from minetl.landing.ports import Snapshot
 from minetl.landing.raw import StoreRaw
 from minetl.runner import card
 from minetl.runner.holds import hold_reason
-from minetl.runner.run import META_SNAPSHOT
 from minetl.sources.catalogue import load_source_infos
 from minetl.store.files import FsFiles
 from minetl.store.ports import Publisher, Stale

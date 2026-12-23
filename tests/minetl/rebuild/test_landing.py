@@ -105,7 +105,7 @@ def test_a_body_that_differs_only_in_its_wrapper_gives_the_same_table_and_no_new
     assert first.error is None and second.error is None
     assert two.snapshot_id != one.snapshot_id
     calls = {s.name: s.counts.total_calls for s in second.stages}
-    assert calls == {"tables": 1, "base": 0, "derived": 0} and second.written == 0
+    assert calls == {"tables": 1, "base": 0, "site": 0} and second.written == 0
 
 
 def test_a_fetch_far_smaller_than_the_last_is_held_until_accepted(tmp_path: Path) -> None:

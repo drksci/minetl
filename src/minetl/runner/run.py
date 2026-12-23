@@ -37,14 +37,27 @@ from minetl.contracts import (
     table_resource,
     tables_prefix,
 )
+from minetl.contracts.metadata import (
+    META_BASE,
+    META_COLUMNS,
+    META_CONTENT,
+    META_FETCHED,
+    META_INPUT,
+    META_PREVIOUS,
+    META_PRODUCER,
+    META_SNAPSHOT,
+    META_SOURCES,
+    META_TABLES,
+    META_VERSION,
+)
 from minetl.contracts.records import RunRow
 from minetl.core.objects import ObjectStore
-from minetl.engine.app import META_CONTENT, META_INPUT, META_PRODUCER, META_VERSION, Counts, Engine, Step
+from minetl.engine.app import Counts, Engine, Step
 from minetl.engine.stamp import unstamp
 from minetl.landing.collection import collection_of
 from minetl.landing.connector import adapter_of
 from minetl.landing.ports import Raw, Snapshot, UnitRecord
-from minetl.producers.decode import DECODE, TABLES_KEY, decode_tables
+from minetl.producers.decode import DECODE, decode_tables
 from minetl.producers.site import SITE, register_source, site_rows
 from minetl.producers.spec import Output
 from minetl.producers.statement import STATEMENT, statement_rows
@@ -52,15 +65,11 @@ from minetl.runner import derived
 from minetl.runner import report_files as _report_files  # noqa: F401  # pyright: ignore[reportUnusedImport]  registers the kind
 from minetl.runner.catalogue import Catalogue, SourcePlan
 from minetl.runner.compact import Compacted, compact, published_path
-from minetl.runner.holds import META_COLUMNS, columns
+from minetl.runner.derived.reader import Reader, Registered
+from minetl.runner.holds import columns
 from minetl.runner.runlog import history, store_root
 from minetl.store.files import Files
 
-META_FETCHED = "minetl.fetched_at"
-META_SNAPSHOT = "minetl.snapshot"
-META_PREVIOUS = "minetl.previous"  # content hashes of the earlier rows a producer read as memory
-META_BASE = "minetl.base_hash"  # the input hash without those rows
-META_SOURCES = "minetl.sources"  # source -> content hash of the statements a derived facet was built from
 ALL = "all"
 STAGES = ("tables", "base", "derived")
 # What `site` holds for each statement it joins: 4.20 GB at 2,484,972 statements (MEASUREMENTS.md, S7)
@@ -177,7 +186,7 @@ class StorePublished:
 
 
 class StoreReader:
-    """`derived.Reader` over the store."""
+    """`derived.reader.Reader` over the store."""
 
     def __init__(self, store: Files, catalogue: Catalogue) -> None:
         self.catalogue = catalogue
@@ -268,7 +277,7 @@ async def _decoded_rows(store: Files, step: Step, files: Mapping[str, Sequence[s
             found[path] = (meta, rows)
     if not found:
         return None
-    names = next(iter(found.values()))[0].get(TABLES_KEY.decode(), "").split(",")
+    names = next(iter(found.values()))[0].get(META_TABLES, "").split(",")
     paths = [published_path(Output(n, kind="table"), step.partition, step.part) for n in names if n]
     if not paths or any(p not in found for p in paths):
         return None
@@ -415,18 +424,20 @@ async def run(
     published = StorePublished(store)
     report = RunReport()
 
-    async def stage(name: str, steps: Sequence[Step], folder: Path | None = None) -> Counts:
+    async def stage(
+        name: str, steps: Sequence[Step], folder: Path | None = None, *, one_at_a_time: bool = False
+    ) -> Counts:
         counts, files = Counts(), list[Compacted]()
         if steps:  # no engine to start for nothing
             engine = Engine(folder or work / name, name)
-            counts = await asyncio.to_thread(engine.update, steps, published, log)
+            counts = await asyncio.to_thread(engine.update, steps, published, log, one_at_a_time=one_at_a_time)
             good = [s for s in steps if (s.producer.id, s.partition, s.part) not in counts.failed]
             files = [] if counts.error else await compact(engine.files, good, store)
         report.stages.append(StageReport(name, len(steps), counts, files))
         log(report.lines()[-1])
         return counts
 
-    async def site_steps(_: derived.Reader) -> Sequence[Step]:
+    async def site_steps(_: Reader) -> Sequence[Step]:
         step = await _site_step(catalogue, store)
         return [] if step is None else [step]
 
@@ -434,7 +445,7 @@ async def run(
         """The sites, then the declared producers. Whatever reads one that built nothing is left as it is."""
         reader = StoreReader(store, catalogue)
         seen, failed = {STATEMENT.id}, set[str]()
-        for entry in (derived.Registered(SITE, (STATEMENT.id,), site_steps), *derived.REGISTRY):
+        for entry in (Registered(SITE, (STATEMENT.id,), site_steps), *derived.REGISTRY):
             producer = entry.spec.id
             if unknown := set(entry.after) - seen:
                 raise ValueError(f"{producer} is declared before what it reads: {', '.join(sorted(unknown))}")
@@ -443,20 +454,17 @@ async def run(
                 failed.add(producer)
                 log(f"{producer}: not built, {', '.join(sorted(why))} failed")
                 continue
-            # the sites keep the stage name they had; every other folder is inside theirs, which a run may trim
-            name, folder = (producer, work / "derived" / producer)
-            if producer == SITE.id:
-                name, folder = "derived", work / "derived"
             try:
                 steps = await entry.steps(reader)
             except Exception as exc:  # its own failure, as a step's is: the others are still built
-                report.stages.append(StageReport(name, 0, Counts(failed={(producer, ALL, 0): exc}), []))
+                report.stages.append(StageReport(producer, 0, Counts(failed={(producer, ALL, 0): exc}), []))
                 log(f"{producer}: {type(exc).__name__}")
                 failed.add(producer)
                 continue
             if not steps and producer != SITE.id:  # a declared producer with nothing to build has no stage
                 continue
-            counts = await stage(name, steps, folder)
+            # a folder a producer, all under `derived`, which a run may trim
+            counts = await stage(producer, steps, work / "derived" / producer, one_at_a_time=True)
             # some partitions failing leaves the rest, and their own last good files, for the readers to build from
             if counts.error or (steps and len(counts.failed) == len(steps)):
                 failed.add(producer)

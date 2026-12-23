@@ -18,15 +18,15 @@ from test_minetl_documents import Web, package
 
 from minetl.connectors.ckan import DOCUMENT_SCHEMA, FILE_SCHEMA
 from minetl.contracts import facet_card_path, facet_path, source_card_path, table_path
+from minetl.contracts.metadata import META_CONTENT, META_FETCHED
 from minetl.core.arrow import parquet_bytes
-from minetl.engine.app import META_CONTENT
 from minetl.engine.stamp import table_hash
 from minetl.landing.raw import StoreRaw
 from minetl.producers.chunk import bert_tokenizer, chunk_text
 from minetl.runner import derived
 from minetl.runner.catalog_tables import CatalogueError, definitions
 from minetl.runner.report_files import MAIN_SCHEMA, OCR_SCHEMA
-from minetl.runner.run import META_FETCHED, StoreReader, run
+from minetl.runner.run import StoreReader, run
 from minetl.store.files import FsFiles
 from rebuild.test_cycle import FILES, GOOD, LISTING, Publishers, World, docx
 

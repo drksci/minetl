@@ -16,8 +16,9 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from minetl.contracts import facet_path, sha256_hex, table_path
+from minetl.contracts.metadata import META_CONTENT, META_INPUT, META_PRODUCER, META_VERSION
 from minetl.core.arrow import parquet_bytes
-from minetl.engine.app import META_CONTENT, META_INPUT, META_PRODUCER, META_VERSION, ROW_GROUP, Step
+from minetl.engine.app import ROW_GROUP, Step
 from minetl.producers.spec import Output
 from minetl.store.files import Files
 
