@@ -15,12 +15,12 @@ ar_segemar_sigam:
   status: planned
   verified: true
   verified_on: 2026-12-24
-  options: {"type_name": "sigam:e250K.DepositMetalif", "page_size": 2000}
+  options: {"type_name": "sigam:e250K.DepositMetalif", "page_size": 2000, "sort_by": "objectid"}
   crs: "EPSG:4326"
   licence_statement: "Fees: Visualización libre y gratuita; AccessConstraints: ES PROPIEDAD DEL SEGEMAR. Por licencia de Creative Commons Argentina, la explotación de la obra autorizada por la licencia, será necesario reconocer la autoría."
   licence_statement_url: "https://sigam.segemar.gov.ar/geoserver217/ows?service=WFS&version=2.0.0&request=GetCapabilities"
   licence_checked: 2026-12-24
-  note: "2026-12-24: reads the WFS layer sigam:e250K.DepositMetalif (1,986 points) of the GeoServer named on https://sigam.segemar.gov.ar/sigam/geoservicios. Also there: sigam:e250K.DepositMinIndust (industrial mineral deposits, 1,558 points) and sigam:e250K.Mineralotecto (1 polygon)."
+  note: "2026-12-24: reads the WFS layer sigam:e250K.DepositMetalif (1,986 points) of the GeoServer named on https://sigam.segemar.gov.ar/sigam/geoservicios. The layer has no primary key, so pages are ordered by objectid (without it the server answers HTTP 400). Also there: sigam:e250K.DepositMinIndust (industrial mineral deposits, 1,558 points) and sigam:e250K.Mineralotecto (1 polygon)."
 
 ar_segemar_geoservices:
   title: "SEGEMAR WMS/WFS services"
