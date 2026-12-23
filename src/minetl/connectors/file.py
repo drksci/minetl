@@ -2,7 +2,8 @@
 
 `options.format` says how to read the body: `csv` (`encoding`, `delimiter`), `geojson`, `xml` (`record_tag`),
 `sparql_json` (`query_params` are sent with the request), `osm_pbf` (`tables`, `osm_pbf.py`), `mdb` (every table of an
-Access database, `access.py`), `gpkg` (every table of a GeoPackage, alone or as the `member` of a zip), `shapefile` or
+Access database, `access.py`), `parquet` (GeoParquet included),
+`gpkg` (every table of a GeoPackage, alone or as the `member` of a zip), `shapefile` or
 `gdb` (every shapefile or geodatabase layer of a zip, or those `member` names, `ogr.py`) or `kml`. `csv`,
 `geojson`, `kml`, `xml` and `sparql_json` are one table, `data`, exactly as served (`file_tables.py`).
 `pin: {sha256}` reads the owner's pinned copy from the staging store instead of asking the publisher (D83).
@@ -39,6 +40,7 @@ from minetl.connectors.file_tables import (
     geojson_table,
     gpkg_tables,
     kml_table,
+    parquet_table,
     point_column,
     sparql_json_table,
     xml_table,
@@ -64,6 +66,7 @@ _MEDIA = {
     "mdb": "application/x-msaccess",
     "gpkg": "application/geopackage+sqlite3",
     "kml": "application/vnd.google-earth.kml+xml",
+    "parquet": "application/vnd.apache.parquet",
 }
 _ZIP = "application/zip"
 
@@ -78,7 +81,9 @@ class Pin(BaseModel):
 class FileOptions(FormatOptions):
     """The keys of `options:` this kind reads. Any other key is refused."""
 
-    format: Literal["csv", "geojson", "xml", "sparql_json", "osm_pbf", "mdb", "gpkg", "kml", "shapefile", "gdb"]  # pyright: ignore[reportIncompatibleVariableOverride]
+    format: Literal[  # pyright: ignore[reportIncompatibleVariableOverride]
+        "csv", "geojson", "xml", "sparql_json", "osm_pbf", "mdb", "gpkg", "kml", "shapefile", "gdb", "parquet"
+    ]
     """The decoder that reads the file: this kind's own fixed list, and it must be given."""
     encoding: str = "utf-8-sig"
     """The text encoding of a csv."""
@@ -213,6 +218,8 @@ class FileConnector(Kind):
             return {DATA: kml_table(body, self.spec.crs)}
         if o.format == "xml":
             return {DATA: xml_table(body, record_tag=str(o.record_tag))}
+        if o.format == "parquet":
+            return {DATA: parquet_table(body, self.spec.crs)}
         return {DATA: sparql_json_table(body)}
 
 

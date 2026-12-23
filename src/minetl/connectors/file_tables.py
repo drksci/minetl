@@ -22,11 +22,13 @@ from pathlib import Path
 from typing import Any, cast
 
 import pyarrow as pa
+import pyarrow.parquet as pq
 import shapely
 from pydantic import BaseModel, ConfigDict
 from pyproj import Transformer
 
 from minetl.connectors.access import slugs
+from minetl.connectors.ogr import require_crs
 from minetl.connectors.ports import allow_field_size, own_name
 from minetl.connectors.wfs import build_table, typed_array
 from minetl.core.errors import ChangedShapeError
@@ -184,6 +186,32 @@ def geojson_table(body: bytes, crs: str | None) -> pa.Table:
         if f"EPSG:{code}" != crs.upper():
             raise ChangedShapeError(f"the GeoJSON is in {name}, not the entry's {crs}")
     return build_table(cast("list[dict[str, Any]]", page["features"]), require_id=False, unique_ids=False)
+
+
+def parquet_table(body: bytes, crs: str | None) -> pa.Table:
+    """A Parquet file with the types it declares. The primary geometry column of a GeoParquet is `geometry_wkb`, and
+    the CRS the file states for it (CRS84 where it states none, as the format says) must be the entry's."""
+    try:
+        table = pq.ParquetFile(pa.BufferReader(body)).read()
+    except pa.ArrowException as exc:
+        raise ChangedShapeError(f"not a readable Parquet file: {exc}") from None
+    geo = (table.schema.metadata or {}).get(b"geo")
+    table = table.replace_schema_metadata(None)  # it would name the column by its old name
+    if geo is None:
+        return table
+    try:
+        said = cast("dict[str, Any]", json.loads(geo))
+        name = str(said["primary_column"])
+        column = cast("dict[str, Any]", said["columns"][name])
+        at = table.column_names.index(name)
+    except (ValueError, KeyError, TypeError) as exc:
+        raise ChangedShapeError(f"the GeoParquet metadata cannot be read: {exc!r}") from None
+    if column.get("encoding") != "WKB":
+        raise ChangedShapeError(f"the GeoParquet geometry is encoded as {column.get('encoding')}, not WKB")
+    if crs:
+        require_crs(column.get("crs", "OGC:CRS84"), crs, "the GeoParquet geometry")
+    renamed = own_name("geometry_wkb", [n for n in table.column_names if n != name])
+    return table.set_column(at, renamed, table[name].cast(pa.binary()))
 
 
 _ENVELOPE = (0, 32, 48, 48, 64)  # bytes of a GeoPackage geometry header's envelope, by its indicator
