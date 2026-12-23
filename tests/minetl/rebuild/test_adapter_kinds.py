@@ -85,6 +85,12 @@ CASES = (
 # A kind the contract suite cannot run, and why. Not for a connector that fails it.
 NOT_RUN: dict[str, str] = {}
 
+# A kind the suite runs on a written body for want of a pin, and why.
+NO_PIN = {
+    "ckan": "a search of the portals tried takes over the 1 MB of a pin, or was not answered with JSON (2026-12-24)",
+    "ckan_files": "its listing is another source's stored tables, which a pin does not hold",
+}
+
 
 def _adapter(spec: ConnectorSpec, http: object, tmp: Path) -> Adapter:
     staging: Any = None  # none of these entries reads a pinned copy
@@ -138,8 +144,15 @@ def test_every_registered_kind_is_run_by_the_suite_or_has_a_reason() -> None:
     assert not gone, f"not a registered kind: {', '.join(gone)}"
 
 
+def test_every_kind_run_without_a_pin_says_why() -> None:
+    written = {c.spec.kind for c in WRITTEN}
+    assert written == NO_PIN.keys(), f"NO_PIN is to name the kinds with no pin: {sorted(written)}"
+
+
 def table() -> str:
-    rows = {c.spec.kind: f"yes, on {c.body}" for c in CASES} | {k: f"no: {why}" for k, why in NOT_RUN.items()}
+    rows = {c.spec.kind: f"yes, on {c.body}; no pin: {NO_PIN.get(c.spec.kind)}" for c in WRITTEN} | {
+        k: f"no: {why}" for k, why in NOT_RUN.items()
+    }
     rows |= {kind: f"yes, on a pin of `{pin.spec.source_id}`" for kind, pin in PINNED.items()}
     lines = ["| Kind | Run by the adapter contract suite |", "|---|---|"]
     return "\n".join(lines + [f"| `{kind}` | {rows[kind]} |" for kind in sorted(rows)]) + "\n"

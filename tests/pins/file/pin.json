@@ -1,0 +1,63 @@
+{
+ "limit": 1,
+ "requests": {
+  "fb03371660101f43d5979dbebc4e0831409963a53bb845bceda4322762bd1c09": {
+   "headers": {
+    "content-length": "27269",
+    "content-type": "text/csv; charset=utf-8",
+    "etag": "\"1520455531.0-27269-1242306089\"",
+    "last-modified": "Wed, 07 Mar 2018 20:45:31 GMT"
+   },
+   "status": 200
+  }
+ },
+ "settings": {
+  "cadence": "monthly",
+  "kind": "file",
+  "options": {
+   "format": "csv"
+  },
+  "source_id": "ca_qc_orphaned_mines",
+  "url": "https://www.donneesquebec.ca/recherche/dataset/22007337-1e32-4d70-8a97-50db186f2eee/resource/45ae02ec-c0d6-48a3-8b5d-6a654fb08f4f/download/initiative-nationale-pour-les-mines-orphelines-ou-abandonnees.csv"
+ },
+ "tables": {
+  "data": {
+   "columns": [
+    [
+     "Nom_du_site_minier",
+     "string"
+    ],
+    [
+     "Coordonnees_geographiques_Latitude",
+     "string"
+    ],
+    [
+     "Coordonnees_geographiques_Longitude",
+     "string"
+    ],
+    [
+     "Statut_juridique",
+     "string"
+    ],
+    [
+     "Commodite",
+     "string"
+    ],
+    [
+     "Comm_Code",
+     "string"
+    ],
+    [
+     "Type_de_mine",
+     "string"
+    ],
+    [
+     "Derniere_annee_operation",
+     "string"
+    ]
+   ],
+   "rows": 1,
+   "sha256": "b31243e40547b445e8175a0dd17e6781c752f9334e13bfbc12408d203d54ce0e"
+  }
+ }
+}

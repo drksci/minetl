@@ -7,7 +7,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, ClassVar, cast
 
 import pyarrow.parquet as pq
 import pytest
@@ -23,6 +23,7 @@ from minetl.landing.connector import adapter_of
 from minetl.landing.land import land
 from minetl.landing.raw import StoreRaw
 from minetl.publish.stores import LocalObjectStore
+from minetl.services.http import Client
 from minetl.store.files import FsFiles
 from rebuild.serving import Served
 from rebuild.test_adapter_ows import BODIES as CAPABILITIES
@@ -115,6 +116,39 @@ def test_one_large_file_by_reference_is_one_row_and_is_not_downloaded(tmp_path: 
     assert tables["listing"].to_pylist() == [
         {"table": "data", "url": URL, "media_type": "text/csv", "size_bytes": 5_000_000_000, "version": '"v7"'}
     ]
+
+
+class Ignores:
+    """A server that ignores `Range` and sends the whole file, counting what is read of it."""
+
+    status = 200
+    headers: ClassVar[dict[str, str]] = {"Content-Length": "5000000", "ETag": '"v7"'}
+
+    def __init__(self) -> None:
+        self.read_count = 0
+
+    def open(self, request: Any, timeout: float) -> Ignores:
+        return self
+
+    def read(self, amt: int = -1) -> bytes:
+        body = b"x" * (5_000_000 - self.read_count if amt < 0 else amt)
+        self.read_count += len(body)
+        return body
+
+    def __enter__(self) -> Ignores:
+        return self
+
+    def __exit__(self, *args: object) -> None:
+        return None
+
+
+def test_a_server_that_ignores_the_range_is_not_downloaded(tmp_path: Path) -> None:
+    server = Ignores()
+    client = Client(opener=cast("Any", server.open), sleep=lambda _: None)
+    _, tables = _landed(_spec("file", URL, "reference", format="csv"), client, tmp_path)
+    assert server.read_count == 1
+    (row,) = tables["listing"].to_pylist()
+    assert (row["size_bytes"], row["version"]) == (5_000_000, '"v7"')
 
 
 # -- a pass-through source keeps nothing
