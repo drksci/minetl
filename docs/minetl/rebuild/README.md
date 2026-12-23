@@ -30,6 +30,24 @@ The documentation of the datasets, as data, is generated with each publish of th
 
 The state of each step is the ladder in [OPERATING.md](OPERATING.md), and nowhere else.
 
+## Kinds of source
+
+Whether a kind of source works is said by `tests/minetl/rebuild/test_adapter_kinds.py`, which fails when a registered
+kind is neither run by the adapter contract suite nor listed with a reason, or when this table differs from its data.
+
+<!-- kinds: from test_adapter_kinds.py -->
+| Kind | Run by the adapter contract suite |
+|---|---|
+| `arcgis` | yes, on a fake layer serving recorded features |
+| `arcgis_image` | no: raster by reference: windows of an image service, no rows and no pages |
+| `ckan` | yes, on a fake portal of five packages |
+| `ckan_files` | no: a collection, not an `Adapter`: fetched file by file (`land_collection`, `test_fill.py`) |
+| `cog_grid` | no: raster by reference: windows of cloud-optimised GeoTIFFs, no rows and no pages |
+| `file` | yes, on a CSV written by the test |
+| `ogc_api` | yes, on a fake API of two collections |
+| `wfs` | yes, on a fake GeoServer |
+<!-- /kinds -->
+
 ## Running it
 
 The rebuild runs **by hand**. Nothing fetches or publishes on a schedule, and none is added without the owner.
