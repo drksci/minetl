@@ -15,4 +15,4 @@ ro_geo_institute:
   role: primary
   status: planned
   verified: false
-  note: "Mine and deposit data. Not verified: plain request returned no response (timeout or TLS failure); access ladder (D83) not yet tried."
+  note: "down: www.geo.edu.ro did not resolve (2026-12-23)."

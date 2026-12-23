@@ -15,7 +15,7 @@ mx_sgm_geoinfomex:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Mineral deposits, mining districts, geologic data viewer"
+  note: "blocked: mapasims.sgm.gob.mx resets the connection; the Economy ministry's CartoMinMex folder needs a token and its other folder holds test services."
 mx_sgm_dataset:
   title: "SGM open data catalogue"
   publisher: "Servicio Geologico Mexicano"

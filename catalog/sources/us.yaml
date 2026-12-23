@@ -8,14 +8,14 @@ us_co_drms_mines:
   admin1: US-CO
   url: https://drms.colorado.gov/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: unknown
   language: en
   role: primary
   status: planned
-  verified: false
-  note: "AML inventory and permitted mines; look for GIS download or DNR GIS services; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
+  verified: true
+  licence: "unknown"
+  redistribute: unclear
+  note: "blocked: No dataset found: drms.colorado.gov refused plain requests (403) and no official permit service turned up (2026-12-23)."
 us_co_dnr_gis:
   title: "Colorado DNR GIS services (mining layers)"
   publisher: "Colorado Department of Natural Resources"
@@ -23,14 +23,14 @@ us_co_dnr_gis:
   admin1: US-CO
   url: https://dnrgis.state.co.us/arcgis/rest/services
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: unknown
   language: en
   role: primary
   status: planned
-  verified: false
-  note: "ArcGIS REST root; enumerate for DRMS mine layers; not verified: plain request returned HTTP 404. 2026-12-23: the path is 404 (the host is a bare IIS page); dnr.colorado.gov and drms.colorado.gov refused (403)."
+  verified: true
+  licence: "unknown"
+  redistribute: unclear
+  note: "blocked: No dataset found: the path is 404 and dnr.colorado.gov refused (403) (2026-12-23)."
 us_co_cgs_mines:
   title: "Colorado Geological Survey mineral and mine data"
   publisher: "Colorado Geological Survey"
@@ -38,110 +38,492 @@ us_co_cgs_mines:
   admin1: US-CO
   url: https://coloradogeologicalsurvey.org/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: unknown
   language: en
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Mineral resources and mine publications"
-us_ut_dogm_aml:
-  title: "Utah abandoned mine reclamation program"
+  licence: "unknown"
+  redistribute: unclear
+  note: "no dataset: No mine or deposit service found (2026-12-23)."
+us_ut_dogm_mine_permits:
+  title: "Utah permitted large and small mines"
   publisher: "Utah Division of Oil, Gas and Mining"
   country: US
   admin1: US-UT
-  url: https://ogm.utah.gov/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://services.arcgis.com/ZzrwjTRez6FJiOq4/arcgis/rest/services/Large_and_Small_Mines_Public_View_Layer/FeatureServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: continuous
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "AML program; inventory of openings"
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "1,504 point features on 2026-12-23. Permitted mineral mines; no public abandoned mine inventory layer found. No licence statement on the item."
 us_ut_sgid_mines:
-  title: "Utah SGID geoscience and mining layers"
-  publisher: "Utah Geospatial Resource Center (AGRC)"
+  title: "Utah mineral occurrences (SGID)"
+  publisher: "Utah Geospatial Resource Center (UGRC)"
   country: US
   admin1: US-UT
-  url: https://gis.utah.gov/products/sgid/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://services1.arcgis.com/99lidPhWCzftIe9K/arcgis/rest/services/Minerals/FeatureServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "State Geographic Information Database; check for mines and mining district layers"
+  verified_on: 2026-12-23
+  licence: "CC-BY-4.0"
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Utah Geospatial Resource Center (UGRC), State Geographic Information Database (SGID)"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "This work is licensed under a Creative Commons Attribution 4.0 International License."
+  licence_statement_url: https://gis.utah.gov/documentation/policy/license/
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution, indicate-changes]
+  note: "6,746 point features on 2026-12-23."
+us_ut_sgid_mineral_locations_crib:
+  title: "Utah mineral locations from CRIB (SGID)"
+  publisher: "Utah Geospatial Resource Center (UGRC)"
+  country: US
+  admin1: US-UT
+  url: https://services1.arcgis.com/99lidPhWCzftIe9K/arcgis/rest/services/Utah_Mineral_Locations_CRIB/FeatureServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "CC-BY-4.0"
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Utah Geospatial Resource Center (UGRC), State Geographic Information Database (SGID)"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "This work is licensed under a Creative Commons Attribution 4.0 International License."
+  licence_statement_url: https://gis.utah.gov/documentation/policy/license/
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution, indicate-changes]
+  note: "7,155 point features on 2026-12-23."
+us_ut_sgid_mineral_deposits_1988:
+  title: "Utah mineral deposits 1988 (SGID)"
+  publisher: "Utah Geospatial Resource Center (UGRC)"
+  country: US
+  admin1: US-UT
+  url: https://services1.arcgis.com/99lidPhWCzftIe9K/arcgis/rest/services/Utah_Mineral_Deposits_1988/FeatureServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "CC-BY-4.0"
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Utah Geospatial Resource Center (UGRC), State Geographic Information Database (SGID)"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "This work is licensed under a Creative Commons Attribution 4.0 International License."
+  licence_statement_url: https://gis.utah.gov/documentation/policy/license/
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution, indicate-changes]
+  note: "290 polygon features on 2026-12-23."
+us_ut_sgid_coal_mines:
+  title: "Utah coal mines (SGID)"
+  publisher: "Utah Geospatial Resource Center (UGRC)"
+  country: US
+  admin1: US-UT
+  url: https://services1.arcgis.com/99lidPhWCzftIe9K/arcgis/rest/services/CoalMines_UGS/FeatureServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "CC-BY-4.0"
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Utah Geospatial Resource Center (UGRC), State Geographic Information Database (SGID)"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "This work is licensed under a Creative Commons Attribution 4.0 International License."
+  licence_statement_url: https://gis.utah.gov/documentation/policy/license/
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution, indicate-changes]
+  note: "23 point features on 2026-12-23."
+us_ut_sgid_uranium_mines:
+  title: "Utah permitted uranium mines (SGID)"
+  publisher: "Utah Geospatial Resource Center (UGRC)"
+  country: US
+  admin1: US-UT
+  url: https://services1.arcgis.com/99lidPhWCzftIe9K/arcgis/rest/services/PermittedUraniumMines/FeatureServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "CC-BY-4.0"
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Utah Geospatial Resource Center (UGRC), State Geographic Information Database (SGID)"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "This work is licensed under a Creative Commons Attribution 4.0 International License."
+  licence_statement_url: https://gis.utah.gov/documentation/policy/license/
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution, indicate-changes]
+  note: "25 point features on 2026-12-23."
 us_ut_ugs_geodata:
-  title: "Utah Geological Survey mineral and mining data"
+  title: "Utah mineral occurrences (UMOS)"
   publisher: "Utah Geological Survey"
   country: US
   admin1: US-UT
-  url: https://geology.utah.gov/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://services.arcgis.com/ZzrwjTRez6FJiOq4/arcgis/rest/services/Metal_Mineral_Resources_web_View/FeatureServer/12
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Utah Mining Districts, mineral occurrence data"
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "7,644 point features on 2026-12-23. No licence statement on the item."
+us_ut_ugs_critical_minerals:
+  title: "Utah critical mineral occurrences"
+  publisher: "Utah Geological Survey"
+  country: US
+  admin1: US-UT
+  url: https://services.arcgis.com/ZzrwjTRez6FJiOq4/arcgis/rest/services/Metal_Mineral_Resources_web_View/FeatureServer/18
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "1,072 point features on 2026-12-23. No licence statement on the item."
+us_ut_ugs_mining_districts:
+  title: "Utah mining districts"
+  publisher: "Utah Geological Survey"
+  country: US
+  admin1: US-UT
+  url: https://services.arcgis.com/ZzrwjTRez6FJiOq4/arcgis/rest/services/MiningDistricts_All_view/FeatureServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:26912
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "168 polygon features on 2026-12-23. No licence statement on the item."
+us_ut_ugs_coal_mines:
+  title: "Utah coal mines with production"
+  publisher: "Utah Geological Survey"
+  country: US
+  admin1: US-UT
+  url: https://services.arcgis.com/ZzrwjTRez6FJiOq4/arcgis/rest/services/Coal_Mines_2023updated_w_productionnumbers_view/FeatureServer/0
+  kind: arcgis
+  native_id: "FID2"
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "23 point features on 2026-12-23. No licence statement on the item."
+us_ut_ugs_mine_waste:
+  title: "Utah mine waste inventory"
+  publisher: "Utah Geological Survey"
+  country: US
+  admin1: US-UT
+  url: https://services.arcgis.com/ZzrwjTRez6FJiOq4/arcgis/rest/services/Mine_Waste_Inventory04162026/FeatureServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:26912
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "454 polygon features on 2026-12-23. No licence statement on the item."
 us_nv_nbmg_mines:
-  title: "Nevada Bureau of Mines and Geology mines and mineral data"
+  title: "Nevada active mines and energy producers 2025"
   publisher: "Nevada Bureau of Mines and Geology"
   country: US
   admin1: US-NV
-  url: https://nbmg.unr.edu/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://gisweb.unr.edu/nbmg/rest/services/MineralsAndEnergy/ActiveMines/MapServer/4
+  kind: arcgis
+  native_id: "FID"
+  crs: EPSG:3857
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Mineral industry reports and mining districts; data portal data.nbmg.unr.edu"
-us_nv_nbmg_data:
-  title: "NBMG data portal"
+  verified_on: 2026-12-23
+  licence: "© University of Nevada, Reno. All Rights Reserved."
+  redistribute: no
+  licence_evidence: confirmed
+  licence_statement: "All Rights Reserved (the service's copyright text)"
+  licence_statement_url: https://gisweb.unr.edu/nbmg/rest/services/MineralsAndEnergy/ActiveMines/MapServer?f=json
+  licence_checked: 2026-12-23
+  note: "157 point features on 2026-12-23."
+us_nv_nbmg_mining_districts:
+  title: "Nevada mining districts"
   publisher: "Nevada Bureau of Mines and Geology"
   country: US
   admin1: US-NV
-  url: https://data.nbmg.unr.edu/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://gisweb.unr.edu/nbmg/rest/services/MineralsAndEnergy/mining_districts/MapServer/0
+  kind: arcgis
+  options: {"order_by": "OBJECTID_1"}
+  native_id: "OBJECTID_1"
+  crs: EPSG:26911
+  cadence: irregular
   language: en
   role: primary
   status: planned
-  verified: false
-  note: "GIS datasets and map services; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
-us_nv_minerals_aml:
-  title: "Nevada Division of Minerals abandoned mine lands"
+  verified: true
+  verified_on: 2026-12-23
+  licence: "© University of Nevada, Reno. All Rights Reserved."
+  redistribute: no
+  licence_evidence: confirmed
+  licence_statement: "All Rights Reserved (the service's copyright text)"
+  licence_statement_url: https://gisweb.unr.edu/nbmg/rest/services/MineralsAndEnergy/mining_districts/MapServer?f=json
+  licence_checked: 2026-12-23
+  note: "535 polygon features on 2026-12-23."
+us_nv_nbmg_significant_deposits:
+  title: "Nevada significant mineral deposits"
+  publisher: "Nevada Bureau of Mines and Geology"
+  country: US
+  admin1: US-NV
+  url: https://gisweb.unr.edu/nbmg/rest/services/MineralsAndEnergy/SignificantDeposits/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID_1"
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "© University of Nevada, Reno. All Rights Reserved."
+  redistribute: no
+  licence_evidence: confirmed
+  licence_statement: "All Rights Reserved (the service's copyright text)"
+  licence_statement_url: https://gisweb.unr.edu/nbmg/rest/services/MineralsAndEnergy/SignificantDeposits/MapServer?f=json
+  licence_checked: 2026-12-23
+  note: "270 point features on 2026-12-23."
+us_nv_nbmg_data:
+  title: "Nevada precious metals"
+  publisher: "Nevada Bureau of Mines and Geology"
+  country: US
+  admin1: US-NV
+  url: https://gisweb.unr.edu/nbmg/rest/services/MineralsAndEnergy/PreciousMetals/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID_1"
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "© University of Nevada, Reno. All Rights Reserved."
+  redistribute: no
+  licence_evidence: confirmed
+  licence_statement: "All Rights Reserved (the service's copyright text)"
+  licence_statement_url: https://gisweb.unr.edu/nbmg/rest/services/MineralsAndEnergy/PreciousMetals/MapServer?f=json
+  licence_checked: 2026-12-23
+  note: "1,062 point features on 2026-12-23."
+us_nv_nbmg_industrial_minerals:
+  title: "Nevada industrial minerals"
+  publisher: "Nevada Bureau of Mines and Geology"
+  country: US
+  admin1: US-NV
+  url: https://gisweb.unr.edu/nbmg/rest/services/MineralsAndEnergy/IndustrialMinerals/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "© University of Nevada, Reno. All Rights Reserved."
+  redistribute: no
+  licence_evidence: confirmed
+  licence_statement: "All Rights Reserved (the service's copyright text)"
+  licence_statement_url: https://gisweb.unr.edu/nbmg/rest/services/MineralsAndEnergy/IndustrialMinerals/MapServer?f=json
+  licence_checked: 2026-12-23
+  note: "264 point features on 2026-12-23."
+us_nv_minerals_major_mines_metallics:
+  title: "Nevada major mines, metallics"
   publisher: "Nevada Division of Minerals"
   country: US
   admin1: US-NV
-  url: https://minerals.nv.gov/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://services.arcgis.com/CXYUMoYknZtf5Qr3/arcgis/rest/services/MajorMines2020/FeatureServer/4
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:26911
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "AML program; openings inventory"
+  verified_on: 2026-12-23
+  licence: "not stated"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/9ee00802ed9544ee9850d6510e8d5885?f=json
+  redistribute: unclear
+  note: "34 point features on 2026-12-23. NDOM states a warranty disclaimer only, no reuse terms."
+us_nv_minerals_major_mines_nonmetallics:
+  title: "Nevada major mines, nonmetallics"
+  publisher: "Nevada Division of Minerals"
+  country: US
+  admin1: US-NV
+  url: https://services.arcgis.com/CXYUMoYknZtf5Qr3/arcgis/rest/services/MajorMines2020/FeatureServer/8
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:26911
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/9ee00802ed9544ee9850d6510e8d5885?f=json
+  redistribute: unclear
+  note: "39 point features on 2026-12-23. NDOM states a warranty disclaimer only, no reuse terms."
+us_nv_minerals_major_mines_aggregates:
+  title: "Nevada major mines, aggregates"
+  publisher: "Nevada Division of Minerals"
+  country: US
+  admin1: US-NV
+  url: https://services.arcgis.com/CXYUMoYknZtf5Qr3/arcgis/rest/services/MajorMines2020/FeatureServer/2
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:26911
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/9ee00802ed9544ee9850d6510e8d5885?f=json
+  redistribute: unclear
+  note: "59 point features on 2026-12-23. NDOM states a warranty disclaimer only, no reuse terms."
+us_nv_minerals_major_mines_clay:
+  title: "Nevada major mines, clay"
+  publisher: "Nevada Division of Minerals"
+  country: US
+  admin1: US-NV
+  url: https://services.arcgis.com/CXYUMoYknZtf5Qr3/arcgis/rest/services/MajorMines2020/FeatureServer/3
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:26911
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/9ee00802ed9544ee9850d6510e8d5885?f=json
+  redistribute: unclear
+  note: "6 point features on 2026-12-23. NDOM states a warranty disclaimer only, no reuse terms."
+us_nv_minerals_producers:
+  title: "Nevada mines and energy producers"
+  publisher: "Nevada Division of Minerals"
+  country: US
+  admin1: US-NV
+  url: https://services.arcgis.com/CXYUMoYknZtf5Qr3/arcgis/rest/services/NevadaMinesAndEnergyProducers_View/FeatureServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:26911
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/9ee00802ed9544ee9850d6510e8d5885?f=json
+  redistribute: unclear
+  note: "151 point features on 2026-12-23. NDOM states a warranty disclaimer only, no reuse terms."
+us_nv_minerals_production:
+  title: "Nevada mineral production 1987 to present"
+  publisher: "Nevada Division of Minerals"
+  country: US
+  admin1: US-NV
+  url: https://services.arcgis.com/CXYUMoYknZtf5Qr3/arcgis/rest/services/HistoricProductionNVMin/FeatureServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:26911
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/9ee00802ed9544ee9850d6510e8d5885?f=json
+  redistribute: unclear
+  note: "338 point features on 2026-12-23. NDOM states a warranty disclaimer only, no reuse terms."
+us_nv_minerals_mining_districts:
+  title: "Nevada historic mining districts (2022 update)"
+  publisher: "Nevada Division of Minerals"
+  country: US
+  admin1: US-NV
+  url: https://services.arcgis.com/CXYUMoYknZtf5Qr3/arcgis/rest/services/NVHistoricMiningDistricts2022Update/FeatureServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:26912
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/9ee00802ed9544ee9850d6510e8d5885?f=json
+  redistribute: unclear
+  note: "541 polygon features on 2026-12-23. NDOM states a warranty disclaimer only, no reuse terms."
 us_az_asmi_aml:
   title: "Arizona abandoned mine inventory"
   publisher: "Arizona State Mine Inspector"
@@ -149,14 +531,14 @@ us_az_asmi_aml:
   admin1: US-AZ
   url: https://asmi.az.gov/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: unknown
   language: en
   role: primary
   status: planned
-  verified: false
-  note: "AML safeguarding programme; inventory of openings; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
+  verified: true
+  licence: "unknown"
+  redistribute: unclear
+  note: "no dataset: No public abandoned mine inventory layer or file found (2026-12-23)."
 us_az_azgs:
   title: "Arizona Geological Survey mineral and mine data"
   publisher: "Arizona Geological Survey"
@@ -164,94 +546,399 @@ us_az_azgs:
   admin1: US-AZ
   url: https://azgs.arizona.edu/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: unknown
   language: en
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Mining and mineral occurrence data; see also repository"
+  licence: "unknown"
+  redistribute: unclear
+  note: "no dataset: No service found: AZGS mine files are at mininginfo.azgs.arizona.edu as documents; services.azgs.arizona.edu does not resolve and server.azgeo.az.gov (State Land mineral parcels) timed out (2026-12-23)."
 us_nm_nmbgmr_mines:
-  title: "New Mexico Mines Database"
+  title: "New Mexico mine events, rare earth elements"
   publisher: "New Mexico Bureau of Geology and Mineral Resources"
   country: US
   admin1: US-NM
-  url: https://geoinfo.nmt.edu/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://maps.nmt.edu/server/rest/services/Mining/Mineral_Resources/MapServer/1
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:4267
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "NM Mines Database and mining district data"
-us_nm_mmd_aml:
-  title: "New Mexico Abandoned Mine Land Program"
-  publisher: "New Mexico Mining and Minerals Division"
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "13 point features on 2026-12-23."
+us_nm_nmbgmr_uranium_deposits:
+  title: "New Mexico major uranium deposits"
+  publisher: "New Mexico Bureau of Geology and Mineral Resources"
   country: US
   admin1: US-NM
-  url: https://www.emnrd.nm.gov/mmd/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://maps.nmt.edu/server/rest/services/Mining/Mineral_Resources/MapServer/6
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:4267
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "AML inventory and closures"
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "116 point features on 2026-12-23."
+us_nm_nmbgmr_uranium_not_produced:
+  title: "New Mexico major uranium deposits, not produced"
+  publisher: "New Mexico Bureau of Geology and Mineral Resources"
+  country: US
+  admin1: US-NM
+  url: https://maps.nmt.edu/server/rest/services/Mining/Mineral_Resources/MapServer/7
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:4267
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "78 point features on 2026-12-23."
+us_nm_nmbgmr_uranium_minor:
+  title: "New Mexico minor uranium producers"
+  publisher: "New Mexico Bureau of Geology and Mineral Resources"
+  country: US
+  admin1: US-NM
+  url: https://maps.nmt.edu/server/rest/services/Mining/Mineral_Resources/MapServer/8
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:4267
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "186 point features on 2026-12-23."
+us_nm_nmbgmr_uranium_occurrences:
+  title: "New Mexico uranium occurrences without production"
+  publisher: "New Mexico Bureau of Geology and Mineral Resources"
+  country: US
+  admin1: US-NM
+  url: https://maps.nmt.edu/server/rest/services/Mining/Mineral_Resources/MapServer/9
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:4267
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "1,409 point features on 2026-12-23."
+us_nm_nmbgmr_metal_districts:
+  title: "New Mexico metals mining districts"
+  publisher: "New Mexico Bureau of Geology and Mineral Resources"
+  country: US
+  admin1: US-NM
+  url: https://maps.nmt.edu/server/rest/services/Mining/Mineral_Resources/MapServer/15
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:4267
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "174 polygon features on 2026-12-23."
+us_nm_nmbgmr_industrial_districts:
+  title: "New Mexico industrial minerals mining districts"
+  publisher: "New Mexico Bureau of Geology and Mineral Resources"
+  country: US
+  admin1: US-NM
+  url: https://maps.nmt.edu/server/rest/services/Mining/Mineral_Resources/MapServer/16
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:4267
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "40 polygon features on 2026-12-23."
+us_nm_nmbgmr_uranium_districts:
+  title: "New Mexico uranium mining districts"
+  publisher: "New Mexico Bureau of Geology and Mineral Resources"
+  country: US
+  admin1: US-NM
+  url: https://maps.nmt.edu/server/rest/services/Mining/Mineral_Resources/MapServer/17
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:4267
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "36 polygon features on 2026-12-23."
+us_nm_mmd_aml:
+  title: "New Mexico abandoned uranium mines"
+  publisher: "New Mexico Energy, Minerals and Natural Resources Department"
+  country: US
+  admin1: US-NM
+  url: https://mercator.env.nm.gov/server/rest/services/gwqb/aum/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:4269
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "261 point features on 2026-12-23."
 us_mt_mbmg:
-  title: "Montana Bureau of Mines and Geology mine data"
+  title: "Montana mining districts"
   publisher: "Montana Bureau of Mines and Geology"
   country: US
   admin1: US-MT
-  url: https://www.mbmg.mtech.edu/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://mslgis.mt.gov/arcgishosting/rest/services/GEOINFO/DigitalAtlas_Admin/MapServer/16
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:32100
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Abandoned and inactive mines; mineral occurrences"
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "229 polygon features on 2026-12-23."
 us_mt_deq_aml:
-  title: "Montana DEQ Abandoned Mine Lands"
+  title: "Montana abandoned mine areas"
   publisher: "Montana Department of Environmental Quality"
   country: US
   admin1: US-MT
-  url: https://deq.mt.gov/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://gis.mtdeq.us/hosting/rest/services/Hosted/Montana_Abandoned_Mine_Areas/FeatureServer/0
+  kind: arcgis
+  native_id: "objectid"
+  crs: EPSG:3857
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Priority abandoned and inactive mine inventory"
-us_id_igs:
-  title: "Idaho Geological Survey mineral data"
-  publisher: "Idaho Geological Survey"
-  country: US
-  admin1: US-ID
-  url: https://www.idahogeology.org/
-  kind: html
-  licence: "unknown"
+  verified_on: 2026-12-23
+  licence: "not stated"
   redistribute: unclear
-  cadence: unknown
+  note: "7,034 polygon features on 2026-12-23. No licence statement on the service or item."
+us_mt_deq_aml_problems:
+  title: "Montana abandoned mine problems"
+  publisher: "Montana Department of Environmental Quality"
+  country: US
+  admin1: US-MT
+  url: https://gis.mtdeq.us/hosting/rest/services/Hosted/Montana_Abandoned_Mine_Problems/FeatureServer/0
+  kind: arcgis
+  native_id: "objectid"
+  crs: EPSG:32100
+  cadence: irregular
   language: en
   role: primary
   status: planned
-  verified: false
-  note: "Mines and prospects, mineral resources; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "8,230 point features on 2026-12-23. No licence statement on the service or item."
+us_mt_deq_aml_districts:
+  title: "Montana abandoned mine hard rock mining districts"
+  publisher: "Montana Department of Environmental Quality"
+  country: US
+  admin1: US-MT
+  url: https://gis.mtdeq.us/hosting/rest/services/Hosted/Montana_Abandoned_Mine_Lands_Hard_Rock_Mining_Districts/FeatureServer/0
+  kind: arcgis
+  native_id: "objectid"
+  crs: EPSG:32100
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "229 polygon features on 2026-12-23. No licence statement on the service or item."
+us_mt_deq_hardrock_permits_active:
+  title: "Montana hard rock operating permit boundaries, active"
+  publisher: "Montana Department of Environmental Quality"
+  country: US
+  admin1: US-MT
+  url: https://gis.mtdeq.us/hosting/rest/services/Hosted/Montana_Hard_Rock_Mining_Operating_Permit_Boundaries_Active/FeatureServer/0
+  kind: arcgis
+  native_id: "objectid"
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "207 polygon features on 2026-12-23. No licence statement on the service or item."
+us_mt_deq_hardrock_permits_closed:
+  title: "Montana hard rock operating permit boundaries, closed"
+  publisher: "Montana Department of Environmental Quality"
+  country: US
+  admin1: US-MT
+  url: https://gis.mtdeq.us/hosting/rest/services/Hosted/Montana_Hard_Rock_Mining_Operating_Permit_Boundaries_Closed/FeatureServer/0
+  kind: arcgis
+  native_id: "objectid"
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "36 polygon features on 2026-12-23. No licence statement on the service or item."
+us_mt_deq_hardrock_sites_active:
+  title: "Montana hard rock operating permit sites, active"
+  publisher: "Montana Department of Environmental Quality"
+  country: US
+  admin1: US-MT
+  url: https://gis.mtdeq.us/hosting/rest/services/Hosted/Montana_Hard_Rock_Mining_Operating_Permit_Sites_Management_view/FeatureServer/0
+  kind: arcgis
+  native_id: "objectid"
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "185 point features on 2026-12-23. No licence statement on the service or item."
+us_mt_deq_hardrock_sites_closed:
+  title: "Montana hard rock operating permit sites, closed"
+  publisher: "Montana Department of Environmental Quality"
+  country: US
+  admin1: US-MT
+  url: https://gis.mtdeq.us/hosting/rest/services/Hosted/Montana_Hard_Rock_Mining_Operating_Permit_Sites_Closed/FeatureServer/0
+  kind: arcgis
+  native_id: "objectid"
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "127 point features on 2026-12-23. No licence statement on the service or item."
+us_mt_deq_opencut_sites:
+  title: "Montana opencut mining sites"
+  publisher: "Montana Department of Environmental Quality"
+  country: US
+  admin1: US-MT
+  url: https://gis.mtdeq.us/hosting/rest/services/Hosted/Montana_Opencut_Mining_Sites/FeatureServer/0
+  kind: arcgis
+  native_id: "objectid"
+  crs: EPSG:32100
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "1,562 point features on 2026-12-23. No licence statement on the service or item."
+us_mt_deq_opencut_permits:
+  title: "Montana opencut permit boundaries"
+  publisher: "Montana Department of Environmental Quality"
+  country: US
+  admin1: US-MT
+  url: https://gis.mtdeq.us/hosting/rest/services/Hosted/Montana_Opencut_Permit_Boundaries/FeatureServer/0
+  kind: arcgis
+  native_id: "objectid"
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "1,021 polygon features on 2026-12-23. No licence statement on the service or item."
+us_mt_deq_coal_permits:
+  title: "Montana coal mine permit areas"
+  publisher: "Montana Department of Environmental Quality"
+  country: US
+  admin1: US-MT
+  url: https://gis.mtdeq.us/hosting/rest/services/Hosted/Montana_Coal_Permit_Areas/FeatureServer/0
+  kind: arcgis
+  native_id: "objectid"
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "12 polygon features on 2026-12-23. No licence statement on the service or item."
+us_id_igs:
+  title: "Mines and prospects of Idaho"
+  publisher: "Idaho Geological Survey"
+  country: US
+  admin1: US-ID
+  url: https://services.arcgis.com/WLhB60Nqwp4NnHz3/arcgis/rest/services/Mines_and_Prospects_of_Idaho/FeatureServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:4326
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Public domain"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/a2d491a1f53f449281e48e171c28ffaf?f=json
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "These data are public domain."
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/a2d491a1f53f449281e48e171c28ffaf?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: []
+  note: "9,426 point features on 2026-12-23."
 us_id_idl_aml:
   title: "Idaho Department of Lands abandoned mine lands"
   publisher: "Idaho Department of Lands"
@@ -259,62 +946,177 @@ us_id_idl_aml:
   admin1: US-ID
   url: https://www.idl.idaho.gov/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: unknown
   language: en
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Mine reclamation and AML programme"
+  licence: "unknown"
+  redistribute: unclear
+  note: "no dataset: No public abandoned mine layer found (2026-12-23); Idaho Geological Survey's mines and prospects are us_id_igs."
 us_wy_wsgs:
-  title: "Wyoming State Geological Survey mineral data"
+  title: "Wyoming mine and prospect compilation 2018"
   publisher: "Wyoming State Geological Survey"
   country: US
   admin1: US-WY
-  url: https://www.wsgs.wyo.gov/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://portal.wsgs.wyo.gov/ags/rest/services/Minerals/MinesUpdate/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Mining and mineral occurrence data"
-us_wy_deq_aml:
-  title: "Wyoming Abandoned Mine Land Division"
-  publisher: "Wyoming Department of Environmental Quality"
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "3,652 point features on 2026-12-23."
+us_wy_wsgs_top_mines:
+  title: "Wyoming top producing mines 2022"
+  publisher: "Wyoming State Geological Survey"
   country: US
   admin1: US-WY
-  url: https://deq.wyoming.gov/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://portal.wsgs.wyo.gov/ags/rest/services/Minerals/MinesUpdate/MapServer/51
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "AML inventory and project data"
-us_ca_doc_omr_aml:
-  title: "California Abandoned Mine Lands Unit inventory"
-  publisher: "California Department of Conservation, Office of Mine Reclamation"
-  country: US
-  admin1: US-CA
-  url: https://www.conservation.ca.gov/omr
-  kind: html
-  licence: "unknown"
+  verified_on: 2026-12-23
+  licence: "not stated"
   redistribute: unclear
-  cadence: unknown
+  note: "45 point features on 2026-12-23."
+us_wy_deq_permits:
+  title: "Wyoming active mine permits and licences"
+  publisher: "Wyoming Department of Environmental Quality, Land Quality Division"
+  country: US
+  admin1: US-WY
+  url: https://gis.deq.wyo.gov/arcgis/rest/services/LQD_DATA/Permits/FeatureServer/2
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: continuous
   language: en
   role: primary
   status: planned
-  verified: false
-  note: "AML inventory (features) and mine reclamation records; not verified: plain request returned HTTP 404"
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "needs a reader: the layer has a polygon ring of fewer than four points, which the arcgis reader refuses. 255 polygon features on 2026-12-23. No public abandoned mine inventory layer found."
+us_wy_deq_permits_terminated:
+  title: "Wyoming terminated mine permits and licences"
+  publisher: "Wyoming Department of Environmental Quality, Land Quality Division"
+  country: US
+  admin1: US-WY
+  url: https://gis.deq.wyo.gov/arcgis/rest/services/LQD_DATA/Permits/FeatureServer/5
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "63 polygon features on 2026-12-23."
+us_wy_deq_limited_mining:
+  title: "Wyoming active limited mining operations"
+  publisher: "Wyoming Department of Environmental Quality, Land Quality Division"
+  country: US
+  admin1: US-WY
+  url: https://gis.deq.wyo.gov/arcgis/rest/services/LQD_DATA/Permits/FeatureServer/0
+  kind: arcgis
+  native_id: "OBJECTID_1"
+  crs: EPSG:3857
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "250 point features on 2026-12-23."
+us_wy_deq_limited_mining_terminated:
+  title: "Wyoming terminated limited mining operations"
+  publisher: "Wyoming Department of Environmental Quality, Land Quality Division"
+  country: US
+  admin1: US-WY
+  url: https://gis.deq.wyo.gov/arcgis/rest/services/LQD_DATA/Permits/FeatureServer/3
+  kind: arcgis
+  native_id: "OBJECTID_1"
+  crs: EPSG:3857
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "550 point features on 2026-12-23."
+us_wy_deq_county_pits:
+  title: "Wyoming active county government pits"
+  publisher: "Wyoming Department of Environmental Quality, Land Quality Division"
+  country: US
+  admin1: US-WY
+  url: https://gis.deq.wyo.gov/arcgis/rest/services/LQD_DATA/Permits/FeatureServer/1
+  kind: arcgis
+  native_id: "OBJECTID_1"
+  crs: EPSG:3857
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "109 point features on 2026-12-23."
+us_wy_deq_county_pits_inactive:
+  title: "Wyoming inactive county government pits"
+  publisher: "Wyoming Department of Environmental Quality, Land Quality Division"
+  country: US
+  admin1: US-WY
+  url: https://gis.deq.wyo.gov/arcgis/rest/services/LQD_DATA/Permits/FeatureServer/4
+  kind: arcgis
+  native_id: "OBJECTID_1"
+  crs: EPSG:3857
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "223 point features on 2026-12-23."
+us_ca_doc_mines:
+  title: "California SMARA mines (Mines Online)"
+  publisher: "California Department of Conservation, Division of Mine Reclamation"
+  country: US
+  admin1: US-CA
+  url: https://gis.conservation.ca.gov/server/rest/services/MOL/MOLMines/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "1,978 point features on 2026-12-23. Reported mines, not the abandoned mine inventory, for which no public layer was found."
 us_ca_cgs_minerals:
   title: "California Geological Survey mineral resources"
   publisher: "California Geological Survey"
@@ -322,111 +1124,597 @@ us_ca_cgs_minerals:
   admin1: US-CA
   url: https://www.conservation.ca.gov/cgs
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: unknown
   language: en
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Mineral resource data and mine information"
+  licence: "unknown"
+  redistribute: unclear
+  note: "no dataset: No mine or deposit layer: CGS serves mineral land classification study and report areas only (gis.conservation.ca.gov CGS/IW_MineralResourcesProgram, 2026-12-23)."
 us_wa_dnr_aml:
-  title: "Washington DNR abandoned mine lands"
-  publisher: "Washington Department of Natural Resources"
+  title: "Washington inactive and abandoned mine land sites"
+  publisher: "Washington Geological Survey (DNR)"
   country: US
   admin1: US-WA
-  url: https://www.dnr.wa.gov/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://gis.dnr.wa.gov/site1/rest/services/Public_Geology/Mines_and_Minerals/MapServer/8
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2927
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "AML inventory, geology portal"
-us_wa_dnr_geoportal:
-  title: "Washington Geologic Information Portal"
-  publisher: "Washington DNR, Washington Geological Survey"
+  verified_on: 2026-12-23
+  licence: "Free to use for any purpose with citation (Washington Geological Survey)"
+  licence_url: https://dnr.wa.gov/node/118
+  attribution: "Washington Geological Survey (Washington Department of Natural Resources)"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "All of the materials we produce (publications, digital content, posters, videos) are free for you to use in any way you choose, for both commercial and non-commercial purposes, including modifying or adapting anything, as long as you cite us."
+  licence_statement_url: https://dnr.wa.gov/node/118
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "98 point features on 2026-12-23."
+us_wa_dnr_aml_features:
+  title: "Washington inactive and abandoned mine land features"
+  publisher: "Washington Geological Survey (DNR)"
   country: US
   admin1: US-WA
-  url: https://geologyportal.dnr.wa.gov/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://gis.dnr.wa.gov/site1/rest/services/Public_Geology/Mines_and_Minerals/MapServer/9
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2927
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Mines and prospects layers; map services"
+  verified_on: 2026-12-23
+  licence: "Free to use for any purpose with citation (Washington Geological Survey)"
+  licence_url: https://dnr.wa.gov/node/118
+  attribution: "Washington Geological Survey (Washington Department of Natural Resources)"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "All of the materials we produce (publications, digital content, posters, videos) are free for you to use in any way you choose, for both commercial and non-commercial purposes, including modifying or adapting anything, as long as you cite us."
+  licence_statement_url: https://dnr.wa.gov/node/118
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "364 point features on 2026-12-23."
+us_wa_dnr_metallic_minerals:
+  title: "Washington metallic mineral locations"
+  publisher: "Washington Geological Survey (DNR)"
+  country: US
+  admin1: US-WA
+  url: https://gis.dnr.wa.gov/site1/rest/services/Public_Geology/Mines_and_Minerals/MapServer/13
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2927
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Free to use for any purpose with citation (Washington Geological Survey)"
+  licence_url: https://dnr.wa.gov/node/118
+  attribution: "Washington Geological Survey (Washington Department of Natural Resources)"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "All of the materials we produce (publications, digital content, posters, videos) are free for you to use in any way you choose, for both commercial and non-commercial purposes, including modifying or adapting anything, as long as you cite us."
+  licence_statement_url: https://dnr.wa.gov/node/118
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "1,847 point features on 2026-12-23."
+us_wa_dnr_nonmetallic_minerals:
+  title: "Washington nonmetallic mineral locations"
+  publisher: "Washington Geological Survey (DNR)"
+  country: US
+  admin1: US-WA
+  url: https://gis.dnr.wa.gov/site1/rest/services/Public_Geology/Mines_and_Minerals/MapServer/11
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2927
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Free to use for any purpose with citation (Washington Geological Survey)"
+  licence_url: https://dnr.wa.gov/node/118
+  attribution: "Washington Geological Survey (Washington Department of Natural Resources)"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "All of the materials we produce (publications, digital content, posters, videos) are free for you to use in any way you choose, for both commercial and non-commercial purposes, including modifying or adapting anything, as long as you cite us."
+  licence_statement_url: https://dnr.wa.gov/node/118
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "1,902 point features on 2026-12-23."
+us_wa_dnr_gold_silver:
+  title: "Washington gold and silver locations"
+  publisher: "Washington Geological Survey (DNR)"
+  country: US
+  admin1: US-WA
+  url: https://gis.dnr.wa.gov/site1/rest/services/Public_Geology/Mines_and_Minerals/MapServer/12
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2927
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Free to use for any purpose with citation (Washington Geological Survey)"
+  licence_url: https://dnr.wa.gov/node/118
+  attribution: "Washington Geological Survey (Washington Department of Natural Resources)"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "All of the materials we produce (publications, digital content, posters, videos) are free for you to use in any way you choose, for both commercial and non-commercial purposes, including modifying or adapting anything, as long as you cite us."
+  licence_statement_url: https://dnr.wa.gov/node/118
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "1,467 point features on 2026-12-23."
+us_wa_dnr_coal_mines:
+  title: "Washington coal mine locations"
+  publisher: "Washington Geological Survey (DNR)"
+  country: US
+  admin1: US-WA
+  url: https://gis.dnr.wa.gov/site1/rest/services/Public_Geology/Mines_and_Minerals/MapServer/2
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2927
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Free to use for any purpose with citation (Washington Geological Survey)"
+  licence_url: https://dnr.wa.gov/node/118
+  attribution: "Washington Geological Survey (Washington Department of Natural Resources)"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "All of the materials we produce (publications, digital content, posters, videos) are free for you to use in any way you choose, for both commercial and non-commercial purposes, including modifying or adapting anything, as long as you cite us."
+  licence_statement_url: https://dnr.wa.gov/node/118
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "229 point features on 2026-12-23."
+us_wa_dnr_coal_locations:
+  title: "Washington coal locations"
+  publisher: "Washington Geological Survey (DNR)"
+  country: US
+  admin1: US-WA
+  url: https://gis.dnr.wa.gov/site1/rest/services/Public_Geology/Mines_and_Minerals/MapServer/1
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2927
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Free to use for any purpose with citation (Washington Geological Survey)"
+  licence_url: https://dnr.wa.gov/node/118
+  attribution: "Washington Geological Survey (Washington Department of Natural Resources)"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "All of the materials we produce (publications, digital content, posters, videos) are free for you to use in any way you choose, for both commercial and non-commercial purposes, including modifying or adapting anything, as long as you cite us."
+  licence_statement_url: https://dnr.wa.gov/node/118
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "34 point features on 2026-12-23."
+us_wa_dnr_coal_fields:
+  title: "Washington coal fields"
+  publisher: "Washington Geological Survey (DNR)"
+  country: US
+  admin1: US-WA
+  url: https://gis.dnr.wa.gov/site1/rest/services/Public_Geology/Mines_and_Minerals/MapServer/5
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2927
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Free to use for any purpose with citation (Washington Geological Survey)"
+  licence_url: https://dnr.wa.gov/node/118
+  attribution: "Washington Geological Survey (Washington Department of Natural Resources)"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "All of the materials we produce (publications, digital content, posters, videos) are free for you to use in any way you choose, for both commercial and non-commercial purposes, including modifying or adapting anything, as long as you cite us."
+  licence_statement_url: https://dnr.wa.gov/node/118
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "14 polygon features on 2026-12-23."
+us_wa_dnr_mining_districts:
+  title: "Washington historical mining districts"
+  publisher: "Washington Geological Survey (DNR)"
+  country: US
+  admin1: US-WA
+  url: https://gis.dnr.wa.gov/site1/rest/services/Public_Geology/Mines_and_Minerals/MapServer/22
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2927
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Free to use for any purpose with citation (Washington Geological Survey)"
+  licence_url: https://dnr.wa.gov/node/118
+  attribution: "Washington Geological Survey (Washington Department of Natural Resources)"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "All of the materials we produce (publications, digital content, posters, videos) are free for you to use in any way you choose, for both commercial and non-commercial purposes, including modifying or adapting anything, as long as you cite us."
+  licence_statement_url: https://dnr.wa.gov/node/118
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "68 polygon features on 2026-12-23."
 us_or_dogami:
-  title: "Oregon DOGAMI mineral information layer (MILO)"
+  title: "Mineral Information Layer for Oregon (MILO-4) points"
   publisher: "Oregon Department of Geology and Mineral Industries"
   country: US
   admin1: US-OR
-  url: https://www.oregongeology.org/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://gis.dogami.oregon.gov/arcgis/rest/services/Public/MILO/MapServer/1
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2994
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Mineral Information Layer for Oregon (MILO), mines and prospects"
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "24,664 point features on 2026-12-23. No licence statement on the service or publication pages found."
 us_ak_dggs:
-  title: "Alaska DGGS mineral resources and mines"
+  title: "Alaska Minerals Database occurrences"
   publisher: "Alaska Division of Geological and Geophysical Surveys"
   country: US
   admin1: US-AK
-  url: https://dggs.alaska.gov/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://geoportal.dggs.dnr.alaska.gov/arcgis/rest/services/Mineral_Occurrences_2020_MIL1/MapServer/12
+  kind: arcgis
+  native_id: "OBJECTID_1"
+  crs: EPSG:3857
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Mineral inventory, mines, geologic data index"
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "335 point features on 2026-12-23."
 us_ak_dnr_mining:
-  title: "Alaska DNR Division of Mining, Land and Water"
+  title: "Alaska state mining claims, active"
   publisher: "Alaska Department of Natural Resources"
   country: US
   admin1: US-AK
-  url: https://dnr.alaska.gov/mlw/mining/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://arcgis.dnr.alaska.gov/arcgis/rest/services/OpenData/NaturalResource_StateMiningClaim/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3338
+  cadence: continuous
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Mining claims and abandoned mine information"
+  verified_on: 2026-12-23
+  licence: "Alaska DNR data set use terms (cite source, describe modifications)"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/f7c285dcc77d42b49b735c5a4077614d?f=json
+  attribution: "Alaska Department of Natural Resources"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "Any hardcopies or published datasets utilizing these data sets shall clearly indicate their source. If the user has modified the data in any way they are obligated to describe the types of modifications they have performed. User specifically agrees not to misrepresent these data sets, nor to imply that changes they made were approved by the Alaska Department of Natural Resources."
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/f7c285dcc77d42b49b735c5a4077614d?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution, indicate-changes]
+  note: "41,604 polygon features on 2026-12-23."
+us_ak_dnr_mining_claims_pending:
+  title: "Alaska state mining claims, pending"
+  publisher: "Alaska Department of Natural Resources"
+  country: US
+  admin1: US-AK
+  url: https://arcgis.dnr.alaska.gov/arcgis/rest/services/OpenData/NaturalResource_StateMiningClaim/MapServer/1
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3338
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Alaska DNR data set use terms (cite source, describe modifications)"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/f7c285dcc77d42b49b735c5a4077614d?f=json
+  attribution: "Alaska Department of Natural Resources"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "Any hardcopies or published datasets utilizing these data sets shall clearly indicate their source. If the user has modified the data in any way they are obligated to describe the types of modifications they have performed. User specifically agrees not to misrepresent these data sets, nor to imply that changes they made were approved by the Alaska Department of Natural Resources."
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/f7c285dcc77d42b49b735c5a4077614d?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution, indicate-changes]
+  note: "30 polygon features on 2026-12-23."
+us_ak_dnr_mining_claims_closed:
+  title: "Alaska state mining claims, closed"
+  publisher: "Alaska Department of Natural Resources"
+  country: US
+  admin1: US-AK
+  url: https://arcgis.dnr.alaska.gov/arcgis/rest/services/OpenData/NaturalResource_StateMiningClaim/MapServer/2
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3338
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Alaska DNR data set use terms (cite source, describe modifications)"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/f7c285dcc77d42b49b735c5a4077614d?f=json
+  attribution: "Alaska Department of Natural Resources"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "Any hardcopies or published datasets utilizing these data sets shall clearly indicate their source. If the user has modified the data in any way they are obligated to describe the types of modifications they have performed. User specifically agrees not to misrepresent these data sets, nor to imply that changes they made were approved by the Alaska Department of Natural Resources."
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/f7c285dcc77d42b49b735c5a4077614d?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution, indicate-changes]
+  note: "79,555 polygon features on 2026-12-23."
+us_ak_dnr_mineral_leases:
+  title: "Alaska state mineral permits and leases"
+  publisher: "Alaska Department of Natural Resources"
+  country: US
+  admin1: US-AK
+  url: https://arcgis.dnr.alaska.gov/arcgis/rest/services/OpenData/MineralActivity_MineralPermitOrLease/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3338
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Alaska DNR data set use terms (cite source, describe modifications)"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/f7c285dcc77d42b49b735c5a4077614d?f=json
+  attribution: "Alaska Department of Natural Resources"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "Any hardcopies or published datasets utilizing these data sets shall clearly indicate their source. If the user has modified the data in any way they are obligated to describe the types of modifications they have performed. User specifically agrees not to misrepresent these data sets, nor to imply that changes they made were approved by the Alaska Department of Natural Resources."
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/a6a931f1ddf84e9cafabef055946792b?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution, indicate-changes]
+  note: "2,168 polygon features on 2026-12-23."
+us_ak_dnr_mineral_orders:
+  title: "Alaska mineral orders (land closed or opened to mining)"
+  publisher: "Alaska Department of Natural Resources"
+  country: US
+  admin1: US-AK
+  url: https://arcgis.dnr.alaska.gov/arcgis/rest/services/OpenData/MineralActivity_MineralOrder/MapServer/1
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3338
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Alaska DNR data set use terms (cite source, describe modifications)"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/f7c285dcc77d42b49b735c5a4077614d?f=json
+  attribution: "Alaska Department of Natural Resources"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "Any hardcopies or published datasets utilizing these data sets shall clearly indicate their source. If the user has modified the data in any way they are obligated to describe the types of modifications they have performed. User specifically agrees not to misrepresent these data sets, nor to imply that changes they made were approved by the Alaska Department of Natural Resources."
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/ea85504ae0914ad2969e86ff7c1a5ee1?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution, indicate-changes]
+  note: "3,854 polygon features on 2026-12-23."
 us_pa_dep_aml:
-  title: "Pennsylvania DEP abandoned mine land inventory"
+  title: "Pennsylvania abandoned mine land inventory sites"
   publisher: "Pennsylvania Department of Environmental Protection"
   country: US
   admin1: US-PA
-  url: https://www.pa.gov/agencies/dep
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://gis.dep.pa.gov/depgisprd/rest/services/emappa/eMapPA_External/MapServer/73
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: continuous
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "AML inventory; spatial data distributed via PASDA"
+  verified_on: 2026-12-23
+  licence: "PA DEP data disclaimer (not for commercial use or resale)"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/67ed627a525548d5900c1b6964b8e619?f=json
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "Not for commercial use or resale. The User shall save the Commonwealth harmless from any suits, claims or actions arising out of the use of the data files or accompanying documentation."
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/67ed627a525548d5900c1b6964b8e619?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution, non-commercial]
+  note: "5,597 polygon features on 2026-12-23."
+us_pa_dep_aml_points:
+  title: "Pennsylvania abandoned mine land point features"
+  publisher: "Pennsylvania Department of Environmental Protection"
+  country: US
+  admin1: US-PA
+  url: https://gis.dep.pa.gov/depgisprd/rest/services/emappa/eMapPA_External/MapServer/36
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "PA DEP data disclaimer (not for commercial use or resale)"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/67ed627a525548d5900c1b6964b8e619?f=json
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "Not for commercial use or resale. The User shall save the Commonwealth harmless from any suits, claims or actions arising out of the use of the data files or accompanying documentation."
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/67ed627a525548d5900c1b6964b8e619?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution, non-commercial]
+  note: "13,032 point features on 2026-12-23."
+us_pa_dep_aml_polygons:
+  title: "Pennsylvania abandoned mine land polygon features"
+  publisher: "Pennsylvania Department of Environmental Protection"
+  country: US
+  admin1: US-PA
+  url: https://gis.dep.pa.gov/depgisprd/rest/services/emappa/eMapPA_External/MapServer/74
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "PA DEP data disclaimer (not for commercial use or resale)"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/67ed627a525548d5900c1b6964b8e619?f=json
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "Not for commercial use or resale. The User shall save the Commonwealth harmless from any suits, claims or actions arising out of the use of the data files or accompanying documentation."
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/67ed627a525548d5900c1b6964b8e619?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution, non-commercial]
+  note: "22,413 polygon features on 2026-12-23."
+us_pa_dep_coal_surface_mines:
+  title: "Pennsylvania coal surface mines"
+  publisher: "Pennsylvania Department of Environmental Protection"
+  country: US
+  admin1: US-PA
+  url: https://gis.dep.pa.gov/depgisprd/rest/services/emappa/eMapPA_External/MapServer/59
+  kind: arcgis
+  options: {"order_by": "SHAPE_FID"}
+  native_id: "SHAPE_FID"
+  crs: EPSG:3857
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "PA DEP data disclaimer (not for commercial use or resale)"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/67ed627a525548d5900c1b6964b8e619?f=json
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "Not for commercial use or resale. The User shall save the Commonwealth harmless from any suits, claims or actions arising out of the use of the data files or accompanying documentation."
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/67ed627a525548d5900c1b6964b8e619?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution, non-commercial]
+  note: "5,114 point features on 2026-12-23."
+us_pa_dep_coal_underground_mines:
+  title: "Pennsylvania coal underground mines"
+  publisher: "Pennsylvania Department of Environmental Protection"
+  country: US
+  admin1: US-PA
+  url: https://gis.dep.pa.gov/depgisprd/rest/services/emappa/eMapPA_External/MapServer/61
+  kind: arcgis
+  options: {"order_by": "SHAPE_FID"}
+  native_id: "SHAPE_FID"
+  crs: EPSG:3857
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "PA DEP data disclaimer (not for commercial use or resale)"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/67ed627a525548d5900c1b6964b8e619?f=json
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "Not for commercial use or resale. The User shall save the Commonwealth harmless from any suits, claims or actions arising out of the use of the data files or accompanying documentation."
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/67ed627a525548d5900c1b6964b8e619?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution, non-commercial]
+  note: "329 point features on 2026-12-23."
+us_pa_dep_industrial_surface_mines:
+  title: "Pennsylvania industrial mineral surface mines"
+  publisher: "Pennsylvania Department of Environmental Protection"
+  country: US
+  admin1: US-PA
+  url: https://gis.dep.pa.gov/depgisprd/rest/services/emappa/eMapPA_External/MapServer/68
+  kind: arcgis
+  options: {"order_by": "SHAPE_FID"}
+  native_id: "SHAPE_FID"
+  crs: EPSG:3857
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "PA DEP data disclaimer (not for commercial use or resale)"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/67ed627a525548d5900c1b6964b8e619?f=json
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "Not for commercial use or resale. The User shall save the Commonwealth harmless from any suits, claims or actions arising out of the use of the data files or accompanying documentation."
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/67ed627a525548d5900c1b6964b8e619?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution, non-commercial]
+  note: "5,093 point features on 2026-12-23."
+us_pa_dep_industrial_underground_mines:
+  title: "Pennsylvania industrial mineral underground mines"
+  publisher: "Pennsylvania Department of Environmental Protection"
+  country: US
+  admin1: US-PA
+  url: https://gis.dep.pa.gov/depgisprd/rest/services/emappa/eMapPA_External/MapServer/69
+  kind: arcgis
+  options: {"order_by": "SHAPE_FID"}
+  native_id: "SHAPE_FID"
+  crs: EPSG:3857
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "PA DEP data disclaimer (not for commercial use or resale)"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/67ed627a525548d5900c1b6964b8e619?f=json
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "Not for commercial use or resale. The User shall save the Commonwealth harmless from any suits, claims or actions arising out of the use of the data files or accompanying documentation."
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/67ed627a525548d5900c1b6964b8e619?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution, non-commercial]
+  note: "43 point features on 2026-12-23."
+us_pa_dep_mine_portals:
+  title: "Pennsylvania mine portals and seam elevations"
+  publisher: "Pennsylvania Department of Environmental Protection"
+  country: US
+  admin1: US-PA
+  url: https://gis.dep.pa.gov/depgisprd/rest/services/emappa/eMapPA_External/MapServer/80
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "PA DEP data disclaimer (not for commercial use or resale)"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/67ed627a525548d5900c1b6964b8e619?f=json
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "Not for commercial use or resale. The User shall save the Commonwealth harmless from any suits, claims or actions arising out of the use of the data files or accompanying documentation."
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/67ed627a525548d5900c1b6964b8e619?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution, non-commercial]
+  note: "11,218 point features on 2026-12-23."
 us_pa_pasda:
   title: "PASDA Pennsylvania spatial data (mining layers)"
   publisher: "Pennsylvania Spatial Data Access"
@@ -434,15 +1722,15 @@ us_pa_pasda:
   admin1: US-PA
   url: https://www.pasda.psu.edu/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: unknown
   language: en
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Hosts DEP mining datasets"
+  licence: "unknown"
+  redistribute: unclear
+  note: "no dataset: No separate dataset: the DEP mining layers are filled from DEP's own service (us_pa_dep_*)."
 us_wv_dep_aml:
   title: "West Virginia DEP abandoned mine lands"
   publisher: "West Virginia Department of Environmental Protection"
@@ -450,15 +1738,15 @@ us_wv_dep_aml:
   admin1: US-WV
   url: https://dep.wv.gov/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: unknown
   language: en
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "AML inventory; TAGIS portal for GIS data"
+  licence: "unknown"
+  redistribute: unclear
+  note: "down: Not read: tagis.dep.wv.gov, which lists WVDEP_enterprise/abandoned_mine_lands/MapServer, reset the connection on 2026-12-23; not tried further."
 us_wv_tagis:
   title: "West Virginia TAGIS mining layers"
   publisher: "WV GIS Technical Center"
@@ -466,94 +1754,453 @@ us_wv_tagis:
   admin1: US-WV
   url: https://tagis.dep.wv.gov/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: unknown
   language: en
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Mine permits and mine maps viewer"
-us_ky_eec_aml:
-  title: "Kentucky abandoned mine land program"
-  publisher: "Kentucky Energy and Environment Cabinet"
+  licence: "unknown"
+  redistribute: unclear
+  note: "down: Not read: tagis.dep.wv.gov reset the connection on 2026-12-23. The WV GIS Tech Center's public services hold geology but no mine layer."
+us_ky_eec_mine_permits:
+  title: "Kentucky permitted mine boundaries"
+  publisher: "Kentucky Energy and Environment Cabinet and Division of Geographic Information"
   country: US
   admin1: US-KY
-  url: https://eec.ky.gov/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://kygisserver.ky.gov/arcgis/rest/services/WGS84WM_Services/Ky_Permitted_Mine_Boundaries_WGS84WM/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: continuous
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "AML inventory"
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "down: the server answers error 500 to the feature query (2026-12-23). 22,569 polygon features on 2026-12-23. No public abandoned mine inventory layer found."
 us_ky_kgs:
-  title: "Kentucky Geological Survey mining data"
+  title: "Kentucky industrial mineral points"
   publisher: "Kentucky Geological Survey"
   country: US
   admin1: US-KY
-  url: https://www.uky.edu/KGS/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://kgs.uky.edu/arcgis/rest/services/Economic/KentuckyMinLocations_2023_dyn/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID_1"
+  crs: EPSG:3857
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Coal and mineral data, mine maps"
-us_oh_odnr_aml:
-  title: "Ohio abandoned mine land inventory"
-  publisher: "Ohio Department of Natural Resources"
-  country: US
-  admin1: US-OH
-  url: https://ohiodnr.gov/
-  kind: html
-  licence: "unknown"
+  verified_on: 2026-12-23
+  licence: "not stated"
   redistribute: unclear
-  cadence: unknown
+  note: "2,897 point features on 2026-12-23. Site material is marked copyright KGS; no reuse terms for data found."
+us_ky_kgs_mineral_areas:
+  title: "Kentucky industrial mineral areas"
+  publisher: "Kentucky Geological Survey"
+  country: US
+  admin1: US-KY
+  url: https://kgs.uky.edu/arcgis/rest/services/Economic/KentuckyMinLocations_2023_dyn/MapServer/2
+  kind: arcgis
+  native_id: "OBJECTID_1"
+  crs: EPSG:3857
+  cadence: irregular
   language: en
   role: primary
   status: planned
-  verified: false
-  note: "Mineral Resources Management; AML inventory and mine maps; not verified: plain request returned HTTP 404"
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "225 polygon features on 2026-12-23. Site material is marked copyright KGS; no reuse terms for data found."
+us_ky_kgs_mineral_districts:
+  title: "Kentucky mineral districts"
+  publisher: "Kentucky Geological Survey"
+  country: US
+  admin1: US-KY
+  url: https://kgs.uky.edu/arcgis/rest/services/Economic/KentuckyMinLocations_2023_dyn/MapServer/3
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "10 polygon features on 2026-12-23. Site material is marked copyright KGS; no reuse terms for data found."
+us_ky_kgs_active_surface_mines:
+  title: "Kentucky active surface coal mine outlines"
+  publisher: "Kentucky Geological Survey"
+  country: US
+  admin1: US-KY
+  url: https://kgs.uky.edu/arcgis/rest/services/KYCoal/KYActiveMines/MapServer/1
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3089
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "673 polygon features on 2026-12-23. Site material is marked copyright KGS; no reuse terms for data found."
+us_ky_kgs_active_underground_mines:
+  title: "Kentucky active underground coal mine outlines"
+  publisher: "Kentucky Geological Survey"
+  country: US
+  admin1: US-KY
+  url: https://kgs.uky.edu/arcgis/rest/services/KYCoal/KYActiveMines/MapServer/2
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3089
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "214 polygon features on 2026-12-23. Site material is marked copyright KGS; no reuse terms for data found."
+us_oh_odnr_aml:
+  title: "Ohio AMLIS point features"
+  publisher: "Ohio Department of Natural Resources, Division of Mineral Resources Management"
+  country: US
+  admin1: US-OH
+  url: https://gis.ohiodnr.gov/arcgis/rest/services/MRM_Services/MRMMapViewer_AMLISINFO/MapServer/3
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "ODNR use statement (general information only; not intended for resale; cite source)"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/e8d5eff3115646b382ea148fc0e98594?f=json
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "This product of the Ohio Department of Natural Resources (ODNR) is intended to provide general information only and should not be used for any other purposes. It is not intended for resale or to replace site-specific investigations. These data were compiled by the ODNR which reserves the publication rights to these materials. If these data are used in the compilation of other data sets or maps for distribution or publication, this source must be referenced."
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/e8d5eff3115646b382ea148fc0e98594?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "16,120 point features on 2026-12-23."
+us_oh_odnr_aml_problem_areas:
+  title: "Ohio AMLIS problem areas"
+  publisher: "Ohio Department of Natural Resources, Division of Mineral Resources Management"
+  country: US
+  admin1: US-OH
+  url: https://gis.ohiodnr.gov/arcgis/rest/services/MRM_Services/MRMMapViewer_AMLISINFO/MapServer/1
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "ODNR use statement (general information only; not intended for resale; cite source)"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/e8d5eff3115646b382ea148fc0e98594?f=json
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "This product of the Ohio Department of Natural Resources (ODNR) is intended to provide general information only and should not be used for any other purposes. It is not intended for resale or to replace site-specific investigations. These data were compiled by the ODNR which reserves the publication rights to these materials. If these data are used in the compilation of other data sets or maps for distribution or publication, this source must be referenced."
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/e8d5eff3115646b382ea148fc0e98594?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "1,360 polygon features on 2026-12-23."
+us_oh_odnr_aum_openings:
+  title: "Ohio abandoned underground mine openings"
+  publisher: "Ohio Department of Natural Resources, Division of Mineral Resources Management"
+  country: US
+  admin1: US-OH
+  url: https://gis.ohiodnr.gov/arcgis/rest/services/MRM_Services/MRMMapViewer_AMLINFO/MapServer/2
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "ODNR use statement (general information only; not intended for resale; cite source)"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/e8d5eff3115646b382ea148fc0e98594?f=json
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "This product of the Ohio Department of Natural Resources (ODNR) is intended to provide general information only and should not be used for any other purposes. It is not intended for resale or to replace site-specific investigations. These data were compiled by the ODNR which reserves the publication rights to these materials. If these data are used in the compilation of other data sets or maps for distribution or publication, this source must be referenced."
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/e8d5eff3115646b382ea148fc0e98594?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "16,726 point features on 2026-12-23."
+us_oh_odnr_aum_mines:
+  title: "Ohio abandoned underground mines"
+  publisher: "Ohio Department of Natural Resources, Division of Mineral Resources Management"
+  country: US
+  admin1: US-OH
+  url: https://gis.ohiodnr.gov/arcgis/rest/services/MRM_Services/MRMMapViewer_AMLINFO/MapServer/5
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "ODNR use statement (general information only; not intended for resale; cite source)"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/e8d5eff3115646b382ea148fc0e98594?f=json
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "This product of the Ohio Department of Natural Resources (ODNR) is intended to provide general information only and should not be used for any other purposes. It is not intended for resale or to replace site-specific investigations. These data were compiled by the ODNR which reserves the publication rights to these materials. If these data are used in the compilation of other data sets or maps for distribution or publication, this source must be referenced."
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/e8d5eff3115646b382ea148fc0e98594?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "4,355 polygon features on 2026-12-23."
+us_oh_odnr_mine_openings_current:
+  title: "Ohio coal mine openings, current"
+  publisher: "Ohio Department of Natural Resources, Division of Mineral Resources Management"
+  country: US
+  admin1: US-OH
+  url: https://gis.ohiodnr.gov/arcgis/rest/services/MRM_Services/MinesOfOhio/MapServer/2
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "ODNR use statement (general information only; not intended for resale; cite source)"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/e8d5eff3115646b382ea148fc0e98594?f=json
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "This product of the Ohio Department of Natural Resources (ODNR) is intended to provide general information only and should not be used for any other purposes. It is not intended for resale or to replace site-specific investigations. These data were compiled by the ODNR which reserves the publication rights to these materials. If these data are used in the compilation of other data sets or maps for distribution or publication, this source must be referenced."
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/e8d5eff3115646b382ea148fc0e98594?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "175 point features on 2026-12-23."
+us_oh_odnr_mine_openings_past:
+  title: "Ohio coal mine openings, past"
+  publisher: "Ohio Department of Natural Resources, Division of Mineral Resources Management"
+  country: US
+  admin1: US-OH
+  url: https://gis.ohiodnr.gov/arcgis/rest/services/MRM_Services/MinesOfOhio/MapServer/3
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "ODNR use statement (general information only; not intended for resale; cite source)"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/e8d5eff3115646b382ea148fc0e98594?f=json
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "This product of the Ohio Department of Natural Resources (ODNR) is intended to provide general information only and should not be used for any other purposes. It is not intended for resale or to replace site-specific investigations. These data were compiled by the ODNR which reserves the publication rights to these materials. If these data are used in the compilation of other data sets or maps for distribution or publication, this source must be referenced."
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/e8d5eff3115646b382ea148fc0e98594?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "16,724 point features on 2026-12-23."
+us_oh_odnr_industrial_mineral_openings:
+  title: "Ohio industrial mineral mine openings"
+  publisher: "Ohio Department of Natural Resources, Division of Mineral Resources Management"
+  country: US
+  admin1: US-OH
+  url: https://gis.ohiodnr.gov/arcgis/rest/services/MRM_Services/MinesOfOhio/MapServer/7
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "ODNR use statement (general information only; not intended for resale; cite source)"
+  licence_url: https://www.arcgis.com/sharing/rest/content/items/e8d5eff3115646b382ea148fc0e98594?f=json
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "This product of the Ohio Department of Natural Resources (ODNR) is intended to provide general information only and should not be used for any other purposes. It is not intended for resale or to replace site-specific investigations. These data were compiled by the ODNR which reserves the publication rights to these materials. If these data are used in the compilation of other data sets or maps for distribution or publication, this source must be referenced."
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/e8d5eff3115646b382ea148fc0e98594?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "1,027 point features on 2026-12-23."
 us_va_dmme:
-  title: "Virginia abandoned mine land inventory"
+  title: "Virginia abandoned mine land point features"
   publisher: "Virginia Department of Energy"
   country: US
   admin1: US-VA
-  url: https://energy.virginia.gov/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://energy.virginia.gov/gis/rest/services/AML/AML/MapServer/1
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2284
+  cadence: continuous
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Division of Mined Land Repurposing; AML inventory"
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "needs a reader: the arcgis table does not read the layer's raster field. 4,145 point features on 2026-12-23. The service carries an accuracy disclaimer only, no reuse terms."
+us_va_energy_aml_lines:
+  title: "Virginia abandoned mine land linear features"
+  publisher: "Virginia Department of Energy"
+  country: US
+  admin1: US-VA
+  url: https://energy.virginia.gov/gis/rest/services/AML/AML/MapServer/2
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2284
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "needs a reader: the arcgis table does not read the layer's raster field. 2,064 line features on 2026-12-23. The service carries an accuracy disclaimer only, no reuse terms."
+us_va_energy_aml_areas:
+  title: "Virginia abandoned mine land area features"
+  publisher: "Virginia Department of Energy"
+  country: US
+  admin1: US-VA
+  url: https://energy.virginia.gov/gis/rest/services/AML/AML/MapServer/3
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2284
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "needs a reader: the arcgis table does not read the layer's raster field. 939 polygon features on 2026-12-23. The service carries an accuracy disclaimer only, no reuse terms."
+us_va_energy_abandoned_mineral_mines:
+  title: "Virginia abandoned mineral mine lands"
+  publisher: "Virginia Department of Energy"
+  country: US
+  admin1: US-VA
+  url: https://energy.virginia.gov/gis/rest/services/MineralMining/MineralMines/MapServer/3
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:4326
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "3,602 point features on 2026-12-23. The service carries an accuracy disclaimer only, no reuse terms."
+us_va_energy_mineral_mine_permits:
+  title: "Virginia mineral mine active permits"
+  publisher: "Virginia Department of Energy"
+  country: US
+  admin1: US-VA
+  url: https://energy.virginia.gov/gis/rest/services/MineralMining/MineralMines/MapServer/1
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:4326
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "426 point features on 2026-12-23. The service carries an accuracy disclaimer only, no reuse terms."
+us_va_energy_mineral_mine_released:
+  title: "Virginia mineral mine released permits"
+  publisher: "Virginia Department of Energy"
+  country: US
+  admin1: US-VA
+  url: https://energy.virginia.gov/gis/rest/services/MineralMining/MineralMines/MapServer/2
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:4326
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "1,832 point features on 2026-12-23. The service carries an accuracy disclaimer only, no reuse terms."
+us_va_energy_mineral_resources:
+  title: "Virginia mineral resources, all commodities"
+  publisher: "Virginia Department of Energy"
+  country: US
+  admin1: US-VA
+  url: https://energy.virginia.gov/gis/rest/services/DGMR/MineralResourcesOfVirginia/MapServer/1
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:4326
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "9,847 point features on 2026-12-23. The service carries an accuracy disclaimer only, no reuse terms."
+us_va_energy_coal_permits:
+  title: "Virginia current coal mining permit boundaries"
+  publisher: "Virginia Department of Energy"
+  country: US
+  admin1: US-VA
+  url: https://energy.virginia.gov/gis/rest/services/DMLR/CurrentPermits/MapServer/3
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2284
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "245 polygon features on 2026-12-23. The service carries an accuracy disclaimer only, no reuse terms."
 us_sd_denr:
-  title: "South Dakota abandoned mine data"
+  title: "South Dakota construction aggregate sites"
   publisher: "South Dakota Department of Agriculture and Natural Resources"
   country: US
   admin1: US-SD
-  url: https://danr.sd.gov/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://sdgis.sd.gov/danr/rest/services/BIT_Systems/NR32ConAgg_Public/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:4326
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Mining and AML information"
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "6,893 point features on 2026-12-23. DANR runs no abandoned mine programme; no abandoned mine layer found."
 us_mn_dnr_mines:
   title: "Minnesota DNR mining and mineral data"
   publisher: "Minnesota Department of Natural Resources"
@@ -561,15 +2208,15 @@ us_mn_dnr_mines:
   admin1: US-MN
   url: https://www.dnr.state.mn.us/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: unknown
   language: en
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Mineral Lands and abandoned mine data; MN Geospatial Commons"
+  licence: "unknown"
+  redistribute: unclear
+  note: "blocked: Not read: dnr.state.mn.us refused (403) on 2026-12-23. Its Central Iron Range underground mine shapefiles are the dataset to ask for."
 us_mi_egle:
   title: "Michigan EGLE mine data"
   publisher: "Michigan Department of Environment, Great Lakes and Energy"
@@ -577,31 +2224,81 @@ us_mi_egle:
   admin1: US-MI
   url: https://www.michigan.gov/egle
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: unknown
   language: en
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Mining and abandoned mine information"
+  licence: "unknown"
+  redistribute: unclear
+  note: "blocked: Not read: EGLE/GrmdOpenData/MapServer on gisagoegle.state.mi.us (layer 4 inactive coal mine extents, 5 inactive mine features, 7 sand and gravel) timed out twice and www.michigan.gov refused (403) on 2026-12-23."
 us_mo_dnr_aml:
-  title: "Missouri abandoned mine land program"
+  title: "Missouri abandoned mine land projects"
   publisher: "Missouri Department of Natural Resources"
   country: US
   admin1: US-MO
-  url: https://dnr.mo.gov/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://gis.dnr.mo.gov/host/rest/services/geology/abandoned_mines/MapServer/1
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:26915
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "AML inventory, lead belt mine data"
+  verified_on: 2026-12-23
+  licence: "For public use (MoDNR statement)"
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "For public use."
+  licence_statement_url: https://gis.dnr.mo.gov/host/rest/services/geology/mine_inventory/MapServer/info/itemInfo?f=json
+  licence_checked: 2026-12-23
+  note: "107 polygon features on 2026-12-23."
+us_mo_dnr_mine_inventory:
+  title: "Missouri inventory of mines, occurrences and prospects"
+  publisher: "Missouri Department of Natural Resources"
+  country: US
+  admin1: US-MO
+  url: https://gis.dnr.mo.gov/host/rest/services/geology/mine_inventory/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:26915
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "For public use (MoDNR statement)"
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "For public use."
+  licence_statement_url: https://gis.dnr.mo.gov/host/rest/services/geology/mine_inventory/MapServer/info/itemInfo?f=json
+  licence_checked: 2026-12-23
+  note: "31,190 point features on 2026-12-23."
+us_mo_dnr_noncoal_shafts:
+  title: "Missouri closed non-coal mine shafts"
+  publisher: "Missouri Department of Natural Resources"
+  country: US
+  admin1: US-MO
+  url: https://gis.dnr.mo.gov/host/rest/services/geology/non_coal_shafts/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:26915
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "For public use (MoDNR statement)"
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "For public use."
+  licence_statement_url: https://gis.dnr.mo.gov/host/rest/services/geology/mine_inventory/MapServer/info/itemInfo?f=json
+  licence_checked: 2026-12-23
+  note: "239 point features on 2026-12-23."
 us_tn_dep:
   title: "Tennessee mining and AML data"
   publisher: "Tennessee Department of Environment and Conservation"
@@ -609,14 +2306,14 @@ us_tn_dep:
   admin1: US-TN
   url: https://www.tn.gov/environment
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: unknown
   language: en
   role: primary
   status: planned
-  verified: false
-  note: "Mining section, AML inventory; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
+  verified: true
+  licence: "unknown"
+  redistribute: unclear
+  note: "blocked: Not read: tdeconline.tn.gov refused (403) on 2026-12-23; a DMGR_Permits map service is listed there."
 us_al_osm:
   title: "Alabama abandoned mine land data"
   publisher: "Alabama Department of Labor, Abandoned Mine Land Division"
@@ -624,47 +2321,159 @@ us_al_osm:
   admin1: US-AL
   url: https://labor.alabama.gov/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: unknown
   language: en
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "AML inventory"
+  licence: "unknown"
+  redistribute: unclear
+  note: "no dataset: No public mine dataset found (2026-12-23)."
 us_il_isgs:
-  title: "Illinois State Geological Survey mine data"
+  title: "Illinois coal mine shafts"
   publisher: "Illinois State Geological Survey"
   country: US
   admin1: US-IL
-  url: https://isgs.illinois.edu/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://maps.isgs.illinois.edu/arcgis/rest/services/ILMINES/ilmines/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Directory of Coal Mines in Illinois and mine maps"
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "7,335 point features on 2026-12-23."
+us_il_isgs_noncoal_shafts:
+  title: "Illinois non-coal mine shafts"
+  publisher: "Illinois State Geological Survey"
+  country: US
+  admin1: US-IL
+  url: https://maps.isgs.illinois.edu/arcgis/rest/services/ILMINES/ilmines/MapServer/1
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "753 point features on 2026-12-23."
+us_il_isgs_surface_coal:
+  title: "Illinois surface coal mines"
+  publisher: "Illinois State Geological Survey"
+  country: US
+  admin1: US-IL
+  url: https://maps.isgs.illinois.edu/arcgis/rest/services/ILMINES/ilmines/MapServer/2
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "5,514 polygon features on 2026-12-23."
+us_il_isgs_underground_coal:
+  title: "Illinois underground coal mines"
+  publisher: "Illinois State Geological Survey"
+  country: US
+  admin1: US-IL
+  url: https://maps.isgs.illinois.edu/arcgis/rest/services/ILMINES/ilmines/MapServer/3
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "5,514 polygon features on 2026-12-23."
+us_il_isgs_noncoal_mines:
+  title: "Illinois non-coal mines"
+  publisher: "Illinois State Geological Survey"
+  country: US
+  admin1: US-IL
+  url: https://maps.isgs.illinois.edu/arcgis/rest/services/ILMINES/ilmines/MapServer/5
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "79 polygon features on 2026-12-23."
 us_in_dnr_aml:
-  title: "Indiana abandoned mine land data"
-  publisher: "Indiana Department of Natural Resources"
+  title: "Indiana coal mine entries"
+  publisher: "Indiana Geological and Water Survey and Indiana DNR"
   country: US
   admin1: US-IN
-  url: https://www.in.gov/dnr/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://gisdata.in.gov/server/rest/services/Hosted/CMIS_1/FeatureServer/0
+  kind: arcgis
+  native_id: "objectid"
+  crs: EPSG:26916
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Reclamation division, AML and coal mine maps"
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "3,706 point features on 2026-12-23."
+us_in_dnr_underground_mines:
+  title: "Indiana underground coal mines"
+  publisher: "Indiana Geological and Water Survey and Indiana DNR"
+  country: US
+  admin1: US-IN
+  url: https://gisdata.in.gov/server/rest/services/Hosted/CMIS_1/FeatureServer/1
+  kind: arcgis
+  native_id: "objectid"
+  crs: EPSG:26916
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "2,480 polygon features on 2026-12-23."
+us_in_dnr_surface_mines:
+  title: "Indiana surface coal mines"
+  publisher: "Indiana Geological and Water Survey and Indiana DNR"
+  country: US
+  admin1: US-IN
+  url: https://gisdata.in.gov/server/rest/services/Hosted/CMIS_1/FeatureServer/2
+  kind: arcgis
+  native_id: "objectid"
+  crs: EPSG:26916
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "2,837 polygon features on 2026-12-23."
 us_tx_rrc_aml:
   title: "Texas Railroad Commission abandoned mine land program"
   publisher: "Railroad Commission of Texas"
@@ -672,15 +2481,15 @@ us_tx_rrc_aml:
   admin1: US-TX
   url: https://www.rrc.texas.gov/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: unknown
   language: en
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Surface mining and AML data"
+  licence: "unknown"
+  redistribute: unclear
+  note: "no dataset: No public abandoned mine or permit layer found: gis.rrc.texas.gov's open folders hold none (2026-12-23)."
 us_ok_ogs:
   title: "Oklahoma Geological Survey mineral and mine data"
   publisher: "Oklahoma Geological Survey"
@@ -688,31 +2497,88 @@ us_ok_ogs:
   admin1: US-OK
   url: https://www.ou.edu/ogs
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: unknown
   language: en
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Mine and mineral resources; tri-state Picher area"
+  licence: "unknown"
+  redistribute: unclear
+  note: "no dataset: No mine or deposit service or file found (2026-12-23)."
 us_nc_deq:
-  title: "North Carolina abandoned mine data"
-  publisher: "North Carolina DEQ, Energy, Mineral and Land Resources"
+  title: "North Carolina Mineral Resource Data System locations"
+  publisher: "North Carolina Department of Environmental Quality"
   country: US
   admin1: US-NC
-  url: https://www.deq.nc.gov/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://maps.deq.nc.gov/arcgis/rest/services/DEMLR/NC_MRDS/MapServer/2
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:6543
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Mining program and abandoned mine info"
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "6,538 point features on 2026-12-23."
+us_nc_deq_mine_features:
+  title: "North Carolina mine feature points"
+  publisher: "North Carolina Department of Environmental Quality"
+  country: US
+  admin1: US-NC
+  url: https://maps.deq.nc.gov/arcgis/rest/services/DEMLR/NC_MRDS/MapServer/4
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:6543
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "19 point features on 2026-12-23."
+us_nc_deq_waste_polygons:
+  title: "North Carolina mine waste polygons"
+  publisher: "North Carolina Department of Environmental Quality"
+  country: US
+  admin1: US-NC
+  url: https://maps.deq.nc.gov/arcgis/rest/services/DEMLR/NC_MRDS/MapServer/7
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:6543
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "needs a reader: the layer has a polygon ring of fewer than four points, which the arcgis reader refuses. 91 polygon features on 2026-12-23."
+us_nc_deq_mining_permits:
+  title: "North Carolina mining permits"
+  publisher: "North Carolina Department of Environmental Quality"
+  country: US
+  admin1: US-NC
+  url: https://services2.arcgis.com/kCu40SDxsCGcuUWO/arcgis/rest/services/NC_Mining_Permits/FeatureServer/0
+  kind: arcgis
+  options: {"order_by": "FID"}
+  native_id: "FID"
+  crs: EPSG:3857
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "2,437 point features on 2026-12-23."
 us_mt_mbmg_abandoned:
   title: "Montana Abandoned and Inactive Mines Scoring System data"
   publisher: "Montana Bureau of Mines and Geology"
@@ -720,16 +2586,15 @@ us_mt_mbmg_abandoned:
   admin1: US-MT
   url: https://www.mbmg.mtech.edu/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: unknown
   language: en
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Historical inventory of abandoned and inactive mines (duplicate landing page; split at ingestion)"
-
+  licence: "unknown"
+  redistribute: unclear
+  note: "no dataset: No service or file: the Abandoned-Inactive Mines database is offered through the data.mbmg.mtech.edu viewer only (checked 2026-12-23)."
 # National USGS sources (docs/research/global-sources.md, 2026-12-21). Fields as above, plus: slice (the BACKLOG item
 # that makes the source live, or null), entity (site or feature), records with its mark ([T] counted here,
 # [R] read in the publisher's docs, [U] not verified), and access (what a plain request got).

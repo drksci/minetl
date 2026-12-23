@@ -31,34 +31,211 @@ nz_gns_data_portal:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Entry point for GERM, QMap and other geological layers."
+  note: "no dataset: Entry point for GERM, QMap and other geological layers."
 nz_nzpam_permits:
-  title: "NZP&M permits and minerals data (geodata portal)"
+  title: "New Zealand active mineral permits"
   publisher: "New Zealand Petroleum & Minerals"
   country: NZ
-  url: "https://geodata.nzpam.govt.nz/"
-  kind: html
-  licence: unknown
-  redistribute: unclear
+  url: https://gis.nzpam.govt.nz/server/rest/services/Public/Permits_Minerals_Layers/FeatureServer/1
+  kind: arcgis
+  native_id: "Permit_Number"
+  crs: EPSG:2193
   cadence: continuous
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Permit boundaries and mining activity layers; terms to be read. geodata.nzpam.govt.nz refused (403) on 2026-12-23; not tried further."
-nz_doc_abandoned_mines:
-  title: DOC open data (historic and abandoned mine features on conservation land)
-  publisher: Department of Conservation
+  verified_on: 2026-12-23
+  licence: "Crown copyright; free reproduction with acknowledgement (NZP&M)"
+  licence_url: https://www.nzpam.govt.nz/about/copyright
+  attribution: "Crown Copyright: New Zealand Petroleum and Minerals, Ministry of Business, Innovation and Employment"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "The material currently on this website that is Crown copyright protected may be reproduced free of charge in any format without requiring specific permission. This is subject to it being reproduced accurately and not being used in a misleading context. (Service item text: all maps or reports derived from the data must acknowledge the Crown copyright; the information may be passed onto another party, in hard copy or electronic form.)"
+  licence_statement_url: https://www.nzpam.govt.nz/about/copyright
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "1,093 polygon features on 2026-12-23."
+nz_nzpam_permit_applications:
+  title: "New Zealand mineral permit applications"
+  publisher: "New Zealand Petroleum & Minerals"
   country: NZ
-  url: "https://data-doc.opendata.arcgis.com/"
+  url: https://gis.nzpam.govt.nz/server/rest/services/Public/Permits_Minerals_Layers/FeatureServer/0
+  kind: arcgis
+  native_id: "Permit_Number"
+  crs: EPSG:2193
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Crown copyright; free reproduction with acknowledgement (NZP&M)"
+  licence_url: https://www.nzpam.govt.nz/about/copyright
+  attribution: "Crown Copyright: New Zealand Petroleum and Minerals, Ministry of Business, Innovation and Employment"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "The material currently on this website that is Crown copyright protected may be reproduced free of charge in any format without requiring specific permission. This is subject to it being reproduced accurately and not being used in a misleading context. (Service item text: all maps or reports derived from the data must acknowledge the Crown copyright; the information may be passed onto another party, in hard copy or electronic form.)"
+  licence_statement_url: https://www.nzpam.govt.nz/about/copyright
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "181 polygon features on 2026-12-23. Permit_Number repeats (178 distinct values)."
+nz_nzpam_permit_extensions:
+  title: "New Zealand mineral permit extension-of-land applications"
+  publisher: "New Zealand Petroleum & Minerals"
+  country: NZ
+  url: https://gis.nzpam.govt.nz/server/rest/services/Public/Permits_Minerals_Layers/FeatureServer/2
+  kind: arcgis
+  native_id: "Permit_Number"
+  crs: EPSG:2193
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Crown copyright; free reproduction with acknowledgement (NZP&M)"
+  licence_url: https://www.nzpam.govt.nz/about/copyright
+  attribution: "Crown Copyright: New Zealand Petroleum and Minerals, Ministry of Business, Innovation and Employment"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "The material currently on this website that is Crown copyright protected may be reproduced free of charge in any format without requiring specific permission. This is subject to it being reproduced accurately and not being used in a misleading context. (Service item text: all maps or reports derived from the data must acknowledge the Crown copyright; the information may be passed onto another party, in hard copy or electronic form.)"
+  licence_statement_url: https://www.nzpam.govt.nz/about/copyright
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "32 polygon features on 2026-12-23."
+nz_nzpam_reserved_areas:
+  title: "New Zealand areas reserved from mineral permitting"
+  publisher: "New Zealand Petroleum & Minerals"
+  country: NZ
+  url: https://gis.nzpam.govt.nz/server/rest/services/Public/Permits_Minerals_Layers/FeatureServer/6
+  kind: arcgis
+  native_id: "PERMIT_NUMBER"
+  crs: EPSG:2193
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Crown copyright; free reproduction with acknowledgement (NZP&M)"
+  licence_url: https://www.nzpam.govt.nz/about/copyright
+  attribution: "Crown Copyright: New Zealand Petroleum and Minerals, Ministry of Business, Innovation and Employment"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "The material currently on this website that is Crown copyright protected may be reproduced free of charge in any format without requiring specific permission. This is subject to it being reproduced accurately and not being used in a misleading context. (Service item text: all maps or reports derived from the data must acknowledge the Crown copyright; the information may be passed onto another party, in hard copy or electronic form.)"
+  licence_statement_url: https://www.nzpam.govt.nz/about/copyright
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "1 polygon features on 2026-12-23."
+nz_nzpam_mineral_drillholes:
+  title: "New Zealand mineral drill holes"
+  publisher: "New Zealand Petroleum & Minerals"
+  country: NZ
+  url: https://gis.nzpam.govt.nz/server/rest/services/Public/GeodataCatalogue_Layers/FeatureServer/2
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2193
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Crown copyright; free reproduction with acknowledgement (NZP&M)"
+  licence_url: https://www.nzpam.govt.nz/about/copyright
+  attribution: "Crown Copyright: New Zealand Petroleum and Minerals, Ministry of Business, Innovation and Employment"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "The material currently on this website that is Crown copyright protected may be reproduced free of charge in any format without requiring specific permission. This is subject to it being reproduced accurately and not being used in a misleading context. (Service item text: all maps or reports derived from the data must acknowledge the Crown copyright; the information may be passed onto another party, in hard copy or electronic form.)"
+  licence_statement_url: https://www.nzpam.govt.nz/about/copyright
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "30,883 point features on 2026-12-23."
+nz_nzpam_coal_drillholes:
+  title: "New Zealand coal drill holes"
+  publisher: "New Zealand Petroleum & Minerals"
+  country: NZ
+  url: https://gis.nzpam.govt.nz/server/rest/services/Public/GeodataCatalogue_Layers/FeatureServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2193
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Crown copyright; free reproduction with acknowledgement (NZP&M)"
+  licence_url: https://www.nzpam.govt.nz/about/copyright
+  attribution: "Crown Copyright: New Zealand Petroleum and Minerals, Ministry of Business, Innovation and Employment"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "The material currently on this website that is Crown copyright protected may be reproduced free of charge in any format without requiring specific permission. This is subject to it being reproduced accurately and not being used in a misleading context. (Service item text: all maps or reports derived from the data must acknowledge the Crown copyright; the information may be passed onto another party, in hard copy or electronic form.)"
+  licence_statement_url: https://www.nzpam.govt.nz/about/copyright
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "22,975 point features on 2026-12-23."
+nz_nzpam_mineral_reports:
+  title: "New Zealand mineral report areas"
+  publisher: "New Zealand Petroleum & Minerals"
+  country: NZ
+  url: https://gis.nzpam.govt.nz/server/rest/services/Public/GeodataCatalogue_Layers/FeatureServer/3
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2193
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Crown copyright; free reproduction with acknowledgement (NZP&M)"
+  licence_url: https://www.nzpam.govt.nz/about/copyright
+  attribution: "Crown Copyright: New Zealand Petroleum and Minerals, Ministry of Business, Innovation and Employment"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "The material currently on this website that is Crown copyright protected may be reproduced free of charge in any format without requiring specific permission. This is subject to it being reproduced accurately and not being used in a misleading context. (Service item text: all maps or reports derived from the data must acknowledge the Crown copyright; the information may be passed onto another party, in hard copy or electronic form.)"
+  licence_statement_url: https://www.nzpam.govt.nz/about/copyright
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "5,850 polygon features on 2026-12-23."
+nz_nzpam_coal_reports:
+  title: "New Zealand coal report areas"
+  publisher: "New Zealand Petroleum & Minerals"
+  country: NZ
+  url: https://gis.nzpam.govt.nz/server/rest/services/Public/GeodataCatalogue_Layers/FeatureServer/1
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2193
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Crown copyright; free reproduction with acknowledgement (NZP&M)"
+  licence_url: https://www.nzpam.govt.nz/about/copyright
+  attribution: "Crown Copyright: New Zealand Petroleum and Minerals, Ministry of Business, Innovation and Employment"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "The material currently on this website that is Crown copyright protected may be reproduced free of charge in any format without requiring specific permission. This is subject to it being reproduced accurately and not being used in a misleading context. (Service item text: all maps or reports derived from the data must acknowledge the Crown copyright; the information may be passed onto another party, in hard copy or electronic form.)"
+  licence_statement_url: https://www.nzpam.govt.nz/about/copyright
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "2,557 polygon features on 2026-12-23."
+nz_doc_abandoned_mines:
+  title: "DOC open data (historic and abandoned mine features on conservation land)"
+  publisher: "Department of Conservation"
+  country: NZ
+  url: https://doc-deptconservation.opendata.arcgis.com/
   kind: html
-  licence: "CC-BY-4.0 (DOC open data, to confirm per layer)"
-  redistribute: unclear
   cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Search the hub for mine and historic-place layers. The hub's search API refused (401) on 2026-12-23; not tried further."
+  licence: "CC-BY-4.0 (DOC open data, to confirm per layer)"
+  redistribute: unclear
+  note: "no dataset: No mine dataset: DOC's hub (https://doc-deptconservation.opendata.arcgis.com/, 736 items) returned no item for mine, mining, shaft or quarry on 2026-12-23."
