@@ -213,7 +213,7 @@ ch_geoadmin_map_viewer:
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-23
+  verified_on: 2026-12-24
   licence: "opendata.swiss open use, source required"
   redistribute: true
   options: {"format": "geojson"}
@@ -233,7 +233,7 @@ ch_opendata_swiss:
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-23
+  verified_on: 2026-12-24
   licence: "opendata.swiss open use, source required"
   redistribute: true
   options: {"format": "geojson", "archive": "zip", "member": "HSt-LYR-PT_HSt-mining.geojson"}

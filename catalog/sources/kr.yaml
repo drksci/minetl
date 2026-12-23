@@ -50,7 +50,7 @@ kr_data_go_kr:
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
+  verified_on: 2026-12-24
   options: {"format": "csv", "encoding": "cp949"}
   licence_url: "https://www.data.go.kr/ugs/selectPortalPolicyView.do"
   note: "Reads the CSV of data.go.kr dataset 15117195 (전국 폐광산 위치 정보, version 20241231): abandoned mines by address down to ri, no coordinates. No login; a new version gets a new atchFileId. Found by a search for 폐광산 on 2026-12-24; also listed: 15179248 (mine status with prevention facilities) and survey summaries."

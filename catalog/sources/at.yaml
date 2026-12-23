@@ -47,7 +47,7 @@ at_data_gv:
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-23
+  verified_on: 2026-12-24
   licence: "CC BY 4.0"
   redistribute: true
   options: {"type_name": "OGD:RRU_REGROP_STO", "page_size": 2000}

@@ -108,7 +108,7 @@ de_bw_lgrb:
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-23
+  verified_on: 2026-12-24
   licence: "not stated"
   redistribute: "unclear"
   options: {"type_name": "mr-m4eu:Mine_Extension", "output_format": "text/xml; subtype=gml/3.2.1"}
