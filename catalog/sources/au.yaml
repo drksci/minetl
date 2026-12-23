@@ -26,6 +26,7 @@ au_sa_mindep:
   licence_statement_url: https://data.sa.gov.au/data/dataset/south-australian-major-mines-quarries
   licence_checked: 2026-12-13
   licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives
+  note: "2026-12-23, from home-imac-01, not read: (1) plain WFS: connection reset or timeout (2026-12-22 fill; 2026-12-23 one plain request, one check with 5 retries, one more request); (2) data.sa.gov.au lists no MINDEP download among its SARIG records, and catalog.sarig.sa.gov.au's search API answered 403 (Azure Application Gateway); (3) headless Chrome: no answer in 90 s; (4) a pinned copy would need the publisher's full MINDEP layer with mineral_deposit_no and the mapped columns, and pin support in the wfs connector. Retry later."
 au_qld_minocc:
   title: Queensland Mines and Mineral Occurrences (MINOCC)
   publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
@@ -135,6 +136,9 @@ au_qld_minocc_db:
   licence_statement_url: https://www.data.qld.gov.au/dataset/queensland-coal-petroleum-mineral-occurrence-series
   licence_checked: 2026-12-14
   licence_conditions: [attribution]
+  verified: true
+  verified_on: 2026-12-23
+  note: "2026-12-23: plain download refused (403 on 2026-12-21, WAF 202 on 2026-12-22); read from the pinned copy (options.pin), check ok, 21,290 rows in Location. The staging store must hold it at staged/au_qld_minocc_db/file/<sha256>.zip."
 au_nt_modat:
   title: Northern Territory Mineral Occurrences (MODAT)
   publisher: Northern Territory Geological Survey
@@ -440,6 +444,9 @@ au_vic_shafts:
   licence_conditions: [attribution]
   redact_emails: true               # a free-text field names a private individual's e-mail address (SPEC section 13: no personal details)
   site_ref_source: au_vic_minsite   # `site_native_ref` is a native id of this site source (SPEC section 9)
+  verified: true
+  verified_on: 2026-12-23
+  note: "2026-12-23: the 2026-12-22 failure was the fill's time cap, not a refusal; the same WFS answers from home-imac-01, check ok, numberMatched 29,246."
 au_vic_former_mining:
   title: Victoria Former Mining and Quarrying Features on Crown Land (FMQF)
   publisher: Department of Energy, Environment and Climate Action (Victoria)
