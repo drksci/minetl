@@ -18,7 +18,7 @@ Read these when the task needs them, not before.
 
 | Need | Where |
 |---|---|
-| What the rebuild must do, as requirements and scenarios | `openspec/specs/<capability>/spec.md`: the specs in force. Empty until the first change is archived |
+| What the rebuild must do, as requirements and scenarios | `openspec/specs/<capability>/spec.md`: the specs in force, each checked against the code before it was archived |
 | Work proposed or under way | `openspec/changes/<change>/`: `proposal.md` (why and what), `design.md` (how), `tasks.md` (the checklist), `specs/` (the requirements it adds or changes) |
 | Finished changes | `openspec/changes/archive/` |
 | The standing brief and the owner's decisions | `openspec/config.yaml` |
