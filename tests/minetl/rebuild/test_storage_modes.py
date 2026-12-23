@@ -128,7 +128,7 @@ class Ignores:
 
 def test_a_server_that_ignores_the_range_is_not_downloaded(tmp_path: Path) -> None:
     server = Ignores()
-    client = Client(opener=server.open, sleep=lambda _: None)
+    client = Client(opener=cast("Any", server.open), sleep=lambda _: None)
     _, tables = _landed(_spec("file", URL, "reference", format="csv"), client, tmp_path)
     assert server.read_count == 1
     (row,) = tables["listing"].to_pylist()
