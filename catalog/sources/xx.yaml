@@ -177,17 +177,23 @@ xx_wikidata_mines:
   publisher: Wikimedia Foundation
   country: XX
   url: "https://query.wikidata.org/sparql"
-  kind: api
+  kind: file
   licence: CC0-1.0
   licence_url: "https://creativecommons.org/publicdomain/zero/1.0/"
   redistribute: yes
   cadence: continuous
   language: en
   role: primary
-  status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Query P31/P279* of Q820477 (mine); also dumps at dumps.wikimedia.org/wikidatawiki/entities. Coordinates P625, operator P137, inception P571."
+  verified_on: 2026-12-23
+  note: "SPARQL over P31/P279* of Q820477 (mine): item, English label, coordinate, country, operator. An item with several values has several rows."
+  options:
+    format: sparql_json
+    query_params:
+      format: json
+      query: 'SELECT ?item ?itemLabel ?coord ?country ?operator WHERE { ?item wdt:P31/wdt:P279* wd:Q820477. OPTIONAL { ?item wdt:P625 ?coord } OPTIONAL { ?item wdt:P17 ?country } OPTIONAL { ?item wdt:P137 ?operator } OPTIONAL { ?item rdfs:label ?itemLabel FILTER(LANG(?itemLabel) = "en") } }'
+    refresh: cadence
+  native_id: "item"
 xx_wikidata_dump:
   title: Wikidata entity dumps
   publisher: Wikimedia Foundation
