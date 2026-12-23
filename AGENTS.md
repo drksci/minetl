@@ -21,6 +21,8 @@ Two pipelines share this repository ([README](README.md)):
   Report unrelated problems; don't fix them in passing.
 - **Tests state what the design promises.** Never change one to make it pass. Change it only when the design changes,
   and say so in the pull request.
+- **Done means it is proven to work, not how much data has landed.** Build what makes a source work unattended, prove it
+  with a test and one live check, and leave the loading to the run. Never watch a load or report its volume.
 - **Do nothing twice.** Work whose inputs haven't changed is not fetched, computed or uploaded again (D79). Read
   `docs/COSTS.md` before using a metered service, and update it in the same pull request.
 

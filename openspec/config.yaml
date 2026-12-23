@@ -47,6 +47,8 @@ rules:
   proposal:
     - Name the milestone, what it demonstrates, the time target and the implementer and reviewer by model tier.
     - List every file or package the change may touch; anything else is out of scope.
+    - Name each owner decision above, and each row of PLAN.md section 17, that the change touches. A change that contradicts one goes to the owner first.
+    - Success is a capability shown by a command, never an amount of data fetched or published.
     - State success criteria as commands with expected output and a time limit, on pinned data.
   design:
     - Give interfaces as typed Python signatures with short pseudocode; reuse the words of GLOSSARY.md only.
