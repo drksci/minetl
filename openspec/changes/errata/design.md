@@ -27,8 +27,8 @@ One place in `src/minetl` names a source in code: `facets/dossier/assemble.py:33
 found. `catalog/enrich/` is a list of planned sources and holds no fix-ups; it starts no edition.
 
 What starts an edition is `DATA_PATHS` and `NOT_DATA` in `src/minetl/jobs/edition_schedule.py`: all of `catalog/` but
-`enrich/`, `minetl/prompts/`, `minetl/facets/dossier/` and three files. **There is no hosted CI** (no `.github/` folder, no workflow on GitHub).
-The round the owner means is a pull request, the gate on the iMac (about 2 minutes) and the edition (about 90).
+`enrich/`, `minetl/prompts/`, `minetl/facets/dossier/` and three files. **There is no hosted CI** (no `.github/`
+folder, no workflow on GitHub). The round the owner means is a pull request, the gate on the iMac (about 2 minutes) and the edition (about 90).
 
 **What this says.**
 
@@ -66,12 +66,18 @@ xx_minetl_errata:
 |---|---|---|
 | The standard connector reads it unchanged | yes | `file` reads CSV from a URL. The Hub answers a conditional request for an unchanged file with 304; checked on `manifest.json` of our own dataset |
 | No code change, merge or edition | yes | nothing in git changes |
-| Live on the next run | with one addition | a source is asked no more than daily today, so a second correction the same day would wait. `cadence: always` settles it |
+| Live on the next run | with one addition | a source is asked no more than daily today, so a second correction the same day would wait. `cadence: always` settles it (below) |
 | Only the touched rows are redone | **no** | a step is one producer on one partition (`engine/app.py`), and `statement`'s partition is a source. The errata of a source go into that source's input hash, so other sources are not redone. `site` is one partition over every source and is redone whenever a statement changes |
 | It is a source like any other | nearly | the publisher is us, so landing also puts the list in `minetl-source`. Harmless, and listed as unsure |
 
 For scale: decoding nothing and building every facet from all mapped sources took 3 min 26 s (MEASUREMENTS.md, S7). One
 source and `site` alone has not been measured.
+
+**Why a new cadence.** No value in use means "ask on every run". The catalogue has `annual`, `continuous`, `daily`, `frozen`,
+`irregular`, `monthly` and `one-off`; the runner knows `daily`, `weekly` and `monthly` and asks any other weekly
+(`fill.py:58`, `:186`). `continuous` is the publisher's word on 84 entries, and giving it this meaning would ask those
+publishers on every run. `always` is a period of zero in the runner's
+table.
 
 **Why in `drksci/minetl-facets`.** The owner's decision is two datasets, and what we say about a source is on the facets
 side. The facets publisher deletes only under `facets/`, `cards/` and `schemas/`, and re-plans once when the dataset
@@ -84,18 +90,17 @@ JSON Lines has neither.
 
 ### 2. One shape
 
-One row is one erratum. A blank cell means "not given".
+One row is one erratum, about one record. A blank cell means "not given".
 
 | Column | Holds |
 |---|---|
 | `id` | chosen by the writer, unique, never used again |
 | `source`, `table` | the catalogue id and the table resource, as in `tables/<source>/<table>/` |
-| `key_column`, `key` | the publisher's column that identifies the record, and its value. Both blank: every row that matches |
+| `key_column`, `key` | the publisher's column that identifies the record, and its value. Neither may be blank |
 | `column` | the publisher's column that is corrected; for `link` and `unlink`, the relation (`same_as`, `part_of`, `site_document`) |
-| `op` | one of the nine below |
+| `op` | one of the six below |
 | `match_column`, `match_value` | the guard: what the publisher's value was when this was written. A blank `match_column` means `column`; a blank `match_value` means the cell was empty |
 | `value` | the new value |
-| `max_rows` | the most rows it may touch; blank is 1 |
 | `reason` | in our own words |
 | `evidence` | a URL, or `<source>:<key>` of a record |
 | `author`, `written_on` | who and when, as they say; the dataset's commit is the proof |
@@ -107,12 +112,12 @@ One row is one erratum. A blank cell means "not given".
 | `replace` | the column is read as `value` | text in the column's own type; a geometry as WKT in the table's CRS |
 | `clear` | the column is read as empty | blank |
 | `exclude` | the record is not read | blank |
-| `set_crs` | the record's position is in this CRS | `EPSG:4203` |
-| `set_unit` | the number is in this unit | `ft` |
-| `set_term` | the word means this term here | `site_status/closed` |
 | `link` | the record has this relation | `<source>:<key>`, or a document's URN |
 | `unlink` | the record does not have this relation | the same |
 | `note` | nothing; says what is known to be wrong | blank |
+
+**Six, and how there come to be more.** A CRS, a unit and the meaning of a word say how to read a source, so they stay in
+the catalogue. An operation is added when a second real case needs it, and not before.
 
 **The guard compares values, not a hash.** A person can read it, and it fails only when the thing the erratum is about
 has changed. The hash of the whole record would go stale each time the publisher touched any column. Text over 200
@@ -123,14 +128,11 @@ characters is given as `sha256:<hex>`, which `errata draft` writes. Comparison i
 | Kind | As an erratum |
 |---|---|
 | 1 | `au_qld_minocc, data, site_no, 578045, work_extent, replace`, guard the served text |
-| 2 | no key; `column` `site_stage`, `match_value` `Shut`, `set_term` `site_status/closed`, `max_rows` 25000 |
-| 3 | no key; `match_value` `-999`, `clear` |
-| 4 | `set_crs` or `set_unit`, for one record or where another column has a value (`match_column` `DATUM`) |
 | 6 | `exclude`, guard the record's name |
 | 7 | `link` or `unlink`, `column` `same_as` or `part_of` |
 | 8 | `link` or `unlink`, `column` `site_document` |
 | 9 | `note`. Thresholds, held plans and ties are settings of the dossier, not statements about a source |
-| 5, 10, 11 | not expressible, on purpose: they are how a source is read |
+| 2 to 5, 10, 11 | not expressible, on purpose: they are how a source is read |
 
 A guard is one equality. A range ("deeper than 2,500 m") stays a limit in the mapping.
 
@@ -138,12 +140,11 @@ A guard is one equality. A range ("deeper than 2,500 m") stays a limit in the ma
 
 - Every guard is tested against **the publisher's value**, never against what another erratum made of it. So the order of
   rows in the file means nothing.
-- For one column of one record, at most one erratum applies. One that names the record beats one that matches by value.
-  Two of the same scope are a **conflict**: neither applies.
-- `exclude` of a record beats every other erratum on it.
+- For one column of one record, at most one erratum applies. Two are a **conflict**: neither applies, the source keeps
+  its last good facets, and both are reported. An `exclude` conflicts with any other erratum on its record. A `note`
+  conflicts with nothing.
 - A `link` and an `unlink` of the same pair are refused when the list is read. A pair that an `unlink` parts and a third
   record joins again is a conflict.
-- `set_term` that matches by value is refused for a word the source's crosswalk already has. One fact has one home.
 - To withdraw an erratum, delete its row in a commit. The dataset's history and the landed snapshots keep it. Deleting
   more than half the file is held by landing's existing drop rule until `run --accept xx_minetl_errata`.
 
@@ -157,12 +158,11 @@ A guard is one equality. A range ("deeper than 2,500 m") stays a limit in the ma
 | `recorded` | it is a `note` | are built |
 | `adopted` | the publisher now says what we said | are built from the publisher's value |
 | `stale` | the record is there and the guard no longer fits | are built from the publisher's value |
-| `unmatched` | no such record, table or column | are built |
+| `unmatched` | no such table or column, or the key finds no record or more than one | are built, without it |
 | `conflict` | section 3 | **are held**: the last good ones stay |
-| `over_limit` | it fits more rows than `max_rows` | **are held** |
 
-`stale` does not hold, because the publisher's newer value is better evidence than a correction of the old one. The last
-two hold, because building either way would publish something nobody decided. `status` names every erratum that is not
+`stale` does not hold, because the publisher's newer value is better evidence than a correction of the old one. A
+conflict holds, because building either way would publish something nobody decided. `status` names every erratum that is not
 `applied` or `recorded`.
 
 ### 5. Checks
@@ -173,16 +173,17 @@ check is described for a pull request. So every check is made on reading:
 1. **Shape.** Each row meets `erratum.json`: a known `op`, a `value` where the `op` needs one, a reason, evidence, a
    guard. Ids are unique. A failure makes the body unreadable, and quarantine, which exists, sets it aside and keeps the
    last readable one. **The list is taken whole or not at all.**
-2. **Sense.** The source, table, columns, relation and term exist, and `value` can be read in the column's type.
-3. **Reach.** The count against `max_rows`. Writing a number above 1 is the flag.
+2. **Sense.** The source, table, columns and relation exist, and `value` can be read in the column's type.
+3. **Reach.** The key finds exactly one record. No erratum can touch more, so no cap is needed.
 
 ```python
 # runner/errata.py: reads the store, writes nothing
-def check(errata: pa.Table, tables: TableReader) -> list[Outcome]: ...      # Outcome: id, state, row count
+def check(errata: pa.Table, tables: TableReader) -> list[Outcome]: ...      # Outcome: id, state, records found
 def draft(source: str, table: str, key_column: str, key: str, column: str) -> str: ...   # a CSV row, guard filled in
 ```
 
-`python -m minetl.runner errata` prints an id, a state and a count for each, never a row. `--file` checks a local copy
+`python -m minetl.runner errata` prints an id, a state and the number of records its
+key finds for each, then the count of each state, and never a publisher's value. `--file` checks a local copy
 before it is committed, or a pull request's copy once downloaded. This is the dry run. It cannot be forced on a
 person who commits straight to the dataset, which is why `run` makes the same checks.
 
@@ -203,7 +204,7 @@ An empty list is a file with a header and no rows. It is never the same thing as
 
 ```python
 def corrected(tables: Mapping[str, pa.Table], errata: pa.Table) -> tuple[dict[str, pa.Table], pa.Table]:
-    """Copies of the tables as they are to be read, and a row of `erratum_use` for each erratum and record."""
+    """Copies of the tables as they are to be read, and a row of `erratum_use` for each erratum."""
 ```
 
 `statement` calls it on what it has read, before the mapping. Its input hash gains the hash of that source's errata.
@@ -263,12 +264,20 @@ One web search for a standard format for corrections to tables found none, only 
 | SSSOM has no record-level correction | **unconfirmed**: its specification pages did not load; read from our own files |
 | A CocoIndex component whose memo key is unchanged is not run | as this repository uses it (`engine/app.py`, `test_run.py`) and the `cocoindex` skill says |
 
+### 10. Later, if needed
+
+Nothing here is specified or built. It is written down so that it is not worked out again.
+
+- **An erratum for every row with a value** (no key). It would need a stated limit on how many rows it may touch, and an
+  order: one that names a record beats one that matches by value. Today those cases are the mapping's.
+- **Operations for a CRS, a unit or a term of one record.**
+
 ## Risks / Trade-offs
 
-- **A wrong correction is live after one run, with no reviewer.** → Reach is 1 row unless a number is written; the
+- **A wrong correction is live after one run, with no reviewer.** → Each touches one record; the
   audit shows every use; deleting the row undoes it on the next run.
-- **Errata become a second mapping.** → `set_term` is refused for a word a crosswalk has; ranges and expressions do not
-  exist; a value-matched erratum that lasts belongs in the mapping, and review of the list should move it.
+- **Errata become a second mapping.** → It cannot say one: every erratum names a record, and there are no
+  rules, ranges or expressions.
 - **A conflict holds a whole source.** → Only its facets, and the last good ones stay. `status` names the two rows.
 - **Publishers renumber.** → `key_column` lets the writer choose the publisher's own number over a server's object id,
   and the guard catches a number that now means another record.

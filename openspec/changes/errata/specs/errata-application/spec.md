@@ -44,7 +44,7 @@ A change to the errata of one source SHALL NOT cause another source's statements
 - **THEN** the statements of the other source are not produced again
 
 ### Requirement: Nothing is published half corrected
-When a source has an erratum in the state `conflict` or `over_limit`, that source's facets SHALL NOT be replaced. When no good list of errata is stored, no facet that reads errata SHALL be replaced. In each case the last good facets SHALL stay and `run` SHALL say why.
+When a source has an erratum in the state `conflict`, that source's facets SHALL NOT be replaced. When no good list of errata is stored, no facet that reads errata SHALL be replaced. In each case the last good facets SHALL stay and `run` SHALL say why.
 
 #### Scenario: A conflict
 - **WHEN** two errata of a source conflict and `run` is started

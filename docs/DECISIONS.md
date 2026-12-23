@@ -189,8 +189,8 @@ the repository public (D4) and changing drksci.com routing (D8). Both are prepar
 
 ## The rebuild's design records (D173)
 
-The rebuild of the data layer (D172) records its choices as ADRs under `docs/minetl/rebuild/adr/`. All
-eight are accepted as D173.
+The rebuild of the data layer (D172) records its choices as ADRs under `docs/minetl/rebuild/adr/`.
+0001 to 0008 are accepted as D173. 0009 and 0010 were accepted by the architect on 2026-12-24.
 
 The rebuild's HTTP client also trusts the `certifi` bundle beside the system store (2026-12-23): a wider standard
 trust set, not a relaxation (verification and hostname checks stay on; rule 6 and D70 are unchanged). It unlocks
@@ -206,6 +206,8 @@ trust set, not a relaxation (verification and hostname checks stay on; rule 6 an
 | [0006](minetl/rebuild/adr/0006-document-parser.md) | Publisher's text first; layout parser only where needed, behind a port | D102, D151 |
 | [0007](minetl/rebuild/adr/0007-runner-and-runtime.md) | A scheduled runner that exits; the iMac first; no server | D149 |
 | [0008](minetl/rebuild/adr/0008-packages-and-names.md) | Seven new packages beside the frozen pipeline; one vocabulary | PLATFORM.md section 2 |
+| [0009](minetl/rebuild/adr/0009-fetching-inside-cocoindex.md) | Fetching happens inside CocoIndex; the permanent store is written by our commit | supersedes 0001 |
+| [0010](minetl/rebuild/adr/0010-errata.md) | Corrections to a record are data in the facets dataset, read as a source; matching and applying them is our code | D79, D174, D176 |
 
 ## Owner approvals
 

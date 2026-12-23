@@ -31,6 +31,14 @@ target, no implementer. **Reviewer:** none until then.
 Of the tasks, 1.5 is ticked for a copy, not the sorted compaction its text asks for; 1.4 has no test; 1.7 has one that
 is skipped by default.
 
+**Known faults, found on 2026-12-24 while `errata` was written.** No task: for whoever designs the layer.
+
+- One changed crosswalk redoes the statements of every mapped source, because `shared_sha256`
+  (`src/minetl/runner/catalogue.py`) hashes the ontology and all crosswalks together.
+- Three settings are read by no code: the rule `depth_consistency_v1` (`catalog/model/rules.yaml`), the `check` on
+  `date_recorded` (`catalog/mappings/au_qld_miningresources.yaml`) and `exclude_keys_in` (`catalog/sources/au.yaml`),
+  which says which records become sites.
+
 **Out of scope:** any code; the facets above `site` (the changes S2 to S9).
 
 **Success criteria:** the owner's decision on the mapping layer. Until then, `openspec list` shows this change and

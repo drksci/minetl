@@ -16,7 +16,7 @@ The repository bears that out in one respect and not in another (inventory in `d
 - **Most of what the YAML holds is not errata.** It says what a publisher's columns and words mean. All 49 crosswalk
   files have been committed once and never changed since.
 
-**Milestone:** a new one, for the architect to number. It demonstrates that a correction committed to a Hugging Face
+**Milestone M9** of `docs/minetl/rebuild/OPERATING.md`. It demonstrates that a correction committed to a Hugging Face
 dataset is checked, counted and reported by the next run, with no code change, merge or edition.
 **Time target:** not estimated. **Implementer:** Sonnet. **Lead and reviewer:** Opus.
 
@@ -28,7 +28,7 @@ dataset is checked, counted and reported by the next run, with no code change, m
   the ordinary code.
 - An entry may name the JSON Schema its rows must meet. A list that does not meet it is set aside, and the last good one
   stays in use.
-- `errata`, a command that says how many rows each erratum would touch, and which no longer fit.
+- `errata`, a command that says what would become of each erratum, and which no longer fit.
 - Later, with the mapping layer: errata applied to a copy of the tables as they are read, and a published table of what
   was applied to what.
 
@@ -42,7 +42,7 @@ list.
 
 ### New Capabilities
 
-- `errata`: the list of corrections, its checks and the count of what each would touch. Source layer; can be built now.
+- `errata`: the list of corrections, its checks and the dry run. Source layer; can be built now.
 - `errata-application`: how errata take effect and how that is audited. Mapping layer; waits for it.
 
 ### Modified Capabilities
@@ -56,8 +56,9 @@ Files the first two task groups may touch: `src/minetl/contracts/{types,columns,
 `src/minetl/landing/{connector,quarantine}.py`, `src/minetl/runner/{__main__,fill,errata,facet_card}.py`,
 `catalog/sources/xx.yaml`, `tests/minetl/rebuild/**`, `docs/minetl/rebuild/**`.
 
-- **Waits for** `source-coverage` 1.2 and 1.3, which declare the common settings (`cadence`, `storage`) this extends.
-  Unaffected by `cocoindex-sources`: the entry is an ordinary single `file`.
+- **Built after** `source-coverage`, whose tasks 1.2 and 1.3 declare the common settings (`cadence`, `storage`) this
+  extends, and then `source-layer-defects`, which changes the same files. Unaffected by `cocoindex-sources`: the entry is
+  an ordinary single `file`.
 - **Dependencies:** none new. `jsonschema` is here already.
 - **Live edition:** merging the code and the entry starts one, once. Editing the list starts none.
 - **Owner decisions touched, none contradicted:** two datasets (the list goes in the facets dataset, "everything in the
@@ -70,17 +71,27 @@ Files the first two task groups may touch: `src/minetl/contracts/{types,columns,
 |---|---|---|
 | `pytest tests/minetl/rebuild/test_errata.py` | all pass | 60 s |
 | `python -m minetl.runner errata --file <list with a bad row>` | exit 1; names the row's id and column | 10 s |
-| `python -m minetl.runner errata` | a count and a state for each erratum; exit 0 | 60 s |
+| `python -m minetl.runner errata` | a state for each erratum, and a count of each state; exit 0 | 60 s |
 | `openspec validate --all --strict` | passes | 30 s |
+
+## What is our own code, and why
+
+One step is ours: finding the record an erratum names, comparing the publisher's value with the guard, applying the
+operation, and reporting what no longer fits. Everything else exists: the file is on Hugging Face, the `file` kind reads
+it, JSON Schema checks its shape, landing keeps the last good copy, the facets publisher publishes the result.
+
+No tool found does that step. DuckDB SQL could apply a change, but a file of statements can do anything, so it cannot be
+checked before it runs, and it says neither why nor that it is out of date. JSON Patch has the guard (`test`) and
+`replace`, but addresses one document by a path and not a record by its key. JSON Logic decides and cannot set. Table
+Schema checks and does not correct. SSSOM maps terms. The Hub keeps history and takes proposals, and applies nothing.
+Recorded as [ADR 0010](../../../docs/minetl/rebuild/adr/0010-errata.md).
 
 ## Decision
 
-**Recommended:** the list above. It is data in a dataset, read as a source, with one row shape for every kind of fix-up.
+**Recommended:** the list above. It is data in a dataset, read as a source, with one row shape for every correction to a record.
 
-**What it costs.** One entry, one JSON Schema, one small command now. A function that matches and applies nine
-operations, one facet and one column on `statement` later. That function is ours: no tool we found has a stated original
-value, a report of patches that no longer fit, and a link to evidence. `AGENTS.md` asks for the owner's agreement to
-anything of our own, so **this needs the owner's yes**, recorded as an ADR.
+**What it costs.** One entry, one JSON Schema, one small command now. A function that matches and applies six
+operations, one facet and one column on `statement` later.
 
 **What it does not do.**
 
@@ -93,12 +104,15 @@ anything of our own, so **this needs the owner's yes**, recorded as an ADR.
 
 - Whether the volume is worth it. The inventory finds about 15 decisions that would be errata today: 11 in the override
   files, and 4 known faults. The case rests on what will come as more than 38 mappings are written, which is a judgement.
-- Whether crosswalks should follow. They could, by the same route. Twelve days of history say they do not change, but the
-  mapping work that would change them has been on hold.
 - Whether our own list belongs in `minetl-source` too, where landing would publish it beside publishers' data.
 - Whether Data Studio can add a row, and whether it works on one table of a dataset that has many. Its documentation
   shows cells being edited.
 
 ## Approval
 
-Not approved. Draft for the architect, then the owner.
+**Approved by the architect, 2026-12-24**, with trims: six operations and not nine; every erratum names one record. The
+owner asked for a way to store errata on 2026-12-24, and delegated decisions other than spending and deploys the same day
+(`AGENTS.md`, "Live systems").
+
+- **Groups 1 and 2** are built after `source-coverage` merges, and after `source-layer-defects`.
+- **Group 3** is built with the mapping layer.
