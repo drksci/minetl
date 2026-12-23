@@ -307,6 +307,7 @@ ca_qc_sigeom_mining_activities:
   licence_conditions: [attribution]
   verified: true
   verified_on: 2026-12-23
+  crs: EPSG:4269
 ca_qc_sigeom_mineral_occurrences:
   title: "SIGEOM mineral showings, deposits, mines and quarries (GeoPackage)"
   publisher: "Ministère des Ressources naturelles et des Forêts (Québec)"
@@ -329,6 +330,7 @@ ca_qc_sigeom_mineral_occurrences:
   licence_conditions: [attribution]
   verified: true
   verified_on: 2026-12-23
+  crs: EPSG:4269
 ca_qc_orphaned_mines:
   title: "Orphaned and abandoned mines (INMOA)"
   publisher: "Ministère des Ressources naturelles et des Forêts (Québec)"
