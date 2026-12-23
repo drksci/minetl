@@ -22,6 +22,7 @@ from minetl.contracts import Origin
 from minetl.producers.spec import Output, ProducerSpec
 from minetl.sources.catalogue import SourceEntry
 from minetl.sources.crosswalk import Vocabularies
+from minetl.sources.features import table_spec
 from minetl.sources.harmonise import harmonise
 from minetl.sources.statements import STATEMENT_SCHEMA
 
@@ -47,6 +48,7 @@ def mapping_tables(
 ) -> dict[str, pa.Table]:
     """Each table by the mapping table it holds: the Access table it was exported from, its own name when the
     mapping has a table of that name, else the layer the entry's URL names (the rule of `jobs.harmonise.table_names`).
+    A table the mapping sets aside (`disposition: staged_only`) is kept as published and read by nothing: left out.
     """
     declared = cast("dict[str, Any]", mapping.get("tables") or {})
     out: dict[str, pa.Table] = {}
@@ -55,7 +57,7 @@ def mapping_tables(
         own = (meta.get(TABLE_KEY) or resource.encode()).decode()
         access = meta.get(b"access_table")
         out[access.decode() if access else own if own in declared else entry.mapping_table(own)] = table
-    return out
+    return {n: t for n, t in out.items() if (declared.get(n) or {}).get("disposition") != "staged_only"}
 
 
 _NAMED_BY = (
@@ -97,8 +99,12 @@ def statement_rows(
     retrieved_at: datetime,
     vocabs: Vocabularies,
 ) -> dict[str, pa.Table]:
+    read = mapping_tables(tables, entry, mapping)
+    for name in sorted(set(read) & set(cast("dict[str, Any]", mapping.get("tables") or {}))):
+        if "row" not in table_spec(cast("Any", mapping), name):  # the interpreter would not say which table
+            raise KeyError(f"table {name} has no `row` and is not set aside")
     result = harmonise(
-        mapping_tables(tables, entry, mapping),
+        read,
         cast("Any", mapping),
         source_id=entry.source_id,
         retrieved_at=retrieved_at,

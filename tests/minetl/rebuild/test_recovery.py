@@ -1,8 +1,11 @@
-"""The next run repairs an interrupted one: `run` in a child process, killed with SIGKILL at six points, started again,
-ends with the same published tree as a run that was never killed.
+"""The next run repairs an interrupted one: `run` in a child process, killed with SIGKILL at a named point, started
+again, ends with the same published tree as a run that was never killed.
 
 The child is this file. It puts a wrapper round the step a point names, which leaves a marker and waits to be killed;
 nothing in the runner knows of it. The publishers are fakes, both datasets are folders and the clock stands still.
+
+The tree compared leaves out the run history: the `run` facet records what happened, a killed run included, so the child
+runs without that producer.
 """
 
 # pyright: reportUnknownLambdaType=false, reportUnknownArgumentType=false
@@ -11,6 +14,7 @@ from __future__ import annotations
 
 import functools
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -23,13 +27,17 @@ from typing import Any
 import pytest
 
 from minetl.landing.land import land_collection
+from minetl.runner import derived
 from minetl.runner import run as run_module
+from minetl.runner.derived import history
+from minetl.runner.publish_facets import FACETS_REPO
 from minetl.store.files import FsFiles
 from minetl.store.publisher import FilePublisher
 from rebuild.test_cycle import FILES, GOOD, LISTING, Publishers, World, reports
 
 SOURCES = (GOOD, LISTING, FILES)
-POINTS = ("mid-fetch", "mid-decode", "mid-compact", "mid-upload", "after-commit", "in-batch")
+POINTS = ("mid-fetch", "mid-decode", "mid-compact", "mid-upload", "after-commit", "in-batch", "before-facets-commit",
+          "in-finish")  # fmt: skip
 MARKER = "reached"
 WAIT_S = 60
 
@@ -65,7 +73,7 @@ def _at(owner: Any, name: str, when: Callable[..., bool], tmp: Path, *, is_after
 
     @functools.wraps(real)
     def wrapped(*args: Any, **kw: Any) -> Any:
-        is_here = when(*args)
+        is_here = when(*args, **kw) if name == "commit" else when(*args)
         if is_here and not is_after:
             _stop(tmp)
         out = real(*args, **kw)
@@ -90,6 +98,7 @@ def _second(match: Callable[..., bool]) -> Callable[..., bool]:
 def child(tmp: Path, point: str) -> int:
     assert land_collection.__kwdefaults__ is not None
     land_collection.__kwdefaults__["batch_bytes"] = 1  # a delta a file
+    derived.REGISTRY = tuple(e for e in derived.REGISTRY if e.spec is not history.RUN)
     one = world(tmp)
     publishers = one.publishers
     if point == "mid-fetch":  # the second page of the layer
@@ -101,7 +110,11 @@ def child(tmp: Path, point: str) -> int:
     elif point == "mid-upload":  # one file of a commit is in the folder and its HEAD is not replaced
         _at(FilePublisher, "_keep", _second(lambda *_: True), tmp)
     elif point == "after-commit":
-        _at(FilePublisher, "commit", lambda *_: True, tmp, is_after=True)
+        _at(FilePublisher, "commit", lambda *_, **__: True, tmp, is_after=True)
+    elif point == "in-finish":  # fetched, in the run history and decoded, with nothing published
+        _at(FilePublisher, "commit", lambda *_, **__: True, tmp)
+    elif point == "before-facets-commit":  # the facets are built and the dataset has none of them
+        _at(FilePublisher, "commit", lambda repo, *_, **__: repo.repo_id == FACETS_REPO, tmp)
     elif point == "in-batch":  # the second file of the collection, its first batch committed
         _at(publishers, "get", _second(lambda url, *_: url.endswith("/download/x")), tmp)
     return one.run()
@@ -144,6 +157,9 @@ def recovered(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path | Base
         tmp = tmp_path_factory.mktemp(point)
         try:
             _kill_at(tmp, point)
+            if point == "in-finish":  # the next run repairs that before it fetches: it is killed at it too
+                (tmp / MARKER).unlink()
+                _kill_at(tmp, point)
             _to_the_end(tmp)
         except BaseException as exc:  # each point's failure is its own test's
             return exc
@@ -164,6 +180,69 @@ def test_the_next_run_ends_as_one_never_killed_did(
     assert after.published == unkilled
     found = after.states(*SOURCES)
     assert {s.state for s in found.values()} == {"live"} and not any(s.needs_person for s in found.values())
+
+
+def test_engine_state_that_cannot_be_read_is_discarded(tmp_path: Path) -> None:
+    one = World(tmp_path)
+    assert one.run() == 0
+    before = one.published
+    states = list(one.work.rglob("data.mdb"))
+    assert len(states) == 4, "the tables, base, derived and run history stages"
+    for state in states:
+        state.write_bytes(b"not a database" * 1000)
+    shutil.rmtree(tmp_path / "store" / "facets")  # so that every stage after the tables has work
+    shutil.rmtree(tmp_path / "store" / "tables")
+    assert one.run() == 0, one.lines
+    assert one.published == before
+
+
+HOLDS = f"""
+import asyncio, functools, sys
+from pathlib import Path
+import minetl.runner.__main__ as cli
+real, folder = cli.cycle, Path(sys.argv.pop(1))
+async def held(*args, **kw):
+    (folder / "{MARKER}").touch()
+    while not (folder / "go").exists():
+        await asyncio.sleep(0.02)
+    return await real(*args, **kw)
+cli.cycle, cli.Options = held, functools.partial(cli.Options, floor_bytes=0)  # the memory disk is small
+cli.app()
+"""
+
+
+def test_two_runs_started_together_leave_one_working_and_a_killed_one_holds_nothing(tmp_path: Path) -> None:
+    """The command itself, in processes of its own; the one that got the store waits there until told to go."""
+    one = world(tmp_path)
+    where = ["--offline", "--store", one.url, "--catalog", str(one.catalog)]
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join(p for p in sys.path if p)}
+
+    def start(n: int) -> subprocess.Popen[str]:  # each with a work folder of its own, on the one store
+        args = [sys.executable, "-c", HOLDS, str(tmp_path), "run", *where, "--work", str(tmp_path / f"work{n}")]
+        return subprocess.Popen(args, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+
+    def wait(done: Callable[[], bool]) -> None:
+        deadline = time.monotonic() + WAIT_S
+        while not done() and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert done()
+
+    both = [start(0), start(1)]
+    try:
+        wait(lambda: any(p.poll() is not None for p in both))
+        other, working = sorted(both, key=lambda p: p.poll() is None)
+        assert other.communicate()[0] == "another run is working; nothing done\n" and other.returncode == 0
+        wait((tmp_path / MARKER).exists)
+        assert working.poll() is None
+        working.kill()
+        working.communicate()
+        (tmp_path / "go").touch()
+        both.append(start(2))
+        out, _ = both[-1].communicate(timeout=WAIT_S)
+        assert both[-1].returncode == 0 and out.startswith("due 2   waiting 1"), out[-4000:]
+    finally:
+        for p in both:
+            p.kill()
 
 
 if __name__ == "__main__":

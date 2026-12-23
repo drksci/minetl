@@ -1,4 +1,4 @@
-"""`run`: three stages, each reading only what is already published in the store.
+"""`run`: three kinds of stage, each reading only what is already published in the store.
 
 1. tables: a source's latest snapshot decoded into its table resources (`decode`).
 2. base: each mapped source's tables expressed as statements (`statement`).
@@ -8,6 +8,8 @@
    aliases changed by another hand are a changed input and the step runs. While the statements stay the same, the
    previous rows are the ones the published sites were built from, not those sites themselves, so an unchanged run
    calls nothing (`_previous`).
+   After the sites come the producers declared in `runner.derived.REGISTRY`, in its order. One that builds nothing
+   stops only those that read it; one that builds some partitions leaves them to read those.
 
 Each stage is an `Engine` of its own, so one stage's staging files are never another's to remove. A stage's input
 hashes are read from the published files' metadata, never from a local record.
@@ -18,6 +20,7 @@ from __future__ import annotations
 import asyncio
 import io
 import json
+import os
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -34,6 +37,7 @@ from minetl.contracts import (
     table_resource,
     tables_prefix,
 )
+from minetl.contracts.records import RunRow
 from minetl.core.objects import ObjectStore
 from minetl.engine.app import META_CONTENT, META_INPUT, META_PRODUCER, META_VERSION, Counts, Engine, Step
 from minetl.engine.stamp import unstamp
@@ -44,10 +48,12 @@ from minetl.producers.decode import DECODE, TABLES_KEY, decode_tables
 from minetl.producers.site import SITE, register_source, site_rows
 from minetl.producers.spec import Output
 from minetl.producers.statement import STATEMENT, statement_rows
+from minetl.runner import derived
 from minetl.runner import report_files as _report_files  # noqa: F401  # pyright: ignore[reportUnusedImport]  registers the kind
 from minetl.runner.catalogue import Catalogue, SourcePlan
 from minetl.runner.compact import Compacted, compact, published_path
 from minetl.runner.holds import META_COLUMNS, columns
+from minetl.runner.runlog import history, store_root
 from minetl.store.files import Files
 
 META_FETCHED = "minetl.fetched_at"
@@ -57,6 +63,17 @@ META_BASE = "minetl.base_hash"  # the input hash without those rows
 META_SOURCES = "minetl.sources"  # source -> content hash of the statements a derived facet was built from
 ALL = "all"
 STAGES = ("tables", "base", "derived")
+# What `site` holds for each statement it joins: 4.20 GB at 2,484,972 statements (MEASUREMENTS.md, S7)
+BYTES_A_STATEMENT = 1700
+
+
+class SiteMemoryError(MemoryError):
+    """The statements are more than this machine can join into sites; error class `resource`."""
+
+
+def _memory_limit() -> int:
+    """Half of this machine's memory."""
+    return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") // 2
 
 
 @dataclass
@@ -95,14 +112,19 @@ class RunReport:
         for s in self.stages:
             if s.counts.error:
                 return f"{type(s.counts.error).__name__}: {s.counts.error}"
-            for (producer, partition), why in s.counts.failed.items():
+            for (producer, partition, _), why in s.counts.failed.items():
                 return f"{producer} {partition}: {type(why).__name__}: {why}"
         return None
 
     @property
     def failed(self) -> dict[str, Exception]:
-        """Partition -> why, for every step that failed."""
-        return {partition: why for s in self.stages for (_, partition), why in s.counts.failed.items()}
+        """What failed -> why: the source for its decode and statements, else the producer, partition and part."""
+        by_source = (DECODE.id, STATEMENT.id)
+        return {
+            partition if producer in by_source else f"{producer} {partition}" + (f" part {part}" if part else ""): why
+            for s in self.stages
+            for (producer, partition, part), why in s.counts.failed.items()
+        }
 
     def lines(self) -> list[str]:
         out: list[str] = []
@@ -128,9 +150,11 @@ async def _meta(store: Files, path: str) -> dict[str, str]:
     return (await _footer(store, path))[0]
 
 
-async def _table(store: Files, path: str) -> pa.Table:
+async def _table(store: Files, path: str, columns: Sequence[str] | None = None) -> pa.Table:
     local = store.local_path(path)
-    return pq.read_table(local) if local else pq.read_table(io.BytesIO(await store.read(path)))
+    return pq.read_table(
+        local or io.BytesIO(await store.read(path)), columns=None if columns is None else list(columns)
+    )
 
 
 class StorePublished:
@@ -150,6 +174,34 @@ class StorePublished:
             and meta.get(META_INPUT) == step.input_hash
         )
         return await self._store.read(path) if same else None
+
+
+class StoreReader:
+    """`derived.Reader` over the store."""
+
+    def __init__(self, store: Files, catalogue: Catalogue) -> None:
+        self.catalogue = catalogue
+        self._store = store
+
+    async def facet(self, name: str) -> Mapping[str, Sequence[str]]:
+        out: dict[str, list[str]] = {}
+        for path in sorted(await self._store.list(facet_prefix(name))):
+            if path.endswith(".parquet"):
+                out.setdefault(facet_partition(path), []).append(path)
+        return out
+
+    async def tables(self, source: str, table: str) -> Sequence[str]:
+        found = await self._store.list(tables_prefix(source))
+        return sorted(p for p in found if p.endswith(".parquet") and table_resource(p) == table)
+
+    async def content(self, path: str) -> str:
+        return (await _meta(self._store, path))[META_CONTENT]
+
+    async def table(self, path: str, columns: Sequence[str] | None = None) -> pa.Table:
+        return await _table(self._store, path, columns)
+
+    async def history(self) -> Sequence[RunRow]:
+        return history(store_root(self._store))
 
 
 class NoNetwork:
@@ -293,10 +345,18 @@ async def _site_step(catalogue: Catalogue, store: Files) -> Step | None:
     paths = {facet_partition(p): p for p in sorted(found) if p.endswith(".parquet")}
     if not paths:
         return None
+    footers = {s: await _footer(store, p) for s, p in paths.items()}
+    statements_count = sum(rows for _, rows in footers.values())
+    need, limit = statements_count * BYTES_A_STATEMENT, _memory_limit()
+    if need > limit:  # said before anything is loaded, so the last good facets stay
+        raise SiteMemoryError(
+            f"joining {statements_count:,} statements into sites needs about {need / 1e6:,.1f} MB of memory "
+            f"and this machine allows {limit / 1e6:,.1f} MB (half of what it has)"
+        )
     plans = {s: catalogue.source(s) for s in paths}
     register = [register_source(p.entry, p.mapping) for p in plans.values()]
     licences = {s: p.licence for s, p in plans.items()}
-    inputs = {s: (await _meta(store, p))[META_CONTENT] for s, p in paths.items()}
+    inputs = {s: meta[META_CONTENT] for s, (meta, _) in footers.items()}
     params = {"register": [repr(r) for r in register], "licences": licences}
     base = input_hash(inputs, params)
     before = await _previous(store, base)
@@ -343,36 +403,68 @@ async def run(
     sources: Sequence[str],
     *,
     stages: Sequence[str] = STAGES,
-    pins: bool = False,
     staging: ObjectStore | None = None,
     log: Callable[[str], None] = lambda _: None,
 ) -> RunReport:
     """Bring the store up to date for `sources` from what is already landed. Runs nothing whose inputs are unchanged.
     `stages` limits the run (the source fill runs `tables` only). A failed statement step stops the sites, which are
     always built from every published statement.
-    A sample (`land --units`) is decoded only with `pins`, so a pin never stands in for a whole fetch."""
+    A sample (`land --units`) is never decoded: it does not stand in for a whole fetch."""
     catalogue = Catalogue(catalog_dir)
     plans = [catalogue.source(s) for s in sources]
     published = StorePublished(store)
     report = RunReport()
 
-    async def stage(name: str, steps: Sequence[Step]) -> bool:
-        if not steps:  # no engine to start for nothing
-            report.stages.append(StageReport(name, 0, Counts(), []))
-            log(report.lines()[-1])
-            return True
-        engine = Engine(work / name, name)
-        counts = await asyncio.to_thread(engine.update, steps, published)
-        good = [s for s in steps if (s.producer.id, s.partition) not in counts.failed]
-        files = [] if counts.error else await compact(engine.files, good, store)
+    async def stage(name: str, steps: Sequence[Step], folder: Path | None = None) -> Counts:
+        counts, files = Counts(), list[Compacted]()
+        if steps:  # no engine to start for nothing
+            engine = Engine(folder or work / name, name)
+            counts = await asyncio.to_thread(engine.update, steps, published, log)
+            good = [s for s in steps if (s.producer.id, s.partition, s.part) not in counts.failed]
+            files = [] if counts.error else await compact(engine.files, good, store)
         report.stages.append(StageReport(name, len(steps), counts, files))
         log(report.lines()[-1])
-        return counts.error is None
+        return counts
+
+    async def site_steps(_: derived.Reader) -> Sequence[Step]:
+        step = await _site_step(catalogue, store)
+        return [] if step is None else [step]
+
+    async def derive() -> None:
+        """The sites, then the declared producers. Whatever reads one that built nothing is left as it is."""
+        reader = StoreReader(store, catalogue)
+        seen, failed = {STATEMENT.id}, set[str]()
+        for entry in (derived.Registered(SITE, (STATEMENT.id,), site_steps), *derived.REGISTRY):
+            producer = entry.spec.id
+            if unknown := set(entry.after) - seen:
+                raise ValueError(f"{producer} is declared before what it reads: {', '.join(sorted(unknown))}")
+            seen.add(producer)
+            if why := failed.intersection(entry.after):
+                failed.add(producer)
+                log(f"{producer}: not built, {', '.join(sorted(why))} failed")
+                continue
+            # the sites keep the stage name they had; every other folder is inside theirs, which a run may trim
+            name, folder = (producer, work / "derived" / producer)
+            if producer == SITE.id:
+                name, folder = "derived", work / "derived"
+            try:
+                steps = await entry.steps(reader)
+            except Exception as exc:  # its own failure, as a step's is: the others are still built
+                report.stages.append(StageReport(name, 0, Counts(failed={(producer, ALL, 0): exc}), []))
+                log(f"{producer}: {type(exc).__name__}")
+                failed.add(producer)
+                continue
+            if not steps and producer != SITE.id:  # a declared producer with nothing to build has no stage
+                continue
+            counts = await stage(name, steps, folder)
+            # some partitions failing leaves the rest, and their own last good files, for the readers to build from
+            if counts.error or (steps and len(counts.failed) == len(steps)):
+                failed.add(producer)
 
     decode: list[Step] = []  # whole listings, decoded side by side
     batches: list[Step] = []  # the deltas of collections, one at a time: each loads a batch of files
     for plan in plans if "tables" in stages else ():
-        chain = await raw.chain(plan.entry.source_id, complete=not pins)
+        chain = await raw.chain(plan.entry.source_id)
         files = await _table_files(store, plan.entry.source_id)
         for n, snapshot in enumerate(chain):
             part = n if chain[-1].is_delta else None
@@ -383,16 +475,15 @@ async def run(
             else:
                 report.table_rows += rows
     decoded = True
-    for steps in [decode, *([s] for s in batches)]:
-        decoded = await stage("tables", steps) and decoded
+    for steps in [decode, *([s] for s in batches)] if "tables" in stages else ():
+        decoded = (await stage("tables", steps)).error is None and decoded
         report.table_rows += sum(f.row_count for f in report.stages[-1].files)
     if not decoded:
         return report
     if "base" in stages:
         base = [s for s in [await _statement_step(p, catalogue, store) for p in plans] if s is not None]
-        if not await stage("base", base) or report.failed:
+        if (await stage("base", base)).error or report.failed:
             return report
     if "derived" in stages:
-        site = await _site_step(catalogue, store)
-        await stage("derived", [site] if site is not None else [])
+        await derive()
     return report

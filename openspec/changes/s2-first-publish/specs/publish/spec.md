@@ -32,7 +32,7 @@ A local copy of content SHALL be deleted only after that content is in a commit,
 A run over unchanged inputs SHALL create no commit.
 
 #### Scenario: Second run
-- **WHEN** the same pin is run twice
+- **WHEN** a run is repeated over unchanged inputs
 - **THEN** the store's head is unchanged after the second run
 
 ### Requirement: Loadable by name

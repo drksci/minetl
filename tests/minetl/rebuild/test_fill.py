@@ -113,7 +113,7 @@ def _fill(
 def _states(tmp: Path, sources: tuple[str, ...], at: datetime) -> dict[str, Any]:
     store = FsFiles(f"file://{tmp / 'store'}")
     raw = StoreRaw(store, tmp / "work" / "scratch")
-    found = asyncio.run(states(store, raw, tmp / "work", tmp / "real", sources, None, at))
+    found = asyncio.run(states(store, raw, tmp / "real", sources, None, at))
     return {s.source: s for s in found}
 
 
@@ -642,3 +642,26 @@ def test_the_default_part_and_a_whole_listing_are_written_as_before() -> None:
     }
     written = Snapshot.from_json(recorded).to_json()
     assert json.loads(json.dumps(written)) == recorded
+
+
+def test_a_source_over_the_scratch_cap_names_the_cap_and_the_way_out(tmp_path: Path) -> None:
+    store = FsFiles(f"file://{tmp_path / 'store'}")
+    catalog = _catalog(tmp_path / "real", GOOD)
+    none: Any = None
+    (row,) = asyncio.run(
+        fill(
+            store,
+            StoreRaw(store, tmp_path / "work" / "scratch", max_scratch_bytes=100),
+            tmp_path / "work",
+            catalog,
+            (GOOD,),
+            http=lambda _: Server(),
+            staging=none,
+            run_id="urn:minetl:run:fill/test",
+            now=lambda: AT,
+        )
+    )
+    said = "fetch: more than 100 bytes wait in scratch; make the source a collection"
+    assert (row.status, row.error_class, row.message) == ("failed", "resource", said)
+    found = _states(tmp_path, (GOOD,), AT)[GOOD]
+    assert found.needs_person and found.is_listed and said in found.reason and not found.command

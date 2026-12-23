@@ -23,6 +23,7 @@ from minetl.landing.raw import SOURCE_REPO, StoreRaw
 from minetl.runner import card
 from minetl.runner import publish as pub
 from minetl.runner.__main__ import app
+from minetl.runner.holds import hold_reason
 from minetl.sources.catalogue import load_source_infos
 from minetl.store.files import FsFiles
 from minetl.store.publisher import FilePublisher
@@ -240,8 +241,8 @@ def test_a_source_that_may_not_be_redistributed_publishes_only_its_record_and_ke
     assert "record only" in text and "| not stated |" in text and "https://example.org/closed" in text
     for redistribute in (True, None):  # stated open, or nothing stated: neither holds, whatever the licence says
         info = types.SimpleNamespace(redistribute=redistribute, licence=None, licence_evidence=None)
-        assert pub.hold_reason(info) is None  # type: ignore[arg-type]
-    assert pub.hold_reason(None)
+        assert hold_reason(info) is None  # type: ignore[arg-type]
+    assert hold_reason(None)
 
 
 def test_a_credential_in_a_snapshot_stops_that_source_only(world: World) -> None:
@@ -261,11 +262,10 @@ def test_only_raw_files_confirmed_remote_are_cleared_over_the_cap_and_are_then_r
 ) -> None:
     first = world.fetch(OPEN, _big(b"a"))
     second = world.fetch(OPEN, _big(b"b"), b"small", parent=first.snapshot_id, day=2)
-    dry = world.publish(dry_run=True, buffer_bytes=0)
-    assert dry.uploaded == 6 and not world.hub.folder.exists()  # nothing sent, no repository needed
     buffer, infos = pub.Buffer(world.url), load_source_infos(world.catalog)
     assert pub.clear(buffer, infos, {}, 0) == 0 and len(world.raw_files(OPEN)) == 3  # nothing is remote yet
-    assert world.publish().cleared == 0
+    sent = world.publish()
+    assert (sent.uploaded, sent.cleared) == (6, 0)
     assert world.publish(buffer_bytes=buffer.size() - 1).cleared == 1
     assert raw_path(OPEN, hashlib.sha256(_big(b"a")).hexdigest(), "json") not in world.raw_files(OPEN)
     assert world.publish(buffer_bytes=0).cleared == 2

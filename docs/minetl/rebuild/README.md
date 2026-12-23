@@ -3,9 +3,11 @@
 The rebuild of minetl's data layer, from source to facets, on CocoIndex v1. It is built beside the
 current pipeline, which is frozen (D172) and deleted at cutover.
 
-**Status, 2026-12-23:** S1 is built and merged. The source fill and its publisher are built too, and
-[`drksci/minetl-source`](https://huggingface.co/datasets/drksci/minetl-source) holds 52 sources with data.
-`drksci/minetl-facets` does not exist yet, and nothing in the live app has changed.
+**Status, 2026-12-23:** S1 and S7 are built. Both datasets are public:
+[`drksci/minetl-source`](https://huggingface.co/datasets/drksci/minetl-source) (95 sources are live) and
+[`drksci/minetl-facets`](https://huggingface.co/datasets/drksci/minetl-facets) (`statement` for 22 sources, and the
+sites built from them). `run` published its first source on 2026-12-23 ([MEASUREMENTS.md](MEASUREMENTS.md), S7).
+Nothing in the live app has changed.
 
 | Read | For |
 |---|---|
@@ -25,12 +27,12 @@ current pipeline, which is frozen (D172) and deleted at cutover.
 | Step | Change | State |
 |---|---|---|
 | S1 first table | `openspec/changes/s1-first-table` | built; record schemas moved to S2 |
-| S2 first publish | `openspec/changes/s2-first-publish` | specified; the publisher of the source dataset came ahead of it, facets are not published |
+| S2 first publish | `openspec/changes/s2-first-publish` | specified; both publishers came ahead of it, and both datasets are public |
 | S3 reader proof | `openspec/changes/s3-reader-proof` | specified |
-| S4 document text | `openspec/changes/s4-document-text` | specified |
+| S4 document text | `openspec/changes/s4-document-text` | built (`document`, `chunk`); the real-store run is left |
 | S5 links | `openspec/changes/s5-links` | specified |
 | S6 document layout | `openspec/changes/s6-document-layout` | specified; depends on S3's decision |
-| S7 live and self-healing | `openspec/changes/s7-live-self-healing` | built (`run`, holds, `status`, kill tests); the run on the real store (task D.2) is still to do |
+| S7 live and self-healing | `openspec/changes/s7-live-self-healing` | built (`run`, holds, `status`, kill tests); run, killed and run again on the real store |
 | S8 `add` | `openspec/changes/s8-add-source` | group A (`add`) built; the demonstration (task A.6) and group B are still to do |
 | Later | `openspec/changes/later-shared-work` | outline |
 
@@ -45,6 +47,7 @@ The rebuild runs **by hand**. Nothing fetches or publishes on a schedule, and no
 | `check <source>` | one cheap pass that says whether the source still works |
 | `run [source...]` | the whole cycle: fetches what is due, decodes, builds the facets, publishes both datasets and says what needs a person; a source that is many files is fetched a time slice at a time, once its listing source is stored; one run at a time; the next run repairs a killed one |
 | `run --dry-run`, `run --offline` | what a run would do; decode and build from what is landed, with no fetch and no publish |
+| `land <source> --units N` | fetches N pages or files into the store: a test pin, never published |
 | `run --accept <source>` | releases the hold on a source (`site`: publishes though many site ids are gone) |
 | `run --rehearse [--keep]` | publishes the store into a temporary folder, reads it back and removes it; no token; the store is not changed |
 | `status [source...]` | counts by state and a line for each thing that needs a person; `--all` for every source |
@@ -53,18 +56,24 @@ The rebuild runs **by hand**. Nothing fetches or publishes on a schedule, and no
 
 A rehearsal copies at most 2 GB (cloned files take no disk and do not count); one that a killed run left is removed by the next rehearsal.
 
-`land` fetches a small sample for a test pin. By default everything is written under `out/` in the current folder.
+By default everything is written under `out/` in the current folder.
+
+The store (`--store`, `MINETL_STORE`: a folder or a `file://` URL) holds the run history (`runs.jsonl`) and the lock
+that lets one run at a time work it, so `status` needs only the store, typed from any folder. The work folder
+(`--work`, `out/work` under the current folder) holds only what a run can make again: a `run` without `--work` costs a
+rebuild of engine state and nothing else.
 The public dataset is filled from one store, on the owner's iMac, where the commands are:
 
 ```sh
 export PATH=$HOME/.local/bin:$HOME/.local/mdbtools-env/bin:$PATH      # mdbtools, for Access databases
 base=$HOME/minetl-runs/source
 export MINETL_STORE=file://$base/store MINETL_STAGING=$base/staging PYTHONPATH=$base/code/src
+export MINETL_RUNTIME=home-imac-01                                    # the report files' host answers only here
 cd "$base/code"                                                       # a checkout of main
 python=$HOME/minetl-runs/rebuild/.venv/bin/python
 
 HF_TOKEN=$(cat ~/.config/minetl/hf_token) HF_HUB_DISABLE_XET=1 "$python" -m minetl.runner run --work "$base/work"
-"$python" -m minetl.runner status --work "$base/work"
+"$python" -m minetl.runner status
 ```
 
 `HF_HUB_DISABLE_XET=1` works around a hang described in [NOTES.md](NOTES.md).

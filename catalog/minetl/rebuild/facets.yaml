@@ -1,0 +1,171 @@
+# The facets of the rebuild and their properties, as published in `catalog_facet` and `catalog_property` and shown on
+# the cards. A property is defined once, by column name, for every facet that has it. A site attribute of
+# catalog/ontology/attributes.yaml takes its summary (its label) and unit from there, and is not repeated here.
+facets:
+  site:
+    title: Sites
+    summary: One row is one mine, prospect or occurrence, with the best-ranked value of each attribute
+  statement:
+    title: Statements
+    summary: One row is one value a source states about a site, with the record and column it came from
+  site_member:
+    title: Site members
+    summary: Which source records make up each site, and why they were joined
+  site_conflict:
+    title: Site conflicts
+    summary: Attributes on which the sources of a site disagree, with every value
+  site_alias:
+    title: Site aliases
+    summary: "Other ids that lead to a site: source records and retired site ids"
+  document_extent:
+    title: Document extents
+    summary: One row is an extent a publisher states for one of its records, so documents can be searched by area
+  site_document:
+    title: Reports and sites
+    summary: >-
+      One row is a report that concerns a site, by the publisher's own link or inferred from its title, tenements and
+      stated extent; or a mine the publisher names for a report that was not found
+    caveats: >-
+      Confidence is a judgement, not a probability. A row with no `site_id` is a publisher's link whose mine was not
+      found: `unresolved` says why. The method `extent` says only that the site lies in the area the report states, not
+      that the report is about it.
+  document:
+    title: Documents
+    summary: "One row is one report, with its text as the publisher's OCR Word file has it"
+    caveats: "The text is the publisher's OCR and can be wrong in places; only empty or garbled text is caught. A report whose Word file the publisher changed is in a later part as well: take each id's row from the highest part that has it"
+  chunk:
+    title: Text chunks
+    summary: "One row is a passage of a document's text, at most 400 tokens of the bert-base-uncased tokenizer"
+    caveats: "word_page is the page as numbered in the publisher's Word file, not the scan's page. Take each document's chunks from the highest part that has the document"
+  run:
+    title: Fetch history
+    summary: One row is one attempt on a source, saying when it was made, how it ended and what it counted
+    caveats: >-
+      The rows are published with a commit that changed something else, so the newest of them says how old they are.
+      What happened later is not here.
+properties:
+  id: {summary: The identity of the row in its facet}
+  alias_kind: {summary: What kind of other id this is, values: [native, future, retired]}
+  anchor: {summary: Whether this record is the one the site id is made from}
+  anchor_uid: {summary: The record the site id is made from}
+  attribute: {summary: The attribute the value is of}
+  basis: {summary: What the row rests on}
+  bbox: {summary: "Bounds of the geometry: west, south, east, north"}
+  crs_as_stated: {summary: The reference system the publisher named for the extent, or none when it named none}
+  confidence: {summary: "The confidence given to the statement, from 0 to 1"}
+  conflict_attributes: {summary: Attributes on which the sources of the site disagree}
+  coord_accuracy_m: {summary: Accuracy of the position, unit: m}
+  cross_source: {summary: Whether the values come from more than one source}
+  depth_m_qualifier: {summary: "Whether the depth is exact, a bound, approximate or a range"}
+  distance_m: {summary: "How far apart the two records joined by position are", unit: m}
+  document_id: {summary: The document the row is about}
+  emit_key: {summary: Which of several statements one column gives}
+  evidence: {summary: "What the row rests on: what two records share, or the publisher's fields behind a link"}
+  exploration_status: {summary: Exploration status}
+  geometry: {summary: "The extent as WKB, WGS84"}
+  key: {summary: The key of the record in its namespace}
+  lat: {summary: Latitude of the site}
+  length_m_qualifier: {summary: "Whether the length is exact, a bound, approximate or a range"}
+  linked_to: {summary: The record this one was joined to}
+  locality: {summary: Locality}
+  lon: {summary: Longitude of the site}
+  mapping_version: {summary: Version of the mapping that read the source}
+  method: {summary: How the link was made, values: [stated, tenement_name, name, tenement, extent]}
+  member_uid: {summary: "The record as statements name it: namespace and key"}
+  n_conflicts: {summary: Number of attributes in conflict}
+  n_documents: {summary: Number of documents stated for the site}
+  n_members: {summary: Number of records that make up the site}
+  n_narratives: {summary: Number of narrative texts stated for the site}
+  n_statements: {summary: Number of statements about the site}
+  n_values: {summary: Number of different values}
+  namespace: {summary: The namespace of the record's key}
+  note: {summary: A note on how the value was read}
+  of_term: {summary: "The term the value is about, such as a commodity"}
+  reason: {summary: Why the id leads to this site}
+  record_uid: {summary: "The id of the record: source and key"}
+  record_updated: {summary: When the publisher says the record was updated}
+  retrieved_at: {summary: When the source was read}
+  rule: {summary: The rule that derived the value}
+  rule_version: {summary: Version of that rule}
+  site_id: {summary: The site the row is about}
+  site_key: {summary: The key of the site or record in its namespace}
+  site_kind: {summary: "Kind of site, such as a mine or an occurrence"}
+  site_namespace: {summary: The namespace of that key}
+  size_class: {summary: Size class}
+  source_column: {summary: The publisher's column the value was read from}
+  source_id: {summary: The source}
+  source_row: {summary: The row of the source table the value was read from}
+  source_table: {summary: The source table the value was read from}
+  sources: {summary: The sources the row draws on}
+  stated_in: {summary: The publisher's field that states the extent}
+  statement_ids: {summary: The statements the values come from}
+  status_raw: {summary: "Status in the publisher's own words"}
+  unit_id: {summary: The fetch unit the row was read from}
+  unresolved: {summary: Why a link the publisher states has no site}
+  v_accuracy_m: {summary: Accuracy of the position stated, unit: m}
+  v_crs: {summary: Coordinate reference system of the position as published}
+  v_end: {summary: End of a period}
+  v_lat: {summary: Latitude stated}
+  v_lon: {summary: Longitude stated}
+  v_num: {summary: The number stated}
+  v_num_max: {summary: Upper end of a range}
+  v_num_min: {summary: Lower end of a range}
+  v_precision: {summary: How precise a period is}
+  v_qualifier: {summary: "Whether the number is exact, a bound, approximate or a range"}
+  v_ref_key: {summary: The key of the thing referred to}
+  v_ref_kind: {summary: The kind of thing referred to}
+  v_start: {summary: Start of a period}
+  v_term_code: {summary: The vocabulary term}
+  v_term_match: {summary: How the publisher's word matched the term}
+  v_term_vocab: {summary: The vocabulary of the term}
+  v_text: {summary: The text stated, content_type: text/plain}
+  v_unit: {summary: Unit of the number stated}
+  value_type: {summary: Which kind of value the row holds, values: [text, number, term, position, period, ref]}
+  values: {summary: The different values}
+  width_m_qualifier: {summary: "Whether the width is exact, a bound, approximate or a range"}
+  work_extent: {summary: "Size of the workings in the publisher's words", content_type: text/plain}
+  # documents and chunks
+  accessed_at: {summary: When the file the text was read from was fetched}
+  authors: {summary: "Authors, as the publisher states them"}
+  character_count: {summary: Characters of the Word file's text}
+  file_sha256: {summary: SHA-256 of the stored file the text was read from}
+  identifiers: {summary: "The publisher's identifiers, each with its scheme"}
+  issued: {summary: "Date of issue, in the publisher's words"}
+  language: {summary: "Language, in the publisher's words"}
+  publisher: {summary: Who publishes the report}
+  report_number: {summary: "The publisher's number for the report"}
+  series: {summary: "Series, in the publisher's words"}
+  source_url: {summary: The page of the report at the publisher}
+  span_end: {summary: "Character of the document's text the passage ends before"}
+  span_start: {summary: "Character of the document's text the passage starts at, from 0"}
+  text: {summary: "The text, as published", content_type: text/plain}
+  text_missing: {summary: Why a document has no text, values: [pending, invalid]}
+  text_origin: {summary: Which tier supplied the text, values: [publisher]}
+  title: {summary: "Title, as the publisher words it"}
+  token_count: {summary: "Tokens of the passage by the named tokenizer, [CLS] and [SEP] included"}
+  tokenizer: {summary: The tokenizer that counted}
+  type: {summary: "Kind of report, in the publisher's words"}
+  usable_share: {summary: "Share of the Word file's sections that pass the usability check, from 0 to 1"}
+  word_page: {summary: "Page as numbered in the publisher's Word file; not the scan's page"}
+  word_pages: {summary: "Where each section of the Word file starts in the text, with its number in that file"}
+  # the run history (facet `run`)
+  run: {summary: The run that made the attempt}
+  kind: {summary: "Whether the publisher was asked, or a later step was checked", values: [run, check]}
+  started_at: {summary: When the attempt started}
+  ended_at: {summary: When the attempt ended}
+  outcome: {summary: How the attempt ended, values: [ok, unchanged, held, failed]}
+  error_class: {summary: The class of the failure, values: [transient, refused, changed_shape, invalid, resource, error]}
+  message: {summary: The plain words for the class of the failure or for a hold, content_type: text/plain}
+  unit_count: {summary: Parts of the source the attempt asked for}
+  changed_unit_count: {summary: Parts that were new or had changed}
+  held_unit_count: {summary: Parts held back}
+  row_count: {summary: Rows decoded}
+  byte_count: {summary: Bytes of the parts}
+  request_count: {summary: Requests made of the publisher}
+  retry_count: {summary: Requests made again}
+  cpu_seconds: {summary: "Processor time, in seconds, where it was measured"}
+  peak_memory_bytes: {summary: "Highest memory of the run's process by the end of the attempt, as the system counts it"}
+  model_token_count: {summary: Model tokens used}
+  cost_usd: {summary: Money spent on the attempt, unit: USD}
+  snapshot_id: {summary: The snapshot of the source the attempt left}
+  edition: {summary: The publisher's edition, where it names one}

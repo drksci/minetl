@@ -13,6 +13,8 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+import pyarrow.parquet as pq
+import pytest
 import yaml
 from fakes import FakeArcgis, transient
 from test_minetl_documents import Web, client, package
@@ -24,11 +26,14 @@ from minetl.core.errors import UpstreamError
 from minetl.landing.ports import Snapshot, UnitRecord, Watermark
 from minetl.landing.raw import SOURCE_REPO, StoreRaw
 from minetl.publish.stores import LocalObjectStore
+from minetl.runner import cycle as cycle_module
+from minetl.runner import run as run_module
 from minetl.runner.__main__ import app
 from minetl.runner.cycle import FLOOR_BYTES, Options, cycle, plan, rehearse, trim
-from minetl.runner.fill import history, only_run, record
+from minetl.runner.fill import only_run
 from minetl.runner.publish_facets import FACETS_REPO
 from minetl.runner.rehearse import rehearsal
+from minetl.runner.runlog import history, record
 from minetl.runner.status import State, states, summary
 from minetl.store.files import FsFiles
 from minetl.store.publisher import FilePublisher
@@ -57,8 +62,8 @@ COLLECTION = {
 
 
 def catalogue(folder: Path, *sources: str, extra: Mapping[str, Any] | None = None) -> Path:
-    """The real mappings, crosswalks and ontology with only these source entries."""
-    for name in ("crosswalks", "mappings", "model", "ontology"):
+    """The real mappings, crosswalks, ontology and facet files with only these source entries."""
+    for name in ("crosswalks", "mappings", "model", "ontology", "minetl/lexicon", "minetl/rebuild"):
         shutil.copytree(CATALOG / name, folder / name, dirs_exist_ok=True)
     shutil.copy(CATALOG / "countries.yaml", folder / "countries.yaml")
     (folder / "sources").mkdir(exist_ok=True)
@@ -116,6 +121,7 @@ class World:
     def __init__(self, tmp: Path, *sources: str, publishers: Publishers | None = None) -> None:
         self.tmp = tmp
         self.url = f"file://{tmp / 'store'}"
+        self.root = tmp / "store"  # the run history and the lock are in it
         self.work = tmp / "work"
         self.catalog = catalogue(tmp / "catalog", *(sources or (GOOD,)))
         self.publishers = publishers or Publishers()
@@ -142,9 +148,7 @@ class World:
     def states(self, *sources: str, at: datetime = AT) -> dict[str, State]:
         files = FsFiles(self.url)
         published = set(self.source_repo.tree()) if self.source_repo.head() else set[str]()
-        found = asyncio.run(
-            states(files, StoreRaw(files, self.work / "scratch"), self.work, self.catalog, sources, published, at)
-        )
+        found = asyncio.run(states(files, StoreRaw(files, self.work / "scratch"), self.catalog, sources, published, at))
         return {s.source: s for s in found}
 
     @property
@@ -186,7 +190,7 @@ def test_one_run_fetches_a_collection_after_its_listing_and_the_facet_it_is_orde
 
     world = World(tmp_path, GOOD, LISTING, FILES, publishers=Slow(portal))
     assert world.run(clock=lambda: clock[0]) == 0, world.lines
-    rows = [r for r in history(world.work) if r.source == FILES]
+    rows = [r for r in history(world.root) if r.source == FILES]
     assert [r.changed_unit_count for r in rows] == [1, 1], world.lines
     assert {s.state for s in world.states(GOOD, LISTING, FILES).values()} == {"live"}
 
@@ -209,7 +213,7 @@ def test_a_run_ends_when_every_remaining_file_of_a_collection_fails_and_outlasts
 
     world = World(tmp_path, GOOD, LISTING, FILES, publishers=Gone(portal))
     assert world.run(clock=lambda: clock[0]) in (0, 1), world.lines
-    rows = [r for r in history(world.work) if r.source == FILES]
+    rows = [r for r in history(world.root) if r.source == FILES]
     assert [r.changed_unit_count for r in rows] == [1, 0], world.lines  # one slice that got nothing is the last
 
 
@@ -224,6 +228,72 @@ def test_one_source_failing_leaves_the_others_published(tmp_path: Path) -> None:
     bad = world.states(BAD, at=AT + timedelta(minutes=2))[BAD]
     assert bad.is_listed and "transient since 2026-12-23 (3 tries)  next try 2026-12-23T00:17Z" in bad.line
     assert world.run(AT + timedelta(days=1, hours=1)) == 1, "failed for a day: a person is told"
+
+
+SECOND = "au_qld_second"  # the minocc layer again under another name, with a mapping of its own
+BROKEN = {
+    "a table with no row": ("tables: {data: {disposition: map}}", "table data has no `row` and is not set aside"),
+    "a table it does not name": ("tables: {other: {row: {kind: site}}}", "the mapping names no table ['12']"),
+    "not YAML": ("tables: {data: [", "not valid YAML at line 1"),
+}
+
+
+@pytest.mark.parametrize("broken", BROKEN)
+def test_one_mapping_that_cannot_be_read_leaves_the_rest_published_and_says_what_to_edit(
+    tmp_path: Path, broken: str
+) -> None:
+    text, why = BROKEN[broken]
+    world = World(tmp_path)
+    catalogue(world.catalog, GOOD, extra={SECOND: ENTRIES[GOOD]})
+    mapping = world.catalog / "mappings" / f"{SECOND}.yaml"
+    mapping.write_text(text)
+    assert world.run() == 1, world.lines
+    assert {s.state for s in world.states(GOOD, SECOND).values() if s.source != "site"} == {"live"}
+    assert f"drksci/minetl-facets/{facet_path('site', 'all', 0)}" in world.published
+    assert f"drksci/minetl-facets/{facet_path('statement', GOOD, 0)}" in world.published
+    site = world.states(GOOD, SECOND)["site"]
+    assert site.needs_person and f"{SECOND}: {why} (edit catalog/mappings/{SECOND}.yaml)" in site.line
+    before = world.published
+    assert world.run(AT + timedelta(hours=1)) == 1 and world.published == before, "said again, and nothing is sent"
+    mapping.unlink()
+    assert world.run(AT + timedelta(hours=2)) == 0, world.lines
+
+
+def test_a_mapping_that_breaks_later_keeps_the_last_good_facets(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    assert world.run() == 0
+    before = _data(world)
+    (world.catalog / "mappings" / f"{GOOD}.yaml").write_text("tables: {data: [")
+    assert world.run(AT + timedelta(hours=1)) == 1 and _data(world) == before
+    assert f"edit catalog/mappings/{GOOD}.yaml" in world.states(GOOD)["site"].line
+
+
+def test_a_run_says_each_source_and_facet_as_it_is_built(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    world.run()
+    shutil.rmtree(tmp_path / "store" / "facets")
+    shutil.rmtree(tmp_path / "store" / "tables")
+    for stage in ("base", "derived"):  # with the engine's memory of them
+        shutil.rmtree(world.work / stage)
+    world.lines.clear()
+    assert world.run(is_offline=True) == 0
+    expected = (
+        f"{GOOD}: tables: steps=1",
+        f"statement {GOOD}: files=1 rows=",
+        "base: steps=1",
+        "site all: files=4 rows=",
+    )
+    said = [next((i for i, line in enumerate(world.lines) if line.startswith(what)), -1) for what in expected]
+    assert -1 not in said, world.lines
+    assert said == sorted(said)
+
+
+def test_a_later_stage_that_failed_names_the_command_to_look_with(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    at = AT.isoformat()
+    record(world.root, RunRow(GOOD, "r", "check", at, at, "failed", "invalid", "decode: could not be read"))
+    found = world.states(GOOD)[GOOD]
+    assert (found.state, found.command, found.needs_person) == ("failing", f"check {GOOD}", True)
 
 
 def _without_column(layer: FakeArcgis, column: str) -> None:
@@ -248,7 +318,7 @@ def test_a_column_a_facet_reads_that_is_gone_holds_the_source_until_it_is_accept
     assert _data(world) == before, "the last good tables and facets stay published"
     held = world.states(GOOD, at=AT + WEEK)[GOOD]
     assert (held.state, held.command) == ("held", f"run --accept {GOOD}")
-    assert held.reason == "column occur_name of table data is gone"
+    assert held.reason == f"column occur_name of table data is gone (edit catalog/mappings/{GOOD}.yaml)"
     assert world.run(AT + WEEK + timedelta(hours=1)) == 1 and _data(world) == before, "held again, every run"
 
     assert world.run(AT + WEEK + timedelta(hours=2), accept=frozenset({GOOD})) == 0
@@ -303,11 +373,11 @@ def test_a_rehearsal_and_a_dry_run_leave_the_store_as_it_was(tmp_path: Path) -> 
 
 def test_a_second_run_says_one_is_working_and_does_nothing(tmp_path: Path) -> None:
     args = ["run", "--offline", "--store", f"file://{tmp_path / 'store'}", "--work", str(tmp_path / "work")]
-    with only_run(tmp_path / "work") as is_ours:
+    with only_run(tmp_path / "store") as is_ours:
         assert is_ours
         result = CliRunner().invoke(app, args)
     assert (result.exit_code, result.output) == (0, "another run is working; nothing done\n")
-    assert not (tmp_path / "store").exists()
+    assert [p.name for p in (tmp_path / "store").iterdir()] == ["fill.lock"] and not (tmp_path / "work").exists()
 
 
 def test_every_source_has_one_state(tmp_path: Path) -> None:
@@ -328,9 +398,8 @@ def test_every_source_has_one_state(tmp_path: Path) -> None:
     catalogue(world.catalog, LISTING, FILES, extra=extra)
 
     def row(name: str, status: str, **more: Any) -> None:
-        record(world.work, RunRow(f"au_x_{name}", "r", "run", AT.isoformat(), AT.isoformat(), status, **more))
+        record(world.root, RunRow(f"au_x_{name}", "r", "run", AT.isoformat(), AT.isoformat(), status, **more))
 
-    world.work.mkdir()
     row("held", "held", message="held: smaller")
     row("failing", "failed", error_class="transient")
     for name in ("live", "stored"):
@@ -388,3 +457,185 @@ def test_transient_files_are_trimmed_oldest_first_until_the_floor_is_met(tmp_pat
     assert trim(tmp_path, 2, free=lambda _: 3 - len(left()))
     assert left() == ["decode/c"] and (tmp_path / "runs.jsonl").is_file()
     assert not trim(tmp_path, FLOOR_BYTES, free=lambda _: 0) and left() == []
+
+
+def _cli(world: World, *args: str, store: str = "") -> tuple[int, str]:
+    out = CliRunner().invoke(app, [*args, "--store", store or world.url, "--catalog", str(world.catalog)])
+    return out.exit_code, out.output
+
+
+def test_status_and_a_dry_run_print_the_same_from_any_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    world = World(tmp_path, GOOD, BAD)
+    world.run()
+    said: list[list[tuple[int, str]]] = []
+    for name in ("here", "there"):
+        (tmp_path / name).mkdir()
+        monkeypatch.chdir(tmp_path / name)
+        said.append([_cli(world, "status", "--offline", "--all"), _cli(world, "run", "--dry-run")])
+    assert said[0] == said[1] and "never fetched" not in said[0][0][1] and "stored" in said[0][0][1]
+
+
+def test_a_lost_work_folder_costs_no_fetch_and_no_commit(tmp_path: Path) -> None:
+    world = World(tmp_path, GOOD, LISTING, FILES, publishers=Publishers(reports(2)))
+    assert world.run() == 0, world.lines
+    before = world.source_repo.head(), world.facets_repo.head()
+    shutil.rmtree(world.work)
+    world.publishers.asked.clear()
+    assert world.run(AT + timedelta(hours=1)) == 0, world.lines
+    assert world.publishers.asked == [] and (world.source_repo.head(), world.facets_repo.head()) == before
+
+
+def test_a_rehearsal_command_changes_no_content_file_of_the_store(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    world.run()
+
+    def content() -> dict[str, str]:
+        return {p: h for p, h in _hashes(world.root).items() if not p.endswith("fill.lock")}
+
+    before = content()
+    code, output = _cli(world, "run", "--rehearse", "--work", str(tmp_path / "other"))
+    assert code == 0 and "rehearsal passed" in output and content() == before, output
+
+
+def test_a_store_that_is_not_a_folder_is_refused_by_name(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    for command in (("status", "--offline"), ("run", "--offline")):
+        code, output = _cli(world, *command, store="memory://store")
+        assert code == 2 and "file://" in output, output
+
+
+def test_a_stored_source_with_no_record_is_said_so_and_not_fetched_unawares(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    world.run()
+    (world.root / "runs.jsonl").unlink()
+    found = world.states(GOOD)[GOOD]
+    stored = f"stored {AT:%Y-%m-%d}, no fetch recorded: the next run fetches it whole"
+    assert (found.state, found.reason, found.is_listed, found.needs_person) == ("due", stored, True, False)
+    code, output = _cli(world, "status", "--offline")
+    assert code == 0 and stored in output, output
+    world.lines.clear()
+    assert world.run(AT + timedelta(hours=1)) == 0
+    assert f"{GOOD}: stored {AT:%Y-%m-%d}, no fetch recorded: fetching it whole" in world.lines
+    assert world.states(GOOD)[GOOD].state == "live"
+
+
+def test_status_says_first_that_a_run_is_working(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    world.run()
+    with only_run(world.root):
+        code, output = _cli(world, "status", "--offline")
+    assert code == 0 and output.splitlines()[0] == "a run is working"
+    assert "working" not in _cli(world, "status", "--offline")[1]
+
+
+def test_check_is_offered_for_a_decode_failure_only(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    at = AT.isoformat()
+    record(world.root, RunRow(GOOD, "r", "check", at, at, "failed", "error", "publish: the dataset holds other bytes"))
+    found = world.states(GOOD)[GOOD]
+    assert (found.state, found.command, found.needs_person) == ("failing", "", True)
+    assert found.reason.endswith("publish: the dataset holds other bytes  next try: the next run")
+
+
+def test_land_without_units_is_refused_before_anything_is_asked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def asked(*_: Any, **__: Any) -> Any:
+        raise AssertionError("a request was prepared")
+
+    monkeypatch.setattr("minetl.runner.__main__._adapter", asked)
+    world = World(tmp_path)
+    code, output = _cli(world, "land", GOOD)
+    assert code == 2 and "--units" in output and not world.root.exists(), output
+
+
+class Counting(FilePublisher):
+    def __init__(self, folder: Path, repo_id: str) -> None:
+        super().__init__(folder, repo_id)
+        self.asked: list[str] = []
+
+    def ensure(self) -> None:
+        self.asked.append("ensure")
+        super().ensure()
+
+    def head(self) -> str | None:
+        self.asked.append("head")
+        return super().head()
+
+    def tree(self) -> Any:
+        self.asked.append("tree")
+        return super().tree()
+
+
+def test_a_run_with_nothing_to_send_reads_the_dataset_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    world = World(tmp_path, GOOD, LISTING, FILES, publishers=Publishers(reports(2)))
+    assert world.run() == 0, world.lines
+    world.source_repo = repo = Counting(tmp_path / "source-repo", SOURCE_REPO)
+    loads: list[Path] = []
+    real = cycle_module.load_source_infos
+
+    def load(catalog: Path) -> Any:
+        loads.append(catalog)
+        return real(catalog)
+
+    for module in ("cycle", "publish", "publish_facets"):
+        monkeypatch.setattr(f"minetl.runner.{module}.load_source_infos", load)
+    sent: list[list[str]] = []
+    publish = cycle_module.publish
+
+    def counted(url: str, catalog: Path, to: Any, sources: list[str], **kw: Any) -> Any:
+        sent.append(list(sources))
+        return publish(url, catalog, to, sources, **kw)
+
+    monkeypatch.setattr(cycle_module, "publish", counted)
+    assert world.run(AT + timedelta(hours=1)) == 0, world.lines
+    assert repo.asked == ["ensure", "head", "tree"]
+    assert sent == [sorted((GOOD, LISTING, FILES))] and len(loads) == 1
+
+
+def test_one_source_whose_publish_fails_does_not_stop_the_others(tmp_path: Path) -> None:
+    world = World(tmp_path, GOOD, LISTING, FILES, publishers=Publishers(reports(2)))
+
+    class Cut(FilePublisher):
+        def commit(self, parent: str | None, add: Mapping[str, Path], delete: Any, message: str) -> str:
+            if message.startswith(f"{GOOD}:"):
+                raise ConnectionError("cut")
+            return super().commit(parent, add, delete, message)
+
+    world.run(is_offline=True)  # nothing stored yet
+    assert world.run() == 0, world.lines
+    shutil.rmtree(tmp_path / "source-repo")
+    world.source_repo = Cut(tmp_path / "source-repo", SOURCE_REPO)
+    world.run(AT + timedelta(hours=1))
+    published = set(world.source_repo.tree())
+    assert any(LISTING in p for p in published) and not any(f"/{GOOD}/" in p for p in published)
+    found = world.states(GOOD, LISTING)
+    assert found[GOOD].state == "failing" and "publish:" in found[GOOD].reason and not found[GOOD].command
+    assert found[LISTING].state == "live"
+
+
+def test_sites_that_would_not_fit_in_memory_are_refused_before_they_are_loaded(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = World(tmp_path)
+    assert world.run() == 0
+    before = _data(world)
+    loads: list[str] = []
+    real = run_module.unstamp
+
+    def read(*args: Any, **kw: Any) -> Any:
+        loads.append("read")
+        return real(*args, **kw)
+
+    monkeypatch.setattr(run_module, "unstamp", read)
+    monkeypatch.setattr(run_module, "_memory_limit", lambda: 100)
+    rows = pq.read_metadata(world.root / facet_path("statement", GOOD, 0)).num_rows
+    assert world.run(AT + timedelta(hours=1)) == 1, world.lines
+    assert not loads and _data(world) == before
+    site = world.states(GOOD)["site"]
+    assert site.needs_person and site.reason.startswith("resource since")
+    need = f"{rows * run_module.BYTES_A_STATEMENT / 1e6:,.1f} MB"
+    assert f"joining {rows:,} statements into sites needs about {need}" in site.line
+    assert "allows 0.0 MB" in site.line
+    code, output = _cli(world, "status", "--offline")
+    assert code == 1 and need in output, output

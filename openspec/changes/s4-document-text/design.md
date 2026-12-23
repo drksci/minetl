@@ -36,7 +36,7 @@ wired the same way (#246, and this step's), and S5 and S6 add eight more. So the
 class Reader(Protocol):
     """What a producer may read: files already published in the store, and the catalogue."""
     catalogue: Catalogue
-    async def facet(self, name: str) -> Mapping[str, str]: ...             # partition -> path
+    async def facet(self, name: str) -> Mapping[str, Sequence[str]]: ...   # partition -> paths, in part order
     async def tables(self, source: str, table: str) -> Sequence[str]: ...  # a path a part, in part order
     async def content(self, path: str) -> str: ...                         # its content hash, from the footer alone
     async def table(self, path: str) -> pa.Table: ...
@@ -44,29 +44,34 @@ class Reader(Protocol):
 @dataclass(frozen=True)
 class Registered:
     spec: ProducerSpec
-    after: tuple[str, ...]                                   # producers whose facets it reads
+    after: tuple[str, ...]                                   # whose facets it reads: statement, site or earlier
     steps: Callable[[Reader], Awaitable[Sequence[Step]]]     # its steps for what is published now
 
-REGISTRY: tuple[Registered, ...]     # in build order; an entry names only earlier entries in `after`
+REGISTRY: tuple[Registered, ...]     # in build order
 ```
 
 ```text
-run, after the `site` stage:
-  for entry in REGISTRY:
-    if a producer in entry.after failed in this run: skip it
-    stage(entry.spec.id, await entry.steps(reader))        # an Engine of its own, as every stage has
+run, derived stages: site first, then each entry of REGISTRY:
+  if a producer in entry.after built nothing in this run: skip it
+  stage(entry.spec.id, await entry.steps(reader))        # an Engine of its own, in work/derived/<id>
 ```
 
 - An entry's `steps` lives in `runner/derived/<name>.py`, beside the list, because it needs the store; the
   producer itself stays a pure function in `producers/`. Adding a producer is those two files and one line of the
-  list.
+  list (with the module's name on the import under `Registered`, which it must follow).
+- Its facets and their columns are described in `catalog/minetl/rebuild/facets.yaml`, as every facet is; a facet
+  with no description is refused and nothing is published.
 - A step's input hash is made as `_site_step` makes its own: the content hashes of the published files it reads
   (from their footers), the hashes of the catalogue files that hold its parameters, and the licences it stamps.
   Nothing is read from a local record.
-- `publish_facets` and the facet card take the facets to publish from `STATEMENT`, `SITE` and the list.
-- `site` is not moved into the list unless that removes code (task 1.4): its memory of earlier rows is its own.
-- Unconfirmed: that one `Engine` an entry keeps `test_run.py` within its time. The test of task 1.1 settles it; if it
-  does not hold, entries with no `after` between them share a stage.
+- A failed step is reported as `<producer> <partition>` (and its part). Readers are skipped only when the producer
+  built nothing: the engine failed, `steps` raised, every step failed, or it was itself skipped. Otherwise they
+  build from what is published, where a failed step keeps its last good file.
+- `publish_facets` and the facet card take the facets to publish from `STATEMENT`, `SITE` and the list: every part of
+  every partition. A source that a partition names is a source of the commit (held by its terms like any other, in
+  `catalog_source`, with a card), and `catalog_stat` counts its rows in each facet partitioned by source. A declared `all` facet carries in the manifest the licences its rows state.
+- `site` stays outside the list: its memory reads file metadata `Reader` does not give, so moving it removes no code.
+  `run` puts it at the head of the same loop.
 
 ### `document`
 
@@ -77,7 +82,8 @@ run, after the `site` stage:
 |---|---|
 | `id` | the document's id by NAMING.md section 3, from the publisher's record id |
 | `title`, `authors`, `publisher`, `issued`, `type`, `report_number`, `series`, `language`, `identifiers`, `source_url`, `accessed_at` | as the publisher worded them; absent where the record has none |
-| `text` | the Word file's text, sections joined in order; null when missing |
+| `text` | the Word file's text, sections joined in order by a newline; null when missing |
+| `word_pages` | where each section starts in `text` (`span_start`) and its `word_page`: what `chunk_text` reads |
 | `text_origin` | `publisher`, or null |
 | `text_missing` | `pending` (no Word file, or it failed the check), `invalid` (the file is not a readable document) |
 | `usable_share`, `character_count` | the usability check's result |
@@ -89,6 +95,13 @@ run, after the `site` stage:
   are catalogue values in `catalog/minetl/rebuild/document.yaml`.
 - A report whose record is stored and whose Word file is not yet fetched has no row: the collection is still
   arriving, and the row appears with the part that brings its file.
+- A report with no Word file to fetch (none listed as open) has a row with `pending` when its `Report_Main` arrives,
+  so `read_text` also reads the `file_id` column of `report_main`. A report with neither file has no row.
+- A report has one row, so one Word file is read: the one named `OCR extract ...`, else the first by name. 25 of
+  84,054 reports with an open Word file have more than one (the authors' own files and appendices, not read). The
+  choice is made from `document_files`, not from what has arrived, so two parts never give two rows for one report.
+- `authors`, `issued`, `series` and `language` are empty: `documents` has none of them. `Report_Main` states an
+  author (`REPORT_AUTHOR`); reading it is not in this design.
 - When a file is fetched again (a later part), the later part's row is the current one; this is the rule the
   collection's tables already follow.
 
@@ -96,8 +109,8 @@ run, after the `site` stage:
 
 | Producer | Reads | Writes | Cost | Notes |
 |---|---|---|---|---|
-| `read_text` | `ocr_text`, `documents`, `document_files` | `document` | cpu | the only producer that reads a source's tables |
-| `chunk_text` | `document` | `chunk` | cpu | paragraph-scoped; `semantic-text-splitter` with the named tokenizer; target 400 tokens |
+| `read_text` | `ocr_text`, `report_main` (`file_id`), `documents`, `document_files` | `document` | cpu | the only producer that reads a source's tables |
+| `chunk_text` | `document` (`id`, `text`, `word_pages`) | `chunk` | cpu | paragraph-scoped; `semantic-text-splitter` with the named tokenizer; at most 400 tokens |
 
 A `chunk` row: `id` (`<document id>/c<ordinal>`), `document_id`, `span_start`, `span_end` (characters of
 `document.text`), `text`, `word_page` (the Word file's number for the section the chunk starts in, or null),
@@ -105,9 +118,13 @@ A `chunk` row: `id` (`<document id>/c<ordinal>`), `document_id`, `span_start`, `
 
 - **Pages are never invented.** `word_page` is the publisher's Word numbering and nothing else. There is no
   `page_id` until S6 reads the scan's pages; it then adds the column and D174 covers the rebuild.
-- The tokenizer is named in the catalogue with the SHA-256 of its file, which is fetched once into the work folder
-  and checked. Unconfirmed: which tokenizer file is small and under a licence we can name on the card; task 3.2
-  settles it and writes the choice into the facet's summary. It is the one download of this step.
+- The tokenizer is `bert-base-uncased` (30,522 words, Apache-2.0), the vocabulary `bge-small-en-v1.5` also uses.
+  Its file is kept beside `catalog/minetl/rebuild/document.yaml` and checked against the SHA-256 named there: a
+  producer has no work folder and no network through `Reader`, and 232 KB in the repository needs neither.
+  `token_count` includes `[CLS]` and `[SEP]`; the splitter sizes without them, so it is given two fewer than the
+  target.
+- A step is one part, and a producer's steps load and compute one at a time, so memory is one part's (the listing
+  is read once, by column).
 - `chunk_text` is `cpu`, not `free`, so a lost engine state reuses the published chunks instead of splitting 240 MB
   of text again.
 

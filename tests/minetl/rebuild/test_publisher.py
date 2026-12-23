@@ -11,12 +11,14 @@ import httpx2
 import pytest
 from hub_fake import Add, Delete, Hub
 from huggingface_hub.errors import HfHubHTTPError
+from huggingface_hub.utils import are_progress_bars_disabled, enable_progress_bars
 from typer.testing import CliRunner
 
 from minetl.core.remote import RemoteFile, git_blob_id
 from minetl.runner import __main__ as cli
 from minetl.runner import cycle, rehearse
 from minetl.runner import publish as pub
+from minetl.runner.fill import LOCK
 from minetl.runner.hub import HubPublisher
 from minetl.services.hf import client
 from minetl.store import publisher as folder_module
@@ -28,10 +30,11 @@ from rebuild.test_run import _run as run_the_pin  # pyright: ignore[reportPrivat
 
 
 def _hashes(root: Path) -> dict[str, str]:
+    """Every file under `root` but a run's empty lock, which the store's root holds."""
     return {
         p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
         for p in root.rglob("*")
-        if p.is_file()
+        if p.is_file() and p != root / LOCK
     }
 
 
@@ -65,8 +68,8 @@ def test_a_commit_with_a_stale_parent_raises_and_changes_nothing(tmp_path: Path,
         repo.read("two")
 
 
-@pytest.mark.parametrize("status", [401, 403])
-def test_a_refused_credential_is_not_a_stale_parent(tmp_path: Path, status: int) -> None:
+@pytest.mark.parametrize("status", [400, 401, 403, 404])
+def test_only_a_moved_parent_is_stale(tmp_path: Path, status: int) -> None:
     class Refusing(Hub):
         def create_commit(self, *_: Any, **__: Any) -> Any:
             response = httpx2.Response(status, request=httpx2.Request("POST", "https://huggingface.co/api/fake"))
@@ -137,6 +140,12 @@ def test_a_client_built_for_the_hub_refuses_to_write_under_pytest(tmp_path: Path
         repo.ensure()
     with pytest.raises(RuntimeError, match="may not write"):
         repo.commit("0" * 40, {"one": _file(tmp_path, "one", b"1")}, [], "one")
+
+
+def test_an_upload_draws_no_progress_bar_in_the_log() -> None:
+    enable_progress_bars()
+    client(None)
+    assert are_progress_bars_disabled()
 
 
 @pytest.fixture

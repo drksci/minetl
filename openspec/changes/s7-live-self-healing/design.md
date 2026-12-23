@@ -53,8 +53,19 @@ As built (`runner/cycle.py`):
 - `--dry-run` is a plan read from the history and the store (no request, no write): each source's state and, where
   known, `watermark first`, `whole fetch`, or a collection's files left and their declared bytes.
 - `--offline` still takes the floor, decodes, builds and exits by the same codes.
-- `run --pin <source>...` is kept as it was (decode and build a sample landed with `land --units`, publish nothing):
-  the cycle never reads a sample. Open for the reviewer: keep it or delete it.
+- `run --pin` is deleted (review of sprint 1, ruling 7): no test and no command used it, and on a real store it
+  built facets from a sample. A pin is replayed by the harness.
+
+Changed by the review of sprint 1 (`docs/minetl/rebuild/SPRINTS.md`; tasks E):
+
+- **The store holds the run history and the lock** (`runs.jsonl` and the lock file, in the store's root; neither is
+  published). The history is the one file a run cannot make again: without it every stored source is fetched whole.
+  The work folder holds only what can be made again and may be deleted at any time. One store has one lock, whatever
+  folder a run is typed in. No code looks for a history in a work folder; the lead moves the iMac's file once.
+- **The dataset is read once a run.** At the start, `publish` is called once for every stored source. It keeps the
+  head and the file list and reads them again only after a commit of its own or a `Stale`. The cycle loads the source
+  infos once and hands them to `publish`, `publish_facets` and `card_and_clear`.
+- **`land` takes `--units` always.** A whole fetch is `run <source>`, which records it.
 
 **Commands after this step:** `run`, `status`, `check`, `verify`, `probe`, `land` (a test pin), and S8's `add`.
 `fill`, `reports`, `publish` and `publish-facets` are deleted as commands; their modules stay as the stages.
@@ -158,6 +169,16 @@ held     au_x_example      fetch 41% of the last one's bytes      run --accept a
 failing  pt_lneg_geoportal down since 2026-12-23 (3 tries)         next try 2026-12-24T03:10Z
 ```
 
+A facet that could not be built is said with the key or column that is wrong and the mapping file to edit; a later stage
+that failed, with `check <source>`. One mapping that cannot be read stops only its own source: the others and the
+facets are built and published, and the run exits 1 until it is mended.
+
+From the review of sprint 1: a source that is stored and has no run row is `due`, with the reason `stored <date>, no
+fetch recorded: fetched whole by the next run`, not `never fetched`. A column hold names the mapping file to edit
+before `run --accept`. `check <source>` is offered for a decode failure only; a publish that failed says why and
+nothing else. When the store's lock is held, the first line says `a run is working`. A `site` build refused for
+memory says how much it needs and how much the machine allows.
+
 One line for each source is printed with `status --all` or `status <source>...`. A held source always has a line; a
 failing one has a line after three tries or a day. A person is needed (exit 1) for a hold, for a publisher failing for
 a day, and at once for a decode, publish or facets failure that is not the network's. `status` asks the source dataset
@@ -186,15 +207,18 @@ kind (`geojson`, `kml`, `shp_zip`) in place of `other`, so `status` can say whic
 
 `tests/minetl/rebuild/test_recovery.py`: the cycle runs in a child process on the pinned source and a three-file
 collection, with a file transport and `FilePublisher`. The child is sent SIGKILL when a marker file for the named
-point appears (the fakes write the marker; no production code knows about the test). Six points: mid-fetch,
+point appears (the fakes write the marker; no production code knows about the test). The first six points: mid-fetch,
 mid-decode, mid-compact, mid-upload, after a source commit, inside a collection batch. After each, a second child
 runs to the end; the published tree's file hashes equal those of an unkilled run, and `status` exits 0.
-Unconfirmed: that the engine's state survives SIGKILL mid-produce without a manual step (PLAN.md section 10, U7);
-this test settles it, and if it does not hold, the cycle discards engine state it cannot open and reuses published
-rows by input hash.
+Two more points were added at the close: before the facets commit, and in the run that is repairing a kill. The
+engine's state survived SIGKILL at every point. State that cannot be opened is discarded by
+the engine, which then reuses published rows by input hash; a test overwrites it.
 
 ## 7. What is deliberately left out
 
-No `setup`, no limits file, no alerts, no tuning, no schedule, no memory governor. Decoding is one source at a time,
-which bounds memory to one source; the machine being short of memory because the frozen pipeline is running beside
-it ends at the cutover and is not worth a mechanism.
+No `setup`, no limits file, no alerts, no tuning, no schedule, no memory governor. Decoding and statements are one
+source at a time, which bounds their memory to one source. `site` reads every statement (4.20 GB at 2.48 million,
+`MEASUREMENTS.md`). One check stands in for a governor: before the `site` step loads anything, the statements' rows
+(from the footers) times the measured bytes a row is compared with half the machine's memory; over it, the step
+fails as `resource` and the last good facets stay (review of sprint 1, ruling 1). The machine being short of memory
+because the frozen pipeline is running beside it ends at the cutover and is not worth more.

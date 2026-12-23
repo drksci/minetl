@@ -1,6 +1,7 @@
 """`status`: every source in exactly one state, with its reason and, where a person is needed, the command.
 
-Nothing here is written down to make it true: the state is read from the run history, the store and the catalogue. The
+Nothing here is written down to make it true: the state is read from the run history (in the store's root), the store
+and the catalogue. The
 first state that matches is the source's: `not filled`, `no reader`, `held`, `failing`, `waiting`, `due`, `live`,
 `stored`. The facets stage has one line of its own, `site`, shown only when it is held or failing.
 """
@@ -19,7 +20,8 @@ from minetl.contracts.records import RunRow
 from minetl.landing.ports import Raw
 from minetl.landing.transport import Backoff
 from minetl.runner.catalogue import Catalogue
-from minetl.runner.fill import CADENCE, CAPPED, UNFILLED, history, is_filled, listed, next_try, pace, waiting_on
+from minetl.runner.fill import CADENCE, CAPPED, OVER_SCRATCH, UNFILLED, is_filled, listed, next_try, pace, waiting_on
+from minetl.runner.runlog import history, store_root
 from minetl.store.files import Files
 
 SITE_ROW = "site"  # the facets stage in the run history, and what `--accept` names to take lost site ids
@@ -64,13 +66,17 @@ def _trouble(source: str, runs: Sequence[RunRow], checks: Sequence[RunRow], back
         since = datetime.fromisoformat(failed[0].started_at)
         when = None if is_check else next_try(rows, backoff, cadence)
         is_long = now - since >= LONG
+        message = rows[-1].message or ""
+        is_over = OVER_SCRATCH in message  # no later run gets further
         reason = f"{rows[-1].error_class or 'error'} since {since:%Y-%m-%d} ({len(failed)} tries)"
-        if is_check:
-            reason += f": {rows[-1].message}"
+        if is_check or is_over:
+            reason += f": {message}"
         reason += f"  next try {when:%Y-%m-%dT%H:%MZ}" if when and when > now else "  next try: the next run"
         # a later stage failing for any other reason than the network is ours to fix, so it is said at once
-        needs = is_long or (is_check and rows[-1].error_class != "transient")
-        return State(source, "failing", reason, needs_person=needs, is_listed=needs or len(failed) >= MANY)
+        needs = is_long or is_over or (is_check and rows[-1].error_class != "transient")
+        # `check` asks the publisher, so it helps only with what could not be read
+        command = f"check {source}" if message.startswith("decode:") and source != SITE_ROW else ""
+        return State(source, "failing", reason, command, needs_person=needs, is_listed=needs or len(failed) >= MANY)
     return None
 
 
@@ -92,12 +98,17 @@ async def _state(
     backoff, cadence = pace(entry)
     if trouble := _trouble(source, runs, checks, backoff, cadence, now):
         return trouble
-    if (collection := listed(catalogue, source)) and (on := await waiting_on(store, raw, collection)):
+    collection = listed(catalogue, source)
+    if collection and (on := await waiting_on(store, raw, collection)):
         return State(source, "waiting", f"waiting on {on}")
     when = next_try(runs, backoff, cadence)
+    snapshot = await raw.snapshot(source)
+    if not runs and snapshot is not None:  # a lost or unmoved history: said, so it is not fetched again unawares
+        then = "goes on with it" if collection else "fetches it whole"
+        reason = f"stored {snapshot.fetched_at[:10]}, no fetch recorded: the next run {then}"
+        return State(source, "due", reason, is_listed=True)
     if not runs or when is None or when <= now:
         return State(source, "due", "never fetched" if not runs else "")
-    snapshot = await raw.snapshot(source)
     if snapshot is None:
         return State(source, "stored", "nothing to fetch yet")
     if entry.get("redistribute") is False:
@@ -112,7 +123,6 @@ async def _state(
 async def states(
     store: Files,
     raw: Raw,
-    work: Path,
     catalog_dir: Path,
     sources: Sequence[str],
     published: Collection[str] | None,
@@ -122,7 +132,7 @@ async def states(
     catalogue = Catalogue(catalog_dir)
     runs: dict[str, list[RunRow]] = {}
     checks: dict[str, list[RunRow]] = {}
-    for row in history(work):
+    for row in history(store_root(store)):
         (runs if row.kind == "run" else checks).setdefault(row.source, []).append(row)
     out = [await _state(catalogue, store, raw, s, runs.get(s, []), checks.get(s, []), published, now) for s in sources]
     if site := _trouble(SITE_ROW, [], checks.get(SITE_ROW, []), Backoff(), CADENCE["weekly"], now):

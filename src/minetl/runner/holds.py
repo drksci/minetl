@@ -1,4 +1,6 @@
-"""The column hold: a column a facet reads that is gone, or has another type, keeps the source's last good data live.
+"""The holds on publishing. A source whose publisher's terms rule it out is held (`hold_reason`).
+
+The column hold: a column a facet reads that is gone, or has another type, keeps the source's last good data live.
 
 The statements a source's facets are built from record, in their file's metadata, the columns their mapping read and
 each one's type. A newly decoded table is compared with that record, so nothing else is kept: the hold is worked out
@@ -16,6 +18,7 @@ from typing import Any, cast
 import pyarrow.parquet as pq
 
 from minetl.contracts import facet_path, table_resource, tables_prefix
+from minetl.core.sourceinfo import SourceInfo
 from minetl.producers.statement import STATEMENT, mapping_tables
 from minetl.runner.catalogue import SourcePlan
 from minetl.store.files import Files
@@ -23,6 +26,16 @@ from minetl.store.files import Files
 META_COLUMNS = "minetl.columns"  # mapping table -> column -> type, of the columns the statements were read from
 _NOT_READ = frozenset({"exclude", "absent", "deferred", "unlisted"})
 _SLOT = re.compile(r"\{([^}]+)\}")
+
+
+def hold_reason(info: SourceInfo | None) -> str | None:
+    """Why a source's bytes may not be published, or None. Open by default (D177): only the publisher's own terms,
+    recorded as `redistribute: no`, hold a catalogued source."""
+    if info is None:
+        return "not in the catalogue"
+    if info.redistribute is False:
+        return "the publisher's terms rule out redistribution"
+    return None
 
 
 def _words(value: object) -> Iterator[str]:
@@ -95,5 +108,5 @@ async def column_hold(store: Files, plan: SourcePlan) -> str | None:
             found = now.get(name, {}).get(column)
             if found != kind:
                 what = "is gone" if found is None else f"was {kind} and is now {found}"
-                return f"column {column} of table {name} {what}"
+                return f"column {column} of table {name} {what} (edit catalog/mappings/{plan.mapping_file.name})"
     return None

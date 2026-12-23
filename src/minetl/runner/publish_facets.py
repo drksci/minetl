@@ -1,9 +1,9 @@
 """The facets stage of publishing: the local store's facets to the public facets dataset, in one commit (NAMING.md
 section 2).
 
-The commit is the version. It holds the facet files that changed, `manifest.json` that lists every file with its
-hash, and the card. A reader never sees half of one, and the commit is refused when the dataset moved meanwhile.
-Nothing is sent when no facet file changed.
+The commit is the version. It holds the facet files that changed (the `catalog_*` tables among them),
+`manifest.json` that lists every facet file with its hash, the cards and the manifest's schema. A reader never sees
+half of one, and the commit is refused when the dataset moved meanwhile. Nothing is sent when none of them changed.
 
 It refuses, and sends nothing, when a source the rows came from may not be redistributed, when `site` was not built
 from exactly the statements beside it, or when more than `MAX_GONE` of the published sites would lose their id with no
@@ -21,18 +21,31 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, cast
 
+import jsonschema
 import pyarrow.parquet as pq
 
-from minetl.contracts import facet_partition, facet_path, facet_prefix, tables_prefix
-from minetl.contracts.paths import FACETS, MANIFEST
+from minetl.contracts import (
+    facet_card_path,
+    facet_partition,
+    facet_path,
+    facet_prefix,
+    schema_path,
+    source_card_path,
+    tables_prefix,
+)
+from minetl.contracts.columns import NOT_STATED_LICENCE
+from minetl.contracts.paths import CARDS, FACETS, MANIFEST, SCHEMAS
 from minetl.core.remote import RemoteFile
+from minetl.core.sourceinfo import SourceInfo
 from minetl.engine.app import META_CONTENT
 from minetl.producers.site import SITE
 from minetl.producers.spec import Output
 from minetl.producers.statement import STATEMENT
-from minetl.runner import facet_card
+from minetl.runner import derived, facet_card
+from minetl.runner.catalog_tables import CatalogueError, catalog_bytes, catalog_tables
 from minetl.runner.catalogue import licence_id
-from minetl.runner.publish import README, hold_reason
+from minetl.runner.holds import hold_reason
+from minetl.runner.publish import README
 from minetl.runner.run import ALL, META_SNAPSHOT, META_SOURCES
 from minetl.sources.catalogue import load_source_infos
 from minetl.store.ports import Publisher, Stale
@@ -40,6 +53,7 @@ from minetl.store.ports import Publisher, Stale
 FACETS_REPO = "drksci/minetl-facets"
 MAX_GONE = 0.01  # of the published site ids; more is a source that failed quietly, not publishers' withdrawals
 PARQUET = "application/vnd.apache.parquet"
+MANIFEST_SCHEMA = Path(__file__).parents[1] / "contracts" / "schemas" / "manifest.json"
 
 
 class RefusedError(ValueError):
@@ -80,6 +94,14 @@ def _ids(path: Path) -> set[str]:
     return set(cast("list[str]", cast("Any", pq).read_table(path, columns=["id"])["id"].to_pylist()))
 
 
+def _licences(path: Path) -> set[str]:
+    """The licences the rows of a file carry."""
+    found = cast(
+        "list[str | None]", cast("Any", pq).read_table(path, columns=["licence"])["licence"].unique().to_pylist()
+    )
+    return {one for value in found if value for one in value.split(" AND ")} or {NOT_STATED_LICENCE}
+
+
 def _snapshots(root: Path, sources: list[str]) -> dict[str, str]:
     """The snapshot each source's tables were decoded from; a source whose tables came another way has none."""
     out: dict[str, str] = {}
@@ -104,11 +126,17 @@ def _catalog_hash(catalog: Path) -> str:
     """The parts of the catalogue a facet depends on: source entries, mappings, crosswalks and the ontology."""
     lines = [
         f"{p.relative_to(catalog).as_posix()}={_sha256(p)}\n"
-        for folder in ("sources", "mappings", "crosswalks", "ontology")
+        for folder in ("sources", "mappings", "crosswalks", "ontology", "minetl/rebuild")
         for p in sorted((catalog / folder).rglob("*"))
         if p.is_file()
     ]
     return hashlib.sha256("".join(lines).encode()).hexdigest()
+
+
+def _is_published(path: Path, remote: RemoteFile | None) -> bool:
+    """Whether a small file's bytes are those the dataset lists at its path."""
+    data = path.read_bytes()
+    return remote is not None and remote.blob_id == hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
 
 
 def publish_facets(
@@ -116,35 +144,44 @@ def publish_facets(
     catalog: Path,
     repo: Publisher,
     *,
-    dry_run: bool = False,
+    infos: dict[str, SourceInfo] | None = None,
     accept_gone: bool = False,
     held: frozenset[str] = frozenset(),
     log: Callable[[str], None] = lambda _: None,
 ) -> FacetReport:
-    """`held` sources have statements from an earlier snapshot than their tables, so the manifest names none.
+    """`held` sources have statements from an earlier snapshot than their tables, so the manifest names none. `infos`
+    is the catalogue's, when the caller has loaded it.
 
     A dataset that moved meanwhile is read again and re-planned once."""
+    infos = load_source_infos(catalog) if infos is None else infos
     try:
-        return _publish_once(root, catalog, repo, dry_run=dry_run, accept_gone=accept_gone, held=held, log=log)
+        return _publish_once(root, catalog, repo, infos, accept_gone=accept_gone, held=held, log=log)
     except Stale:
-        return _publish_once(root, catalog, repo, dry_run=dry_run, accept_gone=accept_gone, held=held, log=log)
+        return _publish_once(root, catalog, repo, infos, accept_gone=accept_gone, held=held, log=log)
 
 
 def _publish_once(
     root: Path,
     catalog: Path,
     repo: Publisher,
+    infos: dict[str, SourceInfo],
     *,
-    dry_run: bool = False,
-    accept_gone: bool = False,
-    held: frozenset[str] = frozenset(),
-    log: Callable[[str], None] = lambda _: None,
+    accept_gone: bool,
+    held: frozenset[str],
+    log: Callable[[str], None],
 ) -> FacetReport:
-    infos = load_source_infos(catalog)
     statements = _partitions(root, STATEMENT.output("statement"))
-    if barred := {s: why for s in statements if (why := hold_reason(infos.get(s)))}:
+    declared = [o for entry in derived.REGISTRY for o in entry.spec.outputs]
+    # a declared producer's facet may have several parts a partition, or none yet when it has not been built
+    built = {
+        p.relative_to(root).as_posix(): p
+        for o in declared
+        for p in sorted((root / facet_prefix(o.name)).rglob("*.parquet"))
+    }
+    sources = sorted({*statements, *(facet_partition(p) for p in built)} - {ALL})  # whose rows are in this commit
+    if barred := {s: why for s in sources if (why := hold_reason(infos.get(s)))}:
         raise RefusedError(f"not redistributable: {'; '.join(f'{s}: {why}' for s, why in sorted(barred.items()))}")
-    files: dict[str, Path] = {p.relative_to(root).as_posix(): p for p in statements.values()}
+    files: dict[str, Path] = {p.relative_to(root).as_posix(): p for p in statements.values()} | built
     inputs = {s: _footer(p)[0].get(META_CONTENT) for s, p in statements.items()}
     for output in SITE.outputs:
         path = root / facet_path(output.name, ALL, 0)
@@ -155,63 +192,86 @@ def _publish_once(
         files[path.relative_to(root).as_posix()] = path
 
     report = FacetReport()
-    if not dry_run:
-        repo.ensure()
+    repo.ensure()
     head = repo.head()
     tree: Mapping[str, RemoteFile] = repo.tree() if head else {}
-    hashes = {p: _sha256(path) for p, path in files.items()}
-    changed = [p for p in files if p not in tree or tree[p].lfs_sha256 != hashes[p]]
-    stale = [p for p in tree if p.startswith(FACETS) and p not in files]
-
-    site = SITE.output("site")
-    site_path = facet_path(site.name, ALL, 0)
-    if head and site_path in tree and site_path in changed:
-        with tempfile.TemporaryDirectory(prefix="minetl-facets-") as tmp:
-            before = _ids(repo.fetch(site_path, Path(tmp)))
-        alias = SITE.output("site_alias")
-        report.gone = len(before - _ids(files[site_path]) - _ids(files[facet_path(alias.name, ALL, 0)]))
-        if report.gone > MAX_GONE * len(before) and not accept_gone:
-            raise GoneError(f"{report.gone} of {len(before)} published site ids would be gone with no alias")
-
-    entries: list[dict[str, Any]] = []
-    for path in sorted(files):
-        _, rows = _footer(files[path])
-        partition, facet = facet_partition(path), path.split("/")[1]
-        sources = list(statements) if partition == ALL else [partition]
-        report.rows[facet] = report.rows.get(facet, 0) + rows
-        entries.append(
-            {
-                "path": path,
-                "media_type": PARQUET,
-                "sha256": hashes[path],
-                "byte_count": files[path].stat().st_size,
-                "row_count": rows,
-                "partition": partition,
-                "licence": " AND ".join(sorted({licence_id(infos[s].licence) for s in sources})),
-                "bbox": None,
-            }
-        )
-    log(f"changed={len(changed)} removed={len(stale)} rows={report.rows} ids_gone={report.gone}")
-    if not changed and not stale:
-        return report
-
-    report.uploaded, report.byte_count = len(changed), sum(files[p].stat().st_size for p in changed)
-    if dry_run:
-        return report
-    outputs = (*STATEMENT.outputs, *SITE.outputs)
-    manifest = {
-        "code": _code(),
-        "catalog_hash": _catalog_hash(catalog),
-        "snapshots": _snapshots(root, [s for s in statements if s not in held]),
-        "files": entries,
-    }
-    card = facet_card.render(repo.repo_id, outputs, files, [infos[s] for s in statements])
     with tempfile.TemporaryDirectory(prefix="minetl-facets-") as tmp:
-        written = {MANIFEST: json.dumps(manifest, indent=1, sort_keys=True) + "\n", README: card}
-        for name, text in written.items():
-            (Path(tmp) / name).write_bytes(text.encode())
+        folder = Path(tmp)
+
+        def written(path: str, data: bytes) -> Path:
+            (folder / path).parent.mkdir(parents=True, exist_ok=True)
+            (folder / path).write_bytes(data)
+            return folder / path
+
+        specs = (STATEMENT, SITE, *(entry.spec for entry in derived.REGISTRY))
+        producers = {o.name: spec for spec in specs for o in spec.outputs}
+        try:
+            tables = catalog_tables(catalog, producers, files, {s: infos[s] for s in sources})
+        except CatalogueError as exc:
+            raise RefusedError(str(exc)) from None
+        for name, table in tables.items():
+            path = facet_path(name, ALL, 0)
+            files[path] = written(path, catalog_bytes(table))
+        texts = {README: facet_card.render_readme(repo.repo_id, tables)}
+        for source in sources:
+            texts[source_card_path(source)] = facet_card.render_source_card(repo.repo_id, tables, source)
+        for facet in sorted({path.split("/")[1] for path in files} - set(tables)):
+            texts[facet_card_path(facet)] = facet_card.render_facet_card(repo.repo_id, tables, facet)
+        texts[schema_path("manifest")] = MANIFEST_SCHEMA.read_text()
+        small = {name: written(name, text.encode()) for name, text in texts.items()}
+
+        hashes = {p: _sha256(path) for p, path in files.items()}
+        changed = [p for p in files if p not in tree or tree[p].lfs_sha256 != hashes[p]]
+        rewritten = [p for p, path in small.items() if not _is_published(path, tree.get(p))]
+        stale = [p for p in tree if p.startswith((FACETS, CARDS, SCHEMAS)) and p not in files and p not in small]
+
+        site = SITE.output("site")
+        site_path = facet_path(site.name, ALL, 0)
+        if head and site_path in tree and site_path in changed:
+            before = _ids(repo.fetch(site_path, folder / "before"))
+            alias = SITE.output("site_alias")
+            report.gone = len(before - _ids(files[site_path]) - _ids(files[facet_path(alias.name, ALL, 0)]))
+            if report.gone > MAX_GONE * len(before) and not accept_gone:
+                raise GoneError(f"{report.gone} of {len(before)} published site ids would be gone with no alias")
+
+        entries: list[dict[str, Any]] = []
+        for path in sorted(files):
+            _, rows = _footer(files[path])
+            partition, facet = facet_partition(path), path.split("/")[1]
+            if partition != ALL:
+                licences = {licence_id(infos[partition].licence)}
+            elif facet in {o.name for o in declared}:  # a join of its own: its rows say which licences they draw on
+                licences = _licences(files[path])
+            else:
+                licences = {licence_id(infos[s].licence) for s in statements}
+            report.rows[facet] = report.rows.get(facet, 0) + rows
+            entries.append(
+                {
+                    "path": path,
+                    "media_type": PARQUET,
+                    "sha256": hashes[path],
+                    "byte_count": files[path].stat().st_size,
+                    "row_count": rows,
+                    "partition": partition,
+                    "licence": " AND ".join(sorted(licences)),
+                    "bbox": None,
+                }
+            )
+        log(f"changed={len(changed)} removed={len(stale)} rows={report.rows} ids_gone={report.gone}")
+        if not changed and not rewritten and not stale:
+            return report
+
+        report.uploaded, report.byte_count = len(changed), sum(files[p].stat().st_size for p in changed)
+        manifest = {
+            "code": _code(),
+            "catalog_hash": _catalog_hash(catalog),
+            "snapshots": _snapshots(root, [s for s in sources if s not in held]),
+            "files": entries,
+        }
+        jsonschema.validate(manifest, json.loads(MANIFEST_SCHEMA.read_text()))
+        record = written(MANIFEST, (json.dumps(manifest, indent=1, sort_keys=True) + "\n").encode())
         report.commit = repo.commit(
-            add={**{p: files[p] for p in changed}, **{name: Path(tmp) / name for name in written}},
+            add={**{p: files[p] for p in changed}, **{p: small[p] for p in rewritten}, MANIFEST: record},
             delete=stale,
             message=f"facets: {len(changed)} files",
             parent=head,

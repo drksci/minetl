@@ -2,6 +2,61 @@
 
 Every measured number of the rebuild, with the machine and the command.
 
+## S7 on the real store (2026-12-23)
+
+Machine: the iMac. Code: #271 before its rebase, `63dbbd4d`; the first offline run used `1ff4b487`. Store
+`~/minetl-runs/source/store` (3.6 GB, 98 sources), work folder `~/minetl-runs/source/work`. Commands as in
+[README.md](README.md#running-it).
+
+**The history was in two folders.** `source/work/runs.jsonl` had 102 rows. 43 more, of the last fill, were in
+`rebuild-trial/out/work/runs.jsonl`, because that fill was started without `--work`. Until they were joined, `status`
+showed 282 sources as due, 42 of them already stored. Two still are: `au_qld_gsq_reports` and its files, landed by hand
+with no run row, so the listing will be fetched whole once more.
+
+| Command | Result |
+|---|---|
+| `status` | live 95, stored 1, due 242, failing 7, not filled 97, no reader 83; exit 0; 5 s |
+| `run --dry-run` | 241 whole fetches, and 5,219 report files left (5.86 GB declared); 8 s |
+| first `run --offline` (`1ff4b487`) | exit 1, two mappings could not be read; 10 min 1 s, 3.79 GB peak memory |
+| second `run --offline`, mappings mended | exit 0; 3 min 26 s, 150 s of processor time, 4.20 GB peak memory |
+| `run --rehearse` | exit 0; 98 sources and every facet read back, no folder left; 5 min 38 s, 0.55 GB peak memory |
+| `run`, killed after ten minutes | was sending the 47 changed files (1.21 GB) of `au_qld_gsq_report_files`; 28 were up, nothing committed; 0.16 GB peak memory |
+| `run`, started again | sent none of the 28 again and committed all 47 five minutes after its start, `5468b373` of `drksci/minetl-source` |
+
+`run` was then left alone, checked once at 8 min 22 s: still working through the stored sources, 0.15 GB, no error. At
+that check it had not reached the 241 whole fetches or the facets, so neither is measured here.
+
+**The facets after the first offline run, against the public ones (commit `6e0088e9`)**
+
+| Files | Result |
+|---|---|
+| 22 `statement` files, 968 columns | equal but for `input_hash` |
+| `site` (141,656 rows), `site_alias` (49,812), `site_member` (191,437), `site_conflict` (25,643) | equal but for `input_hash`; no site id gone or new |
+| `statement` files not in the public dataset | 14, each with 0 rows; accepted |
+
+The 14 are reference layers (streams, basins, map sheets, gauges) whose mapping says nothing about a site, and they are
+the whole of that difference: over the 22 public sources alone the same code gave the four site files byte for byte. The
+cycle builds every stored source that has a mapping, where the earlier facets came from a list of 22.
+
+**What mending `au_qld_coal` and `au_qld_miningresources` added.** Coal's entry named a format 1 mapping, which has no
+tables; the statement step did not skip the `staged_only` tables of the other. After the second offline run:
+
+| Facet | Rows | Difference from the public files, `input_hash` aside |
+|---|---|---|
+| `site` | 142,061 | no id gone; 405 new, all of `au_qld_coal` alone; 1 kept site gained its coal record |
+| `site_member` | 191,843 | none lost, 406 new, all coal |
+| `site_alias` | 49,813 | none lost, 1 new |
+| `site_conflict` | 25,647 | 4 more; 3 changed |
+| `statement` | 2,484,972 | the 22 public files equal; coal 5,757 rows, `au_qld_miningresources` 0 |
+
+Up to 34 of the new coal sites lie near 47 sites of the national layers and are not joined to them, so some may be the
+same mine twice.
+
+**A hard restart as a kill test.** The iMac locked up under load and was restarted on 2026-12-23. Afterwards 331 Parquet files opened, 62 raw bodies matched their hashes, and the 3,957 bodies named by 102
+snapshots were all there. `status` gave the counts it gave before, and the next `run --offline` needed no repair.
+
+**Kill tests:** eight points and the two-starts test take 20 s together on the memory disk.
+
 ## S3 part A: publisher's report text (2026-12-23)
 
 Machine: the iMac (i5-7500, 4 cores, macOS 13.7.8), load 2.2 to 5.4 while other work ran. Source
@@ -82,3 +137,68 @@ for large files only.
 
 The text and page figures scale from a sample with larger files than average, so they lean high.
 `runner reports` today records each file's SHA-256 and URL but does not keep the file.
+
+## The catalogue parsed once (2026-12-23)
+
+`status --offline` on the real catalogue and store (525 sources), iMac, beside a live `run`, load average about 3.
+Old and new code run in turn, five times each.
+
+| | Seconds |
+|---|---|
+| Before | 2.5 to 3.2 (5.2 on the first run of a new checkout) |
+| After | 1.2 to 1.3 |
+
+- **Where the time went.** `Catalogue.source` called `load_entry`, which parses the source files in order with the
+  Python loader until it finds the id. In a profile of 5.6 s, five such calls took 3.7 s (88 parses). Imports took
+  1.3 s; they are now most of what is left.
+- **Same answer.** With `--all`, old and new print the same 526 lines.
+- The 40 to 90 s seen earlier was on a busy machine and was not measured again.
+- **Still parsed again:** `publish` and `publish_facets` call `load_source_infos`, which reads every source file at
+  each call (0.7 s a call).
+
+## S5 group A: links from what the publisher states (2026-12-23)
+
+`extent` and `resolve_mentions` on a copy of the real store's inputs (309 MB: the three `documents` tables present,
+`document_files`, `report_main`, `statement`, `site`, `site_member`), iMac.
+
+| | |
+|---|---|
+| Time, both producers | 75 s; a second pass calls nothing |
+| Peak memory | 1.92 GB |
+| `document_extent` | 112,676 rows, 102 MB; 11,714 with no reference system named |
+| `site_document` | 357,038 rows, 18 MB; 50,648 documents have a link |
+
+| Method | Links | Documents |
+|---|---|---|
+| `stated`, site found | 28,758 (28,502 from MINOCC company reports, 256 from `report_main`) | 8,205 |
+| `stated`, unresolved | 1,353 | 903 |
+| `tenement_name` | 2,652 | 2,602 |
+| `name` | 12,878 | 9,069 |
+| `tenement` | 59,566 | 13,825 |
+| `extent` | 251,831 | 39,034 |
+
+Unresolved: 809 where no site holds the MINOCC record that names the report, 534 names of `report_main` with no site of
+that name in the report's extent, 10 with several.
+
+**Not linked.** MINOCC's `Biblio` references (62,045 statements, 7,013 documents) name `minocc-br` documents, which no
+report source lists, so there is no report to link. Of 8,366 company report numbers it names, 157 are not in the GSQ
+report table. Both stay as statements.
+
+`REPORT_IS_OF_SITE_MINE`, counted before the code was written: 1,080 rows of `report_main`, 678 `[]`, 402 text. Each
+text is a mine name or several separated by `;` (144 rows), never a key.
+
+**Precision.** 30 links of each method, ordered by a hash of the link id and `seed-1`, read by hand against the titles
+(2026-12-23, one reader). A title cannot say whether a link is right, only whether it agrees.
+
+| Method | What the titles show |
+|---|---|
+| `stated` (`report_main`) | 30 of 30 agree; none contradicts |
+| `stated` (company reports, in the draw of all `stated`) | the publisher's records; 1 title names the site, none contradicts |
+| `tenement_name` | 30 of 30 name the site |
+| `name` | 23 plausible, 6 a town or district of the same name (Charters Towers, Ravenswood, Atherton, Gympie, Clermont), 1 wrong (a soil atlas of Australia linked to "AUSTRALIAN") |
+| `tenement` | 30 of 30 titles list the tenement; which of its sites is meant cannot be told |
+| `extent` | only says the site lies in the report's area; 3 titles name the site. Petroleum reports link to coal and mineral sites |
+
+The first draw of `name` had 6 map sheets written `1:100000`, which the area rule missed; fixed with a test, and `name`
+drawn again. Rules tuned on a sample are not measured by it: the other counts above are one draw of the final rules.
+`extent` is 71% of all links and the weakest.

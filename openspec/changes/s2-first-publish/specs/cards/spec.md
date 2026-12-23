@@ -29,7 +29,7 @@ The catalogue SHALL be available as the tables `catalog_source`, `catalog_resour
 Source and facet cards SHALL be rendered from the catalogue tables and statistics only, with properties shown as rows of the facet card's property table.
 
 #### Scenario: Rendering the first cards
-- **WHEN** the `au_qld_minocc` pin is run
+- **WHEN** a run publishes `au_qld_minocc`
 - **THEN** a source card for `au_qld_minocc` and a facet card for `site` are written, each with licence, row count, fill rate per property and a runnable DuckDB query
 
 ### Requirement: Naming rules are enforced
@@ -38,3 +38,31 @@ The catalogue loader SHALL reject a source, facet or property whose name breaks 
 #### Scenario: A camel-case property
 - **WHEN** a facet declares a property named `siteName`
 - **THEN** loading fails and the error names the property and the rule
+
+### Requirement: Fetch history on a source card
+The run history SHALL be published as the facet `run`, and a source card SHALL show from it, dated by its newest row: last checked, last successful update, state, latest error and success rate over 30 days.
+
+A source that has failed since that date shows in `status`, not on the card.
+
+#### Scenario: Nothing private is published
+- **WHEN** a history row holds a publisher's text, a local path or a token
+- **THEN** no published file holds it
+
+#### Scenario: A source whose last two attempts failed
+- **WHEN** the only attempts of the last 30 days, both failed, are in the published history
+- **THEN** the card shows the plain words for the error class and 0 of 2, dated by the newest row
+
+#### Scenario: Nothing new but the history
+- **WHEN** a run records attempts and no other facet changes
+- **THEN** the store's head is unchanged
+
+#### Scenario: A catalogue without the facets file
+- **WHEN** there is a facet to publish and the catalogue has no `facets.yaml`
+- **THEN** nothing is published and the error names the file
+
+### Requirement: Citation and provenance
+Each dataset card and source card SHALL give the `urn:minetl:` id with `@<commit>` and say where the commit is read, and a facet card SHALL say which sources its rows draw on, or where its rows name none, which licences they carry.
+
+#### Scenario: A source card
+- **WHEN** a source card is rendered
+- **THEN** it gives `urn:minetl:source:<source>@<commit>` and links the dataset's commit history

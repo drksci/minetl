@@ -1,7 +1,7 @@
 # Rebuild naming and contracts
 
-**Status:** S1 is built: `minetl.contracts`, the store, landing, the engine and the runner, against one store.
-Both datasets have a publisher and a card. The other cards, schemas, the blob table and leases are specified, not built.
+**Status:** S1 and S7 are built: `minetl.contracts`, the store, landing, the engine, the runner and both
+publishers with their cards. The other cards, schemas, the blob table and leases are specified, not built.
 
 Every name, path and key in the rebuild is produced by one module, `minetl.contracts`, and nowhere else.
 The module is pure (no I/O, no clock, no environment), so the same rules can be implemented in TypeScript
@@ -91,7 +91,8 @@ Nothing durable exists beside the data. What a run needs to know, it reads from 
 | Has a person accepted the drop? | `run --accept <source>`, for that run |
 | Is someone else working on this partition? | a lease file, transient |
 
-The run history is `runs.jsonl` in the work folder, published as the `run` table from S2.
+The run history is `runs.jsonl` in the root of the store, published as the facet `run`: the run row of section 7
+without `watermark` and `failed_units`, with `status` as `outcome`, `token_count` as `model_token_count` and `message` in our own words.
 
 A private working store (`MINETL_STATE_URL`) holds only transient things: lease files, a saved copy of
 engine state to spare a rebuild, and facets declared `visibility: private`. Deleting the first two costs
@@ -117,6 +118,9 @@ timestamp, a run, a machine path, a version or a scope.
   Web Crypto provides.
 - Row ids keep the forms of IDENTIFIERS.md. Added for document elements: `<document_id>/p<page>` for a
   page; `<page_id>/<b|t|f><ordinal>` for a block, table or figure; `<document_id>/c<ordinal>` for a chunk.
+  A `document`'s id is the publisher record's URN (`urn:minetl:document:au/qld/gsq-reports/cr015690`). `document`
+  and `chunk` are partitioned by collection, a part a part of it: an id in two parts (a file fetched again) is current
+  in the highest.
 - CocoIndex's memo keys are its own and are not a contract.
 
 ### Collections
@@ -205,14 +209,14 @@ of section 1.
 | Thing | Names |
 |---|---|
 | commands, until the cutover | `python -m minetl.runner run`, `status`, `check`, `verify`, `probe`, `land` (the `minetl` verbs are untouched) |
-| flags | `--store`, `--catalog`, `--work`; `land --units <n>`; `run --dry-run`, `--offline`, `--rehearse`, `--keep`, `--accept <source>`, `--pin`; `status --all`, `--offline` |
-| flags reserved (S7) | `--where <sql>`, `--until <time>`, `--max-usd <n>`, `--part <i/n>` |
+| flags | `--store`, `--catalog`, `--work`; `land --units <n>`; `run --dry-run`, `--offline`, `--rehearse`, `--keep`, `--accept <source>`; `status --all`, `--offline` |
+| flags reserved | `--where <sql>`, `--until <time>`, `--max-usd <n>`, `--part <i/n>` |
 | packages | `contracts`, `landing`, `producers`, `engine`, `store`, `runner`, `harness` |
-| ports | `Adapter`, `Raw`, `Files`, `Published`; to come: `Publisher`, `Staging`, `Lease` |
+| ports | `Adapter`, `Raw`, `Files`, `Published`, `Publisher` (`HubPublisher`, `FilePublisher`); to come: `Staging`, `Lease` |
 | runners (later) | `imac`, `cloud`, `burst` (`catalog/minetl/runners.yaml`; detected, not required) |
 | image (later) | `ghcr.io/drksci/minetl:<git sha>`, targets `net` and `doc` |
 | environment | `MINETL_STORE`, `MINETL_CATALOG`, `MINETL_STAGING`; with two datasets (S2): `MINETL_SOURCE_URL`, `MINETL_FACETS_URL`, `MINETL_STATE_URL`, `MINETL_WORK_DIR` |
-| source YAML keys read today | `kind`, `url`, `options` (with `backoff`, `limits`, `page_size`), `native_id`, `crs`, `cadence`, `mapping`, `licence` |
+| source YAML keys read today | `kind`, `url`, `options` (with `backoff`, `limits`, `page_size`), `native_id`, `crs`, `cadence`, `mapping`, `licence`, `redistribute`, `not_filled`; a collection's `options.from` and `options.select` |
 | source YAML keys to come | `resources` (each with `kind`, `media_type`, optional `text_of`, `match`), `unit`, `watermark`, `rate`, `completion`, `storage`, `params`, `title`, `summary`, `caveats` |
 | facet YAML keys | `id`, `title`, `summary`, `producer`, `partition`, `properties`, `visibility` |
 | property YAML keys | `name`, `type`, `unit`, `content_type`, `summary`, `values`, `to`, `is_many`, `required` |

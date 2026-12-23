@@ -97,6 +97,10 @@ class FileConnector:
 
     Options = FileOptions
 
+    # A sample's cap on the features read from each layer of a shapefile or geodatabase, set by `adapter_of` and never
+    # by a catalogue. The other formats are read whole.
+    max_features: int | None = None
+
     def __init__(self, spec: ConnectorSpec, options: FileOptions, context: ConnectorContext) -> None:
         if options.format == "xml" and not options.record_tag:
             raise OptionsError(f"{spec.source_id}: options.format xml needs options.record_tag")
@@ -205,7 +209,7 @@ class FileConnector:
         if o.format == "shapefile" or o.format == "gdb":
             with _as_file(path, held) as file:
                 named = o.member if isinstance(o.member, tuple) else (o.member,) if o.member else ()
-                return vector_tables(file, o.format, named, self._spec.crs)
+                return vector_tables(file, o.format, named, self._spec.crs, self.max_features)
         if o.format in ("osm_pbf", "mdb"):
             with _as_file(path, held) as file:
                 return (

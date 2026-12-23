@@ -29,6 +29,21 @@ tests, this spec's ticks and the documents under `docs/minetl/rebuild/`.
 
 ## D. Close (reviewer, Opus)
 
-- [ ] D.1 Review C.5 and C.3 against the design; try one kill point the tests do not have.
-- [ ] D.2 On the iMac: `run --rehearse` on the real store; then `run`, killed after ten minutes and started again. Record both in `MEASUREMENTS.md`. Remove `~/minetl-runs/tools/settle/` and `~/minetl-runs/source/work-reports/`.
-- [ ] D.3 `README.md`, `PLAN.md` section 1a and `NAMING.md` say what is built. `openspec validate --all --strict`. The full suite once, slow tests included, with the result in the pull request.
+- [x] D.1 Review C.5 and C.3 against the design; try one kill point the tests do not have. Two were added (before the facets commit; the run that is repairing a kill, killed), and two runs started together.
+- [x] D.2 On the iMac: `run --rehearse` on the real store; then `run`, killed after ten minutes and started again. Both are recorded in `MEASUREMENTS.md`. `~/minetl-runs/tools/settle/` and `~/minetl-runs/source/work-reports/` are removed.
+- [x] D.3 `README.md`, `PLAN.md` section 1a and `NAMING.md` say what is built. `openspec validate --all --strict`. The full suite once, slow tests included, with the result in the pull request.
+
+## E. From the review of sprint 1 (one worker, Sonnet; task 1.8 of `docs/minetl/rebuild/SPRINTS.md`)
+
+After #277 is merged. One pull request. Nothing of sprint 2 is published before it.
+
+- [x] E.1 The run history and the lock are in the store's root; the work folder holds only what can be made again. Verify: `status` and `run --dry-run` typed in two folders with one `MINETL_STORE` print the same; two `run`s with different `--work` on one store leave one working (`test_recovery.py`); with the work folder deleted after a run, the next run fetches nothing that was not due and publishes nothing; a rehearsal still changes no content file of the store.
+- [x] E.2 At its start a run calls `publish` once for all stored sources, and `publish` reads the head and the file list again only after its own commit or a `Stale`. The source infos are loaded once a cycle and handed down. Verify: in `test_cycle.py`, a run over three stored sources with nothing to send asks the publisher for its file list once; `test_catalogue_load.py::test_a_whole_cycle_opens_each_source_file_once` stays a strict xfail until the cutover: `load_source_infos`, now called once, belongs to the frozen pipeline and opens each source file beside the catalogue (0.7 s a run).
+  Built but for the last: one `publish` call, one read of the dataset and `load_source_infos` once a cycle are tested.
+  The xfail stays: `load_source_infos` (the frozen loader, ruling 3) opens each source file itself, and the runner's
+  catalogue has opened it too, so one call a cycle still makes two opens.
+- [x] E.3 `status`: a stored source with no run row; a run that is working; a column hold names the mapping file; `check` only for a decode failure; a source over the scratch cap names the cap and says to make it a collection. Verify: a test for each line.
+- [x] E.4 `land` requires `--units`. Verify: without it the command exits 2 and fetches nothing.
+- [x] E.5 Delete `run --pin`, `_pin` and the `pins` parameter of `run`; delete `dry_run` from `publish` and `publish_facets`. Verify: `git grep` finds no caller; the two tests that called `dry_run` assert the same counts from the report of a real publish to a `FilePublisher`.
+- [x] E.6 The `site` step is refused as `resource` when its statements would pass half the machine's memory. Verify: with the limit injected below the pinned source's need, the step fails before `load` is called, the published facets are unchanged and `status` exits 1 with both numbers.
+- [ ] E.7 (lead) On the iMac, once the running `run` has exited: move `work/runs.jsonl` into the store; `status` gives the counts it gave before. Then `run` with nothing to send: its time from the start to the first fetch, before and after E.2, into `MEASUREMENTS.md`. `README.md` says that `status` needs no `--work`, and that a `run` without it costs a rebuild of engine state and nothing else.

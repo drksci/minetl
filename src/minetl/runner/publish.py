@@ -29,6 +29,7 @@ from minetl.engine.app import META_CONTENT
 from minetl.landing.ports import Snapshot
 from minetl.landing.raw import StoreRaw
 from minetl.runner import card
+from minetl.runner.holds import hold_reason
 from minetl.runner.run import META_SNAPSHOT
 from minetl.sources.catalogue import load_source_infos
 from minetl.store.files import FsFiles
@@ -42,16 +43,6 @@ BUFFER_BYTES = 50 * 10**9
 _URL = re.compile(r"[a-z][a-z0-9+.-]*://[^\s\"'<>\\]+", re.I)
 _SECRET_PART = re.compile(r"token|apikey|accesskey|secret|passw|signature|credential")
 _SECRET_NAMES = frozenset({"key", "sig", "auth", "pwd", "pw"})
-
-
-def hold_reason(info: SourceInfo | None) -> str | None:
-    """Why a source's bytes may not be published, or None. Open by default (D177): only the publisher's own terms,
-    recorded as `redistribute: no`, hold a catalogued source."""
-    if info is None:
-        return "not in the catalogue"
-    if info.redistribute is False:
-        return "the publisher's terms rule out redistribution"
-    return None
 
 
 def _is_secret_name(name: str) -> bool:
@@ -253,78 +244,127 @@ def _remote(repo: Publisher) -> tuple[str | None, Mapping[str, RemoteFile]]:
     return head, repo.tree() if head else {}
 
 
+class ReadOnce:
+    """A `Publisher` whose dataset is read once: the head and the file list are kept, and read again only after a
+    commit of its own, made or refused (`Stale`)."""
+
+    def __init__(self, repo: Publisher) -> None:
+        self.repo_id = repo.repo_id
+        self._repo = repo
+        self._is_ensured = False
+        self._head: tuple[str | None] | None = None
+        self._tree: Mapping[str, RemoteFile] | None = None
+
+    def ensure(self) -> None:
+        if not self._is_ensured:
+            self._repo.ensure()
+            self._is_ensured = True
+
+    def head(self) -> str | None:
+        if self._head is None:
+            self._head = (self._repo.head(),)
+        return self._head[0]
+
+    def tree(self) -> Mapping[str, RemoteFile]:
+        if self._tree is None:
+            self._tree = self._repo.tree()
+        return self._tree
+
+    def read(self, path: str) -> bytes:
+        return self._repo.read(path)
+
+    def open(self, path: str) -> BinaryIO:
+        return self._repo.open(path)
+
+    def fetch(self, path: str, folder: Path) -> Path:
+        return self._repo.fetch(path, folder)
+
+    def commit(self, parent: str | None, add: Mapping[str, Path], delete: Sequence[str], message: str) -> str:
+        try:
+            return self._repo.commit(parent, add, delete, message)
+        finally:
+            self._head = self._tree = None
+
+
 def publish(
     store: str,
     catalog: Path,
     repo: Publisher,
     sources: Sequence[str] = (),
     *,
-    dry_run: bool = False,
+    infos: dict[str, SourceInfo] | None = None,
+    on_error: Callable[[str, Exception], None] | None = None,
     buffer_bytes: int | None = BUFFER_BYTES,
     is_carded: bool = True,
     log: Callable[[str], None] = lambda _: None,
 ) -> Report:
     """`buffer_bytes=None` never clears the store: for a publisher whose copy does not last. With `is_carded` false,
-    the card and the clearing are left to `card_and_clear`, once for many sources."""
-    buffer, infos, report = Buffer(store), load_source_infos(catalog), Report()
-    if not dry_run:
-        repo.ensure()
+    the card and the clearing are left to `card_and_clear`, once for many sources. `infos` is the catalogue's, when the
+    caller has loaded it. With `on_error`, a source whose publishing raises is handed to it and the others go on."""
+    buffer, report = Buffer(store), Report()
+    infos = load_source_infos(catalog) if infos is None else infos
+    repo = repo if isinstance(repo, ReadOnce) else ReadOnce(repo)
+    repo.ensure()
     for source in sources or buffer.sources():
-        reason = hold_reason(infos.get(source))
-        snapshots = buffer.snapshots(source)
-        if not snapshots:
-            report.failed[source] = "no snapshot in the store"
-            continue
-        if reason:
-            report.held[source] = reason
-        bad = next((s for s in snapshots if has_secret(s.to_json())), None)
-        if bad is not None:
-            path = snapshot_path(source, bad.snapshot_id)
-            report.failed[source] = f"{path} holds what looks like a credential; nothing of this source was sent"
-            continue
-        for attempt in (1, 2):
-            head, tree = _remote(repo)
-            todo = changes(
-                buffer,
-                source,
-                tree,
-                held=reason is not None,
-                is_published=_published(buffer, repo, tree),
-            )
-            if todo.conflicts:
-                report.failed[source] = f"the dataset holds other bytes at: {', '.join(todo.conflicts)}"
-                break
-            add = [p for s in todo.steps for p in s.add]
-            removed = sum(len(s.delete) for s in todo.steps)
-            size = sum((buffer.root / p).stat().st_size for p in add)
-            would = "would upload" if dry_run else "uploading"
-            log(f"{source}: {would} files={len(add)} bytes={size} removing={removed}")
-            if dry_run:
-                report.uploaded += len(add)
-                report.removed += removed
-                report.byte_count += size
-                break
-            try:
-                for batch in batches(buffer, todo.steps):
-                    add = [p for s in batch for p in s.add]
-                    delete = [p for s in batch for p in s.delete]
-                    head = repo.commit(
-                        add={p: buffer.root / p for p in add},
-                        delete=delete,
-                        message=_message(source, add),
-                        parent=head,
-                    )
-                    report.commits += 1
-                    report.uploaded += len(add)
-                    report.removed += len(delete)
-                    report.byte_count += sum((buffer.root / p).stat().st_size for p in add)
-                break
-            except Stale:
-                if attempt == 2:
-                    raise
-    if not dry_run and is_carded:
+        try:
+            _publish_source(buffer, infos, repo, source, report, log)
+        except Exception as exc:
+            if on_error is None:
+                raise
+            on_error(source, exc)
+    if is_carded:
         _card_and_clear(buffer, infos, repo, report, buffer_bytes)
     return report
+
+
+def _publish_source(
+    buffer: Buffer,
+    infos: dict[str, SourceInfo],
+    repo: Publisher,
+    source: str,
+    report: Report,
+    log: Callable[[str], None],
+) -> None:
+    reason = hold_reason(infos.get(source))
+    snapshots = buffer.snapshots(source)
+    if not snapshots:
+        report.failed[source] = "no snapshot in the store"
+        return
+    if reason:
+        report.held[source] = reason
+    bad = next((s for s in snapshots if has_secret(s.to_json())), None)
+    if bad is not None:
+        path = snapshot_path(source, bad.snapshot_id)
+        report.failed[source] = f"{path} holds what looks like a credential; nothing of this source was sent"
+        return
+    for attempt in (1, 2):
+        head, tree = _remote(repo)
+        todo = changes(buffer, source, tree, held=reason is not None, is_published=_published(buffer, repo, tree))
+        if todo.conflicts:
+            report.failed[source] = f"the dataset holds other bytes at: {', '.join(todo.conflicts)}"
+            return
+        add = [p for s in todo.steps for p in s.add]
+        removed = sum(len(s.delete) for s in todo.steps)
+        size = sum((buffer.root / p).stat().st_size for p in add)
+        log(f"{source}: uploading files={len(add)} bytes={size} removing={removed}")
+        try:
+            for batch in batches(buffer, todo.steps):
+                add = [p for s in batch for p in s.add]
+                delete = [p for s in batch for p in s.delete]
+                head = repo.commit(
+                    add={p: buffer.root / p for p in add},
+                    delete=delete,
+                    message=_message(source, add),
+                    parent=head,
+                )
+                report.commits += 1
+                report.uploaded += len(add)
+                report.removed += len(delete)
+                report.byte_count += sum((buffer.root / p).stat().st_size for p in add)
+            return
+        except Stale:
+            if attempt == 2:
+                raise
 
 
 def _card_and_clear(
@@ -335,10 +375,18 @@ def _card_and_clear(
         report.cleared = clear(buffer, infos, _remote(repo)[1], buffer_bytes)
 
 
-def card_and_clear(store: str, catalog: Path, repo: Publisher, buffer_bytes: int | None = BUFFER_BYTES) -> Report:
+def card_and_clear(
+    store: str,
+    catalog: Path,
+    repo: Publisher,
+    buffer_bytes: int | None = BUFFER_BYTES,
+    *,
+    infos: dict[str, SourceInfo] | None = None,
+) -> Report:
     """Bring the dataset card up to what the dataset holds, and clear published raw files over the buffer's size."""
     report = Report()
-    _card_and_clear(Buffer(store), load_source_infos(catalog), repo, report, buffer_bytes)
+    infos = load_source_infos(catalog) if infos is None else infos
+    _card_and_clear(Buffer(store), infos, repo, report, buffer_bytes)
     return report
 
 

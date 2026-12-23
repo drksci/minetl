@@ -9,7 +9,7 @@ from typing import Any, BinaryIO
 
 from huggingface_hub import CommitOperationAdd, CommitOperationDelete
 
-from minetl.core.errors import StoreConflictError, TransientError
+from minetl.core.errors import StoreConflictError
 from minetl.core.remote import RemoteFile
 from minetl.services.hf import HfRepo, client
 from minetl.store.ports import Stale
@@ -66,20 +66,12 @@ class HubPublisher:
         return self._repo.fetch(path, self._revision(), folder)
 
     def commit(self, parent: str | None, add: Mapping[str, Path], delete: Sequence[str], message: str) -> str:
-        """Any refusal by the Hub is `Stale`, as what it raises for a moved parent is not yet confirmed (S2 task
-        1.3), except a refused credential (401, 403), raised as it is. A failure worth retrying as it is stays
-        `TransientError`."""
+        """A moved parent, which the Hub answers with 412, is `Stale`. Every other failure is raised as it is."""
         self._check_may_write()
         if parent is None:
             raise Stale(f"{self.repo_id} has no head to commit on")
         try:
             self._at = self._repo.commit(add=add, delete=delete, message=message, parent=parent)
-        except TransientError:
-            raise
         except StoreConflictError as exc:
             raise Stale(str(exc)) from exc
-        except Exception as exc:
-            if getattr(getattr(exc, "response", None), "status_code", None) in (None, 401, 403):
-                raise
-            raise Stale(f"{self.repo_id}: the Hub refused the commit: {exc}") from exc
         return self._at

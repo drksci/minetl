@@ -18,6 +18,7 @@ from huggingface_hub.errors import (
     RepositoryNotFoundError,
     RevisionNotFoundError,
 )
+from huggingface_hub.utils import disable_progress_bars
 
 from minetl.core.errors import StoreConflictError, TransientError
 from minetl.core.remote import Refs, RemoteFile
@@ -35,7 +36,9 @@ def _lfs_sha(lfs: Any) -> str | None:
 
 
 def client(token: str | None) -> Any:
-    """An API client that uses this token and no other: without one it is anonymous, whatever this machine holds."""
+    """An API client that uses this token and no other: without one it is anonymous, whatever this machine holds.
+    No progress bars: a run's output is a log file, and one large upload would fill it with thousands of lines."""
+    disable_progress_bars()
     return HfApi(token=token or False)
 
 
