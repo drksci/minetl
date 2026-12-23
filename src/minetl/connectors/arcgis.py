@@ -2,7 +2,7 @@
 
 One kind for every ArcGIS server and every shape of one. The catalogue entry's `options:` say how:
 
-    page_size, min_page_size, order_by   paging; a refused default order falls back to the object id; a failing page is halved
+    page_size, min_page_size, order_by   paging; a failing page is halved, a refused default order is replaced
     layers: ["65", "70"]                 several layers of one service are one source, a table each (`url` is the
                                          service; without `layers`, `url` is the layer and the table is `data`)
     gappy: true                          the server cannot return geometry for some rows (error 400 on the query):
