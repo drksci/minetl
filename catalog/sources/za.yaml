@@ -177,4 +177,4 @@ za_dmre_samad:
   status: planned
   verified: false
   verify_note: plain request timed out or got no response (curl 15s)
-  note: Ownerless/derelict mines inventory is reported by DMRE; no machine-readable source found.
+  note: "no dataset: no published file or service for the derelict and ownerless mines inventory found."

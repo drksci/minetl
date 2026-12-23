@@ -8,27 +8,27 @@ ua_geo_survey:
   country: UA
   url: https://www.geo.gov.ua/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: uk
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Deposit registry; data may be affected by war conditions."
+  licence: "unknown"
+  redistribute: unclear
+  note: "no dataset: agency site; its open tables are on data.gov.ua (see ua_data_gov)."
 ua_data_gov:
   title: "data.gov.ua"
   publisher: "Ukrainian government"
   country: UA
   url: https://data.gov.ua/
   kind: other
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: uk
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Search for datasets."
+  licence: "unknown"
+  redistribute: unclear
+  note: "needs a reader: special subsoil permits and offered plots are CSV/XLS tables on data.gov.ua (packages a3017552-0e48-488e-93e2-4b0f84db682f and 3a1ca9f1-a812-4acb-9a2c-7ced9a02da0f), cc-by, without geometry."

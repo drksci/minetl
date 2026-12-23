@@ -3,32 +3,86 @@
 # verified: true means one plain HEAD/GET succeeded on 2026-12-21; licences marked licence_evidence: inferred were NOT read, only recalled or seen in search snippets.
 # link_only: true entries must not be copied or redistributed; terms forbid or are unread.
 lv_lvgmc_website:
-  title: "Latvian Environment, Geology and Meteorology Centre"
-  publisher: "LVGMC"
+  title: "Latvia mineral deposits"
+  publisher: "Latvian Environment, Geology and Meteorology Centre"
   country: LV
-  url: https://www.lvgmc.lv/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
+  url: https://geoserver.lvgmc.lv/geoserver/ZDz/ows
+  kind: wfs
+  options: {"type_name": "ZDz:geoserver_atradnes", "sort_by": "id"}
+  native_id: "id"
+  crs: EPSG:3059
   cadence: irregular
   language: lv
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Geological data."
+  verified_on: 2026-12-23
+  licence: "CC0-1.0"
+  licence_url: https://creativecommons.org/publicdomain/zero/1.0/
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "CC0-1.0 (dataset licence on data.gov.lv)"
+  licence_statement_url: https://data.gov.lv/dati/api/3/action/package_search?q=derigo
+  licence_checked: 2026-12-23
+  note: "10,441 point features on 2026-12-23."
+lv_lvgmc_website_extraction_limits:
+  title: "Latvia mineral extraction limits"
+  publisher: "Latvian Environment, Geology and Meteorology Centre"
+  country: LV
+  url: https://geoserver.lvgmc.lv/geoserver/ZDz/ows
+  kind: wfs
+  options: {"type_name": "ZDz:geoserver_limitu_apjomi", "sort_by": "id"}
+  native_id: "id"
+  crs: EPSG:3059
+  cadence: irregular
+  language: lv
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "CC0-1.0"
+  licence_url: https://creativecommons.org/publicdomain/zero/1.0/
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "CC0-1.0 (dataset licence on data.gov.lv)"
+  licence_statement_url: https://data.gov.lv/dati/api/3/action/package_search?q=derigo
+  licence_checked: 2026-12-23
+  note: "3,956 polygon features on 2026-12-23."
+lv_lvgmc_website_licences:
+  title: "Latvia mineral extraction licences and permits"
+  publisher: "Latvian Environment, Geology and Meteorology Centre"
+  country: LV
+  url: https://geoserver.lvgmc.lv/geoserver/ZDz/ows
+  kind: wfs
+  options: {"type_name": "ZDz:geoserver_licencu_apjomi", "sort_by": "id"}
+  native_id: "id"
+  crs: EPSG:3059
+  cadence: irregular
+  language: lv
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "CC0-1.0"
+  licence_url: https://creativecommons.org/publicdomain/zero/1.0/
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "CC0-1.0 (dataset licence on data.gov.lv)"
+  licence_statement_url: https://data.gov.lv/dati/api/3/action/package_search?q=derigo
+  licence_checked: 2026-12-23
+  note: "503 features on 2026-12-23."
 lv_data_gov:
   title: "data.gov.lv"
   publisher: "Latvian government"
   country: LV
   url: https://data.gov.lv/
   kind: other
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: lv
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Search for datasets."
+  licence: "unknown"
+  redistribute: unclear
+  note: "needs a reader: data.gov.lv's deposit packages are DPPS downloads (geo-dpps.viss.gov.lv), CC0; the LVGMC WFS layers are lv_lvgmc*."
