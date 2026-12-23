@@ -1,50 +1,207 @@
 # primary mine-site sources for CA (one file per country; id = <iso2>_<agency>_<dataset>), status: planned.
 # Survey 2026-12-21. verified: true = a plain request succeeded this session; false entries carry a note saying why.
 # Licence unknown means none was found; redistribute: unclear until confirmed. link_only: true = terms forbid copying, link only.
-ca_nrcan_mineral_deposits:
-  title: "Canadian mineral deposits and mine locations (NRCan)"
+ca_nrcan_metal_mines:
+  title: "Canada principal producing metal mines (Map 900A)"
   publisher: "Natural Resources Canada"
   country: CA
-  url: https://open.canada.ca/data/en/dataset?q=mineral+deposits
-  kind: html
-  licence: "Open Government Licence - Canada"
-  licence_url: https://open.canada.ca/en/open-government-licence-canada
-  redistribute: yes
-  cadence: unknown
+  url: https://maps-cartes.services.geo.ca/server_serveur/rest/services/NRCan/900A_and_top_100_en/MapServer/3
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3978
+  cadence: annual
   language: en
   role: primary
   status: planned
-  verified: false
-  note: "Federal open data records for mines, deposits and mineral occurrences; confirm exact dataset; not verified: plain request returned HTTP 400"
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Open Government Licence - Canada"
+  licence_url: https://open.canada.ca/en/open-government-licence-canada
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "open.canada.ca lists the dataset under Open Government Licence - Canada"
+  licence_statement_url: https://open.canada.ca/data/api/3/action/package_show?id=000183ed-8864-42f0-ae43-c4313a860720
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "81 point features on 2026-12-23."
+
+ca_nrcan_nonmetal_mines:
+  title: "Canada principal producing nonmetal mines (Map 900A)"
+  publisher: "Natural Resources Canada"
+  country: CA
+  url: https://maps-cartes.services.geo.ca/server_serveur/rest/services/NRCan/900A_and_top_100_en/MapServer/4
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3978
+  cadence: annual
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Open Government Licence - Canada"
+  licence_url: https://open.canada.ca/en/open-government-licence-canada
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "open.canada.ca lists the dataset under Open Government Licence - Canada"
+  licence_statement_url: https://open.canada.ca/data/api/3/action/package_show?id=000183ed-8864-42f0-ae43-c4313a860720
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "83 point features on 2026-12-23."
+
+ca_nrcan_coal_mines:
+  title: "Canada principal producing coal mines (Map 900A)"
+  publisher: "Natural Resources Canada"
+  country: CA
+  url: https://maps-cartes.services.geo.ca/server_serveur/rest/services/NRCan/900A_and_top_100_en/MapServer/5
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3978
+  cadence: annual
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Open Government Licence - Canada"
+  licence_url: https://open.canada.ca/en/open-government-licence-canada
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "open.canada.ca lists the dataset under Open Government Licence - Canada"
+  licence_statement_url: https://open.canada.ca/data/api/3/action/package_show?id=000183ed-8864-42f0-ae43-c4313a860720
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "11 point features on 2026-12-23."
+
+ca_nrcan_oil_sands_mines:
+  title: "Canada oil sands mines (Map 900A)"
+  publisher: "Natural Resources Canada"
+  country: CA
+  url: https://maps-cartes.services.geo.ca/server_serveur/rest/services/NRCan/900A_and_top_100_en/MapServer/6
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3978
+  cadence: annual
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Open Government Licence - Canada"
+  licence_url: https://open.canada.ca/en/open-government-licence-canada
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "open.canada.ca lists the dataset under Open Government Licence - Canada"
+  licence_statement_url: https://open.canada.ca/data/api/3/action/package_show?id=000183ed-8864-42f0-ae43-c4313a860720
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "8 point features on 2026-12-23."
+
+ca_nrcan_exploration_projects:
+  title: "Canada top 100 exploration projects"
+  publisher: "Natural Resources Canada"
+  country: CA
+  url: https://maps-cartes.services.geo.ca/server_serveur/rest/services/NRCan/900A_and_top_100_en/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3978
+  cadence: annual
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Open Government Licence - Canada"
+  licence_url: https://open.canada.ca/en/open-government-licence-canada
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "open.canada.ca lists the dataset under Open Government Licence - Canada"
+  licence_statement_url: https://open.canada.ca/data/api/3/action/package_show?id=b64179f3-ea0f-4abb-9cc5-85432fc958a0
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "100 point features on 2026-12-23."
+
+ca_nrcan_critical_mineral_mines:
+  title: "Canada critical mineral mines and producing sites"
+  publisher: "Natural Resources Canada"
+  country: CA
+  url: https://maps-cartes.services.geo.ca/server_serveur/rest/services/NRCan/critical_minerals_en/MapServer/2
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3978
+  cadence: annual
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Open Government Licence - Canada"
+  licence_url: https://open.canada.ca/en/open-government-licence-canada
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "open.canada.ca lists the dataset under Open Government Licence - Canada"
+  licence_statement_url: https://open.canada.ca/data/api/3/action/package_show?id=22b2db8a-dc12-47f2-9737-99d3da921751
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "69 point features on 2026-12-23."
+
+ca_nrcan_critical_mineral_projects:
+  title: "Canada critical mineral advanced exploration projects"
+  publisher: "Natural Resources Canada"
+  country: CA
+  url: https://maps-cartes.services.geo.ca/server_serveur/rest/services/NRCan/critical_minerals_en/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3978
+  cadence: annual
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Open Government Licence - Canada"
+  licence_url: https://open.canada.ca/en/open-government-licence-canada
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "open.canada.ca lists the dataset under Open Government Licence - Canada"
+  licence_statement_url: https://open.canada.ca/data/api/3/action/package_show?id=22b2db8a-dc12-47f2-9737-99d3da921751
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "160 point features on 2026-12-23."
+
 ca_nrcan_gsc_geoscan_gis:
   title: "GSC geoscience data repository"
   publisher: "Geological Survey of Canada"
   country: CA
   url: https://gdr.agg.nrcan.gc.ca/gdrdap/dap/search-eng.php
   kind: html
-  licence: "Open Government Licence - Canada"
-  licence_url: https://open.canada.ca/en/open-government-licence-canada
-  redistribute: yes
   cadence: unknown
   language: en
   role: primary
   status: planned
   verified: false
-  note: "Geoscience Data Repository incl. mineral occurrence compilations; not verified: plain request returned HTTP 301"
+  verified_on: 2026-12-23
+  licence: "Open Government Licence - Canada"
+  licence_url: https://open.canada.ca/en/open-government-licence-canada
+  redistribute: yes
+  note: "no dataset: No single mine-site dataset: the repository serves GSC geophysical and geoscience grids (2026-12-23). NRCan mine layers are the ca_nrcan_* entries."
+
 ca_naml_nami:
   title: "National Orphaned/Abandoned Mines Initiative inventory"
   publisher: "NOAMI / Natural Resources Canada"
   country: CA
   url: https://www.abandoned-mines.org/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: unknown
   language: en
   role: primary
   status: planned
   verified: false
-  note: "Orphaned and abandoned mines coordination; inventory publications; not verified: plain request returned HTTP 301"
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "no dataset: No dataset: programme publications only. Quebec publishes its part as ca_qc_abandoned_mines."
+
 ca_tbs_fcsi:
   title: "Federal Contaminated Sites Inventory"
   publisher: "Treasury Board of Canada Secretariat"
@@ -60,39 +217,58 @@ ca_tbs_fcsi:
   status: planned
   verified: false
   note: "The inventory is a zip of one 287 MB XML file (https://map-carte.tbs-sct.gc.ca/fcsi-rscf/oddo/fcsi-rscf.zip, record Site, Open Government Licence - Canada on open.canada.ca). Not filled: the xml reader would join each site's nested elements into one string."
-ca_bc_minfile:
-  title: "BC MINFILE mineral occurrence database"
-  publisher: "BC Geological Survey"
+
+ca_bc_mineral_tenures:
+  title: "BC mineral, placer and coal tenures"
+  publisher: "BC Mineral Titles Branch"
   country: CA
   admin1: CA-BC
-  url: https://minfile.gov.bc.ca/
-  kind: html
+  url: https://openmaps.gov.bc.ca/geo/pub/WHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW/ows
+  kind: wfs
+  native_id: "TENURE_NUMBER_ID"
+  crs: EPSG:3005
+  options: {page_size: 2000, sort_by: TENURE_NUMBER_ID, type_name: 'pub:WHSE_MINERAL_TENURE.MTA_ACQUIRED_TENURE_SVW'}
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
   licence: "Open Government Licence - British Columbia"
-  licence_url: https://www2.gov.bc.ca/gov/content/data/policy-standards/open-data/open-government-licence-bc
+  licence_url: https://www2.gov.bc.ca/gov/content?id=A519A56BC2BF44E4A008B33FCF527F61
   redistribute: yes
-  cadence: unknown
-  language: en
-  role: primary
-  status: planned
-  verified: true
-  verified_on: 2026-12-21
-  note: "Mineral occurrences, mines and prospects; licence per BC Data Catalogue default, confirm per dataset"
-ca_bc_mapplace:
-  title: "BC MapPlace GIS services"
-  publisher: "BC Geological Survey"
+  licence_evidence: confirmed
+  licence_statement: "BC Data Catalogue lists the record under the Open Government Licence - British Columbia"
+  licence_statement_url: https://catalogue.data.gov.bc.ca/api/3/action/package_show?id=mta-mineral-placer-and-coal-tenure-spatial-view
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "42,627 polygon features on 2026-12-23."
+
+ca_bc_major_mine_areas:
+  title: "BC permitted mine areas, major mines"
+  publisher: "BC Major Mines Office"
   country: CA
   admin1: CA-BC
-  url: https://www.mtonline.gov.bc.ca/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://openmaps.gov.bc.ca/geo/pub/WHSE_MINERAL_TENURE.HSP_MJR_MINES_PERMTTD_AREAS_SP/ows
+  kind: wfs
+  native_id: "OBJECTID"
+  crs: EPSG:3005
+  options: {page_size: 2000, sort_by: OBJECTID, type_name: 'pub:WHSE_MINERAL_TENURE.HSP_MJR_MINES_PERMTTD_AREAS_SP'}
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "MapPlace mineral titles viewer (landing); data services via BC Data Catalogue"
+  verified_on: 2026-12-23
+  licence: "Access Only"
+  licence_url: https://www2.gov.bc.ca/gov/content?id=1AAACC9C65754E4D89A118B875E0FBDA
+  redistribute: no  # "Access Only": the province allows no reproduction without written permission
+  licence_evidence: confirmed
+  licence_statement: "BC Data Catalogue lists this dataset as \"Access Only\" (licence id 22), not the Open Government Licence"
+  licence_statement_url: https://catalogue.data.gov.bc.ca/api/3/action/package_show?id=permitted-mine-areas-major-mine
+  licence_checked: 2026-12-23
+  note: "65 polygon features on 2026-12-23."
+
 ca_bc_dc_minfile:
   title: "MINFILE mineral occurrence database (CSV)"
   publisher: "British Columbia Geological Survey"
@@ -107,7 +283,7 @@ ca_bc_dc_minfile:
   crs: EPSG:4269
   cadence: weekly
   licence: "Access Only (BC Data Catalogue)"
-  redistribute: unclear
+  redistribute: no  # "Access Only": the province allows no reproduction without written permission
   licence_evidence: confirmed
   licence_statement: "BC Data Catalogue record 'MINFILE mineral occurrence database' lists the licence 'Access Only', not the Open Government Licence - British Columbia."
   licence_statement_url: https://catalogue.data.gov.bc.ca/api/3/action/package_show?id=minfile-mineral-occurrence-database
@@ -116,39 +292,46 @@ ca_bc_dc_minfile:
   role: primary
   verified: true
   verified_on: 2026-12-23
-  note: "Filled but held: the licence does not allow redistribution."
-ca_on_mdi:
-  title: "Ontario Mineral Deposit Inventory (MDI)"
+  note: "Stored but not published: its terms allow no reproduction without written permission."
+
+ca_on_mineral_inventory:
+  title: "Ontario Mineral Inventory"
   publisher: "Ontario Geological Survey"
   country: CA
   admin1: CA-ON
-  url: https://www.geologyontario.mndm.gov.on.ca/
-  kind: html
-  licence: "Open Government Licence - Ontario"
-  licence_url: https://www.ontario.ca/page/open-government-licence-ontario
-  redistribute: yes
-  cadence: unknown
+  url: https://www.geologyontario.mndm.gov.on.ca/mines/data/google/mdi/OMI.kml
+  kind: other
+  cadence: irregular
   language: en
   role: primary
   status: planned
-  verified: false
-  note: "MDI mineral deposits and occurrences; also via Ontario GeoHub; not verified: plain request failed (curl exit 60: no response, DNS or TLS)"
-ca_on_amis:
+  verified: true
+  verified_on: 2026-12-23
+  licence: "King's Printer for Ontario copyright"
+  licence_url: https://www.ontario.ca/page/copyright-information
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "needs a reader: KML file. KML, updated monthly. Not fetched: the certificate of this host did not verify (2026-12-23)."
+
+ca_on_abandoned_mines:
   title: "Ontario Abandoned Mines Information System (AMIS)"
-  publisher: "Ontario Ministry of Mines"
+  publisher: "Ontario Ministry of Energy and Mines"
   country: CA
   admin1: CA-ON
-  url: https://www.ontario.ca/page/abandoned-mines
-  kind: html
-  licence: "Open Government Licence - Ontario"
-  licence_url: https://www.ontario.ca/page/open-government-licence-ontario
-  redistribute: yes
-  cadence: unknown
+  url: https://www.geologyontario.mndm.gov.on.ca/mines/data/google/amis/AMIS.kml
+  kind: other
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: false
-  note: "Abandoned mine hazard inventory; not verified: plain request returned HTTP 404"
+  verified_on: 2026-12-23
+  licence: "King's Printer for Ontario copyright"
+  licence_url: https://www.ontario.ca/page/copyright-information
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "needs a reader: KML file. KML. Not fetched: the certificate chain did not verify (CERTIFICATE_VERIFY_FAILED, 2026-12-23); TLS verification stays on."
+
 ca_on_aggregate_unrehabilitated:
   title: "Ontario unrehabilitated aggregate sites"
   publisher: "Land Information Ontario"
@@ -172,6 +355,7 @@ ca_on_aggregate_unrehabilitated:
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
   note: "1,360 point features on 2026-12-23. Found through https://geohub.lio.gov.on.ca/ and LIO_OPEN_DATA, which hold no mineral deposit, abandoned mine (AMIS) or claim layer."
+
 ca_on_aggregate_active:
   title: "Ontario authorised aggregate sites, active"
   publisher: "Land Information Ontario"
@@ -195,6 +379,7 @@ ca_on_aggregate_active:
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
   note: "5,580 polygon features on 2026-12-23. ALPS_ID repeats."
+
 ca_on_aggregate_inactive:
   title: "Ontario authorised aggregate sites, inactive"
   publisher: "Land Information Ontario"
@@ -218,6 +403,7 @@ ca_on_aggregate_inactive:
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
   note: "2,802 polygon features on 2026-12-23. ALPS_ID repeats."
+
 ca_on_aggregate_partial_surrender:
   title: "Ontario aggregate sites, partial surrender"
   publisher: "Land Information Ontario"
@@ -241,6 +427,7 @@ ca_on_aggregate_partial_surrender:
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
   note: "80 polygon features on 2026-12-23. ALPS_ID repeats."
+
 ca_on_aggregate_extraction:
   title: "Ontario aggregate extraction areas"
   publisher: "Land Information Ontario"
@@ -264,122 +451,182 @@ ca_on_aggregate_extraction:
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
   note: "3,984 polygon features on 2026-12-23."
-ca_qc_sigeom:
-  title: "Quebec SIGEOM (mineral occurrences, mines)"
-  publisher: "Ministere de l'Energie et des Ressources naturelles du Quebec"
-  country: CA
-  admin1: CA-QC
-  url: https://sigeom.mines.gouv.qc.ca/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
-  language: fr
-  role: primary
-  status: planned
-  verified: true
-  verified_on: 2026-12-21
-  note: "Gisements, indices and mine data; also on Donnees Quebec"
-ca_qc_sigeom_mining_activities:
-  title: "SIGEOM mining activities (GeoPackage)"
-  publisher: "Ministère des Ressources naturelles et des Forêts (Québec)"
-  country: CA
-  admin1: CA-QC
-  url: https://gq.mines.gouv.qc.ca/documents/SIGEOM/TOUTQC/FRA/GPKG/SIGEOM_QC_Activites_minieres_GPKG.zip
-  kind: file
-  options: {format: gpkg, archive: zip, member: sigeom.gpkg}
-  cadence: monthly
-  language: fr
-  role: primary
-  licence: CC-BY-4.0
-  licence_url: https://creativecommons.org/licenses/by/4.0/
-  attribution: "Ministère des Ressources naturelles et des Forêts du Québec"
-  redistribute: true
-  licence_evidence: confirmed
-  licence_statement: "Données Québec record lists 'Attribution (CC-BY 4.0)'."
-  licence_statement_url: https://www.donneesquebec.ca/recherche/dataset/activites-minieres
-  licence_checked: 2026-12-23
-  licence_conditions: [attribution]
-  verified: true
-  verified_on: 2026-12-23
-  crs: EPSG:4269
-ca_qc_sigeom_mineral_occurrences:
-  title: "SIGEOM mineral showings, deposits, mines and quarries (GeoPackage)"
-  publisher: "Ministère des Ressources naturelles et des Forêts (Québec)"
-  country: CA
-  admin1: CA-QC
-  url: https://gq.mines.gouv.qc.ca/documents/SIGEOM/TOUTQC/FRA/GPKG/SIGEOM_QC_Indices_gites_mines_et_carrieres_GPKG.zip
-  kind: file
-  options: {format: gpkg, archive: zip, member: sigeom.gpkg}
-  cadence: monthly
-  language: fr
-  role: primary
-  licence: CC-BY-4.0
-  licence_url: https://creativecommons.org/licenses/by/4.0/
-  attribution: "Ministère des Ressources naturelles et des Forêts du Québec"
-  redistribute: true
-  licence_evidence: confirmed
-  licence_statement: "Données Québec record lists 'Attribution (CC-BY 4.0)'."
-  licence_statement_url: https://www.donneesquebec.ca/recherche/dataset/indices-gites-et-gisements
-  licence_checked: 2026-12-23
-  licence_conditions: [attribution]
-  verified: true
-  verified_on: 2026-12-23
-  crs: EPSG:4269
-ca_qc_orphaned_mines:
-  title: "Orphaned and abandoned mines (INMOA)"
-  publisher: "Ministère des Ressources naturelles et des Forêts (Québec)"
-  country: CA
-  admin1: CA-QC
-  url: https://www.donneesquebec.ca/recherche/dataset/22007337-1e32-4d70-8a97-50db186f2eee/resource/45ae02ec-c0d6-48a3-8b5d-6a654fb08f4f/download/initiative-nationale-pour-les-mines-orphelines-ou-abandonnees.csv
-  kind: file
-  options: {format: csv}
-  native_id: Nom_du_site_minier
-  note: "Longitudes are published without the western sign, so no point geometry is built."
-  cadence: monthly
-  language: fr
-  role: primary
-  licence: CC-BY-4.0
-  licence_url: https://creativecommons.org/licenses/by/4.0/
-  attribution: "Ministère des Ressources naturelles et des Forêts du Québec"
-  redistribute: true
-  licence_evidence: confirmed
-  licence_statement: "Données Québec record lists 'Attribution (CC-BY 4.0)'."
-  licence_statement_url: https://www.donneesquebec.ca/recherche/dataset/inmoa
-  licence_checked: 2026-12-23
-  licence_conditions: [attribution]
-  verified: true
-  verified_on: 2026-12-23
-ca_qc_sites_miniers:
-  title: "Quebec abandoned mine sites inventory (sites miniers abandonnes)"
-  publisher: "Ministere de l'Energie et des Ressources naturelles du Quebec"
-  country: CA
-  admin1: CA-QC
-  url: https://mern.gouv.qc.ca/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
-  language: fr
-  role: primary
-  status: planned
-  verified: false
-  note: "Restoration programme inventory; not verified: plain request failed (curl exit 6: no response, DNS or TLS)"
-ca_yt_minfile:
-  title: "Yukon MINFILE"
-  publisher: "Yukon Geological Survey"
+
+ca_yt_mineral_occurrences:
+  title: "Yukon MINFILE mineral occurrences"
+  publisher: "Government of Yukon"
   country: CA
   admin1: CA-YT
-  url: https://data.geology.gov.yk.ca/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://mapservices.gov.yk.ca/arcgis/rest/services/GeoYukon/GY_Geological/MapServer/4
+  kind: arcgis
+  native_id: "MINFILE_NUMBER"
+  crs: EPSG:3578
+  cadence: irregular
   language: en
   role: primary
   status: planned
-  verified: false
-  note: "Mineral occurrence database, assessment reports; downloads at Yukon Geological Survey; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Open Government Licence - Yukon"
+  licence_url: https://open.yukon.ca/open-government-licence-yukon
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "open.canada.ca record of the Government of Yukon lists this layer under Open Government Licence - Yukon"
+  licence_statement_url: https://open.canada.ca/data/api/3/action/package_show?id=3cc508a8-5352-4a24-b890-1992867f780f
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "3,223 point features on 2026-12-23."
+
+ca_yt_quartz_claims:
+  title: "Yukon quartz claims"
+  publisher: "Government of Yukon"
+  country: CA
+  admin1: CA-YT
+  url: https://mapservices.gov.yk.ca/arcgis/rest/services/GeoYukon/GY_Mining/MapServer/36
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3578
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Open Government Licence - Yukon"
+  licence_url: https://open.yukon.ca/open-government-licence-yukon
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "open.canada.ca record of the Government of Yukon lists this layer under Open Government Licence - Yukon"
+  licence_statement_url: https://open.canada.ca/data/api/3/action/package_show?id=ff58cb0b-75b7-4693-b5dd-ef1696a4a9fa
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "169,533 polygon features on 2026-12-23."
+
+ca_yt_quartz_leases:
+  title: "Yukon quartz leases"
+  publisher: "Government of Yukon"
+  country: CA
+  admin1: CA-YT
+  url: https://mapservices.gov.yk.ca/arcgis/rest/services/GeoYukon/GY_Mining/MapServer/37
+  kind: arcgis
+  native_id: "QUARTZ_LEASE_ID"
+  crs: EPSG:3578
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Open Government Licence - Yukon"
+  licence_url: https://open.yukon.ca/open-government-licence-yukon
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "open.canada.ca record of the Government of Yukon lists this layer under Open Government Licence - Yukon"
+  licence_statement_url: https://open.canada.ca/data/api/3/action/package_show?id=24158c55-6499-4b2f-bdd1-d61c0f85b05a
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "1,992 polygon features on 2026-12-23."
+
+ca_yt_quartz_mining_licences:
+  title: "Yukon quartz mining licences"
+  publisher: "Government of Yukon"
+  country: CA
+  admin1: CA-YT
+  url: https://mapservices.gov.yk.ca/arcgis/rest/services/GeoYukon/GY_Mining/MapServer/66
+  kind: arcgis
+  native_id: "QUARTZ_LU_PERMIT_ID"
+  crs: EPSG:3578
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Open Government Licence - Yukon"
+  licence_url: https://open.yukon.ca/open-government-licence-yukon
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "open.canada.ca record of the Government of Yukon lists this layer under Open Government Licence - Yukon"
+  licence_statement_url: https://open.canada.ca/data/api/3/action/package_show?id=42ee1d5c-c13a-42e6-bcdf-8bd37757820e
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "5 polygon features on 2026-12-23."
+
+ca_yt_placer_claims:
+  title: "Yukon placer claims"
+  publisher: "Government of Yukon"
+  country: CA
+  admin1: CA-YT
+  url: https://mapservices.gov.yk.ca/arcgis/rest/services/GeoYukon/GY_Mining/MapServer/11
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3578
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Open Government Licence - Yukon"
+  licence_url: https://open.yukon.ca/open-government-licence-yukon
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "open.canada.ca record of the Government of Yukon lists this layer under Open Government Licence - Yukon"
+  licence_statement_url: https://open.canada.ca/data/api/3/action/package_show?id=28712867-40ca-4fbd-b403-4b43288beea4
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "35,150 polygon features on 2026-12-23."
+
+ca_yt_placer_leases:
+  title: "Yukon placer leases"
+  publisher: "Government of Yukon"
+  country: CA
+  admin1: CA-YT
+  url: https://mapservices.gov.yk.ca/arcgis/rest/services/GeoYukon/GY_Mining/MapServer/12
+  kind: arcgis
+  native_id: "PLACER_LEASE_ID"
+  crs: EPSG:3578
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Open Government Licence - Yukon"
+  licence_url: https://open.yukon.ca/open-government-licence-yukon
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "open.canada.ca record of the Government of Yukon lists this layer under Open Government Licence - Yukon"
+  licence_statement_url: https://open.canada.ca/data/api/3/action/package_show?id=78af75ec-3313-4fc3-ae7c-ecd16161e39d
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "298 polygon features on 2026-12-23."
+
+ca_yt_coal_leases:
+  title: "Yukon coal leases"
+  publisher: "Government of Yukon"
+  country: CA
+  admin1: CA-YT
+  url: https://mapservices.gov.yk.ca/arcgis/rest/services/GeoYukon/GY_Mining/MapServer/47
+  kind: arcgis
+  native_id: "COAL_LEASE_ID"
+  crs: EPSG:3578
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Open Government Licence - Yukon"
+  licence_url: https://open.yukon.ca/open-government-licence-yukon
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "open.canada.ca record of the Government of Yukon lists this layer under Open Government Licence - Yukon"
+  licence_statement_url: https://open.canada.ca/data/api/3/action/package_show?id=2f4105c9-c847-4fdc-b13a-8edbe46e1c9c
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "9 polygon features on 2026-12-23."
+
 ca_yt_aml:
   title: "Yukon abandoned mine sites"
   publisher: "Government of Yukon"
@@ -387,30 +634,40 @@ ca_yt_aml:
   admin1: CA-YT
   url: https://yukon.ca/en/abandoned-mines
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: unknown
   language: en
   role: primary
   status: planned
   verified: false
-  note: "Abandoned mine inventory; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
-ca_nt_normin:
-  title: "NWT mineral occurrence database (NORMIN)"
-  publisher: "NWT Geological Survey"
-  country: CA
-  admin1: CA-NT
-  url: https://www.nwtgeoscience.ca/
-  kind: html
+  verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  cadence: unknown
+  note: "no dataset: No abandoned-mine dataset: the GeoYukon mining service has no such layer (2026-12-23); yukon.ca refused a plain request earlier."
+
+ca_nt_mineral_showings:
+  title: "NWT mineral showings (2021)"
+  publisher: "Northwest Territories Geological Survey"
+  country: CA
+  admin1: CA-NT
+  url: https://services3.arcgis.com/GSr8HAQhtEt4sNnv/ArcGIS/rest/services/NWTShowings2021a/FeatureServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:4326
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Mineral showings, mines and exploration data"
+  verified_on: 2026-12-23
+  licence: "NTGS terms of use (non-commercial)"
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "Unless otherwise expressly provided, data may not be used or reproduced for commercial purposes without the prior written consent of the NTGS, GNWT; If data is reproduced or redistributed for non-commercial purposes, the GNWT copyright is to be acknowledged."
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/60874573d5324e8ead4a2fd210bae197?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution, non-commercial]
+  note: "2,967 point features on 2026-12-23."
+
 ca_nt_aml:
   title: "NWT contaminated sites and abandoned mines"
   publisher: "Government of the Northwest Territories"
@@ -418,47 +675,166 @@ ca_nt_aml:
   admin1: CA-NT
   url: https://www.gov.nt.ca/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: unknown
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Northern Contaminated Sites Program inventory"
-ca_nu_cngo:
-  title: "Nunavut mineral showings and geoscience data"
-  publisher: "Canada-Nunavut Geoscience Office"
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "no dataset: No territorial dataset located; northern contaminated sites are in the Federal Contaminated Sites Inventory (ca_fcsi)."
+
+ca_nu_mineral_claims:
+  title: "Nunavut mineral claims"
+  publisher: "Crown-Indigenous Relations and Northern Affairs Canada"
   country: CA
   admin1: CA-NU
-  url: https://cngo.ca/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://geo.sac-isc.gc.ca/geomatics/rest/services/Donnees_Ouvertes-Open_Data/Claim_minier_NU_Mineral_Claim/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:4617
+  cadence: daily
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Mineral occurrences and publications"
-ca_mb_mineral_deposits:
-  title: "Manitoba mineral deposits database"
-  publisher: "Manitoba Geological Survey"
+  verified_on: 2026-12-23
+  licence: "Open Government Licence - Canada"
+  licence_url: https://open.canada.ca/en/open-government-licence-canada
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "open.canada.ca lists the dataset under Open Government Licence - Canada"
+  licence_statement_url: https://open.canada.ca/data/api/3/action/package_show?id=2e6f97df-eeae-462b-902d-4453a1c1034b
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "34,606 polygon features on 2026-12-23. Mineral showings (NUMIN, nunavutgeoscience.ca) have no bulk or map service located."
+
+ca_nu_mining_leases:
+  title: "Nunavut mining leases"
+  publisher: "Crown-Indigenous Relations and Northern Affairs Canada"
+  country: CA
+  admin1: CA-NU
+  url: https://geo.sac-isc.gc.ca/geomatics/rest/services/Donnees_Ouvertes-Open_Data/Bail_minier_NU_Mining_Lease/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:4617
+  cadence: daily
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Open Government Licence - Canada"
+  licence_url: https://open.canada.ca/en/open-government-licence-canada
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "open.canada.ca lists the dataset under Open Government Licence - Canada"
+  licence_statement_url: https://open.canada.ca/data/api/3/action/package_show?id=49fbab13-1a5a-4fed-8ca5-ce6e4d92576d
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "893 polygon features on 2026-12-23. Mineral showings (NUMIN, nunavutgeoscience.ca) have no bulk or map service located."
+
+ca_mb_mineral_occurrences:
+  title: "Manitoba mineral occurrences"
+  publisher: "Manitoba Geological Survey and Mines Branch"
   country: CA
   admin1: CA-MB
-  url: https://www.manitoba.ca/iem/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://rdmaps.gov.mb.ca/arcgis/rest/services/MapGallery/MG_GEOLOGY_CLIENT/MapServer/48
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:26914
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Mineral Deposit and Occurrence database, MapGallery"
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "2,620 point features on 2026-12-23. Map Gallery service."
+
+ca_mb_mine_sites:
+  title: "Manitoba mine sites"
+  publisher: "Manitoba Geological Survey and Mines Branch"
+  country: CA
+  admin1: CA-MB
+  url: https://rdmaps.gov.mb.ca/arcgis/rest/services/MapGallery/Mineral_Dispositions/MapServer/25
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:26914
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "241 point features on 2026-12-23. Map Gallery service."
+
+ca_mb_mining_claims:
+  title: "Manitoba mining claims"
+  publisher: "Manitoba Geological Survey and Mines Branch"
+  country: CA
+  admin1: CA-MB
+  url: https://rdmaps.gov.mb.ca/arcgis/rest/services/MapGallery/Mineral_Dispositions/MapServer/1
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:26914
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "6,525 polygon features on 2026-12-23. Map Gallery service."
+
+ca_mb_mineral_leases:
+  title: "Manitoba mineral leases"
+  publisher: "Manitoba Geological Survey and Mines Branch"
+  country: CA
+  admin1: CA-MB
+  url: https://rdmaps.gov.mb.ca/arcgis/rest/services/MapGallery/Mineral_Dispositions/MapServer/2
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:26914
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "3,830 polygon features on 2026-12-23. Map Gallery service."
+
+ca_mb_exploration_licences:
+  title: "Manitoba mineral exploration licences"
+  publisher: "Manitoba Geological Survey and Mines Branch"
+  country: CA
+  admin1: CA-MB
+  url: https://rdmaps.gov.mb.ca/arcgis/rest/services/MapGallery/Mineral_Dispositions/MapServer/3
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:26914
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "170 polygon features on 2026-12-23. Map Gallery service."
+
 ca_sk_smdi:
   title: "Saskatchewan Mineral Deposit Index (SMDI)"
   publisher: "Saskatchewan Geological Survey"
@@ -483,6 +859,7 @@ ca_sk_smdi:
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
   note: "6,070 point features on 2026-12-23. Found through the GeoHub search API."
+
 ca_sk_mine_locations:
   title: "Saskatchewan mine locations"
   publisher: "Saskatchewan Geological Survey"
@@ -507,6 +884,7 @@ ca_sk_mine_locations:
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
   note: "140 point features on 2026-12-23."
+
 ca_sk_drillholes:
   title: "Saskatchewan mineral and Quaternary drillhole compilation"
   publisher: "Saskatchewan Geological Survey"
@@ -531,6 +909,7 @@ ca_sk_drillholes:
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
   note: "33,490 point features on 2026-12-23. GOS_UNIQUE_DRILLHOLE_ID repeats."
+
 ca_sk_mineral_potential:
   title: "Saskatchewan mineral resource assessment"
   publisher: "Saskatchewan Geological Survey"
@@ -555,6 +934,7 @@ ca_sk_mineral_potential:
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
   note: "2,664 polygon features on 2026-12-23."
+
 ca_sk_kimberlites:
   title: "Saskatchewan kimberlite occurrences"
   publisher: "Saskatchewan Geological Survey"
@@ -579,6 +959,7 @@ ca_sk_kimberlites:
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
   note: "83 point features on 2026-12-23. BODY_ID repeats."
+
 ca_sk_uranium_footprints:
   title: "Saskatchewan uranium deposit footprints"
   publisher: "Saskatchewan Geological Survey"
@@ -603,6 +984,7 @@ ca_sk_uranium_footprints:
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
   note: "200 polygon features on 2026-12-23."
+
 ca_sk_bedrock_geology:
   title: "Saskatchewan 1:250,000 bedrock geology"
   publisher: "Saskatchewan Geological Survey"
@@ -627,38 +1009,44 @@ ca_sk_bedrock_geology:
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
   note: "9,596 polygon features on 2026-12-23."
-ca_ab_ags:
-  title: "Alberta Geological Survey mineral data"
-  publisher: "Alberta Energy Regulator / AGS"
-  country: CA
-  admin1: CA-AB
-  url: https://ags.aer.ca/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
-  language: en
-  role: primary
-  status: planned
-  verified: true
-  verified_on: 2026-12-21
-  note: "Mineral occurrences and abandoned coal mine data"
-ca_ab_coal_mines:
-  title: "Alberta Coal Mine Atlas / abandoned coal mines"
+
+ca_ab_mineral_occurrences:
+  title: "Mineral occurrences of Alberta (DIG 2025-0009)"
   publisher: "Alberta Geological Survey"
   country: CA
   admin1: CA-AB
-  url: https://ags.aer.ca/publications
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://static.ags.aer.ca/files/document/DIG/DIG_2025_0009.zip
+  kind: zip
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Historic underground coal mine records"
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "needs a reader: zipped tab-delimited file. Tab-delimited table in a zip; page https://ags.aer.ca/node/21977. Record count not read."
+
+ca_ab_coal_mine_shapes:
+  title: "Coal mines in Alberta (AER shapefile)"
+  publisher: "Alberta Energy Regulator"
+  country: CA
+  admin1: CA-AB
+  url: https://www.aer.ca/data/shapefiles/Coal_Mines_Alberta_SHP.zip
+  kind: zip
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "AER copyright terms"
+  licence_url: https://www.aer.ca/copyright-disclaimer
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "needs a reader: zipped shapefile. Shapefile zip, updated monthly, listed on https://www.aer.ca/node/4553. Record count not read. The AER map services answered 504 on 2026-12-23."
+
 ca_nb_geo:
   title: "New Brunswick mineral occurrence database"
   publisher: "NB Department of Natural Resources and Energy Development"
@@ -666,30 +1054,113 @@ ca_nb_geo:
   admin1: CA-NB
   url: https://www2.gnb.ca/content/gnb/en/departments/erd/geological_surveys.html
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: unknown
   language: en
   role: primary
   status: planned
   verified: false
-  note: "Mineral occurrence database and geoscience publications; not verified: plain request returned HTTP 404"
-ca_ns_mines:
-  title: "Nova Scotia mineral occurrences and abandoned mine openings"
-  publisher: "Nova Scotia Department of Natural Resources and Renewables"
-  country: CA
-  admin1: CA-NS
-  url: https://novascotia.ca/natr/meb/
-  kind: html
+  verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  cadence: unknown
+  note: "blocked: 403 to our client and to Chrome (probe --compare). Data exists on gis-erd-der.gnb.ca (OpenData mineral occurrences and claims services; open.canada.ca lists them under Open Government Licence - New Brunswick), but that host and geonb.snb.ca refused our client with HTTP 403 and the older gnb.socrata.com copy is gone (410), 2026-12-23. Ask the publisher, or try the access ladder."
+
+ca_ns_abandoned_mine_openings:
+  title: "Nova Scotia abandoned mine openings"
+  publisher: "Nova Scotia Department of Energy and Mines"
+  country: CA
+  admin1: CA-NS
+  url: https://services.arcgis.com/TS1HHBYLM10d1SZH/ArcGIS/rest/services/Abandoned_Mine_Openings_Locations_d010ns_ut83/FeatureServer/0
+  kind: arcgis
+  native_id: "ShaftID"
+  crs: EPSG:2961
+  options: {order_by: geo_id}
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Abandoned Mine Openings database; Nova Scotia data portal"
+  verified_on: 2026-12-23
+  licence: "Open Government Licence - Nova Scotia"
+  licence_url: https://novascotia.ca/opendata/licence.asp
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "data.novascotia.ca states the Nova Scotia Open Government Licence for the Abandoned Mines Openings Database"
+  licence_statement_url: https://data.novascotia.ca/api/views/adp2-jhvu.json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "8,443 point features on 2026-12-23."
+
+ca_ns_mineral_occurrences:
+  title: "Nova Scotia mineral occurrences"
+  publisher: "Nova Scotia Department of Energy and Mines"
+  country: CA
+  admin1: CA-NS
+  url: https://services.arcgis.com/TS1HHBYLM10d1SZH/ArcGIS/rest/services/mineral_occurrence_database_d002ns_UT83/FeatureServer/0
+  kind: arcgis
+  native_id: "geo_id"
+  crs: EPSG:2961
+  options: {order_by: geo_id}
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Open Government Licence - Nova Scotia"
+  licence_url: https://novascotia.ca/opendata/licence.asp
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "open.canada.ca lists the Nova Scotia Mineral Occurrence Database under Open Government Licence - Nova Scotia"
+  licence_statement_url: https://open.canada.ca/data/api/3/action/package_show?id=b3fe478b-761c-676b-73e1-8bc61654915c
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "2,976 point features on 2026-12-23. Attribute tables 1 to 8 of the service are not listed here."
+
+ca_ns_tailings_areas:
+  title: "Nova Scotia historical mine tailings areas"
+  publisher: "Nova Scotia Department of Energy and Mines"
+  country: CA
+  admin1: CA-NS
+  url: https://services.arcgis.com/TS1HHBYLM10d1SZH/ArcGIS/rest/services/Tailings_Areas_z533ns_ut83/FeatureServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2961
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Open Government Licence - Nova Scotia"
+  licence_url: https://novascotia.ca/opendata/licence.asp
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "This data is made available under the Nova Scotia Open Government Licence (https://novascotia.ca/opendata/licence.asp)"
+  licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/c77a941c63b24137b755049ea0865fa9?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "needs a reader: arcgis Single field with integers too large for it. 219 polygon features on 2026-12-23."
+
+ca_ns_coal_workings:
+  title: "Nova Scotia underground coal mine workings"
+  publisher: "Nova Scotia Department of Energy and Mines"
+  country: CA
+  admin1: CA-NS
+  url: https://services.arcgis.com/TS1HHBYLM10d1SZH/ArcGIS/rest/services/Coal_Workings_n120ns_ut83/FeatureServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2961
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "111 polygon features on 2026-12-23. No licence on the item or the service, and none found on a portal."
+
 ca_ns_opendata:
   title: "Nova Scotia Open Data (mining)"
   publisher: "Province of Nova Scotia"
@@ -707,19 +1178,220 @@ ca_ns_opendata:
   verified: true
   verified_on: 2026-12-21
   note: "Socrata portal; search abandoned mine openings and mineral occurrences"
-ca_nl_atlas:
-  title: "Newfoundland and Labrador Geoscience Atlas (mineral occurrences)"
+
+ca_nl_mineral_occurrences:
+  title: "Newfoundland and Labrador mineral occurrences (MODS)"
   publisher: "Geological Survey of Newfoundland and Labrador"
   country: CA
   admin1: CA-NL
-  url: https://gis.geosurv.gov.nl.ca/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://dnrmaps.gov.nl.ca/arcgis/rest/services/GeoAtlas/Map_Layers/MapServer/3
+  kind: arcgis
+  native_id: "NMINO"
+  crs: EPSG:4269
+  cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Mineral Occurrence Database System (MODS)"
+  verified_on: 2026-12-23
+  licence: "Government of Newfoundland and Labrador website terms"
+  licence_url: https://www.gov.nl.ca/disclaimer/
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "The government website terms say: \"Where the Government of Newfoundland and Labrador is the owner of copyright in information on this website, government hereby grants permission for the information of this web site to be used by the public and non-government organizations.\" Redistribution is not stated, and the services carry no licence text"
+  licence_statement_url: https://www.gov.nl.ca/disclaimer/
+  licence_checked: 2026-12-23
+  note: "7,814 point features on 2026-12-23."
+
+ca_nl_mineral_tenure:
+  title: "Newfoundland and Labrador mineral tenure"
+  publisher: "Geological Survey of Newfoundland and Labrador"
+  country: CA
+  admin1: CA-NL
+  url: https://dnrmaps.gov.nl.ca/arcgis/rest/services/GeoAtlas/Mineral_Lands/MapServer/5
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:4269
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Government of Newfoundland and Labrador website terms"
+  licence_url: https://www.gov.nl.ca/disclaimer/
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "The government website terms say: \"Where the Government of Newfoundland and Labrador is the owner of copyright in information on this website, government hereby grants permission for the information of this web site to be used by the public and non-government organizations.\" Redistribution is not stated, and the services carry no licence text"
+  licence_statement_url: https://www.gov.nl.ca/disclaimer/
+  licence_checked: 2026-12-23
+  note: "388 polygon features on 2026-12-23."
+
+ca_nl_staked_claims:
+  title: "Newfoundland and Labrador map staked claims"
+  publisher: "Geological Survey of Newfoundland and Labrador"
+  country: CA
+  admin1: CA-NL
+  url: https://dnrmaps.gov.nl.ca/arcgis/rest/services/GeoAtlas/Mineral_Lands/MapServer/0
+  kind: arcgis
+  native_id: "LICENSE_NBR"
+  crs: EPSG:4269
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Government of Newfoundland and Labrador website terms"
+  licence_url: https://www.gov.nl.ca/disclaimer/
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "The government website terms say: \"Where the Government of Newfoundland and Labrador is the owner of copyright in information on this website, government hereby grants permission for the information of this web site to be used by the public and non-government organizations.\" Redistribution is not stated, and the services carry no licence text"
+  licence_statement_url: https://www.gov.nl.ca/disclaimer/
+  licence_checked: 2026-12-23
+  note: "4,755 polygon features on 2026-12-23."
+
+ca_nl_historical_claims:
+  title: "Newfoundland and Labrador historical claims"
+  publisher: "Geological Survey of Newfoundland and Labrador"
+  country: CA
+  admin1: CA-NL
+  url: https://dnrmaps.gov.nl.ca/arcgis/rest/services/GeoAtlas/Mineral_Lands/MapServer/2
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:4269
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Government of Newfoundland and Labrador website terms"
+  licence_url: https://www.gov.nl.ca/disclaimer/
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "The government website terms say: \"Where the Government of Newfoundland and Labrador is the owner of copyright in information on this website, government hereby grants permission for the information of this web site to be used by the public and non-government organizations.\" Redistribution is not stated, and the services carry no licence text"
+  licence_statement_url: https://www.gov.nl.ca/disclaimer/
+  licence_checked: 2026-12-23
+  note: "43,187 polygon features on 2026-12-23."
+
+ca_nl_quarry_permits:
+  title: "Newfoundland and Labrador quarry permits"
+  publisher: "Geological Survey of Newfoundland and Labrador"
+  country: CA
+  admin1: CA-NL
+  url: https://dnrmaps.gov.nl.ca/arcgis/rest/services/GeoAtlas/Mineral_Lands/MapServer/8
+  kind: arcgis
+  native_id: "PERMIT_ID"
+  crs: EPSG:4269
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Government of Newfoundland and Labrador website terms"
+  licence_url: https://www.gov.nl.ca/disclaimer/
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "The government website terms say: \"Where the Government of Newfoundland and Labrador is the owner of copyright in information on this website, government hereby grants permission for the information of this web site to be used by the public and non-government organizations.\" Redistribution is not stated, and the services carry no licence text"
+  licence_statement_url: https://www.gov.nl.ca/disclaimer/
+  licence_checked: 2026-12-23
+  note: "1,232 point features on 2026-12-23."
+
+ca_nl_quarry_leases:
+  title: "Newfoundland and Labrador quarry leases"
+  publisher: "Geological Survey of Newfoundland and Labrador"
+  country: CA
+  admin1: CA-NL
+  url: https://dnrmaps.gov.nl.ca/arcgis/rest/services/GeoAtlas/Mineral_Lands/MapServer/9
+  kind: arcgis
+  native_id: "PERMIT_ID"
+  crs: EPSG:4269
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Government of Newfoundland and Labrador website terms"
+  licence_url: https://www.gov.nl.ca/disclaimer/
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "The government website terms say: \"Where the Government of Newfoundland and Labrador is the owner of copyright in information on this website, government hereby grants permission for the information of this web site to be used by the public and non-government organizations.\" Redistribution is not stated, and the services carry no licence text"
+  licence_statement_url: https://www.gov.nl.ca/disclaimer/
+  licence_checked: 2026-12-23
+  note: "52 point features on 2026-12-23."
+
+ca_qc_sigeom_mining_activities:
+  title: "SIGEOM mining activities (GeoPackage)"
+  publisher: "Ministère des Ressources naturelles et des Forêts (Québec)"
+  country: CA
+  admin1: CA-QC
+  url: https://gq.mines.gouv.qc.ca/documents/SIGEOM/TOUTQC/FRA/GPKG/SIGEOM_QC_Activites_minieres_GPKG.zip
+  kind: file
+  options: {format: gpkg, archive: zip, member: sigeom.gpkg}
+  cadence: monthly
+  language: fr
+  role: primary
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Ministère des Ressources naturelles et des Forêts du Québec"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "Données Québec record lists 'Attribution (CC-BY 4.0)'."
+  licence_statement_url: https://www.donneesquebec.ca/recherche/dataset/activites-minieres
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  verified: true
+  verified_on: 2026-12-23
+  crs: EPSG:4269
+
+ca_qc_sigeom_mineral_occurrences:
+  title: "SIGEOM mineral showings, deposits, mines and quarries (GeoPackage)"
+  publisher: "Ministère des Ressources naturelles et des Forêts (Québec)"
+  country: CA
+  admin1: CA-QC
+  url: https://gq.mines.gouv.qc.ca/documents/SIGEOM/TOUTQC/FRA/GPKG/SIGEOM_QC_Indices_gites_mines_et_carrieres_GPKG.zip
+  kind: file
+  options: {format: gpkg, archive: zip, member: sigeom.gpkg}
+  cadence: monthly
+  language: fr
+  role: primary
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Ministère des Ressources naturelles et des Forêts du Québec"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "Données Québec record lists 'Attribution (CC-BY 4.0)'."
+  licence_statement_url: https://www.donneesquebec.ca/recherche/dataset/indices-gites-et-gisements
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  verified: true
+  verified_on: 2026-12-23
+  crs: EPSG:4269
+
+ca_qc_orphaned_mines:
+  title: "Orphaned and abandoned mines (INMOA)"
+  publisher: "Ministère des Ressources naturelles et des Forêts (Québec)"
+  country: CA
+  admin1: CA-QC
+  url: https://www.donneesquebec.ca/recherche/dataset/22007337-1e32-4d70-8a97-50db186f2eee/resource/45ae02ec-c0d6-48a3-8b5d-6a654fb08f4f/download/initiative-nationale-pour-les-mines-orphelines-ou-abandonnees.csv
+  kind: file
+  options: {format: csv}
+  native_id: Nom_du_site_minier
+  note: "Longitudes are published without the western sign, so no point geometry is built."
+  cadence: monthly
+  language: fr
+  role: primary
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Ministère des Ressources naturelles et des Forêts du Québec"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "Données Québec record lists 'Attribution (CC-BY 4.0)'."
+  licence_statement_url: https://www.donneesquebec.ca/recherche/dataset/inmoa
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  verified: true
+  verified_on: 2026-12-23

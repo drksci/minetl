@@ -2,18 +2,82 @@
 # id = <iso2 lower>_<agency>_<dataset>; EU-wide entries use cc `eu`. Same schema as catalog/sources/au.yaml, minus pipeline fields.
 # verified: true means one plain HEAD/GET succeeded on 2026-12-21; licences marked licence_evidence: inferred were NOT read, only recalled or seen in search snippets.
 # link_only: true entries must not be copied or redistributed; terms forbid or are unread.
-ee_maaamet_geoportal:
-  title: "Maa-amet geoportal (mineral deposits registry)"
-  publisher: "Estonian Land Board"
+ee_underground_mined_areas:
+  title: "Estonia underground oil-shale mined areas"
+  publisher: "Land and Spatial Development Board (Maa-amet)"
   country: EE
-  url: https://geoportaal.maaamet.ee/
-  kind: other
-  licence: "unknown"
-  redistribute: unclear
+  url: https://gsavalik.envir.ee/geoserver/maaamet/ows
+  kind: wfs
+  native_id: "objectid"
+  crs: EPSG:3301
+  options: {type_name: 'maaamet:maavarad_plvkkaevandtgjrg_altkaevand_tty'}
   cadence: irregular
   language: et
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Mineral deposits and mining areas; Estonian open data."
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "4,458 features on 2026-12-23."
+
+ee_surface_mined_areas:
+  title: "Estonia oil-shale surface mined areas"
+  publisher: "Land and Spatial Development Board (Maa-amet)"
+  country: EE
+  url: https://gsavalik.envir.ee/geoserver/maaamet/ows
+  kind: wfs
+  native_id: "objectid"
+  crs: EPSG:3301
+  options: {type_name: 'maaamet:maavarad_plvkkaevandtgjrg_surf'}
+  cadence: irregular
+  language: et
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "1,299 features on 2026-12-23."
+
+ee_mine_pillars:
+  title: "Estonia oil-shale mine pillars"
+  publisher: "Land and Spatial Development Board (Maa-amet)"
+  country: EE
+  url: https://gsavalik.envir.ee/geoserver/maaamet/ows
+  kind: wfs
+  native_id: "objectid"
+  crs: EPSG:3301
+  options: {type_name: 'maaamet:maavarad_plvkkaevandtgjrg_tervik'}
+  cadence: irregular
+  language: et
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "2,849 features on 2026-12-23."
+
+ee_mineral_deposit_sites:
+  title: "Estonia mineral deposit sites (geological mapping)"
+  publisher: "Land and Spatial Development Board (Maa-amet)"
+  country: EE
+  url: https://gsavalik.envir.ee/geoserver/maaamet/ows
+  kind: wfs
+  native_id: "objectid"
+  crs: EPSG:3301
+  options: {type_name: 'maaamet:maavarad_gbmv_leiukohad'}
+  cadence: irregular
+  language: et
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "626 features on 2026-12-23."

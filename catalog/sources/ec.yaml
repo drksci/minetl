@@ -14,4 +14,4 @@ ec_arcernnr_cat:
   role: primary
   status: planned
   verified: false
-  note: "Mining cadastre and inventory; not verified: plain request failed (curl exit 60: no response, DNS or TLS)"
+  note: "down: certificate does not match the host name, for our client and Chrome."

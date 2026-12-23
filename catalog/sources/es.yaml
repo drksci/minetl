@@ -23,6 +23,7 @@ es_igme_mine_workings:
   licence_statement_url: https://mapas.igme.es/gis/rest/services/BasesDatos/IGME_BDMIN_Explotaciones/MapServer/info/iteminfo?f=json
   licence_checked: 2026-12-23
   note: "18,829 point features on 2026-12-23. Layer 0 is the same records at another scale. Found from the root https://mapas.igme.es/gis/rest/services (Geologia folders not catalogued). igme.es refused (403)."
+
 es_igme_mineral_indications:
   title: "BDMIN mineral occurrences (indicios)"
   publisher: "Instituto Geologico y Minero de Espana (IGME)"
@@ -40,6 +41,7 @@ es_igme_mineral_indications:
   licence: "unknown"
   redistribute: unclear
   note: "11,732 point features on 2026-12-23. Layer 0 is the same records at another scale. This service states no licence; its sibling IGME services restrict paid reuse."
+
 es_igme_tailings_ponds:
   title: "National inventory of tailings ponds (2002)"
   publisher: "Instituto Geologico y Minero de Espana (IGME)"
@@ -60,6 +62,7 @@ es_igme_tailings_ponds:
   licence_statement_url: https://mapas.igme.es/gis/rest/services/BasesDatos/IGME_InventarioBalsas/MapServer/info/iteminfo?f=json
   licence_checked: 2026-12-23
   note: "988 point features on 2026-12-23."
+
 es_igme_waste_dumps:
   title: "National inventory of mine waste dumps (1989)"
   publisher: "Instituto Geologico y Minero de Espana (IGME)"
@@ -81,6 +84,7 @@ es_igme_waste_dumps:
   licence_statement_url: https://mapas.igme.es/gis/rest/services/BasesDatos/IGME_InventarioEscombreras/MapServer/info/iteminfo?f=json
   licence_checked: 2026-12-23
   note: "6,051 point features on 2026-12-23."
+
 es_igme_galicia_mining_heritage:
   title: "Mining heritage of Galicia: mines"
   publisher: "Instituto Geologico y Minero de Espana (IGME)"
@@ -103,33 +107,35 @@ es_igme_galicia_mining_heritage:
   licence_statement_url: https://mapas.igme.es/gis/rest/services/Cartografia_Tematica/IGME_Mapa_Patrimonio_Minero_Galicia/MapServer/info/iteminfo?f=json
   licence_checked: 2026-12-23
   note: "98 point features on 2026-12-23."
+
 es_igme_main:
   title: "IGME data portal"
   publisher: "IGME-CSIC"
   country: ES
   url: https://info.igme.es/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: es
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Mineral deposits database (infomin) and hazard layers."
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "no dataset: Data is in es_igme_mine_workings, es_igme_mineral_indications, es_igme_tailings_ponds, es_igme_waste_dumps and es_igme_galicia_mining_heritage."
+
 es_igme_site:
   title: "IGME site"
   publisher: "IGME-CSIC"
   country: ES
   url: https://www.igme.es/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: es
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Parent site for geological and mining data."
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "no dataset: Parent web site, no dataset of its own; see the es_igme_* layers."

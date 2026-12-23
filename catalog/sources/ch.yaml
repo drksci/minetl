@@ -2,47 +2,226 @@
 # id = <iso2 lower>_<agency>_<dataset>; EU-wide entries use cc `eu`. Same schema as catalog/sources/au.yaml, minus pipeline fields.
 # verified: true means one plain HEAD/GET succeeded on 2026-12-21; licences marked licence_evidence: inferred were NOT read, only recalled or seen in search snippets.
 # link_only: true entries must not be copied or redistributed; terms forbid or are unread.
-ch_swisstopo_geology:
-  title: "swisstopo geology and raw materials"
-  publisher: "swisstopo"
+ch_swisstopo_metal_occurrences:
+  title: "Switzerland metal raw material occurrences"
+  publisher: "Federal Office of Topography swisstopo"
   country: CH
-  url: https://www.swisstopo.admin.ch/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
+  url: https://data.geo.admin.ch/ch.swisstopo.geologie-rohstoffe-vererzungen/geologie-rohstoffe-vererzungen/geologie-rohstoffe-vererzungen_2056.geojson
+  kind: other
+  crs: EPSG:2056
   cadence: irregular
   language: de
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Mineral resource and mine data."
+  verified_on: 2026-12-23
+  licence: "opendata.swiss open use, source required"
+  licence_url: https://opendata.swiss/terms-of-use#terms_by
+  attribution: "Federal Office of Topography swisstopo"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "opendata.swiss lists the swisstopo raw-material datasets under terms_by (open use, source must be given)"
+  licence_statement_url: https://ckan.opendata.swiss/api/3/action/package_search?fq=organization%3Abundesamt-fur-landestopografie-swisstopo&q=rohstoffe
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "needs a reader: GeoJSON file. GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
+
+ch_swisstopo_energy_raw_materials:
+  title: "Switzerland energy raw material occurrences"
+  publisher: "Federal Office of Topography swisstopo"
+  country: CH
+  url: https://data.geo.admin.ch/ch.swisstopo.geologie-rohstoffe-kohlen_bitumen_erdgas/geologie-rohstoffe-kohlen_bitumen_erdgas/geologie-rohstoffe-kohlen_bitumen_erdgas_2056.geojson
+  kind: other
+  crs: EPSG:2056
+  cadence: irregular
+  language: de
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "opendata.swiss open use, source required"
+  licence_url: https://opendata.swiss/terms-of-use#terms_by
+  attribution: "Federal Office of Topography swisstopo"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "opendata.swiss lists the swisstopo raw-material datasets under terms_by (open use, source must be given)"
+  licence_statement_url: https://ckan.opendata.swiss/api/3/action/package_search?fq=organization%3Abundesamt-fur-landestopografie-swisstopo&q=rohstoffe
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "needs a reader: GeoJSON file. GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
+
+ch_swisstopo_salt_extraction:
+  title: "Switzerland salt extraction and processing sites"
+  publisher: "Federal Office of Topography swisstopo"
+  country: CH
+  url: https://data.geo.admin.ch/ch.swisstopo.geologie-rohstoffe-salz_abbau_verarbeitung/geologie-rohstoffe-salz_abbau_verarbeitung/geologie-rohstoffe-salz_abbau_verarbeitung_2056.geojson
+  kind: other
+  crs: EPSG:2056
+  cadence: irregular
+  language: de
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "opendata.swiss open use, source required"
+  licence_url: https://opendata.swiss/terms-of-use#terms_by
+  attribution: "Federal Office of Topography swisstopo"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "opendata.swiss lists the swisstopo raw-material datasets under terms_by (open use, source must be given)"
+  licence_statement_url: https://ckan.opendata.swiss/api/3/action/package_search?fq=organization%3Abundesamt-fur-landestopografie-swisstopo&q=rohstoffe
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "needs a reader: GeoJSON file. GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
+
+ch_swisstopo_gravel_sand_sites:
+  title: "Switzerland gravel and sand production sites"
+  publisher: "Federal Office of Topography swisstopo"
+  country: CH
+  url: https://data.geo.admin.ch/ch.swisstopo.geologie-rohstoffe-kies_abbau_verarbeitung/geologie-rohstoffe-kies_abbau_verarbeitung/geologie-rohstoffe-kies_abbau_verarbeitung_mining_2056.geojson
+  kind: other
+  crs: EPSG:2056
+  cadence: irregular
+  language: de
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "opendata.swiss open use, source required"
+  licence_url: https://opendata.swiss/terms-of-use#terms_by
+  attribution: "Federal Office of Topography swisstopo"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "opendata.swiss lists the swisstopo raw-material datasets under terms_by (open use, source must be given)"
+  licence_statement_url: https://ckan.opendata.swiss/api/3/action/package_search?fq=organization%3Abundesamt-fur-landestopografie-swisstopo&q=rohstoffe
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "needs a reader: GeoJSON file. GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
+
+ch_swisstopo_cement_sites:
+  title: "Switzerland cement raw material sites"
+  publisher: "Federal Office of Topography swisstopo"
+  country: CH
+  url: https://data.geo.admin.ch/ch.swisstopo.geologie-rohstoffe-zement_abbau_verarbeitung/geologie-rohstoffe-zement_abbau_verarbeitung/geologie-rohstoffe-zement_abbau_verarbeitung_abbauperimeter_2056.geojson
+  kind: other
+  crs: EPSG:2056
+  cadence: irregular
+  language: de
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "opendata.swiss open use, source required"
+  licence_url: https://opendata.swiss/terms-of-use#terms_by
+  attribution: "Federal Office of Topography swisstopo"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "opendata.swiss lists the swisstopo raw-material datasets under terms_by (open use, source must be given)"
+  licence_statement_url: https://ckan.opendata.swiss/api/3/action/package_search?fq=organization%3Abundesamt-fur-landestopografie-swisstopo&q=rohstoffe
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "needs a reader: GeoJSON file. GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
+
+ch_swisstopo_brick_clay_sites:
+  title: "Switzerland brick clay extraction sites"
+  publisher: "Federal Office of Topography swisstopo"
+  country: CH
+  url: https://data.geo.admin.ch/ch.swisstopo.geologie-rohstoffe-ziegel_abbau/geologie-rohstoffe-ziegel_abbau/geologie-rohstoffe-ziegel_abbau_abbauperimeter_2056.geojson
+  kind: other
+  crs: EPSG:2056
+  cadence: irregular
+  language: de
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "opendata.swiss open use, source required"
+  licence_url: https://opendata.swiss/terms-of-use#terms_by
+  attribution: "Federal Office of Topography swisstopo"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "opendata.swiss lists the swisstopo raw-material datasets under terms_by (open use, source must be given)"
+  licence_statement_url: https://ckan.opendata.swiss/api/3/action/package_search?fq=organization%3Abundesamt-fur-landestopografie-swisstopo&q=rohstoffe
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "needs a reader: GeoJSON file. GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
+
+ch_swisstopo_gypsum_sites:
+  title: "Switzerland gypsum extraction and processing sites"
+  publisher: "Federal Office of Topography swisstopo"
+  country: CH
+  url: https://data.geo.admin.ch/ch.swisstopo.geologie-rohstoffe-gips_abbau_verarbeitung/geologie-rohstoffe-gips_abbau_verarbeitung/geologie-rohstoffe-gips_abbau_verarbeitung_mining_2056.geojson
+  kind: other
+  crs: EPSG:2056
+  cadence: irregular
+  language: de
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "opendata.swiss open use, source required"
+  licence_url: https://opendata.swiss/terms-of-use#terms_by
+  attribution: "Federal Office of Topography swisstopo"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "opendata.swiss lists the swisstopo raw-material datasets under terms_by (open use, source must be given)"
+  licence_statement_url: https://ckan.opendata.swiss/api/3/action/package_search?fq=organization%3Abundesamt-fur-landestopografie-swisstopo&q=rohstoffe
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "needs a reader: GeoJSON file. GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
+
+ch_swisstopo_crushed_rock_quarries:
+  title: "Switzerland crushed rock quarries"
+  publisher: "Federal Office of Topography swisstopo"
+  country: CH
+  url: https://data.geo.admin.ch/ch.swisstopo.geologie-rohstoffe-gebrochene_gesteine_abbau/geologie-rohstoffe-gebrochene_gesteine_abbau/geologie-rohstoffe-gebrochene_gesteine_abbau_2056.geojson
+  kind: other
+  crs: EPSG:2056
+  cadence: irregular
+  language: de
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "opendata.swiss open use, source required"
+  licence_url: https://opendata.swiss/terms-of-use#terms_by
+  attribution: "Federal Office of Topography swisstopo"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "opendata.swiss lists the swisstopo raw-material datasets under terms_by (open use, source must be given)"
+  licence_statement_url: https://ckan.opendata.swiss/api/3/action/package_search?fq=organization%3Abundesamt-fur-landestopografie-swisstopo&q=rohstoffe
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "needs a reader: GeoJSON file. GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
+
 ch_geoadmin_map_viewer:
   title: "map.geo.admin.ch"
   publisher: "swisstopo"
   country: CH
   url: https://map.geo.admin.ch/
   kind: other
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: de
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Federal geoportal with mining layers."
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "no dataset: Viewer; its raw-material layers are ch_swisstopo_*."
+
 ch_opendata_swiss:
   title: "opendata.swiss"
   publisher: "Federal Statistical Office"
   country: CH
   url: https://opendata.swiss/en/
   kind: other
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: de
   role: primary
   status: planned
-  verified: false
-  note: "Catalogue search. Not verified: plain request returned 403; access ladder (D83) not yet tried."
+  verified: true
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "no dataset: Portal search, not a dataset; the swisstopo raw-material datasets it lists are ch_swisstopo_*."

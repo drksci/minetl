@@ -15,7 +15,8 @@ gr_igme_website:
   role: primary
   status: planned
   verified: false
-  note: "Mineral deposit data. Not verified: plain request returned no response (timeout or TLS failure); access ladder (D83) not yet tried."
+  note: "down: connection reset."
+
 gr_data_gov:
   title: "data.gov.gr"
   publisher: "Greek government"
@@ -30,4 +31,4 @@ gr_data_gov:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Search for datasets."
+  note: "no dataset: portal front page; no mine dataset located."

@@ -22,6 +22,7 @@ id_esdm_metal_minerals:
   licence_statement_url: https://geoportal.esdm.go.id/gis4/rest/services/BGD_TU/Potensi_Sumber_Daya_dan_Cadangan_Mineral_Logam/MapServer/info/iteminfo?f=json
   licence_checked: 2026-12-23
   note: "3,214 point features on 2026-12-23. Edition December 2020. Found by searching the ArcGIS portal at https://geoportal.esdm.go.id/."
+
 id_esdm_nonmetal_minerals:
   title: "Non-metallic mineral and rock resources"
   publisher: "Ministry of Energy and Mineral Resources (ESDM)"
@@ -42,6 +43,7 @@ id_esdm_nonmetal_minerals:
   licence_statement_url: https://geoportal.esdm.go.id/gis4/rest/services/BGD_TU/Potensi_Mineral_Bukan_Logam_dan_Batuan/MapServer/info/iteminfo?f=json
   licence_checked: 2026-12-23
   note: "6,738 point features on 2026-12-23."
+
 id_esdm_coal_resources:
   title: "Coal resources and reserves"
   publisher: "Ministry of Energy and Mineral Resources (ESDM)"
@@ -58,6 +60,7 @@ id_esdm_coal_resources:
   licence: "unknown"
   redistribute: unclear
   note: "1,174 point features on 2026-12-23."
+
 id_esdm_coal_formations:
   title: "Coal-bearing formations"
   publisher: "Ministry of Energy and Mineral Resources (ESDM)"
@@ -75,6 +78,7 @@ id_esdm_coal_formations:
   licence: "unknown"
   redistribute: unclear
   note: "3,221 polygon features on 2026-12-23."
+
 id_esdm_bitumen:
   title: "Solid bitumen occurrences"
   publisher: "Ministry of Energy and Mineral Resources (ESDM)"
@@ -91,6 +95,7 @@ id_esdm_bitumen:
   licence: "unknown"
   redistribute: unclear
   note: "84 point features on 2026-12-23."
+
 id_esdm_rare_earths:
   title: "Marine rare earth occurrences"
   publisher: "Ministry of Energy and Mineral Resources (ESDM)"
@@ -111,6 +116,7 @@ id_esdm_rare_earths:
   licence_statement_url: https://geoportal.esdm.go.id/gis5/rest/services/BLK_A/Keterdapatan_Logam_Tanah_Jarang/MapServer/info/iteminfo?f=json
   licence_checked: 2026-12-23
   note: "16 point features on 2026-12-23."
+
 id_esdm_marine_minerals:
   title: "Marine mineral locations"
   publisher: "Ministry of Energy and Mineral Resources (ESDM)"
@@ -131,6 +137,7 @@ id_esdm_marine_minerals:
   licence_statement_url: https://geoportal.esdm.go.id/gis5/rest/services/BLK_A/Mineral_Laut/MapServer/info/iteminfo?f=json
   licence_checked: 2026-12-23
   note: "30 point features on 2026-12-23."
+
 id_esdm_mining_permits:
   title: "Mining business permit areas (WIUP) joined with forest-use permits"
   publisher: "Ministry of Energy and Mineral Resources (ESDM)"
@@ -147,6 +154,7 @@ id_esdm_mining_permits:
   licence: "unknown"
   redistribute: unclear
   note: "4,797 polygon features on 2026-12-23. A spatial join, not the permit register; no plain WIUP layer was found on the portal."
+
 id_esdm_lithology:
   title: "Geological map: lithology"
   publisher: "Ministry of Energy and Mineral Resources (ESDM)"
@@ -164,6 +172,7 @@ id_esdm_lithology:
   licence: "unknown"
   redistribute: unclear
   note: "36,078 polygon features on 2026-12-23."
+
 id_modi_minerba:
   title: MODI Minerba (mining permit information)
   publisher: Ministry of Energy and Mineral Resources
@@ -178,4 +187,4 @@ id_modi_minerba:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Permit register, some coordinates."
+  note: "no dataset: permit lookup pages; the permit layer is id_esdm_mining_permits."

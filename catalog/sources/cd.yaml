@@ -16,4 +16,4 @@ cd_cami_cadastre:
   status: planned
   verified: false
   verify_note: plain request timed out or got no response (curl 15s)
-  note: Public licence map Terms unknown.
+  note: "down: host name does not resolve."
