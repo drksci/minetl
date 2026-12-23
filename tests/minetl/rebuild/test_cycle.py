@@ -20,6 +20,7 @@ from typer.testing import CliRunner
 
 from minetl.contracts import facet_path, snapshot_id, snapshot_path, table_path
 from minetl.contracts.records import RunRow
+from minetl.core.errors import UpstreamError
 from minetl.landing.ports import Snapshot, UnitRecord, Watermark
 from minetl.landing.raw import SOURCE_REPO, StoreRaw
 from minetl.publish.stores import LocalObjectStore
@@ -188,6 +189,28 @@ def test_one_run_fetches_a_collection_after_its_listing_and_the_facet_it_is_orde
     rows = [r for r in history(world.work) if r.source == FILES]
     assert [r.changed_unit_count for r in rows] == [1, 1], world.lines
     assert {s.state for s in world.states(GOOD, LISTING, FILES).values()} == {"live"}
+
+
+def test_a_run_ends_when_every_remaining_file_of_a_collection_fails_and_outlasts_a_slice(tmp_path: Path) -> None:
+    clock = [AT]
+    portal = reports(3)
+    asked: list[str] = []
+
+    class Gone(Publishers):
+        def get(self, url: str, params: Any = None, **kw: Any) -> Any:
+            if url not in portal.routes:
+                return super().get(url, params, **kw)
+            asked.append(url)
+            assert len(asked) <= 6, "the run does not end"
+            clock[0] += timedelta(hours=1)  # longer than a slice
+            if len(asked) == 1:
+                return super().get(url, params, **kw)
+            raise UpstreamError("HTTP 404", status=404)
+
+    world = World(tmp_path, GOOD, LISTING, FILES, publishers=Gone(portal))
+    assert world.run(clock=lambda: clock[0]) in (0, 1), world.lines
+    rows = [r for r in history(world.work) if r.source == FILES]
+    assert [r.changed_unit_count for r in rows] == [1, 0], world.lines  # one slice that got nothing is the last
 
 
 def test_one_source_failing_leaves_the_others_published(tmp_path: Path) -> None:

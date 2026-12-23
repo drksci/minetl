@@ -311,11 +311,12 @@ class _Cycle:
                 return
             for row in rows:
                 accept.discard(row.source)  # forced to be due once only
-                is_capped = row.message == CAPPED
-                if row.status in UNFILLED:  # unless the time cap cut a listing that is still coming in
-                    if not (is_capped and self._resume_files(row.source) > before[row.source]):
-                        left.add(row.source)
-                elif is_capped and not row.unit_count:
+                is_stuck = row.status in UNFILLED
+                if listed(self.catalogue, row.source) is not None:
+                    is_stuck = is_stuck or not row.changed_unit_count  # a slice that got no file, capped or not
+                elif row.message == CAPPED and self._resume_files(row.source) > before[row.source]:
+                    is_stuck = False  # the time cap cut a listing that is still coming in
+                if is_stuck:
                     left.add(row.source)
             await self.facets()
 

@@ -46,7 +46,8 @@ As built (`runner/cycle.py`):
 
 - A run starts by finishing what an earlier one stored: decode, publish and build the facets for every stored source,
   then the passes. This is what repairs a kill after a fetch was recorded and before it was published.
-- A source that failed or was held is not tried again in the same run, so every run ends. A whole listing cut by the
+- A source that failed or was held, and a collection slice that fetched no file, are not tried again in the same
+  run, so every run ends. A whole listing cut by the
   time cap is tried again while its resume folder still grows.
 - The dataset card and the clearing of published raw files happen once, at the end of the run.
 - `--dry-run` is a plan read from the history and the store (no request, no write): each source's state and, where
