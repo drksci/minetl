@@ -13,8 +13,8 @@ with no named licence carries `LicenseRef-minetl-not-stated`.
   Proven by `tests/minetl/rebuild/test_publisher.py::test_a_commit_with_a_stale_parent_raises_and_changes_nothing[_folder]`.
 - [x] 1.2 Implement `HubPublisher` with `preupload_lfs_files` and `create_commit(parent_commit=…)`. Verify: unit test against a fake `HfApi`; no live call.
   Proven by the same test, `[_hub]`. `create_commit` does the upload, so there is no separate `preupload_lfs_files` call.
-- [ ] 1.3 With the owner's OK only: one live commit to a scratch private dataset, and one with a stale parent. Verify: record the exception the Hub returns in the design; delete the scratch dataset.
-  Open: needs the owner's OK (SPRINTS.md decision 1, task 1.6).
+- [x] 1.3 With the owner's OK only: one live commit to a scratch private dataset, and one with a stale parent. Verify: record the exception the Hub returns in the design; delete the scratch dataset.
+  Run 2026-12-23 by the lead with the owner's OK, on a private scratch dataset since deleted: the stale parent got HTTP 412, `Stale` through the port (design).
 
 ## 2. Scratch and streaming
 
@@ -46,6 +46,6 @@ with no named licence carries `LicenseRef-minetl-not-stated`.
 ## 5. Documentation and close
 
 - [ ] 5.1 Update `NAMING.md`, `PLAN.md` section 10 (U11 and the Hub exception), `docs/COSTS.md`, and the specs. Verify: `openspec validate --all --strict`.
-  Partly: the specs of this change. `NAMING.md`, `PLAN.md` and `COSTS.md` are not updated; the Hub exception waits on 1.3.
+  Partly: the specs of this change, with the Hub exception. `NAMING.md`, `PLAN.md` and `COSTS.md` are not updated.
 - [ ] 5.2 Run `uv run pytest -q` once and write the result in the pull request.
   Not run.

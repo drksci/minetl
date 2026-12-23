@@ -38,8 +38,11 @@ class Publisher(Protocol):          # reads are of the commit last returned by h
 
 - There is no separate `upload`: `huggingface_hub.create_commit(parent_commit=…)` uploads the files the commit
   names, LFS ones included, and `FilePublisher` stores them by hash before it replaces `HEAD`.
-- `HubPublisher` (`runner/hub.py`) wraps `services.hf.HfRepo`. A refused commit other than 401 or 403 is `Stale`.
-  *The exception the Hub raises for a moved parent is unconfirmed; task 1.3 records it.*
+- `HubPublisher` (`runner/hub.py`) wraps `services.hf.HfRepo`. A commit naming a parent that is no longer the head
+  is answered `huggingface_hub.errors.HfHubHTTPError`, status 412 ("The branch was updated since you opened this
+  page"), and is `Stale`; every other refusal is raised as it is. Confirmed on a private scratch dataset, since
+  deleted, 2026-12-23 (task 1.3): the current parent moved the head, the earlier one changed neither the head nor the
+  file list.
 
 ### Commit sequence of a run
 
