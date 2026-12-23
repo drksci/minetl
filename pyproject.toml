@@ -28,6 +28,7 @@ dependencies = [
   "scikit-image>=0.26",
   "fonttools>=4.55",
   "certifi>=2024.2.2",
+  "pyogrio>=0.13.0",
 ]
 
 [project.scripts]
