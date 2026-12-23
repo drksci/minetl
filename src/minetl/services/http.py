@@ -402,6 +402,8 @@ class Client:
         if validators and validators.last_modified:
             headers["If-Modified-Since"] = validators.last_modified
         tries = (self.retries if retries is None else retries) + 1
+        if not url.isascii():  # a service named in its own script; `urllib` sends ASCII alone, and `%` is kept as it is
+            url = urllib.parse.quote(url, safe="%/:=&?~#+!$,;'@()*[]")
         for attempt in range(tries):
             retry_after: float | None = None
             failure: BaseException
