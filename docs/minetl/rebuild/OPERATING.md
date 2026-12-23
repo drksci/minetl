@@ -149,6 +149,7 @@ business and is not a measure of anything here.
 | Layer 2 (`mapping-as-built`): is wrapping the old mapping interpreter what is wanted, or a new mapping layer | PLAN.md says wrap it; the owner had not planned beyond layer 1 | 2026-12-24 |
 | Source parameters worked out by SQL (PLAN.md section 8) and a storage mode for each resource (keep, reference only, never) | designed in PLAN.md, never built; no source needs either today | 2026-12-24 |
 | Rename the `wfs` options `sort_by` to `order_by`, `output_format` to `format` and `cql_filter` to `where` | the current pipeline's live edition reads 10 `wfs` sources through the same model: a rename would change their entry hash and ask their publishers again, and no alias is kept (D174). To do when its fetches stop; `test_option_names.py` names the three | at the cutover |
+| Delete `src/minetl/connectors/mirrored.py` and import those names from `contracts` | the current pipeline imports `connectors`, and its tests forbid live code from naming `contracts` (`source-coverage/design.md`, section 1). Until then a test holds the repeated enums equal to those of `contracts` | at the cutover |
 | What comes after layer 1, and in what order | nothing above it is approved | when layer 1 is closed |
 | A scheduled `run` | `AGENTS.md` and PLAN.md section 2: no schedule without the owner's decision | when layer 1 is closed |
 | `mx_sgm_geoinfomex` and the other refused sources | a block stands unless the owner decides (D175) | at the cutover |
