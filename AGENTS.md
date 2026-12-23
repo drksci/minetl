@@ -39,6 +39,10 @@ the iMac: `openspec list`, `openspec show <change>`, `openspec validate --all --
   framework in use (CocoIndex, Hugging Face, Cloudflare) already does it: load its skill and read its current
   documentation, not memory. If it has a way, use it. Building our own in its place needs the owner's agreement first,
   with the reason, and is recorded as an ADR.
+- **A value with a meaning has one name.** States, statuses, kinds, stages, error classes, option keys, column and
+  table names are an enum or a constant in `contracts` (or beside the one module that owns them), and code refers to
+  the name. No bare string is compared, matched or written for one, so a rename is one edit and the type checker finds
+  the rest.
 - **The published data can change at any time.** When a schema, id or layout changes, rebuild from the stored
   originals and replace it. No migrations, aliases, deprecated fields or compatibility layers (D174).
 - **Stay within the task.** If the design is silent or looks wrong, say so in the pull request instead of guessing.
