@@ -63,11 +63,12 @@ never end.
 
 - **Scratch.** It holds at most the bodies of the snapshot being fetched, to a cap (2 GB a source, `StoreRaw`). Past
   it the source fails as `resource` (`ScratchFullError`) and publishes nothing; `status` names the cap and the way
-  out, which is to make the source a collection (an entry's `limits.max_scratch_bytes` caps one body, not the total). A collection commits a delta every 256 MB.
+  out, which is to make the source a collection (an entry's `limits.max_scratch_bytes` caps one body, not the total, and never lets a download pass the source's cap). A collection commits a delta every 256 MB.
 - **The work folder** holds only what a run can make again: engine state with its staged outputs, the scratch of a
   fetch in progress, the pages of a listing cut by the time cap. The run history and the lock are in the store (S7
   design section 1), so the folder can be deleted at any time.
-- **Memory.** No stage's memory grows with the number of sources. Decoding and statements hold one source at a
+- **Memory.** No stage's memory is to grow with the number of sources. Fetching does, with the hosts asked
+  at once and slowly after that (task 2.2). Decoding and statements hold one source at a
   time. `site` holds every statement: 4.20 GB at 2,484,972 statements on the real store, about 1.7 GB a million. A
   build whose statements, at that rate, would pass half the machine's memory is refused as `resource` before it
   starts; the last good facets stay and `status` says so. On the 16 GB iMac that is about 4.5 million statements.

@@ -2,6 +2,26 @@
 
 Every measured number of the rebuild, with the machine and the command.
 
+## The guardrails of S2 (2026-12-24)
+
+Machine: the iMac. Fakes only: ArcGIS layers of 5,000 rows, each on a host of its own; no publisher asked. Peak
+resident memory of one process that fetches and decodes (`fill`):
+
+| Sources | Four hosts at once (as a run does) | One at a time |
+|---|---|---|
+| 1 | 187 MB | 187 MB |
+| 4 | 238 MB | |
+| 10 | 263 and 266 MB | 214 MB |
+| 20 | 279 MB | |
+| 40 | 287 MB | 214 MB |
+| 80 | 301 MB | |
+
+Decoding alone, one source at a time: 175 MB for one source, 195 MB for ten and for twenty.
+`pytest -m slow tests/minetl/rebuild/test_cycle.py` repeats one against ten in 13 s.
+
+The work folder after the fake run of `test_a_lost_work_folder_costs_no_fetch_and_no_commit` (one layer, the report
+listing, two files): 35 files, 0.65 MB.
+
 ## S7 on the real store (2026-12-23)
 
 Machine: the iMac. Code: #271 before its rebase, `63dbbd4d`; the first offline run used `1ff4b487`. Store

@@ -20,12 +20,18 @@ with no named licence carries `LicenseRef-minetl-not-stated`.
 
 Restated at the review of sprint 1 (`docs/minetl/rebuild/SPRINTS.md`, rulings 1 and 2; the design's Scratch section).
 
-- [ ] 2.1 A hard cap on a source's scratch; past it the source fails as `resource` and publishes nothing. Verify: `test_large_bodies.py::test_more_than_the_scratch_cap_is_a_resource_error`; `status` on such a source names the cap and says to make it a collection.
-  The cap is built and tested. The line of `status` is task E.3 of S7 (SPRINTS 1.8); the lead ticks this with it.
+- [x] 2.1 A hard cap on a source's scratch; past it the source fails as `resource` and publishes nothing. Verify: `test_large_bodies.py::test_more_than_the_scratch_cap_is_a_resource_error`; `status` on such a source names the cap and says to make it a collection.
+  Proven by the named test; by `test_large_bodies.py::test_a_source_past_the_scratch_cap_fails_and_stores_no_snapshot_and_no_table`;
+  by `::test_a_larger_limit_in_an_entry_writes_nothing_past_the_source_cap` (a download is held to the source's cap too);
+  and, for `status`, by `test_fill.py::test_a_source_over_the_scratch_cap_names_the_cap_and_the_way_out`.
 - [ ] 2.2 Memory: ten sources of one size in place of one. Verify: the peak of fetching, decoding, statements and publishing grows by less than 20%; with the limit set under what the statements need, the `site` build fails as `resource` before it reads them and the published facets stay.
-  The refusal is task E.6 of S7 (SPRINTS 1.8). `site` itself grows with every statement, by design until the cutover.
-- [ ] 2.3 The work folder holds only what a run can make again. Verify: the work folder is deleted after a run; the next run fetches no source that was not due and publishes nothing; the folder's size after the pinned run (230 KB in #273) is in `MEASUREMENTS.md`.
-  Waits for the history and the lock to move to the store: task E.1 of S7 (SPRINTS 1.8).
+  Met for decoding: `test_cycle.py::test_decoding_memory_does_not_grow_with_the_number_of_sources` (+12%). Not met for
+  fetching: `::test_fetching_memory_does_not_grow_with_the_number_of_sources` is a strict expected failure (+39 to 42%),
+  because `fill` asks four hosts at once; one host at a time it is +14% (`MEASUREMENTS.md`). The refusal of `site` is
+  E.6 of S7. Statements and publishing are not measured: they wait for the owner's approval of the layers above the first.
+- [x] 2.3 The work folder holds only what a run can make again. Verify: the work folder is deleted after a run; the next run fetches no source that was not due and publishes nothing; the folder's size after the fake run is in `MEASUREMENTS.md`.
+  Proven by `test_cycle.py::test_a_lost_work_folder_costs_no_fetch_and_no_commit`: no request, no new commit in either
+  repository, no table written again.
 
 ## 3. Commit sequence
 

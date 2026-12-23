@@ -6,18 +6,22 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import io
+import os
+import resource
 import shutil
+import subprocess
+import sys
 import time
 import zipfile
 from collections.abc import AsyncIterator, Callable, Mapping
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pyarrow.parquet as pq
 import pytest
 import yaml
-from fakes import FakeArcgis, transient
+from fakes import FakeArcgis, recorded_features, transient
 from test_minetl_documents import Web, client, package
 from typer.testing import CliRunner
 
@@ -31,7 +35,7 @@ from minetl.runner import cycle as cycle_module
 from minetl.runner import run as run_module
 from minetl.runner.__main__ import app
 from minetl.runner.cycle import FLOOR_BYTES, Options, cycle, plan, rehearse, trim
-from minetl.runner.fill import only_run
+from minetl.runner.fill import fill, only_run
 from minetl.runner.publish import RateLimited
 from minetl.runner.publish_facets import FACETS_REPO
 from minetl.runner.rehearse import rehearsal
@@ -456,8 +460,6 @@ def test_a_source_marked_not_filled_is_not_asked(tmp_path: Path) -> None:
 
 
 def test_transient_files_are_trimmed_oldest_first_until_the_floor_is_met(tmp_path: Path) -> None:
-    import os
-
     for n, name in enumerate(("resume/a", "scratch/b", "decode/c")):
         (tmp_path / name).mkdir(parents=True)
         os.utime(tmp_path / name, (n, n))
@@ -484,14 +486,21 @@ def test_status_and_a_dry_run_print_the_same_from_any_folder(tmp_path: Path, mon
     assert said[0] == said[1] and "never fetched" not in said[0][0][1] and "stored" in said[0][0][1]
 
 
+def _written(folder: Path) -> dict[str, tuple[str, int]]:
+    """Each file's hash and when it was last written."""
+    return {path: (digest, Path(path).stat().st_mtime_ns) for path, digest in _hashes(folder).items()}
+
+
 def test_a_lost_work_folder_costs_no_fetch_and_no_commit(tmp_path: Path) -> None:
     world = World(tmp_path, GOOD, LISTING, FILES, publishers=Publishers(reports(2)))
     assert world.run() == 0, world.lines
     before = world.source_repo.head(), world.facets_repo.head()
+    decoded = _written(world.root / "tables")
     shutil.rmtree(world.work)
     world.publishers.asked.clear()
     assert world.run(AT + timedelta(hours=1)) == 0, world.lines
     assert world.publishers.asked == [] and (world.source_repo.head(), world.facets_repo.head()) == before
+    assert decoded and _written(world.root / "tables") == decoded, "no decode output is written again"
 
 
 def test_a_rehearsal_command_changes_no_content_file_of_the_store(tmp_path: Path) -> None:
@@ -789,3 +798,136 @@ def test_the_row_and_status_name_what_the_hub_answered(tmp_path: Path, status: i
     assert [r.message for r in history(world.root) if r.source == GOOD and r.kind == "check"] == [said]
     output = _cli(world, "status", "--all", "--offline")[1]
     assert said in output and "token" not in output, output
+
+
+ROWS = 5_000  # in each source: enough that a stage's own memory shows beside the interpreter and its libraries
+STAGES_MEASURED = ("fetch", "decode")  # `fill`, which fetches and decodes as a run does; then decoding alone
+GROWTH = 1.2  # the peak with ten sources, over the peak with one
+
+
+class Sites:
+    """`ROWS` features of source `n`, each made when its page is asked for: the publisher must not be what fills the
+    measured process."""
+
+    def __init__(self, n: int) -> None:
+        self.n, self.first = n, recorded_features()[0]
+
+    def __len__(self) -> int:
+        return ROWS
+
+    def __getitem__(self, page: slice) -> list[dict[str, Any]]:
+        out: list[dict[str, Any]] = []
+        for i in range(ROWS)[page]:
+            x, y = 140 + (i // 100) / 100, -27 + self.n + (i % 100) / 100
+            own = {"objectid": i + 1, "site_no": i + 1, "occur_name": f"SITE {self.n}-{i}"}
+            attributes = {**self.first["attributes"], **own, "longitude": x, "latitude": y}
+            out.append({"attributes": attributes, "geometry": {"x": x, "y": y}})
+        return out
+
+
+class Layers:
+    """One MINOCC-shaped layer on a host of its own for each source, with sites no other source has."""
+
+    def __init__(self) -> None:
+        self.layers: dict[str, FakeArcgis] = {}
+
+    def get(self, url: str, params: Any = None, **kw: Any) -> Any:
+        host = url.split("/")[2]
+        if host not in self.layers:
+            layer = self.layers[host] = FakeArcgis([])
+            layer.features = cast("Any", Sites(int(host.removeprefix("layer").partition(".")[0])))
+            layer.layer = {**layer.layer, "editingInfo": {"lastEditDate": 1_750_000_000_000}}
+        return self.layers[host].get(url, params, **kw)
+
+
+def _sized(tmp: Path, count: int) -> list[str]:
+    """A catalogue of `count` sources of one size, each on a host of its own, so `fill` asks them side by side."""
+    names = [f"au_x_size{n}" for n in range(count)]
+    entry = ENTRIES[GOOD]
+    catalogue(tmp / "catalog")
+    entries = {
+        name: {**entry, "url": entry["url"].replace("spatial-gis.information.qld.gov.au", f"layer{n}.test")}
+        for n, name in enumerate(names)
+    }
+    (tmp / "catalog" / "sources" / "au.yaml").write_text(yaml.safe_dump(entries, sort_keys=False))
+    return names
+
+
+def _peak_bytes() -> int:
+    status = Path("/proc/self/status")
+    if status.is_file():  # Linux carries the parent's peak into `ru_maxrss`
+        line = next(x for x in status.read_text().splitlines() if x.startswith("VmHWM"))
+        return int(line.split()[1]) * 1024
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss  # bytes on macOS
+
+
+def _stage(tmp: Path, stage: str, names: list[str]) -> None:
+    """One stage over `names`, then this process's peak resident size."""
+    catalog, work = tmp / "catalog", tmp / "work"
+    store = FsFiles(f"file://{tmp / 'store'}")
+    raw = StoreRaw(store, work / "scratch")
+    staging = LocalObjectStore(tmp / "staged")
+    if stage == "fetch":
+        layers: Any = Layers()
+        rows = asyncio.run(
+            fill(
+                store, raw, work, catalog, names, http=lambda _: layers, staging=staging, run_id="urn:minetl:run:run/m"
+            )
+        )
+        assert sorted((r.source, r.status, r.row_count) for r in rows) == sorted(
+            (name, "ok", ROWS) for name in names
+        ), rows
+    else:
+        shutil.rmtree(tmp / "store" / "tables")
+        shutil.rmtree(work)
+        for name in names:  # as a run does: one source at a time, in one process
+            report = asyncio.run(run_module.run(store, raw, work, catalog, [name], stages=("tables",), staging=staging))
+            assert report.failure is None and report.table_rows == ROWS, report.failure
+    print(_peak_bytes())
+
+
+def _peaks(tmp: Path, count: int) -> dict[str, int]:
+    """Each stage in a fresh process: its peak resident size, in bytes."""
+    names = _sized(tmp, count)
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join(p for p in sys.path if p)}
+    out: dict[str, int] = {}
+    for stage in STAGES_MEASURED:
+        args = [sys.executable, __file__, str(tmp), stage, *names]
+        done = subprocess.run(args, env=env, capture_output=True, text=True, timeout=1200)
+        assert done.returncode == 0, f"{stage}: {done.stderr[-4000:]}"
+        out[stage] = int(done.stdout.split()[-1])
+    return out
+
+
+@pytest.fixture(scope="module")
+def peaks(tmp_path_factory: pytest.TempPathFactory) -> tuple[dict[str, int], dict[str, int]]:
+    """Each stage's peak with one source and with ten."""
+    one, ten = (_peaks(tmp_path_factory.mktemp(f"sources{n}"), n) for n in (1, 10))
+    for stage in one:
+        print(f"{stage}: {one[stage] / 1e6:,.0f} MB -> {ten[stage] / 1e6:,.0f} MB ({ten[stage] / one[stage] - 1:+.0%})")
+    return one, ten
+
+
+@pytest.mark.slow
+def test_decoding_memory_does_not_grow_with_the_number_of_sources(
+    peaks: tuple[dict[str, int], dict[str, int]],
+) -> None:
+    one, ten = peaks
+    assert ten["decode"] < one["decode"] * GROWTH, (one, ten)
+
+
+@pytest.mark.slow
+@pytest.mark.xfail(
+    strict=True,
+    reason="S2 task 2.2 is not met for fetching: `fill` asks four hosts at once, so ten sources peak about 40% above "
+    "one; asked one at a time they peak 14% above (docs/minetl/rebuild/MEASUREMENTS.md)",
+)
+def test_fetching_memory_does_not_grow_with_the_number_of_sources(
+    peaks: tuple[dict[str, int], dict[str, int]],
+) -> None:
+    one, ten = peaks
+    assert ten["fetch"] < one["fetch"] * GROWTH, (one, ten)
+
+
+if __name__ == "__main__":
+    _stage(Path(sys.argv[1]), sys.argv[2], sys.argv[3:])

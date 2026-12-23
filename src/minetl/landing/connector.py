@@ -92,8 +92,9 @@ class ConnectorAdapter:
         if self._known is not None:
             self._known.update(state)
 
-    def download_into(self, folder: Path) -> None:
+    def download_into(self, folder: Path, max_bytes: int) -> None:
         self._folder = folder
+        self._recording.max_file_bytes = max_bytes
         if self._live is not None:
             spool_into(self._live, self._downloads())
 
