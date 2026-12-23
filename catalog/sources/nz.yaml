@@ -31,11 +31,11 @@ nz_gns_data_portal:
   language: en
   role: primary
   status: planned
-  verified: true
-  verified_on: 2026-12-21
   options: {"type_name": "gns:MINERAL.COALFIELDS", "page_size": 2000}
   crs: "EPSG:27200"
   note: "2026-12-24: reads gns:MINERAL.COALFIELDS from GNS Science's GeoServer, found through maps.gns.cri.nz; the licence is the server's WMS statement. Also there: GERM mineral occurrences, coal and mineral drillholes, geothermal fields, ironsand deposits and permits (gns:MINERAL.*)."
+  verified: true
+  verified_on: 2026-12-24
 nz_nzpam_permits:
   title: "New Zealand active mineral permits"
   publisher: "New Zealand Petroleum & Minerals"

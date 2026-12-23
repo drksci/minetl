@@ -20,7 +20,12 @@ time. **Implementer:** Sonnet. **Reviewer:** Opus. **Needs the owner's approval 
 - A host's pause is kept across the sources of one run.
 - Tests for: identical bytes in two units, a refused table source in a run, growth of a source of each paged kind,
   CocoIndex imported by a producer, the staging file of a unit that left, the cases of RFC 8785, and `plain`.
-- NAMING.md loses the rows of things that have no function. Four catalogue entries are marked as their notes say.
+- NAMING.md loses the rows of things that have no function.
+- What the audit of `source-coverage` found, 2026-12-24 (tasks 5 to 7): a check costs its sample for every kind, a source
+  without a change marker can pass, a fault of an entry is a verdict and not a traceback, `check` remembers a failing host,
+  a listing stays on its host, a pin is compared whole, and logic that connectors repeat lives once.
+- `catalog_connector` loses `has_contract_test`, which said the same of every kind, and `docs.json` gains the storage modes.
+- `discover` names no kind.
 
 **Out of scope, because another change has it:**
 
@@ -46,19 +51,22 @@ None.
 
 - `landing`: how bodies are stored, what a refusal does to a run, the pause of a host, the counts of an attempt, and
   that a setting does what it says.
-- `naming-and-contracts`: the vectors of canonical JSON and of a cell.
+- `naming-and-contracts`: the vectors of canonical JSON and of a cell; named values in `connectors` too.
 
 ## Impact
 
-- **Files this change may touch:** `src/minetl/services/http.py`, `src/minetl/landing/transport.py`,
+- **Files this change may touch, beside those below:** `src/minetl/connectors/**` (`Backoff` and `Limits` are in
+  `connectors/ports.py` since `source-coverage`), `src/minetl/landing/**`, `src/minetl/harness/adapter_contract.py`,
+  `src/minetl/runner/{catalogue,holds,discover,add,catalog_tables,docs_json,report_files}.py`, `tests/pins/**`,
+  `catalog/minetl/rebuild/facets.yaml`, `docs/minetl/rebuild/OPERATING.md`.
+- **Named first:** `src/minetl/services/http.py`, `src/minetl/landing/transport.py`,
   `src/minetl/runner/{fill,__main__}.py`, `src/minetl/contracts/vectors/keys.json`, `src/minetl/contracts/keys.py` (only if a
   vector shows it wrong), `catalog/sources/*.yaml` (four entries), `docs/minetl/rebuild/NAMING.md`, and under
   `tests/minetl/`: `test_minetl_http.py`, `test_minetl_architecture.py`, `rebuild/test_{contracts,cycle,fill,landing,run}.py`,
   `rebuild/test_adapter_*.py`.
 - `services/http.py` is shared with the frozen pipeline (D172): the new argument is optional, and the pipeline does not
   pass it.
-- `source-coverage` is changing `landing/`, `connectors/`, `runner/{fill,__main__}.py` and `catalog/`. The tasks that touch
-  them wait for it and say so.
+- `source-coverage` has merged (`b94114a3`); it is archived with this change, when what the audit found in it is mended.
 - **Owner decisions touched, none contradicted:** no compatibility layers (D174); the ladder of D83 and the block that
   stands (D175); nothing twice (D79).
 

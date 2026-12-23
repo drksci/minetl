@@ -1786,11 +1786,11 @@ us_ky_eec_mine_permits:
   language: en
   role: primary
   status: planned
-  verified: true
-  verified_on: 2026-12-23
   licence: "not stated"
   redistribute: unclear
   note: "the server answers error 500 to the feature query (2026-12-23). 22,569 polygon features on 2026-12-23. No public abandoned mine inventory layer found."
+  verified: false
+  verify_note: "never read yet: the last try, 2026-12-23, failed as transient"
 us_ky_kgs:
   title: "Kentucky industrial mineral points"
   publisher: "Kentucky Geological Survey"
@@ -2062,11 +2062,11 @@ us_va_dmme:
   language: en
   role: primary
   status: planned
-  verified: true
-  verified_on: 2026-12-23
   licence: "not stated"
   redistribute: unclear
   note: "the arcgis table does not read the layer's raster field. 4,145 point features on 2026-12-23. The service carries an accuracy disclaimer only, no reuse terms."
+  verified: false
+  verify_note: "never read yet: the last try, 2026-12-23, failed as changed_shape on a raster field, which has been read since 2026-12-24"
 us_va_energy_aml_lines:
   title: "Virginia abandoned mine land linear features"
   publisher: "Virginia Department of Energy"
@@ -2080,11 +2080,11 @@ us_va_energy_aml_lines:
   language: en
   role: primary
   status: planned
-  verified: true
-  verified_on: 2026-12-23
   licence: "not stated"
   redistribute: unclear
   note: "the arcgis table does not read the layer's raster field. 2,064 line features on 2026-12-23. The service carries an accuracy disclaimer only, no reuse terms."
+  verified: false
+  verify_note: "never read yet: the last try, 2026-12-23, failed as changed_shape on a raster field, which has been read since 2026-12-24"
 us_va_energy_aml_areas:
   title: "Virginia abandoned mine land area features"
   publisher: "Virginia Department of Energy"
@@ -2098,11 +2098,11 @@ us_va_energy_aml_areas:
   language: en
   role: primary
   status: planned
-  verified: true
-  verified_on: 2026-12-23
   licence: "not stated"
   redistribute: unclear
   note: "the arcgis table does not read the layer's raster field. 939 polygon features on 2026-12-23. The service carries an accuracy disclaimer only, no reuse terms."
+  verified: false
+  verify_note: "never read yet: the last try, 2026-12-23, failed as changed_shape on a raster field, which has been read since 2026-12-24"
 us_va_energy_abandoned_mineral_mines:
   title: "Virginia abandoned mineral mine lands"
   publisher: "Virginia Department of Energy"

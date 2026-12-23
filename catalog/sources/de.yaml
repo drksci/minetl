@@ -33,12 +33,12 @@ de_ni_exploration_permits:
   language: de
   role: primary
   status: planned
-  verified: true
-  verified_on: 2026-12-23
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
   note: "108 features on 2026-12-23."
+  verified: false
+  verify_note: "never read yet: the last try, 2026-12-23, failed as transient"
 
 de_ni_mining_property:
   title: "Lower Saxony mining property (Bergwerkseigentum)"
@@ -53,12 +53,12 @@ de_ni_mining_property:
   language: de
   role: primary
   status: planned
-  verified: true
-  verified_on: 2026-12-23
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
   note: "757 features on 2026-12-23."
+  verified: false
+  verify_note: "never read yet: the last try, 2026-12-23, failed as transient"
 
 de_ni_lbeg:
   title: "LBEG mining and raw-materials data"
@@ -185,8 +185,6 @@ de_bb_mine_operating_sites:
   language: de
   role: primary
   status: planned
-  verified: true
-  verified_on: 2026-12-23
   licence: "Data licence Germany – attribution – version 2.0"
   licence_url: https://www.govdata.de/dl-de/by-2-0
   attribution: "© Landesamt für Bergbau, Geologie und Rohstoffe Brandenburg"
@@ -197,6 +195,8 @@ de_bb_mine_operating_sites:
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
   note: "242 features on 2026-12-23. GeoJSON is offered as application/geo+json."
+  verified: false
+  verify_note: "never read yet: the last try, 2026-12-23, failed as changed_shape"
 
 de_bb_mining_rights:
   title: "Brandenburg mining rights"
@@ -212,8 +212,6 @@ de_bb_mining_rights:
   language: de
   role: primary
   status: planned
-  verified: true
-  verified_on: 2026-12-23
   licence: "Data licence Germany – attribution – version 2.0"
   licence_url: https://www.govdata.de/dl-de/by-2-0
   attribution: "© Landesamt für Bergbau, Geologie und Rohstoffe Brandenburg"
@@ -224,6 +222,8 @@ de_bb_mining_rights:
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
   note: "240 features on 2026-12-23. GeoJSON is offered as application/geo+json."
+  verified: true
+  verified_on: 2026-12-24
 
 de_bb_old_mining_areas:
   title: "Brandenburg old mining areas (Altbergbau)"
@@ -238,8 +238,6 @@ de_bb_old_mining_areas:
   language: de
   role: primary
   status: planned
-  verified: true
-  verified_on: 2026-12-23
   licence: "Data licence Germany – attribution – version 2.0"
   licence_url: https://www.govdata.de/dl-de/by-2-0
   attribution: "© Landesamt für Bergbau, Geologie und Rohstoffe Brandenburg"
@@ -250,6 +248,8 @@ de_bb_old_mining_areas:
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
   note: "Count not read. GeoJSON is offered as application/geo+json."
+  verified: false
+  verify_note: "never read yet: the last try, 2026-12-23, failed as changed_shape"
 
 de_bb_mining_supervision_areas:
   title: "Brandenburg areas under mining supervision"
@@ -264,8 +264,6 @@ de_bb_mining_supervision_areas:
   language: de
   role: primary
   status: planned
-  verified: true
-  verified_on: 2026-12-23
   licence: "Data licence Germany – attribution – version 2.0"
   licence_url: https://www.govdata.de/dl-de/by-2-0
   attribution: "© Landesamt für Bergbau, Geologie und Rohstoffe Brandenburg"
@@ -276,6 +274,8 @@ de_bb_mining_supervision_areas:
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
   note: "Count not read. GeoJSON is offered as application/geo+json."
+  verified: false
+  verify_note: "never read yet: the last try, 2026-12-23, failed as changed_shape"
 
 de_bb_lignite_old_mining_limits:
   title: "Brandenburg limits of influence of old lignite mining"

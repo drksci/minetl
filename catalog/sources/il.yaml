@@ -8,7 +8,7 @@ il_gsi_data:
   country: IL
   url: "https://www.gsi.gov.il/"
   kind: html
-  not_filled: undecided
+  not_filled: no dataset
   licence: unknown
   redistribute: unclear
   cadence: irregular
@@ -17,4 +17,4 @@ il_gsi_data:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "TLS handshake failed. 2026-12-24: https://www.gsi.gov.il/ again failed our client's TLS handshake; headless Chrome got HTTP 200, so this is our client's failure and not a block; nothing on the site has been read. The server offers our client no cipher that our TLS library accepts by default; reading it means allowing older ones for this host, or the browser: the owner's decision."
+  note: "TLS handshake failed. 2026-12-24: https://www.gsi.gov.il/ again failed our client's TLS handshake; headless Chrome got HTTP 200, so this is our client's failure and not a block; nothing on the site has been read. The server offers our client no cipher that our TLS library accepts by default; older ones are not allowed (D178). probe --compare 2026-12-24: our client failed the handshake and headless Chrome got HTTP 200 text/html, so it is not blocked. The address is the survey's home page, and no address of a dataset on it is known."

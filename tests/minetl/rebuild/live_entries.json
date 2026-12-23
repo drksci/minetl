@@ -1,0 +1,247 @@
+{
+ "au_act_minocc": {
+  "entry": "0838bcf8fd8ed1d35e1e985246509dd92fad08e1de65dc75ed27a25d0d5df599",
+  "request": "4598a350536c2ebe65c0b377ec4563a1a040e56a49b493ef38cd74854a271492",
+  "read_on": "2026-12-22"
+ },
+ "au_nat_deposits": {
+  "entry": "7208ae8a5f91d40aabb32b33d041957cabf11ce7845e08aa8a6b8d35e39d4ca6",
+  "request": "c5e3b31ce799df1a856cb2e50b06253fc41a795c0d5ed248a30ddac0963c6dd5",
+  "read_on": "2026-12-22"
+ },
+ "au_nat_geofabric_catchments": {
+  "entry": "8fd97fb273a18ddad5eaf460a0238c872773e3ced300984aceebd6d07e092846",
+  "request": "5fb9463c35c48cfe129e318822de96f585b579306942b4823ac99494dcb52396",
+  "read_on": "2026-12-22"
+ },
+ "au_nat_geofabric_streams": {
+  "entry": "35042c8fce8db107e9378d039828b2064e1bdb9a5ba5c97c4a0da9850b350524",
+  "request": "097dee53fccfa88d39b4b04f2ba89858ccb7f610b4ab90d418e346ef84b9523b",
+  "read_on": "2026-12-22"
+ },
+ "au_nat_lga": {
+  "entry": "06f9bf4cd81ca4833934d3766528b46fa8cc477ad789e7b6b0276c83c89d1855",
+  "request": "a982ef4114852f17610b650bc0ba774918e9573ae534176296038c44925a78b4",
+  "read_on": "2026-12-22"
+ },
+ "au_nat_localities": {
+  "entry": "5904be03ece8281c0654c56b7d87264d6c3a2d62ccc1e33d0250fefed5441384",
+  "request": "cb4f28da0f04f911a5f20fe883e34deaafe5aeee734da28e388ee3ea3fd05605",
+  "read_on": "2026-12-22"
+ },
+ "au_nat_mineview": {
+  "entry": "8138f9322794dc6358cf55510d06253defd5b46540d8d789829d63c5840fdea4",
+  "request": "6ce9a3052e526a33d08845a6fc134139b3426b81076bb9cd4e69477f1db2e7a2",
+  "read_on": "2026-12-22"
+ },
+ "au_nat_occurrences": {
+  "entry": "427100299eaff9f3930c99cc6f07ae6df98199e1bbeeda91d4751be6347a0c30",
+  "request": "16b6ac0ab6ed12c1219f0fef385b0590dd5657733e53f84eaa16b9d4a81ae6a8",
+  "read_on": "2026-12-22"
+ },
+ "au_nat_osm": {
+  "entry": "d05569250d67097de1186e17932da3ef585f8b83238cfb3a8170e10570af620d",
+  "request": "47e317ea367516cd3333cf94bc47fe8d9ea570aaef11ab28c6b8794a56b56625",
+  "read_on": "2026-12-23"
+ },
+ "au_nat_states": {
+  "entry": "ec810ba0a03db2e0458ba053fe2c4695854be72f05aca5561afef735a213d7f9",
+  "request": "132b49978e33a8b515518f7008aa2af1fff168ec2ef7d255aea9e6fb2ab81d2d",
+  "read_on": "2026-12-22"
+ },
+ "au_nat_wikidata_places": {
+  "entry": "c1d5e0878fe4b0d78e3c9ab6dca70b7f9a1bb0f526bba65b24a573cd71b472bc",
+  "request": "297ecaf17b8bc7c7e856a3b85961b8459f18a7d58d138ca198ae9742cea40719",
+  "read_on": "2026-12-22"
+ },
+ "au_nsw_mineview": {
+  "entry": "0c77581f4c48f5c48585d523c22648a99c296b789d90fd288f9e24310af27df5",
+  "request": "9b3c042167c0c16586175bb9068142f4300a9466537e04e2b1253ff64948b511",
+  "read_on": "2026-12-22"
+ },
+ "au_nsw_minocc": {
+  "entry": "2ebef5812aa543586db65ab8d0879e331edcf41e594f9285cb4b98f3ad016ef2",
+  "request": "4cced15381b24ea92fc8082fc85b06d5ac3b1469f355dde59694a80cd5cf7312",
+  "read_on": "2026-12-22"
+ },
+ "au_nt_modat": {
+  "entry": "c378ee640dd2b772d54a15af3bb1be2e9825bca59246b78b820d3a4e12954784",
+  "request": "8621273365bf10de235c95f7ddd0e42dfa7d07a21b0b8faceb14c778173985a8",
+  "read_on": "2026-12-22"
+ },
+ "au_qld_abandonedmines": {
+  "entry": "1429b9c144ec3bdcc70e809cf97aa6ef58673d5ae7e79798886c4bc4cbf80712",
+  "request": "4dda4cb6779cd149e4f5766eee386b708574149ece108a817e0b8af0398e9881",
+  "read_on": "2026-12-22"
+ },
+ "au_qld_aerial_latest": {
+  "entry": "1dfd2819c1d191ed90377391496447664c29e5e0a57024eeb6fe4279943c23a6",
+  "request": "3361913c85a045c7f9fcec42fd6be69e6d9e2b6726fd58b1089ad324eea033b1",
+  "read_on": "2026-12-24"
+ },
+ "au_qld_am": {
+  "entry": "767b27fca7e7d05affd5da8baaa42fff8d3f274cc90808d1039caf029ff7f679",
+  "request": "39d7023773b4104257f418b1c4c467d159531c23d050fc278023e85a994ffa6b",
+  "read_on": "2026-12-22"
+ },
+ "au_qld_am_program": {
+  "entry": "48a65d8dd607c6a96edfe3e2f4fdf6399ec34ee51290beb398946d8231224a98",
+  "request": "64dd1e327b552290a743a1d1e92440fcb9c147ad150ea5786f46eb559e4b0802",
+  "read_on": "2026-12-22"
+ },
+ "au_qld_am_ugo": {
+  "entry": "23244f4230eb8f4f05e102046f1d4549e8739e20a1205c869be7be6e3d5a77c6",
+  "request": "75543d863b5d43706ca189db0f06fa02cde8458f2f02d48136bf5ee61783b5f0",
+  "read_on": "2026-12-22"
+ },
+ "au_qld_am_ugw": {
+  "entry": "65e244f93020505e707b260ad48398d03b604c2691fad029597ae8c4e478dc57",
+  "request": "de18edd5e156ee1f4ccffa62ec30a523ad13e28c205dfb64af8bc079c30141b4",
+  "read_on": "2026-12-22"
+ },
+ "au_qld_dem_latest": {
+  "entry": "2f845fc417b72a87f1157777d8f85db4e9766d08d1d5f0c923ef1438852ad89e",
+  "request": "3b08ef37b2052f6a89524feb5a6ff3aaa4e37fd1f0988f43e31cfbe86330bbda",
+  "read_on": "2026-12-24"
+ },
+ "au_qld_dem_timeseries": {
+  "entry": "aec5df12b423df136cc25fe661dc7f74b81ac381660101db23c96b330dd62911",
+  "request": "099833c712ef99b658f63f1396585f567b7a2bebc0d6c0a61a4349d78987b8a5",
+  "read_on": "2026-12-24"
+ },
+ "au_qld_drainage_basins": {
+  "entry": "4b61a3006b8e020937a6434ee4334984ee99ff9238bd938ad0d6e5cefa239073",
+  "request": "e1b97a92f2ada557ecfa86acb5be51b1cd35303a21fb8423e088866e45d4adc3",
+  "read_on": "2026-12-22"
+ },
+ "au_qld_drainage_subbasins": {
+  "entry": "1e5ec868fb3b82ed8e2e0cb2880fc14616882344531fca7fcecd8465a8c8d573",
+  "request": "a0689a17529ba476de71c1f9ce7619cf03ce0ddf26dc875b8b208e2bf6de76cc",
+  "read_on": "2026-12-22"
+ },
+ "au_qld_fossicking_areas": {
+  "entry": "6857d67882e4917a39a2c8d20e36a0f9ac4b877ff31133f43fc3afb046eeec6b",
+  "request": "4e1f45f3729409a4012f6d4ac05e36bb3f84dc90dcdd7fa3ded7c23daef20e7d",
+  "read_on": "2026-12-22"
+ },
+ "au_qld_gsq_reports": {
+  "entry": "93e5273c5f76d77b1a7c2009e133f8a7be5638efcec95032ea991ea06c2a9114",
+  "request": "8c2b5dc35358800da77976673bd9af1365eaa882cfb4202a59cd961d10619e6a",
+  "read_on": "2026-12-23"
+ },
+ "au_qld_heritage_register": {
+  "entry": "f84b45bf578783bd8233563b9adbb80376cac025b3db80bc1a413aa8a352f8f0",
+  "request": "2fb0e90b84d800ed2001b0df0cb4d8d272298f430ccd929220fbe12aad33186e",
+  "read_on": "2026-12-22"
+ },
+ "au_qld_mineopenings": {
+  "entry": "29b77c0649a550fbcfd6687ef54ed519c25a12f4bc45350cd1b6ade8c7891589",
+  "request": "7d0ff4a9e83314137e91cab34497e65102239011d9fed22b5d51a08bb7719e4b",
+  "read_on": "2026-12-22"
+ },
+ "au_qld_mining_districts": {
+  "entry": "70c561f18d625693cc610b45d7ae277ba4d74d3d7136dbb2a435d17a5e0f8406",
+  "request": "15905d45e6788dbcc526e6b99ba31a05c72b36688b0322833c76a17117d5cc6f",
+  "read_on": "2026-12-22"
+ },
+ "au_qld_mining_regions": {
+  "entry": "93bca033ded9e7d486c18dca7251789dd9f4b1d191068e42933a86ef4e29fa4f",
+  "request": "df5aaf2464087a94dc275b679b368cfcea037836b380b44b9b0a2ad1a07b5ae3",
+  "read_on": "2026-12-22"
+ },
+ "au_qld_minocc": {
+  "entry": "7dacf43d743b6bc1d6a337a273e4a8acfcf3433da57ac9067ab0dfa03cf78c6a",
+  "request": "1e342bef8ddbb41bf0180117827a3e54f617bc898617ab43964e8475e4c43f70",
+  "read_on": "2026-12-22"
+ },
+ "au_qld_minocc_db": {
+  "entry": "6357b7af4fabda53d23d1afb3c616dee94dd23542f739deef950f1f379a7367d",
+  "request": "a9ee8642099e51acd767bba7244951796c81324edce7e50d78b236fc8f69e588",
+  "read_on": "2026-12-23"
+ },
+ "au_qld_protected_areas": {
+  "entry": "c24dcbde4ec05fb55c62ad8b5d251bd45de0a6891d4106e62932949653a31d1c",
+  "request": "d3840cc7584bf34dc0361ec79d29ea453e6dd522c79143f31e69c1d1063e9ebf",
+  "read_on": "2026-12-22"
+ },
+ "au_qld_qsa_leases": {
+  "entry": "7445228ffb0949e6980398efa3777e0760ba034567bb3d6d387c1be1d613f482",
+  "request": "0c662da42728a29aed0bea1ba250f7d5bbe913cbc7dd6a0bd2226c8cc83869a1",
+  "read_on": "2026-12-22"
+ },
+ "au_qld_sheets_100k": {
+  "entry": "806cc39566d181f68993cb77bc94ca8db0c681d262859f3260e961c11433010a",
+  "request": "88523af723aa0cbedec52bdbec04164f3a2c6fe5cdbfa5b7aab457148364a754",
+  "read_on": "2026-12-22"
+ },
+ "au_qld_sheets_250k": {
+  "entry": "2a3fde341d4608def0c06493ee8f05eb1081edb82587d851e62618f47d081316",
+  "request": "369de094d24da2e81e438545d503d96367961e13dbd8f1a8a22c953f917a7172",
+  "read_on": "2026-12-22"
+ },
+ "au_qld_slq_accidents": {
+  "entry": "10ce60191c79590e457c4346f021d96ca7265e37bdc6be87f2357321118d32e5",
+  "request": "9038133f60507d5b03c09961b3f31f9593531249dc3d0a8efdfc831548797840",
+  "read_on": "2026-12-22"
+ },
+ "au_qld_stream_order": {
+  "entry": "6d9c7b89bccbfafb563cbae0d3900b66f82d04e48a3be8e401fc230b3b2bde7c",
+  "request": "3dfab4169788da3780ef140585d13ed0c9cfcb0dfad737fafd4bbc5946e59556",
+  "read_on": "2026-12-22"
+ },
+ "au_qld_tenements": {
+  "entry": "acffbf80604c9511c5ed1fd6b937c853648d04bbb3a1b060c89386f348f3727d",
+  "request": "8042b78c0e7d9704dbd4eb09e7deb9b8bea2c39c7e80741dc16b7e809d4e5d28",
+  "read_on": "2026-12-22"
+ },
+ "au_qld_wikidata_mines": {
+  "entry": "755d0ddefee23f37ae58ba49057723be874578866efd87dec911495ed203f2d8",
+  "request": "f5727a413baa6e02eb4682f82f298fa37dc5a16d50105664da55f205cfa9c163",
+  "read_on": "2026-12-22"
+ },
+ "au_sa_mindep": {
+  "entry": "c7dcfed72cbf16441e9cf809c140795c0d3fa123ab3fce155c5baa7bc0defaac",
+  "request": "c5fb89e1bb475f3520b39f0938aebe7f47ca3d7c61abc7fd4dedb630059b6f92",
+  "read_on": null
+ },
+ "au_tas_minocc": {
+  "entry": "784d32d647bceabf8fe162093487ddba0cb4f0404db531fb608e49c036df9a2d",
+  "request": "8738840167c737a833a8e4e979994c278368b7aa6513a29efb0f729de646d89c",
+  "read_on": "2026-12-22"
+ },
+ "au_vic_former_mining": {
+  "entry": "079fbbe876c65cdb1f5f03e58d594b8de1b700e968ecb5412a2d1a1e37dfa2a6",
+  "request": "c40b06e2efa71a7d9d1909a7b5612001ba3c66ae4d300a41525e3f22048b95d5",
+  "read_on": "2026-12-22"
+ },
+ "au_vic_mineralp": {
+  "entry": "fdaf10f1e50ade0447daec9469541d4356839185b3fb9db931cbbf4b886fc356",
+  "request": "8324ac40781fbc7c52a177e464e9a0d8aaaca7f6204275bb2dcf328a0d0aa2e5",
+  "read_on": "2026-12-22"
+ },
+ "au_vic_minsite": {
+  "entry": "c232c4b35d093580602ca2013025631c6da7cbdb27ade70df8dbd3f707970c3d",
+  "request": "8b9aaaad8457512b2113e720722ee4380449f191a3d34bbd8653f289d5c3fb27",
+  "read_on": "2026-12-22"
+ },
+ "au_vic_shafts": {
+  "entry": "0999b4ae38a67ae9eff64571836b84eea9230af1bb6a6d9ecf7451d955948961",
+  "request": "2344ff00568e67cff5eaaa75ae1983861e4bf234a3e85a098b025e4a965f5fbb",
+  "read_on": "2026-12-23"
+ },
+ "au_wa_minedex": {
+  "entry": "9001a93d66d8fb9942d96a3740de6ea1e0e2a166fcd9e051332c3223c51e0975",
+  "request": "e06c2abff74c54d304b2857ed421719787d382a84fb85e850254a3815525d8f4",
+  "read_on": "2026-12-22"
+ },
+ "au_wa_wabmines": {
+  "entry": "470bb237df742732681633afe944baa52587332ecbd54d65256ad840cd5b9cff",
+  "request": "80fc8d54d959b2c726e42c3e368ba7e193b7b87a0c359cd7701984ce1a9e73a6",
+  "read_on": "2026-12-22"
+ },
+ "xx_copernicus_dem_glo30": {
+  "entry": "e2d5974fda8e373bbc99f71a93cc8efd6052b401675acd531aad00fe5039c270",
+  "request": "b82335eade1ab0ebf584c5ed8b74e28e4510431803c7be254cd85feb7e0dd93d",
+  "read_on": null
+ }
+}

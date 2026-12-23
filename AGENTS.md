@@ -99,8 +99,9 @@ Two things need the owner's approval first:
 
 Deleting a published dataset or its history cannot be undone: say what will go and get the owner's yes each time.
 
-A merge that touches shared code or `catalog/` starts a live edition of about 90 minutes on the iMac, so batch such
-merges. Heavy work runs on the iMac, and waits while an edition or atlas build is running.
+The job that starts a live edition of the current pipeline after a merge is not loaded on the iMac, so a merge starts
+nothing until the owner loads it again. Heavy work runs on the iMac, and waits while an edition or atlas build is
+running.
 
 Cloudflare changes run only through `wrangler` on the iMac (`ssh home-imac-01`), from a clean checkout of `main`, after
 `wrangler whoami` shows the account `drksci` (`c6e610a42f1f261bb8e487c8ff6036e4`). Never use another account or a

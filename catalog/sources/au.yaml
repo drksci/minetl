@@ -78,6 +78,8 @@ au_qld_coal:
   licence_statement_url: https://www.data.qld.gov.au/dataset/queensland-coal-petroleum-mineral-occurrence-series
   licence_checked: 2026-12-14
   licence_conditions: [attribution]
+  verified: true
+  verified_on: 2026-12-22
 au_qld_miningresources:
   title: Queensland Mining Resources service, the layers no other source holds (KRA planning layers, the MINOCC status subsets, petroleum sites)
   publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
@@ -107,6 +109,8 @@ au_qld_miningresources:
   licence_statement_url: https://www.data.qld.gov.au/dataset/queensland-coal-petroleum-mineral-occurrence-series
   licence_checked: 2026-12-14
   licence_conditions: [attribution]
+  verified: true
+  verified_on: 2026-12-22
 au_qld_minocc_db:
   title: Queensland mineral occurrence database, April 2017 release (sites absent from the live layer)
   publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
@@ -760,6 +764,8 @@ au_qld_gsq_report_files:
   licence_checked: 2026-12-22
   licence_conditions: [attribution]
   note: "The OCR Word file and Report_Main JSON of each open report, as served. About 0.30 TB of Word files (mostly pictures) for the whole set; `fill` takes it a time slice at a time."
+  verified: true
+  verified_on: 2026-12-23
 
 au_qld_gsq_maps:
   title: GSQ map collections (mine maps, geological and soil maps)
@@ -786,6 +792,8 @@ au_qld_gsq_maps:
   licence_checked: 2026-12-22
   licence_conditions: [attribution]
   note: "10,958 map collections, mean 35 MB a file: bytes on request only, link-first (D160)."
+  verified: true
+  verified_on: 2026-12-23
 au_qld_data_portal_mines:
   title: data.qld.gov.au datasets and documents about mines (mine plans, abandoned mines, leases, accidents)
   publisher: Queensland Government
@@ -828,6 +836,8 @@ au_qld_data_portal_mines:
   licence_checked: 2026-12-22
   licence_conditions: [attribution]
   note: "QSpatial datasets about mines are listed here as well (the portal indexes them); the QSpatial catalogue site itself is not read."
+  verified: true
+  verified_on: 2026-12-23
 au_qld_qsa_catalogue:
   title: Queensland State Archives datasets on data.qld.gov.au (mineral leases 1871 to 1940 and others)
   publisher: Queensland State Archives
@@ -852,6 +862,8 @@ au_qld_qsa_catalogue:
   licence_statement_url: https://www.data.qld.gov.au/organization/queensland-state-archives
   licence_checked: 2026-12-22
   licence_conditions: [attribution]
+  verified: true
+  verified_on: 2026-12-23
 au_qld_slq_catalogue:
   title: State Library of Queensland datasets on data.qld.gov.au (mining accidents 1882 to 1945 and others)
   publisher: State Library of Queensland
@@ -875,6 +887,8 @@ au_qld_slq_catalogue:
   licence_statement: "Per-dataset license_id and isopen on data.qld.gov.au; the SLQ catalogue search (onesearch.slq.qld.gov.au) is disallowed by robots.txt and is not read."
   licence_statement_url: https://www.data.qld.gov.au/organization/state-library-queensland
   licence_checked: 2026-12-22
+  verified: true
+  verified_on: 2026-12-23
 
 au_qld_sheets_250k:
   title: Queensland 1:250,000 map sheet key map (topographic and geological series share it)
@@ -980,6 +994,8 @@ au_qld_mining_blocks_index:
   licence_statement_url: "https://www.data.qld.gov.au/dataset/queensland-mining-and-exploration-administration-series"
   licence_checked: "2026-12-22"
   licence_conditions: [attribution]
+  verified: true
+  verified_on: 2026-12-22
 
 au_qld_parish_maps:
   title: Queensland historical parish map extents
@@ -1006,6 +1022,8 @@ au_qld_parish_maps:
   licence_statement_url: "https://www.data.qld.gov.au/dataset/historical-topographic-map-series-queensland"
   licence_checked: "2026-12-22"
   licence_conditions: [attribution]
+  verified: true
+  verified_on: 2026-12-22
 
 au_qld_county_maps:
   title: Queensland historical county map extents
@@ -1032,6 +1050,8 @@ au_qld_county_maps:
   licence_statement_url: "https://www.data.qld.gov.au/dataset/historical-topographic-map-series-queensland"
   licence_checked: "2026-12-22"
   licence_conditions: [attribution]
+  verified: true
+  verified_on: 2026-12-22
 
 au_qld_drainage_basins:
   title: Queensland drainage basins
@@ -1139,6 +1159,8 @@ au_qld_gauges_open:
   licence_statement_url: "https://www.data.qld.gov.au/dataset/water-monitoring-network-surface-water-quantity-open-gauging-stations-queensland"
   licence_checked: "2026-12-22"
   licence_conditions: [attribution]
+  verified: true
+  verified_on: 2026-12-22
 
 au_qld_gauges_closed:
   title: Queensland closed surface-water gauging stations
@@ -1165,6 +1187,8 @@ au_qld_gauges_closed:
   licence_statement_url: "https://www.data.qld.gov.au/dataset/water-monitoring-network-surface-water-quantity-closed-gauging-stations-queensland"
   licence_checked: "2026-12-22"
   licence_conditions: [attribution]
+  verified: true
+  verified_on: 2026-12-22
 
 au_nat_geofabric_streams:
   title: Geofabric surface hydrology network streams (AHGF), inside the exemplar study area
@@ -1327,6 +1351,8 @@ au_qld_lidar_project_extents:
   licence_statement_url: "https://www.data.qld.gov.au/dataset/queensland-elevation-data-extents"
   licence_checked: "2026-12-22"
   licence_conditions: [attribution]
+  verified: true
+  verified_on: 2026-12-22
 
 # --- Queensland enrichment sources (EN1/DS1/GEO1): ingested like any source, joined to sites by facets (D160) ---
 au_qld_heritage_register:

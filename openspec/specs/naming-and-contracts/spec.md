@@ -27,3 +27,14 @@ Every function that `minetl.contracts` exports with a name ending in `_path`, `_
 #### Scenario: A rule changes without its vector
 - **WHEN** a path function's output changes and its vector does not
 - **THEN** the vector test fails
+
+### Requirement: A value with a meaning has one name
+In `contracts`, `store`, `landing`, `producers`, `engine`, `runner` and `harness`, a value that an enumeration or one-word constant declares SHALL NOT be compared, matched or passed by keyword as a bare string, and `runner` MUST NOT name a connector kind. A string that is right as it stands SHALL be listed in the test with its reason. Column names, facet names and option keys are not covered.
+
+#### Scenario: A bare string is planted
+- **WHEN** a module of these packages compares, matches or passes by keyword a declared value as a string
+- **THEN** the fast test fails and names the place
+
+#### Scenario: A listed string is no longer needed
+- **WHEN** a string listed with its reason is no longer in the code
+- **THEN** the fast test fails and names it

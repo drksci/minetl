@@ -34,12 +34,12 @@ fr_brgm_mines:
   language: fr
   role: primary
   status: planned
-  verified: true
-  verified_on: 2026-12-23
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
   note: "WFS with its own GeoJSON format name. Point layer; count not read (the service caps hits at 1000). The service states Fees: no conditions apply, AccessConstraints: None. It answers GeoJSON only as 'application/json; subtype=geojson; charset=utf-8', which the wfs connector asks for since 2026-12-24. The features carry no id, so feature_id is null; `check` passes since 2026-12-24. `hits` stops counting at 1000 while pages go on past it, so the paging ends at an empty page."
+  verified: true
+  verified_on: 2026-12-24
 
 fr_brgm_mineral_deposits:
   title: "France mineral deposits, gîtes (BRGM)"
@@ -54,12 +54,12 @@ fr_brgm_mineral_deposits:
   language: fr
   role: primary
   status: planned
-  verified: true
-  verified_on: 2026-12-23
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
   note: "WFS with its own GeoJSON format name. Point layer; count not read (the service caps hits at 1000). The service states Fees: no conditions apply, AccessConstraints: None. It answers GeoJSON only as 'application/json; subtype=geojson; charset=utf-8', which the wfs connector asks for since 2026-12-24. The features carry no id, so feature_id is null; `check` passes."
+  verified: true
+  verified_on: 2026-12-24
 
 fr_camino_mining_titles:
   title: "Camino mining titles and authorisations"
@@ -72,8 +72,6 @@ fr_camino_mining_titles:
   language: fr
   role: primary
   status: planned
-  verified: true
-  verified_on: 2026-12-23
   licence: "Licence Ouverte 2.0"
   licence_url: https://www.etalab.gouv.fr/licence-ouverte-open-licence/
   redistribute: yes
@@ -83,6 +81,8 @@ fr_camino_mining_titles:
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
   note: "CSV feed, updated daily; a GeoJSON feed is at the same address with format=geojson. Row count not read."
+  verified: false
+  verify_note: "never read yet: the last try, 2026-12-23, failed as invalid"
 
 fr_brgm_datagouv:
   title: "BRGM datasets on data.gouv.fr"

@@ -16,8 +16,8 @@ When no step of the access ladder answers for a source, no snapshot SHALL be wri
 - **WHEN** the plain request and the browser are both refused
 - **THEN** no snapshot is written and the run records the source as `refused`
 
-### Requirement: A host's pause holds for the whole run
-Any two requests of a run to one host SHALL be at least the interval apart that `fetch.yaml` gives that host, or its default interval, whichever sources they are for.
+### Requirement: A host's pause holds for the whole command
+Any two requests of one command to one host SHALL be at least the interval apart that `fetch.yaml` gives that host, or its default interval, whichever sources they are for.
 
 #### Scenario: Two sources on one host
 - **WHEN** a run fetches a source and then another from the same host
@@ -44,3 +44,38 @@ A key that `backoff` or `limits` of a catalogue entry accepts SHALL change what 
 #### Scenario: A key that does nothing
 - **WHEN** an entry sets `backoff.pause_s`
 - **THEN** it is refused and the message names the key
+
+### Requirement: A check costs its sample
+A check SHALL ask a publisher for the change marker, the pages of its sample and one page past it, for every kind, and SHALL NOT read the rest of a listing.
+
+#### Scenario: A long listing
+- **WHEN** `check` is run on a portal of thousands of packages
+- **THEN** it asks for the marker and at most two pages
+
+### Requirement: A source without a change marker is checked
+A source whose service states no count, date or version SHALL pass a check when it is listed, read and decoded, and the verdict SHALL say that it gives no marker. A marker request that fails SHALL fail the check.
+
+#### Scenario: No count
+- **WHEN** a WFS answers its features and states no count
+- **THEN** `check` answers `ok` and says there is no change marker
+
+### Requirement: A fault of an entry is a verdict
+An entry that cannot be loaded SHALL give `check` a verdict of class `invalid` that names the entry and the key at fault.
+
+#### Scenario: A storage mode the kind does not have
+- **WHEN** an entry of kind `wmts` says `storage: keep`
+- **THEN** `check` answers `invalid` and names the modes `wmts` has
+
+### Requirement: Every command remembers a failing host
+Every command that asks a publisher SHALL read and add to the one record of failing hosts, so that a host that stopped answering is left alone by the next command as by the next source.
+
+#### Scenario: Two checks
+- **WHEN** a check ends because its host stopped answering, and another source of that host is checked at once
+- **THEN** the second sends no request and says why
+
+### Requirement: A listing stays on its host
+A kind that follows addresses out of a listing SHALL refuse one on another host, by name, unless the entry lists that host.
+
+#### Scenario: A child elsewhere
+- **WHEN** a STAC catalogue links to a child on a host the entry does not list
+- **THEN** the check fails and names the host
