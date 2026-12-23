@@ -5,7 +5,7 @@
 Defines how every connector kind is proven from recorded answers of a real publisher, through the production code path
 and with no network.
 
-## MODIFIED Requirements
+## ADDED Requirements
 
 ### Requirement: A pin is a landing root
 A pin SHALL be the answers that one `check` of a real source received, as served, recorded by `check --record` through the production client, with the entry's settings and what the tables came to. Each kind SHALL have one, in `tests/pins/<kind>/`, of at most 1 MB. It is not a landing root: a landing root holds the stored units, and cannot prove the listing or the change marker.
