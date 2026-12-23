@@ -77,6 +77,61 @@ Fetching SHALL respect a per-host rate and concurrency from the catalogue, SHALL
 - **WHEN** a unit request returns 403
 - **THEN** no snapshot is written, no further request is made to that source in that run, and the run reports the source as refused
 
+### Requirement: The browser step
+When the plain request is refused, `check`, `land`, `run`, `add` and `discover` SHALL ask a headless browser, which
+identifies itself as it is, for the whole address, query included. It MUST NOT solve a CAPTCHA, log in or use
+credentials, and a challenge it does not pass by itself is a refusal. `probe` MUST NOT have this step behind its plain
+request. Without the browser on the machine the step is a refusal that says so, and the run goes on.
+
+#### Scenario: Refused, then answered
+- **WHEN** a host refuses the plain request and serves the browser
+- **THEN** the units are landed
+
+#### Scenario: No browser here
+- **WHEN** node, playwright-core or Chrome is missing
+- **THEN** the source is refused with that reason and the other sources are fetched
+
+### Requirement: The browser keeps the body as served
+The browser step SHALL keep the bytes as served, whether the browser would download or show them, and MUST NOT keep a
+rendered page. A web page in place of a file is a refusal. A body over the size limit is not kept.
+
+#### Scenario: A web page instead of a file
+- **WHEN** the browser is shown an HTML page and nothing else follows it
+- **THEN** nothing is stored and the source is refused
+
+### Requirement: The snapshot names the step
+A snapshot SHALL name the steps other than the plain request that answered. The names MUST NOT change its id or make a
+new snapshot.
+
+#### Scenario: A browsed source
+- **WHEN** units are landed by the browser
+- **THEN** the snapshot names the browser step
+
+#### Scenario: The same bytes by another step
+- **WHEN** a source landed by the plain request is later landed by the browser, unchanged
+- **THEN** no new snapshot is written
+
+### Requirement: One browser session for each host
+A command SHALL use one browser for its whole run, with one in-memory session for each host, so that a site's check runs
+once. After the browser has answered for a host, later fetches from it SHALL go to the session, one at a time with the
+host's pause; hosts MUST NOT wait for one another.
+
+#### Scenario: Ten downloads
+- **WHEN** ten files are fetched from a host that sets a cookie by a check on its first page
+- **THEN** the check runs once and the plain request is asked once
+
+### Requirement: Nothing of the session is kept
+Cookies MUST NOT leave the browser session: they are not copied to another client, stored or logged, and no profile is
+kept on disk. The browser SHALL be gone when the command ends, however it ends.
+
+#### Scenario: After a run
+- **WHEN** a run that used a host's cookie ends
+- **THEN** no cookie value is in the store, the snapshots or the log
+
+#### Scenario: The command is interrupted
+- **WHEN** a command is interrupted while the browser is waiting for a host
+- **THEN** no browser process is left
+
 ### Requirement: Quarantine of unreadable units
 A unit whose body cannot be parsed SHALL be recorded as `quarantined`, and the last readable body for that unit key SHALL remain current. Bodies SHALL be judged from the store, after a decode fails. A failure that quarantine does not explain SHALL leave the source failed and its tables as they were.
 

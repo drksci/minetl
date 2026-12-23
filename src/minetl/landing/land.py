@@ -153,6 +153,7 @@ async def _land(
         params=params,
         units=tuple(records),
         left_out=left_out,
+        answered_by=tuple(getattr(adapter, "answered_by", ())),  # only one that asks the publisher has it
     )
     return mark(await raw.commit(snapshot), is_fetched=True)
 
@@ -221,8 +222,10 @@ async def land_collection(
                 params={},
                 units=tuple(records),
                 is_delta=True,
+                answered_by=tuple(sorted(collection.steps)),
             )
         )
+        collection.steps.clear()
         parent, size = identity, 0
         records.clear()
         result.snapshot_count += 1

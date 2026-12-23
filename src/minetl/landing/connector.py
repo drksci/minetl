@@ -85,6 +85,10 @@ class ConnectorAdapter:
         return dict(getattr(self._live, "left_out", {}))
 
     @property
+    def answered_by(self) -> tuple[str, ...]:
+        return tuple(sorted(self._recording.steps))
+
+    @property
     def request(self) -> str:
         return self._request() if self._request else ""
 
