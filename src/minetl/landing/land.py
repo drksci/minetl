@@ -194,6 +194,8 @@ async def land_collection(
                 result.failed += 1
                 result.errors[kind] = result.errors.get(kind, 0) + 1
                 on_failure(unit.unit_id)
+                if kind == "error":  # gone (404, 410) or too large: that file's answer, so the host is serving
+                    refused = transient = 0
                 refused += kind == "refused"
                 transient += kind == "transient"
                 if refused >= STOP_REFUSED or transient >= STOP_TRANSIENT:

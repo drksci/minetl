@@ -20,7 +20,7 @@ from hub_fake import Add, Delete, Hub
 
 from minetl.contracts import raw_prefix, table_path
 from minetl.core.arrow import parquet_bytes
-from minetl.core.errors import RefusedError
+from minetl.core.errors import RefusedError, UpstreamError
 from minetl.core.http import HttpResponse
 from minetl.core.ids import document_urn
 from minetl.landing.ports import Snapshot
@@ -281,6 +281,14 @@ def test_a_failed_file_is_left_out_and_a_refusing_host_ends_the_pass(tmp_path: P
     server.asked.clear()
     world.run(server)  # what failed before goes last, so the pass gets past the dead files
     assert server.asked == ["u/f-cr6", "u/f-cr3", "u/f-cr4", "u/f-cr5"]
+
+
+def test_dead_files_at_the_head_of_the_order_do_not_stop_the_pass(tmp_path: Path) -> None:
+    world = World(tmp_path, {f"cr{n}": None for n in range(1, 7)})
+    gone = {f"u/f-cr{n}": UpstreamError("HTTP 404", status=404) for n in (1, 2, 3)}
+    server = Server({**gone, **{f"u/f-cr{n}": docx(para(f"report {n}")) for n in (4, 5, 6)}})
+    result = world.run(server)
+    assert (result.collected.fetched, result.collected.failed, result.collected.stopped) == (3, 3, None)
 
 
 def test_publish_and_verify_cover_the_whole_chain(tmp_path: Path) -> None:
