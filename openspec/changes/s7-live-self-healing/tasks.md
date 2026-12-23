@@ -47,3 +47,15 @@ After #277 is merged. One pull request. Nothing of sprint 2 is published before 
 - [x] E.5 Delete `run --pin`, `_pin` and the `pins` parameter of `run`; delete `dry_run` from `publish` and `publish_facets`. Verify: `git grep` finds no caller; the two tests that called `dry_run` assert the same counts from the report of a real publish to a `FilePublisher`.
 - [x] E.6 The `site` step is refused as `resource` when its statements would pass half the machine's memory. Verify: with the limit injected below the pinned source's need, the step fails before `load` is called, the published facets are unchanged and `status` exits 1 with both numbers.
 - [ ] E.7 (lead) On the iMac, once the running `run` has exited: move `work/runs.jsonl` into the store; `status` gives the counts it gave before. Then `run` with nothing to send: its time from the start to the first fetch, before and after E.2, into `MEASUREMENTS.md`. `README.md` says that `status` needs no `--work`, and that a `run` without it costs a rebuild of engine state and nothing else.
+
+## F. Publishing in batches (one worker, Sonnet)
+
+On 2026-12-23 a run made about 170 commits to the source dataset in under two hours, one a source, and then 44 sources
+in a row failed with `TransientError`. The likely cause is the Hub's limit on commits; its number is not confirmed.
+
+- [x] F.1 One commit carries several sources: they wait and are sent when they fill a commit, when the first has waited ten minutes and at the end of a pass; the start of a run sends everything stored in as few commits as the limits allow. Verify: a test counts the commits of 170 small sources and of a pass over several.
+- [x] F.2 A 429 pauses publishing for the time the Hub gives, ten minutes when it gives none; fetching goes on; what waits is sent afterwards or left in the store, said in one `status` line. Verify: a test with one 429 and one with a 429 every time.
+- [x] F.3 The history row and `status` name the status code the Hub answered. Verify: a test.
+- [x] F.4 A source that cannot be published never blocks the others of its commit. Verify: a bad source among good ones.
+- [x] F.5 A kill between upload and commit with several sources waiting is repaired by the next run. Verify: the `mid-upload` point of `test_recovery.py`.
+

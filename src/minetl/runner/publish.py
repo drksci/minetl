@@ -4,6 +4,9 @@ A source's raw files go first, then its tables, then its snapshots, so a snapsho
 names; a crash anywhere is repaired by running again. Raw files and snapshots are add only: a published path is never
 overwritten. Tables are current state: a table folder whose content changed is replaced whole in one commit. A source
 whose publisher's terms rule out redistribution stays on this machine: only the record of what was fetched goes out.
+
+The Hub limits how often a dataset is committed to, so one commit carries as many sources as `MAX_FILES` and
+`MAX_BYTES` allow. A source is split across commits only when it does not fit in one.
 """
 
 from __future__ import annotations
@@ -23,6 +26,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from minetl.contracts import raw_path, raw_prefix, snapshot_path, snapshot_prefix, tables_prefix
+from minetl.core.errors import TransientError
 from minetl.core.remote import RemoteFile
 from minetl.core.sourceinfo import SourceInfo
 from minetl.engine.app import META_CONTENT
@@ -39,6 +43,30 @@ README = "README.md"
 MAX_FILES = 99  # a commit holds fewer than a hundred files
 MAX_BYTES = 3 * 10**9
 BUFFER_BYTES = 50 * 10**9
+
+
+class RateLimited(TransientError):
+    """The dataset host answered 429: nothing more may be sent for a while, `retry_after` seconds when it says."""
+
+    def __init__(self, message: str, *, retry_after: float | None = None) -> None:
+        super().__init__(message, status=429)
+        self.retry_after = retry_after
+
+
+def answered(exc: BaseException) -> int | None:
+    """The HTTP status a failure carries, when the other side answered with one."""
+    found = getattr(exc, "status", None) or getattr(getattr(exc, "response", None), "status_code", None)
+    return found if isinstance(found, int) else None
+
+
+def _is_one_sources_fault(exc: Exception) -> bool:
+    """Whether a refused commit may be one source's doing, so that each is worth sending alone: not when the host or
+    the connection is what failed."""
+    status = answered(exc)
+    if status is not None:
+        return status < 500 and status not in (401, 403, 429)
+    return not isinstance(exc, (TransientError, ConnectionError, TimeoutError))
+
 
 _URL = re.compile(r"[a-z][a-z0-9+.-]*://[^\s\"'<>\\]+", re.I)
 _SECRET_PART = re.compile(r"token|apikey|accesskey|secret|passw|signature|credential")
@@ -203,11 +231,29 @@ def changes(
     return out
 
 
-def _message(source: str, add: Sequence[str]) -> str:
+def _source_message(source: str, add: Sequence[str]) -> str:
     """A commit that carries a snapshot names its id, so the commit list can be searched for it."""
     prefix = snapshot_prefix(source)
     ids = [Path(p).stem for p in add if p.startswith(prefix)]
     return f"{source}: {len(add)} files" + "".join(f"; snapshot {i}" for i in ids)
+
+
+Commit = list[tuple[str, list[Step]]]  # each source's steps that one commit carries
+
+
+def _message(commit: Commit) -> str:
+    """One source's line; for several, a summary line and then a line for each."""
+    lines = [_source_message(source, [p for s in steps for p in s.add]) for source, steps in commit]
+    if len(lines) == 1:
+        return lines[0]
+    files = sum(len(s.add) for _, steps in commit for s in steps)
+    return "\n".join([f"{len(lines)} sources: {files} files", *lines])
+
+
+def _weight(buffer: Buffer, steps: Sequence[Step]) -> tuple[int, int]:
+    """The files a commit of these steps names, and the bytes it sends."""
+    files = sum(len(s.add) + len(s.delete) for s in steps)
+    return files, sum((buffer.root / p).stat().st_size for s in steps for p in s.add)
 
 
 def batches(buffer: Buffer, steps: Sequence[Step]) -> Iterator[list[Step]]:
@@ -215,8 +261,7 @@ def batches(buffer: Buffer, steps: Sequence[Step]) -> Iterator[list[Step]]:
     batch: list[Step] = []
     files = size = 0
     for step in steps:
-        more_files = len(step.add) + len(step.delete)
-        more_bytes = sum((buffer.root / p).stat().st_size for p in step.add)
+        more_files, more_bytes = _weight(buffer, [step])
         if batch and (files + more_files > MAX_FILES or size + more_bytes > MAX_BYTES):
             yield batch
             batch, files, size = [], 0, 0
@@ -225,6 +270,27 @@ def batches(buffer: Buffer, steps: Sequence[Step]) -> Iterator[list[Step]]:
         size += more_bytes
     if batch:
         yield batch
+
+
+def _commits(buffer: Buffer, todo: Sequence[tuple[str, Sequence[Step]]]) -> Iterator[Commit]:
+    """Pack sources into as few commits as the limits allow, in the order given. A source that does not fit in one
+    commit gets commits of its own, in the order its steps must be sent."""
+    gathered: Commit = []
+    files = size = 0
+    for source, steps in todo:
+        parts = list(batches(buffer, steps))
+        more_files, more_bytes = _weight(buffer, steps)
+        if gathered and (len(parts) > 1 or files + more_files > MAX_FILES or size + more_bytes > MAX_BYTES):
+            yield gathered
+            gathered, files, size = [], 0, 0
+        if len(parts) > 1:
+            yield from ([(source, part)] for part in parts)
+            continue
+        gathered.append((source, parts[0]))
+        files += more_files
+        size += more_bytes
+    if gathered:
+        yield gathered
 
 
 @dataclass
@@ -298,73 +364,136 @@ def publish(
     is_carded: bool = True,
     log: Callable[[str], None] = lambda _: None,
 ) -> Report:
-    """`buffer_bytes=None` never clears the store: for a publisher whose copy does not last. With `is_carded` false,
-    the card and the clearing are left to `card_and_clear`, once for many sources. `infos` is the catalogue's, when the
-    caller has loaded it. With `on_error`, a source whose publishing raises is handed to it and the others go on."""
+    """Send what these sources have to send, several to a commit. `buffer_bytes=None` never clears the store: for a
+    publisher whose copy does not last. With `is_carded` false, the card and the clearing are left to `card_and_clear`,
+    once for many sources. `infos` is the catalogue's, when the caller has loaded it. With `on_error`, a source whose
+    publishing raises is handed to it and the others go on. `RateLimited` is raised as it is: what was not sent stays in
+    the store, and sending again finds what is left."""
     buffer, report = Buffer(store), Report()
     infos = load_source_infos(catalog) if infos is None else infos
     repo = repo if isinstance(repo, ReadOnce) else ReadOnce(repo)
     repo.ensure()
-    for source in sources or buffer.sources():
+    pending = list(sources or buffer.sources())
+    for attempt in (1, 2):
+        done: set[str] = set()
         try:
-            _publish_source(buffer, infos, repo, source, report, log)
-        except Exception as exc:
-            if on_error is None:
-                raise
-            on_error(source, exc)
+            _send(buffer, infos, repo, pending, report, done, on_error, log)
+            break
+        except Stale as exc:  # another writer: read the head again and plan what is left
+            pending = [s for s in pending if s not in done]
+            if attempt == 2:
+                if on_error is None:
+                    raise
+                for source in pending:
+                    on_error(source, exc)
     if is_carded:
         _card_and_clear(buffer, infos, repo, report, buffer_bytes)
     return report
 
 
-def _publish_source(
+def _plan(
     buffer: Buffer,
     infos: dict[str, SourceInfo],
     repo: Publisher,
+    tree: Mapping[str, RemoteFile],
     source: str,
     report: Report,
-    log: Callable[[str], None],
-) -> None:
+) -> list[Step]:
+    """What one source has to send, checked before it joins any commit; nothing when it may not be sent."""
     reason = hold_reason(infos.get(source))
     snapshots = buffer.snapshots(source)
     if not snapshots:
         report.failed[source] = "no snapshot in the store"
-        return
+        return []
     if reason:
         report.held[source] = reason
     bad = next((s for s in snapshots if has_secret(s.to_json())), None)
     if bad is not None:
         path = snapshot_path(source, bad.snapshot_id)
         report.failed[source] = f"{path} holds what looks like a credential; nothing of this source was sent"
-        return
-    for attempt in (1, 2):
-        head, tree = _remote(repo)
-        todo = changes(buffer, source, tree, held=reason is not None, is_published=_published(buffer, repo, tree))
-        if todo.conflicts:
-            report.failed[source] = f"the dataset holds other bytes at: {', '.join(todo.conflicts)}"
-            return
-        add = [p for s in todo.steps for p in s.add]
-        removed = sum(len(s.delete) for s in todo.steps)
-        size = sum((buffer.root / p).stat().st_size for p in add)
-        log(f"{source}: uploading files={len(add)} bytes={size} removing={removed}")
+        return []
+    todo = changes(buffer, source, tree, held=reason is not None, is_published=_published(buffer, repo, tree))
+    if todo.conflicts:
+        report.failed[source] = f"the dataset holds other bytes at: {', '.join(todo.conflicts)}"
+        return []
+    return todo.steps
+
+
+def weigh(store: str, catalog: Path, repo: Publisher, source: str, infos: dict[str, SourceInfo]) -> tuple[int, int]:
+    """The files and bytes a source would add to a commit now."""
+    buffer = Buffer(store)
+    tree = _remote(repo)[1]
+    return _weight(buffer, _plan(buffer, infos, repo, tree, source, Report()))
+
+
+def _commit(buffer: Buffer, repo: Publisher, head: str | None, commit: Commit, report: Report) -> str:
+    add = [p for _, steps in commit for s in steps for p in s.add]
+    delete = [p for _, steps in commit for s in steps for p in s.delete]
+    head = repo.commit(add={p: buffer.root / p for p in add}, delete=delete, message=_message(commit), parent=head)
+    report.commits += 1
+    report.uploaded += len(add)
+    report.removed += len(delete)
+    report.byte_count += sum((buffer.root / p).stat().st_size for p in add)
+    return head
+
+
+def _send(
+    buffer: Buffer,
+    infos: dict[str, SourceInfo],
+    repo: Publisher,
+    sources: Sequence[str],
+    report: Report,
+    done: set[str],
+    on_error: Callable[[str, Exception], None] | None,
+    log: Callable[[str], None],
+) -> None:
+    """One pass over `sources` against one reading of the dataset. `done` gets each source that needs no more work:
+    sent, nothing to send, or failed."""
+
+    def failed(source: str, exc: Exception) -> None:
+        if on_error is None:
+            raise exc
+        done.add(source)
+        on_error(source, exc)
+
+    head, tree = _remote(repo)
+    todo: list[tuple[str, list[Step]]] = []
+    for source in sources:
         try:
-            for batch in batches(buffer, todo.steps):
-                add = [p for s in batch for p in s.add]
-                delete = [p for s in batch for p in s.delete]
-                head = repo.commit(
-                    add={p: buffer.root / p for p in add},
-                    delete=delete,
-                    message=_message(source, add),
-                    parent=head,
-                )
-                report.commits += 1
-                report.uploaded += len(add)
-                report.removed += len(delete)
-                report.byte_count += sum((buffer.root / p).stat().st_size for p in add)
-            return
-        except Stale:
-            if attempt == 2:
+            steps = _plan(buffer, infos, repo, tree, source, report)
+            if steps:
+                files, size = _weight(buffer, steps)
+                log(f"{source}: uploading files={files} bytes={size} removing={sum(len(s.delete) for s in steps)}")
+                todo.append((source, steps))
+            else:
+                done.add(source)
+        except Exception as exc:
+            failed(source, exc)
+    last = {source: steps[-1] for source, steps in todo}
+    for commit in _commits(buffer, todo):
+        commit = [(s, steps) for s, steps in commit if s not in done]  # a source that failed sends no more
+        if not commit:
+            continue
+        alone: list[Commit] = []
+        try:
+            head = _commit(buffer, repo, head, commit, report)
+        except (Stale, RateLimited):
+            raise
+        except Exception as exc:
+            if on_error is not None and len(commit) > 1 and _is_one_sources_fault(exc):
+                alone = [[one] for one in commit]
+            else:
+                for source, _ in commit:
+                    failed(source, exc)
+                continue
+        for one in alone:
+            try:
+                head = _commit(buffer, repo, head, one, report)
+            except (Stale, RateLimited):
                 raise
+            except Exception as exc:
+                failed(one[0][0], exc)
+        done.update(s for s, steps in commit if steps[-1] == last[s])
 
 
 def _card_and_clear(
