@@ -30,11 +30,13 @@ They are slow, shared, and not ours.
 
 - Make requests through the project's HTTP client, not `curl` or a script of your own: it holds the pauses and limits.
   When a host starts refusing or dropping connections, stop and try another day.
-- A refusal is not the end. We collect open public data and give it back improved, while most blocks are aimed at bulk
-  harvesting. Try another official distribution, then an ordinary headless browser, then a copy the owner supplies (D83).
-- If a source is still blocked, treat it as its own case (D175). Give the owner what was tried, the licence and terms, and
-  the options, such as asking the publisher for access. The owner decides per host, and the decision goes in the
-  source's catalogue entry.
+- If a plain request is refused, try another official distribution, then an ordinary headless browser, then a copy the
+  owner supplies (D83).
+- Before calling a source blocked, test it: one request from our client and one from an ordinary headless Chrome, side by
+  side, with a control site that must pass. Both fail with a server error or silence: retry another day. Only ours fails:
+  fix our client or use the browser. Both are refused: it is blocked.
+- A block stands by default. The owner can decide otherwise for one source, given the test result, licence, terms and
+  options such as asking the publisher (D175). Record the answer in the source's catalogue entry.
 - Never solve a CAPTCHA, log in, or use credentials found in a site's code. Never turn off TLS verification; D70 is the
   one exception.
 
