@@ -56,7 +56,7 @@ SCHEMA = pa.schema(
         ("retry_count", _COUNT),
         ("cpu_seconds", _NUMBER),
         ("peak_memory_bytes", _COUNT),
-        ("token_count", _COUNT),
+        ("model_token_count", _COUNT),  # `token_count` is a chunk's
         ("cost_usd", _NUMBER),
         ("snapshot_id", _TEXT),
         ("edition", _TEXT),
@@ -68,7 +68,13 @@ SCHEMA = pa.schema(
 def _published(row: RunRow) -> dict[str, Any]:
     error = row.error_class if row.error_class in WORDS else None
     message = HELD if row.status == "held" else WORDS[error] if error else None
-    said = {"outcome": row.status, "error_class": error, "message": message, "licence": NOT_STATED_LICENCE}
+    said = {
+        "outcome": row.status,
+        "error_class": error,
+        "message": message,
+        "model_token_count": row.token_count,
+        "licence": NOT_STATED_LICENCE,
+    }
     return {name: said[name] if name in said else getattr(row, name) for name in SCHEMA.names}
 
 

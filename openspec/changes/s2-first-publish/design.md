@@ -112,7 +112,8 @@ can be made again, and a run short of disk trims them.
   until something else changes. The figures are `catalog_stat` rows of subject `fetch` (the `value` column). Thinning
   old rows waits until there are 90 days of them.
 - A published row's `message` is our own words for its error class or for a hold; the watermark and the failed file
-  ids are left out; the record's `status` is the column `outcome`, since a site has a `status` of its own.
+  ids are left out; the record's `status` is the column `outcome`, since a site has a `status` of its own, and
+  `token_count` is `model_token_count`, since a chunk has one.
 - A facet whose partition is not a source counts its rows in `catalog_stat` by the source they name (`sources`,
   `source_id` or `source`), and by licence; its card lists the licences when the rows name no source.
 - A card gives the citation of its dataset or source: the `urn:minetl:…` id with `@<commit>`, and where the commit is

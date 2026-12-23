@@ -1,0 +1,18 @@
+# What `read_text` and `chunk_text` read and how (design of s4-document-text).
+collections: [au_qld_gsq_report_files]  # its `options.from` is the report source whose tables say what each file is
+# D102's check, of each Word section; a document is usable when this share of its sections pass.
+usability:
+  min_characters: 200
+  min_word_share: 0.7
+  max_control_share: 0.01
+  min_usable_sections: 0.5
+chunk:
+  target_tokens: 400
+  # The uncased BERT vocabulary (Google, Apache-2.0), 30,522 words, as copied in Microsoft's SDNet repository. Kept
+  # here so that no run fetches it.
+  tokenizer:
+    name: bert-base-uncased
+    file: document_tokenizer.vocab.txt
+    sha256: 07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3
+    licence: Apache-2.0
+    url: https://raw.githubusercontent.com/microsoft/SDNet/master/bert_vocab_files/bert-base-uncased-vocab.txt

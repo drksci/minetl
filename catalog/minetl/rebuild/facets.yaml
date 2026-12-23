@@ -29,6 +29,14 @@ facets:
       Confidence is a judgement, not a probability. A row with no `site_id` is a publisher's link whose mine was not
       found: `unresolved` says why. The method `extent` says only that the site lies in the area the report states, not
       that the report is about it.
+  document:
+    title: Documents
+    summary: "One row is one report, with its text as the publisher's OCR Word file has it"
+    caveats: "The text is the publisher's OCR and can be wrong in places; only empty or garbled text is caught. A report whose Word file the publisher changed is in a later part as well: take each id's row from the highest part that has it"
+  chunk:
+    title: Text chunks
+    summary: "One row is a passage of a document's text, at most 400 tokens of the bert-base-uncased tokenizer"
+    caveats: "word_page is the page as numbered in the publisher's Word file, not the scan's page. Take each document's chunks from the highest part that has the document"
   run:
     title: Fetch history
     summary: One row is one attempt on a source, saying when it was made, how it ended and what it counted
@@ -116,6 +124,30 @@ properties:
   values: {summary: The different values}
   width_m_qualifier: {summary: "Whether the width is exact, a bound, approximate or a range"}
   work_extent: {summary: "Size of the workings in the publisher's words", content_type: text/plain}
+  # documents and chunks
+  accessed_at: {summary: When the file the text was read from was fetched}
+  authors: {summary: "Authors, as the publisher states them"}
+  character_count: {summary: Characters of the Word file's text}
+  file_sha256: {summary: SHA-256 of the stored file the text was read from}
+  identifiers: {summary: "The publisher's identifiers, each with its scheme"}
+  issued: {summary: "Date of issue, in the publisher's words"}
+  language: {summary: "Language, in the publisher's words"}
+  publisher: {summary: Who publishes the report}
+  report_number: {summary: "The publisher's number for the report"}
+  series: {summary: "Series, in the publisher's words"}
+  source_url: {summary: The page of the report at the publisher}
+  span_end: {summary: "Character of the document's text the passage ends before"}
+  span_start: {summary: "Character of the document's text the passage starts at, from 0"}
+  text: {summary: "The text, as published", content_type: text/plain}
+  text_missing: {summary: Why a document has no text, values: [pending, invalid]}
+  text_origin: {summary: Which tier supplied the text, values: [publisher]}
+  title: {summary: "Title, as the publisher words it"}
+  token_count: {summary: "Tokens of the passage by the named tokenizer, [CLS] and [SEP] included"}
+  tokenizer: {summary: The tokenizer that counted}
+  type: {summary: "Kind of report, in the publisher's words"}
+  usable_share: {summary: "Share of the Word file's sections that pass the usability check, from 0 to 1"}
+  word_page: {summary: "Page as numbered in the publisher's Word file; not the scan's page"}
+  word_pages: {summary: "Where each section of the Word file starts in the text, with its number in that file"}
   # the run history (facet `run`)
   run: {summary: The run that made the attempt}
   kind: {summary: "Whether the publisher was asked, or a later step was checked", values: [run, check]}
@@ -133,7 +165,7 @@ properties:
   retry_count: {summary: Requests made again}
   cpu_seconds: {summary: "Processor time, in seconds, where it was measured"}
   peak_memory_bytes: {summary: "Highest memory of the run's process by the end of the attempt, as the system counts it"}
-  token_count: {summary: Model tokens used}
+  model_token_count: {summary: Model tokens used}
   cost_usd: {summary: Money spent on the attempt, unit: USD}
   snapshot_id: {summary: The snapshot of the source the attempt left}
   edition: {summary: The publisher's edition, where it names one}
