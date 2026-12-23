@@ -1,26 +1,28 @@
 # Tasks
 
-## 1. Files and companion resources
+Sprint 2 (`docs/minetl/rebuild/SPRINTS.md`). Group 1 is task 2.0 and is merged before groups 2 to 4 (task 2.1) start.
+One pull request each, with its tests, this change's ticks and the documents under `docs/minetl/rebuild/`.
 
-- [ ] 1.1 Extend `ConnectorAdapter` for `ckan`: list files as units, store bodies as blobs with blob rows. Verify: one blob row per file with measured `media_type`.
-- [ ] 1.2 Implement `text_of` and `match`. Verify: the text blob's row names its document file; a report with no extract has none and is not an error.
-- [ ] 1.3 Honour `storage`. Verify: with `reference`, the blob row exists and no bytes are kept.
+## 1. Producers join `run` by declaration (worker 2.0)
 
-## 2. Text tiers
+- [ ] 1.1 `runner/derived/__init__.py`: `Reader`, `Registered` and the list, as in the design. `run` builds each entry's steps after `site`, in order, one stage an entry. Verify: a producer registered by a test is built and compacted; a second run calls nothing.
+- [ ] 1.2 A producer that fails stops only the entries that name it in `after`. Verify: a test with three entries, the first failing, the third independent and published.
+- [ ] 1.3 `publish_facets` and the facet card take their facets from the list. Verify: the test producer's facet is in the facets commit and has a card, with no edit to either module for it.
+- [ ] 1.4 `site` stays as it is unless moving it into the list removes code; say which in the pull request. Verify: `test_run.py` and `test_recovery.py` pass and take no longer than before.
 
-- [ ] 2.1 Implement `TextReader` for publisher DOCX (decide `python-docx` or direct XML; prefer no new dependency) and for the PDF text layer. Verify: unit tests on two pinned files each.
-- [ ] 2.2 Implement the usability check with thresholds from the catalogue. Verify: a pinned garbage page fails; a pinned good page passes.
-- [ ] 2.3 Implement `read_text` with the tier order, `text_origin`, the page rule and cheap alignment. Verify: expectations for `document` and `page`; no chunk has a `page_id` that the tier did not give.
+## 2. `document` (worker 2.1)
 
-## 3. Chunks, tokens, embeddings
+- [ ] 2.1 Declare `document` and `chunk` under `catalog/minetl/rebuild/`, with a summary for every property. Verify: the catalogue loads; a missing summary fails the load.
+- [ ] 2.2 `producers/text.py` `read_text`: one `document` row a report, from `documents` and `ocr_text`. Verify: fixture expectations; a report with no Word file has a row with `text_missing = pending` and no text.
+- [ ] 2.3 The usability check, thresholds from the catalogue. Verify: a garbage fixture fails and a good one passes; the result and its reason are on the row.
 
-- [ ] 3.1 Implement `chunk_text`. Verify: every `token_count` equals a fresh count by the named tokenizer; chunk text equals the text at its span.
-- [ ] 3.2 Implement `Embedder` and batched `embed_chunks`. Verify: unit-length vectors; a second run embeds nothing; 90 of 100 reused when 90 are published.
-- [ ] 3.3 Compare the static model and the transformer on ten pinned questions; choose the default. Verify: table in `MEASUREMENTS.md`.
-- [ ] 3.4 Implement relation validation at compaction. Verify: a chunk with a null `document_id` goes to history with `missing = invalid`; a chunk with a null `page_id` passes.
+## 3. `chunk` (worker 2.1)
 
-## 4. Proof and close
+- [ ] 3.1 `producers/chunk.py` `chunk_text`. Verify: the chunk text equals the document text at its span; `word_page` is the Word file's number or null; no column is called `page_id`.
+- [ ] 3.2 Token counts by the tokenizer named in the catalogue, its file pinned by hash. Verify: every `token_count` equals a fresh count.
+- [ ] 3.3 Register both in `runner/derived/text.py`, a step a part of the collection. Verify: a second batch of files builds steps for that part only; with `chunk_text` at version 2, `read_text` is not called.
 
-- [ ] 4.1 Counters and timings. Verify: second run opens zero files and calls zero producers; a `chunk_text` version bump opens zero files.
-- [ ] 4.2 Run the pin on the iMac; write reports per hour, chunks per second, embeddings per second, peak memory and the pass rate per tier to `MEASUREMENTS.md`.
-- [ ] 4.3 Update facet and property summaries, `PLAN.md` section 10 and the specs. Verify: `openspec validate --all --strict`. Run `uv run pytest -q` once and write the result in the pull request.
+## 4. Proof and close (worker 2.1, then the lead)
+
+- [ ] 4.1 Update `README.md`, `NAMING.md` (the two facets' ids) and the specs. Verify: `openspec validate --all --strict`. Run the fast tier once and write the result in the pull request.
+- [ ] 4.2 (lead) The three real-store commands of the proposal; the numbers into `MEASUREMENTS.md`.

@@ -27,7 +27,7 @@ A coordinate mention SHALL record the reference system as written, and MUST NOT 
 Rows derived from OpenStreetMap SHALL be written only to facet files stamped with its licence, and no other facet file SHALL carry that licence.
 
 #### Scenario: Stamping
-- **WHEN** the pinned reports are run
+- **WHEN** the fixtures are run
 - **THEN** the `place`, `mention_place` and `document_place` files carry `ODbL-1.0` and no other facet file does
 
 ### Requirement: Stated extents are kept as stated
@@ -40,3 +40,21 @@ An extent a publisher states for a record SHALL be a `document_extent` row with 
 #### Scenario: A wide extent
 - **WHEN** a stated extent covers more sites than `extent_max_sites`
 - **THEN** no `site_document` link is made from it, and the extent is still searchable
+
+### Requirement: Links from what the publisher states
+A report SHALL be linked to sites from its title, tenements and stated extent before any text is read, each link naming its method, confidence and the publisher's fields it rests on. A name in a title SHALL NOT link on its own unless the title speaks of it as a mine.
+
+#### Scenario: A name outside the stated extent
+- **WHEN** a title names a site that lies outside the report's stated extent and the report is not filed under the site's tenement
+- **THEN** no link is made from the name
+
+#### Scenario: The publisher names the mine
+- **WHEN** the publisher's record of a report names the site it is about
+- **THEN** a link is made with method `stated`, and it ranks above every inferred link for that report and site
+
+### Requirement: Required relations are checked
+A relation property SHALL declare its target and whether it is required, and a row whose required relation is missing or points to no published row SHALL be left out of the current files and counted.
+
+#### Scenario: A site that is gone
+- **WHEN** a link names a site id that the published sites no longer hold
+- **THEN** the link is absent from the current files and the count of rows left out is shown by `status`

@@ -3,26 +3,51 @@
 ## Why
 
 Adding a source should need a URL and a licence. Everything else that can be found by asking the
-publisher is found and written down, so a person reviews meaning and nothing else. Outline only.
+publisher is found and written down, so a person reviews meaning and nothing else.
 Design: `docs/minetl/rebuild/PLAN.md` section 1a.
 
-**Step S8, `add` for an unseen source.** Estimate: agent time about 2 hours.
-**Implementer:** Sonnet. **Reviewer:** Opus, for what is inferred against what is asked.
+**Step S8, `add` for an unseen source. Sprints 1 to 3** (`docs/minetl/rebuild/SPRINTS.md`): `discover` (#262) is
+task 1.4; group A, the command, is task 2.3; group B, storage and extent, is task 3.5.
+**Demonstrates:** `add <url> --licence <id>` on a source the catalogue lacks drafts an entry that loads and passes
+`check`; once the entry is merged, `run` fetches and publishes the source and `status` shows it live.
+**Time target:** agent time about 2 hours a group. Gating machine time: minutes.
+**Implementer:** Sonnet. **Reviewer:** Opus, for what is inferred against what is asked. Architect: Fable.
+
+Revised on 2026-12-23 after S7: `probe` and `check` are commands of the runner, `discover` walks a server and drafts
+entries, and `status` names the kind of every source with no reader. `add` composes them; it does not probe again.
 
 ## What Changes
 
-- `minetl add <url> --licence <id>`: recognise the adapter (ArcGIS, CKAN, STAC, plain file); list
-  resources with kinds and media types; find the key, the watermark and the page size the server allows;
-  draft the source YAML with every inferred value written out; draft a mapping with column-to-property
-  suggestions from names and types against the ontology; record a pin; print the next step.
-- Reuses the read-only `minetl probe` of pull request #218 (run on 589 sources) and its health report
-  instead of probing again where a result exists.
-- Detects companion resources by name or type (a text file or OCR extract beside a PDF) and drafts
-  `text_of` for them.
+- `python -m minetl.runner add <url> --licence <id>`: recognise the kind (a kind that has a connector: ArcGIS, WFS,
+  OGC API, CKAN, an OGR-readable file); for a server, list its layers through `discover` and stop, unless
+  `--layer` names one; find the key, the watermark and the page size the server allows; draft the entry with every inferred
+  value written out; draft a mapping with column-to-property suggestions from names and types against the ontology;
+  run `check` on the draft; print the next step.
+- The drafts are written under the work folder (`out/work/add/<source>/`), never into `catalog/`. A person reviews
+  the mapping and moves both files in; that pull request is the review.
+- No pin is recorded: `check` on the draft is the proof, and tests replay recorded responses as the adapter suite
+  does. The demonstration of PLAN.md section 1a ("a pin that replays") is replaced by "`check` passes and `run`
+  publishes it".
+- A kind with no connector is reported as that, with the kind named, and nothing is drafted.
+- Group B: proposes a storage mode and a completion, records a stated extent, and names a text file that sits beside
+  a document (an OCR extract beside a PDF).
 - Nothing is guessed silently: a value that could not be determined is left out and named in the output.
 
-**Demonstration:** `add` on an Australian source from the gap list that the catalogue has not seen
-produces YAML that loads, a pin that replays, and a mapping draft whose every line is marked as suggested.
+**May touch:** `src/minetl/runner/add.py`, `src/minetl/runner/discover.py`, one command in
+`src/minetl/runner/__main__.py`, `tests/minetl/rebuild/test_add.py`, `docs/minetl/rebuild/**`, this change; in group B
+also `src/minetl/sources/catalogue.py` (the entry's `storage` and `completion` keys) and `src/minetl/landing/`
+(honouring them).
+
+**Success criteria** (fast tier, recorded responses, no network):
+
+| Command | Expected | Limit |
+|---|---|---|
+| `pytest tests/minetl/rebuild/test_add.py` | for an ArcGIS layer, a WFS and a CKAN record: the draft loads, `check` passes on it, every inferred value is in the file, and every value not found is named in the output | 10 s |
+| the same, a URL of a kind with no connector | exit 1, the kind named, no file written | |
+| the same, a refused request | the rung of D83 that answered is printed; a block is reported, not worked round | |
+
+Once, on the iMac, on a source the catalogue lacks, taken from `status`'s `no reader` lines: the draft is reviewed and
+merged, `run <source>` publishes it and `status <source>` says `live`.
 
 ## Capabilities
 

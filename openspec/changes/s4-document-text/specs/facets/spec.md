@@ -2,20 +2,17 @@
 
 ## ADDED Requirements
 
-### Requirement: Declared relations are validated
-A relation property SHALL declare its target and whether it is required, and compaction SHALL keep a row with a missing or dangling required relation out of the current files, recording it in history as invalid.
+### Requirement: Producers join the cycle by declaration
+A producer SHALL be added to `run` by declaring it once, with the producers it reads, and `run` SHALL then build, publish and describe its facets with no other change to the runner.
 
-#### Scenario: Required relation missing
-- **WHEN** a chunk row has no `document_id`
-- **THEN** it is absent from the current chunk files and present in history with `missing` set to `invalid` for that property
+#### Scenario: A new producer
+- **WHEN** a producer is declared and `run` is started
+- **THEN** its facets are built after those it reads, published in the facets commit and given a card
 
-#### Scenario: Optional relation missing
-- **WHEN** a chunk from publisher text has no `page_id`
-- **THEN** it is written to the current files with that property null
+#### Scenario: Nothing changed
+- **WHEN** `run` is started again and no file a declared producer reads has changed
+- **THEN** that producer is not called
 
-### Requirement: Batched producers
-A producer MAY declare a batch size, in which case the engine SHALL call it with batches while still reusing results per input.
-
-#### Scenario: Partial reuse in a batch
-- **WHEN** 100 chunks are run and 90 have published embeddings with the same input hash
-- **THEN** the embedder is called for 10 chunks only
+#### Scenario: One producer fails
+- **WHEN** a declared producer fails
+- **THEN** the producers that read it are not built, every other producer is built and published, and the failure is in `status`
