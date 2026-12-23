@@ -46,6 +46,7 @@ from minetl.connectors.arcgis_layer import JSON, ArcgisQueryError, LayerInfo, ar
 from minetl.connectors.arcgis_staged import StagedLayer, StagedOptions
 from minetl.connectors.arcgis_table import build_table, left_out
 from minetl.connectors.kind import AUX, Ask, Body, Fetched, Get, Paged, PointsAt, Traits, Unit, beside
+from minetl.connectors.mirrored import Part, Storage
 from minetl.connectors.ports import (
     ConnectorContext,
     ConnectorSpec,
@@ -53,14 +54,12 @@ from minetl.connectors.ports import (
     HalvingOptions,
     OrderedOptions,
     Probe,
-    Storage,
 )
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, TransientError
 from minetl.core.http import Validators
 
 DATA = "data"
-GEOMETRY = "geometry"  # the `Page.part` of a window of geometry
 ID_CHUNK = 100  # object ids a request names when a study area is read (200 seven-digit ids made a URL a host refused)
 
 
@@ -288,7 +287,7 @@ class ArcgisConnector(Paged):
             lo, hi = at.ids[start], at.ids[end - 1]
         params = self._query(f"{at.oid}>={lo} AND {at.oid}<={hi}", out_fields=at.oid)
         unit = self._page(name, f"geometry-{lo:09d}-{hi:09d}", at, params)
-        return replace(unit, part=GEOMETRY)
+        return replace(unit, part=Part.GEOMETRY)
 
     # -- fetching ---------------------------------------------------------------------------------------------------
 
@@ -437,7 +436,7 @@ class ArcgisConnector(Paged):
                 metadata.append(body)
                 continue
             data = body.data if isinstance(body.data, bytes) else body.data.read_bytes()
-            (geometry if body.part == GEOMETRY else rows)[body.table].append(data)
+            (geometry if body.part == Part.GEOMETRY else rows)[body.table].append(data)
         return {
             name: build_table(self._stored_layer(name, metadata), rows[name], geometry[name]) for name in self._names()
         }

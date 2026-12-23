@@ -20,11 +20,11 @@ import pyarrow as pa
 from pyproj import Transformer
 
 from minetl.connectors.kind import Body, Get, Kind, Traits, Unit
+from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import (
     ConnectorContext,
     ConnectorSpec,
     Probe,
-    Storage,
     ViewedOptions,
 )
 from minetl.connectors.registry import connector

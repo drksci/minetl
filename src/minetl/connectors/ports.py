@@ -6,7 +6,6 @@ import threading
 from collections.abc import Container, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
-from enum import StrEnum
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -14,6 +13,7 @@ import certifi
 import pyarrow as pa
 from pydantic import BaseModel, ConfigDict
 
+from minetl.connectors.mirrored import Part, Storage
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
 
@@ -44,7 +44,7 @@ class Page(BaseModel):
     path: Path | None = None
     media_type: str
     table: str = "data"  # which of the source's tables the page belongs to
-    part: str = "rows"  # `rows`, or `geometry` for a window of geometry that completes pages already given
+    part: str = Part.ROWS  # or `GEOMETRY`, for a window of geometry that completes pages already given
 
 
 def spool_into(connector: object, folder: Path) -> bool:
@@ -133,16 +133,6 @@ class ViewOptions(BaseModel):
 class ViewedOptions(Options):
     views: ViewOptions | None = None
     """Set when the service also serves the per-site elevation views."""
-
-
-class Storage(StrEnum):
-    """Whether a source's bytes are kept, only pointed to, or never stored. The values are
-    `contracts.types.Storage`'s, which live code may not import (a change there starts no edition);
-    `test_connector_contract.py` holds the two equal."""
-
-    KEEP = "keep"
-    REFERENCE = "reference"
-    NEVER = "never"
 
 
 @dataclass(frozen=True)

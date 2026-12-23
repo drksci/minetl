@@ -28,13 +28,13 @@ from typing import Any, cast
 import pyarrow as pa
 
 from minetl.connectors.kind import Ask, Body, Get, Paged, PointsAt, Traits, Unit
+from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import (
     ConnectorContext,
     ConnectorSpec,
     FormatOptions,
     PagedOptions,
     Probe,
-    Storage,
 )
 from minetl.connectors.registry import connector
 from minetl.connectors.wfs import FEATURE_ID, build_table

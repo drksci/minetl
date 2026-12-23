@@ -23,13 +23,13 @@ import shapely
 from pydantic import BaseModel, ConfigDict
 
 from minetl.connectors.kind import Ask, Body, Fetched, Get, Paged, PointsAt, Traits, Unit
+from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import (
     ConnectorContext,
     ConnectorSpec,
     FilteredOptions,
     PagedOptions,
     Probe,
-    Storage,
 )
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, TransientError

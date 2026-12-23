@@ -18,6 +18,7 @@ import pyarrow as pa
 from pydantic import ValidationError
 
 from minetl.connectors.kind import Kind, Traits
+from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import (
     Connector,
     ConnectorContext,
@@ -26,7 +27,6 @@ from minetl.connectors.ports import (
     Page,
     PageCache,
     Probe,
-    Storage,
     spool_into,
 )
 from minetl.core.errors import ChangedShapeError, OptionsError

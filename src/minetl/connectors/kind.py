@@ -27,12 +27,12 @@ import pyarrow as pa
 
 from minetl.connectors.bridge import Bridged
 from minetl.connectors.drive import AUX, Ask, Body, Fetched, Get, Unit
+from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import (
     ConnectorContext,
     ConnectorSpec,
     Options,
     Probe,
-    Storage,
 )
 from minetl.core.errors import TransientError
 
@@ -52,7 +52,8 @@ class Traits:
     """What code outside a kind has to know of it, declared by its class as `traits`, so that none of that code names
     a kind."""
 
-    storage: tuple[Storage, ...] = ()  # the modes the kind supports, the first its default; a kind states them
+    # the modes the kind supports, the first its default; a kind states them, with these names or `contracts`'
+    storage: tuple[StrEnum, ...] = ()
     points_at: PointsAt | None = None  # None: `add` drafts nothing for this kind
     # One layer's own address: a pattern over the address without its query, with a group `layer`, and a group
     # `server` when the server is walked from a shorter address than the layer's.
@@ -66,6 +67,9 @@ class Traits:
     standard_crs: str = ""  # the CRS the protocol itself fixes for what names none
     keeps_validators: bool = False  # the reader's state is kept and handed back: its validators save the body
     reads_study_area: bool = False  # an entry may name a study area, read as the `envelopes` option
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "storage", tuple(Storage(mode) for mode in self.storage))
 
 
 class Kind(Bridged, ABC):

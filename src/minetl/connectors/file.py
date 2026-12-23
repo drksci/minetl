@@ -45,6 +45,7 @@ from minetl.connectors.file_tables import (
     xml_table,
 )
 from minetl.connectors.kind import AUX, Ask, Body, Fetched, Get, Kind, PointsAt, Traits, Unit
+from minetl.connectors.mirrored import Storage
 from minetl.connectors.ogr import vector_tables
 from minetl.connectors.osm_pbf import OsmTable, osm_tables
 from minetl.connectors.ports import (
@@ -52,7 +53,6 @@ from minetl.connectors.ports import (
     ConnectorSpec,
     FormatOptions,
     Probe,
-    Storage,
     own_name,
 )
 from minetl.connectors.registry import connector

@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol, cast
 
+from minetl.connectors.mirrored import Part
 from minetl.connectors.ports import Page, PageCache
 from minetl.core.http import HttpClient, HttpResponse, Validators
 
@@ -43,7 +44,7 @@ class Unit:
     key: str  # what it is within the table; a page: its position. Also its name in the resume cache
     ask: Ask
     media_type: str
-    part: str = "rows"  # as `Page.part`
+    part: str = Part.ROWS
     version: str | None = None  # of this unit; None: the table's
     size_bytes: int | None = None  # as the listing declares it
     cached: bool = False  # an interrupted fetch resumes from the pages it kept
@@ -65,7 +66,7 @@ class Body:
 
     table: str  # for an `AUX` body, the name `Kind.aux` gave its request
     data: bytes | Path
-    part: str = "rows"  # as `Page.part`
+    part: str = Part.ROWS
     media_type: str = ""
     key: str = ""  # of a file of a collection
     sha256: str = ""  # of a file of a collection

@@ -9,6 +9,7 @@ import inspect
 import json
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import FrozenInstanceError, dataclass
+from enum import StrEnum
 from pathlib import Path
 from typing import Any, cast
 
@@ -22,10 +23,12 @@ from test_minetl_documents import options as ckan_options
 from test_minetl_wfs import CSV, URL, FakeWfs
 
 import minetl.runner.report_files as report_files  # registers the kind `ckan_files`
-from minetl.connectors import registry
+from minetl.connectors import mirrored, registry
 from minetl.connectors.drive import Getter, walk
 from minetl.connectors.kind import AUX, Ask, Body, Get, Kind, Paged, Traits, Unit
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Options, Storage
+from minetl.connectors.mirrored import Part, Storage
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Options
+from minetl.contracts.states import Part as ContractPart
 from minetl.contracts.types import Storage as ContractStorage
 from minetl.core.errors import ChangedShapeError, OptionsError
 from minetl.core.http import HttpClient, HttpResponse
@@ -143,7 +146,7 @@ def same(one: Listed, other: Listed) -> None:
 
 def state(kind: Kind) -> dict[str, Any]:
     """What a kind holds, but for what the frozen pipeline's bridge holds for it."""
-    return {k: v for k, v in vars(kind).items() if k not in ("get", "_parsed")}
+    return {k: v for k, v in vars(kind).items() if k not in ("get", "_parsed", "context", "_log")}
 
 
 # -- 1. list, fetch one and parse are all a kind gives; `mark` is optional ---------------------------------------
@@ -288,11 +291,7 @@ def test_fetch_gives_one_answer_and_names_the_next_unit(case: Case) -> None:
             got = list(fetched.bodies)
             assert len(got) <= 1, "one call of fetch read more than one page"
             bodies += len(got)
-            assert (
-                fetched.next is None
-                or (fetched.next.table, fetched.next.key) != (unit.table, unit.key)
-                or (fetched.next.ask != unit.ask)
-            )
+            assert fetched.next != unit, "fetch named the unit it was given"
             unit = fetched.next
     assert bodies == len(list(walk(make(case.spec), Getter(cast("HttpClient", case.serve())))))
 
@@ -429,8 +428,27 @@ def entry(kind: str, **settings: Any) -> dict[str, Any]:
     return {**base, "options": NEEDS.get(kind, {}), **settings}
 
 
-def test_the_modes_are_those_of_the_contracts() -> None:
-    assert [(m.name, m.value) for m in Storage] == [(m.name, m.value) for m in ContractStorage]
+@pytest.mark.parametrize(("here", "there"), [(Storage, ContractStorage), (Part, ContractPart)], ids=["storage", "part"])
+def test_a_repeated_name_is_the_contracts_own(here: type[StrEnum], there: type[StrEnum]) -> None:
+    """Every member, name and value, in order: a member added on either side fails."""
+    assert [(m.name, m.value) for m in here] == [(m.name, m.value) for m in there]
+
+
+def test_every_enum_of_the_mirror_is_compared() -> None:
+    declared = {name for name, value in vars(mirrored).items() if isinstance(value, type) and value is not StrEnum}
+    assert declared - {"annotations"} == {"Storage", "Part"}
+
+
+def test_the_live_packages_name_no_contract() -> None:
+    for package in ("connectors", "sources"):
+        for path in (SRC / package).rglob("*.py"):
+            assert "minetl.contracts" not in path.read_text(), path
+
+
+def test_only_the_connectors_read_the_mirror() -> None:
+    for path in SRC.rglob("*.py"):
+        if path.relative_to(SRC).parts[0] not in ("connectors", "sources"):
+            assert "mirrored" not in path.read_text(), path
 
 
 def test_every_kind_states_its_storage_modes_the_first_its_default() -> None:
