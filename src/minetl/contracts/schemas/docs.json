@@ -1,0 +1,452 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "docs",
+ "description": "The documentation of the datasets, generated from the catalogue, the data and the code.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "datasets",
+  "facets",
+  "producers",
+  "sources",
+  "commands",
+  "enums",
+  "records"
+ ],
+ "properties": {
+  "datasets": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "url",
+     "summary"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "url": {
+      "type": "string",
+      "minLength": 1
+     },
+     "summary": {
+      "type": "string",
+      "minLength": 1
+     },
+     "manifest": {
+      "type": "string",
+      "minLength": 1
+     },
+     "caveats": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  },
+  "facets": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "title",
+     "summary",
+     "caveats",
+     "producer",
+     "producer_version",
+     "origin",
+     "partitioned_by",
+     "identity",
+     "row_count",
+     "path",
+     "card",
+     "properties"
+    ],
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1
+     },
+     "title": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "summary": {
+      "type": "string",
+      "minLength": 1
+     },
+     "caveats": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "producer": {
+      "type": "string",
+      "minLength": 1
+     },
+     "producer_version": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "origin": {
+      "enum": [
+       "source",
+       "derived",
+       "inferred"
+      ]
+     },
+     "partitioned_by": {
+      "enum": [
+       "all",
+       "source"
+      ]
+     },
+     "identity": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "row_count": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "path": {
+      "type": "string",
+      "minLength": 1
+     },
+     "card": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "properties": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "name",
+        "type",
+        "summary",
+        "unit",
+        "values",
+        "content_type",
+        "filled_count"
+       ],
+       "properties": {
+        "name": {
+         "type": "string",
+         "minLength": 1
+        },
+        "type": {
+         "type": "string",
+         "minLength": 1
+        },
+        "summary": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "unit": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "values": {
+         "oneOf": [
+          {
+           "type": "null"
+          },
+          {
+           "type": "array",
+           "items": {
+            "type": "string",
+            "minLength": 1
+           }
+          }
+         ]
+        },
+        "content_type": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "filled_count": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "producers": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "version",
+     "cost",
+     "summary",
+     "reads",
+     "writes"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "version": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "cost": {
+      "enum": [
+       "free",
+       "cpu",
+       "metered"
+      ]
+     },
+     "summary": {
+      "type": "string",
+      "minLength": 1
+     },
+     "reads": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "writes": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    }
+   }
+  },
+  "sources": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "title",
+     "publisher",
+     "summary",
+     "kind",
+     "url",
+     "cadence",
+     "licence",
+     "licence_url",
+     "attribution",
+     "card",
+     "row_counts"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "title": {
+      "type": "string",
+      "minLength": 1
+     },
+     "publisher": {
+      "type": "string",
+      "minLength": 1
+     },
+     "summary": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "kind": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "url": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "cadence": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "licence": {
+      "type": "string",
+      "minLength": 1
+     },
+     "licence_url": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "attribution": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "card": {
+      "type": "string",
+      "minLength": 1
+     },
+     "row_counts": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     "country": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "region": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "caveats": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  "commands": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "summary",
+     "options"
+    ],
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1
+     },
+     "summary": {
+      "type": "string",
+      "minLength": 1
+     },
+     "options": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "name",
+        "summary"
+       ],
+       "properties": {
+        "name": {
+         "type": "string",
+         "minLength": 1
+        },
+        "summary": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "enums": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "summary",
+     "values"
+    ],
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1
+     },
+     "summary": {
+      "type": "string",
+      "minLength": 1
+     },
+     "values": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    }
+   }
+  },
+  "records": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "summary",
+     "schema"
+    ],
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1
+     },
+     "summary": {
+      "type": "string",
+      "minLength": 1
+     },
+     "schema": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  }
+ }
+}

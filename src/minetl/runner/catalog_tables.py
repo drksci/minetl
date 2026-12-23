@@ -1,8 +1,9 @@
-"""The catalogue as tables, published as facets with partition `all` (NAMING.md section 2), and what the cards read.
+"""Publishes the catalogue as tables, with counts measured from the facets published beside them.
 
-`catalog_source`, `catalog_resource`, `catalog_facet`, `catalog_property` and `catalog_mapping` say what was authored;
-`catalog_stat` holds only counts measured from the facet files of the same commit. The sources are those whose
-statements are in it. The same files and catalogue always give the same rows.
+Facets with partition `all` (NAMING.md section 2), and what the cards read. `catalog_source`, `catalog_resource`,
+`catalog_facet`, `catalog_property` and `catalog_mapping` say what was authored; `catalog_stat` holds only counts
+measured from the facet files of the same commit. The sources are those whose statements are in it. The same files
+and catalogue always give the same rows.
 
 What is authored about facets and properties is in `catalog/minetl/rebuild/facets.yaml`, checked as it is loaded;
 without that file nothing is published.

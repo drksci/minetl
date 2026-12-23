@@ -55,7 +55,7 @@ ontology's names keeps the S1 comparison a plain equality with no mapping table.
 | `cards/sources/<source>.md`, `cards/facets/<facet>.md` | generated cards | per commit |
 | `schemas/<name>.json` | JSON Schema of every record and facet | per commit |
 | `manifest.json` | every facet file with its hash, and what they were built from | replaced by commit |
-| `docs.json` | the documentation as data: datasets, facets and their properties, producers, sources, commands, enumerations; generated, with no time or commit in it (S2 group 7, to build) | per commit |
+| `docs.json` | the documentation as data: datasets, facets and their properties, producers, sources, commands, enumerations; generated from the catalogue, the data and the code, with no time or commit in it; its schema is `schemas/docs.json` | per commit |
 
 ### Both
 

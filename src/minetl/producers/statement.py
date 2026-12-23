@@ -1,7 +1,7 @@
-"""`statement`: a source's tables expressed through its mapping, by the existing interpreter, unchanged.
+"""Turns each source's tables into one row for each value the source states about a site.
 
-One row per value a source states about a site (`sources/statements.py`). Which records are one site is the `site`
-producer's to say.
+The `statement` producer, by the existing interpreter, unchanged (`sources/statements.py`). Which records are one
+site is the `site` producer's to say.
 
 The interpreter names a statement by its row number in the source table, so one inserted row would rename every later
 statement. `record_ids` names it by the record it is about instead, and the row number stays on the row but out of its

@@ -1,4 +1,6 @@
-"""`chunk_text`: a document's text in pieces of a target number of tokens. Pure: documents in, chunks out.
+"""Cuts each document's text into passages of a target number of tokens.
+
+The `chunk_text` producer. Pure: documents in, chunks out.
 
 A chunk is a span of `document.text` of at most the target number of tokens, cut at paragraphs where it can be. It
 carries the page as numbered in the publisher's Word file for the section it starts in, never a scan's page, and its

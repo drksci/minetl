@@ -93,6 +93,7 @@ def _adapter(catalog: Path, store: str, source: str, limit: int | None, resume: 
 
 @app.command()
 def check(source: str, store: Store = DEFAULT_STORE, catalog: Catalog = Path("catalog")) -> None:
+    """Read one record of a source, to say whether the source still works."""
     plan, adapter = _adapter(catalog, store, source, limit=1)
     expect = (plan.entry.native_id,) if plan.entry.native_id else ()
     result = asyncio.run(check_source(adapter, expect_columns=expect))
@@ -110,6 +111,7 @@ def land(
     catalog: Catalog = Path("catalog"),
     work: Annotated[Path | None, typer.Option(help="scratch: keeps received pages, so a stop resumes")] = None,
 ) -> None:
+    """Fetch a given number of pages or files of a source into the store, as a sample that is never published."""
     plan, _ = _adapter(catalog, store, source, None)
     per_page = int(plan.entry.options.get("page_size") or 1)
     resume = work / "resume" / source if work else None
@@ -134,6 +136,7 @@ def run(
     ] = False,
     keep: Annotated[bool, typer.Option("--keep", help="leave the folder of a rehearsal")] = False,
 ) -> None:
+    """Fetch what is due, build the facets, publish both datasets and say what needs a person."""
     if keep and not rehearsed:
         raise typer.BadParameter("--keep is for --rehearse")
     root = _root(store)
@@ -191,11 +194,12 @@ def _rehearse(store: str, catalog: Path, sources: list[str], accept: frozenset[s
 def probe(
     targets: Annotated[list[str], typer.Argument(help="an address; with --compare, addresses or source ids")],
     catalog: Catalog = Path("catalog"),
-    work: Annotated[Path, typer.Option()] = Path("out/work"),
+    work: Annotated[Path, typer.Option(help="scratch: remembers which hosts are being left alone")] = Path("out/work"),
     show: Annotated[int, typer.Option(help="how many bytes of the answer to print")] = 400,
     compare: Annotated[bool, typer.Option("--compare", help="ask with our client and with Chrome")] = False,
     control: Annotated[str, typer.Option(help="the address that must answer both")] = CONTROL,
 ) -> None:
+    """Ask one address for its answer, or compare our client with a browser to see what blocks a source."""
     try:
         if compare:
             entries = Catalogue(catalog)
@@ -226,6 +230,7 @@ def discover_command(
     out: Annotated[Path | None, typer.Option(help="where the draft entries go")] = None,
     every: Annotated[bool, typer.Option("--all", help="draft every layer, whatever it is called")] = False,
 ) -> None:
+    """List a server's layers and draft a checked catalogue entry for each mining one."""
     # one client for the walk and the checks: a host that refuses or fails once is not asked again by either
     http = StoppingClient(_client(catalog, Backoff(timeout_s=TIMEOUT_S)))
 
@@ -246,6 +251,7 @@ def add_command(
     catalog: Catalog = Path("catalog"),
     work: Work = Path("out/work"),
 ) -> None:
+    """Draft and check the catalogue entry and mapping of one new source from its address."""
     http = _client(catalog, Backoff(timeout_s=TIMEOUT_S))
     lines, code = add_url(url, licence, http, work, catalog, _staging(), layer=layer, prefix=prefix)
     for line in lines:
@@ -261,6 +267,7 @@ def status_command(
     every: Annotated[bool, typer.Option("--all", help="a line for every source")] = False,
     offline: Annotated[bool, typer.Option("--offline", help="do not ask the dataset what it holds")] = False,
 ) -> None:
+    """Count the sources by state and list the ones that need a person."""
     root = _root(store)
     if is_working(root):
         typer.echo("a run is working")
@@ -305,6 +312,7 @@ def verify_command(
     store: Store = DEFAULT_STORE,
     catalog: Catalog = Path("catalog"),
 ) -> None:
+    """Read a published source, or without one the facets, back with no token and check it."""
     if source is None:
         commit, rows = verify_facets(_hub(FACETS_REPO, None))
         typer.echo(f"commit {commit}: every file is as listed; rows={rows}")

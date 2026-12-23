@@ -9,6 +9,9 @@ current pipeline, which is frozen (D172) and deleted at cutover.
 sites built from them). `run` published its first source on 2026-12-23 ([MEASUREMENTS.md](MEASUREMENTS.md), S7).
 Nothing in the live app has changed.
 
+The documentation of the datasets, as data, is generated with each publish of the facets and read with no token at
+<https://huggingface.co/datasets/drksci/minetl-facets/resolve/main/docs.json>.
+
 | Read | For |
 |---|---|
 | [PLAN.md](PLAN.md) | The design: goals, components, steps, and every table the owner asked for. Start at sections 1 to 6. |

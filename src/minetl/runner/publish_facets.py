@@ -2,7 +2,7 @@
 section 2).
 
 The commit is the version. It holds the facet files that changed (the `catalog_*` tables among them),
-`manifest.json` that lists every facet file with its hash, the cards and the manifest's schema. A reader never sees
+`manifest.json` that lists every facet file with its hash, the cards, `docs.json` and their schemas. A reader never sees
 half of one, and the commit is refused when the dataset moved meanwhile. Nothing is sent when none of them changed.
 
 It refuses, and sends nothing, when a source the rows came from may not be redistributed, when `site` was not built
@@ -25,6 +25,7 @@ import jsonschema
 import pyarrow.parquet as pq
 
 from minetl.contracts import (
+    docs_path,
     facet_card_path,
     facet_partition,
     facet_path,
@@ -41,7 +42,7 @@ from minetl.core.sourceinfo import SourceInfo
 from minetl.producers.site import SITE
 from minetl.producers.spec import Output
 from minetl.producers.statement import STATEMENT
-from minetl.runner import derived, facet_card
+from minetl.runner import derived, docs_json, facet_card
 from minetl.runner.catalog_tables import CatalogueError, catalog_bytes, catalog_tables
 from minetl.runner.catalogue import licence_id
 from minetl.runner.holds import hold_reason
@@ -218,6 +219,7 @@ def _publish_once(
         for facet in sorted({path.split("/")[1] for path in files} - set(tables)):
             texts[facet_card_path(facet)] = facet_card.render_facet_card(repo.repo_id, tables, facet)
         texts[schema_path("manifest")] = MANIFEST_SCHEMA.read_text()
+        texts |= docs_json.documents(repo.repo_id, tables)
         small = {name: written(name, text.encode()) for name, text in texts.items()}
 
         hashes = {p: _sha256(path) for p, path in files.items()}
@@ -279,9 +281,21 @@ def _publish_once(
     return report
 
 
+def _verify_docs(repo: Publisher, head: str, facets: set[str]) -> None:
+    try:
+        found = docs_json.check(repo.read(docs_path()))
+    except FileNotFoundError:
+        raise RefusedError(f"{repo.repo_id} has no {docs_path()} at {head}: the next publish writes it") from None
+    except (ValueError, jsonschema.ValidationError):
+        raise RefusedError(f"{docs_path()} at {head} is not what its schema says") from None
+    if unnamed := facets - {f["name"] for f in found["facets"]}:
+        raise RefusedError(f"{docs_path()} at {head} does not name {', '.join(sorted(unnamed))}")
+
+
 def verify_facets(repo: Publisher) -> tuple[str, dict[str, int]]:
     """Read the dataset back as any reader would (`repo` is anonymous): every file its manifest lists is fetched, and
-    its bytes and rows are what the manifest says. Returns the commit and its rows by facet."""
+    its bytes and rows are what the manifest says; `docs.json` fits its schema and names every facet the manifest
+    does. Returns the commit and its rows by facet."""
     head = repo.head()
     try:
         record = repo.read(MANIFEST) if head else None
@@ -289,6 +303,7 @@ def verify_facets(repo: Publisher) -> tuple[str, dict[str, int]]:
         record = None
     if head is None or record is None:
         raise RefusedError(f"{repo.repo_id} has no manifest")
+    _verify_docs(repo, head, {str(e["path"]).split("/")[1] for e in json.loads(record)["files"]})
     rows: dict[str, int] = {}
     for entry in json.loads(record)["files"]:
         path = str(entry["path"])
