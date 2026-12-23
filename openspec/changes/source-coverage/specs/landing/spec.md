@@ -10,13 +10,24 @@ that cannot work has to say.
 ### Requirement: One contract for every kind
 Every registered connector kind SHALL list what exists with a change marker, fetch one unit, and decode stored units into tables with no request. `check`, the error classes, the snapshot record and the state and health columns SHALL be the same code for all kinds. Registering a class that lacks a part of the contract SHALL fail and name the part.
 
-#### Scenario: A kind without a decode
-- **WHEN** a class with no `decode` is registered as a kind
-- **THEN** registration fails and the message names the kind and `decode`
+#### Scenario: A kind without a parse
+- **WHEN** a class with no `parse` is registered as a kind
+- **THEN** registration fails and the message names the kind and `parse`
 
 #### Scenario: A collection is checked like any source
 - **WHEN** `check` is run on an entry of kind `ckan_files` whose listing source is stored
 - **THEN** it answers with a verdict in the same form as for every other kind
+
+### Requirement: A kind keeps nothing between calls
+A connector kind SHALL keep nothing on itself from one call to the next: what a request needs is in the unit it is given, and fetching a unit SHALL return its bodies as served and the unit that follows it, if there is one. A kind SHALL NOT read the storage mode or write to the store.
+
+#### Scenario: A new instance for every call
+- **WHEN** a source is listed, fetched and parsed with a new instance of its kind for each call
+- **THEN** the units, the stored bytes and the tables are the same as with one instance
+
+#### Scenario: A page that had to be halved
+- **WHEN** a page fails and is answered at half the size
+- **THEN** the unit that follows asks for the smaller size
 
 ### Requirement: Common settings are declared once
 The settings every entry has (`kind`, `url`, `storage`, `cadence`, `crs`, `backoff`, `limits`) SHALL be declared in one model and validated the same way for all kinds. A kind's `Options` SHALL hold only what its protocol needs and the shared options it honours, each field with a one-line description that `catalog_connector` publishes in `options_schema`.
