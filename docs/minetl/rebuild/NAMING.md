@@ -117,6 +117,9 @@ timestamp, a run, a machine path, a version or a scope.
   Web Crypto provides.
 - Row ids keep the forms of IDENTIFIERS.md. Added for document elements: `<document_id>/p<page>` for a
   page; `<page_id>/<b|t|f><ordinal>` for a block, table or figure; `<document_id>/c<ordinal>` for a chunk.
+  A `document`'s id is the publisher record's URN (`urn:minetl:document:au/qld/gsq-reports/cr015690`). `document`
+  and `chunk` are partitioned by collection, a part a part of it: an id in two parts (a file fetched again) is current
+  in the highest.
 - CocoIndex's memo keys are its own and are not a contract.
 
 ### Collections

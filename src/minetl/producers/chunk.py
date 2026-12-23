@@ -1,8 +1,8 @@
 """`chunk_text`: a document's text in pieces of a target number of tokens. Pure: documents in, chunks out.
 
-A chunk is a span of `document.text` of at most the target number of tokens, cut at paragraphs where it can be. It carries the page as numbered in the
-publisher's Word file for the section it starts in, never a scan's page, and its token count by the tokenizer named on
-the row: `[CLS]` and `[SEP]` included, as the model that will read it counts them.
+A chunk is a span of `document.text` of at most the target number of tokens, cut at paragraphs where it can be. It
+carries the page as numbered in the publisher's Word file for the section it starts in, never a scan's page, and its
+token count by the tokenizer named on the row: `[CLS]` and `[SEP]` included, as the model that will read it counts them.
 """
 
 from __future__ import annotations

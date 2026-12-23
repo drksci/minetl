@@ -18,6 +18,24 @@ Document text SHALL be taken from the publisher's text file where it passes a us
 - **WHEN** a report has no publisher text, or its text fails the usability check
 - **THEN** the document has no text and a missing reason of `pending`
 
+### Requirement: One row a report
+A report SHALL have at most one document row in a part, read from one Word file chosen from the publisher's listing: the OCR extract where there is one. A report with no Word file to fetch SHALL have a row with a missing reason of `pending`; a report whose Word file is still to be fetched SHALL have none. Where a file is fetched again, the row in the highest part is the current one.
+
+#### Scenario: A report with appendices
+- **WHEN** a report lists an OCR extract and other Word files
+- **THEN** its one row holds the OCR extract's text
+
+#### Scenario: No Word file
+- **WHEN** a report's `Report_Main` is stored and it lists no Word file
+- **THEN** its row has no text and a missing reason of `pending`
+
+### Requirement: Memory does not grow with the number of parts
+A producer of this capability SHALL hold the stored text of one part at a time.
+
+#### Scenario: Many parts
+- **WHEN** the collection has many parts
+- **THEN** each part is computed before the next one's text is read
+
 ### Requirement: Pages are never invented
 A chunk SHALL name a page only when the tier that supplied its text gave the scan's page boundaries; otherwise its anchor SHALL be the document and a character span.
 
@@ -41,7 +59,7 @@ Each chunk SHALL record its token count as computed by a named tokenizer, and th
 
 #### Scenario: Recount
 - **WHEN** every chunk of the fixtures is counted again with the tokenizer named on its row
-- **THEN** every count matches
+- **THEN** every count matches and none is above the catalogue's target
 
 ### Requirement: Measured performance
 A run over the stored reports SHALL be recorded with reports per second, chunks per second, peak memory and the share of documents with usable text.

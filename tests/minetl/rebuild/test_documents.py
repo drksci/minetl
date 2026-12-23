@@ -8,7 +8,7 @@ import dataclasses
 import shutil
 import unicodedata
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -214,7 +214,7 @@ def test_a_chunk_never_counts_past_its_target() -> None:
     vocabulary = (CATALOG / SETTINGS / settings["tokenizer"]["file"]).read_text()
     document = {"id": "d", "text": "ore " * 500, "word_pages": [{"span_start": 0, "word_page": None}]}
     rows = chunk_text(pa.Table.from_pylist([document]), bert_tokenizer(vocabulary), name="x", target_tokens=50)
-    counts = rows["chunk"]["token_count"].to_pylist()
+    counts = cast("list[int]", rows["chunk"]["token_count"].to_pylist())
     assert max(counts) == 50 and sum(c - 2 for c in counts) == 500
 
 
