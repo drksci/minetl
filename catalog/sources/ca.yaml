@@ -45,7 +45,7 @@ ca_naml_nami:
   status: planned
   verified: false
   note: "Orphaned and abandoned mines coordination; inventory publications; not verified: plain request returned HTTP 301"
-ca_fcsi:
+ca_tbs_fcsi:
   title: "Federal Contaminated Sites Inventory"
   publisher: "Treasury Board of Canada Secretariat"
   country: CA
@@ -59,7 +59,7 @@ ca_fcsi:
   role: primary
   status: planned
   verified: false
-  note: "Federal contaminated sites incl. northern abandoned mines; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
+  note: "The inventory is a zip of one 287 MB XML file (https://map-carte.tbs-sct.gc.ca/fcsi-rscf/oddo/fcsi-rscf.zip, record Site, Open Government Licence - Canada on open.canada.ca). Not filled: the xml reader would join each site's nested elements into one string."
 ca_bc_minfile:
   title: "BC MINFILE mineral occurrence database"
   publisher: "BC Geological Survey"
@@ -94,22 +94,29 @@ ca_bc_mapplace:
   verified_on: 2026-12-21
   note: "MapPlace mineral titles viewer (landing); data services via BC Data Catalogue"
 ca_bc_dc_minfile:
-  title: "BC Data Catalogue: MINFILE Mineral Occurrences"
-  publisher: "Government of British Columbia"
+  title: "MINFILE mineral occurrence database (CSV)"
+  publisher: "British Columbia Geological Survey"
   country: CA
   admin1: CA-BC
-  url: https://catalogue.data.gov.bc.ca/
-  kind: api
-  licence: "Open Government Licence - British Columbia"
-  licence_url: https://www2.gov.bc.ca/gov/content/data/policy-standards/open-data/open-government-licence-bc
-  redistribute: yes
-  cadence: unknown
+  url: https://catalogue.data.gov.bc.ca/dataset/92206d94-bc64-4111-a295-cd14eb5a501c/resource/120d5ee6-bff5-4cbe-b106-e419c790c395/download/minfile_mineral.csv
+  kind: file
+  options:
+    format: csv
+    position: {lon: DECIMAL_LONGITUDE, lat: DECIMAL_LATITUDE}
+  native_id: MINERAL_FILE_NUMBER
+  crs: EPSG:4269
+  cadence: weekly
+  licence: "Access Only (BC Data Catalogue)"
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "BC Data Catalogue record 'MINFILE mineral occurrence database' lists the licence 'Access Only', not the Open Government Licence - British Columbia."
+  licence_statement_url: https://catalogue.data.gov.bc.ca/api/3/action/package_show?id=minfile-mineral-occurrence-database
+  licence_checked: 2026-12-23
   language: en
   role: primary
-  status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "BC Data Catalogue (CKAN API); search MINFILE and abandoned mines datasets"
+  verified_on: 2026-12-23
+  note: "Filled but held: the licence does not allow redistribution."
 ca_on_mdi:
   title: "Ontario Mineral Deposit Inventory (MDI)"
   publisher: "Ontario Geological Survey"
@@ -278,21 +285,76 @@ ca_qc_sigeom:
   verified: true
   verified_on: 2026-12-21
   note: "Gisements, indices and mine data; also on Donnees Quebec"
-ca_qc_donnees:
-  title: "Donnees Quebec: mining datasets"
-  publisher: "Gouvernement du Quebec"
+ca_qc_sigeom_mining_activities:
+  title: "SIGEOM mining activities (GeoPackage)"
+  publisher: "Ministère des Ressources naturelles et des Forêts (Québec)"
   country: CA
   admin1: CA-QC
-  url: https://www.donneesquebec.ca/recherche/dataset?q=mines
-  kind: api
-  licence: "unknown"
-  redistribute: unclear
-  cadence: unknown
+  url: https://gq.mines.gouv.qc.ca/documents/SIGEOM/TOUTQC/FRA/GPKG/SIGEOM_QC_Activites_minieres_GPKG.zip
+  kind: file
+  options: {format: gpkg, archive: zip, member: sigeom.gpkg}
+  cadence: monthly
   language: fr
   role: primary
-  status: planned
-  verified: false
-  note: "CKAN portal; most datasets CC-BY-4.0, confirm per dataset; not verified: plain request returned HTTP 202"
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Ministère des Ressources naturelles et des Forêts du Québec"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "Données Québec record lists 'Attribution (CC-BY 4.0)'."
+  licence_statement_url: https://www.donneesquebec.ca/recherche/dataset/activites-minieres
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  verified: true
+  verified_on: 2026-12-23
+  crs: EPSG:4269
+ca_qc_sigeom_mineral_occurrences:
+  title: "SIGEOM mineral showings, deposits, mines and quarries (GeoPackage)"
+  publisher: "Ministère des Ressources naturelles et des Forêts (Québec)"
+  country: CA
+  admin1: CA-QC
+  url: https://gq.mines.gouv.qc.ca/documents/SIGEOM/TOUTQC/FRA/GPKG/SIGEOM_QC_Indices_gites_mines_et_carrieres_GPKG.zip
+  kind: file
+  options: {format: gpkg, archive: zip, member: sigeom.gpkg}
+  cadence: monthly
+  language: fr
+  role: primary
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Ministère des Ressources naturelles et des Forêts du Québec"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "Données Québec record lists 'Attribution (CC-BY 4.0)'."
+  licence_statement_url: https://www.donneesquebec.ca/recherche/dataset/indices-gites-et-gisements
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  verified: true
+  verified_on: 2026-12-23
+  crs: EPSG:4269
+ca_qc_orphaned_mines:
+  title: "Orphaned and abandoned mines (INMOA)"
+  publisher: "Ministère des Ressources naturelles et des Forêts (Québec)"
+  country: CA
+  admin1: CA-QC
+  url: https://www.donneesquebec.ca/recherche/dataset/22007337-1e32-4d70-8a97-50db186f2eee/resource/45ae02ec-c0d6-48a3-8b5d-6a654fb08f4f/download/initiative-nationale-pour-les-mines-orphelines-ou-abandonnees.csv
+  kind: file
+  options: {format: csv}
+  native_id: Nom_du_site_minier
+  note: "Longitudes are published without the western sign, so no point geometry is built."
+  cadence: monthly
+  language: fr
+  role: primary
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Ministère des Ressources naturelles et des Forêts du Québec"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "Données Québec record lists 'Attribution (CC-BY 4.0)'."
+  licence_statement_url: https://www.donneesquebec.ca/recherche/dataset/inmoa
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  verified: true
+  verified_on: 2026-12-23
 ca_qc_sites_miniers:
   title: "Quebec abandoned mine sites inventory (sites miniers abandonnes)"
   publisher: "Ministere de l'Energie et des Ressources naturelles du Quebec"
