@@ -15,6 +15,7 @@ from minetl.contracts.names import (
 
 MANIFEST = "manifest.json"  # the facets dataset's list of its files, with their hashes; a version is a commit
 FACETS = "facets/"  # every facet file is under it
+DOCS = "docs.json"  # the documentation of the facets dataset as data, generated with each commit
 CARDS = "cards/"  # the generated cards of the facets dataset
 SCHEMAS = "schemas/"  # JSON Schema of the records published
 _PART = re.compile(r"part-([0-9]{5})\.parquet")  # the name `_part` writes
@@ -107,6 +108,11 @@ def source_card_path(source: str) -> str:
 def facet_card_path(facet: str) -> str:
     """A facet's card: `cards/facets/<facet>.md`."""
     return f"{CARDS}facets/{check_name(facet, 'facet')}.md"
+
+
+def docs_path() -> str:
+    """The documentation as data: `docs.json`."""
+    return DOCS
 
 
 def schema_path(name: str) -> str:

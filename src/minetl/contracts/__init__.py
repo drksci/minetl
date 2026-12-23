@@ -21,6 +21,7 @@ from minetl.contracts.keys import (
 from minetl.contracts.names import check_name, check_source_id, resource_name
 from minetl.contracts.paths import (
     blob_path,
+    docs_path,
     facet_card_path,
     facet_partition,
     facet_path,
@@ -57,6 +58,7 @@ __all__ = [
     "cell_id",
     "check_name",
     "check_source_id",
+    "docs_path",
     "facet_card_path",
     "facet_partition",
     "facet_path",

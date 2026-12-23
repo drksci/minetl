@@ -1,11 +1,10 @@
-"""`extent`: the extents publishers state for their records, so documents can be searched by area before any text is
-read (step S5, group A).
+"""Gives the area each publisher states for a document, so that documents can be searched by area.
 
-One row per document and stated extent, from the `documents` table of a report source: the shape the publisher gave,
-in WGS84. The connector keeps one shape a record, the finest the record has, so an envelope that only repeats it has
-no row. A named reference system is converted; an unnamed one is read as it stands and `crs_as_stated` is null. A
-shape that names a system nobody knows, or is no longitude and latitude afterwards, has no row: the published table
-still holds it as stated (D176).
+The `extent` producer: it needs no text read. One row per document and stated extent, from the `documents` table of
+a report source: the shape the publisher gave, in WGS84. The connector keeps one shape a record, the finest the
+record has, so an envelope that only repeats it has no row. A named reference system is converted; an unnamed one is
+read as it stands and `crs_as_stated` is null. A shape that names a system nobody knows, or is no longitude and
+latitude afterwards, has no row: the published table still holds it as stated (D176).
 """
 
 from __future__ import annotations

@@ -1,7 +1,8 @@
-"""`site`: the records of every registering source joined into sites, by the existing registry, unchanged.
+"""Joins the records of every source that registers mine sites into one list of sites.
 
-A derived producer over all `statement` partitions. Its memory is the data itself: the `site` and `site_alias`
-rows it is given as the previous ones, which keep site ids stable.
+The `site` producer, by the existing registry, unchanged. A derived producer over all `statement` partitions. Its
+memory is the data itself: the `site` and `site_alias` rows it is given as the previous ones, which keep site ids
+stable.
 """
 
 from __future__ import annotations

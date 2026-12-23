@@ -1,4 +1,6 @@
-"""`read_text`: a report's text, from the publisher's own tier, as one `document` row. Pure: tables in, a table out.
+"""Takes each report's text from the publisher's own copy of it, one row a document.
+
+The `read_text` producer. Pure: tables in, a table out.
 
 The text is that of the publisher's OCR Word file, its sections joined by a newline; nothing in it is altered. A report
 has one Word file read: the one named `OCR extract ...` where it has one (the others are the authors' own files and

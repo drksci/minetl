@@ -180,6 +180,7 @@ LAYOUT = {  # NAMING.md section 2
         rf"cards/facets/{NAME}\.md",
         rf"schemas/{NAME}\.json",
         r"manifest\.json",
+        r"docs\.json",
         r"README\.md",
     ),
 }

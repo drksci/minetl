@@ -6,7 +6,7 @@ from enum import StrEnum
 
 
 class Origin(StrEnum):
-    """Where a value came from. The existing column and its three values (PLATFORM invariant 2)."""
+    """Where a value came from: stated by a publisher, derived from what is stated by a rule, or inferred."""
 
     SOURCE = "source"
     DERIVED = "derived"
@@ -24,6 +24,8 @@ class Missing(StrEnum):
 
 
 class UnitStatus(StrEnum):
+    """What a fetch found for one unit of a source: stored, the same as before, set aside or no longer there."""
+
     LANDED = "landed"
     UNCHANGED = "unchanged"
     QUARANTINED = "quarantined"
@@ -31,6 +33,8 @@ class UnitStatus(StrEnum):
 
 
 class ResourceKind(StrEnum):
+    """What a resource of a source is: a table, a set of files, a raster or a live service."""
+
     TABLE = "table"
     FILES = "files"
     RASTER = "raster"
@@ -38,18 +42,24 @@ class ResourceKind(StrEnum):
 
 
 class Storage(StrEnum):
+    """Whether a resource's bytes are kept, only pointed to, or never stored."""
+
     KEEP = "keep"
     REFERENCE = "reference"
     NEVER = "never"
 
 
 class Completion(StrEnum):
+    """How much of a resource is to be fetched: all of it, its listing only, or a sample."""
+
     ALL = "all"
     METADATA = "metadata"
     SAMPLE = "sample"
 
 
 class ErrorClass(StrEnum):
+    """Why an attempt on a source failed, which decides whether and how it is tried again."""
+
     TRANSIENT = "transient"
     REFUSED = "refused"
     RESOURCE = "resource"
