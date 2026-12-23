@@ -16,14 +16,14 @@ from fakes import FakeArcgis, make_connector, transient
 from minetl.connectors import registry
 from minetl.connectors.arcgis_layer import arcgis_json
 from minetl.connectors.arcgis_staged import LayerPin, StagedLayer, StagedOptions
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec
+from minetl.connectors.ports import Backoff, ConnectorContext, ConnectorSpec, Limits
 from minetl.contracts import ErrorClass, sha256_hex, sizes
 from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing.check import check, classify
 from minetl.landing.connector import ConnectorAdapter
 from minetl.landing.land import land
 from minetl.landing.raw import StoreRaw
-from minetl.landing.transport import Backoff, Limits, request_key
+from minetl.landing.transport import request_key
 from minetl.publish.stores import LocalObjectStore
 from minetl.services.http import Client
 from minetl.store.files import FsFiles

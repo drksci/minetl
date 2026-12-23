@@ -19,8 +19,8 @@ One kind for every ArcGIS server and every shape of one. The catalogue entry's `
 
 Behaviour of a live layer:
 
-- the change marker: the layer's metadata by a conditional request (`If-None-Match` with the last `ETag`, so an unchanged
-  layer costs no body where the server honours it), plus `returnCountOnly`. The fingerprint is a digest of the
+- the change marker: the layer's metadata by a conditional request (`If-None-Match` with the last `ETag`, so an
+  unchanged layer costs no body where the server honours it), plus `returnCountOnly`. The fingerprint is a digest of the
   field list and edit date with the count, and is strong only when the layer reports `editingInfo.lastEditDate`.
   (MINOCC's server sends a different `ETag` on each request, so the etag is a request saver, never the fingerprint.)
 - the pages: `orderByFields` the object id (unique and stable, unlike a publisher's own number), `resultOffset`
@@ -346,7 +346,8 @@ class ArcgisConnector(Paged):
                 pages = (body,)
             elif n > 1:
                 ids = at.ids
-                probes = sorted({ids[start], ids[start + n // 4], ids[start + n // 2], ids[start + 3 * n // 4]} | {ids[end - 1]})  # fmt: skip
+                spread = (start, start + n // 4, start + n // 2, start + 3 * n // 4, end - 1)
+                probes = sorted({ids[i] for i in spread})
                 return Fetched(next=self._window(unit.table, replace(at, probes=tuple(probes))), answer=body)
         elif given:  # not the whole window: each half on its own
             mid = start + n // 2

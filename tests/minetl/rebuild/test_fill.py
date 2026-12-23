@@ -25,6 +25,7 @@ from fakes import FakeArcgis, transient
 from test_minetl_documents import Web, client, package
 
 from minetl.connectors import registry
+from minetl.connectors.ports import Backoff
 from minetl.contracts import raw_prefix, snapshot_id, table_path
 from minetl.contracts.records import RunRow
 from minetl.core.arrow import parquet_bytes
@@ -35,7 +36,6 @@ from minetl.landing.collection import collection_of
 from minetl.landing.land import Collected, land_collection
 from minetl.landing.ports import Snapshot, UnitRecord, Watermark
 from minetl.landing.raw import SOURCE_REPO, StoreRaw
-from minetl.landing.transport import Backoff
 from minetl.producers.docx_text import docx_pages
 from minetl.producers.spec import Output
 from minetl.runner import run as run_module

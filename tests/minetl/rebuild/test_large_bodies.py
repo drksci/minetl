@@ -18,7 +18,7 @@ import pytest
 import yaml
 
 from minetl.connectors import registry
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Limits
 from minetl.contracts import sha256_hex, sizes, tables_prefix
 from minetl.core.errors import TransientError
 from minetl.core.http import HttpClient, HttpResponse
@@ -29,7 +29,6 @@ from minetl.landing.connector import ConnectorAdapter
 from minetl.landing.land import land
 from minetl.landing.ports import FileBody, ScratchFullError
 from minetl.landing.raw import StoreRaw
-from minetl.landing.transport import Limits
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner.fill import fill
 from minetl.services.http import Client

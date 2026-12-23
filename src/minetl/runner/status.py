@@ -16,12 +16,12 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from minetl.connectors.ports import Backoff
 from minetl.contracts import snapshot_path
 from minetl.contracts.records import RunRow
 from minetl.contracts.states import AttemptStage, RowKind, RunStatus, SourceState, Unclassed
 from minetl.contracts.types import ErrorClass
 from minetl.landing.ports import Raw
-from minetl.landing.transport import Backoff
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.derived.history import HELD
 from minetl.runner.fill import CADENCE, CAPPED, OVER_SCRATCH, UNFILLED, is_filled, listed, next_try, pace, waiting_on

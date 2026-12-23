@@ -34,6 +34,7 @@ from pathlib import Path
 from typing import Any, cast
 from urllib.parse import urlsplit
 
+from minetl.connectors.ports import Backoff
 from minetl.connectors.registry import kinds, table_kinds
 from minetl.contracts import UnitStatus, facet_prefix
 from minetl.contracts.records import RunRow
@@ -48,7 +49,6 @@ from minetl.landing.connector import ConnectorAdapter, adapter_of
 from minetl.landing.land import Collected, SuspiciousDropError, land, land_collection
 from minetl.landing.ports import FetchMark, LastFetch, Raw, ScratchFullError, Snapshot
 from minetl.landing.quarantine import is_of_the_body, is_unreadable, quarantine, quarantined_count
-from minetl.landing.transport import Backoff, Limits
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.run import NoNetwork, run
 from minetl.runner.runlog import history, record, store_root
@@ -185,9 +185,8 @@ def pace(entry: Mapping[str, Any]) -> tuple[Backoff, timedelta]:
     """How an entry says a source may be asked."""
     cadence = CADENCE.get(str(entry.get("cadence")), CADENCE["weekly"])
     try:
-        options = cast("dict[str, Any]", entry.get("options") or {})
-        return Backoff.of(options.get("backoff")), cadence
-    except (TypeError, AttributeError):
+        return Backoff.of(cast("Mapping[str, Any] | None", entry.get("backoff"))), cadence
+    except (TypeError, ValueError):
         return Backoff(), cadence
 
 
@@ -268,7 +267,7 @@ async def fill(
             async with hosts[_host(catalogue, source)], slots:
                 started = now()
                 plan = catalogue.source(source)
-                backoff = Backoff.of(plan.entry.options.get("backoff"))
+                backoff = plan.entry.backoff
                 previous = await raw.snapshot(source)
                 collection = collection_of(plan.entry.spec, http(backoff), staging, store)
                 if collection is not None:
@@ -299,7 +298,7 @@ async def fill(
                         plan.entry.spec,
                         http(backoff),
                         staging,
-                        limits=Limits.of(plan.entry.options.get("limits")),
+                        limits=plan.entry.limits,
                         resume=work / "resume" / source,
                     )
                     stage = AttemptStage.FETCH

@@ -33,13 +33,13 @@ from typing import Annotated
 import typer
 import yaml
 
+from minetl.connectors.ports import Backoff
 from minetl.core.errors import MinetlError
 from minetl.core.http import FetchConfig
 from minetl.landing.check import check as check_source
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land as land_source
 from minetl.landing.raw import SOURCE_REPO, StoreRaw
-from minetl.landing.transport import Backoff
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner.add import add as add_url
 from minetl.runner.catalogue import Catalogue
@@ -107,7 +107,7 @@ def _adapter(
     to_end: bool = False,
 ):
     plan = Catalogue(catalog).source(source)
-    http = _client(catalog, Backoff.of(plan.entry.options.get("backoff")), session)
+    http = _client(catalog, plan.entry.backoff, session)
     return plan, adapter_of(plan.entry.spec, http, _staging(), limit=limit, to_end=to_end, resume=resume)
 
 

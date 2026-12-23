@@ -26,6 +26,7 @@ from typing import Any, cast
 
 import yaml
 
+from minetl.connectors.ports import Backoff
 from minetl.contracts import ErrorClass, facet_prefix, snapshot_prefix, tables_prefix
 from minetl.contracts.records import RunRow
 from minetl.contracts.states import AttemptStage, BuildStage, RowKind, RunStatus, SourceState, Unclassed
@@ -37,7 +38,6 @@ from minetl.landing.check import REASONS, classify
 from minetl.landing.collection import collection_of
 from minetl.landing.land import land_collection
 from minetl.landing.raw import SOURCE_REPO, StoreRaw
-from minetl.landing.transport import Backoff
 from minetl.producers.statement import STATEMENT
 from minetl.runner.catalogue import Catalogue, SourcePlan, document
 from minetl.runner.fill import CAPPED, PARALLEL, SOURCE_CAP, UNFILLED, fill, is_filled, last_fetch, listed, waiting_on

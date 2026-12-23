@@ -17,22 +17,60 @@ from typing import Any, cast
 import pyarrow as pa
 from pydantic import ValidationError
 
-from minetl.connectors.kind import Traits
-from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec, Page, PageCache, Probe, spool_into
+from minetl.connectors.kind import Kind, Traits
+from minetl.connectors.ports import (
+    Connector,
+    ConnectorContext,
+    ConnectorSpec,
+    Options,
+    Page,
+    PageCache,
+    Probe,
+    spool_into,
+)
+from minetl.contracts.types import Storage
 from minetl.core.errors import ChangedShapeError, OptionsError
 
 _KINDS: dict[str, type[Any]] = {}
 _loaded = False
 
 
-def connector(kind: str) -> Callable[[type[Any]], type[Any]]:
-    def register(cls: type[Any]) -> type[Any]:
+def connector[K: type[Kind]](kind: str) -> Callable[[K], K]:
+    def register(cls: K) -> K:
         if kind in _KINDS:
             raise ValueError(f"connector kind {kind!r} is registered twice")
+        if problem := _not_a_kind(cls):
+            raise TypeError(f"connector kind {kind!r}: {getattr(cls, '__name__', cls)!s} {problem}")
         _KINDS[kind] = cls
         return cls
 
     return register
+
+
+def _not_a_kind(cls: object) -> str:
+    """What a class lacks to be registered; empty when nothing."""
+    if not (isinstance(cls, type) and issubclass(cls, Kind)):
+        return "is not a Kind"
+    if open_members := sorted(cls.__abstractmethods__):
+        return f"leaves {', '.join(open_members)} open"
+    if not (cls.__doc__ or "").split("\n")[0].strip():
+        return "has no first docstring line"
+    if not issubclass(getattr(cls, "Options", object), Options):
+        return "declares no Options"
+    if not cls.traits.storage:
+        return "states no storage modes (traits.storage)"
+    return ""
+
+
+def check_storage(kind: str, storage: Storage | None) -> None:
+    """Refuse a mode the kind does not support; a kind that is not built supports whatever its entry says."""
+    _load()
+    cls = _KINDS.get(kind)
+    supported = traits(kind).storage
+    if cls is not None and storage is not None and storage not in supported:
+        raise ValueError(
+            f"kind {kind!r} does not support storage {storage.value!r}, only {[m.value for m in supported]}"
+        )
 
 
 def _load() -> None:
@@ -102,12 +140,9 @@ class Sampled:
     def __init__(self, inner: Connector, limit: int, *, to_end: bool = False) -> None:
         self._inner = inner
         self._limit = limit
-        per_page = max(
-            1, int(getattr(getattr(inner, "options", getattr(inner, "_options", None)), "page_size", 1) or 1)
-        )
-        self._want = -(-limit // per_page) + to_end
-        if hasattr(inner, "max_pages"):
-            inner.max_pages = self._want  # pyright: ignore[reportAttributeAccessIssue]  the connector stops fetching
+        self.kind = cast("Kind", inner).kind
+        per_page = max(1, int(getattr(self.kind.options, "page_size", 1) or 1))
+        self.kind.max_pages = -(-limit // per_page) + to_end  # the loop stops fetching
 
     @property
     def cache(self) -> PageCache | None:
@@ -134,16 +169,18 @@ class Sampled:
         return None  # the upstream's count is of the whole, and a sample never matches it
 
     def pages(self) -> Iterator[Page]:
-        want = self._want
-        seen: dict[str, int] = {}
+        seen: dict[tuple[str, str], int] = {}
         for page in self._inner.pages():
-            key = f"{page.table}/{page.part}"
-            seen[key] = seen.get(key, 0) + 1
-            if page.part != "rows" or seen[key] <= want:
+            of = (page.table, page.part)
+            seen[of] = seen.get(of, 0) + 1
+            if seen[of] <= cast("int", self.kind.max_pages):  # a kind that reads to the end gives more
                 yield page
 
     def decode(self, pages: Iterable[Page]) -> Mapping[str, pa.Table]:
-        return {name: table.slice(0, self._limit) for name, table in self._inner.decode(pages).items()}
+        return self.cut(self._inner.decode(pages))
+
+    def cut(self, tables: Mapping[str, pa.Table]) -> Mapping[str, pa.Table]:
+        return {name: table.slice(0, self._limit) for name, table in tables.items()}
 
 
 def build(spec: ConnectorSpec, context: ConnectorContext, *, limit: int | None = None) -> Connector:
@@ -156,5 +193,9 @@ def build(spec: ConnectorSpec, context: ConnectorContext, *, limit: int | None =
     except ValidationError as exc:
         first = exc.errors()[0]
         raise OptionsError(f"{spec.source_id}: options {first['loc']}: {first['msg']}") from None
+    try:
+        check_storage(spec.kind, spec.storage)
+    except ValueError as exc:
+        raise OptionsError(f"{spec.source_id}: {exc}") from None
     connector = cast("Connector", cls(spec, options, context))
     return cast("Connector", Sampled(connector, limit)) if limit else connector

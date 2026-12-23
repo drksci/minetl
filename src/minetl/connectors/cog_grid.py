@@ -12,15 +12,17 @@ from __future__ import annotations
 
 import io
 from collections import OrderedDict
-from collections.abc import Iterable, Iterator, Mapping
-from typing import Any, NamedTuple
+from collections.abc import Iterable, Mapping
+from typing import NamedTuple
 
 import numpy as np
 import pyarrow as pa
 from pyproj import Transformer
 
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page, PageCache, Probe, ViewedOptions
+from minetl.connectors.kind import Body, Get, Kind, Traits, Unit
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Probe, ViewedOptions
 from minetl.connectors.registry import connector
+from minetl.contracts.types import Storage
 from minetl.core.errors import ChangedShapeError, UpstreamError
 from minetl.core.http import HttpClient
 
@@ -30,10 +32,12 @@ HEADER_BYTES = 65536  # a COG's directories lie at its start: the first request 
 class CogGridOptions(ViewedOptions):
     """The keys of `options:` this kind reads. Any other key is refused."""
 
-    # the file of a cell under `url`: {ns} {lat} {ew} {lon} name its south-west corner (N/S, degrees, E/W, degrees)
     tile: str
+    """The file of a cell under `url`: {ns} {lat} {ew} {lon} name its south-west corner."""
     cell_deg: int = 1
-    grid_wkid: int = 3857  # the projected grid views are cut on
+    """Degrees a side of a cell."""
+    grid_wkid: int = 3857
+    """The projected grid views are cut on."""
 
 
 READ_AHEAD = 4 * 1024 * 1024
@@ -123,37 +127,29 @@ class _Cell:
 
 
 @connector("cog_grid")
-class CogGridConnector:
-    """A raster protocol: windows, not rows (`pages` and `decode` refuse, as for an image service)."""
+class CogGridConnector(Kind):
+    """A raster protocol: windows, not rows (it lists nothing and reads no tables, as an image service)."""
 
+    traits = Traits(storage=(Storage.REFERENCE, Storage.NEVER))
     Options = CogGridOptions
+    options: CogGridOptions
 
     def __init__(self, spec: ConnectorSpec, options: CogGridOptions, context: ConnectorContext) -> None:
+        super().__init__(spec, options, context)
         self._url = spec.url.rstrip("/")
         self._http = context.http
-        self.options = options
-        self.cache: PageCache | None = None
         self._cells: OrderedDict[tuple[int, int], _Cell | None] = OrderedDict()
         self._blocks: OrderedDict[tuple[int, int, int, int], np.ndarray] = OrderedDict()
         self._to_lonlat = Transformer.from_crs(options.grid_wkid, 4326, always_xy=True)
 
-    @property
-    def state(self) -> Mapping[str, Any]:
-        return {}
+    def mark(self, get: Get) -> Mapping[str, Probe]:
+        # the files of a release do not change
+        return {"data": Probe(fingerprint=f"{self._url}/{self.options.tile}", strong=False)}
 
-    def row_key(self, table: str) -> str | None:
-        return None
-
-    def probe(self) -> Probe:
-        return Probe(fingerprint=f"{self._url}/{self.options.tile}", strong=False)  # files of a release do not change
-
-    def count(self) -> int | None:
-        return None
-
-    def pages(self) -> Iterator[Page]:
+    def units(self, get: Get) -> Iterable[Unit]:
         raise ChangedShapeError("a raster grid is captured as windows (`minetl capture-views`), not extracted as rows")
 
-    def decode(self, pages: Iterable[Page]) -> Mapping[str, pa.Table]:
+    def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
         raise ChangedShapeError("a raster grid has no tables")
 
     def info(self) -> _Info:

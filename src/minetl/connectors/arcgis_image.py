@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import json
 import math
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Iterable, Mapping
 from typing import Any, Literal, cast
 
 import pyarrow as pa
@@ -25,17 +25,11 @@ from pydantic import BaseModel, ConfigDict
 from pyproj import Transformer
 
 from minetl.connectors.arcgis_layer import arcgis_json as _json
-from minetl.connectors.ports import (
-    ConnectorContext,
-    ConnectorSpec,
-    FilteredOptions,
-    Page,
-    PageCache,
-    Probe,
-    ViewedOptions,
-)
+from minetl.connectors.kind import Body, Get, Kind, Traits, Unit
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec, FilteredOptions, Probe, ViewedOptions
 from minetl.connectors.ports import ViewOptions as ViewOptions  # the type of `options.views`
 from minetl.connectors.registry import connector
+from minetl.contracts.types import Storage
 from minetl.core.errors import ChangedShapeError, UpstreamError
 
 WEB_MERCATOR = 3857
@@ -103,51 +97,45 @@ def window_bbox(window: Window, wkid: int) -> tuple[tuple[float, float, float, f
 class ArcgisImageOptions(FilteredOptions, ViewedOptions):
     """The keys of `options:` this kind reads. Any other key is refused."""
 
-    study_area: str | None = None  # the named places (`catalog/minetl/study_areas.yaml`) windows are captured around
-    window_m: float = 900.0  # ground a side; 900 m keeps 0.5 m cells under a service's 2,048-pixel height limit
-    derive: Literal["terrain", "none"] = (
-        "terrain"  # `terrain`: a one-band elevation window with hillshade, slope, relief; `none`: RGB kept as is
-    )
-    item_max_res_m: float | None = None  # items coarser than this (or of unknown cell) are not read
-    item_pick: Literal["all", "finest"] = (
-        "all"  # `all`: every item under the point; `finest`: the one finest, then newest, then lowest id
-    )
-    lidar_max_res_m: float = 2.0  # a catalogue item at this cell or finer is LiDAR; coarser is a marked fallback
-    catalogue: str = "items"  # `none`: the service answers no catalogue query, so coverage is decided by an export
+    study_area: str | None = None
+    """The named places (`catalog/minetl/study_areas.yaml`) windows are captured around."""
+    window_m: float = 900.0
+    """Ground a side of a window; 900 m keeps 0.5 m cells under a service's 2,048-pixel height limit."""
+    derive: Literal["terrain", "none"] = "terrain"
+    """`terrain`: a one-band elevation window with hillshade, slope and relief; `none`: RGB kept as it is."""
+    item_max_res_m: float | None = None
+    """Items coarser than this (or of unknown cell) are not read."""
+    item_pick: Literal["all", "finest"] = "all"
+    """`all`: every item under the point; `finest`: the one finest, then newest, then lowest id."""
+    lidar_max_res_m: float = 2.0
+    """A catalogue item at this cell or finer is LiDAR; coarser is a marked fallback."""
+    catalogue: str = "items"
+    """`none`: the service answers no catalogue query, so coverage is decided by an export."""
 
 
 @connector("arcgis_image")
-class ArcgisImageConnector:
-    """A raster protocol: windows, not rows. It satisfies the connector port's identity (`probe`, `state`) and leaves
-    `pages`/`decode` to refuse, because bytes of a raster are captured by `jobs/capture.py`, never tabulated."""
+class ArcgisImageConnector(Kind):
+    """A raster protocol: windows, not rows. It lists nothing and reads no tables, because bytes of a raster are
+    captured by `jobs/capture.py`, never tabulated."""
 
+    traits = Traits(storage=(Storage.REFERENCE, Storage.NEVER))
     Options = ArcgisImageOptions
+    options: ArcgisImageOptions
 
     def __init__(self, spec: ConnectorSpec, options: ArcgisImageOptions, context: ConnectorContext) -> None:
+        super().__init__(spec, options, context)
         self._url = spec.url.rstrip("/")
         self._http = context.http
-        self.options = options
-        self.cache: PageCache | None = None
         self._info: ImageInfo | None = None
 
-    @property
-    def state(self) -> Mapping[str, Any]:
-        return {}
-
-    def row_key(self, table: str) -> str | None:
-        return None
-
-    def probe(self) -> Probe:
+    def mark(self, get: Get) -> Mapping[str, Probe]:
         info = self.info()
-        return Probe(fingerprint=f"{info.native_cell};{info.wkid}", strong=False)
+        return {"data": Probe(fingerprint=f"{info.native_cell};{info.wkid}", strong=False)}
 
-    def count(self) -> int | None:
-        return None
-
-    def pages(self) -> Iterator[Page]:
+    def units(self, get: Get) -> Iterable[Unit]:
         raise ChangedShapeError("an image service is captured as windows (`minetl capture`), not extracted as rows")
 
-    def decode(self, pages: Iterable[Page]) -> Mapping[str, pa.Table]:
+    def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
         raise ChangedShapeError("an image service has no tables")
 
     def info(self) -> ImageInfo:
