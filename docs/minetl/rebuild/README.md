@@ -20,7 +20,7 @@ The documentation of the datasets, as data, is generated with each publish of th
 | [EXAMPLE.md](EXAMPLE.md) | One record and one report followed from source to published facet: YAML, paths, SQL, commands, cards. |
 | [GLOSSARY.md](GLOSSARY.md) | The vocabulary. Twenty words. |
 | [NAMING.md](NAMING.md) | Rules for names, the layout of both datasets, ids and hashes, records, conformance vectors. |
-| [adr/](adr/) | One record per significant choice. All eight are accepted (D173). |
+| [adr/](adr/) | One record per significant choice. 0001 to 0008 are accepted as D173; 0009 (which supersedes 0001) and 0010 by the architect. |
 | [CUTOVER.md](CUTOVER.md) | One page: what the app reads, what replaces each table, the proof, the switch, the way back. |
 | [NOTES.md](NOTES.md) | Friction notes from the build: one line each, deleted when resolved. |
 | `openspec/` (repository root) | The work, as OpenSpec changes, one for each piece of work: `openspec list` names them. |
