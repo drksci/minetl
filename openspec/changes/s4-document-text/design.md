@@ -52,7 +52,7 @@ REGISTRY: tuple[Registered, ...]     # in build order
 
 ```text
 run, derived stages: site first, then each entry of REGISTRY:
-  if a producer in entry.after failed or was skipped in this run: skip it
+  if a producer in entry.after built nothing in this run: skip it
   stage(entry.spec.id, await entry.steps(reader))        # an Engine of its own, in work/derived/<id>
 ```
 
@@ -64,14 +64,14 @@ run, derived stages: site first, then each entry of REGISTRY:
 - A step's input hash is made as `_site_step` makes its own: the content hashes of the published files it reads
   (from their footers), the hashes of the catalogue files that hold its parameters, and the licences it stamps.
   Nothing is read from a local record.
-- A failure, in a step or in `steps` itself, is that producer's alone and is reported as `<producer> <partition>`.
+- A failed step is reported as `<producer> <partition>` (and its part). Readers are skipped only when the producer
+  built nothing: the engine failed, `steps` raised, every step failed, or it was itself skipped. Otherwise they
+  build from what is published, where a failed step keeps its last good file.
 - `publish_facets` and the facet card take the facets to publish from `STATEMENT`, `SITE` and the list: every part of
   every partition. A source that a partition names is a source of the commit (held by its terms like any other, in
-  `catalog_source`, with a card). A declared `all` facet carries in the manifest the licences its rows state.
+  `catalog_source`, with a card), and `catalog_stat` counts its rows in each facet partitioned by source. A declared `all` facet carries in the manifest the licences its rows state.
 - `site` stays outside the list: its memory reads file metadata `Reader` does not give, so moving it removes no code.
   `run` puts it at the head of the same loop.
-- Open: one `Engine` cannot yet hold two parts of one partition (`engine/app.py` mounts part 0 at the path that
-  contains part 1). Steps a part, as `read_text` needs, require that fix first.
 
 ### `document`
 

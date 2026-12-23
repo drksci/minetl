@@ -360,6 +360,9 @@ def catalog_tables(
     by_facet: dict[str, list[Path]] = {}
     for path in sorted(files):
         by_facet.setdefault(path.split("/")[1], []).append(files[path])
+    partitions: dict[str, dict[str, list[Path]]] = {}  # facet -> partition -> its parts
+    for path in sorted(files):
+        partitions.setdefault(path.split("/")[1], {}).setdefault(facet_partition(path), []).append(files[path])
     statements = {facet_partition(p): files[p] for p in files if p.split("/")[1] == "statement"}
     authored = definitions(catalog)
     facets, properties = authored if authored is not None else (None, None)
@@ -387,7 +390,7 @@ def catalog_tables(
                 **said,
                 "built_by": spec.id,
                 "built_by_version": spec.version,
-                "partitioned_by": "source" if spec.output(facet).is_base else "all",
+                "partitioned_by": "source" if set(partitions[facet]) != {"all"} else "all",
             }
         )
         columns, stats = _columns(facet, paths)
@@ -403,6 +406,14 @@ def catalog_tables(
             )
         rows["catalog_stat"] += [_stat(facet, _rows_in(paths)), *stats]
     rows["catalog_stat"] += _source_stats(by_facet, statements)
+    # what each source has in a facet partitioned by source; `statement`'s is counted with the records above
+    rows["catalog_stat"] += [
+        _stat(facet, _rows_in(paths), source=partition)
+        for facet, found in partitions.items()
+        if facet != "statement"
+        for partition, paths in found.items()
+        if partition != "all"
+    ]
 
     read = input_hash(inputs, {"facets": rows["catalog_facet"], "properties": rows["catalog_property"]})
     return {o.name: _stamped(o, rows[o.name], infos, read) for o in CATALOG.outputs}

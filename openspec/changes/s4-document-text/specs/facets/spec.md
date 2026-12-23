@@ -14,5 +14,9 @@ A producer SHALL be added to `run` by declaring it once, with the producers it r
 - **THEN** that producer is not called
 
 #### Scenario: One producer fails
-- **WHEN** a declared producer fails
+- **WHEN** a declared producer fails and builds nothing
 - **THEN** the producers that read it are not built, every other producer is built and published, and the failure is in `status`
+
+#### Scenario: One partition fails
+- **WHEN** a declared producer fails for some of its partitions or parts and builds the others
+- **THEN** each failed one keeps its last published file, the producers that read it are built from what is published, and the failure is in `status`

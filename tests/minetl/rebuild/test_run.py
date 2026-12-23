@@ -300,10 +300,12 @@ def _declared(
     after: tuple[str, ...] = (),
     *,
     reads: str = "statement",
-    partition: str = "all",
+    partitions: tuple[str, ...] = ("all",),
+    parts: int = 1,
     broken: str = "",
 ) -> derived.Registered:
-    """A producer as one is written: how many rows the facet it reads holds. `broken` says where it fails."""
+    """A producer as one is written: how many rows the facet it reads holds. `broken` says where it fails: `steps`,
+    `compute` (every step), or one step as `<partition>/<part>`."""
     spec = ProducerSpec(id=name, version=1, outputs=(Output(name, id=("note_id",), origin=Origin.DERIVED),))
 
     async def steps(reader: derived.Reader) -> list[Step]:
@@ -311,26 +313,31 @@ def _declared(
             raise KeyError(name)
         paths = [p for found in (await reader.facet(reads)).values() for p in found]
         read = {p: await reader.content(p) for p in paths}
-        licence = reader.catalogue.source(SOURCE if partition == "all" else partition).licence
 
-        async def load() -> list[pa.Table]:
-            return [await reader.table(p) for p in paths]
+        def step(partition: str, part: int) -> Step:
+            licence = reader.catalogue.source(SOURCE if partition == "all" else partition).licence
 
-        def compute(tables: list[pa.Table]) -> dict[str, pa.Table]:
-            if broken == "compute":
-                raise ValueError(name)
-            return {name: pa.table({"note_id": [name], "note_rows": [sum(t.num_rows for t in tables)]})}
+            async def load() -> list[pa.Table]:
+                return [await reader.table(p) for p in paths]
 
-        step = Step(
-            producer=spec,
-            partition=partition,
-            input_hash=input_hash(read, {"licence": licence}),
-            load=load,
-            compute=compute,
-            source=None if partition == "all" else partition,
-            licence=licence,
-        )
-        return [step] if paths else []
+            def compute(tables: list[pa.Table]) -> dict[str, pa.Table]:
+                if broken in ("compute", f"{partition}/{part}"):
+                    raise ValueError(name)
+                rows = sum(t.num_rows for t in tables)
+                return {name: pa.table({"note_id": [f"{name}-{partition}-{part}"], "note_rows": [rows]})}
+
+            return Step(
+                producer=spec,
+                partition=partition,
+                input_hash=input_hash(read, {"licence": licence, "part": part}),
+                load=load,
+                compute=compute,
+                source=None if partition == "all" else partition,
+                licence=licence,
+                part=part,
+            )
+
+        return [step(partition, n) for partition in partitions for n in range(parts)] if paths else []
 
     return derived.Registered(spec, after, steps)
 
@@ -427,11 +434,9 @@ def test_a_facet_of_a_source_that_states_nothing_is_published_with_every_part(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     catalog = _described(tmp_path, "pages")
-    _declare(monkeypatch, _declared("pages", partition=REPORTS))
+    _declare(monkeypatch, _declared("pages", partitions=(REPORTS,), parts=2))
     _, report = _run(tmp_path, catalog=catalog)
     assert report.error is None, report.error
-    second = tmp_path / "store" / facet_path("pages", REPORTS, 1)  # a later batch's part, put there by hand
-    second.write_bytes((tmp_path / "store" / facet_path("pages", REPORTS, 0)).read_bytes())
     repo = _repo(tmp_path)
     publish_facets(tmp_path / "store", catalog, repo)
     files = _files(repo)
@@ -441,12 +446,41 @@ def test_a_facet_of_a_source_that_states_nothing_is_published_with_every_part(
     assert "| Licence |" in card and "Statements" not in card and "```sql" not in card
     sources = pq.read_table(repo.fetch(facet_path("catalog_source", "all", 0), tmp_path / "out"))
     assert set(sources["id"].to_pylist()) == {SOURCE, REPORTS}
+    facets = pq.read_table(repo.fetch(facet_path("catalog_facet", "all", 0), tmp_path / "out")).to_pylist()
+    by = {f["id"]: f["partitioned_by"] for f in facets}
+    assert (by["pages"], by["statement"], by["site"]) == ("source", "source", "all")
+    facet_card = files[facet_card_path("pages")].decode()
+    assert f"| [`{REPORTS}`](../sources/{REPORTS}.md) |" in facet_card and "| 2 |" in facet_card
 
     entries = yaml.safe_load((catalog / "sources" / "au.yaml").read_text())
     entries[REPORTS]["redistribute"] = False
     (catalog / "sources" / "au.yaml").write_text(yaml.safe_dump(entries))
     with pytest.raises(RefusedError, match=REPORTS):
         publish_facets(tmp_path / "store", catalog, repo)
+
+
+def test_one_step_failing_leaves_the_rest_for_the_readers(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    catalog = _described(tmp_path, "pages", "reader")
+    reads_pages = _declared("reader", ("pages",), reads="pages")
+    good = _declared("pages", partitions=(SOURCE, REPORTS), parts=2)
+    _declare(monkeypatch, good, reads_pages)
+    _, first = _run(tmp_path, catalog=catalog)
+    assert first.error is None, first.error
+    parts = [(p, n) for p in (SOURCE, REPORTS) for n in (0, 1)]
+
+    def held() -> dict[tuple[str, int], bytes]:
+        return {(p, n): (tmp_path / "store" / facet_path("pages", p, n)).read_bytes() for p, n in parts}
+
+    before = held()
+    _declare(monkeypatch, _declared("pages", partitions=(SOURCE, REPORTS), parts=2, broken=f"{REPORTS}/1"), reads_pages)
+    changed = FakeArcgis()
+    changed.features = changed.features[:-1]
+    _, report = _run(tmp_path, changed, catalog=catalog)
+    assert set(report.failed) == {f"pages {REPORTS} part 1"}
+    after = held()
+    assert [k for k in parts if after[k] == before[k]] == [(REPORTS, 1)], "it keeps its last good file, alone"
+    calls = {s.name: s.counts.total_calls for s in report.stages}
+    assert calls["reader"] == 1 and _facet(tmp_path, "reader")["note_rows"].to_pylist() == [4]
 
 
 def test_a_producer_declared_before_what_it_reads_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
