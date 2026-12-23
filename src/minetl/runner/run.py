@@ -430,6 +430,8 @@ async def run(
                 log(f"{producer}: {type(exc).__name__}")
                 failed.add(producer)
                 continue
+            if not steps and producer != SITE.id:  # a declared producer with nothing to build has no stage
+                continue
             counts = await stage(name, steps, folder)
             # some partitions failing leaves the rest, and their own last good files, for the readers to build from
             if counts.error or (steps and len(counts.failed) == len(steps)):

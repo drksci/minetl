@@ -25,6 +25,9 @@ from minetl.contracts import (
     source_card_path,
 )
 from minetl.contracts.columns import NOT_STATED_LICENCE
+from minetl.producers.site import SITE
+from minetl.producers.statement import STATEMENT
+from minetl.runner import derived
 from minetl.runner.catalog_tables import CatalogueError, definitions
 from minetl.runner.publish_facets import RefusedError, publish_facets
 from minetl.store.publisher import FilePublisher
@@ -209,7 +212,8 @@ FACETS_FILE = "minetl/rebuild/facets.yaml"
 
 def test_the_repository_catalogue_loads() -> None:
     found = definitions(CATALOG)
-    assert found is not None and set(found[0]) == set(FACETS)
+    specs = (STATEMENT, SITE, *(entry.spec for entry in derived.REGISTRY))
+    assert found is not None and set(found[0]) == {o.name for spec in specs for o in spec.outputs}
 
 
 def _no_summary(d: dict[str, Any]) -> None:
