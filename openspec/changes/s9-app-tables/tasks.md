@@ -5,8 +5,8 @@ pull request. The other groups are written at sprint 3's review.
 
 ## 1. `site_profile`, the pathfinder (sprint 3)
 
-- [ ] 1.1 Bring #255 onto `main`: `producers/profile.py` runs the current `site_profile` rule unchanged. Verify: its four fast tests pass; ruff and pyright are clean on its files.
-- [ ] 1.2 Wire it: `runner/derived/profile.py` with one step that reads `site`, `site_member`, every `statement` partition and the table the rule names, by column; one line of the list; the facet's text in `facets.yaml`. Verify: `run` on the fixtures builds and publishes `site_profile` and gives it a card with no edit to `run.py` or `publish_facets.py`; a second run calls nothing; a changed rule file runs only this producer.
+- [x] 1.1 Bring #255 onto `main`: `producers/profile.py` runs the current `site_profile` rule unchanged. Verify: its four fast tests pass; ruff and pyright are clean on its files.
+- [x] 1.2 Wire it: `runner/derived/profile.py` with one step that reads `site`, `site_member`, every `statement` partition and the table the rule names, by column; one line of the list; the facet's text in `facets.yaml`. Verify: `run` on the fixtures builds and publishes `site_profile` and gives it a card with no edit to `run.py` or `publish_facets.py`; a second run calls nothing; a changed rule file runs only this producer.
 - [ ] 1.3 (lead) The slow like-for-like test against `facets/derive/site-profile` of edition 2026-12-22.13. Verify: zero differences by key on every old column, or each difference is written in `CUTOVER.md` as intended or as a defect; time and peak memory in `MEASUREMENTS.md`.
 - [ ] 1.4 `CUTOVER.md` (the row's state) and `README.md`. Verify: `openspec validate --all --strict`; the fast tier once, with the result in the pull request.
 

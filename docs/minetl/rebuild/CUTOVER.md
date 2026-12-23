@@ -42,7 +42,7 @@ contract suite.
 | `registry/conflicts` | 25,639 | `site_conflict` | equal | proven equal (not read by the atlas build) |
 | `registry/aliases` | 49,801 | `site_alias` | equal | proven equal (not read by the atlas build); dropped at the cutover (D174) |
 | `registry/sources` | 22 | `catalog_source` (S2, with the cards) | row for row | old pipeline |
-| `derive/site-profile` | 55,521 | a derived facet | row for row | old pipeline |
+| `derive/site-profile` | 55,521 | `site_profile` (`facets/site_profile/all`), by the current rule | row for row (`test_profile_side_by_side.py`, not yet run) | built by `run`; not yet compared |
 | `geo/site-geography`, `geo/vocabulary`, `geo/site-neighbours` | 141,646; 545; 2,997,919 | derived facets | row for row | old pipeline |
 | `access/site-land`, `access/site-access` | 26,234; 141,646 | derived facets | row for row | old pipeline |
 | `ground/site-ground`, `terrain/site-scene` | 141,646 each | derived facets (rasters by reference) | row for row | old pipeline |
@@ -54,11 +54,16 @@ others in sprint 4 ([SPRINTS.md](SPRINTS.md)). Until they have moved, the old ed
 it for them. The old top list (Cairns, top 25) is configuration to be replaced by the site-selection facet,
 not output to match.
 
+`site_profile` is built only once `tables/au_qld_minocc_db/resources` is published: without that table every
+site's `has_resource` would read as unknown.
+
 ## Differences that are intended
 
 | Old | New | Why |
 |---|---|---|
 | `sites.site_id` | `site.id` | one name for a facet's own identity (NAMING.md section 4). The reader maps it once |
+| `site-profile.site_id` | `site_profile.id` | the same |
+| `facet`, `facet_version`, `inputs_id`, `executor`, `model`, `adapter` on `site-profile` | the provenance columns below | replaced by them |
 | no provenance columns | `row_hash`, `source`, `licence`, `origin`, `producer`, `producer_version`, `input_hash` on every row | NAMING.md section 4. The reader ignores columns outside its contract |
 | `drksci/minetl` `registry/sites/part-00000.parquet` | `drksci/minetl-facets` `facets/site/all/part-00000.parquet` | the layout of NAMING.md section 2; published in S2, with the owner's OK |
 
