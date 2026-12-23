@@ -18,7 +18,7 @@ import json
 import sqlite3
 import sys
 import xml.etree.ElementTree as ET
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import IO, Any, cast
 
@@ -39,6 +39,9 @@ _Path = tuple[str, ...]  # the element names that lead from an XML record to a v
 # text of one that has attributes
 _Node = dict[str, list["_Node | str"]]
 _TEXT = ""
+
+
+_BATCH = 100_000  # the rows of a csv held as Python strings at a time
 
 
 class Position(BaseModel):
@@ -109,24 +112,49 @@ def _table(columns: dict[str, list[Any]], lists: set[str]) -> pa.Table:
     return pa.Table.from_pydict(arrays)
 
 
-def csv_table(body: bytes, *, encoding: str = "utf-8-sig", delimiter: str = ",") -> pa.Table:
-    allow_field_size(len(body))
-    reader = csv.reader(io.StringIO(body.decode(encoding)), delimiter=delimiter)
-    try:
-        header = next(reader)
-    except StopIteration:
-        raise ChangedShapeError("the CSV is empty") from None
+def csv_table(
+    source: bytes | IO[bytes],
+    *,
+    size: int | None = None,
+    encoding: str = "utf-8-sig",
+    delimiter: str = ",",
+    columns: Sequence[str] = (),
+    quoting: bool = True,
+) -> pa.Table:
+    """The rows as served, read from a stream of `size` bytes a batch at a time, so that only the table is held.
+    `columns` names those of a file with no header row; without `quoting` a quote is an ordinary character."""
+    if isinstance(source, bytes):
+        source, size = io.BytesIO(source), len(source)
+    allow_field_size(size or sys.maxsize)
+    text = io.TextIOWrapper(source, encoding=encoding, newline="\n")
+    reader = csv.reader(text, delimiter=delimiter, quoting=csv.QUOTE_MINIMAL if quoting else csv.QUOTE_NONE)
+    header = list(columns) or next(reader, None)
+    if header is None:
+        raise ChangedShapeError("the CSV is empty")
     if len(set(header)) != len(header) or not all(header):
         raise ChangedShapeError("the CSV header has an empty or repeated column name")
-    columns: dict[str, list[Any]] = {h: [] for h in header}
+    batch: list[list[str | None]] = [[] for _ in header]
+    held: list[list[pa.Array]] = [[] for _ in header]
+
+    def keep() -> None:
+        for cells, arrays in zip(batch, held, strict=True):
+            arrays.append(pa.array(cells, type=pa.string()))
+            cells.clear()
+
     for row in reader:
         if not row:
             continue
         if len(row) != len(header):
             raise ChangedShapeError(f"a CSV row has {len(row)} cells, the header {len(header)}")
-        for h, cell in zip(header, row, strict=True):
-            columns[h].append(cell if cell != "" else None)
-    return _table(columns, set())
+        for cells, cell in zip(batch, row, strict=True):
+            cells.append(cell or None)
+        if len(batch[0]) == _BATCH:
+            keep()
+    keep()
+    table = pa.table({h: pa.chunked_array(a, pa.string()) for h, a in zip(header, held, strict=True)})
+    if columns and not table.num_rows:
+        raise ChangedShapeError("the CSV is empty")
+    return table.combine_chunks()
 
 
 def _local(tag: str) -> str:
@@ -358,14 +386,20 @@ def gpkg_tables(path: Path, crs: str | None) -> dict[str, pa.Table]:
 
 def _gpkg_table(database: sqlite3.Connection, table: str, crs: str | None) -> pa.Table:
     found = database.execute(
-        "SELECT g.column_name, s.organization, s.organization_coordsys_id FROM gpkg_geometry_columns g "
+        "SELECT g.column_name, s.organization, s.organization_coordsys_id, g.srs_id FROM gpkg_geometry_columns g "
         "JOIN gpkg_spatial_ref_sys s ON s.srs_id = g.srs_id WHERE g.table_name = ?",
         (table,),
     ).fetchone()
     geometry = str(found[0]) if found else None
+    declared = [(str(r[1]), str(r[2])) for r in database.execute(f"PRAGMA table_info({_quoted(table)})")]
+    # 0 and -1 are the standard's "undefined": a layer so declared that holds no geometry is a table without one
+    if found and found[3] in (0, -1):
+        query = f"SELECT EXISTS(SELECT 1 FROM {_quoted(table)} WHERE {_quoted(str(found[0]))} IS NOT NULL)"
+        if not database.execute(query).fetchone()[0]:
+            declared = [d for d in declared if d[0] != geometry]
+            found = geometry = None
     if found and crs and f"{found[1]}:{found[2]}".upper() != crs.upper():
         raise ChangedShapeError(f"{table} is stored in {found[1]}:{found[2]}, not the entry's {crs}")
-    declared = [(str(r[1]), str(r[2])) for r in database.execute(f"PRAGMA table_info({_quoted(table)})")]
     rows = database.execute(f"SELECT {', '.join(_quoted(n) for n, _ in declared)} FROM {_quoted(table)}").fetchall()
     arrays: list[pa.Array] = []
     fields: list[pa.Field[Any]] = []

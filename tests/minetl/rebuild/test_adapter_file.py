@@ -15,7 +15,7 @@ import pytest
 from pyproj import CRS
 from test_minetl_wfs import CSV, URL, zipped
 
-from minetl.connectors import registry
+from minetl.connectors import file_tables, registry
 from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec
 from minetl.core.errors import ChangedShapeError
 from minetl.core.http import HttpClient
@@ -181,3 +181,18 @@ def test_attributes_of_a_text_element_and_of_one_that_holds_others_are_columns()
         {"Media.EN": None, "Media@code": None, "Name": "B", "Name@lang": None},
     ]
     assert read({"format": "xml", "record_tag": "Site"}, body).column_names == ["Media.EN", "Name"]
+
+
+def test_a_csv_with_no_header_takes_its_names_and_keeps_a_quote_as_a_character(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(file_tables, "_BATCH", 2)
+    body = b'1\t"Big Mine\tAU\n2\tPit "B"\t\n3\t\tCL\n'
+    options = {"delimiter": "\t", "quoting": False, "columns": ["id", "name", "country"]}
+    table = read(options, body)
+    assert table.to_pylist() == [
+        {"id": "1", "name": '"Big Mine', "country": "AU"},
+        {"id": "2", "name": 'Pit "B"', "country": None},
+        {"id": "3", "name": None, "country": "CL"},
+    ]
+    assert table["id"].num_chunks == 1
+    with pytest.raises(ChangedShapeError, match="empty"):
+        read(options, b"")
