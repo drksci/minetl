@@ -165,9 +165,9 @@ def test_every_table_kind_is_filled_without_being_listed(tmp_path: Path, monkeyp
     for kind, cls in (("new_tables", Tables), ("new_raster", Raster), ("new_collection", Collection)):
         monkeypatch.setitem(registry._KINDS, kind, cls)  # pyright: ignore[reportPrivateUsage]
     filled = registry.table_kinds()
-    assert {"arcgis", "wfs", "file", "new_tables"} <= filled
-    assert not filled & {"arcgis_image", "cog_grid", "ckan", "new_raster", "new_collection"}
-    assert registry.kinds() - filled == {"arcgis_image", "cog_grid", "ckan", "new_raster", "new_collection"}
+    assert {"arcgis", "wfs", "file", "ckan", "new_tables"} <= filled
+    assert not filled & {"arcgis_image", "cog_grid", "new_raster", "new_collection"}
+    assert registry.kinds() - filled == {"arcgis_image", "cog_grid", "new_raster", "new_collection"}
 
     (tmp_path / "sources").mkdir()
     (tmp_path / "sources" / "au.yaml").write_text("au_x_new: {kind: new_tables}\nau_x_raster: {kind: new_raster}\n")
