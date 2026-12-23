@@ -33,7 +33,8 @@
 
 ## 5. Together
 
-- [ ] 5.1 The whole fast tier on `main` merged with these pull requests, and the documents under `docs/minetl/rebuild/` say what is built (README's table of kinds, OPERATING's milestone row). Verify: the gate's own output.
+- [x] 5.1 The whole fast tier on `main` merged with these pull requests, and the documents under `docs/minetl/rebuild/` say what is built (README's table of kinds, OPERATING's milestone row). Verify: the gate's own output.
+  2026-12-24: 1276 passed, 4 skipped, 1 expected failure, none failed, on the tree `f7e5bab6`, which is the tree of the merge `b94114a3`.
 
 ## Workflow follow-up
 
