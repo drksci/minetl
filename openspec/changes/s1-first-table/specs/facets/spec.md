@@ -21,12 +21,12 @@ A run over inputs, catalogue and producer versions that are all unchanged SHALL 
 - **WHEN** `minetl run --pin tests/pins/au_qld_minocc` is run twice
 - **THEN** the second run reports zero producer calls
 
-### Requirement: Content is kept
-When a unit leaves the current snapshot or a producer version is superseded, the affected rows SHALL leave the current files and SHALL be appended to the partition's history file with row status `withdrawn` or `superseded`. Content MUST NOT be deleted except by an explicit withdrawal.
+### Requirement: A row that left is not published
+When a unit leaves the current snapshot, its rows SHALL leave the facet. The body and the snapshot that had them MUST be kept.
 
 #### Scenario: A unit is withdrawn
 - **WHEN** one unit is removed from the snapshot and the pipeline runs
-- **THEN** no current row has that `unit_id`, and the history file holds those rows with row status `withdrawn`
+- **THEN** no row has that `unit_id`, and the store still holds the unit's body and its earlier snapshot
 
 ### Requirement: Reuse from published rows
 Before running a producer that is not free, the system SHALL look for published rows with the same producer, producer version and input hash, and SHALL reuse them instead of computing.

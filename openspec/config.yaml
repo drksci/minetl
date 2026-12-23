@@ -18,7 +18,7 @@ context: |
     Python. TypeScript is for consumers, with generated types. The runner never runs in
     Workers; what crosses to the link is JSON Schema, written rules and conformance vectors.
   - Mainstream maintained libraries before our own code. CocoIndex v1 API only, never v0.
-  - No migration scripts. A breaking change bumps one integer per facet and rebuilds into v<N>/.
+  - No migration scripts. The commit is the version: a breaking change rebuilds the tables and replaces them (D174).
   - No compatibility layers, aliases or redirects. No queue, broker or service that must stay up.
     No second ingestion framework.
   - No lock-in: open formats; storage, publish, leases, model provider and runtime behind narrow ports

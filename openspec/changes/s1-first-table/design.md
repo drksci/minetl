@@ -127,8 +127,6 @@ def map_site(inp):   return {"site": harmonise_table(inp.table("data"), mapping_
 - Reuse is a lookup behind the `Published` protocol: rows of the partition's last compacted file with the
   same `producer`, `producer_version` and `input_hash`. In S1 the published file is the local compacted
   output. `cost="free"` producers skip the lookup; a test producer marked `cpu` proves it.
-- Compaction moves rows that left the staging file set to `history-<n>.parquet` with `row_status`
-  `withdrawn` or `superseded`; it never drops them.
 - Columns stamped on every facet row by the engine: NAMING.md section 4.
 
 ### Compaction
@@ -194,7 +192,7 @@ What S1 delivered differs from the text above in these ways. Where they differ, 
 - **Compaction is a copy in S1:** one step per partition and output gives one staging file, published as it is. DuckDB,
   the `(h3_fine, id)` sort, the `bbox` column and content-defined chunking arrive with the first partition that has
   several staging files or passes `contracts/sizes.TARGET_FILE_BYTES` (S2).
-- **Moved to S2:** history files and `withdrawn` handling, JSON Schemas for the records, the scratch cap.
+- **Moved to S2:** JSON Schemas for the records, the scratch cap.
 - **The commands** are `python -m minetl.runner check|land|run`, beside the frozen `minetl` CLI until cutover. `land
   <source> --units N` is the pin.
 - **The comparison** is `tests/minetl/rebuild/test_side_by_side.py` against the frozen inputs of edition 2026-12-22.13

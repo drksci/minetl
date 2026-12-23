@@ -16,6 +16,6 @@ size with `fill --accept-drop <source>`. Engine state, leases, scratch and stagi
 rejected by the owner because it holds content outside the model). Source state tables (more to keep
 consistent with the data they describe).
 
-**Consequences.** Every step must be idempotent. Losing local state costs a lookup. History must be
-explicit (`row_status`, history files), because nothing else remembers. Reuse costs a range read of three
+**Consequences.** Every step must be idempotent. Losing local state costs a lookup. A row
+that left is in the dataset's earlier commits, and can be rebuilt from its snapshot (D174). Reuse costs a range read of three
 columns per partition.

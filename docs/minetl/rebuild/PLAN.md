@@ -130,7 +130,7 @@ shows without a profiler, and a run that costs far more than that source's usual
 where the gain is small.
 
 **Caching.** One key scheme, from `contracts/keys.py`: a content or input hash plus the producer version.
-Content addressed by hash never goes stale; only pointers (`current.json`, a source's change marker) have a
+Content addressed by hash never goes stale; only pointers (a dataset's head commit, a source's change marker) have a
 lifetime. In memory, bounded and per run: the parsed catalogue, compiled mappings, coordinate transformers,
 clients with connection reuse, Parquet footers, loaded models (`functools` or `cachetools`, each with a cap;
 no global state that leaks between tests). HTTP uses conditional requests through the existing client; where a
@@ -336,15 +336,13 @@ plan; logs; rendered page packs (the consumer's rebuildable delivery files). A s
 | Event | What happens to the content |
 |---|---|
 | A source row changes | The new row replaces the old in the facet. The old value stays recoverable: the body that carried it is in `raw/` and the snapshot that named it is kept. |
-| A source row or unit disappears | Its facet rows move to the partition's history file with `row_status = withdrawn` and the snapshot that last had them. |
-| A producer version is bumped | New rows are computed on demand. The old rows move to history as `superseded`, still named by producer and version. |
-| A facet's layout version is bumped | `v<N+1>/` is built beside `v<N>/`; the old directory stays, marked archived in the edition. |
+| A source row or unit disappears | Its facet rows leave the facet. They stay in the dataset's earlier commits, and the snapshot and body that had them are kept. |
+| A producer version is bumped, or a layout changes | The rows are rebuilt from the stored originals and replaced in one commit (D174). |
 | A blob is no longer referenced | Nothing. Blobs are add-only. |
-| A publisher or licence requires removal | The one true deletion: an explicit `minetl withdraw`, recorded in the edition with its reason. |
+| A publisher or licence requires removal | The one true deletion: an explicit `minetl withdraw`, recorded in the commit message with its reason. |
 
-History is `history-<n>.parquet` beside the `part-<n>.parquet` files of a partition, same schema,
-append-only. It is in the tree, not in git revisions, so `super_squash_history` loses nothing. CocoIndex's
-reconciliation deletes staging files only.
+Nothing in the tree keeps old rows. `super_squash_history` would remove earlier commits, and with them old rows, but
+not the originals they can be rebuilt from. CocoIndex's reconciliation deletes staging files only.
 
 **Not published, ever:** secrets and tokens (no record has a place for one); private judgements such as
 walk-in verdicts (facets declared `visibility: private`, written to a private store with the same layout);
@@ -417,9 +415,9 @@ waits. A file is deleted as soon as its content is durable in the store.
 
 **Durable before deleted, with one visible switch per run.**
 - *Data commits* are add-only (`raw/`, `blobs/`, the snapshot in progress) and happen in batches during
-  a run: every 64 units, 256 MB or 5 minutes, whichever is first. Add-only content named by no edition is
+  a run: every 64 units, 256 MB or 5 minutes, whichever is first. Add-only content named by no snapshot is
   invisible to readers. Blob bytes are uploaded ahead (`preupload_lfs_files`) and then named by the commit.
-- *The edition commit* is one per run per dataset: facet files, manifest and `current.json` together.
+- *The edition commit* is one per run per dataset: facet files and `manifest.json` together.
   Readers see one atomic change.
 - *A crash loses at most the units in flight since the last data commit.* The snapshot in progress
   (`is_complete: false`) is in each data commit, so the next run knows what is already stored.
@@ -448,11 +446,10 @@ Full rules and tables are in [NAMING.md](NAMING.md). In one view:
 
 ```
 drksci/minetl-source   raw/<source>/<snapshot_id>-<n>.parquet     blobs/<aa>/<sha256>.<ext>
-                       tables/<source>/<table>/v<N>/part-*.parquet
-                       snapshots/<source>/<snapshot_id>.json    blob/v<N>/<source>/part-*.parquet
-drksci/minetl-facets   facets/<facet>/v<N>/<partition>/part-*.parquet   blobs/<aa>/<sha256>.<ext>
-                       views/v<N>.sql   schemas/*.json
-both                   editions/<edition>.json   current.json
+                       tables/<source>/<table>/part-*.parquet
+                       snapshots/<source>/<snapshot_id>.json    blob/<source>/part-*.parquet
+drksci/minetl-facets   facets/<facet>/<partition>/part-*.parquet   blobs/<aa>/<sha256>.<ext>
+                       views/<facet>.sql   schemas/*.json   manifest.json
 ```
 
 - A base facet is partitioned **by source**; a derived spatial facet **by H3 cell**. Inside a file rows are
@@ -472,7 +469,7 @@ that gates it**, marked where unmeasured. Specs: `openspec/changes/<step>/`.
 | Step | Ends with | Agent time | Gating machine time (iMac) | Go/no-go | Who (D154) |
 |---|---|---|---|---|---|
 | **S1 first table** (built) | `contracts` with vectors; async ports; the adapter seam with `check` and its contract suite; every harmonised source → `statement` (the existing interpreter) → `site` (the existing registry, the previous edition as its memory), equal row for row to edition 2026-12-22.13; a second run does nothing | 3 h planned; about 1.5 h taken | `uv sync` once; the 22-source comparison about 4 min | zero differing rows on 22 sources and the four registry tables: met | Fable built it; Sonnet workers prove further adapters |
-| **S2 first publish** | the same table streamed to a store with an edition and `current.json`, one source card and one facet card, from a scratch cap smaller than the data; kill mid-publish and recover | 2.5 h (14 tasks) | seconds | the first live publish needs the owner's OK; until then a `file://` store, same code | Sonnet; Opus reviews the commit sequence and runs the live publish |
+| **S2 first publish** | the same table streamed to a store in one commit with `manifest.json`, one source card and one facet card, from a scratch cap smaller than the data; kill mid-publish and recover | 2.5 h (14 tasks) | seconds | the first live publish needs the owner's OK; until then a `file://` store, same code | Sonnet; Opus reviews the commit sequence and runs the live publish |
 | **S3 reader proof** | measurements: how much text needs no model (publisher text, text layer), how fast; then two layout backends judged on tables and figures | 1.5 h (9 tasks) | part A: fetching about 10 reports by the D83 route (unmeasured); part B: runtime, images and models 1 to 2 h (unmeasured) | part A decides whether S4 and S5 need a container; part B decides S6's backend | Sonnet runs; Opus decides |
 | **S4 document text** | reports → text by tier (D102) → document, page, chunk with exact token counts, CPU embeddings; no file opened twice | 2.5 h (13 tasks) | native `uv`; a small model download | every page has a text origin or a missing reason; second run opens no file | Sonnet; Opus reviews the tier and anchor rules |
 | **S5 links** | coordinate, map-sheet and place mentions with evidence; links to sites and places; places from OpenStreetMap | 2 h (11 tasks) | seconds | adding a site reruns only the join | Sonnet; Opus reviews patterns and scores |
@@ -940,7 +937,7 @@ The runner is Python and does not run in Workers. What crosses to the Worker or 
 - **Conformance vectors**, run by the Python tests in S1 and by a TypeScript module when the first Worker
   consumer needs one. TypeScript types are generated from the schemas, never written.
 
-Worker code is a consumer of these contracts and of nothing else: reading `current.json`, page-pack index lookup,
+Worker code is a consumer of these contracts and of nothing else: reading `manifest.json`, page-pack index lookup,
 cache keys, claim dedupe by `cell_id`, acceptance checks on read. The CocoIndex Rust SDK does not change
 this (section 10, C7).
 
@@ -952,7 +949,7 @@ SQL, OCI, PMTiles or COG for tiles.
 | Dependency | How we would leave | Effort |
 |---|---|---|
 | Hugging Face datasets (storage) | Change `MINETL_*_URL` to `s3://`, `r2://` or `gs://`; copy with `rclone` | hours, plus egress time |
-| Hugging Face commit (publish) | Second `Publisher`: write files under `editions/<edition>/…`, then conditional put of `current.json` | 1 day |
+| Hugging Face commit (publish) | Second `Publisher`: write files under a new prefix, then a conditional put of `manifest.json` | 1 day |
 | Hugging Face Jobs (runtime) | Launch the same image elsewhere; one launch file per target | hours |
 | CocoIndex (engine) | Replace `engine/` (about 150 lines): a loop over inputs that looks up published rows and writes staging files. Loses automatic deletion tracking, which a manifest diff replaces | 2 to 3 days |
 | DuckDB (plan, compaction, views) | Views are SQL; compaction is a sort and a write, portable to pyarrow or Polars | 2 days |
@@ -1029,9 +1026,9 @@ These are **named later extensions**, not work of S1 to S8. Checked against the 
 | `time-layout` | Yes, the partition name. **Reserved now:** NAMING.md admits `t<period>` partitions and two-level partitions; the layout enum reserves `time`. |
 | `halo-reads` | No. `input_hash` already hashes any set of input hashes. |
 | `review-source` | No. Decisions are an ordinary source; the claim record is unchanged. |
-| `query-embedding` | No. `chunk_embedding` names its model; a second model is a second facet version. |
+| `query-embedding` | No. `chunk_embedding` names its model; a second model is a second facet. |
 | `routing-role` | No. An image target and a lane name. |
-| raster outputs | Yes, the edition manifest. **Reserved now:** each file entry carries `media_type`, so a manifest can list a COG or PMTiles file beside Parquet. |
+| raster outputs | Yes, the manifest. **Reserved now:** each file entry carries `media_type`, so a manifest can list a COG or PMTiles file beside Parquet. |
 
 ### 16.3 The dossier rerun bugs
 
@@ -1090,8 +1087,8 @@ These are **named later extensions**, not work of S1 to S8. Checked against the 
 | Delta fetch, raw before snapshot, row hash, quarantine, hold | §2, §7 `land`; S7 |
 | Rerun does nothing; a change reprocesses only dependants | §2 rule 2; S1 (pinned), S7 (live) |
 | Leases, state save and restore, `run --where`, runners | later (`later-shared-work`); the publish check is in S2 |
-| One commit per run and a pointer; `minetl status` | §2 rule 3; S2; `status` in S7 |
-| Versioning by one integer, no migration scripts | §15 row 10; ADR 0004 |
+| One commit per run; `minetl status` | §2 rule 3; S2; `status` in S7 |
+| The commit is the version, no migration scripts | ADR 0004; D174 |
 | Rules, claims, acceptance, lanes | later outlines; records reserved in NAMING §7 |
 | Cells carry derivation and an absence reason | as `origin` (existing column, three values) and `missing`: §7 `Cell`; NAMING §6 |
 | Blob links straight to Hugging Face | §12 |

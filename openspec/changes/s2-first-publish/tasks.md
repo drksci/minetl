@@ -21,8 +21,8 @@ with no named licence fails its own step.
 
 ## 3. Commit sequence
 
-- [ ] 3.1 Implement data commits by batch and the edition commit; write `editions/<edition>.json` and `current.json` validated against their schemas. Verify: layout equals NAMING.md section 2 (test walks the store).
-- [ ] 3.2 Kill tests: after a data commit; after uploads before the edition commit. Verify: the next run produces exactly one edition and `current.json` never names a partial one.
+- [ ] 3.1 Implement data commits by batch and the facets commit; write `manifest.json` validated against its schema. Verify: layout equals NAMING.md section 2 (test walks the store).
+- [ ] 3.2 Kill tests: after a data commit; after uploads before the facets commit. Verify: the next run makes exactly one facets commit and no reader sees a partial one.
 - [ ] 3.3 Second run publishes nothing. Verify: head unchanged.
 
 ## 4. Catalogue and cards

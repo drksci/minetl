@@ -35,7 +35,7 @@ the producers are regular expressions and joins and run in seconds on the pin.
 |---|---|---|
 | `minetl run --pin tests/pins/au_qld_gsq_reports` after S4's run | five new facets match expectations; zero PDFs opened; every row has evidence | 60 s |
 | add one site near a pinned coordinate, run again | only `resolve_mentions` runs; one new `site_document` link | 30 s |
-| bump `coordinates_from_text` to version 2 | it and `resolve_mentions` run; nothing else; old rows `superseded` | 30 s |
+| bump `coordinates_from_text` to version 2 | it and `resolve_mentions` run; nothing else; old rows replaced | 30 s |
 
 ## Capabilities
 

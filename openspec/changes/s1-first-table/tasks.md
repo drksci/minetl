@@ -21,7 +21,6 @@
 - [x] 3.1 Spike: call the mapping interpreter of `sources/harmonise.py` on one decoded table as a function. Verify: rows returned without touching disk. If it cannot be done with a thin wrapper, stop and report.
 - [x] 3.2 Implement the producer registry, `decode_unit` and `map_site`. Verify: unit test on one pinned unit.
 - [x] 3.3 Implement `engine/app.py` (`partition_main`, `step`), row stamping, reuse of published rows by input hash, and the call counter. Verify: second `app.update()` reports zero producer calls; with engine state deleted, a `cpu` test producer is still not called.
-- [ ] 3.4 (moved to S2) Implement history in compaction. Verify: a withdrawn unit's rows are in `history-00000.parquet` with `row_status = withdrawn`, and absent from `part-*.parquet`.
 - [x] 3.5 Verify reconciliation of staging: remove one unit from the snapshot, run, and confirm its staging file is gone.
 
 ## 4. Run, compaction and CLI

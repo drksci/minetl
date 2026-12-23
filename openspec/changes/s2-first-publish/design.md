@@ -38,15 +38,15 @@ class FilePublisher:    # upload = write under .staged/; commit = rename into pl
 
 ### Commit sequence of a run
 
-1. `head = publisher.head()`; read `current.json` and the edition it names.
+1. `head = publisher.head()`; read `manifest.json`.
 2. During fetch: every 64 units, 256 MB or 5 minutes, a **data commit**: new `raw/` and `blobs/` files
    and the snapshot in progress (`is_complete: false`). Add-only; no reader-visible change.
-3. After compaction: upload facet files; then one **edition commit**: facet and history files, cards,
-   `README.md`, `editions/<edition>.json`, `current.json`. Parent is the head after step 2.
-4. Only after the edition commit returns are staging files deleted.
+3. After compaction: upload facet files; then one **facets commit**: facet files, cards,
+   `README.md`, `manifest.json`. Parent is the head after step 2.
+4. Only after the facets commit returns are staging files deleted.
 
 On `Stale` in step 3, nothing is lost: uploaded files are reused by hash on the retry.
-The facets dataset has no data commits; it gets one edition commit per run.
+The facets dataset has no data commits; it gets one commit per run.
 
 ### Scratch
 
@@ -64,8 +64,8 @@ with pyarrow using content-defined chunking so that re-uploads deduplicate (PLAN
   facets, and published as facets with partition `all`.
 - Cards are rendered from those tables only. The implementer first reads the existing card code (D156)
   and reports what was reused.
-- `README.md` front matter has one `configs:` entry per facet with a `data_files` glob over its current
-  part files (history excluded).
+- `README.md` front matter has one `configs:` entry per facet with a `data_files` glob over its
+  part files.
 
 ## Risks / Trade-offs
 

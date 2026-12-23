@@ -7,7 +7,7 @@
 and OpenStreetMap (ODbL, share-alike on derived databases) is now the one source of place names.
 
 **Decision.** Each source declares its licence (SPDX id) and attribution. Because base facets are
-partitioned by source, each file has one licence, stamped in its Parquet metadata and in the edition. Each
+partitioned by source, each file has one licence, stamped in its Parquet metadata and in the manifest. Each
 row also carries `licence`. A derived facet's licence is computed from its inputs by a small table in the
 catalogue (the most restrictive wins; share-alike propagates) and validated at load. OSM-derived rows are
 written only to their own facet files. Bytes that may not be redistributed use storage mode `reference`
@@ -18,4 +18,4 @@ OSM place is a derived database under ODbL. The design keeps such facets in sepa
 (2) Whether publishing files under several licences in one Hugging Face dataset needs a statement on the
 card beyond the per-file stamps; Hugging Face has one licence field per repository.
 
-**Consequences.** A consumer can select files by licence from the edition manifest.
+**Consequences.** A consumer can select files by licence from `manifest.json`.
