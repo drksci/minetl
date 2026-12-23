@@ -40,7 +40,7 @@ from minetl.producers.site import SITE
 from minetl.producers.spec import Output
 from minetl.producers.statement import STATEMENT
 from minetl.runner import facet_card
-from minetl.runner.catalog_tables import catalog_bytes, catalog_tables
+from minetl.runner.catalog_tables import CatalogueError, catalog_bytes, catalog_tables
 from minetl.runner.catalogue import licence_id
 from minetl.runner.publish import README, hold_reason
 from minetl.runner.run import ALL, META_SNAPSHOT, META_SOURCES
@@ -115,7 +115,7 @@ def _catalog_hash(catalog: Path) -> str:
     """The parts of the catalogue a facet depends on: source entries, mappings, crosswalks and the ontology."""
     lines = [
         f"{p.relative_to(catalog).as_posix()}={_sha256(p)}\n"
-        for folder in ("sources", "mappings", "crosswalks", "ontology")
+        for folder in ("sources", "mappings", "crosswalks", "ontology", "minetl/rebuild")
         for p in sorted((catalog / folder).rglob("*"))
         if p.is_file()
     ]
@@ -185,7 +185,10 @@ def _publish_once(
             return folder / path
 
         producers = {o.name: spec for spec in (STATEMENT, SITE) for o in spec.outputs}
-        tables = catalog_tables(catalog, producers, files, {s: infos[s] for s in statements})
+        try:
+            tables = catalog_tables(catalog, producers, files, {s: infos[s] for s in statements})
+        except CatalogueError as exc:
+            raise RefusedError(str(exc)) from None
         for name, table in tables.items():
             path = facet_path(name, ALL, 0)
             files[path] = written(path, catalog_bytes(table))

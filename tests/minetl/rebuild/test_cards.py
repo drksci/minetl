@@ -12,6 +12,7 @@ from typing import Any
 import duckdb
 import jsonschema
 import pyarrow.parquet as pq
+import pytest
 import yaml
 from fakes import FakeArcgis
 
@@ -23,7 +24,8 @@ from minetl.contracts import (
     source_card_path,
 )
 from minetl.contracts.columns import NOT_STATED_LICENCE
-from minetl.runner.publish_facets import publish_facets
+from minetl.runner.catalog_tables import CatalogueError, definitions
+from minetl.runner.publish_facets import RefusedError, publish_facets
 from minetl.store.publisher import FilePublisher
 from rebuild.test_cycle import GOOD, World
 from rebuild.test_run import CATALOG, SOURCE, _repo, _run  # pyright: ignore[reportPrivateUsage]
@@ -144,10 +146,11 @@ def test_a_card_says_a_licence_is_not_stated(tmp_path: Path) -> None:
 
 HASH, ID = "[0-9a-f]{64}", "[a-z2-7]{26}"
 SOURCE_NAME, NAME, PART = "[a-z]{2}(_[a-z0-9]+){2,}", "[a-z][a-z0-9_]*", r"part-\d{5}\.parquet"
+LARGE_BODY = rf"raw/{SOURCE_NAME}/[0-9a-f]{{2}}/{HASH}\.[a-z0-9]+"
 LAYOUT = {  # NAMING.md section 2
     "drksci/minetl-source": (
         rf"raw/{SOURCE_NAME}/{ID}-\d{{5}}\.parquet",
-        rf"raw/{SOURCE_NAME}/[0-9a-f]{{2}}/{HASH}\.[a-z0-9]+",
+        LARGE_BODY,
         rf"tables/{SOURCE_NAME}/{NAME}/{PART}",
         rf"snapshots/{SOURCE_NAME}/{ID}\.json",
         r"README\.md",
@@ -170,7 +173,8 @@ def test_both_datasets_hold_the_layout_and_the_manifest_fits_its_schema(tmp_path
         forms = LAYOUT[repo.repo_id]
         paths = list(repo.tree())
         assert not [p for p in paths if not any(re.fullmatch(form, p) for form in forms)]
-        assert all(any(re.fullmatch(form, p) for p in paths) for form in forms[1 if "source" in repo.repo_id else 0 :])
+        for form in forms:  # a body is packed or in a file of its own: this run has only packs
+            assert form == LARGE_BODY or any(re.fullmatch(form, p) for p in paths), form
     facets = world.facets_repo
     record = json.loads(facets.read("manifest.json"))
     jsonschema.validate(record, json.loads(facets.read(schema_path("manifest"))))
@@ -184,3 +188,52 @@ def test_a_run_leaves_no_unit_body_in_the_work_folder(tmp_path: Path) -> None:
     left = {p.relative_to(world.work).as_posix() for p in world.work.rglob("*") if p.is_file()}
     engine = re.compile(r"(base|derived|decode/[a-z0-9_]+/tables)/(state/mdb|files/staging)/.+")
     assert not sorted(p for p in left if not engine.fullmatch(p) and p not in {"runs.jsonl", "fill.lock"})
+
+
+def _edited(tmp: Path, name: str, edit: Any) -> Path:
+    """A copy of the catalogue with one YAML file changed."""
+    catalog = tmp / "catalog"
+    shutil.copytree(CATALOG, catalog)
+    data = yaml.safe_load((catalog / name).read_text())
+    edit(data)
+    (catalog / name).write_text(yaml.safe_dump(data, sort_keys=False))
+    return catalog
+
+
+FACETS_FILE = "minetl/rebuild/facets.yaml"
+
+
+def test_the_repository_catalogue_loads() -> None:
+    found = definitions(CATALOG)
+    assert found is not None and set(found[0]) == set(FACETS)
+
+
+@pytest.mark.parametrize(
+    ("edit", "message"),
+    [
+        (lambda d: d["facets"]["site"].pop("summary"), "facet site has no summary"),
+        (lambda d: d["properties"].update(siteName={"summary": "x"}), "siteName.*snake case"),
+        (lambda d: d["properties"]["distance_m"].pop("unit"), "property distance_m has no unit"),
+        (lambda d: d["properties"]["basis"].update(values=["key", False]), "quote them"),
+    ],
+)
+def test_a_catalogue_that_breaks_a_rule_does_not_load(tmp_path: Path, edit: Any, message: str) -> None:
+    with pytest.raises(CatalogueError, match=message):
+        definitions(_edited(tmp_path, FACETS_FILE, edit))
+
+
+@pytest.mark.parametrize(
+    ("name", "edit", "message"),
+    [
+        ("sources/au.yaml", lambda d: d[SOURCE].update(country=False), "country is False.*quote it"),
+        (FACETS_FILE, lambda d: d["properties"].pop("basis"), "property basis of facet .* has no definition"),
+    ],
+)
+def test_nothing_is_published_from_a_catalogue_that_does_not_load(
+    tmp_path: Path, name: str, edit: Any, message: str
+) -> None:
+    _run(tmp_path)
+    repo = _repo(tmp_path)
+    with pytest.raises(RefusedError, match=message):
+        publish_facets(tmp_path / "store", _edited(tmp_path, name, edit), repo)
+    assert repo.head() is None

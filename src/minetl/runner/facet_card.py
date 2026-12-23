@@ -10,6 +10,7 @@ import pyarrow as pa
 import yaml
 
 from minetl.contracts import facet_card_path, facet_path, facet_prefix, source_card_path
+from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.runner.catalogue import licence_label
 
 INTRO = """\
@@ -76,7 +77,14 @@ def _query(sql: str) -> list[str]:
 
 
 def _licence(source: Mapping[str, Any]) -> str:
-    return _link(_cell(licence_label(source["licence"])), source["licence_url"])
+    licence = None if source["licence"] == NOT_STATED_LICENCE else source["licence"]
+    return _link(_cell(licence_label(licence)), source["licence_url"])
+
+
+def _said(row: Mapping[str, Any]) -> list[str]:
+    """What the catalogue authored about a source or facet, each as a paragraph."""
+    caveats = f"Caveats: {row['caveats']}" if row["caveats"] else None
+    return [line for text in (row["summary"], caveats) if text for line in (str(text), "")]
 
 
 def render_readme(repo_id: str, tables: Mapping[str, pa.Table]) -> str:
@@ -93,7 +101,7 @@ def render_readme(repo_id: str, tables: Mapping[str, pa.Table]) -> str:
         ],
     }
     facets = [
-        (f"[`{f['id']}`]({facet_card_path(f['id'])})", f"{found.total(f['id']):,}", "`id`", f["summary"])
+        (f"[`{f['id']}`]({facet_card_path(f['id'])})", f"{found.total(f['id']):,}", "`id`", _cell(f["summary"]))
         for f in found.facets
     ]
     sources = [
@@ -178,6 +186,7 @@ def render_source_card(repo_id: str, tables: Mapping[str, pa.Table], source_id: 
         "",
         f"`{source_id}`",
         "",
+        *_said(s),
         WARNING,
         *_table(("", ""), facts),
         "",
@@ -206,7 +215,7 @@ def render_facet_card(repo_id: str, tables: Mapping[str, pa.Table], facet: str) 
     found = _Catalogue(tables)
     f = next(f for f in found.facets if f["id"] == facet)
     properties = [
-        (f"`{p['name']}`", p["type"], _cell(p["unit"]), _cell(p["label"]), found.share(facet, of=p["name"]))
+        (f"`{p['name']}`", p["type"], _cell(p["unit"]), _cell(p["summary"]), found.share(facet, of=p["name"]))
         for p in found.properties
         if p["facet"] == facet
     ]
@@ -216,10 +225,11 @@ def render_facet_card(repo_id: str, tables: Mapping[str, pa.Table], facet: str) 
         if found.total(facet, source=s["id"])
     ]
     lines = [
-        f"# {facet}",
+        f"# {_cell(f['title'] or facet)}",
         "",
-        f"{f['summary']}.",
+        f"`{facet}`",
         "",
+        *_said(f),
         WARNING,
         f"Rows: {found.total(facet):,}. Key: `id`. Built by `{f['built_by']}` version {f['built_by_version']}.",
         "",

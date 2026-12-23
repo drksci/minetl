@@ -3,11 +3,14 @@
 `catalog_source`, `catalog_resource`, `catalog_facet`, `catalog_property` and `catalog_mapping` say what was authored;
 `catalog_stat` holds only counts measured from the facet files of the same commit. The sources are those whose
 statements are in it. The same files and catalogue always give the same rows.
+
+What is authored about facets and properties is in `catalog/minetl/rebuild/facets.yaml`, checked as it is loaded. A
+catalogue without that file says nothing about them.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any, cast
 
@@ -15,7 +18,15 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import yaml
 
-from minetl.contracts import COMMON_COLUMNS, Origin, facet_partition, input_hash
+from minetl.contracts import (
+    COMMON_COLUMNS,
+    ContractError,
+    Origin,
+    check_name,
+    check_source_id,
+    facet_partition,
+    input_hash,
+)
 from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.core.arrow import parquet_bytes
 from minetl.core.sourceinfo import SourceInfo
@@ -24,14 +35,6 @@ from minetl.engine.stamp import stamp
 from minetl.producers.spec import Output, ProducerSpec
 from minetl.runner.catalogue import Catalogue, licence_id, names_licence
 from minetl.runner.publish import has_secret
-
-ABOUT = {
-    "site": "One row is one mine, prospect or occurrence, with the best-ranked value of each attribute",
-    "statement": "One row is one value a source states about a site, with the record and column it came from",
-    "site_member": "Which source records make up each site, and why they were joined",
-    "site_conflict": "Attributes on which the sources of a site disagree, with every value",
-    "site_alias": "Other ids that lead to a site: source records and retired site ids",
-}
 
 _TEXT = pa.string()
 # each table's columns but the common ones; the first is the row's identity
@@ -45,13 +48,17 @@ TABLES: dict[str, tuple[tuple[str, pa.DataType], ...]] = {
         ("kind", _TEXT),
         ("url", _TEXT),
         ("cadence", _TEXT),
+        ("summary", _TEXT),
+        ("caveats", _TEXT),
         ("licence_url", _TEXT),
         ("attribution", _TEXT),
     ),
     "catalog_resource": (("resource_id", _TEXT), ("source_id", _TEXT), ("name", _TEXT), ("disposition", _TEXT)),
     "catalog_facet": (
         ("facet", _TEXT),
+        ("title", _TEXT),
         ("summary", _TEXT),
+        ("caveats", _TEXT),
         ("built_by", _TEXT),
         ("built_by_version", pa.int32()),
         ("partitioned_by", _TEXT),
@@ -62,7 +69,9 @@ TABLES: dict[str, tuple[tuple[str, pa.DataType], ...]] = {
         ("name", _TEXT),
         ("type", _TEXT),
         ("unit", _TEXT),
-        ("label", _TEXT),
+        ("summary", _TEXT),
+        ("values", pa.list_(_TEXT)),
+        ("content_type", _TEXT),
     ),
     "catalog_mapping": (
         ("mapping_id", _TEXT),
@@ -91,6 +100,87 @@ CATALOG = ProducerSpec(
 )
 
 Row = dict[str, Any]
+
+QUANTITY_SUFFIXES = ("_m", "_usd")  # a quantity's name ends in its unit (NAMING.md section 1)
+
+
+class CatalogueError(ValueError):
+    """The catalogue does not load; the message names what is wrong and where."""
+
+
+def _text(owner: str, entry: Mapping[str, Any], key: str, *, is_required: bool = False) -> str | None:
+    value = entry.get(key)
+    if value is None and not is_required:
+        return None
+    if value is None or value == "":
+        raise CatalogueError(f"{owner} has no {key}")
+    if not isinstance(value, str):
+        raise CatalogueError(f"{owner}: {key} is {value!r}, not a string; quote it in the YAML")
+    return value
+
+
+def _named(value: object, what: str, check: Callable[[str], object] = check_name) -> str:
+    if not isinstance(value, str):
+        raise CatalogueError(f"{what} name {value!r} is not a string; quote it in the YAML")
+    try:
+        check(value)
+    except ContractError as exc:
+        raise CatalogueError(f"{what}: {exc}") from None
+    return value
+
+
+def definitions(catalog: Path) -> tuple[dict[str, Row], dict[str, Row]] | None:
+    """The authored facets and properties, each by name; None when this catalogue has none."""
+    path = catalog / "minetl" / "rebuild" / "facets.yaml"
+    if not path.is_file():
+        return None
+    data: Any = yaml.safe_load(path.read_text())
+    facets: dict[str, Row] = {}
+    for key, entry in cast("dict[object, Row]", data["facets"]).items():
+        name = _named(key, "facet")
+        owner = f"facet {name}"
+        facets[name] = {
+            "title": _text(owner, entry, "title", is_required=True),
+            "summary": _text(owner, entry, "summary", is_required=True),
+            "caveats": _text(owner, entry, "caveats"),
+        }
+    properties: dict[str, Row] = {}
+    for key, entry in cast("dict[object, Row]", data["properties"]).items():
+        name = _named(key, "property")
+        owner = f"property {name}"
+        values: Any = entry.get("values")
+        if values is not None and not (isinstance(values, list) and all(isinstance(v, str) for v in values)):
+            raise CatalogueError(f"{owner}: values are not all strings; quote them in the YAML")
+        properties[name] = {
+            "summary": _text(owner, entry, "summary", is_required=True),
+            "unit": _text(owner, entry, "unit", is_required=name.endswith(QUANTITY_SUFFIXES)),
+            "values": values,
+            "content_type": _text(owner, entry, "content_type"),
+        }
+    return facets, properties
+
+
+def _site_attributes(catalog: Path) -> dict[str, Row]:
+    """What the ontology says of a site's attributes, in a property's keys."""
+    registry: Any = yaml.safe_load((catalog / "ontology" / "attributes.yaml").read_text())
+    return {
+        str(a["id"]): {"summary": a.get("label"), "unit": a.get("unit"), "values": None, "content_type": None}
+        for a in registry["attributes"]
+        if a.get("entity") == "site" and a.get("label")
+    }
+
+
+def _definition(facet: str, name: str, authored: Mapping[str, Row] | None, site: Mapping[str, Row]) -> Row:
+    found = site.get(name) if facet == "site" else None
+    if authored is None:
+        return found or {"summary": None, "unit": None, "values": None, "content_type": None}
+    if found is not None and name in authored:
+        raise CatalogueError(f"property {name} is defined by the ontology and again in facets.yaml")
+    if found is None:
+        found = authored.get(name)
+    if found is None:
+        raise CatalogueError(f"property {name} of facet {facet} has no definition")
+    return found
 
 
 def _read(paths: Sequence[Path], columns: list[str]) -> Any:
@@ -205,7 +295,13 @@ def _mapped(source: str, mapping: Mapping[str, Any]) -> tuple[list[Row], list[Ro
     return resources, list(lines.values())
 
 
-def _source(info: SourceInfo, cadence: object) -> Row:
+def _source(info: SourceInfo, entry: Mapping[str, Any]) -> Row:
+    """A published source's row. Its strings are checked as written: YAML reads an unquoted `NO` as false."""
+    owner = f"source {_named(info.source_id, 'source', check_source_id)}"
+    for key in ("title", "publisher", "country"):
+        _text(owner, entry, key, is_required=True)
+    for key in ("licence", "url", "licence_url", "attribution"):
+        _text(owner, entry, key)
     return {
         "source_id": info.source_id,
         "title": info.title,
@@ -214,7 +310,9 @@ def _source(info: SourceInfo, cadence: object) -> Row:
         "region": info.admin1_name,
         "kind": info.kind,
         "url": info.url if info.url and not has_secret(info.url) else None,
-        "cadence": _words(cadence),
+        "cadence": _text(owner, entry, "cadence"),
+        "summary": _text(owner, entry, "summary"),
+        "caveats": _text(owner, entry, "caveats"),
         "licence_url": info.licence_url if names_licence(info.licence) else None,
         "attribution": info.attribution,
     }
@@ -259,13 +357,14 @@ def catalog_tables(
     for path in sorted(files):
         by_facet.setdefault(path.split("/")[1], []).append(files[path])
     statements = {facet_partition(p): files[p] for p in files if p.split("/")[1] == "statement"}
-    registry: Any = yaml.safe_load((catalog / "ontology" / "attributes.yaml").read_text())
-    known = {str(a["id"]): a for a in registry["attributes"] if a.get("entity") == "site"}
+    authored = definitions(catalog)
+    facets, properties = authored if authored is not None else (None, None)
+    site = _site_attributes(catalog)
 
     rows: dict[str, list[Row]] = {name: [] for name in TABLES}
     inputs = {path: _content(file) for path, file in files.items()}
     for source, info in sorted(infos.items()):
-        rows["catalog_source"].append(_source(info, catalogue.raw_entry(source).get("cadence")))
+        rows["catalog_source"].append(_source(info, catalogue.raw_entry(source)))
         inputs[f"catalogue/{source}"] = input_hash({}, rows["catalog_source"][-1])
         plan = catalogue.source(source)
         if plan.mapping_file is not None:
@@ -275,10 +374,13 @@ def catalog_tables(
             inputs[f"mapping/{source}"] = plan.mapping_sha256
     for facet, paths in by_facet.items():
         spec = producers[facet]
+        if facets is not None and facet not in facets:
+            raise CatalogueError(f"facet {facet} has no definition")
+        said = facets[facet] if facets is not None else {"title": None, "summary": None, "caveats": None}
         rows["catalog_facet"].append(
             {
                 "facet": facet,
-                "summary": ABOUT[facet],
+                **said,
                 "built_by": spec.id,
                 "built_by_version": spec.version,
                 "partitioned_by": "source" if spec.output(facet).is_base else "all",
@@ -286,22 +388,19 @@ def catalog_tables(
         )
         columns, stats = _columns(facet, paths)
         for name, kind in columns:
-            attribute: Row = known.get(name, {}) if facet == "site" else {}
             rows["catalog_property"].append(
                 {
                     "property_id": f"{facet}/{name}",
                     "facet": facet,
                     "name": name,
                     "type": kind,
-                    "unit": attribute.get("unit"),
-                    "label": attribute.get("label"),
+                    **_definition(facet, name, properties, site),
                 }
             )
         rows["catalog_stat"] += [_stat(facet, _rows_in(paths)), *stats]
     rows["catalog_stat"] += _source_stats(by_facet, statements)
 
-    labels = [[name, a.get("unit"), a.get("label")] for name, a in sorted(known.items())]
-    read = input_hash(inputs, {"attributes": labels})
+    read = input_hash(inputs, {"facets": rows["catalog_facet"], "properties": rows["catalog_property"]})
     return {o.name: _stamped(o, rows[o.name], infos, read) for o in CATALOG.outputs}
 
 

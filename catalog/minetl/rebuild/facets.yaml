@@ -1,0 +1,93 @@
+# The facets of the rebuild and their properties, as published in `catalog_facet` and `catalog_property` and shown on
+# the cards. A property is defined once, by column name, for every facet that has it. A site attribute of
+# catalog/ontology/attributes.yaml takes its summary (its label) and unit from there, and is not repeated here.
+facets:
+  site:
+    title: Sites
+    summary: One row is one mine, prospect or occurrence, with the best-ranked value of each attribute
+  statement:
+    title: Statements
+    summary: One row is one value a source states about a site, with the record and column it came from
+  site_member:
+    title: Site members
+    summary: Which source records make up each site, and why they were joined
+  site_conflict:
+    title: Site conflicts
+    summary: Attributes on which the sources of a site disagree, with every value
+  site_alias:
+    title: Site aliases
+    summary: "Other ids that lead to a site: source records and retired site ids"
+properties:
+  id: {summary: The identity of the row in its facet}
+  alias_kind: {summary: What kind of other id this is, values: [native, future, retired]}
+  anchor: {summary: Whether this record is the one the site id is made from}
+  anchor_uid: {summary: The record the site id is made from}
+  attribute: {summary: The attribute the value is of}
+  basis: {summary: What the row rests on}
+  confidence: {summary: "The confidence given to the statement, from 0 to 1"}
+  conflict_attributes: {summary: Attributes on which the sources of the site disagree}
+  coord_accuracy_m: {summary: Accuracy of the position, unit: m}
+  cross_source: {summary: Whether the values come from more than one source}
+  depth_m_qualifier: {summary: "Whether the depth is exact, a bound, approximate or a range"}
+  distance_m: {summary: "How far apart the two records joined by position are", unit: m}
+  emit_key: {summary: Which of several statements one column gives}
+  evidence: {summary: "What agreed: the statement that names the other record, or the name the two share"}
+  exploration_status: {summary: Exploration status}
+  key: {summary: The key of the record in its namespace}
+  lat: {summary: Latitude of the site}
+  length_m_qualifier: {summary: "Whether the length is exact, a bound, approximate or a range"}
+  linked_to: {summary: The record this one was joined to}
+  locality: {summary: Locality}
+  lon: {summary: Longitude of the site}
+  mapping_version: {summary: Version of the mapping that read the source}
+  member_uid: {summary: "The record as statements name it: namespace and key"}
+  n_conflicts: {summary: Number of attributes in conflict}
+  n_documents: {summary: Number of documents stated for the site}
+  n_members: {summary: Number of records that make up the site}
+  n_narratives: {summary: Number of narrative texts stated for the site}
+  n_statements: {summary: Number of statements about the site}
+  n_values: {summary: Number of different values}
+  namespace: {summary: The namespace of the record's key}
+  note: {summary: A note on how the value was read}
+  of_term: {summary: "The term the value is about, such as a commodity"}
+  reason: {summary: Why the id leads to this site}
+  record_uid: {summary: "The id of the record: source and key"}
+  record_updated: {summary: When the publisher says the record was updated}
+  retrieved_at: {summary: When the source was read}
+  rule: {summary: The rule that derived the value}
+  rule_version: {summary: Version of that rule}
+  site_id: {summary: The site the row is about}
+  site_key: {summary: The key of the site or record in its namespace}
+  site_kind: {summary: "Kind of site, such as a mine or an occurrence"}
+  site_namespace: {summary: The namespace of that key}
+  size_class: {summary: Size class}
+  source_column: {summary: The publisher's column the value was read from}
+  source_id: {summary: The source}
+  source_row: {summary: The row of the source table the value was read from}
+  source_table: {summary: The source table the value was read from}
+  sources: {summary: The sources the row draws on}
+  statement_ids: {summary: The statements the values come from}
+  status_raw: {summary: "Status in the publisher's own words"}
+  unit_id: {summary: The fetch unit the row was read from}
+  v_accuracy_m: {summary: Accuracy of the position stated, unit: m}
+  v_crs: {summary: Coordinate reference system of the position as published}
+  v_end: {summary: End of a period}
+  v_lat: {summary: Latitude stated}
+  v_lon: {summary: Longitude stated}
+  v_num: {summary: The number stated}
+  v_num_max: {summary: Upper end of a range}
+  v_num_min: {summary: Lower end of a range}
+  v_precision: {summary: How precise a period is}
+  v_qualifier: {summary: "Whether the number is exact, a bound, approximate or a range"}
+  v_ref_key: {summary: The key of the thing referred to}
+  v_ref_kind: {summary: The kind of thing referred to}
+  v_start: {summary: Start of a period}
+  v_term_code: {summary: The vocabulary term}
+  v_term_match: {summary: How the publisher's word matched the term}
+  v_term_vocab: {summary: The vocabulary of the term}
+  v_text: {summary: The text stated, content_type: text/plain}
+  v_unit: {summary: Unit of the number stated}
+  value_type: {summary: Which kind of value the row holds, values: [text, number, term, position, period, ref]}
+  values: {summary: The different values}
+  width_m_qualifier: {summary: "Whether the width is exact, a bound, approximate or a range"}
+  work_extent: {summary: "Size of the workings in the publisher's words", content_type: text/plain}
