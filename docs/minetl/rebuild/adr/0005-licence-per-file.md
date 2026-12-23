@@ -18,4 +18,7 @@ OSM place is a derived database under ODbL. The design keeps such facets in sepa
 (2) Whether publishing files under several licences in one Hugging Face dataset needs a statement on the
 card beyond the per-file stamps; Hugging Face has one licence field per repository.
 
+**Amended by D177 (2026-12-23).** Bytes are held only when the publisher's terms rule out redistribution. Where no
+licence is stated, the file, the manifest and the card say so.
+
 **Consequences.** A consumer can select files by licence from `manifest.json`.

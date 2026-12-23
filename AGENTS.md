@@ -42,8 +42,9 @@ They are slow, shared, and not ours.
 
 ## What may be published
 
-- **Licence:** only what the publisher's own statement allows, with that statement recorded. Otherwise publish the
-  record of the source and a link, and hold the data.
+- **Open by default.** Government data offered to the public is published, with credit, unless the publisher's own terms
+  rule out passing it on (D177). An unstated licence is not a reason to hold a source: record it as not stated, never as
+  an open licence. If a publisher objects, take the source down and tell the owner.
 - **Source data is never altered.** Store and publish it exactly as the publisher served it: no redaction, anonymising,
   filtering or corrections (D176). Anything we add or infer goes in separate tables that point back to the source.
 - **Safety:** in our own words, never say or imply that a mine is open, safe or accessible. Judgements about access stay private.
