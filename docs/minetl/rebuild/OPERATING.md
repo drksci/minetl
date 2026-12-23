@@ -66,6 +66,22 @@ unless another file is named; requirements are in the spec files listed.
 | M7 | Fetching runs as CocoIndex custom sources, within the memory limit | none yet; `s2-first-publish/tasks.md` 2.2 moves here | a new change, to be written by the architect with the `cocoindex` skill | OPEN, **not specified, needs the owner's approval** | replaces ADR 0001 |
 | M8 | Layer 1 closed | | all of the above, archived into `openspec/specs/` | OPEN | the architect's review, the commands run on the real store on the new code, shown to the owner |
 
+**The drift check, at every milestone and before a layer closes.** The architect reads what was built against
+`openspec/config.yaml` (the owner's decisions), [PLAN.md](PLAN.md) sections 1 to 6 and 17, and the specs of the
+milestone, with the framework's skill loaded, and writes the result here: each difference is either put right, or
+written into the spec with the owner's agreement, or listed below as open. A milestone with an unlisted difference
+is not passed.
+
+| Drift from the design as first agreed | Found | State |
+|---|---|---|
+| Fetching was built outside CocoIndex (ADR 0001); the owner intended connectors as CocoIndex custom sources | 2026-12-24 | open: M7 |
+| Work ran past the layer the owner approved (mapping, cards, text, links, app tables) | 2026-12-24 | stopped; held for the owner |
+| `openspec/specs/` is empty: no change was ever archived, and the design lived in PLAN.md and a sprint table | 2026-12-24 | open: M8 archives layer 1 |
+| The browser step of the access ladder (D83) was left out of the rebuild's client | 2026-12-24 | open: M5 |
+| Source health on the cards, promised in PLAN.md section 2, was not built; no table of connector kinds | 2026-12-24 | open: M6 |
+| Values with a meaning typed as bare strings | 2026-12-24 | open: M6 |
+| Designed and not built: source parameters from SQL (section 8), storage mode for each resource, `setup`, `plan`, alerts, leases, spans | 2026-12-24 | held for the owner; none is needed by layer 1 today |
+
 Built and passing but **not** a milestone of this layer, because the owner has not approved the layer they belong to:
 S1 tasks 3.1, 3.2, 5.3 (`statement`, `site`, the side by side).
 
