@@ -51,6 +51,7 @@ HELD = "held: the fetch was far smaller than the last one; the last snapshot sta
 UNFILLED = ("failed", "held")  # an attempt that filled nothing: tried again, with backoff
 CAPPED = "fetch: stopped at the time cap; the pages received are kept for the next attempt"
 UNREAD = "the catalogue entry or the stored snapshot could not be read"
+BY_MARKER = "nothing fetched: the publisher's marker has not changed"
 
 
 def history(work: Path) -> list[RunRow]:
@@ -182,6 +183,7 @@ async def fill(
             row_count = 0
             stage = "source"
             is_capped = False
+            by_marker: list[bool] = []  # set when nothing was fetched
             try:  # whatever goes wrong is this source's failure, recorded by class; the others go on
                 async with hosts[_host(catalogue, source)], slots:
                     started = now()
@@ -199,7 +201,13 @@ async def fill(
                     deadline = asyncio.timeout(cap.total_seconds())
                     try:
                         async with deadline:
-                            snapshot = await land(adapter, raw, accept_drop=source in accept_drop, now=now)
+                            snapshot = await land(
+                                adapter,
+                                raw,
+                                accept_drop=source in accept_drop,
+                                now=now,
+                                on_unchanged=lambda: by_marker.append(True),
+                            )
                     except TimeoutError:
                         is_capped = deadline.expired()
                         if is_capped:
@@ -233,6 +241,8 @@ async def fill(
                 message = CAPPED
             elif kind:
                 message = UNREAD if stage == "source" else f"{stage}: {REASONS[kind]}"
+            elif by_marker:
+                message = BY_MARKER
             unchanged = snapshot is not None and previous is not None and snapshot.snapshot_id == previous.snapshot_id
             row = RunRow(
                 source=source,

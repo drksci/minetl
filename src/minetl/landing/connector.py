@@ -13,6 +13,10 @@ the stored bytes with no network.
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import inspect
+import json
+import sys
 import tempfile
 import threading
 from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Mapping
@@ -62,7 +66,12 @@ class ConnectorAdapter:
         http: HttpClient,
         params: Mapping[str, Any] | None = None,
         limits: Limits | None = None,
+        request: Callable[[], str] | None = None,
+        known: dict[str, Any] | None = None,
     ) -> None:
+        """`request` hashes what is asked (without it the source is always fetched); `known` is the mapping `build`
+        hands the connector as its remembered state, for a connector whose state is kept between runs."""
+        self._request, self._known = request, known
         self.source = source
         self.params: Mapping[str, Any] = dict(params or {})
         self._build = build
@@ -71,6 +80,18 @@ class ConnectorAdapter:
         self._live: Connector | None = None
         self._folder: Path | None = None
         self._own: tempfile.TemporaryDirectory[str] | None = None  # for a caller that names no folder
+
+    @property
+    def request(self) -> str:
+        return self._request() if self._request else ""
+
+    @property
+    def state(self) -> Mapping[str, Any]:
+        return dict(self._live.state) if self._known is not None and self._live is not None else {}
+
+    def recall(self, state: Mapping[str, Any]) -> None:
+        if self._known is not None:
+            self._known.update(state)
 
     def download_into(self, folder: Path) -> None:
         self._folder = folder
@@ -220,10 +241,23 @@ def adapter_of(
     so a parse later builds the same connector. `resume` is a scratch folder for pages already received, so a fetch
     that was interrupted goes on from where it stopped."""
 
+    # Only the file connector's state is handed back: its ETag saves the body. ArcGIS given its own would answer 304
+    # and report no edit date, which makes its marker weak.
+    known: dict[str, Any] | None = {} if spec.kind == "file" else None
+
     def build(client: HttpClient) -> Connector:
-        connector = registry.build(spec, ConnectorContext(http=client, staging=staging), limit=limit)
+        context = ConnectorContext(http=client, staging=staging, known=dict(known or {}))
+        connector = registry.build(spec, context, limit=limit)
         if resume is not None:
             connector.cache = DirPageCache(resume)
         return connector
 
-    return ConnectorAdapter(spec.source_id, build, http, {"limit": limit} if limit else {}, limits)
+    params = {"limit": limit} if limit else {}
+    return ConnectorAdapter(spec.source_id, build, http, params, limits, lambda: _request_hash(spec, limit), known)
+
+
+def _request_hash(spec: ConnectorSpec, limit: int | None) -> str:
+    """What decides the requests: the entry's address, CRS and options, a sample's limit, and the connector's code."""
+    code = inspect.getsource(sys.modules[registry.options_model(spec.kind).__module__])
+    asked = [spec.kind, spec.url, spec.crs, dict(spec.options), limit, code]
+    return hashlib.sha256(json.dumps(asked, sort_keys=True, default=str).encode()).hexdigest()

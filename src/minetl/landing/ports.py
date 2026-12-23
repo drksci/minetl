@@ -1,7 +1,8 @@
 """The ports of landing (PLAN.md section 7): `Adapter` reads one source, `Raw` keeps what was served.
 
 Every call that waits on a network or a disk is async; `parse` is pure CPU and sync. There is no state beside the
-data: a source's memory is its latest snapshot, and `land` can always be run again.
+data a snapshot names: a source's memory is its latest snapshot and the note of its last whole fetch, and `land` can
+always be run again.
 """
 
 from __future__ import annotations
@@ -47,6 +48,18 @@ class Watermark:
     value: str | None = None
     is_strong: bool = False
     modified_at: str | None = None
+
+
+@dataclass(frozen=True)
+class Fetched:
+    """The last whole fetch of a source: what `land` compares to decide that nothing needs fetching. Kept beside the
+    snapshots, which are add only, and never published; without it the source is fetched."""
+
+    snapshot_id: str  # the whole snapshot that holds what it fetched
+    fetched_at: str  # UTC, ISO 8601
+    watermark: Watermark
+    request: str  # `Adapter.request` as it was
+    state: Mapping[str, Any]  # `Adapter.state` as it was
 
 
 @dataclass(frozen=True)
@@ -143,6 +156,20 @@ class Adapter(Protocol):
     source: str
     params: Mapping[str, Any]
 
+    @property
+    def request(self) -> str:
+        """A hash of everything that decides what is asked of the publisher; empty: always fetch."""
+        ...
+
+    @property
+    def state(self) -> Mapping[str, Any]:
+        """What to hand back to `recall` next time, such as an ETag."""
+        ...
+
+    def recall(self, state: Mapping[str, Any]) -> None:
+        """The state of an earlier fetch of the same request, given before `probe`."""
+        ...
+
     def download_into(self, folder: Path) -> None:
         """Where files are downloaded to from now on; the caller removes it."""
         ...
@@ -178,6 +205,10 @@ class Raw(Protocol):
     async def discard(self, source: str) -> None: ...
 
     async def snapshot(self, source: str, *, complete: bool = True) -> Snapshot | None: ...
+
+    async def fetched(self, source: str) -> Fetched | None: ...
+
+    async def record_fetched(self, source: str, fetched: Fetched) -> None: ...
 
     async def chain(self, source: str, *, complete: bool = True) -> list[Snapshot]:
         """The snapshots that together hold the source now, oldest first: the latest one, and while it is a delta

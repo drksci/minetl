@@ -1,5 +1,9 @@
 """`land`: fetch a source's units, store each body, then write the snapshot. Idempotent; a failed run is run again.
 
+Nothing is fetched when the publisher's strong marker (an edit date, a content hash) is the one of the last whole
+fetch and that fetch asked for the same thing. A weak marker, such as a row count, never skips, and after
+`MAX_UNCHANGED` the source is fetched whatever its marker says, so a stuck marker cannot freeze it.
+
 `land_collection` does the same for a source that is many files: a batch at a time, each batch a delta snapshot."""
 
 from __future__ import annotations
@@ -7,18 +11,19 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from contextlib import aclosing
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from minetl.contracts import UnitStatus, snapshot_id
 from minetl.core.errors import ChangedShapeError, RefusedError, TransientError, UpstreamError
 from minetl.landing.collection import CollectionAdapter
 from minetl.landing.connector import AUX, ext_of
-from minetl.landing.ports import Adapter, FetchUnit, Raw, Snapshot, UnitRecord
+from minetl.landing.ports import Adapter, Fetched, FetchUnit, Raw, Snapshot, UnitRecord
 
 MAX_DROP = 0.5  # a whole fetch this much smaller than the last one is held, not published
 BATCH_BYTES = 256 * 1024**2  # of bodies in one delta: its pack stays publishable, and a kill loses only minutes
 STOP_REFUSED = 3  # refusals in a row: the host is refusing us, not one file
 STOP_TRANSIENT = 5  # transient failures in a row: the server is down, so the next run tries
+MAX_UNCHANGED = timedelta(days=30)  # since the last whole fetch; then a matching marker is no longer believed
 
 
 class SuspiciousDropError(ChangedShapeError):
@@ -38,6 +43,7 @@ async def land(
     is_complete: bool = True,
     accept_drop: bool = False,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
+    on_unchanged: Callable[[], None] = lambda: None,
 ) -> Snapshot:
     """Store every unit of the source and record them as one snapshot.
 
@@ -48,17 +54,52 @@ async def land(
     await raw.discard(adapter.source)  # what a run that was killed left behind
     adapter.download_into(raw.scratch(adapter.source) / "download")
     try:
-        return await _land(adapter, raw, is_complete, accept_drop, now)
+        return await _land(adapter, raw, is_complete, accept_drop, now, on_unchanged)
     finally:
         await raw.discard(adapter.source)
 
 
+async def _held_whole(adapter: Adapter, raw: Raw, now: datetime) -> tuple[Snapshot, Fetched] | None:
+    """The whole snapshot a matching marker would keep, with the note of its fetch; None when the source has to be
+    fetched whatever its marker says."""
+    whole = await raw.snapshot(adapter.source)
+    last = await raw.fetched(adapter.source)
+    if whole is None or last is None or last.snapshot_id != whole.snapshot_id or not adapter.request:
+        return None
+    if last.request != adapter.request or dict(whole.params) != dict(adapter.params):
+        return None
+    if now - datetime.fromisoformat(last.fetched_at) >= MAX_UNCHANGED:
+        return None
+    return whole, last
+
+
 async def _land(
-    adapter: Adapter, raw: Raw, is_complete: bool, accept_drop: bool, now: Callable[[], datetime]
+    adapter: Adapter,
+    raw: Raw,
+    is_complete: bool,
+    accept_drop: bool,
+    now: Callable[[], datetime],
+    on_unchanged: Callable[[], None],
 ) -> Snapshot:
     previous = await raw.snapshot(adapter.source, complete=False)
     known = {u.unit_id: u.sha256 for u in previous.units} if previous else {}
+    held = await _held_whole(adapter, raw, now()) if is_complete else None
+    if held is not None:
+        adapter.recall(held[1].state)  # only then: a request that would be answered "unchanged" must be one to believe
     watermark = await adapter.probe()
+    if held is not None:
+        before = held[1].watermark
+        if watermark.is_strong and before.is_strong and watermark.value is not None and watermark.value == before.value:
+            on_unchanged()
+            return held[0]
+
+    async def noted(snapshot: Snapshot) -> Snapshot:
+        if is_complete and adapter.request:
+            fetched_at = now().astimezone(UTC).isoformat()
+            note = Fetched(snapshot.snapshot_id, fetched_at, watermark, adapter.request, dict(adapter.state))
+            await raw.record_fetched(adapter.source, note)
+        return snapshot
+
     records: list[UnitRecord] = []
     async with aclosing(adapter.units()) as units:  # a failure below ends the listing and its thread at once
         async for unit in units:
@@ -86,7 +127,7 @@ async def _land(
         and same
         and all((a.unit_id, a.sha256) == (b.unit_id, b.sha256) for a, b in zip(previous.units, records, strict=True))
     ):
-        return previous
+        return await noted(previous)
     whole = await raw.snapshot(adapter.source) if is_complete and not accept_drop else None
     if whole is not None and dict(whole.params) == params:
         before, after = _row_bytes(whole.units), _row_bytes(records)
@@ -103,7 +144,7 @@ async def _land(
         params=params,
         units=tuple(records),
     )
-    return await raw.commit(snapshot)
+    return await noted(await raw.commit(snapshot))
 
 
 @dataclass
