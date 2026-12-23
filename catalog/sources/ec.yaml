@@ -14,4 +14,5 @@ ec_arcernnr_cat:
   role: primary
   status: planned
   verified: false
-  note: "certificate does not match the host name, for our client and Chrome."
+  not_filled: "down"
+  note: "certificate does not match the host name, for our client and Chrome. 2026-12-24: https://www.controlrecursosyenergia.gob.ec/: certificate for another host name, for our client and Chrome, the second day."

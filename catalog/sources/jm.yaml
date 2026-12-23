@@ -16,4 +16,4 @@ jm_mgd_website:
   verified: true
   verified_on: 2026-12-21
   not_filled: no dataset
-  note: "the ministry links a web map app and a story map, no data layer."
+  note: "the ministry links a web map app and a story map, no data layer. 2026-12-24: the ministry's web map (arcgis.com item cf29293d97de40be99947070760aaad7) holds its mineral occurrences as features embedded in the map document, which no kind reads; it names no feature service."

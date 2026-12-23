@@ -17,4 +17,4 @@ cn_cgs_geocloud:
   verified: true
   verified_on: 2026-12-21
   not_filled: no dataset
-  note: "the site offers no open downloadable layer or data link."
+  note: "the site offers no open downloadable layer or data link. 2026-12-24: https://www.cgs.gov.cn/ gave our client a TLS handshake timeout; the earlier finding stands."

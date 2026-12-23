@@ -15,7 +15,8 @@ hu_mbfsz_website:
   role: primary
   status: planned
   verified: false
-  note: "TLS handshake timed out."
+  not_filled: "down"
+  note: "TLS handshake timed out. 2026-12-24: https://www.mbfsz.gov.hu/ timed out for our client and Chrome, the second day."
 
 hu_mbfsz_map:
   title: "MBFSZ map viewer"
@@ -30,4 +31,5 @@ hu_mbfsz_map:
   role: primary
   status: planned
   verified: false
-  note: "certificate does not match the host name, for our client and Chrome."
+  not_filled: "down"
+  note: "certificate does not match the host name, for our client and Chrome. 2026-12-24: https://map.mbfsz.gov.hu/: certificate for another host name, for our client and Chrome, the second day."

@@ -16,4 +16,5 @@ kz_geology_portal:
   status: planned
   verified: false
   verify_note: plain request timed out or got no response (curl 15s)
-  note: "certificate is self-signed, for our client and Chrome."
+  not_filled: "down"
+  note: "certificate is self-signed, for our client and Chrome. 2026-12-24: https://geology.gov.kz/ still has a self-signed certificate, for our client and Chrome."

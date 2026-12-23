@@ -123,7 +123,7 @@ es_igme_main:
   licence: "unknown"
   redistribute: unclear
   not_filled: no dataset
-  note: "Data is in es_igme_mine_workings, es_igme_mineral_indications, es_igme_tailings_ponds, es_igme_waste_dumps and es_igme_galicia_mining_heritage."
+  note: "Data is in es_igme_mine_workings, es_igme_mineral_indications, es_igme_tailings_ponds, es_igme_waste_dumps and es_igme_galicia_mining_heritage. 2026-12-24: https://info.igme.es/ answers only an application-server page."
 
 es_igme_site:
   title: "IGME site"
@@ -140,4 +140,4 @@ es_igme_site:
   licence: "unknown"
   redistribute: unclear
   not_filled: no dataset
-  note: "Parent web site, no dataset of its own; see the es_igme_* layers."
+  note: "Parent web site, no dataset of its own; see the es_igme_* layers. 2026-12-24: https://www.igme.es/ links /datos-y-mapas/; the BDMIN and inventory layers are es_igme_*."

@@ -16,7 +16,8 @@ it_ispra_main:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "the ISPRA GeoServer (sdi.isprambiente.it) answered 503."
+  not_filled: "down"
+  note: "the ISPRA GeoServer (sdi.isprambiente.it) answered 503. 2026-12-24: https://www.isprambiente.gov.it/ timed out for our client (Chrome got 403); https://sdi.isprambiente.it/geoserver/ows WFS capabilities answered HTTP 503 to both, the second day."
 
 it_ispra_sinacloud:
   title: "SINAnet cloud data viewer"
@@ -32,4 +33,5 @@ it_ispra_sinacloud:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "viewer only; the ISPRA GeoServer (sdi.isprambiente.it) answered 503."
+  not_filled: "down"
+  note: "viewer only; the ISPRA GeoServer (sdi.isprambiente.it) answered 503. 2026-12-24: https://sdi.isprambiente.it/geoserver/ows WFS capabilities answered HTTP 503 to our client and Chrome, the second day."

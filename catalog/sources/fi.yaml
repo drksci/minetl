@@ -19,7 +19,7 @@ fi_gtk_hakku:
   verified: true
   verified_on: 2026-12-21
   not_filled: no dataset
-  note: "search interface; GTK layers are registered as fi_gtk_mineral_deposits."
+  note: "search interface; GTK layers are registered as fi_gtk_mineral_deposits. 2026-12-24: https://hakku.gtk.fi/en/locations/search is a JavaScript search page; layers are fi_gtk_mineral_deposits and fi_tukes_*."
 
 fi_gtk_mineral_deposits:
   title: "Mineral deposits of Finland (all)"
@@ -124,4 +124,4 @@ fi_gtk_main:
   verified: true
   verified_on: 2026-12-21
   not_filled: no dataset
-  note: "institute web site; layers are fi_gtk_* and fi_tukes_*."
+  note: "institute web site; layers are fi_gtk_* and fi_tukes_*. 2026-12-24: https://www.gtk.fi/ timed out for our client; layers are fi_gtk_* and fi_tukes_*."

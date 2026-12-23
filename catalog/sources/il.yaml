@@ -16,4 +16,5 @@ il_gsi_data:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "TLS handshake failed."
+  not_filled: "down"
+  note: "TLS handshake failed. 2026-12-24: https://www.gsi.gov.il/ again failed our client's TLS handshake; headless Chrome got HTTP 200, so this is our client's failure and not a block; nothing on the site has been read."

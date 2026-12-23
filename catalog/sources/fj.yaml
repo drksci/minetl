@@ -16,4 +16,5 @@ fj_mrd_data:
   status: planned
   verified: false
   verify_note: plain request timed out or got no response (curl 15s)
-  note: "TLS handshake timed out."
+  not_filled: "down"
+  note: "TLS handshake timed out. 2026-12-24: https://www.mrd.gov.fj/ timed out for our client and Chrome, the second day."
