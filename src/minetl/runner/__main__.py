@@ -9,6 +9,7 @@
     run --pin <source>...      decode and build from a sample landed with `land --units`; nothing is published
     status [source...]         counts by state and a line for what needs a person (--all: every source)
     check <source>             one cheap pass that says whether the source still works
+    discover <url>             list a server's layers, draft entries for the mining ones and check each
     land <source> [--units N]  fetch into the store (N pages or files only: a pin, never data that is published)
     verify [source]            read a published source, or without one the facets, back anonymously and check it
     probe <url>                one request to an address by hand; a host that keeps failing is left alone for a day
@@ -39,6 +40,8 @@ from minetl.landing.transport import Backoff
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.cycle import Options, all_sources, cycle, plan, published_paths, rehearse
+from minetl.runner.discover import StoppingClient
+from minetl.runner.discover import discover as discover_url
 from minetl.runner.fill import only_run
 from minetl.runner.hub import HubPublisher
 from minetl.runner.probe import CONTROL, TIMEOUT_S, HostRestingError, chrome
@@ -214,6 +217,34 @@ def probe(
         raise typer.Exit(1) from None
     typer.echo(f"{reply.status} {reply.headers.get('content-type', '-')} {len(reply.body)} bytes")
     typer.echo(reply.body[:show].decode("utf-8", "replace"))
+
+
+@app.command(name="discover")
+def discover_command(
+    url: Annotated[str, typer.Argument(help="an ArcGIS REST root, folder or service, a WFS, or an OGC API")],
+    catalog: Catalog = Path("catalog"),
+    work: Work = Path("out/work"),
+    prefix: Annotated[str | None, typer.Option(help="drafted ids start with this, e.g. us_co_drms")] = None,
+    out: Annotated[Path | None, typer.Option(help="where the draft entries go")] = None,
+    every: Annotated[bool, typer.Option("--all", help="draft every layer, whatever it is called")] = False,
+) -> None:
+    # one client for the walk and the checks: a host that refuses or fails once is not asked again by either
+    http = StoppingClient(_client(catalog, Backoff(timeout_s=TIMEOUT_S)))
+
+    def check_one(trial: Path, source: str) -> tuple[bool, str]:
+        try:
+            plan = Catalogue(trial).source(source)
+            adapter = adapter_of(plan.entry.spec, http, _staging(), limit=1)
+            expect = (plan.entry.native_id,) if plan.entry.native_id else ()
+            result = asyncio.run(check_source(adapter, expect_columns=expect))
+        except (MinetlError, KeyError, ValueError) as exc:
+            return False, f"{source}: needs a reader ({type(exc).__name__}: {exc})"[:300]
+        verdict = "ok" if result.is_ok else result.error_class
+        detail = f" [{result.detail}]" if result.detail else ""
+        return result.is_ok, f"{source}: {verdict} rows={result.row_count} {result.reason}{detail}"[:300]
+
+    for line in discover_url(url, http, work, catalog, check_one, prefix=prefix, out=out, every=every):
+        typer.echo(line)
 
 
 @app.command(name="status")
