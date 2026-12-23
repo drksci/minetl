@@ -30,19 +30,29 @@ Built ahead of the mentions, because it needs no text (`producers/resolve.py`,
 - Evidence is `{method, field, span_start, span_end, as_written, statement_id}`. A span is into the publisher's
   title. Page, element and bbox arrive with the mentions.
 - Every score is divided by how many sites the fact could mean (by its square root for `tenement` and `extent`).
-- A title name is ignored when an area word, a map scale or a company word follows it, or "Mount" precedes it.
+- A title name is ignored when an area word, a map scale or a company word follows it, or "Mount" precedes it, or when
+  it is one word and a mine word after another capitalised word ("Andys Hill prospect" is not "Hill Prospect").
 
-**The publisher's own links** (group A, not yet built). Two publishers already say which mine a report is about, and
-that is stronger than anything inferred: `REPORT_IS_OF_SITE_MINE` in the collection's `report_main` table, and
-MINOCC's report references (`Company reports`, `Biblio`), which are statements. Each gives a link with `method` =
-`stated`, the highest score in the catalogue file, and evidence naming the field. Unconfirmed: what
-`REPORT_IS_OF_SITE_MINE` holds (a MINOCC site number, a name, or a list); task A.2 reads it with counts first, and
-if it is not a key that a `site_member` row carries, it is matched as a name inside the stated extent.
+**The publisher's own links.** Two publishers already say which mine a report is about, and that is stronger than
+anything inferred. Each gives a link with `method` = `stated`, `stated_score`, and evidence naming the field.
 
-**Wiring.** One entry in `runner/derived/links.py`, `after` = `site` (and `read_text` once group B adds mentions),
-one step in partition `all`. Its inputs are the `documents` and `report_main` tables of every report source, every
+- **Mine records that name a report** (MINOCC `Company reports`, a statement with `v_ref_kind` = `document`): the
+  reference's system names the report source (`reference_systems`: `qdex` is `au_qld_gsq_reports`), its number the
+  report, and the record's `site_member` row the site. `Biblio` cites `minocc-br` documents, which no report source
+  lists, so it gives no link until one does; the citations stay as statements.
+- **`REPORT_IS_OF_SITE_MINE`** of `report_main` holds mine names, `;` between them, never a key. The publisher's file
+  list (`document_files`) says which report a file is of. A name links to the one site of that name inside the stated
+  extent.
+
+**Unresolved.** A stated link whose mine is not found (no site holds the record, no site of the name in the extent,
+several, or no extent) is a row with no `site_id` and no `confidence`, which says why in `unresolved` and keeps what the
+publisher wrote in its evidence. So `site_id` is not a required relation of `site_document`.
+
+**Wiring.** Two entries in `runner/derived/links.py`, one step each in partition `all`. `extent` reads the `documents`
+tables of every report source (a source of the `documents` stream that may be redistributed). `resolve_mentions`, after
+`site` (and `read_text` once group B adds mentions), reads those, their `document_files` and `report_main` tables, every
 `statement` partition, `site`, `site_member`, and the hashes of `catalog/minetl/rebuild/site_document.yaml` and
-`lexicon/name_stopwords.yaml`. A row's licence is the report source's.
+`lexicon/name_stopwords.yaml`. Both read by part and by column. A row's licence is the report source's, with the site's.
 
 ### Mentions
 
@@ -106,8 +116,8 @@ in 25,575, none named in 201) and 25,776 carry `spatial`, which has the same bou
 | `document_id` | relation to `document` |
 | `geometry` | WKB, WGS84 |
 | `bbox` | of `geometry` |
-| `h3` | cells covering it, coarser for a larger extent so a row stays small |
 | `stated_in` | the publisher's field, e.g. `GeoJSONextent` |
+| `crs_as_stated` | the reference system the publisher named; null when it named none, and the shape is read as it stands |
 | `origin` | `source` |
 
 It is a search predicate and is returned with results. An envelope that only repeats a finer shape gets no row.

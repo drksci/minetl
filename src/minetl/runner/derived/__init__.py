@@ -58,8 +58,10 @@ class Registered:
     steps: Callable[[Reader], Awaitable[Sequence[Step]]]  # its steps for what is published now
 
 
-from minetl.runner.derived import history  # noqa: E402  (it reads the classes above)
+from minetl.runner.derived import history, links  # noqa: E402  # below the classes their modules import
 
 REGISTRY: tuple[Registered, ...] = (  # in build order; `run` stays last: it is made when anything before it changed
+    Registered(links.EXTENT, (), links.extent_steps),
+    Registered(links.RESOLVE, ("statement", "site"), links.link_steps),
     Registered(history.RUN, (), history.run_steps),
 )

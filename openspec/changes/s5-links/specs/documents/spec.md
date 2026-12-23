@@ -52,6 +52,10 @@ A report SHALL be linked to sites from its title, tenements and stated extent be
 - **WHEN** the publisher's record of a report names the site it is about
 - **THEN** a link is made with method `stated`, and it ranks above every inferred link for that report and site
 
+#### Scenario: The named mine is not found
+- **WHEN** the publisher names a mine for a report and no one site is it
+- **THEN** the link is kept with no `site_id` and no confidence, keeps what was written, and says why it is unresolved
+
 ### Requirement: Required relations are checked
 A relation property SHALL declare its target and whether it is required, and a row whose required relation is missing or points to no published row SHALL be left out of the current files and counted.
 

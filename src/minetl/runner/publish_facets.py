@@ -44,7 +44,8 @@ from minetl.producers.statement import STATEMENT
 from minetl.runner import derived, facet_card
 from minetl.runner.catalog_tables import CatalogueError, catalog_bytes, catalog_tables
 from minetl.runner.catalogue import licence_id
-from minetl.runner.publish import README, hold_reason
+from minetl.runner.holds import hold_reason
+from minetl.runner.publish import README
 from minetl.runner.run import ALL, META_SNAPSHOT, META_SOURCES
 from minetl.sources.catalogue import load_source_infos
 from minetl.store.ports import Publisher, Stale
