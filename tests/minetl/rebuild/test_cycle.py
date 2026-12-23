@@ -61,8 +61,8 @@ COLLECTION = {
 
 
 def catalogue(folder: Path, *sources: str, extra: Mapping[str, Any] | None = None) -> Path:
-    """The real mappings, crosswalks and ontology with only these source entries."""
-    for name in ("crosswalks", "mappings", "model", "ontology"):
+    """The real mappings, crosswalks, ontology and facet files with only these source entries."""
+    for name in ("crosswalks", "mappings", "model", "ontology", "minetl/lexicon", "minetl/rebuild"):
         shutil.copytree(CATALOG / name, folder / name, dirs_exist_ok=True)
     shutil.copy(CATALOG / "countries.yaml", folder / "countries.yaml")
     (folder / "sources").mkdir(exist_ok=True)

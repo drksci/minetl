@@ -22,8 +22,8 @@ from minetl.landing.ports import Snapshot, UnitRecord, Watermark
 from minetl.landing.raw import SOURCE_REPO, StoreRaw
 from minetl.runner import card
 from minetl.runner import publish as pub
-from minetl.runner.holds import hold_reason
 from minetl.runner.__main__ import app
+from minetl.runner.holds import hold_reason
 from minetl.sources.catalogue import load_source_infos
 from minetl.store.files import FsFiles
 from minetl.store.publisher import FilePublisher
