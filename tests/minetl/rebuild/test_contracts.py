@@ -85,6 +85,7 @@ def test_current_is_the_one_mutable_name() -> None:
 
 def test_the_engine_hashes_rows_as_the_contract_does() -> None:
     from datetime import UTC, datetime
+    from decimal import Decimal
 
     import pyarrow as pa
 
@@ -97,6 +98,7 @@ def test_the_engine_hashes_rows_as_the_contract_does() -> None:
             "big": 2**60,
             "x": 1.5,
             "whole": 9007199254740992.0,
+            "money": Decimal("12.50"),
             "t": datetime(2026, 1, 2, tzinfo=UTC),
             "b": b"\x00\xff",
             "l": ["x", None],
@@ -109,6 +111,7 @@ def test_the_engine_hashes_rows_as_the_contract_does() -> None:
             "big": -(2**60),
             "x": 1e-7,
             "whole": 1e21,
+            "money": None,
             "t": None,
             "b": None,
             "l": None,
@@ -123,6 +126,7 @@ def test_the_engine_hashes_rows_as_the_contract_does() -> None:
             ("big", pa.int64()),
             ("x", pa.float64()),
             ("whole", pa.float64()),
+            ("money", pa.decimal128(19, 4)),
             ("t", pa.timestamp("s", tz="UTC")),
             ("b", pa.binary()),
             ("l", pa.list_(pa.string())),
