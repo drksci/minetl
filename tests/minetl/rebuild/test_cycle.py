@@ -6,7 +6,11 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import io
+import os
+import resource
 import shutil
+import subprocess
+import sys
 import time
 import zipfile
 from collections.abc import AsyncIterator, Callable, Mapping
@@ -17,7 +21,7 @@ from typing import Any
 import pyarrow.parquet as pq
 import pytest
 import yaml
-from fakes import FakeArcgis, transient
+from fakes import FakeArcgis, recorded_features, transient
 from test_minetl_documents import Web, client, package
 from typer.testing import CliRunner
 
@@ -31,9 +35,10 @@ from minetl.runner import cycle as cycle_module
 from minetl.runner import run as run_module
 from minetl.runner.__main__ import app
 from minetl.runner.cycle import FLOOR_BYTES, Options, cycle, plan, rehearse, trim
-from minetl.runner.fill import only_run
-from minetl.runner.publish import RateLimited
-from minetl.runner.publish_facets import FACETS_REPO
+from minetl.runner.catalogue import Catalogue
+from minetl.runner.fill import fill, only_run
+from minetl.runner.publish import RateLimited, card_and_clear, publish
+from minetl.runner.publish_facets import FACETS_REPO, publish_facets
 from minetl.runner.rehearse import rehearsal
 from minetl.runner.runlog import history, record
 from minetl.runner.status import State, states, summary
@@ -456,8 +461,6 @@ def test_a_source_marked_not_filled_is_not_asked(tmp_path: Path) -> None:
 
 
 def test_transient_files_are_trimmed_oldest_first_until_the_floor_is_met(tmp_path: Path) -> None:
-    import os
-
     for n, name in enumerate(("resume/a", "scratch/b", "decode/c")):
         (tmp_path / name).mkdir(parents=True)
         os.utime(tmp_path / name, (n, n))
@@ -789,3 +792,124 @@ def test_the_row_and_status_name_what_the_hub_answered(tmp_path: Path, status: i
     assert [r.message for r in history(world.root) if r.source == GOOD and r.kind == "check"] == [said]
     output = _cli(world, "status", "--all", "--offline")[1]
     assert said in output and "token" not in output, output
+
+
+ROWS = 5_000  # in each source: enough that a stage's own memory shows beside the interpreter and its libraries
+MEASURED = ("fetch", "decode", "statements", "publish", "publish_facets")
+GROWTH = 1.2  # the peak with ten sources, over the peak with one
+
+
+class Layers:
+    """One MINOCC-shaped layer on a host of its own for each source, with sites no other source has."""
+
+    def __init__(self) -> None:
+        self.layers: dict[str, FakeArcgis] = {}
+
+    def get(self, url: str, params: Any = None, **kw: Any) -> Any:
+        host = url.split("/")[2]
+        if host not in self.layers:
+            n = int(host.removeprefix("layer").partition(".")[0])
+            first, *_ = recorded_features()
+            layer = self.layers[host] = FakeArcgis(
+                [
+                    {
+                        "attributes": {
+                            **first["attributes"],
+                            "objectid": i + 1,
+                            "site_no": i + 1,
+                            "occur_name": f"SITE {n}-{i}",
+                            "latitude": -27 + n + (i % 100) / 100,
+                            "longitude": 140 + (i // 100) / 100,
+                        },
+                        "geometry": {"x": 140 + (i // 100) / 100, "y": -27 + n + (i % 100) / 100},
+                    }
+                    for i in range(ROWS)
+                ]
+            )
+            layer.layer = {**layer.layer, "editingInfo": {"lastEditDate": 1_750_000_000_000}}
+        return self.layers[host].get(url, params, **kw)
+
+
+def _sized(tmp: Path, count: int) -> list[str]:
+    """A catalogue of `count` sources of one size, each with its mapping."""
+    names = [f"au_x_size{n}" for n in range(count)]
+    entry = ENTRIES[GOOD]
+    catalogue(tmp / "catalog")
+    mapping = (CATALOG / "mappings" / f"{GOOD}.yaml").read_text()
+    entries: dict[str, Any] = {}
+    for n, name in enumerate(names):
+        entries[name] = {**entry, "url": entry["url"].replace("spatial-gis.information.qld.gov.au", f"layer{n}.test")}
+        own = mapping.replace(f"product: {GOOD}", f"product: {name}").replace(f"namespace: {GOOD}", f"namespace: {name}")
+        (tmp / "catalog" / "mappings" / f"{name}.yaml").write_text(own)
+    (tmp / "catalog" / "sources" / "au.yaml").write_text(yaml.safe_dump(entries, sort_keys=False))
+    return names
+
+
+def _peak_bytes() -> int:
+    status = Path("/proc/self/status")
+    if status.is_file():  # Linux carries the parent's peak into `ru_maxrss`
+        line = next(x for x in status.read_text().splitlines() if x.startswith("VmHWM"))
+        return int(line.split()[1]) * 1024
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss  # bytes on macOS
+
+
+def _stage(tmp: Path, stage: str, names: list[str]) -> None:
+    """One stage of a run over `names`, then this process's peak resident size."""
+    catalog, work, url = tmp / "catalog", tmp / "work", f"file://{tmp / 'store'}"
+    store = FsFiles(url)
+    raw = StoreRaw(store, work / "scratch")
+    staging = LocalObjectStore(tmp / "staged")
+
+    async def build(*stages: str, sources: list[str]) -> None:
+        report = await run_module.run(store, raw, work, catalog, sources, stages=stages, staging=staging)
+        assert report.failure is None and not report.failed, (report.failure, report.failed)
+
+    if stage == "fetch":
+        layers: Any = Layers()
+        rows = asyncio.run(
+            fill(store, raw, work, catalog, names, http=lambda _: layers, staging=staging, run_id="urn:minetl:run:run/m")
+        )
+        assert [(r.status, r.row_count) for r in rows] == [("ok", ROWS)] * len(names), rows
+    elif stage == "decode":
+        shutil.rmtree(tmp / "store" / "tables")
+        shutil.rmtree(work)
+        for name in names:  # as a run does: one source at a time, in one process
+            asyncio.run(build("tables", sources=[name]))
+    elif stage == "statements":
+        asyncio.run(build("base", sources=names))
+    elif stage == "sites":
+        asyncio.run(build("derived", sources=[]))
+    elif stage == "publish":
+        repo = FilePublisher(tmp / "source-repo", SOURCE_REPO)
+        sent = publish(url, catalog, repo, names, buffer_bytes=None, is_carded=False)
+        assert not sent.failed, sent.failed
+        card_and_clear(url, catalog, repo)
+    else:
+        publish_facets(tmp / "store", catalog, FilePublisher(tmp / "facets-repo", FACETS_REPO))
+    print(_peak_bytes())
+
+
+def _peaks(tmp: Path, count: int) -> dict[str, int]:
+    """Each stage in a fresh process: its peak resident size, in bytes."""
+    names = _sized(tmp, count)
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join(p for p in sys.path if p)}
+    out: dict[str, int] = {}
+    for stage in ("fetch", "decode", "statements", "sites", "publish", "publish_facets"):
+        args = [sys.executable, __file__, str(tmp), stage, *names]
+        done = subprocess.run(args, env=env, capture_output=True, text=True, timeout=1200)
+        assert done.returncode == 0, f"{stage}: {done.stderr[-4000:]}"
+        out[stage] = int(done.stdout.split()[-1])
+    return out
+
+
+@pytest.mark.slow
+def test_memory_does_not_grow_with_the_number_of_sources(tmp_path: Path) -> None:
+    one, ten = _peaks(tmp_path / "one", 1), _peaks(tmp_path / "ten", 10)
+    for stage in one:
+        print(f"{stage}: {one[stage] / 1e6:,.0f} MB -> {ten[stage] / 1e6:,.0f} MB ({ten[stage] / one[stage] - 1:+.0%})")
+    over = {s: f"{ten[s] / one[s] - 1:+.0%}" for s in MEASURED if ten[s] >= one[s] * GROWTH}
+    assert not over, over
+
+
+if __name__ == "__main__":
+    _stage(Path(sys.argv[1]), sys.argv[2], sys.argv[3:])
