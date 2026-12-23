@@ -20,8 +20,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
 
+import shapely
 import yaml
 
+from minetl.connectors.gml import gml_table
 from minetl.connectors.ports import HttpClient
 from minetl.core.errors import MinetlError, RefusedError, TransientError
 from minetl.core.http import HostStats, HttpResponse, Validators
@@ -309,6 +311,12 @@ def geojson_format(offered: list[str]) -> str | None:
     return None
 
 
+def gml_format(offered: list[str]) -> str | None:
+    """The service's own name for GML, 3.2 before any other; None when it lists none."""
+    names = [f for f in offered if "gml" in f.lower()]
+    return next((f for f in names if re.search(r"3\.?2", f)), names[0] if names else None)
+
+
 def _statement(root: ET.Element) -> str:
     """What the capabilities state on fees and access, when that is more than "none"."""
     said: list[str] = []
@@ -339,28 +347,47 @@ def _wfs(server: _Server, url: str) -> bool:
             layer.terms_url = f"{base}?service=WFS&version=2.0.0&request=GetCapabilities"
         layer.options["type_name"] = name
         own = _texts(node, "Format")
-        found_format = geojson_format(own or offered)
-        if found_format and found_format != "application/json":
-            layer.options["output_format"] = found_format
+        # GML only where the service offers no GeoJSON
+        chosen = geojson_format(own or offered) or gml_format(own or offered)
+        if chosen and chosen != "application/json":
+            layer.options["output_format"] = chosen
         server.walk.layers.append(layer)
-        ask: dict[str, str | int] = {"service": "WFS", "version": "2.0.0", "request": "GetFeature", "typeNames": name}
         # a marked layer only: two requests each, and a large server has hundreds of types
         if layer.marked or server.every:
+            ask: dict[str, str | int] = {"service": "WFS", "version": "2.0.0", "request": "GetFeature"}
+            ask["typeNames"] = name
             hits = server.body(base, **ask, resultType="hits")
             found = re.search(rb'numberMatched="(\d+)"', hits or b"")
             layer.count = int(found[1]) if found else None
-            if (own or offered) and not found_format:
-                server.walk.problems.append(f"{name}: the service lists no GeoJSON format")
+            if (own or offered) and not chosen:
+                server.walk.problems.append(f"{name}: the service lists no GeoJSON or GML format")
                 continue
-            sample = server.json(base, **ask, count=1, outputFormat=found_format or "application/json")
-            for feature in _list(sample or {}, "features")[:1]:
-                layer.geometry = str(_dict(feature, "geometry").get("type", "-"))
-                props = {k.lower(): k for k in _dict(feature, "properties")}
-                # a name that looks like a key, from one feature: shown, never written into the entry
-                layer.id_field = next(
-                    (props[k] for k in ("objectid", "id", "gid", "fid", "ogc_fid") if k in props), None
-                )
+            _sample(server, base, layer, ask, chosen or "application/json")
     return True
+
+
+def _sample(server: _Server, base: str, layer: Layer, ask: dict[str, str | int], form: str) -> None:
+    """One feature, for the geometry and a name that looks like a key: shown, never written into the entry."""
+    ask = {**ask, "count": 1, "outputFormat": form}
+    names: list[str] = []
+    if "gml" in form.lower():  # as the connector reads it, in the CRS the entry will name
+        body = server.body(base, **ask, **({"srsName": layer.crs} if layer.crs else {}))
+        if body is None:
+            return
+        try:
+            table = gml_table([body], layer.crs)
+        except MinetlError as exc:
+            server.walk.problems.append(f"{layer.name}: {type(exc).__name__}: {exc}"[:300])
+            return
+        names = table.column_names
+        if "geometry_wkb" in names and table.num_rows and (wkb := table["geometry_wkb"][0].as_py()):
+            layer.geometry = shapely.from_wkb(wkb).geom_type
+    else:
+        for feature in _list(server.json(base, **ask) or {}, "features")[:1]:
+            layer.geometry = str(_dict(feature, "geometry").get("type", "-"))
+            names = list(_dict(feature, "properties"))
+    lower = {n.lower(): n for n in names}
+    layer.id_field = next((lower[k] for k in ("objectid", "id", "gid", "fid", "ogc_fid") if k in lower), None)
 
 
 def _licence_link(*documents: dict[str, Any]) -> tuple[str, str]:

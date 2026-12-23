@@ -212,3 +212,26 @@ def test_a_refusal_during_a_check_stops_the_remaining_checks(tmp_path: Path) -> 
 
     lines = discover(ROOT, client, tmp_path, CATALOG, check, prefix="xx_agency", out=tmp_path / "d.yaml")
     assert len(checked) == 1 and "1 drafts not checked" in lines
+
+
+def test_a_wfs_with_no_geojson_is_drafted_as_gml(tmp_path: Path) -> None:
+    page = (
+        b'<wfs:FeatureCollection xmlns:wfs="http://www.opengis.net/wfs/2.0" xmlns:gml="http://www.opengis.net/gml/3.2"'
+        b' xmlns:a="urn:a" numberMatched="3" numberReturned="1"><wfs:member><a:mines gml:id="mines.1"><a:gid>1</a:gid>'
+        b'<a:geom><gml:Point srsName="urn:ogc:def:crs:EPSG::3059" gml:id="g.1"><gml:pos>500000 300000</gml:pos>'
+        b"</gml:Point></a:geom></a:mines></wfs:member></wfs:FeatureCollection>"
+    )
+
+    class Gml(Wfs):
+        def get(self, url: str, params: Any = None, **kw: Any) -> HttpResponse:
+            if "GetCapabilities" in url or "resultType=hits" in url:
+                return super().get(url, params, **kw)
+            self.asked.append(url)
+            return HttpResponse(200, {}, page)
+
+    formats = ("text/xml; subtype=gml/3.1.1", "application/gml+xml; version=3.2", "shape-zip")
+    server: Any = Gml({"capabilities": _capabilities("NONE", formats)})
+    entry, lines = _draft(tmp_path, WFS, server)
+    assert entry["options"] == {"type_name": "a:mines", "output_format": "application/gml+xml; version=3.2"}
+    assert any(line.startswith("* a:mines | Point | 3 | EPSG:3059 | gid") for line in lines)
+    assert "outputFormat=application%2Fgml%2Bxml" in server.asked[-1] and "srsName=EPSG%3A3059" in server.asked[-1]
