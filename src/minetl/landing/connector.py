@@ -20,7 +20,7 @@ import tempfile
 import threading
 from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Mapping
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pyarrow as pa
 
@@ -246,7 +246,11 @@ def adapter_of(
 
     def build(client: HttpClient) -> Connector:
         context = ConnectorContext(http=client, staging=staging, known=dict(known or {}))
-        connector = registry.build(spec, context, limit=limit)
+        connector = registry.build(spec, context)
+        if limit:
+            if hasattr(connector, "max_features"):  # before it is wrapped: the reader itself stops there
+                connector.max_features = limit  # pyright: ignore[reportAttributeAccessIssue]
+            connector = cast("Connector", registry.Sampled(connector, limit))
         if resume is not None:
             connector.cache = DirPageCache(resume)
         return connector

@@ -38,8 +38,13 @@ def _datasets(archive: Path, kind: str) -> list[str]:
 
 
 def vector_tables(
-    archive: Path, kind: Literal["shapefile", "gdb"], members: tuple[str, ...], crs: str | None
+    archive: Path,
+    kind: Literal["shapefile", "gdb"],
+    members: tuple[str, ...],
+    crs: str | None,
+    max_features: int | None = None,
 ) -> dict[str, pa.Table]:
+    """`max_features`, for a sample: only the first so many features of each layer are read."""
     import pyogrio  # loaded here: see gml.py
 
     found = _datasets(archive, kind)
@@ -61,16 +66,16 @@ def vector_tables(
     if len(set(names)) != len(names):
         raise ChangedShapeError("two layers of the zip have one name")
     slug = slugs(names)
-    return {slug[name]: _layer(path, layer, kind, crs) for name, path, layer in layers}
+    return {slug[name]: _layer(path, layer, kind, crs, max_features) for name, path, layer in layers}
 
 
-def _layer(path: str, layer: str | None, kind: str, crs: str | None) -> pa.Table:
+def _layer(path: str, layer: str | None, kind: str, crs: str | None, max_features: int | None) -> pa.Table:
     import pyogrio
 
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always", RuntimeWarning)
         try:
-            meta, table = pyogrio.read_arrow(path, layer=layer, return_fids=kind == "gdb")
+            meta, table = pyogrio.read_arrow(path, layer=layer, return_fids=kind == "gdb", max_features=max_features)
         except Exception as exc:
             raise ChangedShapeError(f"the {kind} cannot be read: {exc}") from None
     said = sorted({str(w.message) for w in caught if issubclass(w.category, RuntimeWarning)})
