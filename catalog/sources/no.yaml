@@ -17,10 +17,34 @@ no_ngu_m4eu_wfs:
   status: planned
   licence_evidence: confirmed
   verified: false
-  note: "Mineral occurrences and resources. 2026-12-23, not read: (1) plain GetCapabilities: 503 'No server is available' (2026-12-22 and twice on 2026-12-23); (2) NGU's OGC API https://geo.ngu.no/api/features/mineralressurser_3_0 answers (21 collections; NLOD licence; same publisher's resource data, not the INSPIRE schema) but no connector reads OGC API Features, and the nedlasting.ngu.no download feed serves formats the file connector does not read; (3) headless browser not tried: a 503 is not a client check; (4) not needed once an ogc_api connector exists."
+  note: "Mineral occurrences and resources. 2026-12-23, not read: (1) plain GetCapabilities: 503 'No server is available' (2026-12-22 and twice on 2026-12-23); (2) NGU's OGC API https://geo.ngu.no/api/features/mineralressurser_3_0 answers (21 collections; NLOD licence; same publisher's resource data, not the INSPIRE schema) but no connector reads OGC API Features, and the nedlasting.ngu.no download feed serves formats the file connector does not read; (3) headless browser not tried: a 503 is not a client check; (4) not needed: the same publisher's resource data is read as no_ngu_mineral_resources."
   licence_statement: "Geonorge metadata record 'INSPIRE Mineral Resources WFS' (Norges geologiske undersøkelse): 'Åpne data'; 'Creative Commons BY 4.0 (CC BY 4.0)'."
   licence_statement_url: https://kartkatalog.geonorge.no/metadata/uuid/a65f69bf-de94-4121-91fb-c325f16807ae
   licence_checked: 2026-12-23
+no_ngu_mineral_resources:
+  title: "NGU Mineral resources 3.0 (industrial minerals, natural stone, ores)"
+  publisher: "Geological Survey of Norway"
+  country: "NO"
+  url: https://geo.ngu.no/api/features/mineralressurser_3_0
+  kind: ogc_api
+  options:
+    collections: [industrimineralforekomst, industrimineralforekomstflate, industrimineralprospekt, industrimineralprospektflate, industrimineralprovins, industrimineralregistrering, industrimineralregistreringflate, malmforekomst, malmforekomstflate, malmprospekt, malmprospektflate, malmprovins, malmregistrering, malmregistreringflate, natursteinforekomst, natursteinforekomstflate, natursteinprospekt, natursteinprospektflate, natursteinprovins, natursteinregistrering, natursteinregistreringflate]
+  native_id: identifikasjon.lokalId
+  cadence: monthly
+  language: "no"
+  role: primary
+  licence: "NLOD-2.0"
+  licence_url: https://data.norge.no/nlod/en/2.0
+  attribution: "© NGU, www.ngu.no"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "The API's landing document links rel=license 'Norwegian License for Open Government Data NLOD' (https://data.norge.no/nlod/en/, no version in the link) and gives the attribution '© NGU, www.ngu.no'."
+  licence_statement_url: https://geo.ngu.no/api/features/mineralressurser_3_0?f=json
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  verified: true
+  verified_on: 2026-12-23
+  note: "OGC API Features, served in CRS84 (stored by NGU in EPSG:25833)."
 no_ngu_minerals_page:
   title: "NGU maps and data for the mineral industry"
   publisher: "NGU"
