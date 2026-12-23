@@ -240,7 +240,7 @@ def _from_ckan(url: str, http: StoppingClient, work: Path) -> tuple[Layer, list[
         terms=f"license_title: {stated}" if stated else "",
         terms_url=show if stated else "",
         native_id="name",
-        options={"fq": f'name:"{name}"', "fields": CKAN_FIELDS},
+        options={"where": f'name:"{name}"', "fields": CKAN_FIELDS},
     )
     files = cast("list[dict[str, Any]]", record.get("resources") or [])
     formats = Counter(str(f.get("format") or "?").lower() for f in files)

@@ -190,7 +190,7 @@ def test_decode_gives_documents_and_files_from_a_ckan_package() -> None:
 
 def test_pages_are_keyset_paged_and_probe_is_strong() -> None:
     web = Web([package(f"cr{i}", f"T{i}") for i in range(5)])
-    c = ckan(options(rows=2), client(web))
+    c = ckan(options(page_size=2), client(web))
     assert c.count() == 5 and c.probe().strong
     assert [len(json.loads(p.body)["result"]["results"]) for p in c.pages()] == [2, 2, 1]
     assert not any("start=" in u for u in web.calls)  # no deep offsets

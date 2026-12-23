@@ -39,12 +39,20 @@ from datetime import UTC, datetime
 from typing import Any, cast
 
 import pyarrow as pa
-from pydantic import BaseModel, ConfigDict
 
 from minetl.connectors.arcgis_layer import JSON, ArcgisQueryError, LayerInfo, arcgis_json
 from minetl.connectors.arcgis_staged import StagedLayer, StagedOptions
 from minetl.connectors.arcgis_table import build_table, left_out
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page, PageCache, Probe
+from minetl.connectors.ports import (
+    ConnectorContext,
+    ConnectorSpec,
+    FilteredOptions,
+    HalvingOptions,
+    OrderedOptions,
+    Page,
+    PageCache,
+    Probe,
+)
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, TransientError
 from minetl.core.http import HttpClient, Validators
@@ -57,18 +65,13 @@ def _stderr(message: str) -> None:
     print(message, file=sys.stderr)
 
 
-class ArcgisOptions(BaseModel):
+class ArcgisOptions(HalvingOptions, FilteredOptions, OrderedOptions):
     """The keys of `options:` this kind reads. Any other key is refused."""
 
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
     page_size: int = 2000
-    min_page_size: int = 100
-    order_by: str = "objectid"
     gappy: bool = False
     geometry_window: int = 2000
     layers: tuple[str, ...] = ()
-    where: str = "1=1"  # a filter, for a layer that mixes kinds of feature (a gazetteer of every place name)
     staged: StagedOptions | None = None
     envelopes: tuple[tuple[float, float, float, float], ...] = ()  # lon/lat boxes: only features that touch one
     max_allowable_offset: float | None = None  # `maxAllowableOffset` (output units) generalises geometry server-side
@@ -100,6 +103,8 @@ class LiveLayer:
         self._count: int | None = None
         self._ids: list[int] | None = None
         self._size = options.page_size
+        self._where = options.where or "1=1"  # a layer that mixes kinds of feature has a filter
+        self._order = options.order_by or "objectid"
 
     @property
     def digest(self) -> str | None:
@@ -143,9 +148,7 @@ class LiveLayer:
         if self._count is None and self._options.envelopes:
             self._count = len(self.object_ids())
         elif self._count is None:
-            reply = self._http.get(
-                f"{self._url}/query", {"where": self._options.where, "returnCountOnly": "true", "f": "json"}
-            )
+            reply = self._http.get(f"{self._url}/query", {"where": self._where, "returnCountOnly": "true", "f": "json"})
             value = arcgis_json(reply.body).get("count")
             if not isinstance(value, int):
                 raise ChangedShapeError("returnCountOnly gave no integer `count`")
@@ -163,9 +166,9 @@ class LiveLayer:
         return self._offset_pages() if self.layer().paginates else self._id_pages()
 
     def _offset_pages(self) -> Iterator[bytes]:
-        offset, order = 0, self._options.order_by
+        offset, order = 0, self._order
         while True:
-            params = self._query(self._options.where, order=order, offset=offset)
+            params = self._query(self._where, order=order, offset=offset)
             try:
                 body = self._cached(f"offset-{offset:09d}", params)
             except ArcgisQueryError as exc:
@@ -231,7 +234,7 @@ class LiveLayer:
         if self._ids is None:
             found: set[int] = set()
             for envelope in self._options.envelopes or (None,):
-                params: dict[str, str | int] = {"where": self._options.where, "returnIdsOnly": "true", "f": "json"}
+                params: dict[str, str | int] = {"where": self._where, "returnIdsOnly": "true", "f": "json"}
                 if envelope is not None:
                     params |= {
                         "geometry": ",".join(f"{v:.6f}" for v in envelope),

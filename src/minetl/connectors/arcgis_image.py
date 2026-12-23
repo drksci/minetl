@@ -25,7 +25,16 @@ from pydantic import BaseModel, ConfigDict
 from pyproj import Transformer
 
 from minetl.connectors.arcgis_layer import arcgis_json as _json
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page, PageCache, Probe, ViewOptions
+from minetl.connectors.ports import (
+    ConnectorContext,
+    ConnectorSpec,
+    FilteredOptions,
+    Page,
+    PageCache,
+    Probe,
+    ViewedOptions,
+)
+from minetl.connectors.ports import ViewOptions as ViewOptions  # the type of `options.views`
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, UpstreamError
 
@@ -91,18 +100,13 @@ def window_bbox(window: Window, wkid: int) -> tuple[tuple[float, float, float, f
     return (x - half, y - half, x + half, y + half), size
 
 
-class ArcgisImageOptions(BaseModel):
+class ArcgisImageOptions(FilteredOptions, ViewedOptions):
     """The keys of `options:` this kind reads. Any other key is refused."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     study_area: str | None = None  # the named places (`catalog/minetl/study_areas.yaml`) windows are captured around
     window_m: float = 900.0  # ground a side; 900 m keeps 0.5 m cells under a service's 2,048-pixel height limit
     derive: Literal["terrain", "none"] = (
         "terrain"  # `terrain`: a one-band elevation window with hillshade, slope, relief; `none`: RGB kept as is
-    )
-    item_where: str | None = (
-        None  # a service-side filter on catalogue items (D90: ortho aerial, never the satellite fill)
     )
     item_max_res_m: float | None = None  # items coarser than this (or of unknown cell) are not read
     item_pick: Literal["all", "finest"] = (
@@ -110,7 +114,6 @@ class ArcgisImageOptions(BaseModel):
     )
     lidar_max_res_m: float = 2.0  # a catalogue item at this cell or finer is LiDAR; coarser is a marked fallback
     catalogue: str = "items"  # `none`: the service answers no catalogue query, so coverage is decided by an export
-    views: ViewOptions | None = None  # set when the service also serves the per-site elevation views
 
 
 @connector("arcgis_image")
@@ -177,7 +180,7 @@ class ArcgisImageConnector:
         return kept
 
     def items_at(self, lon: float, lat: float, *, filtered: bool = True) -> list[ImageItem] | None:
-        """The catalogue items under a point; `filtered=False` ignores `item_where` (to say what was passed over)."""
+        """The catalogue items under a point; `filtered=False` ignores `where` (to say what was passed over)."""
         info = self.info()
         if not info.catalogue:
             return None
@@ -191,7 +194,7 @@ class ArcgisImageConnector:
                 "outFields": "*",
                 "returnGeometry": "false",
                 "f": "json",
-                **({"where": self.options.item_where} if filtered and self.options.item_where else {}),
+                **({"where": self.options.where} if filtered and self.options.where else {}),
             },
         )
         data = _json(reply.body)

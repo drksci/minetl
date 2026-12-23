@@ -76,6 +76,35 @@ def allow_field_size(size: int) -> None:
             csv.field_size_limit(size)
 
 
+class Options(BaseModel):
+    """What the `options:` model of every kind is built on. A key a kind does not declare is refused.
+
+    An option that more than one kind has is declared once, on one of the groups below. A kind takes only the groups it
+    honours, so no kind accepts a key that does nothing. Values are in the service's own language."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class PagedOptions(Options):
+    page_size: int  # records a request asks for; each kind states its own default
+
+
+class HalvingOptions(PagedOptions):
+    min_page_size: int = 100  # a failing page is halved down to this
+
+
+class FilteredOptions(Options):
+    where: str | None = None  # the service's own filter
+
+
+class OrderedOptions(Options):
+    order_by: str | None = None  # the field the service sorts by
+
+
+class FormatOptions(Options):
+    format: str | None  # the format asked for, or read; each kind states its own default, or none
+
+
 class ViewOptions(BaseModel):
     """Elevation views on a fixed grid of projected square tiles, for every site (`minetl capture-views`); the keys of
     `options.views` of any raster source that serves them."""
@@ -87,6 +116,10 @@ class ViewOptions(BaseModel):
     window_px: int | None = None  # pixels of this grid a site's window spans; unset: the capture's own window
     native_m: float | None = None  # ground metres of the source's own samples, when coarser than the scene's cell
     beyond: str | None = None  # capture only for sites whose window this finer source's held tiles do not cover
+
+
+class ViewedOptions(Options):
+    views: ViewOptions | None = None  # set when the service also serves the per-site elevation views
 
 
 class ConnectorSpec(BaseModel):

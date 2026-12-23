@@ -24,7 +24,7 @@ import pyarrow as pa
 import pyarrow.compute as pc
 from pydantic import BaseModel, ConfigDict, Field
 
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page, PageCache, Probe
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Options, Page, PageCache, Probe
 from minetl.connectors.registry import connector
 from minetl.contracts import unit_id
 from minetl.core.errors import ChangedShapeError
@@ -64,9 +64,7 @@ class Select(BaseModel):
     within_km: float | None = None  # absent: every file
 
 
-class CkanFilesOptions(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
+class CkanFilesOptions(Options):
     from_source: str = Field(alias="from")  # the `ckan` source whose tables list the files
     max_bytes: int = 268_435_456  # a larger file is recorded as failed, not truncated
     select: Select | None = None  # absent: every file, in id order

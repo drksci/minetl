@@ -28,7 +28,7 @@ def portal() -> Any:
 
 
 def adapter(http: Any) -> ConnectorAdapter:
-    return ConnectorAdapter(SOURCE, lambda h: ckan(options(rows=2), h), http)
+    return ConnectorAdapter(SOURCE, lambda h: ckan(options(page_size=2), h), http)
 
 
 def test_the_ckan_connector_passes_the_adapter_contract(tmp_path: Path) -> None:
@@ -38,7 +38,7 @@ def test_the_ckan_connector_passes_the_adapter_contract(tmp_path: Path) -> None:
 
 
 def test_stored_bodies_decode_to_what_the_connector_decodes(tmp_path: Path) -> None:
-    connector = ckan(options(rows=2), portal())
+    connector = ckan(options(page_size=2), portal())
     expected = connector.decode(list(connector.pages()))
 
     async def go() -> Any:

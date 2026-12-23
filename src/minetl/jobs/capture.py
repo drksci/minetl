@@ -4,7 +4,7 @@ For any `arcgis_image` source.
 
 A window larger than the service's export limit is read as a grid of exports (each kept as an original) laid edge to
 edge into one raster, pixel for pixel; `tiles` says how many. `derive: none` keeps an RGB service's window as one COG
-(`rgb`) instead of deriving terrain; `item_where`, `item_max_res_m` and `item_pick` select the catalogue items read.
+(`rgb`) instead of deriving terrain; `where`, `item_max_res_m` and `item_pick` select the catalogue items read.
 For each point and each surface the service holds there (every dated catalogue item, or the default mosaic when
 it has no catalogue), one window is exported **at the item's native cell with no resampling**, kept byte for byte as the
 raw original (`originals/<sha256>.tif`, addressed by hash and recorded by request in `source/<id>/data.parquet`), and
@@ -242,8 +242,8 @@ def _passed_over(connector: ArcgisImageConnector, lon: float, lat: float, kept: 
         for i in unfiltered[:8]
     )
     why = []
-    if options.item_where:
-        why.append(f"filter [{options.item_where}] left {len(kept or [])} of {len(unfiltered)}")
+    if options.where:
+        why.append(f"filter [{options.where}] left {len(kept or [])} of {len(unfiltered)}")
     if options.item_max_res_m is not None:
         why.append(f"none at {options.item_max_res_m:g} m or finer")
     return f"nothing read: {'; '.join(why) or 'no item under the point'}. under the point: {names or 'nothing'}"

@@ -38,12 +38,12 @@ class Decoding(Protocol):
 
 
 class Scope(BaseModel):
-    """A narrowing of a source's own query: extra Solr `q`/`fq` and portal extension parameters."""
+    """A narrowing of a source's own query: extra Solr `q`/`where` (`fq`) and portal extension parameters."""
 
     model_config = ConfigDict(frozen=True)
 
     q: str | None = None
-    fq: str | None = None
+    where: str | None = None
     extra: Mapping[str, str] = {}
 
 
@@ -75,7 +75,7 @@ def connector_for(
         options = options.model_copy(
             update={
                 "q": scope.q or options.q,
-                "fq": " AND ".join(x for x in (options.fq, scope.fq) if x) or None,
+                "where": " AND ".join(x for x in (options.where, scope.where) if x) or None,
                 "extra": {**options.extra, **scope.extra},
             }
         )

@@ -46,11 +46,10 @@ from typing import Any, cast
 
 import pyarrow as pa
 import shapely
-from pydantic import BaseModel, ConfigDict
 from shapely.geometry import shape
 
 from minetl.connectors.gml import GML_MEDIA, gml_page, gml_table, matched
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page, PageCache, Probe, own_name
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec, HalvingOptions, Page, PageCache, Probe, own_name
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, TransientError, UpstreamError
 
@@ -65,14 +64,11 @@ def _stderr(message: str) -> None:
     print(message, file=sys.stderr)
 
 
-class WfsOptions(BaseModel):
+class WfsOptions(HalvingOptions):
     """The keys of `options:` this kind reads. Any other key is refused."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     type_name: str
     page_size: int = 2000
-    min_page_size: int = 100
     sort_by: str | None = None
     cql_filter: str | None = None
     output_format: str | None = None
