@@ -34,8 +34,9 @@ without that approval; their code is on `main` and their data is public, and non
 - a plan, ruling or task contradicts a decision in `openspec/config.yaml` or PLAN.md section 17;
 - the next task would be built on a layer that is not closed.
 
-The owner approves a layer, and that is recorded in the table with its date. Inside an approved layer the architect
-decides and approves each change (owner, 2026-12-24: "you are the architect and dev manager"), writes the approval
+**Owner, 2026-12-24: the lead does everything except spending and deploys.** The goal is parity: the rebuild
+supports everything the current pipeline and site do, in the same detail, and only then is it cut over, by the owner.
+The architect approves each layer and each change, in order, the lower one closed first; decides and approves each change (owner, 2026-12-24: "you are the architect and dev manager"), writes the approval
 and its date in the change's `proposal.md`, and reports it. A passing test or a sprint plan is not approval.
 
 | Layer | Change | Owner approved | State, 2026-12-24 |
