@@ -261,11 +261,10 @@ def test_only_raw_files_confirmed_remote_are_cleared_over_the_cap_and_are_then_r
 ) -> None:
     first = world.fetch(OPEN, _big(b"a"))
     second = world.fetch(OPEN, _big(b"b"), b"small", parent=first.snapshot_id, day=2)
-    dry = world.publish(dry_run=True, buffer_bytes=0)
-    assert dry.uploaded == 6 and not world.hub.folder.exists()  # nothing sent, no repository needed
     buffer, infos = pub.Buffer(world.url), load_source_infos(world.catalog)
     assert pub.clear(buffer, infos, {}, 0) == 0 and len(world.raw_files(OPEN)) == 3  # nothing is remote yet
-    assert world.publish().cleared == 0
+    sent = world.publish()
+    assert (sent.uploaded, sent.cleared) == (6, 0)
     assert world.publish(buffer_bytes=buffer.size() - 1).cleared == 1
     assert raw_path(OPEN, hashlib.sha256(_big(b"a")).hexdigest(), "json") not in world.raw_files(OPEN)
     assert world.publish(buffer_bytes=0).cleared == 2

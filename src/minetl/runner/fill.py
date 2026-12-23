@@ -5,7 +5,8 @@ snapshot and the run history: sources never fetched first, then the ones fetched
 is younger than its cadence is not asked at all; a source that keeps failing is tried less and less often. Each source
 is decoded as soon as it has landed, in a work folder of its own, so a run that is killed keeps what it finished and
 decoding holds one source in memory. Every attempt, good or bad, appends one row to the run history
-(`contracts.RunRow`).
+(`contracts.RunRow`). The history and the lock that lets one run at a time work a store are files in the store's root
+(`store_root`), never in the work folder, which holds only what can be made again.
 
 Publishers are asked side by side, so a slow one holds up only itself: one source at a time per host, `PARALLEL` hosts
 at once, in the order above. A fetch is stopped at `SOURCE_CAP`; the pages it received are kept and the next attempt
@@ -43,7 +44,7 @@ from minetl.landing.check import REASONS, classify
 from minetl.landing.collection import CollectionAdapter, collection_of
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import Collected, SuspiciousDropError, land, land_collection
-from minetl.landing.ports import FetchMark, LastFetch, Raw, Snapshot
+from minetl.landing.ports import FetchMark, LastFetch, Raw, ScratchFullError, Snapshot
 from minetl.landing.transport import Backoff, Limits
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.run import NoNetwork, run
@@ -59,11 +60,22 @@ HELD = "held: the fetch was far smaller than the last one; the last snapshot sta
 UNFILLED = ("failed", "held")  # an attempt that filled nothing: tried again, with backoff
 CAPPED = "fetch: stopped at the time cap; the pages received are kept for the next attempt"
 UNREAD = "the catalogue entry or the stored snapshot could not be read"
+OVER_SCRATCH = "make the source a collection"  # the way out of the cap on what one fetch may hold
 BY_WATERMARK = "nothing fetched: the publisher's watermark has not changed"
 
 
-def history(work: Path) -> list[RunRow]:
-    path = work / HISTORY
+def store_root(store: Files) -> Path:
+    """The folder of a store on this machine: where its run history and its lock are."""
+    found = store.local_path("")
+    if found is None:
+        raise ValueError(
+            "the run history and the lock are files in the store's root: the store must be a folder or a file:// URL"
+        )
+    return Path(found)
+
+
+def history(root: Path) -> list[RunRow]:
+    path = root / HISTORY
     if not path.is_file():
         return []
     rows: list[RunRow] = []
@@ -75,8 +87,9 @@ def history(work: Path) -> list[RunRow]:
     return rows
 
 
-def record(work: Path, row: RunRow) -> None:
-    with (work / HISTORY).open("a+b") as f:
+def record(root: Path, row: RunRow) -> None:
+    root.mkdir(parents=True, exist_ok=True)
+    with (root / HISTORY).open("a+b") as f:
         if f.tell():
             f.seek(-1, 2)
             if f.read(1) != b"\n":  # end a line cut short, so this row is not lost with it
@@ -85,16 +98,28 @@ def record(work: Path, row: RunRow) -> None:
 
 
 @contextmanager
-def only_run(work: Path) -> Generator[bool]:
-    """Whether this process got the work folder. The system drops the lock when its holder ends, however it ends."""
-    work.mkdir(parents=True, exist_ok=True)
-    with (work / LOCK).open("a") as lock:
+def only_run(root: Path) -> Generator[bool]:
+    """Whether this process got the store. The system drops the lock when its holder ends, however it ends."""
+    root.mkdir(parents=True, exist_ok=True)
+    with (root / LOCK).open("a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             yield False
             return
         yield True
+
+
+def is_working(root: Path) -> bool:
+    """Whether a run holds the store now. Nothing is written."""
+    try:
+        with (root / LOCK).open() as lock:
+            fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
+    except FileNotFoundError:
+        return False
+    except BlockingIOError:
+        return True
+    return False
 
 
 def last_fetch(rows: Sequence[RunRow], source: str) -> LastFetch | None:
@@ -239,15 +264,16 @@ async def fill(
     decoding: asyncio.Lock | None = None,
     then: Callable[[RunRow], Awaitable[None]] | None = None,
 ) -> list[RunRow]:
-    """One pass: fetch every due source and decode its tables. Returns the rows it recorded. The caller holds the work
-    folder (`only_run`). `decoding` is the one user of the store's open pack and of the engine; `then` is told each
+    """One pass: fetch every due source and decode its tables. Returns the rows it recorded. The caller holds the
+    store (`only_run`). `decoding` is the one user of the store's open pack and of the engine; `then` is told each
     row once it is recorded, while other sources are still being fetched. A source named in `accept` is due, and a
     far smaller fetch of it is taken."""
     work.mkdir(parents=True, exist_ok=True)
     catalogue = Catalogue(catalog_dir)
     paces = {s: pace for s in sources if (pace := _pace(catalogue, s)) is not None}
     recorded: list[RunRow] = []
-    rows = history(work)
+    root = store_root(store)
+    rows = history(root)
     slots = asyncio.Semaphore(parallel)
     hosts: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
     decoding = decoding or asyncio.Lock()
@@ -294,6 +320,9 @@ async def fill(
                         f"declared_bytes={slice_.todo_bytes} errors={slice_.errors}"
                     )
                 else:
+                    if previous is not None and not any(r.source == source and r.kind == "run" for r in rows):
+                        stored = previous.fetched_at[:10]
+                        log(f"{source}: stored {stored}, no fetch recorded: fetching it whole")
                     adapter = adapter_of(
                         plan.entry.spec,
                         http(backoff),
@@ -352,6 +381,9 @@ async def fill(
             message = HELD
         elif is_capped and (failure is None or slice_ is None):
             message = CAPPED
+        elif isinstance(failure, ScratchFullError):  # our own words and a count of bytes, never the publisher's
+            why = str(failure).removeprefix(f"{source}: ")
+            message = f"{stage}: {why}; {OVER_SCRATCH}"
         elif kind:
             message = UNREAD if stage == "source" else f"{stage}: {REASONS[kind]}"
         elif marks and not marks[0].is_fetched:
@@ -382,7 +414,7 @@ async def fill(
             watermark=asdict(marks[0]) if marks else None,
             failed_units=tuple(failed_units),
         )
-        record(work, row)  # no await inside: rows of sources side by side never interleave
+        record(root, row)  # no await inside: rows of sources side by side never interleave
         recorded.append(row)
         detail = f" {row.error_class} ({stage})" if row.error_class else f" rows={row.row_count}"
         log(f"{source}: {row.status}{detail} units={row.unit_count} bytes={row.byte_count}")

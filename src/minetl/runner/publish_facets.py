@@ -36,6 +36,7 @@ from minetl.contracts import (
 from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.contracts.paths import CARDS, FACETS, MANIFEST, SCHEMAS
 from minetl.core.remote import RemoteFile
+from minetl.core.sourceinfo import SourceInfo
 from minetl.engine.app import META_CONTENT
 from minetl.producers.site import SITE
 from minetl.producers.spec import Output
@@ -142,31 +143,32 @@ def publish_facets(
     catalog: Path,
     repo: Publisher,
     *,
-    dry_run: bool = False,
+    infos: dict[str, SourceInfo] | None = None,
     accept_gone: bool = False,
     held: frozenset[str] = frozenset(),
     log: Callable[[str], None] = lambda _: None,
 ) -> FacetReport:
-    """`held` sources have statements from an earlier snapshot than their tables, so the manifest names none.
+    """`held` sources have statements from an earlier snapshot than their tables, so the manifest names none. `infos`
+    is the catalogue's, when the caller has loaded it.
 
     A dataset that moved meanwhile is read again and re-planned once."""
+    infos = load_source_infos(catalog) if infos is None else infos
     try:
-        return _publish_once(root, catalog, repo, dry_run=dry_run, accept_gone=accept_gone, held=held, log=log)
+        return _publish_once(root, catalog, repo, infos, accept_gone=accept_gone, held=held, log=log)
     except Stale:
-        return _publish_once(root, catalog, repo, dry_run=dry_run, accept_gone=accept_gone, held=held, log=log)
+        return _publish_once(root, catalog, repo, infos, accept_gone=accept_gone, held=held, log=log)
 
 
 def _publish_once(
     root: Path,
     catalog: Path,
     repo: Publisher,
+    infos: dict[str, SourceInfo],
     *,
-    dry_run: bool = False,
-    accept_gone: bool = False,
-    held: frozenset[str] = frozenset(),
-    log: Callable[[str], None] = lambda _: None,
+    accept_gone: bool,
+    held: frozenset[str],
+    log: Callable[[str], None],
 ) -> FacetReport:
-    infos = load_source_infos(catalog)
     statements = _partitions(root, STATEMENT.output("statement"))
     declared = [o for entry in derived.REGISTRY for o in entry.spec.outputs]
     # a declared producer's facet may have several parts a partition, or none yet when it has not been built
@@ -189,8 +191,7 @@ def _publish_once(
         files[path.relative_to(root).as_posix()] = path
 
     report = FacetReport()
-    if not dry_run:
-        repo.ensure()
+    repo.ensure()
     head = repo.head()
     tree: Mapping[str, RemoteFile] = repo.tree() if head else {}
     with tempfile.TemporaryDirectory(prefix="minetl-facets-") as tmp:
@@ -260,8 +261,6 @@ def _publish_once(
             return report
 
         report.uploaded, report.byte_count = len(changed), sum(files[p].stat().st_size for p in changed)
-        if dry_run:
-            return report
         manifest = {
             "code": _code(),
             "catalog_hash": _catalog_hash(catalog),
