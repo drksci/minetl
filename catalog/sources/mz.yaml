@@ -16,4 +16,5 @@ mz_inami_cadastre:
   status: planned
   verified: false
   verify_note: plain request timed out or got no response (curl 15s)
-  note: "the public cadastre is the Landfolio map portal portals.landfolio.com/mozambique, with no open service or file linked."
+  not_filled: "terms"
+  note: "the public cadastre is the Landfolio map portal portals.landfolio.com/mozambique, with no open service or file linked. 2026-12-24: portalmcmc.inami.gov.mz did not resolve; the disclaimer of the cadastre portal portals.landfolio.com/mozambique forbids republishing or redistributing its material without written permission."

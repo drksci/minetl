@@ -15,4 +15,5 @@ pa_minsa_mici:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "www.mici.gob.pa did not resolve (2026-12-23)."
+  not_filled: "no dataset"
+  note: "www.mici.gob.pa did not resolve (2026-12-23). 2026-12-24: www.mici.gob.pa resolved and answered; its mining pages (inicio-minerales, departamento-de-concesiones-mineras) link no data file or service."

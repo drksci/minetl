@@ -94,7 +94,7 @@ def _fill(
     store = FsFiles(f"file://{tmp / 'store'}")
     none: Any = None
     options.setdefault("now", lambda: at)
-    catalog = catalog or _catalog(tmp / "real", GOOD, BAD, "nz_gns_germ")
+    catalog = catalog or _catalog(tmp / "real", GOOD, BAD, "nz_nzpam_permits")
     return asyncio.run(
         fill(
             store,
@@ -151,7 +151,7 @@ def test_each_source_fails_or_fills_on_its_own(tmp_path: Path, monkeypatch: pyte
 
 def test_a_hanging_fetch_holds_up_no_other_publisher_and_resumes_after_the_cap(tmp_path: Path) -> None:
     at = datetime(2026, 12, 23, tzinfo=UTC)
-    elsewhere = "nz_gns_germ"  # another host, later in the order than the source that hangs
+    elsewhere = "nz_nzpam_permits"  # another host, later in the order than the source that hangs
     asked_elsewhere, release = threading.Event(), threading.Event()
     overlapped: list[bool] = []
 

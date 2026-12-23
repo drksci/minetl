@@ -152,8 +152,9 @@ pl_pgi_main:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  not_filled: no dataset
-  note: "Portal page; its mining datasets are pl_pgi_midas and pl_pgi_concessions_*."
+  not_filled: "covered"
+  covered_by: "pl_pgi_midas"
+  note: "Portal page; its mining datasets are pl_pgi_midas and pl_pgi_concessions_*. 2026-12-24: the institute's mining data is read from its services by pl_pgi_midas and the other pl_pgi_* entries."
 pl_dane_gov:
   title: "dane.gov.pl open data portal"
   publisher: "Chancellery of the Prime Minister"
@@ -168,5 +169,5 @@ pl_dane_gov:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  not_filled: no dataset
-  note: "Catalogue front page; no dataset of its own. PGI mining layers are filled from PGI (pl_pgi_*)."
+  not_filled: "down"
+  note: "Catalogue front page; no dataset of its own. PGI mining layers are filled from PGI (pl_pgi_*). 2026-12-24: dane.gov.pl timed out on the TLS handshake on two tries."

@@ -41,5 +41,6 @@ se_sgu_oppnadata_page:
   licence_url: https://creativecommons.org/publicdomain/zero/1.0/
   redistribute: yes
   licence_evidence: inferred
-  not_filled: no dataset
-  note: "Page only; the data is se_sgu_oppnadata."
+  not_filled: "covered"
+  covered_by: "se_sgu_oppnadata"
+  note: "Page only; the data is se_sgu_oppnadata. 2026-12-24: the page's data is read by se_sgu_oppnadata."

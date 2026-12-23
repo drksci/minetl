@@ -15,7 +15,8 @@ sk_geology_institute:
   role: primary
   status: planned
   verified: false
-  note: "ags.geology.sk timed out on the TLS handshake (2026-12-23)."
+  not_filled: "down"
+  note: "ags.geology.sk timed out on the TLS handshake (2026-12-23). 2026-12-24: ags.geology.sk timed out on the TLS handshake again."
 sk_data_gov:
   title: "data.gov.sk catalogue"
   publisher: "Slovak government"
@@ -30,5 +31,5 @@ sk_data_gov:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  not_filled: no dataset
-  note: "no mining dataset found; the portal's catalogue API did not answer with data."
+  not_filled: "no dataset"
+  note: "no mining dataset found; the portal's catalogue API did not answer with data. 2026-12-24: data.gov.sk answers a JavaScript page that names no search address."

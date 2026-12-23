@@ -3,12 +3,12 @@
 # Licence recorded as found; unknown means not read, redistribute: unclear. link_only: true = terms forbid copying.
 
 my_jmg_data:
-  title: Malaysia Minerals and Geoscience Department
+  title: "JMG mines, Peninsular Malaysia (Lombong dan Kuari)"
   publisher: JMG
   country: MY
-  url: "https://www.jmg.gov.my/"
-  kind: html
-  licence: unknown
+  url: "https://mygems.jmg.gov.my/server/rest/services/LombongKuari/Lombong_Kuari_Awam/FeatureServer/1"
+  kind: "arcgis"
+  licence: "not stated"
   redistribute: unclear
   cadence: irregular
   language: ms
@@ -16,5 +16,7 @@ my_jmg_data:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  not_filled: no dataset
-  note: "the department's page links no data service or file."
+  options: {"page_size": 2000}
+  native_id: "OBJECTID"
+  crs: "EPSG:3375"
+  note: "2026-12-24: reads layer 1 (mines, Peninsular Malaysia) of the public Lombong_Kuari_Awam service on JMG's mygems.jmg.gov.my ArcGIS portal, found through the portal's search from www.jmg.gov.my. Also there: quarries (layer 0), Sabah and Sarawak mines and quarries (layers 2, 3) and mineral resources (SumberMineral/Sumber_Mineral_Awam, layers 1-8)."

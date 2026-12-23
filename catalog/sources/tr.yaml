@@ -16,5 +16,5 @@ tr_mta_data:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  not_filled: no dataset
-  note: "MTA offers a map viewer and sold maps; no public service or file found (2026-12-23)."
+  not_filled: "no dataset"
+  note: "MTA offers a map viewer and sold maps; no public service or file found (2026-12-23). 2026-12-24: from the check of 2026-12-23 above; not asked again."

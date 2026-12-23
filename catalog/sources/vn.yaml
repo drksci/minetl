@@ -16,4 +16,5 @@ vn_dgmv_geoscience:
   status: planned
   verified: false
   verify_note: plain request timed out or got no response (curl 15s)
-  note: "dgm.gov.vn did not resolve (2026-12-23)."
+  not_filled: "down"
+  note: "dgm.gov.vn did not resolve (2026-12-23). 2026-12-24: dgm.gov.vn again did not resolve."

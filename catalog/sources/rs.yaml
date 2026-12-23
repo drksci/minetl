@@ -16,8 +16,8 @@ rs_gzs_website:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  not_filled: no dataset
-  note: "the survey's site links no data service or file."
+  not_filled: "no dataset"
+  note: "the survey's site links no data service or file. 2026-12-24: looked at www.gzs.gov.rs and its geoportal page: no data file or open service; the linked web GIS (gis.mre.gov.rs/visios/Srbija) reset the connection."
 rs_data_gov:
   title: "data.gov.rs"
   publisher: "Serbian government"
@@ -32,5 +32,5 @@ rs_data_gov:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  not_filled: no dataset
-  note: "a data.gov.rs search for mines (\"rudar\") returns nothing."
+  not_filled: "no dataset"
+  note: "a data.gov.rs search for mines (\"rudar\") returns nothing. 2026-12-24: one search of data.gov.rs/sr/datasets for 'rud' showed no dataset."
