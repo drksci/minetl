@@ -97,3 +97,28 @@ A catalogue entry SHALL stay in the catalogue whether or not it can be fetched, 
 - **WHEN** `status` and the published `catalog_source` are read after the same run
 - **THEN** every source has the same state in both
 
+### Requirement: A source's health is measured columns
+`catalog_source` SHALL carry, from the run history and nothing written by hand, `last_checked_at`, `last_ok_at`, `failing_since`, `last_error_class`, `last_error` and `success_rate_30d`. `last_error_class` SHALL be one of the error classes of `contracts` (`transient`, `refused`, `resource`, `invalid`, `changed_shape`) or null.
+
+#### Scenario: A source that has never failed
+- **WHEN** every attempt on a source in the last 30 days succeeded
+- **THEN** its `success_rate_30d` is 1, and `failing_since`, `last_error_class` and `last_error` are null
+
+#### Scenario: The error is in plain words
+- **WHEN** a source's last attempt failed
+- **THEN** `last_error` is the message of its error class, with no address query string, token or raw response
+
+### Requirement: Connector kinds are described as data
+The facets SHALL include the table `catalog_connector` with one row for each registered connector kind: `kind`, `summary`, `is_filled`, `not_filled_reason`, `has_contract_test` and `options_schema`, the JSON Schema of the kind's `Options` model. It SHALL be generated from the connector registry.
+
+#### Scenario: A new kind documents itself
+- **WHEN** a connector kind is registered with an `Options` model and a first docstring line
+- **THEN** `catalog_connector` and `docs.json` gain its row with no other edit
+
+### Requirement: Options that mean the same are spelled the same
+An option that more than one connector kind has SHALL have one name and one type across kinds, declared once in a shared base of the `Options` models: `page_size`, `format`, `where`, `layers`. A kind SHALL add only the options that are its own.
+
+#### Scenario: Page size
+- **WHEN** a catalogue entry of any paged kind sets how many records a request asks for
+- **THEN** the key is `page_size`
+
