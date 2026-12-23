@@ -31,9 +31,9 @@ owner, built, and archived into `openspec/specs/`; nothing is built from a plan 
 the iMac: `openspec list`, `openspec show <change>`, `openspec validate --all --strict`
 (`PATH=$HOME/.local/node/bin:$HOME/minetl-runs/tools/openspec-cli/node_modules/.bin:$PATH`).
 
-Every piece of work is its own change, made with `openspec new change <name>`: proposal, tasks and spec deltas. Inside a layer the
-owner has approved, the architect approves a change; a new layer, a change that contradicts a recorded decision, and
-anything under "Live systems" go to the owner. An approved change is built, it passes `openspec validate --all --strict`, and it is archived when its tasks are done.
+Every piece of work is its own change, made with `openspec new change <name>`: proposal, tasks and spec deltas. The architect approves a change and records it in its
+`proposal.md`; a change that contradicts a decision the owner recorded, and anything under "Live systems", go to the
+owner. An approved change is built, it passes `openspec validate --all --strict`, and it is archived when its tasks are done.
 Never add tasks to another change. Use the skills in `.claude/skills/`: `openspec-propose`, `openspec-update-change`,
 `openspec-apply-change`, `openspec-sync-specs`, `openspec-archive-change`; `openspec` says which one fits.
 
@@ -89,12 +89,14 @@ They are slow, shared, and not ours.
 
 ## Live systems
 
-Pushing a branch and opening a pull request are fine. These need the owner's approval first:
+The lead decides and does everything else, layers and scheduled jobs included, and reports it (owner, 2026-12-24).
+Two things need the owner's approval first:
 
-- deploying or switching an application
-- creating or re-enabling a scheduled job; the rebuild runs by hand
-- deleting a published dataset or its history
-- anything that costs money
+- **deploying or switching an application.** No deploy and no cutover until the rebuild supports everything the
+  current pipeline and site do, in the same detail, so that nothing is lost; then the owner starts the cutover.
+- **anything that costs money.**
+
+Deleting a published dataset or its history cannot be undone: say what will go and get the owner's yes each time.
 
 A merge that touches shared code or `catalog/` starts a live edition of about 90 minutes on the iMac, so batch such
 merges. Heavy work runs on the iMac, and waits while an edition or atlas build is running.
