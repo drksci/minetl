@@ -53,7 +53,7 @@ async def land(
     new snapshot.
     """
     await raw.discard(adapter.source)  # what a run that was killed left behind
-    adapter.download_into(raw.scratch(adapter.source) / "download")
+    adapter.download_into(raw.scratch(adapter.source) / "download", raw.max_scratch_bytes)
     try:
         return await _land(adapter, raw, is_complete, accept_drop, now, last, on_mark)
     finally:

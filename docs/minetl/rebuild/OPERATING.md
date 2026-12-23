@@ -39,7 +39,7 @@ in the table with its date.
 
 | Layer | Change | Owner approved | State, 2026-12-24 |
 |---|---|---|---|
-| 1. Sources into tables | S1 (landing, adapter seam, `check`, decode), with the fetch half of S7 and the guardrails of S2 | yes, 2026-12-24 | being closed: the test over connector kinds is in (`test_adapter_kinds.py`); open: three guardrails, the list of what cannot work yet, the re-specified fetch step (held, below) |
+| 1. Sources into tables | S1 (landing, adapter seam, `check`, decode), with the fetch half of S7 and the guardrails of S2 | yes, 2026-12-24 | being closed: the test over connector kinds is in (`test_adapter_kinds.py`); of the three guardrails the scratch cap and the disposable work folder are in, and memory holds for decoding but not for fetching (S2 task 2.2); open: that, the list of what cannot work yet, the re-specified fetch step (held, below) |
 | 2. Mapping to the shared model | `statement` and `site` of S1 | **no** | the old interpreter wrapped as one step; 38 of 323 stored sources mapped |
 | 3. Everything above | S2 cards and facets, S4, S5, S7's facets stage, S8, S9 | **no** | built in part, unapproved; on hold |
 | later | S3, S6 | **no** | specified only |

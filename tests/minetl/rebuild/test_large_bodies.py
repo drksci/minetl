@@ -12,13 +12,14 @@ import zipfile
 from collections.abc import AsyncIterator, Mapping
 from contextlib import nullcontext
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
+import yaml
 
 from minetl.connectors import registry
 from minetl.connectors.ports import ConnectorContext, ConnectorSpec
-from minetl.contracts import sha256_hex, sizes
+from minetl.contracts import sha256_hex, sizes, tables_prefix
 from minetl.core.errors import TransientError
 from minetl.core.http import HttpClient, HttpResponse
 from minetl.core.paths import staged_path
@@ -30,6 +31,7 @@ from minetl.landing.ports import FileBody, ScratchFullError
 from minetl.landing.raw import StoreRaw
 from minetl.landing.transport import Limits
 from minetl.publish.stores import LocalObjectStore
+from minetl.runner.fill import fill
 from minetl.services.http import Client
 from minetl.store.files import FsFiles
 
@@ -190,6 +192,58 @@ def test_more_than_the_scratch_cap_is_a_resource_error(tmp_path: Path) -> None:
         assert classify(downloading.value).value == "resource"
 
     asyncio.run(go())
+
+
+def test_a_source_past_the_scratch_cap_fails_and_stores_no_snapshot_and_no_table(tmp_path: Path) -> None:
+    entry = {"kind": "file", "country": "AU", "options": {"format": "csv"}}
+    entries = {name: {**entry, "url": f"https://{name}.test/a.csv"} for name in ("au_x_large", "au_x_small")}
+    (tmp_path / "catalog" / "sources").mkdir(parents=True)
+    (tmp_path / "catalog" / "sources" / "au.yaml").write_text(yaml.safe_dump(entries))
+    (tmp_path / "catalog" / "countries.yaml").write_text("AU:\n  name: Australia\n")
+
+    class Both:
+        def get(self, url: str, params: Any = None, **kw: Any) -> HttpResponse:
+            body = LARGE if "large" in url else b"ID\n1\n"
+            return client(lambda: Reply(body)).get(url, params, **kw)
+
+    store = FsFiles(f"file://{tmp_path / 'store'}")
+    rows = asyncio.run(
+        fill(
+            store,
+            StoreRaw(store, tmp_path / "scratch", max_scratch_bytes=1000),
+            tmp_path / "work",
+            tmp_path / "catalog",
+            tuple(entries),
+            http=lambda _: cast("HttpClient", Both()),
+            staging=cast("Any", None),
+            run_id="urn:minetl:run:fill/test",
+        )
+    )
+    said = {r.source: (r.status, r.error_class) for r in rows}
+    assert said == {"au_x_large": ("failed", "resource"), "au_x_small": ("ok", None)}
+    stored = asyncio.run(store.list(""))
+    assert not [p for p in stored if "au_x_large" in p], stored
+    assert [p for p in stored if p.startswith(tables_prefix("au_x_small"))], "the other source goes on"
+
+
+def test_a_larger_limit_in_an_entry_writes_nothing_past_the_source_cap(tmp_path: Path) -> None:
+    cap, scratch = 3_000_000, tmp_path / "scratch"
+    on_disk: list[int] = []
+
+    class Watched(Reply):
+        def read(self, amt: int = -1, /) -> bytes:
+            on_disk.append(sum(p.stat().st_size for p in scratch.rglob("*") if p.is_file()))
+            return super().read(amt)
+
+    async def go() -> None:
+        store = FsFiles(f"file://{tmp_path / 'store'}")
+        larger = adapter(client(lambda: Watched(LARGE)), limits=Limits(max_scratch_bytes=2 * len(LARGE)))
+        with pytest.raises(ScratchFullError):
+            await land(larger, StoreRaw(store, scratch, max_scratch_bytes=cap))
+        assert await store.list("") == []
+
+    asyncio.run(go())
+    assert 0 < max(on_disk) <= cap, max(on_disk)
 
 
 def test_a_large_zip_passes_the_adapter_contract(tmp_path: Path) -> None:

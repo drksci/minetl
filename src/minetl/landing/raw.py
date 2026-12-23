@@ -60,7 +60,7 @@ class StoreRaw:
         max_scratch_bytes: int = Limits().max_scratch_bytes,
     ) -> None:
         self._files = files
-        self._cap = max_scratch_bytes
+        self.max_scratch_bytes = max_scratch_bytes  # a source's; a download is held to it as it arrives
         self._used: dict[str, int] = {}  # bytes waiting in scratch, by source
         self._public = public
         self._scratch = scratch or Path(tempfile.mkdtemp(prefix="minetl-scratch-"))
@@ -82,8 +82,8 @@ class StoreRaw:
         used = self._used.get(source, 0)
 
         def fits(size: int) -> None:
-            if used + size > self._cap:
-                raise ScratchFullError(f"{source}: more than {self._cap} bytes wait in scratch")
+            if used + size > self.max_scratch_bytes:
+                raise ScratchFullError(f"{source}: more than {self.max_scratch_bytes} bytes wait in scratch")
 
         tmp = chunks.path if isinstance(chunks, FileBody) else folder / f".{uuid.uuid4().hex}.tmp"
         try:
@@ -203,7 +203,7 @@ class StoreRaw:
         local = files.local_path(stored)
         target = Path(local) if local else self._waiting(source, unit.sha256, unit.ext)
         if not target.is_file():
-            if unit.byte_count > self._cap:
+            if unit.byte_count > self.max_scratch_bytes:
                 raise ScratchFullError(f"{unit.unit_id}: {unit.byte_count} bytes are over the scratch cap")
             target.parent.mkdir(parents=True, exist_ok=True)
             tmp = target.with_name(f".{target.name}.tmp")

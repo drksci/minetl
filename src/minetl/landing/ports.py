@@ -178,8 +178,8 @@ class Adapter(Protocol):
         """The state of an earlier fetch of the same request, given before `probe`."""
         ...
 
-    def download_into(self, folder: Path) -> None:
-        """Where files are downloaded to from now on; the caller removes it."""
+    def download_into(self, folder: Path, max_bytes: int) -> None:
+        """Where files are downloaded to from now on, none larger than `max_bytes`; the caller removes it."""
         ...
 
     async def probe(self) -> Watermark: ...
@@ -193,6 +193,8 @@ class Adapter(Protocol):
 
 class Raw(Protocol):
     """Unit bodies and snapshots. Add only. Bodies wait in local scratch until their snapshot is committed."""
+
+    max_scratch_bytes: int  # what one source may have waiting
 
     async def put(self, source: str, chunks: AsyncIterator[bytes], ext: str) -> tuple[str, int]:
         """Keep a body as it arrives, or take over the file of a `FileBody`; return its SHA-256 and length."""

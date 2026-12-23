@@ -94,6 +94,7 @@ class Recording:
     def __init__(self, inner: HttpClient, max_scratch_bytes: int | None = None) -> None:
         self._inner = inner
         self._cap = max_scratch_bytes
+        self.max_file_bytes: int | None = None  # the source's scratch cap, for a body written to a file
         self.bodies: dict[str, bytes] = {}
         self.byte_count = 0
         self.request_count = 0
@@ -116,13 +117,14 @@ class Recording:
         extra: dict[str, Any] = {"byte_range": byte_range} if byte_range is not None else {}
         if to is not None:
             extra["to"] = to
-        cap = min((c for c in (max_bytes, self._cap) if c is not None), default=None)
+        held = min((c for c in (self._cap, self.max_file_bytes if to else None) if c is not None), default=None)
+        cap = min((c for c in (max_bytes, held) if c is not None), default=None)
         try:
             reply = self._inner.get(
                 url, params, validators=validators, retries=retries, max_bytes=cap, alternates=alternates, **extra
             )
         except UpstreamError as exc:
-            if exc.status == 413 and cap == self._cap and cap != max_bytes:
+            if exc.status == 413 and cap == held and cap != max_bytes:
                 raise ScratchFullError(f"a body is over the {cap} bytes of scratch") from None
             raise
         self.request_count += 1
