@@ -219,13 +219,8 @@ class FileConnector(Kind):
             if o.format == "csv":
                 return {DATA: self._csv(stream, size)}
             body = stream.read()
-        if o.format == "geojson":
-            return {DATA: geojson_table(body, self.spec.crs)}
-        if o.format == "kml":
-            return {DATA: kml_table(body, self.spec.crs)}
-        if o.format == "parquet":
-            return {DATA: parquet_table(body, self.spec.crs)}
-        return {DATA: sparql_json_table(body)}
+        by_crs = {"geojson": geojson_table, "kml": kml_table, "parquet": parquet_table}.get(o.format)
+        return {DATA: by_crs(body, self.spec.crs) if by_crs else sparql_json_table(body)}
 
     def _csv(self, stream: IO[bytes], size: int) -> pa.Table:
         o = self.options
