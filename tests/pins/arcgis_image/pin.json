@@ -1,0 +1,64 @@
+{
+ "limit": 1,
+ "requests": {
+  "edbc5b5e96b4d0b316ae217154b4e3c6dd03d85e0258235fd44e66bd4ae60ab6": {
+   "headers": {
+    "content-type": "application/json;charset=UTF-8",
+    "etag": "\"b78e2ada\""
+   },
+   "status": 200
+  }
+ },
+ "settings": {
+  "cadence": "monthly",
+  "crs": "EPSG:3857",
+  "kind": "arcgis_image",
+  "options": {
+   "catalogue": "none",
+   "study_area": "qld-exemplars",
+   "views": {
+    "cell": 5.0,
+    "tile_px": 384
+   },
+   "window_m": 900
+  },
+  "source_id": "au_qld_dem_latest",
+  "url": "https://spatial-img.information.qld.gov.au/arcgis/rest/services/Elevation/QldDem/ImageServer"
+ },
+ "tables": {
+  "data": {
+   "columns": [
+    [
+     "url",
+     "string"
+    ],
+    [
+     "name",
+     "string"
+    ],
+    [
+     "pixel_type",
+     "string"
+    ],
+    [
+     "cell_size",
+     "double"
+    ],
+    [
+     "band_count",
+     "int32"
+    ],
+    [
+     "wkid",
+     "int32"
+    ],
+    [
+     "geometry_wkb",
+     "binary"
+    ]
+   ],
+   "rows": 1,
+   "sha256": "80fca6aa3ad2a30d0cba941123c8ed7360f904e87de87beaaee1b9048f5f9811"
+  }
+ }
+}

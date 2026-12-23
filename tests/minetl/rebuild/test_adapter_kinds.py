@@ -32,6 +32,7 @@ from rebuild.serving import Down, docx, stored_listing
 from rebuild.test_adapter_ckan import portal
 from rebuild.test_adapter_file import Served
 from rebuild.test_adapter_ogc_api import ROOT, ROWS, FakeApi
+from rebuild.test_adapter_raster import CELLS, GRID, TILE
 
 README = Path(__file__).resolve().parents[3] / "docs" / "minetl" / "rebuild" / "README.md"
 PINS = Path(__file__).resolve().parents[2] / "pins"
@@ -66,6 +67,12 @@ CASES = (
         "text",
         "a Word file named by a stored listing the test writes",
     ),
+    Case(
+        _spec("cog_grid", GRID, tile=TILE, tile_list="cells.txt"),
+        lambda: Served(CELLS),
+        "url",
+        "a list of cells written by the test",
+    ),
     Case(_spec("ogc_api", ROOT, collections=list(ROWS), page_size=2), FakeApi, "name", "a fake API of two collections"),
     Case(
         _spec("wfs", URL, "EPSG:4283", type_name="mines:all", page_size=2, min_page_size=1, sort_by="no"),
@@ -76,10 +83,7 @@ CASES = (
 )
 
 # A kind the contract suite cannot run, and why. Not for a connector that fails it.
-NOT_RUN = {
-    "arcgis_image": "raster by reference: windows of an image service, no rows and no pages",
-    "cog_grid": "raster by reference: windows of cloud-optimised GeoTIFFs, no rows and no pages",
-}
+NOT_RUN: dict[str, str] = {}
 
 
 def _adapter(spec: ConnectorSpec, http: object, tmp: Path) -> Adapter:

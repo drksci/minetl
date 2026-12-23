@@ -1,7 +1,14 @@
 """The `arcgis_image` connector: an ArcGIS ImageServer read as native-resolution raster windows.
 
 Any jurisdiction's elevation or imagery service of this protocol is read the same way (Queensland's two LiDAR services
-are the first). Contract, beside `connectors.ports.Connector`:
+are the first).
+
+It is read by reference. `parse()` gives the table `data` from the publisher's own listing: a row for each item of the
+service's catalogue (its attributes, footprint as `geometry_wkb` in the entry's `crs`, and address), paged by object id;
+of a service with no catalogue (or `catalogue: none`) one row, the service, with its address, extent in its own system,
+cell size and pixel type. No pixel is asked for.
+
+The frozen pipeline's captures (`jobs/capture.py`, `jobs/views.py`) ask it beside that:
 
 - `info()`: the service's own description (pixel type, no-data value, native cell, whether it has a catalogue).
 - `items_at(lon, lat)`: the catalogue items (dated surfaces) under a point, newest first; `None` when the service has no
@@ -17,22 +24,47 @@ from __future__ import annotations
 
 import json
 import math
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Any, Literal, cast
 
 import pyarrow as pa
+import shapely
 from pydantic import BaseModel, ConfigDict
 from pyproj import Transformer
 
+from minetl.connectors.arcgis_layer import ID_CHUNK, LayerInfo, object_ids, query_params, require_rows
 from minetl.connectors.arcgis_layer import arcgis_json as _json
-from minetl.connectors.kind import Body, Get, Kind, Traits, Unit
+from minetl.connectors.arcgis_table import POLYGON, build_table
+from minetl.connectors.kind import AUX, Ask, Body, Fetched, Get, Kind, Traits, Unit, beside
 from minetl.connectors.mirrored import Storage
-from minetl.connectors.ports import DATA, ConnectorContext, ConnectorSpec, FilteredOptions, Probe, ViewedOptions
+from minetl.connectors.ports import (
+    DATA,
+    JSON,
+    ConnectorContext,
+    ConnectorSpec,
+    FilteredOptions,
+    Probe,
+    ViewedOptions,
+    own_name,
+)
 from minetl.connectors.ports import ViewOptions as ViewOptions  # the type of `options.views`
 from minetl.connectors.registry import connector
+from minetl.core.canon import sha256_hex
 from minetl.core.errors import ChangedShapeError, UpstreamError
 
 WEB_MERCATOR = 3857
+SERVICE = "service"  # the service's description, as an `aux` request and as the unit of a service with no catalogue
+SERVICE_ROW = pa.schema(
+    [
+        ("url", pa.string()),
+        ("name", pa.string()),
+        ("pixel_type", pa.string()),
+        ("cell_size", pa.float64()),
+        ("band_count", pa.int32()),
+        ("wkid", pa.int32()),  # of `geometry_wkb` and the cell size
+        ("geometry_wkb", pa.binary()),
+    ]
+)
 
 
 class ImageInfo(BaseModel):
@@ -115,8 +147,7 @@ class ArcgisImageOptions(FilteredOptions, ViewedOptions):
 
 @connector("arcgis_image")
 class ArcgisImageConnector(Kind):
-    """A raster protocol: windows, not rows. It lists nothing and reads no tables, because bytes of a raster are
-    captured by `jobs/capture.py`, never tabulated."""
+    """An image service, listed by its catalogue of items or else its description; its pixels are not fetched."""
 
     traits = Traits(storage=(Storage.REFERENCE, Storage.NEVER), address=r"/rest/services/.*ImageServer")
     Options = ArcgisImageOptions
@@ -125,38 +156,80 @@ class ArcgisImageConnector(Kind):
     def __init__(self, spec: ConnectorSpec, options: ArcgisImageOptions, context: ConnectorContext) -> None:
         super().__init__(spec, options, context)
         self._url = spec.url.rstrip("/")
-        self._http = context.http
         self._info: ImageInfo | None = None
 
+    def _service(self) -> Ask:
+        return Ask(self._url, {"f": "json"}, hold=True)
+
+    def _ids(self, get: Get) -> tuple[int, ...]:
+        """The catalogue's items; none for a service that answers no catalogue query."""
+        info = _info_of(get(self._service()).body)
+        if not info.catalogue or self.options.catalogue == "none":
+            return ()
+        return object_ids(get, f"{self._url}/query", self.options.where or "1=1")
+
     def mark(self, get: Get) -> Mapping[str, Probe]:
-        info = self.info()
-        return {DATA: Probe(fingerprint=f"{info.native_cell};{info.wkid}", strong=False)}
+        description, ids = get(self._service()).body, self._ids(get)
+        fingerprint = f"service={sha256_hex(description)};items={sha256_hex(repr(ids).encode())}"
+        return {DATA: Probe(fingerprint=fingerprint, strong=False)}  # an item can change and keep its id
 
     def units(self, get: Get) -> Iterable[Unit]:
-        raise ChangedShapeError("an image service is captured as windows (`minetl capture`), not extracted as rows")
+        ids = self._ids(get)
+        if not ids:
+            yield Unit(DATA, SERVICE, self._service(), JSON)
+            return
+        layer = LayerInfo.parse(get(self._service()).body, None)
+        size = min(ID_CHUNK, layer.max_record_count or ID_CHUNK)
+        for start in range(0, len(ids), size):
+            params = query_params("", crs=self.spec.crs, order=layer.object_id_field)
+            del params["where"]
+            params["objectIds"] = ",".join(str(i) for i in ids[start : start + size])
+            ask = Ask(f"{self._url}/query", params, retries=2)
+            yield Unit(DATA, f"ids-{start:09d}", ask, JSON, at=layer.object_id_field)
+
+    def fetch(self, unit: Unit, get: Get) -> Fetched:
+        body = get(unit.ask).body
+        if unit.at is not None:
+            require_rows(body, unit.at, [int(i) for i in str((unit.ask.params or {})["objectIds"]).split(",")])
+        return Fetched((body,))
+
+    def aux(self) -> Mapping[str, Ask]:
+        return {SERVICE: self._service()}
 
     def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
-        raise ChangedShapeError("an image service has no tables")
+        held = list(bodies)
+        description = beside(held, SERVICE)
+        pages = [b.read() for b in held if b.part != AUX]
+        if not pages or "features" not in _json(pages[0]):
+            return {DATA: self._service_row(description)}
+        return {DATA: self._items(LayerInfo.parse(description, None), pages)}
+
+    def _items(self, layer: LayerInfo, pages: Sequence[bytes]) -> pa.Table:
+        table = build_table(layer.model_copy(update={"geometry_type": POLYGON}), pages)
+        addresses = [f"{self._url}/{oid}" for oid in table.column(layer.object_id_field).to_pylist()]
+        return table.append_column(own_name("url", table.column_names), pa.array(addresses, type=pa.string()))
+
+    def _service_row(self, description: bytes) -> pa.Table:
+        info, data = _info_of(description), _json(description)
+        extent = cast("dict[str, Any]", data["extent"])
+        try:
+            west, south, east, north = (float(extent[k]) for k in ("xmin", "ymin", "xmax", "ymax"))
+        except (KeyError, TypeError, ValueError):
+            raise ChangedShapeError("the image service states no extent") from None
+        row = {
+            "url": self._url,
+            "name": data.get("name"),
+            "pixel_type": info.pixel_type,
+            "cell_size": info.native_cell,
+            "band_count": data.get("bandCount"),
+            "wkid": info.wkid,
+            "geometry_wkb": bytes(shapely.to_wkb(shapely.box(west, south, east, north), byte_order=1)),
+        }
+        return pa.Table.from_pylist([row], schema=SERVICE_ROW)
 
     def info(self) -> ImageInfo:
         if self._info is None:
-            data = _json(self._http.get(self._url, {"f": "json"}).body)
-            try:
-                cell = float(data["pixelSizeX"])
-                self._info = ImageInfo(
-                    pixel_type=str(data["pixelType"]),
-                    nodata=cast("float | None", data.get("noDataValue")),
-                    native_cell=cell,
-                    max_width=int(data["maxImageWidth"]),
-                    max_height=int(data["maxImageHeight"]),
-                    catalogue="Catalog" in str(data.get("capabilities", "")),
-                    wkid=int(
-                        cast("dict[str, Any]", data["extent"]["spatialReference"]).get("latestWkid", WEB_MERCATOR)
-                    ),
-                    copyright=str(data.get("copyrightText", "")),
-                )
-            except (KeyError, TypeError, ValueError) as exc:
-                raise ChangedShapeError(f"image service metadata is incomplete: {type(exc).__name__}: {exc}") from None
+            self._info = _info_of(self.context.http.get(self._url, {"f": "json"}).body)
         return self._info
 
     def select(self, items: list[ImageItem]) -> list[ImageItem]:
@@ -173,7 +246,7 @@ class ArcgisImageConnector(Kind):
         if not info.catalogue:
             return None
         x, y = Transformer.from_crs(4326, info.wkid, always_xy=True).transform(lon, lat)
-        reply = self._http.get(
+        reply = self.context.http.get(
             f"{self._url}/query",
             {
                 "geometry": json.dumps({"x": x, "y": y, "spatialReference": {"wkid": info.wkid}}),
@@ -218,10 +291,27 @@ class ArcgisImageConnector(Kind):
             params["mosaicRule"] = json.dumps(
                 {"mosaicMethod": "esriMosaicLockRaster", "lockRasterIds": [item.object_id]}
             )
-        reply = self._http.get(f"{self._url}/exportImage", params)
+        reply = self.context.http.get(f"{self._url}/exportImage", params)
         if not reply.body.startswith((b"II*\x00", b"MM\x00*")):
             raise UpstreamError(f"exportImage did not return a TIFF ({len(reply.body)} bytes)")
         return Export(tiff=reply.body, width=size, height=size, bbox=bbox, wkid=info.wkid)
+
+
+def _info_of(description: bytes) -> ImageInfo:
+    data = _json(description)
+    try:
+        return ImageInfo(
+            pixel_type=str(data["pixelType"]),
+            nodata=cast("float | None", data.get("noDataValue")),
+            native_cell=float(data["pixelSizeX"]),
+            max_width=int(data["maxImageWidth"]),
+            max_height=int(data["maxImageHeight"]),
+            catalogue="Catalog" in str(data.get("capabilities", "")),
+            wkid=int(cast("dict[str, Any]", data["extent"]["spatialReference"]).get("latestWkid", WEB_MERCATOR)),
+            copyright=str(data.get("copyrightText", "")),
+        )
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ChangedShapeError(f"image service metadata is incomplete: {type(exc).__name__}: {exc}") from None
 
 
 def _item(a: dict[str, Any]) -> ImageItem:

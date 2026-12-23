@@ -40,10 +40,10 @@ kind is neither run by the adapter contract suite nor listed with a reason, or w
 | Kind | Run by the adapter contract suite |
 |---|---|
 | `arcgis` | yes, on a pin of `au_qld_gauges_closed` |
-| `arcgis_image` | no: raster by reference: windows of an image service, no rows and no pages |
+| `arcgis_image` | yes, on a pin of `au_qld_dem_latest` |
 | `ckan` | yes, on a fake portal of five packages |
 | `ckan_files` | yes, on a Word file named by a stored listing the test writes |
-| `cog_grid` | no: raster by reference: windows of cloud-optimised GeoTIFFs, no rows and no pages |
+| `cog_grid` | yes, on a list of cells written by the test |
 | `file` | yes, on a CSV written by the test |
 | `ogc_api` | yes, on a fake API of two collections |
 | `wfs` | yes, on a fake GeoServer |
