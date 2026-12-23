@@ -49,6 +49,8 @@ commands have been run on the real store with what they printed in [MEASUREMENTS
 has reviewed it against its spec and PLAN.md, and the owner has been shown the result. An open task is finished, or
 moved out by a written ruling; it is never left behind.
 
+**What state each source is in is said by the data.** No entry or connector is removed because a source does not work: the published table `catalog_source` carries its `state` and `state_reason`, from the same code as `status` (S1 task 7.12). The sources that cannot work yet, and why, are that table filtered, not a list kept by hand.
+
 **Whether a kind of source works is said by the tests.** `tests/minetl/rebuild/test_adapter_kinds.py` runs the adapter
 contract suite on a recorded body for each registered kind, and fails when a kind has neither that nor a written
 reason; the table by kind is in [README.md](README.md#kinds-of-source). `status` says why a single source cannot work. How much has been fetched is the run's
@@ -60,6 +62,7 @@ business and is not a measure of anything here.
 |---|---|---|
 | Layer 2: is wrapping the old mapping interpreter what is wanted, or a new mapping layer | PLAN.md says wrap it; the owner had not planned beyond layer 1 | 2026-12-24 |
 | ADR 0001 (fetching outside CocoIndex) | written without the CocoIndex skill. The owner's intent was connectors as CocoIndex custom sources, which v1 supports: a listing function, a fetch function and one memoised component per item (<https://cocoindex.io/blogs/custom-source/>). To be re-specified with the skill, for the owner's approval, before layer 1 is closed | 2026-12-24 |
+| Source parameters worked out by SQL (PLAN.md section 8) and a storage mode for each resource (keep, reference only, never) | designed in PLAN.md, never built; no source needs either today | 2026-12-24 |
 | What comes after layer 1, and in what order | nothing above it is approved | when layer 1 is closed |
 | A scheduled `run` | `AGENTS.md` and PLAN.md section 2: no schedule without the owner's decision | when layer 1 is closed |
 | `mx_sgm_geoinfomex` and the other refused sources | a block stands unless the owner decides (D175) | at the cutover |
