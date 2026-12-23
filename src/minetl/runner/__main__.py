@@ -7,6 +7,8 @@
     run <source>...            bring tables, statements and sites up to date from what is landed
     publish [source...]        copy what is new in the local store to the public source dataset
     verify <source>            read a published source back anonymously and check its bytes
+    publish-facets             publish the statements and sites in the local store as one edition of the facets dataset
+    verify-facets              read the current edition back anonymously and check every file it lists
 
 Every command prints counts, never rows.
 """
@@ -30,6 +32,7 @@ from minetl.publish.stores import LocalObjectStore
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.fill import PARALLEL, TABLE_KINDS, fill, status
 from minetl.runner.publish import BUFFER_BYTES, publish, verify
+from minetl.runner.publish_facets import FACETS_REPO, RefusedError, publish_facets, verify_facets
 from minetl.runner.run import run as run_sources
 from minetl.services.hf import HfRepo, client
 from minetl.services.http import Client
@@ -191,6 +194,35 @@ def verify_command(source: str, store: Store = DEFAULT_STORE, catalog: Catalog =
         + (f" held for licence: {found.held}" if found.held else "")
     )
     raise typer.Exit(0 if found.is_ok else 1)
+
+
+@app.command(name="publish-facets")
+def publish_facets_command(
+    store: Store = DEFAULT_STORE,
+    catalog: Catalog = Path("catalog"),
+    dry_run: Annotated[bool, typer.Option(help="say what would be sent; needs no token")] = False,
+    accept_gone: Annotated[bool, typer.Option(help="publish though many site ids go with no alias")] = False,
+) -> None:
+    if not os.environ.get("HF_TOKEN") and not dry_run:
+        typer.echo("HF_TOKEN is not set", err=True)
+        raise typer.Exit(2)
+    repo = HfRepo(client(os.environ.get("HF_TOKEN")), FACETS_REPO)
+    root = Path(store.removeprefix("file://"))
+    try:
+        report = publish_facets(root, catalog, repo, dry_run=dry_run, accept_gone=accept_gone, log=typer.echo)
+    except RefusedError as exc:
+        typer.echo(f"refused: {exc}", err=True)
+        raise typer.Exit(1) from None
+    typer.echo(
+        f"edition={report.edition or 'unchanged'} {'would upload' if dry_run else 'uploaded'}={report.uploaded} "
+        f"bytes={report.byte_count}"
+    )
+
+
+@app.command(name="verify-facets")
+def verify_facets_command() -> None:
+    edition, rows = verify_facets(HfRepo(client(None), FACETS_REPO))
+    typer.echo(f"edition {edition}: every file is as listed; rows={rows}")
 
 
 if __name__ == "__main__":

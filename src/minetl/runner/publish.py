@@ -30,6 +30,7 @@ from minetl.engine.app import META_CONTENT
 from minetl.landing.ports import Snapshot
 from minetl.landing.raw import StoreRaw
 from minetl.runner import card
+from minetl.runner.catalogue import names_licence
 from minetl.runner.run import META_SNAPSHOT
 from minetl.services.hf import HfRepo
 from minetl.sources.catalogue import load_source_infos
@@ -40,7 +41,6 @@ MAX_FILES = 99  # a commit holds fewer than a hundred files
 MAX_BYTES = 3 * 10**9
 BUFFER_BYTES = 50 * 10**9
 
-_UNNAMED = re.compile(r"unknown|unclear|confirm|per[ -](item|dataset)", re.I)
 _URL = re.compile(r"[a-z][a-z0-9+.-]*://[^\s\"'<>\\]+", re.I)
 _SECRET_PART = re.compile(r"token|apikey|accesskey|secret|passw|signature|credential")
 _SECRET_NAMES = frozenset({"key", "sig", "auth", "pwd", "pw"})
@@ -56,7 +56,7 @@ def hold_reason(info: SourceInfo | None) -> str | None:
         return "no licence is named"
     if info.licence_evidence != "confirmed":
         return "the licence is not confirmed from the publisher's own statement"
-    if _UNNAMED.search(info.licence):
+    if not names_licence(info.licence):
         return f"no single named licence ({info.licence})"
     return None
 

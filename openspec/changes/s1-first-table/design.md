@@ -172,9 +172,10 @@ What S1 delivered differs from the text above in these ways. Where they differ, 
   is the cross-source registry. The producers are `statement` (the existing `sources.harmonise`, unchanged, one
   partition per source) and `site` (the existing `registry.sites.build_registry`, unchanged, partition `all`, writing
   `site`, `site_member`, `site_conflict`, `site_alias`). There is no `map_site`.
-- **The previous edition is the registry's memory, not a trigger.** `site` reads the published `site` and `site_alias`
-  rows to keep ids stable; their content hashes are recorded in the output's metadata (`minetl.previous`) and are not
-  in the input hash, so an unchanged run calls nothing.
+- **The previous edition is the registry's memory.** `site` reads the earlier `site` and `site_alias` rows to keep ids
+  stable, and their content hashes are in the input hash. While the statements stay the same, the earlier rows are the
+  ones the published sites were built from (`minetl.previous`), so an unchanged run calls nothing; rows changed by
+  another hand are a changed input, so the step runs.
 - **Three stages, each reading only published files:** `tables` (`decode`), `base` (`statement`), `derived` (`site`).
   Each is an `Engine` with its own staging folder and CocoIndex state. A stage's input hashes come from the published
   files' `minetl.content_hash` metadata.

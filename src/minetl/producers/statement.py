@@ -22,7 +22,9 @@ from minetl.sources.statements import STATEMENT_SCHEMA
 STATEMENT = ProducerSpec(
     id="statement",
     version=2,  # jobs/harmonise.py HARMONISE_VERSION: the interpreter this calls
-    outputs=(Output("statement", id=("statement_id",), origin=Origin.SOURCE, is_base=True),),
+    outputs=(
+        Output("statement", id=("statement_id",), unhashed=("retrieved_at",), origin=Origin.SOURCE, is_base=True),
+    ),
     cost="cpu",
 )
 TABLE_KEY = b"minetl.table"  # the publisher's own name for a table, in its file's metadata

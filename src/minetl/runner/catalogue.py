@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
@@ -12,6 +13,13 @@ import yaml
 
 from minetl.sources.catalogue import SourceEntry, load_entry
 from minetl.sources.crosswalk import Vocabularies
+
+_UNNAMED = re.compile(r"unknown|unclear|confirm|per[ -](item|dataset)", re.I)
+
+
+def names_licence(licence: str | None) -> bool:
+    """Whether an entry's licence is one named licence, not a blank or a note that it is still to be found."""
+    return bool(licence) and not _UNNAMED.search(licence or "")
 
 
 def _sha(path: Path) -> str:
