@@ -31,4 +31,4 @@ bg_data_gov:
   status: planned
   verified: false
   not_filled: blocked
-  note: "data.egov.bg answered 403 to our client and to Chrome (probe --compare). probe --compare 2026-12-24: no answer; data.gov.bg did not resolve for our client or for headless Chrome."
+  note: "data.egov.bg answered 403 to our client and to Chrome (probe --compare). probe --compare 2026-12-24: no answer; data.gov.bg did not resolve for our client or for headless Chrome. 2026-12-24, second look: data.egov.bg answered 403 to our client and to headless Chrome again."

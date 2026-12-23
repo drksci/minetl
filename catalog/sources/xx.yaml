@@ -104,6 +104,7 @@ xx_gem_coal_mine_tracker:
   country: XX
   url: "https://globalenergymonitor.org/projects/global-coal-mine-tracker/"
   kind: csv
+  not_filled: login
   licence: unknown
   redistribute: unclear
   cadence: semi-annual
@@ -112,13 +113,14 @@ xx_gem_coal_mine_tracker:
   status: planned
   verified: false
   verify_note: plain request returned HTTP 403; not retried through the D83 ladder
-  note: "Mine-level coal inventory GEM states most trackers are CC BY 4.0, to be confirmed. 2026-12-24: stays as it is: the url is a web page, not a file, so there is nothing for the file reader to read."
+  note: "Mine-level coal inventory GEM states most trackers are CC BY 4.0, to be confirmed. 2026-12-24: stays as it is: the url is a web page, not a file, so there is nothing for the file reader to read. 2026-12-24: the page answers now; its data is behind a form that asks for a name and an email address (https://globalenergymonitor.org/download-data), under CC BY 4.0. A copy supplied by the owner could be read."
 xx_gem_iron_ore_mine_tracker:
   title: Global Iron Ore Mine Tracker
   publisher: Global Energy Monitor
   country: XX
   url: "https://globalenergymonitor.org/projects/global-iron-ore-mine-tracker/"
   kind: csv
+  not_filled: login
   licence: unknown
   redistribute: unclear
   cadence: irregular
@@ -127,7 +129,7 @@ xx_gem_iron_ore_mine_tracker:
   status: planned
   verified: false
   verify_note: plain request returned HTTP 403; not retried through the D83 ladder
-  note: "Same terms question as the coal tracker; 403 on plain request. 2026-12-24: stays as it is: the url is a web page, not a file, so there is nothing for the file reader to read."
+  note: "Same terms question as the coal tracker; 403 on plain request. 2026-12-24: stays as it is: the url is a web page, not a file, so there is nothing for the file reader to read. 2026-12-24: the page answers now; its data is behind a form that asks for a name and an email address (https://globalenergymonitor.org/download-data), under CC BY 4.0. A copy supplied by the owner could be read."
 xx_osm_planet:
   title: "OpenStreetMap planet extract (mine, quarry, adit, shaft tags)"
   publisher: OpenStreetMap contributors

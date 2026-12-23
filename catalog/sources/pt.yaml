@@ -87,6 +87,8 @@ pt_dados_gov:
   country: PT
   url: https://servicos.dgterritorio.pt/SDISNITWFSSRUP_RG_PT1/WFService.aspx
   kind: wfs
+  options: {type_name: "gmgml:Pedreiras_-_Concessão_Mineira", output_format: "text/xml; subtype=gml/3.2"}
+  crs: EPSG:3763
   cadence: irregular
   language: pt
   role: primary
