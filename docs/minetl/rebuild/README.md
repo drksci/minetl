@@ -41,12 +41,12 @@ kind is neither run by the adapter contract suite nor listed with a reason, or w
 |---|---|
 | `arcgis` | yes, on a pin of `au_qld_gauges_closed` |
 | `arcgis_image` | no: raster by reference: windows of an image service, no rows and no pages |
-| `ckan` | yes, on a fake portal of five packages |
-| `ckan_files` | yes, on a Word file named by a stored listing the test writes |
+| `ckan` | yes, on a fake portal of five packages; no pin: a search of the portals tried takes over the 1 MB of a pin, or was not answered with JSON (2026-12-24) |
+| `ckan_files` | yes, on a Word file named by a stored listing the test writes; no pin: its listing is another source's stored tables, which a pin does not hold |
 | `cog_grid` | no: raster by reference: windows of cloud-optimised GeoTIFFs, no rows and no pages |
-| `file` | yes, on a CSV written by the test |
-| `ogc_api` | yes, on a fake API of two collections |
-| `wfs` | yes, on a fake GeoServer |
+| `file` | yes, on a pin of `ca_qc_orphaned_mines` |
+| `ogc_api` | yes, on a pin of `se_sgu_oppnadata` |
+| `wfs` | yes, on a pin of `lv_lvgmc_website` |
 <!-- /kinds -->
 
 ## Running it
