@@ -27,7 +27,7 @@ from minetl.landing.connector import adapter_of
 from minetl.landing.land import land
 from minetl.landing.raw import StoreRaw
 from minetl.producers.site import SITE
-from minetl.producers.statement import STATEMENT, mapping_tables
+from minetl.producers.statement import STATEMENT, mapping_tables, with_record_ids
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.publish_facets import FACETS_REPO, RefusedError, publish_facets, verify_facets
 from minetl.runner.run import META_SOURCES, run
@@ -75,6 +75,7 @@ def test_a_run_gives_the_statements_of_the_old_path_and_a_second_run_does_nothin
         vocabs=Catalogue(CATALOG).vocabs,
         crs=plan.entry.crs,
     ).statements.cast(STATEMENT_SCHEMA)
+    old = with_record_ids(old)  # the one thing that differs: a statement is named by its record, not its row
     new = pq.read_table(tmp_path / "store" / facet_path("statement", 1, SOURCE, 0))
     assert old.num_rows > 0 and differences(new, old, STATEMENT.output("statement"), key=["statement_id"]) == []
     assert set(BASE_COLUMNS) <= set(new.schema.names)
@@ -135,6 +136,20 @@ def test_an_unchanged_record_keeps_its_hash_when_the_source_is_fetched_again(tmp
     after = dict(zip(second["id"].to_pylist(), second["row_hash"].to_pylist(), strict=True))
     assert set(first["retrieved_at"].to_pylist()).isdisjoint(second["retrieved_at"].to_pylist())
     assert after and len(after) < len(before) and after.items() <= before.items()
+
+
+def test_a_record_added_first_renames_no_other_statement(tmp_path: Path) -> None:
+    fewer = FakeArcgis()
+    fewer.features = fewer.features[1:]
+    _run(tmp_path, fewer)
+    before = _facet(tmp_path, "statement", SOURCE)
+    _run(tmp_path)
+    after = _facet(tmp_path, "statement", SOURCE)
+    assert after.num_rows > before.num_rows
+    hashes = dict(zip(after["id"].to_pylist(), after["row_hash"].to_pylist(), strict=True))
+    assert all(
+        hashes.get(i) == h for i, h in zip(before["id"].to_pylist(), before["row_hash"].to_pylist(), strict=True)
+    )
 
 
 def test_sites_are_built_from_every_published_statement_whatever_the_run_names(tmp_path: Path) -> None:

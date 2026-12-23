@@ -1,11 +1,9 @@
 # Tasks
 
-## Must be settled before any facet is published
+## Settled before any facet is published
 
-- **Statement ids depend on the row's position in the source table**, so an inserted row renames later ones.
-  Owner decision needed: accept it, or derive the id from the record's key or content.
-
-Settled, each with a test in `test_run.py`: `retrieved_at` is left out of a statement's row hash; `site` reads every
+Each with a test in `test_run.py`: a statement is named by its record, not its row, so an added row renames no other;
+`retrieved_at` is left out of a statement's row hash; `site` reads every
 published statement partition; the earlier sites and aliases are part of the `site` input hash (s1 design); a source
 with no named licence fails its own step.
 
