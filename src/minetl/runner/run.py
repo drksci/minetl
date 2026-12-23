@@ -37,6 +37,7 @@ from minetl.contracts import (
     table_resource,
     tables_prefix,
 )
+from minetl.contracts.records import RunRow
 from minetl.core.objects import ObjectStore
 from minetl.engine.app import META_CONTENT, META_INPUT, META_PRODUCER, META_VERSION, Counts, Engine, Step
 from minetl.engine.stamp import unstamp
@@ -52,6 +53,7 @@ from minetl.runner import report_files as _report_files  # noqa: F401  # pyright
 from minetl.runner.catalogue import Catalogue, SourcePlan
 from minetl.runner.compact import Compacted, compact, published_path
 from minetl.runner.holds import META_COLUMNS, columns
+from minetl.runner.runlog import history, store_root
 from minetl.store.files import Files
 
 META_FETCHED = "minetl.fetched_at"
@@ -197,6 +199,9 @@ class StoreReader:
 
     async def table(self, path: str, columns: Sequence[str] | None = None) -> pa.Table:
         return await _table(self._store, path, columns)
+
+    async def history(self) -> Sequence[RunRow]:
+        return history(store_root(self._store))
 
 
 class NoNetwork:

@@ -44,7 +44,7 @@ from minetl.runner.catalogue import Catalogue
 from minetl.runner.cycle import Options, all_sources, cycle, plan, published_paths, rehearse
 from minetl.runner.discover import StoppingClient
 from minetl.runner.discover import discover as discover_url
-from minetl.runner.fill import is_working, only_run, store_root
+from minetl.runner.fill import is_working, only_run
 from minetl.runner.hub import HubPublisher
 from minetl.runner.probe import CONTROL, TIMEOUT_S, HostRestingError, chrome
 from minetl.runner.probe import compare as compare_urls
@@ -52,6 +52,7 @@ from minetl.runner.probe import probe as probe_url
 from minetl.runner.publish import Check, verify
 from minetl.runner.publish_facets import FACETS_REPO, verify_facets
 from minetl.runner.rehearse import RehearsalFullError, rehearsal
+from minetl.runner.runlog import store_root
 from minetl.runner.status import states, summary
 from minetl.services.hf import client
 from minetl.services.http import Client

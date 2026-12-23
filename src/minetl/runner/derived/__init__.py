@@ -17,6 +17,7 @@ from typing import Protocol
 
 import pyarrow as pa
 
+from minetl.contracts.records import RunRow
 from minetl.engine.app import Step
 from minetl.producers.spec import ProducerSpec
 from minetl.runner.catalogue import Catalogue
@@ -42,6 +43,11 @@ class Reader(Protocol):
 
     async def table(self, path: str, columns: Sequence[str] | None = None) -> pa.Table:
         """A published file, or only the named columns of it."""
+        ...
+
+    async def history(self) -> Sequence[RunRow]:
+        """The run history: the one thing read that is not published. It grows as a run works, so a step made of it
+        is not to be keyed by it (`history.py`)."""
         ...
 
 

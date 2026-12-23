@@ -6,7 +6,7 @@ is younger than its cadence is not asked at all; a source that keeps failing is 
 is decoded as soon as it has landed, in a work folder of its own, so a run that is killed keeps what it finished and
 decoding holds one source in memory. Every attempt, good or bad, appends one row to the run history
 (`contracts.RunRow`). The history and the lock that lets one run at a time work a store are files in the store's root
-(`store_root`), never in the work folder, which holds only what can be made again.
+(`runlog`), never in the work folder, which holds only what can be made again.
 
 Publishers are asked side by side, so a slow one holds up only itself: one source at a time per host, `PARALLEL` hosts
 at once, in the order above. A fetch is stopped at `SOURCE_CAP`; the pages it received are kept and the next attempt
@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import asyncio
 import fcntl
-import json
 import resource
 import shutil
 from collections import Counter, defaultdict
@@ -48,11 +47,11 @@ from minetl.landing.ports import FetchMark, LastFetch, Raw, ScratchFullError, Sn
 from minetl.landing.transport import Backoff, Limits
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.run import NoNetwork, run
+from minetl.runner.runlog import history, record, store_root
 from minetl.runner.selection import selection
 from minetl.store.files import Files
 
 CADENCE = {"daily": timedelta(days=1), "weekly": timedelta(days=7), "monthly": timedelta(days=30)}
-HISTORY = "runs.jsonl"
 LOCK = "fill.lock"
 PARALLEL = 4  # publishers asked at once
 SOURCE_CAP = timedelta(minutes=45)  # one source's fetch, so a huge or hanging one gives up its place
@@ -62,39 +61,6 @@ CAPPED = "fetch: stopped at the time cap; the pages received are kept for the ne
 UNREAD = "the catalogue entry or the stored snapshot could not be read"
 OVER_SCRATCH = "make the source a collection"  # the way out of the cap on what one fetch may hold
 BY_WATERMARK = "nothing fetched: the publisher's watermark has not changed"
-
-
-def store_root(store: Files) -> Path:
-    """The folder of a store on this machine: where its run history and its lock are."""
-    found = store.local_path("")
-    if found is None:
-        raise ValueError(
-            "the run history and the lock are files in the store's root: the store must be a folder or a file:// URL"
-        )
-    return Path(found)
-
-
-def history(root: Path) -> list[RunRow]:
-    path = root / HISTORY
-    if not path.is_file():
-        return []
-    rows: list[RunRow] = []
-    for line in path.read_text().splitlines():
-        try:
-            rows.append(RunRow(**json.loads(line)))
-        except (ValueError, TypeError):  # a line cut short by a run that was killed, or a blank one
-            continue
-    return rows
-
-
-def record(root: Path, row: RunRow) -> None:
-    root.mkdir(parents=True, exist_ok=True)
-    with (root / HISTORY).open("a+b") as f:
-        if f.tell():
-            f.seek(-1, 2)
-            if f.read(1) != b"\n":  # end a line cut short, so this row is not lost with it
-                f.write(b"\n")
-        f.write((json.dumps(asdict(row), sort_keys=True) + "\n").encode())
 
 
 @contextmanager

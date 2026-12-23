@@ -20,19 +20,8 @@ from minetl.contracts.records import RunRow
 from minetl.landing.ports import Raw
 from minetl.landing.transport import Backoff
 from minetl.runner.catalogue import Catalogue
-from minetl.runner.fill import (
-    CADENCE,
-    CAPPED,
-    OVER_SCRATCH,
-    UNFILLED,
-    history,
-    is_filled,
-    listed,
-    next_try,
-    pace,
-    store_root,
-    waiting_on,
-)
+from minetl.runner.fill import CADENCE, CAPPED, OVER_SCRATCH, UNFILLED, is_filled, listed, next_try, pace, waiting_on
+from minetl.runner.runlog import history, store_root
 from minetl.store.files import Files
 
 SITE_ROW = "site"  # the facets stage in the run history, and what `--accept` names to take lost site ids
