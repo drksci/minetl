@@ -21,8 +21,9 @@ ua_data_gov:
   title: "data.gov.ua"
   publisher: "Ukrainian government"
   country: UA
-  url: https://data.gov.ua/
-  kind: other
+  url: https://data.gov.ua/dataset/3a1ca9f1-a812-4acb-9a2c-7ced9a02da0f/resource/bdc52e5e-25ae-465e-bb28-ffd5a5304394/download/23_info_el_torg.csv
+  kind: file
+  options: {format: csv, delimiter: ';'}
   cadence: irregular
   language: uk
   role: primary
@@ -31,4 +32,4 @@ ua_data_gov:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "needs a reader: special subsoil permits and offered plots are CSV/XLS tables on data.gov.ua (packages a3017552-0e48-488e-93e2-4b0f84db682f and 3a1ca9f1-a812-4acb-9a2c-7ced9a02da0f), cc-by, without geometry."
+  note: "Subsoil plots offered at auction, a CSV table without geometry (data.gov.ua package 3a1ca9f1-a812-4acb-9a2c-7ced9a02da0f, cc-by). The special permits (package a3017552-0e48-488e-93e2-4b0f84db682f) are XLS/XLSX only and not read."

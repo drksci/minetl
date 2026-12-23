@@ -7,7 +7,8 @@ ch_swisstopo_metal_occurrences:
   publisher: "Federal Office of Topography swisstopo"
   country: CH
   url: https://data.geo.admin.ch/ch.swisstopo.geologie-rohstoffe-vererzungen/geologie-rohstoffe-vererzungen/geologie-rohstoffe-vererzungen_2056.geojson
-  kind: other
+  kind: file
+  options: {format: geojson}
   crs: EPSG:2056
   cadence: irregular
   language: de
@@ -24,14 +25,15 @@ ch_swisstopo_metal_occurrences:
   licence_statement_url: https://ckan.opendata.swiss/api/3/action/package_search?fq=organization%3Abundesamt-fur-landestopografie-swisstopo&q=rohstoffe
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: GeoJSON file. GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
+  note: "GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
 
 ch_swisstopo_energy_raw_materials:
   title: "Switzerland energy raw material occurrences"
   publisher: "Federal Office of Topography swisstopo"
   country: CH
   url: https://data.geo.admin.ch/ch.swisstopo.geologie-rohstoffe-kohlen_bitumen_erdgas/geologie-rohstoffe-kohlen_bitumen_erdgas/geologie-rohstoffe-kohlen_bitumen_erdgas_2056.geojson
-  kind: other
+  kind: file
+  options: {format: geojson}
   crs: EPSG:2056
   cadence: irregular
   language: de
@@ -48,14 +50,15 @@ ch_swisstopo_energy_raw_materials:
   licence_statement_url: https://ckan.opendata.swiss/api/3/action/package_search?fq=organization%3Abundesamt-fur-landestopografie-swisstopo&q=rohstoffe
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: GeoJSON file. GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
+  note: "GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
 
 ch_swisstopo_salt_extraction:
   title: "Switzerland salt extraction and processing sites"
   publisher: "Federal Office of Topography swisstopo"
   country: CH
   url: https://data.geo.admin.ch/ch.swisstopo.geologie-rohstoffe-salz_abbau_verarbeitung/geologie-rohstoffe-salz_abbau_verarbeitung/geologie-rohstoffe-salz_abbau_verarbeitung_2056.geojson
-  kind: other
+  kind: file
+  options: {format: geojson}
   crs: EPSG:2056
   cadence: irregular
   language: de
@@ -72,14 +75,15 @@ ch_swisstopo_salt_extraction:
   licence_statement_url: https://ckan.opendata.swiss/api/3/action/package_search?fq=organization%3Abundesamt-fur-landestopografie-swisstopo&q=rohstoffe
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: GeoJSON file. GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
+  note: "GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
 
 ch_swisstopo_gravel_sand_sites:
   title: "Switzerland gravel and sand production sites"
   publisher: "Federal Office of Topography swisstopo"
   country: CH
   url: https://data.geo.admin.ch/ch.swisstopo.geologie-rohstoffe-kies_abbau_verarbeitung/geologie-rohstoffe-kies_abbau_verarbeitung/geologie-rohstoffe-kies_abbau_verarbeitung_mining_2056.geojson
-  kind: other
+  kind: file
+  options: {format: geojson}
   crs: EPSG:2056
   cadence: irregular
   language: de
@@ -96,14 +100,15 @@ ch_swisstopo_gravel_sand_sites:
   licence_statement_url: https://ckan.opendata.swiss/api/3/action/package_search?fq=organization%3Abundesamt-fur-landestopografie-swisstopo&q=rohstoffe
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: GeoJSON file. GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
+  note: "GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
 
 ch_swisstopo_cement_sites:
   title: "Switzerland cement raw material sites"
   publisher: "Federal Office of Topography swisstopo"
   country: CH
   url: https://data.geo.admin.ch/ch.swisstopo.geologie-rohstoffe-zement_abbau_verarbeitung/geologie-rohstoffe-zement_abbau_verarbeitung/geologie-rohstoffe-zement_abbau_verarbeitung_abbauperimeter_2056.geojson
-  kind: other
+  kind: file
+  options: {format: geojson}
   crs: EPSG:2056
   cadence: irregular
   language: de
@@ -120,14 +125,15 @@ ch_swisstopo_cement_sites:
   licence_statement_url: https://ckan.opendata.swiss/api/3/action/package_search?fq=organization%3Abundesamt-fur-landestopografie-swisstopo&q=rohstoffe
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: GeoJSON file. GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
+  note: "GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
 
 ch_swisstopo_brick_clay_sites:
   title: "Switzerland brick clay extraction sites"
   publisher: "Federal Office of Topography swisstopo"
   country: CH
   url: https://data.geo.admin.ch/ch.swisstopo.geologie-rohstoffe-ziegel_abbau/geologie-rohstoffe-ziegel_abbau/geologie-rohstoffe-ziegel_abbau_abbauperimeter_2056.geojson
-  kind: other
+  kind: file
+  options: {format: geojson}
   crs: EPSG:2056
   cadence: irregular
   language: de
@@ -144,14 +150,15 @@ ch_swisstopo_brick_clay_sites:
   licence_statement_url: https://ckan.opendata.swiss/api/3/action/package_search?fq=organization%3Abundesamt-fur-landestopografie-swisstopo&q=rohstoffe
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: GeoJSON file. GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
+  note: "GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
 
 ch_swisstopo_gypsum_sites:
   title: "Switzerland gypsum extraction and processing sites"
   publisher: "Federal Office of Topography swisstopo"
   country: CH
   url: https://data.geo.admin.ch/ch.swisstopo.geologie-rohstoffe-gips_abbau_verarbeitung/geologie-rohstoffe-gips_abbau_verarbeitung/geologie-rohstoffe-gips_abbau_verarbeitung_mining_2056.geojson
-  kind: other
+  kind: file
+  options: {format: geojson}
   crs: EPSG:2056
   cadence: irregular
   language: de
@@ -168,14 +175,15 @@ ch_swisstopo_gypsum_sites:
   licence_statement_url: https://ckan.opendata.swiss/api/3/action/package_search?fq=organization%3Abundesamt-fur-landestopografie-swisstopo&q=rohstoffe
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: GeoJSON file. GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
+  note: "GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
 
 ch_swisstopo_crushed_rock_quarries:
   title: "Switzerland crushed rock quarries"
   publisher: "Federal Office of Topography swisstopo"
   country: CH
   url: https://data.geo.admin.ch/ch.swisstopo.geologie-rohstoffe-gebrochene_gesteine_abbau/geologie-rohstoffe-gebrochene_gesteine_abbau/geologie-rohstoffe-gebrochene_gesteine_abbau_2056.geojson
-  kind: other
+  kind: file
+  options: {format: geojson}
   crs: EPSG:2056
   cadence: irregular
   language: de
@@ -192,7 +200,7 @@ ch_swisstopo_crushed_rock_quarries:
   licence_statement_url: https://ckan.opendata.swiss/api/3/action/package_search?fq=organization%3Abundesamt-fur-landestopografie-swisstopo&q=rohstoffe
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: GeoJSON file. GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
+  note: "GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
 
 ch_geoadmin_map_viewer:
   title: "map.geo.admin.ch"

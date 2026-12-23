@@ -1139,7 +1139,7 @@ ca_ns_tailings_areas:
   licence_statement_url: https://www.arcgis.com/sharing/rest/content/items/c77a941c63b24137b755049ea0865fa9?f=json
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: arcgis Single field with integers too large for it. 219 polygon features on 2026-12-23."
+  note: "219 polygon features on 2026-12-23."
 
 ca_ns_coal_workings:
   title: "Nova Scotia underground coal mine workings"
