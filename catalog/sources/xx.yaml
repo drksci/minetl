@@ -112,7 +112,7 @@ xx_gem_coal_mine_tracker:
   status: planned
   verified: false
   verify_note: plain request returned HTTP 403; not retried through the D83 ladder
-  note: "Mine-level coal inventory GEM states most trackers are CC BY 4.0, to be confirmed."
+  note: "Mine-level coal inventory GEM states most trackers are CC BY 4.0, to be confirmed. 2026-12-24: stays as it is: the url is a web page, not a file, so there is nothing for the file reader to read."
 xx_gem_iron_ore_mine_tracker:
   title: Global Iron Ore Mine Tracker
   publisher: Global Energy Monitor
@@ -127,7 +127,7 @@ xx_gem_iron_ore_mine_tracker:
   status: planned
   verified: false
   verify_note: plain request returned HTTP 403; not retried through the D83 ladder
-  note: Same terms question as the coal tracker; 403 on plain request.
+  note: "Same terms question as the coal tracker; 403 on plain request. 2026-12-24: stays as it is: the url is a web page, not a file, so there is nothing for the file reader to read."
 xx_osm_planet:
   title: "OpenStreetMap planet extract (mine, quarry, adit, shaft tags)"
   publisher: OpenStreetMap contributors
@@ -159,7 +159,7 @@ xx_osm_geofabrik:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: Per-country PBF; cheaper than the planet file for regional runs.
+  note: "Per-country PBF; cheaper than the planet file for regional runs. 2026-12-24: stays as it is: the url is an index of files, not one file; an entry has to name the file it reads."
 xx_osm_overpass:
   title: Overpass API (OpenStreetMap query service)
   publisher: OpenStreetMap contributors
@@ -339,7 +339,7 @@ xx_geonames_gazetteer:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Feature codes MN (mine), MNQR (quarry), MNA (mining area) give place names and rough points worldwide."
+  note: "Feature codes MN (mine), MNQR (quarry), MNA (mining area) give place names and rough points worldwide. 2026-12-24: stays as it is: the url is an index of files, not one file; an entry has to name the file it reads."
 xx_naturalearth_vectors:
   title: Natural Earth cultural/physical vectors
   publisher: Natural Earth
@@ -354,7 +354,7 @@ xx_naturalearth_vectors:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Boundaries and context only, not mine sites."
+  note: "Boundaries and context only, not mine sites. 2026-12-24: stays as it is: the url is a web page, not a file, so there is nothing for the file reader to read."
 xx_wdpa_protected_areas:
   title: World Database on Protected Areas
   publisher: UNEP-WCMC / IUCN (Protected Planet)
