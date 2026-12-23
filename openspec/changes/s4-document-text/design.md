@@ -36,7 +36,7 @@ wired the same way (#246, and this step's), and S5 and S6 add eight more. So the
 class Reader(Protocol):
     """What a producer may read: files already published in the store, and the catalogue."""
     catalogue: Catalogue
-    async def facet(self, name: str) -> Mapping[str, str]: ...             # partition -> path
+    async def facet(self, name: str) -> Mapping[str, Sequence[str]]: ...   # partition -> paths, in part order
     async def tables(self, source: str, table: str) -> Sequence[str]: ...  # a path a part, in part order
     async def content(self, path: str) -> str: ...                         # its content hash, from the footer alone
     async def table(self, path: str) -> pa.Table: ...
@@ -44,29 +44,34 @@ class Reader(Protocol):
 @dataclass(frozen=True)
 class Registered:
     spec: ProducerSpec
-    after: tuple[str, ...]                                   # producers whose facets it reads
+    after: tuple[str, ...]                                   # whose facets it reads: statement, site or earlier
     steps: Callable[[Reader], Awaitable[Sequence[Step]]]     # its steps for what is published now
 
-REGISTRY: tuple[Registered, ...]     # in build order; an entry names only earlier entries in `after`
+REGISTRY: tuple[Registered, ...]     # in build order
 ```
 
 ```text
-run, after the `site` stage:
-  for entry in REGISTRY:
-    if a producer in entry.after failed in this run: skip it
-    stage(entry.spec.id, await entry.steps(reader))        # an Engine of its own, as every stage has
+run, derived stages: site first, then each entry of REGISTRY:
+  if a producer in entry.after failed or was skipped in this run: skip it
+  stage(entry.spec.id, await entry.steps(reader))        # an Engine of its own, in work/derived/<id>
 ```
 
 - An entry's `steps` lives in `runner/derived/<name>.py`, beside the list, because it needs the store; the
   producer itself stays a pure function in `producers/`. Adding a producer is those two files and one line of the
-  list.
+  list (with the module's name on the import under `Registered`, which it must follow).
+- Its facets and their columns are described in `catalog/minetl/rebuild/facets.yaml`, as every facet is; a facet
+  with no description is refused and nothing is published.
 - A step's input hash is made as `_site_step` makes its own: the content hashes of the published files it reads
   (from their footers), the hashes of the catalogue files that hold its parameters, and the licences it stamps.
   Nothing is read from a local record.
-- `publish_facets` and the facet card take the facets to publish from `STATEMENT`, `SITE` and the list.
-- `site` is not moved into the list unless that removes code (task 1.4): its memory of earlier rows is its own.
-- Unconfirmed: that one `Engine` an entry keeps `test_run.py` within its time. The test of task 1.1 settles it; if it
-  does not hold, entries with no `after` between them share a stage.
+- A failure, in a step or in `steps` itself, is that producer's alone and is reported as `<producer> <partition>`.
+- `publish_facets` and the facet card take the facets to publish from `STATEMENT`, `SITE` and the list: every part of
+  every partition. A source that a partition names is a source of the commit (held by its terms like any other, in
+  `catalog_source`, with a card). A declared `all` facet carries in the manifest the licences its rows state.
+- `site` stays outside the list: its memory reads file metadata `Reader` does not give, so moving it removes no code.
+  `run` puts it at the head of the same loop.
+- Open: one `Engine` cannot yet hold two parts of one partition (`engine/app.py` mounts part 0 at the path that
+  contains part 1). Steps a part, as `read_text` needs, require that fix first.
 
 ### `document`
 

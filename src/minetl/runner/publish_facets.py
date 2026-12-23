@@ -33,13 +33,14 @@ from minetl.contracts import (
     source_card_path,
     tables_prefix,
 )
+from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.contracts.paths import CARDS, FACETS, MANIFEST, SCHEMAS
 from minetl.core.remote import RemoteFile
 from minetl.engine.app import META_CONTENT
 from minetl.producers.site import SITE
 from minetl.producers.spec import Output
 from minetl.producers.statement import STATEMENT
-from minetl.runner import facet_card
+from minetl.runner import derived, facet_card
 from minetl.runner.catalog_tables import CatalogueError, catalog_bytes, catalog_tables
 from minetl.runner.catalogue import licence_id
 from minetl.runner.publish import README, hold_reason
@@ -89,6 +90,14 @@ def _partitions(root: Path, output: Output) -> dict[str, Path]:
 
 def _ids(path: Path) -> set[str]:
     return set(cast("list[str]", cast("Any", pq).read_table(path, columns=["id"])["id"].to_pylist()))
+
+
+def _licences(path: Path) -> set[str]:
+    """The licences the rows of a file carry."""
+    found = cast(
+        "list[str | None]", cast("Any", pq).read_table(path, columns=["licence"])["licence"].unique().to_pylist()
+    )
+    return {one for value in found if value for one in value.split(" AND ")} or {NOT_STATED_LICENCE}
 
 
 def _snapshots(root: Path, sources: list[str]) -> dict[str, str]:
@@ -159,9 +168,17 @@ def _publish_once(
 ) -> FacetReport:
     infos = load_source_infos(catalog)
     statements = _partitions(root, STATEMENT.output("statement"))
-    if barred := {s: why for s in statements if (why := hold_reason(infos.get(s)))}:
+    declared = [o for entry in derived.REGISTRY for o in entry.spec.outputs]
+    # a declared producer's facet may have several parts a partition, or none yet when it has not been built
+    built = {
+        p.relative_to(root).as_posix(): p
+        for o in declared
+        for p in sorted((root / facet_prefix(o.name)).rglob("*.parquet"))
+    }
+    sources = sorted({*statements, *(facet_partition(p) for p in built)} - {ALL})  # whose rows are in this commit
+    if barred := {s: why for s in sources if (why := hold_reason(infos.get(s)))}:
         raise RefusedError(f"not redistributable: {'; '.join(f'{s}: {why}' for s, why in sorted(barred.items()))}")
-    files: dict[str, Path] = {p.relative_to(root).as_posix(): p for p in statements.values()}
+    files: dict[str, Path] = {p.relative_to(root).as_posix(): p for p in statements.values()} | built
     inputs = {s: _footer(p)[0].get(META_CONTENT) for s, p in statements.items()}
     for output in SITE.outputs:
         path = root / facet_path(output.name, ALL, 0)
@@ -184,18 +201,19 @@ def _publish_once(
             (folder / path).write_bytes(data)
             return folder / path
 
-        producers = {o.name: spec for spec in (STATEMENT, SITE) for o in spec.outputs}
+        specs = (STATEMENT, SITE, *(entry.spec for entry in derived.REGISTRY))
+        producers = {o.name: spec for spec in specs for o in spec.outputs}
         try:
-            tables = catalog_tables(catalog, producers, files, {s: infos[s] for s in statements})
+            tables = catalog_tables(catalog, producers, files, {s: infos[s] for s in sources})
         except CatalogueError as exc:
             raise RefusedError(str(exc)) from None
         for name, table in tables.items():
             path = facet_path(name, ALL, 0)
             files[path] = written(path, catalog_bytes(table))
         texts = {README: facet_card.render_readme(repo.repo_id, tables)}
-        for source in statements:
+        for source in sources:
             texts[source_card_path(source)] = facet_card.render_source_card(repo.repo_id, tables, source)
-        for facet in producers:
+        for facet in sorted({path.split("/")[1] for path in files} - set(tables)):
             texts[facet_card_path(facet)] = facet_card.render_facet_card(repo.repo_id, tables, facet)
         texts[schema_path("manifest")] = MANIFEST_SCHEMA.read_text()
         small = {name: written(name, text.encode()) for name, text in texts.items()}
@@ -218,7 +236,12 @@ def _publish_once(
         for path in sorted(files):
             _, rows = _footer(files[path])
             partition, facet = facet_partition(path), path.split("/")[1]
-            sources = list(statements) if partition == ALL else [partition]
+            if partition != ALL:
+                licences = {licence_id(infos[partition].licence)}
+            elif facet in {o.name for o in declared}:  # a join of its own: its rows say which licences they draw on
+                licences = _licences(files[path])
+            else:
+                licences = {licence_id(infos[s].licence) for s in statements}
             report.rows[facet] = report.rows.get(facet, 0) + rows
             entries.append(
                 {
@@ -228,7 +251,7 @@ def _publish_once(
                     "byte_count": files[path].stat().st_size,
                     "row_count": rows,
                     "partition": partition,
-                    "licence": " AND ".join(sorted({licence_id(infos[s].licence) for s in sources})),
+                    "licence": " AND ".join(sorted(licences)),
                     "bbox": None,
                 }
             )
@@ -242,7 +265,7 @@ def _publish_once(
         manifest = {
             "code": _code(),
             "catalog_hash": _catalog_hash(catalog),
-            "snapshots": _snapshots(root, [s for s in statements if s not in held]),
+            "snapshots": _snapshots(root, [s for s in sources if s not in held]),
             "files": entries,
         }
         jsonschema.validate(manifest, json.loads(MANIFEST_SCHEMA.read_text()))
