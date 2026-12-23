@@ -38,14 +38,14 @@ from minetl.runner.runlog import history as recorded
 from minetl.runner.runlog import record
 from minetl.store.publisher import FilePublisher
 from rebuild.test_cycle import AT, GOOD, World
-from rebuild.test_run import (  # pyright: ignore[reportPrivateUsage]
+from rebuild.test_run import (
     CATALOG,
     SOURCE,
-    _declare,
-    _declared,
-    _described,
-    _repo,
-    _run,
+    _declare,  # pyright: ignore[reportPrivateUsage]
+    _declared,  # pyright: ignore[reportPrivateUsage]
+    _described,  # pyright: ignore[reportPrivateUsage]
+    _repo,  # pyright: ignore[reportPrivateUsage]
+    _run,  # pyright: ignore[reportPrivateUsage]
 )
 
 TABLES = ("source", "resource", "facet", "property", "mapping", "stat")
