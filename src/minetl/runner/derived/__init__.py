@@ -52,4 +52,9 @@ class Registered:
     steps: Callable[[Reader], Awaitable[Sequence[Step]]]  # its steps for what is published now
 
 
-REGISTRY: tuple[Registered, ...] = ()  # in build order
+from minetl.runner.derived import links  # noqa: E402  # below the classes its modules import
+
+REGISTRY: tuple[Registered, ...] = (  # in build order
+    Registered(links.EXTENT, (), links.extent_steps),
+    Registered(links.RESOLVE, ("statement", "site"), links.link_steps),
+)

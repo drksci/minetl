@@ -1,0 +1,31 @@
+# `site_document`: reports tied to sites by what their publisher states (S5, group A).
+# Producer: src/minetl/producers/resolve.py.
+# A stated link whose mine is not found has no `site_id` and says why in `unresolved`. Scores are judgements, not probabilities.
+id: site_document
+summary: A report that concerns a site, with how sure we are and which of the publisher's fields say so.
+producer: resolve_mentions
+stopwords_file: minetl/lexicon/name_stopwords.yaml   # a name made only of these does not identify a site
+# Besides the lexicon, words that name no mine by themselves.
+also_stopwords: [northern, southern, eastern, western, potential]
+params:
+  stated_score: 0.95          # the publisher's own link: above every inferred method
+  stated_names_field: REPORT_IS_OF_SITE_MINE   # of `report_main`: the mine names of a report
+  stated_names_separator: ";"
+  # `qdex/cr21978` in a mine record is report cr021978 of this source. A system with no source here is not linked.
+  reference_systems: {qdex: au_qld_gsq_reports}
+  tenement_name_score: 0.85   # filed under the site's tenement, and the title names it
+  name_in_extent_score: 0.7   # the title names it and it lies in the stated extent
+  name_score: 0.5             # the title names it as a mine (`mine_words`) and nothing states where the report is
+  tenement_score: 0.6         # filed under its tenement; divided by sqrt(sites on the tenement)
+  extent_score: 0.6           # inside the stated extent; divided by sqrt(sites it covers)
+  unstated_datum: 0.8         # multiplies a score that rests on a geometry whose datum is not named
+  near_m: 500                 # of a stated point or line
+  extent_max_sites: 25        # a wider extent says too little to link
+  tenement_max_sites: 25
+  name_max_sites: 5           # a name more sites share is not a link
+  name_min_chars: 6
+  # A name these follow is an area's, not a mine's; so is one a map scale follows, or one after "Mount".
+  area_words: [sheet, goldfield, basin, province, island, district, shire, inlier, range, belt, orogen, geosyncline]
+  company_words: [ltd, limited, pty]   # a name these follow closely is a company's
+  mine_words: [mine, mines, prospect, deposit, colliery, quarry]
+  tenure_attributes: [site_tenure, activity_tenure]
