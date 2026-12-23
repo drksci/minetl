@@ -16,6 +16,20 @@ page-level where the chunk has a page and document-level where it does not; it i
 
 ## Decisions
 
+### First slice: `site_document` from publisher fields
+
+Built ahead of the mentions, because it needs no text (`producers/resolve.py`,
+`catalog/minetl/rebuild/site_document.yaml`). It reads the report source's `documents` table with `statement`,
+`site` and `site_member`, and writes one row per report and site: `method` (`tenement_name`, `name`, `tenement`,
+`extent`), `confidence`, `evidence`, `licence`.
+
+- Evidence is `{method, field, span_start, span_end, as_written, statement_id}`. A span is into the publisher's
+  title. Page, element and bbox arrive with the mentions.
+- Every score is divided by how many sites the fact could mean (by its square root for `tenement` and `extent`).
+- A title name is ignored when an area word, a map scale or a company word follows it, or "Mount" precedes it.
+- The values are in `catalog/minetl/rebuild/`, not `catalog/minetl/facets/`: the frozen facet runner loads every
+  file under the latter.
+
 ### Mentions
 
 | Producer | Recognises | Row |

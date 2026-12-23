@@ -27,7 +27,7 @@ current pipeline, which is frozen (D172) and deleted at cutover.
 | S2 first publish | `openspec/changes/s2-first-publish` | specified; the publisher of the source dataset came ahead of it, facets are not published |
 | S3 reader proof | `openspec/changes/s3-reader-proof` | specified |
 | S4 document text | `openspec/changes/s4-document-text` | specified |
-| S5 links | `openspec/changes/s5-links` | specified |
+| S5 links | `openspec/changes/s5-links` | `site_document` from publisher fields built, not wired into `run`; mentions specified |
 | S6 document layout | `openspec/changes/s6-document-layout` | specified; depends on S3's decision |
 | S7 live and self-healing | `openspec/changes/s7-live-self-healing` | outline |
 | S8 `add` | `openspec/changes/s8-add-source` | outline |

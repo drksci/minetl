@@ -2,6 +2,13 @@
 
 ## ADDED Requirements
 
+### Requirement: Links from what the publisher states
+A report SHALL be linked to sites from its title, tenements and stated extent before any text is read, each link naming its method, confidence and the publisher's fields it rests on. A name in a title SHALL NOT link on its own unless the title speaks of it as a mine.
+
+#### Scenario: A name outside the stated extent
+- **WHEN** a title names a site that lies outside the report's stated extent and the report is not filed under the site's tenement
+- **THEN** no link is made from the name
+
 ### Requirement: Mentions then resolution
 Coordinates, map sheets and place names SHALL be extracted once per chunk into mention facets, and linking them to sites and places SHALL be a separate producer that reads facets only.
 
