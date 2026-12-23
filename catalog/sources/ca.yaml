@@ -318,7 +318,8 @@ ca_on_mineral_inventory:
   licence_url: https://www.ontario.ca/page/copyright-information
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "KML file. KML, updated monthly. Not fetched: the certificate of this host did not verify (2026-12-23). 2026-12-24: checked as kind file, format kml: the certificate still did not verify; not changed."
+  not_filled: undecided
+  note: "2026-12-24: the host is read now. The KML holds no sites itself: it links to hundreds of small map-tile KMZ files that do, and no kind follows such links. The GeologyOntario application offers the inventory as one package, and no address of it was found. To decide: read the tile files one by one, or ask the publisher for the address of the package."
 
 ca_on_abandoned_mines:
   title: "Ontario Abandoned Mines Information System (AMIS)"

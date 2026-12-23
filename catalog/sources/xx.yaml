@@ -354,13 +354,13 @@ xx_geonames_gazetteer:
   licence: CC-BY-4.0
   licence_url: "https://creativecommons.org/licenses/by/4.0/"
   redistribute: yes
-  cadence: daily
+  cadence: monthly
   language: en
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-24
-  note: "Every feature of the gazetteer, tab-delimited with no header and no quoting; the column names are those of readme.txt beside it. Feature codes MN (mine), MNQR (quarry) and MNA (mining area) give place names and rough points worldwide."
+  note: "Every feature of the gazetteer, tab-delimited with no header and no quoting; the column names are those of readme.txt beside it. Feature codes MN (mine), MNQR (quarry) and MNA (mining area) give place names and rough points worldwide. The publisher rebuilds the file daily; it is read monthly, because it is 422 MB and 13.5 million rows (2026-12-24)."
 xx_naturalearth_vectors:
   title: Natural Earth cultural/physical vectors
   publisher: Natural Earth
