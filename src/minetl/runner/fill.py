@@ -29,6 +29,7 @@ from collections.abc import Awaitable, Callable, Collection, Generator, Mapping,
 from contextlib import contextmanager
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from pathlib import Path
 from typing import Any, cast
 from urllib.parse import urlsplit
@@ -36,14 +37,15 @@ from urllib.parse import urlsplit
 from minetl.connectors.registry import kinds, table_kinds
 from minetl.contracts import facet_prefix
 from minetl.contracts.records import RunRow
-from minetl.core.errors import RefusedError, TransientError
+from minetl.core.errors import ChangedShapeError, RefusedError, TransientError
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
 from minetl.landing.check import REASONS, classify
 from minetl.landing.collection import CollectionAdapter, collection_of
-from minetl.landing.connector import adapter_of
+from minetl.landing.connector import ConnectorAdapter, adapter_of
 from minetl.landing.land import Collected, SuspiciousDropError, land, land_collection
 from minetl.landing.ports import FetchMark, LastFetch, Raw, ScratchFullError, Snapshot
+from minetl.landing.quarantine import is_of_the_body, is_unreadable, quarantine, quarantined_count
 from minetl.landing.transport import Backoff, Limits
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.run import NoNetwork, run
@@ -60,6 +62,7 @@ UNFILLED = ("failed", "held")  # an attempt that filled nothing: tried again, wi
 CAPPED = "fetch: stopped at the time cap; the pages received are kept for the next attempt"
 UNREAD = "the catalogue entry or the stored snapshot could not be read"
 OVER_SCRATCH = "make the source a collection"  # the way out of the cap on what one fetch may hold
+QUARANTINED = "quarantined, served but not readable: the last readable body, where there is one, stays current"
 BY_WATERMARK = "nothing fetched: the publisher's watermark has not changed"
 
 
@@ -256,6 +259,7 @@ async def fill(
         is_capped = False
         marks: list[FetchMark] = []  # what the fetch saw, for the run row
         collection: CollectionAdapter | None = None
+        adapter: ConnectorAdapter | None = None  # of a table source
         slice_: Collected | None = None  # what this slice of a collection did
         failed_units: list[str] = []
         try:  # whatever goes wrong is this source's failure, recorded by class; the others go on
@@ -315,15 +319,20 @@ async def fill(
                         raise
             stage = "decode"
             async with decoding:
-                report = await run(
-                    store,
-                    raw,
-                    work / "decode" / source,
-                    catalog_dir,
-                    [source],
-                    stages=("tables",),
-                    staging=staging,
-                )
+                decode = partial(run, store, raw, work / "decode" / source, catalog_dir, [source])
+                decode = partial(decode, stages=("tables",), staging=staging)
+                if adapter is not None and snapshot is not None and quarantined_count(snapshot):
+                    # a reader since mended takes them back, without a fetch
+                    snapshot = await quarantine(adapter, raw, snapshot, only_quarantined=True)
+                    if is_unreadable(snapshot):
+                        raise ChangedShapeError(f"{source}: none of the fetched bodies can be read")
+                report = await decode()
+                failed = report.failure
+                if adapter is not None and snapshot is not None and failed is not None and is_of_the_body(failed):
+                    judged = await quarantine(adapter, raw, snapshot)
+                    is_changed, snapshot = judged.snapshot_id != snapshot.snapshot_id, judged
+                    if is_changed and not is_unreadable(snapshot):
+                        report = await decode()
             if report.failure is not None:
                 raise report.failure
             row_count = report.table_rows
@@ -352,6 +361,8 @@ async def fill(
             message = f"{stage}: {why}; {OVER_SCRATCH}"
         elif kind:
             message = UNREAD if stage == "source" else f"{stage}: {REASONS[kind]}"
+        elif snapshot is not None and quarantined_count(snapshot):
+            message = f"{quarantined_count(snapshot)} {QUARANTINED}"
         elif marks and not marks[0].is_fetched:
             message = BY_WATERMARK
         unchanged = snapshot is not None and previous is not None and snapshot.snapshot_id == previous.snapshot_id
@@ -360,7 +371,8 @@ async def fill(
             byte_count = slice_.byte_count
         else:
             units = snapshot.units if snapshot else ()
-            unit_count, byte_count = len(units), sum(u.byte_count for u in units)
+            unit_count = len({u.unit_id for u in units})  # a quarantined unit is recorded beside its kept body
+            byte_count = sum(u.byte_count for u in (snapshot.stored if snapshot else ()))
             changed_unit_count = 0 if unchanged else sum(1 for u in units if u.status == "landed")
         row = RunRow(
             source=source,
@@ -372,6 +384,7 @@ async def fill(
             error_class=kind.value if kind else None,
             message=message,
             unit_count=unit_count,
+            held_unit_count=quarantined_count(snapshot) if snapshot else 0,
             changed_unit_count=changed_unit_count,
             row_count=row_count,
             byte_count=byte_count,

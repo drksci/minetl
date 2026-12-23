@@ -9,15 +9,20 @@ The catalogue entry's `options:` say how:
     sort_by           a property that orders pages (`sortBy`), so `startIndex` paging is stable; the service's own
                       feature id order when absent
     cql_filter        a CQL filter, for a layer that mixes jurisdictions or kinds of feature
-    output_format     the service's own name for GeoJSON, as its capabilities list it (`application/json` when unset),
-                      or its name for GML where it serves no GeoJSON: a name holding `gml` is read as GML
+    output_format     the service's own name for GeoJSON, or for GML where it serves no GeoJSON: a name holding `gml`
+                      is read as GML. Unset: the JSON name its capabilities list for `GetFeature`
 
 Behaviour:
 
 - `probe()`: `resultType=hits` gives `numberMatched`; the fingerprint is that count, which is weak (a count can stay
   equal while rows change), so a weekly source is fetched once a week regardless (PIPELINE 4.2).
 - `pages()`: `startIndex` paging in order, every body exactly as served. The geometry is asked for in the
-  catalogue's `crs`. A service that answers an `ExceptionReport` with status 200 is a failed page, never data.
+  catalogue's `crs`. A service that answers an `ExceptionReport` with status 200 is a failed page, never data. A
+  GeoJSON collection with no `features` list is an empty one and ends the paging; if `numberMatched` says features
+  are still owed, it is a changed shape.
+- The output format, when the entry names none, is asked of `GetCapabilities` once a fetch, before its first page:
+  `application/json` if listed, else another GeoJSON or JSON name. With none listed, or an answer that is no
+  capabilities document, `application/json` is asked for. `decode()` asks nothing.
 - `decode()`: one table, `data`. Every property is a column under its own name; a feature's id (not a property) is
   `feature_id`, which the service guarantees unique. Column types come from the values served, since an
   app-schema service gives `DescribeFeatureType` no field list: all integers is `int64`, integers and decimals is
@@ -31,9 +36,11 @@ from __future__ import annotations
 
 # pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false, reportMissingTypeStubs=false
 # (shapely and pyarrow ship partial types)
+import contextlib
 import json
 import re
 import sys
+import xml.etree.ElementTree as ET
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from typing import Any, cast
 
@@ -45,7 +52,7 @@ from shapely.geometry import shape
 from minetl.connectors.gml import GML_MEDIA, gml_page, gml_table, matched
 from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page, PageCache, Probe, own_name
 from minetl.connectors.registry import connector
-from minetl.core.errors import ChangedShapeError, TransientError
+from minetl.core.errors import ChangedShapeError, TransientError, UpstreamError
 
 DATA = "data"
 JSON = "application/json"
@@ -68,7 +75,32 @@ class WfsOptions(BaseModel):
     min_page_size: int = 100
     sort_by: str | None = None
     cql_filter: str | None = None
-    output_format: str = JSON
+    output_format: str | None = None
+
+
+def local_name(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1]
+
+
+def get_feature_formats(root: ET.Element) -> list[str]:
+    """The output formats `GetFeature` offers, as the capabilities list them for every type."""
+    for operation in root.iter():
+        if local_name(operation.tag) == "Operation" and operation.get("name") == "GetFeature":
+            for parameter in operation:
+                if local_name(parameter.tag) == "Parameter" and parameter.get("name") == "outputFormat":
+                    return [(e.text or "").strip() for e in parameter.iter() if local_name(e.tag) == "Value"]
+    return []
+
+
+def geojson_format(offered: list[str]) -> str | None:
+    """The service's own name for GeoJSON; None when it lists no JSON format."""
+    for want in (JSON, "application/geo+json"):
+        if want in offered:
+            return want
+    for part in ("geojson", "json"):
+        if found := next((f for f in offered if part in f.lower()), None):
+            return found
+    return None
 
 
 def _collection(body: bytes) -> dict[str, Any]:
@@ -79,7 +111,7 @@ def _collection(body: bytes) -> dict[str, Any]:
         page = cast("dict[str, Any]", json.loads(body))
     except ValueError as exc:
         raise TransientError(f"a WFS page is cut short: {exc}") from None  # a body the server stopped sending
-    if page.get("type") != "FeatureCollection" or not isinstance(page.get("features"), list):
+    if page.get("type") != "FeatureCollection" or not isinstance(page.get("features", []), list | None):
         raise ChangedShapeError("a WFS page is not a GeoJSON FeatureCollection")
     return page
 
@@ -103,7 +135,8 @@ class WfsConnector:
         self._size = options.page_size
         self._unkeyed = False  # a GML service whose features have no id
         self._id = FEATURE_ID  # our id column, as `decode` named it
-        self._gml = "gml" in options.output_format.lower()
+        self._gml = "gml" in (options.output_format or "").lower()
+        self._format = options.output_format  # None until the first page asks the capabilities
         self._count: int | None = None
         self.cache: PageCache | None = None
         self.max_pages: int | None = None  # a sample stops after this many pages
@@ -128,7 +161,7 @@ class WfsConnector:
         if request_type is not None:
             params["resultType"] = request_type
         else:
-            params["outputFormat"] = o.output_format
+            params["outputFormat"] = self._output_format()
             if self._spec.crs:
                 params["srsName"] = self._spec.crs
             if o.sort_by:
@@ -136,6 +169,15 @@ class WfsConnector:
         if o.cql_filter:
             params["cql_filter"] = o.cql_filter
         return params
+
+    def _output_format(self) -> str:
+        if self._format is None:
+            offered: list[str] = []
+            ask: dict[str, str | int] = {"service": "WFS", "version": "2.0.0", "request": "GetCapabilities"}
+            with contextlib.suppress(UpstreamError, ET.ParseError):  # no capabilities; a refusal or outage is raised
+                offered = get_feature_formats(ET.fromstring(self._http.get(self._spec.url, ask).body))
+            self._format = geojson_format(offered) or JSON
+        return self._format
 
     def probe(self) -> Probe:
         return Probe(fingerprint=f"type={self._options.type_name};count={self.count()}", strong=False)
@@ -151,28 +193,35 @@ class WfsConnector:
 
     def pages(self) -> Iterator[Page]:
         start, index = 0, 0
+        total: int | None = None  # the last `numberMatched` a page gave
         while True:
             key = f"start-{start:09d}"
-            body = self.cache.get(key) if self.cache else None
-            if body is None:
-                body = self._fetch(start)
-                if self.cache:
-                    self.cache.put(key, body)
-            returned, total = self._counts(body)
+            cached = self.cache.get(key) if self.cache else None
+            body = self._fetch(start) if cached is None else cached
+            returned, said = self._counts(body)
+            total = total if said is None else said
+            if returned is None:  # no `features` list: the end, unless features are still owed
+                if total is not None and start < total:
+                    raise ChangedShapeError(f"a WFS page has no features with {total - start} of {total} still owed")
+                returned = 0
+            if self.cache and cached is None:
+                self.cache.put(key, body)
             yield Page(index=index, body=body, media_type=GML_MEDIA if self._gml else JSON)
             index += 1
             start += returned
             if not returned or (total is not None and start >= total) or index == self.max_pages:
                 return
 
-    def _counts(self, body: bytes) -> tuple[int, int | None]:
-        """The features a page holds and the number matched, if it says; a body that is no page is refused."""
+    def _counts(self, body: bytes) -> tuple[int | None, int | None]:
+        """The features a page holds (None: it has no `features` list) and the number matched, if it says; a body that
+        is no page is refused."""
         if self._gml:
             root, features = gml_page(body)
             return len(features), matched(root)
         page = _collection(body)
         total = page.get("numberMatched")
-        return len(cast("list[object]", page["features"])), total if isinstance(total, int) else None
+        features = cast("list[object] | None", page.get("features"))
+        return None if features is None else len(features), total if isinstance(total, int) else None
 
     def _fetch(self, start: int) -> bytes:
         """One page, retried; a transient failure halves the page size and tries again.
@@ -205,7 +254,7 @@ class WfsConnector:
             return {DATA: table}
         features: list[dict[str, Any]] = []
         for page in pages:
-            features.extend(cast("list[dict[str, Any]]", _collection(page.body)["features"]))
+            features.extend(cast("list[dict[str, Any]]", _collection(page.body).get("features") or []))
         table = build_table(features)
         self._id = table.column_names[0]
         return {DATA: table}

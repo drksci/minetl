@@ -28,6 +28,7 @@ import yaml
 
 from minetl.connectors.gml import gml_table
 from minetl.connectors.ports import HttpClient, geometry_column
+from minetl.connectors.wfs import geojson_format, get_feature_formats, local_name
 from minetl.core.errors import MinetlError, RefusedError, TransientError
 from minetl.core.http import HostStats, HttpResponse, Validators
 from minetl.core.objects import ObjectStore
@@ -313,38 +314,13 @@ def _page_size(layer: Layer, allowed: object) -> None:
 def _count_default(root: ET.Element) -> int | None:
     """The WFS `CountDefault` constraint: the most features a page holds."""
     for node in root.iter():
-        if _local(node.tag) == "Constraint" and node.get("name") == "CountDefault":
+        if local_name(node.tag) == "Constraint" and node.get("name") == "CountDefault":
             return next((int(t) for t in _texts(node, "DefaultValue") if t.isdigit()), None)
     return None
 
 
-def _local(tag: str) -> str:
-    return tag.rsplit("}", 1)[-1]
-
-
 def _texts(node: ET.Element, tag: str) -> list[str]:
-    return [(e.text or "").strip() for e in node.iter() if _local(e.tag) == tag]
-
-
-def _formats(root: ET.Element) -> list[str]:
-    """The output formats `GetFeature` offers, as the capabilities list them for every type."""
-    for operation in root.iter():
-        if _local(operation.tag) == "Operation" and operation.get("name") == "GetFeature":
-            for parameter in operation:
-                if _local(parameter.tag) == "Parameter" and parameter.get("name") == "outputFormat":
-                    return _texts(parameter, "Value")
-    return []
-
-
-def geojson_format(offered: list[str]) -> str | None:
-    """The service's own name for GeoJSON; None when it lists no JSON format."""
-    for want in ("application/json", "application/geo+json"):
-        if want in offered:
-            return want
-    for part in ("geojson", "json"):
-        if found := next((f for f in offered if part in f.lower()), None):
-            return found
-    return None
+    return [(e.text or "").strip() for e in node.iter() if local_name(e.tag) == tag]
 
 
 def gml_format(offered: list[str]) -> str | None:
@@ -369,12 +345,12 @@ def _wfs(server: _Server, url: str) -> bool:
     if body is None or b"WFS_Capabilities" not in body:
         return False
     root = ET.fromstring(body)
-    offered, terms = _formats(root), _statement(root)
+    offered, terms = get_feature_formats(root), _statement(root)
     publisher = next((t for t in _texts(root, "ProviderName") if t), "")
     for node in root.iter():
-        if _local(node.tag) != "FeatureType":
+        if local_name(node.tag) != "FeatureType":
             continue
-        text = {_local(child.tag): (child.text or "").strip() for child in node}
+        text = {local_name(child.tag): (child.text or "").strip() for child in node}
         name, code = text.get("Name", ""), re.search(r"EPSG:+(\d+)$", text.get("DefaultCRS", ""))
         layer = Layer(name=name, kind="wfs", url=base, crs=f"EPSG:{code[1]}" if code else None)
         layer.title, layer.publisher = text.get("Title", ""), publisher
@@ -628,7 +604,7 @@ def check_draft(catalog: Path, source: str, http: HttpClient, staging: ObjectSto
     """`check` on an entry of a catalogue folder. An entry no connector can be built for fails as `invalid`."""
     try:
         plan = Catalogue(catalog).source(source)
-        adapter = _Keeping(adapter_of(plan.entry.spec, http, staging, limit=1))
+        adapter = _Keeping(adapter_of(plan.entry.spec, http, staging, limit=1, to_end=True))
         expect = (plan.entry.native_id,) if plan.entry.native_id else ()
         result = asyncio.run(check(cast("Adapter", adapter), expect_columns=expect))  # check reads four of its methods
     except (MinetlError, KeyError, ValueError) as exc:

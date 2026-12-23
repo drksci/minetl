@@ -115,7 +115,7 @@ class StoreRaw:
         nobody names yet, which the same commit finds and keeps.
         """
         source = snapshot.source
-        held = await self._held(source, snapshot.parent)
+        held = await self._held(source, snapshot.parent, {u.sha256 for u in snapshot.units})
         new: dict[str, UnitRecord] = {}  # hash -> the first unit by id that has it: the same however units are listed
         for unit in sorted(snapshot.units, key=lambda u: u.unit_id):
             if unit.sha256 not in held:
@@ -165,16 +165,17 @@ class StoreRaw:
         shutil.rmtree(self._scratch / source, ignore_errors=True)
         self._used.pop(source, None)
 
-    async def _held(self, source: str, parent: str | None) -> dict[str, str | None]:
-        """Body hash -> where the parent snapshot keeps it (a pack's stem, or None for a file of its own)."""
-        if parent is None:
-            return {}
+    async def _held(self, source: str, parent: str | None, wanted: set[str]) -> dict[str, str | None]:
+        """Body hash -> where an earlier snapshot keeps it (a pack's stem, or None for a file of its own), looking back
+        until every one `wanted` is found. A quarantined body is stored like any other, and a readable one kept beside
+        it may be named last by a snapshot before the parent."""
         held: dict[str, str | None] = {}
-        next_id: str | None = parent
-        while next_id is not None:  # a delta holds only what it added: its parents hold the rest
+        next_id = parent
+        while next_id is not None and not wanted <= held.keys():
             before = await self._snapshot_at(snapshot_path(source, next_id))
-            held.update({u.sha256: u.pack for u in before.stored if u.sha256 not in held})
-            next_id = before.parent if before.is_delta else None
+            for unit in before.units:
+                held.setdefault(unit.sha256, unit.pack)
+            next_id = before.parent
         return held
 
     async def _holding(self, path: str) -> Files:
@@ -247,6 +248,12 @@ class StoreRaw:
         """The latest snapshot of a source, its whole memory: the one no other snapshot names as its parent. With
         `complete`, a sample (a pin) is passed over for the latest whole fetch before it."""
         return self._latest(await self._snapshots(source), complete)
+
+    async def parent(self, snapshot: Snapshot) -> Snapshot | None:
+        """The snapshot this one was taken after."""
+        if snapshot.parent is None:
+            return None
+        return await self._snapshot_at(snapshot_path(snapshot.source, snapshot.parent))
 
     async def chain(self, source: str, *, complete: bool = True) -> list[Snapshot]:
         found = await self._snapshots(source)
