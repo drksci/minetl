@@ -3,16 +3,43 @@
 from __future__ import annotations
 
 import os
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Generator, Mapping, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, BinaryIO
 
 from huggingface_hub import CommitOperationAdd, CommitOperationDelete
+from huggingface_hub.utils import parse_ratelimit_headers
 
-from minetl.core.errors import StoreConflictError
+from minetl.core.errors import StoreConflictError, TransientError
 from minetl.core.remote import RemoteFile
+from minetl.runner.publish import RateLimited, answered
 from minetl.services.hf import HfRepo, client
+from minetl.services.http import retry_after_seconds
 from minetl.store.ports import Stale
+
+
+def _pause(exc: BaseException) -> float | None:
+    """The seconds a 429 asks for: its `Retry-After`, else when its rate-limit header says the window resets."""
+    cause = exc.__cause__ if isinstance(exc, TransientError) else exc
+    headers = getattr(getattr(cause, "response", None), "headers", None)
+    if headers is None:
+        return None
+    if (found := retry_after_seconds(headers.get("retry-after"))) is not None:
+        return found
+    limit = parse_ratelimit_headers(headers)
+    return float(limit.reset_in_seconds) if limit else None
+
+
+@contextmanager
+def _asking() -> Generator[None]:
+    """A 429, to a read or a commit, is `RateLimited`."""
+    try:
+        yield
+    except Exception as exc:
+        if answered(exc) != 429:
+            raise
+        raise RateLimited("the Hub answered 429", retry_after=_pause(exc)) from exc
 
 
 class HubPublisher:
@@ -38,10 +65,12 @@ class HubPublisher:
 
     def ensure(self) -> None:
         self._check_may_write()
-        self._repo.ensure()
+        with _asking():
+            self._repo.ensure()
 
     def head(self) -> str | None:
-        self._at = self._repo.head() if self._repo.exists() else None
+        with _asking():
+            self._at = self._repo.head() if self._repo.exists() else None
         return self._at
 
     def _revision(self) -> str:
@@ -51,7 +80,8 @@ class HubPublisher:
         return found
 
     def tree(self) -> dict[str, RemoteFile]:
-        return self._repo.tree(self._revision())
+        with _asking():
+            return self._repo.tree(self._revision())
 
     def read(self, path: str) -> bytes:
         data = self._repo.read(path, self._revision())
@@ -66,12 +96,17 @@ class HubPublisher:
         return self._repo.fetch(path, self._revision(), folder)
 
     def commit(self, parent: str | None, add: Mapping[str, Path], delete: Sequence[str], message: str) -> str:
-        """A moved parent, which the Hub answers with 412, is `Stale`. Every other failure is raised as it is."""
+        """A moved parent, which the Hub answers with 412, is `Stale`, and a 429 is `RateLimited`. Every other failure
+        is raised as it is. A message's first line is the commit's summary, the rest its description."""
         self._check_may_write()
         if parent is None:
             raise Stale(f"{self.repo_id} has no head to commit on")
+        summary, _, description = message.partition("\n")
         try:
-            self._at = self._repo.commit(add=add, delete=delete, message=message, parent=parent)
+            with _asking():
+                self._at = self._repo.commit(
+                    add=add, delete=delete, message=summary, description=description, parent=parent
+                )
         except StoreConflictError as exc:
             raise Stale(str(exc)) from exc
         return self._at

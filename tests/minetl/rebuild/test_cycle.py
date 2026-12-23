@@ -7,6 +7,7 @@ import asyncio
 import hashlib
 import io
 import shutil
+import time
 import zipfile
 from collections.abc import AsyncIterator, Callable, Mapping
 from datetime import UTC, datetime, timedelta
@@ -22,7 +23,7 @@ from typer.testing import CliRunner
 
 from minetl.contracts import facet_path, snapshot_id, snapshot_path, table_path
 from minetl.contracts.records import RunRow
-from minetl.core.errors import UpstreamError
+from minetl.core.errors import TransientError, UpstreamError
 from minetl.landing.ports import Snapshot, UnitRecord, Watermark
 from minetl.landing.raw import SOURCE_REPO, StoreRaw
 from minetl.publish.stores import LocalObjectStore
@@ -31,6 +32,7 @@ from minetl.runner import run as run_module
 from minetl.runner.__main__ import app
 from minetl.runner.cycle import FLOOR_BYTES, Options, cycle, plan, rehearse, trim
 from minetl.runner.fill import only_run
+from minetl.runner.publish import RateLimited
 from minetl.runner.publish_facets import FACETS_REPO
 from minetl.runner.rehearse import rehearsal
 from minetl.runner.runlog import history, record
@@ -129,7 +131,13 @@ class World:
         self.facets_repo = FilePublisher(tmp / "facets-repo", FACETS_REPO)
         self.lines: list[str] = []
 
-    def run(self, at: datetime = AT, clock: Callable[[], datetime] | None = None, **options: Any) -> int:
+    def run(
+        self,
+        at: datetime = AT,
+        clock: Callable[[], datetime] | None = None,
+        sleep: Callable[[float], Any] = asyncio.sleep,
+        **options: Any,
+    ) -> int:
         return asyncio.run(
             cycle(
                 self.url,
@@ -141,6 +149,7 @@ class World:
                 http=lambda _: self.publishers,
                 staging=LocalObjectStore(self.tmp / "staged"),
                 now=clock or (lambda: at),
+                sleep=sleep,
                 log=self.lines.append,
             )
         )
@@ -598,8 +607,8 @@ def test_one_source_whose_publish_fails_does_not_stop_the_others(tmp_path: Path)
 
     class Cut(FilePublisher):
         def commit(self, parent: str | None, add: Mapping[str, Path], delete: Any, message: str) -> str:
-            if message.startswith(f"{GOOD}:"):
-                raise ConnectionError("cut")
+            if any(f"/{GOOD}/" in path for path in add):
+                raise ValueError("refused")  # this source's files, whatever else the commit holds
             return super().commit(parent, add, delete, message)
 
     world.run(is_offline=True)  # nothing stored yet
@@ -639,3 +648,144 @@ def test_sites_that_would_not_fit_in_memory_are_refused_before_they_are_loaded(
     assert "allows 0.0 MB" in site.line
     code, output = _cli(world, "status", "--offline")
     assert code == 1 and need in output, output
+
+
+CLONES = tuple(f"au_x_copy{n}" for n in range(6))  # the layer again, with no mapping: nothing but to fetch and send
+
+
+def _many(tmp: Path, **kw: Any) -> World:
+    world = World(tmp, **kw)
+    catalogue(world.catalog, extra={name: ENTRIES[GOOD] for name in CLONES})
+    (world.catalog / "sources" / "au.yaml").write_text(yaml.safe_dump({name: ENTRIES[GOOD] for name in CLONES}))
+    return world
+
+
+class Limited(FilePublisher):
+    """Answers 429 to the first `refusals` commits."""
+
+    def __init__(self, folder: Path, repo_id: str, refusals: int, retry_after: float | None = 120) -> None:
+        super().__init__(folder, repo_id)
+        self.refusals, self.retry_after = refusals, retry_after
+        self.tried = 0
+
+    def commit(self, parent: str | None, add: Mapping[str, Path], delete: Any, message: str) -> str:
+        self.tried += 1
+        if self.tried <= self.refusals:
+            raise RateLimited("429", retry_after=self.retry_after)
+        return super().commit(parent, add, delete, message)
+
+
+class Sleeps:
+    """A clock that only a sleep moves."""
+
+    def __init__(self) -> None:
+        self.at, self.slept = AT, list[float]()
+
+    async def __call__(self, seconds: float) -> None:
+        self.slept.append(seconds)
+        self.at += timedelta(seconds=seconds)
+
+
+def _data_commits(repo: FilePublisher, messages: list[str]) -> list[str]:
+    return [m for m in messages if m != "dataset card"]
+
+
+class Recording(FilePublisher):
+    def __init__(self, folder: Path, repo_id: str) -> None:
+        super().__init__(folder, repo_id)
+        self.messages: list[str] = []
+
+    def commit(self, parent: str | None, add: Mapping[str, Path], delete: Any, message: str) -> str:
+        made = super().commit(parent, add, delete, message)
+        self.messages.append(message)
+        return made
+
+
+def test_a_pass_over_several_sources_sends_them_in_one_commit(tmp_path: Path) -> None:
+    world = _many(tmp_path)
+    world.source_repo = repo = Recording(tmp_path / "source-repo", SOURCE_REPO)
+    assert world.run() == 0, world.lines
+    (sent,) = _data_commits(repo, repo.messages)
+    assert sent.startswith("6 sources: ") and all(f"\n{name}: " in sent for name in CLONES)
+    assert {world.states(name)[name].state for name in CLONES} == {"live"}
+
+
+def test_a_source_that_has_waited_ten_minutes_is_sent_before_the_pass_ends(tmp_path: Path) -> None:
+    clock = [AT]
+
+    def later() -> datetime:
+        clock[0] += timedelta(minutes=2)  # time goes by at every step
+        return clock[0]
+
+    world = _many(tmp_path)
+    world.source_repo = repo = Recording(tmp_path / "source-repo", SOURCE_REPO)
+    assert world.run(clock=later) == 0, world.lines
+    assert 1 < len(_data_commits(repo, repo.messages)) < len(CLONES), repo.messages
+
+
+def test_the_clock_sends_what_waits_while_a_fetch_is_still_going(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(cycle_module, "TICK_S", 0.01)
+    clock = [AT]
+    repo = Recording(tmp_path / "source-repo", SOURCE_REPO)
+    seen: list[int] = []
+
+    class Stuck(Publishers):
+        layers = 0
+
+        def get(self, url: str, params: Any = None, **kw: Any) -> Any:
+            self.layers += url.endswith("/12")
+            if self.layers == 4 and not seen:  # a later source: earlier ones wait, and nothing finishes
+                deadline = time.monotonic() + 20
+                while not repo.messages and time.monotonic() < deadline:
+                    clock[0] += timedelta(minutes=1)
+                    time.sleep(0.05)
+                seen.append(len(repo.messages))
+            return super().get(url, params, **kw)
+
+    world = _many(tmp_path, publishers=Stuck())
+    world.source_repo = repo
+    assert world.run(clock=lambda: clock[0]) == 0, world.lines
+    assert seen == [1], world.lines
+
+
+def test_one_429_loses_nothing_fails_no_source_and_is_asked_once_more(tmp_path: Path) -> None:
+    world, clock = _many(tmp_path), Sleeps()
+    world.source_repo = repo = Limited(tmp_path / "source-repo", SOURCE_REPO, refusals=1)
+    assert world.run(clock=lambda: clock.at, sleep=clock) == 0, world.lines
+    assert clock.slept == [120] and repo.tried == 3, "the refused commit, the same one again, and the card"
+    assert {world.states(name)[name].state for name in CLONES} == {"live"}
+    assert not [r for r in history(world.root) if r.status == "failed"]
+
+
+def test_a_429_every_time_leaves_everything_stored_for_the_next_run(tmp_path: Path) -> None:
+    world, clock = _many(tmp_path), Sleeps()
+    world.source_repo = repo = Limited(tmp_path / "source-repo", SOURCE_REPO, refusals=100, retry_after=None)
+    assert world.run(clock=lambda: clock.at, sleep=clock) == 0, world.lines
+    assert repo.tried == 2 and clock.slept == [600] and repo.head() is None
+    assert not [r for r in history(world.root) if r.status == "failed" and r.source != "publish"]
+    said = "publish: the Hub answered 429: 6 sources stay in the store for the next run"
+    code, output = _cli(world, "status", "--offline")
+    assert code == 0 and output.count(said) == 1 and output.count("429") == 1, output
+
+    world.source_repo = FilePublisher(tmp_path / "source-repo", SOURCE_REPO)
+    world.publishers.asked.clear()
+    assert world.run(AT + timedelta(hours=1)) == 0 and world.publishers.asked == [], world.lines
+    assert {world.states(name)[name].state for name in CLONES} == {"live"}
+    assert said not in _cli(world, "status", "--offline")[1]
+
+
+@pytest.mark.parametrize("status", [503, 400])
+def test_the_row_and_status_name_what_the_hub_answered(tmp_path: Path, status: int) -> None:
+    class Answering(FilePublisher):
+        def commit(self, parent: str | None, add: Mapping[str, Path], delete: Any, message: str) -> str:
+            raise TransientError("the body, and a token", status=status)
+
+    world = World(tmp_path)
+    world.source_repo = Answering(tmp_path / "source-repo", SOURCE_REPO)
+    world.run()
+    said = f"publish: the Hub answered {status} (TransientError)"
+    assert [r.message for r in history(world.root) if r.source == GOOD and r.kind == "check"] == [said]
+    output = _cli(world, "status", "--all", "--offline")[1]
+    assert said in output and "token" not in output, output

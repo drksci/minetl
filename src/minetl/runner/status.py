@@ -3,7 +3,8 @@
 Nothing here is written down to make it true: the state is read from the run history (in the store's root), the store
 and the catalogue. The
 first state that matches is the source's: `not filled`, `no reader`, `held`, `failing`, `waiting`, `due`, `live`,
-`stored`. The facets stage has one line of its own, `site`, shown only when it is held or failing.
+`stored`. The facets stage has one line of its own, `site`, shown only when it is held or failing; so has a publisher
+that answered 429, `publish`, while sources wait for it.
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ from minetl.runner.runlog import history, store_root
 from minetl.store.files import Files
 
 SITE_ROW = "site"  # the facets stage in the run history, and what `--accept` names to take lost site ids
+PUBLISH_ROW = "publish"  # what a run could not send because the Hub answered 429, in one row
 STATES = ("live", "stored", "due", "waiting", "failing", "held", "not filled", "no reader")
 LONG = timedelta(days=1)  # a publisher that has failed this long needs a person
 MANY = 3  # failed attempts in a row that are worth a line
@@ -137,11 +139,16 @@ async def states(
     out = [await _state(catalogue, store, raw, s, runs.get(s, []), checks.get(s, []), published, now) for s in sources]
     if site := _trouble(SITE_ROW, [], checks.get(SITE_ROW, []), Backoff(), CADENCE["weekly"], now):
         out.append(site)
+    if waiting := _trailing(checks.get(PUBLISH_ROW, [])):
+        is_long = now - datetime.fromisoformat(waiting[0].started_at) >= LONG
+        message = f"{waiting[-1].message}"
+        command = "run" if is_long else ""
+        out.append(State(PUBLISH_ROW, "waiting", message, command, needs_person=is_long, is_listed=True))
     return out
 
 
 def summary(found: Sequence[State], *, is_all: bool = False) -> list[str]:
     """Counts by state, then a line for each source that is worth one (all of them with `is_all`)."""
-    counts = Counter(s.state for s in found if s.source != SITE_ROW)
+    counts = Counter(s.state for s in found if s.source not in (SITE_ROW, PUBLISH_ROW))
     head = "   ".join(f"{name} {counts[name]}" for name in STATES if counts[name])
     return [head or "no sources", *(s.line for s in found if is_all or s.is_listed)]

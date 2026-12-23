@@ -309,3 +309,65 @@ def test_the_card_is_deterministic_and_public_and_publishing_needs_a_token(
     monkeypatch.delenv("HF_TOKEN", raising=False)
     result = CliRunner().invoke(app, ["run"])
     assert result.exit_code == 2 and "HF_TOKEN is not set" in result.output
+
+
+def _sources(world: World, count: int) -> list[str]:
+    names = [f"au_qld_s{n:03d}" for n in range(count)]
+    entry = "  title: T\n  publisher: P\n  country: AU\n  kind: arcgis\n  url: https://example.org/x\n"
+    (world.catalog / "sources" / "au.yaml").write_text("".join(f"{n}:\n{entry}" for n in names))
+    for name in names:
+        world.fetch(name, name.encode())
+    return names
+
+
+def test_many_small_sources_share_few_commits(world: World) -> None:
+    names = _sources(world, 170)
+    report = world.publish()
+    data = [m for m in world.hub.messages if m != "dataset card"]
+    assert report.uploaded == 510 and len(data) == 6, "170 sources of three files, 99 files a commit"
+    assert [len(batch) for batch in world.hub.sent[:-1]] == [99] * 5 + [15], "no source is split"
+    sent, buffer = world.hub.tree(), pub.Buffer(world.url)
+    assert all(snapshot_path(n, buffer.snapshots(n)[0].snapshot_id) in sent for n in names)
+
+
+def test_a_source_that_cannot_be_sent_leaves_the_others_of_its_commit(world: World) -> None:
+    names = _sources(world, 4)
+    secret, conflict, refused = names[0], names[1], names[2]
+    world.publish(conflict)
+    (path,) = [p for p in world.raw_files(conflict)]
+    (world.root / path).write_bytes(b"other bytes")
+    world.fetch(secret, b"more", day=2, watermark="url=https://user:hunter2@example.org/a")
+
+    def refuse(hub: Folder) -> None:
+        raise ValueError("no")
+
+    commit = world.hub.commit
+
+    def picky(parent: str | None, add: Mapping[str, Path], delete: Sequence[str], message: str) -> str:
+        if any(f"/{refused}/" in p for p in add):
+            refuse(world.hub)
+        return commit(parent, add, delete, message)
+
+    world.hub.commit = picky  # type: ignore[method-assign]
+    errors: dict[str, Exception] = {}
+    report = world.publish(on_error=errors.__setitem__, is_carded=False)
+    assert set(report.failed) == {secret, conflict} and set(errors) == {refused}
+    sent = {p.split("/")[1] for p in world.remote() if p.startswith("snapshots/")}
+    assert sent == {conflict, names[3]}, "what was there before, and the good one"
+
+
+def test_a_429_is_raised_and_sending_again_finds_what_is_left(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(pub, "MAX_FILES", 3)  # a commit a source
+    _sources(world, 3)
+
+    def limited(hub: Folder) -> None:
+        if hub.sent:
+            raise pub.RateLimited("429")
+
+    world.hub.before_commit = limited
+    errors: dict[str, Exception] = {}  # a 429 is not a source's failure
+    with pytest.raises(pub.RateLimited):
+        world.publish(on_error=errors.__setitem__, is_carded=False)
+    assert not errors
+    world.hub.before_commit = None
+    assert world.publish(is_carded=False).commits == 2

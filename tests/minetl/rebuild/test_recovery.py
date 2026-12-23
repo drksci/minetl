@@ -107,8 +107,16 @@ def child(tmp: Path, point: str) -> int:
         _at(run_module, "decode_tables", lambda *_: True, tmp)
     elif point == "mid-compact":  # `site` is in the store and `site_alias` is not
         _at(FsFiles, "write", lambda _, path, data: path.startswith("facets/site/"), tmp)
-    elif point == "mid-upload":  # one file of a commit is in the folder and its HEAD is not replaced
-        _at(FilePublisher, "_keep", _second(lambda *_: True), tmp)
+    elif point == "mid-upload":  # files of a commit of several sources are in the folder and its HEAD is not replaced
+        several: list[bool] = []
+        commit = FilePublisher.commit
+
+        def noted(repo: FilePublisher, parent: Any, add: Any, *rest: Any) -> str:
+            several.append(len({path.split("/")[1] for path in add if "/" in path}) > 1)
+            return commit(repo, parent, add, *rest)
+
+        FilePublisher.commit = noted  # type: ignore[method-assign]
+        _at(FilePublisher, "_keep", _second(lambda *_: several[-1]), tmp)
     elif point == "after-commit":
         _at(FilePublisher, "commit", lambda *_, **__: True, tmp, is_after=True)
     elif point == "in-finish":  # fetched, in the run history and decoded, with nothing published

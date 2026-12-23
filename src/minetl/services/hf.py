@@ -134,6 +134,7 @@ class HfRepo:
         message: str,
         parent: str,
         revision: str = MAIN,
+        description: str = "",  # what `message`, the summary line, leaves out
     ) -> str:
         """One commit, conditional on the branch still being at `parent`. Raises `StoreConflictError` if not."""
         operations = [self._add(path_in_repo=p, path_or_fileobj=add[p]) for p in sorted(add)]
@@ -146,6 +147,7 @@ class HfRepo:
                 repo_type="dataset",
                 revision=revision,
                 parent_commit=parent,
+                **({"commit_description": description} if description else {}),
             )
         except HfHubHTTPError as exc:
             status = getattr(exc.response, "status_code", None)
@@ -154,7 +156,7 @@ class HfRepo:
                     f"{self.repo_id}@{revision} moved since it was read at {parent[:12]}; nothing was written"
                 ) from exc
             if status is not None and (status >= 500 or status == 429):
-                raise TransientError(f"{self.repo_id}: Hub answered {status} to a commit") from exc
+                raise TransientError(f"{self.repo_id}: Hub answered {status} to a commit", status=status) from exc
             raise
         return str(info.oid)
 

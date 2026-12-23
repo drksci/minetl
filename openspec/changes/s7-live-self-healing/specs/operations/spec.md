@@ -80,3 +80,23 @@ A source whose fetch is under half the bytes of its last one, or that no longer 
 #### Scenario: The store is untouched
 - **WHEN** a rehearsal replaces a table
 - **THEN** every file of the store has the hash it had before
+
+### Requirement: Publishing stays within the Hub's limits
+A run SHALL send several sources in one commit, and SHALL treat a 429 as a pause in publishing, not as a failed source.
+
+#### Scenario: Many small sources
+- **WHEN** a run has many small sources to send
+- **THEN** it makes far fewer commits than there are sources
+
+#### Scenario: The Hub asks for a pause
+- **WHEN** the Hub answers 429 to a commit
+- **THEN** no source fails, fetching goes on, and what waits is sent after the pause
+
+#### Scenario: The Hub keeps refusing
+- **WHEN** the Hub answers 429 again at the end of the run
+- **THEN** the sources stay in the store, `status` says so in one line, and the next run sends them
+
+#### Scenario: One source cannot be published
+- **WHEN** one source of a commit holds what may not be sent
+- **THEN** the others are published and that one is named as failing
+

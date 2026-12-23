@@ -14,6 +14,7 @@ from huggingface_hub.errors import HfHubHTTPError
 from huggingface_hub.utils import are_progress_bars_disabled, enable_progress_bars
 from typer.testing import CliRunner
 
+from minetl.core.errors import TransientError
 from minetl.core.remote import RemoteFile, git_blob_id
 from minetl.runner import __main__ as cli
 from minetl.runner import cycle, rehearse
@@ -238,3 +239,45 @@ def test_the_facets_are_rehearsed_and_read_back(tmp_path: Path, temp: Path) -> N
     assert done.exit_code == 0, done.output
     assert "every file is as listed" in done.output and _rehearsals(temp) == []
     assert _hashes(tmp_path / "store") == before
+
+
+@pytest.mark.parametrize(
+    ("headers", "wait"),
+    [({"retry-after": "90"}, 90.0), ({"ratelimit": '"api";r=0;t=55'}, 55.0), ({}, None)],
+)
+@pytest.mark.parametrize("call", ["commit", "head"])
+def test_a_429_is_rate_limited_with_the_time_the_hub_gives(
+    tmp_path: Path, headers: dict[str, str], wait: float | None, call: str
+) -> None:
+    class Limited(Hub):
+        def _refuse(self) -> Any:
+            request = httpx2.Request("POST", "https://huggingface.co/api/fake")
+            raise HfHubHTTPError("429", response=httpx2.Response(429, request=request, headers=headers))
+
+        def create_commit(self, *_: Any, **__: Any) -> Any:
+            self._refuse()
+
+        def dataset_info(self, *args: Any, **kw: Any) -> Any:
+            return self._refuse() if call == "head" else super().dataset_info(*args, **kw)
+
+    repo = HubPublisher(Limited(), "a/b", add_op=Add, delete_op=Delete)
+    repo.ensure()
+    with pytest.raises(pub.RateLimited) as raised:
+        repo.commit(repo.head(), {"one": _file(tmp_path, "one", b"1")}, [], "one")
+    assert (raised.value.status, raised.value.retry_after) == (429, wait)
+
+
+def test_a_server_error_to_a_commit_keeps_its_status_and_the_lines_after_the_first_describe(tmp_path: Path) -> None:
+    said: list[tuple[str, str]] = []
+
+    class Failing(Hub):
+        def create_commit(self, *_: Any, commit_message: str, commit_description: str = "", **__: Any) -> Any:
+            said.append((commit_message, commit_description))
+            request = httpx2.Request("POST", "https://huggingface.co/api/fake")
+            raise HfHubHTTPError("503", response=httpx2.Response(503, request=request))
+
+    repo = HubPublisher(Failing(), "a/b", add_op=Add, delete_op=Delete)
+    repo.ensure()
+    with pytest.raises(TransientError) as raised:
+        repo.commit(repo.head(), {"one": _file(tmp_path, "one", b"1")}, [], "2 sources\na\nb")
+    assert raised.value.status == 503 and said == [("2 sources", "a\nb")]
