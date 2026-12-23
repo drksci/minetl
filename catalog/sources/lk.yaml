@@ -16,5 +16,5 @@ lk_gsmb_data:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  not_filled: no dataset
-  note: "the bureau's site links no data service or file."
+  not_filled: "no dataset"
+  note: "the bureau's site links no data service or file. 2026-12-24: looked at www.gsmb.gov.lk, its downloads page and its mineral and geological maps page: no data file or service."
