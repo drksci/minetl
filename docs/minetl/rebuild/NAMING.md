@@ -83,8 +83,9 @@ Nothing durable exists beside the data. What a run needs to know, it reads from 
 |---|---|
 | What did we last fetch from this source? | its latest snapshot (units, hashes, watermark, parameters): the one no other names as parent |
 | Is the source due? | its cadence and the run history: never fetched first, then longest ago; repeated failures wait longer |
-| Did the source change? | fetch it; the same unit hashes and parameters as the latest snapshot write no new one |
-| Where did an interrupted fetch get to? | the pages it received, kept in the work folder |
+| Did the source change? | a strong watermark equal to the one its last whole fetch recorded in the run history, under 30 days old, says no; otherwise fetch it: the same unit hashes and parameters as the latest snapshot write no new one |
+| Where did an interrupted fetch get to? | the pages it received, kept in the work folder; a collection, its last committed delta |
+| What does a collection hold? | the union of its chain of delta snapshots, the later unit winning |
 | Is this work already done? | published rows with the same producer, version and input hash |
 | Is a fetch suspiciously small? | under half the bytes of the last whole fetch: it is held (run status `held`), the last snapshot stays |
 | Has a person accepted the drop? | `fill --accept-drop <source>`, for that run |
@@ -115,10 +116,19 @@ timestamp, a run, a machine path, a version or a scope.
 - Canonical JSON is RFC 8785. base32 is RFC 4648, lower case, unpadded. Only SHA-256 is used: it is what
   Web Crypto provides.
 - Row ids keep the forms of IDENTIFIERS.md. Added for document elements: `<document_id>/p<page>` for a
-  page; `<page_id>/<b|t|f><ordinal>` for a block, table or figure; `<document_id>/c<ordinal>` for a chunk. Text read by the
-  Word file's own numbering is `<document_id>/w<word_page>`: that number is not the scan's page, so it never takes
-  the `/p` form.
+  page; `<page_id>/<b|t|f><ordinal>` for a block, table or figure; `<document_id>/c<ordinal>` for a chunk.
 - CocoIndex's memo keys are its own and are not a contract.
+
+### Collections
+
+A source that is many files (connector kind `ckan_files`, listed from the tables of the source named in
+`options.from`) is fetched a batch at a time. Each batch is one snapshot with `is_delta` true: its `units` are added
+to, or replace, those of the parent chain. Its unit ids are `<source>/<resource>/id:<publisher's file id>`, and a
+unit's `marker` is the listing's change marker (size and modified time): a file is fetched again only when it changes.
+
+Each delta is decoded to its own part, `<n>` being its place in the chain, so a published part never changes. A file
+that changed appears again in a later part: **a reader takes, for each `file_id`, the rows of the highest part that
+holds it.**
 
 ## 4. Columns on every facet row
 
@@ -170,9 +180,9 @@ From S2 each has a JSON Schema in `src/minetl/contracts/schemas/`, published und
 
 | Record | Properties |
 |---|---|
-| snapshot | `snapshot_id`, `source`, `parent`, `watermark`, `fetched_at`, `is_complete`, `params` (name → `value`, `sql`, `edition`), `units` in the adapter's order (`unit_id`, `sha256`, `byte_count`, `status`, `resource`, `table`, `media_type`, `ext`, `part`, `index`, `pack`) |
+| snapshot | `snapshot_id`, `source`, `parent`, `watermark`, `fetched_at`, `is_complete`, `is_delta` (left out when false), `params` (name → `value`, `sql`, `edition`), `units` in the adapter's order (`unit_id`, `sha256`, `byte_count`, `status`, `resource`, `table`, `media_type`, `ext`, `part`, `index`, `pack`, and `marker` when a listing gave one) |
 | blob row | `sha256`, `media_type`, `byte_count`, `kind`, `source`, `url`, `unit_id`, `producer`, `producer_version`, `input_hash`, `licence`, `storage`, `path` |
-| run row | `source`, `run`, `kind` (`run`, `check`), `started_at`, `ended_at`, `status` (`ok`, `unchanged`, `held`, `failed`), `error_class`, `message`, `unit_count`, `changed_unit_count`, `held_unit_count`, `row_count`, `byte_count`, `request_count`, `retry_count`, `cpu_seconds`, `peak_memory_bytes`, `token_count`, `cost_usd`, `snapshot_id`, `edition` (`contracts/records.py`) |
+| run row | `source`, `run`, `kind` (`run`, `check`), `started_at`, `ended_at`, `status` (`ok`, `unchanged`, `held`, `failed`), `error_class`, `message`, `unit_count`, `changed_unit_count`, `held_unit_count`, `row_count`, `byte_count`, `request_count`, `retry_count`, `cpu_seconds`, `peak_memory_bytes`, `token_count`, `cost_usd`, `snapshot_id`, `edition`, `watermark` (null, or `value`, `is_strong`, `request`, `state`, `is_fetched`) (`contracts/records.py`) |
 | manifest | `code`, `catalog_hash`, `snapshots` (source → `snapshot_id`), `files` (`path`, `media_type`, `sha256`, `byte_count`, `row_count`, `partition`, `licence`, `bbox`) |
 | lease | `partition`, `runner`, `expires_at` |
 | inference call (later) | `call_id`, `task`, `model`, `prompt_version`, `input_hash`, `lessons_hash`, `lesson_ids`, `output`, `usage`, `cost_usd`, `status` |

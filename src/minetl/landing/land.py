@@ -1,17 +1,29 @@
-"""`land`: fetch a source's units, store each body, then write the snapshot. Idempotent; a failed run is run again."""
+"""`land`: fetch a source's units, store each body, then write the snapshot. Idempotent; a failed run is run again.
+
+Nothing is fetched when the publisher's strong watermark (an edit date, a content hash) is the one the last whole
+fetch saw and that fetch asked for the same thing. A weak watermark, such as a row count, never skips, and after
+`MAX_UNCHANGED` the source is fetched whatever its watermark says, so a stuck one cannot freeze it.
+
+`land_collection` does the same for a source that is many files: a batch at a time, each batch a delta snapshot."""
 
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from contextlib import aclosing
-from datetime import UTC, datetime
+from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 
 from minetl.contracts import UnitStatus, snapshot_id
-from minetl.core.errors import ChangedShapeError
+from minetl.core.errors import ChangedShapeError, RefusedError, TransientError, UpstreamError
+from minetl.landing.collection import CollectionAdapter
 from minetl.landing.connector import AUX, ext_of
-from minetl.landing.ports import Adapter, Raw, Snapshot, UnitRecord
+from minetl.landing.ports import Adapter, FetchMark, FetchUnit, LastFetch, Raw, Snapshot, UnitRecord
 
 MAX_DROP = 0.5  # a whole fetch this much smaller than the last one is held, not published
+BATCH_BYTES = 256 * 1024**2  # of bodies in one delta: its pack stays publishable, and a kill loses only minutes
+STOP_REFUSED = 3  # refusals in a row: the host is refusing us, not one file
+STOP_TRANSIENT = 5  # transient failures in a row: the server is down, so the next run tries
+MAX_UNCHANGED = timedelta(days=30)  # since the last whole fetch; then a matching watermark is no longer believed
 
 
 class SuspiciousDropError(ChangedShapeError):
@@ -31,6 +43,8 @@ async def land(
     is_complete: bool = True,
     accept_drop: bool = False,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
+    last: LastFetch | None = None,
+    on_mark: Callable[[FetchMark], None] = lambda _: None,
 ) -> Snapshot:
     """Store every unit of the source and record them as one snapshot.
 
@@ -41,17 +55,51 @@ async def land(
     await raw.discard(adapter.source)  # what a run that was killed left behind
     adapter.download_into(raw.scratch(adapter.source) / "download")
     try:
-        return await _land(adapter, raw, is_complete, accept_drop, now)
+        return await _land(adapter, raw, is_complete, accept_drop, now, last, on_mark)
     finally:
         await raw.discard(adapter.source)
 
 
+async def _held_whole(adapter: Adapter, raw: Raw, last: LastFetch | None, now: datetime) -> Snapshot | None:
+    """The whole snapshot a matching watermark would keep; None when the source has to be fetched whatever its
+    watermark says."""
+    if last is None or not adapter.request or last.mark.request != adapter.request:
+        return None
+    if now - datetime.fromisoformat(last.fetched_at) >= MAX_UNCHANGED:
+        return None
+    whole = await raw.snapshot(adapter.source)
+    if whole is None or whole.snapshot_id != last.snapshot_id or dict(whole.params) != dict(adapter.params):
+        return None
+    return whole
+
+
 async def _land(
-    adapter: Adapter, raw: Raw, is_complete: bool, accept_drop: bool, now: Callable[[], datetime]
+    adapter: Adapter,
+    raw: Raw,
+    is_complete: bool,
+    accept_drop: bool,
+    now: Callable[[], datetime],
+    last: LastFetch | None,
+    on_mark: Callable[[FetchMark], None],
 ) -> Snapshot:
     previous = await raw.snapshot(adapter.source, complete=False)
     known = {u.unit_id: u.sha256 for u in previous.units} if previous else {}
+    held = await _held_whole(adapter, raw, last, now()) if is_complete else None
+    if held is not None and last is not None:
+        adapter.recall(last.mark.state)  # only then: a request answered "unchanged" must be one to believe
     watermark = await adapter.probe()
+
+    def mark(snapshot: Snapshot, *, is_fetched: bool) -> Snapshot:
+        if is_complete and adapter.request:
+            state = dict(adapter.state)
+            on_mark(FetchMark(watermark.value, watermark.is_strong, adapter.request, state, is_fetched))
+        return snapshot
+
+    if held is not None and last is not None:
+        before = last.mark
+        if watermark.is_strong and before.is_strong and watermark.value is not None and watermark.value == before.value:
+            return mark(held, is_fetched=False)
+
     records: list[UnitRecord] = []
     async with aclosing(adapter.units()) as units:  # a failure below ends the listing and its thread at once
         async for unit in units:
@@ -79,7 +127,7 @@ async def _land(
         and same
         and all((a.unit_id, a.sha256) == (b.unit_id, b.sha256) for a, b in zip(previous.units, records, strict=True))
     ):
-        return previous
+        return mark(previous, is_fetched=True)
     whole = await raw.snapshot(adapter.source) if is_complete and not accept_drop else None
     if whole is not None and dict(whole.params) == params:
         before, after = _row_bytes(whole.units), _row_bytes(records)
@@ -96,4 +144,127 @@ async def _land(
         params=params,
         units=tuple(records),
     )
-    return await raw.commit(snapshot)
+    return mark(await raw.commit(snapshot), is_fetched=True)
+
+
+@dataclass
+class Collected:
+    """What one pass over a collection did, in counts."""
+
+    listed: int = 0  # files the listing names and the run selects
+    held: int = 0  # of those, already stored with the same marker
+    todo: int = 0
+    todo_bytes: int = 0  # as the listing declares them
+    fetched: int = 0
+    failed: int = 0
+    byte_count: int = 0
+    snapshot_count: int = 0
+    stopped: str | None = None
+    errors: dict[str, int] = field(default_factory=lambda: {})
+
+
+async def land_collection(
+    collection: CollectionAdapter,
+    raw: Raw,
+    *,
+    select: Callable[[list[FetchUnit]], list[FetchUnit]] = lambda units: units,
+    limit: int | None = None,
+    dry_run: bool = False,
+    batch_bytes: int = BATCH_BYTES,
+    on_failure: Callable[[str], None] = lambda _: None,
+    now: Callable[[], datetime] = lambda: datetime.now(UTC),
+    log: Callable[[str], None] = lambda _: None,
+) -> Collected:
+    """Fetch every selected file the source does not hold with the same marker, in the order `select` gives, and
+    commit a delta snapshot each `batch_bytes`. A file that fails is left out, so a later run asks again; a host
+    that starts refusing or keeps failing ends the pass, and what was fetched is committed. There is no drop to
+    hold: a delta only adds."""
+    source = collection.source
+    held = await raw.units(source, complete=False)
+    listed = select(await collection.listing())
+    todo = [u for u in listed if u.unit_id not in held or held[u.unit_id].marker != u.marker]
+    result = Collected(listed=len(listed), held=len(listed) - len(todo))
+    todo = todo[:limit] if limit is not None else todo
+    result.todo, result.todo_bytes = len(todo), sum(u.size_bytes or 0 for u in todo)
+    if dry_run or not todo:
+        return result
+    watermark = await collection.probe()
+    previous = await raw.snapshot(source, complete=False)
+    parent = previous.snapshot_id if previous else None
+    records: list[UnitRecord] = []
+    size = refused = transient = 0
+
+    async def commit() -> None:
+        nonlocal parent, size
+        if not records:
+            return
+        identity = snapshot_id(source, [(u.unit_id, u.sha256) for u in records], {}, parent)
+        await raw.commit(
+            Snapshot(
+                snapshot_id=identity,
+                source=source,
+                parent=parent,
+                watermark=watermark,
+                fetched_at=now().astimezone(UTC).isoformat(),
+                is_complete=True,
+                params={},
+                units=tuple(records),
+                is_delta=True,
+            )
+        )
+        parent, size = identity, 0
+        records.clear()
+        result.snapshot_count += 1
+        log(f"{result.fetched + result.failed}/{result.todo} bytes={result.byte_count}")
+
+    await raw.discard(source)  # what a run that was killed left behind
+    collection.download_into(raw.scratch(source) / "download")
+    try:
+        for unit in todo:
+            ext = ext_of(unit.media_type)
+            try:
+                digest, byte_count = await raw.put(source, collection.fetch(unit), ext)
+            except (RefusedError, TransientError, UpstreamError) as exc:
+                kind = (
+                    "refused"
+                    if isinstance(exc, RefusedError)
+                    else "transient"
+                    if isinstance(exc, TransientError)
+                    else "error"
+                )
+                result.failed += 1
+                result.errors[kind] = result.errors.get(kind, 0) + 1
+                on_failure(unit.unit_id)
+                if kind == "error":  # gone (404, 410) or too large: that file's answer, so the host is serving
+                    refused = transient = 0
+                refused += kind == "refused"
+                transient += kind == "transient"
+                if refused >= STOP_REFUSED or transient >= STOP_TRANSIENT:
+                    result.stopped = kind
+                    break
+                continue
+            refused = transient = 0
+            before = held.get(unit.unit_id)
+            status = UnitStatus.UNCHANGED if before and before.sha256 == digest else UnitStatus.LANDED
+            records.append(
+                UnitRecord(
+                    unit_id=unit.unit_id,
+                    sha256=digest,
+                    byte_count=byte_count,
+                    status=status.value,
+                    resource=unit.resource,
+                    table=unit.table,
+                    media_type=unit.media_type,
+                    ext=ext,
+                    marker=unit.marker,
+                )
+            )
+            result.fetched += 1
+            result.byte_count += byte_count
+            size += byte_count
+            if size >= batch_bytes:
+                await commit()
+        await commit()
+    finally:
+        await raw.discard(source)
+    return result

@@ -30,10 +30,10 @@ class Compacted:
     is_written: bool
 
 
-def published_path(output: Output, partition: str) -> str:
+def published_path(output: Output, partition: str, part: int = 0) -> str:
     if output.kind == "table":
-        return table_path(partition, output.name, 0)
-    return facet_path(output.name, partition, 0)
+        return table_path(partition, output.name, part)
+    return facet_path(output.name, partition, part)
 
 
 def _merge(blobs: Sequence[bytes]) -> bytes:
@@ -61,7 +61,7 @@ async def compact(staging: Path, steps: Sequence[Step], store: Files) -> list[Co
     groups: dict[str, tuple[str, list[Path]]] = {}
     for step in steps:
         for output, file in step.staged_files(staging):
-            groups.setdefault(published_path(output, step.partition), (output.kind, []))[1].append(file)
+            groups.setdefault(published_path(output, step.partition, step.part), (output.kind, []))[1].append(file)
     out: list[Compacted] = []
     for path, (kind, files) in sorted(groups.items()):
         data = _merge([f.read_bytes() for f in sorted(files)])

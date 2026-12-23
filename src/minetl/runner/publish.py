@@ -107,8 +107,9 @@ class Buffer:
         ]
         return sorted(found, key=lambda s: (s.fetched_at, s.snapshot_id))
 
-    def latest(self, source: str) -> Snapshot | None:
-        return asyncio.run(self._raw.snapshot(source))
+    def chain(self, source: str) -> list[Snapshot]:
+        """The snapshots that together hold the source now, oldest first."""
+        return asyncio.run(self._raw.chain(source))
 
     def size(self) -> int:
         return sum(p.stat().st_size for p in self.root.rglob("*") if p.is_file())
@@ -338,6 +339,8 @@ def _card_row(
     if not public:
         return None
     last, reason = public[-1], hold_reason(info)
+    ids = {s.snapshot_id for s in public}
+    held = {u.unit_id: u for s in buffer.chain(source) if s.snapshot_id in ids for u in s.units}
     rows: int | None = None
     state = f"record only: {reason}" if reason else "published"
     if reason is None:
@@ -356,7 +359,7 @@ def _card_row(
         url=url,
         fetched_on=last.fetched_at[:10],
         row_count=rows,
-        byte_count=sum(u.byte_count for u in last.units),
+        byte_count=sum(u.byte_count for u in held.values()),
         state=state,
     )
 
@@ -447,8 +450,8 @@ def verify(store: str, catalog: Path, repo: HfRepo, source: str) -> Check:
     """Read a source back from the dataset (`repo` is anonymous) and compare it with what the snapshot records."""
     buffer = Buffer(store)
     out = Check(held=hold_reason(load_source_infos(catalog).get(source)))
-    latest = buffer.latest(source)
-    if latest is None:
+    chain = buffer.chain(source)
+    if not chain:
         raise ValueError(f"{source}: no whole snapshot in the store")
     head, tree = _remote(repo)
     with tempfile.TemporaryDirectory(prefix="minetl-verify-") as tmp:
@@ -456,12 +459,13 @@ def verify(store: str, catalog: Path, repo: HfRepo, source: str) -> Check:
         def fetched(path: str) -> Path:
             return repo.fetch(path, head, Path(tmp))
 
-        record = snapshot_path(source, latest.snapshot_id)
-        out.snapshot_ok = record in tree and fetched(record).read_bytes() == (buffer.root / record).read_bytes()
+        records = [snapshot_path(source, s.snapshot_id) for s in chain]
+        out.snapshot_ok = all(r in tree and fetched(r).read_bytes() == (buffer.root / r).read_bytes() for r in records)
         if out.held:
             return out
         packs: dict[str, set[str]] = {}
-        for unit in latest.stored:
+        held = {u.unit_id: u for s in chain for u in s.stored}
+        for unit in held.values():
             if unit.pack is None:
                 path = raw_path(source, unit.sha256, unit.ext)
                 if path not in tree:

@@ -734,6 +734,29 @@ au_qld_gsq_reports:
   licence_checked: 2026-12-22
   licence_conditions: [attribution]
   note: "107,791 reports (2026-12-22). File bytes are on request only: about 2.4 TB in all (PDFs 0.63 TB, image scans 0.44 TB, archives 0.93 TB, OCR text DOCX 0.30 TB, other 0.11 TB; sample of 2,400 of 107,812 packages, 2026-12-23). The DOCX are mostly pictures; their text is about 2 GB as zstd Parquet."
+
+au_qld_gsq_report_files:
+  title: GSQ Open Data Portal report files (OCR Word files and Report_Main JSON)
+  publisher: Geological Survey of Queensland, Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  priority: 40
+  stream: documents
+  kind: ckan_files
+  url: https://geoscience.data.qld.gov.au
+  options: {from: au_qld_gsq_reports}   # the files that source's tables list; no request to list them
+  cadence: weekly
+  licence: CC-BY
+  licence_url: http://www.opendefinition.org/licenses/cc-by
+  attribution: "Geological Survey of Queensland, Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development"
+  redistribute: true      # the catalogue; the gate narrows per file by the record's own `isopen`
+  licence_evidence: confirmed
+  licence_statement: "Each package record carries license_id cc-by and isopen true (package_show, read 2026-12-22); access_rights open."
+  licence_statement_url: https://geoscience.data.qld.gov.au/api/3/action/package_show?id=cr015690
+  licence_checked: 2026-12-22
+  licence_conditions: [attribution]
+  note: "The OCR Word file and Report_Main JSON of each open report, as served. About 0.30 TB of Word files (mostly pictures) for the whole set; the pass runs by hand with `reports`."
+
 au_qld_gsq_maps:
   title: GSQ map collections (mine maps, geological and soil maps)
   publisher: Geological Survey of Queensland, Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development

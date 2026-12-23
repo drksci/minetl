@@ -87,7 +87,7 @@ fr_georisques_api:
   verified: true
   verified_on: 2026-12-21
   note: "REST API for hazard layers; mining-related coverage to confirm."
-fr_geoderis:
+fr_geoderis_website:
   title: "GEODERIS (post-mining hazard expertise)"
   publisher: "GEODERIS"
   country: FR

@@ -65,7 +65,6 @@ rules:
       ORGANISATION when the upper-cased name matches
       \b(PTY|LTD|LIMITED|CORP|CORPORATION|N\.?L\.?|INC|COMPANY|CO\.?|MINING|MINES|MINERALS?|RESOURCES|SYNDICATE|GROUP|TRUST|HOLDINGS|AUSTRALIA|AUSTRALIAN|ENTERPRISES|EXPLORATION|METALS|GOLD|COPPER|ENERGY|INVESTMENTS|DEVELOPMENTS?|INDUSTRIES|PARTNERS|ASSOCIATES|SERVICES|QUARRIES|QUARRY|CEMENT|COAL|JV|J/V|VENTURE|BHP|CRA|WMC|MIM)\b;
       GOVERNMENT when it matches \b(STATE|COUNCIL|DEPARTMENT|SHIRE|QUEENSLAND GOVERNMENT|COMMONWEALTH)\b; otherwise PERSON.
-      PERSON and UNKNOWN parties are withheld from public views (name replaced by "a private holder"); the relation is kept.
     measured: {data: "MINOCC 2017.mdb", tenure_holder_rows: 3926, organisation_or_government: 2967, person: 959, explorer_company_rows: 7027, explorer_organisation: 6555, explorer_person: 472}
   - id: name_key_v1
     version: 1

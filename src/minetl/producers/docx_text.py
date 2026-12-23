@@ -1,4 +1,4 @@
-"""`docx_text`: the text of one OCR Word file as pages. Pure: bytes in, `(page, text)` out.
+"""`docx_text`: the text of one OCR Word file as pages. Pure: a file in, `(page, text)` out.
 
 The publisher's OCR software starts a new Word section or puts a hard page break where it saw a new page, and those
 two markers give the number: the page as numbered in the publisher's Word file. It is not the scan's page. A scanned
@@ -18,15 +18,11 @@ from __future__ import annotations
 # pyright: reportUnknownArgumentType=false
 import io
 import zipfile
+from pathlib import Path
 
 from lxml import etree
 
-from minetl.contracts import Origin
-from minetl.producers.spec import Output, ProducerSpec
-
-DOCX_TEXT = ProducerSpec(
-    id="docx_text", version=2, outputs=(Output("page", id=("id",), origin=Origin.SOURCE),), cost="cpu"
-)
+VERSION = 2  # part of the decode's input hash: a change in what is read decodes the stored files again
 
 MAX_XML_BYTES = 512 * 1024 * 1024  # an uncompressed `document.xml` past this is refused (a zip bomb, not a report)
 
@@ -69,10 +65,10 @@ class _Pages:
         return [(n, t) for n, t in enumerate(texts, 1) if t]
 
 
-def docx_pages(data: bytes) -> list[tuple[int | None, str]]:
+def docx_pages(data: bytes | Path) -> list[tuple[int | None, str]]:
     """Every page that has text, in order. A file with no text at all gives `[(None, "")]` or `[]`."""
     try:
-        with zipfile.ZipFile(io.BytesIO(data)) as z:
+        with zipfile.ZipFile(data if isinstance(data, Path) else io.BytesIO(data)) as z:
             info = z.getinfo("word/document.xml")
             if info.file_size > MAX_XML_BYTES:
                 raise DocxError(f"document.xml is {info.file_size} bytes")

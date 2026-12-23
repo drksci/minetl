@@ -37,12 +37,14 @@ from minetl.contracts import (
 from minetl.core.objects import ObjectStore
 from minetl.engine.app import META_CONTENT, META_INPUT, META_PRODUCER, META_VERSION, Counts, Engine, Step
 from minetl.engine.stamp import unstamp
+from minetl.landing.collection import collection_of
 from minetl.landing.connector import adapter_of
 from minetl.landing.ports import Raw, Snapshot, UnitRecord
 from minetl.producers.decode import DECODE, TABLES_KEY, decode_tables
 from minetl.producers.site import SITE, register_source, site_rows
 from minetl.producers.spec import Output
 from minetl.producers.statement import STATEMENT, statement_rows
+from minetl.runner import report_files as _report_files  # noqa: F401  # pyright: ignore[reportUnusedImport]  registers the kind
 from minetl.runner.catalogue import Catalogue, SourcePlan
 from minetl.runner.compact import Compacted, compact, published_path
 from minetl.store.files import Files
@@ -137,7 +139,7 @@ class StorePublished:
         self._store = store
 
     async def lookup(self, step: Step, output: Output) -> bytes | None:
-        path = published_path(output, step.partition)
+        path = published_path(output, step.partition, step.part)
         if not await self._store.exists(path):
             return None
         meta = await _meta(self._store, path)
@@ -156,13 +158,21 @@ class NoNetwork:
         raise RuntimeError(f"a producer tried to use the network ({name})")
 
 
-async def _decode_step(plan: SourcePlan, snapshot: Snapshot, raw: Raw, staging: ObjectStore | None) -> Step:
+async def _decode_step(
+    plan: SourcePlan, snapshot: Snapshot, raw: Raw, staging: ObjectStore | None, part: int | None = None
+) -> Step:
+    """`part` is the place of a delta snapshot in its chain, which is the table part it writes; None for a snapshot
+    that is the whole listing."""
     source = plan.entry.source_id
     units = snapshot.stored
     limit = snapshot.params.get("limit")
     none: Any = NoNetwork()
     # A layer read from pinned copies (D83) reads them again to decode; `staging` is local files, not the publisher.
-    adapter = adapter_of(plan.entry.spec, none, staging or none, limit=int(limit) if limit else None)
+    collection = collection_of(plan.entry.spec, none, staging or none) if part is not None else None
+    adapter = collection or adapter_of(plan.entry.spec, none, staging or none, limit=int(limit) if limit else None)
+    params: dict[str, Any] = {"entry": plan.entry.entry_sha256, "params": dict(snapshot.params)}
+    if collection is not None:
+        params |= {"part": part, "parse": collection.parse_version}
 
     async def load() -> list[tuple[UnitRecord, bytes | Path]]:
         return [(u, await raw.body(source, u)) for u in units]
@@ -173,15 +183,13 @@ async def _decode_step(plan: SourcePlan, snapshot: Snapshot, raw: Raw, staging: 
     return Step(
         producer=DECODE,
         partition=source,
-        input_hash=input_hash(
-            {u.unit_id: u.sha256 for u in units},
-            {"entry": plan.entry.entry_sha256, "params": dict(snapshot.params)},
-        ),
+        input_hash=input_hash({u.unit_id: u.sha256 for u in units}, params),
         load=load,
         compute=compute,
         source=source,
         licence=plan.licence,
         metadata={META_FETCHED: snapshot.fetched_at, META_SNAPSHOT: snapshot.snapshot_id},
+        part=part or 0,
     )
 
 
@@ -198,7 +206,7 @@ async def _decoded_rows(store: Files, step: Step) -> int | None:
     if not found:
         return None
     names = next(iter(found.values()))[0].get(TABLES_KEY.decode(), "").split(",")
-    paths = [published_path(Output(n, kind="table"), step.partition) for n in names if n]
+    paths = [published_path(Output(n, kind="table"), step.partition, step.part) for n in names if n]
     if not paths or any(p not in found for p in paths):
         return None
     return sum(found[p][1] for p in paths)
@@ -340,18 +348,22 @@ async def run(
         log(report.lines()[-1])
         return counts.error is None
 
-    decode: list[Step] = []
+    decode: list[Step] = []  # whole listings, decoded side by side
+    batches: list[Step] = []  # the deltas of collections, one at a time: each loads a batch of files
     for plan in plans:
-        snapshot = await raw.snapshot(plan.entry.source_id, complete=not pins)
-        if snapshot is not None:
-            step = await _decode_step(plan, snapshot, raw, staging)
+        chain = await raw.chain(plan.entry.source_id, complete=not pins)
+        for n, snapshot in enumerate(chain):
+            part = n if chain[-1].is_delta else None
+            step = await _decode_step(plan, snapshot, raw, staging, part)
             rows = await _decoded_rows(store, step)
             if rows is None:
-                decode.append(step)
+                (decode if part is None else batches).append(step)
             else:
                 report.table_rows += rows
-    decoded = await stage("tables", decode)
-    report.table_rows += sum(f.row_count for f in report.stages[-1].files)
+    decoded = True
+    for steps in [decode, *([s] for s in batches)]:
+        decoded = await stage("tables", steps) and decoded
+        report.table_rows += sum(f.row_count for f in report.stages[-1].files)
     if not decoded or "base" not in stages:
         return report
     base = [s for s in [await _statement_step(p, catalogue, store) for p in plans] if s is not None]

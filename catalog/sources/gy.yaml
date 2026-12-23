@@ -1,7 +1,7 @@
 # primary mine-site sources for GY (one file per country; id = <iso2>_<agency>_<dataset>), status: planned.
 # Survey 2026-12-21. verified: true = a plain request succeeded this session; false entries carry a note saying why.
 # Licence unknown means none was found; redistribute: unclear until confirmed. link_only: true = terms forbid copying, link only.
-gy_ggmc:
+gy_ggmc_website:
   title: "Guyana Geology and Mines Commission"
   publisher: "GGMC"
   country: GY

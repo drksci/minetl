@@ -2,7 +2,7 @@
 # id = <iso2 lower>_<agency>_<dataset>; EU-wide entries use cc `eu`. Same schema as catalog/sources/au.yaml, minus pipeline fields.
 # verified: true means one plain HEAD/GET succeeded on 2026-12-21; licences marked licence_evidence: inferred were NOT read, only recalled or seen in search snippets.
 # link_only: true entries must not be copied or redistributed; terms forbid or are unread.
-eu_egdi:
+eu_egdi_website:
   title: "European Geological Data Infrastructure (EGDI)"
   publisher: "EuroGeoSurveys"
   country: EU
@@ -32,7 +32,7 @@ eu_egdi_metadata:
   verified: true
   verified_on: 2026-12-21
   note: "Catalogue of national INSPIRE mineral records."
-eu_minerals4eu:
+eu_minerals4eu_knowledge_base:
   title: "Minerals4EU knowledge base"
   publisher: "Minerals4EU project / BRGM"
   country: EU
@@ -75,7 +75,7 @@ eu_data_europa:
   verified: true
   verified_on: 2026-12-21
   note: "Cross-portal search."
-eu_rmis:
+eu_rmis_website:
   title: "Raw Materials Information System"
   publisher: "Joint Research Centre"
   country: EU
@@ -90,7 +90,7 @@ eu_rmis:
   verified: true
   verified_on: 2026-12-21
   note: "EU raw material knowledge base."
-eu_promine:
+eu_promine_deposits:
   title: "ProMine (pan-European mineral deposits)"
   publisher: "ProMine / GTK"
   country: EU
@@ -119,7 +119,7 @@ eu_mining_waste:
   verified: true
   verified_on: 2026-12-21
   note: "Closed and abandoned waste facility inventories required of Member States."
-eu_eea:
+eu_eea_data_hub:
   title: "European Environment Agency data hub"
   publisher: "EEA"
   country: EU
@@ -134,7 +134,7 @@ eu_eea:
   verified: true
   verified_on: 2026-12-21
   note: "Contaminated site and mining related indicators."
-eu_onegeology:
+eu_onegeology_portal:
   title: "OneGeology portal"
   publisher: "OneGeology"
   country: EU

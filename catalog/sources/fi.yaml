@@ -30,12 +30,11 @@ fi_gtk_mineral_deposits:
   cadence: irregular
   language: en
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "GTK licence (basic or open not stated for this service)"
   licence_url: https://www.gtk.fi/en/basic-licence/
-  redistribute: unclear
+  redistribute: no               # GTK's Basic Licence may cover this service: personal or internal use only
   note: "1,094 point features on 2026-12-23. Layer 55 of Mines_deposits; the commodity and mine-status layers are subsets of it. GTK's open licence (CC BY 4.0) covers some datasets and its basic licence online services unless stated; neither is stated here (read 2026-12-23). Found from the root https://gtkdata.gtk.fi/arcgis/rest/services; Nodd and Fodd folders also hold Fennoscandian compilations split by commodity."
 fi_tukes_exploration_permits:
   title: "Exploration permit areas in force"
@@ -48,7 +47,6 @@ fi_tukes_exploration_permits:
   cadence: continuous
   language: fi
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "unknown"
@@ -65,7 +63,6 @@ fi_tukes_reservations:
   cadence: continuous
   language: fi
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "unknown"
@@ -82,7 +79,6 @@ fi_tukes_mining_areas:
   cadence: continuous
   language: fi
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "unknown"
@@ -99,7 +95,6 @@ fi_tukes_gold_panning_areas:
   cadence: continuous
   language: fi
   role: primary
-  status: planned
   verified: true
   verified_on: 2026-12-23
   licence: "unknown"

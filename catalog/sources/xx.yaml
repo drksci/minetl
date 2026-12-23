@@ -51,35 +51,49 @@ xx_maus_mining_polygons_v2:
   title: "Global-scale mining polygons (Version 2), Maus et al."
   publisher: "IIASA / Vienna University of Economics and Business, via PANGAEA"
   country: XX
-  url: "https://doi.pangaea.de/10.1594/PANGAEA.942325"
-  kind: zip
+  url: "https://download.pangaea.de/dataset/942325/files/global_mining_polygons_v2.gpkg"
+  kind: file
   size: "44,929 polygons"
   licence: CC-BY-SA-4.0
   licence_url: "https://creativecommons.org/licenses/by-sa/4.0/"
-  redistribute: yes
+  redistribute: true
   cadence: one-off (2022)
   language: en
   role: primary
-  status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "44,929 polygons from satellite mapping (stated in the PANGAEA record); share-alike licence read from the IIASA repository record, not confirmed on PANGAEA."
+  verified_on: 2026-12-23
+  note: "Polygons digitised from satellite imagery, read from the GeoPackage in EPSG:4326."
+  options: {"format": "gpkg"}
+  crs: EPSG:4326
+  attribution: "Maus et al., Global-scale mining polygons (Version 2), PANGAEA, https://doi.org/10.1594/PANGAEA.942325, CC BY-SA 4.0"
+  licence_evidence: "confirmed"
+  licence_statement: "PANGAEA dataset record: license https://creativecommons.org/licenses/by-sa/4.0/ (CC-BY-SA-4.0)."
+  licence_statement_url: "https://doi.pangaea.de/10.1594/PANGAEA.942325"
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution, share-alike]
 xx_maus_mining_polygons_v1:
   title: "Global-scale mining polygons (Version 1), Maus et al."
   publisher: "IIASA / Vienna University of Economics and Business, via PANGAEA"
   country: XX
-  url: "https://doi.pangaea.de/10.1594/PANGAEA.910894"
-  kind: zip
+  url: "https://store.pangaea.de/Publications/Maus-etal_2020/Global_mining.zip"
+  kind: file
   licence: CC-BY-SA-4.0
   licence_url: "https://creativecommons.org/licenses/by-sa/4.0/"
-  redistribute: yes
+  redistribute: true
   cadence: one-off (2020)
   language: en
   role: primary
-  status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: Superseded by Version 2; keep only for reproducibility.
+  verified_on: 2026-12-23
+  note: "Superseded by Version 2; kept only for reproducibility. Read from the GeoPackage inside the zip."
+  options: {"format": "gpkg", "archive": "zip", "member": "global_mining_polygons_v1.gpkg"}
+  crs: EPSG:4326
+  attribution: "Maus et al., Global-scale mining polygons (Version 1), PANGAEA, https://doi.org/10.1594/PANGAEA.910894, CC BY-SA 4.0"
+  licence_evidence: "confirmed"
+  licence_statement: "PANGAEA dataset record: license https://creativecommons.org/licenses/by-sa/4.0/ (CC-BY-SA-4.0)."
+  licence_statement_url: "https://doi.pangaea.de/10.1594/PANGAEA.910894"
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution, share-alike]
 xx_gem_coal_mine_tracker:
   title: Global Coal Mine Tracker
   publisher: Global Energy Monitor
@@ -163,17 +177,23 @@ xx_wikidata_mines:
   publisher: Wikimedia Foundation
   country: XX
   url: "https://query.wikidata.org/sparql"
-  kind: api
+  kind: file
   licence: CC0-1.0
   licence_url: "https://creativecommons.org/publicdomain/zero/1.0/"
   redistribute: yes
   cadence: continuous
   language: en
   role: primary
-  status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Query P31/P279* of Q820477 (mine); also dumps at dumps.wikimedia.org/wikidatawiki/entities. Coordinates P625, operator P137, inception P571."
+  verified_on: 2026-12-23
+  note: "SPARQL over P31/P279* of Q820477 (mine): item, English label, coordinate, country, operator. An item with several values has several rows."
+  options:
+    format: sparql_json
+    query_params:
+      format: json
+      query: 'SELECT ?item ?itemLabel ?coord ?country ?operator WHERE { ?item wdt:P31/wdt:P279* wd:Q820477. OPTIONAL { ?item wdt:P625 ?coord } OPTIONAL { ?item wdt:P17 ?country } OPTIONAL { ?item wdt:P137 ?operator } OPTIONAL { ?item rdfs:label ?itemLabel FILTER(LANG(?itemLabel) = "en") } }'
+    refresh: cadence
+  native_id: "item"
 xx_wikidata_dump:
   title: Wikidata entity dumps
   publisher: Wikimedia Foundation
@@ -221,7 +241,7 @@ xx_eiti_data:
   verified: true
   verified_on: 2026-12-21
   note: "Country reports and licence registers; mostly aggregate and contract data, few site-level coordinates. Licence not read this session."
-xx_resourceprojects:
+xx_resourceprojects_database:
   title: ResourceProjects.org extractive projects database
   publisher: PWYP / NRGI / partners
   country: XX
@@ -297,7 +317,7 @@ xx_gfw_data_api:
   verified: true
   verified_on: 2026-12-21
   note: Includes tree-cover-loss and some mining-area layers; licence differs per dataset so read each.
-xx_geonames:
+xx_geonames_gazetteer:
   title: "GeoNames gazetteer dump (mine and quarry feature codes MN, MNQR, MNA)"
   publisher: GeoNames
   country: XX
@@ -313,7 +333,7 @@ xx_geonames:
   verified: true
   verified_on: 2026-12-21
   note: "Feature codes MN (mine), MNQR (quarry), MNA (mining area) give place names and rough points worldwide."
-xx_naturalearth:
+xx_naturalearth_vectors:
   title: Natural Earth cultural/physical vectors
   publisher: Natural Earth
   country: XX
@@ -328,7 +348,7 @@ xx_naturalearth:
   verified: true
   verified_on: 2026-12-21
   note: "Boundaries and context only, not mine sites."
-xx_wdpa:
+xx_wdpa_protected_areas:
   title: World Database on Protected Areas
   publisher: UNEP-WCMC / IUCN (Protected Planet)
   country: XX
@@ -344,7 +364,7 @@ xx_wdpa:
   verified_on: 2026-12-21
   note: Hazard/constraint overlay; terms forbid redistribution so link only.
   link_only: true
-xx_africageoportal:
+xx_africageoportal_hub:
   title: Africa GeoPortal (Esri ArcGIS Hub)
   publisher: Esri / African Development Bank and partners
   country: XX

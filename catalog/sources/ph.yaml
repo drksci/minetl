@@ -17,7 +17,7 @@ ph_mgb_mineral_data:
   verified: false
   verify_note: plain request returned HTTP 403; not retried through the D83 ladder
   note: Plain request not worked through the D83 ladder yet.
-ph_geoportal:
+ph_geoportal_mining_layers:
   title: Philippine Geoportal (mining layers)
   publisher: NAMRIA
   country: PH

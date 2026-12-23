@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import Any
 
 
 @dataclass(frozen=True)
 class RunRow:
     """One row per source per run or check: the run history, kept as data (table `run`, published from S2).
 
-    The pipeline never reads it to decide what to do, except a circuit breaker's next-try time. `message` is the
-    plain reason of an error class, never a raw response; no row holds a secret, a token or a signed URL.
+    The pipeline reads it for two things only: a circuit breaker's next-try time, and `watermark`, so that a source
+    that has not changed is not fetched (without it, everything is fetched). `message` is the plain reason of an error
+    class, never a raw response; no row holds a secret, a token or a signed URL.
     """
 
     source: str
@@ -34,3 +37,5 @@ class RunRow:
     cost_usd: float = 0.0
     snapshot_id: str | None = None
     edition: str | None = None
+    # `value`, `is_strong`, `request` (a hash of what was asked), `state` (an ETag) and `is_fetched`
+    watermark: Mapping[str, Any] | None = None

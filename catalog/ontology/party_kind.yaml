@@ -1,7 +1,7 @@
 # Party kind: see docs/SPEC-MODEL.md section 5. Version 1.
 name: party_kind
 label: Party kind
-description: Whether a party is an organisation or a natural person; persons are withheld from public views by rule
+description: Whether a party is an organisation or a natural person
 version: 1
 added_by: L3a (docs/SPEC-MODEL.md section 5)
 terms:
@@ -11,7 +11,5 @@ terms:
     label: Government body
   PERSON:
     label: Natural person
-    withheld_publicly: true
   UNKNOWN:
     label: Unknown
-    withheld_publicly: true

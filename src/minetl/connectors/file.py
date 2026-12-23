@@ -1,8 +1,9 @@
 """The `file` connector: a source served as one downloadable document or one query (PLATFORM 3.2).
 
 `options.format` says how to read the body: `csv` (`encoding`), `xml` (`record_tag`), `sparql_json`
-(`query_params` are sent with the request), `osm_pbf` (`tables`, `osm_pbf.py`) or `mdb` (every table of an Access
-database, `access.py`). The first three are one table, `data`, exactly as served (`file_tables.py`).
+(`query_params` are sent with the request), `osm_pbf` (`tables`, `osm_pbf.py`), `mdb` (every table of an Access
+database, `access.py`) or `gpkg` (every table of a GeoPackage, alone or as the `member` of a zip). The first three are
+one table, `data`, exactly as served (`file_tables.py`).
 `pin: {sha256}` reads the owner's pinned copy from the staging store instead of asking the publisher (D83).
 Told to spool, the document is downloaded to a file and read from there, so it may be larger than memory.
 `archive: zip` with `member` reads one file of a zip (the raw page is the zip as served). `position` gives a csv its
@@ -32,7 +33,14 @@ from pydantic import BaseModel, ConfigDict
 
 from minetl.connectors import mdbtools
 from minetl.connectors.access import export_table, slugs
-from minetl.connectors.file_tables import Position, csv_table, point_column, sparql_json_table, xml_table
+from minetl.connectors.file_tables import (
+    Position,
+    csv_table,
+    gpkg_tables,
+    point_column,
+    sparql_json_table,
+    xml_table,
+)
 from minetl.connectors.osm_pbf import OsmTable, osm_tables
 from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page, PageCache, Probe
 from minetl.connectors.registry import connector
@@ -47,6 +55,7 @@ _MEDIA = {
     "sparql_json": "application/sparql-results+json",
     "osm_pbf": "application/vnd.openstreetmap.data+pbf",
     "mdb": "application/x-msaccess",
+    "gpkg": "application/geopackage+sqlite3",
 }
 _ZIP = "application/zip"
 
@@ -62,7 +71,7 @@ class FileOptions(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    format: Literal["csv", "xml", "sparql_json", "osm_pbf", "mdb"]
+    format: Literal["csv", "xml", "sparql_json", "osm_pbf", "mdb", "gpkg"]
     encoding: str = "utf-8-sig"  # csv
     record_tag: str | None = None  # xml: the element that is one record
     query_params: Mapping[str, str | int] = {}  # sent with the request (a SPARQL query, an export format)
@@ -171,11 +180,19 @@ class FileConnector:
         held = list(pages)
         path = held[0].path if len(held) == 1 else None
         o = self._options
+        if o.format == "gpkg":
+            if o.archive is None:
+                with _as_file(path, held) as file:
+                    return gpkg_tables(file, self._spec.crs)
+            with _as_file(
+                None, [Page(index=0, body=_member(_document(path, held), str(o.member)), media_type="")]
+            ) as file:
+                return gpkg_tables(file, self._spec.crs)
         if o.format in ("osm_pbf", "mdb"):
             with _as_file(path, held) as file:
                 return osm_tables(file, o.tables) if o.format == "osm_pbf" else _access_tables(file, o.member)
         if o.archive is not None:
-            body = _member(path or b"".join(p.body for p in held), str(o.member))
+            body = _member(_document(path, held), str(o.member))
         else:
             body = path.read_bytes() if path else b"".join(p.body for p in held)
         if o.format == "csv":
@@ -186,6 +203,10 @@ class FileConnector:
         if o.format == "xml":
             return {"data": xml_table(body, record_tag=str(o.record_tag))}
         return {"data": sparql_json_table(body)}
+
+
+def _document(path: Path | None, pages: list[Page]) -> bytes | Path:
+    return path or b"".join(p.body for p in pages)
 
 
 @contextmanager

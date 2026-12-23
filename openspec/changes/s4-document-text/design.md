@@ -81,6 +81,15 @@ the publisher's listing. The blob row of a text file records `text_of` as the SH
 file when one exists. Which other publishers offer companions is unknown until measured; S8's `add`
 detects them by name and type.
 
+### Report files as a collection (as built)
+
+The Word file and `Report_Main` JSON of each report are the source `au_qld_gsq_report_files`, not resources of the
+metadata source: a snapshot holds one whole listing, and 84,000 files do not fit one. It is listed from the metadata
+source's stored `document_files`, fetched in batches of about 256 MB as delta snapshots, and decoded a batch at a time
+into the tables `ocr_text` (`file_id`, `word_page`, `text`, `text_missing`, `sha256`) and `report_main` (`file_id`,
+`REPORT_ID`, `REPORT_IS_OF_SITE_MINE`, `open_report` as JSON text). The bodies are kept as served. No facet is made
+here; `read_text` reads these tables. The `files` resources and `text_of` above remain for the PDFs.
+
 ### Chunks, tokens, embeddings
 
 | Producer | Reads | Writes | Cost | Notes |

@@ -1,7 +1,7 @@
 # primary mine-site sources for VE (one file per country; id = <iso2>_<agency>_<dataset>), status: planned.
 # Survey 2026-12-21. verified: true = a plain request succeeded this session; false entries carry a note saying why.
 # Licence unknown means none was found; redistribute: unclear until confirmed. link_only: true = terms forbid copying, link only.
-ve_ingeomin:
+ve_ingeomin_portal:
   title: "Venezuela mining and geology portal"
   publisher: "Instituto Nacional de Geologia y Mineria"
   country: VE
