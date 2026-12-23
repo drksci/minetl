@@ -125,14 +125,18 @@ class Snapshot:
     is_delta: bool = False
     # table -> the publisher's columns it does not have, `<field> (<type>)`; no part of the snapshot's id
     left_out: Mapping[str, tuple[str, ...]] = field(default_factory=lambda: {})
+    # the steps of the access ladder (D83) other than the plain request that answered; no part of the snapshot's id
+    answered_by: tuple[str, ...] = ()
 
     def to_json(self) -> dict[str, Any]:
-        """Unset `is_delta`, `left_out` and `marker` are left out, so a whole listing is recorded as it always was."""
+        """Unset `is_delta`, `left_out`, `answered_by` and `marker` are left out: a plain listing keeps its form."""
         out = asdict(self)
         if not self.is_delta:
             del out["is_delta"]
         if not self.left_out:
             del out["left_out"]
+        if not self.answered_by:
+            del out["answered_by"]
         for unit in out["units"]:
             if unit["marker"] is None:
                 del unit["marker"]
@@ -150,6 +154,7 @@ class Snapshot:
             params=dict(data.get("params") or {}),
             units=tuple(UnitRecord(**u) for u in data["units"]),
             is_delta=bool(data.get("is_delta", False)),
+            answered_by=tuple(data.get("answered_by") or ()),
             left_out={t: tuple(n) for t, n in cast("Mapping[str, list[str]]", data.get("left_out") or {}).items()},
         )
 
@@ -164,6 +169,7 @@ class Adapter(Protocol):
     `units` lists what there is to fetch, in a stable order; `fetch` yields one unit's body in chunks, exactly as
     served; `parse` turns stored bodies (their bytes, or the file of a large one) back into the source's tables
     (publisher's table name -> table, geometry as the one column `geometry_wkb`) and never touches the network.
+    One whose requests can take another step of the access ladder also has `answered_by`, as `Snapshot.answered_by`.
     """
 
     source: str

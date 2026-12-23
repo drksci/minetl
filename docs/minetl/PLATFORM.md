@@ -122,6 +122,9 @@ the access ladder of D83 (plain, alternate URL, headless browser, a pinned copy 
 `minetl-ops/staged/` by SHA-256) from `catalog/minetl/fetch.yaml`. So there is no `staged`,
 `hub_staged`, `csv_zip`, `arcgis_gappy` or per-source connector: those are `file` with a format, a
 ladder rung, or an option.
+The browser rung has two adapters (`services/browser.py`). The current pipeline starts one browser for one download. The
+rebuild's commands keep one for the run, with an in-memory session for each host, give it the address with its query, and
+record in the snapshot which step answered; `probe` has neither.
 A host that serves only some networks is declared in `fetch.yaml`: `hosts:` gives its headers (an ordinary browser
 User-Agent, `Accept-Language`) and the named `runtime` its paths need, and `runtimes:` says how to reach that
 machine. `minetl run-on <runtime> <command>` syncs the tree to it over ssh and runs the command there, so the whole

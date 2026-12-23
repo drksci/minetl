@@ -24,6 +24,7 @@ from minetl.contracts.metadata import META_SNAPSHOT
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
 from minetl.landing.ports import FetchUnit, UnitRecord, Watermark
+from minetl.landing.transport import note_step
 from minetl.store.files import Files
 
 _PIECE = 1 << 20
@@ -58,6 +59,7 @@ class CollectionAdapter:
         self._http = http
         self._files = files
         self._folder: Path | None = None
+        self.steps: set[str] = set()  # `Snapshot.answered_by` of the files fetched since it was last cleared
 
     def download_into(self, folder: Path) -> None:
         self._folder = folder
@@ -93,13 +95,14 @@ class CollectionAdapter:
         folder.mkdir(parents=True, exist_ok=True)
         target = folder / uuid.uuid4().hex
         try:
-            await asyncio.to_thread(
+            reply = await asyncio.to_thread(
                 self._http.get,
                 unit.urls[0],
                 alternates=unit.urls[1:],
                 max_bytes=self._connector.max_bytes,
                 to=target,
             )
+            note_step(self.steps, reply)
             with target.open("rb") as file:
                 while chunk := file.read(_PIECE):
                     yield chunk

@@ -56,8 +56,9 @@ from minetl.runner.publish_facets import FACETS_REPO, verify_facets
 from minetl.runner.rehearse import RehearsalFullError, rehearsal
 from minetl.runner.runlog import store_root
 from minetl.runner.status import states, summary
+from minetl.services.browser import SessionBrowser
 from minetl.services.hf import client
-from minetl.services.http import Client
+from minetl.services.http import BrowserSession, Client
 from minetl.store.files import FsFiles
 
 # A traceback that printed local variables could print the Hub token.
@@ -68,10 +69,20 @@ DEFAULT_STORE = f"file://{Path.cwd() / 'out' / 'store'}"
 Work = Annotated[Path, typer.Option(help="scratch: staging files, resume pages, engine state")]
 
 
-def _client(catalog: Path, backoff: Backoff) -> Client:
-    """The one client, under `fetch.yaml`'s rules: each host's headers, pause and runtime (`MINETL_RUNTIME`)."""
+def _session() -> SessionBrowser:
+    """The browser step of one command: nothing starts until a plain request is refused, and all of it ends with the
+    command."""
+    return SessionBrowser(Path(__file__).resolve().parents[3] / "scripts" / "browser_session.mjs")
+
+
+def _client(catalog: Path, backoff: Backoff, session: BrowserSession | None = None) -> Client:
+    """The one client, under `fetch.yaml`'s rules: each host's headers, pause and runtime (`MINETL_RUNTIME`).
+
+    `probe` gives it no `session`: its first arm is the plain request alone."""
     config = FetchConfig.model_validate(yaml.safe_load((catalog / "minetl" / "fetch.yaml").read_text()))
-    return Client(config=config, runtime=os.environ.get("MINETL_RUNTIME"), **backoff.client_arguments())
+    return Client(
+        config=config, session=session, runtime=os.environ.get("MINETL_RUNTIME"), **backoff.client_arguments()
+    )
 
 
 def _root(store: str) -> Path:
@@ -86,10 +97,17 @@ def _staging() -> LocalObjectStore:
 
 
 def _adapter(
-    catalog: Path, store: str, source: str, limit: int | None, resume: Path | None = None, *, to_end: bool = False
+    catalog: Path,
+    store: str,
+    source: str,
+    limit: int | None,
+    session: BrowserSession,
+    resume: Path | None = None,
+    *,
+    to_end: bool = False,
 ):
     plan = Catalogue(catalog).source(source)
-    http = _client(catalog, Backoff.of(plan.entry.options.get("backoff")))
+    http = _client(catalog, Backoff.of(plan.entry.options.get("backoff")), session)
     return plan, adapter_of(plan.entry.spec, http, _staging(), limit=limit, to_end=to_end, resume=resume)
 
 
@@ -98,9 +116,10 @@ def check(source: str, store: Store = DEFAULT_STORE, catalog: Catalog = Path("ca
     """Read one record of a source, to say whether the source still works.
 
     A paged source is asked for one page more, so a short one is read to its end."""
-    plan, adapter = _adapter(catalog, store, source, limit=1, to_end=True)
-    expect = (plan.entry.native_id,) if plan.entry.native_id else ()
-    result = asyncio.run(check_source(adapter, expect_columns=expect))
+    with _session() as session:
+        plan, adapter = _adapter(catalog, store, source, 1, session, to_end=True)
+        expect = (plan.entry.native_id,) if plan.entry.native_id else ()
+        result = asyncio.run(check_source(adapter, expect_columns=expect))
     verdict = "ok" if result.is_ok else result.error_class
     detail = f" [{result.detail}]" if result.detail else ""
     typer.echo(f"{source}: {verdict} rows={result.row_count} {result.reason}{detail}")
@@ -116,12 +135,13 @@ def land(
     work: Annotated[Path | None, typer.Option(help="scratch: keeps received pages, so a stop resumes")] = None,
 ) -> None:
     """Fetch a given number of pages or files of a source into the store, as a sample that is never published."""
-    plan, _ = _adapter(catalog, store, source, None)
-    per_page = int(plan.entry.options.get("page_size") or 1)
     resume = work / "resume" / source if work else None
-    _, adapter = _adapter(catalog, store, source, units * per_page, resume)
-    raw = StoreRaw(FsFiles(store), work / "scratch" if work else None)
-    snapshot = asyncio.run(land_source(adapter, raw, is_complete=False))
+    with _session() as session:
+        plan, _ = _adapter(catalog, store, source, None, session)
+        per_page = int(plan.entry.options.get("page_size") or 1)
+        _, adapter = _adapter(catalog, store, source, units * per_page, session, resume)
+        raw = StoreRaw(FsFiles(store), work / "scratch" if work else None)
+        snapshot = asyncio.run(land_source(adapter, raw, is_complete=False))
     size = sum(u.byte_count for u in snapshot.units)
     typer.echo(f"{source}: snapshot={snapshot.snapshot_id} units={len(snapshot.units)} bytes={size}")
 
@@ -163,19 +183,20 @@ def run(
             return
         options = Options(tuple(sources or ()), is_offline=offline, accept=frozenset(accept or ()))
         try:
-            code = asyncio.run(
-                cycle(
-                    store,
-                    work,
-                    catalog,
-                    _hub(SOURCE_REPO, token),
-                    _hub(FACETS_REPO, token),
-                    options,
-                    http=lambda backoff: _client(catalog, backoff),
-                    staging=_staging(),
-                    log=typer.echo,
+            with _session() as session:
+                code = asyncio.run(
+                    cycle(
+                        store,
+                        work,
+                        catalog,
+                        _hub(SOURCE_REPO, token),
+                        _hub(FACETS_REPO, token),
+                        options,
+                        http=lambda backoff: _client(catalog, backoff, session),
+                        staging=_staging(),
+                        log=typer.echo,
+                    )
                 )
-            )
         except Exception as exc:  # not one source's failure: the run itself
             typer.echo(f"the run could not work: {type(exc).__name__}", err=True)
             raise typer.Exit(2) from None
@@ -235,15 +256,16 @@ def discover_command(
     every: Annotated[bool, typer.Option("--all", help="draft every layer, whatever it is called")] = False,
 ) -> None:
     """List a server's layers and draft a checked catalogue entry for each mining one."""
-    # one client for the walk and the checks: a host that refuses or fails once is not asked again by either
-    http = StoppingClient(_client(catalog, Backoff(timeout_s=TIMEOUT_S)))
+    with _session() as session:
+        # one client for the walk and the checks: a host that refuses or fails once is not asked again by either
+        http = StoppingClient(_client(catalog, Backoff(timeout_s=TIMEOUT_S), session))
 
-    def check_one(trial: Path, source: str) -> tuple[bool, str]:
-        checked = check_draft(trial, source, http, _staging())
-        return checked.result.is_ok, checked.line
+        def check_one(trial: Path, source: str) -> tuple[bool, str]:
+            checked = check_draft(trial, source, http, _staging())
+            return checked.result.is_ok, checked.line
 
-    for line in discover_url(url, http, work, catalog, check_one, prefix=prefix, out=out, every=every):
-        typer.echo(line)
+        for line in discover_url(url, http, work, catalog, check_one, prefix=prefix, out=out, every=every):
+            typer.echo(line)
 
 
 @app.command(name="add")
@@ -256,8 +278,9 @@ def add_command(
     work: Work = Path("out/work"),
 ) -> None:
     """Draft and check the catalogue entry and mapping of one new source from its address."""
-    http = _client(catalog, Backoff(timeout_s=TIMEOUT_S))
-    lines, code = add_url(url, licence, http, work, catalog, _staging(), layer=layer, prefix=prefix)
+    with _session() as session:
+        http = _client(catalog, Backoff(timeout_s=TIMEOUT_S), session)
+        lines, code = add_url(url, licence, http, work, catalog, _staging(), layer=layer, prefix=prefix)
     for line in lines:
         typer.echo(line)
     raise typer.Exit(code)

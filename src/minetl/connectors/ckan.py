@@ -21,7 +21,15 @@ import pyarrow as pa
 import shapely
 from pydantic import BaseModel, ConfigDict
 
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page, PageCache, Probe
+from minetl.connectors.ports import (
+    ConnectorContext,
+    ConnectorSpec,
+    FilteredOptions,
+    Page,
+    PageCache,
+    PagedOptions,
+    Probe,
+)
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, TransientError
 from minetl.core.http import HttpClient
@@ -96,12 +104,9 @@ class Fields(BaseModel):
     file: Mapping[str, list[str]]
 
 
-class CkanOptions(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
+class CkanOptions(PagedOptions, FilteredOptions):
     q: str = "*:*"
-    fq: str | None = None
-    rows: int = 100
+    page_size: int = 100  # sent as `rows`; `where` is sent as `fq`
     extra: Mapping[str, str] = {}  # portal extension parameters, e.g. ext_bbox on the GSQ portal
     fields: Fields
 
@@ -146,14 +151,14 @@ class CkanConnector:
 
     def count(self) -> int | None:
         if self._count is None:
-            value = _body(self._search(self._o.fq, rows=0)).get("count")
+            value = _body(self._search(self._o.where, rows=0)).get("count")
             if not isinstance(value, int):
                 raise ChangedShapeError("package_search gave no integer `count`")
             self._count = value
         return self._count
 
     def probe(self) -> Probe:
-        newest = _body(self._search(self._o.fq, rows=1, sort="metadata_modified desc", fl="metadata_modified"))
+        newest = _body(self._search(self._o.where, rows=1, sort="metadata_modified desc", fl="metadata_modified"))
         results = cast("list[dict[str, Any]]", newest.get("results") or [])
         stamp = str(results[0].get("metadata_modified")) if results else None
         modified = datetime.fromisoformat(stamp) if stamp and stamp != "None" else None
@@ -169,8 +174,8 @@ class CkanConnector:
             key = f"page-{index:06d}"
             body = self.cache.get(key) if self.cache else None
             if body is None:
-                fq = " AND ".join(x for x in (self._o.fq, f'id:{{"{last}" TO *}}' if last else None) if x) or None
-                body = self._search(fq, rows=self._o.rows, sort="id asc")
+                fq = " AND ".join(x for x in (self._o.where, f'id:{{"{last}" TO *}}' if last else None) if x) or None
+                body = self._search(fq, rows=self._o.page_size, sort="id asc")
                 _body(body)
                 if self.cache:
                     self.cache.put(key, body)
@@ -180,7 +185,7 @@ class CkanConnector:
             yield Page(index=index, body=body, media_type=JSON)
             index += 1
             last = str(results[-1]["id"])
-            if len(results) < self._o.rows:
+            if len(results) < self._o.page_size:
                 return
 
     # -- decode -----------------------------------------------------------------------------------------------------

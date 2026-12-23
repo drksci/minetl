@@ -17,10 +17,9 @@ from typing import Any, NamedTuple
 
 import numpy as np
 import pyarrow as pa
-from pydantic import BaseModel, ConfigDict
 from pyproj import Transformer
 
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page, PageCache, Probe, ViewOptions
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page, PageCache, Probe, ViewedOptions
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, UpstreamError
 from minetl.core.http import HttpClient
@@ -28,16 +27,13 @@ from minetl.core.http import HttpClient
 HEADER_BYTES = 65536  # a COG's directories lie at its start: the first request reads them all
 
 
-class CogGridOptions(BaseModel):
+class CogGridOptions(ViewedOptions):
     """The keys of `options:` this kind reads. Any other key is refused."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     # the file of a cell under `url`: {ns} {lat} {ew} {lon} name its south-west corner (N/S, degrees, E/W, degrees)
     tile: str
     cell_deg: int = 1
     grid_wkid: int = 3857  # the projected grid views are cut on
-    views: ViewOptions | None = None
 
 
 READ_AHEAD = 4 * 1024 * 1024

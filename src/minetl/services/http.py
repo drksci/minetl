@@ -113,6 +113,16 @@ class BrowserFetcher(Protocol):
     def fetch(self, url: str, *, max_bytes: int) -> bytes: ...
 
 
+class BrowserSession(Protocol):
+    """Ladder rung three with one browser session for each host in a run. `fetch` returns the body as served for the
+    whole URL (with `to`, writes it there and returns nothing), one request at a time per host and `pause_s` apart, and
+    raises the client's own errors. `answers` says it has given a file from a host. Adapter: `services/browser.py`."""
+
+    def answers(self, host: str) -> bool: ...
+
+    def fetch(self, url: str, *, max_bytes: int, pause_s: float, to: Path | None = None) -> bytes: ...
+
+
 class Client:
     """Implements `connectors.ports.HttpClient`."""
 
@@ -132,6 +142,7 @@ class Client:
         log: Callable[[str], None] | None = None,
         config: FetchConfig | None = None,
         browser: BrowserFetcher | None = None,
+        session: BrowserSession | None = None,
         pinned: ObjectStore | None = None,
         runtime: str | None = None,
         ca_files: Sequence[str] = (),
@@ -141,6 +152,7 @@ class Client:
         self._configured = config is not None
         self._ca_files = tuple(ca_files)
         self._browser, self._pinned = browser, pinned
+        self._session = session  # takes the browser rung's place when given
         self.retries, self.backoff, self.max_backoff = retries, backoff, max_backoff
         self.retry_after_cap, self.timeout, self.pause = retry_after_cap, timeout, pause
         self._sleep, self._clock, self._rand, self._opener = sleep, clock, rand, opener
@@ -212,6 +224,8 @@ class Client:
         tries `alternates` (other official URLs of the same file), rung three the headless `browser`, rung four a copy
         staged in `minetl-ops/staged/` by the SHA-256 of the URL. The rung that answered is in the `x-minetl-rung`
         header, the URL in `x-minetl-url`, earlier refusals in `x-minetl-ladder`. A body over `max_bytes` is 413.
+        With a `session` it is the browser rung: it is asked for the URL with its query, and once it has answered for a
+        host, later GETs to that host go straight to it (byte ranges and posts stay plain).
         Never solves a CAPTCHA, logs in or takes credentials. With `byte_range` only the plain rung is climbed and
         the answer must be that part of the file (206). With `to` the body is written there as it arrives, the reply's
         own body is empty, and the file is there only when the whole body is; a retry starts it again."""
@@ -234,12 +248,18 @@ class Client:
             if reply.status != 206:
                 raise UpstreamError(f"{parts.netloc} did not serve the byte range asked", status=reply.status)
             return self._tag(reply, "plain", url, log)
-        try:
-            reply = self._attempt("GET", url, None, params, validators, retries, max_bytes, to=to)
-            return self._tag(reply, "plain", url, log)
-        except RefusedError as exc:
-            log.append(f"plain: {exc}")
+        is_browsed = self._session is not None and self._session.answers(parts.netloc)
+        if is_browsed:
+            log.append("plain: not asked; the browser answers for this host")
+        else:
+            try:
+                reply = self._attempt("GET", url, None, params, validators, retries, max_bytes, to=to)
+                return self._tag(reply, "plain", url, log)
+            except RefusedError as exc:
+                log.append(f"plain: {exc}")
         for rung in self.config.ladder:
+            if is_browsed and rung == "alternate_url":
+                continue
             if rung == "alternate_url":
                 for alt in alternates:
                     try:
@@ -247,6 +267,12 @@ class Client:
                         return self._tag(reply, rung, alt, log)
                     except RefusedError as exc:
                         log.append(f"alternate_url: {exc}")
+            elif rung == "browser" and self._session is not None:
+                try:
+                    reply = self._browse(self._session, _with_query(url, params), retries, max_bytes, to)
+                    return self._tag(reply, rung, url, log)
+                except RefusedError as exc:
+                    log.append(f"browser: {exc}")
             elif rung == "browser":
                 if self._browser is None:
                     log.append("browser: not available")
@@ -268,6 +294,34 @@ class Client:
                     continue
                 return self._tag(self._whole(kept, to), rung, url, log)
         raise RefusedError(f"{url}: no rung of the ladder gave the file. " + "; ".join(log))
+
+    def _browse(
+        self, session: BrowserSession, url: str, retries: int | None, max_bytes: int | None, to: Path | None
+    ) -> HttpResponse:
+        """One GET by the browser session, with the shared retries of a transient failure, counted like any other."""
+        host = urllib.parse.urlsplit(url).netloc
+        tries = (self.retries if retries is None else retries) + 1
+        for attempt in range(tries):
+            self._count(host, "requests")
+            emit("http.request", 1, "request", host=host)
+            try:
+                with span("fetch browser", **{"minetl.rung": "browser"}):
+                    body = session.fetch(
+                        url, max_bytes=max_bytes or self.config.max_bytes, pause_s=self.interval(host), to=to
+                    )
+            except TransientError as exc:
+                if attempt == tries - 1:
+                    raise
+                wait_s = self.delay(attempt)
+                self._count(host, "retries")
+                self._log(f"  retry {attempt + 1}/{tries - 1} after {exc}, in {wait_s:.0f}s")
+                self._sleep(wait_s)
+                continue
+            size = len(body) if to is None else to.stat().st_size
+            self._count(host, "bytes", size)
+            emit("http.bytes", size, "byte", host=host)
+            return HttpResponse(200, {}, body)
+        raise AssertionError("unreachable")
 
     @staticmethod
     def _whole(body: bytes, to: Path | None) -> HttpResponse:
@@ -334,8 +388,7 @@ class Client:
         to: Path | None = None,
     ) -> tuple[HttpResponse, int]:
         """The reply and the bytes received (those of `to` when the body went there)."""
-        if params:
-            url = f"{url}{'&' if '?' in url else '?'}{urllib.parse.urlencode(params)}"
+        url = _with_query(url, params)
         host = urllib.parse.urlsplit(url).netloc
         headers = {"User-Agent": USER_AGENT, "Accept-Encoding": "identity"}
         rule = self.config.hosts.get(host)
@@ -399,6 +452,11 @@ class Client:
             self._log(f"  retry {attempt + 1}/{tries - 1} after {_describe(failure)}, in {wait_s:.0f}s")
             self._sleep(wait_s)
         raise AssertionError("unreachable")
+
+
+def _with_query(url: str, params: Mapping[str, str | int] | None) -> str:
+    """The address that is asked for."""
+    return f"{url}{'&' if '?' in url else '?'}{urllib.parse.urlencode(params)}" if params else url
 
 
 class _TooLarge(Exception):

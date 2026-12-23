@@ -17,4 +17,4 @@ kg_geology_data:
   verified: false
   verify_note: plain request returned HTTP 403; not retried through the D83 ladder
   not_filled: blocked
-  note: "geology.kg answered 403 to our client and to Chrome (probe --compare)."
+  note: "geology.kg answered 403 to our client and to Chrome (probe --compare). probe --compare 2026-12-24: geology.kg answered 403 to our client and to headless Chrome: refused to both, the block stands (D175)."

@@ -393,7 +393,7 @@ def test_item_selection_keeps_the_finest_aerial_item_and_drops_coarse_or_unknown
         source_id="xx_yy_aerial",
         kind="arcgis_image",
         url="https://x.test/Basemaps/ImageServer",
-        options={"item_max_res_m": 1.0, "item_pick": "finest", "item_where": "category = 1"},
+        options={"item_max_res_m": 1.0, "item_pick": "finest", "where": "category = 1"},
     )
     connector = cast(
         "ArcgisImageConnector",

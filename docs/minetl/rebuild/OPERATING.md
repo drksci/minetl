@@ -63,6 +63,7 @@ business and is not a measure of anything here.
 | Layer 2: is wrapping the old mapping interpreter what is wanted, or a new mapping layer | PLAN.md says wrap it; the owner had not planned beyond layer 1 | 2026-12-24 |
 | ADR 0001 (fetching outside CocoIndex) | written without the CocoIndex skill. The owner's intent was connectors as CocoIndex custom sources, which v1 supports: a listing function, a fetch function and one memoised component per item (<https://cocoindex.io/blogs/custom-source/>). To be re-specified with the skill, for the owner's approval, before layer 1 is closed | 2026-12-24 |
 | Source parameters worked out by SQL (PLAN.md section 8) and a storage mode for each resource (keep, reference only, never) | designed in PLAN.md, never built; no source needs either today | 2026-12-24 |
+| Rename the `wfs` options `sort_by` to `order_by`, `output_format` to `format` and `cql_filter` to `where` | the current pipeline's live edition reads 10 `wfs` sources through the same model: a rename would change their entry hash and ask their publishers again, and no alias is kept (D174). To do when its fetches stop; `test_option_names.py` names the three | at the cutover |
 | What comes after layer 1, and in what order | nothing above it is approved | when layer 1 is closed |
 | A scheduled `run` | `AGENTS.md` and PLAN.md section 2: no schedule without the owner's decision | when layer 1 is closed |
 | `mx_sgm_geoinfomex` and the other refused sources | a block stands unless the owner decides (D175) | at the cutover |
