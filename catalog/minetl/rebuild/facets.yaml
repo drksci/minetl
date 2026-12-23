@@ -27,7 +27,8 @@ facets:
       stated extent; or a mine the publisher names for a report that was not found
     caveats: >-
       Confidence is a judgement, not a probability. A row with no `site_id` is a publisher's link whose mine was not
-      found: `unresolved` says why.
+      found: `unresolved` says why. The method `extent` says only that the site lies in the area the report states, not
+      that the report is about it.
 properties:
   id: {summary: The identity of the row in its facet}
   alias_kind: {summary: What kind of other id this is, values: [native, future, retired]}

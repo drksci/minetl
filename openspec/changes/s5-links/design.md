@@ -116,7 +116,6 @@ in 25,575, none named in 201) and 25,776 carry `spatial`, which has the same bou
 | `document_id` | relation to `document` |
 | `geometry` | WKB, WGS84 |
 | `bbox` | of `geometry` |
-| `h3` | cells covering it, coarser for a larger extent so a row stays small. Not built yet: needs the `h3` library |
 | `stated_in` | the publisher's field, e.g. `GeoJSONextent` |
 | `crs_as_stated` | the reference system the publisher named; null when it named none, and the shape is read as it stands |
 | `origin` | `source` |
