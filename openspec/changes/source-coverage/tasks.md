@@ -11,11 +11,11 @@
 
 ## 2. Services and rasters by reference
 
-- [ ] 2.1 Kind `wmts` on OWSLib (`connectors/wmts.py`, `pyproject.toml`, `uv.lock`). Verify: its pin through the contract suite, the two scenarios in `test_adapter_ows.py`, and a live `check` of the three `gb_mra` entries.
+- [x] 2.1 Kind `wmts` on OWSLib (`connectors/wmts.py`, `pyproject.toml`, `uv.lock`). Verify: its pin through the contract suite, the two scenarios in `test_adapter_ows.py`, and a live `check` of the three `gb_mra` entries.
 - [ ] 2.2 Kind `wms` on OWSLib (`connectors/wms.py`). Verify: the same, and a live `check` of `no_ngu_mining_sites` at the service its record names.
 - [ ] 2.3 `arcgis_image` and `cog_grid` give their listing (`connectors/arcgis_image.py`, `cog_grid.py`). Verify: their pins through the suite, the scenarios in `test_adapter_raster.py`, a live `check` of the four entries, and the existing capture and view tests unchanged.
-- [ ] 2.4 Kind `stac` on `pystac-core` (`connectors/stac.py`). Verify: its pin through the suite, the scenario in `test_adapter_stac.py`, and a live `check` of `xx_overture_places`.
-- [ ] 2.5 `discover` and `add` name the new kinds from an address (`runner/{add,discover}.py`). Verify: `test_add.py` drafts a WMTS and a WMS entry from a recorded answer.
+- [x] 2.4 Kind `stac` on `pystac-core` (`connectors/stac.py`). Verify: its pin through the suite, the scenario in `test_adapter_stac.py`, and a live `check` of `xx_overture_places`.
+- [x] 2.5 `discover` and `add` name the new kinds from an address (`runner/{add,discover}.py`). Verify: `test_add.py` drafts a WMTS and a WMS entry from a recorded answer.
 
 ## 3. Formats
 
