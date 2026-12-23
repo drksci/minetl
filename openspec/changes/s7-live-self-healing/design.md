@@ -158,6 +158,10 @@ held     au_x_example      fetch 41% of the last one's bytes      run --accept a
 failing  pt_lneg_geoportal down since 2026-12-23 (3 tries)         next try 2026-12-24T03:10Z
 ```
 
+A facet that could not be built is said with the key or column that is wrong and the mapping file to edit; a later stage
+that failed, with `check <source>`. One mapping that cannot be read stops only its own source: the others and the
+facets are built and published, and the run exits 1 until it is mended.
+
 One line for each source is printed with `status --all` or `status <source>...`. A held source always has a line; a
 failing one has a line after three tries or a day. A person is needed (exit 1) for a hold, for a publisher failing for
 a day, and at once for a decode, publish or facets failure that is not the network's. `status` asks the source dataset
