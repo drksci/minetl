@@ -26,7 +26,7 @@ class Bridged:
     """Implements `connectors.ports.Connector` over a `Kind`, which is the only class that inherits it."""
 
     cache: PageCache | None = None
-    row_limit: int | None = None  # of a sample, with `max_pages`; set by `sample`, never by a catalogue
+    row_limit: int | None = None  # of a sample, with `max_pages`; set by `limit_rows`, never by a catalogue
     max_pages: int | None = None
     _parsed: Mapping[str, pa.Table] | None = None
 
@@ -38,7 +38,7 @@ class Bridged:
     def get(self) -> Getter:
         return Getter(self.kind.context.http)
 
-    def sample(self, limit: int) -> None:
+    def limit_rows(self, limit: int) -> None:
         """Read only the first `limit` rows of each table: for a local check of a source, never for data that is kept
         (a run that samples says so in its run record and publishes nothing)."""
         self.row_limit, self.max_pages = limit, sample_cap(self.kind, limit)  # the loop stops fetching

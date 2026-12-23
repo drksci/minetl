@@ -134,5 +134,5 @@ def build(spec: ConnectorSpec, context: ConnectorContext, *, limit: int | None =
         raise OptionsError(f"{spec.source_id}: {exc}") from None
     kind = cast("Kind", cls(spec, options, context))
     if limit:
-        kind.sample(limit)
+        kind.limit_rows(limit)
     return kind
