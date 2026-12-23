@@ -8,8 +8,11 @@ the target and are renamed.
 from __future__ import annotations
 
 import asyncio
+import os
+import shutil
 import uuid
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from pathlib import Path
 from typing import Any, Protocol, cast
 
 import fsspec
@@ -23,6 +26,10 @@ class Files(Protocol):
     async def read_range(self, path: str, start: int, end: int) -> bytes: ...
 
     async def write(self, path: str, data: bytes) -> None: ...
+
+    async def put_file(self, path: str, source: Path) -> None:
+        """`write` of a file on this machine, which is never read into memory. `source` is left as it is."""
+        ...
 
     async def list(self, prefix: str) -> Sequence[str]: ...
 
@@ -62,13 +69,35 @@ class FsFiles:
     async def write(self, path: str, data: bytes) -> None:
         await asyncio.to_thread(self._write, self._at(path), data)
 
+    async def put_file(self, path: str, source: Path) -> None:
+        await asyncio.to_thread(self._put_file, self._at(path), source)
+
     def _write(self, target: str, data: bytes) -> None:
+        def fill(tmp: str) -> None:
+            with self._fs.open(tmp, "wb") as f:
+                f.write(data)
+
+        self._whole(target, fill)
+
+    def _put_file(self, target: str, source: Path) -> None:
+        def fill(tmp: str) -> None:
+            if not self._local:
+                self._fs.put_file(str(source), tmp)
+                return
+            try:
+                os.link(source, tmp)  # no second copy on one disk
+            except OSError:
+                shutil.copyfile(source, tmp)
+
+        self._whole(target, fill)
+
+    def _whole(self, target: str, fill: Callable[[str], None]) -> None:
+        """Whole or absent: `fill` writes a temporary file beside the target, which is then renamed."""
         folder = target.rsplit("/", 1)[0]
         self._fs.makedirs(folder, exist_ok=True)
         tmp = f"{folder}/.tmp-{uuid.uuid4().hex}"
         try:
-            with self._fs.open(tmp, "wb") as f:
-                f.write(data)
+            fill(tmp)
             self._fs.mv(tmp, target)
         except BaseException:
             if self._fs.exists(tmp):

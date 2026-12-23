@@ -1,8 +1,10 @@
 """The `file` connector: a source served as one downloadable document or one query (PLATFORM 3.2).
 
 `options.format` says how to read the body: `csv` (`encoding`), `xml` (`record_tag`), `sparql_json`
-(`query_params` are sent with the request) or `osm_pbf` (`tables`, `osm_pbf.py`). The first three are one table,
-`data`, exactly as served (`file_tables.py`).
+(`query_params` are sent with the request), `osm_pbf` (`tables`, `osm_pbf.py`) or `mdb` (every table of an Access
+database, `access.py`). The first three are one table, `data`, exactly as served (`file_tables.py`).
+`pin: {sha256}` reads the owner's pinned copy from the staging store instead of asking the publisher (D83).
+Told to spool, the document is downloaded to a file and read from there, so it may be larger than memory.
 `archive: zip` with `member` reads one file of a zip (the raw page is the zip as served). `position` gives a csv its
 `geometry_wkb`: `{lon, lat}` columns, or `{easting, northing, zone, epsg_base}` of a grid (zone 53 on base 28300 is
 EPSG:28353), reprojected to the entry's `crs`; the coordinate columns stay as served.
@@ -16,27 +18,43 @@ from __future__ import annotations
 
 import hashlib
 import io
+import shutil
+import tempfile
 import zipfile
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Generator, Iterable, Iterator, Mapping
+from contextlib import contextmanager
+from pathlib import Path, PurePosixPath
 from typing import Any, Literal
 
 import pyarrow as pa
+import pyarrow.parquet as pq
 from pydantic import BaseModel, ConfigDict
 
+from minetl.connectors import mdbtools
+from minetl.connectors.access import export_table, slugs
 from minetl.connectors.file_tables import Position, csv_table, point_column, sparql_json_table, xml_table
 from minetl.connectors.osm_pbf import OsmTable, osm_tables
 from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page, PageCache, Probe
 from minetl.connectors.registry import connector
-from minetl.core.errors import ChangedShapeError
-from minetl.core.http import Validators
+from minetl.connectors.staged import ACCESS_SUFFIXES
+from minetl.core.errors import ChangedShapeError, NotStagedError, OptionsError
+from minetl.core.http import HttpResponse, Validators
+from minetl.core.paths import staged_path
 
 _MEDIA = {
     "csv": "text/csv",
     "xml": "application/xml",
     "sparql_json": "application/sparql-results+json",
     "osm_pbf": "application/vnd.openstreetmap.data+pbf",
+    "mdb": "application/x-msaccess",
 }
 _ZIP = "application/zip"
+
+
+class Pin(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    sha256: str
 
 
 class FileOptions(BaseModel):
@@ -44,12 +62,13 @@ class FileOptions(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    format: Literal["csv", "xml", "sparql_json", "osm_pbf"]
+    format: Literal["csv", "xml", "sparql_json", "osm_pbf", "mdb"]
     encoding: str = "utf-8-sig"  # csv
     record_tag: str | None = None  # xml: the element that is one record
     query_params: Mapping[str, str | int] = {}  # sent with the request (a SPARQL query, an export format)
     archive: Literal["zip"] | None = None  # the document is a zip holding `member`, which is read as `format`
-    member: str | None = None
+    member: str | None = None  # not needed for mdb: the zip's first database
+    pin: Pin | None = None
     position: Position | None = None  # csv only: where the point is, for `geometry_wkb`
     tables: Mapping[str, OsmTable] = {}  # osm_pbf: the tables read from the extract
     refresh: Literal["probe", "cadence"] = "probe"
@@ -63,17 +82,25 @@ class FileConnector:
 
     def __init__(self, spec: ConnectorSpec, options: FileOptions, context: ConnectorContext) -> None:
         if options.format == "xml" and not options.record_tag:
-            raise ChangedShapeError(f"{spec.source_id}: options.format xml needs options.record_tag")
-        if (options.archive is None) != (options.member is None):
-            raise ChangedShapeError(f"{spec.source_id}: options.archive and options.member go together")
+            raise OptionsError(f"{spec.source_id}: options.format xml needs options.record_tag")
+        if options.format == "mdb" and options.archive is None:
+            raise OptionsError(f"{spec.source_id}: options.format mdb is read from a zip (options.archive)")
+        if options.format != "mdb" and (options.archive is None) != (options.member is None):
+            raise OptionsError(f"{spec.source_id}: options.archive and options.member go together")
         if options.position is not None and options.format != "csv":
-            raise ChangedShapeError(f"{spec.source_id}: options.position is for csv")
+            raise OptionsError(f"{spec.source_id}: options.position is for csv")
         self._spec, self._options, self._http = spec, options, context.http
+        self._staging = context.staging
+        self._folder: Path | None = None
+        self._held: bytes | Path | None = None  # the document, once fetched
         self._known_etag = context.known.get("etag")
         self.cache: PageCache | None = None
-        self._body: bytes | None = None
         self._etag: str | None = self._known_etag
         self._digest: str | None = context.known.get("digest")
+
+    def spool_into(self, folder: Path) -> bool:
+        self._folder = folder
+        return True
 
     @property
     def state(self) -> Mapping[str, Any]:
@@ -82,37 +109,75 @@ class FileConnector:
     def row_key(self, table: str) -> str | None:
         return None  # a document has no key the service guarantees unique
 
-    def _params(self) -> Mapping[str, str | int] | None:
-        return self._options.query_params or None
+    def _hold(self, document: bytes | Path, etag: str | None) -> None:
+        self._held, self._etag = document, etag
+        if isinstance(document, Path):
+            with document.open("rb") as file:
+                self._digest = hashlib.file_digest(file, "sha256").hexdigest()
+        else:
+            self._digest = hashlib.sha256(document).hexdigest()
 
-    def _take(self, body: bytes, etag: str | None) -> None:
-        self._body, self._etag, self._digest = body, etag, hashlib.sha256(body).hexdigest()
+    def _fetch(self, validators: Validators | None = None) -> None:
+        url, params = self._spec.url, self._options.query_params or None
+        to = self._folder / "document" if self._folder else None
+        reply: HttpResponse
+        if to is None:
+            reply = self._http.get(url, params, validators=validators)
+        else:
+            reply = self._http.get(url, params, validators=validators, to=to)
+        if reply.status != 304:
+            self._hold(to or reply.body, reply.headers.get("etag"))
+
+    def _fetch_pinned(self, sha256: str) -> None:
+        suffix = f".{self._options.archive or self._options.format}"
+        path = staged_path(self._spec.source_id, "file", sha256, suffix)
+        data = self._staging.get(path)
+        if data is None:
+            raise NotStagedError(f"{self._spec.source_id}: the pinned copy {path} is not staged")
+        if hashlib.sha256(data).hexdigest() != sha256:
+            raise ChangedShapeError(f"{path} does not hash to its name")
+        if self._folder is None:
+            self._hold(data, None)
+        else:
+            to = self._folder / "document"
+            to.write_bytes(data)
+            self._hold(to, None)
 
     def probe(self) -> Probe:
+        if self._options.pin is not None:
+            return Probe(fingerprint=f"sha256={self._options.pin.sha256}", strong=True)
         if self._options.refresh == "cadence":
             return Probe(fingerprint=f"url={self._spec.url}", strong=False)
-        validators = Validators(etag=self._known_etag) if self._known_etag else None
-        reply = self._http.get(self._spec.url, self._params(), validators=validators)
-        if reply.status != 304:
-            self._take(reply.body, reply.headers.get("etag"))
+        self._fetch(Validators(etag=self._known_etag) if self._known_etag else None)
         return Probe(fingerprint=f"sha256={self._digest}", strong=True)
 
     def count(self) -> int | None:
         return None
 
     def pages(self) -> Iterator[Page]:
-        if self._body is None:
-            self._take(self._http.get(self._spec.url, self._params()).body, None)
-        assert self._body is not None
-        yield Page(index=0, body=self._body, media_type=_ZIP if self._options.archive else _MEDIA[self._options.format])
+        if self._held is None or (isinstance(self._held, Path) and not self._held.is_file()):
+            if self._options.pin is not None:
+                self._fetch_pinned(self._options.pin.sha256)
+            else:
+                self._fetch()
+        assert self._held is not None
+        media = _ZIP if self._options.archive else _MEDIA[self._options.format]
+        if isinstance(self._held, Path):
+            yield Page(index=0, path=self._held, media_type=media)
+        else:
+            yield Page(index=0, body=self._held, media_type=media)
 
     def decode(self, pages: Iterable[Page]) -> Mapping[str, pa.Table]:
-        body = b"".join(p.body for p in pages)
+        held = list(pages)
+        path = held[0].path if len(held) == 1 else None
         o = self._options
-        if o.format == "osm_pbf":
-            return osm_tables(body, o.tables)
+        if o.format in ("osm_pbf", "mdb"):
+            with _as_file(path, held) as file:
+                return osm_tables(file, o.tables) if o.format == "osm_pbf" else _access_tables(file, o.member)
         if o.archive is not None:
-            body = _member(body, str(o.member))
+            body = _member(path or b"".join(p.body for p in held), str(o.member))
+        else:
+            body = path.read_bytes() if path else b"".join(p.body for p in held)
         if o.format == "csv":
             table = csv_table(body, encoding=o.encoding)
             if o.position is not None:
@@ -123,9 +188,38 @@ class FileConnector:
         return {"data": sparql_json_table(body)}
 
 
-def _member(body: bytes, name: str) -> bytes:
+@contextmanager
+def _as_file(path: Path | None, pages: list[Page]) -> Generator[Path]:
+    """The document as a file, for the readers that need one."""
+    if path is not None:
+        yield path
+        return
+    with tempfile.NamedTemporaryFile() as file:
+        file.writelines(p.body for p in pages)
+        file.flush()
+        yield Path(file.name)
+
+
+def _access_tables(archive: Path, member: str | None) -> dict[str, pa.Table]:
+    with tempfile.TemporaryDirectory() as folder, zipfile.ZipFile(archive) as z:
+        found = sorted(n for n in z.namelist() if n.lower().endswith(ACCESS_SUFFIXES))
+        name = member or next(iter(found), None)
+        if name not in found:
+            raise ChangedShapeError("the zip holds no such Access database")
+        database = Path(folder) / f"database{PurePosixPath(name).suffix.lower()}"  # a member's name is never a path
+        with z.open(name) as source, database.open("wb") as target:
+            shutil.copyfileobj(source, target)
+        tables = slugs(mdbtools.table_names(database))
+        declared = mdbtools.parse_schema(mdbtools.schema_text(database))
+        return {
+            slug: pq.read_table(pa.BufferReader(export_table(database, table, declared.get(table)).data))
+            for table, slug in tables.items()
+        }
+
+
+def _member(document: bytes | Path, name: str) -> bytes:
     try:
-        with zipfile.ZipFile(io.BytesIO(body)) as archive:
+        with zipfile.ZipFile(io.BytesIO(document) if isinstance(document, bytes) else document) as archive:
             if name not in archive.namelist():
                 raise ChangedShapeError(f"the zip has no member {name!r}: {archive.namelist()[:5]}")
             return archive.read(name)

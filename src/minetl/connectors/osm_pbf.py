@@ -13,6 +13,7 @@ from __future__ import annotations
 # pyright: reportAttributeAccessIssue=false, reportUnknownParameterType=false
 import tempfile
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Any, Literal
 
 import osmium
@@ -31,7 +32,7 @@ class OsmTable(BaseModel):
     geometry: Literal["point", "area"]
 
 
-def osm_tables(body: bytes, tables: Mapping[str, OsmTable]) -> dict[str, pa.Table]:
+def osm_tables(extract: Path, tables: Mapping[str, OsmTable]) -> dict[str, pa.Table]:
     if not tables:
         raise ChangedShapeError("options.format osm_pbf needs options.tables")
     rows: dict[str, list[dict[str, Any]]] = {name: [] for name in tables}
@@ -40,35 +41,37 @@ def osm_tables(body: bytes, tables: Mapping[str, OsmTable]) -> dict[str, pa.Tabl
     wanted = [(key, value) for t in tables.values() for key, values in list(t.match.items())[:1] for value in values]
     keys = osmium.filter.TagFilter(*wanted)
     # The reader takes a path: its in-memory buffer is many times slower on a country extract.
-    with tempfile.NamedTemporaryFile(suffix=".osm.pbf") as extract:
-        extract.write(body)
-        extract.flush()
-        _read(extract.name, keys, tables, rows, wkb)
+    _read(extract, keys, tables, rows, wkb)
     return {name: _table(rows[name], tables[name]) for name in tables}
 
 
 def _read(
-    path: str, keys: Any, tables: Mapping[str, OsmTable], rows: dict[str, list[dict[str, Any]]], wkb: Any
+    path: Path, keys: Any, tables: Mapping[str, OsmTable], rows: dict[str, list[dict[str, Any]]], wkb: Any
 ) -> None:
+    # Areas need every node's place. libosmium's own index in a file, not in memory: a country has hundreds of millions
+    # of nodes, and a file's pages can be dropped by the system where an index in memory could only be swapped.
     try:
-        for obj in osmium.FileProcessor(path).with_areas(keys).with_filter(keys):
-            for name, spec in tables.items():
-                if not all(obj.tags.get(k) in values for k, values in spec.match.items()):
-                    continue
-                if obj.is_node() and spec.geometry == "point":
-                    if not obj.location.valid():
+        with tempfile.TemporaryDirectory() as folder:
+            index = f"sparse_file_array,{Path(folder) / 'nodes'}"
+            objects = osmium.FileProcessor(osmium.io.File(str(path), "pbf")).with_locations(index)
+            for obj in objects.with_areas(keys).with_filter(keys):
+                for name, spec in tables.items():
+                    if not all(obj.tags.get(k) in values for k, values in spec.match.items()):
                         continue
-                    osm_id, point = f"n{obj.id}", shapely.Point(obj.location.lon, obj.location.lat)
-                    rows[name].append(_row(osm_id, obj, spec, point))
-                elif obj.is_area():
-                    osm_id = f"{'w' if obj.from_way() else 'r'}{obj.orig_id()}"
-                    try:
-                        shape = shapely.from_wkb(bytes.fromhex(wkb.create_multipolygon(obj)))
-                    except RuntimeError:  # a broken ring: the mapper's error, not a row we can place
-                        continue
-                    if spec.geometry == "point":
-                        shape = shapely.point_on_surface(shape)
-                    rows[name].append(_row(osm_id, obj, spec, shape))
+                    if obj.is_node() and spec.geometry == "point":
+                        if not obj.location.valid():
+                            continue
+                        osm_id, point = f"n{obj.id}", shapely.Point(obj.location.lon, obj.location.lat)
+                        rows[name].append(_row(osm_id, obj, spec, point))
+                    elif obj.is_area():
+                        osm_id = f"{'w' if obj.from_way() else 'r'}{obj.orig_id()}"
+                        try:
+                            shape = shapely.from_wkb(bytes.fromhex(wkb.create_multipolygon(obj)))
+                        except RuntimeError:  # a broken ring: the mapper's error, not a row we can place
+                            continue
+                        if spec.geometry == "point":
+                            shape = shapely.point_on_surface(shape)
+                        rows[name].append(_row(osm_id, obj, spec, shape))
     except RuntimeError as exc:
         raise ChangedShapeError(f"not a readable OpenStreetMap extract: {exc}") from None
 
