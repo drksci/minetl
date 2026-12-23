@@ -1,4 +1,4 @@
-"""`site_profile`: what a site's statements, taken together, say about it, by the existing rule, unchanged.
+"""The `site_profile` producer: what a site's statements, taken together, say about it, by the existing rule.
 
 A derived producer over the `site`, `site_member` and `statement` rows and one table resource (the MINOCC database's
 `resources`). The rule, its columns and their types are the ones of the current pipeline
