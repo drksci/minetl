@@ -2,21 +2,177 @@
 # Every entry is status: planned. verified: true only after a plain request succeeded on 2026-12-21.
 # Licence recorded as found; unknown means not read, redistribute: unclear. link_only: true = terms forbid copying.
 
-id_esdm_geoportal:
-  title: ESDM One Map / Geoportal (mining business areas)
-  publisher: Ministry of Energy and Mineral Resources
+id_esdm_metal_minerals:
+  title: "Metallic mineral resources and reserves"
+  publisher: "Ministry of Energy and Mineral Resources (ESDM)"
   country: ID
-  url: "https://geoportal.esdm.go.id/"
+  url: https://geoportal.esdm.go.id/gis4/rest/services/BGD_TU/Potensi_Sumber_Daya_dan_Cadangan_Mineral_Logam/MapServer/0
   kind: arcgis
-  licence: unknown
-  redistribute: unclear
-  cadence: continuous
+  native_id: idlgm
+  crs: EPSG:4326
+  cadence: irregular
   language: id
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: Mining permit and geology layers.
+  verified_on: 2026-12-23
+  licence: "ESDM: access limited, public may view on the geoportal"
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "Akses data terbatas dan publik dapat melihat pada geoportal.esdm.go.id"
+  licence_statement_url: https://geoportal.esdm.go.id/gis4/rest/services/BGD_TU/Potensi_Sumber_Daya_dan_Cadangan_Mineral_Logam/MapServer/info/iteminfo?f=json
+  licence_checked: 2026-12-23
+  note: "3,214 point features on 2026-12-23. Edition December 2020. Found by searching the ArcGIS portal at https://geoportal.esdm.go.id/."
+id_esdm_nonmetal_minerals:
+  title: "Non-metallic mineral and rock resources"
+  publisher: "Ministry of Energy and Mineral Resources (ESDM)"
+  country: ID
+  url: https://geoportal.esdm.go.id/gis4/rest/services/BGD_TU/Potensi_Mineral_Bukan_Logam_dan_Batuan/MapServer/0
+  kind: arcgis
+  native_id: idbl
+  crs: EPSG:4326
+  cadence: irregular
+  language: id
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "ESDM: access limited, public may view on the geoportal"
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "Akses data terbatas dan publik dapat melihat pada geoportal.esdm.go.id"
+  licence_statement_url: https://geoportal.esdm.go.id/gis4/rest/services/BGD_TU/Potensi_Mineral_Bukan_Logam_dan_Batuan/MapServer/info/iteminfo?f=json
+  licence_checked: 2026-12-23
+  note: "6,738 point features on 2026-12-23."
+id_esdm_coal_resources:
+  title: "Coal resources and reserves"
+  publisher: "Ministry of Energy and Mineral Resources (ESDM)"
+  country: ID
+  url: https://geoportal.esdm.go.id/gis4/rest/services/BGD_TU/Potensi_Batubara/MapServer/0
+  kind: arcgis
+  native_id: idbb
+  crs: EPSG:4326
+  cadence: irregular
+  language: id
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "1,174 point features on 2026-12-23."
+id_esdm_coal_formations:
+  title: "Coal-bearing formations"
+  publisher: "Ministry of Energy and Mineral Resources (ESDM)"
+  country: ID
+  url: https://geoportal.esdm.go.id/gis4/rest/services/BGD_TU/Formasi_Pembawa_Batubara/MapServer/0
+  kind: arcgis
+  options: {order_by: OBJECTID_1}
+  native_id: OBJECTID_1
+  crs: EPSG:4326
+  cadence: irregular
+  language: id
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "3,221 polygon features on 2026-12-23."
+id_esdm_bitumen:
+  title: "Solid bitumen occurrences"
+  publisher: "Ministry of Energy and Mineral Resources (ESDM)"
+  country: ID
+  url: https://geoportal.esdm.go.id/gis4/rest/services/BGD_TU/Bitumen_Padat/MapServer/0
+  kind: arcgis
+  native_id: objectid
+  crs: EPSG:4326
+  cadence: irregular
+  language: id
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "84 point features on 2026-12-23."
+id_esdm_rare_earths:
+  title: "Marine rare earth occurrences"
+  publisher: "Ministry of Energy and Mineral Resources (ESDM)"
+  country: ID
+  url: https://geoportal.esdm.go.id/gis5/rest/services/BLK_A/Keterdapatan_Logam_Tanah_Jarang/MapServer/0
+  kind: arcgis
+  native_id: objectid
+  crs: EPSG:4326
+  cadence: irregular
+  language: id
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "ESDM: access limited, public may view on the geoportal"
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "Akses data terbatas dan publik dapat melihat pada geoportal.esdm.go.id"
+  licence_statement_url: https://geoportal.esdm.go.id/gis5/rest/services/BLK_A/Keterdapatan_Logam_Tanah_Jarang/MapServer/info/iteminfo?f=json
+  licence_checked: 2026-12-23
+  note: "16 point features on 2026-12-23."
+id_esdm_marine_minerals:
+  title: "Marine mineral locations"
+  publisher: "Ministry of Energy and Mineral Resources (ESDM)"
+  country: ID
+  url: https://geoportal.esdm.go.id/gis5/rest/services/BLK_A/Mineral_Laut/MapServer/0
+  kind: arcgis
+  native_id: objectid
+  crs: EPSG:4326
+  cadence: irregular
+  language: id
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "ESDM: access limited, public may view on the geoportal"
+  redistribute: unclear
+  licence_evidence: confirmed
+  licence_statement: "Akses data terbatas dan publik dapat melihat pada geoportal.esdm.go.id"
+  licence_statement_url: https://geoportal.esdm.go.id/gis5/rest/services/BLK_A/Mineral_Laut/MapServer/info/iteminfo?f=json
+  licence_checked: 2026-12-23
+  note: "30 point features on 2026-12-23."
+id_esdm_mining_permits:
+  title: "Mining business permit areas (WIUP) joined with forest-use permits"
+  publisher: "Ministry of Energy and Mineral Resources (ESDM)"
+  country: ID
+  url: https://geoportal.esdm.go.id/gis1/rest/services/Join_WIUP_vs_IPPKH/MapServer/0
+  kind: arcgis
+  native_id: objectid
+  crs: EPSG:4326
+  cadence: irregular
+  language: id
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "4,797 polygon features on 2026-12-23. A spatial join, not the permit register; no plain WIUP layer was found on the portal."
+id_esdm_lithology:
+  title: "Geological map: lithology"
+  publisher: "Ministry of Energy and Mineral Resources (ESDM)"
+  country: ID
+  url: https://geoportal.esdm.go.id/gis4/rest/services/BGS_PM/Geologi_Litologi/MapServer/0
+  kind: arcgis
+  options: {order_by: objectid_1}
+  native_id: objectid_1
+  crs: EPSG:4326
+  cadence: irregular
+  language: id
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "36,078 polygon features on 2026-12-23."
 id_modi_minerba:
   title: MODI Minerba (mining permit information)
   publisher: Ministry of Energy and Mineral Resources
