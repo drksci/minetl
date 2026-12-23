@@ -6,7 +6,6 @@
     run --offline              no fetch and no publish: decode and build from what is landed
     run --accept <source>      release the hold on a source (`site`: publish though many site ids are gone)
     run --rehearse [--keep]    publish the store into a temporary folder, read it back, remove it; no token, no Hub
-    run --pin <source>...      decode and build from a sample landed with `land --units`; nothing is published
     status [source...]         counts by state and a line for what needs a person (--all: every source)
     check <source>             one cheap pass that says whether the source still works
     discover <url>             list a server's layers, draft entries for the mining ones and check each
@@ -50,7 +49,6 @@ from minetl.runner.probe import probe as probe_url
 from minetl.runner.publish import Check, verify
 from minetl.runner.publish_facets import FACETS_REPO, verify_facets
 from minetl.runner.rehearse import RehearsalFullError, rehearsal
-from minetl.runner.run import run as run_stages
 from minetl.runner.status import states, summary
 from minetl.services.hf import client
 from minetl.services.http import Client
@@ -122,7 +120,6 @@ def run(
         bool, typer.Option("--rehearse", help="publish into a temporary folder and remove it")
     ] = False,
     keep: Annotated[bool, typer.Option("--keep", help="leave the folder of a rehearsal")] = False,
-    pin: Annotated[bool, typer.Option(help="decode and build a sample landed with --units")] = False,
 ) -> None:
     if keep and not rehearsed:
         raise typer.BadParameter("--keep is for --rehearse")
@@ -131,9 +128,6 @@ def run(
             raise typer.BadParameter("--dry-run writes nothing, so there is nothing to rehearse")
         for line in asyncio.run(plan(store, work, catalog, sources or ())):
             typer.echo(line)
-        return
-    if pin:
-        _pin(store, catalog, work, sources or [])
         return
     token = os.environ.get("HF_TOKEN")
     if not token and not offline and not rehearsed:
@@ -165,16 +159,6 @@ def run(
             typer.echo(f"the run could not work: {type(exc).__name__}", err=True)
             raise typer.Exit(2) from None
     raise typer.Exit(code)
-
-
-def _pin(store: str, catalog: Path, work: Path, sources: list[str]) -> None:
-    files = FsFiles(store)
-    report = asyncio.run(
-        run_stages(files, StoreRaw(files), work, catalog, sources, pins=True, staging=_staging(), log=typer.echo)
-    )
-    if report.error:
-        typer.echo(report.error, err=True)
-        raise typer.Exit(1)
 
 
 def _rehearse(store: str, catalog: Path, sources: list[str], accept: frozenset[str], *, keep: bool) -> None:

@@ -23,6 +23,7 @@ from minetl.contracts.records import RunRow
 from minetl.core.errors import MinetlError
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
+from minetl.core.sourceinfo import SourceInfo
 from minetl.landing.check import REASONS, classify
 from minetl.landing.collection import collection_of
 from minetl.landing.land import land_collection
@@ -44,12 +45,13 @@ from minetl.runner.fill import (
     waiting_on,
 )
 from minetl.runner.holds import column_hold, columns
-from minetl.runner.publish import Buffer, card_and_clear, publish, verify
+from minetl.runner.publish import Buffer, ReadOnce, card_and_clear, publish, verify
 from minetl.runner.publish_facets import FACETS_REPO, GoneError, RefusedError, publish_facets, verify_facets
 from minetl.runner.rehearse import Rehearsal
 from minetl.runner.run import NoNetwork, SiteMemoryError, run
 from minetl.runner.selection import selection
 from minetl.runner.status import SITE_ROW, State, states, summary
+from minetl.sources.catalogue import load_source_infos
 from minetl.store.files import FsFiles
 from minetl.store.ports import Publisher
 
@@ -163,7 +165,7 @@ class _Cycle:
         log: Log,
     ) -> None:
         self.url, self.work, self.catalog, self.options = url, work, catalog, options
-        self.source_repo, self.facets_repo = source_repo, facets_repo
+        self.source_repo, self.facets_repo = ReadOnce(source_repo), facets_repo
         self.http, self.staging, self.now, self.log = http, staging, now, log
         self.store = FsFiles(url)
         self.raw = StoreRaw(self.store, work / "scratch")
@@ -172,6 +174,11 @@ class _Cycle:
         self.decoding = asyncio.Lock()  # the one user of the store's open pack and of the engine
         self.sending = asyncio.Lock()  # one commit at a time
         self.broken: str | None = None  # why the run itself cannot work
+
+    @cached_property
+    def infos(self) -> dict[str, SourceInfo]:
+        """The catalogue as publishing reads it, loaded once a run."""
+        return load_source_infos(self.catalog)
 
     def _in_scope(self, source: str) -> bool:
         return not self.options.sources or source in self.options.sources
@@ -191,14 +198,14 @@ class _Cycle:
 
     # -- one source after its fetch
 
-    async def finish(self, source: str) -> None:
-        """Decode what is stored of a source, then publish it unless it is held. Nothing is done twice."""
-        stage = "decode"
+    async def finish(self, source: str) -> bool:
+        """Decode what is stored of a source. Whether it is now to be published: not when it failed, is held, or this
+        run publishes nothing. Nothing is done twice."""
         try:
             plan = _plan_of(self.catalogue, source)
             async with self.decoding:
                 if await self.raw.snapshot(source, complete=False) is None:
-                    return
+                    return False
                 hold = None
                 if plan is not None:
                     work = self.work / "decode" / source
@@ -219,28 +226,52 @@ class _Cycle:
                         hold = await column_hold(self.store, plan)
             if hold:
                 self.note(source, "held", hold)
-                return
-            if not self.options.is_offline and self.broken is None:
-                stage = "publish"
-                async with self.sending:
-                    sent = await asyncio.to_thread(
-                        publish,
-                        self.url,
-                        self.catalog,
-                        self.source_repo,
-                        [source],
-                        buffer_bytes=None,
-                        is_carded=False,
-                        log=self.log,
-                    )
-                if why := sent.failed.get(source):
-                    self.note(source, "failed", f"publish: {why}", "error")
-                    return
-            self.note(source, "ok")
+            elif not self.options.is_offline and self.broken is None:
+                return True
+            else:
+                self.note(source, "ok")
         except Exception as exc:  # one source's failure is its own
+            self._failed(source, "decode", exc)
+        return False
+
+    async def send(self, sources: Sequence[str]) -> None:
+        """Publish these sources in one call, which reads the dataset once however many there are."""
+        if not sources:
+            return
+        errors: dict[str, Exception] = {}
+
+        def on_error(source: str, exc: Exception) -> None:
+            errors[source] = exc
+            if _refused_credential(exc):  # nothing else can be sent either
+                raise exc
+
+        try:
+            async with self.sending:
+                sent = await asyncio.to_thread(
+                    publish,
+                    self.url,
+                    self.catalog,
+                    self.source_repo,
+                    sources,
+                    infos=self.infos,
+                    on_error=on_error,
+                    buffer_bytes=None,
+                    is_carded=False,
+                    log=self.log,
+                )
+        except Exception as exc:
             if _refused_credential(exc):
                 self.broken = "the Hub refused the credential"
-            self._failed(source, stage, exc)
+            for source in errors or sources:
+                self._failed(source, "publish", errors.get(source, exc))
+            return
+        for source in sources:
+            if source in errors:
+                self._failed(source, "publish", errors[source])
+            elif why := sent.failed.get(source):
+                self.note(source, "failed", f"publish: {why}", "error")
+            else:
+                self.note(source, "ok")
 
     def _stage_log(self, source: str | None = None) -> Log:
         """Says what a stage did, of a source when one is named; nothing when it had nothing to do."""
@@ -252,8 +283,9 @@ class _Cycle:
         return say
 
     async def _after_fetch(self, row: RunRow) -> None:
-        if not (row.message or "").startswith("decode:"):  # the row already says it failed
-            await self.finish(row.source)
+        is_said = (row.message or "").startswith("decode:")  # the row already says it failed
+        if not is_said and await self.finish(row.source):
+            await self.send([row.source])
 
     # -- the facets
 
@@ -310,6 +342,7 @@ class _Cycle:
                     Path(cast("str", self.store.local_path(""))),
                     self.catalog,
                     self.facets_repo,
+                    infos=self.infos,
                     accept_gone=SITE_ROW in self.options.accept,
                     held=frozenset(held),
                     log=self.log,
@@ -381,15 +414,14 @@ class _Cycle:
             return 2
         if not self.options.is_offline:
             await asyncio.to_thread(self.source_repo.ensure)
-        for source in Buffer(self.url).sources():  # what an earlier run stored and did not finish
-            if self._in_scope(source):
-                await self.finish(source)
+        stored = [s for s in Buffer(self.url).sources() if self._in_scope(s)]
+        await self.send([s for s in stored if await self.finish(s)])  # what an earlier run stored and did not finish
         await self.facets()
         if not self.options.is_offline:
             sources = list(self.options.sources) or catalogue_sources(self.catalog, self.log)
             await self.passes([s for s in sources if not self.catalogue.raw_entry(s).get("not_filled")])
             if self.broken is None:
-                await asyncio.to_thread(card_and_clear, self.url, self.catalog, self.source_repo)
+                await asyncio.to_thread(card_and_clear, self.url, self.catalog, self.source_repo, infos=self.infos)
         found = await self.states()
         for line in summary(found):
             self.log(line)
@@ -480,10 +512,11 @@ def rehearse(
 
     held = asyncio.run(held_of(buffer.sources()))
     wanted = [s for s in sources or buffer.sources() if s not in held]
+    infos = load_source_infos(catalog)
     repo = trial.publisher(SOURCE_REPO)
     is_ok = True
     if wanted:
-        sent = publish(url, catalog, repo, wanted, buffer_bytes=None, log=log)
+        sent = publish(url, catalog, repo, wanted, infos=infos, buffer_bytes=None, log=log)
         for source, why in sorted(sent.failed.items()):
             log(f"failed: {source}: {why}")
         is_ok = not sent.failed
@@ -502,7 +535,9 @@ def rehearse(
     if (root / facet_prefix(STATEMENT.output("statement").name)).is_dir():
         facets = trial.publisher(FACETS_REPO)
         try:
-            publish_facets(root, catalog, facets, accept_gone=SITE_ROW in accept, held=frozenset(held), log=log)
+            publish_facets(
+                root, catalog, facets, infos=infos, accept_gone=SITE_ROW in accept, held=frozenset(held), log=log
+            )
             _, counts = verify_facets(facets)
             log(f"read back facets: every file is as listed; rows={counts}")
         except RefusedError as exc:

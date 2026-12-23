@@ -396,14 +396,13 @@ async def run(
     sources: Sequence[str],
     *,
     stages: Sequence[str] = STAGES,
-    pins: bool = False,
     staging: ObjectStore | None = None,
     log: Callable[[str], None] = lambda _: None,
 ) -> RunReport:
     """Bring the store up to date for `sources` from what is already landed. Runs nothing whose inputs are unchanged.
     `stages` limits the run (the source fill runs `tables` only). A failed statement step stops the sites, which are
     always built from every published statement.
-    A sample (`land --units`) is decoded only with `pins`, so a pin never stands in for a whole fetch."""
+    A sample (`land --units`) is never decoded: it does not stand in for a whole fetch."""
     catalogue = Catalogue(catalog_dir)
     plans = [catalogue.source(s) for s in sources]
     published = StorePublished(store)
@@ -456,7 +455,7 @@ async def run(
     decode: list[Step] = []  # whole listings, decoded side by side
     batches: list[Step] = []  # the deltas of collections, one at a time: each loads a batch of files
     for plan in plans if "tables" in stages else ():
-        chain = await raw.chain(plan.entry.source_id, complete=not pins)
+        chain = await raw.chain(plan.entry.source_id)
         files = await _table_files(store, plan.entry.source_id)
         for n, snapshot in enumerate(chain):
             part = n if chain[-1].is_delta else None
