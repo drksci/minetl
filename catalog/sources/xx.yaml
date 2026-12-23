@@ -376,8 +376,8 @@ xx_naturalearth_vectors:
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Boundaries and context only, not mine sites. 2026-12-24: stays as it is: the url is a web page, not a file, so there is nothing for the file reader to read."
+  verified_on: 2026-12-24
+  note: "Boundaries and context only, not mine sites. The one GeoPackage of every layer, 183 tables; `check` passes (2026-12-24)."
 xx_wdpa_protected_areas:
   title: World Database on Protected Areas
   publisher: UNEP-WCMC / IUCN (Protected Planet)
