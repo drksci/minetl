@@ -6,10 +6,10 @@ Group A is sprint 2 (task 2.2 of `docs/minetl/rebuild/SPRINTS.md`), one worker, 
 ## A. Links from what the publisher states (sprint 2)
 
 - [x] A.0 `site_document` from title, tenement and stated extent; tests in `tests/minetl/rebuild/test_resolve.py` (#246).
-- [ ] A.1 Wire it: an entry in `runner/derived/links.py`, parameters and the stop-word list in its input hash. Verify: `run` on the fixtures builds and publishes `site_document`; a second run calls nothing; adding a site runs only this producer.
-- [ ] A.2 The publisher's own links, `method` = `stated`. Verify: counts of what `REPORT_IS_OF_SITE_MINE` holds are in the pull request before any code; fixture expectations; a stated link outranks every other method for the same pair.
-- [ ] A.3 `document_extent` from the records' stated geometry (`producers/extent.py`). Verify: fixture expectations; the CRS is converted, or recorded as unnamed; an envelope that only repeats a finer shape gets no row.
-- [ ] A.4 Precision. Verify: 30 links of each method, drawn with a fixed seed from the real store, read by hand against the titles; the counts are in `MEASUREMENTS.md`, and the "Hill Prospect" case of #246 is a test.
+- [x] A.1 Wire it: an entry in `runner/derived/links.py`, parameters and the stop-word list in its input hash. Verify: `run` on the fixtures builds and publishes `site_document`; a second run calls nothing; adding a site runs only this producer.
+- [x] A.2 The publisher's own links, `method` = `stated`. Verify: counts of what `REPORT_IS_OF_SITE_MINE` holds are in the pull request before any code; fixture expectations; a stated link outranks every other method for the same pair.
+- [x] A.3 `document_extent` from the records' stated geometry (`producers/extent.py`). Verify: fixture expectations; the CRS is converted, or recorded as unnamed; an envelope that only repeats a finer shape gets no row.
+- [x] A.4 Precision. Verify: 30 links of each method, drawn with a fixed seed from the real store, read by hand against the titles; the counts are in `MEASUREMENTS.md`, and the "Hill Prospect" case of #246 is a test.
 - [ ] A.5 Summaries for both facets; `README.md`. Verify: cards render; `openspec validate --all --strict`; the fast tier once, with the result in the pull request.
 
 ## B. Mentions read from text (sprint 3)

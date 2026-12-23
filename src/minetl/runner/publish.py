@@ -29,6 +29,7 @@ from minetl.engine.app import META_CONTENT
 from minetl.landing.ports import Snapshot
 from minetl.landing.raw import StoreRaw
 from minetl.runner import card
+from minetl.runner.holds import hold_reason
 from minetl.runner.run import META_SNAPSHOT
 from minetl.sources.catalogue import load_source_infos
 from minetl.store.files import FsFiles
@@ -42,16 +43,6 @@ BUFFER_BYTES = 50 * 10**9
 _URL = re.compile(r"[a-z][a-z0-9+.-]*://[^\s\"'<>\\]+", re.I)
 _SECRET_PART = re.compile(r"token|apikey|accesskey|secret|passw|signature|credential")
 _SECRET_NAMES = frozenset({"key", "sig", "auth", "pwd", "pw"})
-
-
-def hold_reason(info: SourceInfo | None) -> str | None:
-    """Why a source's bytes may not be published, or None. Open by default (D177): only the publisher's own terms,
-    recorded as `redistribute: no`, hold a catalogued source."""
-    if info is None:
-        return "not in the catalogue"
-    if info.redistribute is False:
-        return "the publisher's terms rule out redistribution"
-    return None
 
 
 def _is_secret_name(name: str) -> bool:

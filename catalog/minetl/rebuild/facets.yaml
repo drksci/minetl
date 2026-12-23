@@ -17,13 +17,25 @@ facets:
   site_alias:
     title: Site aliases
     summary: "Other ids that lead to a site: source records and retired site ids"
+  document_extent:
+    title: Document extents
+    summary: One row is an extent a publisher states for one of its records, so documents can be searched by area
+  site_document:
+    title: Reports and sites
+    summary: >-
+      One row is a report that concerns a site, by the publisher's own link or inferred from its title, tenements and
+      stated extent; or a mine the publisher names for a report that was not found
+    caveats: >-
+      Confidence is a judgement, not a probability. A row with no `site_id` is a publisher's link whose mine was not
+      found: `unresolved` says why. The method `extent` says only that the site lies in the area the report states, not
+      that the report is about it.
   document:
     title: Documents
     summary: "One row is one report, with its text as the publisher's OCR Word file has it"
     caveats: "The text is the publisher's OCR and can be wrong in places; only empty or garbled text is caught. A report whose Word file the publisher changed is in a later part as well: take each id's row from the highest part that has it"
   chunk:
     title: Text chunks
-    summary: "One row is a passage of a document's text, about 400 tokens of the bert-base-uncased tokenizer"
+    summary: "One row is a passage of a document's text, at most 400 tokens of the bert-base-uncased tokenizer"
     caveats: "word_page is the page as numbered in the publisher's Word file, not the scan's page. Take each document's chunks from the highest part that has the document"
 properties:
   id: {summary: The identity of the row in its facet}
@@ -32,15 +44,19 @@ properties:
   anchor_uid: {summary: The record the site id is made from}
   attribute: {summary: The attribute the value is of}
   basis: {summary: What the row rests on}
+  bbox: {summary: "Bounds of the geometry: west, south, east, north"}
+  crs_as_stated: {summary: The reference system the publisher named for the extent, or none when it named none}
   confidence: {summary: "The confidence given to the statement, from 0 to 1"}
   conflict_attributes: {summary: Attributes on which the sources of the site disagree}
   coord_accuracy_m: {summary: Accuracy of the position, unit: m}
   cross_source: {summary: Whether the values come from more than one source}
   depth_m_qualifier: {summary: "Whether the depth is exact, a bound, approximate or a range"}
   distance_m: {summary: "How far apart the two records joined by position are", unit: m}
+  document_id: {summary: The document the row is about}
   emit_key: {summary: Which of several statements one column gives}
-  evidence: {summary: "What agreed: the statement that names the other record, or the name the two share"}
+  evidence: {summary: "What the row rests on: what two records share, or the publisher's fields behind a link"}
   exploration_status: {summary: Exploration status}
+  geometry: {summary: "The extent as WKB, WGS84"}
   key: {summary: The key of the record in its namespace}
   lat: {summary: Latitude of the site}
   length_m_qualifier: {summary: "Whether the length is exact, a bound, approximate or a range"}
@@ -48,6 +64,7 @@ properties:
   locality: {summary: Locality}
   lon: {summary: Longitude of the site}
   mapping_version: {summary: Version of the mapping that read the source}
+  method: {summary: How the link was made, values: [stated, tenement_name, name, tenement, extent]}
   member_uid: {summary: "The record as statements name it: namespace and key"}
   n_conflicts: {summary: Number of attributes in conflict}
   n_documents: {summary: Number of documents stated for the site}
@@ -74,9 +91,11 @@ properties:
   source_row: {summary: The row of the source table the value was read from}
   source_table: {summary: The source table the value was read from}
   sources: {summary: The sources the row draws on}
+  stated_in: {summary: The publisher's field that states the extent}
   statement_ids: {summary: The statements the values come from}
   status_raw: {summary: "Status in the publisher's own words"}
   unit_id: {summary: The fetch unit the row was read from}
+  unresolved: {summary: Why a link the publisher states has no site}
   v_accuracy_m: {summary: Accuracy of the position stated, unit: m}
   v_crs: {summary: Coordinate reference system of the position as published}
   v_end: {summary: End of a period}
@@ -103,7 +122,6 @@ properties:
   accessed_at: {summary: When the file the text was read from was fetched}
   authors: {summary: "Authors, as the publisher states them"}
   character_count: {summary: Characters of the Word file's text}
-  document_id: {summary: The document the row is about}
   file_sha256: {summary: SHA-256 of the stored file the text was read from}
   identifiers: {summary: "The publisher's identifiers, each with its scheme"}
   issued: {summary: "Date of issue, in the publisher's words"}

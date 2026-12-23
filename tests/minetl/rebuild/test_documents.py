@@ -128,7 +128,9 @@ def _run(tmp: Path, catalog: Path = CATALOG) -> Any:
 
 
 def _calls(report: Any) -> dict[str, int]:
-    return {name: n for stage in report.stages for name, n in stage.counts.calls.items()}
+    """The calls of the two producers this file is about; others declared beside them read the same listing."""
+    mine = ("read_text", "chunk_text")
+    return {name: n for stage in report.stages for name, n in stage.counts.calls.items() if name in mine}
 
 
 def _rows(tmp: Path, facet: str, part: int = 0, partition: str = FILES) -> list[dict[str, Any]]:
@@ -304,7 +306,6 @@ def test_a_run_publishes_the_documents_and_chunks_of_fetched_word_files(tmp_path
             r["format"] = "docx"
             routes[r["download_url"]] = docx(PROSE.replace("\n", " ") + p["name"])
     world = World(tmp_path, GOOD, LISTING, FILES, publishers=Publishers(Web(packages, routes)))
-    shutil.copytree(CATALOG / SETTINGS, world.catalog / SETTINGS)
     assert world.run() == 0, world.lines
     published = world.facets_repo.tree()
     for facet in ("document", "chunk"):
