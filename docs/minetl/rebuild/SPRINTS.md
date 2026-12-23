@@ -1,5 +1,9 @@
 # Sprints
 
+> **On hold, 2026-12-24.** The owner approved only the first layer (sources into tables). Sprints 2 to 4 below were
+> planned and partly built without that approval. Nothing here is a task until its layer is approved in
+> [OPERATING.md](OPERATING.md) and written as an OpenSpec change.
+
 The remaining work of the rebuild as four sprints. Written 2026-12-23 by the architect (Fable) and changed by the
 review of sprint 2: **the rebuild is live** is sprint 3's milestone, **ready to cut over** is sprint 4's, and what
 neither needs is listed under "After the cutover". All work is in `drksci/minetl`.

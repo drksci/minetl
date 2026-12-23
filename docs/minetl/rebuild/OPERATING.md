@@ -39,7 +39,7 @@ in the table with its date.
 
 | Layer | Change | Owner approved | State, 2026-12-24 |
 |---|---|---|---|
-| 1. Sources into tables | S1 (landing, adapter seam, `check`, decode), with the fetch half of S7 and the guardrails of S2 | yes, 2026-12-24 | being closed: the test over connector kinds, three guardrails, the list of what cannot work yet |
+| 1. Sources into tables | S1 (landing, adapter seam, `check`, decode), with the fetch half of S7 and the guardrails of S2 | yes, 2026-12-24 | being closed: the test over connector kinds is in (`test_adapter_kinds.py`); open: three guardrails, the list of what cannot work yet, the re-specified fetch step (held, below) |
 | 2. Mapping to the shared model | `statement` and `site` of S1 | **no** | the old interpreter wrapped as one step; 38 of 323 stored sources mapped |
 | 3. Everything above | S2 cards and facets, S4, S5, S7's facets stage, S8, S9 | **no** | built in part, unapproved; on hold |
 | later | S3, S6 | **no** | specified only |
@@ -49,9 +49,9 @@ commands have been run on the real store with what they printed in [MEASUREMENTS
 has reviewed it against its spec and PLAN.md, and the owner has been shown the result. An open task is finished, or
 moved out by a written ruling; it is never left behind.
 
-**Whether a kind of source works is said by the tests.** Every connector kind passes the adapter contract suite on a
-recorded body (`tests/minetl/rebuild/test_adapter_*.py`, `test_landing.py`), and task 3.8 adds the test that fails
-when a kind has none. `status` says why a single source cannot work. How much has been fetched is the run's
+**Whether a kind of source works is said by the tests.** `tests/minetl/rebuild/test_adapter_kinds.py` runs the adapter
+contract suite on a recorded body for each registered kind, and fails when a kind has neither that nor a written
+reason; the table by kind is in [README.md](README.md#kinds-of-source). `status` says why a single source cannot work. How much has been fetched is the run's
 business and is not a measure of anything here.
 
 ## Held, and waiting for the owner
