@@ -85,16 +85,20 @@ def _staging() -> LocalObjectStore:
     return LocalObjectStore(Path(os.environ.get("MINETL_STAGING", "out/staged")))
 
 
-def _adapter(catalog: Path, store: str, source: str, limit: int | None, resume: Path | None = None):
+def _adapter(
+    catalog: Path, store: str, source: str, limit: int | None, resume: Path | None = None, *, to_end: bool = False
+):
     plan = Catalogue(catalog).source(source)
     http = _client(catalog, Backoff.of(plan.entry.options.get("backoff")))
-    return plan, adapter_of(plan.entry.spec, http, _staging(), limit=limit, resume=resume)
+    return plan, adapter_of(plan.entry.spec, http, _staging(), limit=limit, to_end=to_end, resume=resume)
 
 
 @app.command()
 def check(source: str, store: Store = DEFAULT_STORE, catalog: Catalog = Path("catalog")) -> None:
-    """Read one record of a source, to say whether the source still works."""
-    plan, adapter = _adapter(catalog, store, source, limit=1)
+    """Read one record of a source, to say whether the source still works.
+
+    A paged source is asked for one page more, so a short one is read to its end."""
+    plan, adapter = _adapter(catalog, store, source, limit=1, to_end=True)
     expect = (plan.entry.native_id,) if plan.entry.native_id else ()
     result = asyncio.run(check_source(adapter, expect_columns=expect))
     verdict = "ok" if result.is_ok else result.error_class

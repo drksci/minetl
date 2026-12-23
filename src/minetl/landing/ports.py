@@ -216,6 +216,10 @@ class Raw(Protocol):
 
     async def snapshot(self, source: str, *, complete: bool = True) -> Snapshot | None: ...
 
+    async def parent(self, snapshot: Snapshot) -> Snapshot | None:
+        """The snapshot this one was taken after."""
+        ...
+
     async def chain(self, source: str, *, complete: bool = True) -> list[Snapshot]:
         """The snapshots that together hold the source now, oldest first: the latest one, and while it is a delta
         the ones before it."""

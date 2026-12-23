@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from contextlib import aclosing
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 
 from minetl.contracts import UnitStatus, snapshot_id
@@ -32,8 +32,9 @@ class SuspiciousDropError(ChangedShapeError):
 
 
 def _row_bytes(units: Sequence[UnitRecord]) -> int:
-    """The bytes that carry records. Layer metadata is as large for an emptied layer as for a full one."""
-    return sum(u.byte_count for u in units if u.part != AUX)
+    """The bytes that carry records. Layer metadata is as large for an emptied layer as for a full one, and a
+    quarantined body carries none."""
+    return sum(u.byte_count for u in units if u.part != AUX and u.status != UnitStatus.QUARANTINED)
 
 
 async def land(
@@ -83,7 +84,9 @@ async def _land(
     on_mark: Callable[[FetchMark], None],
 ) -> Snapshot:
     previous = await raw.snapshot(adapter.source, complete=False)
-    known = {u.unit_id: u.sha256 for u in previous.units} if previous else {}
+    readable = {u.unit_id: u for u in previous.stored} if previous else {}
+    units_before = previous.units if previous else ()
+    unreadable = {(u.unit_id, u.sha256) for u in units_before if u.status == UnitStatus.QUARANTINED}
     held = await _held_whole(adapter, raw, last, now()) if is_complete else None
     if held is not None and last is not None:
         adapter.recall(last.mark.state)  # only then: a request answered "unchanged" must be one to believe
@@ -105,7 +108,10 @@ async def _land(
         async for unit in units:
             ext = ext_of(unit.media_type)
             digest, byte_count = await raw.put(adapter.source, adapter.fetch(unit), ext)
-            status = UnitStatus.UNCHANGED if known.get(unit.unit_id) == digest else UnitStatus.LANDED
+            old = readable.get(unit.unit_id)
+            status = UnitStatus.UNCHANGED if old and old.sha256 == digest else UnitStatus.LANDED
+            if (unit.unit_id, digest) in unreadable:  # the same bytes again: still quarantined, its kept body beside it
+                status = UnitStatus.QUARANTINED
             records.append(
                 UnitRecord(
                     unit_id=unit.unit_id,
@@ -120,6 +126,8 @@ async def _land(
                     index=unit.index,
                 )
             )
+            if status is UnitStatus.QUARANTINED and old:
+                records.append(replace(old, status=UnitStatus.UNCHANGED.value))
     params = dict(adapter.params)
     same = previous is not None and dict(previous.params) == params and len(previous.units) == len(records)
     if (

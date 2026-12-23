@@ -76,13 +76,16 @@ def options_model(kind: str) -> type[Any]:
 class Sampled:
     """A connector that reads only the first `limit` rows of each table: for a local check of a source, never for data
     that is kept (a run that samples says so in its run record and publishes nothing). Pages are read until a table
-    has `limit` rows' worth (`options.page_size` rows a page, else one row a page), then the decoded tables are cut."""
+    has `limit` rows' worth (`options.page_size` rows a page, else one row a page), then the decoded tables are cut.
 
-    def __init__(self, inner: Connector, limit: int) -> None:
+    With `to_end` one page more is read, so that a source that fits in a page is read to where its paging ends: a last
+    page the reader cannot take is found by a check, not first by the fetch."""
+
+    def __init__(self, inner: Connector, limit: int, *, to_end: bool = False) -> None:
         self._inner = inner
         self._limit = limit
         per_page = max(1, int(getattr(getattr(inner, "_options", None), "page_size", 1) or 1))
-        self._want = -(-limit // per_page)
+        self._want = -(-limit // per_page) + to_end
         if hasattr(inner, "max_pages"):
             inner.max_pages = self._want  # pyright: ignore[reportAttributeAccessIssue]  the connector stops fetching
 

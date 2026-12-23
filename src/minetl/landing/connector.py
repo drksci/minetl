@@ -234,12 +234,13 @@ def adapter_of(
     staging: ObjectStore,
     *,
     limit: int | None = None,
+    to_end: bool = False,
     limits: Limits | None = None,
     resume: Path | None = None,
 ) -> ConnectorAdapter:
     """The adapter of a catalogue entry. `limit` reads a sample (a pin): it is recorded in the snapshot's parameters,
-    so a parse later builds the same connector. `resume` is a scratch folder for pages already received, so a fetch
-    that was interrupted goes on from where it stopped."""
+    so a parse later builds the same connector. `to_end`, for a check, reads one page past the sample. `resume` is a
+    scratch folder for pages already received, so a fetch that was interrupted goes on from where it stopped."""
 
     # Only the file connector's state is handed back: its ETag saves the body. ArcGIS given its own would answer 304
     # and report no edit date, which makes its marker weak.
@@ -251,7 +252,7 @@ def adapter_of(
         if limit:
             if hasattr(connector, "max_features"):  # before it is wrapped: the reader itself stops there
                 connector.max_features = limit  # pyright: ignore[reportAttributeAccessIssue]
-            connector = cast("Connector", registry.Sampled(connector, limit))
+            connector = cast("Connector", registry.Sampled(connector, limit, to_end=to_end))
         if resume is not None:
             connector.cache = DirPageCache(resume)
         return connector

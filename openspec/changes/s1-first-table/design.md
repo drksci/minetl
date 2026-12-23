@@ -198,3 +198,8 @@ What S1 delivered differs from the text above in these ways. Where they differ, 
   (`docs/minetl/rebuild/CUTOVER.md`): zero differences on 22 sources and the four registry tables.
 - **Ranks:** `contracts` 0, `store` 1, `landing` 3, `producers` 4, `engine` 5, `runner` 6, `harness` 7 (it reads the
   frozen jobs to compare with them).
+- **Quarantine happens after a failed decode, not while fetching** (`landing/quarantine.py`), so a source that reads
+  is parsed once. It commits a child snapshot: a quarantined unit has two records, the body served and after it the
+  last readable one. Each body of rows is parsed alone with its `aux` requests; other parts with the readable rows;
+  `aux` itself is never quarantined. Unit keys are still page positions, so a kept page covers what it covered when it
+  was fetched. A collection needs none of this: `decode_files` records an unreadable file as a row that says so.
