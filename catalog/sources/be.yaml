@@ -58,7 +58,8 @@ be_geopunt_catalogue:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: Catalogue, not a dataset; Flemish extraction layers are be_vlg_*."
+  not_filled: no dataset
+  note: "Catalogue, not a dataset; Flemish extraction layers are be_vlg_*."
 
 be_wal_mine_concessions:
   title: "Wallonia mine concessions"
@@ -154,4 +155,5 @@ be_geologie_website:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: Institute web site; no mine-site dataset located."
+  not_filled: no dataset
+  note: "Institute web site; no mine-site dataset located."

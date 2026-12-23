@@ -15,7 +15,7 @@ hu_mbfsz_website:
   role: primary
   status: planned
   verified: false
-  note: "down: TLS handshake timed out."
+  note: "TLS handshake timed out."
 
 hu_mbfsz_map:
   title: "MBFSZ map viewer"
@@ -30,4 +30,4 @@ hu_mbfsz_map:
   role: primary
   status: planned
   verified: false
-  note: "down: certificate does not match the host name, for our client and Chrome."
+  note: "certificate does not match the host name, for our client and Chrome."

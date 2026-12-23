@@ -152,7 +152,8 @@ pl_pgi_main:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: Portal page; its mining datasets are pl_pgi_midas and pl_pgi_concessions_*."
+  not_filled: no dataset
+  note: "Portal page; its mining datasets are pl_pgi_midas and pl_pgi_concessions_*."
 pl_dane_gov:
   title: "dane.gov.pl open data portal"
   publisher: "Chancellery of the Prime Minister"
@@ -167,4 +168,5 @@ pl_dane_gov:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: Catalogue front page; no dataset of its own. PGI mining layers are filled from PGI (pl_pgi_*)."
+  not_filled: no dataset
+  note: "Catalogue front page; no dataset of its own. PGI mining layers are filled from PGI (pl_pgi_*)."

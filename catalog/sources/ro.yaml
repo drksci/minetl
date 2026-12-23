@@ -15,4 +15,4 @@ ro_geo_institute:
   role: primary
   status: planned
   verified: false
-  note: "down: www.geo.edu.ro did not resolve (2026-12-23)."
+  note: "www.geo.edu.ro did not resolve (2026-12-23)."

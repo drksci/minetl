@@ -184,7 +184,8 @@ ca_nrcan_gsc_geoscan_gis:
   licence: "Open Government Licence - Canada"
   licence_url: https://open.canada.ca/en/open-government-licence-canada
   redistribute: yes
-  note: "no dataset: No single mine-site dataset: the repository serves GSC geophysical and geoscience grids (2026-12-23). NRCan mine layers are the ca_nrcan_* entries."
+  not_filled: no dataset
+  note: "No single mine-site dataset: the repository serves GSC geophysical and geoscience grids (2026-12-23). NRCan mine layers are the ca_nrcan_* entries."
 
 ca_naml_nami:
   title: "National Orphaned/Abandoned Mines Initiative inventory"
@@ -200,7 +201,8 @@ ca_naml_nami:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: No dataset: programme publications only. Quebec publishes its part as ca_qc_abandoned_mines."
+  not_filled: no dataset
+  note: "No dataset: programme publications only. Quebec publishes its part as ca_qc_abandoned_mines."
 
 ca_tbs_fcsi:
   title: "Federal Contaminated Sites Inventory"
@@ -300,7 +302,7 @@ ca_on_mineral_inventory:
   country: CA
   admin1: CA-ON
   url: https://www.geologyontario.mndm.gov.on.ca/mines/data/google/mdi/OMI.kml
-  kind: other
+  kind: kml
   cadence: irregular
   language: en
   role: primary
@@ -311,7 +313,7 @@ ca_on_mineral_inventory:
   licence_url: https://www.ontario.ca/page/copyright-information
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "needs a reader: KML file. KML, updated monthly. Not fetched: the certificate of this host did not verify (2026-12-23)."
+  note: "KML file. KML, updated monthly. Not fetched: the certificate of this host did not verify (2026-12-23)."
 
 ca_on_abandoned_mines:
   title: "Ontario Abandoned Mines Information System (AMIS)"
@@ -319,7 +321,7 @@ ca_on_abandoned_mines:
   country: CA
   admin1: CA-ON
   url: https://www.geologyontario.mndm.gov.on.ca/mines/data/google/amis/AMIS.kml
-  kind: other
+  kind: kml
   cadence: irregular
   language: en
   role: primary
@@ -330,7 +332,7 @@ ca_on_abandoned_mines:
   licence_url: https://www.ontario.ca/page/copyright-information
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "needs a reader: KML file. KML. Not fetched: the certificate chain did not verify (CERTIFICATE_VERIFY_FAILED, 2026-12-23); TLS verification stays on."
+  note: "KML file. KML. Not fetched: the certificate chain did not verify (CERTIFICATE_VERIFY_FAILED, 2026-12-23); TLS verification stays on."
 
 ca_on_aggregate_unrehabilitated:
   title: "Ontario unrehabilitated aggregate sites"
@@ -642,7 +644,8 @@ ca_yt_aml:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: No abandoned-mine dataset: the GeoYukon mining service has no such layer (2026-12-23); yukon.ca refused a plain request earlier."
+  not_filled: no dataset
+  note: "No abandoned-mine dataset: the GeoYukon mining service has no such layer (2026-12-23); yukon.ca refused a plain request earlier."
 
 ca_nt_mineral_showings:
   title: "NWT mineral showings (2021)"
@@ -683,7 +686,8 @@ ca_nt_aml:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: No territorial dataset located; northern contaminated sites are in the Federal Contaminated Sites Inventory (ca_fcsi)."
+  not_filled: no dataset
+  note: "No territorial dataset located; northern contaminated sites are in the Federal Contaminated Sites Inventory (ca_fcsi)."
 
 ca_nu_mineral_claims:
   title: "Nunavut mineral claims"
@@ -1026,7 +1030,7 @@ ca_ab_mineral_occurrences:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "needs a reader: zipped tab-delimited file. Tab-delimited table in a zip; page https://ags.aer.ca/node/21977. Record count not read."
+  note: "zipped tab-delimited file. Tab-delimited table in a zip; page https://ags.aer.ca/node/21977. Record count not read."
 
 ca_ab_coal_mine_shapes:
   title: "Coal mines in Alberta (AER shapefile)"
@@ -1045,7 +1049,7 @@ ca_ab_coal_mine_shapes:
   licence_url: https://www.aer.ca/copyright-disclaimer
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "needs a reader: zipped shapefile. Shapefile zip, updated monthly, listed on https://www.aer.ca/node/4553. Record count not read. The AER map services answered 504 on 2026-12-23."
+  note: "zipped shapefile. Shapefile zip, updated monthly, listed on https://www.aer.ca/node/4553. Record count not read. The AER map services answered 504 on 2026-12-23."
 
 ca_nb_geo:
   title: "New Brunswick mineral occurrence database"
@@ -1062,7 +1066,8 @@ ca_nb_geo:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "blocked: 403 to our client and to Chrome (probe --compare). Data exists on gis-erd-der.gnb.ca (OpenData mineral occurrences and claims services; open.canada.ca lists them under Open Government Licence - New Brunswick), but that host and geonb.snb.ca refused our client with HTTP 403 and the older gnb.socrata.com copy is gone (410), 2026-12-23. Ask the publisher, or try the access ladder."
+  not_filled: blocked
+  note: "403 to our client and to Chrome (probe --compare). Data exists on gis-erd-der.gnb.ca (OpenData mineral occurrences and claims services; open.canada.ca lists them under Open Government Licence - New Brunswick), but that host and geonb.snb.ca refused our client with HTTP 403 and the older gnb.socrata.com copy is gone (410), 2026-12-23. Ask the publisher, or try the access ladder."
 
 ca_ns_abandoned_mine_openings:
   title: "Nova Scotia abandoned mine openings"

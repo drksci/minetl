@@ -16,4 +16,4 @@ ma_onhym_mining:
   status: planned
   verified: false
   verify_note: plain request timed out or got no response (curl 15s)
-  note: "down: www.onhym.com fails certificate verification; TLS checks left on (2026-12-23)."
+  note: "www.onhym.com fails certificate verification; TLS checks left on (2026-12-23)."

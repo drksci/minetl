@@ -16,7 +16,8 @@ dk_geus_data:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "no dataset: the GEUS services for Denmark hold boreholes and water data, no mine layer; Greenland layers are gl_*."
+  not_filled: no dataset
+  note: "the GEUS services for Denmark hold boreholes and water data, no mine layer; Greenland layers are gl_*."
 
 dk_geus_main:
   title: "GEUS"
@@ -32,4 +33,5 @@ dk_geus_main:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "no dataset: institute web site."
+  not_filled: no dataset
+  note: "institute web site."

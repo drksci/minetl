@@ -16,4 +16,4 @@ na_gsn_geoscience_data:
   status: planned
   verified: false
   verify_note: plain request timed out or got no response (curl 15s)
-  note: "down: www.mme.gov.na did not resolve (2026-12-23)."
+  note: "www.mme.gov.na did not resolve (2026-12-23)."

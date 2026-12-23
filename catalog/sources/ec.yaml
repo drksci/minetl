@@ -14,4 +14,4 @@ ec_arcernnr_cat:
   role: primary
   status: planned
   verified: false
-  note: "down: certificate does not match the host name, for our client and Chrome."
+  note: "certificate does not match the host name, for our client and Chrome."

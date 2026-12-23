@@ -16,4 +16,4 @@ ml_cadastre_minier:
   status: planned
   verified: false
   verify_note: plain request timed out or got no response (curl 15s)
-  note: "down: www.cadastreminier.ml did not resolve (2026-12-23)."
+  note: "www.cadastreminier.ml did not resolve (2026-12-23)."

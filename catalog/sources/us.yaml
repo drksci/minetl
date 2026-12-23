@@ -15,7 +15,8 @@ us_co_drms_mines:
   verified: true
   licence: "unknown"
   redistribute: unclear
-  note: "blocked: No dataset found: drms.colorado.gov refused plain requests (403) and no official permit service turned up (2026-12-23). probe --compare 2026-12-23: drms.colorado.gov answered 403 to our client and to headless Chrome."
+  not_filled: blocked
+  note: "No dataset found: drms.colorado.gov refused plain requests (403) and no official permit service turned up (2026-12-23). probe --compare 2026-12-23: drms.colorado.gov answered 403 to our client and to headless Chrome."
 us_co_dnr_gis:
   title: "Colorado DNR GIS services (mining layers)"
   publisher: "Colorado Department of Natural Resources"
@@ -30,7 +31,8 @@ us_co_dnr_gis:
   verified: true
   licence: "unknown"
   redistribute: unclear
-  note: "blocked: No dataset found: the path is 404 and dnr.colorado.gov refused (403) (2026-12-23). probe --compare 2026-12-23: dnr.colorado.gov answered 403 to our client and to headless Chrome."
+  not_filled: blocked
+  note: "No dataset found: the path is 404 and dnr.colorado.gov refused (403) (2026-12-23). probe --compare 2026-12-23: dnr.colorado.gov answered 403 to our client and to headless Chrome."
 us_co_cgs_mines:
   title: "Colorado Geological Survey mineral and mine data"
   publisher: "Colorado Geological Survey"
@@ -46,7 +48,8 @@ us_co_cgs_mines:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: No mine or deposit service found (2026-12-23)."
+  not_filled: no dataset
+  note: "No mine or deposit service found (2026-12-23)."
 us_ut_dogm_mine_permits:
   title: "Utah permitted large and small mines"
   publisher: "Utah Division of Oil, Gas and Mining"
@@ -538,7 +541,8 @@ us_az_asmi_aml:
   verified: true
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: No public abandoned mine inventory layer or file found (2026-12-23)."
+  not_filled: no dataset
+  note: "No public abandoned mine inventory layer or file found (2026-12-23)."
 us_az_azgs:
   title: "Arizona Geological Survey mineral and mine data"
   publisher: "Arizona Geological Survey"
@@ -554,7 +558,8 @@ us_az_azgs:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: No service found: AZGS mine files are at mininginfo.azgs.arizona.edu as documents; services.azgs.arizona.edu does not resolve and server.azgeo.az.gov (State Land mineral parcels) timed out (2026-12-23)."
+  not_filled: no dataset
+  note: "No service found: AZGS mine files are at mininginfo.azgs.arizona.edu as documents; services.azgs.arizona.edu does not resolve and server.azgeo.az.gov (State Land mineral parcels) timed out (2026-12-23)."
 us_nm_nmbgmr_mines:
   title: "New Mexico mine events, rare earth elements"
   publisher: "New Mexico Bureau of Geology and Mineral Resources"
@@ -954,7 +959,8 @@ us_id_idl_aml:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: No public abandoned mine layer found (2026-12-23); Idaho Geological Survey's mines and prospects are us_id_igs."
+  not_filled: no dataset
+  note: "No public abandoned mine layer found (2026-12-23); Idaho Geological Survey's mines and prospects are us_id_igs."
 us_wy_wsgs:
   title: "Wyoming mine and prospect compilation 2018"
   publisher: "Wyoming State Geological Survey"
@@ -1132,7 +1138,8 @@ us_ca_cgs_minerals:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: No mine or deposit layer: CGS serves mineral land classification study and report areas only (gis.conservation.ca.gov CGS/IW_MineralResourcesProgram, 2026-12-23)."
+  not_filled: no dataset
+  note: "No mine or deposit layer: CGS serves mineral land classification study and report areas only (gis.conservation.ca.gov CGS/IW_MineralResourcesProgram, 2026-12-23)."
 us_wa_dnr_aml:
   title: "Washington inactive and abandoned mine land sites"
   publisher: "Washington Geological Survey (DNR)"
@@ -1730,7 +1737,8 @@ us_pa_pasda:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: No separate dataset: the DEP mining layers are filled from DEP's own service (us_pa_dep_*)."
+  not_filled: no dataset
+  note: "No separate dataset: the DEP mining layers are filled from DEP's own service (us_pa_dep_*)."
 us_wv_dep_aml:
   title: "West Virginia DEP abandoned mine lands"
   publisher: "West Virginia Department of Environmental Protection"
@@ -1746,7 +1754,7 @@ us_wv_dep_aml:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "down: Not read: tagis.dep.wv.gov, which lists WVDEP_enterprise/abandoned_mine_lands/MapServer, reset the connection on 2026-12-23; not tried further."
+  note: "Not read: tagis.dep.wv.gov, which lists WVDEP_enterprise/abandoned_mine_lands/MapServer, reset the connection on 2026-12-23; not tried further."
 us_wv_tagis:
   title: "West Virginia TAGIS mining layers"
   publisher: "WV GIS Technical Center"
@@ -1762,7 +1770,7 @@ us_wv_tagis:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "down: Not read: tagis.dep.wv.gov reset the connection on 2026-12-23. The WV GIS Tech Center's public services hold geology but no mine layer."
+  note: "Not read: tagis.dep.wv.gov reset the connection on 2026-12-23. The WV GIS Tech Center's public services hold geology but no mine layer."
 us_ky_eec_mine_permits:
   title: "Kentucky permitted mine boundaries"
   publisher: "Kentucky Energy and Environment Cabinet and Division of Geographic Information"
@@ -1780,7 +1788,7 @@ us_ky_eec_mine_permits:
   verified_on: 2026-12-23
   licence: "not stated"
   redistribute: unclear
-  note: "down: the server answers error 500 to the feature query (2026-12-23). 22,569 polygon features on 2026-12-23. No public abandoned mine inventory layer found."
+  note: "the server answers error 500 to the feature query (2026-12-23). 22,569 polygon features on 2026-12-23. No public abandoned mine inventory layer found."
 us_ky_kgs:
   title: "Kentucky industrial mineral points"
   publisher: "Kentucky Geological Survey"
@@ -2056,7 +2064,7 @@ us_va_dmme:
   verified_on: 2026-12-23
   licence: "not stated"
   redistribute: unclear
-  note: "needs a reader: the arcgis table does not read the layer's raster field. 4,145 point features on 2026-12-23. The service carries an accuracy disclaimer only, no reuse terms."
+  note: "the arcgis table does not read the layer's raster field. 4,145 point features on 2026-12-23. The service carries an accuracy disclaimer only, no reuse terms."
 us_va_energy_aml_lines:
   title: "Virginia abandoned mine land linear features"
   publisher: "Virginia Department of Energy"
@@ -2074,7 +2082,7 @@ us_va_energy_aml_lines:
   verified_on: 2026-12-23
   licence: "not stated"
   redistribute: unclear
-  note: "needs a reader: the arcgis table does not read the layer's raster field. 2,064 line features on 2026-12-23. The service carries an accuracy disclaimer only, no reuse terms."
+  note: "the arcgis table does not read the layer's raster field. 2,064 line features on 2026-12-23. The service carries an accuracy disclaimer only, no reuse terms."
 us_va_energy_aml_areas:
   title: "Virginia abandoned mine land area features"
   publisher: "Virginia Department of Energy"
@@ -2092,7 +2100,7 @@ us_va_energy_aml_areas:
   verified_on: 2026-12-23
   licence: "not stated"
   redistribute: unclear
-  note: "needs a reader: the arcgis table does not read the layer's raster field. 939 polygon features on 2026-12-23. The service carries an accuracy disclaimer only, no reuse terms."
+  note: "the arcgis table does not read the layer's raster field. 939 polygon features on 2026-12-23. The service carries an accuracy disclaimer only, no reuse terms."
 us_va_energy_abandoned_mineral_mines:
   title: "Virginia abandoned mineral mine lands"
   publisher: "Virginia Department of Energy"
@@ -2216,7 +2224,8 @@ us_mn_dnr_mines:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "blocked: Not read: dnr.state.mn.us refused (403) on 2026-12-23. Its Central Iron Range underground mine shapefiles are the dataset to ask for. probe --compare 2026-12-23: www.dnr.state.mn.us answered 403 to our client and to headless Chrome."
+  not_filled: blocked
+  note: "Not read: dnr.state.mn.us refused (403) on 2026-12-23. Its Central Iron Range underground mine shapefiles are the dataset to ask for. probe --compare 2026-12-23: www.dnr.state.mn.us answered 403 to our client and to headless Chrome."
 us_mi_egle:
   title: "Michigan EGLE mine data"
   publisher: "Michigan Department of Environment, Great Lakes and Energy"
@@ -2232,7 +2241,8 @@ us_mi_egle:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "blocked: Not read: EGLE/GrmdOpenData/MapServer on gisagoegle.state.mi.us (layer 4 inactive coal mine extents, 5 inactive mine features, 7 sand and gravel) timed out twice and www.michigan.gov refused (403) on 2026-12-23. probe --compare 2026-12-23: www.michigan.gov answered 403 to our client and to headless Chrome."
+  not_filled: blocked
+  note: "Not read: EGLE/GrmdOpenData/MapServer on gisagoegle.state.mi.us (layer 4 inactive coal mine extents, 5 inactive mine features, 7 sand and gravel) timed out twice and www.michigan.gov refused (403) on 2026-12-23. probe --compare 2026-12-23: www.michigan.gov answered 403 to our client and to headless Chrome."
 us_mo_dnr_aml:
   title: "Missouri abandoned mine land projects"
   publisher: "Missouri Department of Natural Resources"
@@ -2313,7 +2323,8 @@ us_tn_dep:
   verified: true
   licence: "unknown"
   redistribute: unclear
-  note: "blocked: Not read: tdeconline.tn.gov refused (403) on 2026-12-23; a DMGR_Permits map service is listed there. probe --compare 2026-12-23: tdeconline.tn.gov answered 403 to our client and to headless Chrome."
+  not_filled: blocked
+  note: "Not read: tdeconline.tn.gov refused (403) on 2026-12-23; a DMGR_Permits map service is listed there. probe --compare 2026-12-23: tdeconline.tn.gov answered 403 to our client and to headless Chrome."
 us_al_osm:
   title: "Alabama abandoned mine land data"
   publisher: "Alabama Department of Labor, Abandoned Mine Land Division"
@@ -2329,7 +2340,8 @@ us_al_osm:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: No public mine dataset found (2026-12-23)."
+  not_filled: no dataset
+  note: "No public mine dataset found (2026-12-23)."
 us_il_isgs:
   title: "Illinois coal mine shafts"
   publisher: "Illinois State Geological Survey"
@@ -2489,7 +2501,8 @@ us_tx_rrc_aml:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: No public abandoned mine or permit layer found: gis.rrc.texas.gov's open folders hold none (2026-12-23)."
+  not_filled: no dataset
+  note: "No public abandoned mine or permit layer found: gis.rrc.texas.gov's open folders hold none (2026-12-23)."
 us_ok_ogs:
   title: "Oklahoma Geological Survey mineral and mine data"
   publisher: "Oklahoma Geological Survey"
@@ -2505,7 +2518,8 @@ us_ok_ogs:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: No mine or deposit service or file found (2026-12-23)."
+  not_filled: no dataset
+  note: "No mine or deposit service or file found (2026-12-23)."
 us_nc_deq:
   title: "North Carolina Mineral Resource Data System locations"
   publisher: "North Carolina Department of Environmental Quality"
@@ -2594,7 +2608,8 @@ us_mt_mbmg_abandoned:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  note: "no dataset: No service or file: the Abandoned-Inactive Mines database is offered through the data.mbmg.mtech.edu viewer only (checked 2026-12-23)."
+  not_filled: no dataset
+  note: "No service or file: the Abandoned-Inactive Mines database is offered through the data.mbmg.mtech.edu viewer only (checked 2026-12-23)."
 # National USGS sources (docs/research/global-sources.md, 2026-12-21). Fields as above, plus: slice (the BACKLOG item
 # that makes the source live, or null), entity (site or feature), records with its mark ([T] counted here,
 # [R] read in the publisher's docs, [U] not verified), and access (what a plain request got).
