@@ -103,6 +103,16 @@ def test_pages_are_kept_as_served_and_values_stay_the_text_served() -> None:
     assert table["ore"].to_pylist() == [None, ["tin"], ["tin", "zinc"]]
 
 
+def test_names_taken_twice_and_xml_attributes_are_kept() -> None:
+    body = (
+        "<ms:name>outer</ms:name><ms:zone><ms:name>inner</ms:name></ms:zone>"
+        '<ms:use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="urn:x"/>'
+    )
+    connector = build(Served([member(1, body, point("70", "-50"))]))
+    row = connector.decode(list(connector.pages()))["data"].to_pylist()[0]
+    assert (row["name"], row["zone.name"], row["use_href"]) == ("outer", "inner", "urn:x")
+
+
 def test_a_coordinate_that_is_not_a_number_is_null_with_the_reason() -> None:
     connector = build(Served())
     table = connector.decode(list(connector.pages()))["data"]
