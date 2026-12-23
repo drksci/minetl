@@ -8,16 +8,19 @@ no_ngu_m4eu_wfs:
   country: "NO"
   url: https://geo.ngu.no/m4eu/services?SERVICE=WFS&Request=GetCapabilities
   kind: wfs
-  licence: "NLOD-2.0"
-  licence_url: https://data.norge.no/nlod/en/2.0
+  licence: "CC-BY-4.0"
+  licence_url: https://creativecommons.org/licenses/by/4.0/
   redistribute: yes
   cadence: irregular
   language: "no"
   role: primary
   status: planned
-  licence_evidence: inferred
+  licence_evidence: confirmed
   verified: false
-  note: "Mineral occurrences and resources; Geonorge lists open data, no explicit licence on service. Not verified: plain request returned 503; access ladder (D83) not yet tried. 2026-12-23: 503 on three tries; Geonorge still lists this address, and also an OGC API Features service https://geo.ngu.no/api/features/mineralressurser_3_0 (no connector kind for it)."
+  note: "Mineral occurrences and resources. 2026-12-23, not read: (1) plain GetCapabilities: 503 'No server is available' (2026-12-22 and twice on 2026-12-23); (2) NGU's OGC API https://geo.ngu.no/api/features/mineralressurser_3_0 answers (21 collections; NLOD licence; same publisher's resource data, not the INSPIRE schema) but no connector reads OGC API Features, and the nedlasting.ngu.no download feed serves formats the file connector does not read; (3) headless browser not tried: a 503 is not a client check; (4) not needed once an ogc_api connector exists."
+  licence_statement: "Geonorge metadata record 'INSPIRE Mineral Resources WFS' (Norges geologiske undersøkelse): 'Åpne data'; 'Creative Commons BY 4.0 (CC BY 4.0)'."
+  licence_statement_url: https://kartkatalog.geonorge.no/metadata/uuid/a65f69bf-de94-4121-91fb-c325f16807ae
+  licence_checked: 2026-12-23
 no_ngu_minerals_page:
   title: "NGU maps and data for the mineral industry"
   publisher: "NGU"
