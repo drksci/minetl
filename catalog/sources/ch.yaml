@@ -203,35 +203,41 @@ ch_swisstopo_crushed_rock_quarries:
   note: "GeoJSON file from the swisstopo STAC catalogue (2026-12-23); count not read."
 
 ch_geoadmin_map_viewer:
-  title: "map.geo.admin.ch"
-  publisher: "swisstopo"
+  title: "Switzerland other industrial minerals: discovery and mining sites"
+  publisher: "Federal Office of Topography swisstopo"
   country: CH
-  url: https://map.geo.admin.ch/
-  kind: other
+  url: "https://data.geo.admin.ch/ch.swisstopo.geologie-rohstoffe-industrieminerale/geologie-rohstoffe-industrieminerale/geologie-rohstoffe-industrieminerale_2056.json"
+  kind: "file"
   cadence: irregular
   language: de
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-23
-  licence: "unknown"
-  redistribute: unclear
-  not_filled: no dataset
-  note: "Viewer; its raw-material layers are ch_swisstopo_*."
+  licence: "opendata.swiss open use, source required"
+  redistribute: true
+  options: {"format": "geojson"}
+  crs: "EPSG:2056"
+  licence_url: "https://opendata.swiss/terms-of-use#terms_by"
+  attribution: "Federal Office of Topography swisstopo"
+  note: "Reads the GeoJSON asset of the swisstopo STAC item ch.swisstopo.geologie-rohstoffe-industrieminerale, a raw-material layer of the viewer no other entry reads (2026-12-24). Licence: opendata.swiss states terms_by for the dataset."
 
 ch_opendata_swiss:
-  title: "opendata.swiss"
-  publisher: "Federal Statistical Office"
+  title: "Switzerland hard rock aggregates: production and mining sites"
+  publisher: "Federal Office of Topography swisstopo"
   country: CH
-  url: https://opendata.swiss/en/
-  kind: other
+  url: "https://data.geo.admin.ch/ch.swisstopo.geologie-hartsteinabbau/geologie-hartsteinabbau/geologie-hartsteinabbau_2056.geojson.zip"
+  kind: "file"
   cadence: irregular
   language: de
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-23
-  licence: "unknown"
-  redistribute: unclear
-  not_filled: no dataset
-  note: "Portal search, not a dataset; the swisstopo raw-material datasets it lists are ch_swisstopo_*."
+  licence: "opendata.swiss open use, source required"
+  redistribute: true
+  options: {"format": "geojson", "archive": "zip", "member": "HSt-LYR-PT_HSt-mining.geojson"}
+  crs: "EPSG:2056"
+  licence_url: "https://opendata.swiss/terms-of-use#terms_by"
+  attribution: "Federal Office of Topography swisstopo"
+  note: "Reads HSt-LYR-PT_HSt-mining.geojson of the zip asset of the swisstopo STAC item ch.swisstopo.geologie-hartsteinabbau (the zip also holds production points and mining polygons), found by an opendata.swiss search for Bergbau (2026-12-24); licence as opendata.swiss states it (terms_by). Also listed there and not registered: dimension stone production sites (no STAC item) and hard rock thickness and quality of occurrences."

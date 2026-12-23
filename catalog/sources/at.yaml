@@ -16,7 +16,8 @@ at_gba_main:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "Institute web site. No open feature service located: the data server gis.geologie.ac.at cut off its WFS answer and rejected the ArcGIS directory (400) on 2026-12-23."
+  not_filled: "down"
+  note: "Institute web site. No open feature service located: the data server gis.geologie.ac.at cut off its WFS answer and rejected the ArcGIS directory (400) on 2026-12-23. 2026-12-24: https://www.geologie.ac.at/ does not resolve for our client or headless Chrome, as on 2026-12-23 our client had no answer."
 
 at_gba_gis:
   title: "GBA GIS services"
@@ -32,21 +33,25 @@ at_gba_gis:
   verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
-  note: "No open feature service located: WFS capabilities answer cut off and the ArcGIS directory rejected (400), 2026-12-23; try another day."
+  not_filled: "no dataset"
+  note: "No open feature service located: WFS capabilities answer cut off and the ArcGIS directory rejected (400), 2026-12-23; try another day. 2026-12-24: https://gis.geologie.ac.at/ answered Chrome but gave our client HTTP 400; no service address beyond those above is known."
 
 at_data_gv:
-  title: "data.gv.at open data"
-  publisher: "Austrian government"
+  title: "Lower Austria sites for mineral raw material extraction (regional planning programmes)"
+  publisher: "Provincial government of Lower Austria"
   country: AT
-  url: https://www.data.gv.at/
-  kind: other
+  url: "https://sdi.noe.gv.at/at.gv.noe.geoserver/OGD/wfs"
+  kind: "wfs"
   cadence: irregular
   language: de
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-23
-  licence: "unknown"
-  redistribute: unclear
-  not_filled: no dataset
-  note: "Portal search, not a dataset; its old CKAN address answers 404."
+  licence: "CC BY 4.0"
+  redistribute: true
+  options: {"type_name": "OGD:RRU_REGROP_STO", "page_size": 2000}
+  crs: "EPSG:31259"
+  native_id: "STOVOID"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/deed.de"
+  note: "Reads the WFS layer OGD:RRU_REGROP_STO (sites other than sand and gravel, as points of the planning programmes), found by a data.gv.at search on 2026-12-24; licence as data.gv.at states it. Also listed there: RRU_REGROP_EZ (suitability zones for extraction, several variants) and Upper Austria raw-material potential areas."
