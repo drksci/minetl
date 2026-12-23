@@ -38,13 +38,16 @@ def _datasets(archive: Path, kind: str) -> list[str]:
 
 
 def vector_tables(
-    archive: Path, kind: Literal["shapefile", "gdb"], member: str | None, crs: str | None
+    archive: Path, kind: Literal["shapefile", "gdb"], members: tuple[str, ...], crs: str | None
 ) -> dict[str, pa.Table]:
     import pyogrio  # loaded here: see gml.py
 
     found = _datasets(archive, kind)
-    if member is not None:
-        found = [n for n in found if n == member]
+    if members:
+        missing = sorted(set(members) - set(found))
+        if missing:
+            raise ChangedShapeError(f"the zip holds no {kind} {missing}")
+        found = [n for n in found if n in members]
     if not found:
         raise ChangedShapeError(f"the zip holds no such {kind}")
     inside = f"/vsizip/{{{archive.resolve()}}}/"

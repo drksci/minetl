@@ -114,6 +114,19 @@ def test_text_that_is_not_in_the_declared_encoding_is_null_with_the_column_named
     assert table["decode_error"].to_pylist() == [None, "not valid text: code"]
 
 
+def test_the_entry_can_name_the_shapefiles_it_reads() -> None:
+    body = archive("shapefile")
+    spec = ConnectorSpec(
+        source_id=SOURCE,
+        kind="file",
+        url=URL,
+        options={"format": "shapefile", "archive": "zip", "member": ["data/mines.shp", "data/gone.shp"]},
+    )
+    connector = registry.build(spec, ConnectorContext(http=cast("HttpClient", Served(body)), staging=None))  # type: ignore[arg-type]
+    with pytest.raises(ChangedShapeError, match="gone"):
+        connector.decode(list(connector.pages()))
+
+
 @pytest.mark.parametrize("kind", NAMES)
 def test_a_layer_in_another_crs_is_refused(kind: str) -> None:
     connector = build(kind, Served(archive(kind)), crs="EPSG:3857")

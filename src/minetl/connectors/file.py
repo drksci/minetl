@@ -3,7 +3,7 @@
 `options.format` says how to read the body: `csv` (`encoding`, `delimiter`), `geojson`, `xml` (`record_tag`),
 `sparql_json` (`query_params` are sent with the request), `osm_pbf` (`tables`, `osm_pbf.py`), `mdb` (every table of an
 Access database, `access.py`), `gpkg` (every table of a GeoPackage, alone or as the `member` of a zip), `shapefile` or
-`gdb` (every shapefile or geodatabase layer of a zip, or the one `member` names, `ogr.py`) or `kml`. `csv`,
+`gdb` (every shapefile or geodatabase layer of a zip, or those `member` names, `ogr.py`) or `kml`. `csv`,
 `geojson`, `kml`, `xml` and `sparql_json` are one table, `data`, exactly as served (`file_tables.py`).
 `pin: {sha256}` reads the owner's pinned copy from the staging store instead of asking the publisher (D83).
 Told to spool, the document is downloaded to a file and read from there, so it may be larger than memory.
@@ -83,7 +83,8 @@ class FileOptions(BaseModel):
     record_tag: str | None = None  # xml: the element that is one record
     query_params: Mapping[str, str | int] = {}  # sent with the request (a SPARQL query, an export format)
     archive: Literal["zip"] | None = None  # the document is a zip holding `member`, which is read as `format`
-    member: str | None = None  # not needed for mdb: the zip's first database
+    # not needed for mdb (the zip's first database), shapefile or gdb (every one), which may also name several
+    member: str | tuple[str, ...] | None = None
     pin: Pin | None = None
     position: Position | None = None  # csv only: where the point is, for `geometry_wkb`
     tables: Mapping[str, OsmTable] = {}  # osm_pbf: the tables read from the extract
@@ -107,6 +108,8 @@ class FileConnector:
             )
         if options.format not in ("mdb", "shapefile", "gdb") and (options.archive is None) != (options.member is None):
             raise OptionsError(f"{spec.source_id}: options.archive and options.member go together")
+        if isinstance(options.member, tuple) and options.format not in ("shapefile", "gdb"):
+            raise OptionsError(f"{spec.source_id}: options.member is one name for {options.format}")
         if options.position is not None and options.format != "csv":
             raise OptionsError(f"{spec.source_id}: options.position is for csv")
         self._spec, self._options, self._http = spec, options, context.http
@@ -201,10 +204,15 @@ class FileConnector:
                 return gpkg_tables(file, self._spec.crs)
         if o.format == "shapefile" or o.format == "gdb":
             with _as_file(path, held) as file:
-                return vector_tables(file, o.format, o.member, self._spec.crs)
+                named = o.member if isinstance(o.member, tuple) else (o.member,) if o.member else ()
+                return vector_tables(file, o.format, named, self._spec.crs)
         if o.format in ("osm_pbf", "mdb"):
             with _as_file(path, held) as file:
-                return osm_tables(file, o.tables) if o.format == "osm_pbf" else _access_tables(file, o.member)
+                return (
+                    osm_tables(file, o.tables)
+                    if o.format == "osm_pbf"
+                    else _access_tables(file, str(o.member) if o.member else None)
+                )
         if o.archive is not None:
             body = _member(_document(path, held), str(o.member))
         else:
