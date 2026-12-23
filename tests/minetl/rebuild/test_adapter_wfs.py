@@ -90,7 +90,7 @@ def capabilities(*formats: str) -> bytes:
 class Recorded:
     """Answers `GetFeature` by `startIndex` with a recorded page, `hits` with its count and capabilities as given."""
 
-    def __init__(self, pages: Mapping[int, bytes], offered: bytes = b"", count: int = 2) -> None:
+    def __init__(self, pages: Mapping[int, bytes], offered: bytes = b"", count: int | None = 2) -> None:
         self.pages, self.offered, self.count = pages, offered, count
         self.asked: list[dict[str, Any]] = []
 
@@ -100,7 +100,8 @@ class Recorded:
         if p["request"] == "GetCapabilities":
             return HttpResponse(200, {}, self.offered)
         if p.get("resultType") == "hits":
-            return HttpResponse(200, {}, f'<wfs:FeatureCollection numberMatched="{self.count}"/>'.encode())
+            matched = "" if self.count is None else f' numberMatched="{self.count}"'
+            return HttpResponse(200, {}, f"<FeatureCollection{matched}/>".encode())
         return HttpResponse(200, {}, self.pages[p["startIndex"]])
 
 
@@ -245,3 +246,26 @@ def test_the_entrys_format_wins_and_a_refused_or_failed_capabilities_request_is_
 
         with pytest.raises(type(error)):
             listed(Failing({}))
+
+
+def test_features_without_an_id_are_rows_in_the_order_served_with_no_row_key() -> None:
+    bare = [{"type": "Feature", "geometry": None, "properties": {"name": n}} for n in ("b", "a")]
+    spec = ConnectorSpec(source_id=SOURCE, kind="wfs", url=URL, options={"type_name": "mines:all", "page_size": 2})
+    http = Recorded({0: page(bare, 2)})
+    connector = registry.build(spec, ConnectorContext(http=cast("HttpClient", http), staging=None))  # type: ignore[arg-type]
+    table = connector.decode(list(connector.pages()))["data"]
+    assert table.to_pylist() == [{"feature_id": None, "name": "b"}, {"feature_id": None, "name": "a"}]
+    assert connector.row_key("data") is None
+
+
+def test_ids_on_some_features_only_are_a_changed_shape() -> None:
+    some = Recorded({0: page([feature(1), {"type": "Feature", "properties": {}}], 2)})
+    with pytest.raises(ChangedShapeError, match="some have none"):
+        listed(some)
+
+
+def test_hits_with_no_count_leave_it_unknown_and_paging_still_reaches_the_end() -> None:
+    http = Recorded({0: page([feature(1), feature(2)]), 2: page(None)}, count=None)
+    connector = recorded_adapter(http)
+    assert asyncio.run(connector.probe()).value is None
+    assert listed(http) == 2 and starts(http) == [0, 2]

@@ -15,7 +15,8 @@ The catalogue entry's `options:` say how:
 Behaviour:
 
 - the change marker: `resultType=hits` gives `numberMatched`; the fingerprint is that count, which is weak (a count
-  can stay equal while rows change), so a weekly source is fetched once a week regardless (PIPELINE 4.2).
+  can stay equal while rows change), so a weekly source is fetched once a week regardless (PIPELINE 4.2). A service
+  that answers without `numberMatched` states no count: there is no marker, and the paging ends at an empty page.
 - the pages: `startIndex` paging in order, every body exactly as served. The geometry is asked for in the
   catalogue's `crs`. A service that answers an `ExceptionReport` with status 200 is a failed page, never data. A
   GeoJSON collection with no `features` list is an empty one and ends the paging; if `numberMatched` says features
@@ -24,7 +25,8 @@ Behaviour:
   asks for: `application/json` if listed, else another GeoJSON or JSON name. With none listed, or an answer that is no
   capabilities document, `application/json` is asked for. `parse()` asks nothing.
 - `parse()`: one table, `data`. Every property is a column under its own name; a feature's id (not a property) is
-  `feature_id`, which the service guarantees unique. Column types come from the values served, since an
+  `feature_id`, which the service guarantees unique; where a service gives its features none, it is null, the rows
+  stay in the order served and the table has no row key. Column types come from the values served, since an
   app-schema service gives `DescribeFeatureType` no field list: all integers is `int64`, integers and decimals is
   `float64`, booleans `bool`, text (dates included, as served) `string`, an object or list its JSON text, and a
   column that is null throughout `string`. Two kinds of value in one column is a changed shape. Geometry is the one
@@ -197,14 +199,16 @@ class WfsConnector(Paged):
 
     def total(self, get: Get) -> int | None:
         body = get(Ask(self.spec.url, self._params("hits"), hold=True)).body
-        found = _MATCHED.search(body[:4096])
-        if found is None:
-            raise ChangedShapeError(f"resultType=hits gave no numberMatched: {body[:200]!r}")
-        return int(found.group(1))
+        if found := _MATCHED.search(body[:4096]):
+            return int(found.group(1))
+        gml_page(body)  # an exception report or any other body is refused
+        return None
 
     def mark(self, get: Get) -> Mapping[str, Probe]:
-        fingerprint = f"type={self.options.type_name};count={self.total(get)}"
-        return {DATA: Probe(fingerprint=fingerprint, strong=False)}
+        count = self.total(get)
+        if count is None:  # the source has only its cadence
+            return {}
+        return {DATA: Probe(fingerprint=f"type={self.options.type_name};count={count}", strong=False)}
 
     def units(self, get: Get) -> Iterable[Unit]:
         size = self.options.page_size
@@ -302,18 +306,21 @@ def build_table(features: list[dict[str, Any]], *, require_id: bool = True, uniq
     """The features as one table: feature id first, every property, and `geometry_wkb` when any feature has geometry.
     A property with the name of one of our two columns keeps it, and ours is renamed (`own_name`).
 
-    WFS guarantees a string id. Other GeoJSON does not (`require_id=False`): a numeric id is written as text, a feature
-    with no id has a null `feature_id` and follows the others in the order served. Nothing is numbered for it.
+    A WFS id is a string, on every feature or (`feature_id` null, the order as served) on none (`require_id`). Other
+    GeoJSON promises neither: a numeric id is written as text, and a feature with no id follows the others in the order
+    served. Nothing is numbered.
     """
     ids: list[str | None] = []
     for f in features:
         fid = f.get("id")
         if not require_id and isinstance(fid, int | float) and not isinstance(fid, bool):
             fid = str(fid)
-        if not isinstance(fid, str) and (require_id or fid is not None):
-            raise ChangedShapeError("a WFS feature has no string id" if require_id else "a feature id is not a value")
+        if fid is not None and not isinstance(fid, str):
+            raise ChangedShapeError("a WFS feature id is not a string" if require_id else "a feature id is not a value")
         ids.append(fid)
     served = [i for i in ids if i is not None]
+    if require_id and served and len(served) != len(ids):
+        raise ChangedShapeError("some WFS features have an id and some have none")
     if unique_ids and len(set(served)) != len(served):
         raise ChangedShapeError("a WFS feature id is served twice")
     order = sorted(range(len(features)), key=lambda i: (ids[i] is None, ids[i] or ""))
