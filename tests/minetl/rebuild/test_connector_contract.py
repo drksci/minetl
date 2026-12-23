@@ -45,11 +45,13 @@ from rebuild.test_adapter_ckan import portal
 from rebuild.test_adapter_ogc_api import ROOT, ROWS, FakeApi
 from rebuild.test_adapter_ows import BODIES as CAPABILITIES
 from rebuild.test_adapter_raster import CELLS, GRID, IMAGES, TILE, Images
+from rebuild.test_adapter_stac import CHILDREN, Releases
+from rebuild.test_adapter_stac import ROOT as CATALOGUE
 
 pytestmark = pytest.mark.fast
 
 SRC = Path(__file__).resolve().parents[3] / "src" / "minetl"
-BY_ADDRESS = {"arcgis_image", "cog_grid", "wms", "wmts"}  # what they list is by address, never fetched
+BY_ADDRESS = {"arcgis_image", "cog_grid", "stac", "wms", "wmts"}  # what they list is by address, never fetched
 FIRST_ID = recorded_features()[0]["attributes"]["objectid"]
 
 
@@ -111,6 +113,7 @@ CASES = (
     Case("file", spec("file", "https://x.test/a.csv", format="csv"), lambda: Served(CSV.encode())),
     Case("arcgis_image", spec("arcgis_image", IMAGES), Images),
     Case("cog_grid", spec("cog_grid", GRID, tile=TILE, tile_list="cells.txt"), lambda: Served(CELLS)),
+    Case("stac", spec("stac", CATALOGUE, children=CHILDREN), Releases),
     Case("wms", spec("wms", "https://x.test/wms"), lambda: Served(CAPABILITIES["wms"])),
     Case("wmts", spec("wmts", "https://x.test/wmts"), lambda: Served(CAPABILITIES["wmts"])),
 )

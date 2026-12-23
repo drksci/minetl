@@ -297,8 +297,10 @@ xx_overture_places:
   title: Overture Maps (places and land-use themes)
   publisher: Overture Maps Foundation
   country: XX
-  url: "https://docs.overturemaps.org/"
-  kind: other
+  url: https://stac.overturemaps.org/catalog.json
+  kind: stac
+  options:
+    children: [latest, places, place]
   licence: CDLA-Permissive-2.0 / ODbL by theme (see docs)
   redistribute: unclear
   cadence: monthly
@@ -307,7 +309,7 @@ xx_overture_places:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "GeoParquet releases."
+  note: "GeoParquet releases, listed by the publisher's STAC catalogue (2026-12-24): the files of the places theme. Documentation: https://docs.overturemaps.org/"
 xx_gfw_data_api:
   title: Global Forest Watch data API (mining-related layers)
   publisher: World Resources Institute
