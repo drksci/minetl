@@ -39,8 +39,8 @@ in the table with its date.
 
 | Layer | Change | Owner approved | State, 2026-12-24 |
 |---|---|---|---|
-| 1. Sources into tables | S1 (landing, adapter seam, `check`, decode), with the fetch half of S7 and the guardrails of S2 | yes, 2026-12-24 | being closed: the test over connector kinds is in (`test_adapter_kinds.py`); of the three guardrails the scratch cap and the disposable work folder are in, and memory holds for decoding but not for fetching (S2 task 2.2); what could not work yet was fixed in the common adapters and the catalogue (`source-fixes`), quarantine of unreadable units included; open: that memory limit, `source-fixes` task 1.6 (one Norwegian service that answers 503, so its entry is not confirmed), the re-specified fetch step (held, below) |
-| 2. Mapping to the shared model | `statement` and `site` of S1 | **no** | the old interpreter wrapped as one step; 38 of 323 stored sources mapped |
+| 1. Sources into tables | S1 (landing, adapter seam, `check`, decode; archived, its specs in force), with the fetch half of S7 and the guardrails of S2 | yes, 2026-12-24 | being closed: every requirement and ticked task was checked against the code on 2026-12-24 (below), and what was wrong or untested is the change `source-layer-defects`; the test over connector kinds is in (`test_adapter_kinds.py`); of the three guardrails the scratch cap and the disposable work folder are in, and memory holds for decoding but not for fetching (S2 task 2.2); open besides: `source-fixes` task 1.6 (one Norwegian service that answers 503, so its entry is not confirmed), `source-coverage`, the re-specified fetch step (held, below) |
+| 2. Mapping to the shared model | `mapping-as-built` (`statement` and `site`, moved out of S1) | **no** | on hold, built without approval: the old interpreter wrapped as one step; 38 of 323 stored sources mapped; none of its seven requirements is true as written |
 | 3. Everything above | S2 cards and facets, S4, S5, S7's facets stage, S8, S9 | **no** | built in part, unapproved; on hold |
 | later | S3, S6 | **no** | specified only |
 
@@ -51,7 +51,8 @@ moved out by a written ruling; it is never left behind.
 
 ## Milestones of layer 1
 
-Section 7 of `s1-first-table` is now four changes. The old ids, still used in pull requests, tests and code comments, are:
+Section 7 of `s1-first-table` is now four changes, and its tasks of layer 2 are `mapping-as-built`. The old ids, still used in
+pull requests, tests and code comments, are:
 
 | Old id | New id |
 |---|---|
@@ -71,21 +72,41 @@ Section 7 of `s1-first-table` is now four changes. The old ids, still used in pu
 | 7.14 | `source-metadata` 1.3 |
 | 7.15 | `source-metadata` 1.4 |
 | 7.16 | `named-values` 1.1 |
+| 3.1 | `mapping-as-built` 1.1 |
+| 3.2, 3.3, 3.5 and 4.3, the part about facets | `mapping-as-built` 1.2, 1.3, 1.4 and 1.6 |
+| 4.1 | `mapping-as-built` 1.5 |
+| 5.3 | `mapping-as-built` 1.7 |
+| 3.5, the part about tables | `source-layer-defects` 3.5 |
+| 5.1, 5.2 | `source-coverage` 1.5, 1.6 |
 
 A milestone is **PASSED** when every task of it is ticked by a check that was run, and the date and the proof are
-written here in the same merge. Until then it is **OPEN**. Tasks are in `openspec/changes/s1-first-table/tasks.md`
-unless another file is named; requirements are in the spec files listed.
+written here in the same merge. Until then it is **OPEN**. M1's tasks are in
+`openspec/changes/archive/2026-12-24-s1-first-table/tasks.md`; the others name their change. Requirements in force are in
+`openspec/specs/`.
 
 | | Milestone | Tasks | Requirements | State | Proof, or what is left |
 |---|---|---|---|---|---|
-| M1 | A source is fetched, stored as served and decoded into its tables | 1.1 to 1.6, 2.1 to 2.4, 3.3, 3.5, 4.1 to 4.3, 5.1, 5.2, 6.1 to 6.3 | `specs/naming-and-contracts`, `specs/landing`, `specs/harness` of `s1-first-table` | OPEN (marked passed on 2026-12-24 in error) | whole suite on `main`: 1000 passed, 2 skipped, 1 expected failure (#306). 1.3 removed by the owner's ruling (#307). **Not true of the code:** tasks 5.1 and 5.2 are ticked, but no recorded pin is committed and `harness.replay` and `harness.expect` do not exist (`Recording`, `Replay` and `NoNetwork` exist elsewhere); the harness spec, the record-schema and cell-state requirements and sorted compaction are specified and not built. The architect checks every S1 requirement against the code before this passes |
-| M2 | Every kind of connector is proven, or says why not | SPRINTS.md 3.8 | `specs/harness` | **PASSED** 2026-12-24 | `test_adapter_kinds.py`: five kinds pass the contract suite, three are named with a reason (#300). The architect has still to read the three reasons |
+| M1 | A source is fetched, stored as served and decoded into its tables | 1.1 to 1.6, 2.1 to 2.4, 3.2, 3.3, 4.3, 6.1 to 6.3 of `s1-first-table`; `source-layer-defects` 1.1 to 4.2 | `openspec/specs/landing`, `openspec/specs/naming-and-contracts`; `source-layer-defects/specs` | OPEN (marked passed on 2026-12-24 in error) | whole suite on `main`: 1000 passed, 2 skipped, 1 expected failure (#306). Checked against the code: the nine requirements in force are held by tests. **Left:** `source-layer-defects`, not started and not yet approved: two counts published as 0, settings that do nothing, a pause not kept between two sources of one host, six tests. Task 4.2 (`run --pin`, `add <source>`) is not to be built |
+| M2 | Every kind of connector is proven, or says why not | SPRINTS.md 3.8 | `source-coverage/specs/harness` (the pins, not built) | **PASSED** 2026-12-24 | `test_adapter_kinds.py`: five kinds pass the contract suite, three are named with a reason (#300). The architect has still to read the three reasons |
 | M3 | A run cannot fill the disk, and its work folder can be deleted | `s2-first-publish/tasks.md` 2.1, 2.3 | `s2-first-publish/specs/landing` | **PASSED** 2026-12-24 | `test_large_bodies.py`, `test_cycle.py` (#305) |
 | M4 | The sources that failed on our side work, through options and the common adapters | `source-fixes` 1.1 to 1.8 | `source-fixes/specs/landing`, `source-fixes/specs/naming-and-contracts` | OPEN, 7 of 8 | #308 to #310: 1033 passed. Left: 1.6, the Norwegian entry, whose service answered 503 |
-| M5 | A refused source is tried in a browser; one session a host; each blocked source is tested once | `browser-access` 1.1 to 1.3 | `browser-access/specs/landing` | OPEN, tasks done | `test_browser_step.py`, with the real script and Chrome on the iMac; one pass of `probe --compare` on 13 sources (#314): none became fetchable. Left: `run.sh` gives the run node and playwright-core; the architect's drift check |
+| M5 | A refused source is tried in a browser; one session a host; each blocked source is tested once | `browser-access` 1.1 to 1.3, 2.1 to 2.3 | `browser-access/specs/landing` | OPEN, 3 of 6 | `test_browser_step.py`, with the real script and Chrome on the iMac; one pass of `probe --compare` on 13 sources (#314): none became fetchable. Left: tests that two hosts do not wait for one another, that a killed command leaves no browser, and of a blocked entry's note (2.1 to 2.3); four entries marked against their notes (`source-layer-defects` 4.2); `run.sh` gives the run node and playwright-core; the architect's drift check |
 | M6 | Sources and connectors describe themselves: state, health, the connector table, shared option names, named values | `source-metadata` 1.1 to 1.4, `named-values` 1.1 | `source-metadata/specs/cards`, `named-values/specs/naming-and-contracts` | OPEN, tasks done | `test_source_state.py` (#316), `test_option_names.py` (#315), `test_named_values.py` (#320). The WFS renames wait for the cutover (#313). Left: the architect's drift check |
 | M7 | Fetching runs as CocoIndex custom sources, within the memory limit | none yet; `s2-first-publish/tasks.md` 2.2 moves here | a new change, to be written by the architect with the `cocoindex` skill | OPEN, **not specified, needs the owner's approval** | replaces ADR 0001 |
 | M8 | Layer 1 closed | | all of the above, archived into `openspec/specs/` | OPEN | the architect's review, the commands run on the real store on the new code, shown to the owner |
+
+**What the check against the code found, 2026-12-24** (each requirement and ticked task of four changes, the code and its
+test opened; counts are of the text as it stood before it was corrected):
+
+| Change | Requirements | True | Partly | Stale | Untrue | Removed by ruling | Ticked tasks: true, of all |
+|---|---|---|---|---|---|---|---|
+| `s1-first-table` | 20 | 1 | 9 | 4 | 5 | 1 | 7 of 21 |
+| `browser-access` | 6 | 3 | 3 | 0 | 0 | 0 | 2 of 3 |
+| `source-metadata` | 4 | 3 | 1 | 0 | 0 | 0 | 4 of 4 |
+| `named-values` | 1 | 0 | 1 | 0 | 0 | 0 | 1 of 1 |
+
+Most of "partly" and "stale" was text that the code had outgrown, and is corrected. What was wrong in the code is
+`source-layer-defects`.
 
 **The drift check, at every milestone and before a layer closes.** The architect reads what was built against
 `openspec/config.yaml` (the owner's decisions), [PLAN.md](PLAN.md) sections 1 to 6 and 17, and the specs of the
@@ -97,15 +118,18 @@ is not passed.
 |---|---|---|
 | Fetching was built outside CocoIndex (ADR 0001); the owner intended connectors as CocoIndex custom sources | 2026-12-24 | open: M7 |
 | Work ran past the layer the owner approved (mapping, cards, text, links, app tables) | 2026-12-24 | stopped; held for the owner |
-| `openspec/specs/` is empty: no change was ever archived, and the design lived in PLAN.md and a sprint table | 2026-12-24 | open: M8 archives layer 1 |
+| `openspec/specs/` was empty: no change was ever archived, and the design lived in PLAN.md and a sprint table | 2026-12-24 | begun: `s1-first-table` is archived, nine requirements are in force; M8 archives the rest of layer 1 |
 | The browser step of the access ladder (D83) was left out of the rebuild's client | 2026-12-24 | put right (#314) |
 | Source health on the cards, promised in PLAN.md section 2, was not built; no table of connector kinds | 2026-12-24 | put right (#316) |
 | Values with a meaning typed as bare strings | 2026-12-24 | put right (#320) for the values `named-values` 1.1 lists; column names, facet names and option keys, which the rule in `AGENTS.md` also names, are not converted |
-| `s1-first-table` promises what is not in the code, so it is not archived: `specs/harness` (pins, replay, expectations; tasks 5.1 and 5.2 are ticked, and there is no `tests/pins`), and in `specs/naming-and-contracts` "Record schemas" (dropped by the owner's ruling on task 1.3) and "Cell state"; `specs/facets` mixes the engine's part of layer 1 with layer 2, and its sorted compaction is not built | 2026-12-24 | open: the specs are made true and layer 2 is split out, then it is archived (M8) |
+| `s1-first-table` promised what was not in the code: a harness, record schemas, a cell state, sorted compaction, keys by range | 2026-12-24 | put right: the text says what is built, layer 2 is `mapping-as-built`, the harness is specified anew in `source-coverage`, record schemas are deleted (the owner's ruling) |
+| Settings a source accepts and nothing reads (`backoff.pause_s`, three of `limits`), and request and retry counts always published as 0 | 2026-12-24 | open: `source-layer-defects` 1.1 to 1.4 |
+| The pause of a host is not kept from one source to the next | 2026-12-24 | open: `source-layer-defects` 2.1 |
+| Four catalogue entries whose `blocked` mark, or lack of one, contradicts their probe note | 2026-12-24 | open: `source-layer-defects` 4.2 |
 | Designed and not built: source parameters from SQL (section 8), storage mode for each resource, `setup`, `plan`, alerts, leases, spans | 2026-12-24 | held for the owner; none is needed by layer 1 today |
 
 Built and passing but **not** a milestone of this layer, because the owner has not approved the layer they belong to:
-S1 tasks 3.1, 3.2, 5.3 (`statement`, `site`, the side by side).
+`mapping-as-built` (`statement`, `site`, the side by side).
 
 **What state each source is in is said by the data.** No entry or connector is removed because a source does not work: the published table `catalog_source` carries its `state` and `state_reason`, from the same code as `status` (`source-metadata` 1.1). The sources that cannot work yet, and why, are that table filtered, not a list kept by hand.
 
@@ -118,7 +142,8 @@ business and is not a measure of anything here.
 
 | What | Why | Asked |
 |---|---|---|
-| Layer 2: is wrapping the old mapping interpreter what is wanted, or a new mapping layer | PLAN.md says wrap it; the owner had not planned beyond layer 1 | 2026-12-24 |
+| `source-layer-defects`: may it be built | proposed from the check of 2026-12-24; every change is approved before it is built | 2026-12-24 |
+| Layer 2 (`mapping-as-built`): is wrapping the old mapping interpreter what is wanted, or a new mapping layer | PLAN.md says wrap it; the owner had not planned beyond layer 1 | 2026-12-24 |
 | ADR 0001 (fetching outside CocoIndex) | written without the CocoIndex skill. The owner's intent was connectors as CocoIndex custom sources, which v1 supports: a listing function, a fetch function and one memoised component per item (<https://cocoindex.io/blogs/custom-source/>). To be re-specified with the skill, for the owner's approval, before layer 1 is closed | 2026-12-24 |
 | Source parameters worked out by SQL (PLAN.md section 8) and a storage mode for each resource (keep, reference only, never) | designed in PLAN.md, never built; no source needs either today | 2026-12-24 |
 | Rename the `wfs` options `sort_by` to `order_by`, `output_format` to `format` and `cql_filter` to `where` | the current pipeline's live edition reads 10 `wfs` sources through the same model: a rename would change their entry hash and ask their publishers again, and no alias is kept (D174). To do when its fetches stop; `test_option_names.py` names the three | at the cutover |

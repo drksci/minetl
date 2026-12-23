@@ -19,7 +19,7 @@ with one session for each host, and each blocked source is tested once. Written 
 both clients are refused on, which stays blocked (D175).
 
 **Left before the milestone passes:** `run.sh` on the iMac gives the run node and playwright-core (#314 has the line);
-the architect's drift check. All three tasks are ticked.
+the architect's drift check; the three tests of tasks 2.1 to 2.3, which the audit of 2026-12-24 found missing.
 
 **Success criteria** (iMac):
 
@@ -31,12 +31,11 @@ the architect's drift check. All three tasks are ticked.
 
 ### New Capabilities
 
-- `landing`: the browser step, its session and what is recorded of it. The capability is introduced by
-  `s1-first-table`; no main spec exists yet.
+None.
 
 ### Modified Capabilities
 
-None.
+- `landing`: the browser step, its session and what is recorded of it.
 
 ## Impact
 
