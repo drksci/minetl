@@ -1,12 +1,13 @@
 """`discover <url>`: what a publisher's server holds, without anyone reading it by hand. Walks an ArcGIS REST root,
 folder, service or layer, a WFS, or an OGC API - Features root; lists every layer with its geometry, count, CRS and ID
 field; marks the mine, deposit, working and tenure layers by a word list; writes draft catalogue entries for the marked
-ones and runs `check` on each. No inference: a draft carries only what the server states, and the report names what it
-did not state and what was guessed. Every request goes through the shared client, never retried; after one refusal or
-one 500 the host is asked nothing more."""
+ones and runs `check` on each; a layer the catalogue already reads is named and not drafted again. No inference: a draft
+carries only what the server states, and the report names what it did not state and what was guessed. Every request goes
+through the shared client, never retried; after one refusal or one 500 the host is asked nothing more."""
 
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 import shutil
@@ -14,12 +15,14 @@ import tempfile
 import unicodedata
 import urllib.parse
 import xml.etree.ElementTree as ET
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import AsyncGenerator, AsyncIterator, Callable, Generator, Iterable, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
 
+import pyarrow as pa
 import shapely
 import yaml
 
@@ -27,6 +30,11 @@ from minetl.connectors.gml import gml_table
 from minetl.connectors.ports import HttpClient
 from minetl.core.errors import MinetlError, RefusedError, TransientError
 from minetl.core.http import HostStats, HttpResponse, Validators
+from minetl.core.objects import ObjectStore
+from minetl.landing.check import CheckResult, check
+from minetl.landing.connector import adapter_of
+from minetl.landing.ports import Adapter, FetchUnit, UnitRecord, Watermark
+from minetl.runner.catalogue import Catalogue
 from minetl.runner.probe import HostRestingError, probe
 
 # A token of a layer's or service's name that starts with one of these, or is one of `WORDS`.
@@ -37,6 +45,7 @@ STEMS = (
 )  # fmt: skip
 WORDS = frozenset({"aml", "mina", "minas", "mino"})
 MAX_SERVICES = 200
+PAGE_SIZE = 2000  # the connectors' own default; a server that allows fewer is asked for what it allows
 REFUSED_CODES = frozenset({401, 403, 498, 499})  # an ArcGIS error body's own codes, served with status 200
 STOP_CODES = REFUSED_CODES | {429, 500}
 # what WFS capabilities write when there is no term
@@ -133,15 +142,20 @@ class Layer:
     service: str = ""
     native_id: str | None = None  # only a key the server itself declares
     title: str = ""
+    summary: str = ""  # the publisher's own description
     publisher: str = ""
     attribution: str = ""
     terms: str = ""  # the server's own words on licence or access, never read into a licence
     terms_url: str = ""
-    options: dict[str, str] = field(default_factory=dict[str, str])
+    options: dict[str, Any] = field(default_factory=dict[str, Any])
 
     @property
     def marked(self) -> bool:
         return is_marked(self.name, self.service)
+
+    def is_named(self, wanted: str) -> bool:
+        """By its name, or by the last part of its address (an ArcGIS layer number, a collection id)."""
+        return wanted in (self.name, self.url.rstrip("/").rsplit("/", 1)[-1])
 
     def line(self) -> str:
         count = "-" if self.count is None else str(self.count)
@@ -166,8 +180,12 @@ class Walk:
 
 
 class _Server:
-    def __init__(self, http: HttpClient, work: Path, walk: Walk, every: bool) -> None:
-        self.http, self.work, self.walk, self.every = http, work, walk, every
+    def __init__(self, http: HttpClient, work: Path, walk: Walk, every: bool, only: str | None) -> None:
+        self.http, self.work, self.walk, self.every, self.only = http, work, walk, every, only
+
+    def wants(self, layer: Layer) -> bool:
+        """Whether a layer is worth its own requests: the named one, else a marked one (or every one)."""
+        return layer.is_named(self.only) if self.only is not None else self.every or layer.marked
 
     def body(self, url: str, **params: str | int) -> bytes | None:
         """One answer, or None with the reason noted."""
@@ -247,12 +265,16 @@ def _arcgis_service(server: _Server, url: str, only: int | None = None) -> None:
             native_id=oid,
             service=parts[-2],
             attribution=_words(meta.get("copyrightText")),
+            summary=_words(meta.get("description")),
         )
         if oid and oid.lower() != "objectid":
             layer.options["order_by"] = oid
+        _page_size(layer, meta.get("maxRecordCount"))
         described.append(layer)
     server.walk.layers += described
     for layer in described:
+        if server.only is not None and not layer.is_named(server.only):
+            continue
         counted = server.json(f"{layer.url}/query", where="1=1", returnCountOnly="true", f="json")
         layer.count = counted.get("count") if counted else None
 
@@ -280,6 +302,20 @@ def _arcgis(server: _Server, url: str) -> None:
         _arcgis_service(server, f"{root}/{name}/{kind}")
     if len(services) > MAX_SERVICES:
         server.walk.problems.append(f"stopped after {MAX_SERVICES} of {len(services)} services; name a folder")
+
+
+def _page_size(layer: Layer, allowed: object) -> None:
+    """The page size the server says it allows, never more than the connectors ask for anyway."""
+    if isinstance(allowed, int) and allowed > 0:
+        layer.options["page_size"] = min(allowed, PAGE_SIZE)
+
+
+def _count_default(root: ET.Element) -> int | None:
+    """The WFS `CountDefault` constraint: the most features a page holds."""
+    for node in root.iter():
+        if _local(node.tag) == "Constraint" and node.get("name") == "CountDefault":
+            return next((int(t) for t in _texts(node, "DefaultValue") if t.isdigit()), None)
+    return None
 
 
 def _local(tag: str) -> str:
@@ -342,18 +378,20 @@ def _wfs(server: _Server, url: str) -> bool:
         name, code = text.get("Name", ""), re.search(r"EPSG:+(\d+)$", text.get("DefaultCRS", ""))
         layer = Layer(name=name, kind="wfs", url=base, crs=f"EPSG:{code[1]}" if code else None)
         layer.title, layer.publisher = text.get("Title", ""), publisher
+        layer.summary = _words(text.get("Abstract"))
         if terms:
             layer.terms = terms
             layer.terms_url = f"{base}?service=WFS&version=2.0.0&request=GetCapabilities"
         layer.options["type_name"] = name
+        _page_size(layer, _count_default(root))
         own = _texts(node, "Format")
         # GML only where the service offers no GeoJSON
         chosen = geojson_format(own or offered) or gml_format(own or offered)
         if chosen and chosen != "application/json":
             layer.options["output_format"] = chosen
         server.walk.layers.append(layer)
-        # a marked layer only: two requests each, and a large server has hundreds of types
-        if layer.marked or server.every:
+        # a wanted layer only: two requests each, and a large server has hundreds of types
+        if server.wants(layer):
             ask: dict[str, str | int] = {"service": "WFS", "version": "2.0.0", "request": "GetFeature"}
             ask["typeNames"] = name
             hits = server.body(base, **ask, resultType="hits")
@@ -408,8 +446,9 @@ def _ogc(server: _Server, url: str) -> bool:
         cid = str(item.get("id"))
         layer = Layer(name=str(item.get("title") or cid), kind="ogc_api", url=f"{base}/collections/{cid}", service=cid)
         layer.terms, layer.terms_url = _licence_link(item, data)
+        layer.summary = _words(item.get("description"))
         server.walk.layers.append(layer)
-        if layer.marked or server.every:
+        if server.wants(layer):
             # no `crs`: the kind is read in CRS84 and refuses an entry that asks for it by name
             page = server.json(f"{layer.url}/items", limit=1, f="json") or {}
             layer.count = page.get("numberMatched")
@@ -419,10 +458,11 @@ def _ogc(server: _Server, url: str) -> bool:
     return True
 
 
-def walk(url: str, http: HttpClient, work: Path, *, every: bool = False) -> Walk:
+def walk(url: str, http: HttpClient, work: Path, *, every: bool = False, only: str | None = None) -> Walk:
+    """Every layer the server lists. `only` names the one layer that is counted and sampled."""
     found = Walk()
     guard = http if isinstance(http, StoppingClient) else StoppingClient(http)
-    server = _Server(guard, work, found, every)
+    server = _Server(guard, work, found, every, only)
     try:
         if "/rest/services" in url:
             _arcgis(server, url)
@@ -437,7 +477,7 @@ def walk(url: str, http: HttpClient, work: Path, *, every: bool = False) -> Walk
     return found
 
 
-def _slug(text: str) -> str:
+def slug(text: str) -> str:
     plain = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", "_", plain).strip("_")[:60] or "layer"
 
@@ -448,13 +488,15 @@ def prefix_of(url: str) -> str:
     country = labels[-1] if len(labels[-1]) == 2 else "xx"
     generic = {"www", "gis", "maps", "services", "server", "geoserver", "com", "org", "net", "gov", "edu", "go", "gob"}
     agency = next((p for p in labels[:-1] if p not in generic), labels[0])
-    return f"{country}_{_slug(agency)}"
+    return f"{country}_{slug(agency)}"
 
 
 def missing(entry: dict[str, Any], layer: Layer) -> list[str]:
     """What the server did not state for a draft, and what was guessed: a person checks each before it is merged."""
     host = urllib.parse.urlsplit(layer.url).hostname
-    absent = [k for k in ("crs", "native_id") if k not in entry] + ["language"]
+    absent = [k for k in ("crs", "native_id", "summary") if k not in entry] + ["language"]
+    if layer.kind in ("arcgis", "wfs", "ogc_api") and "page_size" not in layer.options:
+        absent.append("page_size")
     if layer.count is None:
         absent.append("count")
     guessed = ["country", "cadence"] + (["publisher"] if entry["publisher"] == host else [])
@@ -466,17 +508,66 @@ def missing(entry: dict[str, Any], layer: Layer) -> list[str]:
     return lines
 
 
-def drafts(layers: list[Layer], prefix: str, taken: set[str]) -> dict[str, dict[str, Any]]:
+def _address(url: str) -> str:
+    """One spelling of an address: no scheme, no trailing slash, the two servers of an ArcGIS pair as one."""
+    parts = urllib.parse.urlsplit(url)
+    path = parts.path.rstrip("/").replace("/FeatureServer", "/MapServer")
+    return f"{parts.netloc.lower()}{path}" + (f"?{parts.query}" if parts.query else "")
+
+
+def keys_of(kind: str, url: str, options: Mapping[str, Any]) -> list[tuple[str, str]]:
+    """What an entry reads, as (address, part) pairs: two entries with one pair read the same thing."""
+    base = _address(url)
+    if kind == "arcgis" and options.get("layers"):
+        return [(f"{base}/{n}", "") for n in cast("list[Any]", options["layers"])]
+    if kind == "ogc_api" and options.get("collections"):
+        return [(f"{base}/collections/{c}", "") for c in cast("list[Any]", options["collections"])]
+    part = {"wfs": "type_name", "ckan": "fq"}.get(kind, "query_params")
+    return [(base, str(options.get(part) or ""))]
+
+
+def catalogued(catalog: Path) -> tuple[set[str], dict[tuple[str, str], str]]:
+    """(every source id, what each entry reads -> its id)."""
+    ids: set[str] = set()
+    reads: dict[tuple[str, str], str] = {}
+    for path in sorted((catalog / "sources").glob("*.yaml")):
+        data = cast("dict[str, Any]", yaml.load(path.read_text(), Loader=yaml.CSafeLoader) or {})
+        for sid, entry in data.items():
+            ids.add(sid)
+            body = cast("dict[str, Any]", entry) if isinstance(entry, dict) else {}
+            if url := body.get("url"):
+                options = cast("dict[str, Any]", body.get("options") or {})
+                for key in keys_of(str(body.get("kind")), str(url), options):
+                    reads.setdefault(key, sid)
+    return ids, reads
+
+
+def in_catalogue(layer: Layer, reads: Mapping[tuple[str, str], str]) -> str | None:
+    """The id of the entry that already reads this layer."""
+    keys = keys_of(layer.kind, layer.url, layer.options)
+    return next((reads[key] for key in keys if key in reads), None)
+
+
+def new_id(prefix: str, name: str, taken: Iterable[str]) -> str:
+    stem = sid = f"{prefix}_{slug(name)}"
+    n = 2
+    while sid in taken:
+        sid, n = f"{stem}_{n}", n + 1
+    return sid
+
+
+def drafts(
+    layers: list[Layer], prefix: str, taken: set[str], licence: str | None = None, by: str = "discover"
+) -> dict[str, dict[str, Any]]:
+    """An entry each. `licence` is what a person gave; without one, none is named from the server's words."""
     out: dict[str, dict[str, Any]] = {}
     today = datetime.now(UTC).date()
     for layer in layers:
-        stem = sid = f"{prefix}_{_slug(layer.name)}"
-        n = 2
-        while sid in out or sid in taken:
-            sid, n = f"{stem}_{n}", n + 1
+        sid = new_id(prefix, layer.name, taken | out.keys())
         count = "Count not read." if layer.count is None else f"{layer.count} features on {today}."
         entry: dict[str, Any] = {
             "title": layer.title or layer.name,
+            "summary": layer.summary,
             "publisher": layer.publisher or urllib.parse.urlsplit(layer.url).hostname,
             "country": prefix.split("_")[0].upper(),
             "url": layer.url,
@@ -490,18 +581,78 @@ def drafts(layers: list[Layer], prefix: str, taken: set[str]) -> dict[str, dict[
             "verified": True,
             "verified_on": today,
             # terms the server states are for a person to read: until then no licence is named from them
-            "licence": "unclear" if layer.terms else "not stated",
+            "licence": licence or ("unclear" if layer.terms else "not stated"),
             "licence_statement": layer.terms,
             "licence_statement_url": layer.terms_url,
             "attribution": layer.attribution,
             "redistribute": "unclear",
-            "note": f"{count} Drafted by discover.",
+            "note": f"{count} Drafted by {by}.",
         }
         out[sid] = {k: v for k, v in entry.items() if v not in (None, "", {})}
     return out
 
 
 Check = Callable[[Path, str], tuple[bool, str]]
+
+
+class _Keeping:
+    """An adapter that keeps the tables `check` parsed, for their columns and types."""
+
+    def __init__(self, inner: Adapter) -> None:
+        self.inner, self.source, self.params = inner, inner.source, inner.params
+        self.tables: Mapping[str, pa.Table] = {}
+
+    async def probe(self) -> Watermark:
+        return await self.inner.probe()
+
+    def units(self) -> AsyncGenerator[FetchUnit, None]:
+        return self.inner.units()
+
+    def fetch(self, unit: FetchUnit) -> AsyncIterator[bytes]:
+        return self.inner.fetch(unit)
+
+    def parse(self, bodies: Iterable[tuple[UnitRecord, bytes | Path]]) -> Mapping[str, pa.Table]:
+        self.tables = self.inner.parse(bodies)
+        return self.tables
+
+
+@dataclass(frozen=True)
+class Checked:
+    result: CheckResult
+    line: str
+    tables: Mapping[str, pa.Table] = field(default_factory=dict[str, pa.Table])
+
+
+def check_draft(catalog: Path, source: str, http: HttpClient, staging: ObjectStore) -> Checked:
+    """`check` on an entry of a catalogue folder. An entry no connector can be built for fails as `invalid`."""
+    try:
+        plan = Catalogue(catalog).source(source)
+        adapter = _Keeping(adapter_of(plan.entry.spec, http, staging, limit=1))
+        expect = (plan.entry.native_id,) if plan.entry.native_id else ()
+        result = asyncio.run(check(cast("Adapter", adapter), expect_columns=expect))  # check reads four of its methods
+    except (MinetlError, KeyError, ValueError) as exc:
+        why = f"{type(exc).__name__}: {exc}"
+        return Checked(CheckResult(False, "invalid", why), f"{source}: needs a reader ({why})"[:300])
+    verdict = "ok" if result.is_ok else result.error_class
+    detail = f" [{result.detail}]" if result.detail else ""
+    line = f"{source}: {verdict} rows={result.row_count} {result.reason}{detail}"[:300]
+    return Checked(result, line, adapter.tables)
+
+
+@contextmanager
+def trial_catalog(catalog: Path, entries: Mapping[str, Mapping[str, Any]]) -> Generator[Path]:
+    """A temporary copy of the catalogue with drafted entries in their country's file, the only source file copied:
+    an entry is looked for in every one, and reading them all takes seconds."""
+    text = yaml.safe_dump(dict(entries), sort_keys=False, allow_unicode=True, width=1000)
+    with tempfile.TemporaryDirectory() as tmp:
+        trial = Path(tmp) / "catalog"
+        name = f"{next(iter(entries)).split('_')[0]}.yaml"
+        others = {p.name for p in (catalog / "sources").glob("*.yaml")} - {name}
+        shutil.copytree(catalog, trial, ignore=shutil.ignore_patterns(*others))
+        country = trial / "sources" / name
+        before = country.read_text() if country.is_file() else ""
+        country.write_text(f"{before.rstrip()}\n{text}")
+        yield trial
 
 
 def discover(
@@ -526,21 +677,19 @@ def discover(
     if not marked:
         return [*lines, f"layers={len(found.layers)} marked=0 reason: {found.reason()}"]
     prefix = prefix or prefix_of(url)
-    taken: set[str] = set()
-    for path in (catalog / "sources").glob("*.yaml"):
-        taken.update(cast("dict[str, Any]", yaml.safe_load(path.read_text()) or {}))
+    taken, reads = catalogued(catalog)
+    held = [(layer, sid) for layer in marked if (sid := in_catalogue(layer, reads))]
+    lines += [f"already in the catalogue: {layer.name} at {layer.url} as {sid}" for layer, sid in held]
+    marked = [layer for layer in marked if not in_catalogue(layer, reads)]
+    if not marked:
+        return [*lines, f"layers={len(found.layers)} marked=0 catalogued={len(held)}"]
     entries = drafts(marked, prefix, taken)
     text = yaml.safe_dump(entries, sort_keys=False, allow_unicode=True, width=1000)
     out = out or work / "discover" / f"{prefix}.yaml"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text)
     passed = 0
-    with tempfile.TemporaryDirectory() as tmp:
-        trial = Path(tmp) / "catalog"
-        shutil.copytree(catalog, trial)
-        country = trial / "sources" / f"{prefix.split('_')[0]}.yaml"
-        before = country.read_text() if country.is_file() else ""
-        country.write_text(f"{before.rstrip()}\n{text}")
+    with trial_catalog(catalog, entries) as trial:
         checked = 0
         for sid in entries:
             if guard.stopped:
@@ -557,4 +706,6 @@ def discover(
         for (sid, entry), layer in zip(entries.items(), marked, strict=True)
     ]
     summary = f"layers={len(found.layers)} marked={len(marked)} check_ok={passed} drafts={out}"
+    if held:
+        summary += f" catalogued={len(held)}"
     return [*lines, summary]

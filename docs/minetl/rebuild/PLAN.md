@@ -29,20 +29,22 @@ change to today's datasets, Worker or jobs.
 ## 1a. It should just work
 
 **Built (S7):** `run`, `status`, holds (a fetch under half, a column a facet reads, lost site ids) and recovery
-from a kill; `minetl` here is `python -m minetl.runner`. `setup`, `add`, a separate `plan` (`run --dry-run` does its
+from a kill; `minetl` here is `python -m minetl.runner`. `setup`, a separate `plan` (`run --dry-run` does its
 work), alerts, limits and the licence-text hold below are not built.
+
+**Built (S8 group A):** `add`, as described under *Adding a source*.
 
 **Daily use is five commands.**
 
 | Command | Does |
 |---|---|
 | `minetl setup` | Once per machine. Asks for the one credential, measures the machine, writes its limits. |
-| `minetl add <url> --licence <id>` | Probes a source, drafts its YAML and a pin. A person reviews the mapping. |
+| `minetl add <url> --licence <id>` | Recognises a source, drafts its YAML and a mapping, checks them. A person reviews the mapping. |
 | `minetl run` | The right next thing, with no flags: plan, fetch, produce, publish, clean up. |
 | `minetl status` | What is live, what is stuck, and the exact next command for each stuck thing. |
 | `minetl plan` | What `run` would do and what it would cost, without doing it. |
 
-`pin`, `publish` and `card` are not separate commands: `add` pins, `run` publishes and renders cards.
+`pin`, `publish` and `card` are not separate commands: `add` proves a draft with `check`, `run` publishes and renders cards.
 `--where`, `--until`, `--max-usd` and `--part` narrow a run; none is needed.
 
 **Setup.** `minetl setup` detects cores, memory, free disk, whether a container runtime is present and
@@ -51,11 +53,13 @@ cores − 1, memory cap = half of RAM, scratch cap = the smaller of 2 GB and 5% 
 Everything in that file is a default that can be edited and none of it must be. In a cloud
 job there is no setup: the same detection runs at start, from environment only.
 
-**Adding a source.** `add` probes the URL, recognises the adapter (ArcGIS, CKAN, STAC, plain file), lists
-its resources, finds the key, the watermark and the page size the server allows, drafts
-`catalog/sources/<cc>.yaml` and a first mapping with every inferred value written out, and records a pin.
-Nothing inferred stays implicit, so later runs do not depend on probing again. A person decides what the
-columns mean; nothing else.
+**Adding a source.** `add` recognises the kind from the address, else from one answer: ArcGIS, WFS, OGC API, a CKAN
+dataset page, or a file GDAL or the `file` connector reads. A kind with no connector is named and nothing is drafted.
+A server's layers are listed (through `discover`) until `--layer` names one. It writes an entry, with every value the
+publisher stated (key, CRS, page size, title, summary, change marker) and the licence as the person gave it, and a
+mapping whose every line is marked `suggested`, under `out/work/add/<id>/`; then it runs `check` on the entry in a
+temporary copy of the catalogue. What it could not find is left out and named. It records no pin and writes no
+judgement. A person decides what the columns mean and moves both files into `catalog/`.
 
 **Configuration: what must be written.**
 
