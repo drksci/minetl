@@ -16,7 +16,6 @@ from typing import Any, cast
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
-from hub_fake import Add, Delete, Hub
 
 from minetl.contracts import raw_prefix, table_path
 from minetl.core.arrow import parquet_bytes
@@ -30,8 +29,8 @@ from minetl.producers.spec import Output
 from minetl.runner.compact import published_path
 from minetl.runner.publish import publish, verify
 from minetl.runner.reports import extract_reports
-from minetl.services.hf import HfRepo
 from minetl.store.files import FsFiles
+from minetl.store.publisher import FilePublisher
 
 LISTING, SOURCE = "au_qld_gsq_reports", "au_qld_gsq_report_files"
 W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
@@ -295,8 +294,7 @@ def test_publish_and_verify_cover_the_whole_chain(tmp_path: Path) -> None:
     world = World(tmp_path, {"cr1": None, "cr2": None})
     world.run(Server({f"u/f-cr{n}": docx(para(f"report {n}")) for n in (1, 2)}), batch_bytes=1)
     assert len(world.chain()) == 2
-    hub = Hub()
-    repo = HfRepo(hub, SOURCE_REPO, add_op=Add, delete_op=Delete, filesystem=hub)
+    repo = FilePublisher(tmp_path / "remote", SOURCE_REPO)
     report = publish(world.url, world.catalog, repo, [SOURCE])
     assert not report.failed and not report.held
     checked = verify(world.url, world.catalog, repo, SOURCE)

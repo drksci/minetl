@@ -14,7 +14,6 @@ import pyarrow.parquet as pq
 import pytest
 import yaml
 from fakes import FakeArcgis
-from hub_fake import Add, Delete, Hub
 
 from minetl.connectors import registry
 from minetl.connectors.ports import ConnectorContext
@@ -32,10 +31,10 @@ from minetl.producers.statement import STATEMENT, mapping_tables, with_record_id
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.publish_facets import FACETS_REPO, RefusedError, publish_facets, verify_facets
 from minetl.runner.run import META_SOURCES, run
-from minetl.services.hf import HfRepo
 from minetl.sources.harmonise import harmonise
 from minetl.sources.statements import STATEMENT_SCHEMA
 from minetl.store.files import FsFiles
+from minetl.store.publisher import FilePublisher
 
 SOURCE = "au_qld_minocc"
 CATALOG = Path(__file__).resolve().parents[3] / "catalog"
@@ -189,9 +188,9 @@ def test_a_source_without_a_named_licence_is_published_as_not_stated(tmp_path: P
     assert not report.failed
     assert set(_facet(tmp_path, "site")["licence"].to_pylist()) == {NOT_STATED_LICENCE}
 
-    hub, repo = _hub()
+    repo = _repo(tmp_path)
     publish_facets(tmp_path / "store", catalog, repo)
-    files = hub.files(FACETS_REPO)
+    files = _files(repo)
     assert {f["licence"] for f in json.loads(files["manifest.json"])["files"]} == {NOT_STATED_LICENCE}
     assert "| not stated |" in files["README.md"].decode()
 
@@ -210,20 +209,23 @@ def test_a_member_is_identified_by_its_subject_and_the_source_that_lists_it() ->
 # -- publishing them
 
 
-def _hub() -> tuple[Hub, HfRepo]:
-    hub = Hub()
-    return hub, HfRepo(hub, FACETS_REPO, add_op=Add, delete_op=Delete, filesystem=hub)
+def _repo(tmp: Path) -> FilePublisher:
+    return FilePublisher(tmp / "facets-repo", FACETS_REPO)
+
+
+def _files(repo: FilePublisher) -> dict[str, bytes]:
+    return {path: repo.read(path) for path in repo.tree()}
 
 
 def test_facets_are_one_commit_that_a_reader_can_check(tmp_path: Path) -> None:
     _run(tmp_path)
     root = tmp_path / "store"
-    hub, repo = _hub()
-    assert publish_facets(root, CATALOG, repo, dry_run=True).uploaded == 5 and not hub.sent
+    repo = _repo(tmp_path)
+    assert publish_facets(root, CATALOG, repo, dry_run=True).uploaded == 5 and repo.head() is None
 
     first = publish_facets(root, CATALOG, repo)
-    assert len(hub.sent) == 1 and first.commit == repo.head()
-    files = hub.files(FACETS_REPO)
+    assert first.commit and first.commit == repo.head()
+    files = _files(repo)
     record = json.loads(files["manifest.json"])
     assert {f["path"] for f in record["files"]} == {p for p in files if p.startswith("facets/")}
     assert list(record["snapshots"]) == [SOURCE]
@@ -233,7 +235,7 @@ def test_facets_are_one_commit_that_a_reader_can_check(tmp_path: Path) -> None:
     assert f"`{SOURCE}`" in card and "CC-BY-4.0" in card and "not a statement that a site is safe" in card
 
     again = publish_facets(root, CATALOG, repo)
-    assert again.commit is None and len(hub.sent) == 1
+    assert again.commit is None and repo.head() == first.commit
 
 
 def test_sites_older_than_their_statements_are_refused(tmp_path: Path) -> None:
@@ -243,10 +245,10 @@ def test_sites_older_than_their_statements_are_refused(tmp_path: Path) -> None:
     fewer.features = fewer.features[:-1]
     _run(tmp_path, fewer)
     (tmp_path / "store" / SITE_FILE).write_bytes(kept)
-    hub, repo = _hub()
+    repo = _repo(tmp_path)
     with pytest.raises(RefusedError, match="not built from the statements"):
         publish_facets(tmp_path / "store", CATALOG, repo)
-    assert not hub.sent
+    assert repo.head() is None
 
 
 def test_a_source_that_may_not_be_redistributed_stops_the_publish(tmp_path: Path) -> None:
@@ -256,17 +258,17 @@ def test_a_source_that_may_not_be_redistributed_stops_the_publish(tmp_path: Path
     entries = yaml.safe_load((catalog / "sources" / "au.yaml").read_text())
     entries[SOURCE]["redistribute"] = False
     (catalog / "sources" / "au.yaml").write_text(yaml.safe_dump(entries))
-    hub, repo = _hub()
+    repo = _repo(tmp_path)
     with pytest.raises(RefusedError, match=SOURCE):
         publish_facets(tmp_path / "store", catalog, repo)
-    assert not hub.sent
+    assert repo.head() is None
 
 
 def test_many_site_ids_gone_with_no_alias_stop_the_publish(tmp_path: Path) -> None:
     _run(tmp_path)
     root = tmp_path / "store"
-    hub, repo = _hub()
-    publish_facets(root, CATALOG, repo)
+    repo = _repo(tmp_path)
+    first = publish_facets(root, CATALOG, repo)
     fewer = FakeArcgis()
     fewer.features = fewer.features[:1]
     shutil.rmtree(root)  # a store that has forgotten the earlier sites
@@ -274,6 +276,6 @@ def test_many_site_ids_gone_with_no_alias_stop_the_publish(tmp_path: Path) -> No
     assert pq.read_metadata(root / SITE_FILE).num_rows == 1
     with pytest.raises(RefusedError, match="gone with no alias"):
         publish_facets(root, CATALOG, repo)
-    assert len(hub.sent) == 1
+    assert repo.head() == first.commit
     taken = publish_facets(root, CATALOG, repo, accept_gone=True)
-    assert len(hub.sent) == 2 and taken.gone > 0
+    assert taken.commit == repo.head() != first.commit and taken.gone > 0
