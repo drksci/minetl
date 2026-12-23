@@ -51,6 +51,7 @@ from minetl.contracts.metadata import (
     META_VERSION,
 )
 from minetl.contracts.records import RunRow
+from minetl.core.errors import ChangedShapeError
 from minetl.core.objects import ObjectStore
 from minetl.engine.app import Counts, Engine, Step
 from minetl.engine.stamp import unstamp
@@ -240,6 +241,8 @@ async def _decode_step(
         return [(u, await raw.body(source, u)) for u in units]
 
     def compute(bodies: list[tuple[UnitRecord, bytes | Path]]) -> Mapping[str, pa.Table]:
+        if collection is None and not any(u.part == "rows" for u in units):
+            raise ChangedShapeError(f"{source}: no readable body to decode")
         return decode_tables(adapter.parse(bodies))
 
     return Step(

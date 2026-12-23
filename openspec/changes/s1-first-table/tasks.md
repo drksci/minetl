@@ -52,11 +52,11 @@ A fix is a catalogue entry, an option of a kind, or a change to a common adapter
 kind. Each has a test on a recorded body through the adapter contract suite. No module, branch or special case names
 a source.
 
-- [ ] 7.1 `wfs`: a last page that is an empty collection with no `features` list ends the paging. Verify: a recorded two-page body ends cleanly; `check` reads to the end of a short source, not one record.
-- [ ] 7.2 `wfs`: the output format is the one the server's capabilities list for JSON, or the entry's `output_format` option. Verify: a recorded capabilities body that lists only `application/json; subtype=geojson` is read.
-- [ ] 7.3 `arcgis`: a field of a type the reader cannot hold (raster) is left out and named in the snapshot; the other columns are kept as served. Verify: a recorded layer with such a field gives its table.
-- [ ] 7.4 Every table kind: a publisher's column whose name is one we add is kept under the publisher's name, and ours moves. Verify: a recorded body with `feature_id` and `geometry_wkb` columns loses neither.
-- [ ] 7.5 `file` (CSV): the field size limit is the body's size. Verify: a recorded row with a 200,000 character field is read.
+- [x] 7.1 `wfs`: a last page that is an empty collection with no `features` list ends the paging. Verify: a recorded two-page body ends cleanly; `check` reads to the end of a short source, not one record. (test_an_empty_last_page_with_no_features_list_ends_the_paging, test_check_reads_a_short_source_to_its_end)
+- [x] 7.2 `wfs`: the output format is the one the server's capabilities list for JSON, or the entry's `output_format` option. Verify: a recorded capabilities body that lists only `application/json; subtype=geojson` is read. (test_the_json_format_the_capabilities_list_is_asked_for_and_read)
+- [x] 7.3 `arcgis`: a field of a type the reader cannot hold (raster) is left out and named in the snapshot; the other columns are kept as served. Verify: a recorded layer with such a field gives its table. (test_arcgis_leaves_out_a_field_it_cannot_hold_and_the_snapshot_names_it)
+- [x] 7.4 Every table kind: a publisher's column whose name is one we add is kept under the publisher's name, and ours moves. Verify: a recorded body with `feature_id` and `geometry_wkb` columns loses neither. (test_table_columns.py: test_*_keeps_*)
+- [x] 7.5 `file` (CSV): the field size limit is the body's size. Verify: a recorded row with a 200,000 character field is read. (test_a_csv_field_longer_than_the_readers_default_is_read)
 - [ ] 7.6 Catalogue: `no_ngu_m4eu_wfs` names its `type_name`; `nz_gns_germ` points at its layer or is marked as having no dataset.
   2026-12-24: `nz_gns_germ` is marked. `no_ngu_m4eu_wfs` names the INSPIRE schema's type, but the service answered 503,
   so neither the type nor the format is confirmed: open until one `check` of it passes.
@@ -64,4 +64,4 @@ a source.
   2026-12-24, 12 entries: `ca_ab_mineral_occurrences` passes and is now `file`. `us_usgs_mrds` (timed out) and the two
   `ca_on` KML files (certificate not verified) were tried as `file` and do not pass. The other eight name no file the reader
   reads. Each entry's note says which.
-- [ ] 7.8 Unreadable units are quarantined, as the landing spec requires. Verify: a body that cannot be parsed is recorded `quarantined` and the last readable body stays current.
+- [x] 7.8 Unreadable units are quarantined, as the landing spec requires. Verify: a body that cannot be parsed is recorded `quarantined` and the last readable body stays current. (test_a_malformed_page_is_quarantined_and_the_previous_body_stays_current)

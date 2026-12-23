@@ -82,13 +82,14 @@ class OgcApiConnector:
         self.cache: PageCache | None = None
         self.max_pages: int | None = None  # a sample stops after this many pages of each table
         self._unkeyed: set[str] = set()  # tables `decode` found a feature without an id in
+        self._ids: dict[str, str] = {}  # table -> our id column, as `decode` named it
 
     @property
     def state(self) -> Mapping[str, Any]:
         return {}
 
     def row_key(self, table: str) -> str | None:
-        return None if table in self._unkeyed else FEATURE_ID
+        return None if table in self._unkeyed else self._ids.get(table, FEATURE_ID)
 
     def _tables(self) -> list[tuple[str, str]]:
         """(table, address of its items)."""
@@ -150,4 +151,6 @@ class OgcApiConnector:
             rows = features.setdefault(page.table, [])
             rows.extend(cast("list[dict[str, Any]]", _collection(page.body)["features"]))
         self._unkeyed = {table for table, rows in features.items() if any(f.get("id") is None for f in rows)}
-        return {table: build_table(rows, require_id=False) for table, rows in features.items()}
+        tables = {table: build_table(rows, require_id=False) for table, rows in features.items()}
+        self._ids = {name: table.column_names[0] for name, table in tables.items()}
+        return tables

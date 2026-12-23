@@ -26,7 +26,7 @@ import yaml
 from pyproj import CRS
 from pyproj.exceptions import CRSError
 
-from minetl.connectors.ports import HttpClient
+from minetl.connectors.ports import HttpClient, geometry_column
 from minetl.core.errors import MinetlError, RefusedError, UpstreamError
 from minetl.core.http import HostStats, HttpResponse, Validators
 from minetl.core.objects import ObjectStore
@@ -390,8 +390,9 @@ def suggestions(table: pa.Table, attributes: Mapping[str, str], crs: str | None)
     """Column -> the rule suggested for it, by its name and type. An attribute is suggested once."""
     out: dict[str, Any] = {}
     used: set[str] = set()
+    geometry = geometry_column(table.schema)
     for field in table.schema:
-        if field.name == "geometry_wkb":
+        if field.name == geometry:
             if crs:
                 out[field.name] = {"map": "position", "geometry": True, "crs": crs}
             continue
@@ -463,8 +464,9 @@ def draft_mapping(
         unmatched = [c for c in table.column_names if c not in found]
         if unmatched:
             said.append(f"no suggestion: {', '.join(f'{name}.{c}' for c in unmatched)}")
-        if "geometry_wkb" in unmatched:
-            said.append(f"{name}.geometry_wkb: its CRS was not found, so no position is suggested")
+        geometry = geometry_column(table.schema)
+        if geometry in unmatched:
+            said.append(f"{name}.{geometry}: its CRS was not found, so no position is suggested")
     return "\n".join(text) + "\n", said
 
 

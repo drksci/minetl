@@ -22,6 +22,7 @@ import pyarrow as pa
 from pyproj import CRS
 
 from minetl.connectors.access import slugs
+from minetl.connectors.ports import own_name
 from minetl.core.errors import ChangedShapeError
 
 
@@ -88,7 +89,8 @@ def _layer(path: str, layer: str | None, kind: str, crs: str | None, max_feature
         if not stored or not CRS.from_user_input(stored).equals(CRS.from_user_input(crs), ignore_axis_order=True):
             name = CRS.from_user_input(stored).name if stored else "no stated CRS"
             raise ChangedShapeError(f"the layer is in {name}, not the entry's {crs}")
-    fid = str(meta.get("fid_column") or "OBJECTID")
+    theirs = set(table.column_names) - {geometry, "OGC_FID"}
+    fid = own_name(str(meta.get("fid_column") or "OBJECTID"), theirs)
     columns: dict[str, Any] = {}
     failed: dict[int, list[str]] = {}
     for name in table.column_names:
@@ -98,15 +100,16 @@ def _layer(path: str, layer: str | None, kind: str, crs: str | None, max_feature
         if pa.types.is_string(column.type) or pa.types.is_large_string(column.type):
             column = _text(name, column, failed)
         columns[fid if name == "OGC_FID" else name] = column
-    if {"geometry_wkb", "geometry_error", "decode_error"} & set(columns):
-        raise ChangedShapeError("a column is named geometry_wkb, geometry_error or decode_error")
     if geometry in table.column_names:
-        columns["geometry_wkb"] = table[geometry].cast(pa.binary())
-        if said and columns["geometry_wkb"].null_count:  # asked first: a list of every geometry is large
-            missing = columns["geometry_wkb"].is_null().to_pylist()
-            columns["geometry_error"] = pa.array(["; ".join(said) if m else None for m in missing], type=pa.string())
+        wkb = table[geometry].cast(pa.binary())
+        columns[own_name("geometry_wkb", columns)] = wkb
+        if said and wkb.null_count:  # asked first: a list of every geometry is large
+            missing = wkb.is_null().to_pylist()
+            columns[own_name("geometry_error", columns)] = pa.array(
+                ["; ".join(said) if m else None for m in missing], type=pa.string()
+            )
     if failed:
-        columns["decode_error"] = pa.array(
+        columns[own_name("decode_error", columns)] = pa.array(
             [f"not valid text: {', '.join(failed[i])}" if i in failed else None for i in range(table.num_rows)],
             type=pa.string(),
         )

@@ -42,6 +42,8 @@ class FakeWfs:
         self.requests: list[dict[str, Any]] = []
         self.fail: list[Exception] = []
         self.body_override: bytes | None = None
+        self.capabilities = b""  # what `GetCapabilities` answers; empty: nothing that can be read
+        self.capability_requests = 0
 
     def get(
         self,
@@ -54,6 +56,9 @@ class FakeWfs:
         alternates: Sequence[str] = (),
     ) -> HttpResponse:
         p = dict(params or {})
+        if p.get("request") == "GetCapabilities":
+            self.capability_requests += 1
+            return HttpResponse(200, {}, self.capabilities)
         self.requests.append(p)
         if p.get("resultType") == "hits":
             return HttpResponse(
@@ -252,11 +257,12 @@ def test_a_geojson_file_in_another_crs_or_shape_is_refused(body: bytes) -> None:
 
 def test_a_500_on_the_first_page_is_asked_three_times_in_all_and_then_fails() -> None:
     hits = Reply(body=b'<wfs:FeatureCollection numberMatched="9"/>')
-    script = Script(hits, http_error(500), http_error(500), http_error(500))
+    capabilities = Reply(body=b"<WFS_Capabilities/>")  # asked once, before the first page: no format is named
+    script = Script(hits, capabilities, http_error(500), http_error(500), http_error(500))
     spec = ConnectorSpec(source_id="gl_test_wfs", kind="wfs", url=URL, options={"type_name": "a:b"})
     connector = registry.build(spec, ConnectorContext(http=client(script, []), staging=None))  # type: ignore[arg-type]
     assert connector.count() == 9
     with pytest.raises(TransientError, match="HTTP 500"):
         list(connector.pages())
     asked = [dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(r.full_url).query)) for r in script.seen]
-    assert [q.get("count") for q in asked] == [None, "2000", "2000", "1000"]
+    assert [q.get("count") for q in asked] == [None, None, "2000", "2000", "1000"]

@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import AsyncGenerator, AsyncIterator, Iterable, Mapping
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Protocol, cast
 
 import pyarrow as pa
 
@@ -123,12 +123,16 @@ class Snapshot:
     params: Mapping[str, Any]
     units: tuple[UnitRecord, ...]
     is_delta: bool = False
+    # table -> the publisher's columns it does not have, `<field> (<type>)`; no part of the snapshot's id
+    left_out: Mapping[str, tuple[str, ...]] = field(default_factory=lambda: {})
 
     def to_json(self) -> dict[str, Any]:
-        """Unset `is_delta` and `marker` are left out, so a whole listing is recorded as it always was."""
+        """Unset `is_delta`, `left_out` and `marker` are left out, so a whole listing is recorded as it always was."""
         out = asdict(self)
         if not self.is_delta:
             del out["is_delta"]
+        if not self.left_out:
+            del out["left_out"]
         for unit in out["units"]:
             if unit["marker"] is None:
                 del unit["marker"]
@@ -146,6 +150,7 @@ class Snapshot:
             params=dict(data.get("params") or {}),
             units=tuple(UnitRecord(**u) for u in data["units"]),
             is_delta=bool(data.get("is_delta", False)),
+            left_out={t: tuple(n) for t, n in cast("Mapping[str, list[str]]", data.get("left_out") or {}).items()},
         )
 
     @property
@@ -163,6 +168,11 @@ class Adapter(Protocol):
 
     source: str
     params: Mapping[str, Any]
+
+    @property
+    def left_out(self) -> Mapping[str, tuple[str, ...]]:
+        """`Snapshot.left_out` of what `units` listed."""
+        ...
 
     @property
     def request(self) -> str:
@@ -215,6 +225,10 @@ class Raw(Protocol):
     async def discard(self, source: str) -> None: ...
 
     async def snapshot(self, source: str, *, complete: bool = True) -> Snapshot | None: ...
+
+    async def parent(self, snapshot: Snapshot) -> Snapshot | None:
+        """The snapshot this one was taken after."""
+        ...
 
     async def chain(self, source: str, *, complete: bool = True) -> list[Snapshot]:
         """The snapshots that together hold the source now, oldest first: the latest one, and while it is a delta
