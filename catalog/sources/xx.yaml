@@ -6,8 +6,10 @@ xx_usgs_critical_minerals_global:
   title: "Global distribution of selected mines, deposits and districts of critical minerals"
   publisher: US Geological Survey
   country: XX
-  url: "https://www.usgs.gov/data/global-distribution-selected-mines-deposits-and-districts-critical-minerals"
-  kind: other
+  url: "https://www.sciencebase.gov/catalog/file/get/594d3c8ee4b062508e39b332?f=__disk__06%2Fed%2F4d%2F06ed4d6cda5626aaed1d2a846588dac72a3e5534"
+  kind: file
+  options: {format: gdb, archive: zip}
+  crs: EPSG:4326
   licence: Public domain (US Government work)
   redistribute: yes
   cadence: irregular
@@ -16,7 +18,7 @@ xx_usgs_critical_minerals_global:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "CC0 data release doi:10.5066/F7GH9GQR (geodatabase and shapefile)."
+  note: "CC0 data release doi:10.5066/F7GH9GQR (geodatabase and shapefile); the geodatabase is read."
 xx_usgs_mineral_facilities_global:
   title: USGS global mineral facilities / mines data releases (ScienceBase catalogue record)
   publisher: US Geological Survey
@@ -36,8 +38,10 @@ xx_usgs_indo_pacific_minerals_gis:
   title: Compilation of geospatial data (GIS) for mineral industries and infrastructure of select Indo-Pacific countries
   publisher: US Geological Survey
   country: XX
-  url: "https://www.usgs.gov/data/compilation-geospatial-data-gis-mineral-industries-select-countries-indo-pacific"
-  kind: other
+  url: "https://www.sciencebase.gov/catalog/file/get/65caa1aed34ef4b119cb3427?f=__disk__7e%2F39%2Fc4%2F7e39c456982e2fd5f0d58e3b806e2fcde3b0cc1b"
+  kind: file
+  options: {format: gdb, archive: zip}
+  crs: EPSG:4326
   licence: Public domain (US Government work)
   redistribute: yes
   cadence: irregular
@@ -46,7 +50,7 @@ xx_usgs_indo_pacific_minerals_gis:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "data release doi:10.5066/P13YRCDU (geodatabase)."
+  note: "data release doi:10.5066/P13YRCDU (geodatabase), which is read."
 xx_maus_mining_polygons_v2:
   title: "Global-scale mining polygons (Version 2), Maus et al."
   publisher: "IIASA / Vienna University of Economics and Business, via PANGAEA"

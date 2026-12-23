@@ -1038,7 +1038,9 @@ ca_ab_coal_mine_shapes:
   country: CA
   admin1: CA-AB
   url: https://www.aer.ca/data/shapefiles/Coal_Mines_Alberta_SHP.zip
-  kind: zip
+  kind: file
+  options: {format: shapefile, archive: zip, member: ['Shapefiles/Coal Mines/Coal_Mines_GCS_NAD83.shp', 'Shapefiles/Coal Permits/Coal_Permits_GCS_NAD83.shp']}
+  crs: EPSG:4269
   cadence: irregular
   language: en
   role: primary
@@ -1049,7 +1051,7 @@ ca_ab_coal_mine_shapes:
   licence_url: https://www.aer.ca/copyright-disclaimer
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "zipped shapefile. Shapefile zip, updated monthly, listed on https://www.aer.ca/node/4553. Record count not read. The AER map services answered 504 on 2026-12-23."
+  note: "Shapefile zip, updated monthly, listed on https://www.aer.ca/node/4553. 2,724 coal mines and 32 coal permits on 2026-12-23. The zip repeats both layers in 10TM (EPSG:3400); the NAD83 files are read. The AER map services answered 504 on 2026-12-23."
 
 ca_nb_geo:
   title: "New Brunswick mineral occurrence database"

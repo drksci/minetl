@@ -28,7 +28,7 @@ de_ni_exploration_permits:
   url: https://nibis.lbeg.de/net3/public/ogc.ashx?NodeId=91
   kind: wfs
   crs: EPSG:4647
-  options: {type_name: 'cls:L50'}
+  options: {type_name: 'cls:L50', output_format: 'application/gml+xml;version=3.2'}
   cadence: irregular
   language: de
   role: primary
@@ -38,7 +38,7 @@ de_ni_exploration_permits:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "GML-only WFS. 108 features on 2026-12-23. Answers GML only, which the wfs connector does not read."
+  note: "108 features on 2026-12-23."
 
 de_ni_mining_property:
   title: "Lower Saxony mining property (Bergwerkseigentum)"
@@ -48,7 +48,7 @@ de_ni_mining_property:
   url: https://nibis.lbeg.de/net3/public/ogc.ashx?NodeId=75
   kind: wfs
   crs: EPSG:4647
-  options: {type_name: 'cls:L34'}
+  options: {type_name: 'cls:L34', output_format: 'application/gml+xml;version=3.2'}
   cadence: irregular
   language: de
   role: primary
@@ -58,7 +58,7 @@ de_ni_mining_property:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "GML-only WFS. 757 features on 2026-12-23. Answers GML only, which the wfs connector does not read."
+  note: "757 features on 2026-12-23."
 
 de_ni_lbeg:
   title: "LBEG mining and raw-materials data"
@@ -283,7 +283,7 @@ de_bb_lignite_old_mining_limits:
   url: https://inspire.brandenburg.de/services/am_bgalt_wfs
   kind: wfs
   crs: EPSG:25833
-  options: {type_name: 'am:ManagementRestrictionOrRegulationZone'}
+  options: {type_name: 'am:ManagementRestrictionOrRegulationZone', output_format: 'application/gml+xml; version=3.2'}
   cadence: irregular
   language: de
   role: primary
@@ -299,7 +299,7 @@ de_bb_lignite_old_mining_limits:
   licence_statement_url: https://inspire.brandenburg.de/services/am_bgalt_wfs?SERVICE=WFS&REQUEST=GetCapabilities
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "WFS with its own GeoJSON format name. 443 features on 2026-12-23. GML only."
+  note: "443 features on 2026-12-23."
 
 de_st_lagb:
   title: "LAGB Sachsen-Anhalt"
