@@ -2625,15 +2625,16 @@ us_usgs_usmin:
   publisher: U.S. Geological Survey, Geology, Geophysics, and Geochemistry Science Center
   country: US
   admin1: null                        # national; the row's `State` (USPS code) gives US-<st>
-  kind: zip                           # a ScienceBase file; S3 adds the `sciencebase` connector
-  url: https://doi.org/10.5066/P9TAALR6
+  kind: file                           # the consolidated file geodatabase on ScienceBase
+  options: {format: gdb, archive: zip}
+  url: https://www.sciencebase.gov/catalog/file/get/64dfc0efd34e5f6cd553c265?f=__disk__ce%2Fdf%2F97%2Fcedf978b5ac833f815fd8368570eae54ed1b3c15
   landing_url: https://www.usgs.gov/data/consolidated-prospect-and-mine-related-features-us-geological-survey-75-and-15-minute
   sciencebase_item: 64dfc0efd34e5f6cd553c265
   alternate_distributions:
     - {what: "version 10.0 (May 2023), not consolidated: 571,117 points + 154,573 polygons [R metadata]", url: "https://www.sciencebase.gov/catalog/file/get/5a1492c3e4b09fc93dcfd574?name=USGS_TopoMineSymbols_ver10_Geodatabase.zip", bytes: 149254907}
     - {what: "WFS 1.1.0 at mrdata.usgs.gov, layers points (429,024) and polygons (50,203) [T 2026-12-21]: an older version than either release", url: "https://mrdata.usgs.gov/services/wfs/usmin"}
-  native_id: null                     # no publisher key: OBJECTID only. See global-sources.md, schema fit F3
-  crs: EPSG:4326                      # WGS 84, reprojected by USGS from the maps' NAD27
+  # no native_id: no publisher key: OBJECTID only. See global-sources.md, schema fit F3
+  crs: ESRI:102039                     # as the consolidated geodatabase stores it (NAD83 Albers, USGS)
   records: "597,612 points and polygons [R 2026-12-21, release page]; 725,690 before consolidation (v10) [R]"
   feature_types: 53                   # Ftr_Type domain in the v10 metadata [R]
   cadence: irregular                  # "As needed"; versions 2016 to 2025
@@ -2646,7 +2647,7 @@ us_usgs_usmin:
   licence_statement_url: https://www.usgs.gov/data/consolidated-prospect-and-mine-related-features-us-geological-survey-75-and-15-minute
   licence_checked: 2026-12-21
   licence_conditions: []
-  access: "ScienceBase item JSON: timeout, then HTTP 502; item page 403 to WebFetch; the v10 file URL answered a HEAD (149,254,907 bytes). Ladder step 1 partly fails: S3 pins the file by hash. 2026-12-23: the item JSON answered; the consolidated files are a geodatabase (193 MB) and shapefiles (401 MB, over the 256 MiB cap), and no connector reads either"
+  access: "ScienceBase item JSON: timeout, then HTTP 502; item page 403 to WebFetch; the v10 file URL answered a HEAD (149,254,907 bytes). Ladder step 1 partly fails: S3 pins the file by hash. 2026-12-23: the item JSON answered; the consolidated files are a geodatabase (193 MB) and shapefiles (401 MB, over the 256 MiB cap); the geodatabase is read"
   mapping: catalog/mappings/us_usgs_usmin.yaml
 
 us_usgs_mrds:

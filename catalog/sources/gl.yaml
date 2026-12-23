@@ -9,7 +9,7 @@ gl_mineral_occurrences:
   url: https://data.geus.dk/geusmap/ows/4326.jsp?mapname=greenland_portal
   kind: wfs
   crs: EPSG:4326
-  options: {type_name: 'ms:mineral_occurrences_v3_external'}
+  options: {type_name: 'ms:mineral_occurrences_v3_external', output_format: 'text/xml; subtype=gml/3.2.1'}
   cadence: irregular
   language: en
   role: primary
@@ -20,7 +20,7 @@ gl_mineral_occurrences:
   licence_url: http://data.geus.dk/geusmap/terms_20140620.pdf
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "GML-only WFS. 1,274 features on 2026-12-23."
+  note: "1,274 features on 2026-12-23."
 
 gl_exploitation_licences:
   title: "Greenland mineral exploitation licences"
@@ -29,7 +29,7 @@ gl_exploitation_licences:
   url: https://data.geus.dk/geusmap/ows/4326.jsp?mapname=greenland_portal
   kind: wfs
   crs: EPSG:4326
-  options: {type_name: 'ms:grl_lic_minerals_exploitation'}
+  options: {type_name: 'ms:grl_lic_minerals_exploitation', output_format: 'text/xml; subtype=gml/3.2.1'}
   cadence: irregular
   language: en
   role: primary
@@ -40,7 +40,7 @@ gl_exploitation_licences:
   licence_url: http://data.geus.dk/geusmap/terms_20140620.pdf
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "GML-only WFS. 9 features on 2026-12-23."
+  note: "9 features on 2026-12-23."
 
 gl_exploration_licences:
   title: "Greenland mineral exploration licences"
@@ -49,7 +49,7 @@ gl_exploration_licences:
   url: https://data.geus.dk/geusmap/ows/4326.jsp?mapname=greenland_portal
   kind: wfs
   crs: EPSG:4326
-  options: {type_name: 'ms:grl_lic_minerals_exploration'}
+  options: {type_name: 'ms:grl_lic_minerals_exploration', output_format: 'text/xml; subtype=gml/3.2.1'}
   cadence: irregular
   language: en
   role: primary
@@ -60,7 +60,7 @@ gl_exploration_licences:
   licence_url: http://data.geus.dk/geusmap/terms_20140620.pdf
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "GML-only WFS. 86 features on 2026-12-23."
+  note: "86 features on 2026-12-23."
 
 gl_small_scale_exploration_licences:
   title: "Greenland small-scale exploration licences"
@@ -69,7 +69,7 @@ gl_small_scale_exploration_licences:
   url: https://data.geus.dk/geusmap/ows/4326.jsp?mapname=greenland_portal
   kind: wfs
   crs: EPSG:4326
-  options: {type_name: 'ms:grl_lic_minerals_exploration_small'}
+  options: {type_name: 'ms:grl_lic_minerals_exploration_small', output_format: 'text/xml; subtype=gml/3.2.1'}
   cadence: irregular
   language: en
   role: primary
@@ -80,7 +80,7 @@ gl_small_scale_exploration_licences:
   licence_url: http://data.geus.dk/geusmap/terms_20140620.pdf
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "GML-only WFS. 17 features on 2026-12-23."
+  note: "17 features on 2026-12-23."
 
 gl_historical_licences:
   title: "Greenland historical mineral licences"
@@ -89,7 +89,7 @@ gl_historical_licences:
   url: https://data.geus.dk/geusmap/ows/4326.jsp?mapname=greenland_portal
   kind: wfs
   crs: EPSG:4326
-  options: {type_name: 'ms:grl_lic_minerals_historical'}
+  options: {type_name: 'ms:grl_lic_minerals_historical', output_format: 'text/xml; subtype=gml/3.2.1'}
   cadence: irregular
   language: en
   role: primary
@@ -100,4 +100,4 @@ gl_historical_licences:
   licence_url: http://data.geus.dk/geusmap/terms_20140620.pdf
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "GML-only WFS. 193 features on 2026-12-23."
+  note: "193 features on 2026-12-23."
