@@ -206,13 +206,13 @@ cli.app()
 
 
 def test_two_runs_started_together_leave_one_working_and_a_killed_one_holds_nothing(tmp_path: Path) -> None:
-    """The command itself, in processes of its own; the one that got the work folder waits there until told to go."""
+    """The command itself, in processes of its own; the one that got the store waits there until told to go."""
     one = world(tmp_path)
-    where = ["--offline", "--store", one.url, "--work", str(one.work), "--catalog", str(one.catalog)]
-    args = [sys.executable, "-c", HOLDS, str(tmp_path), "run", *where]
+    where = ["--offline", "--store", one.url, "--catalog", str(one.catalog)]
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(p for p in sys.path if p)}
 
-    def start() -> subprocess.Popen[str]:
+    def start(n: int) -> subprocess.Popen[str]:  # each with a work folder of its own, on the one store
+        args = [sys.executable, "-c", HOLDS, str(tmp_path), "run", *where, "--work", str(tmp_path / f"work{n}")]
         return subprocess.Popen(args, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
     def wait(done: Callable[[], bool]) -> None:
@@ -221,7 +221,7 @@ def test_two_runs_started_together_leave_one_working_and_a_killed_one_holds_noth
             time.sleep(0.02)
         assert done()
 
-    both = [start(), start()]
+    both = [start(0), start(1)]
     try:
         wait(lambda: any(p.poll() is not None for p in both))
         other, working = sorted(both, key=lambda p: p.poll() is None)
@@ -231,7 +231,7 @@ def test_two_runs_started_together_leave_one_working_and_a_killed_one_holds_noth
         working.kill()
         working.communicate()
         (tmp_path / "go").touch()
-        both.append(start())
+        both.append(start(2))
         out, _ = both[-1].communicate(timeout=WAIT_S)
         assert both[-1].returncode == 0 and out.startswith("due 2   waiting 1"), out[-4000:]
     finally:

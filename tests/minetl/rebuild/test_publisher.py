@@ -18,6 +18,7 @@ from minetl.core.remote import RemoteFile, git_blob_id
 from minetl.runner import __main__ as cli
 from minetl.runner import cycle, rehearse
 from minetl.runner import publish as pub
+from minetl.runner.fill import LOCK
 from minetl.runner.hub import HubPublisher
 from minetl.services.hf import client
 from minetl.store import publisher as folder_module
@@ -29,10 +30,11 @@ from rebuild.test_run import _run as run_the_pin  # pyright: ignore[reportPrivat
 
 
 def _hashes(root: Path) -> dict[str, str]:
+    """Every file under `root` but a run's empty lock, which the store's root holds."""
     return {
         p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
         for p in root.rglob("*")
-        if p.is_file()
+        if p.is_file() and p != root / LOCK
     }
 
 

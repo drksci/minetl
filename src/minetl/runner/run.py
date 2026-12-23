@@ -20,6 +20,7 @@ from __future__ import annotations
 import asyncio
 import io
 import json
+import os
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -60,6 +61,17 @@ META_BASE = "minetl.base_hash"  # the input hash without those rows
 META_SOURCES = "minetl.sources"  # source -> content hash of the statements a derived facet was built from
 ALL = "all"
 STAGES = ("tables", "base", "derived")
+# What `site` holds for each statement it joins: 4.20 GB at 2,484,972 statements (MEASUREMENTS.md, S7)
+BYTES_A_STATEMENT = 1700
+
+
+class SiteMemoryError(MemoryError):
+    """The statements are more than this machine can join into sites; error class `resource`."""
+
+
+def _memory_limit() -> int:
+    """Half of this machine's memory."""
+    return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") // 2
 
 
 @dataclass
@@ -328,10 +340,18 @@ async def _site_step(catalogue: Catalogue, store: Files) -> Step | None:
     paths = {facet_partition(p): p for p in sorted(found) if p.endswith(".parquet")}
     if not paths:
         return None
+    footers = {s: await _footer(store, p) for s, p in paths.items()}
+    statements_count = sum(rows for _, rows in footers.values())
+    need, limit = statements_count * BYTES_A_STATEMENT, _memory_limit()
+    if need > limit:  # said before anything is loaded, so the last good facets stay
+        raise SiteMemoryError(
+            f"joining {statements_count:,} statements into sites needs about {need / 1e6:,.1f} MB of memory "
+            f"and this machine allows {limit / 1e6:,.1f} MB (half of what it has)"
+        )
     plans = {s: catalogue.source(s) for s in paths}
     register = [register_source(p.entry, p.mapping) for p in plans.values()]
     licences = {s: p.licence for s, p in plans.items()}
-    inputs = {s: (await _meta(store, p))[META_CONTENT] for s, p in paths.items()}
+    inputs = {s: meta[META_CONTENT] for s, (meta, _) in footers.items()}
     params = {"register": [repr(r) for r in register], "licences": licences}
     base = input_hash(inputs, params)
     before = await _previous(store, base)
@@ -378,14 +398,13 @@ async def run(
     sources: Sequence[str],
     *,
     stages: Sequence[str] = STAGES,
-    pins: bool = False,
     staging: ObjectStore | None = None,
     log: Callable[[str], None] = lambda _: None,
 ) -> RunReport:
     """Bring the store up to date for `sources` from what is already landed. Runs nothing whose inputs are unchanged.
     `stages` limits the run (the source fill runs `tables` only). A failed statement step stops the sites, which are
     always built from every published statement.
-    A sample (`land --units`) is decoded only with `pins`, so a pin never stands in for a whole fetch."""
+    A sample (`land --units`) is never decoded: it does not stand in for a whole fetch."""
     catalogue = Catalogue(catalog_dir)
     plans = [catalogue.source(s) for s in sources]
     published = StorePublished(store)
@@ -438,7 +457,7 @@ async def run(
     decode: list[Step] = []  # whole listings, decoded side by side
     batches: list[Step] = []  # the deltas of collections, one at a time: each loads a batch of files
     for plan in plans if "tables" in stages else ():
-        chain = await raw.chain(plan.entry.source_id, complete=not pins)
+        chain = await raw.chain(plan.entry.source_id)
         files = await _table_files(store, plan.entry.source_id)
         for n, snapshot in enumerate(chain):
             part = n if chain[-1].is_delta else None
