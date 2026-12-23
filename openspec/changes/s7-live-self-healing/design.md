@@ -190,7 +190,7 @@ point appears (the fakes write the marker; no production code knows about the te
 mid-decode, mid-compact, mid-upload, after a source commit, inside a collection batch. After each, a second child
 runs to the end; the published tree's file hashes equal those of an unkilled run, and `status` exits 0.
 Two more points were added at the close: before the facets commit, and in the run that is repairing a kill. The
-engine's state survived SIGKILL at every point (PLAN.md section 10, U7). State that cannot be opened is discarded by
+engine's state survived SIGKILL at every point. State that cannot be opened is discarded by
 the engine, which then reuses published rows by input hash; a test overwrites it.
 
 ## 7. What is deliberately left out

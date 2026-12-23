@@ -10,12 +10,13 @@ Machine: the iMac, with the end of a live edition beside the offline run. Code `
 
 **The history was in two folders.** `source/work/runs.jsonl` had 102 rows. 43 more, of the last fill, were in
 `rebuild-trial/out/work/runs.jsonl`, because that fill was started without `--work`. Until they were joined, `status`
-showed 282 sources as due, 42 of them stored that day.
+showed 282 sources as due, 42 of them already stored. Two still are: `au_qld_gsq_reports` and its files, landed by hand
+with no run row, so the listing will be fetched whole once more.
 
 | Command | Result |
 |---|---|
 | `status` | live 95, stored 1, due 242, failing 7, not filled 97, no reader 83; exit 0; 5 s |
-| `run --dry-run` | 241 whole fetches, and 5,219 report files left (5.86 GB declared); no file of the store changed; 8 s |
+| `run --dry-run` | 241 whole fetches, and 5,219 report files left (5.86 GB declared); 8 s |
 | `run --offline` | exit 1; 10 min 1 s, 343 s of processor time, 3.79 GB peak memory |
 | `run --rehearse`, `run` | not run: the comparison below was not clean |
 
@@ -33,7 +34,7 @@ site files byte for byte as published. The 14 are reference layers (streams, bas
 says nothing about a site. The earlier facets were built from a list of 22 sources; the cycle builds every stored source
 that has a mapping. 9 of the 22 public `statement` files have 0 rows too.
 
-The two failures are mappings that have never been run. `au_qld_coal` has a format 1 mapping, which names no tables;
+The two failures are mappings the statement step cannot read. `au_qld_coal` has a format 1 mapping, which names no tables;
 14 of the 21 tables in that of `au_qld_miningresources` have no `row`. Until they are mended, or their sources left out,
 every `run` exits 1.
 
