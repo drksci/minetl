@@ -26,3 +26,17 @@ One pull request each, with its tests, this change's ticks and the documents und
 
 - [ ] 4.1 Update `README.md`, `NAMING.md` (the two facets' ids) and the specs. Verify: `openspec validate --all --strict`. Run the fast tier once and write the result in the pull request.
 - [ ] 4.2 (lead) The three real-store commands of the proposal; the numbers into `MEASUREMENTS.md`.
+
+## 5. From the review of sprint 2 (`docs/minetl/rebuild/SPRINTS.md`)
+
+5.1 and 5.2 are task 2.7, merged before `document` and `chunk` are first published. 5.3 to 5.6 are task 3.1, one pull
+request that changes no published byte. 5.7 and 5.8 are task 3.2.
+
+- [ ] 5.1 An id is one row: a part of `document` leaves out the files a later part of the collection holds, and that list is in its input hash. Verify: a Word file fetched again in part 3 leaves one `document` row and one set of chunks over all parts; `read_text` is called for part 3 and for the part that had the file, and for no other.
+- [ ] 5.2 `document` loses `authors`, `issued`, `series`, `language` and `identifiers`, in the schema and in `facets.yaml`. Verify: the schema in `test_documents.py`; the catalogue loads.
+- [ ] 5.3 The engine runs a declared producer's steps one at a time; `_one_at_a_time` is deleted. Verify: with two parts, the second step's `load` is not called before the first step's file is written; `test_documents.py` passes unchanged.
+- [ ] 5.4 `runner/derived/reader.py` holds `Reader` and `Registered`; `__init__.py` is the list with its imports on top. The keys of a file's metadata are in `minetl/contracts/metadata.py` and nowhere else; the part of a path is read by a function of `contracts`. Verify: `git grep '"minetl\.'` finds the keys in that one file; the architecture test fails on an import of `run`, `fill`, `cycle`, `publish` or `publish_facets` from `runner/derived/`.
+- [ ] 5.5 `links.py` reads `redistribute` from the catalogue it is given and no longer calls `load_source_infos`. Verify: a test counts no read of a source file by `extent_steps` or `link_steps` beyond the catalogue's own.
+- [ ] 5.6 `site` is built in `work/derived/site` under its own name. Verify: the fixtures' published tree is byte for byte what it was before this pull request, the manifest's `code` aside; a run after it reuses the published sites and calls nothing.
+- [ ] 5.7 A part of `document` is keyed by its own files and the listing's rows of its reports. Verify: a changed listing row of a report in part 2 calls `read_text` for part 2 only; no other `document` file is written.
+- [ ] 5.8 The catalogue tables count nulls a file at a time. Verify: `publish_facets` over ten times the parts peaks under 20% higher; the counts are the same.

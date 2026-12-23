@@ -1,7 +1,8 @@
 # Tasks
 
-Group A is sprint 2 (task 2.2 of `docs/minetl/rebuild/SPRINTS.md`), one worker, and finishes #246. Group B is sprint 3
-(tasks 3.1 to 3.4): B.1, B.2 and B.3 are three workers side by side, each with its own files; B.4 follows them.
+Group A is sprint 2 (tasks 2.2 and 2.7 of `docs/minetl/rebuild/SPRINTS.md`), one worker, and finishes #246. Group B is
+**after the cutover** (review of sprint 2, ruling 8): B.1, B.2 and B.3 are three workers side by side, each with its own
+files; B.4 follows them.
 
 ## A. Links from what the publisher states (sprint 2)
 
@@ -10,9 +11,10 @@ Group A is sprint 2 (task 2.2 of `docs/minetl/rebuild/SPRINTS.md`), one worker, 
 - [x] A.2 The publisher's own links, `method` = `stated`. Verify: counts of what `REPORT_IS_OF_SITE_MINE` holds are in the pull request before any code; fixture expectations; a stated link outranks every other method for the same pair.
 - [x] A.3 `document_extent` from the records' stated geometry (`producers/extent.py`). Verify: fixture expectations; the CRS is converted, or recorded as unnamed; an envelope that only repeats a finer shape gets no row.
 - [x] A.4 Precision. Verify: 30 links of each method, drawn with a fixed seed from the real store, read by hand against the titles; the counts are in `MEASUREMENTS.md`, and the "Hill Prospect" case of #246 is a test.
+- [ ] A.6 No link from an extent alone (task 2.7, before `site_document` is first published): the method `extent`, `extent_score` and `extent_max_sites` are removed; the card of `site_document` gives the measured precision of `name` and says that a `document_id` is a `urn` of `tables/<source>/documents` in the source dataset. Verify: a site that only lies in a report's extent has no row; a name inside the extent still links with `name_in_extent_score`; a pair found by tenement and extent has `method` = `tenement`; `extent` is not among the values of `method` in `facets.yaml`.
 - [ ] A.5 Summaries for both facets; `README.md`. Verify: cards render; `openspec validate --all --strict`; the fast tier once, with the result in the pull request.
 
-## B. Mentions read from text (sprint 3)
+## B. Mentions read from text (after the cutover)
 
 - [ ] B.1 `coordinates_from_text`: write `coordinates.tsv` with at least twenty real formats from stored reports, then the producer and its entry. Verify: every line passes; the text at `evidence.span` equals `as_written`; a value outside the source's bbox is rejected.
 - [ ] B.2 `mapsheets_from_text`, with the 1:100k and 1:250k index as a source in the catalogue. Verify: fixture expectations; the index is fetched by `run` like any source.

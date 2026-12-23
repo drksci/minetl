@@ -58,7 +58,15 @@ run, derived stages: site first, then each entry of REGISTRY:
 
 - An entry's `steps` lives in `runner/derived/<name>.py`, beside the list, because it needs the store; the
   producer itself stays a pure function in `producers/`. Adding a producer is those two files and one line of the
-  list (with the module's name on the import under `Registered`, which it must follow).
+  list.
+- **Layout (review of sprint 2, ruling 5).** As first built, `Reader` and `Registered` were in
+  `runner/derived/__init__.py` above an import of the producer modules at the bottom of the file, and a module that
+  needed a metadata key of `run.py` wrote it again. Now `Reader` and `Registered` are in `runner/derived/reader.py`,
+  `__init__.py` is the list with its imports on top, and the keys of a file's metadata are in
+  `minetl/contracts/metadata.py`, where every key belongs. Nothing under `runner/derived/` imports `run`, `fill`,
+  `cycle`, `publish` or `publish_facets`; the architecture test says so.
+- **One step at a time (ruling 4).** `derive` asks the engine to run a declared producer's steps one at a time: one
+  gate in `engine/app.py` round a step's load, compute, stamp and write. No producer module holds a lock.
 - Its facets and their columns are described in `catalog/minetl/rebuild/facets.yaml`, as every facet is; a facet
   with no description is refused and nothing is published.
 - A step's input hash is made as `_site_step` makes its own: the content hashes of the published files it reads
@@ -71,7 +79,7 @@ run, derived stages: site first, then each entry of REGISTRY:
   every partition. A source that a partition names is a source of the commit (held by its terms like any other, in
   `catalog_source`, with a card), and `catalog_stat` counts its rows in each facet partitioned by source. A declared `all` facet carries in the manifest the licences its rows state.
 - `site` stays outside the list: its memory reads file metadata `Reader` does not give, so moving it removes no code.
-  `run` puts it at the head of the same loop.
+  `run` puts it at the head of the same loop, with a stage and a folder named as any other's (`work/derived/site`).
 
 ### `document`
 
@@ -81,7 +89,7 @@ run, derived stages: site first, then each entry of REGISTRY:
 | Property | Holds |
 |---|---|
 | `id` | the document's id by NAMING.md section 3, from the publisher's record id |
-| `title`, `authors`, `publisher`, `issued`, `type`, `report_number`, `series`, `language`, `identifiers`, `source_url`, `accessed_at` | as the publisher worded them; absent where the record has none |
+| `title`, `publisher`, `type`, `report_number`, `source_url`, `accessed_at` | as the publisher worded them; absent where the record has none |
 | `text` | the Word file's text, sections joined in order by a newline; null when missing |
 | `word_pages` | where each section starts in `text` (`span_start`) and its `word_page`: what `chunk_text` reads |
 | `text_origin` | `publisher`, or null |
@@ -100,10 +108,17 @@ run, derived stages: site first, then each entry of REGISTRY:
 - A report has one row, so one Word file is read: the one named `OCR extract ...`, else the first by name. 25 of
   84,054 reports with an open Word file have more than one (the authors' own files and appendices, not read). The
   choice is made from `document_files`, not from what has arrived, so two parts never give two rows for one report.
-- `authors`, `issued`, `series` and `language` are empty: `documents` has none of them. `Report_Main` states an
-  author (`REPORT_AUTHOR`); reading it is not in this design.
-- When a file is fetched again (a later part), the later part's row is the current one; this is the rule the
-  collection's tables already follow.
+- No `authors`, `issued`, `series`, `language` or `identifiers` (review of sprint 2, ruling 2). The first four were
+  null in every row, and the fifth repeated the source and `report_number`. `Report_Main` is said to state an author
+  (`REPORT_AUTHOR`); nobody has counted it, and it can be in another part than the Word file. A column is added when a
+  producer fills it.
+- **An id is one row (ruling 3).** When a file is fetched again it is in a later part of the collection. The part
+  that had it is built without it: `document_steps` reads each part's `file_id` column, a part leaves out the files a
+  later part holds, and that list is in its input hash, so only that part is built again. The rule "the highest part
+  wins" stays for the collection's tables, which are kept as served.
+- **A part is keyed by what it reads.** Its input is its own `ocr_text` and `report_main` files and the listing's rows
+  of the reports in it, not the listing's files: a new weekly listing then builds only the parts whose reports
+  changed, and no unchanged `document` file is written or uploaded again (D79).
 
 ### `chunk`
 
@@ -123,8 +138,8 @@ A `chunk` row: `id` (`<document id>/c<ordinal>`), `document_id`, `span_start`, `
   producer has no work folder and no network through `Reader`, and 232 KB in the repository needs neither.
   `token_count` includes `[CLS]` and `[SEP]`; the splitter sizes without them, so it is given two fewer than the
   target.
-- A step is one part, and a producer's steps load and compute one at a time, so memory is one part's (the listing
-  is read once, by column).
+- A step is one part, and the engine runs a declared producer's steps one at a time, so memory is one part's (the
+  listing is read once, by column). The catalogue tables count a facet's nulls a file at a time for the same reason.
 - `chunk_text` is `cpu`, not `free`, so a lost engine state reuses the published chunks instead of splitting 240 MB
   of text again.
 

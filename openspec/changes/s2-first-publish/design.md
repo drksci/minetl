@@ -113,7 +113,9 @@ can be made again, and a run short of disk trims them.
   old rows waits until there are 90 days of them.
 - A published row's `message` is our own words for its error class or for a hold; the watermark and the failed file
   ids are left out; the record's `status` is the column `outcome`, since a site has a `status` of its own, and
-  `token_count` is `model_token_count`, since a chunk has one.
+  `token_count` is `model_token_count`, since a chunk has one. The record's `run` is the column `run_id` and
+  `started_at` and `ended_at` are UTC timestamps, as NAMING.md section 1 words an id and a time (review of sprint 2,
+  finding 4). A row of the source `site` is the facets stage, not a source; the card says so.
 - A facet whose partition is not a source counts its rows in `catalog_stat` by the source they name (`sources`,
   `source_id` or `source`), and by licence; its card lists the licences when the rows name no source.
 - A card gives the citation of its dataset or source: the `urn:minetl:…` id with `@<commit>`, and where the commit is
@@ -125,6 +127,53 @@ can be made again, and a run short of disk trims them.
 
 The card code of the frozen pipeline (`minetl.cards`, D156) is built on edition manifests; the rebuild reuses none
 of it.
+
+### `docs.json`
+
+The owner asked for documentation that writes itself and is read by the site (`drksci.com/dossier/minetl`). The
+review of sprint 1 ruled a JSON copy out because nothing read it; the review of sprint 2 reversed that (ruling 9).
+It is one more rendering of the tables the cards are rendered from, in the same commit, so it cannot say something
+else than they do.
+
+- **Where.** `docs.json` in the root of `drksci/minetl-facets`, beside `manifest.json`. Its address is the endpoint:
+  `https://huggingface.co/datasets/drksci/minetl-facets/resolve/main/docs.json`. No server and no command.
+- **Who writes it.** `publish_facets`, through `runner/docs_json.py`, as it writes the cards: from the `catalog_*`
+  tables of the commit, the producers' specs and the registry, the runner's Typer app and the enumerations of
+  `minetl.contracts`. `docs_json` imports the app inside the function that reads it, since `__main__` imports the
+  cycle. It is validated against `contracts/schemas/docs.json`, published as `schemas/docs.json`, before the commit.
+- **What it must not hold.** A time, a commit, the code's version, a path of this machine or any text written for
+  it. Then its bytes change only when something it describes does, and alone it makes a commit only when the code's
+  own words (a command's help) changed.
+- **Shape.** One object. Every member is a list of objects sorted by `name` or `id`, each with a `summary`, so a page
+  is drawn by walking it with no knowledge of minetl:
+
+```json
+{
+  "datasets": [{"id": "drksci/minetl-facets", "url": "https://huggingface.co/datasets/drksci/minetl-facets",
+                "summary": "…", "manifest": "manifest.json"}],
+  "facets": [{"name": "site_document", "title": "…", "summary": "…", "caveats": "…",
+              "producer": "resolve_mentions", "producer_version": 1, "origin": "derived",
+              "partitioned_by": "all", "identity": ["id"], "row_count": 105207,
+              "path": "facets/site_document", "card": "cards/facets/site_document.md",
+              "properties": [{"name": "confidence", "type": "double", "summary": "…", "unit": null,
+                              "values": null, "content_type": null, "filled_count": 103854}]}],
+  "producers": [{"id": "resolve_mentions", "version": 1, "cost": "cpu", "summary": "…",
+                 "reads": ["statement", "site"], "writes": ["site_document"]}],
+  "sources": [{"id": "au_qld_minocc", "title": "…", "publisher": "…", "summary": "…", "kind": "arcgis",
+               "url": "…", "cadence": "weekly", "licence": "CC-BY-4.0", "licence_url": "…", "attribution": "…",
+               "card": "cards/sources/au_qld_minocc.md", "row_counts": {"statement": 1, "site": 1}}],
+  "commands": [{"name": "run", "summary": "…", "options": [{"name": "--offline", "summary": "…"}]}],
+  "enums": [{"name": "origin", "summary": "…", "values": ["source", "derived", "inferred"]}],
+  "records": [{"name": "manifest", "summary": "…", "schema": "schemas/manifest.json"}]
+}
+```
+
+- A facet's and a property's words are `catalog_facet`'s and `catalog_property`'s; counts are `catalog_stat`'s; a
+  source is a row of `catalog_source` with its licence as its card gives it. The `catalog_*` tables are facets and
+  are listed as such; `catalog_mapping` is not copied in, it is named. A producer's `summary` is the first line of
+  its module's docstring, a command's the first line of its help, an enumeration's and a record's the first line of
+  the class's docstring: where one is missing the load fails, as it does for a facet without a summary.
+- The page is in another repository, frozen until the cutover. It needs this file and nothing else.
 
 ## Risks / Trade-offs
 

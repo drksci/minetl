@@ -19,7 +19,7 @@ Document text SHALL be taken from the publisher's text file where it passes a us
 - **THEN** the document has no text and a missing reason of `pending`
 
 ### Requirement: One row a report
-A report SHALL have at most one document row in a part, read from one Word file chosen from the publisher's listing: the OCR extract where there is one. A report with no Word file to fetch SHALL have a row with a missing reason of `pending`; a report whose Word file is still to be fetched SHALL have none. Where a file is fetched again, the row in the highest part is the current one.
+A report SHALL have at most one document row in the facet, whatever its parts, read from one Word file chosen from the publisher's listing: the OCR extract where there is one. A report with no Word file to fetch SHALL have a row with a missing reason of `pending`; a report whose Word file is still to be fetched SHALL have none. A document id and a chunk id SHALL each be one row of their facet.
 
 #### Scenario: A report with appendices
 - **WHEN** a report lists an OCR extract and other Word files
@@ -28,6 +28,24 @@ A report SHALL have at most one document row in a part, read from one Word file 
 #### Scenario: No Word file
 - **WHEN** a report's `Report_Main` is stored and it lists no Word file
 - **THEN** its row has no text and a missing reason of `pending`
+
+#### Scenario: A file fetched again
+- **WHEN** a Word file the publisher changed arrives in a later part of the collection
+- **THEN** the report's row and its chunks are in that part only, and only the earlier part that held the file is built again
+
+### Requirement: A part is built from what it reads
+A part of `document` SHALL be built again only when its own files, or the listing's rows of the reports in it, have changed.
+
+#### Scenario: A new weekly listing
+- **WHEN** the report source's listing changes for a report in one part
+- **THEN** `read_text` is called for that part only and no other `document` file is written or uploaded
+
+### Requirement: No column that is empty by design
+A column of `document` SHALL be published only when a producer fills it from what the publisher states.
+
+#### Scenario: Authors
+- **WHEN** no producer reads an author
+- **THEN** `document` has no `authors` column
 
 ### Requirement: Memory does not grow with the number of parts
 A producer of this capability SHALL hold the stored text of one part at a time.

@@ -8,7 +8,8 @@ approved to build. Design: `docs/minetl/rebuild/PLAN.md` sections 11, 12, 16.
 
 **After sprint 4** (`docs/minetl/rebuild/SPRINTS.md`): nothing here is in a sprint. Moved here on 2026-12-23:
 embeddings (`chunk_embedding`, the `Embedder` port and batched producers, from S4) until the query side that reads
-them is built; `site_profile` (#255) and the other tables only the app reads.
+them is built. `site_profile` (#255) and the other tables only the app reads were moved here too, and moved out
+again by the review of sprint 2: they are S9 (`s9-app-tables`), sprints 3 and 4.
 
 ## What Changes
 

@@ -49,7 +49,8 @@ contract suite.
 | `dossier/site-dossier` | 28 | kept as it is; existing dossiers and URLs stay | not rebuilt | old pipeline |
 | `geo/places`, `geo/site-places`, `geo/place-places`, `places/site-public-places`, `geo/nearest-cities` (ODbL, own dataset) | 22,282 to 9,343,969 | place facets from OpenStreetMap (S5) | row for row | old pipeline |
 
-Until the tables marked "old pipeline" have moved, the old edition keeps running and the app keeps reading
+The tables marked "old pipeline" are S9 (`openspec/changes/s9-app-tables`): `derive/site-profile` in sprint 3, the
+others in sprint 4 ([SPRINTS.md](SPRINTS.md)). Until they have moved, the old edition keeps running and the app keeps reading
 it for them. The old top list (Cairns, top 25) is configuration to be replaced by the site-selection facet,
 not output to match.
 

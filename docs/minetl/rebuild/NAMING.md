@@ -55,6 +55,7 @@ ontology's names keeps the S1 comparison a plain equality with no mapping table.
 | `cards/sources/<source>.md`, `cards/facets/<facet>.md` | generated cards | per commit |
 | `schemas/<name>.json` | JSON Schema of every record and facet | per commit |
 | `manifest.json` | every facet file with its hash, and what they were built from | replaced by commit |
+| `docs.json` | the documentation as data: datasets, facets and their properties, producers, sources, commands, enumerations; generated, with no time or commit in it (S2 group 7, to build) | per commit |
 
 ### Both
 
@@ -92,7 +93,8 @@ Nothing durable exists beside the data. What a run needs to know, it reads from 
 | Is someone else working on this partition? | a lease file, transient |
 
 The run history is `runs.jsonl` in the root of the store, published as the facet `run`: the run row of section 7
-without `watermark` and `failed_units`, with `status` as `outcome`, `token_count` as `model_token_count` and `message` in our own words.
+without `watermark` and `failed_units`, with `status` as `outcome`, `token_count` as `model_token_count` and `message` in our own words
+(and, from S2 task 6.5, `run` as `run_id` and both times as timestamps).
 
 A private working store (`MINETL_STATE_URL`) holds only transient things: lease files, a saved copy of
 engine state to spare a rebuild, and facets declared `visibility: private`. Deleting the first two costs
@@ -119,8 +121,9 @@ timestamp, a run, a machine path, a version or a scope.
 - Row ids keep the forms of IDENTIFIERS.md. Added for document elements: `<document_id>/p<page>` for a
   page; `<page_id>/<b|t|f><ordinal>` for a block, table or figure; `<document_id>/c<ordinal>` for a chunk.
   A `document`'s id is the publisher record's URN (`urn:minetl:document:au/qld/gsq-reports/cr015690`). `document`
-  and `chunk` are partitioned by collection, a part a part of it: an id in two parts (a file fetched again) is current
-  in the highest.
+  and `chunk` are partitioned by collection, a part a part of it. An id is one row of its facet: when a file is
+  fetched again, the earlier part is built without it (S4 task 5.1; until then an id in two parts is current in the
+  highest).
 - CocoIndex's memo keys are its own and are not a contract.
 
 ### Collections

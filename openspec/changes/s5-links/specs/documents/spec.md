@@ -37,12 +37,12 @@ An extent a publisher states for a record SHALL be a `document_extent` row with 
 - **WHEN** a document has a stated extent and no text has been read
 - **THEN** a search by area finds it and returns the extent and `stated_in`
 
-#### Scenario: A wide extent
-- **WHEN** a stated extent covers more sites than `extent_max_sites`
-- **THEN** no `site_document` link is made from it, and the extent is still searchable
+#### Scenario: A site that only lies in the extent
+- **WHEN** a site lies inside a report's stated extent and nothing else ties the report to it
+- **THEN** no `site_document` link is made, and the extent is still searchable in `document_extent`
 
 ### Requirement: Links from what the publisher states
-A report SHALL be linked to sites from its title, tenements and stated extent before any text is read, each link naming its method, confidence and the publisher's fields it rests on. A name in a title SHALL NOT link on its own unless the title speaks of it as a mine.
+A report SHALL be linked to sites from its title and tenements before any text is read, each link naming its method, confidence and the publisher's fields it rests on. A name in a title SHALL NOT link on its own unless the title speaks of it as a mine. The stated extent SHALL decide which site of a name is meant and SHALL NOT link a site on its own.
 
 #### Scenario: A name outside the stated extent
 - **WHEN** a title names a site that lies outside the report's stated extent and the report is not filed under the site's tenement

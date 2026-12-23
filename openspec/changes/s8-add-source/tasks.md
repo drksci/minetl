@@ -1,7 +1,7 @@
 # Tasks
 
 `discover` (#262) is merged first (sprint 1, task 1.4 of `docs/minetl/rebuild/SPRINTS.md`). Group A is sprint 2
-(task 2.3), group B sprint 3 (task 3.5); one worker and one pull request each.
+(task 2.3), group B after the cutover; one worker and one pull request each.
 
 ## A. The command (sprint 2)
 
@@ -12,7 +12,7 @@
 - [ ] A.5 `README.md` (the command table) and `PLAN.md` section 1a say what is built. Verify: `openspec validate --all --strict`; the fast tier once, with the result in the pull request.
 - [ ] A.6 (lead) The demonstration on the iMac, on one source from `status`'s `no reader` lines. Verify: `status <source>` says `live`.
 
-## B. Storage, completion, extent, companions (sprint 3)
+## B. Storage, completion, extent, companions (after the cutover; review of sprint 2, ruling 8)
 
 - [ ] B.1 `storage` (`keep`, `reference`, `never`) and `completion` (`all`, `metadata`, `sample`) as keys of an entry, read by landing. Verify: with `reference` the record of the fetch is kept and no body is; with `metadata` a collection's files are not fetched; an entry without the keys behaves as today.
 - [ ] B.2 `add` proposes both from what it measures (licence, declared size, range support) and writes the reason beside the value. Verify: a fixture of 200 GB declared proposes `reference` with its reason; unsure proposes `keep`.
