@@ -9,7 +9,7 @@ in the same pull request as any merge that changes it. The design is [PLAN.md](P
 1. Read `AGENTS.md`, `openspec/config.yaml`, [PLAN.md](PLAN.md) sections 1 to 6 and 17, [NAMING.md](NAMING.md),
    [SPRINTS.md](SPRINTS.md) and this page. Not a summary of them.
 2. Read the state table below and `openspec list`. Do not rely on what a previous session remembered.
-3. Continue the lowest rung that is not closed. Start nothing above it.
+3. Continue the lowest layer that is not closed. Start nothing above it, and nothing the owner has not approved.
 
 ## Roles
 
@@ -20,24 +20,33 @@ in the same pull request as any merge that changes it. The design is [PLAN.md](P
 | Lead (Opus) | starts workers, reviews and merges each pull request against its spec, runs the checks on the real store, keeps this page true | ticks a task from a claim |
 | Worker (Sonnet) | one task: the files of its row, its tests, its spec text | touches another file without asking |
 
-## The ladder: stabilised from the ground up
+## Scope, and the circuit breaker
 
-Each rung rests on the ones under it. A rung is **closed** when every task of its change is ticked by a check that
-was run (not by a pull request's claim), its commands have been run on the real store with what they printed in
-[MEASUREMENTS.md](MEASUREMENTS.md), the architect has reviewed it against its spec and PLAN.md, and the change is
-archived. An open task is finished, or moved out by a written ruling; it is never left behind. Nothing of a higher
-rung is merged while a lower one is open.
+**The owner's scope (2026-12-24) is the first layer only:** sources and their connectors, fetched as served, stored,
+and decoded by the engine into each source's own tables, running unattended. Nothing above it was planned or
+approved by the owner. The changes S2 to S9 in `openspec/changes/` were written by the architect and built by agents
+without that approval; their code is on `main` and their data is public, and none of it is to be built on.
 
-| Rung | Change | Proves | State, 2026-12-24 |
+**The circuit breaker.** Work stops, and the owner is asked, the moment any of these is true:
+
+- the task belongs to a layer whose spec the owner has not approved (the table below says which are);
+- a plan, ruling or task contradicts a decision in `openspec/config.yaml` or PLAN.md section 17;
+- the next task would be built on a layer that is not closed.
+
+An architect's review, a sprint plan or a passing test is not approval. Only the owner's word is, and it is recorded
+in the table with its date.
+
+| Layer | Change | Owner approved | State, 2026-12-24 |
 |---|---|---|---|
-| 1 | S1 first table | contracts, the adapter seam and its contract suite, `statement` and `site` equal to the old edition | built; 2 tasks unticked; not closed |
-| 2 | S7 live and self-healing | one `run`, holds, `status`, recovery from a kill | built; 1 task unticked; not closed |
-| 3 | S2 first publish | both datasets, cards, catalogue tables, `docs.json`, the guardrails | built but for tasks 2.1 to 2.3 (scratch cap, memory, deletable work folder); not closed |
-| 4 | S4 document text | `document`, `chunk` | built; 3 tasks unticked; not closed |
-| 5 | S5 group A, S8 group A | links from what publishers state; `add` | built; the demonstration of `add` (A.6) is left |
-| 6 | Sprint 3's milestone | the rebuild is live: a run by itself, a no-change run, `verify`, `docs.json` | not run |
-| 7 | S9 the app's tables | every table the app reads, equal to the old edition | `site_profile` built, comparison found the registry differs in 11 ids (CUTOVER.md); the rest on hold |
-| after the cutover | S3, S5 group B, S6, S8 group B | text mentions, PDFs, layout | specified only |
+| 1. Sources into tables | S1 (landing, adapter seam, `check`, decode), with the fetch half of S7 and the guardrails of S2 | yes, 2026-12-24 | being closed: the test over connector kinds, three guardrails, the list of what cannot work yet |
+| 2. Mapping to the shared model | `statement` and `site` of S1 | **no** | the old interpreter wrapped as one step; 38 of 323 stored sources mapped |
+| 3. Everything above | S2 cards and facets, S4, S5, S7's facets stage, S8, S9 | **no** | built in part, unapproved; on hold |
+| later | S3, S6 | **no** | specified only |
+
+A layer is **closed** when every task of it is ticked by a check that was run (not by a pull request's claim), its
+commands have been run on the real store with what they printed in [MEASUREMENTS.md](MEASUREMENTS.md), the architect
+has reviewed it against its spec and PLAN.md, and the owner has been shown the result. An open task is finished, or
+moved out by a written ruling; it is never left behind.
 
 **Whether a kind of source works is said by the tests.** Every connector kind passes the adapter contract suite on a
 recorded body (`tests/minetl/rebuild/test_adapter_*.py`, `test_landing.py`), and task 3.8 adds the test that fails
@@ -48,10 +57,9 @@ business and is not a measure of anything here.
 
 | What | Why | Asked |
 |---|---|---|
-| The `places` table (sprint 4, task 4.2) | its old rule reads Wikidata; PLAN.md section 9 records "places from OpenStreetMap only" | 2026-12-24 |
-| S9 itself | PLAN.md section 1 lists the app cutover as a non-goal; the review of sprint 2 added the app's tables to make a cutover possible | 2026-12-24 |
-| A scheduled `run` | `AGENTS.md` and PLAN.md section 2: no schedule without the owner's decision | when rung 6 passes |
-| 11 site ids that differ from the old edition | regroupings of single `au_nat_eno` records; matters only if the app links one | being checked against the 28 dossiers |
+| Layer 2: is wrapping the old mapping interpreter what is wanted, or a new mapping layer | PLAN.md says wrap it; the owner had not planned beyond layer 1 | 2026-12-24 |
+| What comes after layer 1, and in what order | nothing above it is approved | when layer 1 is closed |
+| A scheduled `run` | `AGENTS.md` and PLAN.md section 2: no schedule without the owner's decision | when layer 1 is closed |
 | `mx_sgm_geoinfomex` and the other refused sources | a block stands unless the owner decides (D175) | at the cutover |
 
 ## A pull request, from task to merge
