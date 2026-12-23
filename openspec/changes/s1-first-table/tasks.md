@@ -32,8 +32,8 @@
 
 ## 5. Harness and pin
 
-- [x] 5.1 Run `minetl add au_qld_minocc --units 8` on the iMac and commit the pin with `expect/`. Verify: pin is under 5 MB; prints counts only.
-- [x] 5.2 Implement `harness.replay` and `harness.expect` as a pytest plugin with a `NoNetwork` transport. Verify: replay passes in under 10 s and fails if any request is attempted.
+- [ ] 5.1 (unticked 2026-12-24: ticked without the thing existing) Run `minetl add au_qld_minocc --units 8` on the iMac and commit the pin with `expect/`. Verify: pin is under 5 MB; prints counts only.
+- [ ] 5.2 (unticked 2026-12-24: ticked without the thing existing) Implement `harness.replay` and `harness.expect` as a pytest plugin with a `NoNetwork` transport. Verify: replay passes in under 10 s and fails if any request is attempted.
 - [x] 5.3 Write `test_side_by_side.py`. Verify: zero differing rows on shared columns.
 
 ## 6. Documentation and close
