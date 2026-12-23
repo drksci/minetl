@@ -449,6 +449,7 @@ class _Cycle:
             return
         try:
             async with self.sending:
+                published = await asyncio.to_thread(published_paths, self.source_repo)
                 await asyncio.to_thread(
                     publish_facets,
                     Path(cast("str", self.store.local_path(""))),
@@ -458,6 +459,7 @@ class _Cycle:
                     accept_gone=SITE_ROW in self.options.accept,
                     held=held,
                     log=self.log,
+                    published=published,
                 )
         except RateLimited as exc:
             self._pause(exc)
@@ -671,7 +673,14 @@ def rehearse(
         facets = trial.publisher(FACETS_REPO)
         try:
             publish_facets(
-                root, catalog, facets, infos=infos, accept_gone=SITE_ROW in accept, held=frozenset(held), log=log
+                root,
+                catalog,
+                facets,
+                infos=infos,
+                accept_gone=SITE_ROW in accept,
+                held=frozenset(held),
+                log=log,
+                published=published_paths(repo),
             )
             _, counts = verify_facets(facets)
             log(f"read back facets: every file is as listed; rows={counts}")

@@ -210,11 +210,14 @@ def _facets(tables: Mapping[str, pa.Table]) -> list[Row]:
 def _sources(tables: Mapping[str, pa.Table]) -> list[Row]:
     stats = tables["catalog_stat"].to_pylist()
     keys = ("title", "publisher", "country", "region", "summary", "caveats", "kind", "url", "cadence",
-            "licence_url", "attribution")  # fmt: skip
+            "licence_url", "attribution", "state", "state_reason", "last_error_class", "last_error",
+            "success_rate_30d")  # fmt: skip
+    times = ("last_checked_at", "last_ok_at", "failing_since")  # measured: when a source was asked, not this file
     return [
         {
             "id": s["id"],
             **{k: s[k] for k in keys},
+            **{k: s[k].isoformat() if s[k] else None for k in times},
             "licence": licence_label(None if s["licence"] == NOT_STATED_LICENCE else s["licence"]),
             "card": source_card_path(s["id"]),
             # not the fetch history: its counts are dated, and the file holds no time
@@ -225,6 +228,17 @@ def _sources(tables: Mapping[str, pa.Table]) -> list[Row]:
             },
         }
         for s in sorted(tables["catalog_source"].to_pylist(), key=lambda s: s["id"])
+    ]
+
+
+def _connectors(tables: Mapping[str, pa.Table]) -> list[Row]:
+    return [
+        {
+            "kind": c["id"],
+            **{k: c[k] for k in ("summary", "is_filled", "not_filled_reason", "has_contract_test")},
+            "options_schema": json.loads(c["options_schema"]),
+        }
+        for c in sorted(tables["catalog_connector"].to_pylist(), key=lambda c: c["id"])
     ]
 
 
@@ -244,6 +258,7 @@ def documents(repo_id: str, tables: Mapping[str, pa.Table]) -> dict[str, str]:
         "facets": _facets(tables),
         "producers": producers(),
         "sources": _sources(tables),
+        "connectors": _connectors(tables),
         "commands": commands(app),
         "enums": enums(),
         "records": records(),

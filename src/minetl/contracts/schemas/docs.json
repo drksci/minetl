@@ -341,11 +341,111 @@
        "null"
       ]
      },
+     "state": {
+      "enum": [
+       "live",
+       "stored",
+       "due",
+       "waiting",
+       "failing",
+       "held",
+       "not filled",
+       "no reader"
+      ]
+     },
+     "state_reason": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "last_checked_at": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "last_ok_at": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "failing_since": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "last_error_class": {
+      "enum": [
+       "transient",
+       "refused",
+       "resource",
+       "invalid",
+       "changed_shape",
+       null
+      ]
+     },
+     "last_error": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "success_rate_30d": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+     },
      "caveats": {
       "type": [
        "string",
        "null"
       ]
+     }
+    }
+   }
+  },
+  "connectors": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "kind",
+     "summary",
+     "is_filled",
+     "not_filled_reason",
+     "has_contract_test",
+     "options_schema"
+    ],
+    "properties": {
+     "kind": {
+      "type": "string",
+      "minLength": 1
+     },
+     "summary": {
+      "type": "string",
+      "minLength": 1
+     },
+     "is_filled": {
+      "type": "boolean"
+     },
+     "not_filled_reason": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "has_contract_test": {
+      "type": "boolean"
+     },
+     "options_schema": {
+      "type": "object"
      }
     }
    }

@@ -317,8 +317,10 @@ def _without_column(layer: FakeArcgis, column: str) -> None:
 
 
 def _data(world: World) -> dict[str, str]:
-    """What is published but for the cards, which say what of it was measured."""
-    return {path: h for path, h in world.published.items() if not path.endswith("README.md")}
+    """What is published but for what says how the sources are and what was measured: the cards, the catalogue tables,
+    `docs.json` and the manifest that lists them."""
+    says = ("README.md", ".md", "docs.json", "manifest.json")
+    return {p: h for p, h in world.published.items() if not p.endswith(says) and "/facets/catalog_" not in p}
 
 
 def test_a_column_a_facet_reads_that_is_gone_holds_the_source_until_it_is_accepted(tmp_path: Path) -> None:
@@ -342,9 +344,9 @@ def test_a_column_a_facet_reads_that_is_gone_holds_the_source_until_it_is_accept
 def test_a_fetch_far_smaller_than_the_last_is_held_until_it_is_accepted(tmp_path: Path) -> None:
     world = World(tmp_path)
     world.run()
-    before = world.published
+    before = _data(world)
     world.publishers.layer.features = world.publishers.layer.features[:1]
-    assert world.run(AT + WEEK) == 1 and world.published == before
+    assert world.run(AT + WEEK) == 1 and _data(world) == before
     assert world.states(GOOD, at=AT + WEEK)[GOOD].command == f"run --accept {GOOD}"
     # accepted: the smaller fetch is taken, and then so many site ids are gone that the facets are held
     assert world.run(AT + WEEK * 2, accept=frozenset({GOOD})) == 1

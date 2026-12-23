@@ -554,7 +554,6 @@ def drafts(
             "crs": layer.crs,
             "cadence": "irregular",
             "role": "primary",
-            "status": "planned",
             "verified": True,
             "verified_on": today,
             # terms the server states are for a person to read: until then no licence is named from them

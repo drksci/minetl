@@ -45,6 +45,7 @@ from minetl.runner.derived import links
 from minetl.runner.derived.reader import Reader, Registered
 from minetl.runner.publish_facets import FACETS_REPO, RefusedError, publish_facets, verify_facets
 from minetl.runner.run import StoreReader, run
+from minetl.sources.catalogue import load_source_infos
 from minetl.sources.harmonise import harmonise
 from minetl.sources.statements import STATEMENT_SCHEMA
 from minetl.store.files import FsFiles
@@ -236,7 +237,7 @@ def test_facets_are_one_commit_that_a_reader_can_check(tmp_path: Path) -> None:
     root = tmp_path / "store"
     repo = _repo(tmp_path)
     first = publish_facets(root, CATALOG, repo)
-    assert first.uploaded == 11 and first.commit and first.commit == repo.head()
+    assert first.uploaded == 12 and first.commit and first.commit == repo.head()
     files = _files(repo)
     record = json.loads(files["manifest.json"])
     assert {f["path"] for f in record["files"]} == {p for p in files if p.startswith("facets/")}
@@ -445,7 +446,7 @@ def test_a_facet_of_a_source_that_states_nothing_is_published_with_every_part(
     card = files[source_card_path(REPORTS)].decode()
     assert "| Licence |" in card and "Statements" not in card and "```sql" not in card
     sources = pq.read_table(repo.fetch(facet_path("catalog_source", "all", 0), tmp_path / "out"))
-    assert set(sources["id"].to_pylist()) == {SOURCE, REPORTS}
+    assert set(sources["id"].to_pylist()) == set(load_source_infos(catalog))  # every entry, with rows or without
     facets = pq.read_table(repo.fetch(facet_path("catalog_facet", "all", 0), tmp_path / "out")).to_pylist()
     by = {f["id"]: f["partitioned_by"] for f in facets}
     assert (by["pages"], by["statement"], by["site"]) == ("source", "source", "all")

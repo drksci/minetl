@@ -12,12 +12,14 @@ alias to say where they went.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import subprocess
 import tempfile
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
 
@@ -37,8 +39,10 @@ from minetl.contracts import (
 from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.contracts.metadata import META_CONTENT, META_SNAPSHOT, META_SOURCES
 from minetl.contracts.paths import CARDS, FACETS, MANIFEST, SCHEMAS
+from minetl.contracts.records import RunRow
 from minetl.core.remote import RemoteFile
 from minetl.core.sourceinfo import SourceInfo
+from minetl.landing.raw import StoreRaw
 from minetl.producers.site import SITE
 from minetl.producers.spec import Output
 from minetl.producers.statement import STATEMENT
@@ -48,7 +52,10 @@ from minetl.runner.catalogue import licence_id
 from minetl.runner.holds import hold_reason
 from minetl.runner.publish import README
 from minetl.runner.run import ALL
+from minetl.runner.runlog import history
+from minetl.runner.status import State, states
 from minetl.sources.catalogue import load_source_infos
+from minetl.store.files import FsFiles
 from minetl.store.ports import Publisher, Stale
 
 FACETS_REPO = "drksci/minetl-facets"
@@ -140,6 +147,17 @@ def _is_published(path: Path, remote: RemoteFile | None) -> bool:
     return remote is not None and remote.blob_id == hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
 
 
+def _states(
+    root: Path, catalog: Path, sources: Sequence[str], published: Collection[str] | None, attempts: Sequence[RunRow]
+) -> dict[str, State]:
+    """What `status` says of each source as of the newest attempt on any, not of the clock: so that time alone, with
+    nothing asked, changes no published byte."""
+    newest = max((datetime.fromisoformat(r.ended_at) for r in attempts), default=datetime.min.replace(tzinfo=UTC))
+    store = FsFiles(root.resolve().as_uri())
+    found = asyncio.run(states(store, StoreRaw(store), catalog, sources, published, newest))
+    return {s.source: s for s in found}
+
+
 def publish_facets(
     root: Path,
     catalog: Path,
@@ -149,16 +167,22 @@ def publish_facets(
     accept_gone: bool = False,
     held: frozenset[str] = frozenset(),
     log: Callable[[str], None] = lambda _: None,
+    published: Collection[str] | None = None,
 ) -> FacetReport:
-    """`held` sources have statements from an earlier snapshot than their tables, so the manifest names none. `infos`
+    """`published` is the paths the source dataset holds, for the states the catalogue says; None: not asked.
+    `held` sources have statements from an earlier snapshot than their tables, so the manifest names none. `infos`
     is the catalogue's, when the caller has loaded it.
 
     A dataset that moved meanwhile is read again and re-planned once."""
     infos = load_source_infos(catalog) if infos is None else infos
     try:
-        return _publish_once(root, catalog, repo, infos, accept_gone=accept_gone, held=held, log=log)
+        return _publish_once(
+            root, catalog, repo, infos, accept_gone=accept_gone, held=held, log=log, published=published
+        )
     except Stale:
-        return _publish_once(root, catalog, repo, infos, accept_gone=accept_gone, held=held, log=log)
+        return _publish_once(
+            root, catalog, repo, infos, accept_gone=accept_gone, held=held, log=log, published=published
+        )
 
 
 def _publish_once(
@@ -170,6 +194,7 @@ def _publish_once(
     accept_gone: bool,
     held: frozenset[str],
     log: Callable[[str], None],
+    published: Collection[str] | None,
 ) -> FacetReport:
     statements = _partitions(root, STATEMENT.output("statement"))
     declared = [o for entry in derived.REGISTRY for o in entry.spec.outputs]
@@ -206,15 +231,26 @@ def _publish_once(
 
         specs = (STATEMENT, SITE, *(entry.spec for entry in derived.REGISTRY))
         producers = {o.name: spec for spec in specs for o in spec.outputs}
+        attempts = history(root)
+        found = _states(root, catalog, sorted(infos), published, attempts)
+        listing = facet_path("catalog_source", ALL, 0)
+        # whether every facet of the commit is what the dataset holds
+        is_quiet = all(p in tree and tree[p].lfs_sha256 == _sha256(path) for p, path in files.items())
+        before_rows: dict[str, dict[str, Any]] = {}
+        if is_quiet and listing in tree:
+            table = cast("Any", pq).read_table(repo.fetch(listing, folder / "published"))
+            before_rows = {str(r["id"]): r for r in table.to_pylist()}
         try:
-            tables = catalog_tables(catalog, producers, files, {s: infos[s] for s in sources})
+            tables = catalog_tables(
+                catalog, producers, files, infos, states=found, history=attempts, published=before_rows
+            )
         except CatalogueError as exc:
             raise RefusedError(str(exc)) from None
         for name, table in tables.items():
             path = facet_path(name, ALL, 0)
             files[path] = written(path, catalog_bytes(table))
         texts = {README: facet_card.render_readme(repo.repo_id, tables)}
-        for source in sources:
+        for source in sorted(infos):
             texts[source_card_path(source)] = facet_card.render_source_card(repo.repo_id, tables, source)
         for facet in sorted({path.split("/")[1] for path in files} - set(tables)):
             texts[facet_card_path(facet)] = facet_card.render_facet_card(repo.repo_id, tables, facet)

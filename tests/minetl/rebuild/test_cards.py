@@ -53,7 +53,7 @@ from rebuild.test_run import (
     _run,  # pyright: ignore[reportPrivateUsage]
 )
 
-TABLES = ("source", "resource", "facet", "property", "mapping", "stat")
+TABLES = ("source", "resource", "facet", "property", "mapping", "connector", "stat")
 FACETS = ("site", "statement", "site_member", "site_conflict", "site_alias")
 
 
@@ -129,7 +129,7 @@ def test_the_catalogue_is_published_as_tables_and_authored_and_measured_share_no
     measured = {"total_count", "filled_count"}
     assert measured <= own["stat"] and not any(own[t] & measured for t in TABLES if t != "stat")
 
-    [source] = tables["source"].to_pylist()
+    [source] = [s for s in tables["source"].to_pylist() if s["id"] == SOURCE]
     assert (source["id"], source["source"], source["licence"]) == (SOURCE, SOURCE, "CC-BY-4.0")
     assert "note" not in source
     assert {f["id"] for f in tables["facet"].to_pylist()} == set(FACETS)
@@ -163,7 +163,8 @@ def test_a_card_says_a_licence_is_not_stated(tmp_path: Path) -> None:
     publish_facets(tmp_path / "store", catalog, repo)
     assert "| Licence | not stated |" in repo.read(source_card_path(SOURCE)).decode()
     out = _fetched(repo, tmp_path / "out")
-    [source] = pq.read_table(out / facet_path("catalog_source", "all", 0)).to_pylist()
+    rows = pq.read_table(out / facet_path("catalog_source", "all", 0)).to_pylist()
+    [source] = [s for s in rows if s["id"] == SOURCE]
     assert source["licence"] == NOT_STATED_LICENCE
 
 

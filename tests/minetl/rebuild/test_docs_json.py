@@ -146,7 +146,7 @@ def test_every_facet_of_the_manifest_is_named_with_its_properties_rows_and_card(
         else:
             assert facet["card"] == facet_card_path(name) and facet["card"] in repo.tree()
             assert all(p["summary"] for p in facet["properties"])
-    [source] = docs["sources"]
+    [source] = [s for s in docs["sources"] if s["row_counts"]]  # the one with rows; every entry is listed
     assert source["licence"] == "CC-BY-4.0" and source["card"] in repo.tree()
     assert source["row_counts"]["statement"] == rows["statement"] and "fetch" not in source["row_counts"]
     written = {w for p in docs["producers"] for w in p["writes"]}

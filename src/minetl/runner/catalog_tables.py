@@ -2,8 +2,10 @@
 
 Facets with partition `all` (NAMING.md section 2), and what the cards read. `catalog_source`, `catalog_resource`,
 `catalog_facet`, `catalog_property` and `catalog_mapping` say what was authored; `catalog_stat` holds only counts
-measured from the facet files of the same commit. The sources are those whose statements are in it. The same files
-and catalogue always give the same rows.
+measured from the facet files of the same commit; `catalog_connector` says what the code says of each connector kind.
+`catalog_source` has every entry of the catalogue, with the state `status` gives it and what the run history says of
+its health; everything else is of the sources whose rows are in the commit. The same files, catalogue and history
+always give the same rows.
 
 What is authored about facets and properties is in `catalog/minetl/rebuild/facets.yaml`, checked as it is loaded;
 without that file nothing is published.
@@ -14,8 +16,10 @@ subject `fetch`), so it says what those rows say, as of the newest of them.
 
 from __future__ import annotations
 
+import inspect
+import json
 from collections.abc import Callable, Collection, Mapping, Sequence
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
 
@@ -23,26 +27,34 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import yaml
 
+from minetl.connectors import registry
 from minetl.contracts import (
     COMMON_COLUMNS,
     ContractError,
+    ErrorClass,
     Origin,
     check_name,
     check_source_id,
     facet_partition,
     input_hash,
+    plain,
 )
 from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.contracts.metadata import META_CONTENT, META_INPUT, META_PRODUCER, META_VERSION
+from minetl.contracts.records import RunRow
 from minetl.core.arrow import parquet_bytes
 from minetl.core.sourceinfo import SourceInfo
 from minetl.engine.app import ROW_GROUP
 from minetl.engine.stamp import stamp
+from minetl.landing.check import REASONS
 from minetl.producers.spec import Output, ProducerSpec
 from minetl.runner.catalogue import Catalogue, licence_id, names_licence
+from minetl.runner.fill import CAPPED, UNFILLED
 from minetl.runner.publish import has_secret
+from minetl.runner.status import State, trailing
 
-_TEXT = pa.string()
+_TEXT, _FLAG = pa.string(), pa.bool_()
+_TIME = pa.timestamp("us", tz="UTC")
 # each table's columns but the common ones; the first is the row's identity
 TABLES: dict[str, tuple[tuple[str, pa.DataType], ...]] = {
     "catalog_source": (
@@ -58,6 +70,14 @@ TABLES: dict[str, tuple[tuple[str, pa.DataType], ...]] = {
         ("caveats", _TEXT),
         ("licence_url", _TEXT),
         ("attribution", _TEXT),
+        ("state", _TEXT),  # as `status` says it
+        ("state_reason", _TEXT),
+        ("last_checked_at", _TIME),
+        ("last_ok_at", _TIME),
+        ("failing_since", _TIME),
+        ("last_error_class", _TEXT),
+        ("last_error", _TEXT),  # our words for the class, never what a run wrote down
+        ("success_rate_30d", pa.float64()),
     ),
     "catalog_resource": (("resource_id", _TEXT), ("source_id", _TEXT), ("name", _TEXT), ("disposition", _TEXT)),
     "catalog_facet": (
@@ -88,6 +108,14 @@ TABLES: dict[str, tuple[tuple[str, pa.DataType], ...]] = {
         ("crosswalk", _TEXT),
         ("rule", _TEXT),
     ),
+    "catalog_connector": (
+        ("kind", _TEXT),
+        ("summary", _TEXT),
+        ("is_filled", _FLAG),
+        ("not_filled_reason", _TEXT),
+        ("has_contract_test", _FLAG),
+        ("options_schema", _TEXT),  # JSON Schema, as JSON text
+    ),
     "catalog_stat": (
         ("stat_id", _TEXT),
         ("subject", _TEXT),  # a facet, or `record` for what each record of a source states
@@ -101,7 +129,7 @@ TABLES: dict[str, tuple[tuple[str, pa.DataType], ...]] = {
 
 CATALOG = ProducerSpec(
     id="catalog",
-    version=1,
+    version=2,
     outputs=tuple(Output(name, id=(columns[0][0],), origin=Origin.DERIVED) for name, columns in TABLES.items()),
     cost="free",
 )
@@ -110,6 +138,8 @@ Row = dict[str, Any]
 
 QUANTITY_SUFFIXES = ("_m", "_usd")  # a quantity's name ends in its unit (NAMING.md section 1)
 RECENT = timedelta(days=30)  # what a success rate is over
+MOVING = ("last_checked_at", "last_ok_at", "success_rate_30d")  # move with every attempt, however it ends
+GOOD = ("ok", "unchanged")
 
 
 class CatalogueError(ValueError):
@@ -313,6 +343,63 @@ def _fetch_stats(paths: Sequence[Path], sources: Sequence[str]) -> list[Row]:
     return out
 
 
+def _health(rows: Sequence[RunRow], as_of: datetime | None) -> Row:
+    """What the run history says of one source; `as_of` is the end of the newest attempt on any. None: not known."""
+    runs = [r for r in rows if r.kind == "run"]
+    checks = [r for r in rows if r.kind == "check"]
+    ended = datetime.fromisoformat
+    good = [r for r in runs if r.status in GOOD]
+    since = [ended(found[0].started_at) for each in (runs, checks)
+             if (found := trailing(each)) and found[-1].message != CAPPED]  # fmt: skip
+    failed = [r for r in rows if r.status in UNFILLED and r.message != CAPPED]
+    last = max(failed, key=lambda r: ended(r.ended_at), default=None)
+    error: ErrorClass | None = None
+    if last and as_of and (since or ended(last.ended_at) >= as_of - RECENT) and last.error_class in set(ErrorClass):
+        error = ErrorClass(last.error_class)
+    recent = [r for r in runs if as_of and ended(r.ended_at) >= as_of - RECENT]
+    return {
+        "last_checked_at": ended(runs[-1].ended_at) if runs else None,
+        "last_ok_at": ended(good[-1].ended_at) if good else None,
+        "failing_since": min(since, default=None),
+        "last_error_class": error.value if error else None,
+        "last_error": REASONS[error] if error else None,
+        "success_rate_30d": sum(r.status in GOOD for r in recent) / len(recent) if recent else None,
+    }
+
+
+def _kept(row: Row, published: Mapping[str, Any] | None) -> Row:
+    """A source's row, with the published values of what moves with every attempt when nothing else about it
+    changed: attempts alone make no commit, and these go out with the next change."""
+    if published is None:
+        return row
+    if any(published.get(name) != value for name, value in row.items() if name not in ("source_id", *MOVING)):
+        return row
+    return {**row, **{name: published.get(name) for name in MOVING}}
+
+
+def _connectors() -> list[Row]:
+    """A row a registered kind, from its class. The contract suite runs the kinds that are fetched as whole tables, and
+    `test_catalog_connector` holds that this is so."""
+    tables = registry.table_kinds()
+    out: list[Row] = []
+    for kind, cls in registry.registered().items():
+        doc = inspect.cleandoc(cls.__doc__ or "").strip()
+        if not doc:
+            raise CatalogueError(f"connector kind {kind} has no first docstring line")
+        reason = registry.unfilled_reason(cls)
+        out.append(
+            {
+                "kind": kind,
+                "summary": doc.splitlines()[0].strip(),
+                "is_filled": reason is None,
+                "not_filled_reason": reason,
+                "has_contract_test": kind in tables,
+                "options_schema": json.dumps(cls.Options.model_json_schema(by_alias=True), sort_keys=True),
+            }
+        )
+    return out
+
+
 def _words(value: object) -> str | None:
     return value if isinstance(value, str) else None
 
@@ -418,9 +505,14 @@ def catalog_tables(
     producers: Mapping[str, ProducerSpec],
     files: Mapping[str, Path],
     infos: Mapping[str, SourceInfo],
+    *,
+    states: Mapping[str, State],
+    history: Sequence[RunRow],
+    published: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> dict[str, pa.Table]:
-    """The six tables, stamped. `producers` is each facet's, `files` the facet files by dataset path, and `infos` the
-    sources whose statements are among them."""
+    """The tables, stamped. `producers` is each facet's, `files` the facet files by dataset path, `infos` every
+    catalogue entry, `states` what `status` says of each, and `history` the run history. `published` is the rows of
+    `catalog_source` the dataset holds, by id, when no facet of its commit differs from these."""
     catalogue = Catalogue(catalog)
     by_facet: dict[str, list[Path]] = {}
     for path in sorted(files):
@@ -434,9 +526,23 @@ def catalog_tables(
 
     rows: dict[str, list[Row]] = {name: [] for name in TABLES}
     inputs = {path: _content(file) for path, file in files.items()}
+    drawn = {facet_partition(p) for p in files} - {"all"}  # whose rows are in these files
+    as_of = max((datetime.fromisoformat(r.ended_at) for r in history), default=None)
+    attempts: dict[str, list[RunRow]] = {}
+    for attempt in history:
+        attempts.setdefault(attempt.source, []).append(attempt)
     for source, info in sorted(infos.items()):
-        rows["catalog_source"].append(_source(info, catalogue.raw_entry(source)))
-        inputs[f"catalogue/{source}"] = input_hash({}, rows["catalog_source"][-1])
+        said = states[source]
+        row = {
+            **_source(info, catalogue.raw_entry(source)),
+            "state": said.state,
+            "state_reason": said.public_reason,
+            **_health(attempts.get(source, []), as_of),
+        }
+        rows["catalog_source"].append(_kept(row, (published or {}).get(source)))
+        inputs[f"catalogue/{source}"] = input_hash({}, plain(rows["catalog_source"][-1]))
+        if source not in drawn:
+            continue
         plan = catalogue.source(source)
         if plan.mapping_file is not None:
             resources, lines = _mapped(source, plan.mapping)
@@ -479,11 +585,13 @@ def catalog_tables(
     ]
     for facet, found in partitions.items():  # the rows of the sites and their members are counted with the records
         if facet not in ("statement", "site", "site_member") and set(found) == {"all"}:
-            rows["catalog_stat"] += _drawn_on(facet, found["all"], infos)
+            rows["catalog_stat"] += _drawn_on(facet, found["all"], drawn)
     if "run" in by_facet:
         rows["catalog_stat"] += _fetch_stats(by_facet["run"], sorted(infos))
 
-    read = input_hash(inputs, {"facets": rows["catalog_facet"], "properties": rows["catalog_property"]})
+    rows["catalog_connector"] = _connectors()
+    authored = {name: rows[f"catalog_{name}"] for name in ("facet", "property", "connector")}
+    read = input_hash(inputs, {f"{name}s": found for name, found in authored.items()})
     return {o.name: _stamped(o, rows[o.name], infos, read) for o in CATALOG.outputs}
 
 
