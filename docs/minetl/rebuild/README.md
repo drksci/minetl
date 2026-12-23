@@ -19,7 +19,7 @@ Nothing in the live app has changed.
 | [CUTOVER.md](CUTOVER.md) | One page: what the app reads, what replaces each table, the proof, the switch, the way back. |
 | [NOTES.md](NOTES.md) | Friction notes from the build: one line each, deleted when resolved. |
 | `openspec/` (repository root) | The work, as OpenSpec changes: `s1-first-table` to `s8-add-source`, and `later-shared-work`. |
-| [SPRINTS.md](SPRINTS.md) | The remaining work as four sprints: goal, milestone, tasks, who owns which files, the owner's decisions. |
+| [SPRINTS.md](SPRINTS.md) | The remaining work as four sprints, with the review of each: goal, milestone, tasks, who owns which files, the owner's decisions. Sprint 3 ends with the rebuild live, sprint 4 with it ready to cut over; the mentions, the layout parser and the PDFs (S3, S5 group B, S6, S8 group B) come after the cutover. |
 | [MEASUREMENTS.md](MEASUREMENTS.md) | Every measured number, with the machine and the command. |
 
 ## Steps
@@ -33,7 +33,8 @@ Nothing in the live app has changed.
 | S5 links | `openspec/changes/s5-links` | specified |
 | S6 document layout | `openspec/changes/s6-document-layout` | specified; depends on S3's decision |
 | S7 live and self-healing | `openspec/changes/s7-live-self-healing` | built (`run`, holds, `status`, kill tests); run, killed and run again on the real store |
-| S8 `add` | `openspec/changes/s8-add-source` | group A (`add`) built; the demonstration (task A.6) and group B are still to do |
+| S8 `add` | `openspec/changes/s8-add-source` | group A (`add`) built; the demonstration (task A.6) is still to do; group B is after the cutover |
+| S9 the app's tables | `openspec/changes/s9-app-tables` | proposed by the review of sprint 2; `site_profile` first (sprint 3), the rest in sprint 4 |
 | Later | `openspec/changes/later-shared-work` | outline |
 
 S1 stays under `openspec/changes/` until its last task, one run of the full suite, is done. Then `openspec archive s1-first-table` moves it.

@@ -1,5 +1,8 @@
 # Tasks
 
+**After the cutover** (review of sprint 2, ruling 8, `docs/minetl/rebuild/SPRINTS.md`): no table the app reads comes
+from this change, and its measurement wants the iMac to itself.
+
 ## 1. Selection and OCR
 
 - [ ] 1.1 Add the layout selection rule to the catalogue and a test. Verify: the rule selects the expected pinned pages and no others.

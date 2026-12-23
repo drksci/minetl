@@ -1,5 +1,8 @@
 # Tasks
 
+**After the cutover** (review of sprint 2, ruling 8, `docs/minetl/rebuild/SPRINTS.md`): no table the app reads comes
+from this change, and its measurement wants the iMac to itself.
+
 ## 1. Part A: cheap path
 
 - [ ] 1.1 List what is already fetched on the iMac; choose the sample; fetch what is missing by the D83 route only. Verify: counts printed; no request outside the route.

@@ -24,12 +24,12 @@ file under the latter. Tests use small fixtures; there is no report pin.
 
 Built ahead of the mentions, because it needs no text (`producers/resolve.py`,
 `catalog/minetl/rebuild/site_document.yaml`). It reads the report source's `documents` table with `statement`,
-`site` and `site_member`, and writes one row per report and site: `method` (`tenement_name`, `name`, `tenement`,
-`extent`), `confidence`, `evidence`, `licence`.
+`site` and `site_member`, and writes one row per report and site: `method` (`tenement_name`, `name`, `tenement`), `confidence`, `evidence`,
+`licence`.
 
 - Evidence is `{method, field, span_start, span_end, as_written, statement_id}`. A span is into the publisher's
   title. Page, element and bbox arrive with the mentions.
-- Every score is divided by how many sites the fact could mean (by its square root for `tenement` and `extent`).
+- Every score is divided by how many sites the fact could mean (by its square root for `tenement`).
 - A title name is ignored when an area word, a map scale or a company word follows it, or "Mount" precedes it, or when
   it is one word and a mine word after another capitalised word ("Andys Hill prospect" is not "Hill Prospect").
 
@@ -123,10 +123,16 @@ in 25,575, none named in 201) and 25,776 carry `spatial`, which has the same bou
 It is a search predicate and is returned with results. An envelope that only repeats a finer shape gets no row.
 Text geocoding later adds its own rows with `origin` = `inferred`; it never changes a stated one.
 
-**Link to sites.** The `site_document` relation with `method` = `extent`, not a second link facet. A site links when it lies inside the extent
-(within `near_m` of a point or line). A large extent says little, so the score falls with the number of sites it
-covers, n: `extent_score` / sqrt(n), and no link above `extent_max_sites`. Starting values 0.6 and 25, below
-`sheet_score` because nothing names the site; both are catalogue values, tuned on reviewed links.
+**No link from an extent alone** (review of sprint 2, ruling 1). As first built, a site inside the extent was a
+`site_document` row with `method` = `extent`: 251,831 of 357,038 rows, which said only that the site lies in the
+report's area (petroleum reports on coal sites). That is a fact about `document_extent` and `site`, which a reader
+joins when it is wanted, and not a report that concerns the site. The method, `extent_score` and `extent_max_sites`
+are removed. The extent is still read by `resolve_mentions`: it decides which site of a name is meant
+(`name_in_extent_score`) and where a stated name is looked for (`near_m`).
+
+**`name`, measured.** 23 of 30 read by hand were plausible, 6 a town or district of the same name, 1 wrong
+(`MEASUREMENTS.md`). The rows are published with their confidence and the card says the count. Telling a town from a
+mine needs the place names of group B.
 
 ## Risks / Trade-offs
 

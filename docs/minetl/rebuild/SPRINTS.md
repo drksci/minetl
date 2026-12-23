@@ -1,7 +1,8 @@
 # Sprints
 
-The remaining work of the rebuild, S1 to S8, as four sprints. Written 2026-12-23 by the architect (Fable). The end
-point is **the rebuild is live** (sprint 4's milestone). All work is in `drksci/minetl`.
+The remaining work of the rebuild as four sprints. Written 2026-12-23 by the architect (Fable) and changed by the
+review of sprint 2: **the rebuild is live** is sprint 3's milestone, **ready to cut over** is sprint 4's, and what
+neither needs is listed under "After the cutover". All work is in `drksci/minetl`.
 
 **Frozen (owner, 2026-12-23):** `drksci/prospect` and every other repository, until the rebuild is live and cut
 over. The cutover comes after sprint 4 and only the owner starts it.
@@ -145,7 +146,7 @@ folder publisher shows nothing of a killed commit; `status` is one table read to
    decode's input hash takes the whole entry (`run.py:174`), so a changed `note` decodes a source again. It should
    take what decoding reads (kind, url, crs, options). Not done alone, because changing the key decodes everything
    once.
-6. **A command that writes the documentation as JSON: out.** Nothing reads it. The facets, properties, mappings
+6. **A command that writes the documentation as JSON: out.** (Reversed by the review of sprint 2, ruling 9.) Nothing reads it. The facets, properties, mappings
    and producers are already published as the `catalog_*` tables, the records as JSON Schemas, the commands by
    `--help`. A fifth copy can only drift.
 7. **Cut** (all in 1.8 unless said):
@@ -200,91 +201,213 @@ by part and by column (ruling 1). 2.3 keeps its course: it does not write docume
 of 30 read by hand; what `add` infers against what it asks. **Fable reviews:** the registry as a seam (is it
 smaller than what it replaced), the `document` and `chunk` schemas before they are public, and S5 group B's tasks.
 
-## Sprint 3: what the text says about places; adding a source, complete
+### Review of sprint 2 (Fable, 2026-12-23, code at `61f0ac0b`)
 
-**Goal.** Coordinates, map sheets and place names in report text become links to sites and places, each with the
-words it rests on; `add` chooses how a source is stored; and the layout parser is measured. Closes S3, S5 and S8.
+**Verdict: publish after one task (2.7).** The build is sound and the seam holds. Four things in the new facets are
+not fit to build on yet: a link method that links nothing, an id that can be two rows, columns that are empty by
+design, and two names in `run`. They are one worker's pull request of about 1.5 hours, and its `catalog/` files are one
+live build. Nothing else waits: the batching fix, stopping the old run and moving its history do not depend on it.
+Not read line by line: `runner/add.py` and `runner/discover.py` (their structure only), and the branch
+`publish-in-batches`, which was not on `origin` at the time.
 
-**Milestone.** `run --offline` on the real store builds `mention_coordinate`, `mention_mapsheet`, `mention_place`
-and `document_place`, and adds links to `site_document`; a second run calls nothing; adding one site reruns only
-the join. `MEASUREMENTS.md` has both layout backends' pages a minute, memory and accuracy, and `adr/0006` the choice.
+**The producer seam, with five producers on it.** It holds. `run.py` and `publish_facets.py` were edited for the seam
+three times (`Reader.table(columns)`, no stage for a producer with no steps, `Reader.history`) and, as the pull
+requests state, never for a producer. `runner/derived/__init__.py` is 69 lines. The wiring modules are over half as long as the producers they wire
+(480 lines against 820), which is the price of steps that say what they read. What it does not hold yet: running a
+producer's steps one at a time (ruling 4), its own imports (ruling 5), and `site`, which still has a stage name and a
+folder of its own (`run.py:446-449`) although task 2.0 was to be verified by "`site` has no folder rule of its own".
 
-**Stop point.** The go/no-go of S3 part B is written down: a backend, or "slower than 15 s a page", which sends
-decision 6 to the owner before sprint 4 starts.
+**The peer test.** Clear: a producer is a pure function plus a module that lists paths, hashes and two closures;
+`publish_facets` takes its facets from the list; a failed producer stops only its readers. Odd, most first:
 
-| Id | What | Files owned | After | Model | Verified by | Time |
-|---|---|---|---|---|---|---|
-| 3.1 | `coordinates_from_text` | `producers/coordinates.py`, `runner/derived/coordinates.py`, `tests/minetl/rebuild/coordinates.tsv` | sprint 2 | Sonnet | twenty real formats, one a line | 1.5 h |
-| 3.2 | `mapsheets_from_text` and the map-sheet index as a source | `producers/mapsheets.py`, `runner/derived/mapsheets.py`, its catalogue entry | sprint 2 | Sonnet | fixture expectations | 1 h |
-| 3.3 | `places_from_text`, places from OpenStreetMap, ODbL on their files only | `producers/places.py`, `runner/derived/places.py`, its catalogue entry | sprint 2 | Sonnet | "Mt" and "Mount" give one place; the licence test; the miss rate measured | 1.5 h |
-| 3.4 | `resolve_mentions`; required relations checked at compaction | `producers/resolve.py`, `runner/derived/links.py`, `runner/compact.py` | 3.1 to 3.3 | Sonnet | the new-site and version-bump tests | 1.5 h |
-| 3.5 | `add` proposes storage mode, completion, extent and companion files (S8 group B) | `runner/add.py`, `sources/catalogue.py` (the entry's keys), `landing/**` | sprint 2 | Sonnet | S8 tasks B.1 to B.4 | 2 h |
-| 3.6 | S3 part B: two layout backends on the same 20 pages, in a container | `Dockerfile`, `scripts/reader_proof.py`, `adr/0006`, `MEASUREMENTS.md` | | Sonnet runs, Opus decides | the filled table; Colima stopped after | 1.5 h and 1 to 2 h of machine time, unmeasured |
-| 3.7 | Close: archive S3, S5, S8 | `openspec/**`, `README.md` | all | Opus | the milestone | 45 min |
+- A semaphore taken in one coroutine and released from a worker thread, in a module about report text
+  (`derived/text.py:74-97`), beside `run.py:478`, which gets the same effect for decodes with a stage a step.
+- An import at the bottom of a package and a published constant written twice because of it (`derived/__init__.py:61`,
+  `derived/text.py:31`).
+- A producer whose input hash leaves out its input on purpose and which must be last in the list
+  (`derived/history.py:87-108`). Accepted: it is what "the history alone makes no commit" costs, and it is said in
+  the module's first lines.
+- `after` is declared apart from what `steps` reads, so the two can drift (`history.RUN` reads every facet and
+  declares none). Accepted: the list is short, in build order, and an entry named before what it reads raises.
+- The facets stage's rows in the history are filed under the source `site` (`cycle.py:178-184`, `status.py:27`), so
+  the published `run` facet has a `source` that is no source.
+- `site_document.id` for an unresolved link holds the publisher's free text (`resolve.py:471`). Accepted.
 
-**Parallel:** 3.1, 3.2, 3.3 together; 3.5 takes a place when one ends. 3.6 has the iMac to itself: it starts
-first, writes its numbers to a file and is read when it has ended.
-**The batch:** 3.2, 3.3 and 3.5 (catalogue entries and `sources`), at the end.
-**Opus reviews:** coordinate patterns and scores; the storage choices `add` makes. **Fable reviews:** evidence as
-one shape across mentions and links, and rewrites the S6 change from the measured numbers.
+**Findings**, ranked. Lines are of `src/minetl/` at `61f0ac0b`.
 
-## Sprint 4: tables, figures and pages; the rebuild closed
+| # | Finding | Where | Why it matters | Smallest fix | When |
+|---|---|---|---|---|---|
+| 1 | 251,831 of 357,038 `site_document` rows say only that the site lies in the report's stated area | `producers/resolve.py:312-318` | The facet's summary is "a report that concerns a site"; 71% of its rows do not claim that, and a reader who does not filter gets petroleum reports on coal sites. The same join is one query over `document_extent` and `site` | Ruling 1: the method goes; the extent stays as what corroborates a name | before publishing (2.7) |
+| 2 | A `document` or `chunk` id can be in two parts | `runner/derived/text.py:149-184`; `engine/stamp.py:101-103` checks one step's rows only; `NAMING.md` section 3 | `id` is "the identity of the row in its facet". Any query over `facets/chunk/**` returns a changed report's old passages beside its new ones, and nothing in a row says which is current | Ruling 3: a part leaves out the files a later part holds | before publishing (2.7) |
+| 3 | `document` has four columns that are null in every row and one that repeats two others | `producers/text.py:43,45,48-50,165` | A null `authors` beside the summary "as the publisher states them" says the publisher states none. `identifiers` is the source id and `report_number` again. A column can be added later without breaking a reader; its type cannot be changed | Ruling 2: publish without the five | before publishing (2.7) |
+| 4 | In the `run` facet the column `run` holds a run's id, and `started_at` and `ended_at` are text | `runner/derived/history.py:43-46` | NAMING.md section 1: `_id` identifies a thing, `_at` is a timestamp. `select run from run` is what a reader would have to write | `run_id`; both times as UTC timestamps; the card of `run` says that rows of the source `site` are the facets stage | before publishing (2.7) |
+| 5 | Every part of `document` is keyed by the whole listing | `runner/derived/text.py:127,150,176`; `runner/compact.py:47-56`; `runner/publish_facets.py:224` | The listing changes weekly. Then every stored text is read and checked again, and because a facet file is the same only with the same input hash, every `document` file is written and uploaded again with the same rows. That breaks "do nothing twice" (D79); at the whole collection it is about 2 GB a week | A part's input is its own files and the listing rows of the reports in it | in sprint 3 (3.2) |
+| 6 | The one-at-a-time gate is in a producer's module and lets go too early | `runner/derived/text.py:74-97`; `engine/app.py:132-149,165-166` | It is released when `compute` returns, before the rows are stamped and written as Parquet, so two parts are in memory together; a step cancelled between its load and its compute never releases it | Ruling 4: the engine runs a declared producer's steps one at a time | in sprint 3 (3.1) |
+| 7 | The registry is imported from the bottom, and file metadata keys live in `run.py`, `engine/app.py` and `holds.py` | `runner/derived/__init__.py:61`; `runner/derived/text.py:31`; `runner/publish.py:33`; `runner/run.py:59-63` | `publish` imports `run` for one constant, which is what made the cycle; the principle is that every key comes from `minetl.contracts` | Ruling 5 | in sprint 3 (3.1) |
+| 8 | `links.py` parses every source file again, twice a pass | `runner/derived/links.py:24,43` | Ruling 3 of the sprint 1 review: no second read. 0.7 s each, at every `facets()` call (`cycle.py:401,411`); it also makes a derived module import `holds` and `sources.catalogue` | Read `redistribute` from `reader.catalogue.raw_entry`, as `stream` already is on the next line | in sprint 3 (3.1) |
+| 9 | The catalogue tables count nulls by loading every column of every facet, all parts joined | `runner/catalog_tables.py:232`, called at `runner/publish_facets.py:209` | `document.text` and `chunk.text` are read whole at every facets commit: the memory rule of S4 holds in the engine and is broken after it. Finding 9 of sprint 1, now with text in it | Count a file at a time (one line); the footers' statistics later | in sprint 3 (3.2) |
+| 10 | `site` keeps a stage name and a folder of its own | `runner/run.py:446-449` | Task 2.0's own check; every other producer's folder is inside it | Two lines out; the sites are reused from what is published | in sprint 3 (3.1) |
+| 11 | No kill test runs with the `run` producer | `tests/minetl/rebuild/test_recovery.py:101` | Ruling 7 | Ruling 7 | in sprint 3 (3.5) |
+| 12 | Most `document_id`s lead to no `document` row | `document` has the 1,086 reports whose text is stored; `document_extent` has 112,676 and `site_document` 50,648 | A reader of a link finds a title only in the other dataset (`tables/<source>/documents`, by `urn`) | Now: the card of `site_document` says where (2.7). Later: a `document` row for every listed report, `text_missing` = `not_asked` | later, after the cutover |
+| 13 | `note` reads the whole history for each source at each pass | `runner/cycle.py:178-180` | Quadratic in a file that only grows | Read it once a pass | later |
+| 14 | A part number is parsed from a path outside `contracts` | `runner/derived/text.py:70-71` | "Every path comes from `minetl.contracts`" | A function beside `facet_partition` | in sprint 3 (3.1) |
+| 15 | The usability check walks every character in Python | `producers/text.py:109-116` | Unmeasured at the whole collection | Measure when the collection is in; nothing now | later |
 
-**Goal.** Reports get their scan's pages, and tables and figures where a rule asks for them; then the rebuild is
-declared finished. Closes S6. Its tasks are written at sprint 3's review, from S3's numbers; in outline:
+**Rulings**
 
-| Id | What | After | Model | Time |
-|---|---|---|---|---|
-| 4.1 | PDFs of selected reports as a collection; the text-layer tier; `page` (taken over from S4) | sprint 3 | Sonnet | 2 h |
-| 4.2 | The `Parser` port, the chosen backend, its contract test | 3.6 | Sonnet | 1.5 h |
-| 4.3 | `parse_layout`: `block`, `table`, `figure`; OCR for pages with no usable text | 4.1, 4.2 | Sonnet | 2 h |
-| 4.4 | Close: archive S6; `PLAN.md` and `README.md` say what is built; the full suite once, slow tier included | all | Opus, then Fable | 1.5 h |
+1. **`extent` links: drop the method; publish `name` as it is, with its measured precision on the card.** A row of
+   `site_document` must claim that the report concerns the site. "The site lies in the area" is a fact about two
+   published facets, not a link, and a reader who wants it has `document_extent` and `site`. A second facet for it
+   would publish a join nobody has asked for. The extent stays in `resolve_mentions` as what it is good at: it
+   decides which site of a name is meant (`name` inside the extent) and where a stated name is looked for. `extent`
+   leaves `method`'s values, and `extent_score` and `extent_max_sites` leave the catalogue. 105,207 rows or more
+   are left. `name`: 23 of 30 plausible is what a confidence of 0.5 to 0.7 says, so the rows stay; the card gains the
+   count ("of 30 read by hand, 6 were a town or district of the same name"). Telling a town from a mine needs the
+   place names, which come with the mentions, after the cutover.
+2. **Empty `document` columns: publish without them.** `authors`, `issued`, `series` and `language` are removed,
+   and `identifiers` with them. Nobody has counted `REPORT_AUTHOR`; its shape (one text, or a list) is not known;
+   and a `Report_Main` can be in another part than the Word file, so filling it is a join across parts. It is added
+   when a producer reads it, after the cutover.
+3. **Ids across parts: not fit; an id is one row of its facet.** The rule "the highest part wins" is right for a
+   source's tables, which are kept as served, and wrong for a facet, where `id` is the promise. `read_text` builds a
+   part without the files that a later part of the collection holds; the list of those files is part of that part's
+   input hash, so a file fetched again rebuilds the one earlier part that had it and no other. `chunk` follows,
+   since it reads `document` part by part. The parts' `file_id` column is read by column when the steps are made.
+4. **The semaphore: no; the engine runs a declared producer's steps one at a time.** Every producer of the registry
+   with more than one step wants that, and none wants the opposite, so it is not an option of a producer: `derive`
+   asks the engine for it for every entry, the engine holds one gate round load, compute, stamp and write, and
+   `_one_at_a_time` is deleted. The decodes of a collection keep their stage a step.
+5. **The layout: `Reader` and `Registered` move to `runner/derived/reader.py`; `__init__.py` is the list, with its
+   imports on top.** The keys of a file's metadata (`minetl.fetched_at`, `minetl.snapshot`, `minetl.sources`,
+   `minetl.columns`, the two of `site`'s memory and the engine's five) move to `minetl/contracts/metadata.py`, so `publish` no longer imports
+   `run` and `text.py` has no second copy. What is left of the rule is the ordinary one, and the architecture test
+   states it: nothing under `runner/derived/` imports `run`, `fill`, `cycle`, `publish` or `publish_facets`.
+6. **MINOCC's `Biblio` citations: later, and by catalogue, not code.** The 62,045 statements are published as
+   statements, so nothing is lost. They become links when a source lists the `minocc-br` documents: then
+   `reference_systems` gains a line. Not in sprint 3 and not on the way to the cutover.
+7. **The kill tests without the `run` producer: right for the comparison, one test short.** What is not proven is
+   that a run after a kill still builds and publishes with the history on. One test: a kill before the facets
+   commit with the producer registered; the next run exits as an unkilled one does, the facets read back, and the
+   `run` facet is among them.
+8. **Sprint 3 as planned: no. It is replaced.** Nothing in S5 group B, S3 part B, S6 or S8 group B makes a table
+   the app reads ([CUTOVER.md](CUTOVER.md)), and S3 part B wants the iMac to itself while it should be running the
+   daily job. All four move to after the cutover. Sprint 3 becomes: the fixes above, the daily job, and the first of
+   the app's tables through the seam. The milestone "the rebuild is live" moves from sprint 4 to sprint 3.
+9. **Documentation as JSON: in (ruling 6 of the sprint 1 review is reversed).** The owner asked for it, as the S7
+   worker reports: one endpoint, generated, read by the dossier site. The objection was that nothing read it and a
+   copy drifts. Now something reads it, and it cannot drift if it is written in the facets commit from the tables
+   of that commit. So: `docs.json` beside `manifest.json` in `drksci/minetl-facets`, written by `publish_facets`;
+   its public Hugging Face address is the endpoint; no server, no authored text, no second source of truth. Task
+   3.3, S2 group 7. The page is in another repository and waits for the cutover.
+
+## Sprint 3: live, and the first of the app's tables
+
+Rewritten by the review of sprint 2 (ruling 8). The old sprint 3 and sprint 4 are under "After the cutover" below.
+
+**Goal.** The rebuild runs each day by itself and publishes what it builds; what it publishes describes itself in
+one file; and one table the app reads is built through the seam and equals the frozen edition. Closes S1, S2, S4,
+S7, and groups A of S5 and S8.
 
 **Milestone: the rebuild is live.** All of these, on the iMac, on `main`, with no step by hand between them:
 
 | Check | Expected |
 |---|---|
-| `python -m minetl.runner run`, then `status` | exit 0, or 1 with only publishers' failures listed; no command but `run` has written to either dataset since sprint 1 |
-| `python -m minetl.runner run` again | one watermark request a source, no commit, `calls=0` on every stage, no PDF opened |
-| `python -m minetl.runner verify` and `verify <source>` | both public datasets read back with no token; every facet of S1 to S6 is in `manifest.json` with a card |
-| `openspec list` and `openspec validate --all --strict` | only `later-shared-work` is open; S1 to S8 are archived |
-| `uv run pytest -q -m "not live"` | passes, slow tier included; each skip is named with its reason |
-| `README.md`, `PLAN.md` | say what is built; nothing is marked "specified" or "outline" except `later-shared-work` |
+| `python -m minetl.runner run`, started by the daily job, then `status` | exit 0, or 1 with only publishers' failures listed |
+| `python -m minetl.runner run` again | one watermark request a source, no commit, `calls=0` on every stage |
+| `python -m minetl.runner verify` and `verify <source>` | both public datasets read back with no token; `site_document`, `document_extent`, `document`, `chunk` and `run` are in `manifest.json` with a card |
+| `docs.json` fetched from the facets dataset with no token | validates against `schemas/docs.json`; names every facet of `manifest.json` |
+| a new weekly listing, then `run` | no `document` file is written whose reports did not change |
+| `openspec list` and `openspec validate --all --strict` | S1, S2, S4 and S7 are archived; S3, S5, S6 and S8 show only tasks marked "after the cutover"; S9 is open |
+| `uv run pytest -q -m "not live"` | passes; each skip is named with its reason |
 
-**Fable's final review:** the whole rebuild against PLAN.md
-sections 1 and 1a, the four seams (fold back any with one user), and a list of what a peer would find odd.
+**Stop point.** `site_profile` built by `run` equals edition 2026-12-22.13 row for row, or the difference is written
+down and the rest of S9 is planned from it. If it needed an edit to `run.py` or `publish_facets.py`, the seam is
+mended first.
+
+| Id | What | Files owned | After | Model | Verified by | Time |
+|---|---|---|---|---|---|---|
+| 2.7 | Sprint 2's last task, before anything of it is published: `extent` is no link method; an id is in one part; five `document` columns go; `run_id` and timestamps in `run` (S5 A.6, S4 5.1 and 5.2, S2 6.5) | `producers/resolve.py`, `producers/text.py`, `runner/derived/text.py`, `runner/derived/history.py`, where `runner/facet_card.py` reads the `run` columns, `catalog/minetl/rebuild/facets.yaml` and `site_document.yaml`, `test_resolve.py`, `test_documents.py`, the `run` tests of `test_cards.py`, `NAMING.md` | the batching fix, so one worker is in `runner/` at a time | Sonnet; Opus reviews | a site that only lies in an extent has no row; a file fetched again leaves one `document` row and one set of chunks over all parts, and rebuilds only the part that had it; the schemas in the tests | 1.5 h and one live build |
+| 3.1 | The seam mended (S4 5.3 to 5.6): the engine runs a declared producer's steps one at a time; `runner/derived/reader.py`; metadata keys in `contracts/metadata.py`; `links.py` reads the catalogue it is given; `site` in `work/derived/site` | `engine/app.py`, `runner/derived/__init__.py`, `reader.py`, `links.py`, the gate in `runner/derived/text.py`, `derive` and the constants in `runner/run.py`, `contracts/metadata.py` and the import lines that follow it in `publish.py`, `publish_facets.py`, `holds.py`, `compact.py`, `catalog_tables.py`, `test_engine.py`, `test_run.py`, `test_minetl_architecture.py` | 2.7 | Sonnet; Opus reads it before 3.2 to 3.4 start | the fixtures' published tree is byte for byte what it was (the manifest's `code` aside); with two parts, the second is not loaded until the first is written; the architecture test fails on an import of `run` from `runner/derived/` | 2 h |
+| 3.2 | A part of `document` is keyed by what it reads; the catalogue tables count a file at a time (S4 5.7, 5.8) | `runner/derived/text.py`, `producers/text.py`, `_columns` of `runner/catalog_tables.py`, `test_documents.py`, one test in `test_cards.py` | 3.1 | Sonnet | a changed listing row of a report in part 2 calls `read_text` for part 2 only and writes no other file; `publish_facets` with ten times the parts peaks under 20% higher | 1.5 h |
+| 3.3 | `docs.json` (S2 group 7) | a new `runner/docs_json.py`, one call in `runner/publish_facets.py`, `contracts/schemas/docs.json`, one path in `contracts/paths.py`, `test_docs_json.py`, `NAMING.md` section 2, `README.md` (its address) | 3.1 | Sonnet | S2 tasks 7.1 to 7.4 | 1.5 h |
+| 3.4 | `site_profile` through the seam (S9 group 1; finishes #255) | `producers/profile.py`, a new `runner/derived/profile.py`, one line of the list, its text in `facets.yaml`, `test_profile.py`, `test_profile_side_by_side.py` | 3.1 | Sonnet; Opus runs the slow comparison | S9 tasks 1.1 to 1.3 | 2 h and one live build |
+| 3.5 | A kill with the history on (S7 E.8) | `test_recovery.py` | | Sonnet | ruling 7's test, ten times in a row | 30 min |
+| 3.6 | Close: the milestone; the daily job (decision 2); `add` on one `no reader` source (S8 A.6); numbers into `MEASUREMENTS.md`; archive S1, S2, S4, S7 | `MEASUREMENTS.md`, `README.md`, `CUTOVER.md`, `openspec/**`, one launchd entry on the iMac | all | Opus | the milestone's table | 1.5 h |
+
+**Order.** The batching fix is merged, the old run stopped and its history moved, as planned. 2.7 is merged, then
+`run` on the new code publishes sprint 2's facets. 3.1 alone, with 3.5 beside it (it touches one test file). Then
+3.2, 3.3 and 3.4 side by side: their files do not meet, but for one call in `publish_facets.py` (3.3) and one line of
+the list (3.4), which the lead settles. 3.6 last. The daily job starts when 3.2 is merged, not before: until then a
+weekly listing uploads every `document` file again.
+**The batch:** 2.7 by itself, before the publish. 3.4's `facets.yaml` text at the end.
+**Opus reviews:** each pull request; that 3.1 changes no published byte; the side-by-side of 3.4. **Fable reviews:**
+the seam with six producers and the engine's gate; `docs.json` against its schema and a page drawn from it by hand;
+and writes sprint 4's tasks from what 3.4 showed.
+
+## Sprint 4: the app's tables
+
+**Goal.** Every table the atlas build reads has a producer in the rebuild and equals the frozen edition, so the
+owner can start the cutover. This is S9 (`openspec/changes/s9-app-tables`). Its tasks are written at sprint 3's
+review. In outline, one worker a row, each an existing executor called unchanged behind the seam and compared with
+edition 2026-12-22.13:
+
+| Id | What (CUTOVER.md's rows) | After | Model |
+|---|---|---|---|
+| 4.1 | `geo/site-geography`, `geo/vocabulary`, `geo/site-neighbours` | 3.4 | Sonnet |
+| 4.2 | `access/site-land`, `access/site-access` | 3.4 | Sonnet |
+| 4.3 | `ground/site-ground`, `terrain/site-scene` (rasters by reference; measured first) | 3.4 | Sonnet, after Opus has sized it |
+| 4.4 | the five place tables (OpenStreetMap, ODbL on their files only) | 3.4 | Sonnet |
+| 4.5 | `registry/sources` read from `catalog_source`; `CUTOVER.md` says "ready" for every row | all | Opus, then Fable |
+
+**Milestone: ready to cut over.** Every row of CUTOVER.md's table says "proven equal" or names an intended
+difference. The cutover itself is the owner's (decision 7).
+
+## After the cutover
+
+Not planned in detail and not needed for it. Each keeps its change and its tasks, marked "after the cutover".
+
+| What | Change | Was |
+|---|---|---|
+| Coordinates, map sheets and place names read from text; `document_place`; required relations checked at compaction | S5 group B | sprint 3, tasks 3.1 to 3.4 |
+| `add` proposes storage mode, completion, extent and companion files | S8 group B | sprint 3, task 3.5 |
+| Two layout backends measured in a container | S3 part B | sprint 3, task 3.6 |
+| PDFs as a collection, `page`, the `Parser` port, `block`, `table`, `figure`, OCR | S6 | sprint 4 |
+| A `document` row for every listed report; authors and dates from `Report_Main`; MINOCC's `Biblio` citations as links | no change yet | the review of sprint 2, rulings 2 and 6, finding 12 |
+| The page that draws `docs.json` at `drksci.com/dossier/minetl` | another repository | ruling 9 |
 
 ## Time
 
-Elapsed, with three workers at the peak: sprint 1 about 5 h (what is running, 1.5 h of new tasks, review, one live
-build); sprint 2 about 11 h (2.0, then 1.8 and 2.5 beside 2.5 h of lanes, 2 h of review, one live build); sprint 3 about 7 h (3 h of
-lanes, 3.4, review, one live build, 3.6's machine time beside them); sprint 4 about 8 h plus parser time not yet
-measured. Task times are the proposals' (tasks of 5 to 15 minutes); S1 took half its plan, S7 about what it planned.
-**Critical path:** 1.1 → sprint 1's batch → 2.0 → 1.8 → 2.5 → sprint 2's batch → 3.1 to 3.3 → 3.4 → 4.1 → 4.3 →
-4.4. Task 3.6 gates 4.2.
+Elapsed, with three workers at the peak: sprint 1 about 5 h; sprint 2 about 11 h, and 2.7 with its live build about
+3 h more before the publish; sprint 3 about 8 h (3.1, then three lanes of 2 h, the close, one live build). Sprint 4
+is not estimated until 3.4 has shown what one of the app's tables costs; 4.3 is the unknown.
+**Critical path:** the batching fix → 2.7 → the publish → 3.1 → 3.2 → the daily job → 3.6. Beside it, to the
+cutover: 3.1 → 3.4 → 4.1 to 4.4 → 4.5 → the owner's start.
 
 ## Owner decisions
 
 | # | Needed | Decision | Recommended |
 |---|---|---|---|
 | 1 | sprint 1 | One live commit to a private scratch dataset, then delete it (S2 task 1.3) | Yes. It settles the last unconfirmed claim about the Hub, costs nothing and takes 15 minutes |
-| 2 | end of sprint 1 | May the iMac start `run` each night by itself? | Yes, once the milestone has passed: one launchd entry, no code. Without it "runs itself" still means someone types `run` |
+| 2 | sprint 3, when 3.2 is merged | May the iMac start `run` each day by itself? | Yes: one launchd entry, no code. Without it "runs itself" still means someone types `run` |
 | 3 | sprint 2 | Embeddings (`chunk_embedding`): in the rebuild or later? | Later, with the query side that reads them (`query-embedding`). Nothing in S1 to S8 reads a vector, and D151 stands as it is |
-| 4 | sprint 3 | A link from a document to an OpenStreetMap place: published under ODbL? | Yes: stamp those files ODbL, keep them apart, move on |
-| 5 | sprint 3 | If Colima will not install: a paid Hugging Face job of a few cents to measure the parser | Yes, up to 1 USD, recorded in `docs/COSTS.md` |
-| 6 | before sprint 4 | S6's scope if the parser is slower than 15 s a page; and whether figure crops are stored (a paid bucket) | Rows only, no crops and no bucket; a slow parser runs on rule-picked documents only |
-| 7 | after sprint 4 | Starting the cutover | Not planned here. Only the owner starts it, once the rebuild is live ([CUTOVER.md](CUTOVER.md)) |
+| 4 | sprint 4 (4.4) | A link from a document to an OpenStreetMap place: published under ODbL? | Yes: stamp those files ODbL, keep them apart, move on |
+| 5 | after the cutover | If Colima will not install: a paid Hugging Face job of a few cents to measure the parser | Yes, up to 1 USD, recorded in `docs/COSTS.md` |
+| 6 | after the cutover | S6's scope if the parser is slower than 15 s a page; and whether figure crops are stored (a paid bucket) | Rows only, no crops and no bucket; a slow parser runs on rule-picked documents only |
+| 7 | after sprint 4 | Starting the cutover | Only the owner starts it, once every row of [CUTOVER.md](CUTOVER.md) is proven |
+| 8 | now | Sprints 3 and 4 as the review of sprint 2 rewrote them: the app's tables before the mentions, the layout parser and the PDFs | Yes. Nothing the app reads comes from the work moved out, and the iMac is free for the daily job |
+| 9 | sprint 3 | `docs.json` in the facets dataset as the documentation endpoint; the page that draws it after the cutover | Yes, as the owner's request is reported. The page's repository is frozen until then |
 
 ## Dropped or deferred
 
 | What | Goes to | Why |
 |---|---|---|
-| `site_profile` (#255) and the other tables only the app reads | `later-shared-work` | no change from S1 to S8 specifies them |
+| `site_profile` (#255) and the other tables only the app reads | S9, sprints 3 and 4 | they are what the cutover waits for (sprint 2 review, ruling 8) |
 | Embeddings and the embedder comparison (S4) | `later-shared-work`, decision 3 | no reader until there is a query path |
 | PDF text layer, `page`, `files` resources, `text_of` (S4) | S6, sprint 4 | they need the PDFs, which only S6 fetches; where a Word file exists the layer adds little (`MEASUREMENTS.md`) |
 | `setup`, a limits file, alerts, `--where`, `--part`, leases | `later-shared-work` | S7 left them out; one machine does not need them |
 | A place gazetteer beyond OpenStreetMap; Splink | not built | only if the measured miss rate of 3.3 shows the need |
 | #171, #164 (features for the frozen pipeline), #258 (brought in by S7 task A.5), #91, #87 (stale) | close | D172; superseded |
-| A command that writes the documentation as JSON | not built | the `catalog_*` tables, the JSON Schemas and `--help` already say it (sprint 1 review, ruling 6) |
+| Mentions from text, `add`'s storage modes, the layout parser, PDFs and pages (S5 group B, S8 group B, S3 part B, S6) | after the cutover | no table the app reads comes from them (sprint 2 review, ruling 8) |
+| `site_document` rows of method `extent`; `authors`, `issued`, `series`, `language`, `identifiers` of `document` | deleted in 2.7 | sprint 2 review, rulings 1 and 2 |
 | `run --pin`; `land` of a whole source; `dry_run` of the two publish functions | deleted in 1.8 | no user (ruling 7) |
 | A registry that joins sites in blocks; the decode keyed by what it reads | after the cutover; with the next change to the decode step | rulings 1 and 5 |

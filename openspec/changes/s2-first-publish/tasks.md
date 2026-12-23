@@ -70,3 +70,13 @@ One worker, one pull request, after #277 and SPRINTS 1.8. Its `catalog/` file go
 - [x] 6.4 Each dataset and source card gives its citation: the URN with `@<commit>` and where the commit is read. `catalog_facet.partitioned_by` is right for a per-source facet that is not a base facet, and a derived facet's card has its Sources section (left by #277). Verify: a test for each.
   Proven by `tests/minetl/rebuild/test_cards.py::test_each_dataset_and_source_card_gives_its_citation` and
   `::test_derived_facets_say_how_they_are_partitioned_and_what_they_draw_on`.
+- [ ] 6.5 (task 2.7, before the `run` facet is first published) The published column `run` is `run_id`; `started_at` and `ended_at` are UTC timestamps; the card of `run` says that rows of the source `site` are the facets stage. Verify: the schema in `test_cards.py`; the source card's lines are what they were.
+
+## 7. `docs.json` (sprint 3, task 3.3 of `SPRINTS.md`; review of sprint 2, ruling 9)
+
+One worker, one pull request, after task 3.1. It is not on the way to the cutover and waits for nothing but 3.1.
+
+- [ ] 7.1 `contracts/schemas/docs.json` and the path in `contracts/paths.py`, with the shape of the design. Verify: the design's example validates; an object with a `time` or a `commit` member does not.
+- [ ] 7.2 `runner/docs_json.py`: the file from the commit's `catalog_*` tables, the producers' specs and registry, the Typer app and the enumerations of `contracts`. Verify: on the fixtures every facet of the manifest is named with its properties, row count and card; every command of `--help` is named; a producer, command, enumeration or record without a first docstring line fails the load and is named.
+- [ ] 7.3 `publish_facets` writes it and `schemas/docs.json` in the facets commit, as it writes the cards. Verify: a second run makes no commit and the file's bytes are the same; a changed summary in `facets.yaml` changes the file, the card and `catalog_facet` in one commit; `verify` reads it back with no token.
+- [ ] 7.4 `NAMING.md` section 2 names the file; `README.md` gives its address. Verify: `openspec validate --all --strict`; the fast tier once, with the result in the pull request.
