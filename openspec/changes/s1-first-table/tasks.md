@@ -4,7 +4,7 @@
 
 - [x] 1.1 Create `src/minetl/contracts/` with `types.py` (enums, dataclasses), `paths.py`, `keys.py`, `errors.py`. Verify: `pyright` strict passes on the package.
 - [x] 1.2 Implement `jcs`, `sha256_hex`, `base32`; include the RFC 8785 appendix cases as vectors. Verify: vector test passes.
-- [ ] 1.3 (moved to S2) Write JSON Schemas for snapshot, blob row, manifest, lease, inference call and claim under `contracts/schemas/`. Verify: each schema validates its valid vector and rejects its invalid one.
+- [x] 1.3 Removed by the owner's ruling, 2026-12-24: the source layer has no record schemas beyond the catalogue entry and its options, which each connector's `Options` model already checks. `manifest` and `docs` keep theirs.
   Not met, checked 2026-12-24: `contracts/schemas/` holds `manifest` and `docs` only, and no task of S2 names the others.
 - [x] 1.4 Write `contracts/vectors/*.json` for every function of `paths.py` and `keys.py` and a test that runs them all. Verify: `pytest tests/minetl/rebuild/test_contracts.py` passes in under 2 s.
 - [x] 1.5 Add the test that fails on a dataset path literal outside `contracts`. Verify: it fails when a literal is planted, passes when removed.
@@ -45,3 +45,18 @@
 - [x] 6.3 (once, at the end of the sprint: D173's testing rule) Run `uv run pytest -q` once and write the result in the pull request.
   Run on the iMac on `ff98dc17`, 2026-12-24: 1000 passed, 2 skipped, 1 expected failure, 261 s. Then `-m slow`: 4 passed,
   2 skipped, 1 expected failure (fetching memory, S2 task 2.2), 61 s.
+
+## 7. Sources that cannot work yet (owner, 2026-12-24: by options and the common adapters, never code for one source)
+
+A fix is a catalogue entry, an option of a kind, or a change to a common adapter that holds for every source of that
+kind. Each has a test on a recorded body through the adapter contract suite. No module, branch or special case names
+a source.
+
+- [ ] 7.1 `wfs`: a last page that is an empty collection with no `features` list ends the paging. Verify: a recorded two-page body ends cleanly; `check` reads to the end of a short source, not one record.
+- [ ] 7.2 `wfs`: the output format is the one the server's capabilities list for JSON, or the entry's `output_format` option. Verify: a recorded capabilities body that lists only `application/json; subtype=geojson` is read.
+- [ ] 7.3 `arcgis`: a field of a type the reader cannot hold (raster) is left out and named in the snapshot; the other columns are kept as served. Verify: a recorded layer with such a field gives its table.
+- [ ] 7.4 Every table kind: a publisher's column whose name is one we add is kept under the publisher's name, and ours moves. Verify: a recorded body with `feature_id` and `geometry_wkb` columns loses neither.
+- [ ] 7.5 `file` (CSV): the field size limit is the body's size. Verify: a recorded row with a 200,000 character field is read.
+- [ ] 7.6 Catalogue: `no_ngu_m4eu_wfs` names its `type_name`; `nz_gns_germ` points at its layer or is marked as having no dataset.
+- [ ] 7.7 Catalogue: the entries of kinds `zip`, `csv`, `kml` and `csv_zip` become kind `file` with a `format` where that reader already reads them. Verify: `check` on each; one that does not pass stays as it is, with the reason.
+- [ ] 7.8 Unreadable units are quarantined, as the landing spec requires. Verify: a body that cannot be parsed is recorded `quarantined` and the last readable body stays current.
