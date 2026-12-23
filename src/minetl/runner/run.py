@@ -47,6 +47,7 @@ from minetl.producers.statement import STATEMENT, statement_rows
 from minetl.runner import report_files as _report_files  # noqa: F401  # pyright: ignore[reportUnusedImport]  registers the kind
 from minetl.runner.catalogue import Catalogue, SourcePlan
 from minetl.runner.compact import Compacted, compact, published_path
+from minetl.runner.holds import META_COLUMNS, columns
 from minetl.store.files import Files
 
 META_FETCHED = "minetl.fetched_at"
@@ -245,12 +246,18 @@ async def _statement_step(plan: SourcePlan, catalogue: Catalogue, store: Files) 
                 "mapping": plan.mapping_sha256,
                 "catalogue": catalogue.shared_sha256,
             },
-            {"crs": plan.entry.crs, "retrieved_at": retrieved.isoformat(), "licence": plan.licence},
+            {
+                "crs": plan.entry.crs,
+                "retrieved_at": retrieved.isoformat(),
+                "licence": plan.licence,
+                "records": "columns",
+            },
         ),
         load=load,
         compute=compute,
         source=source,
         licence=plan.licence,
+        metadata={META_COLUMNS: json.dumps(await columns(store, plan), sort_keys=True)},
     )
 
 
@@ -350,6 +357,10 @@ async def run(
     report = RunReport()
 
     async def stage(name: str, steps: Sequence[Step]) -> bool:
+        if not steps:  # no engine to start for nothing
+            report.stages.append(StageReport(name, 0, Counts(), []))
+            log(report.lines()[-1])
+            return True
         engine = Engine(work / name, name)
         counts = await asyncio.to_thread(engine.update, steps, published)
         good = [s for s in steps if (s.producer.id, s.partition) not in counts.failed]
@@ -360,7 +371,7 @@ async def run(
 
     decode: list[Step] = []  # whole listings, decoded side by side
     batches: list[Step] = []  # the deltas of collections, one at a time: each loads a batch of files
-    for plan in plans:
+    for plan in plans if "tables" in stages else ():
         chain = await raw.chain(plan.entry.source_id, complete=not pins)
         files = await _table_files(store, plan.entry.source_id)
         for n, snapshot in enumerate(chain):
@@ -375,11 +386,13 @@ async def run(
     for steps in [decode, *([s] for s in batches)]:
         decoded = await stage("tables", steps) and decoded
         report.table_rows += sum(f.row_count for f in report.stages[-1].files)
-    if not decoded or "base" not in stages:
+    if not decoded:
         return report
-    base = [s for s in [await _statement_step(p, catalogue, store) for p in plans] if s is not None]
-    if not await stage("base", base) or "derived" not in stages or report.failed:
-        return report
-    site = await _site_step(catalogue, store)
-    await stage("derived", [site] if site is not None else [])
+    if "base" in stages:
+        base = [s for s in [await _statement_step(p, catalogue, store) for p in plans] if s is not None]
+        if not await stage("base", base) or report.failed:
+            return report
+    if "derived" in stages:
+        site = await _site_step(catalogue, store)
+        await stage("derived", [site] if site is not None else [])
     return report
