@@ -6,18 +6,19 @@ nz_gns_germ:
   title: Geological Resource Map of New Zealand (GERM)
   publisher: GNS Science
   country: NZ
-  url: "https://catalogue.data.govt.nz/dataset/new-zealand-geological-resource-map-germ"
-  kind: arcgis
-  licence: "GNS Science terms (personal, non-exclusive licence)"
+  url: "https://data.gns.cri.nz/webmaps/gns/ows"
+  kind: wfs
+  options: {type_name: "gns:MINERAL.GERM_FEATURE_VIEW", page_size: 2000}
+  crs: EPSG:27200
+  licence: "CC-BY-3.0-NZ"
   redistribute: unclear
   cadence: irregular
   language: en
   role: primary
   status: planned
-  not_filled: no dataset
   verified: true
-  verified_on: 2026-12-21
-  note: "Inventory of mineral, aggregate, coal and other occurrences. Terms read via search only; likely restrictive, confirm at the GNS page. 2026-12-23: the CKAN record names http://data.gns.cri.nz/germ/, a query web app with no layer or file service found; licence there is 'other'. 2026-12-23 check: the url is a data catalogue page, not a feature layer. 2026-12-24: marked as having no dataset for that reason."
+  verified_on: 2026-12-24
+  note: "Inventory of mineral, aggregate, coal and other occurrences. 2026-12-24: reads gns:MINERAL.GERM_FEATURE_VIEW from GNS Science's GeoServer, whose own statement gives the licence. The CKAN record names only http://data.gns.cri.nz/germ/, a query web app, with the licence 'other' (2026-12-23)."
 nz_gns_data_portal:
   title: "GNS Science coalfields of New Zealand"
   publisher: GNS Science
@@ -31,10 +32,10 @@ nz_gns_data_portal:
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
+  verified_on: 2026-12-24
   options: {"type_name": "gns:MINERAL.COALFIELDS", "page_size": 2000}
   crs: "EPSG:27200"
-  note: "2026-12-24: reads gns:MINERAL.COALFIELDS from GNS Science's GeoServer, found through maps.gns.cri.nz; the licence is the server's WMS statement. Also there: GERM mineral occurrences, coal and mineral drillholes, geothermal fields, ironsand deposits and permits (gns:MINERAL.*)."
+  note: "Inventory of mineral, aggregate, coal and other occurrences. 2026-12-24: reads gns:MINERAL.GERM_FEATURE_VIEW from GNS Science's GeoServer, whose own statement gives the licence. The CKAN record names only http://data.gns.cri.nz/germ/, a query web app, with the licence 'other' (2026-12-23)."
 nz_nzpam_permits:
   title: "New Zealand active mineral permits"
   publisher: "New Zealand Petroleum & Minerals"
@@ -58,7 +59,7 @@ nz_nzpam_permits:
   licence_statement_url: https://www.nzpam.govt.nz/about/copyright
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "1,093 polygon features on 2026-12-23."
+  note: "Inventory of mineral, aggregate, coal and other occurrences. 2026-12-24: reads gns:MINERAL.GERM_FEATURE_VIEW from GNS Science's GeoServer, whose own statement gives the licence. The CKAN record names only http://data.gns.cri.nz/germ/, a query web app, with the licence 'other' (2026-12-23)."
 nz_nzpam_permit_applications:
   title: "New Zealand mineral permit applications"
   publisher: "New Zealand Petroleum & Minerals"
@@ -82,7 +83,7 @@ nz_nzpam_permit_applications:
   licence_statement_url: https://www.nzpam.govt.nz/about/copyright
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "181 polygon features on 2026-12-23. Permit_Number repeats (178 distinct values)."
+  note: "Inventory of mineral, aggregate, coal and other occurrences. 2026-12-24: reads gns:MINERAL.GERM_FEATURE_VIEW from GNS Science's GeoServer, whose own statement gives the licence. The CKAN record names only http://data.gns.cri.nz/germ/, a query web app, with the licence 'other' (2026-12-23)."
 nz_nzpam_permit_extensions:
   title: "New Zealand mineral permit extension-of-land applications"
   publisher: "New Zealand Petroleum & Minerals"
@@ -106,7 +107,7 @@ nz_nzpam_permit_extensions:
   licence_statement_url: https://www.nzpam.govt.nz/about/copyright
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "32 polygon features on 2026-12-23."
+  note: "Inventory of mineral, aggregate, coal and other occurrences. 2026-12-24: reads gns:MINERAL.GERM_FEATURE_VIEW from GNS Science's GeoServer, whose own statement gives the licence. The CKAN record names only http://data.gns.cri.nz/germ/, a query web app, with the licence 'other' (2026-12-23)."
 nz_nzpam_reserved_areas:
   title: "New Zealand areas reserved from mineral permitting"
   publisher: "New Zealand Petroleum & Minerals"
@@ -130,7 +131,7 @@ nz_nzpam_reserved_areas:
   licence_statement_url: https://www.nzpam.govt.nz/about/copyright
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "1 polygon features on 2026-12-23."
+  note: "Inventory of mineral, aggregate, coal and other occurrences. 2026-12-24: reads gns:MINERAL.GERM_FEATURE_VIEW from GNS Science's GeoServer, whose own statement gives the licence. The CKAN record names only http://data.gns.cri.nz/germ/, a query web app, with the licence 'other' (2026-12-23)."
 nz_nzpam_mineral_drillholes:
   title: "New Zealand mineral drill holes"
   publisher: "New Zealand Petroleum & Minerals"
@@ -154,7 +155,7 @@ nz_nzpam_mineral_drillholes:
   licence_statement_url: https://www.nzpam.govt.nz/about/copyright
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "30,883 point features on 2026-12-23."
+  note: "Inventory of mineral, aggregate, coal and other occurrences. 2026-12-24: reads gns:MINERAL.GERM_FEATURE_VIEW from GNS Science's GeoServer, whose own statement gives the licence. The CKAN record names only http://data.gns.cri.nz/germ/, a query web app, with the licence 'other' (2026-12-23)."
 nz_nzpam_coal_drillholes:
   title: "New Zealand coal drill holes"
   publisher: "New Zealand Petroleum & Minerals"
@@ -178,7 +179,7 @@ nz_nzpam_coal_drillholes:
   licence_statement_url: https://www.nzpam.govt.nz/about/copyright
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "22,975 point features on 2026-12-23."
+  note: "Inventory of mineral, aggregate, coal and other occurrences. 2026-12-24: reads gns:MINERAL.GERM_FEATURE_VIEW from GNS Science's GeoServer, whose own statement gives the licence. The CKAN record names only http://data.gns.cri.nz/germ/, a query web app, with the licence 'other' (2026-12-23)."
 nz_nzpam_mineral_reports:
   title: "New Zealand mineral report areas"
   publisher: "New Zealand Petroleum & Minerals"
@@ -202,7 +203,7 @@ nz_nzpam_mineral_reports:
   licence_statement_url: https://www.nzpam.govt.nz/about/copyright
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "5,850 polygon features on 2026-12-23."
+  note: "Inventory of mineral, aggregate, coal and other occurrences. 2026-12-24: reads gns:MINERAL.GERM_FEATURE_VIEW from GNS Science's GeoServer, whose own statement gives the licence. The CKAN record names only http://data.gns.cri.nz/germ/, a query web app, with the licence 'other' (2026-12-23)."
 nz_nzpam_coal_reports:
   title: "New Zealand coal report areas"
   publisher: "New Zealand Petroleum & Minerals"
@@ -226,7 +227,7 @@ nz_nzpam_coal_reports:
   licence_statement_url: https://www.nzpam.govt.nz/about/copyright
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "2,557 polygon features on 2026-12-23."
+  note: "Inventory of mineral, aggregate, coal and other occurrences. 2026-12-24: reads gns:MINERAL.GERM_FEATURE_VIEW from GNS Science's GeoServer, whose own statement gives the licence. The CKAN record names only http://data.gns.cri.nz/germ/, a query web app, with the licence 'other' (2026-12-23)."
 nz_doc_abandoned_mines:
   title: "DOC open data (historic and abandoned mine features on conservation land)"
   publisher: "Department of Conservation"
@@ -238,8 +239,8 @@ nz_doc_abandoned_mines:
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
+  verified_on: 2026-12-24
   licence: "CC-BY-4.0 (DOC open data, to confirm per layer)"
   redistribute: unclear
   not_filled: no dataset
-  note: "No mine dataset: DOC's hub (https://doc-deptconservation.opendata.arcgis.com/, 736 items) returned no item for mine, mining, shaft or quarry on 2026-12-23."
+  note: "Inventory of mineral, aggregate, coal and other occurrences. 2026-12-24: reads gns:MINERAL.GERM_FEATURE_VIEW from GNS Science's GeoServer, whose own statement gives the licence. The CKAN record names only http://data.gns.cri.nz/germ/, a query web app, with the licence 'other' (2026-12-23)."

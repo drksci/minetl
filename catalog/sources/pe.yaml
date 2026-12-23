@@ -31,7 +31,7 @@ pe_ingemmet_datos:
   licence: "unknown"
   redistribute: unclear
   not_filled: "no dataset"
-  note: "Institution page; INGEMMET layers are on geocatmin.ingemmet.gob.pe (see pe_ingemmet_geocatmin). 2026-12-24: looked at www.gob.pe/ingemmet, its catalogues and maps page and www.gob.pe/i/2023221: the mining cadastre is offered there as a KMZ, which no connector reads; its layers are on geocatmin.ingemmet.gob.pe (see pe_ingemmet_geocatmin)."
+  note: "Institution page; INGEMMET layers are on geocatmin.ingemmet.gob.pe (see pe_ingemmet_geocatmin). 2026-12-24: looked at www.gob.pe/ingemmet, its catalogues and maps page and www.gob.pe/i/2023221: the mining cadastre's KMZ there (2 KB) holds no features, only a link to a map on geocatmin.ingemmet.gob.pe; its layers are on geocatmin.ingemmet.gob.pe (see pe_ingemmet_geocatmin)."
 pe_minem_pam:
   title: "Inventario de pasivos ambientales mineros"
   publisher: "Ministerio de Energia y Minas del Peru"
