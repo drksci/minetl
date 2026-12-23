@@ -24,7 +24,7 @@ from minetl.runner.publish_facets import publish_facets
 from minetl.runner.runlog import record
 from minetl.sources.catalogue import load_source_infos
 from minetl.store.publisher import FilePublisher
-from rebuild.test_adapter_kinds import CASES
+from rebuild.test_adapter_kinds import CASES, PINNED
 from rebuild.test_cycle import AT, BAD, ENTRIES, GOOD, World, catalogue
 from rebuild.test_run import CATALOG, _repo, _run  # pyright: ignore[reportPrivateUsage]
 
@@ -154,7 +154,7 @@ def test_every_registered_kind_has_a_row_whose_schema_takes_each_entry_of_it(tmp
     publish_facets(tmp_path / "store", CATALOG, repo)
     table = _table(repo, tmp_path / "got", "catalog_connector")
     assert set(table) == registry.kinds()
-    tested = {case.spec.kind for case in CASES}  # what the contract suite runs
+    tested = {case.spec.kind for case in CASES} | set(PINNED)  # what the contract suite runs
     assert {kind for kind, row in table.items() if row["has_contract_test"]} == tested
     assert all(row["summary"] and row["is_filled"] == (row["not_filled_reason"] is None) for row in table.values())
 

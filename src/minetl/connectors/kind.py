@@ -72,6 +72,7 @@ class Traits:
     standard_crs: str = ""  # the CRS the protocol itself fixes for what names none
     keeps_validators: bool = False  # the reader's state is kept and handed back: its validators save the body
     reads_study_area: bool = False  # an entry may name a study area, read as the `envelopes` option
+    is_listing: bool = False  # its units are the publisher's own listing: stored and parsed, by reference too
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "storage", tuple(Storage(mode) for mode in self.storage))

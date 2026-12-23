@@ -39,7 +39,7 @@ from minetl.landing.collection import collection_of
 from minetl.landing.land import land_collection
 from minetl.landing.raw import SOURCE_REPO, StoreRaw
 from minetl.producers.statement import STATEMENT
-from minetl.runner.catalogue import Catalogue, SourcePlan, document
+from minetl.runner.catalogue import Catalogue, SourcePlan, document, is_on_demand
 from minetl.runner.fill import CAPPED, PARALLEL, SOURCE_CAP, UNFILLED, fill, is_filled, last_fetch, listed, waiting_on
 from minetl.runner.holds import column_hold, columns
 from minetl.runner.publish import (
@@ -95,7 +95,11 @@ def catalogue_sources(catalog: Path, log: Log = lambda _: None) -> list[str]:
     out: list[str] = []
     catalogue = Catalogue(catalog)
     for source, entry in _entries(catalog, log):
-        if not entry.get("not_filled") and is_filled(catalogue, source, str(entry.get("kind"))):
+        if (
+            not entry.get("not_filled")
+            and not is_on_demand(entry)
+            and is_filled(catalogue, source, str(entry.get("kind")))
+        ):
             out.append(source)
     return out
 
@@ -231,6 +235,8 @@ class _Cycle:
     async def finish(self, source: str) -> bool:
         """Decode what is stored of a source. Whether it is now to be published: not when it failed, is held, or this
         run publishes nothing. Nothing is done twice."""
+        if is_on_demand(self.catalogue.raw_entry(source)):  # what was stored before stays, and goes nowhere
+            return False
         try:
             plan = _plan_of(self.catalogue, source)
             async with self.decoding:

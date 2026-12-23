@@ -66,7 +66,7 @@ from minetl.producers.spec import Output
 from minetl.producers.statement import STATEMENT, statement_rows
 from minetl.runner import derived
 from minetl.runner import report_files as _report_files  # noqa: F401  # pyright: ignore[reportUnusedImport]  registers the kind
-from minetl.runner.catalogue import Catalogue, SourcePlan
+from minetl.runner.catalogue import Catalogue, SourcePlan, is_on_demand
 from minetl.runner.compact import Compacted, compact, published_path
 from minetl.runner.derived.reader import Reader, Registered
 from minetl.runner.holds import columns
@@ -355,7 +355,11 @@ async def _previous(store: Files, base: str) -> dict[str, str]:
 async def _site_step(catalogue: Catalogue, store: Files) -> Step | None:
     statement = STATEMENT.output("statement")
     found = await store.list(facet_prefix(statement.name))
-    paths = {facet_partition(p): p for p in sorted(found) if p.endswith(".parquet")}
+    paths = {
+        facet_partition(p): p
+        for p in sorted(found)
+        if p.endswith(".parquet") and not is_on_demand(catalogue.raw_entry(facet_partition(p)))
+    }
     if not paths:
         return None
     footers = {s: await _footer(store, p) for s, p in paths.items()}

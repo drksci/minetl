@@ -346,6 +346,7 @@
        "live",
        "stored",
        "due",
+       "on demand",
        "waiting",
        "failing",
        "held",

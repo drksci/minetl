@@ -44,7 +44,7 @@ from minetl.landing.raw import SOURCE_REPO, StoreRaw
 from minetl.landing.transport import Recording
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner.add import add as add_url
-from minetl.runner.catalogue import Catalogue
+from minetl.runner.catalogue import Catalogue, is_on_demand
 from minetl.runner.cycle import Options, all_sources, cycle, plan, published_paths, rehearse
 from minetl.runner.discover import StoppingClient, check_draft
 from minetl.runner.discover import discover as discover_url
@@ -150,6 +150,9 @@ def land(
     work: Annotated[Path | None, typer.Option(help="scratch: keeps received pages, so a stop resumes")] = None,
 ) -> None:
     """Fetch a given number of pages or files of a source into the store, as a sample that is never published."""
+    if is_on_demand(Catalogue(catalog).raw_entry(source)):
+        typer.echo(f"{source}: storage is never: nothing of it is stored", err=True)
+        raise typer.Exit(1)
     resume = work / "resume" / source if work else None
     with _session() as session:
         plan, _ = _adapter(catalog, store, source, None, session)
