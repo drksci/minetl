@@ -14,14 +14,14 @@ The catalogue entry's `options:` say how:
 
 Behaviour:
 
-- the change marker: `resultType=hits` gives `numberMatched`; the fingerprint is that count, which is weak (a count can stay
-  equal while rows change), so a weekly source is fetched once a week regardless (PIPELINE 4.2).
+- the change marker: `resultType=hits` gives `numberMatched`; the fingerprint is that count, which is weak (a count
+  can stay equal while rows change), so a weekly source is fetched once a week regardless (PIPELINE 4.2).
 - the pages: `startIndex` paging in order, every body exactly as served. The geometry is asked for in the
   catalogue's `crs`. A service that answers an `ExceptionReport` with status 200 is a failed page, never data. A
   GeoJSON collection with no `features` list is an empty one and ends the paging; if `numberMatched` says features
   are still owed, it is a changed shape.
-- The output format, when the entry names none, is asked of `GetCapabilities` once a fetch, before the first page it asks for:
-  `application/json` if listed, else another GeoJSON or JSON name. With none listed, or an answer that is no
+- The output format, when the entry names none, is asked of `GetCapabilities` once a fetch, before the first page it
+  asks for: `application/json` if listed, else another GeoJSON or JSON name. With none listed, or an answer that is no
   capabilities document, `application/json` is asked for. `parse()` asks nothing.
 - `parse()`: one table, `data`. Every property is a column under its own name; a feature's id (not a property) is
   `feature_id`, which the service guarantees unique. Column types come from the values served, since an
