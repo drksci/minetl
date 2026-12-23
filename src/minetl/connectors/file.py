@@ -23,7 +23,7 @@ import io
 import shutil
 import tempfile
 import zipfile
-from collections.abc import Generator, Iterable, Iterator, Mapping
+from collections.abc import Generator, Iterable, Mapping
 from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
 from typing import Any, Literal
@@ -44,13 +44,15 @@ from minetl.connectors.file_tables import (
     sparql_json_table,
     xml_table,
 )
+from minetl.connectors.kind import AUX, Ask, Body, Fetched, Get, Kind, PointsAt, Traits, Unit
 from minetl.connectors.ogr import vector_tables
 from minetl.connectors.osm_pbf import OsmTable, osm_tables
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec, FormatOptions, Page, PageCache, Probe, own_name
-from minetl.connectors.registry import PointsAt, Traits, connector
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec, FormatOptions, Probe, own_name
+from minetl.connectors.registry import connector
 from minetl.connectors.staged import ACCESS_SUFFIXES
+from minetl.contracts.types import Storage
 from minetl.core.errors import ChangedShapeError, NotStagedError, OptionsError
-from minetl.core.http import HttpResponse, Validators
+from minetl.core.http import Validators
 from minetl.core.paths import staged_path
 
 _MEDIA = {
@@ -67,35 +69,49 @@ _ZIP = "application/zip"
 
 
 class Pin(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid", use_attribute_docstrings=True)
 
     sha256: str
+    """The hash of the pinned copy."""
 
 
 class FileOptions(FormatOptions):
     """The keys of `options:` this kind reads. Any other key is refused."""
 
-    # the decoder that reads the file: this kind's own fixed list, and it must be given
     format: Literal["csv", "geojson", "xml", "sparql_json", "osm_pbf", "mdb", "gpkg", "kml", "shapefile", "gdb"]  # pyright: ignore[reportIncompatibleVariableOverride]
-    encoding: str = "utf-8-sig"  # csv
-    delimiter: str = Field(default=",", min_length=1, max_length=1)  # csv
-    record_tag: str | None = None  # xml: the element that is one record
-    query_params: Mapping[str, str | int] = {}  # sent with the request (a SPARQL query, an export format)
-    archive: Literal["zip"] | None = None  # the document is a zip holding `member`, which is read as `format`
-    # not needed for mdb (the zip's first database), shapefile or gdb (every one), which may also name several
+    """The decoder that reads the file: this kind's own fixed list, and it must be given."""
+    encoding: str = "utf-8-sig"
+    """The text encoding of a csv."""
+    delimiter: str = Field(default=",", min_length=1, max_length=1)
+    """The field delimiter of a csv."""
+    record_tag: str | None = None
+    """The element of an xml that is one record."""
+    query_params: Mapping[str, str | int] = {}
+    """Sent with the request (a SPARQL query, an export format)."""
+    archive: Literal["zip"] | None = None
+    """The document is a zip holding `member`, which is read as `format`."""
     member: str | tuple[str, ...] | None = None
+    """The file of the zip; not needed for mdb (its first database), shapefile or gdb (every one), which may name more."""
     pin: Pin | None = None
-    position: Position | None = None  # csv only: where the point is, for `geometry_wkb`
-    tables: Mapping[str, OsmTable] = {}  # osm_pbf: the tables read from the extract
+    """Read the owner's pinned copy from the staging store instead of asking the publisher."""
+    position: Position | None = None
+    """Where the point of a csv row is, for `geometry_wkb`."""
+    tables: Mapping[str, OsmTable] = {}
+    """The tables read from an osm_pbf extract."""
     refresh: Literal["probe", "cadence"] = "probe"
+    """`cadence`: not probed, fetched once in each cadence period (a large document rebuilt more often than wanted)."""
 
 
 @connector("file")
-class FileConnector:
-    """Implements `connectors.ports.Connector` for one document."""
+class FileConnector(Kind):
+    """One document, read by the decoder its options name."""
 
-    traits = Traits(points_at=PointsAt.FILE, keeps_validators=True)
+    traits = Traits(
+        storage=(Storage.KEEP, Storage.REFERENCE, Storage.NEVER), points_at=PointsAt.FILE, keeps_validators=True
+    )
     Options = FileOptions
+    options: FileOptions
+    spools = True
 
     # A sample's cap on the features read from each layer of a shapefile or geodatabase, set by `adapter_of` and never
     # by a catalogue. The other formats are read whole.
@@ -116,100 +132,68 @@ class FileConnector:
             raise OptionsError(f"{spec.source_id}: options.member is one name for {options.format}")
         if options.position is not None and options.format != "csv":
             raise OptionsError(f"{spec.source_id}: options.position is for csv")
-        self._spec, self._options, self._http = spec, options, context.http
-        self._staging = context.staging
-        self._folder: Path | None = None
-        self._held: bytes | Path | None = None  # the document, once fetched
-        self._known_etag = context.known.get("etag")
-        self.cache: PageCache | None = None
-        self._etag: str | None = self._known_etag
-        self._digest: str | None = context.known.get("digest")
+        super().__init__(spec, options, context)
 
-    def spool_into(self, folder: Path) -> bool:
-        self._folder = folder
-        return True
+    def _ask(self, validators: Validators | None = None) -> Ask:
+        """The whole document: asked once, whether the change marker or the fetch gets there first."""
+        return Ask(self.spec.url, self.options.query_params or None, validators=validators, hold=True)
 
-    @property
-    def state(self) -> Mapping[str, Any]:
-        return {"etag": self._etag, "digest": self._digest}
+    def units(self, get: Get) -> Iterable[Unit]:
+        media = _ZIP if self.options.archive else _MEDIA[self.options.format]
+        yield Unit(DATA, "document", self._ask(), media)
 
-    def row_key(self, table: str) -> str | None:
-        return None  # a document has no key the service guarantees unique
-
-    def _hold(self, document: bytes | Path, etag: str | None) -> None:
-        self._held, self._etag = document, etag
-        if isinstance(document, Path):
-            with document.open("rb") as file:
-                self._digest = hashlib.file_digest(file, "sha256").hexdigest()
-        else:
-            self._digest = hashlib.sha256(document).hexdigest()
-
-    def _fetch(self, validators: Validators | None = None) -> None:
-        url, params = self._spec.url, self._options.query_params or None
-        to = self._folder / "document" if self._folder else None
-        reply: HttpResponse
-        if to is None:
-            reply = self._http.get(url, params, validators=validators)
-        else:
-            reply = self._http.get(url, params, validators=validators, to=to)
-        if reply.status != 304:
-            self._hold(to or reply.body, reply.headers.get("etag"))
-
-    def _fetch_pinned(self, sha256: str) -> None:
-        suffix = f".{self._options.archive or self._options.format}"
-        path = staged_path(self._spec.source_id, "file", sha256, suffix)
-        data = self._staging.get(path)
+    def fetch(self, unit: Unit, get: Get) -> Fetched:
+        to = get.spool("document")
+        if self.options.pin is None:
+            reply = get(unit.ask, to)
+            return Fetched((to or reply.body,))
+        sha256 = self.options.pin.sha256
+        suffix = f".{self.options.archive or self.options.format}"
+        path = staged_path(self.spec.source_id, "file", sha256, suffix)
+        data = self.context.staging.get(path)
         if data is None:
-            raise NotStagedError(f"{self._spec.source_id}: the pinned copy {path} is not staged")
+            raise NotStagedError(f"{self.spec.source_id}: the pinned copy {path} is not staged")
         if hashlib.sha256(data).hexdigest() != sha256:
             raise ChangedShapeError(f"{path} does not hash to its name")
-        if self._folder is None:
-            self._hold(data, None)
-        else:
-            to = self._folder / "document"
-            to.write_bytes(data)
-            self._hold(to, None)
+        if to is None:
+            return Fetched((data,))
+        to.write_bytes(data)
+        return Fetched((to,))
 
-    def probe(self) -> Probe:
-        if self._options.pin is not None:
-            return Probe(fingerprint=f"sha256={self._options.pin.sha256}", strong=True)
-        if self._options.refresh == "cadence":
-            return Probe(fingerprint=f"url={self._spec.url}", strong=False)
-        self._fetch(Validators(etag=self._known_etag) if self._known_etag else None)
-        return Probe(fingerprint=f"sha256={self._digest}", strong=True)
+    def mark(self, get: Get) -> Mapping[str, Probe]:
+        if self.options.pin is not None:
+            return {DATA: Probe(fingerprint=f"sha256={self.options.pin.sha256}", strong=True)}
+        if self.options.refresh == "cadence":
+            return {DATA: Probe(fingerprint=f"url={self.spec.url}", strong=False)}
+        known = self.context.known.get("etag")
+        ask = self._ask(Validators(etag=known) if known else None)
+        reply = get(ask, get.spool("document"), fresh=True)
+        held = get.held(ask) if reply.status != 304 else None
+        digest = held.digest if held else self.context.known.get("digest")
+        return {DATA: Probe(fingerprint=f"sha256={digest}", strong=True)}
 
-    def count(self) -> int | None:
-        return None
+    def remember(self, get: Get) -> Mapping[str, Any]:
+        if self.options.pin is not None:
+            return {"etag": None, "digest": self.options.pin.sha256}
+        if held := get.held(self._ask()):
+            return {"etag": held.reply.headers.get("etag"), "digest": held.digest}
+        return {"etag": self.context.known.get("etag"), "digest": self.context.known.get("digest")}
 
-    def pages(self) -> Iterator[Page]:
-        if self._held is None or (isinstance(self._held, Path) and not self._held.is_file()):
-            if self._options.pin is not None:
-                self._fetch_pinned(self._options.pin.sha256)
-            else:
-                self._fetch()
-        assert self._held is not None
-        media = _ZIP if self._options.archive else _MEDIA[self._options.format]
-        if isinstance(self._held, Path):
-            yield Page(index=0, path=self._held, media_type=media)
-        else:
-            yield Page(index=0, body=self._held, media_type=media)
-
-    def decode(self, pages: Iterable[Page]) -> Mapping[str, pa.Table]:
-        held = list(pages)
-        path = held[0].path if len(held) == 1 else None
-        o = self._options
+    def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
+        held = [b for b in bodies if b.part != AUX]
+        only = held[0].data if len(held) == 1 else None
+        path = only if isinstance(only, Path) else None
+        o = self.options
         if o.format == "gpkg":
             if o.archive is None:
                 with _as_file(path, held) as file:
-                    return gpkg_tables(file, self._spec.crs)
-            with _as_file(
-                None, [Page(index=0, body=_member(_document(path, held), str(o.member)), media_type="")]
-            ) as file:
-                return gpkg_tables(file, self._spec.crs)
+                    return gpkg_tables(file, self.spec.crs)
+            with _as_file(None, [Body(DATA, _member(_document(path, held), str(o.member)))]) as file:
+                return gpkg_tables(file, self.spec.crs)
         if o.format == "shapefile" or o.format == "gdb":
             with _as_file(path, held) as file:
                 named = o.member if isinstance(o.member, tuple) else (o.member,) if o.member else ()
-                return vector_tables(file, o.format, named, self._spec.crs, self.max_features)
+                return vector_tables(file, o.format, named, self.spec.crs, self.max_features)
         if o.format in ("osm_pbf", "mdb"):
             with _as_file(path, held) as file:
                 return (
@@ -220,34 +204,38 @@ class FileConnector:
         if o.archive is not None:
             body = _member(_document(path, held), str(o.member))
         else:
-            body = path.read_bytes() if path else b"".join(p.body for p in held)
+            body = path.read_bytes() if path else _joined(held)
         if o.format == "csv":
             table = csv_table(body, encoding=o.encoding, delimiter=o.delimiter)
             if o.position is not None:
                 name = own_name("geometry_wkb", table.column_names)
-                table = table.append_column(name, point_column(table, o.position, self._spec.crs))
+                table = table.append_column(name, point_column(table, o.position, self.spec.crs))
             return {"data": table}
         if o.format == "geojson":
-            return {"data": geojson_table(body, self._spec.crs)}
+            return {"data": geojson_table(body, self.spec.crs)}
         if o.format == "kml":
-            return {"data": kml_table(body, self._spec.crs)}
+            return {"data": kml_table(body, self.spec.crs)}
         if o.format == "xml":
             return {"data": xml_table(body, record_tag=str(o.record_tag))}
         return {"data": sparql_json_table(body)}
 
 
-def _document(path: Path | None, pages: list[Page]) -> bytes | Path:
-    return path or b"".join(p.body for p in pages)
+def _joined(bodies: list[Body]) -> bytes:
+    return b"".join(b.data if isinstance(b.data, bytes) else b.data.read_bytes() for b in bodies)
+
+
+def _document(path: Path | None, bodies: list[Body]) -> bytes | Path:
+    return path or _joined(bodies)
 
 
 @contextmanager
-def _as_file(path: Path | None, pages: list[Page]) -> Generator[Path]:
+def _as_file(path: Path | None, bodies: list[Body]) -> Generator[Path]:
     """The document as a file, for the readers that need one."""
     if path is not None:
         yield path
         return
     with tempfile.NamedTemporaryFile() as file:
-        file.writelines(p.body for p in pages)
+        file.write(_joined(bodies))
         file.flush()
         yield Path(file.name)
 

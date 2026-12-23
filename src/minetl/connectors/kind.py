@@ -1,0 +1,149 @@
+"""The contract of a connector kind: one subclass for each protocol.
+
+A kind gives three things: `units` (what exists), `fetch` (one unit: its bodies and the next unit) and `parse` (tables
+from stored bodies, with no request). `mark`, the change marker, is optional. Five properties hold, and
+`tests/minetl/rebuild/test_connector_contract.py` has a test for each:
+
+1. list, fetch one and parse are all a kind has to give;
+2. a `Unit` is plain frozen data with a stable key and a version;
+3. `fetch` returns the bodies and the next unit, so no kind has a page loop;
+4. a kind keeps nothing on itself between calls: what the next request needs goes into the next unit, what was read
+   before comes in as known state, and everything found out is a result;
+5. a kind imports no engine, writes to no store and reads no `storage`.
+
+`walk` (`drive.py`) is the loop over a kind. The other methods here have defaults, for a protocol that has no such
+thing: `total`, `aux`, `key_column`, `left_out_of` and `remember`.
+"""
+
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
+from enum import StrEnum
+from typing import Any, ClassVar
+
+import pyarrow as pa
+
+from minetl.connectors.bridge import Bridged
+from minetl.connectors.drive import AUX, Ask, Body, Fetched, Get, Unit, request_key
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Options, Probe
+from minetl.contracts.types import Storage
+from minetl.core.errors import TransientError
+
+__all__ = ["AUX", "Ask", "Body", "Fetched", "Get", "Kind", "Paged", "PointsAt", "Traits", "Unit", "beside"]
+
+
+class PointsAt(StrEnum):
+    """What an address of a kind points at, which is how `add` drafts an entry from it."""
+
+    SERVER = "server"  # a server that lists layers, one of which is named
+    RECORD = "record"  # a catalogue's record of a dataset; what the entry reads are document records, with no mapping
+    FILE = "file"  # one file, downloaded once and read from that copy
+
+
+@dataclass(frozen=True)
+class Traits:
+    """What code outside a kind has to know of it, declared by its class as `traits`, so that none of that code names
+    a kind."""
+
+    storage: tuple[Storage, ...] = ()  # the modes the kind supports, the first its default; a kind states them
+    points_at: PointsAt | None = None  # None: `add` drafts nothing for this kind
+    # One layer's own address: a pattern over the address without its query, with a group `layer`, and a group
+    # `server` when the server is walked from a shorter address than the layer's.
+    layer_in_path: str = ""
+    layer_in_query: tuple[str, ...] = ()  # or the query parameters that name the layer, in lower case
+    # What an entry reads, so that two entries reading one thing are told: the option that lists several layers, the
+    # address each has under the entry's, and otherwise the option that says which part of the address is read.
+    layers_option: str = ""
+    layer_path: str = ""
+    part_option: str = "query_params"
+    standard_crs: str = ""  # the CRS the protocol itself fixes for what names none
+    keeps_validators: bool = False  # the reader's state is kept and handed back: its validators save the body
+    reads_study_area: bool = False  # an entry may name a study area, read as the `envelopes` option
+
+
+class Kind(Bridged, ABC):
+    """One protocol. Built from an entry's settings, its options and a context, of which a kind reads `known` (its
+    state from the last run) and `staging` (the owner's pinned copies); it asks publishers through `get` alone."""
+
+    Options: ClassVar[type[Options]]
+    traits: ClassVar[Traits] = Traits()
+    is_whole: ClassVar[bool] = True  # every unit, or no snapshot
+
+    def __init__(self, spec: ConnectorSpec, options: Any, context: ConnectorContext) -> None:
+        self.spec, self.options, self.context = spec, options, context
+        self._bridge(context.http)
+
+    @abstractmethod
+    def units(self, get: Get) -> Iterable[Unit]:
+        """What exists, in a stable order. A paged table is named by its first page."""
+
+    @abstractmethod
+    def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
+        """The source's tables (geometry as the one column `geometry_wkb`), from bodies alone: no request."""
+
+    def mark(self, get: Get) -> Mapping[str, Probe]:
+        """Table -> its change marker, by a cheap request; none: the source has only its cadence."""
+        return {}
+
+    def fetch(self, unit: Unit, get: Get) -> Fetched:
+        """The unit's bodies as served, and the next unit."""
+        return Fetched((get(unit.ask).body,))
+
+    def total(self, get: Get) -> int | None:
+        """The number of records upstream, when the protocol can say."""
+        return None
+
+    def aux(self) -> Iterable[Ask]:
+        """The requests whose answers `parse` reads beside the pages (a layer's metadata)."""
+        return ()
+
+    def key_column(self, table: str, parsed: pa.Table | None, bodies: Sequence[Body]) -> str | None:
+        """The column the service guarantees unique, for the duplicate check; `bodies` are the `aux` ones."""
+        return None
+
+    def left_out_of(self, bodies: Sequence[Body]) -> Mapping[str, tuple[str, ...]]:
+        """Table -> the publisher's fields it will not have, from the `aux` bodies."""
+        return {}
+
+    def remember(self, get: Get) -> Mapping[str, Any]:
+        """What the next run is told as `known`, from what this one was told and the answers `get` holds."""
+        return {}
+
+
+class Paged(Kind):
+    """A kind whose table comes a page at a time: the next page, and a smaller one after a failure, once."""
+
+    retries_on: ClassVar[tuple[type[Exception], ...]] = (TransientError,)  # what `smaller` is asked about
+
+    @abstractmethod
+    def after(self, unit: Unit, body: bytes) -> Unit | None:
+        """Check the page (raising for one that is no page) and name the next; None: it was the last."""
+
+    def smaller(self, unit: Unit, error: Exception) -> Unit | None:
+        """Another way to ask for the same page; None: give up."""
+        return None
+
+    def answered(self, unit: Unit, body: bytes) -> Fetched:
+        """What the answer to a unit gives, whether it was just received or kept by an interrupted fetch."""
+        return Fetched((body,), self.after(unit, body), body)
+
+    def fetch(self, unit: Unit, get: Get) -> Fetched:
+        while True:  # the tries of one page
+            try:
+                return self.answered(unit, get(unit.ask).body)
+            except self.retries_on as error:
+                other = self.smaller(unit, error)
+                if other is None:
+                    raise
+                unit = other
+
+
+def beside(bodies: Sequence[Body], ask: Ask) -> bytes:
+    """The stored answer to one of a kind's `aux` requests."""
+    key = request_key(ask.url, ask.params)
+    for body in bodies:
+        if body.part == AUX and body.table == key:
+            return body.data if isinstance(body.data, bytes) else body.data.read_bytes()
+    raise RuntimeError("parse asked for a request that was not stored when the source was fetched")

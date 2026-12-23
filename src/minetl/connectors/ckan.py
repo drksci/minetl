@@ -30,7 +30,8 @@ from minetl.connectors.ports import (
     PagedOptions,
     Probe,
 )
-from minetl.connectors.registry import PointsAt, Traits, connector
+from minetl.connectors.kind import PointsAt, Traits
+from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, TransientError
 from minetl.core.http import HttpClient
 from minetl.core.ids import document_urn

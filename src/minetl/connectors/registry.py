@@ -11,44 +11,15 @@ from __future__ import annotations
 import importlib
 import pkgutil
 from collections.abc import Callable, Iterable, Iterator, Mapping
-from dataclasses import dataclass
-from enum import StrEnum
 from pathlib import Path
 from typing import Any, cast
 
 import pyarrow as pa
 from pydantic import ValidationError
 
+from minetl.connectors.kind import Traits
 from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec, Page, PageCache, Probe, spool_into
 from minetl.core.errors import ChangedShapeError, OptionsError
-
-
-class PointsAt(StrEnum):
-    """What an address of a kind points at, which is how `add` drafts an entry from it."""
-
-    SERVER = "server"  # a server that lists layers, one of which is named
-    RECORD = "record"  # a catalogue's record of a dataset; what the entry reads are document records, with no mapping
-    FILE = "file"  # one file, downloaded once and read from that copy
-
-
-@dataclass(frozen=True)
-class Traits:
-    """What code outside a kind has to know of it, declared by its class as `traits`, so that none of that code names
-    a kind. A class that declares none has these defaults."""
-
-    points_at: PointsAt | None = None  # None: `add` drafts nothing for this kind
-    # One layer's own address: a pattern over the address without its query, with a group `layer`, and a group
-    # `server` when the server is walked from a shorter address than the layer's.
-    layer_in_path: str = ""
-    layer_in_query: tuple[str, ...] = ()  # or the query parameters that name the layer, in lower case
-    # What an entry reads, so that two entries reading one thing are told: the option that lists several layers, the
-    # address each has under the entry's, and otherwise the option that says which part of the address is read.
-    layers_option: str = ""
-    layer_path: str = ""
-    part_option: str = "query_params"
-    standard_crs: str = ""  # the CRS the protocol itself fixes for what names none
-    keeps_validators: bool = False  # the reader's state is kept and handed back: its validators save the body
-    reads_study_area: bool = False  # an entry may name a study area, read as the `envelopes` option
 
 
 _KINDS: dict[str, type[Any]] = {}
@@ -132,7 +103,9 @@ class Sampled:
     def __init__(self, inner: Connector, limit: int, *, to_end: bool = False) -> None:
         self._inner = inner
         self._limit = limit
-        per_page = max(1, int(getattr(getattr(inner, "_options", None), "page_size", 1) or 1))
+        per_page = max(
+            1, int(getattr(getattr(inner, "options", getattr(inner, "_options", None)), "page_size", 1) or 1)
+        )
         self._want = -(-limit // per_page) + to_end
         if hasattr(inner, "max_pages"):
             inner.max_pages = self._want  # pyright: ignore[reportAttributeAccessIssue]  the connector stops fetching
