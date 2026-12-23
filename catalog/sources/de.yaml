@@ -173,7 +173,7 @@ de_bb_mine_operating_sites:
   url: https://inspire.brandenburg.de/services/bergbau_wfs
   kind: wfs
   crs: EPSG:25833
-  options: {type_name: 'app:bgbetriebsst'}
+  options: {type_name: 'app:bgbetriebsst', output_format: 'application/geo+json'}
   cadence: irregular
   language: de
   role: primary
@@ -189,7 +189,7 @@ de_bb_mine_operating_sites:
   licence_statement_url: https://inspire.brandenburg.de/services/bergbau_wfs?SERVICE=WFS&REQUEST=GetCapabilities
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: WFS with its own GeoJSON format name. 242 features on 2026-12-23. GeoJSON is offered as application/geo+json, which the wfs connector does not ask for."
+  note: "242 features on 2026-12-23. GeoJSON is offered as application/geo+json."
 
 de_bb_mining_rights:
   title: "Brandenburg mining rights"
@@ -200,7 +200,7 @@ de_bb_mining_rights:
   kind: wfs
   native_id: "berechtsamsnummer"
   crs: EPSG:25833
-  options: {type_name: 'app:bgberechtig'}
+  options: {type_name: 'app:bgberechtig', output_format: 'application/geo+json'}
   cadence: irregular
   language: de
   role: primary
@@ -216,7 +216,7 @@ de_bb_mining_rights:
   licence_statement_url: https://inspire.brandenburg.de/services/bergbau_wfs?SERVICE=WFS&REQUEST=GetCapabilities
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: WFS with its own GeoJSON format name. 240 features on 2026-12-23. GeoJSON is offered as application/geo+json, which the wfs connector does not ask for."
+  note: "240 features on 2026-12-23. GeoJSON is offered as application/geo+json."
 
 de_bb_old_mining_areas:
   title: "Brandenburg old mining areas (Altbergbau)"
@@ -226,7 +226,7 @@ de_bb_old_mining_areas:
   url: https://inspire.brandenburg.de/services/bergbau_wfs
   kind: wfs
   crs: EPSG:25833
-  options: {type_name: 'app:altbergbaugebiete'}
+  options: {type_name: 'app:altbergbaugebiete', output_format: 'application/geo+json'}
   cadence: irregular
   language: de
   role: primary
@@ -242,7 +242,7 @@ de_bb_old_mining_areas:
   licence_statement_url: https://inspire.brandenburg.de/services/bergbau_wfs?SERVICE=WFS&REQUEST=GetCapabilities
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: WFS with its own GeoJSON format name. Count not read. GeoJSON is offered as application/geo+json, which the wfs connector does not ask for."
+  note: "Count not read. GeoJSON is offered as application/geo+json."
 
 de_bb_mining_supervision_areas:
   title: "Brandenburg areas under mining supervision"
@@ -252,7 +252,7 @@ de_bb_mining_supervision_areas:
   url: https://inspire.brandenburg.de/services/bergbau_wfs
   kind: wfs
   crs: EPSG:25833
-  options: {type_name: 'app:fl_bergaufsicht'}
+  options: {type_name: 'app:fl_bergaufsicht', output_format: 'application/geo+json'}
   cadence: irregular
   language: de
   role: primary
@@ -268,7 +268,7 @@ de_bb_mining_supervision_areas:
   licence_statement_url: https://inspire.brandenburg.de/services/bergbau_wfs?SERVICE=WFS&REQUEST=GetCapabilities
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "needs a reader: WFS with its own GeoJSON format name. Count not read. GeoJSON is offered as application/geo+json, which the wfs connector does not ask for."
+  note: "Count not read. GeoJSON is offered as application/geo+json."
 
 de_bb_lignite_old_mining_limits:
   title: "Brandenburg limits of influence of old lignite mining"

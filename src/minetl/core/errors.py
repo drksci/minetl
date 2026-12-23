@@ -12,7 +12,12 @@ class IdError(MinetlError, ValueError):
 
 
 class TransientError(MinetlError):
-    """An upstream failure worth retrying later (timeout, 5xx, a server that is down)."""
+    """An upstream failure worth retrying later (timeout, 5xx, a server that is down). `status` is the HTTP status the
+    upstream answered with, when it answered."""
+
+    def __init__(self, message: str, *, status: int | None = None) -> None:
+        super().__init__(message)
+        self.status = status
 
 
 class RefusedError(MinetlError):

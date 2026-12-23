@@ -1,13 +1,14 @@
 """The `wfs` connector kind: OGC WFS 2.0 feature types read as GeoJSON pages (PLATFORM 3.2).
 
-One kind for every GeoServer-style service that answers `GetFeature` with `outputFormat=application/json`. The catalogue
-entry's `options:` say how:
+One kind for every service that answers `GetFeature` with GeoJSON. The catalogue entry's `options:` say how:
 
     type_name         the feature type (`prefix:name`); required
-    page_size         features a page (`count`); a page that keeps failing is retried at half the size
+    page_size         features a page (`count`); a page that keeps failing is retried at half the size. A first page
+                      answered with a 500 is tried twice more, the last time at half the size, and no further
     sort_by           a property that orders pages (`sortBy`), so `startIndex` paging is stable; the service's own
                       feature id order when absent
     cql_filter        a CQL filter, for a layer that mixes jurisdictions or kinds of feature
+    output_format     the service's own name for GeoJSON, as its capabilities list it (`application/json` when unset)
 
 Behaviour:
 
@@ -63,6 +64,7 @@ class WfsOptions(BaseModel):
     min_page_size: int = 100
     sort_by: str | None = None
     cql_filter: str | None = None
+    output_format: str = JSON
 
 
 def _collection(body: bytes) -> dict[str, Any]:
@@ -119,7 +121,7 @@ class WfsConnector:
         if request_type is not None:
             params["resultType"] = request_type
         else:
-            params["outputFormat"] = JSON
+            params["outputFormat"] = o.output_format
             if self._spec.crs:
                 params["srsName"] = self._spec.crs
             if o.sort_by:
@@ -159,16 +161,23 @@ class WfsConnector:
                 return
 
     def _fetch(self, start: int) -> bytes:
-        """One page, retried; a transient failure halves the page size and tries again."""
+        """One page, retried; a transient failure halves the page size and tries again.
+
+        A 500 on the first page says the service will not answer this request, not that the page is too big, so it
+        gets one smaller size and no more.
+        """
+        last_try = False
         while True:
             params = {**self._params(), "startIndex": start, "count": self._size}
             try:
-                body = self._http.get(self._spec.url, params, retries=2).body
+                retries = 0 if last_try else 1 if start == 0 and self._size == self._options.page_size else 2
+                body = self._http.get(self._spec.url, params, retries=retries).body
                 _collection(body)  # an exception report or a cut-short body is raised here, so it can be halved
                 return body
             except TransientError as exc:
-                if self._size // 2 < self._options.min_page_size:
+                if last_try or self._size // 2 < self._options.min_page_size:
                     raise
+                last_try = start == 0 and exc.status == 500
                 self._size //= 2
                 self._log(f"  page at {start} failed ({exc}); trying {self._size} features a page")
 
@@ -204,17 +213,24 @@ def _kind(values: Sequence[object]) -> str:
     return next(iter(kinds))
 
 
-def build_table(features: list[dict[str, Any]]) -> pa.Table:
-    """The features as one table: feature id, every property, and `geometry_wkb` when any feature has geometry."""
-    ids: list[str] = []
+def build_table(features: list[dict[str, Any]], *, require_id: bool = True, unique_ids: bool = True) -> pa.Table:
+    """The features as one table: feature id, every property, and `geometry_wkb` when any feature has geometry.
+
+    WFS guarantees a string id. Other GeoJSON does not (`require_id=False`): a numeric id is written as text, a feature
+    with no id has a null `feature_id` and follows the others in the order served. Nothing is numbered for it.
+    """
+    ids: list[str | None] = []
     for f in features:
         fid = f.get("id")
-        if not isinstance(fid, str):
-            raise ChangedShapeError("a WFS feature has no string id")
+        if not require_id and isinstance(fid, int | float) and not isinstance(fid, bool):
+            fid = str(fid)
+        if not isinstance(fid, str) and (require_id or fid is not None):
+            raise ChangedShapeError("a WFS feature has no string id" if require_id else "a feature id is not a value")
         ids.append(fid)
-    if len(set(ids)) != len(ids):
+    served = [i for i in ids if i is not None]
+    if unique_ids and len(set(served)) != len(served):
         raise ChangedShapeError("a WFS feature id is served twice")
-    order = sorted(range(len(features)), key=ids.__getitem__)
+    order = sorted(range(len(features)), key=lambda i: (ids[i] is None, ids[i] or ""))
     names: list[str] = []
     for f in features:
         for name in cast("dict[str, Any]", f.get("properties") or {}):

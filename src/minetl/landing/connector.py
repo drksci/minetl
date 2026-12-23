@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-import inspect
 import json
 import sys
 import tempfile
@@ -257,7 +256,9 @@ def adapter_of(
 
 
 def _request_hash(spec: ConnectorSpec, limit: int | None) -> str:
-    """What decides the requests: the entry's address, CRS and options, a sample's limit, and the connector's code."""
-    code = inspect.getsource(sys.modules[registry.options_model(spec.kind).__module__])
-    asked = [spec.kind, spec.url, spec.crs, dict(spec.options), limit, code]
+    """What decides the requests: the entry's address, CRS and options, a sample's limit, and the connector module's
+    `REQUESTS` (1 when it declares none). Raise it when a change alters the requests an existing entry sends or the
+    bytes it stores; any other edit to a connector leaves the hash as it was, so nothing is fetched again."""
+    module = sys.modules[registry.options_model(spec.kind).__module__]
+    asked = [spec.kind, spec.url, spec.crs, dict(spec.options), limit, getattr(module, "REQUESTS", 1)]
     return hashlib.sha256(json.dumps(asked, sort_keys=True, default=str).encode()).hexdigest()

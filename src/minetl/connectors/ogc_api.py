@@ -11,7 +11,8 @@ root, and each collection named is a table of that name.
   the fingerprint is weak; a service that gives no count is read once each cadence period.
 - `pages()`: the first page of `items`, then the `next` link each page serves, on the same host only. Bodies are kept
   exactly as served.
-- `decode()`: the columns of `wfs.py` (`feature_id`, every property, `geometry_wkb`); a numeric id is written as text.
+- `decode()`: the columns of `wfs.py` (`feature_id`, every property, `geometry_wkb`); a numeric id is written as text,
+  and a feature with no id has a null `feature_id`, so its table then has no row key.
   Geometry is the service's default, CRS84 (longitude, latitude), so an entry's `crs` is unset or EPSG:4326: asking for
   another geographic CRS would swap the axes.
 """
@@ -80,13 +81,14 @@ class OgcApiConnector:
         self._spec, self._options, self._http = spec, options, context.http
         self.cache: PageCache | None = None
         self.max_pages: int | None = None  # a sample stops after this many pages of each table
+        self._unkeyed: set[str] = set()  # tables `decode` found a feature without an id in
 
     @property
     def state(self) -> Mapping[str, Any]:
         return {}
 
     def row_key(self, table: str) -> str | None:
-        return FEATURE_ID
+        return None if table in self._unkeyed else FEATURE_ID
 
     def _tables(self) -> list[tuple[str, str]]:
         """(table, address of its items)."""
@@ -146,7 +148,6 @@ class OgcApiConnector:
         features: dict[str, list[dict[str, Any]]] = {}
         for page in pages:
             rows = features.setdefault(page.table, [])
-            for feature in cast("list[dict[str, Any]]", _collection(page.body)["features"]):
-                fid = feature.get("id")
-                rows.append({**feature, "id": str(fid)} if type(fid) is int else feature)
-        return {table: build_table(rows) for table, rows in features.items()}
+            rows.extend(cast("list[dict[str, Any]]", _collection(page.body)["features"]))
+        self._unkeyed = {table for table, rows in features.items() if any(f.get("id") is None for f in rows)}
+        return {table: build_table(rows, require_id=False) for table, rows in features.items()}

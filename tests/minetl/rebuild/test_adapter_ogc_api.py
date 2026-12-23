@@ -111,3 +111,14 @@ def test_a_next_link_to_another_host_is_refused() -> None:
 def test_a_crs_the_service_would_swap_is_refused() -> None:
     with pytest.raises(OptionsError):
         make(FakeApi(), crs="EPSG:4258")
+
+
+def test_a_feature_without_an_id_is_kept_and_its_table_has_no_row_key() -> None:
+    connector = make(FakeApi())
+    pages = list(connector.pages())
+    body = json.loads(pages[-1].body)
+    del body["features"][0]["id"]
+    pages[-1] = pages[-1].model_copy(update={"body": json.dumps(body).encode()})
+    tables = connector.decode(pages)
+    assert tables["areas"]["feature_id"].to_pylist() == [None] and tables["areas"].num_rows == 1
+    assert connector.row_key("areas") is None and connector.row_key("points") == "feature_id"

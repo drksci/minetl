@@ -1008,7 +1008,7 @@ us_wy_deq_permits:
   verified_on: 2026-12-23
   licence: "not stated"
   redistribute: unclear
-  note: "needs a reader: the layer has a polygon ring of fewer than four points, which the arcgis reader refuses. 255 polygon features on 2026-12-23. No public abandoned mine inventory layer found."
+  note: "255 polygon features on 2026-12-23; a polygon ring of fewer than four points leaves its row without geometry. No public abandoned mine inventory layer found."
 us_wy_deq_permits_terminated:
   title: "Wyoming terminated mine permits and licences"
   publisher: "Wyoming Department of Environmental Quality, Land Quality Division"
@@ -2559,7 +2559,7 @@ us_nc_deq_waste_polygons:
   verified_on: 2026-12-23
   licence: "not stated"
   redistribute: unclear
-  note: "needs a reader: the layer has a polygon ring of fewer than four points, which the arcgis reader refuses. 91 polygon features on 2026-12-23."
+  note: "91 polygon features on 2026-12-23; a polygon ring of fewer than four points leaves its row without geometry."
 us_nc_deq_mining_permits:
   title: "North Carolina mining permits"
   publisher: "North Carolina Department of Environmental Quality"
