@@ -1,8 +1,8 @@
 """The ports of landing (PLAN.md section 7): `Adapter` reads one source, `Raw` keeps what was served.
 
 Every call that waits on a network or a disk is async; `parse` is pure CPU and sync. There is no state beside the
-data a snapshot names: a source's memory is its latest snapshot and the note of its last whole fetch, and `land` can
-always be run again.
+data: a source's memory is its latest snapshot, and `land` can always be run again. A caller that keeps a run history
+may pass in what its last whole fetch saw (`LastFetch`); without it everything is fetched.
 """
 
 from __future__ import annotations
@@ -51,15 +51,23 @@ class Watermark:
 
 
 @dataclass(frozen=True)
-class Fetched:
-    """The last whole fetch of a source: what `land` compares to decide that nothing needs fetching. Kept beside the
-    snapshots, which are add only, and never published; without it the source is fetched."""
+class FetchMark:
+    """What one `land` saw and asked, for the caller's run history."""
+
+    value: str | None  # the watermark observed
+    is_strong: bool
+    request: str  # `Adapter.request`
+    state: Mapping[str, Any]  # `Adapter.state`
+    is_fetched: bool  # false when the watermark decided and nothing was fetched
+
+
+@dataclass(frozen=True)
+class LastFetch:
+    """The last whole fetch of a source, as the caller's history has it: what `land` compares."""
 
     snapshot_id: str  # the whole snapshot that holds what it fetched
     fetched_at: str  # UTC, ISO 8601
-    watermark: Watermark
-    request: str  # `Adapter.request` as it was
-    state: Mapping[str, Any]  # `Adapter.state` as it was
+    mark: FetchMark
 
 
 @dataclass(frozen=True)
@@ -205,10 +213,6 @@ class Raw(Protocol):
     async def discard(self, source: str) -> None: ...
 
     async def snapshot(self, source: str, *, complete: bool = True) -> Snapshot | None: ...
-
-    async def fetched(self, source: str) -> Fetched | None: ...
-
-    async def record_fetched(self, source: str, fetched: Fetched) -> None: ...
 
     async def chain(self, source: str, *, complete: bool = True) -> list[Snapshot]:
         """The snapshots that together hold the source now, oldest first: the latest one, and while it is a delta

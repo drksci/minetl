@@ -18,7 +18,7 @@ import shutil
 import tempfile
 import uuid
 from collections.abc import AsyncIterator
-from dataclasses import asdict, dataclass, field, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
 from typing import cast
 
@@ -27,7 +27,7 @@ import pyarrow.parquet as pq
 
 from minetl.contracts import raw_pack_path, raw_path, sha256_hex, sizes, snapshot_path, snapshot_prefix
 from minetl.core.arrow import parquet_bytes
-from minetl.landing.ports import Fetched, FileBody, ScratchFullError, Snapshot, UnitRecord, Watermark
+from minetl.landing.ports import FileBody, ScratchFullError, Snapshot, UnitRecord
 from minetl.landing.transport import Limits
 from minetl.store.files import Files, FsFiles
 
@@ -37,10 +37,6 @@ PACK_SCHEMA = pa.schema(
 SOURCE_REPO = "drksci/minetl-source"  # the public dataset the raw files are published to
 PACK_ROW_GROUP = 8  # a few bodies a group, so one body is read without the whole pack
 _PIECE = 8 * 1024 * 1024  # read from a remote store at a time
-
-
-def _fetched_path(source: str) -> str:
-    return f"fetched/{source}.json"
 
 
 @dataclass
@@ -245,19 +241,6 @@ class StoreRaw:
             opened.bodies = dict(zip(digests, cast("list[bytes]", table["body"].to_pylist()), strict=True))
             opened.group = group
         return opened.bodies[sha256]
-
-    async def fetched(self, source: str) -> Fetched | None:
-        path = _fetched_path(source)
-        if not await self._files.exists(path):
-            return None
-        data = json.loads(await self._files.read(path))
-        watermark = Watermark(**data["watermark"])
-        return Fetched(data["snapshot_id"], data["fetched_at"], watermark, data["request"], data["state"])
-
-    async def record_fetched(self, source: str, fetched: Fetched) -> None:
-        """Replaces the last note: unlike what is published, this is the store's own memory."""
-        data = json.dumps(asdict(fetched), indent=1, sort_keys=True) + "\n"
-        await self._files.write(_fetched_path(source), data.encode())
 
     async def snapshot(self, source: str, *, complete: bool = True) -> Snapshot | None:
         """The latest snapshot of a source, its whole memory: the one no other snapshot names as its parent. With

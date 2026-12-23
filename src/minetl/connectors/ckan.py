@@ -157,7 +157,8 @@ class CkanConnector:
         results = cast("list[dict[str, Any]]", newest.get("results") or [])
         stamp = str(results[0].get("metadata_modified")) if results else None
         modified = datetime.fromisoformat(stamp) if stamp and stamp != "None" else None
-        return Probe(fingerprint=f"count={self.count()};modified={stamp}", modified_at=modified, strong=True)
+        fingerprint = f"count={self.count()};modified={stamp}"
+        return Probe(fingerprint=fingerprint, modified_at=modified, strong=modified is not None)  # a count is weak
 
     def pages(self) -> Iterator[Page]:
         """Keyset paging: each page asks for ids after the last one seen, so the cost of a page does not grow with
