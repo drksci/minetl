@@ -19,6 +19,7 @@ class Output:
     id: tuple[str, ...] = ()  # the columns that make a facet row's `id`; one column is used as it is
     optional_id: tuple[str, ...] = ()  # the columns of `id` a row may lack: an empty part of its `id`
     origin: Origin = Origin.SOURCE  # stamped unless the producer writes its own `origin` column
+    unhashed: tuple[str, ...] = ()  # columns `row_hash` leaves out: when a row was read, not what it says
     is_base: bool = False  # a base facet: one partition per source, rows carry `unit_id`
 
     def __post_init__(self) -> None:

@@ -132,7 +132,8 @@ Base-facet rows also carry `unit_id`. A property that can be missing has a sibli
 columns keeps them and gains `id`, their values joined by `|`. One identity column is optional:
 `source_id` of a `site_member` that no source lists (a key only another record states). Its part of `id` is
 empty, so the id is `<member_uid>|`. `row_hash` covers the columns the producer
-returned, under the producer's names, and nothing the engine adds; a file's `minetl.content_hash` metadata
+returned, under the producer's names, but those the facet declares `unhashed` (a statement's `retrieved_at`: when it
+was read, not what it says), and nothing the engine adds; a file's `minetl.content_hash` metadata
 is the SHA-256 of its `row_hash` values in order (a table resource's also covers its column names and types), and is what
 a later producer names as its input.
 

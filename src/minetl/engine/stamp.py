@@ -77,10 +77,11 @@ def stamp(
     """The producer's rows with the common columns appended, and the content hash of the rows.
 
     A common column the producer wrote itself (`origin` on a statement, `licence` on a site) is kept as written; the
-    row hash covers every column the producer returned, under the producer's names, and nothing the engine adds.
+    row hash covers every column the producer returned, under the producer's names, but those the facet declares
+    `unhashed`, and nothing the engine adds.
     """
     n = table.num_rows
-    hashes = row_hashes(table)
+    hashes = row_hashes(table.drop_columns(list(output.unhashed)))
     ids: pa.Array | pa.ChunkedArray | None = None
     if len(output.id) == 1:  # the facet's own identity is published once, as `id`, where the producer had it
         own = output.id[0]

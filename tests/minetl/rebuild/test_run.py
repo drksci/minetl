@@ -3,19 +3,25 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import shutil
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
+import yaml
 from fakes import FakeArcgis
+from hub_fake import Add, Delete, Hub
 
 from minetl.connectors import registry
 from minetl.connectors.ports import ConnectorContext
 from minetl.contracts import BASE_COLUMNS, COMMON_COLUMNS, facet_path, table_path
-from minetl.engine.stamp import stamp
+from minetl.core.arrow import parquet_bytes
+from minetl.engine.app import META_CONTENT
+from minetl.engine.stamp import stamp, unstamp
 from minetl.harness.baseline import differences
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land
@@ -23,24 +29,28 @@ from minetl.landing.raw import StoreRaw
 from minetl.producers.site import SITE
 from minetl.producers.statement import STATEMENT, mapping_tables
 from minetl.runner.catalogue import Catalogue
-from minetl.runner.run import run
+from minetl.runner.publish_facets import FACETS_REPO, RefusedError, publish_facets, verify_facets
+from minetl.runner.run import META_SOURCES, run
+from minetl.services.hf import HfRepo
 from minetl.sources.harmonise import harmonise
 from minetl.sources.statements import STATEMENT_SCHEMA
 from minetl.store.files import FsFiles
 
 SOURCE = "au_qld_minocc"
 CATALOG = Path(__file__).resolve().parents[3] / "catalog"
+AT = datetime(2026, 12, 23, tzinfo=UTC)
+SITE_FILE = facet_path("site", 1, "all", 0)
 
 
-def _run(tmp: Path, fake: Any = None) -> Any:
+def _run(tmp: Path, fake: Any = None, catalog: Path = CATALOG, at: datetime | None = None) -> Any:
     store = FsFiles(f"file://{tmp / 'store'}")
     raw = StoreRaw(store)
     spec = Catalogue(CATALOG).source(SOURCE).entry.spec
     none: Any = None
 
     async def go() -> Any:
-        snapshot = await land(adapter_of(spec, fake or FakeArcgis(), none), raw)
-        return snapshot, await run(store, raw, tmp / "work", CATALOG, [SOURCE])
+        snapshot = await land(adapter_of(spec, fake or FakeArcgis(), none), raw, now=lambda: at or datetime.now(UTC))
+        return snapshot, await run(store, raw, tmp / "work", catalog, [SOURCE])
 
     return asyncio.run(go())
 
@@ -56,8 +66,6 @@ def test_a_run_gives_the_statements_of_the_old_path_and_a_second_run_does_nothin
     tables = connector.decode(list(connector.pages()))
     table = pq.read_table(tmp_path / "store" / table_path(SOURCE, "data", 1, 0))
     assert table.replace_schema_metadata(None).equals(tables["data"].replace_schema_metadata(None))
-
-    from datetime import datetime
 
     old = harmonise(
         mapping_tables({"data": tables["data"]}, plan.entry, plan.mapping),
@@ -101,6 +109,72 @@ def test_a_changed_page_reruns_only_what_depends_on_it(tmp_path: Path) -> None:
     assert second.error is None and [s.counts.total_calls for s in second.stages] == [1, 1, 1]
 
 
+def _facet(tmp: Path, name: str, partition: str = "all") -> pa.Table:
+    return pq.read_table(tmp / "store" / facet_path(name, 1, partition, 0))
+
+
+def _put(tmp: Path, name: str, partition: str, rows: pa.Table) -> None:
+    """Rows written by another hand than the run's producers."""
+    output = (STATEMENT if name == "statement" else SITE).output(name)
+    table, content = stamp(
+        rows, output, producer="import", producer_version=1, input_hash="0" * 64, source=None, licence=None
+    )
+    path = tmp / "store" / facet_path(name, 1, partition, 0)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(parquet_bytes(table, {META_CONTENT: content}))
+
+
+def test_an_unchanged_record_keeps_its_hash_when_the_source_is_fetched_again(tmp_path: Path) -> None:
+    _run(tmp_path, at=datetime(2026, 12, 1, tzinfo=UTC))
+    first = _facet(tmp_path, "statement", SOURCE)
+    fewer = FakeArcgis()
+    fewer.features = fewer.features[:-1]  # one record gone, so the table is decoded and stated again
+    _run(tmp_path, fewer, at=datetime(2026, 12, 8, tzinfo=UTC))
+    second = _facet(tmp_path, "statement", SOURCE)
+    before = dict(zip(first["id"].to_pylist(), first["row_hash"].to_pylist(), strict=True))
+    after = dict(zip(second["id"].to_pylist(), second["row_hash"].to_pylist(), strict=True))
+    assert set(first["retrieved_at"].to_pylist()).isdisjoint(second["retrieved_at"].to_pylist())
+    assert after and len(after) < len(before) and after.items() <= before.items()
+
+
+def test_sites_are_built_from_every_published_statement_whatever_the_run_names(tmp_path: Path) -> None:
+    _run(tmp_path)
+    statement = STATEMENT.output("statement")
+    rows = unstamp(_facet(tmp_path, "statement", SOURCE), statement, keep=("origin",))
+    ids = pa.array([f"x{i}" for i in range(rows.num_rows)])
+    _put(tmp_path, "statement", "au_act_minocc", rows.set_column(0, "statement_id", ids))
+    _, again = _run(tmp_path)  # names one source only
+    assert again.error is None and [s.counts.total_calls for s in again.stages] == [0, 0, 1]
+    site = tmp_path / "store" / facet_path("site", 1, "all", 0)
+    assert set(json.loads(pq.read_schema(site).metadata[META_SOURCES.encode()])) == {"au_act_minocc", SOURCE}
+
+
+def test_aliases_changed_by_hand_are_read_and_the_ids_stay(tmp_path: Path) -> None:
+    _run(tmp_path)
+    ids = _facet(tmp_path, "site")["id"].to_pylist()
+    alias = SITE.output("site_alias")
+    rows = unstamp(_facet(tmp_path, "site_alias"), alias, keep=("licence",))
+    added = {"alias_id": "old", "site_id": ids[0], "alias_kind": "retired", "reason": "by hand"}
+    _put(tmp_path, "site_alias", "all", pa.concat_tables([rows, pa.Table.from_pylist([added], schema=rows.schema)]))
+    _, again = _run(tmp_path)
+    assert again.error is None and again.stages[2].counts.total_calls == 1
+    assert _facet(tmp_path, "site")["id"].to_pylist() == ids
+    assert "old" in _facet(tmp_path, "site_alias")["id"].to_pylist()
+    _, third = _run(tmp_path)
+    assert third.calls == 0 and third.written == 0
+
+
+def test_a_source_without_a_named_licence_fails_its_own_step(tmp_path: Path) -> None:
+    catalog = tmp_path / "catalog"
+    shutil.copytree(CATALOG, catalog)
+    entries = yaml.safe_load((catalog / "sources" / "au.yaml").read_text())
+    del entries[SOURCE]["licence"]
+    (catalog / "sources" / "au.yaml").write_text(yaml.safe_dump(entries))
+    _, report = _run(tmp_path, catalog=catalog)
+    assert "names no licence" in str(report.failed[SOURCE])
+    assert [s.name for s in report.stages] == ["tables", "base"]
+
+
 def test_a_member_is_identified_by_its_subject_and_the_source_that_lists_it() -> None:
     members = pa.table({"member_uid": ["a:1", "a:1", "a:2"], "source_id": ["s", "t", None]})
     output = SITE.output("site_member")
@@ -110,3 +184,76 @@ def test_a_member_is_identified_by_its_subject_and_the_source_that_lists_it() ->
     assert stamped["id"].to_pylist() == ["a:1|s", "a:1|t", "a:2|"]
     assert differences(stamped, members, output, key=["member_uid", "source_id"]) == []
     assert "repeat the key" in differences(stamped, members, output, key=["member_uid"])[0]
+
+
+# -- publishing them
+
+
+def _hub() -> tuple[Hub, HfRepo]:
+    hub = Hub()
+    return hub, HfRepo(hub, FACETS_REPO, add_op=Add, delete_op=Delete, filesystem=hub)
+
+
+def test_an_edition_is_one_commit_that_a_reader_can_check(tmp_path: Path) -> None:
+    _run(tmp_path)
+    root = tmp_path / "store"
+    hub, repo = _hub()
+    assert publish_facets(root, CATALOG, repo, dry_run=True, now=lambda: AT).uploaded == 5 and not hub.sent
+
+    first = publish_facets(root, CATALOG, repo, now=lambda: AT)
+    assert first.edition == "2026-12-23.1" and len(hub.sent) == 1
+    files = hub.files(FACETS_REPO)
+    assert json.loads(files["current.json"])["edition"] == first.edition
+    record = json.loads(files["editions/2026-12-23.1.json"])
+    assert {f["path"] for f in record["files"]} == {p for p in files if p.startswith("facets/")}
+    assert record["parent"] is None and list(record["snapshots"]) == [SOURCE]
+    assert verify_facets(repo) == (first.edition, first.rows)
+    front, card = files["README.md"].decode().split("---\n", 2)[1:]
+    assert yaml.safe_load(front)["configs"][0]["config_name"] == "site"
+    assert f"`{SOURCE}`" in card and "CC-BY-4.0" in card and "not a statement that a site is safe" in card
+
+    again = publish_facets(root, CATALOG, repo, now=lambda: AT)
+    assert again.edition is None and len(hub.sent) == 1
+
+
+def test_sites_older_than_their_statements_are_refused(tmp_path: Path) -> None:
+    _run(tmp_path)
+    kept = (tmp_path / "store" / SITE_FILE).read_bytes()
+    fewer = FakeArcgis()
+    fewer.features = fewer.features[:-1]
+    _run(tmp_path, fewer)
+    (tmp_path / "store" / SITE_FILE).write_bytes(kept)
+    hub, repo = _hub()
+    with pytest.raises(RefusedError, match="not built from the statements"):
+        publish_facets(tmp_path / "store", CATALOG, repo)
+    assert not hub.sent
+
+
+def test_a_source_that_may_not_be_redistributed_stops_the_edition(tmp_path: Path) -> None:
+    _run(tmp_path)
+    catalog = tmp_path / "catalog"
+    shutil.copytree(CATALOG, catalog)
+    entries = yaml.safe_load((catalog / "sources" / "au.yaml").read_text())
+    entries[SOURCE]["licence_evidence"] = "inferred"
+    (catalog / "sources" / "au.yaml").write_text(yaml.safe_dump(entries))
+    hub, repo = _hub()
+    with pytest.raises(RefusedError, match=SOURCE):
+        publish_facets(tmp_path / "store", catalog, repo)
+    assert not hub.sent
+
+
+def test_many_site_ids_gone_with_no_alias_stop_the_edition(tmp_path: Path) -> None:
+    _run(tmp_path)
+    root = tmp_path / "store"
+    hub, repo = _hub()
+    publish_facets(root, CATALOG, repo, now=lambda: AT)
+    fewer = FakeArcgis()
+    fewer.features = fewer.features[:1]
+    shutil.rmtree(root)  # a store that has forgotten the earlier sites
+    _run(tmp_path, fewer)
+    assert pq.read_metadata(root / SITE_FILE).num_rows == 1
+    with pytest.raises(RefusedError, match="gone with no alias"):
+        publish_facets(root, CATALOG, repo, now=lambda: AT)
+    assert len(hub.sent) == 1
+    taken = publish_facets(root, CATALOG, repo, accept_gone=True, now=lambda: AT)
+    assert taken.edition == "2026-12-23.2" and taken.gone > 0
