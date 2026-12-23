@@ -16,7 +16,6 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Literal
 
-import osmium
 import pyarrow as pa
 import shapely
 from pydantic import BaseModel, ConfigDict
@@ -37,6 +36,8 @@ class OsmTable(BaseModel):
 
 
 def osm_tables(extract: Path, tables: Mapping[str, OsmTable]) -> dict[str, pa.Table]:
+    import osmium
+
     if not tables:
         raise ChangedShapeError("options.format osm_pbf needs options.tables")
     rows: dict[str, list[dict[str, Any]]] = {name: [] for name in tables}
@@ -52,6 +53,8 @@ def osm_tables(extract: Path, tables: Mapping[str, OsmTable]) -> dict[str, pa.Ta
 def _read(
     path: Path, keys: Any, tables: Mapping[str, OsmTable], rows: dict[str, list[dict[str, Any]]], wkb: Any
 ) -> None:
+    import osmium
+
     # Areas need every node's place. libosmium's own index in a file, not in memory: a country has hundreds of millions
     # of nodes, and a file's pages can be dropped by the system where an index in memory could only be swapped.
     try:

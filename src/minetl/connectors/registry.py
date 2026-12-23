@@ -1,8 +1,10 @@
 """The connector registry: kinds are protocols, found by name (PLATFORM 3.2).
 
 A module in this package defines a class with an `Options` model and registers it with `@connector("<kind>")`; nothing
-else imports it. `build` finds the kind of a catalogue entry, validates the entry's `options:` against the kind's own
-model, and constructs the connector. A kind that is not registered, or options it does not accept, is a
+else imports it. Looking a kind up loads them all, so a library that one kind or format reads with is imported where it
+is used: when it is missing, that kind's sources fail and every other entry still loads. `build` finds the kind of a
+catalogue entry, validates the entry's `options:` against the kind's own model, and constructs the connector. A kind
+that is not registered, or options it does not accept, is a
 `ChangedShapeError` naming the source.
 """
 
