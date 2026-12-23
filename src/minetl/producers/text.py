@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import string
 import unicodedata
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, cast
@@ -75,15 +75,18 @@ class Reports:
 def reports(documents: Sequence[pa.Table], files: Sequence[pa.Table]) -> Reports:
     """The listing, from the parts of the report source's two tables (their columns `RECORD_COLUMNS` and
     `FILE_COLUMNS`); a later part's row is the current one."""
-    listed: dict[str, Mapping[str, Any]] = {}
+    listed: dict[str, tuple[str, str, str]] = {}  # file id -> urn, name, format: one for every file, so no dicts
     for table in files:
         wanted = pc.field("format").isin(["docx", "json"]) & pc.field("is_open")
-        listed.update({r["file_id"]: r for r in table.filter(wanted).to_pylist() if r["urls"]})
+        found = table.filter(wanted)
+        # a file with nowhere to fetch from is no file
+        found = found.filter(pc.greater(pc.list_value_length(found["urls"]), pa.scalar(0, pa.int32())))
+        columns = [found[c].to_pylist() for c in ("file_id", "document_urn", "name", "format")]
+        listed.update({file_id: (urn, str(name), kind) for file_id, urn, name, kind in zip(*columns, strict=True)})
     words: dict[str, tuple[bool, str, str]] = {}
     mains: dict[str, str] = {}
-    for file_id, row in listed.items():
-        urn, name = row["document_urn"], str(row["name"])
-        if row["format"] == "docx":
+    for file_id, (urn, name, kind) in listed.items():
+        if kind == "docx":
             key = (not name.startswith(WORD_NAME), name, file_id)
             words[urn] = min(key, words.get(urn, key))
         elif name.startswith(MAIN_NAME):
@@ -98,6 +101,14 @@ def reports(documents: Sequence[pa.Table], files: Sequence[pa.Table]) -> Reports
         {key[2]: urn for urn, key in words.items() if urn in records},
         {file_id: urn for urn, file_id in mains.items() if urn in records},
     )
+
+
+def of_files(listing: Reports, file_ids: Collection[str]) -> Reports:
+    """The listing cut to what the text of these files can be asked of: all `read_text` reads of it for them."""
+    words = {f: listing.word_files[f] for f in file_ids if f in listing.word_files}
+    mains = {f: listing.main_files[f] for f in file_ids if f in listing.main_files}
+    records = {urn: listing.records[urn] for urn in {*words.values(), *mains.values()}}
+    return Reports(records, words, mains)
 
 
 def is_usable(text: str, rules: Usability) -> bool:

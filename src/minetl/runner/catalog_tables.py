@@ -230,7 +230,8 @@ def _columns(facet: str, paths: Sequence[Path]) -> tuple[list[tuple[str, str]], 
         if name in COMMON_COLUMNS[1:] or "__" in name:
             continue
         columns.append((name, str(schema.field(name).type)))
-        stats.append(_stat(facet, total, of=name, filled=total - int(_read(paths, [name])[name].null_count)))
+        nulls = sum(int(_read([p], [name])[name].null_count) for p in paths)  # a file at a time: text is large
+        stats.append(_stat(facet, total, of=name, filled=total - nulls))
     return columns, stats
 
 

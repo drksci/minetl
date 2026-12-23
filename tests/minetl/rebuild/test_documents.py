@@ -23,6 +23,7 @@ from minetl.core.arrow import parquet_bytes
 from minetl.engine.stamp import table_hash
 from minetl.landing.raw import StoreRaw
 from minetl.producers.chunk import bert_tokenizer, chunk_text
+from minetl.producers.text import FILE_COLUMNS, RECORD_COLUMNS
 from minetl.runner import derived
 from minetl.runner.catalog_tables import CatalogueError, definitions
 from minetl.runner.report_files import MAIN_SCHEMA, OCR_SCHEMA
@@ -227,16 +228,16 @@ def test_a_chunk_never_counts_past_its_target() -> None:
 def test_only_what_changed_is_read(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     store = _store(tmp_path)
     assert _calls(_run(tmp_path)) == {"read_text": 1, "chunk_text": 1}
-    read: list[str] = []  # every read but the parts' file ids, which say what a later part holds
+    read: list[str] = []  # every read but what keys a part: its file ids and the listing's columns
     table = StoreReader.table
 
     async def seen(self: StoreReader, path: str, columns: Any = None) -> pa.Table:
-        if columns != ["file_id"]:
+        if columns not in (["file_id"], RECORD_COLUMNS, FILE_COLUMNS):
             read.append(path)
         return await table(self, path, columns)
 
     monkeypatch.setattr(StoreReader, "table", seen)
-    assert _run(tmp_path).calls == 0 and read == [], "unchanged: nothing but file ids is read"
+    assert _run(tmp_path).calls == 0 and read == [], "unchanged: no stored text is read"
 
     _part(store, 1, {"w7": [PROSE]}, [])
     second = _run(tmp_path)
@@ -280,6 +281,50 @@ def test_a_file_fetched_again_is_one_row_and_rebuilds_only_the_part_that_had_it(
     mine = [r for r in chunks if r["document_id"] == one["id"]]
     assert one["text"] == changed and all(r["text"] == changed[r["span_start"] : r["span_end"]] for r in mine)
     assert mine and _rows(tmp_path, "chunk", 3) == mine
+
+
+def test_a_new_listing_builds_only_the_parts_whose_reports_changed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    store = _store(tmp_path)
+    _part(store, 1, {"w7": [PROSE]}, [])
+    _part(store, 2, {"w4": [PROSE]}, [])
+    assert _run(tmp_path).error is None
+
+    def published() -> dict[str, tuple[bytes, int]]:
+        return {
+            f"{facet}/{n}": (path.read_bytes(), path.stat().st_mtime_ns)
+            for facet in ("document", "chunk")
+            for n in range(3)
+            for path in [store / facet_path(facet, FILES, n)]
+        }
+
+    before = published()
+    built: list[list[str]] = []
+    read_text = derived.text.read_text
+
+    def computed(words: pa.Table, *args: Any, **kwargs: Any) -> Any:
+        built.append(sorted(set(cast("list[str]", words["file_id"].to_pylist()))))
+        return read_text(words, *args, **kwargs)
+
+    monkeypatch.setattr(derived.text, "read_text", computed)
+    listed = {**REPORTS, "cr8": [("w8", "OCR extract of report cr8")]}  # a new report, its file not yet fetched
+    _listing(store, LISTING, listed)
+    report = _run(tmp_path)
+    assert report.error is None and _calls(report) == {} and published() == before, "no report that is here changed"
+
+    # the next week's listing also words the title of one report of part 2 differently
+    documents = store / table_path(LISTING, "documents", 0)
+    rows = pq.read_table(documents).to_pylist()
+    for row in rows:
+        if row["native_id"] == "cr4":
+            row["title"] = "Report cr4, revised"
+    _table(documents, rows, DOCUMENT_SCHEMA)
+    report = _run(tmp_path)
+    assert report.error is None and _calls(report) == {"read_text": 1, "chunk_text": 1} and built == [["w4"]]
+    after = published()
+    assert [name for name in before if after[name] != before[name]] == ["document/2", "chunk/2"]
+    assert [r["title"] for r in _rows(tmp_path, "document", 2)] == ["Report cr4, revised"]
 
 
 def test_one_part_is_loaded_and_computed_at_a_time(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
