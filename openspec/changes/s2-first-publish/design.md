@@ -67,8 +67,8 @@ never end.
 - **The work folder** holds only what a run can make again: engine state with its staged outputs, the scratch of a
   fetch in progress, the pages of a listing cut by the time cap. The run history and the lock are in the store (S7
   design section 1), so the folder can be deleted at any time.
-- **Memory.** No stage's memory is to grow with the number of sources. Fetching does until four hosts are being asked
-  at once (task 2.2). Decoding and statements hold one source at a
+- **Memory.** No stage's memory is to grow with the number of sources. Fetching does, with the hosts asked
+  at once and slowly after that (task 2.2). Decoding and statements hold one source at a
   time. `site` holds every statement: 4.20 GB at 2,484,972 statements on the real store, about 1.7 GB a million. A
   build whose statements, at that rate, would pass half the machine's memory is refused as `resource` before it
   starts; the last good facets stay and `status` says so. On the 16 GB iMac that is about 4.5 million statements.
