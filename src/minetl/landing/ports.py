@@ -61,6 +61,11 @@ class FetchUnit:
     index: int = 0
     body: bytes | None = field(default=None, compare=False, repr=False)  # set when listing already fetched it
     path: Path | None = field(default=None, compare=False, repr=False)  # or the file it was downloaded to
+    # A file of a collection, listed before it is fetched:
+    urls: tuple[str, ...] = ()  # where it is served, best first
+    marker: str | None = None  # changes when the publisher changes the file (size, modified time)
+    size_bytes: int | None = None  # as the listing declares it
+    record: str | None = None  # the publisher's id of the record it belongs to, for the order of a run
 
 
 @dataclass(frozen=True)
@@ -78,11 +83,15 @@ class UnitRecord:
     part: str = "rows"
     index: int = 0
     pack: str | None = None  # the stem of the pack file that holds the body; None for a large body kept on its own
+    marker: str | None = None  # the listing's change marker when the unit was fetched
 
 
 @dataclass(frozen=True)
 class Snapshot:
-    """Everything fetched from a source at one time: the only record of it, written after the last unit is stored."""
+    """What was fetched from a source at one time, written after its last unit is stored.
+
+    `units` is the whole listing, or with `is_delta` only what is added to or replaces the units of the parent
+    chain: the source then holds the union along the chain, the later unit winning."""
 
     snapshot_id: str
     source: str
@@ -92,9 +101,17 @@ class Snapshot:
     is_complete: bool
     params: Mapping[str, Any]
     units: tuple[UnitRecord, ...]
+    is_delta: bool = False
 
     def to_json(self) -> dict[str, Any]:
-        return asdict(self)
+        """Unset `is_delta` and `marker` are left out, so a whole listing is recorded as it always was."""
+        out = asdict(self)
+        if not self.is_delta:
+            del out["is_delta"]
+        for unit in out["units"]:
+            if unit["marker"] is None:
+                del unit["marker"]
+        return out
 
     @staticmethod
     def from_json(data: Mapping[str, Any]) -> Snapshot:
@@ -107,6 +124,7 @@ class Snapshot:
             is_complete=bool(data["is_complete"]),
             params=dict(data.get("params") or {}),
             units=tuple(UnitRecord(**u) for u in data["units"]),
+            is_delta=bool(data.get("is_delta", False)),
         )
 
     @property
@@ -160,3 +178,12 @@ class Raw(Protocol):
     async def discard(self, source: str) -> None: ...
 
     async def snapshot(self, source: str, *, complete: bool = True) -> Snapshot | None: ...
+
+    async def chain(self, source: str, *, complete: bool = True) -> list[Snapshot]:
+        """The snapshots that together hold the source now, oldest first: the latest one, and while it is a delta
+        the ones before it."""
+        ...
+
+    async def units(self, source: str, *, complete: bool = True) -> dict[str, UnitRecord]:
+        """Every unit the source holds now, by id: the union along the chain, the later winning."""
+        ...

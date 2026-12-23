@@ -48,13 +48,15 @@ class Step:
     licence: str | None = None
     unit_id: str | None = None
     metadata: Mapping[str, str] = field(default_factory=lambda: {}, compare=False)  # extra file metadata
+    part: int = 0  # which part of the partition it writes; steps of one partition differ in it
 
     @property
     def writes(self) -> tuple[Output, ...]:
         return self.producer.outputs
 
     def __coco_memo_key__(self) -> object:
-        return (self.producer.id, self.producer.version, self.partition, self.input_hash)
+        part = (self.part,) if self.part else ()
+        return (self.producer.id, self.producer.version, self.partition, self.input_hash, *part)
 
     def staged_files(self, root: Path) -> list[tuple[Output, Path]]:
         """This step's staging files under `root`. A step that declares no outputs (a decode: its tables are whatever
@@ -166,7 +168,8 @@ async def _step(step: Step, target: localfs.DirTarget) -> None:  # pyright: igno
 async def _main(steps: Sequence[Step]) -> None:
     target = await localfs.mount_dir_target(_FILES)
     for step in steps:
-        await coco.mount(coco.component_subpath(step.producer.id, step.partition), _step, step, target)
+        part = (step.part,) if step.part else ()
+        await coco.mount(coco.component_subpath(step.producer.id, step.partition, *part), _step, step, target)
 
 
 class Engine:
@@ -179,7 +182,7 @@ class Engine:
         self.files = work / "files"
 
     def update(self, steps: Sequence[Step], published: Published | None = None) -> Counts:
-        keys = [(s.producer.id, s.partition) for s in steps]
+        keys = [(s.producer.id, s.partition, s.part) for s in steps]
         if len(set(keys)) != len(keys):
             raise ValueError(f"stage {self.name}: a producer is asked for the same partition twice")
         counts = Counts()

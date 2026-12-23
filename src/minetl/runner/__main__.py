@@ -11,7 +11,7 @@
     verify-facets              read the facets dataset back anonymously and check every file its manifest lists
     probe <url>                one request to an address by hand; a host that keeps failing is left alone for a day
     probe --compare <source|url>...  is it blocked, or down, or our client? one request from ours and one from Chrome
-    reports [--limit N]        fetch report text files not yet read and extract their pages
+    reports [--limit N]        land a collection of report files as served and decode them
 
 Every command prints counts, never rows.
 """
@@ -119,11 +119,12 @@ def run(
 
 @app.command()
 def reports(
-    source: str = "au_qld_gsq_reports",
+    source: str = "au_qld_gsq_report_files",
     store: Store = DEFAULT_STORE,
     catalog: Catalog = Path("catalog"),
-    work: Annotated[Path, typer.Option(help="scratch: the spool and the run history")] = Path("out/work"),
+    work: Annotated[Path, typer.Option(help="scratch: downloads and the run history")] = Path("out/work"),
     near: Annotated[list[Path] | None, typer.Option(help="Parquet of known underground workings")] = None,
+    within_km: Annotated[float | None, typer.Option(help="only reports this near to the `--near` sites")] = None,
     limit: Annotated[int | None, typer.Option(help="at most this many files")] = None,
     dry_run: Annotated[bool, typer.Option("--dry-run", help="count the work and fetch nothing")] = False,
 ) -> None:
@@ -133,19 +134,20 @@ def reports(
         extract_reports(
             FsFiles(store),
             work,
+            catalog,
             source,
             http,
-            licence=plan.licence,
+            staging=_staging(),
             near=near or (),
+            within_km=within_km,
             limit=limit,
             dry_run=dry_run,
-            max_bytes=http.config.max_bytes,
             log=typer.echo,
         )
     )
     for line in result.lines():
         typer.echo(line)
-    if result.stopped:
+    if not result.is_ok:
         raise typer.Exit(1)
 
 

@@ -168,8 +168,13 @@ class StoreRaw:
         """Body hash -> where the parent snapshot keeps it (a pack's stem, or None for a file of its own)."""
         if parent is None:
             return {}
-        before = Snapshot.from_json(json.loads(await self._files.read(snapshot_path(source, parent))))
-        return {u.sha256: u.pack for u in before.stored}
+        held: dict[str, str | None] = {}
+        next_id: str | None = parent
+        while next_id is not None:  # a delta holds only what it added: its parents hold the rest
+            before = Snapshot.from_json(json.loads(await self._files.read(snapshot_path(source, next_id))))
+            held.update({u.sha256: u.pack for u in before.stored if u.sha256 not in held})
+            next_id = before.parent if before.is_delta else None
+        return held
 
     async def _holding(self, path: str) -> Files:
         """The store to read a raw file from: this one, or the public dataset once it was cleared here."""
@@ -240,10 +245,29 @@ class StoreRaw:
     async def snapshot(self, source: str, *, complete: bool = True) -> Snapshot | None:
         """The latest snapshot of a source, its whole memory: the one no other snapshot names as its parent. With
         `complete`, a sample (a pin) is passed over for the latest whole fetch before it."""
+        return self._latest(await self._snapshots(source), complete)
+
+    async def chain(self, source: str, *, complete: bool = True) -> list[Snapshot]:
+        found = await self._snapshots(source)
+        out: list[Snapshot] = []
+        at = self._latest(found, complete)
+        while at is not None:
+            out.append(at)
+            at = found[at.parent] if at.is_delta and at.parent else None
+        return out[::-1]
+
+    async def units(self, source: str, *, complete: bool = True) -> dict[str, UnitRecord]:
+        return {u.unit_id: u for s in await self.chain(source, complete=complete) for u in s.units}
+
+    async def _snapshots(self, source: str) -> dict[str, Snapshot]:
         found: dict[str, Snapshot] = {}
         for path in await self._files.list(snapshot_prefix(source)):
             s = Snapshot.from_json(json.loads(await self._files.read(path)))
             found[s.snapshot_id] = s
+        return found
+
+    @staticmethod
+    def _latest(found: dict[str, Snapshot], complete: bool) -> Snapshot | None:
         parents = {s.parent for s in found.values()}
         tips = [s for s in found.values() if s.snapshot_id not in parents]
         latest = max(tips, key=lambda s: (s.fetched_at, s.snapshot_id)) if tips else None

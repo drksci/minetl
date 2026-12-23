@@ -46,6 +46,7 @@ The rebuild runs **by hand**. Nothing fetches or publishes on a schedule, and no
 | `status [source...]` | one line a source from the run history |
 | `run <source>...` | brings tables, statements and sites up to date from what is landed |
 | `publish [source...]` | sends what is new to `drksci/minetl-source`; `--dry-run` says what it would send |
+| `reports [--near <sites> --within-km <n> --limit <n>]` | lands the report files not yet held, as served, and decodes each batch; `--dry-run` counts them |
 | `verify <source>` | reads a published source back without a token and checks its bytes |
 
 `land` fetches a small sample for a test pin. By default everything is written under `out/` in the current folder.

@@ -41,6 +41,7 @@ EXTENSIONS = {
     "application/vnd.apache.parquet": "parquet",
     "application/x-protobuf": "pbf",
     "application/octet-stream": "bin",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
 }
 AUX = "aux"  # a unit that is not a page of a table: a request the connector needs again to decode
 _DONE = object()
