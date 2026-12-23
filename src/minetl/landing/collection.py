@@ -1,123 +1,147 @@
 """A collection: a source that is many files, too many to be one listing fetched whole.
 
 It is listed from tables the store already holds, fetched file by file and recorded as a chain of delta snapshots, one a
-batch (`land.land_collection`). The connector says what to list and how to decode; this adapter does the reading and the
-requests.
+batch (`land.land_collection`). The kind (`connectors.kind.Collection`) says what to list, fetch and decode; this
+adapter reads the store for it.
 """
 
 from __future__ import annotations
 
 import asyncio
 import io
-import uuid
-from collections.abc import AsyncIterator, Iterable, Mapping
+from collections.abc import AsyncGenerator, AsyncIterator, Iterable, Mapping
+from itertools import islice
 from pathlib import Path
-from typing import Any, Protocol, cast, runtime_checkable
+from typing import Any, cast
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 
 from minetl.connectors import registry
+from minetl.connectors.drive import Body, Getter, Unit
+from minetl.connectors.kind import LISTED, Collection
 from minetl.connectors.ports import ConnectorContext, ConnectorSpec
-from minetl.contracts import table_resource, tables_prefix
+from minetl.contracts import table_resource, tables_prefix, unit_id
 from minetl.contracts.metadata import META_SNAPSHOT
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
 from minetl.landing.ports import FetchUnit, UnitRecord, Watermark
-from minetl.landing.transport import note_step
+from minetl.landing.transport import Recording
 from minetl.store.files import Files
 
 _PIECE = 1 << 20
 
 
-@runtime_checkable
-class CollectionConnector(Protocol):
-    from_source: str  # the source whose stored tables list the files
-    inputs: Mapping[str, tuple[str, ...]]  # resource -> the columns the listing reads
-    parse_version: str  # part of the decode's input hash: a change decodes the stored files again
-    max_bytes: int
-    near: str | None  # the facet whose points order the files and, with `within_km`, bound them
-    has: str | None  # a column of that facet a row needs a value above zero in
-    within_km: float | None
-
-    def listing(self, tables: Mapping[str, list[pa.Table]]) -> list[FetchUnit]: ...
-
-    def decode_files(self, files: Iterable[tuple[UnitRecord, bytes | Path]]) -> Mapping[str, pa.Table]: ...
-
-
 class CollectionAdapter:
+    """A collection as an `Adapter`: each file a unit, fetched to disk so that a large one is never held in memory."""
+
     params: Mapping[str, Any] = {}
+    request = ""  # what is held is told file by file, by its marker
+    state: Mapping[str, Any] = {}
+    left_out: Mapping[str, tuple[str, ...]] = {}
 
-    def __init__(self, source: str, connector: CollectionConnector, http: HttpClient, files: Files | None) -> None:
+    def __init__(
+        self,
+        source: str,
+        kind: Collection,
+        known: dict[str, Any],
+        http: HttpClient,
+        files: Files | None,
+        *,
+        limit: int | None = None,
+    ) -> None:
+        """`known` is what the kind was built over: its listing source's tables are put there. `limit` lists only the
+        first files."""
         self.source = source
-        self.parse_version = connector.parse_version
-        self.from_source = connector.from_source
-        self.near = connector.near
-        self.has = connector.has
-        self.within_km = connector.within_km
-        self._connector = connector
-        self._http = http
-        self._files = files
-        self._folder: Path | None = None
-        self.steps: set[str] = set()  # `Snapshot.answered_by` of the files fetched since it was last cleared
+        self.options = kind.options
+        self.parse_version = kind.parse_version
+        self._kind, self._known, self._files, self._limit = kind, known, files, limit
+        self._recording = Recording(http)
+        self._get = Getter(self._recording)
+        self._units: dict[str, Unit] = {}
 
-    def download_into(self, folder: Path) -> None:
-        self._folder = folder
+    @property
+    def steps(self) -> set[str]:
+        """`Snapshot.answered_by` of the files fetched since it was last cleared."""
+        return self._recording.steps
+
+    @property
+    def answered_by(self) -> tuple[str, ...]:
+        return tuple(sorted(self.steps))
+
+    def recall(self, state: Mapping[str, Any]) -> None:
+        """Nothing is kept between runs but the files themselves."""
+
+    def download_into(self, folder: Path, max_bytes: int) -> None:
+        self._get.folder = folder
+        self._recording.max_file_bytes = max_bytes
 
     async def tables(self, columns: Mapping[str, tuple[str, ...]]) -> dict[str, list[pa.Table]]:
         """The listing source's stored tables, by resource."""
         if self._files is None:
             raise ValueError(f"{self.source}: listing needs the store")
         out: dict[str, list[pa.Table]] = {name: [] for name in columns}
-        for path in await self._files.list(tables_prefix(self.from_source)):
+        for path in await self._files.list(tables_prefix(self.options.from_source)):
             if path.endswith(".parquet") and (name := table_resource(path)) in out:
                 local = self._files.local_path(path)
                 source: Any = local or io.BytesIO(await self._files.read(path))
                 out[name].append(pq.read_table(source, columns=list(columns[name])))
         missing = sorted(name for name, found in out.items() if not found)
         if missing:
-            raise ValueError(f"{self.from_source}: its tables {missing} are not decoded yet")
+            raise ValueError(f"{self.options.from_source}: its tables {missing} are not decoded yet")
         return out
-
-    async def listing(self) -> list[FetchUnit]:
-        return self._connector.listing(await self.tables(self._connector.inputs))
 
     async def probe(self) -> Watermark:
         """What the listing was read from: the snapshot of the listing source's tables."""
         found: set[str] = set()
-        for tables in (await self.tables(self._connector.inputs)).values():
+        for tables in (await self.tables(self._kind.inputs)).values():
             found.update((t.schema.metadata or {}).get(META_SNAPSHOT.encode(), b"").decode() for t in tables)
         return Watermark(",".join(sorted(found - {""})) or None)
 
-    async def fetch(self, unit: FetchUnit) -> AsyncIterator[bytes]:
-        """One file as served, downloaded to disk first, so that a large one is never held in memory."""
-        folder = cast("Path", self._folder)
-        folder.mkdir(parents=True, exist_ok=True)
-        target = folder / uuid.uuid4().hex
-        try:
-            reply = await asyncio.to_thread(
-                self._http.get,
-                unit.urls[0],
-                alternates=unit.urls[1:],
-                max_bytes=self._connector.max_bytes,
-                to=target,
+    async def units(self) -> AsyncGenerator[FetchUnit, None]:
+        self._known[LISTED] = await self.tables(self._kind.inputs)
+        for unit in islice(self._kind.units(self._get), self._limit):
+            ident = unit_id(self.source, unit.table, "id", unit.key)
+            self._units[ident] = unit
+            yield FetchUnit(
+                unit_id=ident,
+                resource=unit.table,
+                table=unit.table,
+                media_type=unit.media_type,
+                urls=(unit.ask.url, *unit.ask.alternates),
+                marker=unit.version,
+                size_bytes=unit.size_bytes,
+                record=unit.at,
             )
-            note_step(self.steps, reply)
-            with target.open("rb") as file:
+
+    async def fetch(self, unit: FetchUnit) -> AsyncIterator[bytes]:
+        """One file as served."""
+        if self._get.folder:
+            self._get.folder.mkdir(parents=True, exist_ok=True)
+        (body,) = (await asyncio.to_thread(self._kind.fetch, self._units[unit.unit_id], self._get)).bodies
+        if isinstance(body, bytes):
+            yield body
+            return
+        try:
+            with body.open("rb") as file:
                 while chunk := file.read(_PIECE):
                     yield chunk
         finally:
-            target.unlink(missing_ok=True)
+            body.unlink(missing_ok=True)
 
     def parse(self, bodies: Iterable[tuple[UnitRecord, bytes | Path]]) -> Mapping[str, pa.Table]:
-        return self._connector.decode_files(bodies)
+        return self._kind.parse(
+            Body(unit.resource, body, key=unit.unit_id.partition("/id:")[2], sha256=unit.sha256)
+            for unit, body in sorted(bodies, key=lambda f: f[0].unit_id)
+        )
 
 
 def collection_of(
-    spec: ConnectorSpec, http: HttpClient, staging: ObjectStore, files: Files | None = None
+    spec: ConnectorSpec, http: HttpClient, staging: ObjectStore, files: Files | None = None, *, limit: int | None = None
 ) -> CollectionAdapter | None:
     """The adapter of a catalogue entry that is a collection; None for any other kind."""
-    built: object = registry.build(spec, ConnectorContext(http=http, staging=staging))
-    if not isinstance(built, CollectionConnector):
+    if not registry.is_collection(spec.kind):
         return None
-    return CollectionAdapter(spec.source_id, built, http, files)
+    known: dict[str, Any] = {}
+    built = registry.build(spec, ConnectorContext(http=http, staging=staging, known=known))
+    return CollectionAdapter(spec.source_id, cast("Collection", built), known, http, files, limit=limit)

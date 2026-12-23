@@ -6,7 +6,7 @@ one, where there is one; readers take `Snapshot.stored`, and `Raw.units` the lat
 pair forward while the publisher serves the same bytes, and a reader that is mended takes them back from the store.
 
 A body of rows is judged alone, with the requests its decode needs again (`aux`). A body of any other part, such as a
-window of geometry, is judged with the readable rows. A collection has no use for this: its `decode_files` records an
+window of geometry, is judged with the readable rows. A collection has no use for this: its `parse` records an
 unreadable file as a row that says so.
 """
 

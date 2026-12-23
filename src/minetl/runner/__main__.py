@@ -38,6 +38,7 @@ from minetl.core.errors import MinetlError
 from minetl.core.http import FetchConfig
 from minetl.landing import pins
 from minetl.landing.check import check as check_source
+from minetl.landing.collection import collection_of
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land as land_source
 from minetl.landing.raw import SOURCE_REPO, StoreRaw
@@ -125,7 +126,8 @@ def check(
     spec = plan.entry.spec if record is None else pins.pin_spec(plan.entry.spec)
     with _session() as session:
         http = Recording(_client(catalog, plan.entry.backoff, session), keep=record is not None)
-        adapter = adapter_of(spec, http, _staging(), limit=pins.LIMIT, to_end=True)
+        adapter = collection_of(spec, http, _staging(), FsFiles(store), limit=pins.LIMIT)
+        adapter = adapter or adapter_of(spec, http, _staging(), limit=pins.LIMIT, to_end=True)
         expect = (plan.entry.native_id,) if plan.entry.native_id else ()
         result = asyncio.run(check_source(adapter, expect_columns=expect))
     verdict = "ok" if result.is_ok else result.error_class

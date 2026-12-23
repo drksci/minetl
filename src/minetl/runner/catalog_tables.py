@@ -402,7 +402,7 @@ def _connectors() -> list[Row]:
                 "summary": doc.splitlines()[0].strip(),
                 "is_filled": reason is None,
                 "not_filled_reason": reason,
-                "has_contract_test": kind in tables,
+                "has_contract_test": kind in tables or registry.is_collection(kind),
                 "storage_modes": [mode.value for mode in registry.traits(kind).storage],
                 "options_schema": json.dumps(cls.Options.model_json_schema(by_alias=True), sort_keys=True),
             }

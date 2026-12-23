@@ -42,7 +42,7 @@ kind is neither run by the adapter contract suite nor listed with a reason, or w
 | `arcgis` | yes, on a pin of `au_qld_gauges_closed` |
 | `arcgis_image` | no: raster by reference: windows of an image service, no rows and no pages |
 | `ckan` | yes, on a fake portal of five packages |
-| `ckan_files` | no: a collection, not an `Adapter`: fetched file by file (`land_collection`, `test_fill.py`) |
+| `ckan_files` | yes, on a Word file named by a stored listing the test writes |
 | `cog_grid` | no: raster by reference: windows of cloud-optimised GeoTIFFs, no rows and no pages |
 | `file` | yes, on a CSV written by the test |
 | `ogc_api` | yes, on a fake API of two collections |

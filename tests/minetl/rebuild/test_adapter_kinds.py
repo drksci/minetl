@@ -24,9 +24,11 @@ from minetl.connectors.ports import ConnectorContext, ConnectorSpec
 from minetl.core.http import HttpClient
 from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing import pins
+from minetl.landing.collection import collection_of
 from minetl.landing.connector import ConnectorAdapter
+from minetl.landing.ports import Adapter
 from minetl.publish.stores import LocalObjectStore
-from rebuild.serving import Down
+from rebuild.serving import Down, docx, stored_listing
 from rebuild.test_adapter_ckan import portal
 from rebuild.test_adapter_file import Served
 from rebuild.test_adapter_ogc_api import ROOT, ROWS, FakeApi
@@ -58,6 +60,12 @@ CASES = (
     Case(
         _spec("file", URL, "EPSG:4283", format="csv"), lambda: Served(CSV.encode()), "ID", "a CSV written by the test"
     ),
+    Case(
+        _spec("ckan_files", BASE, **{"from": "xx_test_source"}),
+        lambda: Served(docx("page one")),
+        "text",
+        "a Word file named by a stored listing the test writes",
+    ),
     Case(_spec("ogc_api", ROOT, collections=list(ROWS), page_size=2), FakeApi, "name", "a fake API of two collections"),
     Case(
         _spec("wfs", URL, "EPSG:4283", type_name="mines:all", page_size=2, min_page_size=1, sort_by="no"),
@@ -70,16 +78,20 @@ CASES = (
 # A kind the contract suite cannot run, and why. Not for a connector that fails it.
 NOT_RUN = {
     "arcgis_image": "raster by reference: windows of an image service, no rows and no pages",
-    "ckan_files": "a collection, not an `Adapter`: fetched file by file (`land_collection`, `test_fill.py`)",
     "cog_grid": "raster by reference: windows of cloud-optimised GeoTIFFs, no rows and no pages",
 }
 
 
-def _adapter(spec: ConnectorSpec, http: object) -> ConnectorAdapter:
+def _adapter(spec: ConnectorSpec, http: object, tmp: Path) -> Adapter:
+    staging: Any = None  # none of these entries reads a pinned copy
+    client = cast("HttpClient", http)
+    if registry.is_collection(spec.kind):
+        return cast("Adapter", collection_of(spec, client, staging, stored_listing(tmp)))
+
     def build(client: HttpClient) -> Any:
         return registry.build(spec, ConnectorContext(http=client, staging=None))  # type: ignore[arg-type]
 
-    return ConnectorAdapter(spec.source_id, build, cast("HttpClient", http))
+    return ConnectorAdapter(spec.source_id, build, client)
 
 
 PINNED = {folder.name: pins.load(folder) for folder in sorted(PINS.glob("*")) if (folder / pins.MANIFEST).is_file()}
@@ -90,8 +102,8 @@ WRITTEN = [c for c in CASES if c.spec.kind not in PINNED]  # the kinds with no p
 def test_the_kind_passes_the_adapter_contract(case: Case, tmp_path: Path) -> None:
     asyncio.run(
         assert_adapter_contract(
-            lambda: _adapter(case.spec, case.serve()),
-            lambda: _adapter(case.spec, Down()),
+            lambda: _adapter(case.spec, case.serve(), tmp_path),
+            lambda: _adapter(case.spec, Down(), tmp_path),
             tmp_path,
             expect_columns=(case.column,),
         )

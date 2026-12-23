@@ -217,7 +217,7 @@ def test_every_table_kind_is_filled_without_being_listed(tmp_path: Path, monkeyp
         def export_box(self) -> None: ...
 
     class Collection:
-        def decode_files(self) -> None: ...
+        is_whole = False
 
     registry.kinds()  # load the built kinds before adding to them
     for kind, cls in (("new_tables", Tables), ("new_raster", Raster), ("new_collection", Collection)):

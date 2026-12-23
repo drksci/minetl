@@ -22,23 +22,25 @@ from test_minetl_documents import BASE
 from test_minetl_documents import options as ckan_options
 from test_minetl_wfs import CSV, URL, FakeWfs
 
-import minetl.runner.report_files as report_files  # registers the kind `ckan_files`
+import minetl.runner.report_files  # noqa: F401  # pyright: ignore[reportUnusedImport]  registers `ckan_files`
 from minetl.connectors import mirrored, registry
 from minetl.connectors.bridge import Bridged
 from minetl.connectors.drive import Getter, aux_bodies, walk
-from minetl.connectors.kind import Ask, Body, Get, Kind, Paged, Traits, Unit
+from minetl.connectors.kind import LISTED, Ask, Body, Get, Kind, Paged, Traits, Unit
 from minetl.connectors.mirrored import Part, Storage
 from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Options
 from minetl.contracts.states import Part as ContractPart
 from minetl.contracts.types import Storage as ContractStorage
 from minetl.core.errors import ChangedShapeError, OptionsError
 from minetl.core.http import HttpClient, HttpResponse
+from minetl.landing.check import check
+from minetl.landing.collection import collection_of
 from minetl.landing.connector import ConnectorAdapter, adapter_of
 from minetl.landing.land import land
 from minetl.landing.raw import StoreRaw
 from minetl.sources.catalogue import SourceEntry
 from minetl.store.files import FsFiles
-from rebuild.serving import Down, Served
+from rebuild.serving import Down, Served, docx, listed_tables, stored_listing
 from rebuild.test_adapter_ckan import portal
 from rebuild.test_adapter_ogc_api import ROOT, ROWS, FakeApi
 
@@ -252,27 +254,26 @@ def test_a_unit_is_frozen_data_with_a_stable_key_and_a_version(case: Case) -> No
 
 
 def test_the_files_of_a_collection_carry_their_version() -> None:
-    tables = _listed_tables()
-    kind = make(spec("ckan_files", BASE, **{"from": "xx_source"}), known={report_files.LISTED: tables})
+    tables = listed_tables()
+    kind = make(spec("ckan_files", BASE, **{"from": "xx_source"}), known={LISTED: tables})
     (unit,) = kind.units(Getter(cast("HttpClient", Unused())))
     assert (unit.table, unit.key, unit.version, unit.size_bytes) == ("ocr_text", "7", "10/2026-01-01", 10)
 
 
-def _listed_tables() -> Mapping[str, list[pa.Table]]:
-    file = {
-        "document_urn": "urn:d",
-        "file_id": "7",
-        "name": "a.docx",
-        "format": "docx",
-        "size_bytes": 10,
-        "modified_at": "2026-01-01",
-        "urls": ["https://x.test/a.docx"],
-        "is_open": True,
-    }
-    return {
-        "documents": [pa.Table.from_pylist([{"urn": "urn:d", "native_id": "cr1"}])],
-        "document_files": [pa.Table.from_pylist([file])],
-    }
+def test_check_runs_a_collection_over_a_stored_listing(tmp_path: Path) -> None:
+    store = stored_listing(tmp_path)
+    collection = collection_of(
+        spec("ckan_files", BASE, **{"from": "xx_test_source"}),
+        cast("HttpClient", Served(docx("page one"))),
+        cast("Any", None),
+        store,
+        limit=1,
+    )
+    assert collection is not None
+    before = asyncio.run(store.list(""))
+    result = asyncio.run(check(collection, expect_columns=("text",)))
+    assert (result.is_ok, result.unit_count, result.row_count) == (True, 1, 1), result.reason
+    assert asyncio.run(store.list("")) == before
 
 
 # -- 3. `fetch` returns the bodies and the next unit: no kind has a page loop ------------------------------------

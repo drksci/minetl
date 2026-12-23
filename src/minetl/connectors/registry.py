@@ -98,9 +98,15 @@ def _not_filled(cls: type[Any]) -> str | None:
     """Why `fill` leaves a kind out; None for a table source."""
     if reason := unfilled_reason(cls):
         return reason
-    if hasattr(cls, "decode_files"):
+    if not getattr(cls, "is_whole", True):
         return "a collection: many files, landed a batch at a time"
     return None
+
+
+def is_collection(kind: str) -> bool:
+    """Whether a source of this kind is many files, fetched a batch at a time (`kind.Collection`)."""
+    _load()
+    return not getattr(_KINDS.get(kind), "is_whole", True)
 
 
 def options_model(kind: str) -> type[Any]:

@@ -196,7 +196,7 @@ async def land_collection(
     adds."""
     source = collection.source
     held = await raw.units(source, complete=False)
-    listed = select(await collection.listing())
+    listed = select([u async for u in collection.units()])
     todo = [u for u in listed if u.unit_id not in held or held[u.unit_id].marker != u.marker]
     result = Collected(listed=len(listed), held=len(listed) - len(todo))
     result.todo, result.todo_bytes = len(todo), sum(u.size_bytes or 0 for u in todo)
@@ -234,7 +234,7 @@ async def land_collection(
         log(f"{result.fetched + result.failed}/{result.todo} bytes={result.byte_count}")
 
     await raw.discard(source)  # what a run that was killed left behind
-    collection.download_into(raw.scratch(source) / "download")
+    collection.download_into(raw.scratch(source) / "download", raw.max_scratch_bytes)
     try:
         for n, unit in enumerate(todo):
             if n and deadline is not None and now() >= deadline:
