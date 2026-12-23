@@ -135,7 +135,6 @@ def test_an_entry_is_what_load_entry_returns(tmp_path: Path) -> None:
     }
     extra["au_short_layer"] = {"kind": "arcgis"}
     root = catalogue(tmp_path, GOOD, extra=extra)
-    (root / "minetl").mkdir()
     study = {"one": {"buffer_km": 5, "points": {"a": [145.0, -20.0]}}, "flawed": {"buffer_km": "wide"}}
     (root / "minetl" / "study_areas.yaml").write_text(yaml.safe_dump(study))
     loaded = Catalogue(root)
