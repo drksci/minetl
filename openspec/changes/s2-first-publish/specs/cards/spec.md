@@ -116,7 +116,7 @@ The facets SHALL include the table `catalog_connector` with one row for each reg
 - **THEN** `catalog_connector` and `docs.json` gain its row with no other edit
 
 ### Requirement: Options that mean the same are spelled the same
-An option that more than one connector kind has SHALL have one name and one type across kinds, declared once in a shared base of the `Options` models: `page_size`, `format`, `where`, `layers`. A kind SHALL add only the options that are its own.
+An option that more than one connector kind has SHALL have one name and one type across kinds, declared once in a shared base of the `Options` models: `page_size`, `format`, `where`, `order_by`. A kind SHALL add only the options that are its own. What a source is made of keeps each protocol's own word (`layers`, `collections`, `type_name`): they differ in shape, and the current pipeline reads `layers` by name.
 
 #### Scenario: Page size
 - **WHEN** a catalogue entry of any paged kind sets how many records a request asks for
