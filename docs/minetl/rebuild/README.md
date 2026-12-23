@@ -22,6 +22,7 @@ The documentation of the datasets, as data, is generated with each publish of th
 | [NAMING.md](NAMING.md) | Rules for names, the layout of both datasets, ids and hashes, records, conformance vectors. |
 | [adr/](adr/) | One record per significant choice. 0001 to 0008 are accepted as D173; 0009 (which supersedes 0001) and 0010 by the architect. |
 | [CUTOVER.md](CUTOVER.md) | One page: what the app reads, what replaces each table, the proof, the switch, the way back. |
+| [PARITY.md](PARITY.md) | What the rebuild must match before cutover: everything the current pipeline does, where the rebuild stands on each, and the gaps in build order. |
 | [NOTES.md](NOTES.md) | Friction notes from the build: one line each, deleted when resolved. |
 | `openspec/` (repository root) | The work, as OpenSpec changes, one for each piece of work: `openspec list` names them. |
 | [SPRINTS.md](SPRINTS.md) | The earlier sprint plan. On hold: see its first lines. |
