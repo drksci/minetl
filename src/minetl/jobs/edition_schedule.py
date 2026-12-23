@@ -27,9 +27,12 @@ LOG_TAIL, LINE_LIMIT, HISTORY = 40, 300, 20
 
 # What a merge to main must touch to change what an edition holds. Docs, tests, apps and the scheduler do not.
 DATA_PATHS = ("src/minetl/", "catalog/", "pyproject.toml", "uv.lock", "scripts/minetl-edition.sh")
-# Under those, what the Job does not read: request-only (dossier, AI) configuration, and the scheduler itself.
+# Under those, what the Job does not read: request-only (dossier, AI) configuration, the scheduler itself, and the
+# rebuild's own packages, which nothing the Job runs may import (test_edition_schedule.py).
+REBUILD = ("contracts", "store", "landing", "producers", "engine", "harness", "runner")
 NOT_DATA = (
     "src/minetl/jobs/edition_schedule.py",
+    *(f"src/minetl/{package}/" for package in REBUILD),
     "catalog/enrich/",
     "catalog/minetl/prompts/",
     "catalog/minetl/budgets.yaml",
