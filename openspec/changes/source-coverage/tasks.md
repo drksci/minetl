@@ -37,4 +37,4 @@
 
 ## Workflow follow-up
 
-- Archive after `s1-first-table`: this change modifies the harness requirements that change adds.
+- `s1-first-table` is archived and has no harness requirements, so this change waits for no other to be archived.

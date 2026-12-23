@@ -36,12 +36,11 @@ state of its own); the `wfs` option names held for the cutover (`source-metadata
 
 ### New Capabilities
 
-None.
+- `harness`: pins and replay. `s1-first-table` once promised them; they were never built, so no spec in force has them.
 
 ### Modified Capabilities
 
 - `landing`: the connector contract, storage modes, services read by reference, the reasons an entry may give.
-- `harness`: pins and replay, as built.
 
 ## Impact
 
