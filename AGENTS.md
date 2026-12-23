@@ -12,6 +12,25 @@ Two pipelines share this repository ([README](README.md)):
 
 `D` numbers are rows of `docs/DECISIONS.md`. Setup, checks and pull requests are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Where to find things
+
+Read these when the task needs them, not before.
+
+| Need | Where |
+|---|---|
+| What the rebuild must do, as requirements and scenarios | `openspec/specs/<capability>/spec.md`: the specs in force. Empty until the first change is archived |
+| Work proposed or under way | `openspec/changes/<change>/`: `proposal.md` (why and what), `design.md` (how), `tasks.md` (the checklist), `specs/` (the requirements it adds or changes) |
+| Finished changes | `openspec/changes/archive/` |
+| The standing brief and the owner's decisions | `openspec/config.yaml` |
+| Which layer the owner has approved, and the state of each | `docs/minetl/rebuild/OPERATING.md` |
+| The design behind the specs | `docs/minetl/rebuild/PLAN.md`, `NAMING.md`, `adr/` |
+| How a framework does something | its skill, loaded before designing with it: `cocoindex` (`.claude/skills/cocoindex`), `hf-cli`, `wrangler`; then its current documentation |
+
+OpenSpec is the one place for requirements and tasks. A requirement is written as a spec in a change, approved by the
+owner, built, and archived into `openspec/specs/`; nothing is built from a plan or a sprint table alone. The CLI is on
+the iMac: `openspec list`, `openspec show <change>`, `openspec validate --all --strict`
+(`PATH=$HOME/.local/node/bin:$HOME/minetl-runs/tools/openspec-cli/node_modules/.bin:$PATH`).
+
 ## How we build
 
 - **Choose the simplest thing that works.** Prefer what a library, Hugging Face or the file system already does. Add
