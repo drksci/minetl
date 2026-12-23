@@ -23,7 +23,7 @@ The documentation of the datasets, as data, is generated with each publish of th
 | [CUTOVER.md](CUTOVER.md) | One page: what the app reads, what replaces each table, the proof, the switch, the way back. |
 | [NOTES.md](NOTES.md) | Friction notes from the build: one line each, deleted when resolved. |
 | `openspec/` (repository root) | The work, as OpenSpec changes: `s1-first-table` to `s8-add-source`, and `later-shared-work`. |
-| [SPRINTS.md](SPRINTS.md) | The remaining work as four sprints, with the review of each: goal, milestone, tasks, who owns which files, the owner's decisions. Sprint 3 ends with the rebuild live, sprint 4 with it ready to cut over; the mentions, the layout parser and the PDFs (S3, S5 group B, S6, S8 group B) come after the cutover. |
+| [SPRINTS.md](SPRINTS.md) | The earlier sprint plan. On hold: see its first lines. |
 | [MEASUREMENTS.md](MEASUREMENTS.md) | Every measured number, with the machine and the command. |
 
 ## Steps
