@@ -22,7 +22,7 @@ The documentation of the datasets, as data, is generated with each publish of th
 | [adr/](adr/) | One record per significant choice. All eight are accepted (D173). |
 | [CUTOVER.md](CUTOVER.md) | One page: what the app reads, what replaces each table, the proof, the switch, the way back. |
 | [NOTES.md](NOTES.md) | Friction notes from the build: one line each, deleted when resolved. |
-| `openspec/` (repository root) | The work, as OpenSpec changes: `s1-first-table` to `s8-add-source`, and `later-shared-work`. |
+| `openspec/` (repository root) | The work, as OpenSpec changes, one for each piece of work: `openspec list` names them. |
 | [SPRINTS.md](SPRINTS.md) | The earlier sprint plan. On hold: see its first lines. |
 | [MEASUREMENTS.md](MEASUREMENTS.md) | Every measured number, with the machine and the command. |
 
