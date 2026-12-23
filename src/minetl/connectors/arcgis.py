@@ -2,7 +2,7 @@
 
 One kind for every ArcGIS server and every shape of one. The catalogue entry's `options:` say how:
 
-    page_size, min_page_size, order_by   paging; a page that keeps failing is retried at half the size
+    page_size, min_page_size, order_by   paging; a refused default order falls back to the object id; a failing page is halved
     layers: ["65", "70"]                 several layers of one service are one source, a table each (`url` is the
                                          service; without `layers`, `url` is the layer and the table is `data`)
     gappy: true                          the server cannot return geometry for some rows (error 400 on the query):
@@ -158,10 +158,18 @@ class LiveLayer:
         return self._offset_pages() if self.layer().paginates else self._id_pages()
 
     def _offset_pages(self) -> Iterator[bytes]:
-        offset = 0
+        offset, order = 0, self._options.order_by
         while True:
-            params = self._query(self._options.where, order=self._options.order_by, offset=offset)
-            body = self._cached(f"offset-{offset:09d}", params)
+            params = self._query(self._options.where, order=order, offset=offset)
+            try:
+                body = self._cached(f"offset-{offset:09d}", params)
+            except ArcgisQueryError as exc:
+                # A layer whose object id has another name refuses the default order. Only the default is replaced.
+                oid = self.layer().object_id_field
+                if exc.code != 400 or "order_by" in self._options.model_fields_set or order == oid:
+                    raise
+                order = oid
+                continue
             features = self._features(body)
             yield body
             if not arcgis_json(body).get("exceededTransferLimit") or not features:
