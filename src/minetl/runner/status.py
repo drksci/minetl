@@ -18,9 +18,11 @@ from typing import Any
 
 from minetl.contracts import snapshot_path
 from minetl.contracts.records import RunRow
+from minetl.contracts.types import ErrorClass
 from minetl.landing.ports import Raw
 from minetl.landing.transport import Backoff
 from minetl.runner.catalogue import Catalogue
+from minetl.runner.derived.history import HELD
 from minetl.runner.fill import CADENCE, CAPPED, OVER_SCRATCH, UNFILLED, is_filled, listed, next_try, pace, waiting_on
 from minetl.runner.runlog import history, store_root
 from minetl.store.files import Files
@@ -40,13 +42,20 @@ class State:
     command: str = ""
     needs_person: bool = False
     is_listed: bool = False  # worth a line of its own in the summary
+    # what is published in place of `reason`, where that names tries, times to come or what a run wrote down
+    public: str | None = None
+
+    @property
+    def public_reason(self) -> str | None:
+        """The reason as `catalog_source` carries it: our own words, the same from one attempt to the next."""
+        return (self.reason if self.public is None else self.public) or None
 
     @property
     def line(self) -> str:
         return "  ".join(p for p in (f"{self.state:<10}", self.source, self.reason, self.command) if p)
 
 
-def _trailing(rows: Sequence[RunRow]) -> list[RunRow]:
+def trailing(rows: Sequence[RunRow]) -> list[RunRow]:
     """The unbroken run of failed rows at the end, oldest first."""
     n = len(rows)
     while n and rows[n - 1].status in UNFILLED:
@@ -60,16 +69,18 @@ def _trouble(source: str, runs: Sequence[RunRow], checks: Sequence[RunRow], back
     latest = [rows[-1] for rows in (runs, checks) if rows]
     if any(r.status == "held" for r in latest):
         why = next(r.message or "" for r in latest if r.status == "held")
-        return State(source, "held", why, f"run --accept {source}", needs_person=True, is_listed=True)
+        return State(source, "held", why, f"run --accept {source}", needs_person=True, is_listed=True, public=HELD)
     for rows, is_check in ((runs, False), (checks, True)):
         if not rows or rows[-1].status != "failed" or rows[-1].message == CAPPED:
             continue
-        failed = _trailing(rows)
+        failed = trailing(rows)
         since = datetime.fromisoformat(failed[0].started_at)
         when = None if is_check else next_try(rows, backoff, cadence)
         is_long = now - since >= LONG
         message = rows[-1].message or ""
         is_over = OVER_SCRATCH in message  # no later run gets further
+        said = rows[-1].error_class
+        public = f"{said if said in set(ErrorClass) else 'error'} since {since:%Y-%m-%d}"
         reason = f"{rows[-1].error_class or 'error'} since {since:%Y-%m-%d} ({len(failed)} tries)"
         if is_check or is_over:
             reason += f": {message}"
@@ -78,7 +89,8 @@ def _trouble(source: str, runs: Sequence[RunRow], checks: Sequence[RunRow], back
         needs = is_long or is_over or (is_check and rows[-1].error_class != "transient")
         # `check` asks the publisher, so it helps only with what could not be read
         command = f"check {source}" if message.startswith("decode:") and source != SITE_ROW else ""
-        return State(source, "failing", reason, command, needs_person=needs, is_listed=needs or len(failed) >= MANY)
+        is_listed = needs or len(failed) >= MANY
+        return State(source, "failing", reason, command, needs_person=needs, is_listed=is_listed, public=public)
     return None
 
 
@@ -139,7 +151,7 @@ async def states(
     out = [await _state(catalogue, store, raw, s, runs.get(s, []), checks.get(s, []), published, now) for s in sources]
     if site := _trouble(SITE_ROW, [], checks.get(SITE_ROW, []), Backoff(), CADENCE["weekly"], now):
         out.append(site)
-    if waiting := _trailing(checks.get(PUBLISH_ROW, [])):
+    if waiting := trailing(checks.get(PUBLISH_ROW, [])):
         is_long = now - datetime.fromisoformat(waiting[0].started_at) >= LONG
         message = f"{waiting[-1].message}"
         command = "run" if is_long else ""

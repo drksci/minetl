@@ -25,11 +25,12 @@ about position. Old workings are dangerous, and access to land is a matter for i
 """
 
 CATALOG_ABOUT = {
-    "catalog_source": "The sources of these facets: publisher, licence and attribution",
+    "catalog_source": "Every source of the catalogue: publisher, licence, attribution, state and health",
     "catalog_resource": "The tables each source's mapping names",
     "catalog_facet": "What each facet is and what builds it",
     "catalog_property": "Every column of every facet",
     "catalog_mapping": "Which column of a source becomes which attribute",
+    "catalog_connector": "The connector kinds: what each reads, whether it is fetched and tested, and its options",
     "catalog_stat": "Counts measured from the facet files of the same commit",
 }
 
@@ -110,6 +111,26 @@ def _history(found: _Catalogue, source: str) -> list[str]:
             *_table(("", ""), rows), ""]  # fmt: skip
 
 
+def _state(source: Mapping[str, Any]) -> list[str]:
+    """What `status` says of the source and what the run history measured of it (`catalog_source`)."""
+
+    def at(name: str) -> str:
+        return _cell(f"{source[name]:%Y-%m-%d %H:%M}Z" if source[name] else None)
+
+    rate = source["success_rate_30d"]
+    rows = [
+        ("Source state", _cell(source["state"])),
+        ("Reason", _cell(source["state_reason"])),
+        ("Checked at", at("last_checked_at")),
+        ("Succeeded at", at("last_ok_at")),
+        ("Failing since", at("failing_since")),
+        ("Error class", _cell(source["last_error_class"])),
+        ("Error", _cell(source["last_error"])),
+        ("Success rate, 30 days", "-" if rate is None else f"{rate:.0%}"),
+    ]
+    return ["## State", "", *_table(("", ""), rows), ""]
+
+
 def _licence(source: Mapping[str, Any]) -> str:
     licence = None if source["licence"] == NOT_STATED_LICENCE else source["licence"]
     return _link(_cell(licence_label(licence)), source["licence_url"])
@@ -146,6 +167,8 @@ def render_readme(repo_id: str, tables: Mapping[str, pa.Table]) -> str:
             _cell(s["attribution"]),
         )
         for s in found.sources
+        # an entry with no row here has no data to credit
+        if any(r["source_id"] == s["id"] and r["subject"] != "fetch" for r in found.stats)
     ]
     lines = [
         "---",
@@ -207,7 +230,7 @@ def render_source_card(repo_id: str, tables: Mapping[str, pa.Table], source_id: 
     ]
     head = [f"# {_cell(s['title'])}", "", f"`{source_id}`", "", *_said(s), WARNING]
     if not found.total("statement", source=source_id):  # a source of documents or files: it states no records
-        lines = [*head, *_table(("", ""), facts), "", *_history(found, source_id)]
+        lines = [*head, *_table(("", ""), facts), "", *_state(s), *_history(found, source_id)]
         return "\n".join([*lines, *_citation(repo_id, f"source:{source_id}")]) + "\n"
     facts += [
         ("Records", f"{found.total('record', source=source_id):,}"),
@@ -227,6 +250,7 @@ def render_source_card(repo_id: str, tables: Mapping[str, pa.Table], source_id: 
         *head,
         *_table(("", ""), facts),
         "",
+        *_state(s),
         *_history(found, source_id),
         "## Columns mapped",
         "",

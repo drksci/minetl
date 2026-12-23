@@ -55,10 +55,21 @@ def table_kinds() -> frozenset[str]:
     return frozenset(kind for kind, cls in _KINDS.items() if _not_filled(cls) is None)
 
 
+def registered() -> Mapping[str, type[Any]]:
+    """Every registered kind and its connector class."""
+    _load()
+    return dict(sorted(_KINDS.items()))
+
+
+def unfilled_reason(cls: type[Any]) -> str | None:
+    """Why `fill` fetches nothing for a kind; None for one it fetches, as whole tables or as a collection's files."""
+    return "a raster: windows are captured from it, and it has no rows" if hasattr(cls, "export_box") else None
+
+
 def _not_filled(cls: type[Any]) -> str | None:
     """Why `fill` leaves a kind out; None for a table source."""
-    if hasattr(cls, "export_box"):
-        return "a raster: windows are captured from it, and it has no rows"
+    if reason := unfilled_reason(cls):
+        return reason
     if hasattr(cls, "decode_files"):
         return "a collection: many files, landed a batch at a time"
     return None
