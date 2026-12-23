@@ -13,9 +13,10 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 import shapely
+import yaml
 from fakes import FakeArcgis
 
-from minetl.contracts import facet_path, table_path
+from minetl.contracts import facet_card_path, facet_path, table_path
 from minetl.core.arrow import parquet_bytes
 from minetl.engine.app import META_CONTENT
 from minetl.engine.stamp import stamp, table_hash
@@ -165,26 +166,38 @@ def test_a_name_outside_the_stated_extent_is_another_place_unless_the_tenement_a
     assert held["s1"]["method"] == "tenement_name"
 
 
-def test_a_one_site_extent_links_at_extent_score_and_a_wide_one_links_nothing() -> None:
-    box = shapely.box(139.5, -21.0, 139.7, -20.8)
-    row = _link("Annual report", shape=box)["s5"]
-    assert (row["method"], row["confidence"]) == ("extent", PARAMS.extent_score)
-    assert row["evidence"][0]["field"] == "GeoJSONextent"
-    assert _link("Annual report", shape=box, params=PARAMS.model_copy(update={"extent_max_sites": 0})) == {}
+BOX_S5 = shapely.box(139.5, -21.0, 139.7, -20.8)  # holds s5 alone
+
+
+def test_a_site_that_only_lies_in_the_stated_extent_has_no_row() -> None:
+    assert _link("Annual report", shape=BOX_S5) == {}
+    facets = yaml.safe_load((CATALOG / "minetl/rebuild/facets.yaml").read_text())
+    assert "extent" not in facets["properties"]["method"]["values"]
+
+
+def test_a_name_inside_the_stated_extent_names_the_field_its_score_rests_on() -> None:
+    row = _link("Carbon Copy East", shape=BOX_S5)["s5"]
+    assert (row["method"], row["confidence"]) == ("name", PARAMS.name_in_extent_score)
+    assert [(e["method"], e["field"]) for e in row["evidence"]] == [("name", "title"), ("name", "GeoJSONextent")]
+
+
+def test_a_pair_found_by_tenement_and_extent_is_a_tenement_link() -> None:
+    row = _link("Annual report", shape=BOX_S5, permits=["EPM 9"], tenure=(("s5", "epm-9"),))["s5"]
+    assert (row["method"], row["confidence"]) == ("tenement", PARAMS.tenement_score)
+    assert [e["method"] for e in row["evidence"]] == ["tenement"]
 
 
 def test_near_m_is_a_catalogue_value() -> None:
     point = shapely.Point(139.609, -20.90)  # about 940 m east of s5
-    assert _link("Annual report", shape=point) == {}
+    assert _link("Carbon Copy East", shape=point) == {}
     wider = PARAMS.model_copy(update={"near_m": 1000.0})
-    assert list(_link("Annual report", shape=point, params=wider)) == ["s5"]
+    assert list(_link("Carbon Copy East", shape=point, params=wider)) == ["s5"]
 
 
 def test_an_unnamed_datum_lowers_the_score_and_a_projected_one_is_not_read() -> None:
-    box = shapely.box(139.5, -21.0, 139.7, -20.8)
-    unnamed = _link("Annual report", shape=box, crs=None)["s5"]["confidence"]
-    assert unnamed == round(PARAMS.extent_score * PARAMS.unstated_datum, 4)
-    assert _link("Annual report", shape=box, crs="EPSG:28354") == {}
+    unnamed = _link("Carbon Copy East", shape=BOX_S5, crs=None)["s5"]["confidence"]
+    assert unnamed == round(PARAMS.name_in_extent_score * PARAMS.unstated_datum, 4)
+    assert _link("Carbon Copy East", shape=BOX_S5, crs="EPSG:28354") == {}
 
 
 def test_rows_stamp_as_a_derived_facet_and_carry_both_licences() -> None:
@@ -234,9 +247,9 @@ def test_a_mine_the_report_names_is_a_stated_link_that_outranks_every_other_meth
     assert [(e["method"], e["field"]) for e in row["evidence"]] == [
         ("stated", "REPORT_IS_OF_SITE_MINE"),
         ("name", "title"),
-        ("extent", "geometry_wkb"),
+        ("name", "geometry_wkb"),
     ]
-    assert PARAMS.stated_score > max(PARAMS.tenement_name_score, PARAMS.name_in_extent_score, PARAMS.extent_score)
+    assert PARAMS.stated_score > max(PARAMS.tenement_name_score, PARAMS.name_in_extent_score)
 
 
 @pytest.mark.parametrize(
@@ -256,7 +269,7 @@ def test_a_named_mine_that_is_not_found_is_kept_and_said_to_be_unresolved(named:
 
 def test_each_name_of_a_list_is_its_own_link_and_an_empty_list_names_nothing() -> None:
     rows = _named_links("MOUNT MORGAN;NOWHERE", AROUND_MORGAN)
-    assert {(r["site_id"], r["method"]) for r in rows} == {("s1", "stated"), (None, "stated"), ("s4", "extent")}
+    assert {(r["site_id"], r["method"]) for r in rows} == {("s1", "stated"), (None, "stated")}
     assert [r for r in _named_links("[]", None)] == []
 
 
@@ -389,11 +402,11 @@ def _calls(report: Any) -> dict[str, int]:
 def test_run_publishes_both_facets_calls_nothing_again_and_a_new_site_reruns_only_the_join(tmp_path: Path) -> None:
     fake = FakeArcgis()
     everything = fake.features
-    fake.features = everything[:-1]
+    (held_back,) = [f for f in everything if f["attributes"]["occur_name"] == "MUNDERRA"]
+    fake.features = [f for f in everything if f is not held_back]
     xs, ys = zip(*((f["geometry"]["x"], f["geometry"]["y"]) for f in everything), strict=True)
-    _documents(tmp_path / "store", "Annual report", shapely.box(min(xs) - 1, min(ys) - 1, max(xs) + 1, max(ys) + 1))
-    catalog_params = load_params(CATALOG)
-    assert len(everything) <= catalog_params.extent_max_sites, "the fixture must stay linkable"
+    around = cast("Any", shapely.box(min(xs) - 1, min(ys) - 1, max(xs) + 1, max(ys) + 1))
+    _documents(tmp_path / "store", "Bantam mine and Munderra mine", around)
 
     first = _run(tmp_path, fake)
     assert _calls(first)["extent"] == _calls(first)["resolve_mentions"] == 1
@@ -412,3 +425,5 @@ def test_run_publishes_both_facets_calls_nothing_again_and_a_new_site_reruns_onl
     publish_facets(tmp_path / "store", CATALOG, repo)
     _, rows = verify_facets(repo)
     assert rows["document_extent"] == 1 and rows["site_document"] == len(before) + 1
+    card = repo.read(facet_card_path("site_document")).decode()
+    assert "Of 30 links of method `name` read by hand" in card and "`tables/<source>/documents`" in card

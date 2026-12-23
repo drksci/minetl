@@ -14,6 +14,7 @@ from typing import Any, cast
 
 import duckdb
 import jsonschema
+import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 import yaml
@@ -322,7 +323,12 @@ def test_run_rows_alone_make_no_commit_and_go_out_with_the_next_change(tmp_path:
     layer.layer = {**layer.layer, "editingInfo": {"lastEditDate": 1_760_000_000_000}}
     assert world.run(at=later + timedelta(days=31)) == 0
     assert world.facets_repo.head() != head
-    assert max(r["ended_at"] for r in _published(world)) >= later.isoformat()
+    assert max(r["ended_at"] for r in _published(world)) >= later
+    schema = pq.read_schema(world.facets_repo.fetch(RUN_FILE, world.tmp / "schema"))
+    assert "run" not in schema.names and schema.field("run_id").type == pa.string()
+    assert {schema.field(n).type for n in ("started_at", "ended_at")} == {pa.timestamp("us", tz="UTC")}
+    card = world.facets_repo.read(facet_card_path("run")).decode()
+    assert "Rows of the source `site` are the facets stage" in card
 
 
 def _row(source: str, days_ago: int, status: str = "ok", **more: Any) -> RunRow:

@@ -23,26 +23,27 @@ facets:
   site_document:
     title: Reports and sites
     summary: >-
-      One row is a report that concerns a site, by the publisher's own link or inferred from its title, tenements and
-      stated extent; or a mine the publisher names for a report that was not found
+      One row is a report that concerns a site, by the publisher's own link or inferred from its title and tenements;
+      or a mine the publisher names for a report that was not found
     caveats: >-
-      Confidence is a judgement, not a probability. A row with no `site_id` is a publisher's link whose mine was not
-      found: `unresolved` says why. The method `extent` says only that the site lies in the area the report states, not
-      that the report is about it.
+      Confidence is a judgement, not a probability. Of 30 links of method `name` read by hand, 23 were plausible, 6
+      were a town or district of the same name and 1 was wrong. A row with no `site_id` is a publisher's link whose
+      mine was not found: `unresolved` says why. A `document_id` is a `urn` of `tables/<source>/documents` in the
+      source dataset, `drksci/minetl-source`.
   document:
     title: Documents
     summary: "One row is one report, with its text as the publisher's OCR Word file has it"
-    caveats: "The text is the publisher's OCR and can be wrong in places; only empty or garbled text is caught. A report whose Word file the publisher changed is in a later part as well: take each id's row from the highest part that has it"
+    caveats: "The text is the publisher's OCR and can be wrong in places; only empty or garbled text is caught"
   chunk:
     title: Text chunks
     summary: "One row is a passage of a document's text, at most 400 tokens of the bert-base-uncased tokenizer"
-    caveats: "word_page is the page as numbered in the publisher's Word file, not the scan's page. Take each document's chunks from the highest part that has the document"
+    caveats: "word_page is the page as numbered in the publisher's Word file, not the scan's page"
   run:
     title: Fetch history
     summary: One row is one attempt on a source, saying when it was made, how it ended and what it counted
     caveats: >-
       The rows are published with a commit that changed something else, so the newest of them says how old they are.
-      What happened later is not here.
+      What happened later is not here. Rows of the source `site` are the facets stage, not a source.
 properties:
   id: {summary: The identity of the row in its facet}
   alias_kind: {summary: What kind of other id this is, values: [native, future, retired]}
@@ -70,7 +71,7 @@ properties:
   locality: {summary: Locality}
   lon: {summary: Longitude of the site}
   mapping_version: {summary: Version of the mapping that read the source}
-  method: {summary: How the link was made, values: [stated, tenement_name, name, tenement, extent]}
+  method: {summary: How the link was made, values: [stated, tenement_name, name, tenement]}
   member_uid: {summary: "The record as statements name it: namespace and key"}
   n_conflicts: {summary: Number of attributes in conflict}
   n_documents: {summary: Number of documents stated for the site}
@@ -126,15 +127,10 @@ properties:
   work_extent: {summary: "Size of the workings in the publisher's words", content_type: text/plain}
   # documents and chunks
   accessed_at: {summary: When the file the text was read from was fetched}
-  authors: {summary: "Authors, as the publisher states them"}
   character_count: {summary: Characters of the Word file's text}
   file_sha256: {summary: SHA-256 of the stored file the text was read from}
-  identifiers: {summary: "The publisher's identifiers, each with its scheme"}
-  issued: {summary: "Date of issue, in the publisher's words"}
-  language: {summary: "Language, in the publisher's words"}
   publisher: {summary: Who publishes the report}
   report_number: {summary: "The publisher's number for the report"}
-  series: {summary: "Series, in the publisher's words"}
   source_url: {summary: The page of the report at the publisher}
   span_end: {summary: "Character of the document's text the passage ends before"}
   span_start: {summary: "Character of the document's text the passage starts at, from 0"}
@@ -149,7 +145,7 @@ properties:
   word_page: {summary: "Page as numbered in the publisher's Word file; not the scan's page"}
   word_pages: {summary: "Where each section of the Word file starts in the text, with its number in that file"}
   # the run history (facet `run`)
-  run: {summary: The run that made the attempt}
+  run_id: {summary: The run that made the attempt}
   kind: {summary: "Whether the publisher was asked, or a later step was checked", values: [run, check]}
   started_at: {summary: When the attempt started}
   ended_at: {summary: When the attempt ended}

@@ -70,7 +70,9 @@ One worker, one pull request, after #277 and SPRINTS 1.8. Its `catalog/` file go
 - [x] 6.4 Each dataset and source card gives its citation: the URN with `@<commit>` and where the commit is read. `catalog_facet.partitioned_by` is right for a per-source facet that is not a base facet, and a derived facet's card has its Sources section (left by #277). Verify: a test for each.
   Proven by `tests/minetl/rebuild/test_cards.py::test_each_dataset_and_source_card_gives_its_citation` and
   `::test_derived_facets_say_how_they_are_partitioned_and_what_they_draw_on`.
-- [ ] 6.5 (task 2.7, before the `run` facet is first published) The published column `run` is `run_id`; `started_at` and `ended_at` are UTC timestamps; the card of `run` says that rows of the source `site` are the facets stage. Verify: the schema in `test_cards.py`; the source card's lines are what they were.
+- [x] 6.5 (task 2.7, before the `run` facet is first published) The published column `run` is `run_id`; `started_at` and `ended_at` are UTC timestamps; the card of `run` says that rows of the source `site` are the facets stage. Verify: the schema in `test_cards.py`; the source card's lines are what they were.
+  Proven by `tests/minetl/rebuild/test_cards.py::test_run_rows_alone_make_no_commit_and_go_out_with_the_next_change` and the
+  source card tests beside it.
 
 ## 7. `docs.json` (sprint 3, task 3.3 of `SPRINTS.md`; review of sprint 2, ruling 9)
 

@@ -14,7 +14,7 @@ subject `fetch`), so it says what those rows say, as of the newest of them.
 from __future__ import annotations
 
 from collections.abc import Callable, Collection, Mapping, Sequence
-from datetime import datetime, timedelta
+from datetime import timedelta
 from pathlib import Path
 from typing import Any, cast
 
@@ -283,10 +283,8 @@ def _fetch_stats(paths: Sequence[Path], sources: Sequence[str]) -> list[Row]:
     rows: list[Row] = _read(paths, columns).to_pylist()
     if not rows:
         return []
-    for row in rows:
-        row["at"] = datetime.fromisoformat(row["ended_at"])
-    rows.sort(key=lambda r: r["at"])  # stable: of two at one time, the later recorded stands
-    newest = rows[-1]["at"]
+    rows.sort(key=lambda r: r["ended_at"])  # stable: of two at one time, the later recorded stands
+    newest = rows[-1]["ended_at"]
     out: list[Row] = []
     for source in sources:
         mine = [r for r in rows if r["source"] == source]
@@ -299,14 +297,14 @@ def _fetch_stats(paths: Sequence[Path], sources: Sequence[str]) -> list[Row]:
         stands = checks[-1] if checks and (not asked or checks[-1]["outcome"] in ("failed", "held")) else asked[-1]
         found: dict[str, str | None] = {"as_of": newest.date().isoformat(), "state": stands["outcome"]}
         if asked:
-            found["checked"] = asked[-1]["at"].date().isoformat()
+            found["checked"] = asked[-1]["ended_at"].date().isoformat()
         if updated := [r for r in asked if r["outcome"] == "ok"]:
-            found["updated"] = updated[-1]["at"].date().isoformat()
+            found["updated"] = updated[-1]["ended_at"].date().isoformat()
         if bad:
             found["error"] = bad[-1]["message"]
-            found["error_on"] = bad[-1]["at"].date().isoformat()
+            found["error_on"] = bad[-1]["ended_at"].date().isoformat()
         out += [_stat("fetch", None, of=of, source=source, value=value) for of, value in found.items()]
-        recent = [r for r in asked if r["at"] >= newest - RECENT]
+        recent = [r for r in asked if r["ended_at"] >= newest - RECENT]
         good = sum(r["outcome"] in ("ok", "unchanged") for r in recent)
         out.append(_stat("fetch", len(recent), of="recent", source=source, filled=good))
     return out

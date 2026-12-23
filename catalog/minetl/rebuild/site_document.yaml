@@ -17,10 +17,8 @@ params:
   name_in_extent_score: 0.7   # the title names it and it lies in the stated extent
   name_score: 0.5             # the title names it as a mine (`mine_words`) and nothing states where the report is
   tenement_score: 0.6         # filed under its tenement; divided by sqrt(sites on the tenement)
-  extent_score: 0.6           # inside the stated extent; divided by sqrt(sites it covers)
   unstated_datum: 0.8         # multiplies a score that rests on a geometry whose datum is not named
   near_m: 500                 # of a stated point or line
-  extent_max_sites: 25        # a wider extent says too little to link
   tenement_max_sites: 25
   name_max_sites: 5           # a name more sites share is not a link
   name_min_chars: 6

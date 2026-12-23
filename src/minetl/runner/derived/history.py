@@ -12,6 +12,7 @@ watermark and the failed files, which hold what a publisher sent, are left out.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from datetime import datetime
 from typing import Any
 
 import pyarrow as pa
@@ -29,21 +30,22 @@ from minetl.runner.derived import Reader
 
 RUN = ProducerSpec(
     id="run",
-    version=1,
-    outputs=(Output("run", id=("source", "run", "kind", "started_at"), origin=Origin.DERIVED),),
+    version=2,
+    outputs=(Output("run", id=("source", "run_id", "kind", "started_at"), origin=Origin.DERIVED),),
     cost="cpu",  # not free: with the engine's state lost, the published rows are kept rather than made again
 )
 WORDS = {kind.value: words for kind, words in REASONS.items()} | {"error": "the run could not finish this"}
 HELD = "held until a person has looked at it"
 
 _TEXT, _COUNT, _NUMBER = pa.string(), pa.int64(), pa.float64()
+_TIME = pa.timestamp("us", tz="UTC")
 SCHEMA = pa.schema(
     [
         ("source", _TEXT),
-        ("run", _TEXT),
+        ("run_id", _TEXT),
         ("kind", _TEXT),
-        ("started_at", _TEXT),
-        ("ended_at", _TEXT),
+        ("started_at", _TIME),
+        ("ended_at", _TIME),
         ("outcome", _TEXT),  # the record's `status`; a site's `status` is another thing
         ("error_class", _TEXT),
         ("message", _TEXT),
@@ -69,6 +71,9 @@ def _published(row: RunRow) -> dict[str, Any]:
     error = row.error_class if row.error_class in WORDS else None
     message = HELD if row.status == "held" else WORDS[error] if error else None
     said = {
+        "run_id": row.run,
+        "started_at": datetime.fromisoformat(row.started_at),
+        "ended_at": datetime.fromisoformat(row.ended_at),
         "outcome": row.status,
         "error_class": error,
         "message": message,

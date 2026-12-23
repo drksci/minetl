@@ -9,12 +9,14 @@ statements of `reference_systems`), or the mine names of a report's `report_main
 the one site of that name inside the stated extent. A stated link whose mine is not found, or could be several, is
 kept with no `site_id` and says why in `unresolved`.
 
-Three inferred methods, scored by the catalogue (`catalog/minetl/rebuild/site_document.yaml`):
+Two inferred methods, scored by the catalogue (`catalog/minetl/rebuild/site_document.yaml`):
 
 - `tenement`: the report is filed under a tenement the site's records name.
 - `name`: the report's title names the site. With the tenement it is `tenement_name`. A title naming a site that lies
   outside the report's stated extent is another place of the same name, unless the tenement agrees.
-- `extent`: the site lies inside the stated extent, or within `near_m` of a stated point or line.
+
+The stated extent (the area, or `near_m` of a stated point or line) says which site of a name is meant. It links no
+site on its own.
 
 The score of a method falls with how many sites it could as well have meant. One row per report and site holds the
 best score, and the evidence of every method that found the pair. An unresolved row has no score.
@@ -41,7 +43,7 @@ from minetl.producers.spec import Output, ProducerSpec
 
 RESOLVE = ProducerSpec(
     id="resolve_mentions",
-    version=1,
+    version=2,
     outputs=(Output("site_document", id=("link_id",), origin=Origin.DERIVED),),
     cost="cpu",
 )
@@ -91,10 +93,8 @@ class Params(BaseModel):
     name_in_extent_score: float
     name_score: float
     tenement_score: float
-    extent_score: float
     unstated_datum: float
     near_m: float
-    extent_max_sites: int
     tenement_max_sites: int
     name_max_sites: int
     name_min_chars: int
@@ -311,12 +311,6 @@ def _links(row: Mapping[str, Any], sites: _Sites, params: Params) -> dict[str, l
 
     stated = _extent(row.get("geometry_wkb"), row.get("crs"), params)
     covered: set[str] = sites.covered(stated[0], params.near_m) if stated else set()
-    if stated and 0 < len(covered) <= params.extent_max_sites:
-        score = params.extent_score / math.sqrt(len(covered)) * stated[1]
-        for site_id in covered:
-            field = cast("str", row.get("geometry_field") or "geometry_wkb")
-            found[site_id].append(_Found("extent", score, _evidence("extent", field)))
-
     title = cast("str | None", row.get("title"))
     for key, (start, end, as_mine) in _named(title, sites, params).items():
         named = sites.names[key]
@@ -344,10 +338,12 @@ def _links(row: Mapping[str, Any], sites: _Sites, params: Params) -> dict[str, l
             continue
         for site_id in meant:
             score = params.name_score
+            evidence = [_evidence("name", "title", as_written, span_start=start, span_end=end)]
             if stated is not None and site_id in covered:
                 score = params.name_in_extent_score * stated[1]
-            evidence = _evidence("name", "title", as_written, span_start=start, span_end=end)
-            found[site_id].append(_Found("name", score / len(meant), evidence))
+                field = cast("str", row.get("geometry_field") or "geometry_wkb")
+                evidence.append(_evidence("name", field))  # the score rests on this field too
+            found[site_id].extend(_Found("name", score / len(meant), e) for e in evidence)
     return found
 
 

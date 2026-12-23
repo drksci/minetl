@@ -5,8 +5,7 @@ has one Word file read: the one named `OCR extract ...` where it has one (the ot
 appendices), else its first by name. The choice is made from the publisher's listing, so it does not depend on what
 has arrived and one report never has rows from two files.
 
-Bibliographic properties are as the report source's `documents` table words them. It has no author, issue date, series
-or language, so those are empty.
+Bibliographic properties are as the report source's `documents` table words them.
 
 The text is checked for use (D102), each Word section by itself; a document is usable when enough of its sections are.
 """
@@ -27,27 +26,22 @@ from minetl.producers.spec import Output, ProducerSpec
 
 READ_TEXT = ProducerSpec(
     id="read_text",
-    version=1,
+    version=2,
     outputs=(Output("document", id=("document_id",), unhashed=("accessed_at",)),),
     cost="cpu",
 )
 WORD_NAME = "OCR extract"  # how the publisher names the file its OCR made
 MAIN_NAME = "Report_Main"
-RECORD_COLUMNS = ("urn", "source_id", "native_id", "title", "publisher_type", "landing_url")
+RECORD_COLUMNS = ("urn", "native_id", "title", "publisher_type", "landing_url")
 FILE_COLUMNS = ("document_urn", "file_id", "name", "format", "urls", "is_open")
 
 DOCUMENT_SCHEMA = pa.schema(
     [
         ("document_id", pa.string()),
         ("title", pa.string()),
-        ("authors", pa.list_(pa.string())),
         ("publisher", pa.string()),
-        ("issued", pa.string()),
         ("type", pa.string()),
         ("report_number", pa.string()),
-        ("series", pa.string()),
-        ("language", pa.string()),
-        ("identifiers", pa.list_(pa.struct([("scheme", pa.string()), ("value", pa.string())]))),
         ("source_url", pa.string()),
         ("accessed_at", pa.timestamp("us", tz="UTC")),
         ("text", pa.string()),
@@ -162,7 +156,6 @@ def read_text(
                 "publisher": publisher,
                 "type": record["publisher_type"],
                 "report_number": record["native_id"],
-                "identifiers": [{"scheme": record["source_id"], "value": record["native_id"]}],
                 "source_url": record["landing_url"],
                 "accessed_at": accessed_at,
                 **text,
