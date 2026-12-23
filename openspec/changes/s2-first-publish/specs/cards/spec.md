@@ -81,3 +81,19 @@ Each dataset card and source card SHALL give the `urn:minetl:` id with `@<commit
 #### Scenario: A source card
 - **WHEN** a source card is rendered
 - **THEN** it gives `urn:minetl:source:<source>@<commit>` and links the dataset's commit history
+
+### Requirement: Every source says what state it is in
+A catalogue entry SHALL stay in the catalogue whether or not it can be fetched, and the table `catalog_source` SHALL carry, for every entry, the columns `state` and `state_reason`. `state` SHALL be one of the states `status` prints (`live`, `stored`, `due`, `waiting`, `failing`, `held`, `not filled`, `no reader`), worked out by the same code as `status`, and `state_reason` SHALL say why in the words `status` uses: the error class and message of a failing source, `blocked`, `terms` or `no dataset` for one that is not filled, the kind for one with no reader. No entry SHALL be removed, and no connector left unregistered, because a source does not work.
+
+#### Scenario: A source that fails is listed as failing
+- **WHEN** a source's last fetch failed because the publisher changed the shape of its answer
+- **THEN** its row of `catalog_source` has `state` `failing` and a `state_reason` that names `changed_shape`, and its last good tables stay published
+
+#### Scenario: A blocked source is listed, not hidden
+- **WHEN** an entry is marked `not_filled: blocked`
+- **THEN** its row of `catalog_source` has `state` `not filled` and `state_reason` `blocked`
+
+#### Scenario: The table and the command agree
+- **WHEN** `status` and the published `catalog_source` are read after the same run
+- **THEN** every source has the same state in both
+

@@ -49,6 +49,8 @@ commands have been run on the real store with what they printed in [MEASUREMENTS
 has reviewed it against its spec and PLAN.md, and the owner has been shown the result. An open task is finished, or
 moved out by a written ruling; it is never left behind.
 
+**What state each source is in is said by the data.** No entry or connector is removed because a source does not work: the published table `catalog_source` carries its `state` and `state_reason`, from the same code as `status` (S1 task 7.12). The sources that cannot work yet, and why, are that table filtered, not a list kept by hand.
+
 **Whether a kind of source works is said by the tests.** `tests/minetl/rebuild/test_adapter_kinds.py` runs the adapter
 contract suite on a recorded body for each registered kind, and fails when a kind has neither that nor a written
 reason; the table by kind is in [README.md](README.md#kinds-of-source). `status` says why a single source cannot work. How much has been fetched is the run's
