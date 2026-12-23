@@ -5,7 +5,8 @@ The child is this file. It puts a wrapper round the step a point names, which le
 nothing in the runner knows of it. The publishers are fakes, both datasets are folders and the clock stands still.
 
 The tree compared leaves out the run history: the `run` facet records what happened, a killed run included, so the child
-runs without that producer.
+runs without that producer. One test keeps it, killed before the facets commit, and leaves out of the comparison only
+what is made from the history: its facet, the manifest that lists it and the stamp on the catalogue tables.
 """
 
 # pyright: reportUnknownLambdaType=false, reportUnknownArgumentType=false
@@ -24,13 +25,16 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
+import pyarrow.parquet as pq
 import pytest
 
+from minetl.contracts import facet_path
+from minetl.contracts.paths import MANIFEST
 from minetl.landing.land import land_collection
 from minetl.runner import derived
 from minetl.runner import run as run_module
 from minetl.runner.derived import history
-from minetl.runner.publish_facets import FACETS_REPO
+from minetl.runner.publish_facets import FACETS_REPO, verify_facets
 from minetl.store.files import FsFiles
 from minetl.store.publisher import FilePublisher
 from rebuild.test_cycle import FILES, GOOD, LISTING, Publishers, World, reports
@@ -39,6 +43,7 @@ SOURCES = (GOOD, LISTING, FILES)
 POINTS = ("mid-fetch", "mid-decode", "mid-compact", "mid-upload", "after-commit", "in-batch", "before-facets-commit",
           "in-finish")  # fmt: skip
 MARKER = "reached"
+WITH_HISTORY = "history:"  # before a point: the child keeps the `run` producer
 WAIT_S = 60
 
 
@@ -98,7 +103,9 @@ def _second(match: Callable[..., bool]) -> Callable[..., bool]:
 def child(tmp: Path, point: str) -> int:
     assert land_collection.__kwdefaults__ is not None
     land_collection.__kwdefaults__["batch_bytes"] = 1  # a delta a file
-    derived.REGISTRY = tuple(e for e in derived.REGISTRY if e.spec is not history.RUN)
+    if not point.startswith(WITH_HISTORY):
+        derived.REGISTRY = tuple(e for e in derived.REGISTRY if e.spec is not history.RUN)
+    point = point.removeprefix(WITH_HISTORY)
     one = world(tmp)
     publishers = one.publishers
     if point == "mid-fetch":  # the second page of the layer
@@ -134,8 +141,8 @@ def _start(tmp: Path, point: str) -> subprocess.Popen[str]:
     return subprocess.Popen(args, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
 
-def _to_the_end(tmp: Path) -> None:
-    process = _start(tmp, "none")
+def _to_the_end(tmp: Path, point: str = "none") -> None:
+    process = _start(tmp, point)
     out, _ = process.communicate(timeout=WAIT_S)
     assert process.returncode == 0, out[-4000:]
 
@@ -188,6 +195,32 @@ def test_the_next_run_ends_as_one_never_killed_did(
     assert after.published == unkilled
     found = after.states(*SOURCES)
     assert {s.state for s in found.values()} == {"live"} and not any(s.needs_person for s in found.values())
+
+
+def _catalogue_rows(tmp: Path, path: str) -> list[dict[str, Any]]:
+    """A published catalogue table without the hash of the files it was made from, the history's included."""
+    fetched = world(tmp).facets_repo.fetch(path, tmp / "read-back")
+    return pq.read_table(fetched).drop_columns("input_hash").to_pylist()
+
+
+def test_with_the_history_on_the_next_run_after_a_kill_before_the_facets_commit_publishes_it(
+    tmp_path_factory: pytest.TempPathFactory,
+) -> None:
+    never, tmp = tmp_path_factory.mktemp("never-killed"), tmp_path_factory.mktemp("killed")
+    _to_the_end(never, f"{WITH_HISTORY}none")
+    _kill_at(tmp, f"{WITH_HISTORY}before-facets-commit")
+    assert world(tmp).facets_repo.head() is None, "killed before the first facets commit"
+    _to_the_end(tmp, f"{WITH_HISTORY}none")  # the exit code of the run never killed: 0
+    after = world(tmp)
+    _, rows = verify_facets(after.facets_repo)
+    assert rows["run"] > 0
+    ours, theirs = after.published, world(never).published
+    assert ours.keys() == theirs.keys()
+    differ = {k.removeprefix(f"{FACETS_REPO}/") for k in ours if ours[k] != theirs[k]}
+    tables = {p for p in differ if p.startswith("facets/catalog_")}
+    assert differ - tables <= {facet_path("run", "all", 0), MANIFEST}
+    for path in sorted(tables):
+        assert _catalogue_rows(tmp, path) == _catalogue_rows(never, path), path
 
 
 def test_engine_state_that_cannot_be_read_is_discarded(tmp_path: Path) -> None:
