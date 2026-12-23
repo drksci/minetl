@@ -49,7 +49,7 @@ rows. Every one of those is something the Australian sources do not test.
 | e-AMLIS | OSMRE (Interior) | web application; guest login; no documented bulk export [R search] | n/a | not measured | problem types (portals, vertical openings, highwalls) [R] | continuous | US federal work; not stated | unknown | n/a | TLS chain failed to verify from here (curl and WebFetch) |
 | State AML inventories (e.g. Pennsylvania PASDA points, 2008) | states | shapefile downloads | small | not measured | coal-focused | stale | varies | varies | state planes | not probed |
 
-e-AMLIS is not catalogued: its public access is a guest login, which AGENTS.md rule 6 rules out, and its
+e-AMLIS is not catalogued: its public access is a guest login, which AGENTS.md rules out, and its
 TLS chain did not verify from here (relaxing TLS is allowed only for D70's host). It also covers only
 problems eligible for the federal reclamation fund, which is mostly coal. A pinned copy from another
 official distribution (DOE NETL's EDX lists an e-AMLIS dataset [U]) is the ladder's next step if it is

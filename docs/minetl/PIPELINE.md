@@ -1037,7 +1037,7 @@ out everything not `allowed`. Whether anything will be sold is not decided.
 
 `tests/test_data_contract.py` reads paths through `config.DATA`. PP1 changes only the layer names in
 it (`"bronze"` to `"source"`, `"silver"` to `"harmonised"`, `"gold"` to `"registry"`) and nothing
-else; no assertion is removed or loosened (AGENTS.md rule 4). Pointing it at a published edition
+else; no assertion is removed or loosened (AGENTS.md). Pointing it at a published edition
 needs no edit at all: `AMA_ROOT` already selects the tree.
 
 The 2 % figure is a proposal with no history behind it. PP3 reports what the last
@@ -2595,7 +2595,7 @@ R1 to R3) waits for GT1.
 | GitHub Actions | the bootstrap, a few minutes, once; the site build as now | |
 | Upstream servers | fewer requests than today: one probe for a fresh source, no fetch | section 4.2 |
 
-`docs/COSTS.md` gains these rows when the tasks that incur them merge (AGENTS.md rule 7); this pull
+`docs/COSTS.md` gains these rows when the tasks that incur them merge (D79); this pull
 request only marks which of its rows are superseded.
 
 ## 17. Questions for the owner
@@ -2950,7 +2950,7 @@ default, high for the gate, the publisher, linking and anything that spends mone
 | Marker | What | When it runs | Budget |
 |---|---|---|---|
 | `fast` (the default run) | contract tests on small fixtures; the fake Hub; golden files for deterministic outputs; the import-graph check; property tests only where they are cheap | on every change, locally | the whole tier under about 30 seconds |
-| `slow` | full rebuilds, big data, the real Hub, anything on the network | once per pull request that touches shared code, by its author or the lead, with the result written in the pull request (AGENTS.md rule 3) | measured and recorded |
+| `slow` | full rebuilds, big data, the real Hub, anything on the network | once per pull request that touches shared code, by its author or the lead, with the result written in the pull request (AGENTS.md) | measured and recorded |
 | `live` | probes of upstream services | only in the scheduled Job | within each host's limits |
 
 Few tests of high value are preferred to many small ones: a contract test per abstraction, a golden
@@ -2962,7 +2962,7 @@ and recorded in each pull request that changes it (`pytest --durations=20`).
 the full run that S1.1 (PP1) makes; that run was not available to this design pass and the suite was
 not run for it, so no test is named here. S1.1's pull request carries the durations and the
 markings. `tests/test_data_contract.py` is marked `slow` if it is slow, and nothing else about it
-changes: its assertions and meaning are untouched (AGENTS.md rule 4).
+changes: its assertions and meaning are untouched (AGENTS.md).
 
 ## 24. Facets: one unit for everything that computes from the data (D151)
 

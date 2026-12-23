@@ -160,7 +160,7 @@ two share, by id. Any difference fails; an intended difference is listed in the 
 
 - **The existing interpreter may not be callable as a pure function** (it may read catalogue state from
   module globals). Mitigation: task 3.1 is a spike of one hour; if it needs a refactor larger than a thin
-  wrapper, stop and report, per AGENTS.md rule 5.
+  wrapper, stop and report, per AGENTS.md.
 - **`uv sync` on the iMac's disk is slow.** It is machine time, not agent time; run it through `~/bin/imac-build`.
 - **Six new packages.** Fewer would blur the boundaries that make the exit plan cheap. The decision is the lead's.
 

@@ -12,7 +12,7 @@ provider's dashboard; nobody has yet.
 ## Services
 
 > Scheduled work runs as Hugging Face Jobs (about $0.01 a run) once the token has `job.write`; until then the edition Job runs from launchd on the owner's iMac (no metered minutes; ARCHITECTURE.md section 6.1). Estimates are in [minetl/PIPELINE.md](minetl/PIPELINE.md) section 16. Each task updates this table in
-> its own pull request (rule 7).
+> its own pull request (D79).
 
 | Service | What is metered | Free allowance (verify) | Usage now | Caching in place | To build | Alert the owner can switch on |
 |---|---|---|---|---|---|---|

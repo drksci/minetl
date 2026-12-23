@@ -19,7 +19,8 @@ They apply to people and to coding agents.
 1. `uv sync` sets up the environment (Python 3.12 or later).
 2. Branch from `main`: one piece of work, one branch, one pull request.
 3. Run the checks below. CI does not run on pull requests, so write the results in the pull request.
-4. Run `scripts/premerge.sh` right before merging.
+4. Rebase on `main` and run `scripts/premerge.sh` right before merging. A squash merge of a stale branch puts old
+   versions of other people's files back (#155 did).
 
 | Check | Command |
 |---|---|
@@ -29,12 +30,8 @@ They apply to people and to coding agents.
 | Lint and format | `uv run ruff check . && uv run ruff format --check .` |
 | Types | `uv run pyright` |
 
-## Rules worth knowing first
+## Records
 
-- **Acceptance tests are not edited to pass.** Contract tests and fixtures change only when the design does.
-- **Upstream servers are slow and shared.** Retry later, and follow the access ladder (D83). Never solve a CAPTCHA,
-  log in, or relax TLS (D70 is the one exception).
-- **Metered services:** read [docs/COSTS.md](docs/COSTS.md), and update it in the same pull request.
 - **Decisions** the design does not settle go in [docs/DECISIONS.md](docs/DECISIONS.md) with how to reverse them. The
   lead assigns the number at merge.
 - **Commits** have a short subject in the imperative and a body that says why.

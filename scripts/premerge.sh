@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run right before merging a pull request (AGENTS.md rule 9): fails unless this branch contains origin/main, so a
+# Run right before merging a pull request (CONTRIBUTING.md): fails unless this branch contains origin/main, so a
 # squash merge cannot put back older versions of files that changed on main since the branch was cut (#155 did).
 # Prints the files the branch changes (they must be only the ones its work names) and, for each, the commits main
 # gained on it since the branch was cut: check that the branch's version still holds every one of those changes, as a

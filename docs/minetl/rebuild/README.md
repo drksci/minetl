@@ -1,7 +1,7 @@
 # minetl rebuild
 
 The rebuild of minetl's data layer, from source to facets, on CocoIndex v1. It is built beside the
-current pipeline, which is frozen (AGENTS.md rule 11, D172) and deleted at cutover.
+current pipeline, which is frozen (D172) and deleted at cutover.
 
 **Status, 2026-12-23:** S1 is built and merged. The source fill and its publisher are built too, and
 [`drksci/minetl-source`](https://huggingface.co/datasets/drksci/minetl-source) holds 52 sources with data.
