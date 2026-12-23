@@ -1,0 +1,123 @@
+# Design
+
+## Context
+
+A connector is a class with an `Options` model, found by kind (`connectors/registry.py`), and wrapped by one adapter
+(`landing/connector.py`) that gives it `check`, snapshots and quarantine. The contract is a `Protocol`: each class
+writes out the same members by hand, and nothing holds a kind to it but the type checker. Two raster kinds refuse
+`pages` and `decode`; one kind, a collection, has another lifecycle.
+
+## Goals and non-goals
+
+One contract, small enough that a new kind is its `Options`, `probe`, `pages` and `decode`. Not a framework: no
+registry of steps, no plug-in points, no second client, no state kept beside the snapshot.
+
+## Decisions
+
+### 1. The base class
+
+```python
+# connectors/ports.py
+class BaseConnector(ABC):
+    Options: ClassVar[type[Options]]
+    traits: ClassVar[Traits]            # what code outside a kind has to know, `storage` included
+    cache: PageCache | None = None
+    max_pages: int | None = None        # a sample stops here
+    def __init__(self, spec, options, context) -> None: ...
+    @abstractmethod
+    def probe(self) -> Probe: ...                                       # the change marker
+    @abstractmethod
+    def pages(self) -> Iterator[Page]: ...                              # list and fetch, in a stable order
+    @abstractmethod
+    def decode(self, pages: Iterable[Page]) -> Mapping[str, pa.Table]: ...
+    state = {}; row_key(table) -> None; count() -> None; left_out = {}  # defaults a kind may refine
+```
+
+`@connector(kind)` refuses a class that is not one, that leaves an abstract member open, that has no first docstring
+line, or that states no storage mode. The `Connector` protocol goes: one description of the contract, not two.
+A collection lists from stored tables and fetches file by file, so it has `listing` and `decode_files` in place of
+`pages` and `decode` (a second base with the same settings); `CollectionAdapter` gives `units`, so `check` and the
+contract suite run it like any adapter.
+
+**Settings.** `SourceSettings` (in `connectors/ports.py`, the lowest package that needs it) declares `kind`, `url`,
+`options`, `storage`, `cadence`, `crs`, `backoff` and `limits`; `SourceEntry` extends it and `ConnectorSpec` is it plus
+the source's id. `backoff` and `limits` move out of `options`, where `fill` reads them today and every kind's
+model refuses them; no entry sets either, so nothing is rewritten. `cadence` keeps the publisher's words: a value with
+no period (`irregular`, `unknown`) is asked weekly, as today. What is said for a host and not a source stays in
+`catalog/minetl/fetch.yaml`, the one place for it.
+
+**Descriptions** are docstrings under each field (`ConfigDict(use_attribute_docstrings=True)`), which pydantic puts in
+the JSON Schema that `catalog_connector` already publishes.
+
+### 2. Storage
+
+`contracts.Storage` stays as it is: `keep`, `reference`, `never`. `never` is the owner's pass-through; the enum's words
+are "never stored", which is that. `Traits.storage` is the modes a kind supports, the first its default.
+
+| Kind | Modes | Why |
+|---|---|---|
+| `arcgis`, `wfs`, `ogc_api`, `ckan` | `keep`, `never` | their items are rows, with no address of their own |
+| `file` | `keep`, `reference`, `never` | one item, one address |
+| `ckan_files` | `keep` | by reference is what its listing source, a `ckan` entry, already stores |
+| `arcgis_image`, `cog_grid`, `wms`, `wmts`, `stac` | `reference`, `never` | what they list is by address: pixels, tiles, large files |
+
+A `reference` connector's `pages` are the listing, so landing, decoding and quarantine need no branch for it. `file`
+is the one kind where the mode changes what is asked: a one-byte range request, whose headers are the listing. `never`
+is one condition in `fill` (not due), `status` (a state, `on demand`) and publishing (nothing added); `check` already
+fetches and decodes without a store. The mode enters the request hash only when it is not the default, so no source is
+fetched again because this was built.
+
+The four existing raster entries state no mode and get `reference` from their kind, because the frozen pipeline
+records those entries' hashes.
+
+### 3. Pins
+
+`check --record <folder>` puts `Recording` around the client and, when the check is ok, writes each answer as a file
+named by its request key, and `pin.json`: the settings, the sample's limit, each request's status and the headers a
+connector reads, and the expected tables. A paged source is recorded with a small `page_size`. The suite answers from
+it with `Replay`, extended to give the recorded status and headers and to write a body to a file when a connector
+downloads one. `test_adapter_kinds.py` runs `assert_adapter_contract` on every pin; the hand-written fakes stay
+where they test one behaviour (a halved page, a cut-off body), and leave the contract test. A pin is of a source whose
+terms let it be passed on.
+
+What S1 promised and this replaces: `minetl add --units` as the recorder, a pin that is a landing root, and
+expectations for each facet (facets are layer 2).
+
+### 4. New readers
+
+| Reader | By | Claim, and where it was verified |
+|---|---|---|
+| `wms`, `wmts` | OWSLib 0.36 | takes a stored document: `WebMapService(url, version, xml=...)`, `WebMapTileService(url, xml=...)`; read in its source, 2026-12-24. That it then makes no request is held by the replay |
+| `stac` | `pystac-core` 1.x | reads through a `StacIO` the caller supplies (`read_text`); read in its source. `pystac-client` is for STAC APIs and brings its own HTTP client, so it is not used; `pystac` adds twenty extension packages nothing here reads |
+| Parquet | `pyarrow` | here already |
+| Nested XML | `xml.etree`, extending `file_tables.xml_table` | here already |
+
+`arcgis_image` lists items with the service's own `query`, paged by object id as the `arcgis` kind pages. `cog_grid`
+reads the publisher's file list, named by an option, and works out each footprint from the `tile` pattern.
+
+### 5. Each kind against the contract, as found
+
+| Kind | Deviation today | Settled by |
+|---|---|---|
+| all eight | members of the protocol written out in each class; options described in comments that no table shows; `backoff` and `limits` refused by the model that should take them | task 1.1, 1.2 |
+| `arcgis` | none further. Nuances: object-id ranges, staged copies, a change marker made weak by an ETag that moves on every request, a study area resolved by the catalogue | stated |
+| `wfs` | needs an id on every feature; three options with other names than the shared ones | task 3.3; held for the cutover |
+| `ogc_api` | none further. Nuance: geometry is always CRS84 | stated |
+| `ckan` | none further. Nuance: `fields` says which of the portal's keys are columns | stated |
+| `file` | none further. Nuances: not paged; its validators are kept between runs; a sample reads the whole document | stated |
+| `ckan_files` | another lifecycle; `check` cannot run it; left out of the contract suite | task 1.4 |
+| `arcgis_image`, `cog_grid` | refuse `pages` and `decode`; left out of `fill`, `check` and the suite | task 2.3 |
+
+### 6. The catalogue pass
+
+One worker takes a set of country files; no two share a host. Each address is asked through `probe`, `discover`, `add`
+and `check` only, and the counters of failing hosts are kept in one work folder. A publisher's own data portal
+is searched once by its public search address. What was looked at is written in the note with the date.
+
+## Risks
+
+- The frozen pipeline shares `connectors`. Its tests run in the gate, and a test compares the request hashes and entry
+  hashes of its sources before and after.
+- A pin ages: the publisher changes and the pin does not. That is what `check` against the live service is for.
+- `cocoindex-sources` will move listing and fetching into the engine. It gets its listing, fetch and decode from this
+  contract; nothing here caches, schedules or remembers.
