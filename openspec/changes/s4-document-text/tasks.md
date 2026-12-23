@@ -43,5 +43,7 @@ request that changes no published byte. 5.7 and 5.8 are task 3.2.
 - [x] 5.5 `links.py` reads `redistribute` from the catalogue it is given and no longer calls `load_source_infos`. Verify: a test counts no read of a source file by `extent_steps` or `link_steps` beyond the catalogue's own.
   Proven by `tests/minetl/rebuild/test_run.py::test_the_links_read_no_source_file_the_catalogue_has_not`.
 - [ ] 5.6 `site` is built in `work/derived/site` under its own name. Verify: the fixtures' published tree is byte for byte what it was before this pull request, the manifest's `code` aside; a run after it reuses the published sites and calls nothing.
-- [ ] 5.7 A part of `document` is keyed by its own files and the listing's rows of its reports. Verify: a changed listing row of a report in part 2 calls `read_text` for part 2 only; no other `document` file is written.
-- [ ] 5.8 The catalogue tables count nulls a file at a time. Verify: `publish_facets` over ten times the parts peaks under 20% higher; the counts are the same.
+- [x] 5.7 A part of `document` is keyed by its own files and the listing's rows of its reports. Verify: a changed listing row of a report in part 2 calls `read_text` for part 2 only; no other `document` file is written.
+  Proven by `tests/minetl/rebuild/test_documents.py::test_a_new_listing_builds_only_the_parts_whose_reports_changed`.
+- [x] 5.8 The catalogue tables count nulls a file at a time. Verify: `publish_facets` over ten times the parts peaks under 20% higher; the counts are the same.
+  Proven by `tests/minetl/rebuild/test_cards.py::test_publishing_ten_times_the_parts_holds_one_part_of_text` (Arrow memory).

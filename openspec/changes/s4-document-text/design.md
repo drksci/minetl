@@ -118,7 +118,10 @@ run, derived stages: site first, then each entry of REGISTRY:
   wins" stays for the collection's tables, which are kept as served.
 - **A part is keyed by what it reads.** Its input is its own `ocr_text` and `report_main` files and the listing's rows
   of the reports in it, not the listing's files: a new weekly listing then builds only the parts whose reports
-  changed, and no unchanged `document` file is written or uploaded again (D79).
+  changed, and no unchanged `document` file is written or uploaded again (D79). To find those rows every run reads
+  the listing by column (`documents`: the five columns a row is made of; `document_files`: `document_urn`, `file_id`,
+  `name`, `format`, `urls`, `is_open`) and each part's `file_id` column, and no stored text. On a synthetic listing of
+  112,000 reports and 448,000 files that took about 1 s and 550 MB at its peak (iMac).
 
 ### `chunk`
 
