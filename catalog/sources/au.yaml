@@ -695,7 +695,7 @@ au_qld_gsq_reports:
   url: https://geoscience.data.qld.gov.au
   options:
     q: "*:*"
-    fq: "type:report"
+    where: "type:report"
     fields: &gsq_fields
       record:
         native_id: [name]
@@ -772,7 +772,7 @@ au_qld_gsq_maps:
   url: https://geoscience.data.qld.gov.au
   options:
     q: "*:*"
-    fq: "type:map-collection"
+    where: "type:map-collection"
     fields: *gsq_fields
   native_id: name
   cadence: weekly
@@ -839,7 +839,7 @@ au_qld_qsa_catalogue:
   url: https://www.data.qld.gov.au
   options:
     q: "*:*"
-    fq: "organization:queensland-state-archives"
+    where: "organization:queensland-state-archives"
     fields: *portal_fields
   native_id: name
   cadence: monthly
@@ -863,7 +863,7 @@ au_qld_slq_catalogue:
   url: https://www.data.qld.gov.au
   options:
     q: "*:*"
-    fq: "organization:state-library-queensland"
+    where: "organization:state-library-queensland"
     fields: *portal_fields
   native_id: name
   cadence: monthly
@@ -1287,7 +1287,7 @@ au_qld_aerial_latest:
     derive: none  # the RGB export is the product
     # D90: only primary ortho aerial items (category 1, product_type 3 or 16), never a satellite platform (2), at 1 m or
     # finer, locked to one item (the finest, then newest). Anything else under a point is recorded and nothing is read.
-    item_where: "category = 1 AND product_type IN (3, 16) AND (acq_platform IS NULL OR acq_platform <> 2)"
+    where: "category = 1 AND product_type IN (3, 16) AND (acq_platform IS NULL OR acq_platform <> 2)"
     item_max_res_m: 1.0
     item_pick: finest
   crs: EPSG:3857

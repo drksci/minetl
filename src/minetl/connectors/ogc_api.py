@@ -25,9 +25,8 @@ from collections.abc import Iterable, Iterator, Mapping
 from typing import Any, cast
 
 import pyarrow as pa
-from pydantic import BaseModel, ConfigDict
 
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page, PageCache, Probe
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec, FormatOptions, Page, PageCache, PagedOptions, Probe
 from minetl.connectors.registry import connector
 from minetl.connectors.wfs import FEATURE_ID, build_table
 from minetl.core.errors import ChangedShapeError, OptionsError, TransientError
@@ -36,10 +35,8 @@ DATA = "data"
 GEOJSON = "application/geo+json"
 
 
-class OgcApiOptions(BaseModel):
+class OgcApiOptions(PagedOptions, FormatOptions):
     """The keys of `options:` this kind reads. Any other key is refused."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     collections: tuple[str, ...] = ()
     page_size: int = 1000

@@ -46,7 +46,7 @@ from minetl.connectors.file_tables import (
 )
 from minetl.connectors.ogr import vector_tables
 from minetl.connectors.osm_pbf import OsmTable, osm_tables
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page, PageCache, Probe, own_name
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec, FormatOptions, Page, PageCache, Probe, own_name
 from minetl.connectors.registry import connector
 from minetl.connectors.staged import ACCESS_SUFFIXES
 from minetl.core.errors import ChangedShapeError, NotStagedError, OptionsError
@@ -72,12 +72,11 @@ class Pin(BaseModel):
     sha256: str
 
 
-class FileOptions(BaseModel):
+class FileOptions(FormatOptions):
     """The keys of `options:` this kind reads. Any other key is refused."""
 
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-    format: Literal["csv", "geojson", "xml", "sparql_json", "osm_pbf", "mdb", "gpkg", "kml", "shapefile", "gdb"]
+    # the decoder that reads the file: this kind's own fixed list, and it must be given
+    format: Literal["csv", "geojson", "xml", "sparql_json", "osm_pbf", "mdb", "gpkg", "kml", "shapefile", "gdb"]  # pyright: ignore[reportIncompatibleVariableOverride]
     encoding: str = "utf-8-sig"  # csv
     delimiter: str = Field(default=",", min_length=1, max_length=1)  # csv
     record_tag: str | None = None  # xml: the element that is one record

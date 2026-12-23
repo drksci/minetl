@@ -499,7 +499,7 @@ def keys_of(kind: str, url: str, options: Mapping[str, Any]) -> list[tuple[str, 
         return [(f"{base}/{n}", "") for n in cast("list[Any]", options["layers"])]
     if kind == "ogc_api" and options.get("collections"):
         return [(f"{base}/collections/{c}", "") for c in cast("list[Any]", options["collections"])]
-    part = {"wfs": "type_name", "ckan": "fq"}.get(kind, "query_params")
+    part = {"wfs": "type_name", "ckan": "where"}.get(kind, "query_params")
     return [(base, str(options.get(part) or ""))]
 
 

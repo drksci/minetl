@@ -54,7 +54,7 @@ CASES = (
         "a fake layer serving recorded features",
     ),
     Case(
-        _spec("ckan", BASE, **ckan_options(rows=2).model_dump(mode="json", by_alias=True)),
+        _spec("ckan", BASE, **ckan_options(page_size=2).model_dump(mode="json", by_alias=True)),
         portal,
         "urn",
         "a fake portal of five packages",
