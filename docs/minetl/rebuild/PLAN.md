@@ -29,9 +29,9 @@ change to today's datasets, Worker or jobs.
 ## 1a. It should just work
 
 **Built (S7):** `run`, `status`, holds (a fetch under half, a column a facet reads, lost site ids) and recovery
-from a kill or from engine state that cannot be read; `minetl` here is `python -m minetl.runner`. It has not yet
-published from the real store (MEASUREMENTS.md, S7). `setup`, `add`, a separate `plan` (`run --dry-run` does its
-work), alerts, limits and the licence-text hold below are not built.
+from a kill or from engine state that cannot be read; `minetl` here is `python -m minetl.runner`. It has
+published a source from the real store, across a kill (MEASUREMENTS.md, S7). `setup`, `add`, a separate `plan`
+(`run --dry-run` does its work), alerts, limits and the licence-text hold below are not built.
 
 **Daily use is five commands.**
 

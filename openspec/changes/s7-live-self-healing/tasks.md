@@ -30,5 +30,5 @@ tests, this spec's ticks and the documents under `docs/minetl/rebuild/`.
 ## D. Close (reviewer, Opus)
 
 - [x] D.1 Review C.5 and C.3 against the design; try one kill point the tests do not have. Two were added (before the facets commit; the run that is repairing a kill, killed), and two runs started together.
-- [ ] D.2 On the iMac: `run --rehearse` on the real store; then `run`, killed after ten minutes and started again. Record both in `MEASUREMENTS.md`. Open: `run --offline` did not give the published facets (`MEASUREMENTS.md`, S7), so neither was run and nothing was removed. Remove `~/minetl-runs/tools/settle/` and `~/minetl-runs/source/work-reports/`.
+- [x] D.2 On the iMac: `run --rehearse` on the real store; then `run`, killed after ten minutes and started again. Both are recorded in `MEASUREMENTS.md`. `~/minetl-runs/tools/settle/` and `~/minetl-runs/source/work-reports/` are removed.
 - [x] D.3 `README.md`, `PLAN.md` section 1a and `NAMING.md` say what is built. `openspec validate --all --strict`. The full suite once, slow tests included, with the result in the pull request.

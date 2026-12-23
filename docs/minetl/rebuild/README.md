@@ -6,8 +6,8 @@ current pipeline, which is frozen (D172) and deleted at cutover.
 **Status, 2026-12-23:** S1 and S7 are built. Both datasets are public:
 [`drksci/minetl-source`](https://huggingface.co/datasets/drksci/minetl-source) (95 sources are live) and
 [`drksci/minetl-facets`](https://huggingface.co/datasets/drksci/minetl-facets) (`statement` for 22 sources, and the
-sites built from them). `run` has not published to them yet: its first check against the real store found a
-difference to decide on ([MEASUREMENTS.md](MEASUREMENTS.md), S7). Nothing in the live app has changed.
+sites built from them). `run` published its first source on 2026-12-23 ([MEASUREMENTS.md](MEASUREMENTS.md), S7).
+Nothing in the live app has changed.
 
 | Read | For |
 |---|---|
@@ -32,7 +32,7 @@ difference to decide on ([MEASUREMENTS.md](MEASUREMENTS.md), S7). Nothing in the
 | S4 document text | `openspec/changes/s4-document-text` | specified |
 | S5 links | `openspec/changes/s5-links` | specified |
 | S6 document layout | `openspec/changes/s6-document-layout` | specified; depends on S3's decision |
-| S7 live and self-healing | `openspec/changes/s7-live-self-healing` | built (`run`, holds, `status`, kill tests); on the real store only `status`, `--dry-run` and `--offline` have run (task D.2 is open) |
+| S7 live and self-healing | `openspec/changes/s7-live-self-healing` | built (`run`, holds, `status`, kill tests); run, killed and run again on the real store |
 | S8 `add` | `openspec/changes/s8-add-source` | outline |
 | Later | `openspec/changes/later-shared-work` | outline |
 
