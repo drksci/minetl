@@ -213,18 +213,15 @@ def test_a_fetch_held_for_its_drop_is_recorded_as_held_and_tried_again(tmp_path:
 def test_every_table_kind_is_filled_without_being_listed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     class Tables: ...
 
-    class Raster:
-        def export_box(self) -> None: ...
-
     class Collection:
         is_whole = False
 
     registry.kinds()  # load the built kinds before adding to them
-    for kind, cls in (("new_tables", Tables), ("new_raster", Raster), ("new_collection", Collection)):
+    for kind, cls in (("new_tables", Tables), ("new_collection", Collection)):
         monkeypatch.setitem(registry._KINDS, kind, cls)  # pyright: ignore[reportPrivateUsage]
     filled = registry.table_kinds()
-    assert {"arcgis", "wfs", "file", "ckan", "new_tables"} <= filled
-    assert not filled & {"arcgis_image", "cog_grid", "new_raster", "new_collection"}
+    assert {"arcgis", "arcgis_image", "cog_grid", "wfs", "file", "ckan", "new_tables"} <= filled
+    assert "new_collection" not in filled
     # `ckan_files` is a collection the runner registers, so it is there only once `runner.run` is imported
     left_out = {"arcgis_image", "cog_grid", "new_raster", "new_collection"}
     assert left_out <= registry.kinds() - filled <= left_out | {"ckan_files"}

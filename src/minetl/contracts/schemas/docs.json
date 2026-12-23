@@ -419,8 +419,6 @@
     "required": [
      "kind",
      "summary",
-     "is_filled",
-     "not_filled_reason",
      "has_contract_test",
      "options_schema"
     ],
@@ -432,15 +430,6 @@
      "summary": {
       "type": "string",
       "minLength": 1
-     },
-     "is_filled": {
-      "type": "boolean"
-     },
-     "not_filled_reason": {
-      "type": [
-       "string",
-       "null"
-      ]
      },
      "has_contract_test": {
       "type": "boolean"

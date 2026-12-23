@@ -13,7 +13,7 @@ import pyarrow.parquet as pq
 import pytest
 from fakes import LAYER_URL, FakeArcgis
 
-from minetl.connectors.arcgis import ArcgisConnector
+from minetl.connectors.file import FileConnector
 from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import ConnectorSpec
 from minetl.contracts import ErrorClass, facet_path, source_card_path
@@ -23,7 +23,6 @@ from minetl.landing.connector import adapter_of
 from minetl.landing.land import land
 from minetl.landing.raw import StoreRaw
 from minetl.publish.stores import LocalObjectStore
-from minetl.runner.publish_facets import publish_facets
 from minetl.store.files import FsFiles
 from rebuild.serving import Served
 from rebuild.test_adapter_ows import BODIES as CAPABILITIES
@@ -171,14 +170,13 @@ def test_a_listing_is_stored_and_parsed_by_reference(kind: str, tmp_path: Path) 
 def test_an_entry_without_the_option_its_kind_lists_by_waits_and_is_not_fetched(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    traits = replace(ArcgisConnector.traits, needs_option="order_by")
-    monkeypatch.setattr(ArcgisConnector, "traits", traits)
-    world = World(tmp_path, GOOD)
-    world.run()
-    assert not world.publishers.layer.calls
-    said = world.states(GOOD)[GOOD]
+    monkeypatch.setattr(FileConnector, "traits", replace(FileConnector.traits, needs_option="member"))
+    world, waits = World(tmp_path), "au_x_register"
+    catalogue(world.catalog, GOOD, extra={waits: {**ENTRIES[GOOD], "kind": "file", "url": URL, "options": {}}})
+    assert world.run() == 0, world.lines
+    assert URL not in world.publishers.asked
+    said = world.states(waits)[waits]
     assert said.state == "waiting" and not said.needs_person
-    assert said.reason == "waiting: its entry does not yet set `order_by`: the field the service sorts by"
-    publish_facets(world.root, world.catalog, world.facets_repo)
+    assert said.reason.startswith("waiting: its entry does not yet set `member`: ")
     table = pq.read_table(world.facets_repo.fetch(facet_path("catalog_source", "all", 0), tmp_path))
-    assert {r["id"]: r["state"] for r in table.to_pylist()}[GOOD] == "waiting"
+    assert {r["id"]: r["state"] for r in table.to_pylist()}[waits] == "waiting"

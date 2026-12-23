@@ -115,8 +115,6 @@ TABLES: dict[str, tuple[tuple[str, pa.DataType], ...]] = {
     "catalog_connector": (
         ("kind", _TEXT),
         ("summary", _TEXT),
-        ("is_filled", _FLAG),
-        ("not_filled_reason", _TEXT),
         ("has_contract_test", _FLAG),
         ("storage_modes", pa.list_(_TEXT)),  # the first is the default
         ("options_schema", _TEXT),  # JSON Schema, as JSON text
@@ -387,22 +385,17 @@ def _kept(row: Row, published: Mapping[str, Any] | None) -> Row:
 
 
 def _connectors() -> list[Row]:
-    """A row a registered kind, from its class. The contract suite runs the kinds that are fetched as whole tables, and
-    `test_source_state.py` holds that this is so."""
-    tables = registry.table_kinds()
+    """A row a registered kind, from its class."""
     out: list[Row] = []
     for kind, cls in registry.registered().items():
         doc = inspect.cleandoc(cls.__doc__ or "").strip()
         if not doc:
             raise CatalogueError(f"connector kind {kind} has no first docstring line")
-        reason = registry.unfilled_reason(cls)
         out.append(
             {
                 "kind": kind,
                 "summary": doc.splitlines()[0].strip(),
-                "is_filled": reason is None,
-                "not_filled_reason": reason,
-                "has_contract_test": kind in tables or registry.is_collection(kind),
+                "has_contract_test": True,  # the suite runs every registered kind: `test_source_state.py` holds it
                 "storage_modes": [mode.value for mode in registry.traits(kind).storage],
                 "options_schema": json.dumps(cls.Options.model_json_schema(by_alias=True), sort_keys=True),
             }

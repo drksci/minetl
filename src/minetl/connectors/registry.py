@@ -78,30 +78,15 @@ def kinds() -> frozenset[str]:
 
 
 def table_kinds() -> frozenset[str]:
-    """The kinds whose sources `fill` fetches as whole tables: every registered kind but those left out here for what
-    they are, so a new kind that reads tables is filled without being listed anywhere."""
-    _load()
-    return frozenset(kind for kind, cls in _KINDS.items() if _not_filled(cls) is None)
+    """The kinds whose sources `fill` fetches as whole tables: every registered kind but the collections, so a new kind
+    that reads tables is filled without being listed anywhere."""
+    return frozenset(kind for kind in kinds() if not is_collection(kind))
 
 
 def registered() -> Mapping[str, type[Any]]:
     """Every registered kind and its connector class."""
     _load()
     return dict(sorted(_KINDS.items()))
-
-
-def unfilled_reason(cls: type[Any]) -> str | None:
-    """Why `fill` fetches nothing for a kind; None for one it fetches, as whole tables or as a collection's files."""
-    return "a raster: windows are captured from it, and it has no rows" if hasattr(cls, "export_box") else None
-
-
-def _not_filled(cls: type[Any]) -> str | None:
-    """Why `fill` leaves a kind out; None for a table source."""
-    if reason := unfilled_reason(cls):
-        return reason
-    if not getattr(cls, "is_whole", True):
-        return "a collection: many files, landed a batch at a time"
-    return None
 
 
 def is_collection(kind: str) -> bool:
