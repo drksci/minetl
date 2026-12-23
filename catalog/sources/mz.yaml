@@ -16,4 +16,4 @@ mz_inami_cadastre:
   status: planned
   verified: false
   verify_note: plain request timed out or got no response (curl 15s)
-  note: Online cadastre.
+  note: "the public cadastre is the Landfolio map portal portals.landfolio.com/mozambique, with no open service or file linked."

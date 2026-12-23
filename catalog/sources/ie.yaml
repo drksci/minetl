@@ -18,53 +18,60 @@ ie_gsi_mineral_localities:
   verified: true
   verified_on: 2026-12-23
   note: "Points with mineral type, metal flag, townland, county; CC BY 4.0 stated on data.gov.ie; last listed update 2021."
+
 ie_gsi_mineral_localities_catalogue:
   title: "Mineral Localities Ireland (data.gov.ie record)"
   publisher: "Geological Survey Ireland"
   country: IE
   url: https://data.gov.ie/dataset/mineral-localities-ireland-roi-itm
   kind: other
-  licence: "CC-BY-4.0"
-  licence_url: https://creativecommons.org/licenses/by/4.0/
-  redistribute: yes
   cadence: irregular
   language: en
   role: primary
   status: planned
-  licence_evidence: inferred
   verified: true
-  verified_on: 2026-12-21
-  note: "Catalogue record with shapefile download and attribution wording."
+  verified_on: 2026-12-23
+  licence: "CC-BY-4.0"
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  redistribute: yes
+  licence_evidence: inferred
+  not_filled: no dataset
+  note: "Catalogue record of the layer already registered as ie_gsi_mineral_localities; no separate dataset."
+
 ie_gsi_mines_inspire:
   title: "Mines in Ireland (INSPIRE Mineral Resources)"
   publisher: "Geological Survey Ireland"
   country: IE
   url: https://inspire-geoportal.ec.europa.eu/srv/api/records/INSPIRE_MR_Mines_Ireland
   kind: other
-  licence: "CC-BY-4.0"
-  licence_url: https://creativecommons.org/licenses/by/4.0/
-  redistribute: yes
   cadence: irregular
   language: en
   role: primary
   status: planned
-  licence_evidence: inferred
   verified: false
-  note: "Minerals4EU-harmonised mines; record found by search; service endpoint to be located. Not verified: plain request returned no response (timeout or TLS failure); access ladder (D83) not yet tried."
-ie_gsi_minerals_page:
-  title: "GSI minerals data page"
+  verified_on: 2026-12-23
+  licence: "CC-BY-4.0"
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  redistribute: yes
+  licence_evidence: inferred
+  not_filled: no dataset
+  note: "No service located: the GSI Minerals folder has no mines layer (2026-12-23)."
+
+ie_gsi_quarry_directory:
+  title: "Ireland quarry directory 2014 (GSI)"
   publisher: "Geological Survey Ireland"
   country: IE
-  url: https://gsi.ie/data-and-maps/minerals/
-  kind: html
-  licence: "CC-BY-4.0"
-  licence_url: https://creativecommons.org/licenses/by/4.0/
-  redistribute: yes
+  url: https://gsi.geodata.gov.ie/server/rest/services/Minerals/IE_GSI_Quarry_Directory_2014_50K_IE26_ITM/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2157
   cadence: irregular
   language: en
   role: primary
   status: planned
-  licence_evidence: inferred
   verified: true
-  verified_on: 2026-12-21
-  note: "Landing page listing mineral datasets and viewers."
+  verified_on: 2026-12-23
+  licence: "CC-BY-4.0"
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  redistribute: yes
+  note: "234 point features on 2026-12-23. Mineral localities are ie_gsi_mineral_localities."

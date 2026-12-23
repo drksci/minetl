@@ -3,47 +3,170 @@
 # verified: true means one plain HEAD/GET succeeded on 2026-12-21; licences marked licence_evidence: inferred were NOT read, only recalled or seen in search snippets.
 # link_only: true entries must not be copied or redistributed; terms forbid or are unread.
 pl_pgi_midas:
-  title: "MIDAS (mineral resources information system)"
-  publisher: "Polish Geological Institute"
+  title: "MIDAS documented mineral deposits"
+  publisher: "Polish Geological Institute - National Research Institute"
   country: PL
-  url: https://geoportal.pgi.gov.pl/midas
-  kind: other
-  licence: "unknown"
-  redistribute: unclear
-  cadence: irregular
+  url: https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/midas/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2180
+  cadence: continuous
   language: pl
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Deposits, mines and exploration areas."
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "18,185 polygon features on 2026-12-23."
+pl_pgi_midas_mining_areas:
+  title: "MIDAS mining areas"
+  publisher: "Polish Geological Institute - National Research Institute"
+  country: PL
+  url: https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/midas/MapServer/1
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2180
+  cadence: continuous
+  language: pl
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "6,177 polygon features on 2026-12-23."
+pl_pgi_midas_mining_terrains:
+  title: "MIDAS mining terrains"
+  publisher: "Polish Geological Institute - National Research Institute"
+  country: PL
+  url: https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/midas/MapServer/2
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2180
+  cadence: continuous
+  language: pl
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "6,001 polygon features on 2026-12-23."
+pl_pgi_midas_removed_deposits:
+  title: "MIDAS written-off deposits (selected archive)"
+  publisher: "Polish Geological Institute - National Research Institute"
+  country: PL
+  url: https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/midas/MapServer/3
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2180
+  cadence: continuous
+  language: pl
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "4,012 polygon features on 2026-12-23."
+pl_pgi_midas_archived_areas:
+  title: "MIDAS archived mining areas (selected)"
+  publisher: "Polish Geological Institute - National Research Institute"
+  country: PL
+  url: https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/midas/MapServer/4
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2180
+  cadence: continuous
+  language: pl
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "5,154 polygon features on 2026-12-23."
+pl_pgi_midas_archived_terrains:
+  title: "MIDAS archived mining terrains (selected)"
+  publisher: "Polish Geological Institute - National Research Institute"
+  country: PL
+  url: https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/midas/MapServer/5
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2180
+  cadence: continuous
+  language: pl
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "4,890 polygon features on 2026-12-23."
+pl_pgi_concessions_coal:
+  title: "Coal and coalbed methane exploration concessions"
+  publisher: "Polish Geological Institute - National Research Institute"
+  country: PL
+  url: https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/surowce_mineralne/koncesje/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2180
+  cadence: continuous
+  language: pl
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "8 polygon features on 2026-12-23."
+pl_pgi_concessions_minerals:
+  title: "Chemical, rock and metal mineral exploration concessions"
+  publisher: "Polish Geological Institute - National Research Institute"
+  country: PL
+  url: https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/surowce_mineralne/koncesje/MapServer/1
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:2180
+  cadence: continuous
+  language: pl
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "26 polygon features on 2026-12-23."
 pl_pgi_main:
   title: "PGI-NRI portal"
   publisher: "Polish Geological Institute"
   country: PL
   url: https://www.pgi.gov.pl/en/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: pl
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "National geological data and services."
+  licence: "unknown"
+  redistribute: unclear
+  not_filled: no dataset
+  note: "Portal page; its mining datasets are pl_pgi_midas and pl_pgi_concessions_*."
 pl_dane_gov:
   title: "dane.gov.pl open data portal"
   publisher: "Chancellery of the Prime Minister"
   country: PL
   url: https://dane.gov.pl/
   kind: other
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: pl
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Search for PGI and mining datasets."
+  licence: "unknown"
+  redistribute: unclear
+  not_filled: no dataset
+  note: "Catalogue front page; no dataset of its own. PGI mining layers are filled from PGI (pl_pgi_*)."

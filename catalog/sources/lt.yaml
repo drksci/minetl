@@ -8,11 +8,12 @@ lt_lgt_website:
   country: LT
   url: https://www.lgt.lt/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: lt
   role: primary
   status: planned
-  verified: false
-  note: "Mineral resources. Not verified: plain request returned 403; access ladder (D83) not yet tried."
+  verified: true
+  licence: "unknown"
+  redistribute: unclear
+  not_filled: blocked
+  note: "LGT's mineral resources dataset is not public; INSPIRE services give an example only, data on request. probe --compare 2026-12-23: www.lgt.lt answered 403 to our client and to headless Chrome."

@@ -16,4 +16,5 @@ kg_geology_data:
   status: planned
   verified: false
   verify_note: plain request returned HTTP 403; not retried through the D83 ladder
-  note: Landing page only; no dataset URL located.
+  not_filled: blocked
+  note: "geology.kg answered 403 to our client and to Chrome (probe --compare)."

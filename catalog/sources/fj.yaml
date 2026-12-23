@@ -16,4 +16,4 @@ fj_mrd_data:
   status: planned
   verified: false
   verify_note: plain request timed out or got no response (curl 15s)
-  note: Landing page only; no dataset URL located.
+  note: "TLS handshake timed out."

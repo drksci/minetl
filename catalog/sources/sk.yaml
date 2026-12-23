@@ -15,7 +15,7 @@ sk_geology_institute:
   role: primary
   status: planned
   verified: false
-  note: "Slovak geofond, mineral deposits and old mine workings registers. Not verified: plain request returned 403; access ladder (D83) not yet tried."
+  note: "ags.geology.sk timed out on the TLS handshake (2026-12-23)."
 sk_data_gov:
   title: "data.gov.sk catalogue"
   publisher: "Slovak government"
@@ -30,4 +30,5 @@ sk_data_gov:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Search for geology datasets."
+  not_filled: no dataset
+  note: "no mining dataset found; the portal's catalogue API did not answer with data."

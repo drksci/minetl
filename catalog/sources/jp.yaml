@@ -16,7 +16,8 @@ jp_gsj_gbank:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: Mineral deposit database of Japan; check specific licence and API.
+  note: "the site shows a maintenance page."
+
 jp_mlit_ksj_mines:
   title: National Land Numerical Information (mine and quarry related layers)
   publisher: MLIT Japan

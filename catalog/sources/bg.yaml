@@ -15,7 +15,8 @@ bg_mgu_minerals:
   role: primary
   status: planned
   verified: false
-  note: "Placeholder entry; confirm agency site. Not verified: plain request returned no response (timeout or TLS failure); access ladder (D83) not yet tried."
+  note: "certificate does not match the host name (our client); Chrome aborted the load too (probe --compare)."
+
 bg_data_gov:
   title: "data.egov.bg catalogue"
   publisher: "Bulgarian government"
@@ -29,4 +30,5 @@ bg_data_gov:
   role: primary
   status: planned
   verified: false
-  note: "Search for mining datasets. Not verified: plain request returned no response (timeout or TLS failure); access ladder (D83) not yet tried."
+  not_filled: blocked
+  note: "data.egov.bg answered 403 to our client and to Chrome (probe --compare)."

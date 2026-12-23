@@ -9,30 +9,57 @@ de_sn_geomis:
   admin1: DE-SN
   url: https://www.geomis.sachsen.de
   kind: other
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: de
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Entry to Saxony geology and raw-material data; Altbergbau layer to look for."
-de_ni_nibis:
-  title: "NIBIS (Lower Saxony soil and geoscience information)"
-  publisher: "Landesamt fuer Bergbau, Energie und Geologie"
-  country: DE
-  admin1: DE-NI
-  url: https://nibis.lbeg.de/
-  kind: other
+  verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
+  not_filled: no dataset
+  note: "Metadata catalogue only; the Saxon mining-rights and raw-material WFS addresses tried answered 404 (2026-12-23)."
+
+de_ni_exploration_permits:
+  title: "Lower Saxony mining exploration permits (Erlaubnisse)"
+  publisher: "Landesamt für Bergbau, Energie und Geologie Niedersachsen (LBEG)"
+  country: DE
+  admin1: DE-NI
+  url: https://nibis.lbeg.de/net3/public/ogc.ashx?NodeId=91
+  kind: wfs
+  crs: EPSG:4647
+  options: {type_name: 'cls:L50'}
   cadence: irregular
   language: de
   role: primary
   status: planned
-  verified: false
-  note: "Server answered 401 to plain request; historical mining layers expected. Not verified: plain request returned 401; access ladder (D83) not yet tried."
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "GML-only WFS. 108 features on 2026-12-23. Answers GML only, which the wfs connector does not read."
+
+de_ni_mining_property:
+  title: "Lower Saxony mining property (Bergwerkseigentum)"
+  publisher: "Landesamt für Bergbau, Energie und Geologie Niedersachsen (LBEG)"
+  country: DE
+  admin1: DE-NI
+  url: https://nibis.lbeg.de/net3/public/ogc.ashx?NodeId=75
+  kind: wfs
+  crs: EPSG:4647
+  options: {type_name: 'cls:L34'}
+  cadence: irregular
+  language: de
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "GML-only WFS. 757 features on 2026-12-23. Answers GML only, which the wfs connector does not read."
+
 de_ni_lbeg:
   title: "LBEG mining and raw-materials data"
   publisher: "Landesamt fuer Bergbau, Energie und Geologie"
@@ -40,15 +67,17 @@ de_ni_lbeg:
   admin1: DE-NI
   url: https://www.lbeg.niedersachsen.de/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: de
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "State mining authority landing page."
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  not_filled: no dataset
+  note: "Authority web site; its layers are on NIBIS (de_ni_*). Other permit types are further NIBIS NodeIds, not located."
+
 de_by_lfu_rohstoffe:
   title: "Bayern LfU geology and raw materials"
   publisher: "Bayerisches Landesamt fuer Umwelt"
@@ -56,15 +85,17 @@ de_by_lfu_rohstoffe:
   admin1: DE-BY
   url: https://www.lfu.bayern.de/geologie/rohstoffe/index.htm
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: de
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Raw-material and historic mining information, Bavaria."
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  not_filled: no dataset
+  note: "No feature download located: LfU shows extraction sites and raw materials in UmweltAtlas Bayern (map service) and PDF maps (searched 2026-12-23)."
+
 de_bw_lgrb:
   title: "LGRB Baden-Wuerttemberg (geology, raw materials, Altbergbau)"
   publisher: "Landesamt fuer Geologie, Rohstoffe und Bergbau"
@@ -72,15 +103,16 @@ de_bw_lgrb:
   admin1: DE-BW
   url: https://lgrb-bw.de/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: de
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Hosts historic mining data (Altbergbau); terms to read."
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "INSPIRE (Mintell4EU) WFS https://services.lgrb-bw.de/m4eu/services/m4eu answers capabilities but 500 on GetFeature (2026-12-23); try another day. Extraction-site and old-mining downloads not located."
+
 de_nw_geoportal:
   title: "Geoportal.NRW"
   publisher: "Land NRW"
@@ -88,30 +120,38 @@ de_nw_geoportal:
   admin1: DE-NW
   url: https://www.geoportal.nrw/
   kind: other
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: de
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Mining plans and Bergbau layers via Bezirksregierung Arnsberg."
-de_nw_bezreg_arnsberg:
-  title: "Bezirksregierung Arnsberg (mining authority NRW)"
-  publisher: "Bezirksregierung Arnsberg"
-  country: DE
-  admin1: DE-NW
-  url: https://www.bezreg-arnsberg.nrw.de/
-  kind: html
+  verified_on: 2026-12-23
   licence: "unknown"
   redistribute: unclear
+  not_filled: no dataset
+  note: "Catalogue; the mining-rights dataset it lists is de_nw_mining_rights."
+
+de_nw_mining_rights:
+  title: "North Rhine-Westphalia mining rights (Bergbauberechtigungen)"
+  publisher: "Bezirksregierung Arnsberg (Land NRW)"
+  country: DE
+  admin1: DE-NW
+  url: https://ogc-api.nrw.de/inspire-am-bergbauberechtigungen/v1/collections/managementrestrictionorregulationzone
+  kind: ogc_api
   cadence: irregular
   language: de
   role: primary
   status: planned
-  verified: false
-  note: "Mining supervision, Bergbau maps and Altbergbau registers. Not verified: plain request returned no response (timeout or TLS failure); access ladder (D83) not yet tried."
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Data licence Germany – attribution – version 2.0"
+  licence_url: https://www.govdata.de/dl-de/by-2-0
+  attribution: "Land NRW"
+  redistribute: yes
+  licence_evidence: inferred
+  licence_checked: 2026-12-23
+  note: "5,362 features on 2026-12-23. OGC API Features; open.nrw also has Shape and GeoJSON downloads."
+
 de_th_tlubn:
   title: "TLUBN Thueringen (geology and mining)"
   publisher: "Thueringer Landesamt fuer Umwelt, Bergbau und Naturschutz"
@@ -119,31 +159,148 @@ de_th_tlubn:
   admin1: DE-TH
   url: https://www.tlubn.thueringen.de/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: de
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Thuringia geology and Altbergbau."
-de_bb_lbgr:
-  title: "LBGR Brandenburg (mining authority)"
-  publisher: "Landesamt fuer Bergbau, Geologie und Rohstoffe"
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  not_filled: no dataset
+  note: "No feature service located for mining rights or old mining (searched 2026-12-23)."
+
+de_bb_mine_operating_sites:
+  title: "Brandenburg mining operating sites"
+  publisher: "Landesamt für Bergbau, Geologie und Rohstoffe Brandenburg (LBGR)"
   country: DE
   admin1: DE-BB
-  url: https://lbgr.brandenburg.de/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
+  url: https://inspire.brandenburg.de/services/bergbau_wfs
+  kind: wfs
+  crs: EPSG:25833
+  options: {type_name: 'app:bgbetriebsst', output_format: 'application/geo+json'}
   cadence: irregular
   language: de
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Brandenburg mining and raw materials."
+  verified_on: 2026-12-23
+  licence: "Data licence Germany – attribution – version 2.0"
+  licence_url: https://www.govdata.de/dl-de/by-2-0
+  attribution: "© Landesamt für Bergbau, Geologie und Rohstoffe Brandenburg"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "AccessConstraints: Datenlizenz Deutschland – Namensnennung – Version 2.0"
+  licence_statement_url: https://inspire.brandenburg.de/services/bergbau_wfs?SERVICE=WFS&REQUEST=GetCapabilities
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "242 features on 2026-12-23. GeoJSON is offered as application/geo+json."
+
+de_bb_mining_rights:
+  title: "Brandenburg mining rights"
+  publisher: "Landesamt für Bergbau, Geologie und Rohstoffe Brandenburg (LBGR)"
+  country: DE
+  admin1: DE-BB
+  url: https://inspire.brandenburg.de/services/bergbau_wfs
+  kind: wfs
+  native_id: "berechtsamsnummer"
+  crs: EPSG:25833
+  options: {type_name: 'app:bgberechtig', output_format: 'application/geo+json'}
+  cadence: irregular
+  language: de
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Data licence Germany – attribution – version 2.0"
+  licence_url: https://www.govdata.de/dl-de/by-2-0
+  attribution: "© Landesamt für Bergbau, Geologie und Rohstoffe Brandenburg"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "AccessConstraints: Datenlizenz Deutschland – Namensnennung – Version 2.0"
+  licence_statement_url: https://inspire.brandenburg.de/services/bergbau_wfs?SERVICE=WFS&REQUEST=GetCapabilities
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "240 features on 2026-12-23. GeoJSON is offered as application/geo+json."
+
+de_bb_old_mining_areas:
+  title: "Brandenburg old mining areas (Altbergbau)"
+  publisher: "Landesamt für Bergbau, Geologie und Rohstoffe Brandenburg (LBGR)"
+  country: DE
+  admin1: DE-BB
+  url: https://inspire.brandenburg.de/services/bergbau_wfs
+  kind: wfs
+  crs: EPSG:25833
+  options: {type_name: 'app:altbergbaugebiete', output_format: 'application/geo+json'}
+  cadence: irregular
+  language: de
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Data licence Germany – attribution – version 2.0"
+  licence_url: https://www.govdata.de/dl-de/by-2-0
+  attribution: "© Landesamt für Bergbau, Geologie und Rohstoffe Brandenburg"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "AccessConstraints: Datenlizenz Deutschland – Namensnennung – Version 2.0"
+  licence_statement_url: https://inspire.brandenburg.de/services/bergbau_wfs?SERVICE=WFS&REQUEST=GetCapabilities
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "Count not read. GeoJSON is offered as application/geo+json."
+
+de_bb_mining_supervision_areas:
+  title: "Brandenburg areas under mining supervision"
+  publisher: "Landesamt für Bergbau, Geologie und Rohstoffe Brandenburg (LBGR)"
+  country: DE
+  admin1: DE-BB
+  url: https://inspire.brandenburg.de/services/bergbau_wfs
+  kind: wfs
+  crs: EPSG:25833
+  options: {type_name: 'app:fl_bergaufsicht', output_format: 'application/geo+json'}
+  cadence: irregular
+  language: de
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Data licence Germany – attribution – version 2.0"
+  licence_url: https://www.govdata.de/dl-de/by-2-0
+  attribution: "© Landesamt für Bergbau, Geologie und Rohstoffe Brandenburg"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "AccessConstraints: Datenlizenz Deutschland – Namensnennung – Version 2.0"
+  licence_statement_url: https://inspire.brandenburg.de/services/bergbau_wfs?SERVICE=WFS&REQUEST=GetCapabilities
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "Count not read. GeoJSON is offered as application/geo+json."
+
+de_bb_lignite_old_mining_limits:
+  title: "Brandenburg limits of influence of old lignite mining"
+  publisher: "Landesamt für Bergbau, Geologie und Rohstoffe Brandenburg (LBGR)"
+  country: DE
+  admin1: DE-BB
+  url: https://inspire.brandenburg.de/services/am_bgalt_wfs
+  kind: wfs
+  crs: EPSG:25833
+  options: {type_name: 'am:ManagementRestrictionOrRegulationZone'}
+  cadence: irregular
+  language: de
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "Data licence Germany – attribution – version 2.0"
+  licence_url: https://www.govdata.de/dl-de/by-2-0
+  attribution: "© Landesamt für Bergbau, Geologie und Rohstoffe Brandenburg"
+  redistribute: yes
+  licence_evidence: confirmed
+  licence_statement: "AccessConstraints: Datenlizenz Deutschland – Namensnennung – Version 2.0"
+  licence_statement_url: https://inspire.brandenburg.de/services/am_bgalt_wfs?SERVICE=WFS&REQUEST=GetCapabilities
+  licence_checked: 2026-12-23
+  licence_conditions: [attribution]
+  note: "WFS with its own GeoJSON format name. 443 features on 2026-12-23. GML only."
+
 de_st_lagb:
   title: "LAGB Sachsen-Anhalt"
   publisher: "Landesamt fuer Geologie und Bergwesen"
@@ -151,15 +308,16 @@ de_st_lagb:
   admin1: DE-ST
   url: https://lagb.sachsen-anhalt.de/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: de
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Saxony-Anhalt geology and mining."
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "A WFS exists (https://www.geodatenportal.sachsen-anhalt.de/wss/service/INSPIRE_LAGB_MR_Bergbau_WFS/guest, valid mining rights) but the host did not answer our client (handshake timeout, 2026-12-23); try another day."
+
 de_he_hlnug:
   title: "HLNUG Hessen (geology, Altbergbau)"
   publisher: "Hessisches Landesamt fuer Naturschutz, Umwelt und Geologie"
@@ -167,15 +325,17 @@ de_he_hlnug:
   admin1: DE-HE
   url: https://www.hlnug.de/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: de
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Hesse geology and historic mining."
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  not_filled: no dataset
+  note: "No open feature service located for extraction sites or old mining (searched 2026-12-23)."
+
 de_rp_lgb:
   title: "LGB Rheinland-Pfalz (geology and mining)"
   publisher: "Landesamt fuer Geologie und Bergbau"
@@ -183,12 +343,12 @@ de_rp_lgb:
   admin1: DE-RP
   url: https://www.lgb-rlp.de/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: de
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Rhineland-Palatinate historic mining data."
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "Only map services located for mining rights (mapserver.lgb-rlp.de); no WFS or download found (2026-12-23)."

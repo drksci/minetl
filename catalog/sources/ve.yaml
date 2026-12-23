@@ -14,4 +14,4 @@ ve_ingeomin_portal:
   role: primary
   status: planned
   verified: false
-  note: "Possibly unreachable; included for completeness; not verified: plain request failed (curl exit 6: no response, DNS or TLS)"
+  note: "www.ingeomin.gob.ve did not resolve (2026-12-23)."

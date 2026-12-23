@@ -51,17 +51,17 @@ no_ngu_minerals_page:
   country: "NO"
   url: https://www.ngu.no/en/maps-and-data-mineral-industry
   kind: html
-  licence: "NLOD-2.0"
-  licence_url: https://data.norge.no/nlod/en/2.0
-  redistribute: yes
   cadence: irregular
   language: "no"
   role: primary
   status: planned
-  licence_evidence: inferred
   verified: true
   verified_on: 2026-12-21
-  note: "Landing page; Geonorge dataset marked NLOD."
+  licence: "NLOD-2.0"
+  licence_url: https://data.norge.no/nlod/en/2.0
+  redistribute: yes
+  licence_evidence: inferred
+  note: "NGU's mineral resources (5a887d78-07ef-44c6-8941-cb8017c6328c), gravel and hard rock (a26e57bc-15bd-46db-8504-6c6ed1e7c501) and mining rights (b3c319bd-910d-4663-8ce8-23a246afe879) are ordered through the Geonorge download API."
 no_ngu_mining_sites:
   title: "Former mining activity sites (Geonorge record)"
   publisher: "NGU via Geonorge"

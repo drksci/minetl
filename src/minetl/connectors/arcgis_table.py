@@ -7,6 +7,11 @@ instant, and geometry becomes the one column `geometry_wkb` whatever its type (a
 into polygons and holes by their winding; no repair, no simplification, no reprojection beyond what the request
 asked for). A row the server gave no geometry for (a gappy layer) has null there, never a guessed position.
 
+Two things a publisher serves do not fit as declared, and neither is altered. A polygon with a ring of fewer than four
+points has no WKB: its row keeps a null geometry and the reason in `geometry_error`, a column a table has only when a
+row needs it (the rings stay in the raw page). A `Single` field that holds an integer beyond single precision is stored
+as double, so the number is the one served.
+
 Rows are sorted by object id, the schema comes from the layer's metadata and not from the data, and the file
 carries no clock, so identical input gives identical bytes (checked by hash in the tests and on the live run).
 When the retrieval time is needed it is in the run record, not in the file.
@@ -29,6 +34,8 @@ from minetl.connectors.arcgis_layer import LayerField, LayerInfo
 from minetl.core.errors import ChangedShapeError
 
 GEOMETRY_WKB = "geometry_wkb"
+GEOMETRY_ERROR = "geometry_error"
+_SINGLE_EXACT = 2**24  # the largest integer up to which every integer has a single-precision value
 POINT = "esriGeometryPoint"
 POLYLINE = "esriGeometryPolyline"
 POLYGON = "esriGeometryPolygon"
@@ -53,6 +60,10 @@ _INTS = frozenset({"esriFieldTypeOID", "esriFieldTypeInteger", "esriFieldTypeSma
 _FLOATS = frozenset({"esriFieldTypeDouble", "esriFieldTypeSingle"})
 _BLOB = "esriFieldTypeBlob"
 _GEOMETRY = "esriFieldTypeGeometry"
+
+
+class ShortRingError(ChangedShapeError):
+    """A polygon ring too short to be a ring: the row has no geometry, the layer is still read."""
 
 
 def attribute_fields(layer: LayerInfo) -> tuple[LayerField, ...]:
@@ -133,7 +144,7 @@ def polygon_wkb(rings: object) -> bytes | None:
     for ring in cast("list[Any]", rings):
         coords = [(float(p[0]), float(p[1])) for p in cast("list[list[float]]", ring)]
         if len(coords) < 4:
-            raise ChangedShapeError("a polygon ring has fewer than four points")
+            raise ShortRingError("a polygon ring has fewer than four points")
         line = shapely.LinearRing(coords)
         if line.is_ccw:
             holes.append(line)
@@ -188,13 +199,30 @@ def build_table(layer: LayerInfo, bodies: Iterable[bytes], geometry_bodies: Iter
         raise ChangedShapeError("a geometry window gives rows the attribute pages did not")
     rows.sort(key=lambda r: r[0])
     columns: dict[str, list[object]] = {name: [] for name in schema.names}
+    errors: list[str | None] = []
     for oid, attributes, own in rows:
         geometry = windowed.get(oid, own)
         for field in fields:
             value = attributes.get(field.name)
             columns[field.name].append(base64.b64decode(value) if field.type == _BLOB and value is not None else value)
         if GEOMETRY_WKB in columns:
-            columns[GEOMETRY_WKB].append(_wkb(layer.geometry_type, geometry))
+            error = None
+            try:
+                wkb = _wkb(layer.geometry_type, geometry)
+            except ShortRingError as exc:
+                wkb, error = None, str(exc)
+            columns[GEOMETRY_WKB].append(wkb)
+            errors.append(error)
+    for i, field in enumerate(fields):
+        if field.type == "esriFieldTypeSingle" and any(
+            isinstance(v, int) and abs(v) > _SINGLE_EXACT for v in columns[field.name]
+        ):
+            schema = schema.set(i, pa.field(field.name, pa.float64()))
+    if any(errors):
+        if GEOMETRY_ERROR in columns:
+            raise ChangedShapeError(f"the layer has its own {GEOMETRY_ERROR} field")
+        schema = schema.append(pa.field(GEOMETRY_ERROR, pa.string()))
+        columns[GEOMETRY_ERROR] = list(errors)
     try:
         return pa.Table.from_arrays([pa.array(columns[f.name], type=f.type) for f in schema], schema=schema)
     except (pa.ArrowInvalid, pa.ArrowTypeError, OverflowError) as exc:

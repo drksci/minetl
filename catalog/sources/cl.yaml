@@ -15,7 +15,9 @@ cl_sernageomin_faenas:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Tailings and abandoned/paralysed mine inventory; public data page"
+  not_filled: no dataset
+  note: "web page; its data is registered as cl_sernageomin_tailings and cl_sernageomin_mine_installations."
+
 cl_sernageomin_mining_liabilities:
   title: "Mining environmental liabilities (abandoned or stopped sites)"
   publisher: "Servicio Nacional de Geologia y Mineria (SERNAGEOMIN)"
@@ -32,6 +34,7 @@ cl_sernageomin_mining_liabilities:
   licence: "unknown"
   redistribute: unclear
   note: "5,422 point features on 2026-12-23. Replaces the dead host geoportal.sernageomin.cl (DNS); found from https://www.sernageomin.cl/visores-mineros/."
+
 cl_sernageomin_tailings:
   title: "Tailings deposit register 2026"
   publisher: "Servicio Nacional de Geologia y Mineria (SERNAGEOMIN)"
@@ -54,6 +57,7 @@ cl_sernageomin_tailings:
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
   note: "839 polygon features on 2026-12-23. Layer 30 is the same records as points."
+
 cl_sernageomin_mine_installations:
   title: "Mine installations by operation"
   publisher: "Servicio Nacional de Geologia y Mineria (SERNAGEOMIN)"
@@ -70,6 +74,7 @@ cl_sernageomin_mine_installations:
   licence: "unknown"
   redistribute: unclear
   note: "37,635 point features on 2026-12-23."
+
 cl_sernageomin_exploration_projects:
   title: "SIGEX exploration projects"
   publisher: "Servicio Nacional de Geologia y Mineria (SERNAGEOMIN)"
@@ -86,6 +91,7 @@ cl_sernageomin_exploration_projects:
   licence: "unknown"
   redistribute: unclear
   note: "1,665 point features on 2026-12-23."
+
 cl_sernageomin_metallogenic_belts:
   title: "Metallogenic belts of Chile"
   publisher: "Servicio Nacional de Geologia y Mineria (SERNAGEOMIN)"
@@ -102,6 +108,7 @@ cl_sernageomin_metallogenic_belts:
   licence: "unknown"
   redistribute: unclear
   note: "30 polygon features on 2026-12-23."
+
 cl_sernageomin_mining_concessions:
   title: "Mining concessions, current and lapsed"
   publisher: "Servicio Nacional de Geologia y Mineria (SERNAGEOMIN)"
@@ -123,6 +130,7 @@ cl_sernageomin_mining_concessions:
   licence_checked: 2026-12-23
   licence_conditions: [attribution, no-derivatives]
   note: "598,034 polygon features on 2026-12-23. Carries holder names and tax numbers (TITULAR_RUT). Vertices, pertenencia and demasia layers are not catalogued."
+
 cl_sernageomin_pasivos:
   title: "Chile mining environmental liabilities (pasivos ambientales)"
   publisher: "SERNAGEOMIN"
@@ -136,4 +144,5 @@ cl_sernageomin_pasivos:
   role: primary
   status: planned
   verified: false
-  note: "Inventory of abandoned mine sites; not verified: plain request returned HTTP 404"
+  not_filled: no dataset
+  note: "web page; its data is registered as cl_sernageomin_mining_liabilities."

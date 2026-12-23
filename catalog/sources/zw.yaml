@@ -16,4 +16,5 @@ zw_gsz_geoscience:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: Mineral inventory not located in open form.
+  not_filled: no dataset
+  note: "the ministry's site links no data service or file."

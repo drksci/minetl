@@ -2,150 +2,231 @@
 # id = <iso2 lower>_<agency>_<dataset>; EU-wide entries use cc `eu`. Same schema as catalog/sources/au.yaml, minus pipeline fields.
 # verified: true means one plain HEAD/GET succeeded on 2026-12-21; licences marked licence_evidence: inferred were NOT read, only recalled or seen in search snippets.
 # link_only: true entries must not be copied or redistributed; terms forbid or are unread.
-eu_egdi_website:
-  title: "European Geological Data Infrastructure (EGDI)"
-  publisher: "EuroGeoSurveys"
+eu_egdi_mines:
+  title: "European mines (EGDI)"
+  publisher: "EuroGeoSurveys / Geological Surveys of Europe (EGDI)"
   country: EU
-  url: https://www.europe-geology.eu/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
+  url: https://maps.europe-geology.eu/wfs/
+  kind: wfs
+  crs: EPSG:4326
+  options: {type_name: 'ms:egdi_mines'}
   cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Pan-European geoscience portal incl. mineral resources."
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "check got HTTP 500. 62,409 features on 2026-12-23. A GeoJSON GetFeature answered 500 that day."
+
+eu_egdi_mineral_occurrences:
+  title: "European mineral occurrences, INSPIRE (EGDI)"
+  publisher: "EuroGeoSurveys / Geological Surveys of Europe (EGDI)"
+  country: EU
+  url: https://maps.europe-geology.eu/wfs/
+  kind: wfs
+  crs: EPSG:4326
+  options: {type_name: 'ms:egdi_mineraloccurrences_inspire'}
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "check got HTTP 500. 187,386 features on 2026-12-23. A GeoJSON GetFeature answered 500 that day."
+
+eu_egdi_critical_raw_materials:
+  title: "European critical raw material occurrences 2025 (EGDI)"
+  publisher: "EuroGeoSurveys / Geological Surveys of Europe (EGDI)"
+  country: EU
+  url: https://maps.europe-geology.eu/wfs/
+  kind: wfs
+  crs: EPSG:4326
+  options: {type_name: 'ms:egdi_mineraloccurr_critical_raw_materials_2025'}
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "check got HTTP 500. 28,320 features on 2026-12-23. A GeoJSON GetFeature answered 500 that day."
+
+eu_egdi_mining_waste:
+  title: "European mining waste sites (EGDI)"
+  publisher: "EuroGeoSurveys / Geological Surveys of Europe (EGDI)"
+  country: EU
+  url: https://maps.europe-geology.eu/wfs/
+  kind: wfs
+  crs: EPSG:4326
+  options: {type_name: 'ms:egdi_mininingwaste'}
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "check got HTTP 500. Count not read. A GeoJSON GetFeature on this server answered 500 on 2026-12-23."
+
 eu_egdi_metadata:
   title: "EGDI metadata catalogue"
   publisher: "EuroGeoSurveys"
   country: EU
   url: https://metadata.europe-geology.eu/
   kind: other
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Catalogue of national INSPIRE mineral records."
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  not_filled: no dataset
+  note: "Metadata catalogue only; the data layers are eu_egdi_*."
+
 eu_minerals4eu_knowledge_base:
   title: "Minerals4EU knowledge base"
   publisher: "Minerals4EU project / BRGM"
   country: EU
   url: https://minerals4eu.brgm-rec.fr/
   kind: other
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: en
   role: primary
   status: planned
   verified: false
-  note: "EU mineral deposits knowledge base; likely archived. Not verified: plain request returned no response (timeout or TLS failure); access ladder (D83) not yet tried."
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  not_filled: no dataset
+  note: "Superseded: the Minerals4EU mine and occurrence records are served by EGDI (eu_egdi_*)."
+
 eu_inspire_geoportal:
   title: "INSPIRE Geoportal (Mineral Resources theme)"
   publisher: "European Commission JRC"
   country: EU
   url: https://inspire-geoportal.ec.europa.eu/
   kind: other
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: en
   role: primary
   status: planned
   verified: false
-  note: "Harvests national Mineral Resources download services. Not verified: plain request returned no response (timeout or TLS failure); access ladder (D83) not yet tried."
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  not_filled: no dataset
+  note: "Catalogue of national services, no dataset of its own; national layers are registered per country."
+
 eu_data_europa:
   title: "data.europa.eu search for mine datasets"
   publisher: "Publications Office of the EU"
   country: EU
   url: https://data.europa.eu/data/datasets?query=mine
   kind: other
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Cross-portal search."
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  not_filled: no dataset
+  note: "Portal search, not a dataset."
+
 eu_rmis_website:
   title: "Raw Materials Information System"
   publisher: "Joint Research Centre"
   country: EU
   url: https://rmis.jrc.ec.europa.eu/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "EU raw material knowledge base."
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  not_filled: no dataset
+  note: "Information system over EGDI and statistics; no separate mine-site layer located."
+
 eu_promine_deposits:
   title: "ProMine (pan-European mineral deposits)"
   publisher: "ProMine / GTK"
   country: EU
   url: https://www.promine.gtk.fi/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: en
   role: primary
   status: planned
   verified: false
-  note: "Archived FP7 project; deposit database. Not verified: plain request returned no response (timeout or TLS failure); access ladder (D83) not yet tried."
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  not_filled: no dataset
+  note: "Archived project site; no current dataset. European deposits are in eu_egdi_*."
+
 eu_mining_waste:
   title: "Mining waste directive (2006/21/EC) inventories"
   publisher: "European Commission DG ENV"
   country: EU
   url: https://environment.ec.europa.eu/topics/waste-and-recycling/mining-waste_en
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Closed and abandoned waste facility inventories required of Member States."
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  not_filled: no dataset
+  note: "Directive page; no EU dataset. Mining waste sites are eu_egdi_mining_waste."
+
 eu_eea_data_hub:
   title: "European Environment Agency data hub"
   publisher: "EEA"
   country: EU
   url: https://www.eea.europa.eu/en
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Contaminated site and mining related indicators."
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  not_filled: no dataset
+  note: "No mine-site dataset located at the data hub."
+
 eu_onegeology_portal:
   title: "OneGeology portal"
   publisher: "OneGeology"
   country: EU
   url: https://onegeology.org/
   kind: other
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: en
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Global geological map services."
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  not_filled: no dataset
+  note: "Geological map portal; no mine-site dataset."

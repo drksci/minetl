@@ -16,4 +16,4 @@ bw_dgs_mineral_occurrences:
   status: planned
   verified: false
   verify_note: plain request timed out or got no response (curl 15s)
-  note: Landing page only; no dataset URL located.
+  note: "certificate chain does not verify for our client; Chrome got 503 (probe --compare)."

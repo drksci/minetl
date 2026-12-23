@@ -8,54 +8,91 @@ pt_lneg_main:
   country: PT
   url: https://www.lneg.pt/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: pt
   role: primary
   status: planned
-  verified: false
-  note: "Owner of abandoned-mine inventory; endpoint to find. Not verified: plain request returned no response (timeout or TLS failure); access ladder (D83) not yet tried."
+  verified: true
+  licence: "unknown"
+  redistribute: unclear
+  note: "LNEG's services (sig.lneg.pt) timed out on 2026-12-23; see pt_lneg_geoportal."
 pt_lneg_geoportal:
   title: "LNEG geoportal"
   publisher: "LNEG"
   country: PT
   url: https://geoportal.lneg.pt/
   kind: other
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: pt
   role: primary
   status: planned
-  verified: false
-  note: "Geoportal incl. mineral occurrences and mine layers. Not verified: plain request returned no response (timeout or TLS failure); access ladder (D83) not yet tried."
+  verified: true
+  licence: "unknown"
+  redistribute: unclear
+  note: "geoportal.lneg.pt and sig.lneg.pt timed out on the TLS handshake (2026-12-23)."
 pt_dgeg_siorminp:
-  title: "SIORMINP (mineral resources information system)"
-  publisher: "Direcao-Geral de Energia e Geologia"
+  title: "Portugal mining concessions for mineral deposits"
+  publisher: "DGEG, Direcao-Geral de Energia e Geologia"
   country: PT
-  url: https://siorminp.dgeg.gov.pt/
-  kind: other
-  licence: "unknown"
-  redistribute: unclear
-  cadence: irregular
+  url: https://servergeo.dgeg.gov.pt/arcgis/rest/services/Visualizadores/CMDP/MapServer/0
+  kind: arcgis
+  native_id: "objectid"
+  crs: EPSG:3763
+  cadence: continuous
   language: pt
   role: primary
   status: planned
-  verified: false
-  note: "Mining rights and sites for Portugal. Not verified: plain request returned no response (timeout or TLS failure); access ladder (D83) not yet tried."
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "175 polygon features on 2026-12-23. Dropped: the quarry research licence layer (PPMM), empty."
+pt_dgeg_prospecting:
+  title: "Portugal mineral deposit prospecting and research areas"
+  publisher: "DGEG, Direcao-Geral de Energia e Geologia"
+  country: PT
+  url: https://servergeo.dgeg.gov.pt/arcgis/rest/services/Visualizadores/PPDP/MapServer/0
+  kind: arcgis
+  native_id: "objectid"
+  crs: EPSG:3763
+  cadence: continuous
+  language: pt
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "34 polygon features on 2026-12-23."
+pt_dgeg_quarries:
+  title: "Portugal quarries (mineral masses in operation)"
+  publisher: "DGEG, Direcao-Geral de Energia e Geologia"
+  country: PT
+  url: https://servergeo.dgeg.gov.pt/arcgis/rest/services/Visualizadores/EMM/MapServer/0
+  kind: arcgis
+  native_id: "objectid"
+  crs: EPSG:3763
+  cadence: continuous
+  language: pt
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "1,510 polygon features on 2026-12-23."
 pt_dados_gov:
   title: "dados.gov.pt open data catalogue"
   publisher: "AMA"
   country: PT
   url: https://dados.gov.pt/
   kind: other
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: pt
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Look here for abandoned-mine datasets."
+  licence: "unknown"
+  redistribute: unclear
+  note: "DGT's SRUP Recursos Geologicos WFS (servicos.dgterritorio.pt/SDISNITWFSSRUP_RG_PT1, cc-by on dados.gov.pt) refuses a GeoJSON GetFeature (400), so it is GML only."

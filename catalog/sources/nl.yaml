@@ -8,27 +8,28 @@ nl_dinoloket_subsurface:
   country: NL
   url: https://www.dinoloket.nl/
   kind: other
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: nl
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Boreholes and Limburg coal mining data."
+  licence: "unknown"
+  redistribute: unclear
+  not_filled: no dataset
+  note: "borehole and subsurface model viewer, no mine or tenure layer."
 nl_nlog_data:
   title: "NLOG (oil, gas, mining)"
   publisher: "TNO/EBN"
   country: NL
   url: https://www.nlog.nl/
   kind: other
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: nl
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Mining licences and data."
+  licence: "unknown"
+  redistribute: unclear
+  note: "the published licence WFS on www.gdngeoservices.nl returns 404 (2026-12-23)."

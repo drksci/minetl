@@ -438,7 +438,7 @@ def _typed(failure: BaseException, host: str, transient: bool) -> Exception:
     message = f"{_describe(failure)} ({host})"
     status = failure.code if isinstance(failure, urllib.error.HTTPError) else None
     if transient:
-        return TransientError(message)
+        return TransientError(message, status=status)
     if status in REFUSED_STATUS:
         return RefusedError(message)
     reason = cast(object, failure.reason) if isinstance(failure, urllib.error.URLError) else failure

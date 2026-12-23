@@ -2,17 +2,102 @@
 # id = <iso2 lower>_<agency>_<dataset>; EU-wide entries use cc `eu`. Same schema as catalog/sources/au.yaml, minus pipeline fields.
 # verified: true means one plain HEAD/GET succeeded on 2026-12-21; licences marked licence_evidence: inferred were NOT read, only recalled or seen in search snippets.
 # link_only: true entries must not be copied or redistributed; terms forbid or are unread.
-gl_greenmin_portal:
-  title: "Greenland Mineral Resources Portal"
-  publisher: "Greenland government and GEUS"
+gl_mineral_occurrences:
+  title: "Greenland mineral occurrences"
+  publisher: "Government of Greenland and GEUS"
   country: GL
-  url: https://www.greenmin.gl/
-  kind: html
-  licence: "unknown"
-  redistribute: unclear
+  url: https://data.geus.dk/geusmap/ows/4326.jsp?mapname=greenland_portal
+  kind: wfs
+  crs: EPSG:4326
+  options: {type_name: 'ms:mineral_occurrences_v3_external'}
   cadence: irregular
   language: en
   role: primary
   status: planned
-  verified: false
-  note: "Mining and exploration licences, mineral occurrences; refused plain request. Not verified: plain request returned 403; access ladder (D83) not yet tried."
+  verified: true
+  verified_on: 2026-12-23
+  licence: "GEUS map server terms"
+  licence_url: http://data.geus.dk/geusmap/terms_20140620.pdf
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "GML-only WFS. 1,274 features on 2026-12-23."
+
+gl_exploitation_licences:
+  title: "Greenland mineral exploitation licences"
+  publisher: "Government of Greenland and GEUS"
+  country: GL
+  url: https://data.geus.dk/geusmap/ows/4326.jsp?mapname=greenland_portal
+  kind: wfs
+  crs: EPSG:4326
+  options: {type_name: 'ms:grl_lic_minerals_exploitation'}
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "GEUS map server terms"
+  licence_url: http://data.geus.dk/geusmap/terms_20140620.pdf
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "GML-only WFS. 9 features on 2026-12-23."
+
+gl_exploration_licences:
+  title: "Greenland mineral exploration licences"
+  publisher: "Government of Greenland and GEUS"
+  country: GL
+  url: https://data.geus.dk/geusmap/ows/4326.jsp?mapname=greenland_portal
+  kind: wfs
+  crs: EPSG:4326
+  options: {type_name: 'ms:grl_lic_minerals_exploration'}
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "GEUS map server terms"
+  licence_url: http://data.geus.dk/geusmap/terms_20140620.pdf
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "GML-only WFS. 86 features on 2026-12-23."
+
+gl_small_scale_exploration_licences:
+  title: "Greenland small-scale exploration licences"
+  publisher: "Government of Greenland and GEUS"
+  country: GL
+  url: https://data.geus.dk/geusmap/ows/4326.jsp?mapname=greenland_portal
+  kind: wfs
+  crs: EPSG:4326
+  options: {type_name: 'ms:grl_lic_minerals_exploration_small'}
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "GEUS map server terms"
+  licence_url: http://data.geus.dk/geusmap/terms_20140620.pdf
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "GML-only WFS. 17 features on 2026-12-23."
+
+gl_historical_licences:
+  title: "Greenland historical mineral licences"
+  publisher: "Government of Greenland and GEUS"
+  country: GL
+  url: https://data.geus.dk/geusmap/ows/4326.jsp?mapname=greenland_portal
+  kind: wfs
+  crs: EPSG:4326
+  options: {type_name: 'ms:grl_lic_minerals_historical'}
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "GEUS map server terms"
+  licence_url: http://data.geus.dk/geusmap/terms_20140620.pdf
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "GML-only WFS. 193 features on 2026-12-23."

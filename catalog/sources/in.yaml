@@ -16,8 +16,10 @@ in_gsi_bhukosh:
   status: planned
   verified: false
   verify_note: plain request timed out or got no response (curl 15s)
-  note: "Registration and terms acceptance needed to download; never log in, so link only."
+  not_filled: terms
+  note: "download needs registration and accepting terms; link only."
   link_only: true
+
 in_gsi_nggp:
   title: Geological Survey of India
   publisher: Geological Survey of India
@@ -32,7 +34,9 @@ in_gsi_nggp:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: Mineral occurrence maps; see Bhukosh.
+  not_filled: no dataset
+  note: "institute web site; its data is behind Bhukosh registration."
+
 in_ibm_data:
   title: Indian Bureau of Mines
   publisher: Indian Bureau of Mines
@@ -47,4 +51,5 @@ in_ibm_data:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: Mining lease and mine register data (Indian Minerals Yearbook); machine-readable layer not found.
+  not_filled: no dataset
+  note: "no machine-readable mine layer; publications only."

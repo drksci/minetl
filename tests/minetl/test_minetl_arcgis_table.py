@@ -159,3 +159,27 @@ def test_a_self_crossing_ring_that_is_clockwise_by_area_is_an_outer_ring() -> No
     assert [list(p) for p in kept.exterior.coords] == ring, "the ring is kept as published, not repaired"
     with pytest.raises(ChangedShapeError):
         polygon_wkb([[[2, 2], [4, 2], [4, 4], [2, 4], [2, 2]]])  # truly counter-clockwise: still refused
+
+
+def test_a_ring_too_short_to_be_one_leaves_that_rows_geometry_empty_with_the_reason() -> None:
+    raw = copy.deepcopy(recorded_layer())
+    raw["geometryType"] = "esriGeometryPolygon"
+    ring = [[0, 0], [0, 1], [1, 1], [1, 0], [0, 0]]
+    rows = [
+        {"attributes": {"objectid": 1}, "geometry": {"rings": [ring]}},
+        {"attributes": {"objectid": 2}, "geometry": {"rings": [ring, [[0, 0], [1, 1], [0, 0]]]}},
+    ]
+    info = LayerInfo.parse(json.dumps(raw).encode(), None)
+    table = build_table(info, [page(rows)])
+    assert table["geometry_wkb"][0].as_py() is not None and table["geometry_wkb"][1].as_py() is None
+    assert table["geometry_error"].to_pylist() == [None, "a polygon ring has fewer than four points"]
+    assert "geometry_error" not in build_table(info, [page(rows[:1])]).column_names
+
+
+def test_a_single_field_holding_a_large_integer_is_kept_exactly_as_a_double() -> None:
+    raw = copy.deepcopy(recorded_layer())
+    raw["fields"] += [{"name": n, "type": "esriFieldTypeSingle"} for n in ("tonnes", "grade")]
+    info = LayerInfo.parse(json.dumps(raw).encode(), None)
+    table = build_table(info, [page([{"attributes": {"objectid": 1, "tonnes": 123456789, "grade": 1.5}}])])
+    assert table.schema.field("tonnes").type == pa.float64() and table["tonnes"][0].as_py() == 123456789
+    assert table.schema.field("grade").type == pa.float32()

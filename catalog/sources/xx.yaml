@@ -16,7 +16,7 @@ xx_usgs_critical_minerals_global:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Point and polygon layers for 22 critical commodities, DOI 10.5066/F7GH9GQR (via ScienceBase); not an exhaustive mine inventory."
+  note: "CC0 data release doi:10.5066/F7GH9GQR (geodatabase and shapefile)."
 xx_usgs_mineral_facilities_global:
   title: USGS global mineral facilities / mines data releases (ScienceBase catalogue record)
   publisher: US Geological Survey
@@ -31,7 +31,7 @@ xx_usgs_mineral_facilities_global:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: Catalogue record found by search; confirm which release it is before building a pipeline.
+  note: "USGS map services for this catalogue item answered 503 or could not check permissions (2026-12-23)."
 xx_usgs_indo_pacific_minerals_gis:
   title: Compilation of geospatial data (GIS) for mineral industries and infrastructure of select Indo-Pacific countries
   publisher: US Geological Survey
@@ -46,7 +46,7 @@ xx_usgs_indo_pacific_minerals_gis:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Country-by-country mine, processing-plant and infrastructure points compiled from open sources; covers part of the Asia-Pacific region."
+  note: "data release doi:10.5066/P13YRCDU (geodatabase)."
 xx_maus_mining_polygons_v2:
   title: "Global-scale mining polygons (Version 2), Maus et al."
   publisher: "IIASA / Vienna University of Economics and Business, via PANGAEA"
@@ -139,7 +139,7 @@ xx_osm_planet:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Filter on landuse=quarry, man_made=adit|mineshaft|petroleum_well, historic=mine, industrial=mine, disused:*; share-alike on derived databases."
+  note: "the whole-planet file is far beyond one fill; regional extracts are xx_osm_geofabrik."
 xx_osm_geofabrik:
   title: Geofabrik regional OpenStreetMap extracts
   publisher: Geofabrik GmbH (OpenStreetMap data)
@@ -209,7 +209,7 @@ xx_wikidata_dump:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: Bulk alternative to SPARQL for filtering mines offline.
+  note: "whole-Wikidata JSON dump; mine items are read by xx_wikidata_mines."
 xx_mindat_localities:
   title: Mindat.org mine and mineral localities
   publisher: Hudson Institute of Mineralogy (Mindat)
@@ -224,7 +224,8 @@ xx_mindat_localities:
   status: planned
   verified: false
   verify_note: plain request returned HTTP 403; not retried through the D83 ladder
-  note: "Very rich locality coverage, but terms restrict reuse and the Catalogue as a link only; check the API terms before any use."
+  not_filled: terms
+  note: "Mindat's terms restrict reuse; link only."
   link_only: true
 xx_eiti_data:
   title: "EITI summary data and open data (revenues, licences, contracts)"
@@ -255,7 +256,7 @@ xx_resourceprojects_database:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: Project-level payments and ownership; coordinates for some projects. Terms not read.
+  note: "a JavaScript app over payment data; no file or service linked from its page."
 xx_onegeology_portal:
   title: OneGeology global geological map services
   publisher: OneGeology / national geological surveys
@@ -270,7 +271,8 @@ xx_onegeology_portal:
   status: planned
   verified: false
   verify_note: plain request timed out or got no response (curl 15s)
-  note: Federated WMS/WFS of national geology maps (not mine sites); terms vary per contributing survey.
+  not_filled: no dataset
+  note: "a portal to national surveys' map services."
 xx_ccgm_world_geology:
   title: Commission for the Geological Map of the World (CGMW) maps
   publisher: CCGM-CGMW
@@ -285,7 +287,8 @@ xx_ccgm_world_geology:
   status: planned
   verified: false
   verify_note: no plain-request check made this session (URL from web search results)
-  note: "World and continental geological, metallogenic and tectonic maps; terms per product. Context layer only."
+  not_filled: no dataset
+  note: "published maps are sold; no open data file or service."
 xx_overture_places:
   title: Overture Maps (places and land-use themes)
   publisher: Overture Maps Foundation
@@ -300,7 +303,7 @@ xx_overture_places:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: Land-use themes derive from OSM (ODbL); check theme licence before using.
+  note: "GeoParquet releases."
 xx_gfw_data_api:
   title: Global Forest Watch data API (mining-related layers)
   publisher: World Resources Institute
@@ -378,7 +381,8 @@ xx_africageoportal_hub:
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Hub with continental layers; search it for mining layers by country. 2026-12-23: hub search for 'mine' (36 items) found user maps and dashboards, no authoritative mine layer."
+  not_filled: no dataset
+  note: "a hub search for mines found user maps and dashboards, no authoritative layer."
 xx_copernicus_dem_glo30:
   title: "Copernicus DEM GLO-30 (30 m digital surface model, Cloud-Optimised GeoTIFF tiles on AWS Open Data)"
   publisher: "European Union and ESA (Copernicus); produced by Airbus Defence and Space GmbH"

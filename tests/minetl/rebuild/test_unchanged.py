@@ -4,15 +4,18 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import inspect
 import json
 from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
 
+import pytest
 from fakes import FakeArcgis, transient
 from test_minetl_wfs import FakeWfs
 
+from minetl.connectors import wfs
 from minetl.connectors.ports import ConnectorSpec
 from minetl.contracts.records import RunRow
 from minetl.core.errors import TransientError
@@ -218,3 +221,21 @@ def test_a_layer_with_no_edit_date_is_fetched_every_time(tmp_path: Path) -> None
     fetch(raw, ARCGIS, FakeArcgis())
     assert fetch(raw, ARCGIS, again)[1] is False
     assert again.page_calls
+
+
+def test_only_a_declared_change_of_requests_changes_what_is_asked(monkeypatch: pytest.MonkeyPatch) -> None:
+    spec = ConnectorSpec(
+        source_id="au_test_wfs", kind="wfs", url="https://example.test/wfs", options={"type_name": "a"}
+    )
+
+    def asked() -> str:
+        return adapter_of(spec, cast("HttpClient", FakeWfs()), None).request  # type: ignore[arg-type]
+
+    def reworded(*_: object) -> str:
+        return "# the same code under another comment"
+
+    before = asked()
+    monkeypatch.setattr(inspect, "getsource", reworded)
+    assert asked() == before
+    monkeypatch.setattr(wfs, "REQUESTS", 2, raising=False)
+    assert asked() != before

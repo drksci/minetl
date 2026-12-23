@@ -6,12 +6,14 @@ from __future__ import annotations
 # (shapely and pyarrow ship partial types)
 import io
 import json
+import urllib.parse
 import zipfile
 from collections.abc import Mapping, Sequence
 from typing import Any
 
 import pytest
 import shapely
+from test_minetl_http import Reply, Script, client, http_error
 
 from minetl.connectors import registry
 from minetl.connectors.file import FileConnector
@@ -201,3 +203,60 @@ def test_lon_and_lat_columns_become_geometry() -> None:
     body = b"ID,LON,LAT\n1,120.5,-26.5\n2,,\n"
     table = c.decode([Page(index=0, body=body, media_type="text/csv")])["data"]
     assert shapely.from_wkb(table["geometry_wkb"][0].as_py()).x == 120.5 and table["geometry_wkb"][1].as_py() is None
+
+
+def test_the_entry_names_the_services_geojson_format() -> None:
+    own, default = FakeWfs(), FakeWfs()
+    list(build(own, output_format="application/geo+json").pages())
+    list(build(default).pages())
+    assert {r["outputFormat"] for r in own.requests} == {"application/geo+json"}
+    assert {r["outputFormat"] for r in default.requests} == {"application/json"}
+
+
+def format_connector(**options: Any) -> FileConnector:
+    spec = ConnectorSpec(source_id="ch_test_file", kind="file", url=URL, crs="EPSG:2056", options=options)
+    c = registry.build(spec, ConnectorContext(http=FakeWfs(), staging=None))  # type: ignore[arg-type]
+    assert isinstance(c, FileConnector)
+    return c
+
+
+def decoded(connector: FileConnector, body: bytes) -> dict[str, list[Any]]:
+    return connector.decode([Page(index=0, body=body, media_type="")])["data"].to_pydict()
+
+
+def test_a_csv_is_split_on_the_delimiter_the_entry_names() -> None:
+    body = b"ID;Name\n1;Pit, north\n"
+    assert decoded(format_connector(format="csv", delimiter=";"), body) == {"ID": ["1"], "Name": ["Pit, north"]}
+
+
+def geojson(crs: str, *features: dict[str, Any]) -> bytes:
+    named = {"type": "name", "properties": {"name": crs}}
+    return json.dumps({"type": "FeatureCollection", "crs": named, "features": list(features)}).encode()
+
+
+def test_a_geojson_file_keeps_its_ids_as_served_and_needs_none() -> None:
+    point = {"type": "Point", "coordinates": [2600000.5, 1200000.0]}
+    rows = [{"type": "Feature", "properties": {"n": "first"}, "geometry": point}]
+    rows += [{"type": "Feature", "id": 7, "properties": {"n": n}, "geometry": None} for n in ("second", "third")]
+    table = decoded(format_connector(format="geojson"), geojson("urn:ogc:def:crs:EPSG::2056", *rows))
+    assert table["feature_id"] == ["7", "7", None] and table["n"] == ["second", "third", "first"]
+    kept: Any = shapely.from_wkb(table["geometry_wkb"][2])
+    assert (kept.x, kept.y) == (2600000.5, 1200000.0), "not reprojected"
+
+
+@pytest.mark.parametrize("body", [geojson("urn:ogc:def:crs:OGC:1.3:CRS84"), b'{"type": "Feature"}', b"<html>"])
+def test_a_geojson_file_in_another_crs_or_shape_is_refused(body: bytes) -> None:
+    with pytest.raises(ChangedShapeError):
+        decoded(format_connector(format="geojson"), body)
+
+
+def test_a_500_on_the_first_page_is_asked_three_times_in_all_and_then_fails() -> None:
+    hits = Reply(body=b'<wfs:FeatureCollection numberMatched="9"/>')
+    script = Script(hits, http_error(500), http_error(500), http_error(500))
+    spec = ConnectorSpec(source_id="gl_test_wfs", kind="wfs", url=URL, options={"type_name": "a:b"})
+    connector = registry.build(spec, ConnectorContext(http=client(script, []), staging=None))  # type: ignore[arg-type]
+    assert connector.count() == 9
+    with pytest.raises(TransientError, match="HTTP 500"):
+        list(connector.pages())
+    asked = [dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(r.full_url).query)) for r in script.seen]
+    assert [q.get("count") for q in asked] == [None, "2000", "2000", "1000"]

@@ -16,4 +16,4 @@ ke_mining_cadastre:
   status: planned
   verified: false
   verify_note: plain request timed out or got no response (curl 15s)
-  note: Licence map.
+  note: "TLS handshake timed out."

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
 from fakes import FakeArcgis, make_connector, recorded_features, transient
@@ -207,3 +207,26 @@ def test_a_layer_that_cannot_page_is_read_whole_by_object_id_without_paging_para
     served = [3]  # the server cuts an answer short
     with pytest.raises(ChangedShapeError):
         list(connector(fake).pages())
+
+
+@pytest.mark.parametrize(
+    ("oid", "orders"),
+    [("objectid", ["objectid"] * 3), ("SHAPE_FID", ["objectid", "SHAPE_FID", "SHAPE_FID", "SHAPE_FID"])],
+)
+def test_a_layer_is_ordered_by_its_object_id_only_when_it_refuses_the_default(oid: str, orders: list[str]) -> None:
+    asked: list[str] = []
+    fake = FakeArcgis()
+    fake.layer = {**fake.layer, "objectIdField": oid}
+    fields = cast("list[dict[str, Any]]", fake.layer["fields"])
+    fake.layer["fields"] = [{**f, "name": oid} if f["type"] == "esriFieldTypeOID" else f for f in fields]
+    original = fake.get
+
+    def strict(url: str, params: Any = None, **kw: Any) -> Any:
+        if params and "resultOffset" in params:
+            asked.append(params["orderByFields"])
+            if params["orderByFields"] != oid:
+                return fake._reply({"error": {"code": 400, "message": "Invalid or missing input parameters."}}, {})  # pyright: ignore[reportPrivateUsage]
+        return original(url, params, **kw)
+
+    fake.get = strict  # type: ignore[method-assign]
+    assert len(list(connector(fake).pages())) == 3 and asked == orders

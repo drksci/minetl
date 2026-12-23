@@ -1,9 +1,9 @@
 """The `file` connector: a source served as one downloadable document or one query (PLATFORM 3.2).
 
-`options.format` says how to read the body: `csv` (`encoding`), `xml` (`record_tag`), `sparql_json`
-(`query_params` are sent with the request), `osm_pbf` (`tables`, `osm_pbf.py`), `mdb` (every table of an Access
-database, `access.py`) or `gpkg` (every table of a GeoPackage, alone or as the `member` of a zip). The first three are
-one table, `data`, exactly as served (`file_tables.py`).
+`options.format` says how to read the body: `csv` (`encoding`, `delimiter`), `geojson`, `xml` (`record_tag`),
+`sparql_json` (`query_params` are sent with the request), `osm_pbf` (`tables`, `osm_pbf.py`), `mdb` (every table of an
+Access database, `access.py`) or `gpkg` (every table of a GeoPackage, alone or as the `member` of a zip). `csv`,
+`geojson`, `xml` and `sparql_json` are one table, `data`, exactly as served (`file_tables.py`).
 `pin: {sha256}` reads the owner's pinned copy from the staging store instead of asking the publisher (D83).
 Told to spool, the document is downloaded to a file and read from there, so it may be larger than memory.
 `archive: zip` with `member` reads one file of a zip (the raw page is the zip as served). `position` gives a csv its
@@ -29,13 +29,14 @@ from typing import Any, Literal
 
 import pyarrow as pa
 import pyarrow.parquet as pq
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from minetl.connectors import mdbtools
 from minetl.connectors.access import export_table, slugs
 from minetl.connectors.file_tables import (
     Position,
     csv_table,
+    geojson_table,
     gpkg_tables,
     point_column,
     sparql_json_table,
@@ -51,6 +52,7 @@ from minetl.core.paths import staged_path
 
 _MEDIA = {
     "csv": "text/csv",
+    "geojson": "application/geo+json",
     "xml": "application/xml",
     "sparql_json": "application/sparql-results+json",
     "osm_pbf": "application/vnd.openstreetmap.data+pbf",
@@ -71,8 +73,9 @@ class FileOptions(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    format: Literal["csv", "xml", "sparql_json", "osm_pbf", "mdb", "gpkg"]
+    format: Literal["csv", "geojson", "xml", "sparql_json", "osm_pbf", "mdb", "gpkg"]
     encoding: str = "utf-8-sig"  # csv
+    delimiter: str = Field(default=",", min_length=1, max_length=1)  # csv
     record_tag: str | None = None  # xml: the element that is one record
     query_params: Mapping[str, str | int] = {}  # sent with the request (a SPARQL query, an export format)
     archive: Literal["zip"] | None = None  # the document is a zip holding `member`, which is read as `format`
@@ -196,10 +199,12 @@ class FileConnector:
         else:
             body = path.read_bytes() if path else b"".join(p.body for p in held)
         if o.format == "csv":
-            table = csv_table(body, encoding=o.encoding)
+            table = csv_table(body, encoding=o.encoding, delimiter=o.delimiter)
             if o.position is not None:
                 table = table.append_column("geometry_wkb", point_column(table, o.position, self._spec.crs))
             return {"data": table}
+        if o.format == "geojson":
+            return {"data": geojson_table(body, self._spec.crs)}
         if o.format == "xml":
             return {"data": xml_table(body, record_tag=str(o.record_tag))}
         return {"data": sparql_json_table(body)}

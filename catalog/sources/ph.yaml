@@ -3,32 +3,103 @@
 # Licence recorded as found; unknown means not read, redistribute: unclear. link_only: true = terms forbid copying.
 
 ph_mgb_mineral_data:
-  title: Mines and Geosciences Bureau (mining tenements and mineral resources)
-  publisher: Mines and Geosciences Bureau
+  title: "Philippines approved mining tenements"
+  publisher: "Mines and Geosciences Bureau"
   country: PH
-  url: "https://www.mgb.gov.ph/"
-  kind: html
-  licence: unknown
-  redistribute: unclear
+  url: https://controlmap.mgb.gov.ph/arcgis/rest/services/GeospatialDataInventory_Public/GDI_Approved_Tenements_Public/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
   cadence: irregular
   language: en
   role: primary
   status: planned
-  verified: false
-  verify_note: plain request returned HTTP 403; not retried through the D83 ladder
-  note: Plain request not worked through the D83 ladder yet.
-ph_geoportal_mining_layers:
-  title: Philippine Geoportal (mining layers)
-  publisher: NAMRIA
-  country: PH
-  url: "https://www.geoportal.gov.ph/"
-  kind: html
-  licence: unknown
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
   redistribute: unclear
+  note: "1 polygon features on 2026-12-23."
+ph_mgb_minahang_bayan:
+  title: "Philippines declared people's small-scale mining areas"
+  publisher: "Mines and Geosciences Bureau"
+  country: PH
+  url: https://controlmap.mgb.gov.ph/arcgis/rest/services/GeospatialDataInventory_Public/GDI_Declared_Minahang_Bayan_Public/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "70 polygon features on 2026-12-23."
+ph_mgb_metallic_resources:
+  title: "Philippines metallic mineral resources"
+  publisher: "Mines and Geosciences Bureau"
+  country: PH
+  url: https://controlmap.mgb.gov.ph/arcgis/rest/services/GeospatialDataInventory_Public/GDI_Metallic_Mineral_Resources_Public/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "655 point features on 2026-12-23."
+ph_mgb_nonmetallic_resources:
+  title: "Philippines non-metallic mineral resources"
+  publisher: "Mines and Geosciences Bureau"
+  country: PH
+  url: https://controlmap.mgb.gov.ph/arcgis/rest/services/GeospatialDataInventory_Public/GDI_Non_Metallic_Mineral_Resources_Public/MapServer/1
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "52 point features on 2026-12-23."
+ph_mgb_mineral_reservations:
+  title: "Philippines proclaimed mineral reservations"
+  publisher: "Mines and Geosciences Bureau"
+  country: PH
+  url: https://controlmap.mgb.gov.ph/arcgis/rest/services/GeospatialDataInventory_Public/GDI_Proclaimed_Mineral_Reservation_Public/MapServer/0
+  kind: arcgis
+  native_id: "OBJECTID"
+  crs: EPSG:3857
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-23
+  licence: "not stated"
+  redistribute: unclear
+  note: "18 polygon features on 2026-12-23."
+ph_geoportal_mining_layers:
+  title: "Philippine Geoportal (mining layers)"
+  publisher: "NAMRIA"
+  country: PH
+  url: https://www.geoportal.gov.ph/
+  kind: html
   cadence: continuous
   language: en
   role: primary
   status: planned
   verified: true
   verified_on: 2026-12-21
-  note: "Hosts MGB layers; check for mining tenement services. 2026-12-23: the geoportal's map apps name no mining service; nothing to fetch."
+  licence: "unknown"
+  redistribute: unclear
+  not_filled: no dataset
+  note: "national portal front page; MGB's mining layers are ph_mgb_*."

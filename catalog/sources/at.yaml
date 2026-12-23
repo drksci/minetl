@@ -8,41 +8,45 @@ at_gba_main:
   country: AT
   url: https://www.geologie.ac.at/
   kind: html
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: de
   role: primary
   status: planned
   verified: false
-  note: "Rohstoffe and mining history data. Not verified: plain request returned no response (timeout or TLS failure); access ladder (D83) not yet tried."
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "Institute web site. No open feature service located: the data server gis.geologie.ac.at cut off its WFS answer and rejected the ArcGIS directory (400) on 2026-12-23."
+
 at_gba_gis:
   title: "GBA GIS services"
   publisher: "GBA"
   country: AT
   url: https://gis.geologie.ac.at/
   kind: other
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: de
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "OGC services for geology and raw materials."
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  note: "No open feature service located: WFS capabilities answer cut off and the ArcGIS directory rejected (400), 2026-12-23; try another day."
+
 at_data_gv:
   title: "data.gv.at open data"
   publisher: "Austrian government"
   country: AT
   url: https://www.data.gv.at/
   kind: other
-  licence: "unknown"
-  redistribute: unclear
   cadence: irregular
   language: de
   role: primary
   status: planned
   verified: true
-  verified_on: 2026-12-21
-  note: "Search for GBA datasets."
+  verified_on: 2026-12-23
+  licence: "unknown"
+  redistribute: unclear
+  not_filled: no dataset
+  note: "Portal search, not a dataset; its old CKAN address answers 404."
