@@ -29,7 +29,7 @@ The catalogue SHALL be available as the tables `catalog_source`, `catalog_resour
 Source and facet cards SHALL be rendered from the catalogue tables and statistics only, with properties shown as rows of the facet card's property table.
 
 #### Scenario: Rendering the first cards
-- **WHEN** the `au_qld_minocc` pin is run
+- **WHEN** a run publishes `au_qld_minocc`
 - **THEN** a source card for `au_qld_minocc` and a facet card for `site` are written, each with licence, row count, fill rate per property and a runnable DuckDB query
 
 ### Requirement: Naming rules are enforced

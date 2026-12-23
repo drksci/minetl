@@ -6,7 +6,7 @@
 Local scratch use MUST stay under a configured cap, with fetching waiting when the cap is near, and memory use MUST NOT grow with the number of units.
 
 #### Scenario: Scratch cap smaller than the data
-- **WHEN** the pin is run with a scratch cap smaller than the pin's total size
+- **WHEN** a run fetches a source with a scratch cap smaller than the source's total size
 - **THEN** the run succeeds and scratch use never exceeds the cap
 
 #### Scenario: Disk returns to its starting size
