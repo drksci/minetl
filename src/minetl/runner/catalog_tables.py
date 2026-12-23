@@ -129,6 +129,10 @@ def _named(value: object, what: str, check: Callable[[str], object] = check_name
     return value
 
 
+def _is_texts(values: object) -> bool:
+    return isinstance(values, list) and all(isinstance(v, str) for v in cast("list[object]", values))
+
+
 def definitions(catalog: Path) -> tuple[dict[str, Row], dict[str, Row]] | None:
     """The authored facets and properties, each by name; None when this catalogue has none."""
     path = catalog / "minetl" / "rebuild" / "facets.yaml"
@@ -149,7 +153,7 @@ def definitions(catalog: Path) -> tuple[dict[str, Row], dict[str, Row]] | None:
         name = _named(key, "property")
         owner = f"property {name}"
         values: Any = entry.get("values")
-        if values is not None and not (isinstance(values, list) and all(isinstance(v, str) for v in values)):
+        if values is not None and not _is_texts(values):
             raise CatalogueError(f"{owner}: values are not all strings; quote them in the YAML")
         properties[name] = {
             "summary": _text(owner, entry, "summary", is_required=True),

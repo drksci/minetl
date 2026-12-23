@@ -6,8 +6,9 @@ from __future__ import annotations
 import json
 import re
 import shutil
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import duckdb
 import jsonschema
@@ -51,7 +52,7 @@ def _share(table: Any, column: str) -> str:
 def _query(card: str, repo: FilePublisher, folder: Path) -> list[tuple[Any, ...]]:
     """The card's own DuckDB query, run on the published files."""
     sql = card.split("```sql\n")[1].split("```")[0]
-    return duckdb.sql(sql.replace(f"hf://datasets/{repo.repo_id}", str(folder))).fetchall()
+    return cast("Any", duckdb).sql(sql.replace(f"hf://datasets/{repo.repo_id}", str(folder))).fetchall()
 
 
 def test_the_cards_say_what_was_measured_from_the_facets(tmp_path: Path) -> None:
@@ -190,7 +191,10 @@ def test_a_run_leaves_no_unit_body_in_the_work_folder(tmp_path: Path) -> None:
     assert not sorted(p for p in left if not engine.fullmatch(p) and p not in {"runs.jsonl", "fill.lock"})
 
 
-def _edited(tmp: Path, name: str, edit: Any) -> Path:
+Edit = Callable[[dict[str, Any]], object]
+
+
+def _edited(tmp: Path, name: str, edit: Edit) -> Path:
     """A copy of the catalogue with one YAML file changed."""
     catalog = tmp / "catalog"
     shutil.copytree(CATALOG, catalog)
@@ -208,16 +212,40 @@ def test_the_repository_catalogue_loads() -> None:
     assert found is not None and set(found[0]) == set(FACETS)
 
 
+def _no_summary(d: dict[str, Any]) -> None:
+    del d["facets"]["site"]["summary"]
+
+
+def _camel_case(d: dict[str, Any]) -> None:
+    d["properties"]["siteName"] = {"summary": "x"}
+
+
+def _no_unit(d: dict[str, Any]) -> None:
+    del d["properties"]["distance_m"]["unit"]
+
+
+def _unquoted_value(d: dict[str, Any]) -> None:
+    d["properties"]["basis"]["values"] = ["key", False]
+
+
+def _unquoted_country(d: dict[str, Any]) -> None:
+    d[SOURCE]["country"] = False  # what YAML reads an unquoted NO as
+
+
+def _undefined_column(d: dict[str, Any]) -> None:
+    del d["properties"]["basis"]
+
+
 @pytest.mark.parametrize(
     ("edit", "message"),
     [
-        (lambda d: d["facets"]["site"].pop("summary"), "facet site has no summary"),
-        (lambda d: d["properties"].update(siteName={"summary": "x"}), "siteName.*snake case"),
-        (lambda d: d["properties"]["distance_m"].pop("unit"), "property distance_m has no unit"),
-        (lambda d: d["properties"]["basis"].update(values=["key", False]), "quote them"),
+        (_no_summary, "facet site has no summary"),
+        (_camel_case, "siteName.*snake case"),
+        (_no_unit, "property distance_m has no unit"),
+        (_unquoted_value, "quote them"),
     ],
 )
-def test_a_catalogue_that_breaks_a_rule_does_not_load(tmp_path: Path, edit: Any, message: str) -> None:
+def test_a_catalogue_that_breaks_a_rule_does_not_load(tmp_path: Path, edit: Edit, message: str) -> None:
     with pytest.raises(CatalogueError, match=message):
         definitions(_edited(tmp_path, FACETS_FILE, edit))
 
@@ -225,12 +253,12 @@ def test_a_catalogue_that_breaks_a_rule_does_not_load(tmp_path: Path, edit: Any,
 @pytest.mark.parametrize(
     ("name", "edit", "message"),
     [
-        ("sources/au.yaml", lambda d: d[SOURCE].update(country=False), "country is False.*quote it"),
-        (FACETS_FILE, lambda d: d["properties"].pop("basis"), "property basis of facet .* has no definition"),
+        ("sources/au.yaml", _unquoted_country, "country is False.*quote it"),
+        (FACETS_FILE, _undefined_column, "property basis of facet .* has no definition"),
     ],
 )
 def test_nothing_is_published_from_a_catalogue_that_does_not_load(
-    tmp_path: Path, name: str, edit: Any, message: str
+    tmp_path: Path, name: str, edit: Edit, message: str
 ) -> None:
     _run(tmp_path)
     repo = _repo(tmp_path)
