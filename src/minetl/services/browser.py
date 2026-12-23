@@ -1,6 +1,6 @@
 """Ladder rung 3 as an adapter: `scripts/browser_fetch.mjs` (a real headless browser; the site's own check runs).
 
-Never solves a CAPTCHA, logs in or takes credentials (AGENTS.md). A challenge page or a missing download is a
+Never solves a CAPTCHA, logs in or takes credentials (AGENTS rule 6). A challenge page or a missing download is a
 refusal."""
 
 from __future__ import annotations
