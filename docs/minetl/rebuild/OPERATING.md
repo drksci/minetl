@@ -8,8 +8,9 @@ in the same pull request as any merge that changes it. The design is [PLAN.md](P
 
 1. Read `AGENTS.md`, `openspec/config.yaml`, [PLAN.md](PLAN.md) sections 1 to 6 and 17, [NAMING.md](NAMING.md),
    [SPRINTS.md](SPRINTS.md) and this page. Not a summary of them.
-2. Read the state table below and `openspec list`. Do not rely on what a previous session remembered.
-3. Continue the lowest layer that is not closed. Start nothing above it, and nothing the owner has not approved.
+2. Load the skill of every framework the task touches before designing, specifying or reviewing with it: `cocoindex` (project skill, `.claude/skills/cocoindex`, from the CocoIndex repository), `hf-cli`, and `wrangler` for Cloudflare. A spec that says what a framework cannot do cites the skill or the framework's documentation for it, not memory.
+3. Read the state table below and `openspec list`. Do not rely on what a previous session remembered.
+4. Continue the lowest layer that is not closed. Start nothing above it, and nothing the owner has not approved.
 
 ## Roles
 
@@ -58,6 +59,7 @@ business and is not a measure of anything here.
 | What | Why | Asked |
 |---|---|---|
 | Layer 2: is wrapping the old mapping interpreter what is wanted, or a new mapping layer | PLAN.md says wrap it; the owner had not planned beyond layer 1 | 2026-12-24 |
+| ADR 0001 (fetching outside CocoIndex) | written without the CocoIndex skill. The owner's intent was connectors as CocoIndex custom sources, which v1 supports: a listing function, a fetch function and one memoised component per item (<https://cocoindex.io/blogs/custom-source/>). To be re-specified with the skill, for the owner's approval, before layer 1 is closed | 2026-12-24 |
 | What comes after layer 1, and in what order | nothing above it is approved | when layer 1 is closed |
 | A scheduled `run` | `AGENTS.md` and PLAN.md section 2: no schedule without the owner's decision | when layer 1 is closed |
 | `mx_sgm_geoinfomex` and the other refused sources | a block stands unless the owner decides (D175) | at the cutover |
