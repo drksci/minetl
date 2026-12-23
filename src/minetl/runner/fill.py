@@ -1,19 +1,20 @@
-"""`fill`: every source with a working adapter fetched in a fair order, unattended; one source's failure is its own.
+"""The fetch stage: every source with a working adapter fetched in a fair order; one source's failure is its own.
 
-There is no queue and no scheduler state. Each run works the order out again from the catalogue, each source's latest
+There is no queue and no scheduler state. Each pass works the order out again from the catalogue, each source's latest
 snapshot and the run history: sources never fetched first, then the ones fetched longest ago; a source whose snapshot
 is younger than its cadence is not asked at all; a source that keeps failing is tried less and less often. Each source
 is decoded as soon as it has landed, in a work folder of its own, so a run that is killed keeps what it finished and
-decoding holds one source in memory. Only one run works in a work folder at a time. Every attempt, good or bad, appends
-one row to the run history (`contracts.RunRow`).
+decoding holds one source in memory. Every attempt, good or bad, appends one row to the run history
+(`contracts.RunRow`).
 
 Publishers are asked side by side, so a slow one holds up only itself: one source at a time per host, `PARALLEL` hosts
 at once, in the order above. A fetch is stopped at `SOURCE_CAP`; the pages it received are kept and the next attempt
 goes on from them. Decoding, which takes the memory and the cores, is one source at a time.
 
-A collection, a source that is many files, is one more source: it waits until the source it is listed from is stored,
-and each attempt is a time slice of `SOURCE_CAP`. What a slice fetched is committed; one that ends at the cap is due
-again at once. The run history also keeps which files failed, so the next slices ask for those last.
+A collection, a source that is many files, is one more source: it waits until the source it is listed from is stored
+and the facet its files are ordered by is built, and each attempt is a time slice of `SOURCE_CAP`. What a slice
+fetched is committed; one that ends at the cap is due again at once. The run history also keeps which files failed, so
+the next slices ask for those last.
 """
 
 from __future__ import annotations
@@ -24,12 +25,12 @@ import json
 import resource
 import shutil
 from collections import Counter, defaultdict
-from collections.abc import Callable, Generator, Mapping, Sequence
+from collections.abc import Awaitable, Callable, Collection, Generator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from urllib.parse import urlsplit
 
 from minetl.connectors.registry import kinds, table_kinds
@@ -74,7 +75,7 @@ def history(work: Path) -> list[RunRow]:
     return rows
 
 
-def _record(work: Path, row: RunRow) -> None:
+def record(work: Path, row: RunRow) -> None:
     with (work / HISTORY).open("a+b") as f:
         if f.tell():
             f.seek(-1, 2)
@@ -84,7 +85,7 @@ def _record(work: Path, row: RunRow) -> None:
 
 
 @contextmanager
-def _only_run(work: Path) -> Generator[bool]:
+def only_run(work: Path) -> Generator[bool]:
     """Whether this process got the work folder. The system drops the lock when its holder ends, however it ends."""
     work.mkdir(parents=True, exist_ok=True)
     with (work / LOCK).open("a") as lock:
@@ -145,9 +146,11 @@ def order(
     rows: Sequence[RunRow],
     now: datetime,
     after: Mapping[str, str] | None = None,
+    force: Collection[str] = (),
 ) -> list[str]:
     """The sources due now: never fetched first, then least recently attempted. A source named in `after` comes after
-    the one it names, when both are due. Stable, so a rerun gives the same."""
+    the one it names, when both are due. One named in `force` is due whatever its history. Stable, so a rerun gives
+    the same."""
     by_source: dict[str, list[RunRow]] = {}
     for row in rows:
         if row.kind == "run":
@@ -156,7 +159,7 @@ def order(
     for source, (backoff, cadence) in paces.items():
         mine = by_source.get(source, [])
         when = next_try(mine, backoff, cadence)
-        if when is None or when <= now:
+        if when is None or when <= now or source in force:
             due.append((mine[-1].ended_at if mine else "", source))
     out = [source for _, source in sorted(due)]
     for source, first in (after or {}).items():
@@ -166,8 +169,10 @@ def order(
     return out
 
 
-def _listed(catalogue: Catalogue, source: str) -> CollectionAdapter | None:
+def listed(catalogue: Catalogue, source: str) -> CollectionAdapter | None:
     """The source as a collection, to read what its entry says; None when it is not one or cannot be read."""
+    if catalogue.raw_entry(source).get("kind") in table_kinds():  # told apart without validating the entry
+        return None
     none: Any = NoNetwork()
     try:
         return collection_of(catalogue.source(source).entry.spec, none, none)
@@ -177,20 +182,26 @@ def _listed(catalogue: Catalogue, source: str) -> CollectionAdapter | None:
 
 def is_filled(catalogue: Catalogue, source: str, kind: str) -> bool:
     """Whether `fill` fetches a source of this kind: as whole tables, or as a collection's files."""
-    return kind in table_kinds() or (kind in kinds() and _listed(catalogue, source) is not None)
+    return kind in table_kinds() or (kind in kinds() and listed(catalogue, source) is not None)
+
+
+def pace(entry: Mapping[str, Any]) -> tuple[Backoff, timedelta]:
+    """How an entry says a source may be asked."""
+    cadence = CADENCE.get(str(entry.get("cadence")), CADENCE["weekly"])
+    try:
+        options = cast("dict[str, Any]", entry.get("options") or {})
+        return Backoff.of(options.get("backoff")), cadence
+    except (TypeError, AttributeError):
+        return Backoff(), cadence
 
 
 def _pace(catalogue: Catalogue, source: str) -> tuple[Backoff, timedelta] | None:
     """How often a source may be asked; None when it is not one this fills. An entry that cannot be read is due like
     any other, so that the attempt records why."""
-    try:
-        entry = catalogue.source(source).entry
-        none: Any = NoNetwork()
-        if entry.kind not in table_kinds() and collection_of(entry.spec, none, none) is None:
-            return None
-        return Backoff.of(entry.options.get("backoff")), CADENCE.get(entry.cadence, CADENCE["weekly"])
-    except Exception:
-        return Backoff(), CADENCE["weekly"]
+    entry = catalogue.raw_entry(source)
+    if entry and not is_filled(catalogue, source, str(entry.get("kind"))):
+        return None
+    return pace(entry)
 
 
 def _host(catalogue: Catalogue, source: str) -> str:
@@ -201,7 +212,7 @@ def _host(catalogue: Catalogue, source: str) -> str:
         return source
 
 
-async def _waiting_on(store: Files, raw: Raw, collection: CollectionAdapter) -> str | None:
+async def waiting_on(store: Files, raw: Raw, collection: CollectionAdapter) -> str | None:
     """What a collection cannot be listed or ordered without and is not stored yet."""
     if await raw.snapshot(collection.from_source) is None:
         return collection.from_source
@@ -220,198 +231,167 @@ async def fill(
     http: Callable[[Backoff], HttpClient],
     staging: ObjectStore,
     run_id: str,
-    accept_drop: Sequence[str] = (),
+    accept: Collection[str] = (),
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
     log: Callable[[str], None] = lambda _: None,
     parallel: int = PARALLEL,
     cap: timedelta = SOURCE_CAP,
-) -> list[RunRow] | None:
-    """Fetch every due source and decode its tables. Returns the rows this run recorded, or None when another run
-    holds the work folder."""
-    with _only_run(work) as is_ours:
-        if not is_ours:
-            log("another fill is running; nothing done")
-            return None
-        catalogue = Catalogue(catalog_dir)
-        paces = {s: pace for s in sources if (pace := _pace(catalogue, s)) is not None}
-        recorded: list[RunRow] = []
-        rows = history(work)
-        slots = asyncio.Semaphore(parallel)
-        hosts: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
-        decoding = asyncio.Lock()  # also the one user of the store's open pack and of the engine
+    decoding: asyncio.Lock | None = None,
+    then: Callable[[RunRow], Awaitable[None]] | None = None,
+) -> list[RunRow]:
+    """One pass: fetch every due source and decode its tables. Returns the rows it recorded. The caller holds the work
+    folder (`only_run`). `decoding` is the one user of the store's open pack and of the engine; `then` is told each
+    row once it is recorded, while other sources are still being fetched. A source named in `accept` is due, and a
+    far smaller fetch of it is taken."""
+    work.mkdir(parents=True, exist_ok=True)
+    catalogue = Catalogue(catalog_dir)
+    paces = {s: pace for s in sources if (pace := _pace(catalogue, s)) is not None}
+    recorded: list[RunRow] = []
+    rows = history(work)
+    slots = asyncio.Semaphore(parallel)
+    hosts: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
+    decoding = decoding or asyncio.Lock()
 
-        async def attempt(source: str, first: asyncio.Task[None] | None) -> None:
-            if first is not None:  # a collection is listed from what that source's attempt stores and decodes
-                await first
-            started = now()
-            previous: Snapshot | None = None
-            snapshot: Snapshot | None = None
-            failure: Exception | None = None
-            row_count = 0
-            stage = "source"
-            is_capped = False
-            marks: list[FetchMark] = []  # what the fetch saw, for the run row
-            collection: CollectionAdapter | None = None
-            slice_: Collected | None = None  # what this slice of a collection did
-            failed_units: list[str] = []
-            try:  # whatever goes wrong is this source's failure, recorded by class; the others go on
-                async with hosts[_host(catalogue, source)], slots:
-                    started = now()
-                    plan = catalogue.source(source)
-                    backoff = Backoff.of(plan.entry.options.get("backoff"))
-                    previous = await raw.snapshot(source)
-                    collection = collection_of(plan.entry.spec, http(backoff), staging, store)
-                    if collection is not None:
-                        if on := await _waiting_on(store, raw, collection):
-                            log(f"{source}: waiting on {on}")
-                            return
-                        stage = "fetch"
-                        slice_ = await land_collection(
-                            collection,
-                            raw,
-                            select=await selection(store, collection, Counter(_failed(rows, source))),
-                            deadline=now() + cap,
-                            on_failure=failed_units.append,
-                            now=now,
-                            log=lambda line, source=source: log(f"{source}: {line}"),
-                        )
-                        is_capped = slice_.is_capped
-                        snapshot = await raw.snapshot(source)
-                        log(
-                            f"{source}: listed={slice_.listed} held={slice_.held} todo={slice_.todo} "
-                            f"declared_bytes={slice_.todo_bytes} errors={slice_.errors}"
-                        )
-                    else:
-                        adapter = adapter_of(
-                            plan.entry.spec,
-                            http(backoff),
-                            staging,
-                            limits=Limits.of(plan.entry.options.get("limits")),
-                            resume=work / "resume" / source,
-                        )
-                        stage = "fetch"
-                        deadline = asyncio.timeout(cap.total_seconds())
-                        try:
-                            async with deadline:
-                                snapshot = await land(
-                                    adapter,
-                                    raw,
-                                    accept_drop=source in accept_drop,
-                                    now=now,
-                                    last=last_fetch(rows, source),
-                                    on_mark=marks.append,
-                                )
-                        except TimeoutError:
-                            is_capped = deadline.expired()
-                            if is_capped:
-                                raise TransientError(f"{source}: the fetch passed the time cap") from None
-                            raise
-                stage = "decode"
-                async with decoding:
-                    report = await run(
-                        store,
+    async def attempt(source: str, first: asyncio.Task[None] | None) -> None:
+        if first is not None:  # a collection is listed from what that source's attempt stores and decodes
+            await first
+        started = now()
+        previous: Snapshot | None = None
+        snapshot: Snapshot | None = None
+        failure: Exception | None = None
+        row_count = 0
+        stage = "source"
+        is_capped = False
+        marks: list[FetchMark] = []  # what the fetch saw, for the run row
+        collection: CollectionAdapter | None = None
+        slice_: Collected | None = None  # what this slice of a collection did
+        failed_units: list[str] = []
+        try:  # whatever goes wrong is this source's failure, recorded by class; the others go on
+            async with hosts[_host(catalogue, source)], slots:
+                started = now()
+                plan = catalogue.source(source)
+                backoff = Backoff.of(plan.entry.options.get("backoff"))
+                previous = await raw.snapshot(source)
+                collection = collection_of(plan.entry.spec, http(backoff), staging, store)
+                if collection is not None:
+                    if on := await waiting_on(store, raw, collection):
+                        log(f"{source}: waiting on {on}")
+                        return
+                    stage = "fetch"
+                    slice_ = await land_collection(
+                        collection,
                         raw,
-                        work / "decode" / source,
-                        catalog_dir,
-                        [source],
-                        stages=("tables",),
-                        staging=staging,
+                        select=await selection(store, collection, Counter(_failed(rows, source))),
+                        deadline=now() + cap,
+                        on_failure=failed_units.append,
+                        now=now,
+                        log=lambda line, source=source: log(f"{source}: {line}"),
                     )
-                if report.failure is not None:
-                    raise report.failure
-                row_count = report.table_rows
-                if slice_ is not None:  # what it did fetch is kept and decoded; a host that stopped it is backed off
-                    why = slice_.stopped
-                    if not slice_.fetched:
-                        why = why or next((k for k in ("refused", "transient") if k in slice_.errors), None)
-                    if why:
-                        stage = "fetch"
-                        error = RefusedError if why == "refused" else TransientError
-                        raise error(f"{source}: the host stopped answering")
-            except Exception as exc:
-                failure = exc
-            await raw.discard(source)  # copies the decode made of bodies the store does not hold locally
-            held = isinstance(failure, SuspiciousDropError)
-            if snapshot is not None or held:  # the pages kept to resume a fetch are spent: the next one asks afresh
-                shutil.rmtree(work / "resume" / source, ignore_errors=True)
-            kind = classify(failure) if failure else None
-            message = None
-            if held:
-                message = HELD
-            elif is_capped and (failure is None or slice_ is None):
-                message = CAPPED
-            elif kind:
-                message = UNREAD if stage == "source" else f"{stage}: {REASONS[kind]}"
-            elif marks and not marks[0].is_fetched:
-                message = BY_WATERMARK
-            unchanged = snapshot is not None and previous is not None and snapshot.snapshot_id == previous.snapshot_id
-            if slice_ is not None:  # a slice, not the whole listing: what it asked for and got
-                unit_count, changed_unit_count = slice_.fetched + slice_.failed, slice_.fetched
-                byte_count = slice_.byte_count
-            else:
-                units = snapshot.units if snapshot else ()
-                unit_count, byte_count = len(units), sum(u.byte_count for u in units)
-                changed_unit_count = 0 if unchanged else sum(1 for u in units if u.status == "landed")
-            row = RunRow(
-                source=source,
-                run=run_id,
-                kind="run",
-                started_at=started.isoformat(),
-                ended_at=now().isoformat(),
-                status="held"
-                if held
-                else "failed"
-                if failure
-                else "unchanged"
-                if unchanged and not is_capped
-                else "ok",
-                error_class=kind.value if kind else None,
-                message=message,
-                unit_count=unit_count,
-                changed_unit_count=changed_unit_count,
-                row_count=row_count,
-                byte_count=byte_count,
-                peak_memory_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
-                snapshot_id=snapshot.snapshot_id if snapshot else None,
-                watermark=asdict(marks[0]) if marks else None,
-                failed_units=tuple(failed_units),
-            )
-            _record(work, row)  # no await inside: rows of sources side by side never interleave
-            recorded.append(row)
-            detail = f" {row.error_class} ({stage})" if row.error_class else f" rows={row.row_count}"
-            log(f"{source}: {row.status}{detail} units={row.unit_count} bytes={row.byte_count}")
+                    is_capped = slice_.is_capped
+                    snapshot = await raw.snapshot(source)
+                    log(
+                        f"{source}: listed={slice_.listed} held={slice_.held} todo={slice_.todo} "
+                        f"declared_bytes={slice_.todo_bytes} errors={slice_.errors}"
+                    )
+                else:
+                    adapter = adapter_of(
+                        plan.entry.spec,
+                        http(backoff),
+                        staging,
+                        limits=Limits.of(plan.entry.options.get("limits")),
+                        resume=work / "resume" / source,
+                    )
+                    stage = "fetch"
+                    deadline = asyncio.timeout(cap.total_seconds())
+                    try:
+                        async with deadline:
+                            snapshot = await land(
+                                adapter,
+                                raw,
+                                accept_drop=source in accept,
+                                now=now,
+                                last=last_fetch(rows, source),
+                                on_mark=marks.append,
+                            )
+                    except TimeoutError:
+                        is_capped = deadline.expired()
+                        if is_capped:
+                            raise TransientError(f"{source}: the fetch passed the time cap") from None
+                        raise
+            stage = "decode"
+            async with decoding:
+                report = await run(
+                    store,
+                    raw,
+                    work / "decode" / source,
+                    catalog_dir,
+                    [source],
+                    stages=("tables",),
+                    staging=staging,
+                )
+            if report.failure is not None:
+                raise report.failure
+            row_count = report.table_rows
+            if slice_ is not None:  # what it did fetch is kept and decoded; a host that stopped it is backed off
+                why = slice_.stopped
+                if not slice_.fetched:
+                    why = why or next((k for k in ("refused", "transient") if k in slice_.errors), None)
+                if why:
+                    stage = "fetch"
+                    error = RefusedError if why == "refused" else TransientError
+                    raise error(f"{source}: the host stopped answering")
+        except Exception as exc:
+            failure = exc
+        await raw.discard(source)  # copies the decode made of bodies the store does not hold locally
+        held = isinstance(failure, SuspiciousDropError)
+        if snapshot is not None or held:  # the pages kept to resume a fetch are spent: the next one asks afresh
+            shutil.rmtree(work / "resume" / source, ignore_errors=True)
+        kind = classify(failure) if failure else None
+        message = None
+        if held:
+            message = HELD
+        elif is_capped and (failure is None or slice_ is None):
+            message = CAPPED
+        elif kind:
+            message = UNREAD if stage == "source" else f"{stage}: {REASONS[kind]}"
+        elif marks and not marks[0].is_fetched:
+            message = BY_WATERMARK
+        unchanged = snapshot is not None and previous is not None and snapshot.snapshot_id == previous.snapshot_id
+        if slice_ is not None:  # a slice, not the whole listing: what it asked for and got
+            unit_count, changed_unit_count = slice_.fetched + slice_.failed, slice_.fetched
+            byte_count = slice_.byte_count
+        else:
+            units = snapshot.units if snapshot else ()
+            unit_count, byte_count = len(units), sum(u.byte_count for u in units)
+            changed_unit_count = 0 if unchanged else sum(1 for u in units if u.status == "landed")
+        row = RunRow(
+            source=source,
+            run=run_id,
+            kind="run",
+            started_at=started.isoformat(),
+            ended_at=now().isoformat(),
+            status="held" if held else "failed" if failure else "unchanged" if unchanged and not is_capped else "ok",
+            error_class=kind.value if kind else None,
+            message=message,
+            unit_count=unit_count,
+            changed_unit_count=changed_unit_count,
+            row_count=row_count,
+            byte_count=byte_count,
+            peak_memory_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+            snapshot_id=snapshot.snapshot_id if snapshot else None,
+            watermark=asdict(marks[0]) if marks else None,
+            failed_units=tuple(failed_units),
+        )
+        record(work, row)  # no await inside: rows of sources side by side never interleave
+        recorded.append(row)
+        detail = f" {row.error_class} ({stage})" if row.error_class else f" rows={row.row_count}"
+        log(f"{source}: {row.status}{detail} units={row.unit_count} bytes={row.byte_count}")
+        if then is not None:
+            await then(row)
 
-        listed = {s: c.from_source for s in paces if (c := _listed(catalogue, s)) is not None}
-        tasks: dict[str, asyncio.Task[None]] = {}
-        async with asyncio.TaskGroup() as group:  # the locks are first come, first served: the order holds
-            for source in order(paces, rows, now(), listed):
-                tasks[source] = group.create_task(attempt(source, tasks.get(listed.get(source, ""))))
-        return recorded
-
-
-def status(work: Path, sources: Sequence[str]) -> list[str]:
-    """One line a source from the run history: state, last good run, failures in a row. Counts only."""
-    by_source: dict[str, list[RunRow]] = {}
-    for row in history(work):
-        by_source.setdefault(row.source, []).append(row)
-    lines: list[str] = []
-    done = 0
-    for source in sources:
-        rows = by_source.get(source, [])
-        good = [r for r in rows if r.status not in UNFILLED]
-        failing = 0
-        for r in reversed(rows):
-            if r.status not in UNFILLED:
-                break
-            failing += 1
-        done += bool(good)
-        state = "filled" if rows else "waiting"
-        if failing:
-            verb = "held" if rows[-1].status == "held" else "failing"
-            state = f"{verb} x{failing} ({rows[-1].error_class})"
-        last = good[-1].ended_at[:19] if good else "-"
-        size = good[-1].byte_count if good else 0
-        lines.append(f"{source}: {state} last_good={last} bytes={size}")
-    total = len(sources)
-    lines.append(f"filled {done} of {total} ({100 * done // total if total else 0}%)")
-    return lines
+    after = {s: c.from_source for s in paces if (c := listed(catalogue, s)) is not None}
+    tasks: dict[str, asyncio.Task[None]] = {}
+    async with asyncio.TaskGroup() as group:  # the locks are first come, first served: the order holds
+        for source in order(paces, rows, now(), after, accept):
+            tasks[source] = group.create_task(attempt(source, tasks.get(after.get(source, ""))))
+    return recorded

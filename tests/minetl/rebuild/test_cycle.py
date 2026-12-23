@@ -1,0 +1,367 @@
+"""`run`, the whole cycle: one command brings everything up to date, holds what looks wrong, and `status` says what
+needs a person. The publishers are fakes and both datasets are folders."""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import io
+import shutil
+import zipfile
+from collections.abc import AsyncIterator, Callable, Mapping
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+import yaml
+from fakes import FakeArcgis, transient
+from test_minetl_documents import Web, client, package
+from typer.testing import CliRunner
+
+from minetl.contracts import facet_path, snapshot_id, snapshot_path, table_path
+from minetl.contracts.records import RunRow
+from minetl.landing.ports import Snapshot, UnitRecord, Watermark
+from minetl.landing.raw import SOURCE_REPO, StoreRaw
+from minetl.publish.stores import LocalObjectStore
+from minetl.runner.__main__ import app
+from minetl.runner.cycle import FLOOR_BYTES, Options, cycle, plan, rehearse, trim
+from minetl.runner.fill import history, only_run, record
+from minetl.runner.publish_facets import FACETS_REPO
+from minetl.runner.rehearse import rehearsal
+from minetl.runner.status import State, states, summary
+from minetl.store.files import FsFiles
+from minetl.store.publisher import FilePublisher
+
+CATALOG = Path(__file__).resolve().parents[3] / "catalog"
+GOOD, BAD = "au_qld_minocc", "au_qld_mineopenings"  # both ArcGIS layers; the fake serves one of them
+LISTING, FILES = "au_qld_gsq_reports", "au_qld_gsq_report_files"
+AT = datetime(2026, 12, 23, tzinfo=UTC)
+WEEK = timedelta(days=7)
+
+
+def _real() -> dict[str, Any]:
+    return yaml.load((CATALOG / "sources" / "au.yaml").read_text(), Loader=yaml.CSafeLoader)
+
+
+ENTRIES = _real()
+COLLECTION = {
+    "title": "Report files",
+    "publisher": "A Survey",
+    "country": "AU",
+    "kind": "ckan_files",
+    "url": "https://example.org",
+    "options": {"from": LISTING, "select": {"near": "site"}},
+    "licence": "CC-BY-4.0",
+}
+
+
+def catalogue(folder: Path, *sources: str, extra: Mapping[str, Any] | None = None) -> Path:
+    """The real mappings, crosswalks and ontology with only these source entries."""
+    for name in ("crosswalks", "mappings", "model", "ontology"):
+        shutil.copytree(CATALOG / name, folder / name, dirs_exist_ok=True)
+    shutil.copy(CATALOG / "countries.yaml", folder / "countries.yaml")
+    (folder / "sources").mkdir(exist_ok=True)
+    entries = {s: COLLECTION if s == FILES else ENTRIES[s] for s in sources} | dict(extra or {})
+    (folder / "sources" / "au.yaml").write_text(yaml.safe_dump(entries, sort_keys=False))
+    return folder
+
+
+def docx(text: str) -> bytes:
+    """A Word file with no time of writing in it, so two processes make the same bytes."""
+    ns = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+    body = f"<w:document {ns}><w:body><w:p><w:r><w:t>{text}</w:t></w:r></w:p></w:body></w:document>"
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as z:
+        z.writestr(zipfile.ZipInfo("word/document.xml"), body)
+    return out.getvalue()
+
+
+def reports(count: int) -> Web:
+    """A CKAN portal of `count` reports, each with one Word file."""
+    packages = [package(f"cr{n}", f"Report {n}") for n in range(1, count + 1)]
+    routes: dict[str, Any] = {}
+    for p in packages:
+        for r in p["resources"]:
+            r["format"] = "docx"
+            routes[r["download_url"]] = docx(p["name"])
+    return Web(packages, routes)
+
+
+class Publishers:
+    """The minocc layer and, when given, a CKAN portal; every other server is down."""
+
+    def __init__(self, web: Web | None = None) -> None:
+        self.layer = FakeArcgis()
+        self.layer.layer = {**self.layer.layer, "editingInfo": {"lastEditDate": 1_750_000_000_000}}  # strong
+        self.portal: Any = client(web) if web else None
+        self.asked: list[str] = []
+
+    def get(self, url: str, params: Any = None, **kw: Any) -> Any:
+        self.asked.append(url)
+        if "MiningResources/MapServer/12" in url:
+            return self.layer.get(url, params, **kw)
+        if self.portal is not None and "MapServer" not in url:
+            return self.portal.get(url, params, **kw)
+        raise transient()
+
+    def post(self, url: str, body: bytes, headers: Mapping[str, str]) -> Any:
+        raise AssertionError("no POST")
+
+    def stats(self) -> Mapping[str, Any]:
+        return {}
+
+
+class World:
+    def __init__(self, tmp: Path, *sources: str, publishers: Publishers | None = None) -> None:
+        self.tmp = tmp
+        self.url = f"file://{tmp / 'store'}"
+        self.work = tmp / "work"
+        self.catalog = catalogue(tmp / "catalog", *(sources or (GOOD,)))
+        self.publishers = publishers or Publishers()
+        self.source_repo = FilePublisher(tmp / "source-repo", SOURCE_REPO)
+        self.facets_repo = FilePublisher(tmp / "facets-repo", FACETS_REPO)
+        self.lines: list[str] = []
+
+    def run(self, at: datetime = AT, clock: Callable[[], datetime] | None = None, **options: Any) -> int:
+        return asyncio.run(
+            cycle(
+                self.url,
+                self.work,
+                self.catalog,
+                self.source_repo,
+                self.facets_repo,
+                Options(floor_bytes=0, **options),
+                http=lambda _: self.publishers,
+                staging=LocalObjectStore(self.tmp / "staged"),
+                now=clock or (lambda: at),
+                log=self.lines.append,
+            )
+        )
+
+    def states(self, *sources: str, at: datetime = AT) -> dict[str, State]:
+        files = FsFiles(self.url)
+        published = set(self.source_repo.tree()) if self.source_repo.head() else set[str]()
+        found = asyncio.run(
+            states(files, StoreRaw(files, self.work / "scratch"), self.work, self.catalog, sources, published, at)
+        )
+        return {s.source: s for s in found}
+
+    @property
+    def published(self) -> dict[str, str]:
+        """Path -> hash, across both datasets."""
+        return {
+            f"{repo.repo_id}/{path}": str(f.lfs_sha256 or f.blob_id)
+            for repo in (self.source_repo, self.facets_repo)
+            if repo.head()
+            for path, f in repo.tree().items()
+        }
+
+
+def test_a_clean_store_is_published_and_a_second_run_changes_nothing(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    assert world.run() == 0
+    assert f"drksci/minetl-source/{table_path(GOOD, 'data', 0)}" in world.published
+    assert f"drksci/minetl-facets/{facet_path('site', 'all', 0)}" in world.published
+    assert world.states(GOOD)[GOOD].state == "live"
+    heads = world.source_repo.head(), world.facets_repo.head()
+
+    world.publishers.layer.calls.clear()
+    assert world.run(AT + WEEK) == 0
+    watermark = list(world.publishers.layer.calls)
+    assert [kind for kind, *_ in watermark] == ["layer", "count"], "one watermark request: no page"
+    assert (world.source_repo.head(), world.facets_repo.head()) == heads
+    assert world.run(AT + WEEK) == 0 and world.publishers.layer.calls == watermark, "not due: no request"
+
+
+def test_one_run_fetches_a_collection_after_its_listing_and_the_facet_it_is_ordered_by(tmp_path: Path) -> None:
+    clock = [AT]
+    portal = reports(2)
+
+    class Slow(Publishers):
+        def get(self, url: str, params: Any = None, **kw: Any) -> Any:
+            if url in portal.routes:
+                clock[0] += timedelta(hours=1)  # a file takes longer than a slice
+            return super().get(url, params, **kw)
+
+    world = World(tmp_path, GOOD, LISTING, FILES, publishers=Slow(portal))
+    assert world.run(clock=lambda: clock[0]) == 0, world.lines
+    rows = [r for r in history(world.work) if r.source == FILES]
+    assert [r.changed_unit_count for r in rows] == [1, 1], world.lines
+    assert {s.state for s in world.states(GOOD, LISTING, FILES).values()} == {"live"}
+
+
+def test_one_source_failing_leaves_the_others_published(tmp_path: Path) -> None:
+    world = World(tmp_path, GOOD, BAD)
+    assert world.run() == 0
+    assert world.states(GOOD)[GOOD].state == "live"
+    bad = world.states(BAD)[BAD]
+    assert (bad.state, bad.is_listed, bad.needs_person) == ("failing", False, False)
+    for minutes in (1, 2):
+        assert world.run(AT + timedelta(minutes=minutes)) == 0
+    bad = world.states(BAD, at=AT + timedelta(minutes=2))[BAD]
+    assert bad.is_listed and "transient since 2026-12-23 (3 tries)  next try 2026-12-23T00:17Z" in bad.line
+    assert world.run(AT + timedelta(days=1, hours=1)) == 1, "failed for a day: a person is told"
+
+
+def _without_column(layer: FakeArcgis, column: str) -> None:
+    layer.layer = {**layer.layer, "fields": [f for f in layer.layer["fields"] if f["name"] != column]}
+    layer.features = [
+        {**f, "attributes": {k: v for k, v in f["attributes"].items() if k != column}} for f in layer.features
+    ]
+
+
+def _data(world: World) -> dict[str, str]:
+    """What is published but for the cards, which say what of it was measured."""
+    return {path: h for path, h in world.published.items() if not path.endswith("README.md")}
+
+
+def test_a_column_a_facet_reads_that_is_gone_holds_the_source_until_it_is_accepted(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    world.run()
+    before = _data(world)
+    _without_column(world.publishers.layer, "occur_name")
+
+    assert world.run(AT + WEEK) == 1
+    assert _data(world) == before, "the last good tables and facets stay published"
+    held = world.states(GOOD, at=AT + WEEK)[GOOD]
+    assert (held.state, held.command) == ("held", f"run --accept {GOOD}")
+    assert held.reason == "column occur_name of table data is gone"
+    assert world.run(AT + WEEK + timedelta(hours=1)) == 1 and _data(world) == before, "held again, every run"
+
+    assert world.run(AT + WEEK + timedelta(hours=2), accept=frozenset({GOOD})) == 0
+    assert _data(world) != before and world.states(GOOD)[GOOD].state == "live"
+    assert world.run(AT + WEEK + timedelta(hours=3)) == 0
+
+
+def test_a_fetch_far_smaller_than_the_last_is_held_until_it_is_accepted(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    world.run()
+    before = world.published
+    world.publishers.layer.features = world.publishers.layer.features[:1]
+    assert world.run(AT + WEEK) == 1 and world.published == before
+    assert world.states(GOOD, at=AT + WEEK)[GOOD].command == f"run --accept {GOOD}"
+    # accepted: the smaller fetch is taken, and then so many site ids are gone that the facets are held
+    assert world.run(AT + WEEK * 2, accept=frozenset({GOOD})) == 1
+    assert world.states(GOOD)[GOOD].state == "live"
+    site = world.states(GOOD)["site"]
+    assert (site.state, site.command) == ("held", "run --accept site") and "gone" in site.reason
+    assert world.run(AT + WEEK * 2, accept=frozenset({"site"})) == 0 and "site" not in world.states(GOOD)
+
+
+def test_offline_replays_what_is_landed_without_a_request_or_a_commit(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    world.run()
+    shutil.rmtree(tmp_path / "store" / "facets")
+    heads = world.source_repo.head(), world.facets_repo.head()
+    world.publishers.asked.clear()
+    assert world.run(AT + WEEK, is_offline=True) == 0
+    assert (tmp_path / "store" / facet_path("site", "all", 0)).is_file()
+    assert world.publishers.asked == [] and (world.source_repo.head(), world.facets_repo.head()) == heads
+
+
+def _hashes(folder: Path) -> dict[str, str]:
+    return {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.rglob("*") if p.is_file()}
+
+
+def test_a_rehearsal_and_a_dry_run_leave_the_store_as_it_was(tmp_path: Path) -> None:
+    world = World(tmp_path, GOOD, BAD)
+    world.run(sources=(GOOD,))
+    before = _hashes(tmp_path / "store"), _hashes(world.work)
+    lines = asyncio.run(plan(world.url, world.work, world.catalog, (), now=AT + WEEK))
+    assert any(GOOD in line and line.endswith("watermark first") for line in lines)
+    assert any(BAD in line and line.endswith("whole fetch") for line in lines)
+
+    with rehearsal() as trial:
+        assert rehearse(world.url, world.catalog, trial, log=world.lines.append)
+        assert (trial.folder / "minetl-facets" / "HEAD").is_file()
+    assert not trial.folder.exists()
+    assert (_hashes(tmp_path / "store"), _hashes(world.work)) == before
+
+
+def test_a_second_run_says_one_is_working_and_does_nothing(tmp_path: Path) -> None:
+    args = ["run", "--offline", "--store", f"file://{tmp_path / 'store'}", "--work", str(tmp_path / "work")]
+    with only_run(tmp_path / "work") as is_ours:
+        assert is_ours
+        result = CliRunner().invoke(app, args)
+    assert (result.exit_code, result.output) == (0, "another run is working; nothing done\n")
+    assert not (tmp_path / "store").exists()
+
+
+def test_every_source_has_one_state(tmp_path: Path) -> None:
+    listed = {"kind": "arcgis", "url": "https://example.test/x/MapServer/1", "country": "AU", "cadence": "weekly"}
+    extra = {
+        f"au_x_{name}": {**listed, **more}
+        for name, more in {
+            "filled_never": {"not_filled": "no dataset"},
+            "no_reader": {"kind": "html"},
+            "held": {},
+            "failing": {},
+            "due": {},
+            "live": {},
+            "stored": {"redistribute": False},
+        }.items()
+    }
+    world = World(tmp_path, GOOD, LISTING, FILES)
+    catalogue(world.catalog, LISTING, FILES, extra=extra)
+
+    def row(name: str, status: str, **more: Any) -> None:
+        record(world.work, RunRow(f"au_x_{name}", "r", "run", AT.isoformat(), AT.isoformat(), status, **more))
+
+    world.work.mkdir()
+    row("held", "held", message="held: smaller")
+    row("failing", "failed", error_class="transient")
+    for name in ("live", "stored"):
+        row(name, "ok")
+
+        async def landed(source: str) -> str:
+            raw = StoreRaw(FsFiles(world.url))
+
+            async def chunks() -> AsyncIterator[bytes]:
+                yield b"{}"
+
+            sha, size = await raw.put(source, chunks(), "json")
+            unit = UnitRecord(f"{source}/data/page:0", sha, size, "landed", "data", "data", "application/json", "json")
+            identity = snapshot_id(source, [(unit.unit_id, sha)], {}, None)
+            await raw.commit(Snapshot(identity, source, None, Watermark(None), AT.isoformat(), True, {}, (unit,)))
+            return identity
+
+        identity = asyncio.run(landed(f"au_x_{name}"))
+        if name == "live":
+            kept = tmp_path / "snapshot.json"
+            kept.write_text("{}")
+            world.source_repo.commit(None, {snapshot_path(f"au_x_{name}", identity): kept}, (), "one")
+    found = world.states(*extra, FILES)
+    assert {s: f.state for s, f in found.items()} == {
+        "au_x_filled_never": "not filled",
+        "au_x_no_reader": "no reader",
+        "au_x_held": "held",
+        "au_x_failing": "failing",
+        "au_x_due": "due",
+        "au_x_live": "live",
+        "au_x_stored": "stored",
+        FILES: "waiting",
+    }
+    assert found[FILES].reason == f"waiting on {LISTING}" and found["au_x_filled_never"].reason == "no dataset"
+    head, *rest = summary(list(found.values()))
+    assert head == "live 1   stored 1   due 1   waiting 1   failing 1   held 1   not filled 1   no reader 1"
+    assert [line.split()[:2] for line in rest] == [["held", "au_x_held"]]
+
+
+def test_a_source_marked_not_filled_is_not_asked(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    entries = {GOOD: {**ENTRIES[GOOD], "not_filled": "terms"}}
+    (world.catalog / "sources" / "au.yaml").write_text(yaml.safe_dump(entries))
+    assert world.run() == 0 and world.publishers.asked == [] and world.states(GOOD)[GOOD].state == "not filled"
+
+
+def test_transient_files_are_trimmed_oldest_first_until_the_floor_is_met(tmp_path: Path) -> None:
+    import os
+
+    for n, name in enumerate(("resume/a", "scratch/b", "decode/c")):
+        (tmp_path / name).mkdir(parents=True)
+        os.utime(tmp_path / name, (n, n))
+    (tmp_path / "runs.jsonl").touch()
+    left = lambda: [p for p in ("resume/a", "scratch/b", "decode/c") if (tmp_path / p).exists()]  # noqa: E731
+    assert trim(tmp_path, 2, free=lambda _: 3 - len(left()))
+    assert left() == ["decode/c"] and (tmp_path / "runs.jsonl").is_file()
+    assert not trim(tmp_path, FLOOR_BYTES, free=lambda _: 0) and left() == []

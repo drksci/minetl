@@ -68,12 +68,18 @@ class Catalogue:
     def vocabs(self) -> Vocabularies:
         return Vocabularies(self.root)
 
-    def _licence(self, source_id: str) -> str:
-        """The entry's SPDX id, or the none-stated token. The id's first part names the country file."""
+    def raw_entry(self, source_id: str) -> dict[str, Any]:
+        """The entry as written, unvalidated; empty when there is none. The id's first part names the country file."""
         path = self.root / "sources" / f"{source_id.split('_', 1)[0]}.yaml"
         if path not in self._files:
-            self._files[path] = cast("dict[str, Any]", yaml.safe_load(path.read_text()) or {}) if path.is_file() else {}
-        licence = cast("dict[str, Any]", self._files[path].get(source_id) or {}).get("licence")
+            text = path.read_text() if path.is_file() else ""
+            self._files[path] = cast("dict[str, Any]", yaml.load(text, Loader=yaml.CSafeLoader) or {})
+        found = self._files[path].get(source_id)
+        return cast("dict[str, Any]", found) if isinstance(found, dict) else {}
+
+    def _licence(self, source_id: str) -> str:
+        """The entry's SPDX id, or the none-stated token."""
+        licence = self.raw_entry(source_id).get("licence")
         return licence_id(str(licence) if licence else None)
 
     @cached_property
