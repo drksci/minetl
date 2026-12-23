@@ -1,0 +1,164 @@
+# Design
+
+Words are those of `docs/minetl/rebuild/GLOSSARY.md`. Everything here composes functions that exist; the new code is
+one module for the cycle, one publisher backend, and `status`.
+
+## 1. The cycle
+
+```python
+# runner/cycle.py
+@dataclass(frozen=True)
+class Options:
+    sources: tuple[str, ...] = ()        # empty: every source in the catalogue
+    is_dry_run: bool = False             # print the plan; no request, no write
+    is_offline: bool = False             # no fetch and no publish: replay what is landed
+    accept: frozenset[str] = frozenset() # sources whose hold a person has released
+
+async def cycle(store: Files, raw: Raw, work: Path, catalog: Path, source_repo: Publisher,
+                facets_repo: Publisher, options: Options, *, now, log) -> Report: ...
+```
+
+```text
+with the work folder's lock (one run at a time; a second start says so and exits 0):
+  check free disk against the floor; trim transient files, oldest first; stop cleanly if still under
+  repeat:
+    due = order(sources due now)                       # fill.order, unchanged
+    if nothing is due: break
+    for each due source, PARALLEL hosts at once:       # fill.attempt, extended
+      fetch   whole listing: land();  collection: land_collection() for one time slice
+      decode  its tables (one source at a time)
+      publish that source to the source dataset        # one commit a source, or a batch of a collection
+      record one run row
+    if any source that feeds a facet changed:
+      build   statement, site and the facets that read them (engine skips what is unchanged)
+      hold?   recompute the holds of section 4
+      publish the facets, one commit
+    if every source attempted in this pass failed or was held: break    # nothing more this run can do
+  print status: counts, and one line for each thing that needs a person
+exit 0 when nothing needs a person, 1 when something does, 2 when the run itself could not work
+```
+
+A pass in which a collection used its whole time slice leaves it due, so the loop carries on with it; other sources
+are not due again until their cadence, so the loop ends when the collections are complete. The run is still a program
+started by hand that exits when its work is done.
+
+`--dry-run` runs the same code with a transport and publishers that refuse to send, and prints per source: due or
+why not, expected requests where known (watermark only, pages left, files left and their declared bytes).
+
+**Commands after this step:** `run`, `status`, `check`, `verify`, `probe`, `land` (a test pin), and S8's `add`.
+`fill`, `reports`, `publish` and `publish-facets` are deleted as commands; their modules stay as the stages.
+
+## 2. Collections in the cycle
+
+- `attempt` builds a `CollectionAdapter` when the entry's kind is a collection (`landing.collection.collection_of`)
+  and calls `land_collection` with a deadline of `SOURCE_CAP`. A slice that ends at the deadline commits what it has
+  and records `status="ok"`, `message=CAPPED`, so `next_try` is now.
+- A collection is due only when the source named in `options.from` has a complete snapshot; until then `status`
+  says `waiting on <source>`. `order` puts a collection after its `from` source in the same pass.
+- Selection moves from flags to the entry:
+
+  ```yaml
+  au_qld_gsq_report_files:
+    kind: ckan_files
+    options:
+      from: au_qld_gsq_reports
+      select: {near: site, within_km: 5}   # absent: every file, in id order
+  ```
+
+  `near` names a facet in the store whose points order and bound the selection. The implementer finds what the
+  hand-made `sites.parquet` of 2026-12-23 held and derives the same points from the store; if they cannot be derived
+  from a facet and one filter, that is a finding to bring back, not something to work around.
+- The failure counts that order a collection's files move from the work folder's note into run rows (`kind="unit"`
+  is not added: one row a slice carries `errors`, and a file that failed is simply absent from the snapshot and so
+  asked again, last in the order). Unconfirmed: whether the order needs per-file counts at all once 404 and 410 no
+  longer stop a pass; test with three dead files at the head.
+- `#258` (snapshots read once, one part's footers) is merged as part of this group, its read-count test reduced to
+  two and four batches.
+
+## 3. Publishing
+
+```python
+# store/ports.py
+class Stale(Exception): ...            # the parent named is no longer the head
+
+class Publisher(Protocol):
+    def head(self) -> str | None: ...
+    def tree(self) -> Mapping[str, RemoteFile]: ...
+    def read(self, path: str) -> bytes: ...
+    def commit(self, parent: str | None, add: Mapping[str, Path], delete: Sequence[str], message: str) -> str: ...
+```
+
+- `HubPublisher` wraps today's `services.hf.HfRepo` without changing it (that file is shared with the frozen
+  pipeline). `FilePublisher(folder)` keeps a tree and a `HEAD` file; a commit writes files by temporary name and
+  rename, then replaces `HEAD`; a commit whose `parent` is not `HEAD` raises `Stale` and changes nothing.
+  Unconfirmed: the exception the Hub raises for a stale `parent_commit`; S2 task 1.3 settles it with the owner's OK,
+  and until then `HubPublisher` maps any refused commit to `Stale` and re-plans once.
+- `publish.publish` and `publish_facets.publish_facets` take a `Publisher`. The two in-memory hubs in
+  `test_publish.py` and `test_run.py` are replaced by `FilePublisher` on `tmp_path`.
+- `run --rehearse`: both publishers are `FilePublisher` on a fresh folder under the system temporary directory,
+  marked by a file `.minetl-rehearsal`; the run verifies by reading back, prints the result and removes the folder,
+  also on failure. A start removes earlier folders that carry the marker and nothing else. Cap 2 GB and a free-disk
+  check before writing; files are cloned where the file system allows and copied otherwise, never hard-linked, so a
+  store file cannot be written through. `--keep` leaves the folder.
+- A client built for the Hub refuses to commit when `PYTEST_CURRENT_TEST` is set.
+
+## 4. Holds
+
+A hold is a row of the run history with `status="held"` and a `message` naming the rule; it is recomputed each run,
+never stored as state. The last good snapshot, tables and facets stay published.
+
+| Rule | Detected | Released by |
+|---|---|---|
+| fetch under half the bytes of the last one (built) | `land` | `run --accept <source>` |
+| a column a facet mapping reads is missing or has another type | after decode, against the mapping | a catalogue change, or `--accept` once the mapping is fixed |
+| more site ids lost than `MAX_GONE` of the published ones (built as `accept_gone`) | before the facets commit | `run --accept site` |
+
+`--accept-drop` and `accept_gone` become the one option `--accept`.
+
+## 5. `status`
+
+```text
+$ python -m minetl.runner status
+live 131   due 4   waiting 3   failing 9   held 1   not filled 167   no reader 47
+
+held     au_x_example      fetch 41% of the last one's bytes      run --accept au_x_example
+failing  pt_lneg_geoportal down since 2026-12-23 (3 tries)         next try 2026-12-24T03:10Z
+```
+
+One line for each source is printed with `status --all` or `status <source>...`. The state of a source, first match:
+
+| State | When |
+|---|---|
+| `not filled` | the entry has `not_filled` (`no dataset`, `terms`, `blocked`) |
+| `no reader` | no connector is registered for its kind |
+| `held` | its latest run row is a hold |
+| `failing` | its latest run rows failed; shows the error class, since when, and the next try |
+| `waiting` | a collection whose `from` source is not stored |
+| `due` | never fetched, or older than its cadence |
+| `live` | stored and published: its snapshot is in the source dataset's tree (read once, cached for the run) |
+| `stored` | stored and `redistribute: no`: kept here, only the record of the fetch is public |
+
+`blocked` is typed into an entry only after `probe --compare` showed both clients refused (D175). An entry of kind
+`html` or `other` that has no `not_filled` is `no reader`, which is true: nobody has said what is behind the page.
+
+**Catalogue change, mechanical, one script run once and deleted:** every `note` that starts with `no dataset:`,
+`terms:` or `blocked:` gains `not_filled: <word>`; the word is removed from the note. Notes that start with `down:`
+or `needs a reader:` lose the word and gain nothing. Entries whose dataset is a format with no reader get the real
+kind (`geojson`, `kml`, `shp_zip`) in place of `other`, so `status` can say which reader is missing.
+
+## 6. Kill tests
+
+`tests/minetl/rebuild/test_recovery.py`: the cycle runs in a child process on the pinned source and a three-file
+collection, with a file transport and `FilePublisher`. The child is sent SIGKILL when a marker file for the named
+point appears (the fakes write the marker; no production code knows about the test). Six points: mid-fetch,
+mid-decode, mid-compact, mid-upload, after a source commit, inside a collection batch. After each, a second child
+runs to the end; the published tree's file hashes equal those of an unkilled run, and `status` exits 0.
+Unconfirmed: that the engine's state survives SIGKILL mid-produce without a manual step (PLAN.md section 10, U7);
+this test settles it, and if it does not hold, the cycle discards engine state it cannot open and reuses published
+rows by input hash.
+
+## 7. What is deliberately left out
+
+No `setup`, no limits file, no alerts, no tuning, no schedule, no memory governor. Decoding is one source at a time,
+which bounds memory to one source; the machine being short of memory because the frozen pipeline is running beside
+it ends at the cutover and is not worth a mechanism.

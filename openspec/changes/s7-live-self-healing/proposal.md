@@ -2,56 +2,76 @@
 
 ## Why
 
-Until here everything ran from pins. This step points the same code at live publishers and makes it look
-after itself on one machine: it fetches only what changed, a rerun does nothing, any interruption is
-repaired by the next run, and one view says what is live and what needs a person. Outline only; it is
-specified in full when S6 is done. Design: `docs/minetl/rebuild/PLAN.md` sections 1a and 2.
+The pieces exist: sources are fetched in a fair order, decoded, turned into facets and published. But each piece is a
+separate command that someone has to start, in the right order, and watch. On 2026-12-23 that someone was a set of
+agents, which is the opposite of the design (`docs/minetl/rebuild/PLAN.md` section 1a, "It should just work"). This
+step makes the runner look after itself: one command brings everything up to date and exits, any interruption is
+repaired by the next start, and one view says what is live and what needs a person.
 
-**Step S7, live and self-healing.** Estimate: agent time about 3 hours. Gating machine time: one polite
-full fetch of `au_qld_minocc`, 20 to 40 minutes (unmeasured).
-**Implementer:** Sonnet. **Reviewer:** Opus, for the hold rules and the kill tests.
+**Step S7, live and self-healing.** Brought forward ahead of S3 to S6 by the owner's direction, 2026-12-23.
+**Demonstrates:** `run`, started once on the real store, killed part-way and started again, carries on with nobody
+touching it. How much data has landed by then is not a measure of this step.
+**Time target:** agent time about 4 hours across three implementers. No gating machine time.
+**Implementer:** Sonnet. **Reviewer:** Opus, for the kill tests and the hold rules. Architect: Fable.
 
 ## What Changes
 
-- Watermarks and deltas on a live source; unit hash then row hash stop cascades.
-- Hold rules, recomputed each run. Built: a fetch under half the bytes of the last one is held, and
-  `fill --accept-drop <source>` accepts it. To add: a change of columns, a change of licence text, and how a
-  person releases those.
-- `minetl setup`: detect cores, memory, disk, container runtime, credential; derive limits. It installs
-  no schedule: the owner has runs started by hand.
-- `minetl run` with no flags does the right next thing; `minetl plan` prints it with its cost.
-- `minetl status`: what is live, what is held or failing, and the next command for each. One alert per
-  problem.
-- Cleanup at the end of every run, to the scratch and state budgets.
+- **`run` with no arguments is the whole cycle:** fetch what is due, decode, build facets, publish both datasets, clean
+  up, print what needs a person. It repeats until nothing is due, then exits. `run <source>...` narrows it;
+  `--dry-run` prints the plan and fetches nothing; `--offline` neither fetches nor publishes.
+- **Collections are sources like any other.** A source that is many files is fetched by the same cycle, a time slice
+  at a time, after the source it is listed from. Its selection is in its catalogue entry.
+- **Publishing is a stage of `run`,** a source at a time as each lands, and the facets once a pass.
+- **Deleted, each replaced by a stage of `run`:** the commands `fill`, `reports`, `publish`, `publish-facets`. `verify`
+  with no argument takes over `verify-facets`.
+- **A folder backend for publishing** (`FilePublisher`, specified in S2 task 1.1, built here), so the whole cycle runs
+  and is killed in tests with no network, and `run --rehearse` tries a real store against a temporary folder.
+- **Holds, recomputed each run:** a fetch under half the bytes of the last one (built); a column a facet reads that
+  is gone or has changed type; more than a set share of site ids lost. The last good data stays live. `run --accept
+  <source>` releases one.
+- **`status` explains itself:** for every source, whether it is live, due, waiting, failing or held, why, and the
+  exact command where a person is needed. Read from the run history, the store and the catalogue; nothing is
+  written by hand to make it true.
+- **The catalogue keeps only judgement.** One field, `not_filled`, with `no dataset`, `terms` or `blocked`. That a
+  host is down or that a kind has no reader is observed by the runner, never typed into an entry.
 
-**Demonstration:** a second run fetches one watermark request per source and nothing else; one changed
-upstream row reprocesses only its dependants; the run is killed mid-fetch, mid-produce, mid-compact,
-mid-upload and after the commit, and each time the next run finishes correctly with no manual step; a
-malformed unit is quarantined and a column change holds the source while the last good commit stays live.
+**Not in this step** (each stays where the outline had it, in `later-shared-work`): `setup` and a limits file;
+alerts; automatic tuning of limits; splitting a fetch unit that times out; a hold on a change of licence text;
+`--where`, `--until`, `--max-usd`, `--part`. No schedule is installed: the owner has runs started by hand.
+
+## May touch
+
+`src/minetl/runner/`, `src/minetl/landing/`, `src/minetl/store/`, `src/minetl/contracts/records.py`,
+`tests/minetl/rebuild/`, `catalog/sources/*.yaml` (the `not_filled` field and the collection's selection only),
+`docs/minetl/rebuild/`, this change. Nothing under `src/minetl/connectors/`, `core/`, `services/` or `jobs/`.
+
+## Success criteria
+
+On pinned data, with the folder backend, in the fast tier (each under 10 s):
+
+- `run` on a clean store publishes the pinned source's tables and the facets; a second `run` makes no request beyond
+  one watermark request a source and no commit.
+- Killed at each of six points (mid-fetch, mid-decode, mid-compact, mid-upload, after a source commit, inside a
+  collection batch), the next `run` ends with the same published tree, byte for byte, as a run that was never killed.
+- `status` after each of those says nothing needs a person.
+
+Once, by hand, on the iMac: `run --rehearse` on the real store ends cleanly and leaves no folder behind; then `run`
+is started, killed after ten minutes, started again and left alone.
 
 ## Capabilities
 
 ### New Capabilities
 
-None in this outline. The full change adds `operations` (setup, status, recovery, holds).
+- `operations`: the cycle, recovery, holds and `status`.
 
 ### Modified Capabilities
 
-None in this outline.
+- `landing`: a collection is fetched by the cycle, with its selection in the catalogue (amends S4).
+- `publish`: the folder backend; publishing as a stage (amends S2).
 
 ## Impact
 
 - Installs nothing that runs by itself.
-- Reserved, not built: `--where`, `--until`, `--max-usd`, `--part` are parsed and applied to the plan.
-
-## Added by the owner, 2026-12-23 (PLAN.md section 1b)
-
-- A circuit breaker per host, its next-try time derived from the latest `run` rows; alerts from the same table, one
-  when a problem starts and one when it clears.
-- Automatic tuning of `Limits` (concurrency, page rows) within the per-host ceiling, learned values read from the
-  `run` rows and never written to git; `plan` shows each effective value and where it came from.
-- Conditional requests: the connector's remembered validators (ETag, digest) are carried in the snapshot's watermark,
-  so an unchanged file costs one 304 (found by the file worker: the wrapper passes no validators today, and where a
-  publisher stamps every body the raw store grows by one copy per run until this applies or the resource is `reference`).
-- Fetch units by key range, time window or area tile where the adapter supports them; a unit that times out or is too
-  large is halved and the finer split remembered. Offset paging is the last resort.
+- The scripts under `~/minetl-runs/tools/settle/` and `~/minetl-runs/source/work-reports/` on the iMac are
+  superseded and removed when this step is merged.
+- Conditional requests and the per-source circuit breaker, listed here on 2026-12-23, are built (#260, `fill`).
