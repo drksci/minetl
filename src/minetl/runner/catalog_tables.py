@@ -13,7 +13,7 @@ subject `fetch`), so it says what those rows say, as of the newest of them.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
@@ -259,9 +259,9 @@ def _source_stats(files: Mapping[str, Sequence[Path]], statements: Mapping[str, 
     return out
 
 
-def _drawn_on(facet: str, paths: Sequence[Path]) -> list[Row]:
-    """For a facet whose partition is not a source: how many rows draw on each source, where the rows name it, and how
-    many carry each licence, which every row does."""
+def _drawn_on(facet: str, paths: Sequence[Path], sources: Collection[str]) -> list[Row]:
+    """For a facet whose partition is not a source: how many rows draw on each of `sources`, where the rows name it,
+    and how many carry each licence, which every row does."""
     names = cast("list[str]", cast("Any", pq).read_schema(paths[0]).names)
     named = next((c for c in ("sources", "source_id", "source") if c in names), None)
     out: list[Row] = []
@@ -270,7 +270,7 @@ def _drawn_on(facet: str, paths: Sequence[Path]) -> list[Row]:
         for value in _read(paths, [named])[named].to_pylist():
             for source in set(cast("list[str]", value) if isinstance(value, list) else [value]) - {None}:
                 found[source] = found.get(source, 0) + 1
-        out = [_stat(facet, n, source=source) for source, n in sorted(found.items())]
+        out = [_stat(facet, n, source=source) for source, n in sorted(found.items()) if source in sources]
     licences: Any = _read(paths, ["licence"])
     for licence, n in sorted(_counts(licences.drop_null(), "licence", "licence").items()):
         out.append({**_stat(facet, n, of="licence", value=licence), "stat_id": f"{facet}/licence//{licence}"})
@@ -478,7 +478,7 @@ def catalog_tables(
     ]
     for facet, found in partitions.items():  # the rows of the sites and their members are counted with the records
         if facet not in ("statement", "site", "site_member") and set(found) == {"all"}:
-            rows["catalog_stat"] += _drawn_on(facet, found["all"])
+            rows["catalog_stat"] += _drawn_on(facet, found["all"], infos)
     if "run" in by_facet:
         rows["catalog_stat"] += _fetch_stats(by_facet["run"], sorted(infos))
 

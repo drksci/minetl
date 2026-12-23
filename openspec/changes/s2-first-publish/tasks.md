@@ -56,7 +56,17 @@ Restated at the review of sprint 1 (`docs/minetl/rebuild/SPRINTS.md`, rulings 1 
 
 One worker, one pull request, after #277 and SPRINTS 1.8. Its `catalog/` file goes in sprint 2's batch.
 
-- [ ] 6.1 A catalogue without `facets.yaml` that has a facet to publish does not load. Verify: with the file removed, `publish_facets` refuses and names the file; the catalogues of `test_cycle.py` and `test_recovery.py` copy it and no other test changes.
-- [ ] 6.2 The `run` facet: a declared producer (`runner/derived/history.py`) over the store's run history, with its text in `facets.yaml`. Verify: it is built and published with no edit to `run.py`; a run whose only new thing is run rows makes no commit; no row holds a URL with a query, a token or a raw response.
-- [ ] 6.3 A source card shows, from the `run` facet: last checked, last successful update, state, latest error, success rate over 30 days. Verify: a source whose last two runs failed shows the error class's plain words and 0 of 2; no value is a literal.
-- [ ] 6.4 Each dataset and source card gives its citation: the URN with `@<commit>` and where the commit is read. `catalog_facet.partitioned_by` is right for a per-source facet that is not a base facet, and a derived facet's card has its Sources section (left by #277). Verify: a test for each.
+- [x] 6.1 A catalogue without `facets.yaml` that has a facet to publish does not load. Verify: with the file removed, `publish_facets` refuses and names the file; the catalogues of `test_cycle.py` and `test_recovery.py` copy it and no other test changes.
+  Proven by `tests/minetl/rebuild/test_cards.py::test_a_catalogue_with_no_facets_file_publishes_nothing_and_names_the_file`; `catalogue()` of
+  `test_cycle.py`, which `test_recovery.py` uses, copies the file.
+- [x] 6.2 The `run` facet: a declared producer (`runner/derived/history.py`) over the store's run history, with its text in `facets.yaml`. Verify: it is built and published with no edit to `run.py`; a run whose only new thing is run rows makes no commit; no row holds a URL with a query, a token or a raw response.
+  Proven by `tests/minetl/rebuild/test_cards.py::test_run_rows_alone_make_no_commit_and_go_out_with_the_next_change`,
+  `::test_the_published_history_carries_nothing_private`, `::test_the_run_history_is_the_last_declared_producer` and
+  `::test_the_history_step_is_keyed_by_every_other_declared_facet`. It did take one edit to the seam:
+  `Reader.history`, since the history is not a published file.
+- [x] 6.3 A source card shows, from the `run` facet: last checked, last successful update, state, latest error, success rate over 30 days. Verify: a source whose last two runs failed shows the error class's plain words and 0 of 2; no value is a literal.
+  Proven by `tests/minetl/rebuild/test_cards.py::test_a_source_card_shows_the_fetch_history_as_of_its_newest_row` and
+  `::test_the_card_lines_follow_the_rows`. The lines are as of the newest published row, not of now.
+- [x] 6.4 Each dataset and source card gives its citation: the URN with `@<commit>` and where the commit is read. `catalog_facet.partitioned_by` is right for a per-source facet that is not a base facet, and a derived facet's card has its Sources section (left by #277). Verify: a test for each.
+  Proven by `tests/minetl/rebuild/test_cards.py::test_each_dataset_and_source_card_gives_its_citation` and
+  `::test_derived_facets_say_how_they_are_partitioned_and_what_they_draw_on`.
