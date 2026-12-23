@@ -19,6 +19,7 @@ from typing import Any, cast
 import pyarrow as pa
 
 from minetl.contracts import Origin
+from minetl.contracts.metadata import META_TABLE
 from minetl.producers.spec import Output, ProducerSpec
 from minetl.sources.catalogue import SourceEntry
 from minetl.sources.crosswalk import Vocabularies
@@ -40,7 +41,6 @@ STATEMENT = ProducerSpec(
     ),
     cost="cpu",
 )
-TABLE_KEY = b"minetl.table"  # the publisher's own name for a table, in its file's metadata
 
 
 def mapping_tables(
@@ -54,7 +54,7 @@ def mapping_tables(
     out: dict[str, pa.Table] = {}
     for resource, table in tables.items():
         meta = table.schema.metadata or {}
-        own = (meta.get(TABLE_KEY) or resource.encode()).decode()
+        own = (meta.get(META_TABLE.encode()) or resource.encode()).decode()
         access = meta.get(b"access_table")
         out[access.decode() if access else own if own in declared else entry.mapping_table(own)] = table
     return {n: t for n, t in out.items() if (declared.get(n) or {}).get("disposition") != "staged_only"}

@@ -47,6 +47,7 @@ from minetl.contracts.metadata import (
     META_PRODUCER,
     META_SNAPSHOT,
     META_SOURCES,
+    META_TABLES,
     META_VERSION,
 )
 from minetl.contracts.records import RunRow
@@ -56,7 +57,7 @@ from minetl.engine.stamp import unstamp
 from minetl.landing.collection import collection_of
 from minetl.landing.connector import adapter_of
 from minetl.landing.ports import Raw, Snapshot, UnitRecord
-from minetl.producers.decode import DECODE, TABLES_KEY, decode_tables
+from minetl.producers.decode import DECODE, decode_tables
 from minetl.producers.site import SITE, register_source, site_rows
 from minetl.producers.spec import Output
 from minetl.producers.statement import STATEMENT, statement_rows
@@ -276,7 +277,7 @@ async def _decoded_rows(store: Files, step: Step, files: Mapping[str, Sequence[s
             found[path] = (meta, rows)
     if not found:
         return None
-    names = next(iter(found.values()))[0].get(TABLES_KEY.decode(), "").split(",")
+    names = next(iter(found.values()))[0].get(META_TABLES, "").split(",")
     paths = [published_path(Output(n, kind="table"), step.partition, step.part) for n in names if n]
     if not paths or any(p not in found for p in paths):
         return None

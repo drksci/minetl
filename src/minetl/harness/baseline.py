@@ -16,14 +16,21 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from minetl.contracts import COMMON_COLUMNS, resource_name, table_path
-from minetl.contracts.metadata import META_CONTENT, META_FETCHED, META_INPUT, META_KIND, META_PRODUCER, META_VERSION
+from minetl.contracts.metadata import (
+    META_CONTENT,
+    META_FETCHED,
+    META_INPUT,
+    META_KIND,
+    META_PRODUCER,
+    META_TABLE,
+    META_VERSION,
+)
 from minetl.core.arrow import parquet_bytes
 from minetl.engine.app import ROW_GROUP
 from minetl.engine.stamp import stamp, unstamp
 from minetl.jobs.harmonise import retrieval_time
 from minetl.producers.site import SITE
 from minetl.producers.spec import Output
-from minetl.producers.statement import TABLE_KEY
 from minetl.runner.compact import published_path
 from minetl.runner.run import ALL
 from minetl.store.files import Files
@@ -47,7 +54,7 @@ async def import_tables(store: Files, old: Path, source: str) -> int:
         kept = {k.decode(): v.decode() for k, v in (table.schema.metadata or {}).items() if not k.startswith(b"ARROW")}
         meta = {
             **kept,
-            TABLE_KEY.decode(): path.stem,
+            META_TABLE: path.stem,
             META_FETCHED: fetched,
             META_PRODUCER: IMPORT,
             META_VERSION: "1",

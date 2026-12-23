@@ -26,6 +26,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from minetl.contracts import raw_pack_path, raw_path, sha256_hex, sizes, snapshot_path, snapshot_prefix
+from minetl.contracts.metadata import META_SNAPSHOT, META_SOURCE
 from minetl.core.arrow import parquet_bytes
 from minetl.landing.ports import FileBody, ScratchFullError, Snapshot, UnitRecord
 from minetl.landing.transport import Limits
@@ -156,7 +157,7 @@ class StoreRaw:
             },
             schema=PACK_SCHEMA,
         )
-        meta = {"minetl.source": source, "minetl.snapshot": snapshot_id}
+        meta = {META_SOURCE: source, META_SNAPSHOT: snapshot_id}
         return parquet_bytes(table, meta, row_group_size=PACK_ROW_GROUP)
 
     async def discard(self, source: str) -> None:

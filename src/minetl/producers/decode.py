@@ -8,13 +8,10 @@ from typing import cast
 import pyarrow as pa
 
 from minetl.contracts import resource_name
+from minetl.contracts.metadata import META_TABLE, META_TABLES
 from minetl.producers.spec import ProducerSpec
-from minetl.producers.statement import TABLE_KEY
 
 DECODE = ProducerSpec(id="decode", version=1, outputs=(), cost="free")  # its outputs are the source's own tables
-
-
-TABLES_KEY = b"minetl.tables"  # in each table's metadata: every resource decoded with it, so a part is told from all
 
 
 def decode_tables(decoded: Mapping[str, pa.Table]) -> dict[str, pa.Table]:
@@ -22,13 +19,13 @@ def decode_tables(decoded: Mapping[str, pa.Table]) -> dict[str, pa.Table]:
     metadata, and the names of all the resources."""
     out: dict[str, pa.Table] = {}
     for name, table in decoded.items():
-        meta = {**(table.schema.metadata or {}), TABLE_KEY: name.encode()}
+        meta = {**(table.schema.metadata or {}), META_TABLE.encode(): name.encode()}
         resource = resource_name(name)
         if resource in out:
             raise ValueError(f"two tables of the source are both the resource {resource!r}")
         out[resource] = table.replace_schema_metadata(meta)
     every = ",".join(sorted(out)).encode()
     return {
-        r: t.replace_schema_metadata({**cast("dict[bytes, bytes]", t.schema.metadata), TABLES_KEY: every})
+        r: t.replace_schema_metadata({**cast("dict[bytes, bytes]", t.schema.metadata), META_TABLES.encode(): every})
         for r, t in out.items()
     }

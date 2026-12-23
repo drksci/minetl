@@ -22,9 +22,8 @@ import pyarrow.compute as pc
 import yaml
 from pydantic import BaseModel, ConfigDict
 
-from minetl.contracts import input_hash
+from minetl.contracts import input_hash, part_number
 from minetl.contracts.metadata import META_FETCHED
-from minetl.contracts.paths import part_number
 from minetl.engine.app import Step
 from minetl.producers.chunk import CHUNK_TEXT, bert_tokenizer, chunk_text
 from minetl.producers.text import FILE_COLUMNS, READ_TEXT, RECORD_COLUMNS, Reports, Usability, read_text, reports
