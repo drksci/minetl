@@ -37,10 +37,10 @@ contract suite.
 
 | App input (old table) | Rows | New facet | Proof | State |
 |---|---|---|---|---|
-| `registry/sites` | 141,646 | `site` (`facets/site/v1/all`) | equal on all 107 columns, `site_id` read as `id` | **proven equal**; reader change drafted |
+| `registry/sites` | 141,646 | `site` (`facets/site/all`) | equal on all 107 columns, `site_id` read as `id` | **proven equal**; reader change drafted |
 | `registry/site-members` | 191,427 | `site_member` | equal on all columns | proven equal (not read by the atlas build today) |
 | `registry/conflicts` | 25,639 | `site_conflict` | equal | proven equal (not read by the atlas build) |
-| `registry/aliases` | 49,801 | `site_alias` | equal | proven equal (not read by the atlas build) |
+| `registry/aliases` | 49,801 | `site_alias` | equal | proven equal (not read by the atlas build); dropped at the cutover (D174) |
 | `registry/sources` | 22 | `catalog_source` (S2, with the cards) | row for row | old pipeline |
 | `derive/site-profile` | 55,521 | a derived facet | row for row | old pipeline |
 | `geo/site-geography`, `geo/vocabulary`, `geo/site-neighbours` | 141,646; 545; 2,997,919 | derived facets | row for row | old pipeline |
@@ -58,8 +58,8 @@ not output to match.
 | Old | New | Why |
 |---|---|---|
 | `sites.site_id` | `site.id` | one name for a facet's own identity (NAMING.md section 4). The reader maps it once |
-| no provenance columns | `row_hash`, `source`, `licence`, `origin`, `producer`, `producer_version`, `input_hash`, `row_status` on every row | NAMING.md section 4. The reader ignores columns outside its contract |
-| `drksci/minetl` `registry/sites/part-00000.parquet` | `drksci/minetl-facets` `facets/site/v1/all/part-00000.parquet` | the layout of NAMING.md section 2; published in S2, with the owner's OK |
+| no provenance columns | `row_hash`, `source`, `licence`, `origin`, `producer`, `producer_version`, `input_hash` on every row | NAMING.md section 4. The reader ignores columns outside its contract |
+| `drksci/minetl` `registry/sites/part-00000.parquet` | `drksci/minetl-facets` `facets/site/all/part-00000.parquet` | the layout of NAMING.md section 2; published in S2, with the owner's OK |
 
 ## Ready to start means
 

@@ -34,7 +34,7 @@ change to today's datasets, Worker or jobs.
 |---|---|
 | `minetl setup` | Once per machine. Asks for the one credential, measures the machine, writes its limits. |
 | `minetl add <url> --licence <id>` | Probes a source, drafts its YAML and a pin. A person reviews the mapping. |
-| `minetl run` | The right next thing, with no flags: plan, fetch, produce, publish, clean up. The schedule runs exactly this. |
+| `minetl run` | The right next thing, with no flags: plan, fetch, produce, publish, clean up. |
 | `minetl status` | What is live, what is stuck, and the exact next command for each stuck thing. |
 | `minetl plan` | What `run` would do and what it would cost, without doing it. |
 
@@ -43,8 +43,8 @@ change to today's datasets, Worker or jobs.
 
 **Setup.** `minetl setup` detects cores, memory, free disk, whether a container runtime is present and
 whether the credential can write, then writes `~/.config/minetl/runner.yaml` with derived limits (workers =
-cores − 1, memory cap = half of RAM, scratch cap = the smaller of 2 GB and 5% of free disk, which lanes it can take) and installs
-the schedule. Everything in that file is a default that can be edited and none of it must be. In a cloud
+cores − 1, memory cap = half of RAM, scratch cap = the smaller of 2 GB and 5% of free disk, which lanes it can take).
+Everything in that file is a default that can be edited and none of it must be. In a cloud
 job there is no setup: the same detection runs at start, from environment only.
 
 **Adding a source.** `add` probes the URL, recognises the adapter (ArcGIS, CKAN, STAC, plain file), lists
@@ -68,7 +68,7 @@ columns mean; nothing else.
 | Crash or kill mid-fetch | Fetched units are already durable; it fetches the rest. The snapshot was not written, so nothing half-fetched is used. |
 | Crash mid-produce | Staging files written so far are reused; the rest is produced. |
 | Crash mid-publish | A publish is one commit: it happened or it did not. Uploaded files without a commit are unreferenced and are uploaded again or reused by hash. |
-| Sleep, reboot | The schedule starts `minetl run` again; the lease it held has expired or is its own. |
+| Sleep, reboot | Start `minetl run` again; the lease it held has expired or is its own. |
 | Network loss | Requests retry with backoff inside the run; then the source is skipped for this run and tried on the next. No alert until it has failed for a day. |
 | Disk full | The run stops before writing (it checks the disk budget first), deletes transient files down to the budget, and continues or exits cleanly. Content is never deleted. |
 | Engine state lost or unreadable | It is discarded; published rows are reused by input hash; only unpublished work is redone. |
@@ -112,14 +112,14 @@ A connector author writes three things: how to list units, how to fetch one, how
 |---|---|---|---|---|
 | Transport: every request to a publisher or store | `landing/transport.py`, `services/http.py`, `store/files.py` | retry, backoff, pause per host, Retry-After, conditional requests, the access ladder, byte counts, replay from stored bytes | `Backoff` settings with defaults and per-source overrides; `Recording` and `Replay`; whole-or-absent writes | circuit breaker per host (S7, from run rows); one in-flight call per identical request; scratch cap (S2) |
 | Producer runner: every computation | `engine/app.py` | input hash, memoised steps, reuse of published rows, stamping, call counts | all of these | batching, process pool, budget, a span per step with time, CPU, memory, tokens and cost |
-| Publisher: every external write | `runner/compact.py`, then `store` | idempotent write (a file whose bytes are published is not written again), parent check, run row | idempotent compaction to a `file://` store | commit with parent check, editions, the run table (S2) |
+| Publisher: every external write | `runner/compact.py`, then `store` | idempotent write (a file whose bytes are published is not written again), parent check, run row | idempotent compaction to a `file://` store | commit with parent check, the run table (S2) |
 | Adapter base: every source | `landing/ports.py`, `landing/connector.py`, `landing/check.py`, `harness/adapter_contract.py` | `check`, units, change marker, error classes, storage mode | all but storage mode | storage mode per resource (S8) |
 
 A seam with no second user by the end of the connector sprint is folded back in.
 
 **Idempotency keys.** Anything with an effect outside the process (a publish, an upload, a paid inference
 call, a claim, an alert) carries a key made from the existing input hash and producer version; for a publish,
-the edition's content and its parent commit. Repeating a call with the same key returns the first result and
+the content and its parent commit. Repeating a call with the same key returns the first result and
 never charges, posts or commits twice. For a paid call the key is recorded before sending, so a crash between
 sending and saving is recognised and the result collected where the provider allows it.
 
@@ -130,7 +130,7 @@ shows without a profiler, and a run that costs far more than that source's usual
 where the gain is small.
 
 **Caching.** One key scheme, from `contracts/keys.py`: a content or input hash plus the producer version.
-Content addressed by hash never goes stale; only pointers (`current.json`, a source's change marker) have a
+Content addressed by hash never goes stale; only pointers (a dataset's head commit, a source's change marker) have a
 lifetime. In memory, bounded and per run: the parsed catalogue, compiled mappings, coordinate transformers,
 clients with connection reuse, Parquet footers, loaded models (`functools` or `cachetools`, each with a cap;
 no global state that leaks between tests). HTTP uses conditional requests through the existing client; where a
@@ -144,12 +144,13 @@ logs that are never published; OpenTelemetry spans around each seam's unit of wo
 commit) carrying the same measures as the run row, so `minetl plan` (the dry run) can explain what a run
 would do and estimate what it would cost from the last runs' spans. The OpenTelemetry API is a no-op without
 an exporter, so nothing is required to run. Messages come from error classes, never raw responses; no
-secret, token, signed URL or personal detail appears in a log, a span or a row.
+secret, token, signed URL or personal detail appears in a log, a span or a run row. Published data is kept as the publisher
+served it, names included (D176).
 
 **Run history is data.** One small table, `run`: one row per source per run or check (NAMING.md section 7).
 The pipeline reads it only to order sources, decide which are due and break the circuit on failing ones. It is published
-with the edition as an ordinary table from S2 and kept in detail for about 90 days, then as one summary row
-per source per month. A failed run is recorded even when no edition is published: rows are appended to a
+with the facets as an ordinary table from S2 and kept in detail for about 90 days, then as one summary row
+per source per month. A failed run is recorded even when nothing is published: rows are appended to a
 local file in the work folder and committed with the next data commit, or once a day when there was none,
 never every 15 minutes. Cards show measured values only: last checked, last successful update, current state
 (live, stale against that source's usual cadence, held, failing since), the latest error in plain words, the
@@ -193,21 +194,21 @@ loss. Nothing heavy is adopted internally. S1's frozen columns have no gap.
 
 | Ours | W3C PROV | Notes |
 |---|---|---|
-| a row (`id`, `row_hash`) | `prov:Entity` | at an edition: `urn:minetl:<kind>:<id>@<edition>` |
+| a row (`id`, `row_hash`) | `prov:Entity` | at a commit: `urn:minetl:<kind>:<id>@<commit>` |
 | `source` | `prov:Agent` (the publisher) and `prov:hadPrimarySource` | the source card carries publisher, licence (SPDX id) and the attribution text asked for |
 | `unit_id`, `input_hash` | `prov:wasDerivedFrom` | the unit, and through the snapshot its stored bytes by SHA-256 |
 | `producer`, `producer_version` | `prov:Activity` with `prov:wasAssociatedWith` a `prov:SoftwareAgent` | `prov:wasGeneratedBy` |
 | `origin` | the kind of derivation | `source`: `prov:wasQuotedFrom`; `derived`: `prov:wasDerivedFrom`; `inferred`: derived by a model, with `confidence` |
 | evidence (`page`, `bbox`, `span`) | W3C Web Annotation selectors | `FragmentSelector` (page, box) and `TextPositionSelector` (span) |
 | snapshot (`snapshot_id`, `fetched_at`, `watermark`) | the source version | accessed date for a citation |
-| edition | an immutable, citable release | changes between editions are listed in its manifest |
+| commit | an immutable, citable version | `manifest.json` lists its files and their hashes |
 
 Documents (S4) carry bibliographic properties that map to CSL-JSON and Dublin Core: title, authors (people or
 organisations), publisher, issued date, type, report number, series, language, pages, identifiers, source
 URL, accessed date; the publisher's wording is kept beside any cleaned value. A dataset, a source and a
 document each carry `identifiers`, a list of `{scheme, value}`. Cards (S2) use DCAT and DataCite terms, with
-Croissant for machines, and offer a ready citation for the dataset, a source, a document and a record at an
-edition. **No DOI is created** (owner): the `urn:minetl:…` id with its edition and the resolver URL is the
+Croissant for machines, and offer a ready citation for the dataset, a source, a document and a record at a
+commit. **No DOI is created** (owner): the `urn:minetl:…` id with its commit and the resolver URL is the
 citation; a DOI issued later is one more identifier beside the URN. Hugging Face can issue a DOI per dataset
 revision; after that, deleting, renaming or changing visibility needs a support request (checked 2026-12-23).
 
@@ -223,7 +224,7 @@ repository. **Recommended: one public bucket for the files** (no file-count limi
 a public URL per file at `/buckets/<owner>/<bucket>/resolve/<path>`), **with the blob table in the dataset
 repository as the citable, versioned index** (path, SHA-256, size, licence, citation properties). Trade-off:
 a bucket is unversioned and mutable, so a changed file is kept by writing the new one under a version folder
-and never overwriting, and an old version is cited by its path and hash from the edition's blob table, not
+and never overwriting, and an old version is cited by its path and hash from the blob table, not
 by a commit pin; public bucket storage is priced (about 12 USD per TB a month). The alternative, repositories
 split by publisher, keeps versioning but needs 10 to 20 repositories and one publisher can still exceed a
 folder. Unconfirmed, to test in S2 before choosing: that bucket URLs serve with CORS for page embedding, and
@@ -261,17 +262,16 @@ a sample before it goes live.
 Eight modules and no queue. Each has one job and one boundary.
 
 **The runner.** The owner asked for a Python daemon. What is built is a **runner**: the same Python
-program, started on a schedule, that exits when its run is done. This document says *runner* throughout.
-- *Start.* On the iMac, launchd starts `minetl run --runner imac` every 15 minutes (`StartInterval`), and
-  once at login. In the cloud, a scheduled job does the same hourly. launchd does not start a second copy
-  while one is running. *This is S7 and not in place: until then every run is started by hand (README.md).*
+program, one start for each run, that exits when the run is done. This document says *runner* throughout.
+- *Start.* By hand (README.md). There is no schedule, and none is added without the owner's decision. The
+  design needs none: a run does whatever is due, however long ago the last one was.
 - *An idle run is cheap.* One watermark request per due source, then exit; seconds, no writes.
 - *Crash, sleep or reboot.* Nothing is resumed, because nothing is in flight that matters: landed units are
   durable before their snapshot is written, a publish is one commit that happened or did not, and a lease expires on
   its own (30 minutes, renewed while working). The next start plans from published state and the local work
-  directory and does only what is still missing. launchd runs a missed interval once on wake.
+  directory and does only what is still missing.
 - *Why not a resident process.* It would add a thing to keep alive and to monitor, and would do nothing
-  between runs that the schedule does not.
+  between runs.
 
 | # | Module | Job | Boundary |
 |---|---|---|---|
@@ -313,8 +313,8 @@ catalogue ─► plan (DuckDB plan; resolve source parameters)
 3. **Correctness is in the commit, not the lease.** A publish is one commit whose parent must be the head
    the runner planned against. Leases only avoid wasted work.
 4. **No application state.** Nothing durable exists beside the data: no status table, no watermark
-   store, no queue of pending work, no retry counters. A run reads what is published (snapshots, facets,
-   the edition), probes, and does what is missing. Every step is idempotent, so fault tolerance is asking
+   store, no queue of pending work, no retry counters. A run reads what is published (snapshots,
+   facets), probes, and does what is missing. Every step is idempotent, so fault tolerance is asking
    again (NAMING.md section 2).
 
 ## 2a. Content and what is transient
@@ -336,15 +336,13 @@ plan; logs; rendered page packs (the consumer's rebuildable delivery files). A s
 | Event | What happens to the content |
 |---|---|
 | A source row changes | The new row replaces the old in the facet. The old value stays recoverable: the body that carried it is in `raw/` and the snapshot that named it is kept. |
-| A source row or unit disappears | Its facet rows move to the partition's history file with `row_status = withdrawn` and the snapshot that last had them. |
-| A producer version is bumped | New rows are computed on demand. The old rows move to history as `superseded`, still named by producer and version. |
-| A facet's layout version is bumped | `v<N+1>/` is built beside `v<N>/`; the old directory stays, marked archived in the edition. |
+| A source row or unit disappears | Its facet rows leave the facet. They stay in the dataset's earlier commits, and the snapshot and body that had them are kept. |
+| A producer version is bumped, or a layout changes | The rows are rebuilt from the stored originals and replaced in one commit (D174). |
 | A blob is no longer referenced | Nothing. Blobs are add-only. |
-| A publisher or licence requires removal | The one true deletion: an explicit `minetl withdraw`, recorded in the edition with its reason. |
+| A publisher or licence requires removal | The one true deletion: an explicit `minetl withdraw`, recorded in the commit message with its reason. |
 
-History is `history-<n>.parquet` beside the `part-<n>.parquet` files of a partition, same schema,
-append-only. It is in the tree, not in git revisions, so `super_squash_history` loses nothing. CocoIndex's
-reconciliation deletes staging files only.
+Nothing in the tree keeps old rows. `super_squash_history` would remove earlier commits, and with them old rows, but
+not the originals they can be rebuilt from. CocoIndex's reconciliation deletes staging files only.
 
 **Not published, ever:** secrets and tokens (no record has a place for one); private judgements such as
 walk-in verdicts (facets declared `visibility: private`, written to a private store with the same layout);
@@ -355,9 +353,9 @@ row is published, the bytes are not).
 
 - *Authored once,* in the catalogue: sources, facets and properties, with their short human text (`title`,
   `summary`, `caveats`). A property is defined once and reused by every facet that has it.
-- *Metadata is data.* Each edition publishes `catalog_source`, `catalog_facet`, `catalog_property` and
+- *Metadata is data.* Each commit of the facets publishes `catalog_source`, `catalog_facet`, `catalog_property` and
   `catalog_mapping` (source column → facet property, with the expression) as ordinary facets, and
-  `catalog_stat` with what was measured in that edition (row counts, fill rate per property overall and by
+  `catalog_stat` with what was measured in that commit (row counts, fill rate per property overall and by
   source, last fetch, sizes). Authored and measured values never share a column.
 - *Rendered from those tables:* the README of each dataset (index and viewer configs, so
   `load_dataset("drksci/minetl-facets", "site")` works), one Markdown card per source and per facet under
@@ -417,9 +415,9 @@ waits. A file is deleted as soon as its content is durable in the store.
 
 **Durable before deleted, with one visible switch per run.**
 - *Data commits* are add-only (`raw/`, `blobs/`, the snapshot in progress) and happen in batches during
-  a run: every 64 units, 256 MB or 5 minutes, whichever is first. Add-only content named by no edition is
+  a run: every 64 units, 256 MB or 5 minutes, whichever is first. Add-only content named by no snapshot is
   invisible to readers. Blob bytes are uploaded ahead (`preupload_lfs_files`) and then named by the commit.
-- *The edition commit* is one per run per dataset: facet files, manifest and `current.json` together.
+- *The facets commit* is one per run per dataset: facet files and `manifest.json` together.
   Readers see one atomic change.
 - *A crash loses at most the units in flight since the last data commit.* The snapshot in progress
   (`is_complete: false`) is in each data commit, so the next run knows what is already stored.
@@ -448,11 +446,10 @@ Full rules and tables are in [NAMING.md](NAMING.md). In one view:
 
 ```
 drksci/minetl-source   raw/<source>/<snapshot_id>-<n>.parquet     blobs/<aa>/<sha256>.<ext>
-                       tables/<source>/<table>/v<N>/part-*.parquet
-                       snapshots/<source>/<snapshot_id>.json    blob/v<N>/<source>/part-*.parquet
-drksci/minetl-facets   facets/<facet>/v<N>/<partition>/part-*.parquet   blobs/<aa>/<sha256>.<ext>
-                       views/v<N>.sql   schemas/*.json
-both                   editions/<edition>.json   current.json
+                       tables/<source>/<table>/part-*.parquet
+                       snapshots/<source>/<snapshot_id>.json    blob/<source>/part-*.parquet
+drksci/minetl-facets   facets/<facet>/<partition>/part-*.parquet   blobs/<aa>/<sha256>.<ext>
+                       views/<facet>.sql   schemas/*.json   manifest.json
 ```
 
 - A base facet is partitioned **by source**; a derived spatial facet **by H3 cell**. Inside a file rows are
@@ -460,7 +457,7 @@ both                   editions/<edition>.json   current.json
 - Identity is structural (`<facet>/<id>/<property>`); content is a SHA-256. No key holds a time, a run,
   a version or a scope.
 - CLI: `minetl setup | add | plan | run | status`. Runners: `imac`, `cloud`, `burst`.
-- *Edition* is the one word for a published, immutable set (the thread also said *release*).
+- The version of a dataset is its commit (D174); there is no other word or number for it.
 
 ## 4. Steps
 
@@ -472,12 +469,12 @@ that gates it**, marked where unmeasured. Specs: `openspec/changes/<step>/`.
 | Step | Ends with | Agent time | Gating machine time (iMac) | Go/no-go | Who (D154) |
 |---|---|---|---|---|---|
 | **S1 first table** (built) | `contracts` with vectors; async ports; the adapter seam with `check` and its contract suite; every harmonised source → `statement` (the existing interpreter) → `site` (the existing registry, the previous edition as its memory), equal row for row to edition 2026-12-22.13; a second run does nothing | 3 h planned; about 1.5 h taken | `uv sync` once; the 22-source comparison about 4 min | zero differing rows on 22 sources and the four registry tables: met | Fable built it; Sonnet workers prove further adapters |
-| **S2 first publish** | the same table streamed to a store with an edition and `current.json`, one source card and one facet card, from a scratch cap smaller than the data; kill mid-publish and recover | 2.5 h (14 tasks) | seconds | the first live publish needs the owner's OK; until then a `file://` store, same code | Sonnet; Opus reviews the commit sequence and runs the live publish |
+| **S2 first publish** | the same table streamed to a store in one commit with `manifest.json`, one source card and one facet card, from a scratch cap smaller than the data; kill mid-publish and recover | 2.5 h (14 tasks) | seconds | the first live publish needs the owner's OK; until then a `file://` store, same code | Sonnet; Opus reviews the commit sequence and runs the live publish |
 | **S3 reader proof** | measurements: how much text needs no model (publisher text, text layer), how fast; then two layout backends judged on tables and figures | 1.5 h (9 tasks) | part A: fetching about 10 reports by the D83 route (unmeasured); part B: runtime, images and models 1 to 2 h (unmeasured) | part A decides whether S4 and S5 need a container; part B decides S6's backend | Sonnet runs; Opus decides |
 | **S4 document text** | reports → text by tier (D102) → document, page, chunk with exact token counts, CPU embeddings; no file opened twice | 2.5 h (13 tasks) | native `uv`; a small model download | every page has a text origin or a missing reason; second run opens no file | Sonnet; Opus reviews the tier and anchor rules |
 | **S5 links** | coordinate, map-sheet and place mentions with evidence; links to sites and places; places from OpenStreetMap | 2 h (11 tasks) | seconds | adding a site reruns only the join | Sonnet; Opus reviews patterns and scores |
 | **S6 document layout** | tables, figures and OCR, only for pages and documents that need them | 2.5 h (13 tasks) | as measured in S3 | an unselected PDF is never opened | Sonnet; Opus reviews |
-| **S7 live and self-healing** | live source, changes only; kill at five points and recover on one machine; the schedule; `setup`; `status` | about 3 h (outline) | one polite full fetch, 20 to 40 min (unmeasured) | second run: one watermark request per source, nothing else | Sonnet; Opus reviews holds and kill tests |
+| **S7 live and self-healing** | live source, changes only; kill at five points and recover on one machine; `setup`; `status` | about 3 h (outline) | one polite full fetch, 20 to 40 min (unmeasured) | second run: one watermark request per source, nothing else | Sonnet; Opus reviews holds and kill tests |
 | **S8 `add`** | `minetl add <url>` on a source it has not seen drafts YAML, mapping and pin | about 2 h (outline) | minutes | the draft loads and the pin replays | Sonnet; Opus reviews |
 | Later | a second machine (leases, shared state, one image in the cloud); rules and claims; inference with lessons; blobs at scale; generated types; page compile; cutover; the extensions of 16.2 | outline | | only when needed | |
 
@@ -532,7 +529,7 @@ gives memoisation and deletion for free. The corrections:
   comparison with the snapshot, fetching from our own code. What it still gives is scheduling, batching,
   a local memo for free producers and change detection of producer code. That is worth having and cheap to
   leave (section 14); S1 records whether it earns its place, and the answer is allowed to be no.
-- *Git history.* One edition commit per run per dataset is about 700 a year each, plus data commits during backfills; history degrades after a few
+- *Git history.* One commit per run per dataset, plus data commits during backfills; history degrades after a few
   thousand. `super_squash_history` once a year is the documented remedy; pointers do not depend on history.
 - *YAML reads `country: NO` as false.* The probe sweep found it. The catalogue loader must reject a
   non-string where a string is declared and say to quote it (S2).
@@ -720,13 +717,13 @@ au_qld_lidar_tiles:
 ```
 
 - **Types:** `string`, `int`, `double`, `bool`, `date`, `bbox`, `geometry`, and lists of these.
-- **What the SQL may read:** the views `facets.<facet>` of the **current published edition** and
+- **What the SQL may read:** the views `facets.<facet>` at the **head commit** and
   `snapshot` (the published snapshots as a table). Nothing else is attached; external access is disabled.
 - **Validation at catalogue load, offline:** the statement parses; it is a single `SELECT`; it names only
   allowed relations and existing columns (bound against empty tables built from the schemas); it returns
   one row whose columns match the declared type. A catalogue that fails does not load.
 - **Reproducibility:** the snapshot manifest records, per parameter, the resolved value, the SQL text and
-  the edition it was evaluated against. `params_hash` is part of the snapshot id. A replay uses the
+  the commit it was evaluated against. `params_hash` is part of the snapshot id. A replay uses the
   recorded values and never re-evaluates.
 - **`shrink`:** `keep` (default) means a unit that falls outside a parameter that got smaller stays landed
   and its rows stay; `drop` treats it as gone.
@@ -875,8 +872,8 @@ its paid minute. Entry point `minetl run`; configuration by environment and flag
 
 | Target | Free allowance | Limits | Beyond free | Fit |
 |---|---|---|---|---|
-| iMac (launchd; native `uv` for `net`; Colima for `doc`) | unlimited | 4 cores, 16 GB, slow disk | power | **Primary.** Heavy and model-session work. |
-| HF Jobs `cpu-basic` | none (prepaid credit) | 2 vCPU, 16 GB, 50 GB; timeout settable; cron; bucket volumes | $0.01/h, about $1/month at 3 h/day | **Fallback and schedule** when the iMac is off. |
+| iMac (native `uv` for `net`; Colima for `doc`) | unlimited | 4 cores, 16 GB, slow disk | power | **Primary.** Heavy and model-session work. |
+| HF Jobs `cpu-basic` | none (prepaid credit) | 2 vCPU, 16 GB, 50 GB; timeout settable; cron; bucket volumes | $0.01/h, about $1/month at 3 h/day | **Fallback** when the iMac is off. |
 | GitHub Actions | 2,000 min/month private; free if public | 2 vCPU, 8 GB, 14 GB, 6 h/job | $0.008/min | Free fallback if the repository is public (owner treats minutes as metered, D-rule of AGENTS.md 3). |
 | Cloud Run Jobs | 240k vCPU-s + 450k GiB-s/month (about 33 h at 2 vCPU) | 8 vCPU, 32 GB, 168 h/task, memory-backed disk | about $0.19/h at 2 vCPU, 8 GB | **Burst** for a backfill; needs a billing account. |
 | Cloudflare Containers | none | needs Workers Paid | $5/month + usage | Not used. |
@@ -890,12 +887,12 @@ computes, so nothing online must stay up except the cache in front of the files.
 
 | Component | Host | Free-tier limit that matters | Fallback |
 |---|---|---|---|
-| Facets, tables, blobs, editions | Hugging Face datasets | 3,000 anonymous resolves per 5 min per client; 5,000 with a token | any fsspec store (R2, S3, GCS) by changing a URL |
+| Facets, tables, blobs | Hugging Face datasets | 3,000 anonymous resolves per 5 min per client; 5,000 with a token | any fsspec store (R2, S3, GCS) by changing a URL |
 | Blob links in pages | browser → `…/resolve/main/blobs/<aa>/<sha256>.<ext>` directly (owner decision) | per-visitor limit; no browser reuse across views | none needed |
 | Page HTML | consumer's Worker, range-reading page packs on HF, caching in Cloudflare's cache | Workers free: 100k requests/day, 10 ms CPU; two subrequests on a cache miss | serve stale from cache; 503 with `Retry-After` |
 | Claim intake (later) | the same Worker writing D1 | D1 free: 100k row writes/day | claims are optional by design; dropping them loses nothing |
 | Ad-hoc queries | DuckDB on the client (CLI, MCP, wasm) reading HF | the reader's own limit | download the files |
-| Inline fills | **none.** A fast lane instead: the scheduled runner reads claims each run | latency of minutes | `minetl serve` from the same image if a real need appears |
+| Inline fills | **none.** A fast lane instead: the runner reads claims each run | latency of minutes | `minetl serve` from the same image if a real need appears |
 
 **Recommendation on fills while a reader waits: option (c), no inline path.** A procedural fill that is
 cheap enough to do while someone waits is cheap enough to have done for every row already (the owner's
@@ -940,7 +937,7 @@ The runner is Python and does not run in Workers. What crosses to the Worker or 
 - **Conformance vectors**, run by the Python tests in S1 and by a TypeScript module when the first Worker
   consumer needs one. TypeScript types are generated from the schemas, never written.
 
-Worker code is a consumer of these contracts and of nothing else: reading `current.json`, page-pack index lookup,
+Worker code is a consumer of these contracts and of nothing else: reading `manifest.json`, page-pack index lookup,
 cache keys, claim dedupe by `cell_id`, acceptance checks on read. The CocoIndex Rust SDK does not change
 this (section 10, C7).
 
@@ -952,7 +949,7 @@ SQL, OCI, PMTiles or COG for tiles.
 | Dependency | How we would leave | Effort |
 |---|---|---|
 | Hugging Face datasets (storage) | Change `MINETL_*_URL` to `s3://`, `r2://` or `gs://`; copy with `rclone` | hours, plus egress time |
-| Hugging Face commit (publish) | Second `Publisher`: write files under `editions/<edition>/…`, then conditional put of `current.json` | 1 day |
+| Hugging Face commit (publish) | Second `Publisher`: write files under a new prefix, then a conditional put of `manifest.json` | 1 day |
 | Hugging Face Jobs (runtime) | Launch the same image elsewhere; one launch file per target | hours |
 | CocoIndex (engine) | Replace `engine/` (about 150 lines): a loop over inputs that looks up published rows and writes staging files. Loses automatic deletion tracking, which a manifest diff replaces | 2 to 3 days |
 | DuckDB (plan, compaction, views) | Views are SQL; compaction is a sort and a write, portable to pyarrow or Polars | 2 days |
@@ -977,9 +974,9 @@ Each row holds or lowers time to the first proof, moving parts and running cost.
 | Coarse-H3 partitions for all facets | By source for base facets, by H3 for derived | One writer per file; licence per file; no cross-source rewrite | = / − / − |
 | Lease store with compare-and-set | Advisory lease files; the check is in the publish commit | No conditional-write dependency; a stale runner cannot publish | = / − / = |
 | `preview` as the cost estimate | `minetl plan`: SQL over the plan and published rows | Free, and correct for paid work | = / = / − |
-| Licence namespaces (rejected by owner) | Licence per source in the catalogue, stamped in each file's metadata and the edition manifest; derived licence computed from inputs | One dataset; a consumer filters files by licence | = / − / = |
+| Licence namespaces (rejected by owner) | Licence per source in the catalogue, stamped in each file's metadata and the manifest; derived licence computed from inputs | One dataset; a consumer filters files by licence | = / − / = |
 | `minetl serve` for claims and inline fills | No server; D1 intake later; fast lane | Nothing that must stay up | − / − / − |
-| Global version in paths | One integer per facet; the edition names each facet's version | A breaking change rebuilds one facet | = / = / − |
+| Global version in paths | None: the commit is the version (D174) | A breaking change rebuilds one facet, at the same path | = / = / − |
 | Embedder through CocoIndex's wrapper | Tokenizer and embedder called directly in a batched producer | Token counts available; a static model needs no torch and can embed queries in a Worker or browser | − / = / − |
 
 **Where the baseline is already best:** immutable snapshots with a pointer; content hashes that stop
@@ -1015,7 +1012,7 @@ Scope is not added; the table says how each group would be expressed.
 | Case | What is missing | Smallest addition |
 |---|---|---|
 | `time-layout`: gridded time series (weather, water year) | Layout knows `source` and `h3`; a series also needs time, and retention | A third layout key `time(<period>)` and a `retain:` rule. Append-only partitions are never recompacted. |
-| `halo-reads`: models over an area (dispersion, prospectivity, depressions from LiDAR) | A producer for one H3 partition must read its neighbours | `reads: {facet: terrain, halo: 1}`: inputs include the ring's published files; their hashes enter the memo key. Reads are from the edition, so no second lease. |
+| `halo-reads`: models over an area (dispersion, prospectivity, depressions from LiDAR) | A producer for one H3 partition must read its neighbours | `reads: {facet: terrain, halo: 1}`: inputs include the ring's published files; their hashes enter the memo key. Reads are from one commit, so no second lease. |
 | `review-source`: review queues for proposed values | A human decision has to enter the system | Decisions are a **source** (an append-only table written through the claim intake). Accepted values are a derived facet: proposal joined to decision. No new cell state. Needs the one online write path of section 12. |
 | `query-embedding`: semantic plus spatial retrieval | A query vector at read time, and an index | Choose an embedding model that runs in the browser or a Worker (static class). Filter by H3 first, then exact search over the survivors; publish an ANN index file only if that proves too slow. This is the only case that could force an online compute component. |
 | `routing-role`: drive-time reach | A routing engine and road graph | An ordinary producer in the `heavy` lane, but it needs a third image role with the engine. Isochrones per origin town are a facet; arbitrary origins are claims. |
@@ -1029,9 +1026,9 @@ These are **named later extensions**, not work of S1 to S8. Checked against the 
 | `time-layout` | Yes, the partition name. **Reserved now:** NAMING.md admits `t<period>` partitions and two-level partitions; the layout enum reserves `time`. |
 | `halo-reads` | No. `input_hash` already hashes any set of input hashes. |
 | `review-source` | No. Decisions are an ordinary source; the claim record is unchanged. |
-| `query-embedding` | No. `chunk_embedding` names its model; a second model is a second facet version. |
+| `query-embedding` | No. `chunk_embedding` names its model; a second model is a second facet. |
 | `routing-role` | No. An image target and a lane name. |
-| raster outputs | Yes, the edition manifest. **Reserved now:** each file entry carries `media_type`, so a manifest can list a COG or PMTiles file beside Parquet. |
+| raster outputs | Yes, the manifest. **Reserved now:** each file entry carries `media_type`, so a manifest can list a COG or PMTiles file beside Parquet. |
 
 ### 16.3 The dossier rerun bugs
 
@@ -1071,7 +1068,7 @@ These are **named later extensions**, not work of S1 to S8. Checked against the 
 | Async ports, streaming by default, bounded scratch, local footprint accounted | §2b; §7; S1, S2 tests |
 | Names: one clean pass, worked example, rules enforced | GLOSSARY.md, NAMING.md §1, EXAMPLE.md |
 | No licence namespaces; another way | §15 row 8; ADR 0005 |
-| Python daemon; TypeScript consumers with generated types | §2 (the runner: scheduled, exits when done), §13 |
+| Python daemon; TypeScript consumers with generated types | §2 (the runner: started by hand, exits when done), §13 |
 | Current ontology is the facet schema; side by side | §1; S1 comparison |
 | Documents and report repositories are sources | §9; S4 |
 | Mainstream libraries | §10 L rows; ADR 0003, 0006 |
@@ -1090,8 +1087,8 @@ These are **named later extensions**, not work of S1 to S8. Checked against the 
 | Delta fetch, raw before snapshot, row hash, quarantine, hold | §2, §7 `land`; S7 |
 | Rerun does nothing; a change reprocesses only dependants | §2 rule 2; S1 (pinned), S7 (live) |
 | Leases, state save and restore, `run --where`, runners | later (`later-shared-work`); the publish check is in S2 |
-| One commit per run and a pointer; `minetl status` | §2 rule 3; S2; `status` in S7 |
-| Versioning by one integer, no migration scripts | §15 row 10; ADR 0004 |
+| One commit per run; `minetl status` | §2 rule 3; S2; `status` in S7 |
+| The commit is the version, no migration scripts | ADR 0004; D174 |
 | Rules, claims, acceptance, lanes | later outlines; records reserved in NAMING §7 |
 | Cells carry derivation and an absence reason | as `origin` (existing column, three values) and `missing`: §7 `Cell`; NAMING §6 |
 | Blob links straight to Hugging Face | §12 |
@@ -1107,5 +1104,5 @@ These are **named later extensions**, not work of S1 to S8. Checked against the 
 | Container runtime on the iMac (Colima) | §4 |
 | Model routing (D154) | §4; `openspec/config.yaml` |
 | No queue, no broker, no service that must stay up, no second framework | §2, §12 |
-| Never evade a block; D83 ladder | landing reuses `services/http` unchanged |
+| D83 ladder; a block stands unless the owner decides otherwise for that source (D175) | landing reuses `services/http` unchanged |
 | Not reopened: prospect cutover, stope, print-on-demand, hero map | out of scope |

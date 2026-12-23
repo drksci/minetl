@@ -17,8 +17,8 @@ first live publish.
 
 - `store`: the `Publisher` port with two adapters, `file://` (rename-based) and Hugging Face
   (`preupload_lfs_files`, then one `create_commit` with `parent_commit`); bounded `Scratch`.
-- `runner`: data commits in batches during a run; one edition commit per dataset; `editions/<edition>.json`
-  and `current.json`; the generated `README.md` with one viewer config per facet.
+- `runner`: data commits in batches during a run; one commit per dataset, with `manifest.json`
+  for the facets; the generated `README.md` with one viewer config per facet.
 - Catalogue: `title`, `summary`, `caveats`, `unit`, with load-time validation for published entries.
 - Cards: the catalogue as tables (`catalog_source`, `catalog_resource`, `catalog_facet`,
   `catalog_property`, `catalog_mapping`, `catalog_stat`) and one source card and one facet card rendered
@@ -26,18 +26,17 @@ first live publish.
 - `minetl run` (without `--pin`) publishes to the configured stores.
 
 **Files touched:** `src/minetl/store/**`, `src/minetl/runner/**`, `src/minetl/cards/**` (existing package,
-extended; D156 is the prior art), `src/minetl/contracts/**` (schemas of edition and current, already
-reserved), `catalog/**` (descriptive keys for `au_qld_minocc` and `site`), `tests/minetl/rebuild/**`,
+extended; D156 is the prior art), `src/minetl/contracts/**` (schema of the manifest), `catalog/**` (descriptive keys for `au_qld_minocc` and `site`), `tests/minetl/rebuild/**`,
 `docs/minetl/rebuild/**`, `docs/COSTS.md` (Hugging Face storage row).
 
 **Success criteria** (iMac, native `uv`, `MINETL_SOURCE_URL` and `MINETL_FACETS_URL` set to `file://` paths):
 
 | Command | Expected | Limit |
 |---|---|---|
-| `minetl run --pin tests/pins/au_qld_minocc` with `MINETL_SCRATCH_CAP=2MB` | both stores hold the layout of NAMING.md section 2; `current.json` names the edition; scratch never above the cap | 20 s |
+| `minetl run --pin tests/pins/au_qld_minocc` with `MINETL_SCRATCH_CAP=2MB` | both stores hold the layout of NAMING.md section 2; `manifest.json` lists the facet files; scratch never above the cap | 20 s |
 | inspect the work directory after the run | engine state only; no unit body, no staging file | |
-| the same command again | no new edition; no file written | 5 s |
-| kill the run after the data commit and before the edition commit, then run again | one edition; `current.json` never named a partial one | 30 s |
+| the same command again | no commit; no file written | 5 s |
+| kill the run after the data commit and before the facets commit, then run again | one facets commit; no reader saw a partial one | 30 s |
 | a second runner publishes from a stale head (test) | its commit is refused; it re-plans | |
 | open `cards/sources/au_qld_minocc.md` and `cards/facets/site.md` | licence, row count and fill rates equal those measured from the facet; a runnable DuckDB query | |
 | with the owner's OK: the same run against the two Hugging Face datasets | `load_dataset("drksci/minetl-facets", "site")` returns the pinned rows | 2 min |
@@ -46,7 +45,7 @@ reserved), `catalog/**` (descriptive keys for `au_qld_minocc` and `site`), `test
 
 ### New Capabilities
 
-- `publish`: durable, atomic publication of data and editions to a store, safe against crashes and concurrent runners.
+- `publish`: durable, atomic publication of data and facets to a store, safe against crashes and concurrent runners.
 - `cards`: catalogue metadata as data, and source, facet and property cards rendered from it.
 
 ### Modified Capabilities
@@ -61,14 +60,14 @@ reserved), `catalog/**` (descriptive keys for `au_qld_minocc` and `site`), `test
 
 ## Added by the owner, 2026-12-23 (PLAN.md section 1b)
 
-- Carried from S1: history files and `withdrawn` handling, JSON Schemas for the records, the scratch cap, size-based
+- Carried from S1: JSON Schemas for the records, the scratch cap, size-based
   file splitting at `contracts/sizes.TARGET_FILE_BYTES`, DuckDB compaction for partitions with several staging files.
-- The `run` table (NAMING.md section 7) is published with the edition and shown on the cards: last checked, last
+- The `run` table (NAMING.md section 7) is published with the facets and shown on the cards: last checked, last
   successful update, state, latest error, success rate over 30 days. A failed publish is visible in `status`.
-- Citations on the cards for the dataset and each source: the `urn:minetl:…` id with its edition and the resolver URL.
+- Citations on the cards for the dataset and each source: the `urn:minetl:…` id with its commit and the resolver URL.
   No DOI is created. Dataset, source and document carry `identifiers` (`scheme`, `value`).
 - Where files live is decided before any file is published: the recommendation and its trade-off are in PLAN.md
   section 1b ("Files people can browse and cite"); two facts are to be tested first (CORS on bucket URLs, quota for
   identical bytes).
-- Publishing is idempotent by key: the edition's content and its parent commit. Uploads are left to `huggingface_hub`.
+- Publishing is idempotent by key: the content and its parent commit. Uploads are left to `huggingface_hub`.
 - Reads from Hugging Face are range reads of the bytes needed, neighbouring ranges merged.

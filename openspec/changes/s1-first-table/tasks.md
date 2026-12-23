@@ -4,7 +4,7 @@
 
 - [x] 1.1 Create `src/minetl/contracts/` with `types.py` (enums, dataclasses), `paths.py`, `keys.py`, `errors.py`. Verify: `pyright` strict passes on the package.
 - [x] 1.2 Implement `jcs`, `sha256_hex`, `base32`; include the RFC 8785 appendix cases as vectors. Verify: vector test passes.
-- [ ] 1.3 (moved to S2) Write JSON Schemas for snapshot, blob row, edition, current, lease, inference call and claim under `contracts/schemas/`. Verify: each schema validates its valid vector and rejects its invalid one.
+- [ ] 1.3 (moved to S2) Write JSON Schemas for snapshot, blob row, manifest, lease, inference call and claim under `contracts/schemas/`. Verify: each schema validates its valid vector and rejects its invalid one.
 - [x] 1.4 Write `contracts/vectors/*.json` for every function of `paths.py` and `keys.py` and a test that runs them all. Verify: `pytest tests/minetl/rebuild/test_contracts.py` passes in under 2 s.
 - [x] 1.5 Add the test that fails on a dataset path literal outside `contracts`. Verify: it fails when a literal is planted, passes when removed.
 - [x] 1.6 Update `docs/minetl/rebuild/NAMING.md` for anything the implementation had to decide. Verify: every table row in NAMING.md sections 1 and 2 has a vector.
@@ -21,7 +21,6 @@
 - [x] 3.1 Spike: call the mapping interpreter of `sources/harmonise.py` on one decoded table as a function. Verify: rows returned without touching disk. If it cannot be done with a thin wrapper, stop and report.
 - [x] 3.2 Implement the producer registry, `decode_unit` and `map_site`. Verify: unit test on one pinned unit.
 - [x] 3.3 Implement `engine/app.py` (`partition_main`, `step`), row stamping, reuse of published rows by input hash, and the call counter. Verify: second `app.update()` reports zero producer calls; with engine state deleted, a `cpu` test producer is still not called.
-- [ ] 3.4 (moved to S2) Implement history in compaction. Verify: a withdrawn unit's rows are in `history-00000.parquet` with `row_status = withdrawn`, and absent from `part-*.parquet`.
 - [x] 3.5 Verify reconciliation of staging: remove one unit from the snapshot, run, and confirm its staging file is gone.
 
 ## 4. Run, compaction and CLI

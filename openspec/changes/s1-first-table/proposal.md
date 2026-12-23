@@ -41,7 +41,7 @@ of ADR 0008), `pyproject.toml` (`stamina`, `aiolimiter`), `docs/minetl/rebuild/*
 | Command | Expected | Limit |
 |---|---|---|
 | `uv run pytest -q tests/minetl/rebuild -m fast` | all pass, including every conformance vector | 30 s |
-| `uv run minetl run --pin tests/pins/au_qld_minocc` | writes `facets/site/v1/au_qld_minocc/part-00000.parquet`; makes no network request | 10 s |
+| `uv run minetl run --pin tests/pins/au_qld_minocc` | writes `facets/site/au_qld_minocc/part-00000.parquet`; makes no network request | 10 s |
 | the same command again | zero producer calls reported; file bytes identical | 5 s |
 | `uv run pytest -q tests/minetl/rebuild/test_side_by_side.py` | zero differing rows against the current pipeline's `site` output for the same pinned rows, on every shared column | 30 s |
 

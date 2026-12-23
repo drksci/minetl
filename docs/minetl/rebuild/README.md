@@ -23,7 +23,7 @@ current pipeline, which is frozen (D172) and deleted at cutover.
 
 | Step | Change | State |
 |---|---|---|
-| S1 first table | `openspec/changes/s1-first-table` | built; history files and record schemas moved to S2 |
+| S1 first table | `openspec/changes/s1-first-table` | built; record schemas moved to S2 |
 | S2 first publish | `openspec/changes/s2-first-publish` | specified; the publisher of the source dataset came ahead of it, facets are not published |
 | S3 reader proof | `openspec/changes/s3-reader-proof` | specified |
 | S4 document text | `openspec/changes/s4-document-text` | specified |
@@ -33,12 +33,11 @@ current pipeline, which is frozen (D172) and deleted at cutover.
 | S8 `add` | `openspec/changes/s8-add-source` | outline |
 | Later | `openspec/changes/later-shared-work` | outline |
 
-S1 stays under `openspec/changes/` until its last task, one run of the full suite, is done and its `facets` spec no
-longer promises the history files that moved to S2. Then `openspec archive s1-first-table` moves it.
+S1 stays under `openspec/changes/` until its last task, one run of the full suite, is done. Then `openspec archive s1-first-table` moves it.
 
 ## Running it
 
-The rebuild runs **by hand**. Nothing fetches or publishes on a schedule; a schedule is part of S7.
+The rebuild runs **by hand**. Nothing fetches or publishes on a schedule, and none is added without the owner.
 
 | Command (`python -m minetl.runner …`) | Does |
 |---|---|

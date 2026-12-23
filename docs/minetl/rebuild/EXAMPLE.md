@@ -75,27 +75,27 @@ drksci/minetl-source
   raw/au_qld_minocc/k3v9q2…-00000.parquet               the unit bodies as served, packed
   raw/au_qld_gsq_reports/p7d4m1…-00000.parquet
   blobs/8c/8c21…5e.pdf                                  the report itself
-  tables/au_qld_minocc/occurrence/v1/part-00000.parquet the publisher's own columns
+  tables/au_qld_minocc/occurrence/part-00000.parquet the publisher's own columns
   snapshots/au_qld_minocc/k3v9q2….json                  what was fetched, from what parameters
-  blob/v1/au_qld_gsq_reports/part-00000.parquet         one row per blob: what it is, where from
-  editions/2026-12-23.1.json   current.json   README.md
+  blob/au_qld_gsq_reports/part-00000.parquet         one row per blob: what it is, where from
+  README.md
 
 drksci/minetl-facets
-  facets/site/v1/au_qld_minocc/part-00000.parquet
-  facets/document/v1/au_qld_gsq_reports/part-00000.parquet
-  facets/page/v1/au_qld_gsq_reports/part-00000.parquet
-  facets/chunk/v1/au_qld_gsq_reports/part-00000.parquet
-  facets/mention_coordinate/v1/au_qld_gsq_reports/part-00000.parquet
-  facets/site_document/v1/au_qld_gsq_reports/part-00000.parquet     a link facet
+  facets/site/au_qld_minocc/part-00000.parquet
+  facets/document/au_qld_gsq_reports/part-00000.parquet
+  facets/page/au_qld_gsq_reports/part-00000.parquet
+  facets/chunk/au_qld_gsq_reports/part-00000.parquet
+  facets/mention_coordinate/au_qld_gsq_reports/part-00000.parquet
+  facets/site_document/au_qld_gsq_reports/part-00000.parquet     a link facet
   cards/sources/au_qld_minocc.md   cards/facets/site.md
-  editions/2026-12-23.1.json   current.json   README.md
+  manifest.json   README.md
 ```
 
 The unit is `au_qld_minocc/occurrence/oid:0-1999`. The site row:
 
-| id | name | status | source | licence | origin | producer | producer_version | unit_id | row_hash | row_status |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `urn:minetl:site:AMA-WK4JR4EB2O` | Example Mine | abandoned | au_qld_minocc | CC-BY-4.0 | derived | site | 1 | …/oid:0-1999 | 9b1e… | current |
+| id | name | status | source | licence | origin | producer | producer_version | unit_id | row_hash |
+|---|---|---|---|---|---|---|---|---|---|
+| `urn:minetl:site:AMA-WK4JR4EB2O` | Example Mine | abandoned | au_qld_minocc | CC-BY-4.0 | derived | site | 1 | …/oid:0-1999 | 9b1e… |
 
 The link that ties the report to the site, read from page 14:
 
@@ -108,9 +108,9 @@ The link that ties the report to the site, read from page 14:
 ```sql
 -- DuckDB, anywhere; no server
 SELECT s.name, d.title, l.confidence
-FROM 'hf://datasets/drksci/minetl-facets/facets/site/v1/*/*.parquet' s
-JOIN 'hf://datasets/drksci/minetl-facets/facets/site_document/v1/*/part-*.parquet' l ON l.site_id = s.id
-JOIN 'hf://datasets/drksci/minetl-facets/facets/document/v1/*/part-*.parquet' d ON d.id = l.document_id
+FROM 'hf://datasets/drksci/minetl-facets/facets/site/*/*.parquet' s
+JOIN 'hf://datasets/drksci/minetl-facets/facets/site_document/*/part-*.parquet' l ON l.site_id = s.id
+JOIN 'hf://datasets/drksci/minetl-facets/facets/document/*/part-*.parquet' d ON d.id = l.document_id
 WHERE s.status = 'abandoned' AND l.confidence > 0.9;
 ```
 
@@ -137,7 +137,7 @@ site = load_dataset("drksci/minetl-facets", "site")
 
 **Facet card** (`cards/facets/site.md`)
 
-> **site** · v1 · 14,203 rows · one row is one mine, prospect or occurrence
+> **site** · 14,203 rows · one row is one mine, prospect or occurrence
 > Key `id` · producer `map_site` v1 · fed by `au_qld_minocc`
 >
 > | Property | Type | Unit | Required | Filled | Meaning |
@@ -146,7 +146,7 @@ site = load_dataset("drksci/minetl-facets", "site")
 > | <a id="status"></a>status | enum | | no | 87% | Operating state. Values: operating, abandoned, … |
 > | <a id="geom"></a>geom | geometry | EPSG:4326 | yes | 100% | Location as published, reprojected. |
 >
-> `SELECT * FROM 'hf://datasets/drksci/minetl-facets/facets/site/v1/*/part-*.parquet' LIMIT 10;`
+> `SELECT * FROM 'hf://datasets/drksci/minetl-facets/facets/site/*/part-*.parquet' LIMIT 10;`
 
 **Property card.** A property is a row of the table above with an anchor
 (`cards/facets/site.md#status`). A property shared across facets by the ontology, such as `licence`, has

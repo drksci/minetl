@@ -11,7 +11,7 @@
 - [ ] 2.2 Implement `mapsheets_from_text`. Verify: pinned expectations.
 - [ ] 2.3 Implement `places_from_text`. Verify: pinned expectations; "Mt Morgan" and "Mount Morgan" resolve to one place.
 - [ ] 2.4 Evidence check. Verify: for every mention the text at `evidence.span` equals `as_written`; no mention has a page its chunk lacks.
-- [ ] 2.5 Licence stamping. Verify: `place`, `mention_place` and `document_place` files carry `ODbL-1.0` in metadata and the edition; no other facet file does.
+- [ ] 2.5 Licence stamping. Verify: `place`, `mention_place` and `document_place` files carry `ODbL-1.0` in metadata and the manifest; no other facet file does.
 
 ## 3. Links
 

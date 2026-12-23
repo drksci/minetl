@@ -33,7 +33,7 @@ Each contract function SHALL have a JSON vector file of named input and expected
 - **THEN** the vector test fails
 
 ### Requirement: Record schemas
-Snapshot, blob row, edition, current, lease, inference call and claim SHALL each have a JSON Schema, and every record written by the rebuild MUST validate against its schema before it is written.
+Snapshot, blob row, manifest, lease, inference call and claim SHALL each have a JSON Schema, and every record written by the rebuild MUST validate against its schema before it is written.
 
 #### Scenario: An invalid record
 - **WHEN** a snapshot lacking `params` is passed to the writer

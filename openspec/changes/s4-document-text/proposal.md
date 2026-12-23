@@ -38,7 +38,7 @@ if S3 confirms the cheap path. Depends on S1; publishes through S2.
 |---|---|---|
 | `minetl run --pin tests/pins/au_qld_gsq_reports` | `document`, `page`, `chunk`, `chunk_embedding` match expectations; every page has a `text_origin` or a missing reason; reports per hour printed | 5 min |
 | the same command again | zero producer calls; zero files opened | 10 s |
-| bump `chunk_text` to version 2 | only it and `embed_chunks` run; zero source files opened; old rows `superseded` | 2 min |
+| bump `chunk_text` to version 2 | only it and `embed_chunks` run; zero source files opened; old rows replaced | 2 min |
 | recount tokens for every chunk with the named tokenizer | all equal | 30 s |
 
 ## Capabilities
@@ -58,7 +58,7 @@ if S3 confirms the cheap path. Depends on S1; publishes through S2.
   `semantic-text-splitter`, `tokenizers`, an embedder (`model2vec`, or ONNX Runtime in the container if
   S3 and task 3.3 choose the transformer).
 - Publisher files that need the website's session are fetched only by the existing D83 route; a file that
-  cannot be fetched that way is left, and its document has `missing = error` on text. Nothing is evaded.
+  cannot be fetched that way is left, and its document has `missing = error` on text. A block stands unless the owner decides otherwise (D175).
 - Revisits D151 (embeddings "not taken"): the lead records the new decision at merge.
 
 ## Added by the owner, 2026-12-23 (PLAN.md section 1b)

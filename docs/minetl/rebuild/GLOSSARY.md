@@ -24,7 +24,7 @@ The frozen pipeline keeps its own words; these apply to the rebuild. Rules for f
 | **producer** | A plain function, with an id and an integer version, that makes rows from one input. The only unit of transformation. |
 | **partition** | The unit of ownership and of files: a source for base facets, an H3 cell for derived spatial facets. |
 | **run** | One execution of `minetl run`: plan, fetch, produce, publish, clean up. One commit per dataset. |
-| **edition** | An immutable manifest of everything published by one run. `current.json` names the current one. |
+| **edition** | What one commit of the facets dataset holds. The commit is its version; `manifest.json` lists its files. |
 | **runner** | A machine or job that executes runs (`imac`, `cloud`, `burst`), with what it can do and what it takes. |
 | **lease** | A runner's time-limited claim on a partition, to avoid duplicate work. Correctness does not depend on it. |
 | **pin** | A small raw store recorded from real responses and kept with the tests. Running a pin is running production with the network off. |
@@ -37,12 +37,10 @@ The frozen pipeline keeps its own words; these apply to the rebuild. Rules for f
 | **mapping** | The catalogue file that expresses a source's columns as properties. Existing term. |
 | **origin** | Where a value came from: `source`, `derived`, `inferred`. Existing column and values, unchanged. |
 | **missing** | Why a cell has no value: `not_asked`, `pending`, `error`, `invalid`, `not_fillable`. |
-| **row status** | `current`, `superseded`, `withdrawn`. A source that needs a person is *held*; that is computed each run and recorded as the run's status. |
 | **input hash** | SHA-256 over a producer's named inputs' content hashes and its parameters. With producer and version it identifies a piece of work; published rows carry all three and are reused when they match. |
 | **storage** | What is kept of a resource's raw bytes: `keep`, `reference`, `never`. |
 | **completion** | How much a backfill fetches: `all`, `metadata`, `sample`. |
 | **row hash** | SHA-256 of a row's canonical JSON. |
-| **history** | The file beside a partition's current files that keeps withdrawn and superseded rows. |
 | **staging** | Local, unpublished files between produce and publish. Transient. |
 | **plan** | The list of pending work and its cost, computed from catalogue and published state. |
 | **mention** | A value read from document text before it is tied to a row: a coordinate, a map sheet, a lease number, a name. |
@@ -68,7 +66,7 @@ The frozen pipeline keeps its own words; these apply to the rebuild. Rules for f
 | absence, absence reason | missing |
 | wave | run |
 | release | edition |
-| pointer | `current.json` |
+| pointer, current | the head commit |
 | fence | the publish check |
 | fragment | staging file |
 | result store, cache | reuse of published rows |
