@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+# What a licence expression carries for a source with no licence recorded (D177). It grants nothing.
+NOT_STATED_LICENCE = "LicenseRef-minetl-not-stated"
+
 COMMON_COLUMNS = (
     "id",
     "row_hash",

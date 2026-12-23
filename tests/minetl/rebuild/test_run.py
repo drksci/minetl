@@ -19,6 +19,7 @@ from hub_fake import Add, Delete, Hub
 from minetl.connectors import registry
 from minetl.connectors.ports import ConnectorContext
 from minetl.contracts import BASE_COLUMNS, COMMON_COLUMNS, facet_path, table_path
+from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.core.arrow import parquet_bytes
 from minetl.engine.app import META_CONTENT
 from minetl.engine.stamp import stamp, unstamp
@@ -178,15 +179,21 @@ def test_aliases_changed_by_hand_are_read_and_the_ids_stay(tmp_path: Path) -> No
     assert third.calls == 0 and third.written == 0
 
 
-def test_a_source_without_a_named_licence_fails_its_own_step(tmp_path: Path) -> None:
+def test_a_source_without_a_named_licence_is_published_as_not_stated(tmp_path: Path) -> None:
     catalog = tmp_path / "catalog"
     shutil.copytree(CATALOG, catalog)
     entries = yaml.safe_load((catalog / "sources" / "au.yaml").read_text())
     del entries[SOURCE]["licence"]
     (catalog / "sources" / "au.yaml").write_text(yaml.safe_dump(entries))
     _, report = _run(tmp_path, catalog=catalog)
-    assert "names no licence" in str(report.failed[SOURCE])
-    assert [s.name for s in report.stages] == ["tables", "base"]
+    assert not report.failed
+    assert set(_facet(tmp_path, "site")["licence"].to_pylist()) == {NOT_STATED_LICENCE}
+
+    hub, repo = _hub()
+    publish_facets(tmp_path / "store", catalog, repo)
+    files = hub.files(FACETS_REPO)
+    assert {f["licence"] for f in json.loads(files["manifest.json"])["files"]} == {NOT_STATED_LICENCE}
+    assert "| not stated |" in files["README.md"].decode()
 
 
 def test_a_member_is_identified_by_its_subject_and_the_source_that_lists_it() -> None:
@@ -247,7 +254,7 @@ def test_a_source_that_may_not_be_redistributed_stops_the_publish(tmp_path: Path
     catalog = tmp_path / "catalog"
     shutil.copytree(CATALOG, catalog)
     entries = yaml.safe_load((catalog / "sources" / "au.yaml").read_text())
-    entries[SOURCE]["licence_evidence"] = "inferred"
+    entries[SOURCE]["redistribute"] = False
     (catalog / "sources" / "au.yaml").write_text(yaml.safe_dump(entries))
     hub, repo = _hub()
     with pytest.raises(RefusedError, match=SOURCE):

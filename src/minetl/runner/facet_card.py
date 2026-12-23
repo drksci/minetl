@@ -12,6 +12,7 @@ import yaml
 from minetl.contracts import COMMON_COLUMNS, facet_path, facet_prefix
 from minetl.core.sourceinfo import SourceInfo
 from minetl.producers.spec import Output
+from minetl.runner.catalogue import licence_label, names_licence
 from minetl.runner.run import ALL
 
 ABOUT = {
@@ -122,7 +123,7 @@ def render(repo_id: str, outputs: Sequence[Output], files: Mapping[str, Path], s
         cells = [
             f"{_link(_cell(s.title), s.url)}<br>`{s.source_id}`",
             _cell(s.publisher),
-            _link(_cell(s.licence), s.licence_url),
+            _link(_cell(licence_label(s.licence)), s.licence_url if names_licence(s.licence) else None),
             _cell(s.attribution),
         ]
         lines.append(f"| {' | '.join(cells)} |")

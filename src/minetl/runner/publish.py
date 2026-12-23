@@ -2,8 +2,8 @@
 
 A source's raw files go first, then its tables, then its snapshots, so a snapshot is never public before what it
 names; a crash anywhere is repaired by running again. Raw files and snapshots are add only: a published path is never
-overwritten. Tables are current state: a table folder whose content changed is replaced whole in one commit. What the
-licence of a source does not clearly allow stays on this machine: only the record of what was fetched goes out.
+overwritten. Tables are current state: a table folder whose content changed is replaced whole in one commit. A source
+whose publisher's terms rule out redistribution stays on this machine: only the record of what was fetched goes out.
 """
 
 from __future__ import annotations
@@ -30,7 +30,6 @@ from minetl.engine.app import META_CONTENT
 from minetl.landing.ports import Snapshot
 from minetl.landing.raw import StoreRaw
 from minetl.runner import card
-from minetl.runner.catalogue import names_licence
 from minetl.runner.run import META_SNAPSHOT
 from minetl.services.hf import HfRepo
 from minetl.sources.catalogue import load_source_infos
@@ -47,17 +46,12 @@ _SECRET_NAMES = frozenset({"key", "sig", "auth", "pwd", "pw"})
 
 
 def hold_reason(info: SourceInfo | None) -> str | None:
-    """Why a source's bytes may not be published, or None when its entry clearly allows it. The default is to hold."""
+    """Why a source's bytes may not be published, or None. Open by default (D177): only the publisher's own terms,
+    recorded as `redistribute: no`, hold a catalogued source."""
     if info is None:
         return "not in the catalogue"
-    if info.redistribute is not True:
-        return "redistribution is not confirmed"
-    if not info.licence:
-        return "no licence is named"
-    if info.licence_evidence != "confirmed":
-        return "the licence is not confirmed from the publisher's own statement"
-    if not names_licence(info.licence):
-        return f"no single named licence ({info.licence})"
+    if info.redistribute is False:
+        return "the publisher's terms rule out redistribution"
     return None
 
 

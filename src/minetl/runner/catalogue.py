@@ -11,6 +11,7 @@ from typing import Any, cast
 
 import yaml
 
+from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.sources.catalogue import SourceEntry, load_entry
 from minetl.sources.crosswalk import Vocabularies
 
@@ -22,6 +23,16 @@ def names_licence(licence: str | None) -> bool:
     return bool(licence) and not _UNNAMED.search(licence or "")
 
 
+def licence_id(licence: str | None) -> str:
+    """The licence a row or file carries: the recorded one, else the token for none stated."""
+    return str(licence) if names_licence(licence) else NOT_STATED_LICENCE
+
+
+def licence_label(licence: str | None) -> str:
+    """The licence as a card shows it."""
+    return str(licence) if names_licence(licence) else "not stated"
+
+
 def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -29,7 +40,7 @@ def _sha(path: Path) -> str:
 @dataclass(frozen=True)
 class SourcePlan:
     entry: SourceEntry
-    licence: str | None
+    licence: str
     mapping_file: Path | None
 
     @cached_property
@@ -57,13 +68,13 @@ class Catalogue:
     def vocabs(self) -> Vocabularies:
         return Vocabularies(self.root)
 
-    def _licence(self, source_id: str) -> str | None:
-        """The entry's SPDX licence id. The country file is named by the id's first part, so one file is read."""
+    def _licence(self, source_id: str) -> str:
+        """The entry's SPDX id, or the none-stated token. The id's first part names the country file."""
         path = self.root / "sources" / f"{source_id.split('_', 1)[0]}.yaml"
         if path not in self._files:
             self._files[path] = cast("dict[str, Any]", yaml.safe_load(path.read_text()) or {}) if path.is_file() else {}
         licence = cast("dict[str, Any]", self._files[path].get(source_id) or {}).get("licence")
-        return str(licence) if licence else None
+        return licence_id(str(licence) if licence else None)
 
     @cached_property
     def shared_sha256(self) -> str:

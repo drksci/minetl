@@ -5,7 +5,7 @@
 Each with a test in `test_run.py`: a statement is named by its record, not its row, so an added row renames no other;
 `retrieved_at` is left out of a statement's row hash; `site` reads every
 published statement partition; the earlier sites and aliases are part of the `site` input hash (s1 design); a source
-with no named licence fails its own step.
+with no named licence carries `LicenseRef-minetl-not-stated`.
 
 ## 1. Publisher
 

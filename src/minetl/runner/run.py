@@ -43,7 +43,7 @@ from minetl.producers.decode import DECODE, TABLES_KEY, decode_tables
 from minetl.producers.site import SITE, register_source, site_rows
 from minetl.producers.spec import Output
 from minetl.producers.statement import STATEMENT, statement_rows
-from minetl.runner.catalogue import Catalogue, SourcePlan, names_licence
+from minetl.runner.catalogue import Catalogue, SourcePlan
 from minetl.runner.compact import Compacted, compact, published_path
 from minetl.store.files import Files
 
@@ -216,8 +216,6 @@ async def _statement_step(plan: SourcePlan, catalogue: Catalogue, store: Files) 
         return {table_resource(p): await _table(store, p) for p in paths}
 
     def compute(tables: dict[str, pa.Table]) -> Mapping[str, pa.Table]:
-        if not names_licence(plan.licence):
-            raise ValueError(f"the catalogue entry names no licence (licence: {plan.licence})")
         return statement_rows(tables, plan.entry, plan.mapping, retrieved_at=retrieved, vocabs=catalogue.vocabs)
 
     return Step(
@@ -272,7 +270,7 @@ async def _site_step(catalogue: Catalogue, store: Files) -> Step | None:
         return None
     plans = {s: catalogue.source(s) for s in paths}
     register = [register_source(p.entry, p.mapping) for p in plans.values()]
-    licences = {s: p.licence or "" for s, p in plans.items()}
+    licences = {s: p.licence for s, p in plans.items()}
     inputs = {s: (await _meta(store, p))[META_CONTENT] for s, p in paths.items()}
     params = {"register": [repr(r) for r in register], "licences": licences}
     base = input_hash(inputs, params)

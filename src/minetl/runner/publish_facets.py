@@ -29,6 +29,7 @@ from minetl.producers.site import SITE
 from minetl.producers.spec import Output
 from minetl.producers.statement import STATEMENT
 from minetl.runner import facet_card
+from minetl.runner.catalogue import licence_id
 from minetl.runner.publish import README, hold_reason
 from minetl.runner.run import ALL, META_SNAPSHOT, META_SOURCES
 from minetl.services.hf import HfRepo
@@ -160,7 +161,7 @@ def publish_facets(
                 "byte_count": files[path].stat().st_size,
                 "row_count": rows,
                 "partition": partition,
-                "licence": " AND ".join(sorted({str(infos[s].licence) for s in sources})),
+                "licence": " AND ".join(sorted({licence_id(infos[s].licence) for s in sources})),
                 "bbox": None,
             }
         )
