@@ -9,7 +9,7 @@ be "structured and generic and standardised for all connectors other than their 
 for how a source is kept to be a choice of its entry, a "pass-through without persistence" included. And no kind is
 proven on recorded bytes of a real publisher: `tests/pins` and `harness.replay` were ticked in S1 and never existed.
 
-**Milestone M9, every source works or says why not.** It demonstrates that each entry either passes `check` or
+**Milestone M10, every source works or says why not.** It demonstrates that each entry either passes `check` or
 carries a dated reason, and that every kind meets one contract, proven with no network.
 **Time target:** one working session, about 3 hours; most of it is publishers' pauses and the gates.
 **Implementer:** Sonnet, up to three at once. **Lead and reviewer:** Opus.

@@ -169,5 +169,5 @@ pl_dane_gov:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  not_filled: "down"
+  not_filled: "no dataset"
   note: "Catalogue front page; no dataset of its own. PGI mining layers are filled from PGI (pl_pgi_*). 2026-12-24: dane.gov.pl timed out on the TLS handshake on two tries."

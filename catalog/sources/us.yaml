@@ -1737,7 +1737,7 @@ us_pa_pasda:
   verified_on: 2026-12-21
   licence: "unknown"
   redistribute: unclear
-  not_filled: "down"
+  not_filled: "no dataset"
   note: "No separate dataset: the DEP mining layers are filled from DEP's own service (us_pa_dep_*). 2026-12-24: a search of www.pasda.psu.edu for 'mine' timed out on the TLS handshake on three tries."
 us_wv_dep_aml:
   title: "West Virginia DEP abandoned mine lands"

@@ -16,7 +16,6 @@ from typing import Any, cast
 import pytest
 from test_minetl_documents import BASE
 from test_minetl_documents import options as ckan_options
-from test_minetl_wfs import CSV, URL, FakeWfs
 
 import minetl.runner.run  # noqa: F401  # pyright: ignore[reportUnusedImport]  registers the kinds the runner adds
 from minetl.connectors import registry
@@ -31,7 +30,6 @@ from minetl.publish.stores import LocalObjectStore
 from rebuild.serving import Down, docx, stored_listing
 from rebuild.test_adapter_ckan import portal
 from rebuild.test_adapter_file import Served
-from rebuild.test_adapter_ogc_api import ROOT, ROWS, FakeApi
 from rebuild.test_adapter_raster import CELLS, GRID, TILE
 
 README = Path(__file__).resolve().parents[3] / "docs" / "minetl" / "rebuild" / "README.md"
@@ -59,9 +57,6 @@ CASES = (
         "a fake portal of five packages",
     ),
     Case(
-        _spec("file", URL, "EPSG:4283", format="csv"), lambda: Served(CSV.encode()), "ID", "a CSV written by the test"
-    ),
-    Case(
         _spec("ckan_files", BASE, **{"from": "xx_test_source"}),
         lambda: Served(docx("page one")),
         "text",
@@ -73,13 +68,6 @@ CASES = (
         "url",
         "a list of cells written by the test",
     ),
-    Case(_spec("ogc_api", ROOT, collections=list(ROWS), page_size=2), FakeApi, "name", "a fake API of two collections"),
-    Case(
-        _spec("wfs", URL, "EPSG:4283", type_name="mines:all", page_size=2, min_page_size=1, sort_by="no"),
-        FakeWfs,
-        "name",
-        "a fake GeoServer",
-    ),
 )
 
 # A kind the contract suite cannot run, and why. Not for a connector that fails it.
@@ -89,6 +77,7 @@ NOT_RUN: dict[str, str] = {}
 NO_PIN = {
     "ckan": "a search of the portals tried takes over the 1 MB of a pin, or was not answered with JSON (2026-12-24)",
     "ckan_files": "its listing is another source's stored tables, which a pin does not hold",
+    "cog_grid": "the list of the one grid catalogued makes a pin over 1 MB, and its entry waits for `tile_list`",
 }
 
 
@@ -105,10 +94,9 @@ def _adapter(spec: ConnectorSpec, http: object, tmp: Path) -> Adapter:
 
 
 PINNED = {folder.name: pins.load(folder) for folder in sorted(PINS.glob("*")) if (folder / pins.MANIFEST).is_file()}
-WRITTEN = [c for c in CASES if c.spec.kind not in PINNED]  # the kinds with no pin yet
 
 
-@pytest.mark.parametrize("case", WRITTEN, ids=[c.spec.kind for c in WRITTEN])
+@pytest.mark.parametrize("case", CASES, ids=[c.spec.kind for c in CASES])
 def test_the_kind_passes_the_adapter_contract(case: Case, tmp_path: Path) -> None:
     asyncio.run(
         assert_adapter_contract(
@@ -145,12 +133,13 @@ def test_every_registered_kind_is_run_by_the_suite_or_has_a_reason() -> None:
 
 
 def test_every_kind_run_without_a_pin_says_why() -> None:
-    written = {c.spec.kind for c in WRITTEN}
+    written = {c.spec.kind for c in CASES}
+    assert not written & PINNED.keys(), "a kind with a pin is run on it, and needs no written body"
     assert written == NO_PIN.keys(), f"NO_PIN is to name the kinds with no pin: {sorted(written)}"
 
 
 def table() -> str:
-    rows = {c.spec.kind: f"yes, on {c.body}; no pin: {NO_PIN.get(c.spec.kind)}" for c in WRITTEN} | {
+    rows = {c.spec.kind: f"yes, on {c.body}; no pin: {NO_PIN.get(c.spec.kind)}" for c in CASES} | {
         k: f"no: {why}" for k, why in NOT_RUN.items()
     }
     rows |= {kind: f"yes, on a pin of `{pin.spec.source_id}`" for kind, pin in PINNED.items()}
