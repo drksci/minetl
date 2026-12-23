@@ -10,7 +10,6 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass
-from functools import cached_property
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol, cast
 
@@ -82,15 +81,16 @@ class Body:
 
 
 class Held:
+    """One answer kept for the run. Its digest is taken as it arrives: a downloaded file is moved into the store
+    before the run is over."""
+
     def __init__(self, reply: HttpResponse, path: Path | None) -> None:
         self.reply, self.path = reply, path
-
-    @cached_property
-    def digest(self) -> str:
-        if self.path is None:
-            return hashlib.sha256(self.reply.body).hexdigest()
-        with self.path.open("rb") as file:
-            return hashlib.file_digest(file, "sha256").hexdigest()
+        if path is None:
+            self.digest = hashlib.sha256(reply.body).hexdigest()
+        else:
+            with path.open("rb") as file:
+                self.digest = hashlib.file_digest(file, "sha256").hexdigest()
 
 
 class Get(Protocol):
@@ -114,7 +114,8 @@ class Getter:
 
     def __call__(self, ask: Ask, to: Path | None = None, *, fresh: bool = False) -> HttpResponse:
         """`fresh` sends the request even when its answer is held (a change marker is read from the publisher)."""
-        if ask.hold and not fresh and (held := self.held(ask)):
+        held = self.held(ask) if ask.hold and not fresh else None
+        if held and (held.path is None or held.path.is_file()):  # a file that has gone is asked for again
             return held.reply
         said: dict[str, Any] = {
             "validators": ask.validators,
@@ -132,8 +133,7 @@ class Getter:
         return self.folder / name if self.folder else None
 
     def held(self, ask: Ask) -> Held | None:
-        found = self._held.get(request_key(ask.url, ask.params))
-        return found if found and (found.path is None or found.path.is_file()) else None
+        return self._held.get(request_key(ask.url, ask.params))
 
 
 def walk(kind: Kind, get: Get, *, cache: PageCache | None = None, cap: int | None = None) -> Iterator[Page]:
