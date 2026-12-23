@@ -59,26 +59,41 @@ does not wait, and a body stays in scratch until its snapshot is committed. A wh
 therefore fails. Waiting would deadlock unless a snapshot in progress can be committed, so backpressure needs that
 first. Collections commit a delta every 256 MB.
 
-Memory grows with the number of units, so the requirement is not met: a run over the ArcGIS fake peaked at 216 MB
-with 2,000 rows (2 units) and 521 MB with 20,000 rows (20 units) on the iMac, 2026-12-23. Decode, statements and
-sites each hold a whole source.
+Memory grows with the number of units, so the requirement is not met. Peak per stage, each in its own process, on the
+iMac, 2026-12-23, for 2,000 and 20,000 rows (2 and 20 units) over the ArcGIS fake, with 115 MB of imports in each:
+
+| Stage | 2 units | 20 units | Grows by |
+|---|---|---|---|
+| land | 164 MB | 193 MB | |
+| tables | 159 MB | 199 MB | |
+| statements (`base`) | 183 MB | 284 MB | about 5.6 MB a unit of 1,000 rows |
+| sites (`derived`) | 189 MB | 454 MB | about 15 MB a unit of 1,000 rows |
+| publish facets | 156 MB | 200 MB | |
+
+Statements are built from a whole source's tables at once (`sources/harmonise.py`, through `producers/statement.py`),
+and sites from every statement of every source at once (`registry/sites.py`, through `producers/site.py`).
 
 The engine's staging files stay in the work folder after a run: compaction reads them when a step is memoised. They
 can be made again, and a run short of disk trims them.
 
 ### Cards and catalogue tables
 
-As specified above, not yet on this branch:
-
-- Authored keys added to the catalogue models: `title`, `summary`, `caveats` on sources and facets; `summary`,
-  `unit`, `values`, `content_type` on properties; validated at load for published entries. Facets are declared in
-  code, so this needs new catalogue files.
-- The six `catalog_*` tables are built from the loaded catalogue and from measurements of the compacted facets, and
-  published as facets with partition `all`. Cards are rendered from those tables only.
-- `README.md` front matter has one `configs:` entry per facet with a `data_files` glob over its part files.
+- Facets and properties are authored in `catalog/minetl/rebuild/facets.yaml`: a facet's `title`, `summary`,
+  `caveats`; a property, defined once by column name, `summary`, `unit`, `values`, `content_type`. A site attribute of
+  the ontology takes its summary (its label) and unit from `catalog/ontology/attributes.yaml`.
+- A source entry may say `summary` and `caveats`; none does yet.
+- The load fails, and nothing is published, when a facet or property lacks a summary, a quantity (a name ending `_m`
+  or `_usd`) lacks a unit, a name breaks NAMING.md section 1, a published column has no definition, or a source's
+  string is not a string. A source with no licence is not refused: its card says not stated (D177).
+- A catalogue without `facets.yaml` is published with no authored text: the partial catalogues of the cycle tests
+  have none.
+- The six `catalog_*` tables (`runner/catalog_tables.py`) hold that and, in `catalog_stat`, counts measured from the
+  facet files; they are facets with partition `all`. A published source is one whose statements are in the commit.
+- Cards (`runner/facet_card.py`) are rendered from those tables only: `README.md`, one a source, one a facet.
+  `README.md` front matter has one `configs:` entry per facet with a `data_files` glob over its part files.
 
 The card code of the frozen pipeline (`minetl.cards`, D156) is built on edition manifests; the rebuild reuses none
-of it. `runner/card.py` (source dataset) and `runner/facet_card.py` (facets dataset) are what is extended.
+of it.
 
 ## Risks / Trade-offs
 

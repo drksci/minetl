@@ -21,16 +21,16 @@ with no named licence carries `LicenseRef-minetl-not-stated`.
 - [ ] 2.1 Implement `Scratch` with a hard cap and backpressure. Verify: with a 2 MB cap and a 5 MB pin the run passes and sampled scratch use never exceeds the cap.
   Partly: a hard cap (`test_large_bodies.py::test_more_than_the_scratch_cap_is_a_resource_error`), no waiting. See the design.
 - [ ] 2.2 Memory test: the pin repeated ten times as synthetic units. Verify: peak RSS grows by less than 20%.
-  Not met: 216 MB to 521 MB for ten times the units. See the design.
+  Not met: statements and sites are built from everything at once. See the design.
 - [ ] 2.3 Footprint test. Verify: after a run the work directory holds engine state only; its size is written to `MEASUREMENTS.md`.
-  Not met as written: no unit body is left, but staging files are, and no test or measurement is in `MEASUREMENTS.md`.
+  Not met as written: `tests/minetl/rebuild/test_cards.py::test_a_run_leaves_no_unit_body_in_the_work_folder` shows only the engine's folders and the run history are left, staging files among them, and `MEASUREMENTS.md` has no size.
 
 ## 3. Commit sequence
 
-- [ ] 3.1 Implement data commits by batch and the facets commit; write `manifest.json` validated against its schema. Verify: layout equals NAMING.md section 2 (test walks the store).
-  Partly: source commits and one facets commit with `manifest.json` (`test_publish.py`, `test_run.py::test_facets_are_one_commit_that_a_reader_can_check`). No manifest schema, no test that walks the layout. Data commits of a snapshot in progress are dropped (design).
-- [ ] 3.2 Kill tests: after a data commit; after uploads before the facets commit. Verify: the next run makes exactly one facets commit and no reader sees a partial one.
-  Partly: `test_recovery.py` kills after a source commit and mid-upload. No point between the facet uploads and the facets commit.
+- [x] 3.1 Implement data commits by batch and the facets commit; write `manifest.json` validated against its schema. Verify: layout equals NAMING.md section 2 (test walks the store).
+  Proven by `tests/minetl/rebuild/test_cards.py::test_both_datasets_hold_the_layout_and_the_manifest_fits_its_schema`. There are no data commits of a snapshot in progress (design).
+- [x] 3.2 Kill tests: after a data commit; after uploads before the facets commit. Verify: the next run makes exactly one facets commit and no reader sees a partial one.
+  Proven by `tests/minetl/rebuild/test_recovery.py` (after a source commit) and `tests/minetl/rebuild/test_facets_kill.py` (between the facet uploads and the facets commit).
 - [x] 3.3 Second run publishes nothing. Verify: head unchanged.
   Proven by `tests/minetl/rebuild/test_cycle.py::test_a_clean_store_is_published_and_a_second_run_changes_nothing`.
 
@@ -38,14 +38,14 @@ with no named licence carries `LicenseRef-minetl-not-stated`.
 
 - [x] 4.1 Read the existing generated cards (D156); note in the pull request what is reused.
   Read; nothing of D156's `minetl.cards` is reused (design).
-- [ ] 4.2 Add the authored keys and load-time validation, including the naming rules and scalar types (YAML reads `country: NO` as boolean false: a non-string where a string is declared must fail). Verify: removing the `site` summary fails the load naming the facet; a property named `siteName` fails; an unquoted `NO` country code fails with a message saying to quote it.
-  Not started: needs catalogue entries, and facet definitions the catalogue does not have.
-- [ ] 4.3 Build the `catalog_*` tables and render the two cards and `README.md`. Verify: no count or rate in a card is a literal in the catalogue.
-  Not on this branch: needs `runner/publish_facets.py`, `contracts` and a new module.
+- [x] 4.2 Add the authored keys and load-time validation, including the naming rules and scalar types (YAML reads `country: NO` as boolean false: a non-string where a string is declared must fail). Verify: removing the `site` summary fails the load naming the facet; a property named `siteName` fails; an unquoted `NO` country code fails with a message saying to quote it.
+  Proven by `tests/minetl/rebuild/test_cards.py`: `test_a_catalogue_that_breaks_a_rule_does_not_load`, `test_nothing_is_published_from_a_catalogue_that_does_not_load`.
+- [x] 4.3 Build the `catalog_*` tables and render the two cards and `README.md`. Verify: no count or rate in a card is a literal in the catalogue.
+  Proven by `tests/minetl/rebuild/test_cards.py::test_the_cards_say_what_was_measured_from_the_facets` and `::test_a_changed_count_reaches_the_cards_with_no_catalogue_edit`.
 
 ## 5. Documentation and close
 
 - [ ] 5.1 Update `NAMING.md`, `PLAN.md` section 10 (U11 and the Hub exception), `docs/COSTS.md`, and the specs. Verify: `openspec validate --all --strict`.
-  Partly: the specs of this change. `NAMING.md`, `PLAN.md`, `COSTS.md` are outside this task's files; the Hub exception waits on 1.3.
+  Partly: the specs of this change. `NAMING.md`, `PLAN.md` and `COSTS.md` are not updated; the Hub exception waits on 1.3.
 - [ ] 5.2 Run `uv run pytest -q` once and write the result in the pull request.
   Not run.
