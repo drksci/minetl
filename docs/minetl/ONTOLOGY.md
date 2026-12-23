@@ -5,10 +5,10 @@
 **Status:** design, proposed (2026-12-13). Nothing here is built. The DECISIONS entry is proposed in
 section 12 and numbered by the lead. Every number below was measured on the committed data at
 `4a27aa0` (12 sources, 148,106 silver rows, 136,563 gold sites) by
-[`ontology-proposed/reference.py`](ontology-proposed/reference.py). That script reads only the
+`docs/ontology-proposed/reference.py` (at `ama-final`). That script reads only the
 proposed files and the committed Parquet, so anyone can re-run it.
 
-**Follows from [SPEC-UOD.md](SPEC-UOD.md)** (D77, the universe of discourse and the value model).
+**Follows from `SPEC-UOD.md`** (D77, the universe of discourse and the value model).
 The rules, tables and counts below stand. What SPEC-UOD changes in how they are built: every column
 here is an attribute in `catalog/ontology/attributes.yaml`; each `harmonise` rule is `source` when it
 reads a field whose meaning is the attribute (class, commodity and size maps) and `derived` when it
@@ -39,16 +39,16 @@ Proposed files, not read by any code or test until a build step copies them into
 
 | File | What |
 |---|---|
-| [`ontology-proposed/ontology/site_kind.yaml`](ontology-proposed/ontology/site_kind.yaml) | version 2: adds QUARRY, WORKINGS, AREA and a `worked` flag |
-| [`ontology-proposed/ontology/commodity.yaml`](ontology-proposed/ontology/commodity.yaml) | version 2: `group` and `aliases` on every term, 8 new terms, `compound_aliases` |
-| [`ontology-proposed/ontology/commodity_group.yaml`](ontology-proposed/ontology/commodity_group.yaml) | new: 10 groups |
-| [`ontology-proposed/ontology/mining_era.yaml`](ontology-proposed/ontology/mining_era.yaml) | version 2: year bounds |
-| [`ontology-proposed/ontology/size_class.yaml`](ontology-proposed/ontology/size_class.yaml) | unchanged apart from `version: 1` |
-| [`ontology-proposed/ontology/working_type.yaml`](ontology-proposed/ontology/working_type.yaml) | version 2: a `realm` on every term, 5 new terms |
-| [`ontology-proposed/ontology/working_realm.yaml`](ontology-proposed/ontology/working_realm.yaml) | new: UNDERGROUND, SURFACE, INFRASTRUCTURE, EXPLORATION, OTHER |
-| [`ontology-proposed/mappings/<source>.yaml`](ontology-proposed/mappings/) | one per source: the `harmonise:` block, plus the `size_class_raw` field line for the six sources that have a size field |
-| [`ontology-proposed/commodity-tokens.md`](ontology-proposed/commodity-tokens.md) | every commodity token of every source, with its count and term |
-| [`ontology-proposed/reference.py`](ontology-proposed/reference.py) | the algorithm in plain Python, and the script that prints the acceptance tables |
+| [`ontology-proposed/ontology/site_kind.yaml`](../ontology-proposed/ontology/site_kind.yaml) | version 2: adds QUARRY, WORKINGS, AREA and a `worked` flag |
+| [`ontology-proposed/ontology/commodity.yaml`](../ontology-proposed/ontology/commodity.yaml) | version 2: `group` and `aliases` on every term, 8 new terms, `compound_aliases` |
+| [`ontology-proposed/ontology/commodity_group.yaml`](../ontology-proposed/ontology/commodity_group.yaml) | new: 10 groups |
+| [`ontology-proposed/ontology/mining_era.yaml`](../ontology-proposed/ontology/mining_era.yaml) | version 2: year bounds |
+| [`ontology-proposed/ontology/size_class.yaml`](../ontology-proposed/ontology/size_class.yaml) | unchanged apart from `version: 1` |
+| [`ontology-proposed/ontology/working_type.yaml`](../ontology-proposed/ontology/working_type.yaml) | version 2: a `realm` on every term, 5 new terms |
+| [`ontology-proposed/ontology/working_realm.yaml`](../ontology-proposed/ontology/working_realm.yaml) | new: UNDERGROUND, SURFACE, INFRASTRUCTURE, EXPLORATION, OTHER |
+| [`ontology-proposed/mappings/<source>.yaml`](../ontology-proposed/mappings/) | one per source: the `harmonise:` block, plus the `size_class_raw` field line for the six sources that have a size field |
+| [`ontology-proposed/commodity-tokens.md`](../ontology-proposed/commodity-tokens.md) | every commodity token of every source, with its count and term |
+| `docs/ontology-proposed/reference.py` (at `ama-final`) | the algorithm in plain Python, and the script that prints the acceptance tables |
 
 ## 0. Judgement calls for the lead to confirm
 

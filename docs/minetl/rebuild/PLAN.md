@@ -1,6 +1,7 @@
 # minetl rebuild: source to facets on CocoIndex v1
 
-**Status:** plan, 2026-12-23. Nothing here is built. Specs: `openspec/changes/`. Words: [GLOSSARY.md](GLOSSARY.md).
+**Status:** plan, 2026-12-23. S1 and the source dataset's fill and publisher are built; [README.md](README.md)
+has the state of each step. Specs: `openspec/changes/`. Words: [GLOSSARY.md](GLOSSARY.md).
 Names, paths and keys: [NAMING.md](NAMING.md). Decisions: [adr/](adr/).
 
 The core plan is sections 1 to 6. Sections 7 to 17 are the tables the brief asked for. A worked example
@@ -232,7 +233,7 @@ documented). Each collection folder gets a small generated README and an index t
 **No region order.** A source goes in when its adapter works and it passes the checks, wherever it is.
 Mapping, vocabularies, languages, units, coordinate systems and ids are region-neutral from the start, and
 publishing goes source by source. Adapter work is ordered by how many sources a type unlocks and how rich
-they are in underground detail. From the health snapshot of 2026-12-22 (589 entries; `docs/minetl/SOURCES-HEALTH.md`):
+they are in underground detail. From the health snapshot of 2026-12-22 (589 entries; `docs/research/source-health.md`):
 
 | Adapter type | Entries | Answering | State | Unlocks |
 |---|---|---|---|---|
@@ -263,7 +264,7 @@ Eight modules and no queue. Each has one job and one boundary.
 program, started on a schedule, that exits when its run is done. This document says *runner* throughout.
 - *Start.* On the iMac, launchd starts `minetl run --runner imac` every 15 minutes (`StartInterval`), and
   once at login. In the cloud, a scheduled job does the same hourly. launchd does not start a second copy
-  while one is running.
+  while one is running. *This is S7 and not in place: until then every run is started by hand (README.md).*
 - *An idle run is cheap.* One watermark request per due source, then exit; seconds, no writes.
 - *Crash, sleep or reboot.* Nothing is resumed, because nothing is in flight that matters: landed units are
   durable before their snapshot is written, a publish is one commit that happened or did not, and a lease expires on

@@ -1,6 +1,7 @@
 # minetl: architecture
 
-**Status:** design, 2026-12-21; slice 1 is built. This is the single description of minetl. Where
+**Status:** live and frozen (D172), 2026-12-23. This is the single description of the current pipeline; its
+replacement is designed in [rebuild/](rebuild/README.md). Where
 [PIPELINE.md](PIPELINE.md) differs, this document governs; PIPELINE is the detailed
 reference for the parts this document names. **How minetl is extended (the ports, the catalogue
 formats, the layer ranks, the only steps for adding anything) is [PLATFORM.md](PLATFORM.md), which
@@ -13,24 +14,22 @@ given, [R] read in documentation, [U] not verified.
 
 **minetl is a data product.** It takes open government data about mine sites, keeps what was
 published exactly as it was published, and expresses it through one ontology as tables that anyone
-can read from Hugging Face. It is run by scheduled Jobs, and it has one site,
+can read from Hugging Face. It is run by a scheduled Job (section 6.1), and it has one site,
 `drksci.com/dossier/minetl`, a Worker that shows its status and what it holds by reading the Hub.
 (D152, D153, D157)
 
-**What it is not.** It is not the AMA site or explorer. **AMA is deprecated and removed** (owner, 2026-12-21: "leave AMA, it is deprecated"): it gets no
-further development, its site keeps serving as it is, and minetl is the product. The repository is
-`drksci/minetl` (renamed from `drksci/ama` on 2026-12-21; GitHub redirects the old URLs), and AMA's
-last state is the annotated tag `ama-final`. (D153, D162)
+**Its predecessor**, AMA (Abandoned Mines Atlas), was removed; its last state is the annotated tag `ama-final`.
+(D153, D162, D166)
 
-**The boundary with AMA.** None. The only interface of minetl is the published edition: `editions/current.json` in
+**The boundary.** The only interface of minetl is the published edition: `editions/current.json` in
 `drksci/minetl` names an immutable set of files with their schemas and hashes. Site identifiers keep
-the form of IDENTIFIERS.md. Whether AMA's site or explorer is later reused as a consumer of minetl is undecided and not designed.
+the form of IDENTIFIERS.md.
 
 ```mermaid
 flowchart LR
   pub[Publishers: state and national agencies, catalogues, weather services] -->|plain requests| M
   subgraph M[minetl]
-    jobs[Scheduled Jobs on Hugging Face]
+    jobs[Scheduled Job on the owner's iMac]
   end
   M -->|editions| hub[(Hugging Face: datasets and buckets)]
   hub --> readers[Readers: people, DuckDB, the dataset viewer]
@@ -138,16 +137,6 @@ arrives as its own slice. They add no new abstraction.
 minetl is the package `src/minetl/`, the Worker `apps/minetl/` and the catalogue `catalog/`. The
 packages, their ranks and the import rule are PLATFORM.md section 2; an import-graph test enforces
 them. Ports are passed in by constructor and wired once per Job; tests pass fakes.
-
-**Why this repository.** The sources, ontology and mappings are this repository's catalogue and
-its history is here; a new repository would copy them and then drift. This repository is private and
-cloud sessions were refused access through the GitHub App, so a second private repository doubles
-that problem. **The path out**, if minetl is ever given its own repository: move `src/minetl`,
-`catalog/` and `apps/minetl`; nothing else lives here, so that is a mechanical step.
-
-**Removed AMA.** `src/ama`, `site/`, `apps/web`, AMA's workflows, `data/` and AMA's documents were removed in one
-pull request (RM1, D166); each source arrives through its own connector slice, so nothing is imported. The removed
-state is recoverable from the tag `ama-final`. (D162, D166)
 
 ## 6. Jobs and schedules (D92, D121, D140, D142, D150)
 

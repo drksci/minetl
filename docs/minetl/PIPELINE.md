@@ -13,17 +13,17 @@
 > never exists in minetl, and LG1 is part of S1.4; (6) who implements what follows D154, whatever a
 > section says; (7) cards follow the architecture's section 12; (8) the site is a Worker reading the Hub on request (D157), so
 > nothing here about building or deploying a site per edition applies; (9) names, edition ids and store
-> addresses follow [minetl/IDENTIFIERS.md](minetl/IDENTIFIERS.md) (D158), not `ama://` or timestamped edition ids. The order of work is BACKLOG.md.
+> addresses follow [IDENTIFIERS.md](IDENTIFIERS.md) (D158), not `ama://` or timestamped edition ids. The order of work is BACKLOG.md.
 
 **Status:** design, 2026-12-21. Not built. Proposed successor to the pipeline and storage parts of
-[SPEC.md](SPEC.md) (sections 1 to 5, 8, 8.1, 11), to [SPEC-HF.md](SPEC-HF.md) sections 1, 2, 4 to 7,
-and to the scheduling parts of [SPEC-INGEST.md](SPEC-INGEST.md) section 12. Section 19 lists exactly
+`SPEC.md` (sections 1 to 5, 8, 8.1, 11), to `SPEC-HF.md` sections 1, 2, 4 to 7,
+and to the scheduling parts of `SPEC-INGEST.md` section 12. Section 19 lists exactly
 what it replaces. Until the tasks of section 15 merge, those documents describe what runs.
 The owner answered the open questions on 2026-12-21, in two rounds; the answers are D105 to D115 and
 are folded in below (section 17 lists them). None is open. An independent review of the pull
 request was answered the same day (D116 to D122); section 20 lists each finding and what changed.
-Decisions are D91 to D163 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
-[DELEGATION.md](DELEGATION.md).
+Decisions are D91 to D163 in [DECISIONS.md](../DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
+[DELEGATION.md](../DELEGATION.md).
 
 Facts are marked: **[T]** tested (in this session, or in the session named), **[R]** read in current
 documentation on 2026-12-21, **[I]** inferred, **[U]** unverified. Section 18 collects them.
@@ -81,7 +81,7 @@ files with no stated licence published; and the Job deploying the site itself. N
 disallows the browser route, and the API with a key is the route adopted (D108).
 
 **Added on 2026-12-21, after the first summary.** Delivery is one source at a time (15.1), and the
-order of everything is in [BACKLOG.md](BACKLOG.md). Enrichment is three layers, discover, triage and
+order of everything is in [BACKLOG.md](../BACKLOG.md). Enrichment is three layers, discover, triage and
 streams, with bulk harvesting upfront, a research ladder R0 to R3 chosen per site by a published
 score and a staged funnel, developed on Queensland exemplars with procedural code before any model
 (11.10 to 11.15). 3D models, terrain, hydrology, water and prospecting are modelling products
@@ -1644,9 +1644,9 @@ might have been and eroded), strike, depth, length, as well as 3d reconstruction
 wireframe of surface, regolith (wireframe see-through) and shaft / adit / decline features etc.)
 inferred from plans or whatever provenance can be used … also streams / weather / etc. -- a bunch of
 that was already discussed and covered in docs". It is, and nothing here redesigns it:
-[SPEC-3D.md](SPEC-3D.md) (the per-site model and its ladder L0 to L4), [SPEC-ANALYSIS.md](SPEC-ANALYSIS.md)
-(terrain, hydrology and imagery products), [SPEC-WATER.md](SPEC-WATER.md) (weather and event-driven
-runoff), [SPEC-PROSPECTING.md](SPEC-PROSPECTING.md) (the hydrology engine, scoring, lode geometry)
+`SPEC-3D.md` (the per-site model and its ladder L0 to L4), `SPEC-ANALYSIS.md`
+(terrain, hydrology and imagery products), [WATER.md](WATER.md) (weather and event-driven
+runoff), `SPEC-PROSPECTING.md` (the hydrology engine, scoring, lode geometry)
 and `docs/research/3d-modelling.md`. This section places them in the pipeline: they are **modelling
 products**, a fourth layer that reads the streams and the registry and writes nothing back into
 them.
@@ -2108,7 +2108,7 @@ provenance (13.4).
 The Vulcan tin mine, 0.9 km west of Irvinebank in north Queensland, is the worked example and the
 acceptance target for enrichment. What follows was read from the data in this repository (aggregates
 and ids only) and from three small requests; the notes are in
-[research/vulcan-dossier-links.yaml](research/vulcan-dossier-links.yaml).
+`docs/research/vulcan-dossier-links.yaml` (removed since; at commit `87f006b7`).
 
 ### 13.1 In the registry today
 
@@ -2412,10 +2412,10 @@ changes, not by the Job.
 ## 15. Migration
 
 Each step is one pull request, reversible, with its verification. Briefs are in
-[DELEGATION.md](DELEGATION.md) under "Pipeline, estate and enrichment". Steps on one line of the
+[DELEGATION.md](../DELEGATION.md) under "Pipeline, estate and enrichment". Steps on one line of the
 "After" column can run in parallel.
 
-The prioritised order of every task, with what each delivers, is [BACKLOG.md](BACKLOG.md) (D144).
+The prioritised order of every task, with what each delivers, is [BACKLOG.md](../BACKLOG.md) (D144).
 
 ### 15.1 Delivery in slices, one source at a time (D122)
 

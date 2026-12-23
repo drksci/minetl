@@ -1,5 +1,8 @@
 # Delegation plan
 
+> **History.** Every brief here belongs to AMA (removed, D166) or to the pipeline frozen by D172; none is to be started. The
+> rule for choosing a model is D154 in [DECISIONS.md](DECISIONS.md).
+
 > Briefs name files removed in D166 (AMA's `src/ama`, `data/`, `docs/SPEC*.md`, handoffs and research); they are history at tag `ama-final` (`git show ama-final:<path>`). `SPEC-PIPELINE`, `SPEC-WATER` and `SPEC-ONTOLOGY` are now `docs/minetl/PIPELINE.md`, `WATER.md` and `ONTOLOGY.md`. The briefs of removed AMA tasks, and S1.4b, are not to be started.
 
 The spec (SPEC.md, AMA's, at tag `ama-final`) was written once by the lead model. Implementation goes
@@ -1438,7 +1441,7 @@ appears in no log.
 
 ### H1. Mirror to Hugging Face (Sonnet)
 
-> **Proposed successor (2026-12-21, not built):** replaced by tasks PP5 to PP9 and ES1 under "Pipeline, estate and enrichment" above ([SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 15). Kept for the record.
+> **Proposed successor (2026-12-21, not built):** replaced by tasks PP5 to PP9 and ES1 under "Pipeline, estate and enrichment" above ([PIPELINE.md](minetl/PIPELINE.md) section 15). Kept for the record.
 
 Depends on: T7, C1. Read SPEC section 8.1 and `docs/research/huggingface.md`. Files:
 `src/ama/publish.py`, the dataset-card generator, tests, a step in `sync.yml` that runs
@@ -1449,7 +1452,7 @@ a notice. The dataset is created private.
 
 ### H2. Switch the canonical store to Hugging Face (Sonnet; reviewed by the lead)
 
-> **Proposed successor (2026-12-21, not built):** replaced by tasks PP5 to PP9 and ES1 under "Pipeline, estate and enrichment" above ([SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 15). Kept for the record.
+> **Proposed successor (2026-12-21, not built):** replaced by tasks PP5 to PP9 and ES1 under "Pipeline, estate and enrichment" above ([PIPELINE.md](minetl/PIPELINE.md) section 15). Kept for the record.
 
 Depends on: H1 having run cleanly for several syncs, and the owner's go-ahead. Make
 Hugging Face the default base in `catalog/storage.yaml`, publish editions instead of
@@ -1458,7 +1461,7 @@ in the site build.
 
 ### H3. Licence gate, dataset cards and edition manifest (Sonnet; gate reviewed by Opus)
 
-> **Proposed successor (2026-12-21, not built):** replaced by tasks PP5 to PP9 and ES1 under "Pipeline, estate and enrichment" above ([SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 15). Kept for the record.
+> **Proposed successor (2026-12-21, not built):** replaced by tasks PP5 to PP9 and ES1 under "Pipeline, estate and enrichment" above ([PIPELINE.md](minetl/PIPELINE.md) section 15). Kept for the record.
 
 Depends on: H1, C1. The gate function and its adversarial test (SPEC-HF section 7);
 README dataset cards generated from the card schema with `configs` for every table;
