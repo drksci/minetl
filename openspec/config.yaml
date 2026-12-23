@@ -14,7 +14,7 @@ context: |
     licence is a property of each file (ADR 0005).
   - The current ontology (catalog/ontology, catalog/model) is the facet schema.
   - Documents and report repositories are sources like any other.
-  - The runner (the owner's "daemon": a scheduled Python program that exits when its run is done) is
+  - The runner (the owner's "daemon": a Python program started by hand that exits when its run is done) is
     Python. TypeScript is for consumers, with generated types. The runner never runs in
     Workers; what crosses to the link is JSON Schema, written rules and conformance vectors.
   - Mainstream maintained libraries before our own code. CocoIndex v1 API only, never v0.
@@ -34,7 +34,9 @@ context: |
   - Every name, path and key comes from minetl.contracts and is covered by a conformance vector.
   - Only landing touches a publisher. Only engine imports cocoindex. Only store knows Hugging Face.
   - Procedural for every record first; model calls are selective, later and behind fill rules.
-  - A blocked publisher is worked through the access ladder of D83 and never evaded.
+  - A refused request goes through the access ladder of D83. A block stands unless the owner decides otherwise for that
+    source (D175). No CAPTCHA solving, no login, no credentials from a site's code.
+  - Public data is published as the publisher served it, never redacted or filtered (D176).
 
   Model routing (extends D154 in docs/DELEGATION.md; the model is always set explicitly):
   Haiku for mechanical bulk work; Sonnet for coding to a clear spec, tests and lookups; Opus for

@@ -36,7 +36,7 @@ None in this outline.
 
 ## Impact
 
-- A blocked publisher is worked through the D83 ladder, never evaded; `add` reports which rung answered.
+- A refused request goes through the D83 ladder, and a block stands unless the owner decides otherwise (D175); `add` reports which rung answered.
 
 ## Added by the owner, 2026-12-23 (PLAN.md section 1b)
 

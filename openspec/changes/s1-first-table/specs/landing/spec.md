@@ -29,7 +29,7 @@ A fetch unit SHALL have a key derived from what it covers, not from its position
 - **THEN** only the units whose key range contains those rows receive new content
 
 ### Requirement: Polite and bounded fetching
-Fetching SHALL respect a per-host rate and concurrency from the catalogue, SHALL retry transient failures with backoff, and MUST treat a refusal by following the access ladder of D83 without evading a block.
+Fetching SHALL respect a per-host rate and concurrency from the catalogue, SHALL retry transient failures with backoff, and MUST treat a refusal by following the access ladder of D83; a block stands unless the owner has decided otherwise for that source (D175).
 
 #### Scenario: Transient failure
 - **WHEN** a unit request returns 503 twice and then 200

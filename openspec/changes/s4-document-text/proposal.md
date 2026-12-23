@@ -58,7 +58,7 @@ if S3 confirms the cheap path. Depends on S1; publishes through S2.
   `semantic-text-splitter`, `tokenizers`, an embedder (`model2vec`, or ONNX Runtime in the container if
   S3 and task 3.3 choose the transformer).
 - Publisher files that need the website's session are fetched only by the existing D83 route; a file that
-  cannot be fetched that way is left, and its document has `missing = error` on text. Nothing is evaded.
+  cannot be fetched that way is left, and its document has `missing = error` on text. A block stands unless the owner decides otherwise (D175).
 - Revisits D151 (embeddings "not taken"): the lead records the new decision at merge.
 
 ## Added by the owner, 2026-12-23 (PLAN.md section 1b)

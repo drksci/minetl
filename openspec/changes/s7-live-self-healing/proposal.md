@@ -17,8 +17,8 @@ full fetch of `au_qld_minocc`, 20 to 40 minutes (unmeasured).
 - Hold rules, recomputed each run. Built: a fetch under half the bytes of the last one is held, and
   `fill --accept-drop <source>` accepts it. To add: a change of columns, a change of licence text, and how a
   person releases those.
-- `minetl setup`: detect cores, memory, disk, container runtime, credential; derive limits; install the
-  launchd schedule (every 15 minutes) that runs `minetl run`.
+- `minetl setup`: detect cores, memory, disk, container runtime, credential; derive limits. It installs
+  no schedule: the owner has runs started by hand.
 - `minetl run` with no flags does the right next thing; `minetl plan` prints it with its cost.
 - `minetl status`: what is live, what is held or failing, and the next command for each. One alert per
   problem.
@@ -27,13 +27,13 @@ full fetch of `au_qld_minocc`, 20 to 40 minutes (unmeasured).
 **Demonstration:** a second run fetches one watermark request per source and nothing else; one changed
 upstream row reprocesses only its dependants; the run is killed mid-fetch, mid-produce, mid-compact,
 mid-upload and after the commit, and each time the next run finishes correctly with no manual step; a
-malformed unit is quarantined and a column change holds the source while the last good edition stays live.
+malformed unit is quarantined and a column change holds the source while the last good commit stays live.
 
 ## Capabilities
 
 ### New Capabilities
 
-None in this outline. The full change adds `operations` (setup, schedule, status, recovery, holds).
+None in this outline. The full change adds `operations` (setup, status, recovery, holds).
 
 ### Modified Capabilities
 
@@ -41,7 +41,7 @@ None in this outline.
 
 ## Impact
 
-- Installs a launchd job on the iMac. First step that talks to publishers on a schedule: D83 applies.
+- Installs nothing that runs by itself.
 - Reserved, not built: `--where`, `--until`, `--max-usd`, `--part` are parsed and applied to the plan.
 
 ## Added by the owner, 2026-12-23 (PLAN.md section 1b)

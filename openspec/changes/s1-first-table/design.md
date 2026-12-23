@@ -39,11 +39,10 @@ existing code that S1 calls and does not change: `minetl.connectors` (the `Conne
 ```python
 # contracts/paths.py
 def raw_path(source: str, blob: str, ext: str) -> str          # "raw/<source>/<aa>/<sha>.<ext>"
-def table_path(source: str, table: str, version: int, part: int) -> str
-def facet_path(facet: str, version: int, partition: str, part: int) -> str
+def table_path(source: str, table: str, part: int) -> str
+def facet_path(facet: str, partition: str, part: int) -> str
 def staging_path(facet: str, partition: str, key: str) -> str    # local only
 def snapshot_path(source: str, snapshot_id: str) -> str
-def edition_path(edition: str) -> str
 
 # contracts/keys.py
 def jcs(value: JSON) -> bytes                                      # RFC 8785
