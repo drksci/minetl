@@ -49,6 +49,7 @@ from minetl.core.sourceinfo import SourceInfo
 from minetl.engine.app import ROW_GROUP
 from minetl.engine.stamp import stamp
 from minetl.landing.check import REASONS
+from minetl.landing.connector import storage_of
 from minetl.producers.spec import Output, ProducerSpec
 from minetl.runner.catalogue import Catalogue, licence_id, names_licence
 from minetl.runner.fill import CAPPED, UNFILLED
@@ -72,6 +73,7 @@ TABLES: dict[str, tuple[tuple[str, pa.DataType], ...]] = {
         ("caveats", _TEXT),
         ("licence_url", _TEXT),
         ("attribution", _TEXT),
+        ("storage", _TEXT),  # what is kept of it: `keep`, `reference` or `never`
         ("state", _TEXT),  # as `status` says it
         ("state_reason", _TEXT),
         ("last_checked_at", _TIME),
@@ -113,9 +115,8 @@ TABLES: dict[str, tuple[tuple[str, pa.DataType], ...]] = {
     "catalog_connector": (
         ("kind", _TEXT),
         ("summary", _TEXT),
-        ("is_filled", _FLAG),
-        ("not_filled_reason", _TEXT),
         ("has_contract_test", _FLAG),
+        ("storage_modes", pa.list_(_TEXT)),  # the first is the default
         ("options_schema", _TEXT),  # JSON Schema, as JSON text
     ),
     "catalog_stat": (
@@ -131,7 +132,7 @@ TABLES: dict[str, tuple[tuple[str, pa.DataType], ...]] = {
 
 CATALOG = ProducerSpec(
     id="catalog",
-    version=2,
+    version=3,
     outputs=tuple(Output(name, id=(columns[0][0],), origin=Origin.DERIVED) for name, columns in TABLES.items()),
     cost=Cost.FREE,
 )
@@ -384,22 +385,18 @@ def _kept(row: Row, published: Mapping[str, Any] | None) -> Row:
 
 
 def _connectors() -> list[Row]:
-    """A row a registered kind, from its class. The contract suite runs the kinds that are fetched as whole tables, and
-    `test_source_state.py` holds that this is so."""
-    tables = registry.table_kinds()
+    """A row a registered kind, from its class."""
     out: list[Row] = []
     for kind, cls in registry.registered().items():
         doc = inspect.cleandoc(cls.__doc__ or "").strip()
         if not doc:
             raise CatalogueError(f"connector kind {kind} has no first docstring line")
-        reason = registry.unfilled_reason(cls)
         out.append(
             {
                 "kind": kind,
                 "summary": doc.splitlines()[0].strip(),
-                "is_filled": reason is None,
-                "not_filled_reason": reason,
-                "has_contract_test": kind in tables,
+                "has_contract_test": True,  # the suite runs every registered kind: `test_source_state.py` holds it
+                "storage_modes": [mode.value for mode in registry.traits(kind).storage],
                 "options_schema": json.dumps(cls.Options.model_json_schema(by_alias=True), sort_keys=True),
             }
         )
@@ -477,6 +474,7 @@ def _source(info: SourceInfo, entry: Mapping[str, Any]) -> Row:
         "caveats": _text(owner, entry, "caveats"),
         "licence_url": info.licence_url if names_licence(info.licence) else None,
         "attribution": info.attribution,
+        "storage": storage_of(info.kind, _text(owner, entry, "storage")),
     }
 
 

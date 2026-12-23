@@ -1,0 +1,110 @@
+{
+ "limit": 1,
+ "requests": {
+  "0dbcae591e2c6a5be8f88998ff30931de50c85e72db367fe83f30b8f8316ea38": {
+   "headers": {
+    "content-length": "4376",
+    "content-type": "application/xml",
+    "etag": "\"16325460acc67dbfe36302548bed3109\"",
+    "last-modified": "Mon, 09 Nov 2026 15:03:30 GMT"
+   },
+   "status": 200
+  }
+ },
+ "settings": {
+  "cadence": "irregular",
+  "kind": "wmts",
+  "source_id": "gb_mra_coal_mine_entry",
+  "url": "https://tiles-eu1.arcgis.com/Qn4lKcPDVHNivEyr/arcgis/rest/services/Mine_Entries_2026/MapServer/WMTS/1.0.0/WMTSCapabilities.xml"
+ },
+ "tables": {
+  "layers": {
+   "columns": [
+    [
+     "name",
+     "string"
+    ],
+    [
+     "title",
+     "string"
+    ],
+    [
+     "abstract",
+     "string"
+    ],
+    [
+     "styles",
+     "list<item: string>"
+    ],
+    [
+     "formats",
+     "list<item: string>"
+    ],
+    [
+     "addresses",
+     "list<item: string>"
+    ],
+    [
+     "tile_matrix_sets",
+     "list<item: string>"
+    ],
+    [
+     "geometry_wkb",
+     "binary"
+    ],
+    [
+     "fees",
+     "string"
+    ],
+    [
+     "access_constraints",
+     "string"
+    ]
+   ],
+   "rows": 1,
+   "sha256": "a8c2074961619df0aaf1de5266544b1d8207a4963866f23034ec0c94c80ab3fa"
+  },
+  "tile_matrices": {
+   "columns": [
+    [
+     "tile_matrix_set",
+     "string"
+    ],
+    [
+     "tile_matrix",
+     "string"
+    ],
+    [
+     "crs",
+     "string"
+    ],
+    [
+     "scale_denominator",
+     "double"
+    ],
+    [
+     "top_left_corner",
+     "list<item: double>"
+    ],
+    [
+     "tile_width",
+     "int32"
+    ],
+    [
+     "tile_height",
+     "int32"
+    ],
+    [
+     "matrix_width",
+     "int64"
+    ],
+    [
+     "matrix_height",
+     "int64"
+    ]
+   ],
+   "rows": 1,
+   "sha256": "eab1c2ebde6df5b78570b8016c4ca895b3cd14b2135e5f8254e15d7802c96b94"
+  }
+ }
+}

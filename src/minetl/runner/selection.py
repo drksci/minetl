@@ -82,8 +82,9 @@ async def selection(
     store: Files, collection: CollectionAdapter, failures: Mapping[str, int]
 ) -> Callable[[list[FetchUnit]], list[FetchUnit]]:
     """What `land.land_collection` is given to pick and order the listed files."""
-    near, within_km = collection.near, collection.within_km
-    score = await record_scores(store, collection.from_source, near, collection.has) if near else {}
+    pick = collection.options.select
+    near, within_km = (pick.near, pick.within_km) if pick else (None, None)
+    score = await record_scores(store, collection.options.from_source, pick.near, pick.has) if pick else {}
 
     def select(units: list[FetchUnit]) -> list[FetchUnit]:
         def key(u: FetchUnit) -> tuple[int, float, str, str]:

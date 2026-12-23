@@ -291,11 +291,11 @@ def _arcgis_service(server: _Server, url: str, only: int | None = None) -> None:
         layer.count = counted.get("count") if counted else None
 
 
-def _arcgis(server: _Server, url: str) -> None:
+def _arcgis(server: _Server, url: str) -> bool:
     clean = url.split("?")[0].rstrip("/")
     if service := re.match(r"(.*/(?:MapServer|FeatureServer))(?:/(\d+))?$", clean):
         _arcgis_service(server, service[1], int(service[2]) if service[2] else None)
-        return
+        return True
     root = clean[: clean.index("/rest/services") + len("/rest/services")]
     folders = [clean]
     services: dict[str, str] = {}
@@ -314,6 +314,7 @@ def _arcgis(server: _Server, url: str) -> None:
         _arcgis_service(server, f"{root}/{name}/{kind}")
     if len(services) > MAX_SERVICES:
         server.walk.problems.append(f"stopped after {MAX_SERVICES} of {len(services)} services; name a folder")
+    return True
 
 
 def _page_size(layer: Layer, allowed: object) -> None:
@@ -452,10 +453,14 @@ def walk(url: str, http: HttpClient, work: Path, *, every: bool = False, only: s
     guard = http if isinstance(http, StoppingClient) else StoppingClient(http)
     server = _Server(guard, work, found, every, only)
     try:
-        if "/rest/services" in url:
-            _arcgis(server, url)
-        elif re.search(r"service=wfs|/(wfs|ows)/?(\?|$)|WFSServer|WFService", url, re.I) or not _ogc(server, url):
-            _wfs(server, url)
+        said = registry.kind_of_address(url)
+        kind = said[0] if said else ""
+        if registry.traits(kind).points_at is PointsAt.LISTING:
+            found.problems.append(f"{url}: kind {kind} is a listing, not a server's layers; `add` drafts it")
+        else:
+            for walker in (_WALKERS[kind],) if kind in _WALKERS else (_ogc, _wfs):
+                if walker(server, url):
+                    break
     except HostRestingError as exc:
         found.kinds_of_failure.add(Failure.DOWN)
         found.problems.append(str(exc))
@@ -463,6 +468,10 @@ def walk(url: str, http: HttpClient, work: Path, *, every: bool = False, only: s
         pass  # the reason is on the client, and the request that caused it is among the problems
     found.stopped = guard.stopped
     return found
+
+
+# the walker of a server whose address says its protocol; an address that says neither is tried as each of the others
+_WALKERS: dict[str, Callable[[_Server, str], bool]] = {"arcgis": _arcgis, "wfs": _wfs}
 
 
 def slug(text: str) -> str:

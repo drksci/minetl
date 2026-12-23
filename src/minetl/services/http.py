@@ -269,7 +269,7 @@ class Client:
                         log.append(f"alternate_url: {exc}")
             elif rung == "browser" and self._session is not None:
                 try:
-                    reply = self._browse(self._session, _with_query(url, params), retries, max_bytes, to)
+                    reply = self._browse(self._session, with_query(url, params), retries, max_bytes, to)
                     return self._tag(reply, rung, url, log)
                 except RefusedError as exc:
                     log.append(f"browser: {exc}")
@@ -388,7 +388,7 @@ class Client:
         to: Path | None = None,
     ) -> tuple[HttpResponse, int]:
         """The reply and the bytes received (those of `to` when the body went there)."""
-        url = _with_query(url, params)
+        url = with_query(url, params)
         host = urllib.parse.urlsplit(url).netloc
         headers = {"User-Agent": USER_AGENT, "Accept-Encoding": "identity"}
         rule = self.config.hosts.get(host)
@@ -456,7 +456,7 @@ class Client:
         raise AssertionError("unreachable")
 
 
-def _with_query(url: str, params: Mapping[str, str | int] | None) -> str:
+def with_query(url: str, params: Mapping[str, str | int] | None) -> str:
     """The address that is asked for."""
     return f"{url}{'&' if '?' in url else '?'}{urllib.parse.urlencode(params)}" if params else url
 

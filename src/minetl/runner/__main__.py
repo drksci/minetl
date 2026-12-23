@@ -38,13 +38,14 @@ from minetl.core.errors import MinetlError
 from minetl.core.http import FetchConfig
 from minetl.landing import pins
 from minetl.landing.check import check as check_source
+from minetl.landing.collection import collection_of
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land as land_source
 from minetl.landing.raw import SOURCE_REPO, StoreRaw
 from minetl.landing.transport import Recording
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner.add import add as add_url
-from minetl.runner.catalogue import Catalogue
+from minetl.runner.catalogue import Catalogue, is_on_demand
 from minetl.runner.cycle import Options, all_sources, cycle, plan, published_paths, rehearse
 from minetl.runner.discover import StoppingClient, check_draft
 from minetl.runner.discover import discover as discover_url
@@ -127,7 +128,8 @@ def check(
     spec = plan.entry.spec if record is None else pins.pin_spec(plan.entry.spec)
     with _session() as session:
         http = Recording(_client(catalog, plan.entry.backoff, session), keep=record is not None)
-        adapter = adapter_of(spec, http, _staging(), limit=pins.LIMIT, to_end=True)
+        adapter = collection_of(spec, http, _staging(), FsFiles(store), limit=pins.LIMIT)
+        adapter = adapter or adapter_of(spec, http, _staging(), limit=pins.LIMIT, to_end=True)
         expect = (plan.entry.native_id,) if plan.entry.native_id else ()
         result = asyncio.run(check_source(adapter, expect_columns=expect))
     verdict = "ok" if result.is_ok else result.error_class
@@ -152,6 +154,9 @@ def land(
     work: Annotated[Path | None, typer.Option(help="scratch: keeps received pages, so a stop resumes")] = None,
 ) -> None:
     """Fetch a given number of pages or files of a source into the store, as a sample that is never published."""
+    if is_on_demand(Catalogue(catalog).raw_entry(source)):
+        typer.echo(f"{source}: storage is never: nothing of it is stored", err=True)
+        raise typer.Exit(1)
     resume = work / "resume" / source if work else None
     with _session() as session:
         plan, _ = _adapter(catalog, store, source, None, session)

@@ -33,6 +33,7 @@ from minetl.core.sourceinfo import SourceInfo
 from minetl.landing.ports import Snapshot
 from minetl.landing.raw import StoreRaw
 from minetl.runner import card
+from minetl.runner.catalogue import Catalogue, is_on_demand
 from minetl.runner.holds import hold_reason
 from minetl.sources.catalogue import load_source_infos
 from minetl.store.files import FsFiles
@@ -372,7 +373,8 @@ def publish(
     infos = load_source_infos(catalog) if infos is None else infos
     repo = repo if isinstance(repo, ReadOnce) else ReadOnce(repo)
     repo.ensure()
-    pending = list(sources or buffer.sources())
+    on_demand = _on_demand(catalog, infos)
+    pending = [s for s in sources or buffer.sources() if s not in on_demand]  # nothing of one is added
     for attempt in (1, 2):
         done: set[str] = set()
         try:
@@ -386,8 +388,14 @@ def publish(
                 for source in pending:
                     on_error(source, exc)
     if is_carded:
-        _card_and_clear(buffer, infos, repo, report, buffer_bytes)
+        _card_and_clear(buffer, infos, on_demand, repo, report, buffer_bytes)
     return report
+
+
+def _on_demand(catalog: Path, infos: Mapping[str, SourceInfo]) -> frozenset[str]:
+    """The sources whose entry says they are read on demand."""
+    catalogue = Catalogue(catalog)
+    return frozenset(s for s in infos if is_on_demand(catalogue.raw_entry(s)))
 
 
 def _plan(
@@ -496,9 +504,14 @@ def _send(
 
 
 def _card_and_clear(
-    buffer: Buffer, infos: dict[str, SourceInfo], repo: Publisher, report: Report, buffer_bytes: int | None
+    buffer: Buffer,
+    infos: dict[str, SourceInfo],
+    on_demand: frozenset[str],
+    repo: Publisher,
+    report: Report,
+    buffer_bytes: int | None,
 ) -> None:
-    _write_card(buffer, infos, repo, report)
+    _write_card(buffer, infos, on_demand, repo, report)
     if buffer_bytes is not None:
         report.cleared = clear(buffer, infos, _remote(repo)[1], buffer_bytes)
 
@@ -514,7 +527,7 @@ def card_and_clear(
     """Bring the dataset card up to what the dataset holds, and clear published raw files over the buffer's size."""
     report = Report()
     infos = load_source_infos(catalog) if infos is None else infos
-    _card_and_clear(Buffer(store), infos, repo, report, buffer_bytes)
+    _card_and_clear(Buffer(store), infos, _on_demand(catalog, infos), repo, report, buffer_bytes)
     return report
 
 
@@ -524,6 +537,8 @@ def _card_row(
     info: SourceInfo | None,
     tree: Mapping[str, RemoteFile],
     is_published: Callable[[str], bool],
+    *,
+    is_kept: bool,
 ) -> card.Source | None:
     public = [s for s in buffer.snapshots(source) if s.is_complete and snapshot_path(source, s.snapshot_id) in tree]
     if not public:
@@ -533,6 +548,8 @@ def _card_row(
     held = {u.unit_id: u for s in buffer.chain(source) if s.snapshot_id in ids for u in s.units}
     rows: int | None = None
     state = f"record only: {reason}" if reason else "published"
+    if not is_kept:
+        state = "read on demand: nothing more is stored or published"
     if reason is None:
         tables = [p for p in buffer.files(tables_prefix(source)) if p.endswith(".parquet")]
         if tables and all(p in tree and is_published(p) for p in tables):  # else the published rows are not measured
@@ -555,12 +572,18 @@ def _card_row(
     )
 
 
-def _write_card(buffer: Buffer, infos: dict[str, SourceInfo], repo: Publisher, report: Report) -> None:
+def _write_card(
+    buffer: Buffer, infos: dict[str, SourceInfo], on_demand: frozenset[str], repo: Publisher, report: Report
+) -> None:
     """Replace the dataset card when its text changed. It describes what the dataset holds, not what was asked for."""
     for attempt in (1, 2):
         head, tree = _remote(repo)
         is_published = _published(buffer, repo, tree)
-        rows = [r for s in buffer.sources() if (r := _card_row(buffer, s, infos.get(s), tree, is_published))]
+        rows = [
+            r
+            for s in buffer.sources()
+            if (r := _card_row(buffer, s, infos.get(s), tree, is_published, is_kept=s not in on_demand))
+        ]
         if not rows:
             return
         text = card.render(repo.repo_id, rows, list(tree)).encode()

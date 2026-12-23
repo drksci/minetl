@@ -38,6 +38,7 @@ class SourceState(Named):
     LIVE = "live"
     STORED = "stored"
     DUE = "due"
+    ON_DEMAND = "on demand"
     WAITING = "waiting"
     FAILING = "failing"
     HELD = "held"

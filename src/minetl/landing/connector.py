@@ -5,6 +5,10 @@ hands pages over a bounded queue: at most `Limits.buffer_units` page bodies wait
 served; its id is the page's place in the connector's stable order within its table and part (`<part>-<n>`), which is
 all a connector says about a page.
 
+What is kept of a source (`storage_of`) is applied here and no kind sees it. By reference, a kind whose units are not
+themselves the publisher's listing is listed and not fetched: one stored unit of ours, the table `listing`, with the
+address, size and version of each item, asking for an item's first byte only when its listing states neither.
+
 A connector may need more than its pages to parse them (ArcGIS reads the layer's metadata for the column types).
 It names those requests (`Kind.aux`), and each answer is kept as a unit of part `aux`, named by its request.
 """
@@ -18,6 +22,7 @@ import sys
 import tempfile
 import threading
 from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Mapping
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, cast
 
@@ -28,11 +33,12 @@ from minetl.connectors.drive import AUX, Body, Getter, aux_bodies, combined, cut
 from minetl.connectors.kind import Kind
 from minetl.connectors.pagecache import DirPageCache
 from minetl.connectors.ports import GEOJSON, JSON, ConnectorContext, ConnectorSpec, Limits, Page, PageCache, Probe
-from minetl.contracts import resource_name, unit_id
+from minetl.contracts import Storage, jcs, resource_name, sha256_hex, unit_id
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
 from minetl.landing.ports import FetchUnit, FileBody, UnitRecord, Watermark
 from minetl.landing.transport import Recording, Replay, request_key
+from minetl.services.http import with_query
 
 EXTENSIONS = {
     JSON: "json",
@@ -46,7 +52,19 @@ EXTENSIONS = {
     "application/octet-stream": "bin",
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
 }
+LISTING = "listing"  # the one table of a source kept by reference, and the resource of its one unit
+LISTING_SCHEMA = pa.schema(
+    [("table", pa.string()), ("url", pa.string()), ("media_type", pa.string()), ("size_bytes", pa.int64()),
+     ("version", pa.string())]
+)  # fmt: skip
 STOP_WAIT_S = 5.0  # for a listing left early; one stuck in a request is left to end by itself
+
+
+def storage_of(kind: str, declared: str | None) -> Storage | None:
+    """What is kept of a source: what its entry says, else its kind's first mode. None for a kind that is not built."""
+    modes = registry.traits(kind).storage
+    mode = declared or (modes[0] if modes else None)
+    return None if mode is None else Storage(mode)
 
 
 def ext_of(media_type: str) -> str:
@@ -71,10 +89,11 @@ class ConnectorAdapter:
         limit: int | None = None,
         to_end: bool = False,
         cache: PageCache | None = None,
+        by_reference: bool = False,
     ) -> None:
         """`request` hashes what is asked (without it the source is always fetched); `known` is the mapping `build`
         hands the kind as its remembered state, for a kind whose state is kept between runs. `limit` reads a sample,
-        `to_end` one page past it (`drive.sample_cap`)."""
+        `to_end` one page past it (`drive.sample_cap`). `by_reference` lists and fetches no item."""
         self._request, self._known = request, known
         self.source = source
         self.params: Mapping[str, Any] = dict(params or {})
@@ -83,6 +102,8 @@ class ConnectorAdapter:
         self._recording = Recording(http, self._limits.max_scratch_bytes)
         self._live: tuple[Kind, Getter] | None = None
         self._limit, self._to_end, self._cache = limit, to_end, cache
+        self._by_reference = by_reference
+        self._listed: list[dict[str, Any]] | None = None  # by reference: asked once, for the marker and the unit
         self._left_out: Mapping[str, tuple[str, ...]] = {}
         self._folder: Path | None = None
         self._own: tempfile.TemporaryDirectory[str] | None = None  # for a caller that names no folder
@@ -101,7 +122,7 @@ class ConnectorAdapter:
 
     @property
     def state(self) -> Mapping[str, Any]:
-        if self._known is None or self._live is None:
+        if self._known is None or self._live is None or self._by_reference:
             return {}
         kind, get = self._live
         return dict(kind.remember(get))
@@ -140,7 +161,36 @@ class ConnectorAdapter:
             self._spool(*self._live)
         return self._live
 
+    def _listing(self) -> list[dict[str, Any]]:
+        """The items of a source kept by reference. Size and version are what the listing states; where it states
+        neither one nor the other, the headers of a request for the item's first byte."""
+        if self._listed is None:
+            kind, get = self._connected()
+            rows: list[dict[str, Any]] = []
+            for unit in kind.units(get):
+                size, version = unit.size_bytes, unit.version
+                if size is None or version is None:
+                    head = get(replace(unit.ask, byte_range=(0, 0), hold=False)).headers
+                    total = head.get("content-range", "").rpartition("/")[2]
+                    size = int(total) if size is None and total.isdigit() else size
+                    version = version or head.get("etag") or head.get("last-modified")
+                rows.append(
+                    {
+                        "table": unit.table,
+                        "url": with_query(unit.ask.url, unit.ask.params),
+                        "media_type": unit.media_type,
+                        "size_bytes": size,
+                        "version": version,
+                    }
+                )
+            self._listed = rows
+        return self._listed
+
     async def probe(self) -> Watermark:
+        if self._by_reference:
+            rows = await asyncio.to_thread(self._listing)
+            return Watermark(sha256_hex(jcs(rows)), all(r["version"] for r in rows), None)
+
         def mark() -> Probe:
             kind, get = self._connected()
             return combined(kind.mark(get))
@@ -149,6 +199,15 @@ class ConnectorAdapter:
         return Watermark(p.fingerprint, p.strong, p.modified_at.isoformat() if p.modified_at else None)
 
     async def units(self) -> AsyncGenerator[FetchUnit, None]:
+        if self._by_reference:
+            yield FetchUnit(
+                unit_id=unit_id(self.source, LISTING, "request", LISTING),
+                resource=LISTING,
+                table=LISTING,
+                media_type=JSON,
+                body=jcs(await asyncio.to_thread(self._listing)),
+            )
+            return
         loop = asyncio.get_running_loop()
         queue: asyncio.Queue[Any] = asyncio.Queue(maxsize=self._limits.buffer_units)
         stop = threading.Event()
@@ -223,6 +282,9 @@ class ConnectorAdapter:
         return _one(unit.body)
 
     def parse(self, bodies: Iterable[tuple[UnitRecord, bytes | Path]]) -> Mapping[str, pa.Table]:
+        if self._by_reference:
+            rows = [r for _, body in bodies for r in json.loads(body.read_bytes() if isinstance(body, Path) else body)]
+            return {LISTING: pa.Table.from_pylist(rows, schema=LISTING_SCHEMA)}
         kind = self._kind(Replay({}))  # `parse` makes no request
 
         names = {request_key(ask.url, ask.params): name for name, ask in kind.aux().items()}
@@ -275,6 +337,8 @@ def adapter_of(
         limit=limit,
         to_end=to_end,
         cache=None if resume is None else DirPageCache(resume),
+        by_reference=storage_of(spec.kind, spec.storage) is Storage.REFERENCE
+        and not registry.traits(spec.kind).is_listing,
     )
 
 
@@ -284,4 +348,7 @@ def _request_hash(spec: ConnectorSpec, limit: int | None) -> str:
     bytes it stores; any other edit to a connector leaves the hash as it was, so nothing is fetched again."""
     module = sys.modules[registry.options_model(spec.kind).__module__]
     asked = [spec.kind, spec.url, spec.crs, dict(spec.options), limit, getattr(module, "REQUESTS", 1)]
+    mode = storage_of(spec.kind, spec.storage)
+    if mode is not None and mode != storage_of(spec.kind, None):  # the default is not said: no stored hash changes
+        asked.append(mode.value)
     return hashlib.sha256(json.dumps(asked, sort_keys=True, default=str).encode()).hexdigest()

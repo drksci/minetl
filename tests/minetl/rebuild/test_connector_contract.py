@@ -22,30 +22,36 @@ from test_minetl_documents import BASE
 from test_minetl_documents import options as ckan_options
 from test_minetl_wfs import CSV, URL, FakeWfs
 
-import minetl.runner.report_files as report_files  # registers the kind `ckan_files`
+import minetl.runner.report_files  # noqa: F401  # pyright: ignore[reportUnusedImport]  registers `ckan_files`
 from minetl.connectors import mirrored, registry
 from minetl.connectors.bridge import Bridged
 from minetl.connectors.drive import Getter, aux_bodies, walk
-from minetl.connectors.kind import Ask, Body, Get, Kind, Paged, Traits, Unit
+from minetl.connectors.kind import LISTED, Ask, Body, Get, Kind, Paged, Traits, Unit
 from minetl.connectors.mirrored import Part, Storage
 from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Options
 from minetl.contracts.states import Part as ContractPart
 from minetl.contracts.types import Storage as ContractStorage
-from minetl.core.errors import ChangedShapeError, OptionsError
+from minetl.core.errors import OptionsError
 from minetl.core.http import HttpClient, HttpResponse
+from minetl.landing.check import check
+from minetl.landing.collection import collection_of
 from minetl.landing.connector import ConnectorAdapter, adapter_of
 from minetl.landing.land import land
 from minetl.landing.raw import StoreRaw
 from minetl.sources.catalogue import SourceEntry
 from minetl.store.files import FsFiles
-from rebuild.serving import Down, Served
+from rebuild.serving import Down, Served, docx, listed_tables, stored_listing
 from rebuild.test_adapter_ckan import portal
 from rebuild.test_adapter_ogc_api import ROOT, ROWS, FakeApi
+from rebuild.test_adapter_ows import BODIES as CAPABILITIES
+from rebuild.test_adapter_raster import CELLS, GRID, IMAGES, TILE, Images
+from rebuild.test_adapter_stac import CHILDREN, Releases
+from rebuild.test_adapter_stac import ROOT as CATALOGUE
 
 pytestmark = pytest.mark.fast
 
 SRC = Path(__file__).resolve().parents[3] / "src" / "minetl"
-RASTERS = {"arcgis_image", "cog_grid"}  # they list nothing until task 2.3
+BY_ADDRESS = {"arcgis_image", "cog_grid", "stac", "wms", "wmts"}  # what they list is by address, never fetched
 FIRST_ID = recorded_features()[0]["attributes"]["objectid"]
 
 
@@ -105,6 +111,11 @@ CASES = (
     ),
     Case("ckan", spec("ckan", BASE, **ckan_options(page_size=2).model_dump(mode="json", by_alias=True)), portal),
     Case("file", spec("file", "https://x.test/a.csv", format="csv"), lambda: Served(CSV.encode())),
+    Case("arcgis_image", spec("arcgis_image", IMAGES), Images),
+    Case("cog_grid", spec("cog_grid", GRID, tile=TILE, tile_list="cells.txt"), lambda: Served(CELLS)),
+    Case("stac", spec("stac", CATALOGUE, children=CHILDREN), Releases),
+    Case("wms", spec("wms", "https://x.test/wms"), lambda: Served(CAPABILITIES["wms"])),
+    Case("wmts", spec("wmts", "https://x.test/wmts"), lambda: Served(CAPABILITIES["wmts"])),
 )
 BY_NAME = pytest.mark.parametrize("case", CASES, ids=[c.name for c in CASES])
 
@@ -252,27 +263,26 @@ def test_a_unit_is_frozen_data_with_a_stable_key_and_a_version(case: Case) -> No
 
 
 def test_the_files_of_a_collection_carry_their_version() -> None:
-    tables = _listed_tables()
-    kind = make(spec("ckan_files", BASE, **{"from": "xx_source"}), known={report_files.LISTED: tables})
+    tables = listed_tables()
+    kind = make(spec("ckan_files", BASE, **{"from": "xx_source"}), known={LISTED: tables})
     (unit,) = kind.units(Getter(cast("HttpClient", Unused())))
     assert (unit.table, unit.key, unit.version, unit.size_bytes) == ("ocr_text", "7", "10/2026-01-01", 10)
 
 
-def _listed_tables() -> Mapping[str, list[pa.Table]]:
-    file = {
-        "document_urn": "urn:d",
-        "file_id": "7",
-        "name": "a.docx",
-        "format": "docx",
-        "size_bytes": 10,
-        "modified_at": "2026-01-01",
-        "urls": ["https://x.test/a.docx"],
-        "is_open": True,
-    }
-    return {
-        "documents": [pa.Table.from_pylist([{"urn": "urn:d", "native_id": "cr1"}])],
-        "document_files": [pa.Table.from_pylist([file])],
-    }
+def test_check_runs_a_collection_over_a_stored_listing(tmp_path: Path) -> None:
+    store = stored_listing(tmp_path)
+    collection = collection_of(
+        spec("ckan_files", BASE, **{"from": "xx_test_source"}),
+        cast("HttpClient", Served(docx("page one"))),
+        cast("Any", None),
+        store,
+        limit=1,
+    )
+    assert collection is not None
+    before = asyncio.run(store.list(""))
+    result = asyncio.run(check(collection, expect_columns=("text",)))
+    assert (result.is_ok, result.unit_count, result.row_count) == (True, 1, 1), result.reason
+    assert asyncio.run(store.list("")) == before
 
 
 # -- 3. `fetch` returns the bodies and the next unit: no kind has a page loop ------------------------------------
@@ -398,15 +408,6 @@ def test_the_shared_modules_of_the_contract_import_no_engine() -> None:
         assert "import cocoindex" not in text and "from cocoindex" not in text
 
 
-@pytest.mark.parametrize("kind", sorted(RASTERS))
-def test_a_raster_kind_lists_nothing_yet(kind: str) -> None:
-    options = {"tile": "{lat}{lon}.tif"} if kind == "cog_grid" else {}
-    built = make(spec(kind, "https://x.test/r", **options))
-    with pytest.raises(ChangedShapeError, match="captured as windows"):
-        list(built.units(Getter(cast("HttpClient", Unused()))))
-    assert built.traits.storage == (Storage.REFERENCE, Storage.NEVER)
-
-
 # -- the rebuild does not use the frozen pipeline's bridge --------------------------------------------------------
 
 FROZEN = ("pages", "decode", "probe", "count", "row_key", "state", "cache", "max_pages", "get", "kind")
@@ -450,7 +451,7 @@ MODES: dict[str, tuple[Storage, ...]] = {
     **{k: (Storage.KEEP, Storage.NEVER) for k in ("arcgis", "wfs", "ogc_api", "ckan")},
     "file": (Storage.KEEP, Storage.REFERENCE, Storage.NEVER),
     "ckan_files": (Storage.KEEP,),
-    **{k: (Storage.REFERENCE, Storage.NEVER) for k in RASTERS},
+    **{k: (Storage.REFERENCE, Storage.NEVER) for k in BY_ADDRESS},
 }
 NEEDS: dict[str, dict[str, Any]] = {  # what a kind cannot be built without
     "ckan": {"fields": {"record": {}, "file": {}}},

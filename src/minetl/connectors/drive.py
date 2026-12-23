@@ -36,6 +36,7 @@ class Ask:
     validators: Validators | None = None
     retries: int | None = None
     max_bytes: int | None = None
+    byte_range: tuple[int, int] | None = None
     hold: bool = False  # one answer serves the whole run (metadata, a count, a whole document): asked once
 
 
@@ -120,6 +121,7 @@ class Getter:
             "validators": ask.validators,
             "retries": ask.retries,
             "max_bytes": ask.max_bytes,
+            "byte_range": ask.byte_range,
             "alternates": ask.alternates or None,
             "to": to,
         }

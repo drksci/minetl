@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import cache, cached_property
 from pathlib import Path
@@ -16,6 +17,7 @@ import yaml
 from pydantic import ValidationError
 
 from minetl.connectors import registry
+from minetl.contracts import Storage
 from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.core.errors import ChangedShapeError
 from minetl.core.ids import source_id_to_path
@@ -94,6 +96,22 @@ class SourcePlan:
         if self.mapping_file is None:
             raise ValueError(f"{self.entry.source_id} has no mapping")
         return _sha(self.mapping_file)
+
+
+def is_on_demand(entry: Mapping[str, Any]) -> bool:
+    """`storage: never`, which is no kind's default: the source is read when asked for, never fetched by `run`, stored
+    or published."""
+    return entry.get("storage") == Storage.NEVER
+
+
+def waits_for(entry: Mapping[str, Any]) -> str | None:
+    """Why an entry cannot be listed yet: an option its kind cannot do without is not set. None: nothing is missing."""
+    kind = str(entry.get("kind"))
+    needed = registry.traits(kind).needs_option
+    if not needed or (entry.get("options") or {}).get(needed):
+        return None
+    said = " ".join((registry.options_model(kind).model_fields[needed].description or "").split()).rstrip(".")
+    return f"its entry does not yet set `{needed}`: {said[:1].lower()}{said[1:]}"
 
 
 class Catalogue:

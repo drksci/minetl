@@ -10,23 +10,26 @@ import subprocess
 import threading
 import urllib.error
 import urllib.parse
-from collections.abc import Callable, Generator
+from collections.abc import Callable, Generator, Iterable, Mapping
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, ClassVar, cast
 
+import pyarrow as pa
 import pytest
 from fakes import LAYER_URL, FakeArcgis
 from test_minetl_documents import client
 from typer.testing import CliRunner
 
-from minetl.connectors.ports import ConnectorSpec
+from minetl.connectors.drive import Ask, Body, Get, Unit
+from minetl.connectors.kind import Collection, CollectionOptions
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec
 from minetl.core.errors import RefusedError, TransientError, UpstreamError
 from minetl.landing.collection import CollectionAdapter
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land, land_collection
-from minetl.landing.ports import FetchUnit, Snapshot, Watermark
+from minetl.landing.ports import Snapshot, Watermark
 from minetl.landing.raw import StoreRaw
 from minetl.runner import __main__ as commands
 from minetl.services.browser import SessionBrowser
@@ -114,19 +117,32 @@ def test_the_step_alone_makes_no_new_snapshot(tmp_path: Path) -> None:
     assert "answered_by" not in plain.to_json() and browsed.snapshot_id == plain.snapshot_id
 
 
+class Files(Collection):
+    """The files at `urls`, with no listing source."""
+
+    parse_version = "1"
+    inputs: ClassVar[Mapping[str, tuple[str, ...]]] = {}
+    urls: ClassVar[list[str]]
+
+    def units(self, get: Get) -> Iterable[Unit]:
+        return [Unit("files", str(n), Ask(url), "application/octet-stream") for n, url in enumerate(self.urls)]
+
+    def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
+        return {}
+
+
 class Listed(CollectionAdapter):
-    """A collection of `urls`, with no listing source."""
+    """A collection of `urls`."""
 
     def __init__(self, http: Any, urls: list[str]) -> None:
-        connector: Any = type(
-            "Files", (), dict(parse_version="1", from_source="x", near=None, has=None, within_km=None, max_bytes=10**9)
-        )()
-        super().__init__("xx_test_files", connector, http, None)
-        self.urls = urls
+        of = ConnectorSpec(source_id="xx_test_files", kind="files", url="https://files.test")
+        kind = type("Urls", (Files,), {"urls": urls})
+        context = ConnectorContext(http=http, staging=cast("Any", None))
+        built = kind(of, CollectionOptions.model_validate({"from": "x"}), context)
+        super().__init__("xx_test_files", built, {}, http, None)
 
-    async def listing(self) -> list[FetchUnit]:
-        kind = "application/octet-stream"
-        return [FetchUnit(f"u{n}", "files", "files", kind, urls=(u,)) for n, u in enumerate(self.urls)]
+    async def tables(self, columns: Mapping[str, tuple[str, ...]]) -> dict[str, list[pa.Table]]:
+        return {}
 
     async def probe(self) -> Watermark:
         return Watermark("w")

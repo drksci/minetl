@@ -18,17 +18,15 @@ from __future__ import annotations
 import json
 from collections.abc import Iterable, Mapping
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, ClassVar, cast
 
 import pyarrow as pa
 import pyarrow.compute as pc
-from pydantic import BaseModel, ConfigDict, Field
 
-from minetl.connectors.kind import Ask, Body, Get, Kind, Traits, Unit
-from minetl.connectors.ports import JSON, ConnectorContext, ConnectorSpec, Options
+from minetl.connectors.kind import LISTED, Ask, Body, Collection, Get, Traits, Unit
+from minetl.connectors.ports import JSON
 from minetl.connectors.registry import connector
-from minetl.contracts import Missing, Storage, unit_id
-from minetl.landing.ports import FetchUnit, UnitRecord
+from minetl.contracts import Missing, Storage
 from minetl.producers.docx_text import VERSION, DocxError, docx_pages
 
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -41,7 +39,6 @@ OCR_SCHEMA = pa.schema(
         ("sha256", pa.string()),
     ]
 )
-LISTED = "tables"  # the key of `known` under which the listing source's stored tables come
 MAIN_SCHEMA = pa.schema(
     [
         ("file_id", pa.string()),
@@ -54,56 +51,20 @@ MAIN_SCHEMA = pa.schema(
 )
 
 
-class Select(BaseModel):
-    """Which files are wanted and in what order: those nearest the points of a facet first."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid", use_attribute_docstrings=True)
-
-    near: str
-    """A facet in the store with `lon` and `lat`."""
-    has: str | None = None
-    """A column of it: only rows with a value above zero count; absent: every row."""
-    within_km: float | None = None
-    """Only files this near; absent: every file."""
-
-
-class CkanFilesOptions(Options):
-    from_source: str = Field(alias="from")
-    """The `ckan` source whose tables list the files."""
-    max_bytes: int = 268_435_456
-    """A larger file is recorded as failed, not truncated."""
-    select: Select | None = None
-    """Which files come first; absent: every file, in id order."""
-
-
 @connector("ckan_files")
-class CkanFilesConnector(Kind):
-    """A collection: the files a `ckan` source lists (`landing.collection.CollectionConnector`)."""
+class CkanFilesConnector(Collection):
+    """A collection: the files a `ckan` source lists."""
 
     traits = Traits(storage=(Storage.KEEP,))
-    Options = CkanFilesOptions
-    options: CkanFilesOptions
-    is_whole = False
     parse_version = str(VERSION)
-    inputs: Mapping[str, tuple[str, ...]] = {
+    inputs: ClassVar[Mapping[str, tuple[str, ...]]] = {
         "documents": ("urn", "native_id"),
         "document_files": ("document_urn", "file_id", "name", "format", "size_bytes", "modified_at", "urls", "is_open"),
     }
 
-    def __init__(self, spec: ConnectorSpec, options: CkanFilesOptions, context: ConnectorContext) -> None:
-        super().__init__(spec, options, context)
-        self.source_id = spec.source_id
-        self.from_source = options.from_source
-        self.max_bytes = options.max_bytes
-        self.near = options.select.near if options.select else None
-        self.has = options.select.has if options.select else None
-        self.within_km = options.select.within_km if options.select else None
-
     def units(self, get: Get) -> Iterable[Unit]:
         """The listing source's stored tables, given as `known`: nothing is asked of the publisher."""
-        return self._listed(cast("Mapping[str, list[pa.Table]]", self.context.known[LISTED]))
-
-    def _listed(self, tables: Mapping[str, list[pa.Table]]) -> list[Unit]:
+        tables = cast("Mapping[str, list[pa.Table]]", self.context.known[LISTED])
         records = {r["urn"]: r["native_id"] for t in tables["documents"] for r in t.to_pylist()}
         out: dict[str, Unit] = {}
         for table in tables["document_files"]:
@@ -118,7 +79,7 @@ class CkanFilesConnector(Kind):
                 if not row["urls"]:
                     continue
                 file_id, urls = str(row["file_id"]), row["urls"]
-                ask = Ask(urls[0], alternates=tuple(urls[1:]), max_bytes=self.max_bytes)
+                ask = Ask(urls[0], alternates=tuple(urls[1:]), max_bytes=self.options.max_bytes)
                 out.setdefault(
                     f"{resource}/{file_id}",
                     Unit(
@@ -132,27 +93,6 @@ class CkanFilesConnector(Kind):
                     ),
                 )
         return list(out.values())
-
-    def listing(self, tables: Mapping[str, list[pa.Table]]) -> list[FetchUnit]:
-        return [
-            FetchUnit(
-                unit_id=unit_id(self.source_id, u.table, "id", u.key),
-                resource=u.table,
-                table=u.table,
-                media_type=u.media_type,
-                urls=(u.ask.url, *u.ask.alternates),
-                marker=u.version,
-                size_bytes=u.size_bytes,
-                record=u.at,
-            )
-            for u in self._listed(tables)
-        ]
-
-    def decode_files(self, files: Iterable[tuple[UnitRecord, bytes | Path]]) -> Mapping[str, pa.Table]:
-        return self.parse(
-            Body(unit.resource, body, key=unit.unit_id.partition("/id:")[2], sha256=unit.sha256)
-            for unit, body in sorted(files, key=lambda f: f[0].unit_id)
-        )
 
     def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
         words: list[dict[str, Any]] = []

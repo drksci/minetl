@@ -2,7 +2,11 @@
 and named by the cell's south-west corner, read over HTTP range requests (Copernicus DEM GLO-30 on AWS Open Data is the
 first).
 
-Like `arcgis_image` it answers `info()` and `export_box()` for `minetl capture-views`, and has no rows. A box is
+It is read by reference: `parse()` gives the table `data` from the publisher's list of files (`tile_list`, one cell
+name a line), a row a cell with its `name`, the `url` of its file and its footprint as `geometry_wkb` (longitude and
+latitude), both worked out from the `tile` pattern. No pixel is asked for.
+
+Like `arcgis_image` it answers `info()` and `export_box()` for `minetl capture-views`. A box is
 sampled nearest-neighbour from the files' own pixels (none averaged), at the cell the caller asks for. Only the header
 and the internal blocks a box touches are fetched, through the one HTTP client; decoded blocks are kept in memory, so
 neighbouring boxes read them once. A cell with no file (open sea) has no data.
@@ -11,21 +15,28 @@ neighbouring boxes read them once. A cell with no file (open sea) has no data.
 from __future__ import annotations
 
 import io
+import re
+import string
 from collections import OrderedDict
 from collections.abc import Iterable, Mapping
 from typing import NamedTuple
 
 import numpy as np
 import pyarrow as pa
+import shapely
 from pyproj import Transformer
 
-from minetl.connectors.kind import Body, Get, Kind, Traits, Unit
+from minetl.connectors.kind import Ask, Body, Get, Kind, Traits, Unit
 from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import DATA, ConnectorContext, ConnectorSpec, Probe, ViewedOptions
 from minetl.connectors.registry import connector
-from minetl.core.errors import ChangedShapeError, UpstreamError
+from minetl.core.canon import sha256_hex
+from minetl.core.errors import ChangedShapeError, OptionsError, UpstreamError
 from minetl.core.http import HttpClient
 
+TEXT = "text/plain"
+LISTING = pa.schema([("name", pa.string()), ("url", pa.string()), ("geometry_wkb", pa.binary())])
+_FIELDS = {"ns": "[NS]", "lat": r"\d+", "ew": "[EW]", "lon": r"\d+"}  # what a `tile` pattern names a cell by
 HEADER_BYTES = 65536  # a COG's directories lie at its start: the first request reads them all
 
 
@@ -38,6 +49,31 @@ class CogGridOptions(ViewedOptions):
     """Degrees a side of a cell."""
     grid_wkid: int = 3857
     """The projected grid views are cut on."""
+    tile_list: str | None = None
+    """The file under `url` that names the grid's cells, one a line, by which the source is listed."""
+
+
+def _named(tile: str) -> re.Pattern[str]:
+    """What matches a line of the list: the `tile` pattern, or a part of its path, with or without its extension."""
+    parts = [tile, *tile.split("/")]
+    parts += [p.rsplit(".", 1)[0] for p in parts]
+    patterns: list[str] = []
+    for part in dict.fromkeys(parts):
+        pattern, seen = "", set[str]()
+        for literal, field, _, _ in string.Formatter().parse(part):
+            pattern += re.escape(literal)
+            if field in _FIELDS:
+                pattern += (
+                    f"(?P={field}_{len(patterns)})"
+                    if field in seen
+                    else f"(?P<{field}_{len(patterns)}>{_FIELDS[field]})"
+                )
+                seen.add(field)
+        if seen == _FIELDS.keys():
+            patterns.append(pattern)
+    if not patterns:
+        raise OptionsError(f"options.tile names a cell by {', '.join(_FIELDS)}, and {tile!r} does not")
+    return re.compile("|".join(patterns))
 
 
 READ_AHEAD = 4 * 1024 * 1024
@@ -128,29 +164,47 @@ class _Cell:
 
 @connector("cog_grid")
 class CogGridConnector(Kind):
-    """A raster protocol: windows, not rows (it lists nothing and reads no tables, as an image service)."""
+    """A grid of Cloud-Optimised GeoTIFFs, listed by the publisher's list of files; its pixels are not fetched."""
 
-    traits = Traits(storage=(Storage.REFERENCE, Storage.NEVER))
+    traits = Traits(storage=(Storage.REFERENCE, Storage.NEVER), is_listing=True, needs_option="tile_list")
     Options = CogGridOptions
     options: CogGridOptions
 
     def __init__(self, spec: ConnectorSpec, options: CogGridOptions, context: ConnectorContext) -> None:
         super().__init__(spec, options, context)
         self._url = spec.url.rstrip("/")
-        self._http = context.http
         self._cells: OrderedDict[tuple[int, int], _Cell | None] = OrderedDict()
         self._blocks: OrderedDict[tuple[int, int, int, int], np.ndarray] = OrderedDict()
         self._to_lonlat = Transformer.from_crs(options.grid_wkid, 4326, always_xy=True)
 
+    def _list(self) -> Ask:
+        if not self.options.tile_list:
+            raise OptionsError(f"{self.spec.source_id}: options.tile_list names the publisher's list of files; unset")
+        return Ask(f"{self._url}/{self.options.tile_list}", hold=True)
+
     def mark(self, get: Get) -> Mapping[str, Probe]:
-        # the files of a release do not change
-        return {DATA: Probe(fingerprint=f"{self._url}/{self.options.tile}", strong=False)}
+        return {DATA: Probe(fingerprint=sha256_hex(get(self._list()).body), strong=True)}
 
     def units(self, get: Get) -> Iterable[Unit]:
-        raise ChangedShapeError("a raster grid is captured as windows (`minetl capture-views`), not extracted as rows")
+        yield Unit(DATA, "list", self._list(), TEXT)
 
     def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
-        raise ChangedShapeError("a raster grid has no tables")
+        named, degrees = _named(self.options.tile), self.options.cell_deg
+        rows: list[dict[str, object]] = []
+        for line in (ln.strip() for body in bodies for ln in body.read().decode().splitlines()):
+            if not line:
+                continue
+            found = named.fullmatch(line)
+            if found is None:
+                raise ChangedShapeError(f"a line of the list is no cell of the `tile` pattern: {line[:80]!r}")
+            said = {k.rsplit("_", 1)[0]: v for k, v in found.groupdict().items() if v is not None}
+            lat, lon = int(said["lat"]), int(said["lon"])
+            south = -lat if said["ns"] == "S" else lat
+            west = -lon if said["ew"] == "W" else lon
+            url = f"{self._url}/{self.options.tile.format(ns=said['ns'], lat=lat, ew=said['ew'], lon=lon)}"
+            cell = shapely.box(west, south, west + degrees, south + degrees)
+            rows.append({"name": line, "url": url, "geometry_wkb": bytes(shapely.to_wkb(cell, byte_order=1))})
+        return {DATA: pa.Table.from_pylist(rows, schema=LISTING)}
 
     def info(self) -> _Info:
         return _Info(self.options.grid_wkid, None)
@@ -165,7 +219,7 @@ class CogGridConnector(Kind):
         key = (lon_sw, lat_sw)
         if key not in self._cells:
             try:
-                self._cells[key] = _Cell(self._http, self.file_url(lon_sw, lat_sw))
+                self._cells[key] = _Cell(self.context.http, self.file_url(lon_sw, lat_sw))
             except UpstreamError as exc:
                 if exc.status != 404:
                     raise

@@ -150,6 +150,8 @@ class WfsConnector(Paged):
         storage=(Storage.KEEP, Storage.NEVER),
         points_at=PointsAt.SERVER,
         layer_in_query=("typenames", "typename"),
+        address=r"(?i)service=wfs|/(wfs|ows)/?(?=$|\?)|WFSServer|WFService",
+        answers=lambda answer: b"wfs_capabilities" in answer.head,
         part_option="type_name",
     )
     Options = WfsOptions

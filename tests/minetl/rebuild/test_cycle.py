@@ -5,14 +5,12 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-import io
 import os
 import resource
 import shutil
 import subprocess
 import sys
 import time
-import zipfile
 from collections.abc import AsyncIterator, Callable, Mapping
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -43,6 +41,7 @@ from minetl.runner.runlog import history, record
 from minetl.runner.status import State, states, summary
 from minetl.store.files import FsFiles
 from minetl.store.publisher import FilePublisher
+from rebuild.serving import docx
 
 CATALOG = Path(__file__).resolve().parents[3] / "catalog"
 GOOD, BAD = "au_qld_minocc", "au_qld_mineopenings"  # both ArcGIS layers; the fake serves one of them
@@ -76,16 +75,6 @@ def catalogue(folder: Path, *sources: str, extra: Mapping[str, Any] | None = Non
     entries = {s: COLLECTION if s == FILES else ENTRIES[s] for s in sources} | dict(extra or {})
     (folder / "sources" / "au.yaml").write_text(yaml.safe_dump(entries, sort_keys=False))
     return folder
-
-
-def docx(text: str) -> bytes:
-    """A Word file with no time of writing in it, so two processes make the same bytes."""
-    ns = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
-    body = f"<w:document {ns}><w:body><w:p><w:r><w:t>{text}</w:t></w:r></w:p></w:body></w:document>"
-    out = io.BytesIO()
-    with zipfile.ZipFile(out, "w") as z:
-        z.writestr(zipfile.ZipInfo("word/document.xml"), body)
-    return out.getvalue()
 
 
 def reports(count: int) -> Web:

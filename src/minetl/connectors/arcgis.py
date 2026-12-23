@@ -41,20 +41,35 @@ from typing import Any, ClassVar, cast
 
 import pyarrow as pa
 
-from minetl.connectors.arcgis_layer import ArcgisQueryError, LayerInfo, arcgis_json
+from minetl.connectors.arcgis_layer import (
+    ID_CHUNK,
+    ArcgisQueryError,
+    LayerInfo,
+    arcgis_json,
+    features_of,
+    object_ids,
+    query_params,
+    require_rows,
+)
 from minetl.connectors.arcgis_staged import StagedLayer, StagedOptions
 from minetl.connectors.arcgis_table import build_table, left_out
 from minetl.connectors.kind import AUX, Ask, Body, Fetched, Get, Paged, PointsAt, Traits, Unit, beside
 from minetl.connectors.mirrored import Part, Storage
-from minetl.connectors.ports import DATA, JSON, FilteredOptions, HalvingOptions, OrderedOptions, Probe
+from minetl.connectors.ports import (
+    DATA,
+    JSON,
+    FilteredOptions,
+    HalvingOptions,
+    LayeredOptions,
+    OrderedOptions,
+    Probe,
+)
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, TransientError
 from minetl.core.http import Validators
 
-ID_CHUNK = 100  # object ids a request names when a study area is read (200 seven-digit ids made a URL a host refused)
 
-
-class ArcgisOptions(HalvingOptions, FilteredOptions, OrderedOptions):
+class ArcgisOptions(HalvingOptions, FilteredOptions, OrderedOptions, LayeredOptions):
     """The keys of `options:` this kind reads. Any other key is refused."""
 
     page_size: int = 2000
@@ -63,8 +78,6 @@ class ArcgisOptions(HalvingOptions, FilteredOptions, OrderedOptions):
     """The server cannot give geometry for some rows: attributes are read first, then geometry over windows."""
     geometry_window: int = 2000
     """Object ids a geometry window of a gappy layer spans."""
-    layers: tuple[str, ...] = ()
-    """Several layers of one service, a table each; `url` is then the service."""
     staged: StagedOptions | None = None
     """The layers are read from pinned copies in the staging store, not the server."""
     envelopes: tuple[tuple[float, float, float, float], ...] = ()
@@ -107,6 +120,7 @@ class ArcgisConnector(Paged):
         layers_option="layers",
         layer_path="/{}",
         reads_study_area=True,
+        address=r"/rest/services",
     )
     Options = ArcgisOptions
     options: ArcgisOptions
@@ -176,24 +190,7 @@ class ArcgisConnector(Paged):
         return None if any(c is None for c in counts) else sum(cast("list[int]", counts))
 
     def _object_ids(self, name: str, get: Get) -> tuple[int, ...]:
-        """Every object id the source reads, sorted: one request, or one for each envelope of a study area."""
-        found: set[int] = set()
-        for envelope in self.options.envelopes or (None,):
-            params: dict[str, str | int] = {"where": self._where(), "returnIdsOnly": "true", "f": "json"}
-            if envelope is not None:
-                params |= {
-                    "geometry": ",".join(f"{v:.6f}" for v in envelope),
-                    "geometryType": "esriGeometryEnvelope",
-                    "inSR": 4326,
-                    "spatialRel": "esriSpatialRelIntersects",
-                }
-            ids = arcgis_json(get(Ask(f"{self._url(name)}/query", params, hold=True)).body).get("objectIds")
-            if ids is not None and not (
-                isinstance(ids, list) and all(isinstance(i, int) for i in cast("list[object]", ids))
-            ):
-                raise ChangedShapeError("returnIdsOnly gave no list of integer `objectIds`")
-            found |= set(cast("list[int]", ids or []))
-        return tuple(sorted(found))
+        return object_ids(get, f"{self._url(name)}/query", self._where(), self.options.envelopes)
 
     # -- units ------------------------------------------------------------------------------------------------------
 
@@ -276,10 +273,7 @@ class ArcgisConnector(Paged):
             return self.answered(unit, get(unit.ask).body)
         if at.whole:  # no `resultRecordCount`, and no row may be missing
             body = get(unit.ask).body
-            got = {cast("dict[str, Any]", f.get("attributes") or {}).get(at.oid) for f in self._features(body)}
-            if missing := set(at.ids[at.start : at.start + at.size]) - got:
-                count = len(at.ids[at.start : at.start + at.size])
-                raise ChangedShapeError(f"a query by object id gave {len(missing)} of {count} rows too few")
+            require_rows(body, at.oid, at.ids[at.start : at.start + at.size])
             return self.answered(unit, body)
         return super().fetch(unit, get)
 
@@ -336,7 +330,7 @@ class ArcgisConnector(Paged):
     def after(self, unit: Unit, body: bytes) -> Unit | None:
         at, params = cast("_At", unit.at), dict(unit.ask.params or {})
         size = int(params.get("resultRecordCount", self.options.page_size))
-        features = self._features(body)
+        features = features_of(body)
         more = arcgis_json(body).get("exceededTransferLimit")
         if at.mode is _Mode.IDS:
             following = at.start + at.size
@@ -357,13 +351,6 @@ class ArcgisConnector(Paged):
 
     # -- requests ---------------------------------------------------------------------------------------------------
 
-    @staticmethod
-    def _features(body: bytes) -> list[Any]:
-        features = arcgis_json(body).get("features")
-        if not isinstance(features, list):
-            raise ChangedShapeError("a query page has no `features` list")
-        return cast("list[Any]", features)
-
     def _query(
         self,
         where: str,
@@ -374,19 +361,9 @@ class ArcgisConnector(Paged):
         out_fields: str = "*",
     ) -> dict[str, str | int]:
         """Query parameters; a page adds its `resultRecordCount`."""
-        params: dict[str, str | int] = {
-            "where": where,
-            "outFields": out_fields,
-            "returnGeometry": "true" if geometry else "false",
-            "f": "json",
-        }
-        if order is not None:
-            params["orderByFields"] = order
-        if offset is not None:
-            params["resultOffset"] = offset
-        out_sr = _epsg(self.spec.crs)
-        if out_sr is not None:
-            params["outSR"] = out_sr
+        params = query_params(
+            where, crs=self.spec.crs, order=order, offset=offset, geometry=geometry, out_fields=out_fields
+        )
         if geometry and self.options.max_allowable_offset is not None:
             params["maxAllowableOffset"] = str(self.options.max_allowable_offset)
         return params
@@ -436,9 +413,3 @@ class ArcgisConnector(Paged):
             else:  # a 304 said nothing changed
                 etags[name], digests[name] = self._known("etags", name), self._known("digests", name)
         return {"etags": etags, "digests": digests}
-
-
-def _epsg(crs: str | None) -> int | None:
-    if crs is None or not crs.startswith("EPSG:") or not crs[5:].isdigit():
-        return None
-    return int(crs[5:])

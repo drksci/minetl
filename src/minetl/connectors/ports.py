@@ -111,6 +111,11 @@ class FormatOptions(Options):
     """The format asked for, or read; each kind states its own default, or none."""
 
 
+class LayeredOptions(Options):
+    layers: tuple[str, ...] = ()
+    """The layers the entry reads, by the service's names, a row or a table each; each kind says what none means."""
+
+
 class ViewOptions(BaseModel):
     """Elevation views on a fixed grid of projected square tiles, for every site (`minetl capture-views`); the keys of
     `options.views` of any raster source that serves them."""

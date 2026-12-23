@@ -23,8 +23,10 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Any, ClassVar
+from uuid import uuid4
 
 import pyarrow as pa
+from pydantic import BaseModel, ConfigDict, Field
 
 from minetl.connectors.bridge import Bridged
 from minetl.connectors.drive import AUX, Ask, Body, Fetched, Get, Unit
@@ -37,7 +39,22 @@ from minetl.connectors.ports import (
 )
 from minetl.core.errors import TransientError
 
-__all__ = ["AUX", "Ask", "Body", "Fetched", "Get", "Kind", "Paged", "PointsAt", "Traits", "Unit", "beside"]
+__all__ = [
+    "AUX",
+    "LISTED",
+    "Answer",
+    "Ask",
+    "Body",
+    "Collection",
+    "CollectionOptions",
+    "Fetched",
+    "Get",
+    "Kind",
+    "Paged",
+]
+__all__ += ["PointsAt", "Select", "Traits", "Unit", "beside"]
+
+LISTED = "tables"  # the key of `known` under which a collection is given its listing source's stored tables
 
 
 def _stderr(message: str) -> None:
@@ -50,6 +67,17 @@ class PointsAt(StrEnum):
     SERVER = "server"  # a server that lists layers, one of which is named
     RECORD = "record"  # a catalogue's record of a dataset; what the entry reads are document records, with no mapping
     FILE = "file"  # one file, downloaded once and read from that copy
+    LISTING = "listing"  # the publisher's own listing, drafted as it is; its rows are read without a mapping
+
+
+@dataclass(frozen=True)
+class Answer:
+    """What one request to an address gave, to tell the kind of what answered."""
+
+    body: bytes  # without leading white space
+    head: bytes  # its first 4 KiB, in lower case
+    data: Mapping[str, Any] | None  # the body, when it is a JSON object
+    content_type: str
 
 
 @dataclass(frozen=True)
@@ -72,6 +100,12 @@ class Traits:
     standard_crs: str = ""  # the CRS the protocol itself fixes for what names none
     keeps_validators: bool = False  # the reader's state is kept and handed back: its validators save the body
     reads_study_area: bool = False  # an entry may name a study area, read as the `envelopes` option
+    is_listing: bool = False  # its units are the publisher's own listing: stored and parsed, by reference too
+    needs_option: str = ""  # an option the kind cannot list without: an entry that does not set it waits
+    # What `add` and `discover` recognise: a pattern over an address's path and query (of several kinds that match, the
+    # one whose match ends last is the kind), and whether an answer is this kind's.
+    address: str = ""
+    answers: Callable[[Answer], bool] | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "storage", tuple(Storage(mode) for mode in self.storage))
@@ -172,6 +206,46 @@ class Paged(Kind):
                 if other is None:
                     raise
                 unit = other
+
+
+class Select(BaseModel):
+    """Which files are wanted and in what order: those nearest the points of a facet first."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid", use_attribute_docstrings=True)
+
+    near: str
+    """A facet in the store with `lon` and `lat`."""
+    has: str | None = None
+    """A column of it: only rows with a value above zero count; absent: every row."""
+    within_km: float | None = None
+    """Only files this near; absent: every file."""
+
+
+class CollectionOptions(Options):
+    from_source: str = Field(alias="from")
+    """The source whose stored tables list the files."""
+    max_bytes: int = 268_435_456
+    """A larger file is recorded as failed, not truncated."""
+    select: Select | None = None
+    """Which files come first; absent: every file, in id order."""
+
+
+class Collection(Kind):
+    """A source that is many files, too many to be taken whole. Its units come from tables the store already holds,
+    given as `known[LISTED]`, so nothing is asked of the publisher to list them; a unit is one file, named by its
+    `key`, and `parse` is told each file's key and hash."""
+
+    Options = CollectionOptions
+    options: CollectionOptions
+    is_whole = False
+    spools = True
+    inputs: ClassVar[Mapping[str, tuple[str, ...]]]  # resource -> the columns `units` reads
+    parse_version: ClassVar[str]  # part of the decode's input hash: a change decodes the stored files again
+
+    def fetch(self, unit: Unit, get: Get) -> Fetched:
+        to = get.spool(uuid4().hex)  # not the key: that is the publisher's
+        reply = get(unit.ask, to)
+        return Fetched((to or reply.body,))
 
 
 def beside(bodies: Sequence[Body], name: str) -> bytes:
