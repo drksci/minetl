@@ -82,6 +82,13 @@ that lets one run at a time work it, so `status` needs only the store, typed fro
 (`--work`, `out/work` under the current folder) holds only what a run can make again. A fetch that was stopped or killed
 goes on from `fetch/<source>` in it, asking only for the pages and files that it had not finished. Without that folder a
 run rebuilds engine state and asks for an unfinished fetch again from its start.
+
+Three limits of fetching, with their reasons in [ADR 0009](adr/0009-fetching-inside-cocoindex.md): a table that took
+several runs to fetch can mix two versions of the publisher's data until its next fetch; an engine state damaged on disk
+between two runs ends one run, at most two, before it is discarded; and an unfinished fetch that is killed twice in a row
+with nothing finished in between starts again. A stored body that is damaged fails the run that reads it, by name, and
+the next fetch puts it back.
+
 The public dataset is filled from one store, on the owner's iMac, where the commands are:
 
 ```sh
