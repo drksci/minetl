@@ -21,11 +21,14 @@ the source layer fetches the windows it is asked for, stores them as served, and
 ## What Changes
 
 - Two collection kinds, in one module, beside the listings they read, as `ckan_files` is beside `ckan`:
-  - `arcgis_image_windows`: for each envelope of the entry and each listed item that touches it, one export as the
-    server drew it;
+  - `arcgis_image_windows`: for each envelope of the entry and each listed item under its centre, or the one the entry's
+    rule picks, the image as the server drew it, at the item's own cell unless the entry says another;
   - `cog_grid_files`: each listed file whose footprint touches an envelope, whole.
 - Both give one table, `raster`: a row for each stored body with what its GeoTIFF header states. Pixels stay in the body.
 - The envelopes are the `envelopes` option, written in the entry or named by `study_area`, as `arcgis` has them today.
+- They ask for what the frozen pipeline asks for, and not more: the same items, cell sizes and boxes.
+- Two rules for every collection: a unit whose listing gives no change marker is asked for again after the entry's
+  cadence, and a unit fetched twice has one row.
 - Five new catalogue entries. The four entries the live pipeline reads are not edited.
 
 ## Out of scope
@@ -51,9 +54,9 @@ None.
 ## Impact
 
 Files this change may touch: `src/minetl/connectors/rasters.py` (new), `src/minetl/connectors/{arcgis,arcgis_image,
-ports}.py`, `src/minetl/landing/connector.py` (one file extension), `catalog/sources/{au,xx}.yaml` (new entries only),
-`catalog/minetl/study_areas.yaml` (one new area), `tests/minetl/rebuild/{serving,test_adapter_raster,
-test_adapter_kinds,test_option_names,test_connector_shared}.py`, `docs/COSTS.md`, `docs/minetl/rebuild/**`.
+ports}.py`, `src/minetl/landing/{connector,land,collection}.py`, `src/minetl/runner/{fill,cycle,run,__main__}.py`, `catalog/sources/{au,xx}.yaml` (new entries only),
+`catalog/minetl/study_areas.yaml` (three new areas), `tests/minetl/rebuild/{serving,test_adapter_raster,
+test_adapter_kinds,test_option_names,test_connector_shared,test_fill}.py`, `docs/COSTS.md`, `docs/minetl/rebuild/**`.
 
 - **Frozen pipeline (D172):** `connectors` is shared with it. No entry it reads changes, no request it sends changes, and
   its own tests pass unedited (`test_views_capture.py`, `test_minetl_cog_grid.py`, `test_live_entries.py`). Merging
@@ -77,4 +80,4 @@ test_adapter_kinds,test_option_names,test_connector_shared}.py`, `docs/COSTS.md`
 
 ## Approval
 
-Not approved yet.
+Approved by the architect, 2026-12-24, with the rulings in design section 6. Built after `cocoindex-sources` 3.4 is merged.
