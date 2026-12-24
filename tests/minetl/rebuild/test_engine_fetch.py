@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import pickle
 import signal
 import subprocess
 import sys
@@ -20,6 +21,7 @@ from typing import Any, cast
 import pyarrow as pa
 import pytest
 from fakes import LAYER_URL, FakeArcgis, transient
+from test_minetl_arcgis_gappy import GappyArcgis
 from test_minetl_wfs import CSV, URL, FakeWfs
 
 import minetl.engine.fetch as fetch_module
@@ -550,6 +552,66 @@ def test_a_layer_that_never_changes_is_fetched_again_after_thirty_days(tmp_path:
         asyncio.run(land(adapter(spec, service), raw, drive(raw, at), now=lambda at=at: at))
         asked.append(service.pages())
     assert asked == [{"1": 3, "2": 3}, {"1": 0, "2": 3}, {"1": 3, "2": 3}]
+
+
+class ById(FakeArcgis):
+    """A layer of `n` rows that cannot page, so that it is read by object id, two at a time. `asked`: the chunks."""
+
+    def __init__(self, ids: Iterable[int]) -> None:
+        row = FakeArcgis().features[0]
+        super().__init__([{**row, "attributes": {**row["attributes"], "objectid": i}} for i in ids])
+        self.layer |= {"maxRecordCount": 2, "advancedQueryCapabilities": {"supportsPagination": False}}
+        self.asked: list[str] = []
+
+    def _query(self, params: dict[str, str | int]) -> HttpResponse:
+        if params.get("returnIdsOnly"):
+            return self._reply({"objectIds": [f["attributes"]["objectid"] for f in self.features]})
+        self.asked.append(str(params["objectIds"]))
+        wanted = {int(i) for i in self.asked[-1].split(",")}
+        return self._reply({"features": [f for f in self.features if f["attributes"]["objectid"] in wanted]})
+
+
+def by_id(raw: StoreRaw, layer: FakeArcgis, **options: Any) -> list[Page]:
+    kind = cast("Kind", connector(source_spec("arcgis", LAYER_URL, "EPSG:4283", **options), layer))
+    return list(drive(raw).go(kind, Getter(cast("HttpClient", layer)), Want(request="asked", version="1")))
+
+
+@pytest.mark.parametrize("is_gappy", [False, True], ids=["by object id", "gappy"])
+def test_what_is_kept_of_a_page_does_not_grow_with_the_number_of_pages(
+    is_gappy: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """CocoIndex keeps the unit that follows a page. One that named every row made it grow by the square."""
+    kept: list[int] = []
+    fetch = fetch_module._Fetcher.fetch  # pyright: ignore[reportPrivateUsage]
+
+    async def noted(self: Any, wanted: Any) -> Any:
+        record, following = await fetch(self, wanted)
+        kept.append(len(pickle.dumps((wanted.unit, following))))
+        return record, following
+
+    monkeypatch.setattr(fetch_module._Fetcher, "fetch", noted)  # pyright: ignore[reportPrivateUsage]
+    largest: list[int] = []
+    for rows in (8, 160):
+        kept.clear()
+        if is_gappy:
+            by_id(store_raw(tmp_path / str(rows)), GappyArcgis(rows, range(3, 7)), gappy=True, geometry_window=4)
+        else:
+            by_id(store_raw(tmp_path / str(rows)), ById(range(1, rows + 1)))
+        assert len(kept) >= rows // 4
+        largest.append(max(kept))
+    assert largest[1] - largest[0] < 20, "a longer number here and there, and no list"
+
+
+def test_chunks_of_another_id_list_are_other_chunks(tmp_path: Path) -> None:
+    """A chunk is known by its place. When a row goes and another comes, under an equal marker, each place holds other
+    rows, and a chunk of the old list beside one of the new would lose a row without a word."""
+    raw, layer = store_raw(tmp_path), ById(range(1, 7))
+    first = by_id(raw, layer)
+    assert layer.asked == ["1,2", "3,4", "5,6"]
+    assert by_id(raw, layer) == first and len(layer.asked) == 3
+    changed = ById(range(2, 8))
+    by_id(raw, changed)
+    assert changed.asked == ["2,3", "4,5", "6,7"]
 
 
 # -- 3.3 every kind -------------------------------------------------------------------------------------------------
