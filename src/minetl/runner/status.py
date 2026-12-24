@@ -16,7 +16,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from minetl.connectors.ports import Backoff
+from minetl.connectors.ports import Backoff, period_of
 from minetl.contracts import snapshot_path
 from minetl.contracts.records import RunRow
 from minetl.contracts.states import AttemptStage, RowKind, RunStatus, SourceState, Unclassed
@@ -25,7 +25,7 @@ from minetl.landing.ports import Raw
 from minetl.runner.catalogue import Catalogue, is_on_demand, waits_for
 from minetl.runner.derived.history import HELD
 from minetl.runner.errata import ErrataError, check, count_line, stored_list
-from minetl.runner.fill import CADENCE, CAPPED, OVER_SCRATCH, UNFILLED, is_filled, listed, next_try, pace, waiting_on
+from minetl.runner.fill import CAPPED, OVER_SCRATCH, UNFILLED, is_filled, listed, next_try, pace, waiting_on
 from minetl.runner.runlog import history, store_root
 from minetl.store.files import Files
 
@@ -159,7 +159,7 @@ async def states(
     for row in history(store_root(store)):
         (runs if row.kind == RowKind.RUN else checks).setdefault(row.source, []).append(row)
     out = [await _state(catalogue, store, raw, s, runs.get(s, []), checks.get(s, []), published, now) for s in sources]
-    if site := _trouble(SITE_ROW, [], checks.get(SITE_ROW, []), Backoff(), CADENCE["weekly"], now):
+    if site := _trouble(SITE_ROW, [], checks.get(SITE_ROW, []), Backoff(), period_of("weekly"), now):
         out.append(site)
     if waiting := trailing(checks.get(PUBLISH_ROW, [])):
         is_long = now - datetime.fromisoformat(waiting[0].started_at) >= LONG
