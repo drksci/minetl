@@ -236,7 +236,7 @@ def _connectors(tables: Mapping[str, pa.Table]) -> list[Row]:
     return [
         {
             "kind": c["id"],
-            **{k: c[k] for k in ("summary", "has_contract_test")},
+            **{k: c[k] for k in ("summary", "storage_modes")},
             "options_schema": json.loads(c["options_schema"]),
         }
         for c in sorted(tables["catalog_connector"].to_pylist(), key=lambda c: c["id"])

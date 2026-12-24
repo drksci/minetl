@@ -115,7 +115,6 @@ TABLES: dict[str, tuple[tuple[str, pa.DataType], ...]] = {
     "catalog_connector": (
         ("kind", _TEXT),
         ("summary", _TEXT),
-        ("has_contract_test", _FLAG),
         ("storage_modes", pa.list_(_TEXT)),  # the first is the default
         ("options_schema", _TEXT),  # JSON Schema, as JSON text
     ),
@@ -395,7 +394,6 @@ def _connectors() -> list[Row]:
             {
                 "kind": kind,
                 "summary": doc.splitlines()[0].strip(),
-                "has_contract_test": True,  # the suite runs every registered kind: `test_source_state.py` holds it
                 "storage_modes": [mode.value for mode in registry.traits(kind).storage],
                 "options_schema": json.dumps(cls.Options.model_json_schema(by_alias=True), sort_keys=True),
             }

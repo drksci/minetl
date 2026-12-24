@@ -419,7 +419,7 @@
     "required": [
      "kind",
      "summary",
-     "has_contract_test",
+     "storage_modes",
      "options_schema"
     ],
     "properties": {
@@ -431,8 +431,16 @@
       "type": "string",
       "minLength": 1
      },
-     "has_contract_test": {
-      "type": "boolean"
+     "storage_modes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "enum": [
+        "keep",
+        "reference",
+        "never"
+       ]
+      }
      },
      "options_schema": {
       "type": "object"
