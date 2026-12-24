@@ -19,7 +19,7 @@ day of agent time. **Implementer:** Sonnet. **Reviewer:** Opus.
 - File formats are one enumeration; resource names in `runner` are the constants that exist.
 - The git blob hash and the reading of a study area are each in one place.
 - Tests for what `add` and `discover` do with a resting host and a refusal, for a machine out of memory or disk, and for the
-  fixture that forbids the network.
+  fixture that forbids the network. `add` asks nothing of a resting host, and remembers a download that failed.
 - "Held, and waiting" names four more things that wait for the cutover, and two records that were wrong are put right.
 
 **Out of scope:**
@@ -53,7 +53,9 @@ None.
 
 - **Files this change may touch:** `src/minetl/runner/{__main__,probe,add,selection,card,publish,publish_facets,catalogue}.py`,
   `src/minetl/runner/derived/{text,links}.py`, `src/minetl/connectors/file.py`, `src/minetl/core/remote.py`,
-  `src/minetl/store/publisher.py`, `src/minetl/landing/pins.py`, `catalog/sources/*.yaml` (the 13 blocked entries),
+  `src/minetl/store/publisher.py`, `src/minetl/landing/pins.py`, `src/minetl/connectors/{ports,ogr,ckan}.py`,
+  `src/minetl/contracts/paths.py`, `src/minetl/runner/report_files.py`, `src/minetl/services/http.py` (one method made
+  public), `catalog/sources/*.yaml` (the 13 blocked entries),
   `tests/minetl/rebuild/**`, `docs/minetl/rebuild/{OPERATING,README}.md`, this change.
 - **The frozen pipeline (D172):** no line of `src/minetl/{jobs,facets,sources}` changes, and no hash in `live_entries.json`.
 - **Owner decisions touched, none contradicted:** a block stands (D175); no compatibility layers (D174); nothing twice (D79);
