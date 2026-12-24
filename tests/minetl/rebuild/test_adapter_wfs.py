@@ -13,54 +13,30 @@ import yaml
 from test_minetl_wfs import URL, FakeWfs, feature
 from typer.testing import CliRunner
 
-from minetl.connectors import registry
-from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec
+from minetl.connectors.ports import ConnectorSpec
 from minetl.core.errors import ChangedShapeError, RefusedError, TransientError
 from minetl.core.http import HttpClient, HttpResponse
 from minetl.harness.adapter_contract import assert_adapter_contract
-from minetl.landing.connector import ConnectorAdapter
 from minetl.runner import __main__ as cli
 from minetl.runner.discover import check_draft
-from rebuild.serving import Down, parsed_from_store
+from rebuild.serving import CASES, Down, adapter, connector
 
 SOURCE = "au_test_wfs"
 
 
-def make_connector(http: HttpClient) -> Connector:
-    spec = ConnectorSpec(
-        source_id=SOURCE,
-        kind="wfs",
-        url=URL,
-        crs="EPSG:4283",
-        options={"type_name": "mines:all", "page_size": 2, "min_page_size": 1, "sort_by": "no"},
-    )
-    return registry.build(spec, ConnectorContext(http=http, staging=None))  # type: ignore[arg-type]
-
-
-def adapter(fake: object) -> ConnectorAdapter:
-    return ConnectorAdapter(SOURCE, make_connector, cast("HttpClient", fake))  # FakeWfs.get predates byte_range
-
-
 def test_the_wfs_connector_passes_the_adapter_contract(tmp_path: Path) -> None:
+    spec = CASES["wfs"].spec
     asyncio.run(
-        assert_adapter_contract(lambda: adapter(FakeWfs()), lambda: adapter(Down()), tmp_path, expect_columns=("name",))
+        assert_adapter_contract(
+            lambda: adapter(spec, FakeWfs()), lambda: adapter(spec, Down()), tmp_path, expect_columns=("name",)
+        )
     )
-
-
-def test_stored_bodies_decode_to_what_the_connector_decodes(tmp_path: Path) -> None:
-    connector = make_connector(cast("HttpClient", FakeWfs()))
-    expected = connector.decode(list(connector.pages()))
-
-    tables = parsed_from_store(adapter(FakeWfs()), adapter(Down()), tmp_path)
-    assert set(tables) == set(expected) and all(tables[n].equals(expected[n]) for n in expected)
 
 
 def test_a_sample_asks_for_one_page() -> None:
     fake = FakeWfs()
-    spec = ConnectorSpec(source_id=SOURCE, kind="wfs", url=URL, options={"type_name": "mines:all", "page_size": 2})
-    context = ConnectorContext(http=cast("HttpClient", fake), staging=None)  # type: ignore[arg-type]
-    connector = registry.build(spec, context, limit=1)
-    assert connector.decode(list(connector.pages()))["data"].num_rows == 1
+    reading = connector(wfs(), fake, limit=1)
+    assert reading.decode(list(reading.pages()))["data"].num_rows == 1
     assert [p["startIndex"] for p in fake.requests if "startIndex" in p] == [0]
 
 
@@ -109,15 +85,9 @@ def two_pages(last: bytes | None = None) -> Recorded:
     return Recorded({0: page([feature(1), feature(2)]), 2: last or page(None)})
 
 
-def recorded_adapter(http: object, **options: Any) -> ConnectorAdapter:
-    spec = ConnectorSpec(
-        source_id=SOURCE, kind="wfs", url=URL, options={"type_name": "mines:all", "page_size": 2, **options}
-    )
-
-    def build(client: HttpClient) -> Connector:
-        return registry.build(spec, ConnectorContext(http=client, staging=None))  # type: ignore[arg-type]
-
-    return ConnectorAdapter(SOURCE, build, cast("HttpClient", http))
+def wfs(**options: Any) -> ConnectorSpec:
+    settings = {"type_name": "mines:all", "page_size": 2, **options}
+    return ConnectorSpec(source_id=SOURCE, kind="wfs", url=URL, options=settings)
 
 
 def starts(http: Recorded) -> list[int]:
@@ -130,13 +100,8 @@ def formats(http: Recorded) -> set[str]:
 
 def listed(http: Recorded, **options: Any) -> int:
     """Fetch and decode; the rows that came out."""
-    connector = registry.build(
-        ConnectorSpec(
-            source_id=SOURCE, kind="wfs", url=URL, options={"type_name": "mines:all", "page_size": 2, **options}
-        ),
-        ConnectorContext(http=cast("HttpClient", http), staging=None),  # type: ignore[arg-type]
-    )
-    return connector.decode(list(connector.pages()))["data"].num_rows
+    reading = connector(wfs(**options), http)
+    return reading.decode(list(reading.pages()))["data"].num_rows
 
 
 def test_an_empty_last_page_with_no_features_list_ends_the_paging(tmp_path: Path) -> None:
@@ -144,8 +109,8 @@ def test_an_empty_last_page_with_no_features_list_ends_the_paging(tmp_path: Path
     assert listed(http) == 2 and starts(http) == [0, 2]
     asyncio.run(
         assert_adapter_contract(
-            lambda: recorded_adapter(two_pages()),
-            lambda: recorded_adapter(Down()),
+            lambda: adapter(wfs(), two_pages()),
+            lambda: adapter(wfs(), Down()),
             tmp_path,
             expect_columns=("name",),
         )
@@ -207,8 +172,8 @@ def test_the_json_format_the_capabilities_list_is_asked_for_and_read(tmp_path: P
     assert [p["request"] for p in http.asked] == ["GetCapabilities", "GetFeature", "GetFeature"], "asked once"
     asyncio.run(
         assert_adapter_contract(
-            lambda: recorded_adapter(mapserver()),
-            lambda: recorded_adapter(Down()),
+            lambda: adapter(wfs(), mapserver()),
+            lambda: adapter(wfs(), Down()),
             tmp_path,
             expect_columns=("name",),
         )
@@ -250,12 +215,10 @@ def test_the_entrys_format_wins_and_a_refused_or_failed_capabilities_request_is_
 
 def test_features_without_an_id_are_rows_in_the_order_served_with_no_row_key() -> None:
     bare = [{"type": "Feature", "geometry": None, "properties": {"name": n}} for n in ("b", "a")]
-    spec = ConnectorSpec(source_id=SOURCE, kind="wfs", url=URL, options={"type_name": "mines:all", "page_size": 2})
-    http = Recorded({0: page(bare, 2)})
-    connector = registry.build(spec, ConnectorContext(http=cast("HttpClient", http), staging=None))  # type: ignore[arg-type]
-    table = connector.decode(list(connector.pages()))["data"]
+    reading = connector(wfs(), Recorded({0: page(bare, 2)}))
+    table = reading.decode(list(reading.pages()))["data"]
     assert table.to_pylist() == [{"feature_id": None, "name": "b"}, {"feature_id": None, "name": "a"}]
-    assert connector.row_key("data") is None
+    assert reading.row_key("data") is None
 
 
 def test_ids_on_some_features_only_are_a_changed_shape() -> None:
@@ -266,6 +229,5 @@ def test_ids_on_some_features_only_are_a_changed_shape() -> None:
 
 def test_hits_with_no_count_leave_it_unknown_and_paging_still_reaches_the_end() -> None:
     http = Recorded({0: page([feature(1), feature(2)]), 2: page(None)}, count=None)
-    connector = recorded_adapter(http)
-    assert asyncio.run(connector.probe()).value is None
+    assert asyncio.run(adapter(wfs(), http).probe()).value is None
     assert listed(http) == 2 and starts(http) == [0, 2]

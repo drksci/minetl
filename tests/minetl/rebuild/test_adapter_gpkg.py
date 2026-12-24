@@ -10,19 +10,16 @@ import tempfile
 import zipfile
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 import pytest
 import shapely
 from test_minetl_wfs import URL
 
-from minetl.connectors import registry
-from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec
+from minetl.connectors.ports import Connector, ConnectorSpec
 from minetl.core.errors import ChangedShapeError
-from minetl.core.http import HttpClient
 from minetl.harness.adapter_contract import assert_adapter_contract
-from minetl.landing.connector import ConnectorAdapter
-from rebuild.serving import Down, Served
+from rebuild.serving import Down, Served, adapter, connector, source_spec
 
 SOURCE = "xx_test_gpkg"
 SQUARE = shapely.to_wkb(shapely.box(0, 0, 1, 1), byte_order=1)
@@ -76,13 +73,12 @@ CASES: dict[str, tuple[dict[str, Any], bytes]] = {
 }
 
 
+def entry(options: Mapping[str, Any], crs: str = "EPSG:4326") -> ConnectorSpec:
+    return source_spec("file", URL, crs, **{"format": "gpkg", **options})
+
+
 def build(options: Mapping[str, Any], http: object, crs: str = "EPSG:4326") -> Connector:
-    spec = ConnectorSpec(source_id=SOURCE, kind="file", url=URL, crs=crs, options={"format": "gpkg", **options})
-    return registry.build(spec, ConnectorContext(http=cast("HttpClient", http), staging=None))  # type: ignore[arg-type]
-
-
-def adapter(options: Mapping[str, Any], fake: object) -> ConnectorAdapter:
-    return ConnectorAdapter(SOURCE, lambda http: build(options, http), cast("HttpClient", fake))
+    return connector(entry(options, crs), http)
 
 
 @pytest.mark.parametrize("case", CASES)
@@ -90,8 +86,8 @@ def test_a_geopackage_passes_the_adapter_contract(case: str, tmp_path: Path) -> 
     options, body = CASES[case]
     asyncio.run(
         assert_adapter_contract(
-            lambda: adapter(options, Served(body)),
-            lambda: adapter(options, Down()),
+            lambda: adapter(entry(options), Served(body)),
+            lambda: adapter(entry(options), Down()),
             tmp_path,
             expect_columns=("iso", "geometry_wkb"),
         )
