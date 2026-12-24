@@ -264,7 +264,7 @@ class _Filling:
     def take(self, unit: FetchUnit, kept: Kept) -> None:
         before = self.held.get(unit.unit_id)
         status = UnitStatus.UNCHANGED if before and before.sha256 == kept.sha256 else UnitStatus.LANDED
-        self.records.append(record_of(unit, kept.sha256, kept.byte_count, status))
+        self.records.append(record_of(unit, kept.sha256, kept.byte_count, status, kept.etag))
         self.done.fetched += 1
         self.done.byte_count += kept.byte_count
 
@@ -324,7 +324,8 @@ async def land_collection(
     log: Callable[[str], None] = lambda _: None,
 ) -> Collected:
     """Fetch every selected file the source does not hold with the same marker, in the order `select` gives, and
-    commit a delta snapshot each `batch_bytes`. One whose listing gives no marker is held for the entry's cadence. A
+    commit a delta snapshot each `batch_bytes`. One whose listing gives no marker is held for the entry's cadence, and
+    asked for again with the server's validator when that is known. A
     file that fails is left out, so a later run asks again; a host that starts refusing or keeps failing ends the
     pass, and what was fetched is committed. No file is started after the collection's deadline, though the first
     always is, so every slice gets somewhere. There is no drop to hold: a delta only adds."""
@@ -342,6 +343,7 @@ async def land_collection(
         age = started - datetime.fromisoformat(fetched_at[unit.unit_id])
         return unit.marker is not None or age < collection.period
 
+    whole = {i: u for i, u in held.items() if u.etag and raw.is_whole(source, [u])}
     listed = select([u async for u in collection.units(drive)])
     todo = [u for u in listed if not is_held(u)]
     result = Collected(listed=len(listed), held=len(listed) - len(todo))
@@ -360,7 +362,7 @@ async def land_collection(
             if collection.is_over:
                 result.is_capped = True
                 break
-            done = await collection.batch(drive, todo, batch_bytes, patience, fetched_at)
+            done = await collection.batch(drive, todo, batch_bytes, patience, fetched_at, whole)
             settled = {unit.unit_id for unit, _ in done}
             todo = [u for u in todo if u.unit_id not in settled]
             for unit, what in done:

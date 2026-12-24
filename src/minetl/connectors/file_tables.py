@@ -20,7 +20,7 @@ import sys
 import xml.etree.ElementTree as ET
 from collections.abc import Iterator, Sequence
 from pathlib import Path
-from typing import IO, Any, cast
+from typing import IO, Any, NamedTuple, cast
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -417,24 +417,30 @@ _KML_GEOMETRIES = ("Point", "LineString", "LinearRing", "Polygon", "MultiGeometr
 _KML_STYLING = ("Style", "StyleMap", "LookAt", "Camera", "Region")  # how to draw a placemark, not what it is
 
 
-def kml_table(body: bytes, crs: str | None) -> pa.Table:
-    """One row per `Placemark`: its id, the names of the folders that hold it, each of its own elements and
-    `ExtendedData` values as the text served, and `geometry_wkb`. A geometry that cannot be read is null, with the
-    reason in `geometry_error`; no ring is closed and no coordinate guessed. A value of the publisher's with the name of
-    one of our columns keeps it, and ours is renamed (`own_name`)."""
-    if crs and crs.upper() != "EPSG:4326":
-        raise ChangedShapeError(f"KML is in EPSG:4326, not the entry's {crs}")
+class Placemark(NamedTuple):
+    """One `Placemark` as served: its id, the names of the folders that hold it, and each of its own elements and
+    `ExtendedData` values as text. A geometry that cannot be read is null, with the reason."""
+
+    feature_id: str | None
+    folder: str
+    values: dict[str, list[str]]
+    wkb: bytes | None
+    error: str | None
+
+
+def kml_root(body: bytes) -> ET.Element:
     try:
-        root = ET.fromstring(body)
+        return ET.fromstring(body)
     except ET.ParseError as exc:
         raise ChangedShapeError(f"the KML does not parse: {exc}") from None
-    placemarks = list(_placemarks(root, ()))
-    if not placemarks:
-        raise ChangedShapeError("the KML has no placemarks")
-    found: list[tuple[str | None, str, dict[str, list[str]]]] = []  # id, folder, the publisher's own values
-    wkb: list[bytes | None] = []
-    errors: list[str | None] = []
-    for folders, placemark in placemarks:
+
+
+def placemarks(root: ET.Element, crs: str | None) -> list[Placemark]:
+    """Every placemark of a document. No ring is closed and no coordinate guessed."""
+    if crs and crs.upper() != "EPSG:4326":
+        raise ChangedShapeError(f"KML is in EPSG:4326, not the entry's {crs}")
+    out: list[Placemark] = []
+    for folders, placemark in _placemarks(root, ()):
         theirs: dict[str, list[str]] = {}
         shape: bytes | None = None
         error: str | None = None
@@ -452,13 +458,22 @@ def kml_table(body: bytes, crs: str | None) -> pa.Table:
             elif tag not in _KML_STYLING:
                 for leaf in [e for e in child.iter() if len(e) == 0]:  # a TimeStamp's `when`, say
                     theirs.setdefault(local_name(leaf.tag), []).append(leaf.text or "")
-        found.append((placemark.get("id"), "/".join(folders), theirs))
-        wkb.append(shape)
-        errors.append(error)
-    taken = {name for *_, theirs in found for name in theirs}
+        out.append(Placemark(placemark.get("id"), "/".join(folders), theirs, shape, error))
+    return out
+
+
+def kml_table(body: bytes, crs: str | None) -> pa.Table:
+    """One row per `Placemark`, with a column for each of its values, `geometry_wkb` and, when one cannot be read,
+    `geometry_error`. A value of the publisher's with the name of one of our columns keeps it, and ours is renamed
+    (`own_name`)."""
+    found = placemarks(kml_root(body), crs)
+    if not found:
+        raise ChangedShapeError("the KML has no placemarks")
+    wkb, errors = [p.wkb for p in found], [p.error for p in found]
+    taken = {name for p in found for name in p.values}
     id_name, folder_name = own_name("feature_id", taken), own_name("folder", taken)
     rows: list[dict[str, list[str]]] = []
-    for fid, folder, theirs in found:
+    for fid, folder, theirs, *_ in found:
         ours = ({id_name: [fid]} if fid else {}) | ({folder_name: [folder]} if folder else {})
         rows.append(ours | theirs)
     names = dict.fromkeys([id_name, *(n for r in rows for n in r)])

@@ -85,6 +85,7 @@ class Unit:
     size_bytes: int | None = None  # as the listing declares it
     cached: bool = False  # an interrupted fetch resumes from the pages it kept
     at: Any = None  # frozen data of the kind's own: what `after` needs beside the body
+    stored: tuple[str, int] | None = None  # hash and length of the body the store holds, which a 304 stands for
 
 
 @dataclass(frozen=True)
@@ -94,6 +95,7 @@ class Fetched:
     bodies: Iterable[bytes | Path] = ()  # as served; none: the server has nothing here
     next: Unit | None = None
     answer: bytes | None = None  # the response itself, kept so that a resumed fetch need not ask again
+    etag: str | None = None  # of a file of a collection, sent when it is asked for again
 
 
 @dataclass(frozen=True)

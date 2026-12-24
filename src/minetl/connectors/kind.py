@@ -254,7 +254,10 @@ class Collection(Kind):
     def fetch(self, unit: Unit, get: Get) -> Fetched:
         to = get.spool(uuid4().hex)  # not the key: that is the publisher's
         reply = get(unit.ask, to)
-        return Fetched((to or reply.body,))
+        etag = reply.headers.get("etag") if self.traits.keeps_validators else None
+        if reply.status == 304 and unit.ask.validators:  # no body: the one the store holds is still the publisher's
+            return Fetched(etag=etag or unit.ask.validators.etag)
+        return Fetched((to or reply.body,), etag=etag)
 
 
 def beside(bodies: Sequence[Body], name: str) -> bytes:

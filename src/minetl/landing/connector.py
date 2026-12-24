@@ -82,7 +82,7 @@ def ext_of(media_type: str) -> str:
     return EXTENSIONS.get(media_type.split(";")[0].strip().lower(), "bin")
 
 
-def record_of(unit: FetchUnit, sha256: str, byte_count: int, status: UnitStatus) -> UnitRecord:
+def record_of(unit: FetchUnit, sha256: str, byte_count: int, status: UnitStatus, etag: str | None = None) -> UnitRecord:
     """How a snapshot records a unit whose body this is."""
     return UnitRecord(
         unit_id=unit.unit_id,
@@ -96,6 +96,7 @@ def record_of(unit: FetchUnit, sha256: str, byte_count: int, status: UnitStatus)
         part=unit.part,
         index=unit.index,
         marker=unit.marker,
+        etag=etag,
     )
 
 
