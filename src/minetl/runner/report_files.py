@@ -29,6 +29,8 @@ from minetl.connectors.registry import connector
 from minetl.contracts import Missing, Storage
 from minetl.producers.docx_text import VERSION, DocxError, docx_pages
 
+OCR_TEXT = "ocr_text"  # the resources of the collection
+REPORT_MAIN = "report_main"
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 OCR_SCHEMA = pa.schema(
     [
@@ -71,9 +73,9 @@ class CkanFilesConnector(Collection):
             wanted = table.filter(pc.field("format").isin(["docx", "json"]) & pc.field("is_open"))
             for row in wanted.to_pylist():
                 if row["format"] == "docx":
-                    resource, media_type = "ocr_text", DOCX
+                    resource, media_type = OCR_TEXT, DOCX
                 elif str(row["name"]).startswith("Report_Main"):
-                    resource, media_type = "report_main", JSON
+                    resource, media_type = REPORT_MAIN, JSON
                 else:
                     continue
                 if not row["urls"]:
@@ -99,13 +101,13 @@ class CkanFilesConnector(Collection):
         mains: list[dict[str, Any]] = []
         for body in bodies:
             base = {"file_id": body.key, "sha256": body.sha256}
-            if body.table == "ocr_text":
+            if body.table == OCR_TEXT:
                 words += [{**base, **row} for row in _word_rows(body.data)]
             else:
                 mains.append({**base, **_main_row(body.data)})
         return {
-            "ocr_text": pa.Table.from_pylist(words, schema=OCR_SCHEMA),
-            "report_main": pa.Table.from_pylist(mains, schema=MAIN_SCHEMA),
+            OCR_TEXT: pa.Table.from_pylist(words, schema=OCR_SCHEMA),
+            REPORT_MAIN: pa.Table.from_pylist(mains, schema=MAIN_SCHEMA),
         }
 
 

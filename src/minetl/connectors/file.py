@@ -25,6 +25,7 @@ import tempfile
 import zipfile
 from collections.abc import Generator, Iterable, Mapping
 from contextlib import contextmanager
+from enum import StrEnum
 from pathlib import Path, PurePosixPath
 from typing import IO, Any, Literal
 
@@ -78,6 +79,11 @@ class Pin(BaseModel):
     """The hash of the pinned copy."""
 
 
+class Refresh(StrEnum):
+    PROBE = "probe"
+    CADENCE = "cadence"
+
+
 class FileOptions(FormatOptions):
     """The keys of `options:` this kind reads. Any other key is refused."""
 
@@ -109,7 +115,7 @@ class FileOptions(FormatOptions):
     """Where the point of a csv row is, for `geometry_wkb`."""
     tables: Mapping[str, OsmTable] = {}
     """The tables read from an osm_pbf extract."""
-    refresh: Literal["probe", "cadence"] = "probe"
+    refresh: Refresh = Refresh.PROBE
     """`cadence`: not probed, fetched once in each cadence period (a large document rebuilt more often than wanted)."""
 
 
@@ -183,7 +189,7 @@ class FileConnector(Kind):
     def mark(self, get: Get) -> Mapping[str, Probe]:
         if self.options.pin is not None:
             return {DATA: Probe(fingerprint=f"sha256={self.options.pin.sha256}", strong=True)}
-        if self.options.refresh == "cadence":
+        if self.options.refresh is Refresh.CADENCE:
             return {DATA: Probe(fingerprint=f"url={self.spec.url}", strong=False)}
         known = self.context.known.get("etag")
         ask = self._ask(Validators(etag=known) if known else None)

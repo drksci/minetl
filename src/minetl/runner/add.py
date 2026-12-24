@@ -29,11 +29,11 @@ from pyproj.exceptions import CRSError
 from minetl.connectors import registry
 from minetl.connectors.kind import Answer, PointsAt
 from minetl.connectors.ports import HttpClient, geometry_column
+from minetl.contracts.states import NotFilled
 from minetl.core.errors import MinetlError, RefusedError, UpstreamError
-from minetl.core.http import HostStats, HttpResponse, Validators
+from minetl.core.http import HostStats, HttpResponse, Validators, is_html
 from minetl.core.objects import ObjectStore
 from minetl.runner.discover import (
-    Failure,
     Layer,
     StoppingClient,
     catalogued,
@@ -132,7 +132,7 @@ def _kind_of_answer(reply: HttpResponse) -> str:
     content = reply.headers.get("content-type", "").split(";")[0]
     if found := registry.kind_of_answer(Answer(body, head, data, content)):
         return found
-    if head.startswith((b"<!doctype html", b"<html")):
+    if is_html(body):
         return "html"
     return "json" if data is not None else content or "unknown"
 
@@ -157,7 +157,7 @@ def _from_server(
     address, wanted = _picked(url, kind, layer)
     found = walk(address, http, work, only=wanted)
     lines = [f"problem: {p}" for p in found.problems]
-    if found.stopped or (not found.layers and Failure.BLOCKED in found.kinds_of_failure):
+    if found.stopped or (not found.layers and NotFilled.BLOCKED in found.kinds_of_failure):
         why = [f"stopped: {found.stopped}"] if found.stopped else []
         raise NoDraftError(*lines, *why, REFUSED.format(url=url), "nothing drafted")
     if not found.layers:

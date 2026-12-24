@@ -13,9 +13,14 @@ import xml.etree.ElementTree as ET
 
 import pyarrow as pa
 
-from minetl.connectors.capabilities import TEXTS, CapabilitiesKind, Read, columns, footprint
-from minetl.connectors.kind import PointsAt, Traits
-from minetl.connectors.mirrored import Storage
+from minetl.connectors.capabilities import (
+    TEXTS,
+    CapabilitiesKind,
+    Read,
+    capabilities_traits,
+    columns,
+    layer_row,
+)
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError
 
@@ -27,13 +32,8 @@ VERSIONS = ("1.1.1", VERSION)
 class WmsConnector(CapabilitiesKind):
     """The layers of a Web Map Service, from its capabilities."""
 
-    traits = Traits(
-        storage=(Storage.REFERENCE, Storage.NEVER),
-        is_listing=True,
-        layers_option="layers",
-        layer_path="#{}",
-        points_at=PointsAt.LISTING,
-        layer_in_query=("layers",),
+    traits = capabilities_traits(
+        layer_in_query="layers",
         address=r"(?i)service=wms(?![a-z])|/wms/?(?=$|\?)|WMSServer",
         answers=lambda answer: b"wms_capabilities" in answer.head or b"wmt_ms_capabilities" in answer.head,
     )
@@ -55,18 +55,14 @@ class WmsConnector(CapabilitiesKind):
         draw = service.getOperationByName("GetMap")
         addresses = [str(m["url"]) for m in draw.methods if str(m["type"]).lower() == "get"]
         layers = {
-            name: {
-                "name": name,
-                "title": layer.title,
-                "abstract": layer.abstract,
-                "styles": list(layer.styles),
-                "formats": draw.formatOptions,
-                "addresses": addresses,
-                "crs": sorted(layer.crsOptions),  # OWSLib gives them in no order
-                "geometry_wkb": footprint(layer.boundingBoxWGS84),
-                "fees": said.fees,
-                "access_constraints": said.accessconstraints,
-            }
+            name: layer_row(
+                name,
+                layer,
+                said,
+                formats=draw.formatOptions,
+                addresses=addresses,
+                crs=sorted(layer.crsOptions),  # OWSLib gives them in no order
+            )
             for name, layer in service.contents.items()
         }
         return Read(layers, {})

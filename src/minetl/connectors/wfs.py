@@ -37,7 +37,7 @@ Behaviour:
 from __future__ import annotations
 
 # pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false, reportMissingTypeStubs=false
-# (shapely and pyarrow ship partial types)
+# (pyarrow ships partial types)
 import contextlib
 import json
 import re
@@ -47,11 +47,10 @@ from dataclasses import dataclass, replace
 from typing import Any, cast
 
 import pyarrow as pa
-import shapely
-from shapely.geometry import shape
 
-from minetl.connectors.gml import GML_MEDIA, gml_page, gml_table, matched
-from minetl.connectors.kind import Ask, Body, Fetched, Get, Paged, PointsAt, Traits, Unit
+from minetl.connectors.drive import json_answer
+from minetl.connectors.gml import GML_MEDIA, gml_page, gml_table, local_name, matched
+from minetl.connectors.kind import Ask, Body, Fetched, Get, LayerList, Paged, PointsAt, Traits, Unit
 from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import (
     DATA,
@@ -65,6 +64,7 @@ from minetl.connectors.ports import (
 )
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, TransientError, UpstreamError
+from minetl.core.spatial import geojson_wkb
 
 FEATURE_ID = "feature_id"
 GEOMETRY_WKB = "geometry_wkb"
@@ -84,10 +84,6 @@ class WfsOptions(HalvingOptions):
     """A CQL filter, for a layer that mixes jurisdictions or kinds of feature."""
     output_format: str | None = None
     """The service's own name for GeoJSON or GML; unset: the JSON name its capabilities list."""
-
-
-def local_name(tag: str) -> str:
-    return tag.rsplit("}", 1)[-1]
 
 
 def get_feature_formats(root: ET.Element) -> list[str]:
@@ -116,10 +112,7 @@ def feature_collection(body: bytes, what: str, *, requires_features: bool = Fals
     server stopped sending is transient."""
     if body.lstrip()[:1] != b"{":
         raise ChangedShapeError(f"{what} is not JSON: {body[:200]!r}")
-    try:
-        page = cast("dict[str, Any]", json.loads(body))
-    except ValueError as exc:
-        raise TransientError(f"{what} is cut short: {exc}") from None
+    page = cast("dict[str, Any]", json_answer(body, f"{what} is cut short"))
     features = page.get("features")
     held = isinstance(features, list) or (features is None and not requires_features)
     if page.get("type") != "FeatureCollection" or not held:
@@ -149,6 +142,7 @@ class WfsConnector(Paged):
     traits = Traits(
         storage=(Storage.KEEP, Storage.NEVER),
         points_at=PointsAt.SERVER,
+        lists_layers=LayerList.FEATURE_TYPES,
         layer_in_query=("typenames", "typename"),
         address=r"(?i)service=wfs|/(wfs|ows)/?(?=$|\?)|WFSServer|WFService",
         answers=lambda answer: b"wfs_capabilities" in answer.head,
@@ -354,6 +348,6 @@ def _wkb(geometry: object) -> bytes | None:
     if not isinstance(geometry, dict):
         return None
     try:
-        return bytes(shapely.to_wkb(shape(cast("dict[str, Any]", geometry)), byte_order=1))
+        return geojson_wkb(cast("dict[str, Any]", geometry))
     except (ValueError, KeyError, TypeError) as exc:
         raise ChangedShapeError(f"a WFS geometry cannot be read: {exc}") from None

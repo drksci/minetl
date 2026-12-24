@@ -14,14 +14,31 @@ from __future__ import annotations
 # pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false, reportMissingTypeStubs=false
 # (shapely ships partial types)
 from collections.abc import Sequence
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 import numpy as np
 import shapely
 from pyproj import Transformer
 from shapely import STRtree
+from shapely.geometry import shape
+from shapely.geometry.base import BaseGeometry
 
 METRIC_CRS = "EPSG:3577"
+
+
+def _wkb(shape: BaseGeometry) -> bytes:
+    """Little-endian on every machine, so that one shape is one set of bytes."""
+    return bytes(shapely.to_wkb(shape, byte_order=1))
+
+
+def box_wkb(west: float, south: float, east: float, north: float) -> bytes:
+    """The WKB of a box."""
+    return _wkb(shapely.box(west, south, east, north))
+
+
+def geojson_wkb(geometry: dict[str, Any]) -> bytes:
+    """The WKB of a GeoJSON geometry; one that cannot be read is a `ValueError`, `KeyError` or `TypeError`."""
+    return _wkb(shape(geometry))
 
 
 class Nearest(NamedTuple):

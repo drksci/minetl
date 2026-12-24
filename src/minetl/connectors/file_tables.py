@@ -29,6 +29,7 @@ from pydantic import BaseModel, ConfigDict
 from pyproj import Transformer
 
 from minetl.connectors.access import slugs
+from minetl.connectors.gml import local_name
 from minetl.connectors.ogr import require_crs
 from minetl.connectors.ports import allow_field_size, own_name
 from minetl.connectors.wfs import build_table, typed_array
@@ -157,10 +158,6 @@ def csv_table(
     return table.combine_chunks()
 
 
-def _local(tag: str) -> str:
-    return tag.rsplit("}", 1)[-1]
-
-
 def xml_table(source: bytes | IO[bytes], *, record_tag: str, attributes: bool = False) -> pa.Table:
     """One row per `record_tag` element. An element with text is a column named by the path of element names that
     leads to it from the record (`Contaminant.Name`), its text stripped; one that repeats anywhere makes a list, a
@@ -200,7 +197,7 @@ def _records(source: IO[bytes], record_tag: str, attributes: bool) -> Iterator[_
     held: list[ET.Element] = []  # the elements still open
     inside = 0  # of them, how many are records
     for event, element in ET.iterparse(source, events=("start", "end")):
-        is_record = _local(element.tag) == record_tag
+        is_record = local_name(element.tag) == record_tag
         if event == "start":
             held.append(element)
             inside += is_record
@@ -210,7 +207,7 @@ def _records(source: IO[bytes], record_tag: str, attributes: bool) -> Iterator[_
         if inside:
             continue
         if is_record:
-            yield from (_node(e, attributes) for e in element.iter() if _local(e.tag) == record_tag)
+            yield from (_node(e, attributes) for e in element.iter() if local_name(e.tag) == record_tag)
         if held:
             held[-1].remove(element)
 
@@ -227,14 +224,14 @@ def _node(element: ET.Element, attributes: bool) -> _Node:
             if attributes and child.attrib:
                 value = _attributes(child)
                 value[_TEXT] = [text]
-        found.setdefault(sys.intern(_local(child.tag)), []).append(value)
+        found.setdefault(sys.intern(local_name(child.tag)), []).append(value)
     return found
 
 
 def _attributes(element: ET.Element) -> _Node:
     found: _Node = {}
     for name, value in element.attrib.items():
-        found.setdefault(sys.intern(f"@{_local(name)}"), []).append(value)
+        found.setdefault(sys.intern(f"@{local_name(name)}"), []).append(value)
     return found
 
 
@@ -442,7 +439,7 @@ def kml_table(body: bytes, crs: str | None) -> pa.Table:
         shape: bytes | None = None
         error: str | None = None
         for child in placemark:
-            tag = _local(child.tag)
+            tag = local_name(child.tag)
             if tag in _KML_GEOMETRIES:
                 try:
                     shape = bytes(shapely.to_wkb(_kml_geometry(child), byte_order=1))
@@ -454,7 +451,7 @@ def kml_table(body: bytes, crs: str | None) -> pa.Table:
                     theirs.setdefault(f"extended_{name}" if name in ("name", "description") else name, []).append(value)
             elif tag not in _KML_STYLING:
                 for leaf in [e for e in child.iter() if len(e) == 0]:  # a TimeStamp's `when`, say
-                    theirs.setdefault(_local(leaf.tag), []).append(leaf.text or "")
+                    theirs.setdefault(local_name(leaf.tag), []).append(leaf.text or "")
         found.append((placemark.get("id"), "/".join(folders), theirs))
         wkb.append(shape)
         errors.append(error)
@@ -477,11 +474,11 @@ def kml_table(body: bytes, crs: str | None) -> pa.Table:
 
 def _placemarks(element: ET.Element, folders: tuple[str, ...]) -> Iterator[tuple[tuple[str, ...], ET.Element]]:
     for child in element:
-        tag = _local(child.tag)
+        tag = local_name(child.tag)
         if tag == "Placemark":
             yield folders, child
         elif tag == "Folder":
-            name = next((c.text or "" for c in child if _local(c.tag) == "name"), "")
+            name = next((c.text or "" for c in child if local_name(c.tag) == "name"), "")
             yield from _placemarks(child, (*folders, name))
         else:
             yield from _placemarks(child, folders)
@@ -489,15 +486,15 @@ def _placemarks(element: ET.Element, folders: tuple[str, ...]) -> Iterator[tuple
 
 def _extended(data: ET.Element) -> Iterator[tuple[str, str]]:
     for element in data.iter():
-        tag, name = _local(element.tag), element.get("name")
+        tag, name = local_name(element.tag), element.get("name")
         if tag == "SimpleData" and name:
             yield name, element.text or ""
         elif tag == "Data" and name:
-            yield name, next((c.text or "" for c in element if _local(c.tag) == "value"), "")
+            yield name, next((c.text or "" for c in element if local_name(c.tag) == "value"), "")
 
 
 def _points(element: ET.Element) -> list[tuple[float, ...]]:
-    text = next((c.text or "" for c in element if _local(c.tag) == "coordinates"), "")
+    text = next((c.text or "" for c in element if local_name(c.tag) == "coordinates"), "")
     try:
         points = [tuple(float(v) for v in token.split(",")) for token in text.split()]
     except ValueError:
@@ -508,7 +505,7 @@ def _points(element: ET.Element) -> list[tuple[float, ...]]:
 
 
 def _ring(boundary: ET.Element) -> list[tuple[float, ...]]:
-    rings = [c for c in boundary if _local(c.tag) == "LinearRing"]
+    rings = [c for c in boundary if local_name(c.tag) == "LinearRing"]
     if len(rings) != 1:
         raise ValueError("a polygon boundary is not one ring")
     points = _points(rings[0])
@@ -518,7 +515,7 @@ def _ring(boundary: ET.Element) -> list[tuple[float, ...]]:
 
 
 def _kml_geometry(element: ET.Element) -> shapely.Geometry:
-    tag = _local(element.tag)
+    tag = local_name(element.tag)
     if tag == "Point":
         points = _points(element)
         if len(points) != 1:
@@ -527,13 +524,13 @@ def _kml_geometry(element: ET.Element) -> shapely.Geometry:
     if tag in ("LineString", "LinearRing"):
         return shapely.LineString(_points(element))
     if tag == "Polygon":
-        outer = [c for c in element if _local(c.tag) == "outerBoundaryIs"]
+        outer = [c for c in element if local_name(c.tag) == "outerBoundaryIs"]
         if len(outer) != 1:
             raise ValueError("a polygon has no single outer boundary")
-        holes = [_ring(c) for c in element if _local(c.tag) == "innerBoundaryIs"]
+        holes = [_ring(c) for c in element if local_name(c.tag) == "innerBoundaryIs"]
         return shapely.Polygon(_ring(outer[0]), holes)
     if tag == "MultiGeometry":
-        parts = [_kml_geometry(c) for c in element if _local(c.tag) in _KML_GEOMETRIES]
+        parts = [_kml_geometry(c) for c in element if local_name(c.tag) in _KML_GEOMETRIES]
         kinds = {type(p) for p in parts}
         if kinds == {shapely.Point}:
             return shapely.MultiPoint(cast("list[shapely.Point]", parts))

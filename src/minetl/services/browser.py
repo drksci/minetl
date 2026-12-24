@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from minetl.core.errors import RefusedError, TransientError, UpstreamError
+from minetl.core.http import is_html
 
 ANSWER_CAP_S = 1800.0  # past any answer the script gives by itself: it ends a stalled transfer long before
 
@@ -213,6 +214,6 @@ def _judge(answer: dict[str, Any], out: Path, host: str, max_bytes: int) -> None
         why = answer.get("error") or ("no answer" if answer else "the browser stopped")
         raise TransientError(f"the browser got nothing from {host}: {why}")
     with out.open("rb") as file:
-        head = file.read(1024).removeprefix(b"\xef\xbb\xbf").lstrip().lower()
-    if head.startswith((b"<!doctype html", b"<html")):
+        head = file.read(1024)
+    if is_html(head):
         raise RefusedError(f"{host} showed the browser a web page, not a file")

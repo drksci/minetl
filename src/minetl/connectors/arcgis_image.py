@@ -25,10 +25,10 @@ from __future__ import annotations
 import json
 import math
 from collections.abc import Iterable, Mapping
+from enum import StrEnum
 from typing import Any, Literal, cast
 
 import pyarrow as pa
-import shapely
 from pydantic import BaseModel, ConfigDict
 from pyproj import Transformer
 
@@ -51,6 +51,7 @@ from minetl.connectors.ports import ViewOptions as ViewOptions  # the type of `o
 from minetl.connectors.registry import connector
 from minetl.core.canon import sha256_hex
 from minetl.core.errors import ChangedShapeError, UpstreamError
+from minetl.core.spatial import box_wkb
 
 WEB_MERCATOR = 3857
 SERVICE = "service"  # the service's description, as an `aux` request and as the unit of a service with no catalogue
@@ -126,6 +127,16 @@ def window_bbox(window: Window, wkid: int) -> tuple[tuple[float, float, float, f
     return (x - half, y - half, x + half, y + half), size
 
 
+class CatalogueUse(StrEnum):
+    ITEMS = "items"
+    NONE = "none"
+
+
+class ItemPick(StrEnum):
+    ALL = "all"
+    FINEST = "finest"
+
+
 class ArcgisImageOptions(FilteredOptions, ViewedOptions):
     """The keys of `options:` this kind reads. Any other key is refused."""
 
@@ -137,11 +148,11 @@ class ArcgisImageOptions(FilteredOptions, ViewedOptions):
     """`terrain`: a one-band elevation window with hillshade, slope and relief; `none`: RGB kept as it is."""
     item_max_res_m: float | None = None
     """Items coarser than this (or of unknown cell) are not read."""
-    item_pick: Literal["all", "finest"] = "all"
+    item_pick: ItemPick = ItemPick.ALL
     """`all`: every item under the point; `finest`: the one finest, then newest, then lowest id."""
     lidar_max_res_m: float = 2.0
     """A catalogue item at this cell or finer is LiDAR; coarser is a marked fallback."""
-    catalogue: str = "items"
+    catalogue: CatalogueUse = CatalogueUse.ITEMS
     """`none`: the service answers no catalogue query, so coverage is decided by an export."""
 
 
@@ -166,7 +177,7 @@ class ArcgisImageConnector(Kind):
     def _ids(self, get: Get) -> tuple[int, ...]:
         """The catalogue's items; none for a service that answers no catalogue query."""
         info = _info_of(get(self._service()).body)
-        if not info.catalogue or self.options.catalogue == "none":
+        if not info.catalogue or self.options.catalogue is CatalogueUse.NONE:
             return ()
         return object_ids(get, f"{self._url}/query", self.options.where or "1=1")
 
@@ -225,7 +236,7 @@ class ArcgisImageConnector(Kind):
             "cell_size": info.native_cell,
             "band_count": data.get("bandCount"),
             "wkid": info.wkid,
-            "geometry_wkb": bytes(shapely.to_wkb(shapely.box(west, south, east, north), byte_order=1)),
+            "geometry_wkb": box_wkb(west, south, east, north),
         }
         return pa.Table.from_pylist([row], schema=SERVICE_ROW)
 
@@ -238,7 +249,7 @@ class ArcgisImageConnector(Kind):
         """The items to read: those at `item_max_res_m` or finer, then (`item_pick: finest`) the single best one."""
         cap = self.options.item_max_res_m
         kept = [i for i in items if cap is None or (i.res_m is not None and i.res_m <= cap)]
-        if self.options.item_pick == "finest":
+        if self.options.item_pick is ItemPick.FINEST:
             kept = sorted(kept, key=lambda i: (i.res_m or 99.0, -(i.capture_end_ms or 0), i.object_id))[:1]
         return kept
 

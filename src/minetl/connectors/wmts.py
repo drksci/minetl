@@ -11,9 +11,14 @@ from __future__ import annotations
 # (OWSLib ships no types)
 import pyarrow as pa
 
-from minetl.connectors.capabilities import TEXTS, CapabilitiesKind, Read, columns, footprint
-from minetl.connectors.kind import PointsAt, Traits
-from minetl.connectors.mirrored import Storage
+from minetl.connectors.capabilities import (
+    TEXTS,
+    CapabilitiesKind,
+    Read,
+    capabilities_traits,
+    columns,
+    layer_row,
+)
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError
 
@@ -38,13 +43,8 @@ MATRICES = pa.schema(
 class WmtsConnector(CapabilitiesKind):
     """The layers and tile matrix sets of a Web Map Tile Service, from its capabilities."""
 
-    traits = Traits(
-        storage=(Storage.REFERENCE, Storage.NEVER),
-        is_listing=True,
-        layers_option="layers",
-        layer_path="#{}",
-        points_at=PointsAt.LISTING,
-        layer_in_query=("layer",),
+    traits = capabilities_traits(
+        layer_in_query="layer",
         address=r"(?i)service=wmts|/wmts/?(?=$|\?)|/WMTS/1\.0\.0|/WMTSCapabilities\.xml",
         answers=lambda answer: b"opengis.net/wmts/1.0" in answer.head,
     )
@@ -70,18 +70,14 @@ class WmtsConnector(CapabilitiesKind):
             if str(method["type"]).lower() == "get"
         ]
         layers = {
-            name: {
-                "name": name,
-                "title": layer.title,
-                "abstract": layer.abstract,
-                "styles": list(layer.styles),
-                "formats": layer.formats,
-                "addresses": [u["template"] for u in layer.resourceURLs if u["resourceType"] == "tile"] or get_tile,
-                "tile_matrix_sets": list(layer.tilematrixsetlinks),
-                "geometry_wkb": footprint(getattr(layer, "boundingBoxWGS84", None)),
-                "fees": getattr(said, "fees", None),
-                "access_constraints": getattr(said, "accessconstraints", None),
-            }
+            name: layer_row(
+                name,
+                layer,
+                said,
+                formats=layer.formats,
+                addresses=[u["template"] for u in layer.resourceURLs if u["resourceType"] == "tile"] or get_tile,
+                tile_matrix_sets=list(layer.tilematrixsetlinks),
+            )
             for name, layer in service.contents.items()
         }
         matrices = [

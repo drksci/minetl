@@ -15,17 +15,19 @@ map and no tile is asked for.
 from __future__ import annotations
 
 from abc import abstractmethod
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, ClassVar
 
 import pyarrow as pa
-import shapely
 
-from minetl.connectors.kind import Ask, Body, Get, Kind, Unit
+from minetl.connectors.kind import Answer, Ask, Body, Get, Kind, PointsAt, Traits, Unit
+from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import LayeredOptions, Probe
 from minetl.core.canon import sha256_hex
 from minetl.core.errors import ChangedShapeError, HtmlAnswerError
+from minetl.core.http import is_html
+from minetl.core.spatial import box_wkb
 
 LAYERS = "layers"  # the table of a service's layers
 XML = "application/xml"
@@ -51,9 +53,37 @@ def columns(*own: pa.Field[Any]) -> pa.Schema:
     )
 
 
-def footprint(box: tuple[float, float, float, float] | None) -> bytes | None:
-    """The WKB of a box stated in longitude and latitude; None when the service states none."""
-    return None if box is None else bytes(shapely.to_wkb(shapely.box(*box), byte_order=1))
+def capabilities_traits(*, layer_in_query: str, address: str, answers: Callable[[Answer], bool]) -> Traits:
+    """The traits of a service listed by its capabilities; the arguments are what one protocol has of its own."""
+    return Traits(
+        storage=(Storage.REFERENCE, Storage.NEVER),
+        is_listing=True,
+        layers_option="layers",
+        layer_path="#{}",
+        points_at=PointsAt.LISTING,
+        layer_in_query=(layer_in_query,),
+        address=address,
+        answers=answers,
+    )
+
+
+def layer_row(
+    name: str, layer: Any, said: Any, *, formats: Any, addresses: Sequence[str], **own: Any
+) -> dict[str, Any]:
+    """The row of a layer as OWSLib gives it and its service's identification (`said`); `own` are the protocol's."""
+    box = getattr(layer, "boundingBoxWGS84", None)  # stated in longitude and latitude
+    return {
+        "name": name,
+        "title": layer.title,
+        "abstract": layer.abstract,
+        "styles": list(layer.styles),
+        "formats": formats,
+        "addresses": addresses,
+        **own,
+        "geometry_wkb": None if box is None else box_wkb(*box),
+        "fees": getattr(said, "fees", None),
+        "access_constraints": getattr(said, "accessconstraints", None),
+    }
 
 
 @dataclass(frozen=True)
@@ -92,7 +122,7 @@ class CapabilitiesKind(Kind):
 
     def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
         (body,) = [b.read() for b in bodies]
-        if body.lstrip().lower().startswith((b"<!doctype html", b"<html")):
+        if is_html(body):
             raise HtmlAnswerError(f"the service answered HTML, not capabilities ({len(body)} bytes)")
         try:
             found = self.read(body)

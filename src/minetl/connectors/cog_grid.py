@@ -23,7 +23,6 @@ from typing import NamedTuple
 
 import numpy as np
 import pyarrow as pa
-import shapely
 from pyproj import Transformer
 
 from minetl.connectors.kind import Ask, Body, Get, Kind, Traits, Unit
@@ -33,6 +32,7 @@ from minetl.connectors.registry import connector
 from minetl.core.canon import sha256_hex
 from minetl.core.errors import ChangedShapeError, OptionsError, UpstreamError
 from minetl.core.http import HttpClient
+from minetl.core.spatial import box_wkb
 
 TEXT = "text/plain"
 LISTING = pa.schema([("name", pa.string()), ("url", pa.string()), ("geometry_wkb", pa.binary())])
@@ -202,8 +202,8 @@ class CogGridConnector(Kind):
             south = -lat if said["ns"] == "S" else lat
             west = -lon if said["ew"] == "W" else lon
             url = f"{self._url}/{self.options.tile.format(ns=said['ns'], lat=lat, ew=said['ew'], lon=lon)}"
-            cell = shapely.box(west, south, west + degrees, south + degrees)
-            rows.append({"name": line, "url": url, "geometry_wkb": bytes(shapely.to_wkb(cell, byte_order=1))})
+            cell = box_wkb(west, south, west + degrees, south + degrees)
+            rows.append({"name": line, "url": url, "geometry_wkb": cell})
         return {DATA: pa.Table.from_pylist(rows, schema=LISTING)}
 
     def info(self) -> _Info:

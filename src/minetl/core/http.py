@@ -9,6 +9,12 @@ from typing import NamedTuple, Protocol
 from pydantic import BaseModel, ConfigDict
 
 
+def is_html(body: bytes) -> bool:
+    """Whether a body is a web page, as a block, an error or a challenge is served in place of data."""
+    head = body[:4096].removeprefix(b"\xef\xbb\xbf").lstrip().lower()
+    return head.startswith((b"<!doctype html", b"<html"))
+
+
 class Validators(NamedTuple):
     """What a conditional request sends: the etag and/or last-modified date of an earlier response."""
 

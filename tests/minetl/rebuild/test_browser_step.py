@@ -6,11 +6,15 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import os
 import subprocess
+import sys
 import threading
+import time
 import urllib.error
 import urllib.parse
 from collections.abc import Callable, Generator, Iterable, Mapping
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -25,6 +29,7 @@ from typer.testing import CliRunner
 from minetl.connectors.drive import Ask, Body, Get, Unit
 from minetl.connectors.kind import Collection, CollectionOptions
 from minetl.connectors.ports import ConnectorContext, ConnectorSpec
+from minetl.contracts import unit_id
 from minetl.core.errors import RefusedError, TransientError, UpstreamError
 from minetl.landing.collection import CollectionAdapter
 from minetl.landing.connector import adapter_of
@@ -272,8 +277,8 @@ class Publisher(BaseHTTPRequestHandler):
 
 
 @contextmanager
-def serving() -> Generator[str]:
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Publisher)
+def serving(handler: type[BaseHTTPRequestHandler] = Publisher) -> Generator[str]:
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         yield f"http://127.0.0.1:{server.server_address[1]}"
@@ -309,7 +314,8 @@ def test_one_session_runs_a_hosts_check_once_and_keeps_its_cookie(
         async def go() -> tuple[list[bytes], list[Snapshot]]:
             assert (await land_collection(Listed(http, urls), raw, log=print)).fetched == 10
             units = await raw.units("xx_test_files")
-            stored = [await raw.open("xx_test_files", units[f"u{n}"]) for n in range(10)]
+            ids = [unit_id("xx_test_files", "files", "id", str(n)) for n in range(10)]
+            stored = [await raw.open("xx_test_files", units[i]) for i in ids]
             return stored, await raw.chain("xx_test_files")
 
         bodies, chain = asyncio.run(go())
@@ -355,3 +361,100 @@ def test_what_the_browser_is_shown_instead_of_a_file_is_never_data(tmp_path: Pat
         assert gone.value.status == 404 and not session.answers("elsewhere.test")
         assert fetch("/download/x", to=tmp_path / "x") == b"" and (tmp_path / "x").read_bytes().startswith(LATIN)
     assert len(waits) == 7 and all(4 < w <= 5 for w in waits), "each request to a host waits its pause"
+
+
+class Stalled(BaseHTTPRequestHandler):
+    """A host that says nothing until `release` is set, and a file then."""
+
+    asked: ClassVar[threading.Event]
+    release: ClassVar[threading.Event]
+
+    def log_message(self, format: str, *args: Any) -> None:
+        pass
+
+    def do_GET(self) -> None:
+        self.asked.set()
+        self.release.wait(60)
+        self.send_response(200)
+        self.send_header("Content-Type", "text/csv")
+        self.send_header("Content-Length", str(len(LATIN)))
+        self.end_headers()
+        self.wfile.write(LATIN)
+
+
+class Quick(Stalled):
+    """A host that answers at once."""
+
+    asked = threading.Event()
+    release = threading.Event()
+    release.set()
+
+
+def stalled() -> type[Stalled]:
+    return type("Held", (Stalled,), {"asked": threading.Event(), "release": threading.Event()})
+
+
+@pytest.mark.usefixtures("can_browse")
+def test_hosts_do_not_wait_for_one_another_in_one_session() -> None:
+    held = stalled()
+    with serving(held) as slow, serving(Quick) as quick, SessionBrowser(SCRIPT, settle_s=5) as session:
+
+        def fetch(host: str) -> bytes:
+            return session.fetch(f"{host}/a", max_bytes=10**6, pause_s=0)
+
+        with ThreadPoolExecutor(2) as pool:
+            try:
+                first = pool.submit(fetch, slow)
+                assert held.asked.wait(30)
+                assert pool.submit(fetch, quick).result(timeout=30) == LATIN
+                assert not first.done(), "the first host has not answered yet"
+            finally:
+                held.release.set()
+            assert first.result(timeout=30) == LATIN
+
+
+def processes_under(pid: int) -> set[int]:
+    """Every process started by `pid`, and by those."""
+    listed = subprocess.run(["ps", "-A", "-o", "pid=,ppid="], capture_output=True, text=True, check=True).stdout
+    parents = {int(a): int(b) for a, b in (line.split() for line in listed.splitlines())}
+    found: set[int] = set()
+    new = {pid}
+    while new:
+        new = {child for child, parent in parents.items() if parent in new} - found
+        found |= new
+    return found
+
+
+def alive(pids: set[int]) -> set[int]:
+    listed = subprocess.run(["ps", "-A", "-o", "pid=,stat="], capture_output=True, text=True, check=True).stdout
+    return pids & {int(pid) for pid, stat in (line.split()[:2] for line in listed.splitlines()) if "Z" not in stat}
+
+
+A_COMMAND = """
+import sys
+from pathlib import Path
+from minetl.services.browser import SessionBrowser
+with SessionBrowser(Path(sys.argv[1])) as session:
+    session.fetch(sys.argv[2], max_bytes=9, pause_s=0)
+"""
+
+
+@pytest.mark.usefixtures("can_browse")
+def test_a_killed_command_leaves_no_browser() -> None:
+    held = stalled()
+    with serving(held) as host:
+        env = {**os.environ, "PYTHONPATH": str(REPO / "src")}
+        command = subprocess.Popen([sys.executable, "-c", A_COMMAND, str(SCRIPT), f"{host}/a"], env=env)
+        try:
+            assert held.asked.wait(60), "the browser is waiting for the host"
+            started = processes_under(command.pid)
+            assert len(started) > 1, "node and its browser"
+            command.kill()
+            command.wait(timeout=30)
+            until = time.monotonic() + 15
+            while (left := alive(started)) and time.monotonic() < until:
+                time.sleep(0.2)
+            assert not left, f"{len(left)} of {len(started)} processes are still there"
+        finally:
+            command.kill()
+            held.release.set()

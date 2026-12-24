@@ -53,7 +53,7 @@ from minetl.connectors.arcgis_layer import (
 )
 from minetl.connectors.arcgis_staged import StagedLayer, StagedOptions
 from minetl.connectors.arcgis_table import build_table, left_out
-from minetl.connectors.kind import AUX, Ask, Body, Fetched, Get, Paged, PointsAt, Traits, Unit, beside
+from minetl.connectors.kind import AUX, Ask, Body, Fetched, Get, LayerList, Paged, PointsAt, Traits, Unit, beside
 from minetl.connectors.mirrored import Part, Storage
 from minetl.connectors.ports import (
     DATA,
@@ -116,6 +116,7 @@ class ArcgisConnector(Paged):
     traits = Traits(
         storage=(Storage.KEEP, Storage.NEVER),
         points_at=PointsAt.SERVER,
+        lists_layers=LayerList.REST_DIRECTORY,
         layer_in_path=r"/(?:MapServer|FeatureServer)/(?P<layer>\d+)$",
         layers_option="layers",
         layer_path="/{}",
