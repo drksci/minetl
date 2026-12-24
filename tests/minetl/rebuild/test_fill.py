@@ -197,6 +197,30 @@ def test_each_source_fails_or_fills_on_its_own(tmp_path: Path, monkeypatch: pyte
     assert "transient since" in found[BAD].reason and "(3 tries)" in found[BAD].reason
 
 
+def test_a_damaged_stored_body_fails_one_run_by_name_and_the_next_repairs_it(tmp_path: Path) -> None:
+    catalog = _catalog(tmp_path / "real", GOOD)
+
+    def filled(hours: int) -> RunRow:
+        (row,) = _fill(tmp_path, Server(), AT + timedelta(hours=hours), (GOOD,), catalog=catalog)
+        return row
+
+    first = filled(0)
+    assert first.status == "ok"
+    (pack,) = (tmp_path / "store" / "raw").rglob("*.parquet")
+    whole = pack.read_bytes()
+    data = bytearray(whole)
+    data[-12:-8] = b"\xff" * 4  # nothing of the pack can be read
+    pack.write_bytes(data)
+    for folder in ("store/tables", "work/decode"):  # so that the bodies are read
+        shutil.rmtree(tmp_path / folder)
+    failed = filled(24 * 40)
+    assert (failed.status, failed.error_class) == ("failed", "resource")
+    assert failed.message == "decode: a stored body is damaged; the next fetch brings it again"
+    mended = filled(24 * 40 + 1)
+    assert mended.status in ("ok", "unchanged") and pack.read_bytes() == whole
+    assert (mended.snapshot_id, mended.row_count) == (first.snapshot_id, first.row_count)
+
+
 def test_a_hanging_fetch_holds_up_no_other_publisher_and_resumes_after_the_cap(tmp_path: Path) -> None:
     at = datetime(2026, 12, 23, tzinfo=UTC)
     elsewhere = "nz_nzpam_permits"  # another host, later in the order than the source that hangs

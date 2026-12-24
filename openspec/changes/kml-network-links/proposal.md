@@ -33,6 +33,10 @@ written tree of three files. Hundreds of requests to one host at its pause, once
 
 ## Approval
 
+**On hold (2026-12-24): waiting for the owner.** The certificate exception for the Ontario host is a decision of the owner
+that was not asked for before it was merged. Until they answer, it stays as it is, no request is made to that host, and
+this change is not designed from the document alone.
+
 Not approved yet, and not designed: whether it is an option of `file` or a kind is settled first.
 
 Held until `cocoindex-sources` group 3 (collections) is merged, since its links are a collection (architect, 2026-12-24).

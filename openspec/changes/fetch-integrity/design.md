@@ -38,9 +38,12 @@ next run finds the mark.
 
 And the check is not a proof. Overwriting each page of a state of 40 units in turn (23 pages), an update was ended by 7 of
 them and the check noticed 6; in states of 60 and 200 units it noticed all. The seventh page is CocoIndex's index of which
-component owns a target state, for which `inspect` has no reader. A state spoiled only there ends each run until its
-folder is removed by hand. **Open for the architect:** the `lmdb` package (free, a new dependency) could read every entry
-in the child process. A reader of LMDB's pages of our own was not considered: that would be bespoke.
+component owns a target state, for which `inspect` has no reader.
+
+So the mark also holds a count: the processes in a row that ended with the state open, with no newer record than when the
+one before began. At the second, the state is discarded although the check passes. A fetch that is killed often and gets
+further each time starts the count again and keeps its state. For the decode, what counts as progress is a table file
+written. The `lmdb` package was not added (the architect, 2026-12-24).
 
 ## How long an unfinished fetch goes on
 
@@ -54,13 +57,25 @@ Pages of one table stand or fall together. Files of a collection stand alone, so
 
 ## A damaged body that is already in the store
 
-Not built; the architect decides. "A stored file SHALL NOT be overwritten" (`landing`, "Bodies are stored once, as
-served") allows no repair of a body in place, and a large body's file is named by its hash, so a healthy copy has nowhere
-else to go. A healthy body fetched later is skipped, because the hash counts as held.
+The architect allowed one exception to "a stored file is not overwritten" (2026-12-24): one found not to match its hash may
+be replaced by bytes that do. What the publisher served is restored, not altered.
 
-- **(a) Keep the rule.** Reading a damaged body fails by name, and a person removes the file.
-- **(b) One exception, recommended:** a stored file whose bytes no longer match the hash it is recorded under may be
-  replaced by bytes that do. What the publisher served is then restored, not altered.
+The store is not scanned. Reading checks the hash, so whoever reads a damaged body finds it, which is most often a decode.
+That run fails with `DamagedStoreError`, and the body's place (its hash, and its pack if it has one) is noted in
+`damaged.json` in the source's work folder. A noted place does not count as held, so the next fetch asks for the unit
+although its marker did not change. If the work folder is lost, the next reader finds the damage again.
+
+- **A file of its own** is replaced by the waiting body with that hash.
+- **A pack** has a name made of its snapshot and a number, and its bytes follow from its bodies in their order. When the
+  damage is noted, every body of the pack is checked, so one fetch brings all that are needed. The pack is then made
+  again, byte for byte, from the bodies that are whole and those that were fetched.
+- **A pack with a body that is no longer served** cannot be made again. The others count as not held, so they go into the
+  pack of the next snapshot, and a reader sent to the old place is given them from there. The body that is gone stays an
+  error by name when an old snapshot is read.
+
+**The limit.** Only what the local store holds is repaired. A damaged copy that was read from the published dataset is an
+error by name, as before. And a pack is only the same byte for byte while the same version of pyarrow writes it; after an
+upgrade its bodies are right and its file differs from the published one, which `publish` reports as a conflict.
 
 ## The tests that failed now and then
 

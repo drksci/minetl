@@ -47,7 +47,7 @@ from minetl.landing.check import REASONS, classify
 from minetl.landing.collection import CollectionAdapter, collection_of
 from minetl.landing.connector import ConnectorAdapter, RowsRefusedError, adapter_of
 from minetl.landing.land import Collected, SuspiciousDropError, land, land_collection
-from minetl.landing.ports import FetchMark, LastFetch, Raw, ScratchFullError, Snapshot
+from minetl.landing.ports import DamagedStoreError, FetchMark, LastFetch, Raw, ScratchFullError, Snapshot
 from minetl.landing.quarantine import is_of_the_body, is_unreadable, quarantine, quarantined_count, why_unreadable
 from minetl.runner.catalogue import Catalogue, is_on_demand, waits_for
 from minetl.runner.run import NoNetwork, run
@@ -375,6 +375,8 @@ async def fill(
         elif isinstance(failure, ScratchFullError):  # our own words and a count of bytes, never the publisher's
             why = str(failure).removeprefix(f"{source}: ")
             message = f"{stage}: {why}; {OVER_SCRATCH}"
+        elif isinstance(failure, DamagedStoreError):
+            message = f"{stage}: a stored body is damaged; the next fetch brings it again"
         elif isinstance(failure, RowsRefusedError):  # our own words too: a row of ours, and the column
             message = f"{stage}: {failure}"
         elif kind:

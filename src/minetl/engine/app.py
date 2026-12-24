@@ -37,6 +37,7 @@ from minetl.producers.spec import Output, ProducerSpec
 ROW_GROUP = ROW_GROUP_ROWS
 _UNREADABLE = ("MDB_INVALID", "MDB_CORRUPTED", "MDB_VERSION_MISMATCH", "MDB_PAGE_NOTFOUND")  # what LMDB says of state
 OPEN = "open"  # in a state folder, while a process has it open
+ENDED = 2  # processes in a row that a state may end without anything finished
 
 
 @dataclass(frozen=True)
@@ -197,20 +198,40 @@ def is_unreadable(error: BaseException) -> bool:
     return isinstance(error, RuntimeError) and any(word in str(error) for word in _UNREADABLE)
 
 
+def _ended_before(mark: Path, at: int) -> int:
+    """How many processes in a row ended without getting further than `at`, with the one that left this mark."""
+    try:
+        ended, before = (int(word) for word in mark.read_text().split())
+    except ValueError:  # it was ended as it wrote the mark
+        return 0
+    return 0 if at > before else ended + 1
+
+
 @contextmanager
 def opened(
-    state: Path, app: str, context: coco.ContextProvider, told: Callable[..., Awaitable[None]] | None = None
+    state: Path,
+    app: str,
+    context: coco.ContextProvider,
+    progress: Callable[[], int],
+    told: Callable[..., Awaitable[None]] | None = None,
 ) -> Generator[coco.Environment]:
     """CocoIndex over the state in a folder, for as long as it is used. `told` hears of a component that failed on its
     own. Raises `UnreadableStateError` when what is there cannot be used.
 
     A file marks the folder while it is open. One that is found says that the process before was killed, by us or by a
-    spoiled page, so the state is tried in a process of its own before this one touches it."""
+    spoiled page, so the state is tried in a process of its own before this one touches it. That does not see every
+    spoiled page, so the file also counts the processes in a row that ended here without getting further: `progress` is
+    a number that grows with what is finished. After `ENDED` of them the state is not used, whatever the trial says."""
     state.mkdir(parents=True, exist_ok=True)
     mark = state / OPEN
-    if mark.exists() and not is_readable(state, app):
-        raise UnreadableStateError(f"{state}: a process that read it did not end in order")
-    mark.touch()
+    at, ended = progress(), 0
+    if mark.exists():
+        ended = _ended_before(mark, at)
+        if ended >= ENDED:
+            raise UnreadableStateError(f"{state}: {ended} processes in a row ended while they used it")
+        if not is_readable(state, app):
+            raise UnreadableStateError(f"{state}: a process that read it did not end in order")
+    mark.write_text(f"{ended} {at}")
     try:
         env = coco.Environment(
             coco.Settings(db_path=state), name=str(state), context_provider=context, exception_handler=told
@@ -263,7 +284,11 @@ class Engine:
         context = coco.ContextProvider()
         context.provide(_SERVICES, _Services(counts, published, log))
         context.provide(_FILES, self.files)
-        with opened(self.work / "state", name, context) as env:
+
+        def finished() -> int:
+            return max((p.stat().st_mtime_ns for p in self.files.rglob("*") if p.is_file()), default=0)
+
+        with opened(self.work / "state", name, context, finished) as env:
             app = coco.App(coco.AppConfig(name=name, environment=env), _main, tuple(steps), one_at_a_time)
             try:
                 app.update_blocking()

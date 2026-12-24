@@ -729,7 +729,7 @@ def test_a_stored_source_with_no_record_is_said_so_and_not_fetched_unawares(tmp_
     (world.root / "runs.jsonl").unlink()
     shutil.rmtree(world.work)  # with the records of the fetch, from which it would go on
     found = world.states(GOOD)[GOOD]
-    stored = f"stored {AT:%Y-%m-%d}, no fetch recorded: the next run fetches it whole"
+    stored = f"stored {AT:%Y-%m-%d}, no fetch recorded: the next run fetches what its work folder does not hold"
     assert (found.state, found.reason, found.is_listed, found.needs_person) == ("due", stored, True, False)
     code, output = _cli(world, "status", "--offline")
     assert code == 0 and stored in output, output

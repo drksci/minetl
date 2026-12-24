@@ -106,7 +106,7 @@ async def _held_whole(adapter: Adapter, raw: Raw, last: LastFetch | None, now: d
     whole = await raw.snapshot(adapter.source)
     if whole is None or whole.snapshot_id != last.snapshot_id or dict(whole.params) != dict(adapter.params):
         return None
-    return whole
+    return whole if raw.is_whole(adapter.source, whole.units) else None  # a damaged body is only had by a fetch
 
 
 async def _land(
@@ -177,7 +177,9 @@ async def _land(
         and same
         and all((a.unit_id, a.sha256) == (b.unit_id, b.sha256) for a, b in zip(previous.units, records, strict=True))
     ):
-        return mark(previous, is_fetched=True)
+        await raw.restore(adapter.source)
+        if raw.is_whole(adapter.source, previous.units):  # else a snapshot of the same bodies gives them a new place
+            return mark(previous, is_fetched=True)
     if whole is not None and dict(whole.params) == params:
         before, after = _row_bytes(whole.units), _row_bytes(records)
         if after < before * (1 - MAX_DROP):
@@ -268,6 +270,8 @@ async def land_collection(
 
     def is_held(unit: FetchUnit) -> bool:
         if unit.unit_id not in held or held[unit.unit_id].marker != unit.marker:
+            return False
+        if not raw.is_whole(source, [held[unit.unit_id]]):
             return False
         age = started - datetime.fromisoformat(fetched_at[unit.unit_id])
         return unit.marker is not None or age < collection.period

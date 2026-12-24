@@ -34,3 +34,12 @@ another file is named).
 - [x] 5.3 ADR 0009 says why the records stay for paged sources; `OPERATING.md`
 - [x] 5.4 The slow tests once on the merged code: on `bd8530ad`, 6 passed and the Access one skipped; with ten sources in
   place of one, fetching took 14% more memory and decoding 10%, against a limit of 20%
+
+## 6. The architect's rulings on what was left open (2026-12-24)
+
+- [x] 6.1 A damaged stored body, a file of its own or in a pack, is fetched again and put back; a healthy one is never
+  written (`test_fetch_integrity.py`, `test_fill.py`)
+- [x] 6.2 A state that two processes in a row ended with, and nothing finished, is discarded; one that gets further is kept
+- [x] 6.3 `status` does not say that a stored source is fetched whole when its fetch may go on (`test_cycle.py`: the wording)
+- [x] 6.4 `OPERATING.md`: what the gate script does now. ADR 0009: the limits
+- [ ] 6.5 The gate and the slow tests once on `main`

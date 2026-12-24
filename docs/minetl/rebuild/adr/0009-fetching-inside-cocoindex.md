@@ -32,3 +32,13 @@ the client and `check` do not import it. Each unit costs about 0.4 seconds in th
 pause. The published data stays the only memory (ADR 0002): a lost work folder costs requests at most. An upgrade of
 CocoIndex is taken only when the tests of the experiments pass. With bodies read by one source at a time, ten sources
 take about 19% more memory than one, against a limit of 20% (`MEASUREMENTS.md`).
+
+**Limits, accepted by the architect (2026-12-24).**
+
+- A table fetched over several runs can be a mix of two versions of the publisher's data. Where the publisher gives no
+  strong marker, nothing says that its data changed in between, if the count of rows is the same. The next fetch that is
+  due puts it right. The other choice was a source that never finishes.
+- CocoIndex's state damaged on disk between two runs ends the process that meets it, because LMDB reads its file as
+  memory. The next run finds the mark that was left, tries the state in a process of its own and discards it. Damage that
+  the trial cannot see ends two runs, and the third discards the state. It costs requests; no stored body is touched. For
+  the same reason an unfinished fetch that is killed twice in a row, with no page finished in between, starts again.
