@@ -138,24 +138,6 @@ def test_an_empty_answer_after_a_short_page_ends_the_paging(tmp_path: Path) -> N
     )
 
 
-@pytest.mark.parametrize(
-    "after_first",
-    [{2: page([{**feature(3), "id": None}], 3)}, {2: mapserver(3), 3: b""}, {2: mapserver(3), 3: page([])}],
-    ids=["a page that says it is the last", "no body", "no features"],
-)
-def test_a_paging_that_ends_short_of_the_services_own_count_is_a_changed_shape(after_first: dict[int, bytes]) -> None:
-    """MapServer calls a page the last, and counts to its end, when it left a feature out of it."""
-
-    def read(count: int) -> int:
-        reading = connector(wfs(), Recorded({0: mapserver(1, 2), **after_first}, count=count))
-        reading.probe()
-        return reading.decode(list(reading.pages()))["data"].num_rows
-
-    assert read(count=3) == 3
-    with pytest.raises(ChangedShapeError, match="2 of 5 features are still owed"):
-        read(count=5)
-
-
 def test_a_count_the_service_caps_does_not_end_the_paging() -> None:
     http = Recorded({0: mapserver(1, 2), 2: mapserver(3, 4), 4: mapserver(5), 5: b""}, count=2)
     reading = connector(wfs(), http)

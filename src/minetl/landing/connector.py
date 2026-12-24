@@ -315,6 +315,21 @@ class ConnectorAdapter:
         self._left_out = kind.left_out_of(found)
         return {request_key(asks[body.table].url, asks[body.table].params): body.read() for body in found}
 
+    async def counted(self, *, again: bool = False) -> int | None:
+        """The publisher's own number of records, as asked for with the change marker or `again`; None when it gives
+        none, and for a sample or a listing, which are not the whole of it."""
+        if self._limit or self._by_reference:
+            return None
+        kind, get = self._connected()
+        return await to_its_end(self._recording.close, kind.total, Getter(self._recording) if again else get)
+
+    def records(self, unit: UnitRecord, body: bytes | Path) -> int | None:
+        """How many of those a body holds (`Kind.records`). One that cannot be read is for the parse to refuse."""
+        try:
+            return self._connected()[0].records(Body(unit.table, body, unit.part, unit.media_type))
+        except ChangedShapeError:
+            return None
+
     def fetch(self, unit: FetchUnit) -> AsyncIterator[bytes]:
         body = unit.path or unit.body
         if body is None:

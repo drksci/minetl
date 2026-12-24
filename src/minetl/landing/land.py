@@ -14,11 +14,12 @@ from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 
 from minetl.contracts import UnitStatus, snapshot_id
+from minetl.contracts.states import Part
 from minetl.contracts.types import ErrorClass
 from minetl.core.errors import ChangedShapeError, RefusedError, TransientError, UpstreamError
 from minetl.landing.check import classify
 from minetl.landing.collection import CollectionAdapter
-from minetl.landing.connector import AUX, ext_of, record_of
+from minetl.landing.connector import AUX, ConnectorAdapter, ext_of, record_of
 from minetl.landing.ports import (
     Adapter,
     Before,
@@ -45,6 +46,11 @@ MAX_UNCHANGED = timedelta(days=30)  # since the last whole fetch; then a matchin
 class SuspiciousDropError(ChangedShapeError):
     """A whole fetch came back far smaller than the last one. The last snapshot stays current until someone accepts
     the drop: a publisher's outage that answers 200 with half the data must not look like half the mines closing."""
+
+
+class ShortFetchError(ChangedShapeError):
+    """A whole fetch ended with fewer records than the publisher counts. The last snapshot stays, and what was fetched
+    is not gone on from."""
 
 
 class NothingListedError(SuspiciousDropError):
@@ -90,6 +96,11 @@ async def land(
         return snapshot
     except NothingListedError:
         raise
+    except ShortFetchError:
+        is_spent = True
+        if drive.forget is not None:  # a page that gave nothing left no body whose loss would have it asked for again
+            await drive.forget(source)
+        raise
     except SuspiciousDropError:
         is_spent = True
         raise
@@ -110,6 +121,25 @@ async def _held_whole(adapter: Adapter, raw: Raw, last: LastFetch | None, now: d
     if whole is None or whole.snapshot_id != last.snapshot_id or dict(whole.params) != dict(adapter.params):
         return None
     return whole if raw.is_whole(adapter.source, whole.units) else None  # a damaged body is only had by a fetch
+
+
+async def _require_every_record(adapter: ConnectorAdapter, raw: Raw, units: Sequence[UnitRecord]) -> None:
+    """Refuse a fetch that ended before every record the publisher counts had come. Nothing is refused where either
+    number is not known. A table may have shrunk while it was read, so the count is asked for once more first."""
+    counted = await adapter.counted()
+    if counted is None or any(u.status == UnitStatus.QUARANTINED for u in units):
+        return
+    held = 0
+    for unit in units:
+        found = adapter.records(unit, await raw.received(adapter.source, unit)) if unit.part == Part.ROWS else 0
+        if found is None:
+            return
+        held += found
+    if held >= counted:
+        return
+    counted = await adapter.counted(again=True)
+    if counted is not None and held < counted:
+        raise ShortFetchError(f"{adapter.source}: {held} of the {counted} records the publisher counts arrived")
 
 
 async def _land(
@@ -160,6 +190,8 @@ async def _land(
             records.append(record_of(unit, digest, byte_count, status))
             if status is UnitStatus.QUARANTINED and old:
                 records.append(replace(old, status=UnitStatus.UNCHANGED.value))
+    if is_complete and isinstance(adapter, ConnectorAdapter):
+        await _require_every_record(adapter, raw, records)
     params, left_out = dict(adapter.params), dict(adapter.left_out)
     same = previous is not None and dict(previous.params) == params and len(previous.units) == len(records)
     same = same and previous is not None and dict(previous.left_out) == left_out

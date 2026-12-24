@@ -481,4 +481,4 @@ def last_received(raw: Raw, source: str) -> int:
 def driver(raw: Raw, now: Callable[[], datetime] = lambda: datetime.now(UTC)) -> Drive:
     """How `run` and `land` go through a source, of any kind."""
     fetching = _Fetching(raw, now)
-    return Drive(fetching.pages, fetching.files, is_resumable=True)
+    return Drive(fetching.pages, fetching.files, is_resumable=True, forget=partial(forget, raw))

@@ -47,7 +47,7 @@ class LayerInfo(BaseModel):
             fields = tuple(LayerField.model_validate(f) for f in cast("list[Any]", data["fields"]))
         except (KeyError, ValidationError, TypeError) as exc:
             raise ChangedShapeError(f"layer metadata has no readable `fields`: {type(exc).__name__}") from None
-        oid = [f.name for f in fields if f.type == "esriFieldTypeOID"]
+        oid = [f.name for f in fields if f.type == OID_TYPE]
         if len(oid) != 1:
             raise ChangedShapeError(f"layer metadata names {len(oid)} object id fields, expected 1")
         editing = cast("dict[str, Any]", data.get("editingInfo") or {})
@@ -66,6 +66,9 @@ class LayerInfo(BaseModel):
             paginates=can.get("supportsPagination") is not False,
             etag=etag,
         )
+
+
+OID_TYPE = "esriFieldTypeOID"
 
 
 class ArcgisQueryError(ChangedShapeError):
