@@ -1396,6 +1396,7 @@ au_qld_dem_timeseries_windows:
   options:
     from: au_qld_dem_timeseries
     study_area: qld-exemplars-terrain
+    satellite_items: true  # elevation, the State's own: the frozen capture draws every item. D90 is about imagery
   crs: EPSG:3857
   cadence: monthly
   licence: "CC-BY-NC-4.0"

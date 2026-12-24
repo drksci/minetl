@@ -45,6 +45,10 @@
      "double"
     ],
     [
+     "max_px",
+     "int32"
+    ],
+    [
      "band_count",
      "int32"
     ],
@@ -58,7 +62,7 @@
     ]
    ],
    "rows": 1,
-   "sha256": "80fca6aa3ad2a30d0cba941123c8ed7360f904e87de87beaaee1b9048f5f9811"
+   "sha256": "a66db5855e4ac7270ecaf720e0011ec0738587a0db6f20f773529db408aa861a"
   }
  }
 }

@@ -247,6 +247,7 @@ def geotiff(
     bands: int = 1,
     dtype: str = "float32",
     crs: str = "EPSG:3857",
+    compress: str | None = "deflate",
 ) -> bytes:
     """A square GeoTIFF of zeros."""
     from rasterio import transform
@@ -258,7 +259,7 @@ def geotiff(
     profile |= {"nodata": -9999 if bands == 1 else None, "transform": grid.from_bounds(*box, px, px)}
     held: Any = MemoryFile()
     with held:
-        with held.open(**profile, compress="deflate") as out:
+        with held.open(**profile, compress=compress) as out:
             out.write(np.zeros((bands, px, px), dtype=dtype))
         return held.read()
 
@@ -271,17 +272,27 @@ class Item:
     box: tuple[float, float, float, float]
     res: float | None = 1
     end: int | None = 1_600_000_000_000
+    platform: int | None = None
 
     @property
     def attributes(self) -> dict[str, Any]:
-        return {"objectid": self.oid, "name": f"i{self.oid}", "res_value": self.res, "captureend": self.end}
+        said = {"objectid": self.oid, "name": f"i{self.oid}", "res_value": self.res, "captureend": self.end}
+        return said | {"acq_platform": self.platform}
 
 
 class Drawing:
     """An image service that lists `items` and draws what it is asked for. `answers` are given before any image."""
 
-    def __init__(self, *items: Item, bands: int = 1, answers: tuple[bytes | BaseException, ...] = ()) -> None:
+    def __init__(
+        self,
+        *items: Item,
+        bands: int = 1,
+        answers: tuple[bytes | BaseException, ...] = (),
+        limit: int = 2048,
+        wkid: int = 3857,
+    ) -> None:
         self.items, self.bands, self.answers = items, bands, list(answers)
+        self.limit, self.wkid = limit, wkid
         self.asked: list[str] = []
         self.drawn: list[dict[str, Any]] = []  # the parameters of each export
 
@@ -311,12 +322,13 @@ class Drawing:
                 "noDataValue": None if self.bands > 1 else -9999,
                 "pixelSizeX": 0.5,
                 "bandCount": self.bands,
-                "maxImageWidth": 2048,
-                "maxImageHeight": 2048,
+                "maxImageWidth": self.limit,
+                "maxImageHeight": self.limit,
                 "maxRecordCount": 1000,
                 "capabilities": "Image,Catalog" if self.items else "Image",
-                "extent": {"xmin": 0, "ymin": 0, "xmax": 9, "ymax": 9, "spatialReference": {"latestWkid": 3857}},
+                "extent": {"xmin": 0, "ymin": 0, "xmax": 9, "ymax": 9, "spatialReference": {"latestWkid": self.wkid}},
                 "fields": [
+                    {"name": "acq_platform", "type": "esriFieldTypeInteger"},
                     {"name": "objectid", "type": "esriFieldTypeOID"},
                     {"name": "name", "type": "esriFieldTypeString"},
                     {"name": "captureend", "type": "esriFieldTypeDate"},
@@ -461,6 +473,8 @@ RASTER_ROW = {
     "geometry_wkb": box_wkb(0, 0, 100, 100),
     "objectid": 7,
     "res_value": 1.0,
+    "cell_size": 0.5,
+    "max_px": 2048,
     "captureend": datetime(2020, 1, 1, tzinfo=UTC),
 }
 

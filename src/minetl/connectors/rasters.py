@@ -25,9 +25,15 @@ import shapely
 from pyproj import CRS, Transformer
 
 from minetl.connectors.arcgis_image import (
+    CELL_SIZE,
+    ITEM_FIELDS,
+    MAX_PX,
+    OBJECT_ID,
+    SATELLITE,
     SERVICE,
     TIFF_STARTS,
     CatalogueUse,
+    ImageInfo,
     ImageItem,
     ItemOptions,
     export_params,
@@ -51,7 +57,7 @@ from minetl.connectors.kind import (
 from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import DATA, EnvelopedOptions
 from minetl.connectors.registry import connector
-from minetl.core.errors import ChangedShapeError, OptionsError, UpstreamError
+from minetl.core.errors import ChangedShapeError, MinetlError, OptionsError, UpstreamError
 from minetl.core.spatial import box_wkb
 
 RASTER = "raster"  # the one resource of both kinds
@@ -110,28 +116,66 @@ class Rasters(Collection):
     def item_url(self, key: str) -> str:
         """The `url` of the listing's row that the unit of this key came from."""
 
+    def fetch(self, unit: Unit, get: Get) -> Fetched:
+        """The body, once it is seen to be a whole GeoTIFF and the one asked for. One that is not is that unit's own
+        failure: nothing of it is stored, and a later run asks again."""
+        fetched = super().fetch(unit, get)
+        (body,) = cast("tuple[bytes | Path]", fetched.bodies)
+        if (header := _header(body, is_whole=True)) is None:
+            raise self.instead(body)
+        self.expect(unit, header, get)
+        return fetched
+
+    def instead(self, body: bytes | Path) -> Exception:
+        """What an answer that is no whole GeoTIFF is."""
+        return UpstreamError(f"no whole GeoTIFF was served ({_size(body)} bytes)")
+
+    def expect(self, unit: Unit, header: Mapping[str, Any], get: Get) -> None:
+        """Raise for an image that is not the one asked for."""
+        return
+
     def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
         rows = [
             {
                 "key": body.key,
                 "item_url": self.item_url(body.key),
-                "byte_count": body.data.stat().st_size if isinstance(body.data, Path) else len(body.data),
+                "byte_count": _size(body.data),
                 "sha256": body.sha256,
-                **_header(body.data),
+                **(_header(body.data) or {}),
             }
             for body in bodies
         ]
         return {RASTER: pa.Table.from_pylist(rows, schema=RASTER_SCHEMA)}
 
 
-def _header(data: bytes | Path) -> dict[str, Any]:
-    """What a GeoTIFF states of itself; nothing when it cannot be read."""
+def _size(data: bytes | Path) -> int:
+    return data.stat().st_size if isinstance(data, Path) else len(data)
+
+
+def _header(data: bytes | Path, *, is_whole: bool = False) -> dict[str, Any] | None:
+    """What a GeoTIFF states of itself; None when it cannot be read, or with `is_whole` when any of its pixels, or of
+    its overviews', cannot."""
     import rasterio
     from rasterio.errors import RasterioError
 
+    if not _size(data):
+        return None
     tiff: Any = rasterio
+
+    def opened(**options: Any) -> Any:
+        return tiff.open(data if isinstance(data, Path) else io.BytesIO(data), driver="GTiff", **options)
+
+    def read_through(src: Any) -> None:
+        for _, window in src.block_windows(1):
+            src.read(window=window)
+
     try:
-        with tiff.open(data if isinstance(data, Path) else io.BytesIO(data), driver="GTiff") as src:
+        with opened() as src:
+            if is_whole:
+                read_through(src)
+                for level in range(len(src.overviews(1))):
+                    with opened(OVERVIEW_LEVEL=level) as smaller:
+                        read_through(smaller)
             return {
                 "crs": src.crs.to_string() if src.crs else None,
                 "geometry_wkb": box_wkb(*src.bounds),
@@ -142,7 +186,7 @@ def _header(data: bytes | Path) -> dict[str, Any]:
                 "nodata": src.nodata,
             }
     except RasterioError:
-        return {}
+        return None
 
 
 @connector("cog_grid_files")
@@ -170,8 +214,8 @@ class CogGridFiles(Rasters):
 class WindowOptions(RasterOptions, ItemOptions):
     cell: float | None = None
     """Units of `crs` a pixel; absent: the item's own resolution, or the service's cell when it has no items."""
-    max_px: int = 2048
-    """A window of more pixels a side than this is a square grid of equal images."""
+    satellite_items: bool = False
+    """Items the service marks as satellite are drawn too; else they are passed over, whatever the listing let in."""
 
 
 @connector("arcgis_image_windows")
@@ -180,21 +224,14 @@ class ArcgisImageWindows(Rasters):
 
     Options = WindowOptions
     options: WindowOptions  # pyright: ignore[reportIncompatibleVariableOverride]
-    # an item's columns, by the service's names, and those of the one row of a service with no catalogue
-    inputs: ClassVar[Mapping[str, tuple[str, ...]]] = {
-        DATA: (
-            _FOOTPRINT,
-            *("objectid", "name", "year", "capturestart", "captureend", "res_value", "res_unit", "title"),
-            "acq_platform",
-            "cell_size",
-        )
-    }
+    inputs: ClassVar[Mapping[str, tuple[str, ...]]] = {DATA: (_FOOTPRINT, *ITEM_FIELDS, CELL_SIZE, MAX_PX)}
 
     def units(self, get: Get) -> Iterator[Unit]:
         wkid = CRS.from_user_input(self.spec.crs).to_epsg() if self.spec.crs else None
         seen: set[str] = set()
-        for box, item, cell in self._wanted():
-            for piece, size in pieces(box, cell, self.options.max_px):
+        rows = self.rows()
+        for box, item, cell in self._wanted(rows):
+            for piece, size in pieces(box, cell, rows[MAX_PX][0].as_py()):
                 edges = ",".join(f"{edge:.2f}" for edge in piece)
                 key = f"{item.object_id if item else SERVICE}:{edges}@{cell:g}"
                 if key in seen:
@@ -205,42 +242,64 @@ class ArcgisImageWindows(Rasters):
                 captured = item.capture_end_ms if item else None
                 yield Unit(RASTER, key, ask, TIFF, version=None if captured is None else str(captured))
 
-    def _wanted(self) -> Iterator[tuple[Box, ImageItem | None, float]]:
-        """Each envelope with each item to draw there, or with the service itself, and the cell to draw it at."""
-        boxes, rows = self.boxes(), self.rows()
-        has_items = "objectid" in rows.column_names
+    def _wanted(self, rows: pa.Table) -> Iterator[tuple[Box, ImageItem | None, float]]:
+        """Each envelope with each item to draw there, or with the service itself, and the cell to draw it at. An
+        envelope with no such item gives nothing: the listing's own footprints say that nothing is there."""
+        boxes = self.boxes()
+        has_items = OBJECT_ID in rows.column_names
         if has_items is (self.options.catalogue is CatalogueUse.NONE):  # the service's own mosaic is drawn by neither
             raise ChangedShapeError(
                 f"{self.spec.source_id}: options.catalogue is {self.options.catalogue.value}, and the listing "
                 f"{'has items' if has_items else 'holds only the service itself'}"
             )
+        own_cell = float(rows[CELL_SIZE][0].as_py())
         if not has_items:
-            cell = self.options.cell or float(rows["cell_size"][0].as_py())
-            yield from ((box, None, cell) for box in boxes)
+            yield from ((box, None, self.options.cell or own_cell) for box in boxes)
             return
         tree = shapely.STRtree(shapely.from_wkb(rows[_FOOTPRINT].to_pylist()))
         attributes = rows.drop_columns([_FOOTPRINT])
         for box in boxes:
             centre = shapely.Point((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
-            under = [int(i) for i in tree.query(centre, predicate="intersects")]
+            under = pa.array(tree.query(centre, predicate="intersects"), type=pa.int64())
             items = [item_of(_as_served(row)) for row in attributes.take(under).to_pylist()]
+            items = [i for i in items if self.options.satellite_items or i.platform != SATELLITE]  # D90
             for item in picked(sorted(items, key=lambda i: i.object_id), self.options):
-                cell = self.options.cell or item.res_m
-                if not cell:
-                    raise ChangedShapeError(f"{self.spec.source_id}: item {item.object_id} states no resolution")
-                yield box, item, cell
+                yield box, item, self.options.cell or item.res_m or own_cell
+
+    def _info(self, get: Get) -> ImageInfo:
+        """The service's description, asked for once a run."""
+        return info_of(get(Ask(self._url, {"f": "json"}, hold=True)).body)
 
     def fetch(self, unit: Unit, get: Get) -> Fetched:
-        """The window in the service's own pixel type. An answer that is no image is that window's failure."""
-        info = info_of(get(Ask(self._url, {"f": "json"}, hold=True)).body)
-        params = dict(unit.ask.params or {})
+        """The window in the service's own pixel type."""
+        info, params = self._info(get), dict(unit.ask.params or {})
         if params["bboxSR"] != info.wkid:
             raise ChangedShapeError(f"{self.spec.source_id}: the service is in EPSG:{info.wkid}, not {self.spec.crs}")
-        fetched = super().fetch(replace(unit, ask=replace(unit.ask, params=params | pixel_params(info))), get)
-        (body,) = cast("tuple[bytes | Path]", fetched.bodies)
-        if not _start(body).startswith(TIFF_STARTS):
-            _raise_for(body.read_bytes() if isinstance(body, Path) else body)
-        return fetched
+        return super().fetch(replace(unit, ask=replace(unit.ask, params=params | pixel_params(info))), get)
+
+    def instead(self, body: bytes | Path) -> Exception:
+        """A busy server and a refusal as they are, else this window's own failure."""
+        answer = body.read_bytes() if isinstance(body, Path) else body
+        if not answer.startswith(TIFF_STARTS):
+            try:
+                arcgis_json(answer)
+            except ChangedShapeError as error:
+                return UpstreamError(str(error))
+            except MinetlError as error:
+                return error
+        return super().instead(body)
+
+    def expect(self, unit: Unit, header: Mapping[str, Any], get: Get) -> None:
+        params, bands = dict(unit.ask.params or {}), self._info(get).band_count
+        box, size = [float(edge) for edge in str(params["bbox"]).split(",")], str(params["size"])
+        if f"{header['width']},{header['height']}" != size:
+            raise UpstreamError(f"an image of {header['width']},{header['height']} pixels was served, not {size}")
+        if bands is not None and header["band_count"] != bands:
+            raise UpstreamError(f"an image of {header['band_count']} bands was served, not {bands}")
+        half_a_pixel = (box[2] - box[0]) / header["width"] / 2
+        served = cast("Any", shapely.from_wkb(header["geometry_wkb"])).bounds
+        if any(abs(got - edge) > half_a_pixel for got, edge in zip(served, box, strict=True)):
+            raise UpstreamError(f"an image of another place was served: {served}, not {box}")
 
     def item_url(self, key: str) -> str:
         item = key.partition(":")[0]
@@ -269,19 +328,3 @@ def pieces(box: Box, cell: float, max_px: int) -> Iterator[tuple[Box, int]]:
 def _as_served(row: dict[str, Any]) -> dict[str, Any]:
     """A stored item with its dates as the service gave them, in milliseconds."""
     return {k: round(v.timestamp() * 1000) if isinstance(v, datetime) else v for k, v in row.items()}
-
-
-def _start(body: bytes | Path) -> bytes:
-    if isinstance(body, bytes):
-        return body[:4]
-    with body.open("rb") as file:
-        return file.read(4)
-
-
-def _raise_for(answer: bytes) -> None:
-    """The ArcGIS error served in place of an image: a busy server and a refusal as they are, else this window's own."""
-    try:
-        arcgis_json(answer)
-    except ChangedShapeError as error:
-        raise UpstreamError(str(error)) from None
-    raise UpstreamError(f"exportImage gave no image ({len(answer)} bytes)")
