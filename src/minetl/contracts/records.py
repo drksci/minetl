@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
+
+SCHEMA_FOLDER = Path(__file__).parent / "schemas"  # `<record>.json`, the JSON Schema of each record that has one
 
 
 @dataclass(frozen=True)
@@ -41,3 +44,23 @@ class RunRow:
     watermark: Mapping[str, Any] | None = None
     # files of a collection asked for and not got: the next slices ask for them last
     failed_units: Sequence[str] = ()
+
+
+@dataclass(frozen=True)
+class Erratum:
+    """One row of the list of errata (`paths.ERRATA`): a correction to one record. Its schema is `erratum.json`."""
+
+    id: str
+    source: str
+    table: str
+    key_column: str
+    key: str
+    column: str | None  # for `link` and `unlink`, a `types.ErratumRelation`
+    op: str  # `types.ErratumOp`
+    match_column: str | None  # None: `column`
+    match_value: str | None  # None: the cell was empty
+    value: str | None
+    reason: str
+    evidence: str
+    author: str
+    written_on: str
