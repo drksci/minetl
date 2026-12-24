@@ -43,6 +43,7 @@ from rebuild.test_cycle import FILES, GOOD, LISTING, Publishers, World, reports
 SOURCES = (GOOD, LISTING, FILES)
 POINTS = ("mid-fetch", "before-store", "mid-decode", "mid-compact", "mid-upload", "after-commit", "in-batch",
           "before-facets-commit", "in-finish")  # fmt: skip
+STORED = "layer-stored"  # the snapshot of the layer is written, and neither its tables nor its row in the history
 MARKER = "reached"
 WITH_HISTORY = "history:"  # before a point: the child keeps the `run` producer
 WAIT_S = 60
@@ -115,6 +116,8 @@ def child(tmp: Path, point: str) -> int:
         _at(StoreRaw, "commit", lambda _, snapshot: snapshot.source == GOOD, tmp)
     elif point == "mid-decode":
         _at(run_module, "decode_tables", lambda *_: True, tmp)
+    elif point == STORED:  # sources are worked side by side: a decode of another one may come before
+        _at(run_module, "decode_tables", lambda *_: (one.root / "snapshots" / GOOD).exists(), tmp)
     elif point == "mid-compact":  # `site` is in the store and `site_alias` is not
         _at(FsFiles, "write", lambda _, path, data: path.startswith("facets/site/"), tmp)
     elif point == "mid-upload":  # files of a commit of several sources are in the folder and its HEAD is not replaced
@@ -208,7 +211,7 @@ def test_after_a_kill_between_the_fetch_and_the_store_no_page_is_asked_for(tmp_p
 
 
 def test_after_a_kill_in_the_first_decode_no_page_is_asked_for(tmp_path: Path) -> None:
-    _kill_at(tmp_path, "mid-decode")
+    _kill_at(tmp_path, STORED)
     one = world(tmp_path)
     assert (one.root / "raw" / GOOD).exists() and one.run() == 0
     assert one.publishers.layer.page_calls == [] and one.states(GOOD)[GOOD].state == "live"
