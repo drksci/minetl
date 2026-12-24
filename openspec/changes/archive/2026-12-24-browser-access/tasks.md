@@ -16,6 +16,6 @@ The wording is as it was when these tasks stood in `s1-first-table`: a number 7.
 
 ## 2. Tests the requirements still need (audit, 2026-12-24: the code is there, no test holds it)
 
-- [ ] 2.1 Hosts do not wait for one another in the browser. File: `tests/minetl/rebuild/test_browser_step.py`. Verify: with one `SessionBrowser` and two hosts, one of which does not answer yet, the file of the other is returned.
-- [ ] 2.2 A command that is killed leaves no browser. File: `tests/minetl/rebuild/test_browser_step.py`. Verify: a command is killed while its browser waits for a host, and no process it started is alive after a few seconds (skipped without node, playwright-core and Chrome, like the tests beside it).
+- [x] 2.1 Hosts do not wait for one another in the browser. File: `tests/minetl/rebuild/test_browser_step.py`. Verify: with one `SessionBrowser` and two hosts, one of which does not answer yet, the file of the other is returned. (test_hosts_do_not_wait_for_one_another_in_one_session)
+- [x] 2.2 A command that is killed leaves no browser. File: `tests/minetl/rebuild/test_browser_step.py`. Verify: a command is killed while its browser waits for a host, and no process it started is alive after a few seconds (skipped without node, playwright-core and Chrome, like the tests beside it). (test_a_killed_command_leaves_no_browser; both run with the real Chrome on the iMac, 2026-12-24)
 - [x] 2.3 A blocked entry's note is checked, in `test_catalogue_reasons.py` (test_an_entry_that_does_not_say_is_named, test_every_entry_works_or_says_why_not). Verify: an entry marked `blocked` with no date, or without what each of the two clients got, fails and is named.

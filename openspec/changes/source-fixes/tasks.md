@@ -20,7 +20,8 @@ a source.
 - [ ] 1.6 Catalogue: `no_ngu_m4eu_wfs` names its `type_name`; `nz_gns_germ` points at its layer or is marked as having no dataset.
   2026-12-24: `nz_gns_germ` is marked. `no_ngu_m4eu_wfs` names the INSPIRE schema's type, but the service answered 503,
   so neither the type nor the format is confirmed: open until one `check` of it passes. 2026-12-24, one more `check`,
-  09:25 AEST: 503 again; the entry is `down`.
+  09:25 AEST: 503 again; the entry is `down`. The requirements of this change are true and are in `openspec/specs/`
+  since that day; the change is archived when this task is done.
 - [x] 1.7 Catalogue: the entries of kinds `zip`, `csv`, `kml` and `csv_zip` become kind `file` with a `format` where that reader already reads them. Verify: `check` on each; one that does not pass stays as it is, with the reason.
   2026-12-24, 12 entries: `ca_ab_mineral_occurrences` passes and is now `file`. `us_usgs_mrds` (timed out) and the two
   `ca_on` KML files (certificate not verified) were tried as `file` and do not pass. The other eight name no file the reader
