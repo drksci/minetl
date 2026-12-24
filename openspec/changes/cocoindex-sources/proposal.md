@@ -40,8 +40,8 @@ Option A keeps three things of our own, because CocoIndex does not provide them:
 - Each unit (a page, a file) is fetched in a memoised CocoIndex component. A page names the next page.
 - The permanent store is still written by our own commit, after the update. CocoIndex owns only small records in the
   work folder, so it can never delete a stored body.
-- A listing that is empty or shorter than the last one is an error, unless the publisher's own count confirms it.
-- The time cap of a source works from inside each unit. Nothing cancels an update.
+- A listing of no units, where the last whole fetch had some, is an error. A shorter one is decided by the rules in force.
+- The time cap of a source works in the one getter every request passes. Nothing cancels an update.
 - Removed from the rebuild: the listing thread and its queue, the rebuild's use of the page cache, the `resume` folder.
 
 **No published byte changes.** Unit ids, snapshots, packs and tables stay as they are.
@@ -50,6 +50,11 @@ Option A keeps three things of our own, because CocoIndex does not provide them:
 
 - `src/minetl/engine/fetch.py` (new)
 - `src/minetl/landing/`: `ports.py`, `connector.py`, `collection.py`, `land.py`, `raw.py`, `transport.py`
+- `src/minetl/landing/`: `check.py` and `pins.py`, `src/minetl/harness/adapter_contract.py`, `src/minetl/runner/`:
+  `__main__.py` and `discover.py`, which name the driver they use
+- `src/minetl/connectors/`: `drive.py` and `bridge.py`, the plain driver's signature; `kind.py` and each kind that sets
+  `Unit.at`, one declaration
+- `src/minetl/engine/app.py`: the opening of an environment, shared with `fetch.py`
 - `src/minetl/runner/`: `fill.py`, `cycle.py`, `run.py`
 - `tests/minetl/rebuild/**`
 - `docs/minetl/rebuild/**`, `openspec/config.yaml`
@@ -58,7 +63,7 @@ Option A keeps three things of our own, because CocoIndex does not provide them:
 
 | Command | Expected | Limit |
 |---|---|---|
-| `pytest -q tests/minetl/rebuild/test_engine_fetch.py` | all pass: resume after a kill, a failed or short listing deletes nothing, no page asked for twice at once | 60 s |
+| `pytest -q tests/minetl/rebuild/test_engine_fetch.py` | all pass: resume after a kill, a failed or empty listing deletes nothing, no page asked for twice at once | 60 s |
 | `pytest -q tests/minetl/rebuild/test_adapter_kinds.py` | every kind passes the contract suite through the component | 60 s |
 | `pytest -q -m slow tests/minetl/rebuild/test_cycle.py` | the fetching memory test passes with its expected-failure mark removed | 60 s |
 | the scripted run of `named-values` 1.1, before and after | every file of the store and both datasets identical | 5 min |
@@ -71,7 +76,7 @@ None.
 
 ### Modified Capabilities
 
-- `landing`: fetching by memoised components, what CocoIndex may delete, a short listing, the time cap, failure and
+- `landing`: fetching by memoised components, what CocoIndex may delete, an empty listing, the time cap, failure and
   partial runs, memory.
 
 ## Owner decisions this touches
@@ -86,7 +91,8 @@ None.
 
 ## Impact
 
-- `source-coverage` builds the contract and the storage modes; this change adds neither and edits no kind.
+- `source-coverage` builds the contract and the storage modes; this change adds neither, and adds one
+  declaration to each kind that sets `Unit.at`.
 - S2 task 2.2, the part about fetching, moves here.
 - Until this is built the code follows ADR 0001: `landing` fetches and the engine starts at stored bytes.
 
