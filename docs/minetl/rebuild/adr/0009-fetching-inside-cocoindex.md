@@ -12,8 +12,8 @@ never touched, and that an update cannot be stopped by cancelling it.
 **Decision.** Each unit of a source, a page or a file, is fetched in a memoised CocoIndex component. A page returns the
 next page (`use_mount`); the files of a collection are mounted side by side (`mount_each`). CocoIndex tracks one small
 record for each unit, in the work folder. The body is written beside it, undeclared, and our existing commit writes the
-permanent store after the update. A listing that is empty or shorter than the last one raises before anything is
-mounted. The time cap works inside each unit, and state is not opened again while a request is in flight.
+permanent store after the update. A listing of no units, where the last whole fetch had some, raises before
+anything is mounted. The time cap works in the one getter every request passes, and state is not opened again while a request is in flight.
 
 **What stays ours, and why.** The connector base: CocoIndex has no connector interface to inherit, and the owner asked for
 one standard base. The HTTP client's pauses, back-off and `Retry-After`: CocoIndex has no retry for a fetch function.

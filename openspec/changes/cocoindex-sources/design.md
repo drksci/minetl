@@ -6,7 +6,7 @@ Today `landing` lists and fetches in plain Python, and CocoIndex starts at the s
 listing and fetching into CocoIndex components and leaves the permanent store as it is.
 
 **How claims are marked.** A claim about CocoIndex carries a reference: a page from the table, read on 2026-12-24, or
-an experiment, X1 to X9 of section 11, run the same day on 1.4.0, the version locked in `uv.lock`. Where a page and an
+an experiment, X1 to X10 of section 11, run the same day on 1.4.0, the version locked in `uv.lock`. Where a page and an
 experiment both speak, the experiment is what the design rests on. What is documented and was not run is listed there too.
 
 | Ref | Page |
@@ -63,28 +63,22 @@ The last row is one property of a kind, `Kind.is_whole`: a table is of use only 
 worth having in part. `use_mount` passes a child's error to the parent; `mount_each` does not [component].
 
 ```python
-# engine/fetch.py: the only new file that imports cocoindex
-KIND = coco.ContextKey[Fetcher]("minetl_fetcher")        # kind, HTTP client, body folder; no change detection
-RECORDS = coco.ContextKey[Path]("minetl_fetch_records")
-
-@coco.fn(memo=True, logic_tracking="self", version=1)
-async def _unit(unit: Unit, records: localfs.DirTarget) -> Unit | None:
-    got = await coco.use_context(KIND).fetch(unit)        # plain Python: deadline, request, body to a file, hash
-    records.declare_file(filename=record_name(unit), content=got.record_json(), create_parent_dirs=True)
-    return got.next                                       # None: the table is done
+# engine/fetch.py: the only new file that imports cocoindex. The resumable driver: the port `Drive` of landing/ports.py
+@coco.fn(memo=True, memo_key={"wanted": key}, logic_tracking="self", version=1)
+async def _unit(wanted: Wanted, records: localfs.DirTarget) -> Unit | None:
+    got = await coco.use_context(FETCHER).fetch(wanted.unit)   # plain Python: request, bodies to files, hashes
+    records.declare_file(filename=wanted.record, content=got.record, create_parent_dirs=True)
+    return got.next                                            # None: the table is done
 
 @coco.fn
-async def _source() -> None:
-    fetcher = coco.use_context(KIND)
+async def _source(units: Sequence[Wanted]) -> None:            # listed before; an empty listing has raised
     records = await localfs.mount_dir_target(RECORDS)
-    units = await fetcher.units()                         # raises, also on a shrunken listing: nothing is reconciled
-    if not fetcher.is_whole:                              # a collection: `units` is this batch of files
-        await coco.mount_each(_unit, ((u.path, u) for u in units), records)
-        return
-    for unit in units:
-        while unit is not None:
-            unit = await coco.use_mount(coco.component_subpath(*unit.path), _unit, unit, records)
+    for wanted in units:
+        while wanted is not None:                              # `wanted.then(next)`: the same request and version
+            wanted = wanted.then(await coco.use_mount(coco.component_subpath(*wanted.path), _unit, wanted, records))
 ```
+
+A collection mounts its batch with `mount_each` in place of the loop.
 
 **A collection goes batch by batch.** Our code picks the next files that the store does not have, up to 256 MB, updates,
 commits, and picks again. The records of the batch before are no longer mounted, so CocoIndex removes them. They have
@@ -102,7 +96,8 @@ method of CocoIndex's. A unit whose `Unit.version` is None has the version of it
   fetch is whole, so the next due run asks again. It also changes when the first page of an unfinished fetch is older
   than 12 hours, the age at which today's page cache drops a page. The documentation says the memo is only as good as
   the version and to leave it off without one [source]; this keeps it on for resuming only.
-- *Older than 30 days, or no whole fetch in the history*: treated as weak, as today.
+- *Older than 30 days*: treated as weak, as today. With no whole fetch in the history there is no time to add, so the
+  version is the marker alone.
 - *A file of a collection*: its marker alone. The address is left out of the key, so a newly signed URL fetches nothing.
   CocoIndex's Discord source does the same [discord].
 
@@ -131,9 +126,9 @@ stored again, as served (D176): nothing is stripped or normalised to save bytes,
 | `landing/ports.py:FetchUnit`, unit ids | `connectors/drive.py:Unit` to fetch, and `FetchUnit` for what `land` records of a body; the ids do not change |
 | `Snapshot`, packs, `Raw.commit` | unchanged |
 | the change marker | the version in the memo key; the rule "do not even list" stays, below |
-| the listing thread, its queue and the hand-over in `ConnectorAdapter.units` | deleted: the loop above. The loop they run, `connectors/drive.py:walk`, stays for the frozen pipeline's bridge |
-| `PageCache` and the `resume` folder, in the rebuild | deleted: the memo of each page. The frozen pipeline uses `DirPageCache` until the cutover |
-| `land` | split: listing and fetching are components; what comes after (status of each unit, the drop hold, the snapshot) stays plain Python and keeps its name |
+| the listing thread, its queue and the hand-over in `ConnectorAdapter.units` | deleted by 5.1. The loop they run, `connectors/drive.py:walk`, stays as the plain driver (section 5) |
+| `PageCache` and the `resume` folder, in the rebuild | deleted: the memo of each page. The frozen pipeline uses `DirPageCache`, `Unit.cached` and `Fetched.answer` until the cutover |
+| `land` | keeps its name and stays plain Python: the ids and status of each unit, the drop hold, the snapshot. Listing and fetching are the driver's, which its caller passes |
 | `land_collection` | the choice of the next batch and the commit; fetching is `_unit` |
 | `Recording`, `Replay` | kept. `Recording` keeps answers only for a pin. The answers `parse` reads beside the pages are named by `Kind.aux`, asked by `aux_bodies` and held by `Getter` |
 | HTTP client, pauses, back-off, access ladder, browser session | unchanged, called inside `_unit` |
@@ -160,13 +155,16 @@ the program declared. The question is what we declare.
 shrinks from ten pages to eight, CocoIndex removes two records, and the next snapshot lists eight. The two old bodies
 stay in `raw/`, named by the earlier snapshot. Nothing CocoIndex tracks is in the permanent store.
 
-**A listing that comes back empty or short is the hazard.** A listing that returned nothing, with no error, deleted
-every declared record (X5). To CocoIndex an empty listing is a statement that nothing exists. So the base compares the
-listing with the last whole snapshot *before* anything is mounted, and raises when there are fewer units, or fewer
-tables, unless the publisher's own count says so. The pages of a chain are not known in advance, so for them the check
-comes at the end of each table: fewer rows than the publisher's count raises. The present hold on a fetch under half
-the bytes of the last one stays behind both. A held source is released as today, with `run --accept <source>`. For a
-collection it is the listing that is compared, not the batch.
+**An empty listing is the hazard.** A listing that returned nothing, with no error, deleted every declared record (X5):
+to CocoIndex it is a statement that nothing exists. So the engine adds one guard, and only one: a listing of no units,
+where the last whole snapshot had some, raises before anything is mounted, unless the drop was accepted. A shorter
+listing that is not empty is mounted, and CocoIndex removes the records of what is no longer listed. What becomes of the
+snapshot is decided by the rules in force, which this change does not touch:
+
+- a whole fetch with under half the bytes of rows of the last one is held, and the last snapshot stays current
+  (`landing/land.py`: `MAX_DROP`, `SuspiciousDropError`; `test_landing.py`), until `run --accept <source>`;
+- once a whole snapshot without a table is decoded, the table leaves the store and the dataset, and a held source deletes
+  nothing (`runner/compact.py`, `runner/publish.py`, #348).
 
 **Why the body is not itself a declared file.** `declare_file` takes the whole content as bytes [localfs], and CocoIndex
 holds declared states until the component commits [connector]. A body can be up to 2 GB, and the landing spec requires it
@@ -180,12 +178,19 @@ second write gives the same file.
 work/fetch/<source>/state/     CocoIndex's state
 work/fetch/<source>/files/     one record a unit: declared target states
 work/fetch/<source>/bodies/    bodies waiting for the commit, by hash; emptied by it
+work/fetch/<source>/scratch/   a download under way and a decode's copies; emptied around each attempt
 ```
 
-The three are discarded together, never one alone. **CocoIndex does not notice a file that went missing**: a declared
+State, records and bodies belong to the engine and are discarded together, never one alone: `land` and `fill` do not
+empty the bodies around an attempt. `StoreRaw` writes them, so there is one waiting place. After a commit, and after a
+fetch that is held (`SuspiciousDropError`), they are spent, as the pages kept today are.
+
+**A record lists the hash and size of each body of its unit, none included** (`Fetched.bodies` is none, one or several).
+Unit ids are given after the update, in mount order, as today, so stored ids do not change.
+ **CocoIndex does not notice a file that went missing**: a declared
 file removed by hand did not come back on a memo hit, and neither did a body (X5). So there are two checks:
 
-- before an update, each record can be read and names a body that is waiting or in the store;
+- before an update, each record can be read and each body it names is waiting or in the store;
 - after it and before the commit, each unit the update went through has a record.
 
 If either fails the folder is discarded and the source is fetched again. A record on disk does not prove that its unit
@@ -197,10 +202,10 @@ is finished, because it is written before the memo is saved (X1); that costs a r
 |---|---|---|
 | One page fails | `use_mount` passes the error on, later pages do not start, and `update()` raises the original exception object (X2, X4) | The source fails with that exception's class. No snapshot. The next run skips the finished pages and asks for the failed one |
 | One file of a collection fails | The others finish, and **`update()` returns normally** (X2) | The environment's `exception_handler` notes the file and its class. The batch is committed without it. A later run asks again |
-| A host keeps refusing | Nothing built in | The handler counts as today (3 refusals, 5 transient failures in a row). After that a stop flag is set, and `_unit` raises before any request |
-| The listing fails or is short | Nothing is deleted (X5) | No snapshot. The records stay |
+| A host keeps refusing | Nothing built in | The handler counts as today (3 refusals, 5 transient failures in a row). After that the stop flag is set, and `Recording.get` sends nothing more |
+| The listing fails or is empty | Nothing is deleted: it raises before anything is mounted (X5) | No snapshot. The records stay |
 | The process is killed | Committed units are skipped although their parent never finished (X1), for a chain and for `mount_each` | At most the units in flight are asked for again: one, with one at a time |
-| Killed after the update, before the commit | Every unit is a hit | The commit is made with no request |
+| Killed after the update, before the commit | Every unit is a hit | The marker and the listing are asked for, and no page or collection file. A single `file` with no validator is known only by downloading it, so a first fetch killed here downloads again; once a whole fetch is in the history its validator makes that a conditional request |
 
 **A collection's failures must be read from the handler.** A normal return says nothing about its files. The handler
 gets the exception as its first argument, and the path and the kind of mount in its context. `ctx.original_exception`
@@ -217,22 +222,13 @@ cancelling the task that awaits `update()` does not stop the update. It fetched 
 environment lets the running function go on to its end and loses its result, and opening it again at once asked the
 publisher for the same page twice at the same time (X3). So:
 
-```python
-class Fetcher:                                              # landing; no CocoIndex
-    async def fetch(self, unit: Unit) -> Got:
-        if self.stopped or now() >= self.deadline:
-            raise self.why                                  # no request: later units end here
-        async with asyncio.timeout_at(self.deadline):       # the wait for this one request
-            return await self._in_thread(unit)              # remembers the thread
-    async def idle(self) -> None: ...                       # returns when no request is in flight
-```
-
-1. **Nothing cancels an update.** At the cap the unit in hand raises, no other starts, and the update ends by itself.
-2. The request is made by a synchronous client in a thread, and a thread cannot be stopped. `fill` awaits `idle()`
-   before it closes the environment and before it gives the host to another source. The client's own read timeout bounds
-   that wait.
-3. When the run itself is cancelled (Ctrl-C), the stop flag is set first, then the environment is closed, then
-   `idle()`. An environment is opened again only after that.
+1. **Nothing cancels an update.** The cap and the stop flag are in one place, `Recording.get`, which every request
+   passes: marker, listing, page and file. After either it raises before asking, so the unit in hand ends, no other
+   starts, and the update ends by itself.
+2. **`idle()` is the end of the driver's own thread.** The resumable driver runs its update on a thread and an event loop
+   of its own, so cancelling the task that waits for `land` cannot reach the update. `land` returns only when that
+   thread has ended. A request already sent is bounded by the client's own read timeout.
+3. An environment is opened again, and a host given on, only after that. The same holds for a run that is cancelled.
 
 `coco.timeout()` is not used. It is cooperative and does not interrupt an `await` of our own [timeouts], so the timeout
 inside the unit would still be needed.
@@ -270,7 +266,9 @@ design:
 
 1. A body goes to a file as it arrives (`get(..., to=path)`, which the client has).
 2. Reading a page, to check it and find the next one, is done by one source at a time in the whole process, under one
-   lock. Waiting for a publisher never holds the lock.
+   lock. Waiting for a publisher never holds the lock. The intended shape, unproven until 4.2: `Paged.answered(unit,
+   body)` is already apart from the request inside `Paged.fetch`, the lock goes round it, and no kind should have to
+   change.
 
 **Measured (X6), for the first part only:** with bodies streamed from disk to disk, four hosts peaked at 48 MB and forty
 hosts, four at a time, at 56 MB, level after the eighth. Importing CocoIndex is about 44 MB of that. So the engine and
@@ -320,7 +318,7 @@ does not run, so anything it would have remembered is lost. What the next reques
 | storing, snapshot, drop hold, quarantine | `landing/` |
 | `check` and error classes | `landing/check.py`: `mark`, the first unit, `parse`. It runs without the engine |
 | state and health | `runner/status.py`, from the run history |
-| storage mode | the driver; a kind never sees it |
+| storage mode | `landing/connector.py`; a kind never sees it |
 
 **The smallest new kind.** A server that publishes a JSON index of CSV files:
 
@@ -347,7 +345,17 @@ It has resume, versions, retries, the ladder, `check`, quarantine, state and the
 
 **What each kind shrinks to** is settled by `source-coverage` 1.1: a kind loses its page loop, its cache calls and what it
 remembers, and keeps its listing, its next page, its parsing, and what is peculiar to its protocol (the geometry windows
-of `arcgis`, the capabilities of `wfs`, the conditional request of `file`). This change edits no kind.
+of `arcgis`, the capabilities of `wfs`, the conditional request of `file`). This change adds one declaration to each kind that sets
+`Unit.at`: the class of it, `at_type`, None by default. The engine registers it, and the shared types once, with
+CocoIndex's `serialize_by_pickle` and `unpickle_safe`, so that the next unit comes back equal on a hit (X8). A kind still
+imports no CocoIndex. Task 3.1 builds it, and the contract suite then holds that every kind whose units carry `at`
+declares its type and that a unit of every kind survives the round trip.
+
+**One port, two drivers.** `Drive`, in `landing/ports.py`: given a kind and its getter, it yields what fetching each unit
+gave, in order. `connectors/drive.py:walk` is the plain driver, with no engine: `check`, pins, the contract suite, and
+the frozen bridge until the cutover. `engine/fetch.py` is the resumable one: `run`, `fill` and the `land` command. `land`
+takes the driver as a required parameter, because `landing` may not import `engine`, and each caller names its own. A
+test holds that both give the same units and bodies in the same order.
 
 **The frozen pipeline** calls `pages()`, `decode()` and `cache` through a bridge that `source-coverage` puts in the base
 and the cutover deletes. This change does not touch it.
@@ -427,18 +435,19 @@ ones this design asked for (`connectors/kind.py`, first lines): a kind only list
 plain frozen data; `fetch` returns the next unit; a kind keeps nothing between calls; a kind does not import CocoIndex,
 write to the store or read `storage`.
 
-**Compared with the merged code on 2026-12-24 (task 1.2).** The names above are corrected. These differ in substance.
-**Each waits for the architect's ruling, and task 2.1 does not start before it:**
+**Compared with the merged code on 2026-12-24 (task 1.2).** The names above are corrected. Seven things differed in
+substance, and the architect ruled on each that day. The principle: the engine adds resume and nothing else. It makes no
+new policy about what a publisher may do, and where today's rules decide something they decide it here too.
 
-| | The design says | The code | Touches |
-|---|---|---|---|
-| S1 | `_unit` returns the next `Unit`, which CocoIndex keeps for a hit | CocoIndex cannot serialise it: `Ask.params` is our `Params` mapping ("Cannot serialize Params"). With a plain dict it comes back, but `Unit.at`, typed `Any`, comes back as a dict and not the kind's own class (X8). Pickled, with every type registered as safe, it comes back equal; each kind's private `at` class has then to be named, and "this change edits no kind" does not hold | 3.1 to 3.3 |
-| S2 | the request for a `file` is made in `_unit`; a run killed before the commit makes none again | `FileConnector.mark` downloads the document, because its marker is the hash of the body; `fetch` takes the held answer and asks nothing (X9). The component guards no request, the time cap within a unit does not reach the download, and a first fetch killed before its commit downloads again | 2.1, 2.4, 4.1 |
-| S3 | a short listing is taken when the publisher's own count agrees | `Kind.total` counts records of the whole source, not units or tables. The kinds that have it (`arcgis`, `ckan`, `ogc_api`, `wfs`) list the tables their entry names (a gappy `arcgis` layer its windows too); those whose listing can shrink at the publisher (`stac`, `arcgis_image`, `cog_grid`, collections) have none. An entry edited to name fewer tables is also a shorter listing | 2.3, 3.1 |
-| S4 | one body for each unit, named by its record | `Fetched.bodies` is none, one or several, and unit ids number the bodies of a table, not its units | 2.1, 2.2 |
-| S5 | bodies wait in `work/fetch/<source>/bodies` until the commit | They wait in `StoreRaw`'s scratch, which `land` empties before and after each fetch and `fill` after each attempt. A failed fetch would lose its bodies and keep its memo. `fill.py` is a file of 4.1, not of 2.5 | 2.2, 2.5 |
-| S6 | a page is read under one lock, after the wait for it | `Paged.fetch` asks and reads in one call, and holds the page as bytes | 4.2 |
-| S7 | `land` keeps its name and calls the component in `engine/fetch.py` | `landing` may not import `engine` (`test_packages_import_only_downwards`), and `land` is also called by `pins.py`, the contract suite and the `land` command. The component has to be handed to `land`, or `land` called from above, so the callers change; 2.5 names none of them | 2.5 |
+| | What differed | Ruling | Written in | Built by |
+|---|---|---|---|---|
+| S1 | CocoIndex cannot serialise the merged `Unit` ("Cannot serialize Params"); with a plain dict `Unit.at` comes back as a dict (X8) | CocoIndex's `serialize_by_pickle` and `unpickle_safe`; a kind declares the class of its `at` | section 5 | 3.1 |
+| S2 | `FileConnector.mark` makes the request of a `file`, because its marker is the hash of the body; `fetch` takes the held answer (X9) | accepted: the kind is shared with the frozen pipeline. The cap and the stop flag are in `Recording.get` alone | section 3 | 2.4 |
+| S3 | `Kind.total` counts records of the whole source, so it confirms no listing | no comparison of listings. One guard: an empty listing raises | section 2 | 2.3 |
+| S4 | a unit gives none, one or several bodies, and ids number bodies | a record lists its bodies; ids are given after the update | section 2 | 2.1, 2.5 |
+| S5 | `land` and `fill` empty the scratch where bodies wait | bodies wait in the engine's folder and are discarded with its state only | section 2 | 2.2, 2.5 |
+| S6 | `Paged.fetch` asks and reads in one call | the lock goes round `Paged.answered`; unproven | section 4 | 4.2 |
+| S7 | `landing` may not import `engine`, and `land` has callers beside `fill` | one port, two drivers; `land` is given its driver | section 5 | 2.5 |
 
 ## 9. Alternatives considered
 
@@ -480,7 +489,7 @@ table; and the resume code goes.
 ## 11. What was observed, and what was not run
 
 Run on the iMac on 2026-12-24 with cocoindex 1.4.0, fake units and no network. Scripts and logs are in
-`~/minetl-runs/x-coco/` there, those of X7 to X9 in its `lead/`. Task groups 2 and 3 turn X1 to X3 and X5 into tests on the real module, so an upgrade
+`~/minetl-runs/x-coco/` there, those of X7 to X10 in its `lead/`. Task groups 2 and 3 turn X1 to X3 and X5 into tests on the real module, so an upgrade
 of CocoIndex that changes one of them fails.
 
 | | Question | Observed | Effect on the design |
@@ -489,11 +498,12 @@ of CocoIndex that changes one of them fails.
 | X2 | What is kept when something raises part-way? | Finished children, always. `mount` and `mount_each`: the others finish and `update()` returns normally. `use_mount`: `update()` raises and later ones do not start. The handler gets the exception as its first argument; `ctx.original_exception` was `None` | a collection's failures come from the handler |
 | X3 | Several environments at once, and cancelling? | At once: works, and one failure stays its own. **Cancelling the task that awaits `update()` does not stop the update.** Closed and reopened at once, the same page ran twice together | the cap moved inside the unit; `idle()` before a reopen (section 3) |
 | X4 | What does `update()` raise? | The original exception object, with its attributes, from the main function and from a `use_mount` child | `classify()` reads it directly |
-| X5 | What is deleted? | Declared files only. A listing that raises: nothing. **A listing of nothing, with no error: every record.** A file removed by hand does not come back on a hit | the check of a short listing; the two checks of the folder (section 2) |
+| X5 | What is deleted? | Declared files only. A listing that raises: nothing. **A listing of nothing, with no error: every record.** A file removed by hand does not come back on a hit | the guard on an empty listing; the two checks of the folder (section 2) |
 | X6 | Does memory grow with the number of hosts? | Not with streamed bodies: 48 MB for 4, 56 MB for 40. Pages were not read | the first half of section 4 holds; the 20% limit is still to be measured |
 | X7 | Does an edit to the code run a memoised component again? (task 1.2, a small function) | Its own source: yes with the default and with `logic_tracking="self"`; no with `version=1`. A decorated function it calls: yes with `version=1` alone; no with both settings. Raising `version` runs it again | both settings are needed, as designed |
-| X8 | Is the merged `Unit` the same on a hit? (task 1.2) | No: see S1 in section 8 | open |
-| X9 | Where does `file` make its request? (task 1.2, a fake client) | In `mark`, and again after a restart: see S2 in section 8 | open |
+| X8 | Is the merged `Unit` the same on a hit? (task 1.2) | Not as it is. Pickled with every type registered, the class of `at` included, yes | S1 in section 8 |
+| X9 | Where does `file` make its request? (task 1.2, a fake client) | In `mark`, and again after a restart when no whole fetch is in the history | S2 in section 8 |
+| X10 | Does `memo_key=` replace a parameter in the key? (task 1.2) | Yes: a change outside the key function's result, or in a parameter set to None, is a hit; a new version runs it. Going back to an earlier version runs it too, since only the last one is kept | used for the key |
 
 **Documented, not run, and not used:** `coco.timeout()` [timeouts], `component_selector` [app] and `RateLimiter` [rate].
 Nothing in the design depends on them, so they have no task.
@@ -509,4 +519,5 @@ Nothing in the design depends on them, so they have no task.
   choice is a second request beside it.
 - **Pages from two days in one snapshot.** With a weak marker, a fetch that failed on Monday goes on from its pages on
   Thursday. The 12 hour rule of section 1 bounds this at what it is today.
-- **A publisher removes a layer for good** and gives no count. The source is held until a person accepts it.
+- **A publisher removes a layer for good.** If it held over half the bytes the source is held until a person accepts it;
+  otherwise its table leaves, as today.

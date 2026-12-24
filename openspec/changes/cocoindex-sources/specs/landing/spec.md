@@ -21,30 +21,26 @@ Each unit of a source SHALL be fetched by one CocoIndex component, keyed by a st
 The files CocoIndex tracks SHALL be in the work folder only. A stored body, snapshot or pack MUST NOT be changed or removed because a publisher dropped a unit, a listing was partial, or a component was not mounted.
 
 #### Scenario: A layer shrinks
-- **WHEN** a layer that had ten pages is fetched again, has eight, and the publisher's count agrees
+- **WHEN** a layer that had ten pages is fetched again and has eight
 - **THEN** the new snapshot lists eight, and all ten earlier bodies are still in the store
 
 #### Scenario: The listing fails
 - **WHEN** listing raises an error
 - **THEN** no snapshot is written, no record of an earlier unit is removed, and the store is unchanged
 
-### Requirement: A short listing is an error
-A listing that is empty, or has fewer units or tables than that of the last whole fetch, SHALL fail before anything is mounted, unless the publisher's own count confirms it or a person has accepted it. A table that ends with fewer rows than the publisher counts SHALL fail the fetch.
+### Requirement: An empty listing removes nothing
+A listing of no units, for a source whose last whole snapshot had some, SHALL fail before anything is mounted, unless a person has accepted the drop. A listing that is shorter and not empty SHALL be fetched, and whether its snapshot is taken is decided as for any whole fetch.
 
 #### Scenario: Nothing listed
 - **WHEN** a publisher answers a listing with no items and no error, and the last fetch had items
 - **THEN** the source fails, no record is removed, and the previous snapshot stays current
 
-#### Scenario: A smaller listing that is counted
-- **WHEN** the listing has fewer units than the last one and the publisher's count agrees with it
-- **THEN** the source is fetched and the new snapshot lists what is there now
-
-#### Scenario: Accepted by a person
-- **WHEN** a table has gone, the publisher gives no count, and `run --accept <source>` is started
-- **THEN** the shorter listing is taken
+#### Scenario: Fewer items
+- **WHEN** the listing has some of the units of the last one
+- **THEN** the units listed are fetched and the records of the others are removed from the work folder
 
 ### Requirement: A record without its body is not trusted
-Before a snapshot is written, every unit of the fetch SHALL have a readable record and a body that is waiting or stored. When one is missing, the source's fetch folder SHALL be discarded and the source fetched again.
+Before a snapshot is written, every unit of the fetch SHALL have a readable record that lists its bodies, none included, and each of them SHALL be waiting or stored. When one is missing, the source's fetch folder SHALL be discarded and the source fetched again.
 
 #### Scenario: A body removed by hand
 - **WHEN** a waiting body is deleted between two runs
@@ -55,7 +51,7 @@ Before a snapshot is written, every unit of the fetch SHALL have a readable reco
 - **THEN** no snapshot is written without that unit
 
 ### Requirement: A killed fetch goes on
-A run killed at any point SHALL cost at most the requests that were in flight: units finished before it are not requested again by the next run, for a source whose marker has not changed. Units of an unfinished fetch with a weak marker SHALL be used for at most 12 hours.
+A run killed at any point SHALL cost, of the pages of a table and the files of a collection, at most the requests that were in flight: those finished before it are not requested again by the next run, for a source whose marker has not changed. Units of an unfinished fetch with a weak marker SHALL be used for at most 12 hours.
 
 #### Scenario: Killed in the fourth page of five
 - **WHEN** a run is killed while it fetches the fourth page and is started again
@@ -69,8 +65,19 @@ A run killed at any point SHALL cost at most the requests that were in flight: u
 - **WHEN** a source has a weak marker and the first page of its unfinished fetch is older than 12 hours
 - **THEN** the next run requests every page
 
+### Requirement: A single file is known by downloading it
+A `file` source whose marker is the hash of its body SHALL be downloaded to read the marker, so a first fetch of one killed before its snapshot MAY download it again. Once a whole fetch with a validator is in the run history, the request SHALL be conditional.
+
+#### Scenario: Killed in the first fetch
+- **WHEN** a file with no whole fetch in the history was downloaded and the run is killed before the snapshot
+- **THEN** the next run downloads it again and writes one snapshot
+
+#### Scenario: Fetched before
+- **WHEN** a file with a validator was fetched whole and is due again
+- **THEN** it is asked for with a conditional request
+
 ### Requirement: The time cap ends a fetch from inside
-A source's time cap SHALL be applied within each unit's own fetch, and an update MUST NOT be ended by cancelling it. After the cap no further unit SHALL be requested, and finished units SHALL be kept for the next run.
+A source's time cap SHALL be applied to every request of the source, that of its marker and listing included, in one place, and an update MUST NOT be ended by cancelling it. After the cap no further unit SHALL be requested, and finished units SHALL be kept for the next run.
 
 #### Scenario: A hanging server
 - **WHEN** a request is still waiting when the source's cap is reached
