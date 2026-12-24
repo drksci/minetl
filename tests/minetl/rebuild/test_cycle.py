@@ -37,6 +37,7 @@ from minetl.landing.ports import Snapshot, UnitRecord, Watermark
 from minetl.landing.raw import SOURCE_REPO, StoreRaw
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner import cycle as cycle_module
+from minetl.runner import publish as publish_module
 from minetl.runner import run as run_module
 from minetl.runner.__main__ import app
 from minetl.runner.cycle import FLOOR_BYTES, Options, cycle, plan, rehearse, trim
@@ -485,6 +486,46 @@ def test_a_hub_that_is_away_stops_no_fetch_and_is_no_sources_fault(tmp_path: Pat
         repo.is_away = False
     assert world.run(clock=lambda: sleeps.at, sleep=sleeps) == 0, world.lines
     assert {s.state for s in world.states(*CLONES, at=sleeps.at).values()} == {"live"}
+
+
+class Refusing(FilePublisher):
+    """The Hub when it reads, but fails the commits that hold a file of `hurt` (of anything, when it is empty)."""
+
+    hurt = ""
+    status: int | None = None
+
+    def commit(self, parent: str | None, add: Mapping[str, Path], delete: Any, message: str) -> str:
+        if any(f"/{self.hurt}" in f"/{path}" for path in add):
+            raise TransientError("the Hub did not answer: ReadTimeout", status=self.status)
+        return super().commit(parent, add, delete, message)
+
+
+@pytest.mark.parametrize("status", [None, 503])
+def test_a_commit_of_several_that_the_hub_fails_is_no_sources_fault(tmp_path: Path, status: int | None) -> None:
+    world, sleeps = _many(tmp_path), Sleeps()
+    world.source_repo = repo = Refusing(tmp_path / "source-repo", SOURCE_REPO)
+    repo.status = status
+    world.run(clock=lambda: sleeps.at, sleep=sleeps)
+    checks = [r for r in history(world.root) if r.kind == "check"]
+    assert {r.source for r in checks} == {PUBLISH_ROW} and "6 sources stay" in str(checks[-1].message), checks
+
+
+@pytest.mark.parametrize("status", [None, 503])
+def test_one_source_that_the_hub_never_takes_keeps_no_other_back(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, status: int | None
+) -> None:
+    monkeypatch.setattr(publish_module, "MAX_FILES", 1)  # a commit a source
+    world, sleeps = _many(tmp_path), Sleeps()
+    world.source_repo = repo = Refusing(tmp_path / "source-repo", SOURCE_REPO)
+    repo.hurt, repo.status = f"{CLONES[0]}/", status
+    for _ in range(2):
+        world.run(clock=lambda: sleeps.at, sleep=sleeps)
+        found = world.states(*CLONES, at=sleeps.at)
+        assert {found[name].state for name in CLONES[1:]} == {"live"}, world.lines
+        assert found[CLONES[0]].state != "live"
+        said = [str(r.message) for r in history(world.root) if r.kind == "check" and r.status == "failed"]
+        assert any(r.source == CLONES[0] for r in history(world.root) if r.status == "failed") or CLONES[0] in said[-1]
+        sleeps.at += timedelta(hours=1)
 
 
 def test_a_card_that_could_not_be_written_is_said(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -1280,7 +1321,12 @@ def test_the_row_and_status_name_what_the_hub_answered(tmp_path: Path, status: i
     world.source_repo = Answering(tmp_path / "source-repo", SOURCE_REPO)
     world.run()
     said = f"publish: the Hub answered {status} (TransientError)"
-    assert [r.message for r in history(world.root) if r.source == GOOD and r.kind == "check"] == [said]
+    if status == 503:  # the Hub's own trouble, so not the source's: it waits
+        said = f"publish: the Hub answered 503: {GOOD} stays in the store for the next run"
+    source = PUBLISH_ROW if status == 503 else GOOD
+    assert [r.message for r in history(world.root) if r.source == source and r.kind == "check"] == [said]
+    assert status != 503 or not [r for r in history(world.root) if r.source == GOOD and r.kind == "check"]
+    assert world.facets_repo.head() is not None, "the facets do not wait for a source"
     output = _cli(world, "status", "--all", "--offline")[1]
     assert said in output and "token" not in output, output
 

@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import shutil
-from collections.abc import Awaitable, Callable, Sequence
+from collections.abc import Awaitable, Callable, Collection, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from functools import cached_property, partial
@@ -100,7 +100,7 @@ SEND_AFTER = timedelta(minutes=10)  # the longest a source waits for company in 
 TICK_S = 30.0  # how often that is looked at while nothing finishes
 PAUSE = timedelta(minutes=10)  # after a 429 that names no time
 MIN_PAUSE = timedelta(minutes=1)  # never a tight retry, whatever a 429 names
-NAMED = 3  # files named of the ones a collection lost
+NAMED = 3  # how many are named: of the files a collection lost, of the sources that wait
 MAX_WAIT = timedelta(hours=1)  # the longest a finished run waits out a pause before leaving it to the next
 UNPUBLISHED = "nothing was published and no facet was built: the next `run` does both with what is stored"
 Log = Callable[[str], None]
@@ -242,6 +242,7 @@ class _Cycle:
         self.waiting: dict[str, tuple[int, int]] = {}  # ready to be sent: source -> files and bytes
         self.since: datetime | None = None  # when the first of them began to wait
         self.paused_until: datetime | None = None  # after a 429, or when the Hub is away
+        self.is_limited = False  # whether a 429 is why
         self.why_paused = ""
         self.owes_facets = False  # facets that a pause kept back
 
@@ -281,6 +282,8 @@ class _Cycle:
             why = f"the Hub answered {status}"
             if status >= 500:
                 kind = ErrorClass.TRANSIENT
+        elif stage == AttemptStage.PUBLISH and is_hub_away(exc):
+            why = "the Hub did not answer"
         self.note(source, RunStatus.FAILED, f"{stage}: {why or REASONS[kind]} ({type(exc).__name__})", kind.value)
 
     def _note_good(self, source: str) -> None:
@@ -345,6 +348,7 @@ class _Cycle:
             wait = PAUSE if exc.retry_after is None else max(MIN_PAUSE, timedelta(seconds=exc.retry_after))
         self.paused_until = self.now() + wait
         status = answered(exc)
+        self.is_limited = status == 429
         self.why_paused = "the Hub cannot be reached" if status is None else f"the Hub answered {status}"
         self.log(f"{self.why_paused}: publishing pauses for {wait.total_seconds() / 60:.0f} minutes")
 
@@ -375,19 +379,18 @@ class _Cycle:
             if not (is_forced or is_full or is_old):
                 return
             sources = list(self.waiting)
-            if await self._send(sources):
-                for source in sources:
+            left = await self._send(sources)
+            for source in sources:
+                if source not in left:
                     del self.waiting[source]
-                self.since = self.now() if self.waiting else None
+            self.since = self.since if left else None
 
-    async def _send(self, sources: Sequence[str]) -> bool:
-        """Publish these sources in one call, which reads the dataset once however many there are. False when a 429
-        or a Hub that is away stopped it: they go on waiting, and none of them has failed."""
+    async def _send(self, sources: Sequence[str]) -> Collection[str]:
+        """Publish these sources in one call, which reads the dataset once however many there are. Those that a 429 or
+        a Hub that is away kept back are returned: they go on waiting, and none of them has failed."""
         errors: dict[str, Exception] = {}
 
         def on_error(source: str, exc: Exception) -> None:
-            if is_hub_away(exc) and answered(exc) is None:  # no answer at all: not this source's doing
-                raise exc
             errors[source] = exc
             if _refused_credential(exc):  # nothing else can be sent either
                 raise exc
@@ -408,20 +411,24 @@ class _Cycle:
         except Exception as exc:
             if is_hub_away(exc):
                 self._pause(exc)
-                return False
+                return sources
             if _refused_credential(exc):
                 self.broken = "the Hub refused the credential"
             for source in errors or sources:
                 self._failed(source, AttemptStage.PUBLISH, errors.get(source, exc))
-            return True
+            return ()
+        if sent.waiting:
+            self._pause(next(iter(sent.waiting.values())))
         for source in sources:
+            if source in sent.waiting:
+                continue
             if source in errors:
                 self._failed(source, AttemptStage.PUBLISH, errors[source])
             elif why := sent.failed.get(source):
                 self.note(source, RunStatus.FAILED, f"{AttemptStage.PUBLISH}: {why}", Unclassed.ERROR)
             else:
                 self._note_good(source)
-        return True
+        return sent.waiting
 
     async def drain(self) -> None:
         """At the end of the run: wait out a pause, try once more, and say what is left for the next run."""
@@ -430,6 +437,8 @@ class _Cycle:
         if is_owed and timedelta(0) < left <= MAX_WAIT:
             await self.sleep(left.total_seconds())
         await self.flush(is_forced=True)
+        if not self.is_limited:  # a source that the Hub never takes keeps neither the facets nor the card back
+            self.paused_until = None
         if self.owes_facets and not self._is_paused():
             await self.facets()
         if self.broken is not None:
@@ -437,9 +446,11 @@ class _Cycle:
         is_carded = not self._is_paused() and await self._ask_the_hub(
             partial(card_and_clear, self.url, self.catalog, self.source_repo, infos=self.infos)
         )
-        kept = [f"{len(self.waiting)} sources"] * bool(self.waiting) + ["the facets"] * self.owes_facets
+        names = f"{len(self.waiting)} sources" if len(self.waiting) > NAMED else ", ".join(sorted(self.waiting))
+        kept = [names] * bool(self.waiting) + ["the facets"] * self.owes_facets
         if kept or not is_carded:
-            left_over = f"{' and '.join(kept)} stay in the store" if kept else "the card is left"
+            stay = "stays" if len(self.waiting) == 1 and not self.owes_facets else "stay"
+            left_over = f"{' and '.join(kept)} {stay} in the store" if kept else "the card is left"
             said = f"{AttemptStage.PUBLISH}: {self.why_paused}: {left_over} for the next run"
             self.note(PUBLISH_ROW, RunStatus.FAILED, said, ErrorClass.TRANSIENT.value)
         else:

@@ -40,7 +40,18 @@ A connection to the Hub that fails or times out SHALL be `transient`, for a read
 - **WHEN** two sources are live, and the Hub gives no answer or a server error to every run for over a day
 - **THEN** neither source is said to fail, and `status` says that publishing waits and needs a person
 
+#### Scenario: Commits fail while reads work
+- **WHEN** every commit of a run is answered with a server error or not at all
+- **THEN** the sources wait and none is said to fail
+
 ## ADDED Requirements
+
+### Requirement: A source that the Hub never takes
+When a commit gets no answer or a server error, the run SHALL try the next one. When a later commit gets through, the failure SHALL be put down to the sources of the failed one; when the next fails too, the Hub SHALL be taken to be away. A row that says that sources wait SHALL name them when they are three or fewer.
+
+#### Scenario: One of six
+- **WHEN** six sources go in a commit each, and the Hub never answers the commit of the first
+- **THEN** the other five and the facets are published, and what is said names the first
 
 ### Requirement: A fetch that gets nothing is failing
 A fetch that reaches the time cap SHALL go on in the next run when it received anything. When it received nothing it SHALL be a failed attempt: it is waited for as any failure is, and `status` SHALL say so.
