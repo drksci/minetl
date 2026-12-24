@@ -2,9 +2,9 @@
 
 The owner's condition for the cutover is that the rebuild supports everything the current pipeline and site do, in the
 same detail. This page lists what that is, read from the code and the catalogue on 2026-12-24. Of 109 things the
-current pipeline publishes, reads, works out or does, **33 are built and proven, 6 are built and unproven,
-23 are specified and not built, 44 are not specified, and 3 are not needed**. They come down to
-27 gaps, 19 of which need a new change in whole or in part. This page is an inventory: work is approved and
+current pipeline publishes, reads, works out or does, **39 are built and proven, 1 is built and unproven,
+22 are specified and not built, 44 are not specified, and 3 are not needed**. They come down to
+27 gaps, of which 1, 2 and 4 are done and 17 need a new change in whole or in part. This page is an inventory: work is approved and
 tracked in `openspec/changes/`, not here.
 
 A path is from the root of the repository, or from `src/minetl/`. "Proven" means that a test under
@@ -151,9 +151,9 @@ partly built from other repositories, which were not read.
 
 | Status | Count |
 |---|---|
-| BUILT AND PROVEN | 33 |
-| BUILT, UNPROVEN | 6 |
-| SPECIFIED NOT BUILT | 23 |
+| BUILT AND PROVEN | 39 |
+| BUILT, UNPROVEN | 1 |
+| SPECIFIED NOT BUILT | 22 |
 | NOT SPECIFIED | 44 |
 | NOT NEEDED | 3 |
 | All | 109 |
@@ -216,13 +216,13 @@ partly built from other repositories, which were not read.
 | | What | Status | Test, task or reason |
 |---|---|---|---|
 | S1 | 19 `arcgis` sources read from the service | BUILT AND PROVEN | By kind: `test_the_arcgis_connector_passes_the_adapter_contract`. Which of them are live in the new store is not visible from this repository |
-| S2 | 5 `arcgis` sources read from pinned copies | BUILT, UNPROVEN | Same connector, given `MINETL_STAGING` (`runner/__main__.py:95`). The rebuild tests only the failure (`test_landing.py:233`) |
+| S2 | 5 `arcgis` sources read from pinned copies | BUILT AND PROVEN | `test_pinned_copies_pass_the_adapter_contract_without_a_request`. The 5 are stored whole: 13,176 rows |
 | S3 | 10 `wfs` sources | BUILT AND PROVEN | By kind: `test_the_wfs_connector_passes_the_adapter_contract` |
 | S4 | 4 `file` sources as CSV | BUILT AND PROVEN | `test_the_file_connector_passes_the_adapter_contract` |
 | S5 | 1 `file` source as an Access database | BUILT AND PROVEN | `test_the_pinned_access_database_passes_the_adapter_contract` (runs only with the pinned file at hand) |
 | S6 | 1 `file` source as an OpenStreetMap extract | BUILT AND PROVEN | `test_the_osm_format_passes_the_adapter_contract` |
-| S7 | 1 `file` source as XML | BUILT, UNPROVEN | Same reader; no rebuild test reads XML. `source-coverage` 3.2 covers nested XML |
-| S8 | 2 `file` sources as query results | BUILT, UNPROVEN | Same reader; no rebuild test reads this format |
+| S7 | 1 `file` source as XML | BUILT AND PROVEN | `test_adapter_file.py`, with `file_xml` in the contract suite |
+| S8 | 2 `file` sources as query results | BUILT AND PROVEN | `test_the_file_connector_passes_the_adapter_contract`, with `file_sparql` |
 | S9 | 4 raster sources | BUILT AND PROVEN | `raster-windows`: the kinds `arcgis_image_windows` and `cog_grid_files`, with `test_the_requests_are_those_of_the_frozen_capture`. A Copernicus file was read live, and a window of each Queensland service; one was compared with the frozen capture's (`MEASUREMENTS.md`) |
 | S10 | Report catalogues | BUILT AND PROVEN | More than the old Job does: `test_the_ckan_connector_passes_the_adapter_contract`, `test_files_are_stored_as_served_extracted_in_the_same_pass_and_never_fetched_twice` |
 
@@ -263,9 +263,9 @@ partly built from other repositories, which were not read.
 | R2 | One run at a time; a stale lock is cleared | BUILT AND PROVEN | `test_a_second_run_says_one_is_working_and_does_nothing`, `test_two_runs_started_together_leave_one_working_and_a_killed_one_holds_nothing`. On one machine; the old lease holds across machines |
 | R3 | Working state saved and restored | BUILT AND PROVEN | `test_a_lost_work_folder_costs_no_fetch_and_no_commit` |
 | R4 | Retry with growing waits | BUILT AND PROVEN | `test_a_source_that_keeps_failing_is_tried_less_and_less_often`, `test_one_429_loses_nothing_fails_no_source_and_is_asked_once_more` |
-| R5 | Pause between requests to one host | SPECIFIED NOT BUILT | Not kept between two sources of one host: `source-layer-defects` 2.1 |
+| R5 | Pause between requests to one host | BUILT AND PROVEN | `test_a_hosts_pause_holds_from_one_source_to_the_next`, `test_every_client_of_a_run_shares_one_pace` |
 | R6 | Access ladder | BUILT AND PROVEN | `test_a_refused_source_is_landed_by_the_browser_and_the_snapshot_says_so`. The pinned step is a source option in both |
-| R7 | Hosts that work only from one named machine; running a command there | BUILT, UNPROVEN | The client is given the machine's name (`runner/__main__.py:84`); no rebuild test. `run-on` has no counterpart |
+| R7 | Hosts that work only from one named machine; running a command there | BUILT AND PROVEN | `test_a_host_that_answers_one_machine_is_asked_from_it_alone`. `run-on` is not needed: the whole run is on that machine |
 | R8 | Resume in the middle of a source | BUILT AND PROVEN | `test_a_hanging_fetch_holds_up_no_other_publisher_and_resumes_after_the_cap`; `cocoindex-sources` replaces it |
 | R9 | Unchanged sources and tables are not done again | BUILT AND PROVEN | `test_an_unchanged_edit_date_requests_no_page`, `test_a_second_publish_makes_no_commit_and_a_changed_summary_changes_all_three` |
 | R10 | Publishing in a safe order | BUILT AND PROVEN | `test_a_commit_with_a_stale_parent_raises_and_changes_nothing`, `test_a_run_killed_between_upload_and_commit_shows_nothing_and_the_next_makes_one_commit` |
@@ -290,7 +290,7 @@ partly built from other repositories, which were not read.
 | H7 | Rules of the Fossicking Act and the ground advice | SPECIFIED NOT BUILT | With `site_access` and `site_ground`: `s9-app-tables` 2.1, 2.4 |
 | H8 | Study areas | BUILT AND PROVEN | For the raster windows: `test_the_written_envelopes_are_those_of_the_frozen_capture`. `area_waypoints` is O28 |
 | H9 | Poster styles | NOT SPECIFIED | With the posters |
-| H10 | Pinned copies | BUILT, UNPROVEN | Landing stores the bytes in the new dataset; whether all six are there is not visible from this repository |
+| H10 | Pinned copies | BUILT AND PROVEN | S2, and `au_qld_minocc_db` for the database: on 2026-12-25 the store holds a finished fetch of each of the six |
 
 ## 3. The gaps, in build order
 
@@ -298,10 +298,10 @@ Lowest layer first. S is one task, M a change of fewer than ten tasks, L more th
 
 | | Layer | Gap | Closes | Change | Size |
 |---|---|---|---|---|---|
-| 1 | Sources | Proof that the pinned layers, the XML and the query results land and decode | S2, S7, S8, H10 | needs a new change; XML is near `source-coverage` 3.2, pins of each kind 1.6 | S |
-| 2 | Sources | The pause between two sources of one host | R5 | `source-layer-defects` 2.1 | S |
+| 1 | Sources | Proof that the pinned layers, the XML and the query results land and decode | S2, S7, S8, H10 | done: `reader-proofs` | S |
+| 2 | Sources | The pause between two sources of one host | R5 | done: `source-layer-defects` 2.1 | S |
 | 3 | Sources | Raster windows as a source: the source half is built and proven. Left: the products made from the pixels | S9, P10 | a new change | M |
-| 4 | Sources | Hosts that need one named machine: a test, and a word on `run-on` | R7 | needs a new change | S |
+| 4 | Sources | Hosts that need one named machine: a test, and a word on `run-on` | R7 | done: `reader-proofs` | S |
 | 5 | Mapping to the shared model | The decision on the mapping layer, which all below rests on | P1 | `mapping-as-built` 2.1 | S |
 | 6 | Mapping to the shared model | Workings, places and their links as facets | O8, O9 | needs a new change, before `s9-app-tables` 2.4 | M |
 | 7 | Mapping to the shared model | Checks on a fetch and after mapping, limits by source, row loss by table, the coverage report | P3, P4, P5, P6, H2 | needs a new change | M |

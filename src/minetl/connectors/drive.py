@@ -237,7 +237,7 @@ def walk(kind: Kind, get: Get, want: Want | None = None) -> Iterator[Page]:
 def aux_bodies(kind: Kind, get: Get) -> Iterator[Body]:
     """The answers `parse` reads beside the pages, each asked for as it is taken."""
     for name, ask in kind.aux().items():
-        yield Body(table=name, data=get(ask).body, part=AUX)
+        yield Body(table=name, data=kind.answer(name, ask, get), part=AUX)
 
 
 def combined(marks: Mapping[str, Probe]) -> Probe:

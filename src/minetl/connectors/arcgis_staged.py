@@ -95,7 +95,7 @@ class StagedLayer:
         if pin is None:
             raise ChangedShapeError(f"no pin for layer {table}")
         self._staging, self._table, self._pin, self._size = staging, table, pin, page_size
-        self._layer_path = staged_path(options.product, table, pin.layer, LAYER_SUFFIX)
+        self.layer_path = staged_path(options.product, table, pin.layer, LAYER_SUFFIX)
         self._rows_path = staged_path(options.product, table, pin.rows, ROWS_SUFFIX)
         self.cache: PageCache | None = None  # nothing here is fetched, so there is nothing to resume
         self._info: LayerInfo | None = None
@@ -120,9 +120,12 @@ class StagedLayer:
             raise ChangedShapeError(f"staged layer {self._table}: {path} does not hash to its name")
         return data
 
+    def metadata(self) -> bytes:
+        return self._verified(self.layer_path, self._pin.layer, LAYER_SUFFIX)
+
     def layer(self) -> LayerInfo:
         if self._info is None:
-            self._info = LayerInfo.parse(self._verified(self._layer_path, self._pin.layer, LAYER_SUFFIX), None)
+            self._info = LayerInfo.parse(self.metadata(), None)
         return self._info
 
     def probe(self) -> Probe:

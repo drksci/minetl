@@ -453,13 +453,13 @@ class ArcgisConnector(Paged):
     # -- parsing ----------------------------------------------------------------------------------------------------
 
     def aux(self) -> Mapping[str, Ask]:
-        if self.options.staged is not None:
-            return {}
-        return {name: self._metadata(name) for name in self._names()}
+        return {n: Ask(s.layer_path) if (s := self._staged(n)) else self._metadata(n) for n in self._names()}
+
+    def answer(self, name: str, ask: Ask, get: Get) -> bytes:
+        staged = self._staged(name)
+        return staged.metadata() if staged else super().answer(name, ask, get)
 
     def _stored_layer(self, name: str, bodies: Sequence[Body]) -> LayerInfo:
-        if staged := self._staged(name):
-            return staged.layer()
         return LayerInfo.parse(beside(bodies, name), None)
 
     def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:

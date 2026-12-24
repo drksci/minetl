@@ -27,7 +27,7 @@ from typer.testing import CliRunner
 
 from minetl.connectors.drive import Ask, Body, Get, Unit
 from minetl.connectors.kind import Collection, CollectionOptions
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec
+from minetl.connectors.ports import Backoff, ConnectorContext, ConnectorSpec
 from minetl.contracts import unit_id
 from minetl.core.errors import RefusedError, TransientError, UpstreamError
 from minetl.engine.fetch import driver
@@ -40,7 +40,7 @@ from minetl.runner import __main__ as commands
 from minetl.services.browser import SessionBrowser
 from minetl.services.http import Client
 from minetl.store.files import FsFiles
-from rebuild.serving import Refusing, Session
+from rebuild.serving import Refusing, Session, commands_over
 
 REPO = Path(__file__).resolve().parents[3]
 SCRIPT = REPO / "scripts" / "browser_session.mjs"
@@ -438,3 +438,17 @@ def test_a_killed_command_leaves_no_browser() -> None:
         finally:
             command.kill()
             held.release.set()
+
+
+@pytest.mark.parametrize("machine", [None, "home-imac-01"])
+def test_a_host_that_answers_one_machine_is_asked_from_it_alone(
+    machine: str | None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    opener, _ = commands_over(monkeypatch, tmp_path, lambda _: b"")
+    monkeypatch.delenv("MINETL_RUNTIME", raising=False)
+    if machine:
+        monkeypatch.setenv("MINETL_RUNTIME", machine)
+    url = "https://geoscience.data.qld.gov.au/data/report/cr000001"
+    with pytest.raises(RefusedError):  # by our own rule, or by the publisher the fake stands for
+        commands._client(REPO / "catalog", Backoff()).get(url)  # pyright: ignore[reportPrivateUsage]
+    assert opener.asked == ([url] if machine else [])
