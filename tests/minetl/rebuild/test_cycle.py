@@ -739,7 +739,7 @@ def test_land_without_units_is_refused_before_anything_is_asked(
     def asked(*_: Any, **__: Any) -> Any:
         raise AssertionError("a request was prepared")
 
-    monkeypatch.setattr("minetl.runner.__main__._adapter", asked)
+    monkeypatch.setattr("minetl.runner.__main__.adapter_of", asked)
     world = World(tmp_path)
     code, output = _cli(world, "land", GOOD)
     assert code == 2 and "--units" in output and not world.root.exists(), output

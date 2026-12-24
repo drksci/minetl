@@ -116,12 +116,12 @@ class BrowserFetcher(Protocol):
 
 class BrowserSession(Protocol):
     """Ladder rung three with one browser session for each host in a run. `fetch` returns the body as served for the
-    whole URL (with `to`, writes it there and returns nothing), one request at a time per host and `pause_s` apart, and
-    raises the client's own errors. `answers` says it has given a file from a host. Adapter: `services/browser.py`."""
+    whole URL (with `to`, writes it there and returns nothing) and raises the client's own errors; the client keeps the
+    host's pause. `answers` says it has given a file from a host. Adapter: `services/browser.py`."""
 
     def answers(self, host: str) -> bool: ...
 
-    def fetch(self, url: str, *, max_bytes: int, pause_s: float, to: Path | None = None) -> bytes: ...
+    def fetch(self, url: str, *, max_bytes: int, to: Path | None = None) -> bytes: ...
 
 
 class Pace:
@@ -341,9 +341,7 @@ class Client:
             emit("http.request", 1, "request", host=host)
             try:
                 with self._turn(host), span("fetch browser", **{"minetl.rung": "browser"}):
-                    body = session.fetch(
-                        url, max_bytes=max_bytes or self.config.max_bytes, pause_s=self.interval(host), to=to
-                    )
+                    body = session.fetch(url, max_bytes=max_bytes or self.config.max_bytes, to=to)
             except TransientError as exc:
                 if attempt == tries - 1:
                     raise

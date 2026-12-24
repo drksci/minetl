@@ -138,7 +138,16 @@ def catalogue(folder: Path) -> Path:
 
 def test_check_reads_a_short_source_to_its_end(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     folder = catalogue(tmp_path / "catalog")
-    arguments = ["check", SOURCE, "--store", f"file://{tmp_path / 'store'}", "--catalog", str(folder)]
+    arguments = [
+        "check",
+        SOURCE,
+        "--store",
+        f"file://{tmp_path / 'store'}",
+        "--catalog",
+        str(folder),
+        "--work",
+        str(tmp_path),
+    ]
 
     def run(http: Recorded) -> int:
         def client(*_: object) -> Recorded:

@@ -17,7 +17,7 @@ When no step of the access ladder answers for a source, no snapshot SHALL be wri
 - **THEN** no snapshot is written and the run records the source as `refused`
 
 ### Requirement: A host's pause holds for the whole command
-Any two requests of one command to one host SHALL be at least the interval apart that `fetch.yaml` gives that host, or its default interval, whichever sources they are for.
+Any two requests of one command to one host SHALL be at least the interval apart that `fetch.yaml` gives that host, or its default interval, whichever sources they are for and whether the plain client or the browser sends them. Two commands running at once do not share the pause.
 
 #### Scenario: Two sources on one host
 - **WHEN** a run fetches a source and then another from the same host
@@ -46,11 +46,11 @@ A key that `backoff` or `limits` of a catalogue entry accepts SHALL change what 
 - **THEN** it is refused and the message names the key
 
 ### Requirement: A check costs its sample
-A check SHALL ask a publisher for the change marker, the pages of its sample and one page past it, for every kind, and SHALL NOT read the rest of a listing.
+A check SHALL ask a publisher for the change marker, what the kind must know before its first page, the pages of its sample and one page past it, for every kind, and SHALL NOT read the rest of a listing.
 
 #### Scenario: A long listing
-- **WHEN** `check` is run on a portal of thousands of packages
-- **THEN** it asks for the marker and at most two pages
+- **WHEN** `check` is run on a portal of thousands of packages whose first page holds the whole sample
+- **THEN** it asks for the marker and two pages
 
 ### Requirement: A source without a change marker is checked
 A source whose service states no count, date or version SHALL pass a check when it is listed, read and decoded, and the verdict SHALL say that it gives no marker. A marker request that fails SHALL fail the check.
@@ -67,15 +67,28 @@ An entry that cannot be loaded SHALL give `check` a verdict of class `invalid` t
 - **THEN** `check` answers `invalid` and names the modes `wmts` has
 
 ### Requirement: Every command remembers a failing host
-Every command that asks a publisher SHALL read and add to the one record of failing hosts, so that a host that stopped answering is left alone by the next command as by the next source.
+`check`, `land`, `add` and `discover` SHALL NOT ask a host that has failed three times in a day with no answer between, and SHALL record whether it answered; a silence or a refusal is a failure, and `add` and `discover` count any error as one. The four and `probe` share the record. `run` keeps its own count for each source, in the run history.
 
-#### Scenario: Two checks
-- **WHEN** a check ends because its host stopped answering, and another source of that host is checked at once
-- **THEN** the second sends no request and says why
+#### Scenario: Two sources of one host
+- **WHEN** three checks of sources on one host have ended because it did not answer, and another source of that host is checked
+- **THEN** it sends no request and says why
+
+#### Scenario: The host answers again
+- **WHEN** a host answers after two failures
+- **THEN** the count starts again
 
 ### Requirement: A listing stays on its host
-A kind that follows addresses out of a listing SHALL refuse one on another host, by name, unless the entry lists that host.
+`ogc_api` and `stac` SHALL refuse a page, child or item that is on another host than the entry's address, and name the host.
 
 #### Scenario: A child elsewhere
-- **WHEN** a STAC catalogue links to a child on a host the entry does not list
-- **THEN** the check fails and names the host
+- **WHEN** a STAC catalogue links to a child on another host
+- **THEN** that host is not asked, and the check fails and names it
+
+## MODIFIED Requirements
+
+### Requirement: Stable unit keys
+A page of a table source SHALL be keyed by its table, part and place in the listing, and a file of a collection by the publisher's file id. Listing an unchanged source twice SHALL give the same keys in the same order. Records added at the end SHALL change at most two existing pages, unless the publisher states its total in every page, which changes them all; records added elsewhere, or a page halved after a failure, MAY change every later page.
+
+#### Scenario: Records are added at the end
+- **WHEN** a source whose pages do not state its total is landed again with records added at its end
+- **THEN** every earlier key remains and at most two of the earlier pages have new content

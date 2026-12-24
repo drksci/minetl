@@ -4,7 +4,7 @@ The rebuild of minetl's data layer, from source to facets, on CocoIndex v1. It i
 current pipeline, which is frozen (D172) and deleted at cutover.
 
 **Status, 2026-12-24:** the source layer is built and being closed; what it does is specified in
-`openspec/specs/`, and what is wrong or untested in the change `source-layer-defects`. S7 is built. Both datasets are public:
+`openspec/specs/`, and what is left is in [OPERATING.md](OPERATING.md), "Milestones of layer 1". S7 is built. Both datasets are public:
 [`drksci/minetl-source`](https://huggingface.co/datasets/drksci/minetl-source) (95 sources are live) and
 [`drksci/minetl-facets`](https://huggingface.co/datasets/drksci/minetl-facets) (`statement` for 22 sources, and the
 sites built from them). `run` published its first source on 2026-12-23 ([MEASUREMENTS.md](MEASUREMENTS.md), S7).
@@ -42,7 +42,7 @@ kind is neither run by the adapter contract suite nor listed with a reason, or w
 |---|---|
 | `arcgis` | yes, on a pin of `au_qld_gauges_closed` |
 | `arcgis_image` | yes, on a pin of `au_qld_dem_latest` |
-| `ckan` | yes, on a fake portal of five packages; no pin: a search of the portals tried takes over the 1 MB of a pin, or was not answered with JSON (2026-12-24) |
+| `ckan` | yes, on a pin of `au_qld_data_portal_mines` |
 | `ckan_files` | yes, on a Word file named by a stored listing the test writes; no pin: its listing is another source's stored tables, which a pin does not hold |
 | `cog_grid` | yes, on a list of cells written by the test; no pin: the list of the one grid catalogued makes a pin over 1 MB, and its entry waits for `tile_list` |
 | `file` | yes, on a pin of `ca_qc_orphaned_mines` |

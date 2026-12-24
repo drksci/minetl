@@ -13,9 +13,7 @@ import shutil
 import subprocess
 import tempfile
 import threading
-import time
 import urllib.parse
-from collections.abc import Callable
 from pathlib import Path
 from typing import Any, cast
 
@@ -54,30 +52,19 @@ class ScriptBrowser:
 class SessionBrowser:
     """One long-lived browser process, started when first needed and ended by `close` (use it as a context manager).
 
-    Requests to one host are one at a time, `pause_s` apart; hosts do not wait for one another. A body passes through
-    a temporary file, never through the pipe. An HTML page is never taken for the file that was asked for. Errors are
-    the client's own: `RefusedError` (refused, a challenge not passed, a web page, no browser here), `TransientError`
-    (silence, a server error) and `UpstreamError` (any other status, 413 over `max_bytes`)."""
+    Hosts do not wait for one another; the client keeps one request at a time and the pause of each host (`Pace`). A
+    body passes through a temporary file, never through the pipe. An HTML page is never taken for the file that was
+    asked for. Errors are the client's own: `RefusedError` (refused, a challenge not passed, a web page, no browser
+    here), `TransientError` (silence, a server error) and `UpstreamError` (any other status, 413 over `max_bytes`)."""
 
-    def __init__(
-        self,
-        script: Path,
-        *,
-        timeout_s: float = 120.0,
-        settle_s: float = 20.0,
-        sleep: Callable[[float], None] = time.sleep,
-        clock: Callable[[], float] = time.monotonic,
-    ) -> None:
+    def __init__(self, script: Path, *, timeout_s: float = 120.0, settle_s: float = 20.0) -> None:
         """`timeout_s`: silence before a request is given up; `settle_s`: how long a web page has to become the file."""
         self._script, self._timeout, self._settle = script, timeout_s, settle_s
-        self._sleep, self._clock = sleep, clock
         self._guard = threading.Lock()  # the process, its pipe and what waits on it
         self._process: subprocess.Popen[str] | None = None
         self._folder: tempfile.TemporaryDirectory[str] | None = None
         self._waiting: dict[int, tuple[threading.Event, dict[str, Any]]] = {}
         self._ids = itertools.count()
-        self._hosts: dict[str, threading.Lock] = {}
-        self._last: dict[str, float] = {}
         self._answered: set[str] = set()
         self._missing = ""  # why there is no browser step on this machine, once known
         self._is_closed = False
@@ -92,20 +79,10 @@ class SessionBrowser:
         """Whether this session has already given a file from `host`."""
         return host in self._answered
 
-    def fetch(self, url: str, *, max_bytes: int, pause_s: float, to: Path | None = None) -> bytes:
+    def fetch(self, url: str, *, max_bytes: int, to: Path | None = None) -> bytes:
         """The body as served for `url`, query and all; with `to` it is written there and the return is empty."""
         host = urllib.parse.urlsplit(url).netloc
-        with self._guard:
-            lock = self._hosts.setdefault(host, threading.Lock())
-        with lock:
-            # the first request here follows a plain one that was refused, so it waits the whole pause
-            wait = self._last.get(host, self._clock()) + pause_s - self._clock()
-            if wait > 0:
-                self._sleep(wait)
-            try:
-                out, answer = self._ask(url, max_bytes)
-            finally:
-                self._last[host] = self._clock()
+        out, answer = self._ask(url, max_bytes)
         try:
             _judge(answer, out, host, max_bytes)
             self._answered.add(host)

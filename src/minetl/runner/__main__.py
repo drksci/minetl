@@ -108,10 +108,6 @@ def _staging() -> LocalObjectStore:
     return LocalObjectStore(Path(os.environ.get("MINETL_STAGING", "out/staged")))
 
 
-def _adapter(spec: ConnectorSpec, http: HttpClient, limit: int, resume: Path | None):
-    return adapter_of(spec, http, _staging(), limit=limit, resume=resume)
-
-
 def _leave_alone(source: str, url: str, work: Path) -> None:
     """Exit without a request while `url`'s host is being left alone."""
     try:
@@ -187,7 +183,7 @@ def land(
     per_page = int(plan.entry.options.get("page_size") or 1)
     with _session() as session:
         http = _client(catalog, plan.entry.backoff, session)
-        adapter = _adapter(plan.entry.spec, http, units * per_page, resume)
+        adapter = adapter_of(plan.entry.spec, http, _staging(), limit=units * per_page, resume=resume)
         raw = StoreRaw(FsFiles(store), work / "scratch" if work else None)
         try:
             snapshot = asyncio.run(land_source(adapter, raw, is_complete=False))

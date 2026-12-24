@@ -38,6 +38,7 @@ from minetl.landing.ports import Snapshot, Watermark
 from minetl.landing.raw import StoreRaw
 from minetl.runner import __main__ as commands
 from minetl.services.browser import SessionBrowser
+from minetl.services.http import Client
 from minetl.store.files import FsFiles
 
 REPO = Path(__file__).resolve().parents[3]
@@ -66,7 +67,7 @@ class Session:
     def answers(self, host: str) -> bool:
         return host in self.hosts
 
-    def fetch(self, url: str, *, max_bytes: int, pause_s: float, to: Path | None = None) -> bytes:
+    def fetch(self, url: str, *, max_bytes: int, to: Path | None = None) -> bytes:
         self.asked.append(url)
         body = self.serve(url)
         self.hosts.add(urllib.parse.urlsplit(url).netloc)
@@ -74,6 +75,16 @@ class Session:
             return body
         to.write_bytes(body)
         return b""
+
+
+def test_a_request_in_the_browser_waits_its_hosts_pause_once() -> None:
+    waits: list[float] = []
+    http = Client(
+        opener=cast("Any", Refusing()), session=Session(lambda _: b"x"), pause=5, sleep=waits.append, clock=lambda: 0.0
+    )
+    for _ in range(3):
+        http.get("https://files.test/a")
+    assert waits == [5.0] * 3, "the plain request that was refused, then three in the browser"
 
 
 def arcgis(url: str) -> bytes:
@@ -224,7 +235,7 @@ def test_a_machine_without_the_browser_refuses_and_says_why(monkeypatch: pytest.
     with SessionBrowser(SCRIPT) as session:
         for _ in range(2):
             with pytest.raises(RefusedError, match="the browser step is not available"):
-                session.fetch("https://files.test/a", max_bytes=9, pause_s=0)
+                session.fetch("https://files.test/a", max_bytes=9)
 
 
 # -- the real script against a server on this machine ------------------------------------------------------------------
@@ -340,11 +351,10 @@ def test_one_session_runs_a_hosts_check_once_and_keeps_its_cookie(
 
 @pytest.mark.usefixtures("can_browse")
 def test_what_the_browser_is_shown_instead_of_a_file_is_never_data(tmp_path: Path) -> None:
-    waits: list[float] = []
-    with serving() as host, SessionBrowser(SCRIPT, settle_s=3, sleep=waits.append) as session:
+    with serving() as host, SessionBrowser(SCRIPT, settle_s=3) as session:
 
         def fetch(path: str, cap: int = 10**6, to: Path | None = None) -> bytes:
-            return session.fetch(f"{host}{path}", max_bytes=cap, pause_s=5.0, to=to)
+            return session.fetch(f"{host}{path}", max_bytes=cap, to=to)
 
         with pytest.raises(RefusedError, match="HTTP 403"):
             fetch("/shut")
@@ -360,7 +370,6 @@ def test_what_the_browser_is_shown_instead_of_a_file_is_never_data(tmp_path: Pat
             assert large.value.status == 413
         assert gone.value.status == 404 and not session.answers("elsewhere.test")
         assert fetch("/download/x", to=tmp_path / "x") == b"" and (tmp_path / "x").read_bytes().startswith(LATIN)
-    assert len(waits) == 7 and all(4 < w <= 5 for w in waits), "each request to a host waits its pause"
 
 
 class Stalled(BaseHTTPRequestHandler):
@@ -400,7 +409,7 @@ def test_hosts_do_not_wait_for_one_another_in_one_session() -> None:
     with serving(held) as slow, serving(Quick) as quick, SessionBrowser(SCRIPT, settle_s=5) as session:
 
         def fetch(host: str) -> bytes:
-            return session.fetch(f"{host}/a", max_bytes=10**6, pause_s=0)
+            return session.fetch(f"{host}/a", max_bytes=10**6)
 
         with ThreadPoolExecutor(2) as pool:
             try:
@@ -435,7 +444,7 @@ import sys
 from pathlib import Path
 from minetl.services.browser import SessionBrowser
 with SessionBrowser(Path(sys.argv[1])) as session:
-    session.fetch(sys.argv[2], max_bytes=9, pause_s=0)
+    session.fetch(sys.argv[2], max_bytes=9)
 """
 
 
