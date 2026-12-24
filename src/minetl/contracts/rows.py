@@ -68,7 +68,7 @@ NAMES: Mapping[str, Names] = {ERRATUM: {"source": check_source_id, "table": chec
 
 def row_faults(record: str, columns: Sequence[str], rows: Rows) -> list[str]:
     """Every fault of a table that is to hold a record: the row's id, or its place when the id is at fault,
-    and the column. An empty cell is a property left out. The rules over all rows are looked at once each row is good."""
+    and the column. An empty cell is a property left out. The rules over all rows are looked at when each is good."""
     path = SCHEMA_FOLDER / f"{check_name(record, 'record')}.json"
     if not path.is_file():
         raise ContractError(f"no record {record!r} has a schema")
