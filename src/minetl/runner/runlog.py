@@ -7,10 +7,15 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
+from pydantic import TypeAdapter
+
 from minetl.contracts.records import RunRow
+from minetl.contracts.states import RowKind, RunStatus
+from minetl.core.lines import read_lines, zoned
 from minetl.store.files import Files
 
 HISTORY = "runs.jsonl"
+_ROW = TypeAdapter(RunRow)
 
 
 def store_root(store: Files) -> Path:
@@ -23,17 +28,20 @@ def store_root(store: Files) -> Path:
     return Path(found)
 
 
+def _row(line: bytes) -> RunRow:
+    row = _ROW.validate_json(line)
+    for check, said in ((RowKind, row.kind), (RunStatus, row.status), (zoned, row.started_at), (zoned, row.ended_at)):
+        check(said)
+    return row
+
+
+def read_history(root: Path) -> tuple[list[RunRow], int]:
+    """The rows, and how many lines are none and were left out."""
+    return read_lines(root / HISTORY, _row)
+
+
 def history(root: Path) -> list[RunRow]:
-    path = root / HISTORY
-    if not path.is_file():
-        return []
-    rows: list[RunRow] = []
-    for line in path.read_text().splitlines():
-        try:
-            rows.append(RunRow(**json.loads(line)))
-        except (ValueError, TypeError):  # a line cut short by a run that was killed, or a blank one
-            continue
-    return rows
+    return read_history(root)[0]
 
 
 def record(root: Path, row: RunRow) -> None:

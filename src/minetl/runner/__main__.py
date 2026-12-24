@@ -68,7 +68,7 @@ from minetl.runner.publish import Check, verify
 from minetl.runner.publish_facets import FACETS_REPO, verify_facets
 from minetl.runner.rehearse import RehearsalFullError, rehearsal
 from minetl.runner.runlog import store_root
-from minetl.runner.status import errata_lines, states, summary
+from minetl.runner.status import errata_lines, history_lines, states, summary
 from minetl.services.browser import SessionBrowser
 from minetl.services.hf import client
 from minetl.services.http import BrowserSession, Client, Pace
@@ -395,7 +395,7 @@ def status_command(
         )
     )
     lines, is_wanted = asyncio.run(errata_lines(files))
-    for line in (*summary(found, is_all=every or bool(sources)), *lines):
+    for line in (*summary(found, is_all=every or bool(sources)), *history_lines(files), *lines):
         typer.echo(line)
     raise typer.Exit(1 if is_wanted or any(s.needs_person for s in found) else 0)
 

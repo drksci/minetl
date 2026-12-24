@@ -349,10 +349,11 @@ def test_an_answer_that_is_no_whole_grid_file_is_not_stored(answer: bytes, tmp_p
         geotiff((0, 0, 100, 100), 50),
         geotiff((50, 0, 150, 100), 100),
         geotiff((0, 0, 100, 100), 100, bands=3),
+        geotiff((0, 0, 100, 100), 100, crs="EPSG:3577"),
         _half(geotiff((0, 0, 100, 100), 100, compress=None)),
         _half(geotiff((0, 0, 100, 100), 100)),
     ],
-    ids=["size", "place", "bands", "half", "half, compressed"],
+    ids=["size", "place", "bands", "crs", "half", "half, compressed"],
 )
 def test_an_image_that_is_not_the_window_asked_for_is_not_stored(answer: bytes, tmp_path: Path) -> None:
     found = (Item(1, BOX), Item(2, BOX))

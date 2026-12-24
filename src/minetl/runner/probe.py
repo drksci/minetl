@@ -20,11 +20,14 @@ from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from pydantic import AwareDatetime, TypeAdapter
+
 from minetl.connectors.ports import HttpClient
 from minetl.contracts import ErrorClass
 from minetl.contracts.states import Named
 from minetl.core.errors import MinetlError, RefusedError, TransientError
 from minetl.core.http import HttpResponse
+from minetl.core.lines import read_lines
 from minetl.services.http import Client
 
 STOP_AFTER = 3
@@ -60,13 +63,24 @@ class HostRestingError(RuntimeError):
     """This host failed too often in the last day to be asked again."""
 
 
+@dataclass(frozen=True)
+class _Outcome:
+    """What a line of the log says of a host; it may say more."""
+
+    host: str
+    at: AwareDatetime
+    ok: bool
+
+
+_OUTCOME = TypeAdapter(_Outcome)
+
+
 def _failures(log: Path, host: str, now: datetime) -> int:
     """Failures of a host in the window since it last answered."""
     count = 0
-    for line in log.read_text().splitlines() if log.is_file() else []:
-        row = json.loads(line)
-        if row["host"] == host and now - datetime.fromisoformat(row["at"]) < WINDOW:
-            count = 0 if row["ok"] else count + 1
+    for said in read_lines(log, _OUTCOME.validate_json)[0]:
+        if said.host == host and now - said.at < WINDOW:
+            count = 0 if said.ok else count + 1
     return count
 
 

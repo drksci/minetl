@@ -36,6 +36,21 @@ class Server:
         return HttpResponse(200, {}, b"ok")
 
 
+def test_a_spoiled_line_of_the_probes_ends_no_probe_and_the_others_count(tmp_path: Path) -> None:
+    server: Any = Server()
+    for n in range(3):
+        with pytest.raises(TransientError):
+            probe(f"https://a.test/{n}", server, tmp_path, now=lambda: AT)
+    log = tmp_path / FILE
+    spoiled = [b'{"host": "a.te', b'{"\xff": 1}', b'{"host": "a.test", "at": "2026-13-45", "ok": true}',
+               b'{"host": "a.test", "at": "2026-12-23T00:00:00", "ok": true}', b'{"ok": true}', b"[]"]  # fmt: skip
+    log.write_bytes(log.read_bytes() + b"\n".join(spoiled) + b"\n")
+    with pytest.raises(HostRestingError):
+        probe("https://a.test/other", server, tmp_path, now=lambda: AT)
+    server.is_up = True
+    assert probe("https://b.test/", server, tmp_path, now=lambda: AT).status == 200
+
+
 def test_a_host_that_failed_three_times_is_not_asked_again_that_day(tmp_path: Path) -> None:
     server: Any = Server()
     for n in range(3):

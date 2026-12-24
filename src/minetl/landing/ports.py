@@ -309,6 +309,15 @@ class Raw(Protocol):
         """Whether none of these was found damaged in the store. Nothing is read for it."""
         ...
 
+    async def lost(self, source: str) -> set[str]:
+        """The hashes of the stored bodies that were found damaged and that no other place holds whole. No body is
+        read."""
+        ...
+
+    async def look_again(self, source: str) -> None:
+        """Read what was found damaged once more, since a person may have put it back."""
+        ...
+
     async def restore(self, source: str) -> None:
         """Put back stored bodies that were found damaged, where one with their hash waits."""
         ...

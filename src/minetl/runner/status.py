@@ -27,9 +27,9 @@ from minetl.landing.quarantine import quarantined_count, why_unreadable
 from minetl.runner.catalogue import Catalogue, is_on_demand, waits_for
 from minetl.runner.derived.history import HELD
 from minetl.runner.errata import ErrataError, check, count_line, stored_list, why_undecoded
-from minetl.runner.fill import CAPPED, OVER_SCRATCH, UNFILLED, is_filled, listed, next_try, pace, waiting_on
+from minetl.runner.fill import CAPPED, OVER_SCRATCH, UNFILLED, UNREAD, is_filled, listed, next_try, pace, waiting_on
 from minetl.runner.run import NoNetwork
-from minetl.runner.runlog import history, store_root
+from minetl.runner.runlog import history, read_history, store_root
 from minetl.store.files import Files
 
 SITE_ROW = "site"  # the facets stage in the run history, and what `--accept` names to take lost site ids
@@ -37,6 +37,7 @@ PUBLISH_ROW = "publish"  # what a run could not send because the Hub answered 42
 STATES = tuple(SourceState)
 LONG = timedelta(days=1)  # a publisher that has failed this long needs a person
 MANY = 3  # failed attempts in a row that are worth a line
+DAMAGED_FILES = "damaged and not decoded"  # in the row of a collection some of whose stored files are
 
 
 @dataclass(frozen=True)
@@ -58,6 +59,10 @@ class State:
     @property
     def line(self) -> str:
         return "  ".join(p for p in (f"{self.state:<10}", self.source, self.reason, self.command) if p)
+
+
+def counted_of(count: int, what: str) -> str:
+    return f"{count} {what}{'' if count == 1 else 's'}"
 
 
 def trailing(rows: Sequence[RunRow]) -> list[RunRow]:
@@ -96,6 +101,7 @@ def _trouble(source: str, runs: Sequence[RunRow], checks: Sequence[RunRow], back
         needs = is_long or is_over or (is_check and rows[-1].error_class != ErrorClass.TRANSIENT)
         # `check` asks the publisher, so it helps only with what could not be read
         command = f"check {source}" if message.startswith(f"{AttemptStage.DECODE}:") and source != SITE_ROW else ""
+        command = f"run --accept {source}" if DAMAGED_FILES in message else command  # asked again at once
         is_listed = needs or len(failed) >= MANY
         return State(
             source, SourceState.FAILING, reason, command, needs_person=needs, is_listed=is_listed, public=public
@@ -165,6 +171,16 @@ async def _state(
     return State(source, SourceState.DUE, "not published yet")
 
 
+def _with_failed_files(found: State, runs: Sequence[RunRow]) -> State:
+    """The state of a collection whose last slice got some of its files and not others says so too."""
+    last = runs[-1] if runs else None
+    if last is None or last.status in UNFILLED or not last.error_class or not last.failed_units:
+        return found
+    said = f"{len(set(last.failed_units))} of the files asked for failed ({last.error_class})"
+    reason = f"{found.reason}; {said}" if found.reason else said
+    return replace(found, reason=reason, is_listed=True, public=found.public_reason or "")
+
+
 async def states(
     store: Files,
     raw: Raw,
@@ -179,7 +195,17 @@ async def states(
     checks: dict[str, list[RunRow]] = {}
     for row in history(store_root(store)):
         (runs if row.kind == RowKind.RUN else checks).setdefault(row.source, []).append(row)
-    out = [await _state(catalogue, store, raw, s, runs.get(s, []), checks.get(s, []), published, now) for s in sources]
+
+    async def one(source: str) -> State:
+        mine = runs.get(source, [])
+        try:
+            found = await _state(catalogue, store, raw, source, mine, checks.get(source, []), published, now)
+        except Exception as exc:  # its own: every other source still has its state
+            reason = f"{UNREAD} ({type(exc).__name__})"
+            return State(source, SourceState.FAILING, reason, needs_person=True, is_listed=True, public=UNREAD)
+        return _with_failed_files(found, mine)
+
+    out = [await one(source) for source in sources]
     if site := _trouble(SITE_ROW, [], checks.get(SITE_ROW, []), Backoff(), period_of("weekly"), now):
         out.append(site)
     if waiting := trailing(checks.get(PUBLISH_ROW, [])):
@@ -195,6 +221,12 @@ def summary(found: Sequence[State], *, is_all: bool = False) -> list[str]:
     counts = Counter(s.state for s in found if s.source not in (SITE_ROW, PUBLISH_ROW))
     head = "   ".join(f"{name} {counts[name]}" for name in STATES if counts[name])
     return [head or "no sources", *(s.line for s in found if is_all or s.is_listed)]
+
+
+def history_lines(store: Files) -> list[str]:
+    """How many lines of the run history were left out, when any were."""
+    bad = read_history(store_root(store))[1]
+    return [f"run history: left out {counted_of(bad, 'line')} that cannot be read"] if bad else []
 
 
 async def errata_lines(store: Files) -> tuple[list[str], bool]:

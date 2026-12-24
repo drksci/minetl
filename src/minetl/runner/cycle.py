@@ -39,7 +39,7 @@ from minetl.landing.check import REASONS, classify
 from minetl.landing.collection import collection_of
 from minetl.landing.land import land_collection
 from minetl.landing.ports import PLAIN
-from minetl.landing.raw import FETCH, SOURCE_REPO, StoreRaw
+from minetl.landing.raw import DAMAGED, FETCH, SOURCE_REPO, StoreRaw
 from minetl.producers.statement import STATEMENT
 from minetl.runner.catalogue import Catalogue, SourcePlan, document, is_on_demand, waits_for
 from minetl.runner.fill import CAPPED, PARALLEL, SOURCE_CAP, UNFILLED, fill, is_filled, last_fetch, listed, waiting_on
@@ -61,7 +61,17 @@ from minetl.runner.rehearse import Rehearsal
 from minetl.runner.run import NoNetwork, SiteMemoryError, run
 from minetl.runner.runlog import history, record, store_root
 from minetl.runner.selection import selection
-from minetl.runner.status import PUBLISH_ROW, SITE_ROW, State, errata_lines, states, summary
+from minetl.runner.status import (
+    DAMAGED_FILES,
+    PUBLISH_ROW,
+    SITE_ROW,
+    State,
+    counted_of,
+    errata_lines,
+    history_lines,
+    states,
+    summary,
+)
 from minetl.sources.catalogue import load_source_infos
 from minetl.store.files import FsFiles
 from minetl.store.ports import Publisher
@@ -77,6 +87,7 @@ SEND_AFTER = timedelta(minutes=10)  # the longest a source waits for company in 
 TICK_S = 30.0  # how often that is looked at while nothing finishes
 PAUSE = timedelta(minutes=10)  # after a 429 that names no time
 MIN_PAUSE = timedelta(minutes=1)  # never a tight retry, whatever a 429 names
+NAMED = 3  # files named of the ones a collection lost
 MAX_WAIT = timedelta(hours=1)  # the longest a finished run waits out a pause before leaving it to the next
 UNPUBLISHED = "nothing was published and no facet was built: the next `run` does both with what is stored"
 Log = Callable[[str], None]
@@ -166,6 +177,16 @@ def _build_failure(catalogue: Catalogue, partition: str, exc: Exception) -> str:
     )
 
 
+def _lost(source: str, files: Sequence[str]) -> str:
+    """What is said of the stored files of a collection that are damaged and were not decoded."""
+    named = ", ".join(files[:NAMED]) + (f" and {len(files) - NAMED} more" if len(files) > NAMED else "")
+    return (
+        f"{AttemptStage.DECODE}: {counted_of(len(files), 'stored file')} {'is' if len(files) == 1 else 'are'} "
+        f"{DAMAGED_FILES}: {named}. A fetch brings back what is still listed. For the rest, remove what "
+        f"{FETCH}/{source}/{DAMAGED} in the work folder names, and the published copy is read"
+    )
+
+
 def _refused_credential(exc: Exception) -> bool:
     return getattr(getattr(exc, "response", None), "status_code", None) in (401, 403)
 
@@ -204,6 +225,7 @@ class _Cycle:
         self.decoding = asyncio.Lock()  # the one user of the store's open pack and of the engine
         self.sending = asyncio.Lock()  # one commit at a time
         self.broken: str | None = None  # why the run itself cannot work
+        self.lost: dict[str, str] = {}  # by source, what is said of its stored files that are damaged
         self.waiting: dict[str, tuple[int, int]] = {}  # ready to be sent: source -> files and bytes
         self.since: datetime | None = None  # when the first of them began to wait
         self.paused_until: datetime | None = None  # after a 429
@@ -242,6 +264,13 @@ class _Cycle:
                 kind = ErrorClass.TRANSIENT
         self.note(source, RunStatus.FAILED, f"{stage}: {why or REASONS[kind]} ({type(exc).__name__})", kind.value)
 
+    def _note_good(self, source: str) -> None:
+        """Nothing is wrong with a source, but for the stored files it lost."""
+        if source in self.lost:
+            self.note(source, RunStatus.FAILED, self.lost[source], ErrorClass.RESOURCE.value)
+        else:
+            self.note(source, RunStatus.OK)
+
     # -- one source after its fetch
 
     async def finish(self, source: str) -> bool:
@@ -270,6 +299,9 @@ class _Cycle:
                     await self.raw.discard(source)
                     if report.failure is not None:
                         raise report.failure
+                    self.lost.pop(source, None)
+                    if report.lost:
+                        self.lost[source] = _lost(source, report.lost)
                     if source not in self.options.accept:
                         hold = await column_hold(self.store, plan)
             if hold:
@@ -280,7 +312,7 @@ class _Cycle:
             elif not self.options.is_offline and self.broken is None:
                 return True
             else:
-                self.note(source, RunStatus.OK)
+                self._note_good(source)
         except Exception as exc:  # one source's failure is its own
             self._failed(source, AttemptStage.DECODE, exc)
         return False
@@ -366,7 +398,7 @@ class _Cycle:
             elif why := sent.failed.get(source):
                 self.note(source, RunStatus.FAILED, f"{AttemptStage.PUBLISH}: {why}", Unclassed.ERROR)
             else:
-                self.note(source, RunStatus.OK)
+                self._note_good(source)
         return True
 
     async def drain(self) -> None:
@@ -579,7 +611,7 @@ class _Cycle:
                     self._pause(exc)
         found = await self.states()
         errata, is_wanted = await errata_lines(self.store)
-        for line in (*summary(found), *errata):
+        for line in (*summary(found), *history_lines(self.store), *errata):
             self.log(line)
         if self.options.is_unpublished:
             self.log(UNPUBLISHED)
@@ -644,21 +676,30 @@ async def plan(
     wanted = list(sources) or all_sources(catalog)
     found_states = await states(store, raw, catalog, wanted, None, at)
     out: list[str] = []
+
+    async def ahead(state: State) -> str:
+        """What a fetch of the source would begin with, or how much it has left to get."""
+        if state.state not in (SourceState.DUE, SourceState.STORED) or not catalogue.raw_entry(state.source):
+            return ""
+        none: Any = NoNetwork()
+        collection = listed(catalogue, state.source)
+        if collection is not None and await waiting_on(store, raw, collection) is None:
+            reader = collection_of(catalogue.source(state.source).entry.spec, none, none, store)
+            if reader is None:
+                return ""
+            pick = await selection(store, reader, {})
+            found = await land_collection(reader, raw, PLAIN, select=pick, dry_run=True)
+            return f"  files left={found.todo} declared_bytes={found.todo_bytes}"
+        if state.state != SourceState.DUE:
+            return ""
+        return "  watermark first" if last_fetch(rows, state.source) else "  whole fetch"
+
     for state in found_states:
-        line = state.line
-        if state.state in (SourceState.DUE, SourceState.STORED) and (entry := catalogue.raw_entry(state.source)):
-            none: Any = NoNetwork()
-            collection = listed(catalogue, state.source)
-            if collection is not None and await waiting_on(store, raw, collection) is None:
-                spec = catalogue.source(state.source).entry.spec
-                reader = collection_of(spec, none, none, store)
-                if reader is not None:
-                    pick = await selection(store, reader, {})
-                    found = await land_collection(reader, raw, PLAIN, select=pick, dry_run=True)
-                    line += f"  files left={found.todo} declared_bytes={found.todo_bytes}"
-            elif state.state == SourceState.DUE and entry:
-                line += "  watermark first" if last_fetch(rows, state.source) else "  whole fetch"
-        out.append(line)
+        try:
+            more = await ahead(state)
+        except Exception as exc:  # its own: the other sources are still said
+            more = f"  what it would fetch cannot be read ({type(exc).__name__})"
+        out.append(state.line + more)
     return [summary(found_states)[0], *out]
 
 
