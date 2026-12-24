@@ -262,6 +262,7 @@ class ConnectorContext:
     staging: ObjectStore
     known: Mapping[str, Any] = field(default_factory=lambda: {})  # the connector's `state` from the last run
     sample: int | None = None  # a sample wants no more features of a layer than this
+    halves_short: bool = False  # an answer with fewer rows than were asked for is asked for in halves (the rebuild)
 
 
 class Connector(Protocol):

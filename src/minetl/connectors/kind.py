@@ -108,6 +108,7 @@ class Traits:
     part_option: str = "query_params"
     standard_crs: str = ""  # the CRS the protocol itself fixes for what names none
     keeps_validators: bool = False  # the reader's state is kept and handed back: its validators save the body
+    gaps_option: str = ""  # the option of an entry whose server gives no geometry for some rows: they are counted
     reads_study_area: bool = False  # an entry may name a study area, read as the `envelopes` option
     is_listing: bool = False  # its units are the publisher's own listing: stored and parsed, by reference too
     needs_option: str = ""  # an option the kind cannot list without: an entry that does not set it waits
@@ -153,10 +154,16 @@ class Kind(Bridged, ABC):
         """The number of records upstream, when the protocol can say."""
         return None
 
-    def records(self, body: Body) -> int | None:
-        """How many of the records `total` counts a page holds; None: it cannot be told, and nothing is compared. A
-        kind that has a count has this too."""
+    def records(self, body: Body) -> int | frozenset[int] | None:
+        """How many of the records `total` counts a page holds, or their ids where the server gives each its own, so
+        that one that came twice does not stand for one that did not come. None: it cannot be told, and nothing is
+        compared. A kind that has a count has this too."""
         return None
+
+    def absent(self, get: Get, bodies: Iterable[Body]) -> tuple[str, ...]:
+        """The records `total` counts that none of these pages holds, by the publisher's id; none: it cannot say.
+        Asked only of a fetch that came short."""
+        return ()
 
     def aux(self) -> Mapping[str, Ask]:
         """The requests whose answers `parse` reads beside the pages (a layer's metadata), by a name of the kind's."""

@@ -43,6 +43,9 @@ STOP_TRANSIENT = 5  # transient failures in a row: the server is down, so the ne
 MAX_UNCHANGED = timedelta(days=30)  # since the last whole fetch; then a matching watermark is no longer believed
 
 
+ABSENT_SAID = 3  # of the records that did not come, in the message of the run
+
+
 class SuspiciousDropError(ChangedShapeError):
     """A whole fetch came back far smaller than the last one. The last snapshot stays current until someone accepts
     the drop: a publisher's outage that answers 200 with half the data must not look like half the mines closing."""
@@ -129,17 +132,26 @@ async def _require_every_record(adapter: ConnectorAdapter, raw: Raw, units: Sequ
     counted = await adapter.counted()
     if counted is None or any(u.status == UnitStatus.QUARANTINED for u in units):
         return
-    held = 0
-    for unit in units:
-        found = adapter.records(unit, await raw.received(adapter.source, unit)) if unit.part == Part.ROWS else 0
+    count, ids = 0, set[tuple[str, int]]()
+    rows = [unit for unit in units if unit.part == Part.ROWS]
+    for unit in rows:
+        found = adapter.records(unit, await raw.received(adapter.source, unit))
         if found is None:
             return
-        held += found
+        if isinstance(found, int):
+            count += found
+        else:
+            ids.update((unit.table, i) for i in found)
+    held = count + len(ids)
     if held >= counted:
         return
     counted = await adapter.counted(again=True)
-    if counted is not None and held < counted:
-        raise ShortFetchError(f"{adapter.source}: {held} of the {counted} records the publisher counts arrived")
+    if counted is None or held >= counted:
+        return
+    absent = await adapter.absent([(u, await raw.received(adapter.source, u)) for u in rows])
+    more = f" and {len(absent) - ABSENT_SAID} more" if len(absent) > ABSENT_SAID else ""
+    named = f"; without {', '.join(absent[:ABSENT_SAID])}{more}" if absent else ""
+    raise ShortFetchError(f"{adapter.source}: {held} of the {counted} records the publisher counts arrived{named}")
 
 
 async def _land(

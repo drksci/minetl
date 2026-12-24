@@ -93,6 +93,9 @@ class FakeArcgis:
             self.calls.append(("count", 0, 0))
             count = len(self.features) if self.count_override is None else self.count_override
             return self._reply({"count": count})
+        if params.get("returnIdsOnly"):
+            self.calls.append(("ids", 0, 0))
+            return self._reply({"objectIds": [f["attributes"]["objectid"] for f in self.features]})
         offset, size = int(params["resultOffset"]), int(params["resultRecordCount"])
         self.calls.append(("page", offset, size))
         if self.fail_pages:
