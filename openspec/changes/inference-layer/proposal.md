@@ -23,7 +23,7 @@ does not say". This design replaces 16.4.
 - **The model points, code reads.** Each answer names the thing it found and quotes the words; code finds the quote and
   reads the number from it.
 - Four things: question, answer, call, rule. The work to do is one query over published tables.
-- Lessons are inherited along the document's type and apply themselves when they measure better.
+- Lessons are inherited along the document's type and come into force by themselves when they measure better.
 - Nothing is spent without a rule's limit and a monthly one.
 
 ## Capabilities
@@ -41,8 +41,8 @@ One dependency, `anthropic`, when the `api` adapter is built.
 
 **Waits for:** layer 1 closed; the mapping layer approved; document text (`s4-document-text`) approved and closed.
 
-**Decisions:** keeps D49, D53, D77, D111, D133, D134, D161, D176. Departs from D145 (direct calls in place of batches; tiers 2 and 3
-later) and narrows D125: the owner decides, `comparison.md` C1 to C9. D112 and D136 belong to other changes.
+**Decisions:** keeps D49, D53, D77, D111, D133, D134, D176. Departs from D145 (direct calls in place of batches; tiers 2 and 3
+later) and D161 (session replies are not published), and narrows D125: the owner decides, `comparison.md` C1 to C12. D112 and D136 belong to other changes.
 
 **Not in this change:** prose written by a model, plans read into geometry, imagery, posters, research, private assessments. Each is a gap for
 cutover (design, section 7).

@@ -22,4 +22,18 @@ ready. All findings that block were accepted; none was argued away.
 Smaller findings: session replies are no longer published; the id of a question is fixed; vocabulary, titles and cutting are in
 the table of section 2; `answer` has one writer; the funnel is recorded; citations are compared before quotes are settled.
 
-Second reading: pending.
+## Second reading (f18a7f58)
+
+Both: most of the first findings are settled; what follows still blocked, and is changed in the third version.
+
+| Found | By | Ruling |
+|---|---|---|
+| The query could not reach remarks | both | evidence has its own source, type and parent (3) |
+| The SQL's key was not the key of section 2; one recipe for each type was ambiguous | adversary | what is shown is built first; one recipe for a question (2, 3) |
+| One bad passage failed a whole call for good | adversary | sent again one by one (5) |
+| Lessons in force unmeasured, and open to a hostile document | adversary | editions measured on fresh examples; no quotes in lessons (6) |
+| A label that occurs twice failed | adversary | the nearest to its value (4) |
+| One pass is for each kind of thing; session answers; paying twice after a kill; budgets of research | completeness | C10, C11, C4; section 5 |
+| Recorded state and hazards of openings | completeness | a gap that blocks cutover (7) |
+
+The smaller findings are taken into the text. Third reading: pending.

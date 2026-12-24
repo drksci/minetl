@@ -36,6 +36,14 @@ The asks to send SHALL be computed on every run from the rules, the evidence and
 - **WHEN** a run is killed after some replies were stored
 - **THEN** the next run sends only what has no stored reply
 
+#### Scenario: A remark in a source table
+- **WHEN** a rule names a question of remarks and a source has a column marked `infer`
+- **THEN** its remarks are asked, and the answers belong to the record's site
+
+#### Scenario: One row under two headings
+- **WHEN** two documents hold the same passage, a question shows the passage before it, and those differ
+- **THEN** there are two asks
+
 ### Requirement: An answer names its thing
 Every value SHALL belong to a thing named by a quoted label, and values of one thing SHALL be joined by it. A thing SHALL be attached to a site only by a recorded method.
 
@@ -55,7 +63,7 @@ When the evidence does not say, that SHALL be recorded as `not_stated`, apart fr
 - **THEN** `not_stated` is recorded and the next run does not send that ask
 
 ### Requirement: Evidence for every value
-An answer about text SHALL hold a quote found once, on whole words, in what was shown. A quantity SHALL be read from the quote by code, and its unit SHALL be quoted. A value that fails this, or its attribute's range or vocabulary, SHALL NOT be published.
+An answer about text SHALL hold a quote found once, on whole words, in what was shown; a label MAY occur often and is the one nearest its value. A quantity SHALL be read from the quote by code, and its unit SHALL be quoted. A value that fails this, or its attribute's range or vocabulary, SHALL NOT be published.
 
 #### Scenario: Part of a number
 - **WHEN** the text says "95 ft deep" and the reply quotes "5 ft deep"
@@ -80,7 +88,7 @@ An answer SHALL have the origin `inferred` and SHALL stand apart from source and
 A question that gives an attribute marked as speaking of access or safety SHALL be refused when the catalogue loads.
 
 #### Scenario: Working status
-- **WHEN** a question gives `working_status`
+- **WHEN** a question gives `working_status`, which has the term `ACCESSIBLE`
 - **THEN** the load fails and names the question
 
 ### Requirement: Nothing is spent without a limit
@@ -89,6 +97,14 @@ A call SHALL be sent only for a rule with a limit, and only when its worst cost 
 #### Scenario: The month's limit is reached
 - **WHEN** the worst cost of the next call is more than the month has left
 - **THEN** no rule sends a call, and `status` says how many asks wait
+
+#### Scenario: Calls that go at once
+- **WHEN** two calls would each fit in what is left and both would not
+- **THEN** one is sent
+
+#### Scenario: Killed after sending
+- **WHEN** a run is killed while a call is in progress
+- **THEN** that call is counted at its worst cost, and its asks are sent by the next run
 
 #### Scenario: No reply came
 - **WHEN** a request ends without a reply
@@ -101,6 +117,10 @@ Every reply SHALL be stored as received before it is read.
 - **WHEN** the code that reads quotes changes
 - **THEN** stored replies are read again and nothing is sent
 
+#### Scenario: One passage spoils a call
+- **WHEN** a reply for twenty passages is cut short
+- **THEN** each passage is sent again by itself, and only one that fails by itself is recorded as failed
+
 ### Requirement: Quality is measured before use
 A question SHALL be asked only by a model that reached the bars of precision and recall on a test set that no wording, lesson or correction has used. Confidence SHALL be the lower bound measured there, published with the counts.
 
@@ -109,11 +129,19 @@ A question SHALL be asked only by a model that reached the bars of precision and
 - **THEN** the question is not asked, and `status` names it with the best result
 
 ### Requirement: Lessons follow the document's type
-An ask SHALL be given the lessons in force whose scope is a whole-segment start of its document's type path and that name no other question, general first.
+A question's wording SHALL hold the lessons in force for it, by document type, general first. A wording with new lessons SHALL be used only after it passed the bars on examples no lesson was tried on. A lesson SHALL NOT quote a document.
 
 #### Scenario: An annual report
-- **WHEN** there are lessons for `document`, `document/report/annual` and `document/plan`
-- **THEN** a question of an annual report is given the first two, in that order
+- **WHEN** there are lessons for `report`, `report/annual` and `plan`
+- **THEN** an annual report is read by the first two, in that order
+
+#### Scenario: A lesson that helps in practice only
+- **WHEN** a wording with new lessons does better on the practice set and misses a bar on the test set
+- **THEN** the old wording stays in force
+
+#### Scenario: Struck out
+- **WHEN** a person strikes out a lesson
+- **THEN** the next wording is without it, and no old answer is asked again
 
 ### Requirement: Evidence is data
 The model SHALL have no tools, and a reply that is not the typed answer SHALL be recorded as failed.
