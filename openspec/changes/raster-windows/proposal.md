@@ -56,7 +56,7 @@ Files this change may touch: `src/minetl/connectors/rasters.py` (new), `src/mine
 ports}.py`, `src/minetl/landing/{connector,land,collection}.py`, `src/minetl/runner/{fill,status}.py` (the cadence map moves to
 `ports.py`), `catalog/sources/{au,xx}.yaml` (new entries only),
 `catalog/minetl/study_areas.yaml` (three new areas), `tests/minetl/rebuild/{serving,test_adapter_raster,
-test_adapter_kinds,test_option_names,test_fill}.py`, `docs/COSTS.md`, `docs/minetl/rebuild/**`.
+test_adapter_kinds,test_option_names,test_connector_contract,test_fill}.py`, `docs/COSTS.md`, `docs/minetl/rebuild/**`.
 
 - **Frozen pipeline (D172):** `connectors` is shared with it. No entry it reads changes, no request it sends changes, and
   its own tests pass unedited (`test_views_capture.py`, `test_minetl_cog_grid.py`, `test_live_entries.py`). Merging

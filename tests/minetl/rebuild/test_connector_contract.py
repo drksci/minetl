@@ -450,12 +450,12 @@ def test_a_source_is_landed_and_parsed_without_the_bridge(
 MODES: dict[str, tuple[Storage, ...]] = {
     **{k: (Storage.KEEP, Storage.NEVER) for k in ("arcgis", "wfs", "ogc_api", "ckan")},
     "file": (Storage.KEEP, Storage.REFERENCE, Storage.NEVER),
-    "ckan_files": (Storage.KEEP,),
+    **{k: (Storage.KEEP,) for k in ("ckan_files", "cog_grid_files", "arcgis_image_windows")},
     **{k: (Storage.REFERENCE, Storage.NEVER) for k in BY_ADDRESS},
 }
 NEEDS: dict[str, dict[str, Any]] = {  # what a kind cannot be built without
     "ckan": {"fields": {"record": {}, "file": {}}},
-    "ckan_files": {"from": "xx_source"},
+    **{k: {"from": "xx_source"} for k in ("ckan_files", "cog_grid_files", "arcgis_image_windows")},
     "cog_grid": {"tile": "{lat}{lon}.tif"},
     "file": {"format": "csv"},
     "wfs": {"type_name": "a:b"},
