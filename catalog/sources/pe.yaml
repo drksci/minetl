@@ -2,20 +2,27 @@
 # Survey 2026-12-21. verified: true = a plain request succeeded this session; false entries carry a note saying why.
 # Licence unknown means none was found; redistribute: unclear until confirmed. link_only: true = terms forbid copying, link only.
 pe_ingemmet_geocatmin:
-  title: "GEOCATMIN mining cadastre and geology"
+  title: "GEOCATMIN mining cadastre"
   publisher: "INGEMMET"
   country: PE
-  url: https://geocatmin.ingemmet.gob.pe/
-  kind: html
-  not_filled: undecided
-  cadence: unknown
+  url: https://geocatmin.ingemmet.gob.pe/arcgis/rest/services/SERV_CATASTRO_MINERO_WGS84/MapServer
+  kind: arcgis
+  options:
+    layers: ["0", "1", "6"]   # every layer of the service: INGEMMET's cadastre, the ministry's (DGM), Marcona
+    page_size: 2000
+  native_id: OBJECTID
+  crs: EPSG:4326
+  cadence: daily
   language: es
   role: primary
-  status: planned
   verified: true
+  verified_on: 2026-12-24
   licence: "unknown"
   redistribute: unclear
-  note: "Not read: geocatmin.ingemmet.gob.pe serves an incomplete TLS chain (certificate verify failed, 2026-12-23); verification stays on. 2026-12-24: geocatmin.ingemmet.gob.pe again failed certificate verification. 2026-12-24: the server sends its own certificate without the intermediate (Sectigo Public Server Authentication CA OV R36). Reading it with verification on needs that intermediate supplied for this host: it waits for a decision on D70."
+  licence_statement: "Catastro Minero Actualizado. La información que se muestra tiene carácter referencial y es solo de consulta. (Copyright text: INGEMMET)"
+  licence_statement_url: https://geocatmin.ingemmet.gob.pe/arcgis/rest/services/SERV_CATASTRO_MINERO_WGS84/MapServer
+  licence_checked: 2026-12-24
+  note: "2026-12-24: the three layers of the cadastre service; 68,929, 2,116 and 24 polygons when they were listed. The service says that mining rights are updated daily. The server sends its certificate without the intermediate, which is supplied for this host (D179)."
 pe_ingemmet_datos:
   title: "INGEMMET open data"
   publisher: "INGEMMET"

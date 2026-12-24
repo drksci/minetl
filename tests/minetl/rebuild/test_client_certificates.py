@@ -5,11 +5,14 @@ certificate the intermediate signed. A server whose chain is incomplete sends th
 
 from __future__ import annotations
 
+import hashlib
+import re
 import shutil
 import ssl
 import subprocess
 import threading
 from collections.abc import Callable, Iterator
+from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -206,3 +209,28 @@ def test_every_certificate_listed_is_a_file_that_loads_in_both_pipelines() -> No
         context = ssl.create_default_context()
         context.load_verify_locations(cafile=path)
         assert context.verify_mode is ssl.CERT_REQUIRED
+
+
+@pytest.mark.parametrize("file", sorted((CATALOG / "certs").glob("*.pem")), ids=lambda file: file.stem)
+def test_a_listed_certificate_is_the_one_its_header_describes(file: Path) -> None:
+    text = file.read_text()
+    said = {name: value.strip() for name, value in re.findall(r"^# (SHA-256|Expires|Source): (.*)$", text, re.M)}
+    held = ssl.create_default_context()
+    before = {c["serialNumber"] for c in held.get_ca_certs()}
+    held.load_verify_locations(cafile=file)
+    (certificate,) = [c for c in held.get_ca_certs() if c["serialNumber"] not in before]
+    ends = datetime.fromtimestamp(ssl.cert_time_to_seconds(str(certificate["notAfter"])), UTC)
+    der = ssl.PEM_cert_to_DER_cert(text[text.index("-----BEGIN") :])
+    assert hashlib.sha256(der).hexdigest().upper() == said["SHA-256"].replace(":", "")
+    assert f"{ends:%Y-%m-%d %H:%M:%S} UTC" == said["Expires"] and said["Source"]
+    assert ends - datetime.now(UTC) > timedelta(days=30), "replace it before it expires"
+
+
+def test_the_hosts_are_the_ones_the_owner_allowed() -> None:
+    assert set(load_fetch_config(CATALOG).host_ca) == {
+        "geology.data.nt.gov.au",
+        "www.geologyontario.mndm.gov.on.ca",
+        "geocatmin.ingemmet.gob.pe",
+        "www.onhym.com",
+        "mining.onhym.com",
+    }, "another host is a question for the owner (D179)"

@@ -14,7 +14,7 @@ another one, and Python 3.13 accepted it with no root above it.
 - The trust of a connection is chosen by the host it goes to, redirects included, and the chain of a listed host must
   end at a public root, for which it has the roots of `certifi` beside the system store. This is merged first, alone.
 - Peru's and Morocco's hosts are listed, with their intermediate certificate from Sectigo.
-- `pe_ingemmet_geocatmin` is read. `ma_onhym_mining` is read, or says that it has no dataset.
+- `pe_ingemmet_geocatmin` is read. `ma_onhym_mining` is read, and `ma_onhym_promotion` beside it.
 
 ## Capabilities
 
@@ -25,7 +25,7 @@ another one, and Python 3.13 accepted it with no root above it.
 ## Impact
 
 `services/http.py`, which the frozen pipeline shares: D172 allows the security fix, and no line of `jobs`, `sources` or
-`facets` changes. `catalog/minetl/fetch.yaml`, `catalog/certs`, two catalogue entries.
+`facets` changes. `catalog/minetl/fetch.yaml`, `catalog/certs`, three catalogue entries.
 
 ## Approval
 
