@@ -4,6 +4,7 @@
                                person; exits when nothing is left that it can do; safe to run at any time
     run --dry-run              what a run would do; no request, no write
     run --offline              no fetch and no publish: decode and build from what is landed
+    run --no-publish           fetch, store and decode, no more; no token; the next `run` builds and publishes
     run --accept <source>      release the hold on a source (`site`: publish though many site ids are gone)
     run --rehearse [--keep]    publish the store into a temporary folder, read it back, remove it; no token, no Hub
     status [source...]         counts by state and a line for what needs a person (--all: every source)
@@ -224,6 +225,9 @@ def run(
     work: Work = DEFAULT_WORK,
     dry_run: Annotated[bool, typer.Option("--dry-run", help="say what would be done; no request, no write")] = False,
     offline: Annotated[bool, typer.Option("--offline", help="no fetch and no publish")] = False,
+    no_publish: Annotated[
+        bool, typer.Option("--no-publish", help="fetch, store and decode; the next run builds and publishes")
+    ] = False,
     accept: Annotated[list[str] | None, typer.Option(help="a source, or `site`, whose hold is released")] = None,
     rehearsed: Annotated[
         bool, typer.Option("--rehearse", help="publish into a temporary folder and remove it")
@@ -233,6 +237,8 @@ def run(
     """Fetch what is due, build the facets, publish both datasets and say what needs a person."""
     if keep and not rehearsed:
         raise typer.BadParameter("--keep is for --rehearse")
+    if no_publish and (offline or rehearsed or dry_run):
+        raise typer.BadParameter("--no-publish is for a run that fetches")
     root = _root(store)
     if dry_run:
         if rehearsed:
@@ -241,7 +247,7 @@ def run(
             typer.echo(line)
         return
     token = os.environ.get("HF_TOKEN")
-    if not token and not offline and not rehearsed:
+    if not token and not offline and not rehearsed and not no_publish:
         typer.echo("HF_TOKEN is not set", err=True)
         raise typer.Exit(2)
     with only_run(root) as is_ours:
@@ -251,7 +257,9 @@ def run(
         if rehearsed:
             _rehearse(store, catalog, sources or [], frozenset(accept or ()), keep=keep)
             return
-        options = Options(tuple(sources or ()), is_offline=offline, accept=frozenset(accept or ()))
+        options = Options(
+            tuple(sources or ()), is_offline=offline, is_unpublished=no_publish, accept=frozenset(accept or ())
+        )
         try:
             pace = Pace()  # one for every client of this run, so a host's pause holds from one source to the next
             with _session() as session:

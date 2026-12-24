@@ -64,6 +64,7 @@ The rebuild runs **by hand**. Nothing fetches or publishes on a schedule, and no
 | `check <source>` | one cheap pass that says whether the source still works; `--record <folder>` also writes its answers as the pin the kind is tested on |
 | `run [source...]` | the whole cycle: fetches what is due, decodes, builds the facets, publishes both datasets and says what needs a person; a source that is many files is fetched a time slice at a time, once its listing source is stored; one run at a time; the next run repairs a killed one |
 | `run --dry-run`, `run --offline` | what a run would do; decode and build from what is landed, with no fetch and no publish |
+| `run --no-publish` | fetches what is due, stores and decodes it, and stops: no facet is built, neither dataset is read or changed, and no token is needed. The next `run` builds and publishes what is stored. A collection that is ordered by a facet uses the last one built, or waits when there is none |
 | `land <source> --units N` | fetches N pages into the store as a sample that is never published; of a collection, the first N files listed, less those held, which the next `run` publishes |
 | `run --accept <source>` | releases the hold on a source (`site`: publishes though many site ids are gone) |
 | `run --rehearse [--keep]` | publishes the store into a temporary folder, reads it back and removes it; no token; the store is not changed |

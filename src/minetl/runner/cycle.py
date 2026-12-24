@@ -78,6 +78,7 @@ TICK_S = 30.0  # how often that is looked at while nothing finishes
 PAUSE = timedelta(minutes=10)  # after a 429 that names no time
 MIN_PAUSE = timedelta(minutes=1)  # never a tight retry, whatever a 429 names
 MAX_WAIT = timedelta(hours=1)  # the longest a finished run waits out a pause before leaving it to the next
+UNPUBLISHED = "nothing was published and no facet was built: the next `run` does both with what is stored"
 Log = Callable[[str], None]
 
 
@@ -85,6 +86,7 @@ Log = Callable[[str], None]
 class Options:
     sources: tuple[str, ...] = ()  # empty: every source in the catalogue
     is_offline: bool = False  # no fetch and no publish: replay what is landed
+    is_unpublished: bool = False  # fetch, store and decode; build no facet, and neither ask nor tell a dataset anything
     accept: frozenset[str] = frozenset()  # sources (or `site`) whose hold a person has released
     floor_bytes: int = FLOOR_BYTES
     cap: timedelta = SOURCE_CAP
@@ -215,9 +217,17 @@ class _Cycle:
     def _in_scope(self, source: str) -> bool:
         return not self.options.sources or source in self.options.sources
 
+    def _last_check(self, source: str) -> RunRow | None:
+        return next((r for r in reversed(history(self.root)) if r.kind == RowKind.CHECK and r.source == source), None)
+
+    def _is_unsent(self, source: str) -> bool:
+        """Whether the last thing found of a source is that publishing it failed."""
+        last = self._last_check(source)
+        return last is not None and (last.message or "").startswith(f"{AttemptStage.PUBLISH}:")
+
     def note(self, source: str, status: RunStatus, message: str | None = None, error_class: str | None = None) -> None:
         """What a stage after the fetch found, as a `check` row, written when it differs from the last one."""
-        last = next((r for r in reversed(history(self.root)) if r.kind == RowKind.CHECK and r.source == source), None)
+        last = self._last_check(source)
         if (last is None and status == RunStatus.OK) or (last and (last.status, last.message) == (status, message)):
             return
         at = self.now().isoformat()
@@ -264,6 +274,9 @@ class _Cycle:
                         hold = await column_hold(self.store, plan)
             if hold:
                 self.note(source, RunStatus.HELD, hold)
+            elif self.options.is_unpublished:
+                if not self._is_unsent(source):  # that it could not be sent is still so
+                    self.note(source, RunStatus.OK)
             elif not self.options.is_offline and self.broken is None:
                 return True
             else:
@@ -416,6 +429,8 @@ class _Cycle:
     async def facets(self) -> None:
         """Build the statements and sites that are out of date (the engine skips the rest) and publish them. A source
         whose statements fail keeps the ones it had, and the others go on."""
+        if self.options.is_unpublished:
+            return
         problems: list[str] = []
         error_class: str = Unclassed.ERROR
         try:
@@ -541,7 +556,8 @@ class _Cycle:
         if not trim(self.work, self.options.floor_bytes):
             self.log(f"less than {self.options.floor_bytes} bytes free on the disk, and nothing left to trim")
             return 2
-        if not self.options.is_offline:
+        is_sending = not self.options.is_offline and not self.options.is_unpublished
+        if is_sending:
             try:
                 await asyncio.to_thread(self.source_repo.ensure)
             except RateLimited as exc:
@@ -554,6 +570,7 @@ class _Cycle:
         if not self.options.is_offline:
             sources = list(self.options.sources) or catalogue_sources(self.catalog, self.log)
             await self.passes([s for s in sources if not self.catalogue.raw_entry(s).get("not_filled")])
+        if is_sending:
             await self.drain()
             if self.broken is None and not self._is_paused():
                 try:
@@ -564,6 +581,8 @@ class _Cycle:
         errata, is_wanted = await errata_lines(self.store)
         for line in (*summary(found), *errata):
             self.log(line)
+        if self.options.is_unpublished:
+            self.log(UNPUBLISHED)
         if self.broken:
             self.log(f"the run could not work: {self.broken}")
             return 2
@@ -571,7 +590,7 @@ class _Cycle:
 
     async def states(self) -> list[State]:
         published = None
-        if not self.options.is_offline and self.broken is None:
+        if not self.options.is_offline and not self.options.is_unpublished and self.broken is None:
             try:
                 published = await asyncio.to_thread(published_paths, self.source_repo)
             except Exception as exc:  # the rest is still true without it
