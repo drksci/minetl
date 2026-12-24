@@ -109,14 +109,15 @@ The steps are run on the iMac, where the stored tables are, after the `export` l
 
 ```sh
 mkdir -p ~/errata && list=~/errata/errata/errata.csv
-export HF_TOKEN=$(cat ~/.config/minetl/hf_token)
-hf download drksci/minetl-facets errata/errata.csv --repo-type dataset --local-dir ~/errata      # 1. get the list
+export HF_TOKEN=$(cat ~/.config/minetl/hf_token) HF_HUB_DISABLE_XET=1
+hf=$HOME/minetl-runs/rebuild/.venv/bin/hf
+"$hf" download drksci/minetl-facets errata/errata.csv --repo-type dataset --local-dir ~/errata      # 1. get the list
 
 "$python" -m minetl.runner errata draft au_x_mines data site_no 12 depth \
   --reason "…" --author "…" --value 20.15 > ~/errata/new.csv                                     # 2. draft a row
 tail -n +2 ~/errata/new.csv >> "$list"                                                           #    without its header
 "$python" -m minetl.runner errata --file "$list"                                                 # 3. exits 0 when all is well
-hf upload drksci/minetl-facets "$list" errata/errata.csv --repo-type dataset \
+"$hf" upload drksci/minetl-facets "$list" errata/errata.csv --repo-type dataset \
   --commit-message "errata: depth of au_x_mines 12"                                              # 4. commit it
 ```
 
