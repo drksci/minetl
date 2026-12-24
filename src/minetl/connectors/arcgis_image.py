@@ -58,13 +58,21 @@ from minetl.core.spatial import box_wkb
 WEB_MERCATOR = 3857
 MIN_CHUNK = 10  # items; a failing page of the listing is halved down to this (footprints can make 100 items 40 MB)
 TIFF_STARTS = (b"II*\x00", b"MM\x00*")
+CELL_SIZE, MAX_PX = "cell_size", "max_px"  # of the listing's table: the service's own cell, and pixels a side it draws
+# the fields of a catalogue's item that are read, by the service's names
+ITEM_FIELDS = (OBJECT_ID, NAME, YEAR, CAPTURE_START, CAPTURE_END, RESOLUTION, RESOLUTION_UNIT, TITLE, PLATFORM) = (
+    *("objectid", "name", "year", "capturestart", "captureend", "res_value", "res_unit", "title"),
+    "acq_platform",
+)
+SATELLITE = 2  # of `PLATFORM`
 SERVICE = "service"  # the service's description, as an `aux` request and as the unit of a service with no catalogue
 SERVICE_ROW = pa.schema(
     [
         ("url", pa.string()),
         ("name", pa.string()),
         ("pixel_type", pa.string()),
-        ("cell_size", pa.float64()),
+        (CELL_SIZE, pa.float64()),
+        (MAX_PX, pa.int32()),
         ("band_count", pa.int32()),
         ("wkid", pa.int32()),  # of `geometry_wkb` and the cell size
         ("geometry_wkb", pa.binary()),
@@ -83,6 +91,12 @@ class ImageInfo(BaseModel):
     catalogue: bool  # the service answers catalogue queries (`Catalog` capability)
     wkid: int
     copyright: str = ""
+    band_count: int | None = None
+
+    @property
+    def max_px(self) -> int:
+        """Pixels a side of the largest square image the service draws."""
+        return min(self.max_width, self.max_height)
 
 
 class ImageItem(BaseModel):
@@ -97,7 +111,7 @@ class ImageItem(BaseModel):
     capture_end_ms: int | None = None
     res_m: float | None = None
     title: str = ""
-    platform: int | None = None  # `acq_platform` where the service has one (aerial 1, satellite 2)
+    platform: int | None = None  # where the service has one (aerial 1, satellite 2)
 
 
 class Window(BaseModel):
@@ -251,12 +265,20 @@ class ArcgisImageConnector(Paged):
         pages = [b for b in held if b.part != AUX]  # each is read as its rows are built, not held: a listing is large
         if not pages or "features" not in _json(pages[0].read()):
             return {DATA: self._service_row(description)}
-        return {DATA: self._items(LayerInfo.parse(description, None), (b.read() for b in pages))}
+        return {DATA: self._items(description, (b.read() for b in pages))}
 
-    def _items(self, layer: LayerInfo, pages: Iterable[bytes]) -> pa.Table:
+    def _items(self, description: bytes, pages: Iterable[bytes]) -> pa.Table:
+        """A row an item, each with its address and the service's own cell and limit, which an export needs."""
+        layer, info = LayerInfo.parse(description, None), info_of(description)
         table = build_table(layer.model_copy(update={"geometry_type": POLYGON}), pages)
         addresses = [f"{self._url}/{oid}" for oid in table.column(layer.object_id_field).to_pylist()]
-        return table.append_column(own_name("url", table.column_names), pa.array(addresses, type=pa.string()))
+        for name, column in (
+            ("url", pa.array(addresses, type=pa.string())),
+            (CELL_SIZE, pa.repeat(pa.scalar(info.native_cell, pa.float64()), table.num_rows)),
+            (MAX_PX, pa.repeat(pa.scalar(info.max_px, pa.int32()), table.num_rows)),
+        ):
+            table = table.append_column(own_name(name, table.column_names), column)
+        return table
 
     def _service_row(self, description: bytes) -> pa.Table:
         info, data = info_of(description), _json(description)
@@ -269,7 +291,8 @@ class ArcgisImageConnector(Paged):
             "url": self._url,
             "name": data.get("name"),
             "pixel_type": info.pixel_type,
-            "cell_size": info.native_cell,
+            CELL_SIZE: info.native_cell,
+            MAX_PX: info.max_px,
             "band_count": data.get("bandCount"),
             "wkid": info.wkid,
             "geometry_wkb": box_wkb(west, south, east, north),
@@ -383,21 +406,26 @@ def info_of(description: bytes) -> ImageInfo:
             catalogue="Catalog" in str(data.get("capabilities", "")),
             wkid=int(cast("dict[str, Any]", data["extent"]["spatialReference"]).get("latestWkid", WEB_MERCATOR)),
             copyright=str(data.get("copyrightText", "")),
+            band_count=cast("int | None", data.get("bandCount")),
         )
     except (KeyError, TypeError, ValueError) as exc:
         raise ChangedShapeError(f"image service metadata is incomplete: {type(exc).__name__}: {exc}") from None
 
 
 def item_of(a: dict[str, Any]) -> ImageItem:
-    res = a.get("res_value")
-    unit = {1: 0.001, 2: 0.01, 3: 1.0}.get(a["res_unit"], 1.0) if isinstance(a.get("res_unit"), int) else 1.0
+    def whole(field: str) -> int | None:
+        value = a.get(field)
+        return value if isinstance(value, int) else None
+
+    res = a.get(RESOLUTION)
+    unit = {1: 0.001, 2: 0.01, 3: 1.0}.get(whole(RESOLUTION_UNIT) or 0, 1.0)
     return ImageItem(
-        object_id=int(a["objectid"]),
-        name=str(a.get("name", "")),
-        year=a.get("year") if isinstance(a.get("year"), int) else None,
-        capture_start_ms=a.get("capturestart") if isinstance(a.get("capturestart"), int) else None,
-        capture_end_ms=a.get("captureend") if isinstance(a.get("captureend"), int) else None,
+        object_id=int(a[OBJECT_ID]),
+        name=str(a.get(NAME, "")),
+        year=whole(YEAR),
+        capture_start_ms=whole(CAPTURE_START),
+        capture_end_ms=whole(CAPTURE_END),
         res_m=float(res) * unit if isinstance(res, int | float) else None,
-        title=str(a.get("title", "")),
-        platform=a.get("acq_platform") if isinstance(a.get("acq_platform"), int) else None,
+        title=str(a.get(TITLE, "")),
+        platform=whole(PLATFORM),
     )

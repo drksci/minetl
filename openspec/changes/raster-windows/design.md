@@ -73,7 +73,7 @@ class CogGridFiles(Rasters):
 
 @connector("arcgis_image_windows")
 class ArcgisImageWindows(Rasters):
-    Options = WindowOptions                                      # cell, max_px, catalogue, item_max_res_m, item_pick
+    Options = WindowOptions                                      # cell, satellite_items, catalogue, item_max_res_m, item_pick
     def units(self, get):
         for box in self.boxes():
             for item in picked(items whose footprint covers the centre of box):   # or the service, with no catalogue
@@ -84,12 +84,23 @@ class ArcgisImageWindows(Rasters):
                                                                  # description, asked once a run (`Ask.hold`)
 ```
 
-- **`pieces`** is the frozen rule: a window over `max_px` is a square grid of equal exports from its north-west corner.
-- **An item** is read from the listing's row by the function that reads one now (`_item` in `arcgis_image.py`), so its
+- **`pieces`** is the frozen rule: a window over the service's limit (`max_px`, the lesser of its image width and height)
+  is a square grid of equal exports from its north-west corner.
+- **An item** is read from the listing's row by the function that reads one now (`item_of` in `arcgis_image.py`), so its
   resolution and dates mean what they did. The columns the kind reads depend on `catalogue`: a listing of a service has
-  `cell_size`, one of items has the resolution and the capture date.
-- **An item that states no resolution** is a `changed_shape` that names it. The frozen code used the service's cell, which
-  a listing of items does not hold. None of the 100 items read of the time series lacks it (task 1.1).
+  one row; one of items has the resolution and the capture date of each.
+- **The service's own cell and limit** come from the listing's table, where `arcgis_image` writes them (`cell_size`,
+  `max_px`) from the description it has stored. So listing the windows still sends no request.
+- **An item that states no resolution** is drawn at the service's own cell, as the frozen capture draws it.
+- **An envelope with no item** gives no window. The frozen capture wrote `no_coverage` for 6 of 43 aerial points, so it is
+  ordinary. No row says so here, because nothing was asked of the publisher: the answer is in the stored listing. An
+  envelope whose centre no listed footprint covers, under the entry's rule for items, has nothing there. One that is
+  covered and has no row in `raster` was not fetched yet, or failed; `status` and the run's own numbers count those.
+- **A body is stored only when it is whole.** `Rasters.fetch` opens it as a GeoTIFF and reads every block of it, and of its
+  overviews. A window must also have the size, the bands and the extent (within half a pixel) that were asked for. The
+  coordinate system in the file is not compared, since some services write EPSG:3857 under a name of their own.
+- **A satellite item** (`acq_platform` 2) is passed over whatever the listing's `where` let in (D90). `satellite_items: true`
+  allows it, and only the time series says so: it is elevation, and the frozen capture draws every item of it.
 - `EnvelopedOptions` is the `envelopes` field moved from `ArcgisOptions` to a group in `ports.py`, by the rule there that
   an option of more than one kind is declared once. The same is done with `catalogue`, `item_max_res_m` and `item_pick`
   in `arcgis_image.py`. Names, types and defaults do not change.
@@ -102,7 +113,7 @@ class ArcgisImageWindows(Rasters):
 | Option of `arcgis_image_windows` | Default | Set by |
 |---|---|---|
 | `cell` | the item's own resolution, or the service's cell when it has no items: what `capture` asks | the scene entry: 5, what `capture-views` asks |
-| `max_px` | 2048, the services' limit | none |
+| `satellite_items` | false | the time series entry: true |
 | `catalogue` (exists) | `items` | the two entries of `au_qld_dem_latest`: `none` |
 | `item_max_res_m` (exists) | no bound | the aerial entry: 1.0 |
 | `item_pick` (exists) | `all` | the aerial entry: `finest` |
