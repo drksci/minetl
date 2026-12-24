@@ -49,6 +49,8 @@ HELD = {("wfs", "sort_by"), ("wfs", "output_format"), ("wfs", "cql_filter")}
 NEEDS: dict[str, dict[str, Any]] = {
     "ckan": {"fields": {"record": {}, "file": {}}},
     "ckan_files": {"from": "xx_source"},
+    "cog_grid_files": {"from": "xx_source"},
+    "arcgis_image_windows": {"from": "xx_source"},
     "cog_grid": {"tile": "{lat}{lon}.tif"},
     "file": {"format": "csv"},
     "wfs": {"type_name": "a:b"},

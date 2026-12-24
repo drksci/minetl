@@ -245,14 +245,24 @@ async def land_collection(
     log: Callable[[str], None] = lambda _: None,
 ) -> Collected:
     """Fetch every selected file the source does not hold with the same marker, in the order `select` gives, and
-    commit a delta snapshot each `batch_bytes`. A file that fails is left out, so a later run asks again; a host
-    that starts refusing or keeps failing ends the pass, and what was fetched is committed. No file is started after
-    the collection's deadline, though the first always is, so every slice gets somewhere. There is no drop to hold: a
-    delta only adds."""
+    commit a delta snapshot each `batch_bytes`. One whose listing gives no marker is held for the entry's cadence. A
+    file that fails is left out, so a later run asks again; a host that starts refusing or keeps failing ends the
+    pass, and what was fetched is committed. No file is started after the collection's deadline, though the first
+    always is, so every slice gets somewhere. There is no drop to hold: a delta only adds."""
     source = collection.source
-    held = await raw.units(source, complete=False)
+    chain = await raw.chain(source, complete=False)
+    held = {u.unit_id: u for s in chain for u in s.units}
+    fetched_at = {u.unit_id: s.fetched_at for s in chain for u in s.units}
+    started = now()
+
+    def is_held(unit: FetchUnit) -> bool:
+        if unit.unit_id not in held or held[unit.unit_id].marker != unit.marker:
+            return False
+        age = started - datetime.fromisoformat(fetched_at[unit.unit_id])
+        return unit.marker is not None or age < collection.period
+
     listed = select([u async for u in collection.units(drive)])
-    todo = [u for u in listed if u.unit_id not in held or held[u.unit_id].marker != u.marker]
+    todo = [u for u in listed if not is_held(u)]
     result = Collected(listed=len(listed), held=len(listed) - len(todo))
     result.todo, result.todo_bytes = len(todo), sum(u.size_bytes or 0 for u in todo)
     if dry_run or not todo:
@@ -295,7 +305,7 @@ async def land_collection(
             if collection.is_over:
                 result.is_capped = True
                 break
-            done = await collection.batch(drive, todo, batch_bytes, patience)
+            done = await collection.batch(drive, todo, batch_bytes, patience, fetched_at)
             settled = {unit.unit_id for unit, _ in done}
             todo = [u for u in todo if u.unit_id not in settled]
             for unit, what in done:

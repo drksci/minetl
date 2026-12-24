@@ -89,7 +89,7 @@ class ArcgisImageWindows(Rasters):
   resolution and dates mean what they did. The columns the kind reads depend on `catalogue`: a listing of a service has
   `cell_size`, one of items has the resolution and the capture date.
 - **An item that states no resolution** is a `changed_shape` that names it. The frozen code used the service's cell, which
-  a listing of items does not hold. Task 1.1 counts them; if there is one, it comes back to the architect.
+  a listing of items does not hold. None of the 100 items read of the time series lacks it (task 1.1).
 - `EnvelopedOptions` is the `envelopes` field moved from `ArcgisOptions` to a group in `ports.py`, by the rule there that
   an option of more than one kind is declared once. The same is done with `catalogue`, `item_max_res_m` and `item_pick`
   in `arcgis_image.py`. Names, types and defaults do not change.
@@ -113,25 +113,37 @@ The time series sets no item option, because the frozen rule for it is every ite
 decimals. A file: its path under the entry's address, percent-encoded, since a key holds no `/`. Neither the order nor
 the number of envelopes is part of a key, so a longer list fetches the difference only.
 
-**Versions.** A unit's version is the publisher's marker for the item, where the listing gives one. Where it gives none
-the marker is weak, and the unit is asked for again when it is older than the entry's cadence.
+**Versions.** A unit's version is the publisher's marker for the item, where the listing gives one, or the address, where
+a new body comes under a new address. Where there is neither, the unit is asked for again when it is older than the
+entry's cadence.
 
 | Entry | Marker |
 |---|---|
-| `au_qld_dem_timeseries_windows`, `au_qld_aerial_latest_windows` | the item's capture date, beside its id in the key: asked again when it changes. That both listings have the date is confirmed by task 1.1 |
-| `au_qld_dem_latest_scene`, `au_qld_dem_latest_windows` | none: the mosaic states nothing. Asked again each month |
-| `xx_copernicus_dem_glo30_files` | none: the list has names only. Asked again each month |
+| `au_qld_dem_timeseries_windows`, `au_qld_aerial_latest_windows` | the end of the item's capture, beside its id in the key: asked again when it changes. In the 100 items read of the time series (task 1.1) none lacks it |
+| `au_qld_dem_latest_scene`, `au_qld_dem_latest_windows` | none: the mosaic states nothing. Asked again after the cadence, `monthly`, the longest the code knows, and the entry says so |
+| `xx_copernicus_dem_glo30_files` | the file's own listed address, which names the product and the tile. A held file is not asked for again while it is listed there |
 
-Two things in the shared collection path are needed for that, for every collection and not for rasters:
+**Known limit: a grid tile reissued under the same address is not noticed.** The list has names only, and nothing we
+record names the release. The server does state an ETag and a date for each file, but to read them is a request for each
+file held, which was ruled out.
 
-1. `land_collection` compares markers alone, so a unit with none would be held for ever. It asks again for a unit with no
-   marker whose last fetch is older than the cadence. `ckan_files` always has a marker and is not affected.
-2. Each delta is decoded to its own part of the table, so a unit fetched twice has two rows. A part then holds only the
-   units that no later delta has: the rule `Snapshot` states already, "the later unit winning".
+One thing in the shared collection path is needed for a unit with no marker, for every collection and not for rasters:
+
+1. `land_collection` compared markers alone, so such a unit was held for ever. It now asks again for one whose last fetch
+   is older than the cadence.
+2. That is not enough by itself. The engine's memo key is the unit and its version, so an unmarked unit would be answered
+   with the body it had. `landing/collection.py` therefore gives it the time of its last stored fetch as its version. The
+   time stays the same until the new body is stored, so a killed refetch goes on from what it finished.
+
+`ckan_files` always has a marker and is not affected: of its 3,016 stored files none lacks one.
+
+**A unit fetched twice has a row in each part, and that is as designed.** An earlier draft removed the older row. That is
+withdrawn: a changed file goes to a later part and the latest row wins, with earlier parts untouched
+(`test_a_changed_file_goes_to_a_later_part_and_the_latest_row_wins`). Rasters follow it.
 
 **CocoIndex** needs nothing new. A window is a file of a collection: keyed, versioned, independent, mounted with
 `mount_each` by `cocoindex-sources` 3.4. In its memo key, a unit with no marker has the time of its last fetch, as a table
-with a weak marker does there. These units carry no `Unit.at`, so there is no type to register.
+with a weak marker does there (`landing/connector.py`, `_want`). These units carry no `Unit.at`, so there is no type to register.
 
 ## 3. Only what is listed: the satellite fill
 
@@ -155,14 +167,15 @@ A first load of each entry as it is written here, for the 15 exemplar points. Th
 | `au_qld_dem_latest_windows` | CC BY-NC 4.0 | 15 exports, 1 description | 16 s | 222 MB |
 | `au_qld_dem_timeseries_windows` | CC BY-NC 4.0 | 1 for each item under each point, 1 description | 1 s each | 14.8 MB an item at 0.5 m on average, 3.7 MB at 1 m |
 | `au_qld_aerial_latest_windows` | CC BY-NC 4.0 | at most 375 exports, if every item is 0.1 m, 1 description | 6.3 min | at most 3.3 GB, three bands |
-| `xx_copernicus_dem_glo30_files` | Copernicus WorldDEM-30, with its notice | 1 file | 0.05 s | about 33 MB, estimated |
+| `xx_copernicus_dem_glo30_files` | Copernicus WorldDEM-30, with its notice | 1 file | 0.05 s | 37.6 MB, measured |
 
-What the servers really send is not measured. The number of items is not known either, because no listing of the four is
-in the real store. So **the size is counted from the stored listings before anything is loaded** (tasks 1.1 and 3.1).
+What the image server really sends is not measured. The number of items under each point is not known either, because
+neither listing of items is in the real store. So **the size is counted from the stored listings before anything is loaded** (tasks 1.1 and 3.1).
 
 At the size the frozen pipeline works at, when a layer above gives the envelopes: the scene is 14,467 requests, 4 hours
 of pauses, about 8 hours at the 2 seconds each that `docs/COSTS.md` measured. Copernicus is 875 files, under a minute of
-pauses, and about 29 GB, or 9 hours at the 0.9 MB/s measured there. The file size is worked out from 2 MB a block.
+pauses, and about 33 GB at the 37.6 MB of the one file read (tasks, 3.2): 2.5 hours at the 4 MB/s of that request, 10 at the
+0.9 MB/s measured there.
 
 All four listing entries say `redistribute: true` with the evidence. Non-commercial items are published and labelled
 (D107), and native windows are to be stored (D124). The one restriction found on storing is the satellite fill, section 3.
@@ -190,7 +203,7 @@ The row "Delete the capture code" of `OPERATING.md` stays, and this change makes
 | Held | After this change |
 |---|---|
 | `arcgis_image.py`: `items_at`, `export`, `export_box`, `window_bbox`, `Window`, `Export`, and the options `study_area`, `window_m`, `derive`, `lidar_max_res_m`, `views` | replaced for fetching; deleted at the cutover |
-| `arcgis_image.py`: `select`, `ImageItem`, `_item`, the options `item_max_res_m` and `item_pick`, the export's parameters | the new kind uses them, so they stay; `arcgis_image` itself loses the two options |
+| `arcgis_image.py`: `select`, `ImageItem`, `item_of`, the options `item_max_res_m` and `item_pick`, the export's parameters | the new kind uses them, so they stay; `arcgis_image` itself loses the two options |
 | `cog_grid.py`: all that reads a cell | replaced by `cog_grid_files`; deleted at the cutover. Resampling is for the layer above, on a stored file |
 | `ports.py`: `ViewOptions`, `ViewedOptions` | deleted at the cutover |
 | `tile_list` on `xx_copernicus_dem_glo30` | still held. `xx_copernicus_dem_glo30_files` says `waits_for` its listing until then |
@@ -209,19 +222,21 @@ The principle: parity with what the current pipeline fetches, not more.
 | | Ruling | Here |
 |---|---|---|
 | 1 | Two kinds on `Collection`, with the existing envelopes and study areas; built after `cocoindex-sources` 3.4 | sections 1 and 2 |
-| 2 | Aerial is not fetched at native 0.1 m, but at the cell size the frozen capture asks | **The two halves do not agree; see below** |
+| 2 | Aerial is drawn at the cell the frozen capture asks, which is the item's own resolution (0.1 m). Loading it is a run's job and not part of this change | `cell` is not set; section 2 |
 | 3 | The frozen rule for items is an option of the entry | `item_max_res_m`, `item_pick`; section 2 |
 | 4 | The cell reproduces the frozen request; no more pixels than today | `cell`, by default the item's own; section 2 |
-| 5 | The publisher's marker, else a weak one and the cadence; no special case | "Versions", section 2 |
+| 5 | The publisher's marker, else the cadence; no special case. For a mosaic, the longest cadence there is, said in the entry. For a grid file, its own address | "Versions", section 2 |
 | 6 | Grid files whole, as served | section 4 |
 | 7 | `s9-app-tables` is not touched; one window is compared with the frozen one | section 5, tasks 1.4 and 3.3 |
 
-**Ruling 2, to confirm.** `capture.py` asks for an aerial window at the item's own resolution
-(`cell = native or info.native_cell`), and the comment in the live entry gives 0.1 m. `views.py` never reads this source.
-No coarser size is in either file. The nearest thing is D90, about the pipeline before this one: 400 m at 1,024 pixels,
-about 0.4 m. This design follows the frozen code, which rulings 3, 4 and 7 also ask for, so an item of 0.1 m is drawn at
-0.1 m. A coarser size is one line of the entry (`cell: 0.4`), at the price of parity. The aerial entry is not loaded until
-this is confirmed (task 3.1).
+**Made while it was built, the same day.**
+
+- The shared lines this needs (`EnvelopedOptions`, the extension of `image/tiff`, one `CADENCE` map in `ports.py`) went
+  first, as a pull request of their own (#362).
+- "One row for a unit fetched twice" is withdrawn, as is a ranged request for the marker of a grid file. "Versions" says
+  what stands in their place.
+- The time of the last fetch goes in the version of an unmarked unit, inside `landing/collection.py`. The design had said
+  that the engine already did this, which was true of tables and not of collections.
 
 ## Alternatives considered
 
@@ -234,11 +249,17 @@ this is confirmed (task 3.1).
   writes the envelopes can put them on a grid, as the scene entry does, and the keys then coincide.
 - **Every item that touches a window, all at 0.5 m.** The first draft. More pixels than today.
 - **Byte ranges of the grid's files as units.** Section 4.
+- **The snapshot of the whole tile list as the marker of a grid file.** One new tile would fetch every held file again.
+- **One request for the ETag of each held grid file.** A request for each file at each run, and a change to the engine.
 
 ## Risks
 
-- **Copernicus is asked again each month** once it holds many files: about 29 GB for all 875, of files that hardly ever
-  change. `monthly` is the longest cadence the code knows. To settle before a layer above gives it a national list.
+- **A grid tile reissued under the same address is not noticed.** "Versions", section 2.
+- **The listing of items is heavy.** `arcgis_image` asks for 100 items a page with their footprints, and a page of the time
+  series was 39 MB, so its six pages are about 210 MB. The second timed out on 2026-12-24. Until that listing lands, no
+  entry that reads it can load. It is a fault of the listing kind, and a change of its own.
+- **A killed refetch of an unmarked unit may be finished up to 30 days later** from the bodies it had, since the engine keeps
+  the records of a collection that long; for a paged source with a weak marker the limit is 12 hours.
 - **A footprint in the listing and the server's own test of a point may disagree** at the edge of an item. The frozen code
   asks the server; this reads the stored footprint.
 - **A longer list of envelopes changes the entry's hash,** so the headers of all held bodies are read again, from the

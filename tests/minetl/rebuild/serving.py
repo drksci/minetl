@@ -13,12 +13,15 @@ import urllib.parse
 import zipfile
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
 
+import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
+import shapely
 from fakes import LAYER_URL, FakeArcgis, recorded_features, transient
 from test_minetl_arcgis_gappy import GappyArcgis
 from test_minetl_documents import BASE, Web, client, package
@@ -32,6 +35,7 @@ from minetl.contracts import table_path
 from minetl.contracts.metadata import META_SNAPSHOT
 from minetl.core.errors import TransientError
 from minetl.core.http import HttpClient, HttpResponse
+from minetl.core.spatial import box_wkb
 from minetl.landing.collection import collection_of
 from minetl.landing.connector import ConnectorAdapter, adapter_of
 from minetl.landing.land import land
@@ -236,6 +240,106 @@ class Images:
         return HttpResponse(200, {}, json.dumps(answer).encode())
 
 
+def geotiff(
+    box: tuple[float, float, float, float],
+    px: int,
+    *,
+    bands: int = 1,
+    dtype: str = "float32",
+    crs: str = "EPSG:3857",
+) -> bytes:
+    """A square GeoTIFF of zeros."""
+    from rasterio import transform
+    from rasterio.io import MemoryFile
+
+    grid: Any = transform
+
+    profile = {"driver": "GTiff", "width": px, "height": px, "count": bands, "dtype": dtype, "crs": crs}
+    profile |= {"nodata": -9999 if bands == 1 else None, "transform": grid.from_bounds(*box, px, px)}
+    held: Any = MemoryFile()
+    with held:
+        with held.open(**profile, compress="deflate") as out:
+            out.write(np.zeros((bands, px, px), dtype=dtype))
+        return held.read()
+
+
+@dataclass(frozen=True)
+class Item:
+    """An item of an image service: its box in the service's projection, its resolution and its capture date."""
+
+    oid: int
+    box: tuple[float, float, float, float]
+    res: float | None = 1
+    end: int | None = 1_600_000_000_000
+
+    @property
+    def attributes(self) -> dict[str, Any]:
+        return {"objectid": self.oid, "name": f"i{self.oid}", "res_value": self.res, "captureend": self.end}
+
+
+class Drawing:
+    """An image service that lists `items` and draws what it is asked for. `answers` are given before any image."""
+
+    def __init__(self, *items: Item, bands: int = 1, answers: tuple[bytes | BaseException, ...] = ()) -> None:
+        self.items, self.bands, self.answers = items, bands, list(answers)
+        self.asked: list[str] = []
+        self.drawn: list[dict[str, Any]] = []  # the parameters of each export
+
+    def get(self, url: str, params: Mapping[str, str | int] | None = None, **kw: Any) -> HttpResponse:
+        query = dict(params or {})
+        self.asked.append(url)
+        if not url.endswith("/exportImage"):
+            return HttpResponse(200, {}, json.dumps(self._said(url, query)).encode())
+        self.drawn.append(query)
+        body = self.answers.pop(0) if self.answers else None
+        if isinstance(body, BaseException):
+            raise body
+        if body is None:
+            west, south, east, north = (float(v) for v in str(query["bbox"]).split(","))
+            px, dtype = int(str(query["size"]).split(",")[0]), "uint8" if self.bands > 1 else "float32"
+            body = geotiff((west, south, east, north), px, bands=self.bands, dtype=dtype)
+        if to := kw.get("to"):
+            to.write_bytes(body)
+            return HttpResponse(200, {}, b"")
+        return HttpResponse(200, {}, body)
+
+    def _said(self, url: str, query: dict[str, Any]) -> dict[str, Any]:
+        if not url.endswith("/query"):
+            return {
+                "name": "Drawn",
+                "pixelType": "U8" if self.bands > 1 else "F32",
+                "noDataValue": None if self.bands > 1 else -9999,
+                "pixelSizeX": 0.5,
+                "bandCount": self.bands,
+                "maxImageWidth": 2048,
+                "maxImageHeight": 2048,
+                "maxRecordCount": 1000,
+                "capabilities": "Image,Catalog" if self.items else "Image",
+                "extent": {"xmin": 0, "ymin": 0, "xmax": 9, "ymax": 9, "spatialReference": {"latestWkid": 3857}},
+                "fields": [
+                    {"name": "objectid", "type": "esriFieldTypeOID"},
+                    {"name": "name", "type": "esriFieldTypeString"},
+                    {"name": "captureend", "type": "esriFieldTypeDate"},
+                    {"name": "res_value", "type": "esriFieldTypeDouble"},
+                ],
+            }
+        if query.get("returnIdsOnly"):
+            return {"objectIds": [i.oid for i in self.items]}
+        if "objectIds" in query:
+            wanted = {int(i) for i in str(query["objectIds"]).split(",")}
+            found = [i for i in self.items if i.oid in wanted]
+        else:
+            at = json.loads(str(query["geometry"]))
+            found = [i for i in self.items if shapely.box(*i.box).intersects(shapely.Point(at["x"], at["y"]))]
+        rings = [[[x, y] for x, y in shapely.box(*i.box, ccw=False).exterior.coords] for i in found]
+        return {
+            "features": [
+                {"attributes": i.attributes, "geometry": {"rings": [ring]}}
+                for i, ring in zip(found, rings, strict=True)
+            ]
+        }
+
+
 def _catalog(name: str, *links: dict[str, Any]) -> dict[str, Any]:
     return {"type": "Catalog", "stac_version": "1.1.0", "id": name, "description": name, "links": list(links)}
 
@@ -351,8 +455,19 @@ def docx(text: str) -> bytes:
     return out.getvalue()
 
 
+# a row that both raster collections read: a file of `GRID`, and an item of an image service
+RASTER_ROW = {
+    "url": f"{GRID}/a/a.tif",
+    "geometry_wkb": box_wkb(0, 0, 100, 100),
+    "objectid": 7,
+    "res_value": 1.0,
+    "captureend": datetime(2020, 1, 1, tzinfo=UTC),
+}
+
+
 def listed_tables() -> Mapping[str, list[pa.Table]]:
-    """The stored tables of a listing source with one record that has one Word file, as a collection reads them."""
+    """The stored tables of a listing source with one record that has one Word file, and one raster, as a collection
+    reads them."""
     file = {
         "document_urn": "urn:d",
         "file_id": "7",
@@ -366,6 +481,7 @@ def listed_tables() -> Mapping[str, list[pa.Table]]:
     return {
         "documents": [pa.Table.from_pylist([{"urn": "urn:d", "native_id": "cr1"}])],
         "document_files": [pa.Table.from_pylist([file])],
+        "data": [pa.Table.from_pylist([RASTER_ROW])],
     }
 
 
@@ -513,6 +629,23 @@ CASES: dict[str, Case] = {
         lambda: Served(CELLS),
         "url",
         "a list of cells written by the test",
+    ),
+    "cog_grid_files": Case(
+        source_spec("cog_grid_files", GRID, "EPSG:4326", **{"from": "xx_test_source", "envelopes": [[0, 0, 1, 1]]}),
+        lambda: Served(geotiff((0, 0, 1, 1), 4, crs="EPSG:4326")),
+        "item_url",
+        "a GeoTIFF named by a stored listing the test writes",
+    ),
+    "arcgis_image_windows": Case(
+        source_spec(
+            "arcgis_image_windows",
+            IMAGES,
+            "EPSG:3857",
+            **{"from": "xx_test_source", "envelopes": [[0, 0, 0.0005, 0.0005]]},
+        ),
+        Drawing,
+        "item_url",
+        "a GeoTIFF drawn by the test for an item of a stored listing it writes",
     ),
     "stac": Case(source_spec("stac", STAC_ROOT, children=CHILDREN), Releases),
     "wms": Case(source_spec("wms", "https://x.test/wms"), lambda: Served(CAPABILITIES["wms"])),

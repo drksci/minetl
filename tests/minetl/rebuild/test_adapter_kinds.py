@@ -58,6 +58,8 @@ NOT_RUN: dict[str, str] = {}
 # A kind the suite runs on a written body for want of a pin, and why.
 NO_PIN = {
     "ckan_files": "its listing is another source's stored tables, which a pin does not hold",
+    "cog_grid_files": "its listing is another source's stored tables, which a pin does not hold",
+    "arcgis_image_windows": "its listing is another source's stored tables, which a pin does not hold",
     "cog_grid": "the list of the one grid catalogued makes a pin over 1 MB, and its entry waits for `tile_list`",
 }
 CASES = tuple(SOURCES[kind] for kind in NO_PIN)

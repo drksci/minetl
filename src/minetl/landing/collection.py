@@ -10,7 +10,8 @@ from __future__ import annotations
 import asyncio
 import io
 from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Mapping, Sequence
-from datetime import UTC, datetime
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 from itertools import islice
 from pathlib import Path
 from typing import Any, cast
@@ -21,7 +22,7 @@ import pyarrow.parquet as pq
 from minetl.connectors import registry
 from minetl.connectors.drive import Body, Getter, Unit
 from minetl.connectors.kind import LISTED, Collection
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec, period_of
 from minetl.contracts import table_resource, tables_prefix, unit_id
 from minetl.contracts.metadata import META_SNAPSHOT
 from minetl.core.http import HttpClient
@@ -81,7 +82,7 @@ class CollectionAdapter:
         self._recording.max_file_bytes = max_bytes
 
     async def tables(self, columns: Mapping[str, tuple[str, ...]]) -> dict[str, list[pa.Table]]:
-        """The listing source's stored tables, by resource."""
+        """The listing source's stored tables, by resource, with those of `columns` that each one has."""
         if self._files is None:
             raise ValueError(f"{self.source}: listing needs the store")
         out: dict[str, list[pa.Table]] = {name: [] for name in columns}
@@ -89,7 +90,8 @@ class CollectionAdapter:
             if path.endswith(".parquet") and (name := table_resource(path)) in out:
                 local = self._files.local_path(path)
                 source: Any = local or io.BytesIO(await self._files.read(path))
-                out[name].append(pq.read_table(source, columns=list(columns[name])))
+                file = pq.ParquetFile(source)
+                out[name].append(file.read([c for c in columns[name] if c in file.schema_arrow.names]))
         missing = sorted(name for name, found in out.items() if not found)
         if missing:
             raise ValueError(f"{self.options.from_source}: its tables {missing} are not decoded yet")
@@ -135,6 +137,11 @@ class CollectionAdapter:
             body.unlink(missing_ok=True)
 
     @property
+    def period(self) -> timedelta:
+        """How long a file whose listing gives no marker is held before it is asked for again."""
+        return period_of(self._kind.spec.cadence)
+
+    @property
     def is_over(self) -> bool:
         """Whether the time to ask for files is up."""
         return self._recording.is_over
@@ -144,13 +151,27 @@ class CollectionAdapter:
         self._recording.close()
 
     async def batch(
-        self, drive: Drive, todo: Sequence[FetchUnit], batch_bytes: int, patience: Patience
+        self,
+        drive: Drive,
+        todo: Sequence[FetchUnit],
+        batch_bytes: int,
+        patience: Patience,
+        fetched_at: Mapping[str, str],
     ) -> list[tuple[FetchUnit, Kept | Exception]]:
-        """The next files of `todo`, about `batch_bytes` of them, and what became of each one that was asked for."""
+        """The next files of `todo`, about `batch_bytes` of them, and what became of each one that was asked for.
+
+        `fetched_at` is when each stored file was last fetched. One without a marker has that time as its version, so
+        that the driver takes it for another fetch than the last, and goes on with it after a kill."""
         if drive.files is None:
             raise ValueError(f"{self.source}: this driver fetches no collection")
-        listed = {id(self._units[u.unit_id]): u for u in todo}
         units = [self._units[u.unit_id] for u in todo]
+        units = [
+            replace(unit, version=f"@{fetched_at[u.unit_id]}")
+            if unit.version is None and u.unit_id in fetched_at
+            else unit
+            for u, unit in zip(todo, units, strict=True)
+        ]
+        listed = {id(unit): u for u, unit in zip(todo, units, strict=True)}
         done = await to_its_end(self.close, drive.files, self._kind, self._get, units, batch_bytes, patience)
         return [(listed[id(unit)], what) for unit, what in done]
 

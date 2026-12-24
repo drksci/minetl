@@ -43,6 +43,7 @@ from minetl.connectors.ports import (
     ConnectorContext,
     ConnectorSpec,
     FilteredOptions,
+    Options,
     Probe,
     ViewedOptions,
     own_name,
@@ -54,6 +55,7 @@ from minetl.core.errors import ChangedShapeError, UpstreamError
 from minetl.core.spatial import box_wkb
 
 WEB_MERCATOR = 3857
+TIFF_STARTS = (b"II*\x00", b"MM\x00*")
 SERVICE = "service"  # the service's description, as an `aux` request and as the unit of a service with no catalogue
 SERVICE_ROW = pa.schema(
     [
@@ -137,7 +139,16 @@ class ItemPick(StrEnum):
     FINEST = "finest"
 
 
-class ArcgisImageOptions(FilteredOptions, ViewedOptions):
+class ItemOptions(Options):
+    catalogue: CatalogueUse = CatalogueUse.ITEMS
+    """`none`: the service answers no catalogue query, so coverage is decided by an export."""
+    item_max_res_m: float | None = None
+    """Items coarser than this (or of unknown cell) are not read."""
+    item_pick: ItemPick = ItemPick.ALL
+    """`all`: every item under the point; `finest`: the one finest, then newest, then lowest id."""
+
+
+class ArcgisImageOptions(FilteredOptions, ViewedOptions, ItemOptions):
     """The keys of `options:` this kind reads. Any other key is refused."""
 
     study_area: str | None = None
@@ -146,14 +157,8 @@ class ArcgisImageOptions(FilteredOptions, ViewedOptions):
     """Ground a side of a window; 900 m keeps 0.5 m cells under a service's 2,048-pixel height limit."""
     derive: Literal["terrain", "none"] = "terrain"
     """`terrain`: a one-band elevation window with hillshade, slope and relief; `none`: RGB kept as it is."""
-    item_max_res_m: float | None = None
-    """Items coarser than this (or of unknown cell) are not read."""
-    item_pick: ItemPick = ItemPick.ALL
-    """`all`: every item under the point; `finest`: the one finest, then newest, then lowest id."""
     lidar_max_res_m: float = 2.0
     """A catalogue item at this cell or finer is LiDAR; coarser is a marked fallback."""
-    catalogue: CatalogueUse = CatalogueUse.ITEMS
-    """`none`: the service answers no catalogue query, so coverage is decided by an export."""
 
 
 @connector("arcgis_image")
@@ -176,7 +181,7 @@ class ArcgisImageConnector(Kind):
 
     def _ids(self, get: Get) -> tuple[int, ...]:
         """The catalogue's items; none for a service that answers no catalogue query."""
-        info = _info_of(get(self._service()).body)
+        info = info_of(get(self._service()).body)
         if not info.catalogue or self.options.catalogue is CatalogueUse.NONE:
             return ()
         return object_ids(get, f"{self._url}/query", self.options.where or "1=1")
@@ -223,7 +228,7 @@ class ArcgisImageConnector(Kind):
         return table.append_column(own_name("url", table.column_names), pa.array(addresses, type=pa.string()))
 
     def _service_row(self, description: bytes) -> pa.Table:
-        info, data = _info_of(description), _json(description)
+        info, data = info_of(description), _json(description)
         extent = cast("dict[str, Any]", data["extent"])
         try:
             west, south, east, north = (float(extent[k]) for k in ("xmin", "ymin", "xmax", "ymax"))
@@ -242,16 +247,11 @@ class ArcgisImageConnector(Kind):
 
     def info(self) -> ImageInfo:
         if self._info is None:
-            self._info = _info_of(self.context.http.get(self._url, {"f": "json"}).body)
+            self._info = info_of(self.context.http.get(self._url, {"f": "json"}).body)
         return self._info
 
     def select(self, items: list[ImageItem]) -> list[ImageItem]:
-        """The items to read: those at `item_max_res_m` or finer, then (`item_pick: finest`) the single best one."""
-        cap = self.options.item_max_res_m
-        kept = [i for i in items if cap is None or (i.res_m is not None and i.res_m <= cap)]
-        if self.options.item_pick is ItemPick.FINEST:
-            kept = sorted(kept, key=lambda i: (i.res_m or 99.0, -(i.capture_end_ms or 0), i.object_id))[:1]
-        return kept
+        return picked(items, self.options)
 
     def items_at(self, lon: float, lat: float, *, filtered: bool = True) -> list[ImageItem] | None:
         """The catalogue items under a point; `filtered=False` ignores `where` (to say what was passed over)."""
@@ -273,7 +273,7 @@ class ArcgisImageConnector(Kind):
         )
         data = _json(reply.body)
         features = cast("list[dict[str, Any]]", data.get("features") or [])
-        items = [_item(cast("dict[str, Any]", f.get("attributes") or {})) for f in features]
+        items = [item_of(cast("dict[str, Any]", f.get("attributes") or {})) for f in features]
         return sorted(items, key=lambda i: (-(i.capture_end_ms or 0), i.object_id))
 
     def export(self, window: Window, item: ImageItem | None = None) -> Export:
@@ -288,29 +288,49 @@ class ArcgisImageConnector(Kind):
             raise ChangedShapeError(
                 f"a {size}-pixel window exceeds the service's {info.max_width}x{info.max_height} limit"
             )
-        params: dict[str, str | int] = {
-            "f": "image",
-            "bbox": ",".join(f"{v:.6f}" for v in bbox),
-            "bboxSR": info.wkid,
-            "imageSR": info.wkid,
-            "size": f"{size},{size}",
-            "format": "tiff",
-            "pixelType": info.pixel_type,
-            "interpolation": "RSP_NearestNeighbor",
-        }
-        if info.nodata is not None:
-            params["noData"] = str(int(info.nodata)) if float(info.nodata).is_integer() else str(info.nodata)
-        if item is not None:
-            params["mosaicRule"] = json.dumps(
-                {"mosaicMethod": "esriMosaicLockRaster", "lockRasterIds": [item.object_id]}
-            )
+        params = export_params(bbox, size, info.wkid, item) | pixel_params(info)
         reply = self.context.http.get(f"{self._url}/exportImage", params)
-        if not reply.body.startswith((b"II*\x00", b"MM\x00*")):
+        if not reply.body.startswith(TIFF_STARTS):
             raise UpstreamError(f"exportImage did not return a TIFF ({len(reply.body)} bytes)")
         return Export(tiff=reply.body, width=size, height=size, bbox=bbox, wkid=info.wkid)
 
 
-def _info_of(description: bytes) -> ImageInfo:
+def picked(items: list[ImageItem], options: ItemOptions) -> list[ImageItem]:
+    """The items to read: those at `item_max_res_m` or finer, then (`item_pick: finest`) the single best one."""
+    cap = options.item_max_res_m
+    kept = [i for i in items if cap is None or (i.res_m is not None and i.res_m <= cap)]
+    if options.item_pick is ItemPick.FINEST:
+        kept = sorted(kept, key=lambda i: (i.res_m or 99.0, -(i.capture_end_ms or 0), i.object_id))[:1]
+    return kept
+
+
+def export_params(
+    bbox: tuple[float, float, float, float], size: int, wkid: int, item: ImageItem | None = None
+) -> dict[str, str | int]:
+    """What `exportImage` is asked for a square box, `size` pixels a side; `item` locks it to that one."""
+    params: dict[str, str | int] = {
+        "f": "image",
+        "bbox": ",".join(f"{v:.6f}" for v in bbox),
+        "bboxSR": wkid,
+        "imageSR": wkid,
+        "size": f"{size},{size}",
+        "format": "tiff",
+        "interpolation": "RSP_NearestNeighbor",
+    }
+    if item is not None:
+        params["mosaicRule"] = json.dumps({"mosaicMethod": "esriMosaicLockRaster", "lockRasterIds": [item.object_id]})
+    return params
+
+
+def pixel_params(info: ImageInfo) -> dict[str, str | int]:
+    """The service's own pixel type and no-data value, so that an export converts neither."""
+    params: dict[str, str | int] = {"pixelType": info.pixel_type}
+    if info.nodata is not None:
+        params["noData"] = str(int(info.nodata)) if float(info.nodata).is_integer() else str(info.nodata)
+    return params
+
+
+def info_of(description: bytes) -> ImageInfo:
     data = _json(description)
     try:
         return ImageInfo(
@@ -327,7 +347,7 @@ def _info_of(description: bytes) -> ImageInfo:
         raise ChangedShapeError(f"image service metadata is incomplete: {type(exc).__name__}: {exc}") from None
 
 
-def _item(a: dict[str, Any]) -> ImageItem:
+def item_of(a: dict[str, Any]) -> ImageItem:
     res = a.get("res_value")
     unit = {1: 0.001, 2: 0.01, 3: 1.0}.get(a["res_unit"], 1.0) if isinstance(a.get("res_unit"), int) else 1.0
     return ImageItem(

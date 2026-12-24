@@ -1326,6 +1326,119 @@ au_qld_aerial_latest:
   licence_checked: "2026-12-22"
   licence_conditions: [attribution, non-commercial]
 
+au_qld_dem_latest_windows:
+  title: Queensland Elevation DEM, native windows of 900 m around the exemplar sites (0.5 m)
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  role: reference
+  stream: terrain
+  priority: 414
+  kind: arcgis_image_windows
+  url: https://spatial-img.information.qld.gov.au/arcgis/rest/services/Elevation/QldDem/ImageServer
+  options:
+    from: au_qld_dem_latest
+    study_area: qld-exemplars-terrain
+    catalogue: none
+  crs: EPSG:3857
+  cadence: monthly  # the longest there is: the mosaic says nothing of a change, so it is asked again after this
+  licence: "CC-BY-NC-4.0"
+  licence_url: "https://creativecommons.org/licenses/by-nc/4.0/"
+  attribution: "Includes material © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development); © Commonwealth of Australia (Geoscience Australia)"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "The service's own metadata (.../Elevation/QldDem/ImageServer/info/metadata) states: 'The use of this service and elevation data contained is available publicly under CC BY-NC (Creative Commons Attribution-NonCommercial)', read 2026-12-22. Public under D107: rows are labelled non-commercial."
+  licence_statement_url: "https://spatial-img.information.qld.gov.au/arcgis/rest/services/Elevation/QldDem/ImageServer/info/metadata"
+  licence_checked: "2026-12-22"
+  licence_conditions: [attribution, non-commercial]
+  waits_for: one window read
+  note: "2026-12-24: no window was asked for. The host had timed out on another listing that day, and was left alone."
+
+au_qld_dem_latest_scene:
+  title: Queensland Elevation DEM, tiles of 384 pixels at 5 m around the exemplar sites
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  role: reference
+  stream: terrain
+  priority: 415
+  kind: arcgis_image_windows
+  url: https://spatial-img.information.qld.gov.au/arcgis/rest/services/Elevation/QldDem/ImageServer
+  options:
+    from: au_qld_dem_latest
+    study_area: qld-exemplars-scene
+    catalogue: none
+    cell: 5.0  # what `capture-views` asks for
+  crs: EPSG:3857
+  cadence: monthly  # the longest there is: the mosaic says nothing of a change, so it is asked again after this
+  licence: "CC-BY-NC-4.0"
+  licence_url: "https://creativecommons.org/licenses/by-nc/4.0/"
+  attribution: "Includes material © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development); © Commonwealth of Australia (Geoscience Australia)"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "The service's own metadata (.../Elevation/QldDem/ImageServer/info/metadata) states: 'The use of this service and elevation data contained is available publicly under CC BY-NC (Creative Commons Attribution-NonCommercial)', read 2026-12-22. Public under D107: rows are labelled non-commercial."
+  licence_statement_url: "https://spatial-img.information.qld.gov.au/arcgis/rest/services/Elevation/QldDem/ImageServer/info/metadata"
+  licence_checked: "2026-12-22"
+  licence_conditions: [attribution, non-commercial]
+  waits_for: one window read
+  note: "2026-12-24: no window was asked for. The host had timed out on another listing that day, and was left alone."
+
+au_qld_dem_timeseries_windows:
+  title: Queensland Elevation DEM Public Time Series, a window of 900 m of every dated surface at the exemplar sites
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  role: reference
+  stream: terrain
+  priority: 416
+  kind: arcgis_image_windows
+  url: https://spatial-img.information.qld.gov.au/arcgis/rest/services/Elevation/DEM_TimeSeries_AllUsers/ImageServer
+  options:
+    from: au_qld_dem_timeseries
+    study_area: qld-exemplars-terrain
+  crs: EPSG:3857
+  cadence: monthly
+  licence: "CC-BY-NC-4.0"
+  licence_url: "https://creativecommons.org/licenses/by-nc/4.0/"
+  attribution: "Includes material © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development); © Commonwealth of Australia (Geoscience Australia)"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "data.qld.gov.au record queensland-elevation-dem-public-time-series-service lists CC-BY-NC-4.0, read 2026-12-22; the service's metadata states the same. Public under D107: rows are labelled non-commercial."
+  licence_statement_url: "https://www.data.qld.gov.au/dataset/queensland-elevation-dem-public-time-series-service"
+  licence_checked: "2026-12-22"
+  licence_conditions: [attribution, non-commercial]
+  waits_for: its items counted from the stored listing, and one window read
+  note: "2026-12-24: the service lists 536 items. A page of 100 with their footprints is 39 MB, and the second of the first load timed out, so the listing is not stored and no window was asked for."
+
+au_qld_aerial_latest_windows:
+  title: Queensland Latest State Program imagery, a window of 800 m of the finest aerial orthophoto at the exemplar sites
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  role: reference
+  stream: terrain
+  priority: 417
+  kind: arcgis_image_windows
+  url: https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer
+  options:
+    from: au_qld_aerial_latest
+    study_area: qld-exemplars-aerial
+    item_max_res_m: 1.0  # with `item_pick`, one listed aerial item a window; the satellite fill is never drawn (D90)
+    item_pick: finest
+  crs: EPSG:3857
+  cadence: monthly
+  licence: "CC-BY-NC-4.0"
+  licence_url: "https://creativecommons.org/licenses/by-nc/4.0/"
+  attribution: "Includes material © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) (CC BY-NC)"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "The service's own metadata (.../Basemaps/LatestStateProgram_AllUsers/ImageServer/info/metadata, useLimit) states: 'The use of this image service, and Imagery data contained within it, are publicly available under CC BY-NC (Creative Commons Attribution-NonCommercial)', read 2026-12-22. Its copyrightText also names Planet Labs Netherlands B.V. (all rights reserved) for the satellite fill, which is never read (D90): only aerial orthophoto items are. Public under D107: rows are labelled non-commercial."
+  licence_statement_url: "https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer/info/metadata"
+  licence_checked: "2026-12-22"
+  licence_conditions: [attribution, non-commercial]
+  waits_for: its items counted from the stored listing, and one window read
+  note: "2026-12-24: no window was asked for. The host had timed out on another listing that day, and was left alone."
+
 au_qld_lidar_project_extents:
   title: Queensland LiDAR project extents (which survey covers where, with year and resolution)
   publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
