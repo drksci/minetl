@@ -185,6 +185,21 @@ async def _main(steps: Sequence[Step], one_at_a_time: bool) -> None:
             await handle.ready()
 
 
+def environment(state: Path, builder: coco.EnvironmentBuilder) -> coco.Environment | None:
+    """CocoIndex over the state in a folder; None when what is there cannot be read, and the caller discards it."""
+    state.mkdir(parents=True, exist_ok=True)
+    try:
+        return coco.Environment(
+            coco.Settings(db_path=state),
+            name=str(state),
+            context_provider=builder._context_provider,  # pyright: ignore[reportPrivateUsage]
+        )
+    except RuntimeError as exc:
+        if not any(word in str(exc) for word in _UNREADABLE):
+            raise
+        return None
+
+
 class Engine:
     """One stage of a run: a set of steps whose inputs are already published. `work` holds the stage's staging files
     (`files/`) and CocoIndex's state (`state/`); both can be deleted at any time at the cost of recomputing."""
@@ -193,15 +208,6 @@ class Engine:
         self.work = work
         self.name = name
         self.files = work / "files"
-
-    def _open(self, builder: coco.EnvironmentBuilder) -> coco.Environment:
-        state = self.work / "state"
-        state.mkdir(parents=True, exist_ok=True)
-        return coco.Environment(
-            coco.Settings(db_path=state),
-            name=str(state),
-            context_provider=builder._context_provider,  # pyright: ignore[reportPrivateUsage]
-        )
 
     def update(
         self,
@@ -220,13 +226,12 @@ class Engine:
         builder = coco.EnvironmentBuilder()
         builder.provide(_SERVICES, _Services(counts, published or NothingPublished(), log))
         builder.provide(_FILES, self.files)
-        try:
-            env = self._open(builder)
-        except RuntimeError as exc:
-            if not any(word in str(exc) for word in _UNREADABLE):
-                raise
+        env = environment(self.work / "state", builder)
+        if env is None:
             shutil.rmtree(self.work)  # state that cannot be read is discarded: what is published is reused by its hash
-            env = self._open(builder)
+            env = environment(self.work / "state", builder)
+        if env is None:
+            raise RuntimeError(f"stage {self.name}: a new state folder cannot be read")
         try:
             app = coco.App(
                 coco.AppConfig(name=f"minetl_{self.name}", environment=env), _main, tuple(steps), one_at_a_time

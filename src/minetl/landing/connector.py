@@ -1,6 +1,6 @@
 """Every existing `Connector` as an `Adapter`, unchanged.
 
-The kind is sync and fetches while it lists, so `units` runs its loop (`connectors.drive.walk`) in a thread and
+The kind is sync and fetches while it lists, so `units` runs the driver it is given in a thread and
 hands pages over a bounded queue: at most `Limits.buffer_units` page bodies wait in memory. A unit is one page as
 served; its id is the page's place in the connector's stable order within its table and part (`<part>-<n>`), which is
 all a connector says about a page.
@@ -23,13 +23,14 @@ import tempfile
 import threading
 from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Mapping
 from dataclasses import replace
+from datetime import datetime
 from pathlib import Path
 from typing import Any, cast
 
 import pyarrow as pa
 
 from minetl.connectors import registry
-from minetl.connectors.drive import AUX, Body, Getter, aux_bodies, combined, cut, sample_cap, walk
+from minetl.connectors.drive import AUX, Body, Getter, Want, aux_bodies, combined, cut, sample_cap
 from minetl.connectors.kind import Kind
 from minetl.connectors.pagecache import DirPageCache
 from minetl.connectors.ports import GEOJSON, JSON, ConnectorContext, ConnectorSpec, Limits, Page, PageCache, Probe
@@ -37,7 +38,7 @@ from minetl.contracts import Storage, jcs, resource_name, sha256_hex, unit_id
 from minetl.core.errors import UpstreamError
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
-from minetl.landing.ports import FetchUnit, FileBody, UnitRecord, Watermark
+from minetl.landing.ports import NOTHING_BEFORE, Before, Drive, FetchUnit, Kept, UnitRecord, Watermark, chunks_of
 from minetl.landing.transport import Recording, Replay, request_key
 from minetl.services.http import with_query
 
@@ -91,6 +92,7 @@ class ConnectorAdapter:
         to_end: bool = False,
         cache: PageCache | None = None,
         by_reference: bool = False,
+        deadline: datetime | None = None,
     ) -> None:
         """`request` hashes what is asked (without it the source is always fetched); `known` is the mapping `build`
         hands the kind as its remembered state, for a kind whose state is kept between runs. `limit` reads a sample,
@@ -100,12 +102,13 @@ class ConnectorAdapter:
         self.params: Mapping[str, Any] = dict(params or {})
         self._build = build
         self._limits = limits or Limits()
-        self._recording = Recording(http, self._limits.max_scratch_bytes)
+        self._recording = Recording(http, self._limits.max_scratch_bytes, deadline=deadline)
         self._live: tuple[Kind, Getter] | None = None
         self._limit, self._to_end, self._cache = limit, to_end, cache
         self._by_reference = by_reference
         self._listed: list[dict[str, Any]] | None = None  # by reference: asked once, for the marker and the unit
         self._left_out: Mapping[str, tuple[str, ...]] = {}
+        self._marks: Mapping[str, Probe] = {}  # what `probe` found, by table
         self._folder: Path | None = None
         self._own: tempfile.TemporaryDirectory[str] | None = None  # for a caller that names no folder
 
@@ -199,12 +202,32 @@ class ConnectorAdapter:
 
         def mark() -> Probe:
             kind, get = self._connected()
-            return combined(kind.mark(get))
+            self._marks = kind.mark(get)
+            return combined(self._marks)
 
         p = await asyncio.to_thread(mark)
         return Watermark(p.fingerprint, p.strong, p.modified_at.isoformat() if p.modified_at else None)
 
-    async def units(self) -> AsyncGenerator[FetchUnit, None]:
+    def _want(self, kind: Kind, before: Before) -> Want:
+        """A marker that can stay equal while the data changes holds only until the next whole fetch, so the time of
+        the last one is part of the version."""
+
+        def version(mark: Probe) -> str:
+            is_enough = mark.strong and before.is_believed
+            return (mark.fingerprint or "") + ("" if is_enough else f"@{before.fetched_at or ''}")
+
+        source = combined(self._marks)
+        return Want(
+            cache=self._cache,
+            cap=sample_cap(kind, self._limit, to_end=self._to_end) if self._limit else None,
+            request=self.request,
+            version=version(source),
+            versions={table: version(mark) for table, mark in self._marks.items()},
+            is_weak=not source.strong or not before.is_believed,
+            may_be_empty=before.may_be_empty,
+        )
+
+    async def units(self, drive: Drive, before: Before = NOTHING_BEFORE) -> AsyncGenerator[FetchUnit, None]:
         if self._by_reference:
             yield FetchUnit(
                 unit_id=unit_id(self.source, LISTING, "request", LISTING),
@@ -226,8 +249,7 @@ class ConnectorAdapter:
 
         def pump() -> None:
             try:
-                cap = sample_cap(kind, self._limit, to_end=self._to_end) if self._limit else None
-                for page in walk(kind, get, cache=self._cache, cap=cap):
+                for page in drive.go(kind, get, self._want(kind, before)):
                     if stop.is_set():
                         return
                     hand(page)
@@ -262,6 +284,7 @@ class ConnectorAdapter:
                     index=page.index,
                     body=None if page.path else page.body,
                     path=page.path,
+                    kept=(page.sha256, page.byte_count) if isinstance(page, Kept) else None,
                 )
             beside = cast("dict[str, bytes]", item)
             for key in sorted(beside):
@@ -278,14 +301,14 @@ class ConnectorAdapter:
             recording.is_closed = not is_done
             while not queue.empty():
                 queue.get_nowait()
-            await asyncio.to_thread(pumping.join, STOP_WAIT_S)
+            # one that resumes is waited for: what it keeps is not opened again while a request of it is under way
+            await asyncio.to_thread(pumping.join, None if drive.is_resumable else STOP_WAIT_S)
 
     def fetch(self, unit: FetchUnit) -> AsyncIterator[bytes]:
-        if unit.path is not None:
-            return FileBody(unit.path)
-        if unit.body is None:
+        body = unit.path or unit.body
+        if body is None:
             raise ValueError(f"{unit.unit_id}: a connector's page is fetched while it is listed")
-        return _one(unit.body)
+        return chunks_of(body)
 
     def parse(self, bodies: Iterable[tuple[UnitRecord, bytes | Path]]) -> Mapping[str, pa.Table]:
         if self._by_reference:
@@ -306,10 +329,6 @@ class ConnectorAdapter:
         return cut(tables, self._limit) if self._limit else tables
 
 
-async def _one(body: bytes) -> AsyncIterator[bytes]:
-    yield body
-
-
 def adapter_of(
     spec: ConnectorSpec,
     http: HttpClient,
@@ -318,10 +337,12 @@ def adapter_of(
     limit: int | None = None,
     to_end: bool = False,
     resume: Path | None = None,
+    deadline: datetime | None = None,
 ) -> ConnectorAdapter:
     """The adapter of a catalogue entry. `limit` reads a sample (a pin): it is recorded in the snapshot's parameters,
     so a parse later builds the same connector. `to_end`, for a check, reads one page past the sample. `resume` is a
-    scratch folder for pages already received, so a fetch that was interrupted goes on from where it stopped."""
+    scratch folder for pages already received, so a fetch that was interrupted goes on from where it stopped. After
+    `deadline` no more requests are made."""
 
     # Only a kind that says so has its state handed back: its ETag saves the body. ArcGIS given its own would answer 304
     # and report no edit date, which makes its marker weak.
@@ -344,6 +365,7 @@ def adapter_of(
         cache=None if resume is None else DirPageCache(resume),
         by_reference=storage_of(spec.kind, spec.storage) is Storage.REFERENCE
         and not registry.traits(spec.kind).is_listing,
+        deadline=deadline,
     )
 
 

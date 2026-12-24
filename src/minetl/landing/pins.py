@@ -25,6 +25,7 @@ from minetl.core.objects import ObjectStore
 from minetl.landing.check import check
 from minetl.landing.connector import ConnectorAdapter, adapter_of
 from minetl.landing.land import land
+from minetl.landing.ports import PLAIN
 from minetl.landing.raw import StoreRaw
 from minetl.landing.transport import Replay
 from minetl.store.files import FsFiles
@@ -88,7 +89,7 @@ async def decoded(pin: Pin, folder: Path, staging: ObjectStore) -> Mapping[str, 
     """The pin's source landed under `folder` and every body of it parsed, through the production code."""
     adapter = pin.adapter(staging)
     raw = StoreRaw(FsFiles(f"file://{folder}"))
-    snapshot = await land(adapter, raw)
+    snapshot = await land(adapter, raw, PLAIN)
     uncut = adapter_of(pin.spec, Replay({}), staging)  # no sample: the adapter that asked would cut the tables
     return uncut.parse([(u, await raw.body(uncut.source, u)) for u in snapshot.stored])
 

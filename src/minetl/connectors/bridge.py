@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 import pyarrow as pa
 
-from minetl.connectors.drive import Body, Getter, aux_bodies, combined, cut, sample_cap, walk
+from minetl.connectors.drive import Body, Getter, Want, aux_bodies, combined, cut, sample_cap, walk
 from minetl.connectors.ports import Page, PageCache, Probe
 from minetl.core.errors import ChangedShapeError
 
@@ -60,7 +60,7 @@ class Bridged:
     def pages(self) -> Iterator[Page]:
         if not self.kind.is_whole:
             raise ChangedShapeError(f"{self.kind.spec.source_id}: a collection is fetched file by file, not as pages")
-        yield from walk(self.kind, self.get, cache=self.cache, cap=self.max_pages)
+        yield from walk(self.kind, self.get, Want(cache=self.cache, cap=self.max_pages))
 
     def decode(self, pages: Iterable[Page]) -> Mapping[str, pa.Table]:
         if not self.kind.is_whole:

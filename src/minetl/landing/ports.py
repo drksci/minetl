@@ -7,13 +7,16 @@ may pass in what its last whole fetch saw (`LastFetch`); without it everything i
 
 from __future__ import annotations
 
-from collections.abc import AsyncGenerator, AsyncIterator, Iterable, Mapping
+from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Iterator, Mapping
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Protocol, cast
 
 import pyarrow as pa
 
+from minetl.connectors.drive import Get, Want, walk
+from minetl.connectors.kind import Kind
+from minetl.connectors.ports import Page
 from minetl.contracts import UnitStatus
 from minetl.contracts.states import Part
 
@@ -40,6 +43,45 @@ class FileBody:
         with self.path.open("rb") as file:
             while chunk := file.read(1 << 20):
                 yield chunk
+
+
+async def _one(body: bytes) -> AsyncGenerator[bytes]:
+    yield body
+
+
+def chunks_of(body: bytes | Path) -> AsyncIterator[bytes]:
+    """A body as `Raw.put` takes it."""
+    return FileBody(body) if isinstance(body, Path) else _one(body)
+
+
+class Kept(Page):
+    """A page whose body is with `Raw` already, waiting or stored."""
+
+    sha256: str
+    byte_count: int
+
+
+@dataclass(frozen=True)
+class Drive:
+    """How the units of a source are gone through. `go` yields what fetching each one gave, in order."""
+
+    go: Callable[[Kind, Get, Want], Iterator[Page]]
+    is_resumable: bool = False  # what it fetched waits for the next attempt when this one fails
+
+
+PLAIN = Drive(walk)  # no engine and nothing kept: `check`, pins, the contract suite
+
+
+@dataclass(frozen=True)
+class Before:
+    """What `land` knows of a source's last whole fetch, for a driver that resumes."""
+
+    fetched_at: str | None = None
+    is_believed: bool = True  # false when it is too old for an equal marker to say that nothing changed
+    may_be_empty: bool = True  # false when it had units and nobody has accepted that they are gone
+
+
+NOTHING_BEFORE = Before()
 
 
 @dataclass(frozen=True)
@@ -83,6 +125,7 @@ class FetchUnit:
     index: int = 0
     body: bytes | None = field(default=None, compare=False, repr=False)  # set when listing already fetched it
     path: Path | None = field(default=None, compare=False, repr=False)  # or the file it was downloaded to
+    kept: tuple[str, int] | None = None  # or the hash and length of a body that is with `Raw` already
     # A file of a collection, listed before it is fetched:
     urls: tuple[str, ...] = ()  # where it is served, best first
     marker: str | None = None  # changes when the publisher changes the file (size, modified time)
@@ -201,7 +244,9 @@ class Adapter(Protocol):
 
     async def probe(self) -> Watermark: ...
 
-    def units(self) -> AsyncGenerator[FetchUnit, None]: ...
+    def units(self, drive: Drive, before: Before = NOTHING_BEFORE) -> AsyncGenerator[FetchUnit, None]:
+        """What there is to fetch, gone through by `drive`."""
+        ...
 
     def fetch(self, unit: FetchUnit) -> AsyncIterator[bytes]: ...
 
@@ -217,8 +262,20 @@ class Raw(Protocol):
         """Keep a body as it arrives, or take over the file of a `FileBody`; return its SHA-256 and length."""
         ...
 
+    def folder(self, source: str) -> Path:
+        """The work folder of this source's fetch, which holds the two below."""
+        ...
+
     def scratch(self, source: str) -> Path:
-        """The folder of what waits for this source; `discard` removes it."""
+        """Where bodies wait for their snapshot, by hash; `clear` empties it."""
+        ...
+
+    def passing(self, source: str) -> Path:
+        """Where a download under way and a decode's copies are; `discard` removes it."""
+        ...
+
+    async def missing(self, source: str, bodies: Mapping[str, str]) -> set[str]:
+        """Of these bodies (hash -> extension), those that neither wait nor are stored."""
         ...
 
     async def commit(self, snapshot: Snapshot) -> Snapshot: ...
@@ -230,6 +287,8 @@ class Raw(Protocol):
     async def body(self, source: str, unit: UnitRecord) -> bytes | Path: ...
 
     async def discard(self, source: str) -> None: ...
+
+    async def clear(self, source: str) -> None: ...
 
     async def snapshot(self, source: str, *, complete: bool = True) -> Snapshot | None: ...
 

@@ -38,7 +38,7 @@ from minetl.core.http import HostStats, HttpResponse, Validators
 from minetl.core.objects import ObjectStore
 from minetl.landing.check import CheckResult, check
 from minetl.landing.connector import adapter_of
-from minetl.landing.ports import Adapter, FetchUnit, UnitRecord, Watermark
+from minetl.landing.ports import NOTHING_BEFORE, Adapter, Before, Drive, FetchUnit, UnitRecord, Watermark
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.probe import HostRestingError, probe
 
@@ -601,8 +601,8 @@ class _Keeping:
     async def probe(self) -> Watermark:
         return await self.inner.probe()
 
-    def units(self) -> AsyncGenerator[FetchUnit, None]:
-        return self.inner.units()
+    def units(self, drive: Drive, before: Before = NOTHING_BEFORE) -> AsyncGenerator[FetchUnit, None]:
+        return self.inner.units(drive, before)
 
     def fetch(self, unit: FetchUnit) -> AsyncIterator[bytes]:
         return self.inner.fetch(unit)

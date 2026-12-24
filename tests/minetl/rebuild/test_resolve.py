@@ -22,6 +22,7 @@ from minetl.core.arrow import parquet_bytes
 from minetl.engine.stamp import stamp, table_hash
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land
+from minetl.landing.ports import PLAIN
 from minetl.landing.raw import StoreRaw
 from minetl.producers.extent import EXTENT, extent_rows
 from minetl.producers.extent import SCHEMA as EXTENT_SCHEMA
@@ -387,7 +388,7 @@ def _run(tmp: Path, fake: Any) -> Any:
     none: Any = None
 
     async def go() -> Any:
-        await land(adapter_of(spec, fake, none), raw, now=lambda: datetime.now(UTC))
+        await land(adapter_of(spec, fake, none), raw, PLAIN, now=lambda: datetime.now(UTC))
         return await run(store, raw, tmp / "work", CATALOG, [SITES_SOURCE])
 
     report = asyncio.run(go())

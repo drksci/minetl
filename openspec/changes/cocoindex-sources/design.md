@@ -177,8 +177,8 @@ second write gives the same file.
 ```
 work/fetch/<source>/state/     CocoIndex's state
 work/fetch/<source>/files/     one record a unit: declared target states
-work/fetch/<source>/bodies/    bodies waiting for the commit, by hash; emptied by it
-work/fetch/<source>/scratch/   a download under way and a decode's copies; emptied around each attempt
+work/fetch/<source>/bodies/           bodies waiting for the commit, by hash; emptied by it
+work/fetch/<source>/bodies/passing/   a download under way and a decode's copies; emptied around each attempt
 ```
 
 State, records and bodies belong to the engine and are discarded together, never one alone: `land` and `fill` do not
@@ -357,6 +357,11 @@ the frozen bridge until the cutover. `engine/fetch.py` is the resumable one: `ru
 takes the driver as a required parameter, because `landing` may not import `engine`, and each caller names its own. A
 test holds that both give the same units and bodies in the same order.
 
+As built (2.5), `Drive` is that function and whether it resumes: `land` leaves the bodies of a driver that resumes
+waiting when it fails, and waits for its thread to end. What the driver returns is already with `Raw`, so `land` neither
+stores nor hashes it again. Until group 3 only a kind whose bodies are files (`Kind.spools`) and that is no collection
+goes through the engine; the others are walked and resume by their page cache.
+
 **The frozen pipeline** calls `pages()`, `decode()` and `cache` through a bridge that `source-coverage` puts in the base
 and the cutover deletes. This change does not touch it.
 
@@ -420,7 +425,7 @@ whoever builds the first consumer.
 | Test | Change |
 |---|---|
 | `test_cycle.py::test_fetching_memory_does_not_grow_with_the_number_of_sources` | the expected-failure mark goes |
-| `test_cycle.py`, the test of `trim` | the folder `resume` is now `fetch` |
+| `test_cycle.py`, the test of `trim` | the folder `scratch` is now `fetch` (2.5); `resume` goes with 5.1 |
 | fakes that ignore `to=` | they write the body to the file they are given. Test support, no promise |
 
 **`check`** keeps its result and its cost, and runs without the engine. **The store layout and published files** do not

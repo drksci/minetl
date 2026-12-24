@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import urllib.parse
 from collections.abc import Iterable, Iterator, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol, cast
 
@@ -187,9 +187,24 @@ class Getter:
         return self._held.get(_of(ask))
 
 
-def walk(kind: Kind, get: Get, *, cache: PageCache | None = None, cap: int | None = None) -> Iterator[Page]:
-    """Every body of a source as a page, in order. `cap` is a sample's: that many bodies of each table and part, and
-    no further request for it."""
+@dataclass(frozen=True)
+class Want:
+    """What a driver is told of one pass over a source. `walk` reads the first two; the rest is what a driver that
+    resumes knows a unit by."""
+
+    cache: PageCache | None = None
+    cap: int | None = None  # a sample's: that many bodies of each table and part, and no further request for it
+    request: str = ""  # a hash of everything that decides what is asked
+    version: str = ""  # the source's, for a table that has none of its own
+    versions: Mapping[str, str] = field(default_factory=lambda: {})  # table -> its change marker
+    is_weak: bool = True  # a marker can stay equal while the data changes
+    may_be_empty: bool = True
+
+
+def walk(kind: Kind, get: Get, want: Want | None = None) -> Iterator[Page]:
+    """Every body of a source as a page, in order."""
+    want = want or Want()
+    cache, cap = want.cache, want.cap
     index = 0
     seen: dict[tuple[str, str], int] = {}
     for first in kind.units(get):

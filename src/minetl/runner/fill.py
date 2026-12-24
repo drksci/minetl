@@ -43,6 +43,7 @@ from minetl.contracts.types import ErrorClass
 from minetl.core.errors import ChangedShapeError, RefusedError, TransientError
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
+from minetl.engine.fetch import driver
 from minetl.landing.check import REASONS, classify
 from minetl.landing.collection import CollectionAdapter, collection_of
 from minetl.landing.connector import ConnectorAdapter, adapter_of
@@ -311,6 +312,7 @@ async def fill(
                             snapshot = await land(
                                 adapter,
                                 raw,
+                                driver(raw, plan.entry.spec.kind),
                                 accept_drop=source in accept,
                                 now=now,
                                 last=last_fetch(rows, source),

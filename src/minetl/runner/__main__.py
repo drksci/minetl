@@ -38,6 +38,7 @@ from minetl.connectors.ports import Backoff, ConnectorSpec, HttpClient
 from minetl.contracts.types import ErrorClass
 from minetl.core.errors import ChangedShapeError, MinetlError
 from minetl.core.http import FetchConfig
+from minetl.engine.fetch import driver
 from minetl.landing import pins
 from minetl.landing.check import check as check_source
 from minetl.landing.check import classify, unbuilt
@@ -45,7 +46,7 @@ from minetl.landing.collection import collection_of
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land as land_source
 from minetl.landing.land import land_collection
-from minetl.landing.raw import SOURCE_REPO, StoreRaw
+from minetl.landing.raw import FETCH, SOURCE_REPO, StoreRaw
 from minetl.landing.transport import Recording
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner.add import add as add_url
@@ -186,7 +187,7 @@ def land(
     _leave_alone(source, entry.url, work or DEFAULT_WORK)
     per_page = int(entry.options.get("page_size") or 1)
     files = FsFiles(store)
-    raw = StoreRaw(files, work / "scratch" if work else None)
+    raw = StoreRaw(files, work / FETCH if work else None)
     error_class: str | None = None
     with _session() as session:
         http = _client(catalog, entry.backoff, session)
@@ -198,7 +199,7 @@ def land(
                 said += f" bytes={done.byte_count}"
             else:
                 adapter = adapter_of(entry.spec, http, _staging(), limit=units * per_page, resume=resume)
-                snapshot = asyncio.run(land_source(adapter, raw, is_complete=False))
+                snapshot = asyncio.run(land_source(adapter, raw, driver(raw, entry.spec.kind), is_complete=False))
                 size = sum(u.byte_count for u in snapshot.units)
                 said = f"snapshot={snapshot.snapshot_id} units={len(snapshot.units)} bytes={size}"
         except Exception as exc:
