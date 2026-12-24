@@ -58,6 +58,7 @@ from minetl.connectors.mirrored import Part, Storage
 from minetl.connectors.ports import (
     DATA,
     JSON,
+    EnvelopedOptions,
     FilteredOptions,
     HalvingOptions,
     LayeredOptions,
@@ -70,7 +71,7 @@ from minetl.core.errors import ChangedShapeError, TransientError
 from minetl.core.http import Validators
 
 
-class ArcgisOptions(HalvingOptions, FilteredOptions, OrderedOptions, LayeredOptions):
+class ArcgisOptions(HalvingOptions, FilteredOptions, OrderedOptions, LayeredOptions, EnvelopedOptions):
     """The keys of `options:` this kind reads. Any other key is refused."""
 
     page_size: int = 2000
@@ -81,8 +82,6 @@ class ArcgisOptions(HalvingOptions, FilteredOptions, OrderedOptions, LayeredOpti
     """Object ids a geometry window of a gappy layer spans."""
     staged: StagedOptions | None = None
     """The layers are read from pinned copies in the staging store, not the server."""
-    envelopes: tuple[tuple[float, float, float, float], ...] = ()
-    """Lon/lat boxes: only features that touch one."""
     max_allowable_offset: float | None = None
     """`maxAllowableOffset` (output units), which generalises geometry on the server."""
 
