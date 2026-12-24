@@ -206,7 +206,8 @@ def test_a_decode_this_machine_cannot_finish_quarantines_nothing(
     built = wfs.build_table
 
     def short(features: list[dict[str, Any]], **options: Any) -> pa.Table:
-        if any(f["id"] == "mines.3" for f in features):  # one page: a body to set aside, were it the body's fault
+        # only the new body of one page: were it the body's fault, it would be set aside and the old one kept
+        if any(f["properties"]["name"] == "New 3" for f in features):
             raise limit
         return built(features, **options)
 
