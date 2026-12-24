@@ -10,12 +10,13 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from email.message import Message
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pyarrow.parquet as pq
 import pytest
 import yaml
 from fakes import FakeArcgis, make_connector, recorded_features, transient
+from test_minetl_arcgis_staged import World as Pinned
 
 from minetl.connectors import registry
 from minetl.connectors.arcgis import ArcgisConnector
@@ -25,9 +26,10 @@ from minetl.connectors.kind import Kind
 from minetl.connectors.ports import Backoff, ConnectorContext, ConnectorSpec
 from minetl.contracts import ErrorClass, raw_path, sha256_hex, sizes
 from minetl.core.errors import ChangedShapeError, TransientError
+from minetl.core.http import HttpClient
 from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing.check import NO_MARKER, check, classify
-from minetl.landing.connector import ConnectorAdapter
+from minetl.landing.connector import ConnectorAdapter, adapter_of
 from minetl.landing.land import land
 from minetl.landing.raw import StoreRaw
 from minetl.landing.transport import Recording, request_key
@@ -35,7 +37,8 @@ from minetl.publish.stores import LocalObjectStore
 from minetl.runner.catalogue import Catalogue
 from minetl.services.http import Client
 from minetl.store.files import FsFiles
-from rebuild.serving import resuming
+from rebuild import serving
+from rebuild.serving import resuming, source_spec
 
 SOURCE = "au_qld_minocc"
 
@@ -378,3 +381,29 @@ def test_nothing_more_is_sent_after_the_deadline(status: int, asked: int) -> Non
         http.get("https://x.test/a", alternates=("https://y.test/a",))
     assert len(sent) == asked and max(sent) < 20 and clock[0] <= 26
     assert http.is_over
+
+
+def test_pinned_copies_pass_the_adapter_contract_without_a_request(tmp_path: Path) -> None:
+    rows = recorded_features()
+    pinned = Pinned(tmp_path, {"1": rows[:3], "2": rows[3:]})
+    pinned.acquire()
+    spec = source_spec("arcgis", "https://x.test/MapServer", "EPSG:4283", **pinned.options)
+
+    def copies(staging: Path) -> ConnectorAdapter:
+        return adapter_of(spec, cast("HttpClient", serving.Down()), LocalObjectStore(staging))
+
+    asyncio.run(
+        assert_adapter_contract(
+            lambda: copies(pinned.root), lambda: copies(tmp_path / "empty"), tmp_path, expect_columns=("objectid",)
+        )
+    )
+
+    async def tables() -> dict[str, list[object]]:
+        raw, source = StoreRaw(FsFiles(f"file://{tmp_path / 'store'}")), copies(pinned.root)
+        snapshot = await land(source, raw, resuming(raw))
+        stored = [(u, await raw.open(spec.source_id, u)) for u in snapshot.stored]
+        parsed = copies(tmp_path / "empty").parse(stored)  # from the store alone, without the staging folder
+        return {name: table["objectid"].to_pylist() for name, table in parsed.items()}
+
+    ids = [row["attributes"]["objectid"] for row in rows]
+    assert sorted(asyncio.run(tables()).values()) == sorted([ids[:3], ids[3:]])

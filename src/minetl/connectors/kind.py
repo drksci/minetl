@@ -169,6 +169,10 @@ class Kind(Bridged, ABC):
         """The requests whose answers `parse` reads beside the pages (a layer's metadata), by a name of the kind's."""
         return {}
 
+    def answer(self, name: str, ask: Ask, get: Get) -> bytes:
+        """The answer to the `aux` request of this name."""
+        return get(ask).body
+
     def key_column(self, table: str, parsed: pa.Table | None, bodies: Sequence[Body]) -> str | None:
         """The column the service guarantees unique, for the duplicate check; `bodies` are the `aux` ones."""
         return None

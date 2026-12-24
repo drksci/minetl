@@ -617,6 +617,13 @@ _GEOJSON = (
     b'{"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": null, "properties": {"ID": 1}}]}'
 )
 
+_XML = b'<register xmlns="urn:x"><Site><ID>1</ID><Name>A</Name></Site><Site><ID>2</ID></Site></register>'
+_SPARQL = (
+    b'{"head": {"vars": ["ID", "label"]}, "results": {"bindings": ['
+    b'{"ID": {"type": "uri", "value": "http://x.test/Q1"}, "label": {"type": "literal", "value": "A"}}, '
+    b'{"ID": {"type": "uri", "value": "http://x.test/Q2"}}]}}'
+)
+
 CASES: dict[str, Case] = {
     "arcgis": Case(_arcgis(), FakeArcgis, "objectid", growth=(FakeArcgis, _grown_layer)),
     # a page that fails is asked for at half the size, and so is every page after it
@@ -652,6 +659,8 @@ CASES: dict[str, Case] = {
     "file": _file(CSV.encode(), "csv"),
     "file_parquet": _file(parquet(), "parquet", format="parquet"),
     "file_geojson": _file(_GEOJSON, "geojson", format="geojson"),
+    "file_xml": _file(_XML, "xml", format="xml", record_tag="Site"),
+    "file_sparql": _file(_SPARQL, "bin", format="sparql_json", query_params={"query": "SELECT ?ID ?label {}"}),
     "file_zip": _file(zipped("a.csv", CSV), "zip", archive="zip", member="a.csv", position=_GRID_POSITION),
     "arcgis_image": Case(source_spec("arcgis_image", IMAGES), Images, growth=(lambda: Images(count=100), Images)),
     "cog_grid": Case(
