@@ -126,7 +126,7 @@ For an entry with `storage: never` the engine SHALL keep nothing: no work folder
 ## MODIFIED Requirements
 
 ### Requirement: Polite and bounded fetching
-The requests of one source to a host SHALL be a pause apart, and one run SHALL fetch one source at a time from a host. A transient failure SHALL be retried with backoff. A refusal SHALL NOT be retried: the access ladder of D83 is followed. A block stands unless the owner decided otherwise for that source (D175). Each wait for the server's next bytes SHALL be bounded, and no retry SHALL begin after the source's time cap. The total time of one answer is not bounded: one that keeps arriving, however slowly, is received to its end and holds its host until then.
+The requests of one source to a host SHALL be a pause apart, and one run SHALL fetch one source at a time from a host. A transient failure SHALL be retried with backoff. A refusal SHALL NOT be retried: the access ladder of D83 is followed. A block stands unless the owner decided otherwise for that source (D175). Each wait for the server's next bytes SHALL be bounded; the total time of one answer is not.
 
 #### Scenario: Transient failure
 - **WHEN** a request returns 503, then 504, then 200
@@ -135,3 +135,11 @@ The requests of one source to a host SHALL be a pause apart, and one run SHALL f
 #### Scenario: Refusal
 - **WHEN** a request returns 401, 403 or 451
 - **THEN** the same request is not sent again
+
+#### Scenario: A silent server
+- **WHEN** a server sends nothing for the read timeout, 120 seconds unless the entry says otherwise
+- **THEN** the request ends as `transient`, and is not retried after the source's time cap
+
+#### Scenario: A slow and steady answer
+- **WHEN** an answer keeps arriving, however slowly, and the source's time cap passes
+- **THEN** it is received to its end, and its host is held until then
