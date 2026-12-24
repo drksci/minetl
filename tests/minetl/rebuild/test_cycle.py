@@ -12,7 +12,7 @@ import subprocess
 import sys
 import time
 from collections.abc import AsyncIterator, Callable, Mapping
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, tzinfo
 from pathlib import Path
 from typing import Any, cast
 
@@ -461,8 +461,18 @@ def test_transient_files_are_trimmed_oldest_first_until_the_floor_is_met(tmp_pat
     assert not trim(tmp_path, FLOOR_BYTES, free=lambda _: 0) and left() == []
 
 
+class _Soon(datetime):
+    """The commands' clock: the hour after the runs, whatever day the tests are run on."""
+
+    @classmethod
+    def now(cls, tz: tzinfo | None = None) -> datetime:
+        return AT + timedelta(hours=1)
+
+
 def _cli(world: World, *args: str, store: str = "") -> tuple[int, str]:
-    out = CliRunner().invoke(app, [*args, "--store", store or world.url, "--catalog", str(world.catalog)])
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr("minetl.runner.__main__.datetime", _Soon)
+        out = CliRunner().invoke(app, [*args, "--store", store or world.url, "--catalog", str(world.catalog)])
     return out.exit_code, out.output
 
 
