@@ -56,7 +56,7 @@ from rebuild.serving import CASES as SOURCES
 pytestmark = pytest.mark.fast
 
 SRC = Path(__file__).resolve().parents[3] / "src" / "minetl"
-BY_ADDRESS = {"arcgis_image", "cog_grid", "stac", "wms", "wmts"}  # what they list is by address, never fetched
+BY_ADDRESS = {"arcgis_image", "cog_grid", "kml_links", "stac", "wms", "wmts"}  # what they list is never fetched
 
 
 class Unused:
@@ -450,12 +450,12 @@ def test_a_source_is_landed_and_parsed_without_the_bridge(
 MODES: dict[str, tuple[Storage, ...]] = {
     **{k: (Storage.KEEP, Storage.NEVER) for k in ("arcgis", "wfs", "ogc_api", "ckan")},
     "file": (Storage.KEEP, Storage.REFERENCE, Storage.NEVER),
-    **{k: (Storage.KEEP,) for k in ("ckan_files", "cog_grid_files", "arcgis_image_windows")},
+    **{k: (Storage.KEEP,) for k in ("ckan_files", "cog_grid_files", "arcgis_image_windows", "kml_link_files")},
     **{k: (Storage.REFERENCE, Storage.NEVER) for k in BY_ADDRESS},
 }
 NEEDS: dict[str, dict[str, Any]] = {  # what a kind cannot be built without
     "ckan": {"fields": {"record": {}, "file": {}}},
-    **{k: {"from": "xx_source"} for k in ("ckan_files", "cog_grid_files", "arcgis_image_windows")},
+    **{k: {"from": "xx_source"} for k in ("ckan_files", "cog_grid_files", "arcgis_image_windows", "kml_link_files")},
     "cog_grid": {"tile": "{lat}{lon}.tif"},
     "file": {"format": "csv"},
     "wfs": {"type_name": "a:b"},

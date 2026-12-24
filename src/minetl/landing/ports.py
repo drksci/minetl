@@ -75,6 +75,7 @@ class Kept(Page):
     sha256: str
     byte_count: int
     steps: tuple[str, ...] = ()  # as `Snapshot.answered_by`, of the requests that gave it
+    etag: str | None = None  # of a file of a collection
 
 
 class Patience(Protocol):
@@ -176,6 +177,7 @@ class UnitRecord:
     index: int = 0
     pack: str | None = None  # the stem of the pack file that holds the body; None for a large body kept on its own
     marker: str | None = None  # the listing's change marker when the unit was fetched
+    etag: str | None = None  # the server's own, of a file of a collection whose kind keeps it
 
 
 @dataclass(frozen=True)
@@ -200,7 +202,8 @@ class Snapshot:
     answered_by: tuple[str, ...] = ()
 
     def to_json(self) -> dict[str, Any]:
-        """Unset `is_delta`, `left_out`, `answered_by` and `marker` are left out: a plain listing keeps its form."""
+        """Unset `is_delta`, `left_out`, `answered_by`, `marker` and `etag` are left out, so a plain listing
+        keeps its form."""
         out = asdict(self)
         if not self.is_delta:
             del out["is_delta"]
@@ -211,6 +214,8 @@ class Snapshot:
         for unit in out["units"]:
             if unit["marker"] is None:
                 del unit["marker"]
+            if unit["etag"] is None:
+                del unit["etag"]
         return out
 
     @staticmethod

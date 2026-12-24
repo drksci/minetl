@@ -60,6 +60,8 @@ NO_PIN = {
     "ckan_files": "its listing is another source's stored tables, which a pin does not hold",
     "cog_grid_files": "its listing is another source's stored tables, which a pin does not hold",
     "arcgis_image_windows": "its listing is another source's stored tables, which a pin does not hold",
+    "kml_link_files": "its listing is another source's stored tables, which a pin does not hold",
+    "kml_links": "the documents of the one source of this kind make a pin of about 1 MB",
     "cog_grid": "the list of the one grid catalogued makes a pin over 1 MB, and its entry waits for `tile_list`",
 }
 CASES = tuple(SOURCES[kind] for kind in NO_PIN)
