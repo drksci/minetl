@@ -149,6 +149,7 @@ class WfsConnector(Paged):
         part_option="type_name",
     )
     Options = WfsOptions
+    at_types = (_At,)
     options: WfsOptions
 
     def __init__(

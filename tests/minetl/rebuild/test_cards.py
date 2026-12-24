@@ -211,7 +211,10 @@ def test_a_run_leaves_no_unit_body_in_the_work_folder(tmp_path: Path) -> None:
     world = World(tmp_path)
     assert world.run() == 0
     left = {p.relative_to(world.work).as_posix() for p in world.work.rglob("*") if p.is_file()}
-    engine = re.compile(r"(base|derived(/[a-z0-9_]+)?|decode/[a-z0-9_]+/tables)/(state/mdb|files/staging)/.+")
+    engine = re.compile(
+        r"(base|derived(/[a-z0-9_]+)?|decode/[a-z0-9_]+/tables)/(state/mdb|files/staging)/.+"
+        r"|fetch/[a-z0-9_]+/(state/mdb/.+|files/[0-9a-f]{64}\.json)"
+    )
     assert not sorted(p for p in left if not engine.fullmatch(p) and p not in {"runs.jsonl", "fill.lock"})
 
 

@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import asyncio
 import io
-from collections.abc import AsyncGenerator, AsyncIterator, Iterable, Mapping
+from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Mapping, Sequence
+from datetime import UTC, datetime
 from itertools import islice
 from pathlib import Path
 from typing import Any, cast
@@ -25,8 +26,8 @@ from minetl.contracts import table_resource, tables_prefix, unit_id
 from minetl.contracts.metadata import META_SNAPSHOT
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
-from minetl.landing.ports import NOTHING_BEFORE, Before, Drive, FetchUnit, UnitRecord, Watermark
-from minetl.landing.transport import Recording
+from minetl.landing.ports import NOTHING_BEFORE, Before, Drive, FetchUnit, Kept, Patience, UnitRecord, Watermark
+from minetl.landing.transport import Recording, to_its_end
 from minetl.store.files import Files
 
 _PIECE = 1 << 20
@@ -50,14 +51,16 @@ class CollectionAdapter:
         *,
         limit: int | None = None,
         max_scratch_bytes: int | None = None,
+        deadline: datetime | None = None,
+        now: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         """`known` is what the kind was built over: its listing source's tables are put there. `limit` lists only the
-        first files."""
+        first files. No file is asked for after `deadline`, though the first always is."""
         self.source = source
         self.options = kind.options
         self.parse_version = kind.parse_version
         self._kind, self._known, self._files, self._limit = kind, known, files, limit
-        self._recording = Recording(http, max_scratch_bytes)
+        self._recording = Recording(http, max_scratch_bytes, deadline=deadline, now=now)
         self._get = Getter(self._recording)
         self._units: dict[str, Unit] = {}
 
@@ -131,6 +134,26 @@ class CollectionAdapter:
         finally:
             body.unlink(missing_ok=True)
 
+    @property
+    def is_over(self) -> bool:
+        """Whether the time to ask for files is up."""
+        return self._recording.is_over
+
+    def close(self) -> None:
+        """Ask for nothing more."""
+        self._recording.close()
+
+    async def batch(
+        self, drive: Drive, todo: Sequence[FetchUnit], batch_bytes: int, patience: Patience
+    ) -> list[tuple[FetchUnit, Kept | Exception]]:
+        """The next files of `todo`, about `batch_bytes` of them, and what became of each one that was asked for."""
+        if drive.files is None:
+            raise ValueError(f"{self.source}: this driver fetches no collection")
+        listed = {id(self._units[u.unit_id]): u for u in todo}
+        units = [self._units[u.unit_id] for u in todo]
+        done = await to_its_end(self.close, drive.files, self._kind, self._get, units, batch_bytes, patience)
+        return [(listed[id(unit)], what) for unit, what in done]
+
     def parse(self, bodies: Iterable[tuple[UnitRecord, bytes | Path]]) -> Mapping[str, pa.Table]:
         return self._kind.parse(
             Body(unit.resource, body, key=unit.unit_id.partition("/id:")[2], sha256=unit.sha256)
@@ -139,7 +162,14 @@ class CollectionAdapter:
 
 
 def collection_of(
-    spec: ConnectorSpec, http: HttpClient, staging: ObjectStore, files: Files | None = None, *, limit: int | None = None
+    spec: ConnectorSpec,
+    http: HttpClient,
+    staging: ObjectStore,
+    files: Files | None = None,
+    *,
+    limit: int | None = None,
+    deadline: datetime | None = None,
+    now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> CollectionAdapter | None:
     """The adapter of a catalogue entry that is a collection; None for any other kind."""
     if not registry.is_collection(spec.kind):
@@ -154,4 +184,6 @@ def collection_of(
         files,
         limit=limit,
         max_scratch_bytes=spec.limits.max_scratch_bytes,
+        deadline=deadline,
+        now=now,
     )

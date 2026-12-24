@@ -197,7 +197,7 @@ class Want:
     request: str = ""  # a hash of everything that decides what is asked
     version: str = ""  # the source's, for a table that has none of its own
     versions: Mapping[str, str] = field(default_factory=lambda: {})  # table -> its change marker
-    is_weak: bool = True  # a marker can stay equal while the data changes
+    weak: frozenset[str] = frozenset()  # the versions of a marker that can stay equal while the data changes
     may_be_empty: bool = True
 
 

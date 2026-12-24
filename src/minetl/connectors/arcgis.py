@@ -124,6 +124,7 @@ class ArcgisConnector(Paged):
         address=r"/rest/services",
     )
     Options = ArcgisOptions
+    at_types = (_At, _Mode)
     options: ArcgisOptions
     retries_on: ClassVar[tuple[type[Exception], ...]] = (TransientError, ArcgisQueryError)
 
@@ -261,7 +262,8 @@ class ArcgisConnector(Paged):
             lo, hi = at.ids[start], at.ids[end - 1]
         params = self._query(f"{at.oid}>={lo} AND {at.oid}<={hi}", out_fields=at.oid)
         unit = self._page(name, f"geometry-{lo:09d}-{hi:09d}", at, params)
-        return replace(unit, part=Part.GEOMETRY)
+        # one row is asked for again as the window narrows on it: one answer serves
+        return replace(unit, part=Part.GEOMETRY, ask=replace(unit.ask, hold=lo == hi))
 
     # -- fetching ---------------------------------------------------------------------------------------------------
 

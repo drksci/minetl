@@ -23,14 +23,15 @@ from test_minetl_wfs import CSV
 import minetl.runner.report_files  # noqa: F401  # pyright: ignore[reportUnusedImport]  registers `ckan_files`
 from minetl.connectors import mirrored, registry
 from minetl.connectors.bridge import Bridged
-from minetl.connectors.drive import Getter, aux_bodies, walk
+from minetl.connectors.drive import Fetched, Getter, Want, aux_bodies, walk
 from minetl.connectors.kind import LISTED, Ask, Body, Get, Kind, Paged, Traits, Unit
 from minetl.connectors.mirrored import Part, Storage
-from minetl.connectors.ports import ConnectorSpec, Options
+from minetl.connectors.ports import ConnectorSpec, Options, Page
 from minetl.contracts.states import Part as ContractPart
 from minetl.contracts.types import Storage as ContractStorage
 from minetl.core.errors import OptionsError
 from minetl.core.http import HttpClient, HttpResponse
+from minetl.engine.fetch import driver
 from minetl.landing.check import check
 from minetl.landing.collection import collection_of
 from minetl.landing.connector import adapter_of
@@ -333,6 +334,37 @@ def test_the_state_of_a_downloaded_file_survives_the_file(tmp_path: Path) -> Non
 
     asyncio.run(go())
     assert landing.state["digest"]
+
+
+# -- a unit can be kept, so that a chain of pages goes on after a kill --------------------------------------------
+
+
+@BY_NAME
+def test_a_unit_of_every_kind_survives_the_round_trip(case: Named, tmp_path: Path) -> None:
+    """The second pass opens CocoIndex's state again and is given every next unit from it: the kind is asked to fetch
+    nothing, and the pages are the same."""
+    raw = StoreRaw(FsFiles(f"file://{tmp_path / 'store'}"), tmp_path / "work")
+
+    def once(*, is_kept: bool) -> list[Page]:
+        kind = make(case.spec)
+        if is_kept:
+            vars(kind)["fetch"] = _asked_again
+        get = Getter(cast("HttpClient", case.serve()))
+        return list(driver(raw).go(kind, get, Want(request="r", version="1")))
+
+    first = once(is_kept=False)
+    assert first and once(is_kept=True) == first
+
+
+def _asked_again(unit: Unit, get: Get) -> Fetched:
+    raise AssertionError(f"{unit.key} was fetched again")
+
+
+@BY_NAME
+def test_a_kind_names_the_classes_its_units_carry(case: Named) -> None:
+    kind = make(case.spec)
+    for unit in kind.units(Getter(cast("HttpClient", case.serve()))):
+        assert type(unit.at) in (*kind.at_types, str, type(None))
 
 
 # -- 5. a kind imports no engine, writes to no store and reads no `storage` --------------------------------------

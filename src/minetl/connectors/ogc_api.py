@@ -83,6 +83,7 @@ class OgcApiConnector(Paged):
         answers=_is_ogc_api,
     )
     Options = OgcApiOptions
+    at_types = (_At,)
     options: OgcApiOptions
 
     def __init__(self, spec: ConnectorSpec, options: OgcApiOptions, context: ConnectorContext) -> None:

@@ -14,8 +14,10 @@ Hugging Face are left to `huggingface_hub`, which already chunks, de-duplicates 
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import urllib.parse
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -46,6 +48,24 @@ def note_step(steps: set[str], reply: HttpResponse) -> None:
         steps.add(step)
 
 
+class NotAskedError(TransientError):
+    """A request that was not sent, because the source's time is up or nobody waits for its answer."""
+
+
+async def to_its_end[**P, T](close: Callable[[], None], work: Callable[P, T], *args: P.args, **kw: P.kwargs) -> T:
+    """`work` on a thread. A caller who is cancelled still waits for it, after `close` has told it to stop asking: what
+    it holds is not opened again, nor its host given on, while a request of it is under way."""
+    task = asyncio.ensure_future(asyncio.to_thread(work, *args, **kw))
+    try:
+        return await asyncio.shield(task)
+    except asyncio.CancelledError:
+        close()
+        while not task.done():
+            with contextlib.suppress(asyncio.CancelledError):
+                await asyncio.wait({task})
+        raise
+
+
 class Recording:
     """An `HttpClient` that passes every call on, notes what came back and caps a body at the source's scratch."""
 
@@ -56,15 +76,25 @@ class Recording:
         *,
         keep: bool = False,
         deadline: datetime | None = None,
+        now: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
-        """`keep` keeps every answer by its request, for a pin. After `deadline` nothing more is asked."""
-        self._deadline = deadline
+        """`keep` keeps every answer by its request, for a pin. After `deadline` nothing more is asked,
+        though the first request always is, so that every attempt gets somewhere."""
+        self._deadline, self._now, self._has_asked = deadline, now, False
         self._inner = inner
         self.answers: dict[str, HttpResponse] | None = {} if keep else None
         self._cap = max_scratch_bytes
         self.max_file_bytes: int | None = None  # the source's scratch cap, for a body written to a file
         self.steps: set[str] = set()  # of the access ladder, other than the plain request, that answered
         self.is_closed = False  # set when nobody waits for the answers any more: a listing left behind stops here
+
+    @property
+    def is_over(self) -> bool:
+        """Whether the time is up."""
+        return self._deadline is not None and self._has_asked and self._now() >= self._deadline
+
+    def close(self) -> None:
+        self.is_closed = True
 
     def get(
         self,
@@ -79,9 +109,10 @@ class Recording:
         to: Path | None = None,
     ) -> HttpResponse:
         if self.is_closed:
-            raise RuntimeError("the listing was left; no more requests are made for it")
-        if self._deadline is not None and datetime.now(UTC) >= self._deadline:
-            raise TransientError("the source's time cap has passed; no more requests are made for it")
+            raise NotAskedError("the source was left; no more requests are made for it")
+        if self.is_over:
+            raise NotAskedError("the source's time cap has passed; no more requests are made for it")
+        self._has_asked = True
         extra: dict[str, Any] = {"byte_range": byte_range} if byte_range is not None else {}
         if to is not None:
             extra["to"] = to

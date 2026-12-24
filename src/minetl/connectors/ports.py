@@ -269,6 +269,9 @@ class Connector(Protocol):
     def decode(self, pages: Iterable[Page]) -> Mapping[str, pa.Table]: ...
 
 
+UNFINISHED_FOR_S = 12 * 3600.0  # how long an unfinished fetch goes on from what it has, when its marker proves nothing
+
+
 class PageCache(Protocol):
     """Pages already received, kept so an interrupted fetch resumes. A cache, not a target state:
     losing it costs only requests."""

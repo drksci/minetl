@@ -30,6 +30,7 @@ from minetl.connectors.kind import Collection, CollectionOptions
 from minetl.connectors.ports import ConnectorContext, ConnectorSpec
 from minetl.contracts import unit_id
 from minetl.core.errors import RefusedError, TransientError, UpstreamError
+from minetl.engine.fetch import driver
 from minetl.landing.collection import CollectionAdapter
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land, land_collection
@@ -141,7 +142,7 @@ def test_ten_files_ask_the_plain_client_once_and_each_batch_names_the_step(tmp_p
 
     async def go() -> list[Snapshot]:
         raw = store(tmp_path)
-        assert (await land_collection(collection, raw, batch_bytes=100)).fetched == 10
+        assert (await land_collection(collection, raw, driver(raw), batch_bytes=100)).fetched == 10
         return await raw.chain("xx_test_files")
 
     chain = asyncio.run(go())
@@ -293,7 +294,7 @@ def test_one_session_runs_a_hosts_check_once_and_keeps_its_cookie(
         raw = store(tmp_path)
 
         async def go() -> tuple[list[bytes], list[Snapshot]]:
-            assert (await land_collection(Listed(http, urls), raw, log=print)).fetched == 10
+            assert (await land_collection(Listed(http, urls), raw, driver(raw), log=print)).fetched == 10
             units = await raw.units("xx_test_files")
             ids = [unit_id("xx_test_files", "files", "id", str(n)) for n in range(10)]
             stored = [await raw.open("xx_test_files", units[i]) for i in ids]
