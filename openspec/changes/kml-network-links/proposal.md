@@ -34,3 +34,5 @@ written tree of three files. Hundreds of requests to one host at its pause, once
 ## Approval
 
 Not approved yet, and not designed: whether it is an option of `file` or a kind is settled first.
+
+Held until `cocoindex-sources` group 3 (collections) is merged, since its links are a collection (architect, 2026-12-24).
