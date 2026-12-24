@@ -32,4 +32,5 @@ another file is named).
 - [x] 5.1 The tests of landing's promises use the resumable driver, and `test_fill.py` says what may wait (ruling 11)
 - [x] 5.2 The tests that failed now and then: repeated alone and under load, the cause found (ruling 12)
 - [x] 5.3 ADR 0009 says why the records stay for paged sources; `OPERATING.md`
-- [ ] 5.4 The slow tests once on the merged code
+- [x] 5.4 The slow tests once on the merged code: on `bd8530ad`, 6 passed and the Access one skipped; with ten sources in
+  place of one, fetching took 14% more memory and decoding 10%, against a limit of 20%
