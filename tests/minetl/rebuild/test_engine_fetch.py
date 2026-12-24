@@ -11,6 +11,7 @@ import sys
 import threading
 import time
 from collections.abc import Callable, Iterable, Mapping
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
@@ -26,6 +27,7 @@ from minetl.connectors.drive import Ask, Body, Fetched, Get, Getter, Unit, Want
 from minetl.connectors.file import FileConnector
 from minetl.connectors.kind import Kind
 from minetl.connectors.ports import UNFINISHED_FOR_S, ConnectorContext, ConnectorSpec, Options, Page, Probe
+from minetl.connectors.wfs import WfsConnector
 from minetl.contracts import sha256_hex
 from minetl.core.errors import TransientError
 from minetl.core.http import HttpClient, HttpResponse
@@ -171,7 +173,7 @@ def test_an_edit_to_the_component_fetches_nothing(tmp_path: Path) -> None:
     that an edit would have been seen."""
     text = Path(fetch_module.__file__).read_text()
     head = "    record, following = await coco.use_context(_FETCHER)"
-    called = "        fetched = await asyncio.to_thread("
+    called = "        get = _OneInMemory("
     assert text.count(head) == 1 and text.count("version=1)") == 1 and text.count(called) == 1
     path = os.pathsep.join([*(p for p in sys.path if p), str(Path(__file__).parents[1])])
 
@@ -363,6 +365,49 @@ def test_both_drivers_give_the_same(name: str, tmp_path: Path) -> None:
     walked, resumed = asyncio.run(once("walked", lambda _: PLAIN)), asyncio.run(once("resumed", drive))
     assert walked == resumed and walked
     assert files(tmp_path / "walked" / "store") == files(tmp_path / "resumed" / "store")
+
+
+# -- 4.2 one page in memory -----------------------------------------------------------------------------------------
+
+
+def test_one_page_is_read_at_a_time_while_several_hosts_are_asked(tmp_path: Path) -> None:
+    guard, together = threading.Lock(), threading.Barrier(3)
+    now = {"asked": 0, "read": 0}
+    most = dict(now)
+
+    def count(what: str, by: int) -> None:
+        with guard:
+            now[what] += by
+            most[what] = max(most[what], now[what])
+
+    class Host(FakeWfs):
+        def get(self, url: str, params: Mapping[str, str | int] | None = None, **kw: Any) -> HttpResponse:
+            count("asked", 1)
+            if (params or {}).get("startIndex") == 0:
+                together.wait(20)  # each host waits here for the others: no page holds up a request
+            reply = super().get(url, params, **kw)
+            count("asked", -1)
+            return reply
+
+    def pages(n: int) -> int:
+        spec = source_spec("wfs", URL, None, type_name="mines:all", page_size=1, min_page_size=1)
+        kind = cast("WfsConnector", connector(spec.model_copy(update={"source_id": f"xx_test_wfs{n}"}), None))
+        after = kind.after
+
+        def slowly(unit: Unit, body: bytes) -> Unit | None:
+            count("read", 1)
+            time.sleep(0.01)
+            following = after(unit, body)
+            count("read", -1)
+            return following
+
+        vars(kind)["after"] = slowly
+        raw = store_raw(tmp_path)
+        return len(list(drive(raw).go(kind, Getter(cast("HttpClient", Host(3))), Want(request="r"))))
+
+    with ThreadPoolExecutor(3) as pool:
+        assert list(pool.map(pages, range(3))) == [3, 3, 3]
+    assert most == {"asked": 3, "read": 1}
 
 
 # -- 3.1 a chain of pages -------------------------------------------------------------------------------------------

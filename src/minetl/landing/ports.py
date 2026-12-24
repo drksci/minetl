@@ -7,6 +7,7 @@ may pass in what its last whole fetch saw (`LastFetch`); without it everything i
 
 from __future__ import annotations
 
+import threading
 from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -19,6 +20,10 @@ from minetl.connectors.kind import Kind
 from minetl.connectors.ports import Page
 from minetl.contracts import UnitStatus
 from minetl.contracts.states import Part
+
+# Held while bodies of a source are in memory: a page being checked, or the pages of a snapshot being packed. One source
+# of the process at a time, however many publishers are asked; never while one of them is waited for.
+READING = threading.Lock()
 
 
 class ScratchFullError(OSError):

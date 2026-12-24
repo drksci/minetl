@@ -19,6 +19,20 @@ resident memory of one process that fetches and decodes (`fill`):
 Decoding alone, one source at a time: 175 MB for one source, 195 MB for ten and for twenty.
 `pytest -m slow tests/minetl/rebuild/test_cycle.py` repeats one against ten in 13 s.
 
+**Fetched through CocoIndex, with bodies read by one source at a time (2026-12-24, `cocoindex-sources` 4.2).** The same
+fakes and machine, four hosts at once, each figure a process of its own:
+
+| Sources | Runs | Peak |
+|---|---|---|
+| 1 | 8 | 190 to 195 MB, median 192 |
+| 10 | 8 | 224 to 230 MB, median 228 |
+| 20 | 2 | 225 and 229 MB |
+| 40 | 2 | 238 and 245 MB |
+
+So ten sources take about 19% more than one, against a limit of 20%: it is met, with almost nothing to spare. Three
+hosts at once are hardly better (211 to 228 MB). Fetching alone, without the decoding beside it, takes 199 to 201 MB for
+ten sources and 182 to 186 MB for one. Before the lock also went round the packing of a snapshot it took 239 to 245 MB.
+
 The work folder after the fake run of `test_a_lost_work_folder_costs_no_fetch_and_no_commit` (one layer, the report
 listing, two files): 35 files, 0.65 MB.
 

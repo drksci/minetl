@@ -54,6 +54,7 @@ class FakeWfs:
         retries: int | None = None,
         max_bytes: int | None = None,
         alternates: Sequence[str] = (),
+        **_: Any,
     ) -> HttpResponse:
         p = dict(params or {})
         if p.get("request") == "GetCapabilities":

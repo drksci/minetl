@@ -122,6 +122,11 @@ class ConnectorAdapter:
         return tuple(sorted(self._recording.steps))
 
     @property
+    def is_over(self) -> bool:
+        """Whether the time for its fetch is up."""
+        return self._recording.is_over
+
+    @property
     def request(self) -> str:
         return self._request() if self._request else ""
 

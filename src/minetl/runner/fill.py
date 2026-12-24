@@ -23,7 +23,6 @@ from __future__ import annotations
 import asyncio
 import fcntl
 import resource
-import shutil
 from collections import Counter, defaultdict
 from collections.abc import Awaitable, Callable, Collection, Generator, Mapping, Sequence
 from contextlib import contextmanager
@@ -279,7 +278,8 @@ async def fill(
                 backoff = plan.entry.backoff
                 previous = await raw.snapshot(source)
                 client = http(backoff)
-                collection = collection_of(plan.entry.spec, client, staging, store, deadline=now() + cap, now=now)
+                until = now() + cap
+                collection = collection_of(plan.entry.spec, client, staging, store, deadline=until, now=now)
                 if collection is not None:
                     if on := await waiting_on(store, raw, collection):
                         log(f"{source}: waiting on {on}")
@@ -305,24 +305,20 @@ async def fill(
                         stored = previous.fetched_at[:10]
                         log(f"{source}: stored {stored}, no fetch recorded: fetching it whole")
                         await forget(raw, source)
-                    adapter = adapter_of(plan.entry.spec, client, staging, resume=work / "resume" / source)
+                    adapter = adapter_of(plan.entry.spec, client, staging, deadline=until, now=now)
                     stage = AttemptStage.FETCH
-                    deadline = asyncio.timeout(cap.total_seconds())
-                    try:
-                        async with deadline:
-                            snapshot = await land(
-                                adapter,
-                                raw,
-                                driver(raw, now),
-                                accept_drop=source in accept,
-                                now=now,
-                                last=last_fetch(rows, source),
-                                on_mark=marks.append,
-                            )
-                    except TimeoutError:
-                        is_capped = deadline.expired()
-                        if is_capped:
-                            raise TransientError(f"{source}: the fetch passed the time cap") from None
+                    try:  # never cancelled: after the cap nothing more is asked, and the fetch ends by itself
+                        snapshot = await land(
+                            adapter,
+                            raw,
+                            driver(raw, now),
+                            accept_drop=source in accept,
+                            now=now,
+                            last=last_fetch(rows, source),
+                            on_mark=marks.append,
+                        )
+                    except TransientError:
+                        is_capped = adapter.is_over
                         raise
             stage = AttemptStage.DECODE
             async with decoding:
@@ -357,8 +353,6 @@ async def fill(
             failure = exc
         await raw.discard(source)  # copies the decode made of bodies the store does not hold locally
         held = isinstance(failure, SuspiciousDropError)
-        if snapshot is not None or held:  # the pages kept to resume a fetch are spent: the next one asks afresh
-            shutil.rmtree(work / "resume" / source, ignore_errors=True)
         kind = classify(failure) if failure else None
         message = None
         if held:

@@ -27,9 +27,9 @@ The lead stops here and shows the result to the architect.
 
 ## 4. Runs, memory, bytes
 
-- [ ] 4.1 `fill` awaits the source's update and never cancels it; the work folder is `fetch`. Files: `runner/fill.py`, `runner/cycle.py`, `runner/run.py`. Verify: `test_a_hanging_fetch_holds_up_no_other_publisher_and_resumes_after_the_cap`; `test_recovery.py`, with a kill between the update and the commit added, which then makes no request; a `never` source leaves no work folder.
-- [ ] 4.2 Page bodies to files, one page read at a time in the process (the lock round `Paged.answered`, no kind changed), and the memory limit (S2 task 2.2, the part about fetching). Files: `landing/transport.py`, `landing/connector.py`. Verify: `test_fetching_memory_does_not_grow_with_the_number_of_sources` passes without its expected-failure mark, with pages read and not only streamed; the peaks for one and ten sources are in `MEASUREMENTS.md`. Over 20%: `PARALLEL` is lowered until it passes, and the design says so.
-- [ ] 4.3 No published byte changes. Verify: the scripted run of `named-values` 1.1 on the base and on this change, one publisher at a time: every file of the store and both datasets identical.
+- [x] 4.1 `fill` awaits the source's update and never cancels it; the work folder is `fetch`. Files: `runner/fill.py`, `runner/cycle.py`, `runner/run.py`. Verify: `test_a_hanging_fetch_holds_up_no_other_publisher_and_resumes_after_the_cap`; `test_recovery.py`, with a kill between the update and the commit added, which then makes no request; a `never` source leaves no work folder.
+- [x] 4.2 Page bodies to files, one page read at a time in the process (one lock, round a page and round the pack of a snapshot; no kind changed), and the memory limit (S2 task 2.2, the part about fetching). Files: `landing/transport.py`, `landing/connector.py`. Verify: `test_fetching_memory_does_not_grow_with_the_number_of_sources` passes without its expected-failure mark, with pages read and not only streamed; the peaks for one and ten sources are in `MEASUREMENTS.md`. Over 20%: `PARALLEL` is lowered until it passes, and the design says so.
+- [x] 4.3 No published byte changes. Verify: the scripted run of `named-values` 1.1 on the base and on this change, one publisher at a time: every file of the store and both datasets identical.
 
 ## 5. Remove, document, close
 

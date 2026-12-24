@@ -34,6 +34,7 @@ from minetl.core.errors import MinetlError
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
 from minetl.core.sourceinfo import SourceInfo
+from minetl.engine.fetch import last_received
 from minetl.landing.check import REASONS, classify
 from minetl.landing.collection import collection_of
 from minetl.landing.land import land_collection
@@ -68,7 +69,6 @@ from minetl.store.ports import Publisher
 FLOOR_BYTES = 5 * 10**9  # free on the disk of the work folder before a run starts
 TRANSIENT = (
     FETCH,
-    "resume",
     "decode",
     BuildStage.BASE,
     BuildStage.DERIVED,
@@ -493,16 +493,13 @@ class _Cycle:
             except TimeoutError:
                 await self.flush()
 
-    def _resume_files(self, source: str) -> int:
-        return sum(1 for p in (self.work / "resume" / source).rglob("*") if p.is_file())
-
     async def passes(self, sources: Sequence[str]) -> None:
         """Fetch in passes until one records nothing. A source that failed, was held or got nowhere is left."""
         left: set[str] = set()
         accept = set(self.options.accept)
         while self.broken is None:
             due = [s for s in sources if s not in left]
-            before = {s: self._resume_files(s) for s in due}
+            before = {s: last_received(self.raw, s) for s in due}
             stop = asyncio.Event()
             ticker = asyncio.create_task(self._tick(stop))
             try:
@@ -534,7 +531,7 @@ class _Cycle:
                 is_stuck = row.status in UNFILLED
                 if listed(self.catalogue, row.source) is not None:
                     is_stuck = is_stuck or not row.changed_unit_count  # a slice that got no file, capped or not
-                elif row.message == CAPPED and self._resume_files(row.source) > before[row.source]:
+                elif row.message == CAPPED and last_received(self.raw, row.source) > before[row.source]:
                     is_stuck = False  # the time cap cut a listing that is still coming in
                 if is_stuck:
                     left.add(row.source)
