@@ -364,6 +364,7 @@ def test_the_shared_modules_of_the_contract_import_no_engine() -> None:
 # -- the rebuild does not use the frozen pipeline's bridge --------------------------------------------------------
 
 FROZEN = ("pages", "decode", "probe", "count", "row_key", "state", "cache", "max_pages", "get", "kind")
+FROZEN += ("limit_rows", "row_limit")  # what the `limit` of `registry.build` calls and sets
 
 
 def test_landing_runner_harness_and_the_kinds_do_not_import_the_bridge() -> None:

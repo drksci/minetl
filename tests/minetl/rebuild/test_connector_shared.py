@@ -134,6 +134,7 @@ REBUILD = ("contracts", "store", "landing", "producers", "engine", "runner", "ha
 # what only the captures of the frozen pipeline use (`jobs/capture.py`, `jobs/views.py`), deleted at the cutover
 CAPTURE_MODULES = ("minetl.connectors.arcgis_image", "minetl.connectors.cog_grid")
 CAPTURE_NAMES = {"ViewOptions", "ViewedOptions", "items_at", "export", "export_box", "window_bbox", "file_url"}
+CAPTURE_NAMES |= {"ScriptBrowser"}  # the frozen pipeline's browser step (`jobs/wiring.py`); the rebuild has a session
 
 
 def test_no_package_of_the_rebuild_imports_or_calls_the_capture_code() -> None:
