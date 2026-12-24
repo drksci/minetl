@@ -1,6 +1,6 @@
 """Pins: the answers one `check` of a real source received, as served, with the settings it was read under and the
 tables it came to. `check --record` writes one and the adapter contract suite runs each kind on its own, with no
-network.
+network. The sample limits what is asked; the tables are of every row the answers hold.
 
 A pin is a folder of one file for each answer, named by its request (`landing.transport.request_key`), and `pin.json`.
 It is not a landing root: a landing root holds the stored units, and cannot prove the listing or the change marker.
@@ -85,11 +85,12 @@ def differences(expected: Mapping[str, Any], tables: Mapping[str, pa.Table]) -> 
 
 
 async def decoded(pin: Pin, folder: Path, staging: ObjectStore) -> Mapping[str, pa.Table]:
-    """The pin's source landed under `folder` and parsed, through the production code."""
+    """The pin's source landed under `folder` and every body of it parsed, through the production code."""
     adapter = pin.adapter(staging)
     raw = StoreRaw(FsFiles(f"file://{folder}"))
     snapshot = await land(adapter, raw)
-    return adapter.parse([(u, await raw.body(adapter.source, u)) for u in snapshot.stored])
+    uncut = adapter_of(pin.spec, Replay({}), staging)  # no sample: the adapter that asked would cut the tables
+    return uncut.parse([(u, await raw.body(uncut.source, u)) for u in snapshot.stored])
 
 
 async def write(folder: Path, spec: ConnectorSpec, answers: Mapping[str, HttpResponse], staging: ObjectStore) -> int:

@@ -7,7 +7,7 @@ import json
 import shutil
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -26,10 +26,13 @@ from minetl.contracts import (
     input_hash,
     source_card_path,
     table_path,
+    table_resource,
+    tables_prefix,
 )
 from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.contracts.metadata import META_CONTENT, META_SOURCES
 from minetl.core.arrow import parquet_bytes
+from minetl.core.http import HttpClient
 from minetl.engine.app import Step
 from minetl.engine.stamp import stamp, unstamp
 from minetl.harness.baseline import differences
@@ -63,7 +66,9 @@ def _run(tmp: Path, fake: Any = None, catalog: Path = CATALOG, at: datetime | No
     none: Any = None
 
     async def go() -> Any:
-        snapshot = await land(adapter_of(spec, fake or FakeArcgis(), none), raw, now=lambda: at or datetime.now(UTC))
+        snapshot = await land(
+            adapter_of(spec, cast("HttpClient", fake or FakeArcgis()), none), raw, now=lambda: at or datetime.now(UTC)
+        )
         return snapshot, await run(store, raw, tmp / "work", catalog, [SOURCE])
 
     return asyncio.run(go())
@@ -76,7 +81,7 @@ def test_a_run_gives_the_statements_of_the_old_path_and_a_second_run_does_nothin
 
     plan = Catalogue(CATALOG).source(SOURCE)
     none: Any = None
-    connector = registry.build(plan.entry.spec, ConnectorContext(http=FakeArcgis(), staging=none))
+    connector = registry.build(plan.entry.spec, ConnectorContext(http=cast("HttpClient", FakeArcgis()), staging=none))
     tables = connector.decode(list(connector.pages()))
     table = pq.read_table(tmp_path / "store" / table_path(SOURCE, "data", 0))
     assert table.replace_schema_metadata(None).equals(tables["data"].replace_schema_metadata(None))
@@ -122,6 +127,42 @@ def test_a_changed_page_reruns_only_what_depends_on_it(tmp_path: Path) -> None:
     changed.features = changed.features[:-1]
     _, second = _run(tmp_path, changed)
     assert second.error is None and [s.counts.total_calls for s in second.stages] == [1, 1, 1]
+
+
+def _a_table_leaves(tmp: Path) -> Path:
+    """A source of two tables is fetched and run, then again with one of them gone; the folder of the store."""
+    from rebuild.serving import API_ROOT, FakeApi, adapter
+    from rebuild.test_cycle import catalogue
+
+    source, store = "au_xx_two", FsFiles(f"file://{tmp / 'store'}")
+    entry = {"title": "Two", "publisher": "A Survey", "country": "AU", "kind": "ogc_api", "url": API_ROOT}
+
+    async def go(*collections: str) -> None:
+        options = {"collections": list(collections), "page_size": 2}
+        catalog = catalogue(tmp / "catalog", extra={source: entry | {"options": options, "licence": "CC-BY-4.0"}})
+        spec = Catalogue(catalog).source(source).entry.spec
+        raw = StoreRaw(store)
+        await land(adapter(spec, FakeApi()), raw)
+        report = await run(store, raw, tmp / "work", catalog, [source])
+        assert report.error is None, report.error
+
+    asyncio.run(go("points", "areas"))
+    assert {p.parent.name for p in (tmp / "work").rglob("staging/**/*.parquet")} == {"points", "areas"}
+    asyncio.run(go("points"))
+    return tmp / "store" / tables_prefix(source)
+
+
+def test_the_staging_file_of_a_table_that_left_is_gone(tmp_path: Path) -> None:
+    _a_table_leaves(tmp_path)
+    assert {p.parent.name for p in (tmp_path / "work").rglob("staging/**/*.parquet")} == {"points"}
+
+
+@pytest.mark.xfail(strict=True, reason="runner/compact.py writes the files of a stage and removes none that left")
+def test_the_published_file_of_a_table_that_left_is_gone(tmp_path: Path) -> None:
+    folder = _a_table_leaves(tmp_path)
+    assert {table_resource(p.relative_to(tmp_path / "store").as_posix()) for p in folder.rglob("*.parquet")} == {
+        "points"
+    }
 
 
 def _facet(tmp: Path, name: str, partition: str = "all") -> pa.Table:
@@ -175,7 +216,10 @@ def test_sites_are_built_from_every_published_statement_whatever_the_run_names(t
     _, again = _run(tmp_path)  # names one source only
     assert again.error is None and [s.counts.total_calls for s in again.stages] == [0, 0, 1]
     site = tmp_path / "store" / facet_path("site", "all", 0)
-    assert set(json.loads(pq.read_schema(site).metadata[META_SOURCES.encode()])) == {"au_act_minocc", SOURCE}
+    assert set(json.loads(cast("dict[bytes, bytes]", pq.read_schema(site).metadata)[META_SOURCES.encode()])) == {
+        "au_act_minocc",
+        SOURCE,
+    }
 
 
 def test_aliases_changed_by_hand_are_read_and_the_ids_stay(tmp_path: Path) -> None:

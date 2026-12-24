@@ -8,67 +8,43 @@ The table by kind in `docs/minetl/rebuild/README.md` is `table()`.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, cast
+from typing import cast
 
+import pyarrow as pa
 import pytest
-from test_minetl_documents import BASE
-from test_minetl_documents import options as ckan_options
 
 import minetl.runner.run  # noqa: F401  # pyright: ignore[reportUnusedImport]  registers the kinds the runner adds
 from minetl.connectors import registry
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec
+from minetl.connectors.kind import Paged
+from minetl.contracts.states import Part
 from minetl.core.http import HttpClient
 from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing import pins
-from minetl.landing.collection import collection_of
-from minetl.landing.connector import ConnectorAdapter
-from minetl.landing.ports import Adapter
+from minetl.landing.land import land
+from minetl.landing.raw import StoreRaw
 from minetl.publish.stores import LocalObjectStore
-from rebuild.serving import Down, docx, stored_listing
-from rebuild.test_adapter_ckan import portal
-from rebuild.test_adapter_file import Served
-from rebuild.test_adapter_raster import CELLS, GRID, TILE
+from minetl.store.files import FsFiles
+from rebuild.serving import (
+    API_ROOT,
+    ROWS,
+    Case,
+    Down,
+    FakeApi,
+    adapter,
+    connector,
+    no_network,
+    parsed_from_store,
+    source_spec,
+)
+from rebuild.serving import CASES as SOURCES
+from rebuild.test_pins import recorded
 
 README = Path(__file__).resolve().parents[3] / "docs" / "minetl" / "rebuild" / "README.md"
 PINS = Path(__file__).resolve().parents[2] / "pins"
 START, END = "<!-- kinds: from test_adapter_kinds.py -->\n", "<!-- /kinds -->"
 
-
-@dataclass(frozen=True)
-class Case:
-    spec: ConnectorSpec
-    serve: Callable[[], object]  # the publisher, as recorded
-    column: str  # one the tables must have
-    body: str  # what is served, for the table
-
-
-def _spec(kind: str, url: str, crs: str | None = None, **options: Any) -> ConnectorSpec:
-    return ConnectorSpec(source_id=f"xx_test_{kind}", kind=kind, url=url, crs=crs, options=options)
-
-
-CASES = (
-    Case(
-        _spec("ckan", BASE, **ckan_options(page_size=2).model_dump(mode="json", by_alias=True)),
-        portal,
-        "urn",
-        "a fake portal of five packages",
-    ),
-    Case(
-        _spec("ckan_files", BASE, **{"from": "xx_test_source"}),
-        lambda: Served(docx("page one")),
-        "text",
-        "a Word file named by a stored listing the test writes",
-    ),
-    Case(
-        _spec("cog_grid", GRID, tile=TILE, tile_list="cells.txt"),
-        lambda: Served(CELLS),
-        "url",
-        "a list of cells written by the test",
-    ),
-)
 
 # A kind the contract suite cannot run, and why. Not for a connector that fails it.
 NOT_RUN: dict[str, str] = {}
@@ -79,18 +55,7 @@ NO_PIN = {
     "ckan_files": "its listing is another source's stored tables, which a pin does not hold",
     "cog_grid": "the list of the one grid catalogued makes a pin over 1 MB, and its entry waits for `tile_list`",
 }
-
-
-def _adapter(spec: ConnectorSpec, http: object, tmp: Path) -> Adapter:
-    staging: Any = None  # none of these entries reads a pinned copy
-    client = cast("HttpClient", http)
-    if registry.is_collection(spec.kind):
-        return cast("Adapter", collection_of(spec, client, staging, stored_listing(tmp)))
-
-    def build(client: HttpClient) -> Any:
-        return registry.build(spec, ConnectorContext(http=client, staging=None))  # type: ignore[arg-type]
-
-    return ConnectorAdapter(spec.source_id, build, client)
+CASES = tuple(SOURCES[kind] for kind in NO_PIN)
 
 
 PINNED = {folder.name: pins.load(folder) for folder in sorted(PINS.glob("*")) if (folder / pins.MANIFEST).is_file()}
@@ -100,14 +65,15 @@ PINNED = {folder.name: pins.load(folder) for folder in sorted(PINS.glob("*")) if
 def test_the_kind_passes_the_adapter_contract(case: Case, tmp_path: Path) -> None:
     asyncio.run(
         assert_adapter_contract(
-            lambda: _adapter(case.spec, case.serve(), tmp_path),
-            lambda: _adapter(case.spec, Down(), tmp_path),
+            lambda: adapter(case.spec, case.serve(), tmp_path),
+            lambda: adapter(case.spec, Down(), tmp_path),
             tmp_path,
             expect_columns=(case.column,),
         )
     )
 
 
+@pytest.mark.usefixtures(no_network.__name__)
 @pytest.mark.parametrize("kind", PINNED)
 def test_the_kind_passes_the_adapter_contract_on_its_pin(kind: str, tmp_path: Path) -> None:
     pin, staging = PINNED[kind], LocalObjectStore(tmp_path / "staging")
@@ -122,6 +88,72 @@ def test_the_kind_passes_the_adapter_contract_on_its_pin(kind: str, tmp_path: Pa
     assert not pins.differences(pin.tables, tables)
 
 
+def test_a_pins_tables_hold_every_row_of_its_answers(tmp_path: Path) -> None:
+    recorded(source_spec("ogc_api", API_ROOT, collections=list(ROWS)), FakeApi(), tmp_path / "pin")
+    stated = pins.load(tmp_path / "pin").tables
+    assert {name: table["rows"] for name, table in stated.items()} == {name: len(rows) for name, rows in ROWS.items()}
+    assert any(len(rows) > pins.LIMIT for rows in ROWS.values())
+
+
+DECODED = [name for name, case in SOURCES.items() if not registry.is_collection(case.spec.kind)]
+
+
+@pytest.mark.parametrize("name", DECODED)
+def test_stored_bodies_decode_to_what_the_connector_decodes(name: str, tmp_path: Path) -> None:
+    case = SOURCES[name]
+    reading = connector(case.spec, case.serve())
+    expected = reading.decode(list(reading.pages()))
+    landing = adapter(case.spec, case.serve())
+
+    async def go() -> tuple[list[tuple[str, str]], Mapping[str, pa.Table]]:
+        raw = StoreRaw(FsFiles(f"file://{tmp_path}"))
+        snapshot = await land(landing, raw)
+        stored = [(u, await raw.open(landing.source, u)) for u in snapshot.stored]
+        return [(u.part, u.ext) for u in snapshot.units], adapter(case.spec, Down()).parse(stored)
+
+    units, tables = asyncio.run(go())
+    if case.pages:
+        assert units == [(Part.ROWS.value, ext) for ext in case.pages]
+    assert set(tables) == set(expected) and all(tables[n].equals(expected[n]) for n in expected)
+
+
+PAGED = {kind for kind, cls in registry.registered().items() if issubclass(cls, Paged)}
+NOT_GROWN = {  # a paged kind that growth cannot leave alone, and why
+    "ckan": "every answer of CKAN's `package_search` states the `count` it matched, so growth changes every page",
+}
+GROWN = {name: case for name, case in SOURCES.items() if case.growth is not None}
+
+
+def test_every_paged_kind_is_grown_or_says_why() -> None:
+    grown = {case.spec.kind for case in GROWN.values()}
+    assert grown.isdisjoint(NOT_GROWN) and grown | NOT_GROWN.keys() == PAGED
+
+
+@pytest.mark.parametrize("name", GROWN)
+def test_growth_shifts_no_unit_of_a_paged_kind(name: str, tmp_path: Path) -> None:
+    case = GROWN[name]
+    assert case.growth is not None
+    serve, grown = case.growth
+
+    def rows(served: object, folder: Path) -> int:
+        tables = parsed_from_store(adapter(case.spec, served), adapter(case.spec, Down()), folder)
+        return sum(t.num_rows for t in tables.values())
+
+    assert rows(grown(), tmp_path / "grown") > rows(serve(), tmp_path / "before"), "the publisher did not grow"
+    asyncio.run(
+        assert_adapter_contract(
+            lambda: adapter(case.spec, serve()),
+            lambda: adapter(case.spec, Down()),
+            tmp_path,
+            make_grown=lambda: adapter(case.spec, grown()),
+        )
+    )
+
+
+def test_every_registered_kind_has_a_fake_publisher() -> None:
+    assert {case.spec.kind for case in SOURCES.values()} == registry.kinds()
+
+
 def test_every_registered_kind_is_run_by_the_suite_or_has_a_reason() -> None:
     kinds, run = registry.kinds(), {c.spec.kind for c in CASES} | PINNED.keys()
     missing = sorted(kinds - run - NOT_RUN.keys())
@@ -132,10 +164,8 @@ def test_every_registered_kind_is_run_by_the_suite_or_has_a_reason() -> None:
     assert not gone, f"not a registered kind: {', '.join(gone)}"
 
 
-def test_every_kind_run_without_a_pin_says_why() -> None:
-    written = {c.spec.kind for c in CASES}
-    assert not written & PINNED.keys(), "a kind with a pin is run on it, and needs no written body"
-    assert written == NO_PIN.keys(), f"NO_PIN is to name the kinds with no pin: {sorted(written)}"
+def test_a_kind_with_a_pin_is_not_run_on_a_written_body() -> None:
+    assert not NO_PIN.keys() & PINNED.keys()
 
 
 def table() -> str:

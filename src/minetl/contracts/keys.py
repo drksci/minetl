@@ -69,7 +69,9 @@ def _write(value: Any, out: list[str]) -> None:
         keys = list(mapping)
         if not all(isinstance(k, str) for k in keys):
             raise ContractError("canonical JSON object keys are strings")
-        ordered = sorted(cast("list[str]", keys), key=lambda s: s.encode("utf-16-be"))  # RFC 8785: UTF-16 code units
+        ordered = sorted(
+            cast("list[str]", keys), key=lambda s: s.encode("utf-16-be", "surrogatepass")
+        )  # RFC 8785: code units
         for i, k in enumerate(ordered):
             if i:
                 out.append(",")
@@ -92,7 +94,10 @@ def jcs(value: Any) -> bytes:
     """RFC 8785 canonical JSON, UTF-8."""
     out: list[str] = []
     _write(value, out)
-    return "".join(out).encode("utf-8")
+    try:
+        return "".join(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ContractError("a lone surrogate has no canonical JSON form") from None
 
 
 def sha256_hex(data: bytes) -> str:

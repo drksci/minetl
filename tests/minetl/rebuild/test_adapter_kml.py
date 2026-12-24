@@ -6,19 +6,15 @@ from __future__ import annotations
 # (shapely and pyarrow ship partial types)
 import asyncio
 from pathlib import Path
-from typing import cast
 
 import pytest
 import shapely
 from test_minetl_wfs import URL
 
-from minetl.connectors import registry
-from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec
+from minetl.connectors.ports import Connector, ConnectorSpec
 from minetl.core.errors import ChangedShapeError
-from minetl.core.http import HttpClient
 from minetl.harness.adapter_contract import assert_adapter_contract
-from minetl.landing.connector import ConnectorAdapter
-from rebuild.serving import Down, Served
+from rebuild.serving import Down, Served, adapter, connector, source_spec
 
 SOURCE = "xx_test_kml"
 BODY = b"""<?xml version="1.0" encoding="UTF-8"?>
@@ -35,19 +31,21 @@ BODY = b"""<?xml version="1.0" encoding="UTF-8"?>
 </Document></kml>"""
 
 
+def entry(crs: str = "EPSG:4326") -> ConnectorSpec:
+    return source_spec("file", URL, crs, format="kml")
+
+
 def build(http: object, crs: str = "EPSG:4326") -> Connector:
-    spec = ConnectorSpec(source_id=SOURCE, kind="file", url=URL, crs=crs, options={"format": "kml"})
-    return registry.build(spec, ConnectorContext(http=cast("HttpClient", http), staging=None))  # type: ignore[arg-type]
-
-
-def adapter(fake: object) -> ConnectorAdapter:
-    return ConnectorAdapter(SOURCE, build, cast("HttpClient", fake))
+    return connector(entry(crs), http)
 
 
 def test_kml_passes_the_adapter_contract(tmp_path: Path) -> None:
     asyncio.run(
         assert_adapter_contract(
-            lambda: adapter(Served(BODY)), lambda: adapter(Down()), tmp_path, expect_columns=("name", "geometry_wkb")
+            lambda: adapter(entry(), Served(BODY)),
+            lambda: adapter(entry(), Down()),
+            tmp_path,
+            expect_columns=("name", "geometry_wkb"),
         )
     )
 

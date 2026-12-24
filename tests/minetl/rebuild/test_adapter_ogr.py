@@ -18,14 +18,13 @@ import pytest
 import shapely
 from test_minetl_wfs import URL
 
-from minetl.connectors import registry
-from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec
+from minetl.connectors.ports import Connector, ConnectorSpec
 from minetl.core.errors import ChangedShapeError
 from minetl.core.http import HttpClient
 from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing.check import check
-from minetl.landing.connector import ConnectorAdapter, adapter_of
-from rebuild.serving import Down, Served
+from minetl.landing.connector import adapter_of
+from rebuild.serving import Down, Served, adapter, connector, source_spec
 
 SOURCE = "xx_test_ogr"
 POINT = bytes(shapely.to_wkb(shapely.Point(1, 2), byte_order=1))
@@ -64,15 +63,11 @@ def archive(kind: str, *, encoding: str | None = None, rows: int = 2) -> bytes:
 
 
 def build(kind: str, http: object, crs: str = "EPSG:4326") -> Connector:
-    return registry.build(entry(kind, crs), ConnectorContext(http=cast("HttpClient", http), staging=None))  # type: ignore[arg-type]
+    return connector(entry(kind, crs), http)
 
 
 def entry(kind: str, crs: str = "EPSG:4326") -> ConnectorSpec:
-    return ConnectorSpec(source_id=SOURCE, kind="file", url=URL, crs=crs, options={"format": kind, "archive": "zip"})
-
-
-def adapter(kind: str, fake: object) -> ConnectorAdapter:
-    return ConnectorAdapter(SOURCE, lambda http: build(kind, http), cast("HttpClient", fake))
+    return source_spec("file", URL, crs, format=kind, archive="zip")
 
 
 @pytest.mark.parametrize("kind", NAMES)
@@ -80,8 +75,8 @@ def test_a_zipped_file_passes_the_adapter_contract(kind: str, tmp_path: Path) ->
     body = archive(kind)
     asyncio.run(
         assert_adapter_contract(
-            lambda: adapter(kind, Served(body)),
-            lambda: adapter(kind, Down()),
+            lambda: adapter(entry(kind), Served(body)),
+            lambda: adapter(entry(kind), Down()),
             tmp_path,
             expect_columns=("code", "geometry_wkb"),
         )
@@ -108,15 +103,11 @@ def test_text_that_is_not_in_the_declared_encoding_is_null_with_the_column_named
 
 def test_the_entry_can_name_the_shapefiles_it_reads() -> None:
     body = archive("shapefile")
-    spec = ConnectorSpec(
-        source_id=SOURCE,
-        kind="file",
-        url=URL,
-        options={"format": "shapefile", "archive": "zip", "member": ["data/mines.shp", "data/gone.shp"]},
-    )
-    connector = registry.build(spec, ConnectorContext(http=cast("HttpClient", Served(body)), staging=None))  # type: ignore[arg-type]
+    members = ["data/mines.shp", "data/gone.shp"]
+    spec = source_spec("file", URL, format="shapefile", archive="zip", member=members)
+    reading = connector(spec, Served(body))
     with pytest.raises(ChangedShapeError, match="gone"):
-        connector.decode(list(connector.pages()))
+        reading.decode(list(reading.pages()))
 
 
 @pytest.mark.parametrize("kind", NAMES)

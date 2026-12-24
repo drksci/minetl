@@ -7,8 +7,12 @@ from __future__ import annotations
 
 import json
 import re
+import struct
+from collections.abc import Callable
+from datetime import date, datetime
+from decimal import Decimal
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -20,11 +24,42 @@ pytestmark = pytest.mark.fast
 ROOT = Path(contracts.__file__).parent
 SRC = ROOT.parent
 
-FUNCTIONS: dict[str, Any] = {
-    **{n: getattr(contracts, n) for n in contracts.__all__ if callable(getattr(contracts, n))},
+# a cell JSON cannot hold is written in a vector as `{"$<type>": <text>}`
+CELLS: dict[str, Callable[[str], object]] = {
+    "$datetime": datetime.fromisoformat,
+    "$date": date.fromisoformat,
+    "$bytes": bytes.fromhex,
+    "$decimal": Decimal,
+    "$integer": int,
+}
+
+
+def _cell(value: Any) -> Any:
+    if isinstance(value, list):
+        return [_cell(v) for v in value]  # pyright: ignore[reportUnknownVariableType]
+    if not isinstance(value, dict):
+        return value
+    struct_ = cast("dict[str, Any]", value)
+    names = list(struct_)
+    if len(names) == 1 and names[0] in CELLS:
+        return CELLS[names[0]](struct_[names[0]])
+    return {k: _cell(v) for k, v in struct_.items()}
+
+
+# what a vector names that is not a function of the package as it is: each takes the one value the vector gives
+OF_ONE: dict[str, Callable[[Any], object]] = {
     "sha256_hex_text": lambda s: contracts.sha256_hex(s.encode()),
     "base32_text": lambda s: contracts.base32(s.encode()),
     "jcs": lambda v: contracts.jcs(v).decode(),
+    "jcs_hex": lambda v: contracts.jcs(v).hex(),
+    "jcs_ieee754": lambda bits: contracts.jcs(struct.unpack(">d", bytes.fromhex(bits))[0]).decode(),
+    "plain": lambda v: contracts.plain(_cell(v)),
+}
+
+
+FUNCTIONS: dict[str, Any] = {
+    **{n: getattr(contracts, n) for n in contracts.__all__ if callable(getattr(contracts, n))},
+    **OF_ONE,
     "check_name": names.check_name,
     "check_source_id": names.check_source_id,
 }
@@ -50,8 +85,13 @@ def test_vector(vector: dict[str, Any]) -> None:
 
 def test_every_path_and_key_function_has_a_vector() -> None:
     covered = {v.values[0]["fn"] for v in _vectors()}
-    public = {n for n in contracts.__all__ if n.endswith(("_path", "_id", "_hash")) or n in {"jcs"}}
+    public = {n for n in contracts.__all__ if n.endswith(("_path", "_id", "_hash")) or n in {"jcs", "plain"}}
     assert public <= covered, sorted(public - covered)
+
+
+def test_every_type_of_cell_has_a_vector() -> None:
+    used = " ".join(json.dumps(v.values[0]["input"]) for v in _vectors() if v.values[0]["fn"] == "plain")
+    assert not [name for name in CELLS if f'"{name}"' not in used]
 
 
 def test_enums_match_the_vectors() -> None:

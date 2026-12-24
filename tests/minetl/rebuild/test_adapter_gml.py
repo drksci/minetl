@@ -7,19 +7,17 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 import pytest
 import shapely
 from test_minetl_wfs import URL
 
-from minetl.connectors import registry
-from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec, Page
+from minetl.connectors.ports import Connector, ConnectorSpec, Page
 from minetl.core.errors import ChangedShapeError
-from minetl.core.http import HttpClient, HttpResponse
+from minetl.core.http import HttpResponse
 from minetl.harness.adapter_contract import assert_adapter_contract
-from minetl.landing.connector import ConnectorAdapter
-from rebuild.serving import Down
+from rebuild.serving import Down, adapter, connector, source_spec
 
 SOURCE = "xx_test_gml"
 FORMAT = "text/xml; subtype=gml/3.2.1"
@@ -63,25 +61,21 @@ class Served:
         return HttpResponse(200, {}, collection(self.members[start : start + count], len(self.members)))
 
 
+def entry(crs: str = "EPSG:4326") -> ConnectorSpec:
+    return source_spec("wfs", URL, crs, type_name="ms:mine", page_size=2, min_page_size=1, output_format=FORMAT)
+
+
 def build(http: object, crs: str = "EPSG:4326") -> Connector:
-    spec = ConnectorSpec(
-        source_id=SOURCE,
-        kind="wfs",
-        url=URL,
-        crs=crs,
-        options={"type_name": "ms:mine", "page_size": 2, "min_page_size": 1, "output_format": FORMAT},
-    )
-    return registry.build(spec, ConnectorContext(http=cast("HttpClient", http), staging=None))  # type: ignore[arg-type]
-
-
-def adapter(fake: object) -> ConnectorAdapter:
-    return ConnectorAdapter(SOURCE, build, cast("HttpClient", fake))
+    return connector(entry(crs), http)
 
 
 def test_gml_passes_the_adapter_contract(tmp_path: Path) -> None:
     asyncio.run(
         assert_adapter_contract(
-            lambda: adapter(Served()), lambda: adapter(Down()), tmp_path, expect_columns=("code", "geometry_wkb")
+            lambda: adapter(entry(), Served()),
+            lambda: adapter(entry(), Down()),
+            tmp_path,
+            expect_columns=("code", "geometry_wkb"),
         )
     )
 

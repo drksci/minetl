@@ -380,8 +380,8 @@
      "binary"
     ]
    ],
-   "rows": 1,
-   "sha256": "cf03ebb8f3f75af95892ebcd000f283b09a8f5b25e68c22dd2fb1a0c0fea28e0"
+   "rows": 10,
+   "sha256": "95039214e3d5ec6516cb1e885dd5fd2aa7500c6d158ae4980c3c0c730a134ee8"
   },
   "referenslista": {
    "columns": [
@@ -446,8 +446,8 @@
      "string"
     ]
    ],
-   "rows": 1,
-   "sha256": "9cc5b4dde37eb85c6c98f97d77ec8b43c29b6993c30a47151d6ae84d6c94e417"
+   "rows": 10,
+   "sha256": "864f048e2be878c6685a65e95967446c3a982f5bcca990115a1adcc63dae6a80"
   }
  }
 }
