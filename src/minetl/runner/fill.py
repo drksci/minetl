@@ -43,7 +43,7 @@ from minetl.contracts.types import ErrorClass
 from minetl.core.errors import ChangedShapeError, RefusedError, TransientError
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
-from minetl.engine.fetch import driver
+from minetl.engine.fetch import driver, forget
 from minetl.landing.check import REASONS, classify
 from minetl.landing.collection import CollectionAdapter, collection_of
 from minetl.landing.connector import ConnectorAdapter, adapter_of
@@ -279,7 +279,7 @@ async def fill(
                 backoff = plan.entry.backoff
                 previous = await raw.snapshot(source)
                 client = http(backoff)
-                collection = collection_of(plan.entry.spec, client, staging, store)
+                collection = collection_of(plan.entry.spec, client, staging, store, deadline=now() + cap, now=now)
                 if collection is not None:
                     if on := await waiting_on(store, raw, collection):
                         log(f"{source}: waiting on {on}")
@@ -288,8 +288,8 @@ async def fill(
                     slice_ = await land_collection(
                         collection,
                         raw,
+                        driver(raw, now),
                         select=await selection(store, collection, Counter(_failed(rows, source))),
-                        deadline=now() + cap,
                         on_failure=failed_units.append,
                         now=now,
                         log=lambda line, source=source: log(f"{source}: {line}"),
@@ -304,6 +304,7 @@ async def fill(
                     if previous is not None and not any(r.source == source and r.kind == RowKind.RUN for r in rows):
                         stored = previous.fetched_at[:10]
                         log(f"{source}: stored {stored}, no fetch recorded: fetching it whole")
+                        await forget(raw, source)
                     adapter = adapter_of(plan.entry.spec, client, staging, resume=work / "resume" / source)
                     stage = AttemptStage.FETCH
                     deadline = asyncio.timeout(cap.total_seconds())
@@ -312,7 +313,7 @@ async def fill(
                             snapshot = await land(
                                 adapter,
                                 raw,
-                                driver(raw, plan.entry.spec.kind),
+                                driver(raw, now),
                                 accept_drop=source in accept,
                                 now=now,
                                 last=last_fetch(rows, source),

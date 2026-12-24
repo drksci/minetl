@@ -185,14 +185,18 @@ async def _main(steps: Sequence[Step], one_at_a_time: bool) -> None:
             await handle.ready()
 
 
-def environment(state: Path, builder: coco.EnvironmentBuilder) -> coco.Environment | None:
-    """CocoIndex over the state in a folder; None when what is there cannot be read, and the caller discards it."""
+def environment(
+    state: Path, builder: coco.EnvironmentBuilder, told: Callable[..., Awaitable[None]] | None = None
+) -> coco.Environment | None:
+    """CocoIndex over the state in a folder; None when what is there cannot be read, and the caller discards it. `told`
+    hears of a component that failed on its own."""
     state.mkdir(parents=True, exist_ok=True)
     try:
         return coco.Environment(
             coco.Settings(db_path=state),
             name=str(state),
             context_provider=builder._context_provider,  # pyright: ignore[reportPrivateUsage]
+            exception_handler=told,
         )
     except RuntimeError as exc:
         if not any(word in str(exc) for word in _UNREADABLE):

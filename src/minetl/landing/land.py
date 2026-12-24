@@ -16,11 +16,10 @@ from datetime import UTC, datetime, timedelta
 from minetl.contracts import UnitStatus, snapshot_id
 from minetl.contracts.states import Unclassed
 from minetl.contracts.types import ErrorClass
-from minetl.core.errors import ChangedShapeError, RefusedError, TransientError, UpstreamError
+from minetl.core.errors import ChangedShapeError, RefusedError, TransientError
 from minetl.landing.collection import CollectionAdapter
 from minetl.landing.connector import AUX, ext_of
 from minetl.landing.ports import (
-    PLAIN,
     Adapter,
     Before,
     Drive,
@@ -205,13 +204,41 @@ class Collected:
     errors: dict[str, int] = field(default_factory=lambda: {})
 
 
+def _failure(error: Exception) -> ErrorClass | Unclassed:
+    if isinstance(error, RefusedError):
+        return ErrorClass.REFUSED
+    return ErrorClass.TRANSIENT if isinstance(error, TransientError) else Unclassed.ERROR
+
+
+class _Patience:
+    """Counts what a host fails in a row, and at the limit asks it for nothing more. Implements `ports.Patience`."""
+
+    def __init__(self, close: Callable[[], None]) -> None:
+        self._close = close
+        self._refused = self._transient = 0
+        self.stopped: str | None = None  # the class of failure that ended the pass
+
+    def answered(self) -> None:
+        self._refused = self._transient = 0
+
+    def failed(self, error: Exception) -> None:
+        kind = _failure(error)
+        if kind == Unclassed.ERROR:  # gone (404, 410) or too large: that file's answer, so the host is serving
+            self.answered()
+        self._refused += kind == ErrorClass.REFUSED
+        self._transient += kind == ErrorClass.TRANSIENT
+        if self._refused >= STOP_REFUSED or self._transient >= STOP_TRANSIENT:
+            self.stopped = kind.value
+            self._close()
+
+
 async def land_collection(
     collection: CollectionAdapter,
     raw: Raw,
+    drive: Drive,
     *,
     select: Callable[[list[FetchUnit]], list[FetchUnit]] = lambda units: units,
     dry_run: bool = False,
-    deadline: datetime | None = None,
     batch_bytes: int = BATCH_BYTES,
     on_failure: Callable[[str], None] = lambda _: None,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
@@ -220,11 +247,11 @@ async def land_collection(
     """Fetch every selected file the source does not hold with the same marker, in the order `select` gives, and
     commit a delta snapshot each `batch_bytes`. A file that fails is left out, so a later run asks again; a host
     that starts refusing or keeps failing ends the pass, and what was fetched is committed. No file is started after
-    `deadline`, though the first always is, so every slice gets somewhere. There is no drop to hold: a delta only
-    adds."""
+    the collection's deadline, though the first always is, so every slice gets somewhere. There is no drop to hold: a
+    delta only adds."""
     source = collection.source
     held = await raw.units(source, complete=False)
-    listed = select([u async for u in collection.units(PLAIN)])
+    listed = select([u async for u in collection.units(drive)])
     todo = [u for u in listed if u.unit_id not in held or held[u.unit_id].marker != u.marker]
     result = Collected(listed=len(listed), held=len(listed) - len(todo))
     result.todo, result.todo_bytes = len(todo), sum(u.size_bytes or 0 for u in todo)
@@ -234,10 +261,10 @@ async def land_collection(
     previous = await raw.snapshot(source, complete=False)
     parent = previous.snapshot_id if previous else None
     records: list[UnitRecord] = []
-    size = refused = transient = 0
+    patience = _Patience(collection.close)
 
     async def commit() -> None:
-        nonlocal parent, size
+        nonlocal parent
         if not records:
             return
         identity = snapshot_id(source, [(u.unit_id, u.sha256) for u in records], {}, parent)
@@ -256,64 +283,47 @@ async def land_collection(
             )
         )
         collection.steps.clear()
-        parent, size = identity, 0
+        parent = identity
         records.clear()
         result.snapshot_count += 1
         log(f"{result.fetched + result.failed}/{result.todo} bytes={result.byte_count}")
 
-    await raw.discard(source)
-    await raw.clear(source)  # what a run that was killed left behind
+    await raw.discard(source)  # what a run that was killed was downloading; what it had finished waits
     collection.download_into(raw.passing(source), raw.max_scratch_bytes)
     try:
-        for n, unit in enumerate(todo):
-            if n and deadline is not None and now() >= deadline:
+        while todo and patience.stopped is None:
+            if collection.is_over:
                 result.is_capped = True
                 break
-            ext = ext_of(unit.media_type)
-            try:
-                digest, byte_count = await raw.put(source, collection.fetch(unit), ext)
-            except (RefusedError, TransientError, UpstreamError) as exc:
-                kind = (
-                    ErrorClass.REFUSED
-                    if isinstance(exc, RefusedError)
-                    else ErrorClass.TRANSIENT
-                    if isinstance(exc, TransientError)
-                    else Unclassed.ERROR
+            done = await collection.batch(drive, todo, batch_bytes, patience)
+            settled = {unit.unit_id for unit, _ in done}
+            todo = [u for u in todo if u.unit_id not in settled]
+            for unit, what in done:
+                if isinstance(what, Exception):
+                    kind = _failure(what)
+                    result.failed += 1
+                    result.errors[kind.value] = result.errors.get(kind.value, 0) + 1
+                    on_failure(unit.unit_id)
+                    continue
+                before = held.get(unit.unit_id)
+                status = UnitStatus.UNCHANGED if before and before.sha256 == what.sha256 else UnitStatus.LANDED
+                records.append(
+                    UnitRecord(
+                        unit_id=unit.unit_id,
+                        sha256=what.sha256,
+                        byte_count=what.byte_count,
+                        status=status.value,
+                        resource=unit.resource,
+                        table=unit.table,
+                        media_type=unit.media_type,
+                        ext=ext_of(unit.media_type),
+                        marker=unit.marker,
+                    )
                 )
-                result.failed += 1
-                result.errors[kind.value] = result.errors.get(kind.value, 0) + 1
-                on_failure(unit.unit_id)
-                if kind == Unclassed.ERROR:  # gone (404, 410) or too large: that file's answer, so the host is serving
-                    refused = transient = 0
-                refused += kind == ErrorClass.REFUSED
-                transient += kind == ErrorClass.TRANSIENT
-                if refused >= STOP_REFUSED or transient >= STOP_TRANSIENT:
-                    result.stopped = kind.value
-                    break
-                continue
-            refused = transient = 0
-            before = held.get(unit.unit_id)
-            status = UnitStatus.UNCHANGED if before and before.sha256 == digest else UnitStatus.LANDED
-            records.append(
-                UnitRecord(
-                    unit_id=unit.unit_id,
-                    sha256=digest,
-                    byte_count=byte_count,
-                    status=status.value,
-                    resource=unit.resource,
-                    table=unit.table,
-                    media_type=unit.media_type,
-                    ext=ext,
-                    marker=unit.marker,
-                )
-            )
-            result.fetched += 1
-            result.byte_count += byte_count
-            size += byte_count
-            if size >= batch_bytes:
-                await commit()
-        await commit()
+                result.fetched += 1
+                result.byte_count += what.byte_count
+            await commit()
+        result.stopped = patience.stopped
     finally:
         await raw.discard(source)
-        await raw.clear(source)
     return result

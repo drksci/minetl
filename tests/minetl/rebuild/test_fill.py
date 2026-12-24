@@ -39,6 +39,7 @@ from minetl.core.arrow import parquet_bytes
 from minetl.core.errors import RefusedError, UpstreamError
 from minetl.core.http import FetchConfig, HttpResponse
 from minetl.core.ids import document_urn
+from minetl.engine.fetch import driver
 from minetl.landing.collection import collection_of
 from minetl.landing.land import Collected, land_collection
 from minetl.landing.ports import Snapshot, UnitRecord, Watermark
@@ -144,7 +145,7 @@ def test_each_source_fails_or_fills_on_its_own(tmp_path: Path, monkeypatch: pyte
     assert list(rows).index(BAD) < list(rows).index(GOOD), "one host, one source at a time, in the fair order"
     assert rows[BAD].error_class == "transient" and "HTTP" not in (rows[BAD].message or "")
     assert rows[GOOD].snapshot_id and (rows[GOOD].message or "").startswith("decode:")
-    assert not list((tmp_path / "work" / "scratch").glob("*/*")), "scratch is empty once a snapshot is committed"
+    assert not list((tmp_path / "work" / "scratch").glob("*/bodies")), "no body waits once a snapshot is committed"
 
     again = {r.source: r for r in _fill(tmp_path, Server(), at + timedelta(hours=1), asked)}
     assert again[GOOD].status == "unchanged" and again[GOOD].row_count > 0
@@ -455,7 +456,7 @@ class World:
             collection = collection_of(spec, cast("Any", server), none, self.store)
             assert collection is not None
             pick = await selection(self.store, collection, {})
-            collected = await land_collection(collection, raw, select=pick, **options)
+            collected = await land_collection(collection, raw, driver(raw), select=pick, **options)
             if not options.get("dry_run"):
                 work = self.tmp / "work" / "decode" / SOURCE
                 report = await run(self.store, raw, work, self.catalog, [SOURCE], stages=("tables",))
@@ -537,7 +538,7 @@ def test_files_are_stored_as_served_extracted_in_the_same_pass_and_never_fetched
     (again,) = world.fill(server, AT + WEEK)
     assert (again.status, again.unit_count, server.asked) == ("unchanged", 0, [])
     assert again.row_count == first.row_count == 4 and len(world.chain()) == 1
-    assert not list((tmp_path / "work" / "scratch").glob("*/*"))
+    assert not list((tmp_path / "work" / "scratch").glob("*/bodies"))
 
 
 def test_the_catalogue_says_which_files_and_the_facet_orders_them(tmp_path: Path) -> None:
@@ -595,7 +596,7 @@ def test_a_collection_waits_for_its_listing_and_is_fetched_after_it_in_the_same_
     assert rows[1].changed_unit_count == 2 and rows[1].row_count == 2
 
 
-def test_a_pass_killed_inside_a_batch_refetches_that_batch_only(tmp_path: Path) -> None:
+def test_a_pass_killed_inside_a_batch_goes_on_with_that_batch(tmp_path: Path) -> None:
     world = World(tmp_path, {f"cr{n}": None for n in range(1, 6)})
     bodies = {f"u/f-cr{n}": docx(para(f"report {n}")) for n in range(1, 6)}
     two = len(bodies["u/f-cr1"]) * 2
@@ -604,7 +605,7 @@ def test_a_pass_killed_inside_a_batch_refetches_that_batch_only(tmp_path: Path) 
     assert [len(s.units) for s in world.chain()] == [2]
     server = FileServer(bodies)
     world.land(server, batch_bytes=two)
-    assert server.asked == ["u/f-cr3", "u/f-cr4", "u/f-cr5"]
+    assert server.asked == ["u/f-cr4", "u/f-cr5"], "the third file was finished"
     assert [s.is_delta for s in world.chain()] == [True, True, True] and len(world.rows()) == 5
     assert [[r["file_id"] for r in world.rows(part=n)] for n in range(3)] == [
         ["f-cr1", "f-cr2"],
@@ -642,6 +643,15 @@ def test_a_failed_file_is_left_out_and_a_refusing_host_ends_the_pass(tmp_path: P
     server.asked.clear()
     world.fill(server)  # what failed before goes last, so the pass gets past the dead files
     assert server.asked == ["u/f-cr6", "u/f-cr3", "u/f-cr4", "u/f-cr5"]
+
+
+def test_a_failed_file_is_named_though_the_update_returned(tmp_path: Path) -> None:
+    """CocoIndex's `update()` returns normally when a component of `mount_each` fails: its handler is what tells."""
+    world = World(tmp_path, {f"cr{n}": None for n in (1, 2, 3)})
+    good = {f"u/f-cr{n}": docx(para(f"report {n}")) for n in (1, 3)}
+    (row,) = world.fill(FileServer({**good, "u/f-cr2": UpstreamError("HTTP 404", status=404)}))
+    assert (row.status, row.changed_unit_count, row.failed_units) == ("ok", 2, (unit("f-cr2"),))
+    assert [len(s.units) for s in world.chain()] == [2], "the others are committed together"
 
 
 def test_dead_files_at_the_head_of_the_order_do_not_stop_the_pass(tmp_path: Path) -> None:

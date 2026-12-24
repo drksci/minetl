@@ -23,7 +23,7 @@ import tempfile
 import threading
 from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Mapping
 from dataclasses import replace
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
 
@@ -93,6 +93,7 @@ class ConnectorAdapter:
         cache: PageCache | None = None,
         by_reference: bool = False,
         deadline: datetime | None = None,
+        now: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         """`request` hashes what is asked (without it the source is always fetched); `known` is the mapping `build`
         hands the kind as its remembered state, for a kind whose state is kept between runs. `limit` reads a sample,
@@ -102,7 +103,7 @@ class ConnectorAdapter:
         self.params: Mapping[str, Any] = dict(params or {})
         self._build = build
         self._limits = limits or Limits()
-        self._recording = Recording(http, self._limits.max_scratch_bytes, deadline=deadline)
+        self._recording = Recording(http, self._limits.max_scratch_bytes, deadline=deadline, now=now)
         self._live: tuple[Kind, Getter] | None = None
         self._limit, self._to_end, self._cache = limit, to_end, cache
         self._by_reference = by_reference
@@ -223,7 +224,9 @@ class ConnectorAdapter:
             request=self.request,
             version=version(source),
             versions={table: version(mark) for table, mark in self._marks.items()},
-            is_weak=not source.strong or not before.is_believed,
+            weak=frozenset(
+                version(m) for m in (source, *self._marks.values()) if not (m.strong and before.is_believed)
+            ),
             may_be_empty=before.may_be_empty,
         )
 
@@ -338,6 +341,7 @@ def adapter_of(
     to_end: bool = False,
     resume: Path | None = None,
     deadline: datetime | None = None,
+    now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> ConnectorAdapter:
     """The adapter of a catalogue entry. `limit` reads a sample (a pin): it is recorded in the snapshot's parameters,
     so a parse later builds the same connector. `to_end`, for a check, reads one page past the sample. `resume` is a
@@ -366,6 +370,7 @@ def adapter_of(
         by_reference=storage_of(spec.kind, spec.storage) is Storage.REFERENCE
         and not registry.traits(spec.kind).is_listing,
         deadline=deadline,
+        now=now,
     )
 
 

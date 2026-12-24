@@ -20,10 +20,10 @@ The lead stops here and shows the result to the architect.
 
 ## 3. Pages and collections
 
-- [ ] 3.1 The chain of pages, on `wfs`, and `at_type` on each kind that sets `Unit.at`. Files: `engine/fetch.py`, `landing/connector.py`, `connectors/kind.py` and those kinds. Verify: `test_a_killed_chain_asks_only_for_the_page_in_flight_and_later_ones` (a child process that kills itself), `test_a_halved_page_size_survives_a_kill`, `test_a_unit_of_every_kind_survives_the_round_trip` (in the contract suite, with the declared type).
-- [ ] 3.2 `arcgis`, with several layers. Same files. Verify: `test_only_the_changed_layer_is_fetched`; `test_landing.py` and `test_table_columns.py`, promises unchanged.
-- [ ] 3.3 `ogc_api`, `ckan` and the kinds `source-coverage` added. Same files. Verify: `test_adapter_kinds.py` runs every kind through the component.
-- [ ] 3.4 Collections: a batch of files with `mount_each`, failures from the handler, a commit after each batch, a stop when the host refuses. Files: `landing/collection.py`, `landing/land.py`, `engine/fetch.py`. Verify: the collection tests of `test_fill.py`, promises unchanged; `test_a_failed_file_is_named_though_the_update_returned`; the time CocoIndex adds to a file, with and without the host's pause, in `docs/minetl/rebuild/MEASUREMENTS.md`.
+- [x] 3.1 The chain of pages, on `wfs`, and `at_type` on each kind that sets `Unit.at`. Files: `engine/fetch.py`, `landing/connector.py`, `connectors/kind.py` and those kinds. Verify: `test_a_killed_chain_asks_only_for_the_page_in_flight_and_later_ones` (a child process that kills itself), `test_a_halved_page_size_survives_a_kill`, `test_a_unit_of_every_kind_survives_the_round_trip` (in the contract suite, with the declared type).
+- [x] 3.2 `arcgis`, with several layers. Same files. Verify: `test_only_the_changed_layer_is_fetched`; `test_landing.py` and `test_table_columns.py`, promises unchanged.
+- [x] 3.3 `ogc_api`, `ckan` and the kinds `source-coverage` added. Same files. Verify: `test_both_drivers_give_the_same` and `test_a_unit_of_every_kind_survives_the_round_trip` run every kind through the component.
+- [x] 3.4 Collections: a batch of files with `mount_each`, failures from the handler, a commit after each batch, a stop when the host refuses. Files: `landing/collection.py`, `landing/land.py`, `engine/fetch.py`. Verify: the collection tests of `test_fill.py`, promises unchanged; `test_a_failed_file_is_named_though_the_update_returned`; the time CocoIndex adds to a file, with and without the host's pause, in `docs/minetl/rebuild/MEASUREMENTS.md`.
 
 ## 4. Runs, memory, bytes
 

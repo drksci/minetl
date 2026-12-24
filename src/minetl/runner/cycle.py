@@ -37,6 +37,7 @@ from minetl.core.sourceinfo import SourceInfo
 from minetl.landing.check import REASONS, classify
 from minetl.landing.collection import collection_of
 from minetl.landing.land import land_collection
+from minetl.landing.ports import PLAIN
 from minetl.landing.raw import FETCH, SOURCE_REPO, StoreRaw
 from minetl.producers.statement import STATEMENT
 from minetl.runner.catalogue import Catalogue, SourcePlan, document, is_on_demand, waits_for
@@ -636,7 +637,7 @@ async def plan(
                 reader = collection_of(spec, none, none, store)
                 if reader is not None:
                     pick = await selection(store, reader, {})
-                    found = await land_collection(reader, raw, select=pick, dry_run=True)
+                    found = await land_collection(reader, raw, PLAIN, select=pick, dry_run=True)
                     line += f"  files left={found.todo} declared_bytes={found.todo_bytes}"
             elif state.state == SourceState.DUE and entry:
                 line += "  watermark first" if last_fetch(rows, state.source) else "  whole fetch"

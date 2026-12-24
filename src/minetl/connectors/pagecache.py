@@ -11,13 +11,13 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-TWELVE_HOURS = 12 * 3600.0
+from minetl.connectors.ports import UNFINISHED_FOR_S
 
 
 class DirPageCache:
     """Implements `connectors.ports.PageCache` on a local directory."""
 
-    def __init__(self, root: Path, *, max_age: float = TWELVE_HOURS, now: Callable[[], float] = time.time) -> None:
+    def __init__(self, root: Path, *, max_age: float = UNFINISHED_FOR_S, now: Callable[[], float] = time.time) -> None:
         self._root = root
         self._max_age = max_age
         self._now = now

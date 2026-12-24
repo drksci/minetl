@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import signal
 import subprocess
 import sys
 import threading
@@ -16,15 +17,16 @@ from typing import Any, cast
 
 import pyarrow as pa
 import pytest
-from test_minetl_wfs import CSV
+from fakes import LAYER_URL, FakeArcgis, transient
+from test_minetl_wfs import CSV, URL, FakeWfs
 
 import minetl.engine.fetch as fetch_module
 from minetl.connectors import registry
 from minetl.connectors.drive import Ask, Body, Fetched, Get, Getter, Unit, Want
 from minetl.connectors.file import FileConnector
 from minetl.connectors.kind import Kind
-from minetl.connectors.pagecache import TWELVE_HOURS
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Options, Page, Probe
+from minetl.connectors.ports import UNFINISHED_FOR_S, ConnectorContext, ConnectorSpec, Options, Page, Probe
+from minetl.contracts import sha256_hex
 from minetl.core.errors import TransientError
 from minetl.core.http import HttpClient, HttpResponse
 from minetl.engine.fetch import driver
@@ -34,7 +36,7 @@ from minetl.landing.land import SuspiciousDropError, land
 from minetl.landing.ports import PLAIN, Drive, FetchMark, Kept, LastFetch
 from minetl.landing.raw import StoreRaw
 from minetl.store.files import FsFiles
-from rebuild.serving import CASES, Served, adapter
+from rebuild.serving import CASES, Served, adapter, connector, source_spec
 
 SOURCE = "xx_test_many"
 AT = datetime(2026, 12, 24, tzinfo=UTC)
@@ -108,15 +110,15 @@ def many(publisher: Publisher, marker: str = "1", **said: Any) -> ConnectorAdapt
     )
 
 
-def drive(raw: StoreRaw) -> Drive:
-    return driver(raw, "file")
+def drive(raw: StoreRaw, at: datetime = AT) -> Drive:
+    return driver(raw, lambda: at)
 
 
-def go(raw: StoreRaw, publisher: Publisher, **want: Any) -> list[Page]:
+def go(raw: StoreRaw, publisher: Publisher, at: datetime = AT, **want: Any) -> list[Page]:
     """One pass of the driver, without `land`."""
-    said: dict[str, Any] = {"request": "asked", "version": "1", "is_weak": False, **want}
+    said: dict[str, Any] = {"request": "asked", "version": "1", **want}
     wanted = Want(**said)
-    return list(drive(raw).go(Many(publisher), Getter(cast("HttpClient", publisher)), wanted))
+    return list(drive(raw, at).go(Many(publisher), Getter(cast("HttpClient", publisher)), wanted))
 
 
 def files(folder: Path) -> dict[str, bytes]:
@@ -168,7 +170,7 @@ def test_an_edit_to_the_component_fetches_nothing(tmp_path: Path) -> None:
     """Each run is a process of its own with its own copy of the module. Raising `version` fetches again, which shows
     that an edit would have been seen."""
     text = Path(fetch_module.__file__).read_text()
-    head = "    bodies = await coco.use_context(_FETCHER)"
+    head = "    record, following = await coco.use_context(_FETCHER)"
     called = "        fetched = await asyncio.to_thread("
     assert text.count(head) == 1 and text.count("version=1)") == 1 and text.count(called) == 1
     path = os.pathsep.join([*(p for p in sys.path if p), str(Path(__file__).parents[1])])
@@ -249,18 +251,17 @@ def test_what_was_fetched_waits_for_the_next_attempt_when_the_commit_fails(tmp_p
     assert asyncio.run(attempt(raw)) == 4 and publisher.asked == ["a", "b", "c"]
 
 
-def test_under_a_weak_marker_what_waits_is_used_for_twelve_hours(tmp_path: Path) -> None:
-    raw, publisher = store_raw(tmp_path), Publisher()
-    go(raw, publisher, is_weak=True)
-    old = time.time() - TWELVE_HOURS + 60
-    os.utime(records(raw)[0], (old, old))
-    go(raw, publisher, is_weak=True)
+def test_under_a_weak_marker_what_was_received_is_used_for_twelve_hours(tmp_path: Path) -> None:
+    raw, publisher, weak = store_raw(tmp_path), Publisher(), frozenset({"1"})
+    hours = timedelta(seconds=UNFINISHED_FOR_S)
+    go(raw, publisher, weak=weak)
+    go(raw, publisher, AT + hours, weak=weak)
+    go(raw, publisher, AT + hours * 9)  # a strong marker says that nothing changed, however long ago
     assert publisher.asked == ["a", "b", "c"]
-    os.utime(records(raw)[0], (old - 120, old - 120))
-    go(raw, publisher, is_weak=False)
-    assert publisher.asked == ["a", "b", "c"]
-    go(raw, publisher, is_weak=True)
+    go(raw, publisher, AT + hours + timedelta(minutes=1), weak=weak)
     assert publisher.asked == ["a", "b", "c"] * 2
+    go(raw, publisher, AT + hours * 9, version="2", weak=frozenset({"2"}))  # another whole fetch was made since
+    assert publisher.asked == ["a", "b", "c"] * 3
 
 
 @pytest.mark.parametrize(("is_strong", "days", "again"), [(True, 1, False), (False, 1, True), (True, 31, True)])
@@ -344,8 +345,7 @@ def _many() -> ConnectorAdapter:
     return many(Publisher(["a", "none", "b", "c"]))
 
 
-SPOOLED = [name for name, case in CASES.items() if registry.registered()[case.spec.kind].spools]
-WHOLE = [name for name in SPOOLED if not registry.is_collection(CASES[name].spec.kind)]
+WHOLE = [name for name, case in CASES.items() if not registry.is_collection(case.spec.kind)]
 
 
 @pytest.mark.parametrize("name", ["many", *WHOLE])
@@ -365,8 +365,132 @@ def test_both_drivers_give_the_same(name: str, tmp_path: Path) -> None:
     assert files(tmp_path / "walked" / "store") == files(tmp_path / "resumed" / "store")
 
 
-def test_only_a_kind_whose_bodies_are_files_goes_through_the_engine(tmp_path: Path) -> None:
-    """Held until pages and collections are fetched here (3.1 to 3.4): the others resume by their page cache."""
-    raw = store_raw(tmp_path)
-    whole = [kind for kind in registry.registered() if not registry.is_collection(kind)]
-    assert [kind for kind in whole if driver(raw, kind).is_resumable] == ["file"]
+# -- 3.1 a chain of pages -------------------------------------------------------------------------------------------
+
+
+class Noted(FakeWfs):
+    """Writes down each page it is asked for, first row and size, before it answers; dies with the process when asked
+    for the page that starts at `deadly`."""
+
+    def __init__(self, n: int, book: Path, deadly: int | None) -> None:
+        super().__init__(n)
+        self.book, self.deadly = book, deadly
+
+    def get(self, url: str, params: Mapping[str, str | int] | None = None, **kw: Any) -> HttpResponse:
+        if params and "startIndex" in params:
+            with self.book.open("a") as file:
+                file.write(f"{params['startIndex']},{params['count']}\n")
+            if params["startIndex"] == self.deadly:
+                os.kill(os.getpid(), signal.SIGKILL)
+        return super().get(url, params, **kw)
+
+
+def land_pages(folder: Path, size: int, failures: int, deadly: int | None) -> int:
+    publisher = Noted(5, folder / "asked", deadly)
+    publisher.fail = [transient() for _ in range(failures)]
+    options = {"type_name": "mines:all", "page_size": size, "min_page_size": 1}
+    raw = store_raw(folder)
+    return len(asyncio.run(land(adapter(source_spec("wfs", URL, None, **options), publisher), raw, drive(raw))).units)
+
+
+def killed_then_again(folder: Path, size: int, failures: int, deadly: int) -> tuple[list[str], list[str]]:
+    """The pages a child process asked for until it killed itself, and those the next run asked for."""
+    call = f"land_pages(Path({str(folder)!r}), {size}, {failures}, {deadly})"
+    code = f"from pathlib import Path\nfrom rebuild.test_engine_fetch import land_pages\n{call}"
+    path = os.pathsep.join([*(p for p in sys.path if p), str(Path(__file__).parents[1])])
+    done = subprocess.run([sys.executable, "-c", code], env={**os.environ, "PYTHONPATH": path}, capture_output=True)
+    assert done.returncode == -signal.SIGKILL, done.stderr.decode()[-3000:]
+    book = folder / "asked"
+    before = book.read_text().split()
+    book.unlink()
+    assert not (folder / "store").exists(), "nothing is stored of a fetch that was killed"
+    units = land_pages(folder, size, 0, None)
+    again = book.read_text().split()
+    assert units == len(set(before) | set(again)) - failures
+    return before, again
+
+
+def test_a_killed_chain_asks_only_for_the_page_in_flight_and_later_ones(tmp_path: Path) -> None:
+    before, again = killed_then_again(tmp_path, size=1, failures=0, deadly=3)
+    assert before == ["0,1", "1,1", "2,1", "3,1"]
+    assert again == ["3,1", "4,1"]
+
+
+def test_a_halved_page_size_survives_a_kill(tmp_path: Path) -> None:
+    before, again = killed_then_again(tmp_path, size=4, failures=1, deadly=2)
+    assert before == ["0,4", "0,2", "2,2"]
+    assert again == ["2,2", "4,2"]
+
+
+# -- 3.2 several layers ---------------------------------------------------------------------------------------------
+
+
+class Layers:
+    """A service of ArcGIS layers, each with its own edit date."""
+
+    def __init__(self, *names: str) -> None:
+        self.layers = {name: FakeArcgis() for name in names}
+        for name in names:
+            self.edited(name, 1)
+
+    def edited(self, name: str, at: int) -> None:
+        self.layers[name].layer["editingInfo"] = {"lastEditDate": 1_700_000_000_000 + at}
+
+    def get(self, url: str, params: Mapping[str, str | int] | None = None, **kw: Any) -> HttpResponse:
+        name = url.removesuffix("/query").rpartition("/")[2]
+        return self.layers[name].get(url, params, **kw)
+
+    def pages(self) -> dict[str, int]:
+        found = {name: len(layer.page_calls) for name, layer in self.layers.items()}
+        for layer in self.layers.values():
+            layer.calls.clear()
+        return found
+
+
+def test_only_the_changed_layer_is_fetched(tmp_path: Path) -> None:
+    raw, service = store_raw(tmp_path), Layers("1", "2")
+    spec = source_spec("arcgis", LAYER_URL.rpartition("/")[0], "EPSG:4283", layers=["1", "2"], page_size=2)
+
+    async def once() -> set[tuple[str, str]]:
+        return {(u.unit_id, u.sha256) for u in (await land(adapter(spec, service), raw, drive(raw))).units}
+
+    first = asyncio.run(once())
+    assert service.pages() == {"1": 3, "2": 3}
+    service.edited("2", 2)
+    service.layers["2"].features.pop()
+    second = asyncio.run(once())
+    assert service.pages() == {"1": 0, "2": 3}
+    assert {u for u, _ in first} == {u for u, _ in second} and first != second
+
+
+def test_a_layer_that_never_changes_is_fetched_again_after_thirty_days(tmp_path: Path) -> None:
+    """An equal marker is believed for thirty days. Another layer's changes, each a whole fetch, do not renew that."""
+    raw, service = store_raw(tmp_path), Layers("1", "2")
+    spec = source_spec("arcgis", LAYER_URL.rpartition("/")[0], "EPSG:4283", layers=["1", "2"], page_size=2)
+    asked: list[dict[str, int]] = []
+    for days in (0, 20, 31):
+        service.edited("2", days)
+        at = AT + timedelta(days=days)
+        asyncio.run(land(adapter(spec, service), raw, drive(raw, at), now=lambda at=at: at))
+        asked.append(service.pages())
+    assert asked == [{"1": 3, "2": 3}, {"1": 0, "2": 3}, {"1": 3, "2": 3}]
+
+
+# -- 3.3 every kind -------------------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("name", WHOLE)
+def test_a_sample_reads_the_pages_the_plain_driver_reads(name: str, tmp_path: Path) -> None:
+    case = CASES[name]
+
+    def pages(drive_of: Callable[[StoreRaw], Drive], folder: str) -> list[tuple[str, str, str]]:
+        kind = cast("Kind", connector(case.spec, None))
+        want, raw = Want(cap=1, request="r"), store_raw(tmp_path / folder)
+        got = drive_of(raw).go(kind, Getter(cast("HttpClient", case.serve())), want)
+        return [(p.table, p.part, p.sha256 if isinstance(p, Kept) else sha256_of_page(p)) for p in got]
+
+    assert pages(lambda _: PLAIN, "plain") == pages(drive, "resumed")
+
+
+def sha256_of_page(page: Page) -> str:
+    return sha256_hex(page.path.read_bytes() if page.path else page.body)

@@ -193,13 +193,13 @@ def land(
         http = _client(catalog, entry.backoff, session)
         try:
             if collection := collection_of(entry.spec, http, _staging(), files, limit=units):
-                done = asyncio.run(land_collection(collection, raw))
+                done = asyncio.run(land_collection(collection, raw, driver(raw)))
                 error_class = next(iter(done.errors), None)
                 said = f"listed={done.listed} held={done.held} fetched={done.fetched} errors={done.errors}"
                 said += f" bytes={done.byte_count}"
             else:
                 adapter = adapter_of(entry.spec, http, _staging(), limit=units * per_page, resume=resume)
-                snapshot = asyncio.run(land_source(adapter, raw, driver(raw, entry.spec.kind), is_complete=False))
+                snapshot = asyncio.run(land_source(adapter, raw, driver(raw), is_complete=False))
                 size = sum(u.byte_count for u in snapshot.units)
                 said = f"snapshot={snapshot.snapshot_id} units={len(snapshot.units)} bytes={size}"
         except Exception as exc:

@@ -22,6 +22,20 @@ Decoding alone, one source at a time: 175 MB for one source, 195 MB for ten and 
 The work folder after the fake run of `test_a_lost_work_folder_costs_no_fetch_and_no_commit` (one layer, the report
 listing, two files): 35 files, 0.65 MB.
 
+## What CocoIndex adds to a file (2026-12-24)
+
+Machine: the iMac. A collection of 40 small files from a fake publisher through the real client, landed whole; beside
+it, the client alone asking for the same files. Seconds a file:
+
+| Work folder on | The host's pause | Client alone | Landed | Added |
+|---|---|---|---|---|
+| the iMac's disk, which spins | none | 0.000 | 0.427 | 0.427 |
+| the iMac's disk, which spins | 1 s, the default | 0.976 | 1.002 | 0.025 |
+| a solid-state volume | none | 0.000 | 0.005 | 0.005 |
+| a solid-state volume | 1 s, the default | 0.977 | 0.979 | 0.002 |
+
+The pause runs from the end of an answer, so CocoIndex's commit falls inside it.
+
 ## S7 on the real store (2026-12-23)
 
 Machine: the iMac. Code: #271 before its rebase, `63dbbd4d`; the first offline run used `1ff4b487`. Store

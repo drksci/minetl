@@ -7,14 +7,14 @@ may pass in what its last whole fetch saw (`LastFetch`); without it everything i
 
 from __future__ import annotations
 
-from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Iterator, Mapping
+from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Protocol, cast
 
 import pyarrow as pa
 
-from minetl.connectors.drive import Get, Want, walk
+from minetl.connectors.drive import Get, Unit, Want, walk
 from minetl.connectors.kind import Kind
 from minetl.connectors.ports import Page
 from minetl.contracts import UnitStatus
@@ -61,11 +61,22 @@ class Kept(Page):
     byte_count: int
 
 
+class Patience(Protocol):
+    """How long a pass over a collection goes on asking a host that fails."""
+
+    def answered(self) -> None: ...
+
+    def failed(self, error: Exception) -> None: ...
+
+
 @dataclass(frozen=True)
 class Drive:
-    """How the units of a source are gone through. `go` yields what fetching each one gave, in order."""
+    """How the units of a source are gone through. `go` yields what fetching each one gave, in order. `files` fetches a
+    collection's next batch, of about so many bytes, and gives what became of each file it got to, in order; only a
+    run fetches a collection, so the plain driver has none."""
 
     go: Callable[[Kind, Get, Want], Iterator[Page]]
+    files: Callable[[Kind, Get, Sequence[Unit], int, Patience], list[tuple[Unit, Kept | Exception]]] | None = None
     is_resumable: bool = False  # what it fetched waits for the next attempt when this one fails
 
 

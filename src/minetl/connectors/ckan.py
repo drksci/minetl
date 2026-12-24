@@ -146,6 +146,7 @@ class CkanConnector(Paged):
         address=r"/dataset/|/action/package_show",
     )
     Options = CkanOptions
+    at_types = (_At,)
     options: CkanOptions
 
     def __init__(self, spec: ConnectorSpec, options: CkanOptions, context: ConnectorContext) -> None:

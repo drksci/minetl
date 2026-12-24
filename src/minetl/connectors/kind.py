@@ -128,6 +128,7 @@ class Kind(Bridged, ABC):
     traits: ClassVar[Traits] = Traits()
     is_whole: ClassVar[bool] = True  # every unit, or no snapshot
     spools: ClassVar[bool] = False  # its bodies can be files on disk
+    at_types: ClassVar[tuple[type, ...]] = ()  # the classes `Unit.at` is made of, so that a next unit can be kept
 
     def __init__(self, spec: ConnectorSpec, options: Any, context: ConnectorContext) -> None:
         self.spec, self.options, self.context = spec, options, context

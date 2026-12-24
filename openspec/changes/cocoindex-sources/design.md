@@ -362,6 +362,25 @@ waiting when it fails, and waits for its thread to end. What the driver returns 
 stores nor hashes it again. Until group 3 only a kind whose bodies are files (`Kind.spools`) and that is no collection
 goes through the engine; the others are walked and resume by their page cache.
 
+As built (3.1 to 3.4), every kind goes through the engine's driver in `run` and `land`. `Drive` has a second function,
+`files`, for a collection's next batch; only a run fetches a collection, so the plain driver has none. Four things the
+code asked for:
+
+- **A place can come twice in one pass.** While a gappy ArcGIS layer's windows narrow, a probe and a window of one row
+  have one key, and CocoIndex refuses a path mounted twice (X11). So a component's path ends in the turn of its place,
+  0 for nearly all. Such a row's request says `hold`, so its answer is asked for once in a run, as the page cache had it.
+- **`at_types` names several classes**, not one: ArcGIS's position holds an enum of its own, which the serialiser also
+  has to be told of.
+- **The age of a record.** A record says when it was received. Under any marker it is good for thirty days, as `land`
+  believes an equal marker; otherwise a layer that never changes would escape that rule while another layer's changes
+  made each run a whole fetch. A source with something stored and no run history starts afresh, as before.
+- **A batch has at most 512 files**, as well as about 256 MB. After a host is given up on, the files left in the batch
+  are mounted and not asked for, and each costs CocoIndex 0.13 s on the iMac's disk (X11). A file with no declared size
+  counts as 1 MB; when the bytes received reach the batch's size, the rest wait for the next batch.
+
+A host is given up on where the failure passes, in the component, and not in the handler: the handler can hear of a
+failure after the next file has begun. The handler is what names the failed files.
+
 **The frozen pipeline** calls `pages()`, `decode()` and `cache` through a bridge that `source-coverage` puts in the base
 and the cutover deletes. This change does not touch it.
 
@@ -526,3 +545,8 @@ Nothing in the design depends on them, so they have no task.
   Thursday. The 12 hour rule of section 1 bounds this at what it is today.
 - **A publisher removes a layer for good.** If it held over half the bytes the source is held until a person accepts it;
   otherwise its table leaves, as today.
+
+**X11 (2026-12-24), a batch.** `mount_each` with a limit of 1 ran 200 components in the order given. The handler got each
+failure with its path. `update()` returned the main function's value. One path mounted twice in a pass is an error. On
+the iMac's disk a component took 0.42 s (`use_mount`) to 0.6 s (`mount_each`), and one that raised at once 0.13 s; on a
+solid-state volume 0.002 s and 0.0007 s.
