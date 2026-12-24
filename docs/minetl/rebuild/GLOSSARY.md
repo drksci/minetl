@@ -12,6 +12,7 @@ The frozen pipeline keeps its own words; these apply to the rebuild. Rules for f
 | **resource** | One thing a source offers: a `table`, `files` (PDFs, scans), a `raster` or a `service`. Each has a media type. A source with only PDFs has one `files` resource. |
 | **adapter** | The code that reads one protocol (`arcgis`, `ckan`, `stac`, `file`). |
 | **unit** | The smallest piece of a resource that can be fetched by a stable id: a key range, a file, a tile. |
+| **driver** | What goes through the units of a source: the engine's, which resumes, for `run` and `land`; the plain loop for `check` and the pins. |
 | **raw** | Unit bodies exactly as served, each known by its SHA-256, never changed or deleted. *Landing* is the step that fills it. |
 | **snapshot** | The immutable record of one source at one moment: its parent, its units, their hashes, the watermark and the resolved parameters. |
 | **watermark** | What one cheap request says about upstream change (an ETag, a maximum edit date). |

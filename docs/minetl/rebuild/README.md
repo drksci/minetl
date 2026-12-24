@@ -18,7 +18,7 @@ The documentation of the datasets, as data, is generated with each publish of th
 | [OPERATING.md](OPERATING.md) | **Start here to work on it:** how the work is run, the state of each step, what is held for the owner, the iMac. |
 | [PLAN.md](PLAN.md) | The design: goals, components, steps, and every table the owner asked for. Start at sections 1 to 6. |
 | [EXAMPLE.md](EXAMPLE.md) | One record and one report followed from source to published facet: YAML, paths, SQL, commands, cards. |
-| [GLOSSARY.md](GLOSSARY.md) | The vocabulary. Twenty words. |
+| [GLOSSARY.md](GLOSSARY.md) | The vocabulary. |
 | [NAMING.md](NAMING.md) | Rules for names, the layout of both datasets, ids and hashes, records, conformance vectors. |
 | [adr/](adr/) | One record per significant choice. 0001 to 0008 are accepted as D173; 0009 (which supersedes 0001) and 0010 by the architect. |
 | [CUTOVER.md](CUTOVER.md) | One page: what the app reads, what replaces each table, the proof, the switch, the way back. |
@@ -75,8 +75,9 @@ By default everything is written under `out/` in the current folder.
 
 The store (`--store`, `MINETL_STORE`: a folder or a `file://` URL) holds the run history (`runs.jsonl`) and the lock
 that lets one run at a time work it, so `status` needs only the store, typed from any folder. The work folder
-(`--work`, `out/work` under the current folder) holds only what a run can make again: a `run` without `--work` costs a
-rebuild of engine state and nothing else.
+(`--work`, `out/work` under the current folder) holds only what a run can make again. A fetch that was stopped or killed
+goes on from `fetch/<source>` in it, asking only for the pages and files that it had not finished. Without that folder a
+run rebuilds engine state and asks for an unfinished fetch again from its start.
 The public dataset is filled from one store, on the owner's iMac, where the commands are:
 
 ```sh

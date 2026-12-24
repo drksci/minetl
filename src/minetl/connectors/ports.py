@@ -195,7 +195,6 @@ class Limits:
 
     __pydantic_config__ = ConfigDict(extra="forbid")
 
-    buffer_units: int = 2  # units waiting between fetch and store: the bound on bodies held in memory
     max_scratch_bytes: int = 2 * 1024**3  # on disk for what waits to be stored; past it, error class `resource`
 
 

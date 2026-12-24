@@ -1,7 +1,7 @@
 # ADR 0009: Fetching happens inside CocoIndex; the permanent store is written by our commit
 
-**Status:** accepted by the architect, 2026-12-24, in the change `cocoindex-sources`. Supersedes ADR 0001. Not built yet:
-until it is, the code follows ADR 0001.
+**Status:** accepted by the architect, 2026-12-24, in the change `cocoindex-sources`. Supersedes ADR 0001. Built
+(`cocoindex-sources` groups 2 to 5).
 
 **Context.** ADR 0001 kept fetching outside CocoIndex. It was written without the CocoIndex skill, and part of it does
 not hold: CocoIndex has a rate limiter, an item's version is an ordinary argument, and only what a program declares is
@@ -23,8 +23,8 @@ The store commit: it exists already.
 and it would rebuild the commit). Fetching left outside (the least risk, but it is not what the owner intended, and we
 keep our own resume code).
 
-**Consequences.** The page cache, the listing thread and the resume folder go. Fetching depends on CocoIndex; kinds,
+**Consequences.** The listing thread and the resume folder are gone, and the page cache is the frozen pipeline's alone until the cutover. Fetching depends on CocoIndex; kinds,
 the client and `check` do not import it. Each unit costs about 0.4 seconds in the engine, mostly inside the host's
 pause. The published data stays the only memory (ADR 0002): a lost work folder costs requests at most. An upgrade of
-CocoIndex is taken only when the tests of the experiments pass. That memory stays within 20% with pages read, and not
-only streamed, is still to be measured.
+CocoIndex is taken only when the tests of the experiments pass. With bodies read by one source at a time, ten sources
+take about 19% more memory than one, against a limit of 20% (`MEASUREMENTS.md`).

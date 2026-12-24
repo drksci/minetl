@@ -286,9 +286,9 @@ program, one start for each run, that exits when the run is done. This document 
 |---|---|---|---|
 | 1 | `contracts` | Names, paths, keys, hashes, enums, record schemas, conformance vectors | Pure. No I/O. The only place a path or key is built. |
 | 2 | catalogue *(existing, extended)* | Sources, parameters, mappings, facets, layouts, licences, workers | Data, validated at load. No code reads YAML except the loader. |
-| 3 | `landing` | Probe, fetch, store raw, write the snapshot. Wraps the existing connectors and `services/http` | Plain Python. The only module that touches a publisher. Append-only. |
+| 3 | `landing` | Probe, list, store raw, write the snapshot, by way of the connectors and `services/http` | Plain Python. Every request passes its one getter. Append-only. |
 | 4 | `producers` | Producers: decode, map, parse, chunk, embed, extract, link | Plain functions over bytes and Arrow. No engine import, no network. |
-| 5 | `engine` | CocoIndex app: one component per producer input, memo, staging files | The only module that imports `cocoindex`. |
+| 5 | `engine` | CocoIndex apps: one component for each unit fetched, one for each producer input, memo, staging files | The only module that imports `cocoindex`. |
 | 6 | `store` | Two narrow ports: files (fsspec URL) and publish (atomic commit) | The only module that knows Hugging Face exists. |
 | 7 | `runner` | The plan, leases, the run loop, compaction, the CLI verbs | Orchestration only. No domain logic. |
 | 8 | `harness` | Pins, replay, expectations; a pytest plugin | Runs the production path with the transport off. |
@@ -299,7 +299,9 @@ program, one start for each run, that exits when the run is done. This document 
 catalogue ─► plan (DuckDB plan; resolve source parameters)
                │ per partition, under an advisory lease
                ▼
- publisher ─► landing ─► raw/<sha256> + snapshot                      (plain Python, append-only)
+ publisher ─► engine: for each page / file ─► connector ─► body waiting in the work folder   (CocoIndex memo)
+               ▼
+            landing ─► raw/<sha256> + snapshot                        (plain Python, append-only)
                ▼
             engine: for each landed unit / blob / node ─► producer ─► staging file   (CocoIndex memo;
                │                                 before computing, reuse published rows with the same input hash)
@@ -311,9 +313,10 @@ catalogue ─► plan (DuckDB plan; resolve source parameters)
 
 **The four rules that keep it simple.**
 
-1. **CocoIndex starts at landed bytes.** It never does network I/O and landing is never one of its target
-   states. Its memo key for a unit is the unit's SHA-256. Everything upstream of that is forty lines of
-   plain Python per adapter kind, most of it existing code.
+1. **CocoIndex fetches, and our commit stores** (ADR 0009). Each page or file of a source is one memoised component,
+   known by its place, what is asked and the publisher's change marker, so a killed fetch goes on where it stopped. What
+   CocoIndex tracks is a small record of each in the work folder. The store is written afterwards by `landing` and is
+   never one of its target states, so it can delete nothing there. `check` and the pins use no engine.
 2. **The published data is the product, and the only memory.** Every content output is a facet row or a
    typed blob with a blob-table row; each row records its producer, producer version and input hash. Before
    a producer runs, the engine looks for published rows with the same three values and reuses them. There
@@ -405,8 +408,8 @@ has a timeout; cancelling a run cancels its tasks and leaves nothing half-writte
 temp-then-rename, uploads are invisible until committed). CPU work (decode, map, parse, embed, DuckDB)
 stays plain synchronous functions, run in a bounded pool behind an async call, because async does not make
 them faster. CocoIndex v1 components and functions can be async (`@coco.fn.as_async`, async `mount_each`),
-so the engine awaits ports directly. The existing synchronous connectors are not rewritten: one wrapper
-runs a connector's page iterator in a worker thread and hands pages across a bounded queue.
+so the engine awaits ports directly. The connectors are synchronous: each request runs in a worker thread, and one
+page is in memory at a time in the whole process.
 
 **Streaming by default.** Bytes go publisher → hash → store; rows travel as Arrow record batches; nothing
 loads a whole dataset or mirrors one to disk. Producers read published Parquet by column and row-group
@@ -518,8 +521,9 @@ gives memoisation and deletion for free. The corrections:
    The always-free runner is the iMac. The cloud runner is Hugging Face Jobs at about $1 a month, or
    GitHub Actions at $0 if the repository is public. Nothing in the design needs a service that stays up.
 2. **CocoIndex has no retry, no per-host rate limit, no Parquet or object-store target, and its memo is
-   scoped to a component.** So fetching stays outside it; outputs are staging files compacted by DuckDB; and
-   reuse of published rows, not the memo, is what protects paid work.
+   scoped to a component.** So the retries and the pause stay our HTTP client's, inside the components that fetch
+   (ADR 0009); outputs are staging files compacted by DuckDB; and reuse of published rows, not the memo, is what
+   protects paid work.
 3. **`preview` executes function bodies.** It cannot be the cost estimate for paid work. The estimate is a
    query over the plan and the published rows (`minetl plan`).
 4. **Partition by source, not by coarse H3, for base facets.** One writer per file, licence per file, and
@@ -538,7 +542,7 @@ gives memoisation and deletion for free. The corrections:
 - *Small text files on Hugging Face are served without open CORS and under a sandbox policy* (measured on
   SVG). They work as `<img>`; they do not work with `fetch` from another origin.
 - *CocoIndex now does less than the baseline assumed.* Reuse comes from published rows, removal from a
-  comparison with the snapshot, fetching from our own code. What it still gives is scheduling, batching,
+  comparison with the snapshot. What it still gives is resuming a fetch (ADR 0009), scheduling, batching,
   a local memo for free producers and change detection of producer code. That is worth having and cheap to
   leave (section 14); S1 records whether it earns its place, and the answer is allowed to be no.
 - *Git history.* One commit per run per dataset, plus data commits during backfills; history degrades after a few
@@ -849,8 +853,8 @@ C = confirmed, X = corrected, U = unconfirmed (a risk until measured).
 | H7 | Parquet rewrites deduplicate | HF Xet docs | **C** only with content-defined chunking (`pyarrow` ≥ 21). **U6** whether DuckDB's writer does it; compaction writes through pyarrow if not. |
 | H8 | Range reads work through the redirect | measured 2026-12-23 | **C** 302 (`no-store`) then 206; anonymous limit header `resolvers` 3,000 per 300 s; signed URL valid about 1 h and different on every call. |
 | H9 | Blob content types | measured | **C** webp, png: correct type, inline, CORS `*`. svg (small file): `image/svg+xml`, CORS only for huggingface.co, sandbox CSP. **U7** pdf, glb, html not tested (no sample; nothing was uploaded). |
-| C1 | CocoIndex memo is a content-addressed cache | CocoIndex v1 docs, source at 6f4bf75 | **X** Scoped to the component, stored in LMDB under `db_path`, silently bypassed outside a component. Hence reuse by lookup on published rows. |
-| C2 | CocoIndex retries and rate-limits fetches | same | **X** No public retry API; `RateLimiter` is global, not per host. Fetching is outside it, on the existing HTTP client. |
+| C1 | CocoIndex memo is a content-addressed cache | CocoIndex v1 docs, source at 6f4bf75 | **X** Scoped to the component, stored in LMDB under `db_path`, silently bypassed outside a component. Hence reuse by lookup on published rows. A fetched unit is such a component, and its memo is what resumes a fetch (ADR 0009). |
+| C2 | CocoIndex retries and rate-limits fetches | CocoIndex 1.4.0 docs, 2026-12-24 | **X** In part. It has a `RateLimiter`, one budget an instance, and no general retry for a fetch function. The existing HTTP client keeps the retries, `Retry-After` and the pause after each answer, and is called inside the components (ADR 0009). |
 | C3 | CocoIndex writes Parquet or object stores | same | **X** No such target. `localfs.declare_file` is not atomic. Staging files are local; publishing is ours. |
 | C4 | `preview` is a free dry run | same | **X** Writes nothing but executes function bodies. |
 | C5 | Sparse runs by `component_selector` | same | **C** with caveats: the root always runs; a wrong path selects nothing silently. We mount only the selected partition instead. |
@@ -980,7 +984,7 @@ Each row holds or lowers time to the first proof, moving parts and running cost.
 
 | Baseline | Proposal | Why better | Time / parts / cost |
 |---|---|---|---|
-| CocoIndex sources watch upstream; custom memo state per watermark kind | Landing is plain Python; CocoIndex starts at landed bytes | No custom source protocol; partial runs cannot delete landed data; retry and politeness in one place | − / − / = |
+| CocoIndex sources watch upstream; custom memo state per watermark kind | CocoIndex fetches each unit; the store is written by our commit (ADR 0009) | Its own memo resumes a fetch; partial runs cannot delete landed data; retry and politeness in one place | − / − / = |
 | Separate test harness with recorded responses | A pin is a small raw store; replay is production with the transport off | One code path; `minetl pin` is `land` with a budget | − / − / = |
 | New connectors and mapping engine | Wrap the existing `Connector`, `services/http` (D83 ladder) and `sources/harmonise` | Every existing source kind works on day one; old path deleted at cutover | − / − / = |
 | Custom Parquet or HF target for CocoIndex | Staging files through the built-in file target, DuckDB compaction | No `TargetHandler`; deterministic files; sorted and sized per layout in one place | − / − / = |

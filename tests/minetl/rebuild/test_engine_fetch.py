@@ -12,6 +12,7 @@ import threading
 import time
 from collections.abc import Callable, Iterable, Mapping
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
@@ -430,20 +431,31 @@ class Noted(FakeWfs):
         return super().get(url, params, **kw)
 
 
+WFS = {"type_name": "mines:all", "page_size": 1, "min_page_size": 1}
+
+
 def land_pages(folder: Path, size: int, failures: int, deadly: int | None) -> int:
     publisher = Noted(5, folder / "asked", deadly)
     publisher.fail = [transient() for _ in range(failures)]
-    options = {"type_name": "mines:all", "page_size": size, "min_page_size": 1}
+    options = {**WFS, "page_size": size}
     raw = store_raw(folder)
     return len(asyncio.run(land(adapter(source_spec("wfs", URL, None, **options), publisher), raw, drive(raw))).units)
 
 
+def _dying(folder: Path, size: int, failures: int, deadly: int) -> str:
+    call = f"land_pages(Path({str(folder)!r}), {size}, {failures}, {deadly})"
+    return f"from pathlib import Path\nfrom rebuild.test_engine_fetch import land_pages\n{call}"
+
+
+def _child_env() -> dict[str, str]:
+    path = os.pathsep.join([*(p for p in sys.path if p), str(Path(__file__).parents[1])])
+    return {**os.environ, "PYTHONPATH": path}
+
+
 def killed_then_again(folder: Path, size: int, failures: int, deadly: int) -> tuple[list[str], list[str]]:
     """The pages a child process asked for until it killed itself, and those the next run asked for."""
-    call = f"land_pages(Path({str(folder)!r}), {size}, {failures}, {deadly})"
-    code = f"from pathlib import Path\nfrom rebuild.test_engine_fetch import land_pages\n{call}"
-    path = os.pathsep.join([*(p for p in sys.path if p), str(Path(__file__).parents[1])])
-    done = subprocess.run([sys.executable, "-c", code], env={**os.environ, "PYTHONPATH": path}, capture_output=True)
+    code = _dying(folder, size, failures, deadly)
+    done = subprocess.run([sys.executable, "-c", code], env=_child_env(), capture_output=True)
     assert done.returncode == -signal.SIGKILL, done.stderr.decode()[-3000:]
     book = folder / "asked"
     before = book.read_text().split()
@@ -459,6 +471,21 @@ def test_a_killed_chain_asks_only_for_the_page_in_flight_and_later_ones(tmp_path
     before, again = killed_then_again(tmp_path, size=1, failures=0, deadly=3)
     assert before == ["0,1", "1,1", "2,1", "3,1"]
     assert again == ["3,1", "4,1"]
+
+
+def test_a_record_that_a_kill_left_half_written_costs_its_own_unit_only(tmp_path: Path) -> None:
+    """CocoIndex creates a file and then fills it, so a kill between the two leaves an empty record. It is of the unit
+    in flight; the finished ones before it are kept."""
+    killed = subprocess.run([sys.executable, "-c", _dying(tmp_path, size=1, failures=0, deadly=3)], env=_child_env())
+    assert killed.returncode == -signal.SIGKILL
+    (known,) = (tmp_path / "work").rglob(fetch_module.RECORDS)
+    (first,) = cast("Kind", connector(source_spec("wfs", URL, None, **WFS), None)).units(cast("Any", None))
+    in_flight = fetch_module._Wanted(replace(first, key="start-000000003"), "", "").record  # pyright: ignore[reportPrivateUsage]
+    assert len(list(known.iterdir())) == 3 and not (known / in_flight).exists()
+    (known / in_flight).touch()
+    (tmp_path / "asked").unlink()
+    land_pages(tmp_path, 1, 0, None)
+    assert (tmp_path / "asked").read_text().split() == ["3,1", "4,1"]
 
 
 def test_a_halved_page_size_survives_a_kill(tmp_path: Path) -> None:

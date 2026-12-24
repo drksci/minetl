@@ -1,9 +1,8 @@
 """Every existing `Connector` as an `Adapter`, unchanged.
 
-The kind is sync and fetches while it lists, so `units` runs the driver it is given in a thread and
-hands pages over a bounded queue: at most `Limits.buffer_units` page bodies wait in memory. A unit is one page as
-served; its id is the page's place in the connector's stable order within its table and part (`<part>-<n>`), which is
-all a connector says about a page.
+The kind is sync, so `units` runs the driver it is given in worker threads, a page at a time: the next is asked for when
+the last has been taken. A unit is one page as served; its id is the page's place in the connector's stable order within
+its table and part (`<part>-<n>`), which is all a connector says about a page.
 
 What is kept of a source (`storage_of`) is applied here and no kind sees it. By reference, a kind whose units are not
 themselves the publisher's listing is listed and not fetched: one stored unit of ours, the table `listing`, with the
@@ -20,26 +19,24 @@ import hashlib
 import json
 import sys
 import tempfile
-import threading
 from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Mapping
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 import pyarrow as pa
 
 from minetl.connectors import registry
 from minetl.connectors.drive import AUX, Body, Getter, Want, aux_bodies, combined, cut, sample_cap
 from minetl.connectors.kind import Kind
-from minetl.connectors.pagecache import DirPageCache
-from minetl.connectors.ports import GEOJSON, JSON, ConnectorContext, ConnectorSpec, Limits, Page, PageCache, Probe
+from minetl.connectors.ports import GEOJSON, JSON, ConnectorContext, ConnectorSpec, Limits, Probe
 from minetl.contracts import Storage, jcs, resource_name, sha256_hex, unit_id
 from minetl.core.errors import UpstreamError
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
 from minetl.landing.ports import NOTHING_BEFORE, Before, Drive, FetchUnit, Kept, UnitRecord, Watermark, chunks_of
-from minetl.landing.transport import Recording, Replay, request_key
+from minetl.landing.transport import Recording, Replay, request_key, to_its_end
 from minetl.services.http import with_query
 
 EXTENSIONS = {
@@ -59,7 +56,6 @@ LISTING_SCHEMA = pa.schema(
     [("table", pa.string()), ("url", pa.string()), ("media_type", pa.string()), ("size_bytes", pa.int64()),
      ("version", pa.string())]
 )  # fmt: skip
-STOP_WAIT_S = 5.0  # for a listing left early; one stuck in a request is left to end by itself
 
 
 def storage_of(kind: str, declared: str | None) -> Storage | None:
@@ -75,7 +71,7 @@ def ext_of(media_type: str) -> str:
 
 class ConnectorAdapter:
     """`build` makes the `Kind` over a given HTTP client: the live one to list and fetch, a replay to parse. What lasts
-    between calls is held here, never on the kind: the client with its held answers, the resume cache, a sample's cap
+    between calls is held here, never on the kind: the client with its held answers, a sample's cap
     and the download folder."""
 
     def __init__(
@@ -90,7 +86,6 @@ class ConnectorAdapter:
         *,
         limit: int | None = None,
         to_end: bool = False,
-        cache: PageCache | None = None,
         by_reference: bool = False,
         deadline: datetime | None = None,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
@@ -105,7 +100,7 @@ class ConnectorAdapter:
         self._limits = limits or Limits()
         self._recording = Recording(http, self._limits.max_scratch_bytes, deadline=deadline, now=now)
         self._live: tuple[Kind, Getter] | None = None
-        self._limit, self._to_end, self._cache = limit, to_end, cache
+        self._limit, self._to_end = limit, to_end
         self._by_reference = by_reference
         self._listed: list[dict[str, Any]] | None = None  # by reference: asked once, for the marker and the unit
         self._left_out: Mapping[str, tuple[str, ...]] = {}
@@ -224,7 +219,6 @@ class ConnectorAdapter:
 
         source = combined(self._marks)
         return Want(
-            cache=self._cache,
             cap=sample_cap(kind, self._limit, to_end=self._to_end) if self._limit else None,
             request=self.request,
             version=version(source),
@@ -245,42 +239,13 @@ class ConnectorAdapter:
                 body=jcs(await asyncio.to_thread(self._listing)),
             )
             return
-        loop = asyncio.get_running_loop()
-        queue: asyncio.Queue[Any] = asyncio.Queue(maxsize=self._limits.buffer_units)
-        stop = threading.Event()
-        recording = self._recording
         kind, get = self._connected()
-
-        def hand(item: Any) -> None:
-            if not stop.is_set():
-                asyncio.run_coroutine_threadsafe(queue.put(item), loop).result()
-
-        def pump() -> None:
-            try:
-                for page in drive.go(kind, get, self._want(kind, before)):
-                    if stop.is_set():
-                        return
-                    hand(page)
-                # then what `parse` reads beside the pages: a layer's metadata is held, so it is not asked again
-                asks, found = kind.aux(), list(aux_bodies(kind, get))
-                self._left_out = kind.left_out_of(found)
-                hand({request_key(asks[b.table].url, asks[b.table].params): b.read() for b in found})
-            except BaseException as exc:  # the consumer raises it: a failure in the thread is never lost
-                hand(exc)
-
-        pumping = threading.Thread(target=pump, name=f"minetl-list-{self.source}", daemon=True)
-        pumping.start()  # its own thread: the shared executor's workers stay free for the store
+        close = self._recording.close
+        pages = iter(drive.go(kind, get, self._want(kind, before)))
         seen: dict[tuple[str, str], int] = {}
         is_done = False
         try:
-            while True:
-                item = await queue.get()
-                if isinstance(item, dict):  # the listing is complete
-                    is_done = True
-                    break
-                if isinstance(item, BaseException):
-                    raise item
-                page: Page = item
+            while (page := await to_its_end(close, next, pages, None)) is not None:
                 resource = resource_name(page.table)
                 n = seen[(page.table, page.part)] = seen.get((page.table, page.part), -1) + 1
                 yield FetchUnit(
@@ -294,23 +259,26 @@ class ConnectorAdapter:
                     path=page.path,
                     kept=(page.sha256, page.byte_count) if isinstance(page, Kept) else None,
                 )
-            beside = cast("dict[str, bytes]", item)
-            for key in sorted(beside):
-                yield FetchUnit(
-                    unit_id=unit_id(self.source, AUX, "request", key),
-                    resource=AUX,
-                    table=key,
-                    media_type="application/octet-stream",
-                    part=AUX,
-                    body=beside[key],
-                )
+            beside = await to_its_end(close, self._beside, kind, get)
+            is_done = True
         finally:
-            stop.set()  # a listing that is left early lets the thread end instead of waiting on a full queue
-            recording.is_closed = not is_done
-            while not queue.empty():
-                queue.get_nowait()
-            # one that resumes is waited for: what it keeps is not opened again while a request of it is under way
-            await asyncio.to_thread(pumping.join, None if drive.is_resumable else STOP_WAIT_S)
+            if not is_done:  # a listing that is left early asks for nothing more
+                close()
+        for key in sorted(beside):
+            yield FetchUnit(
+                unit_id=unit_id(self.source, AUX, "request", key),
+                resource=AUX,
+                table=key,
+                media_type="application/octet-stream",
+                part=AUX,
+                body=beside[key],
+            )
+
+    def _beside(self, kind: Kind, get: Getter) -> dict[str, bytes]:
+        """What `parse` reads beside the pages, by request: a layer's metadata is held, so it is not asked again."""
+        asks, found = kind.aux(), list(aux_bodies(kind, get))
+        self._left_out = kind.left_out_of(found)
+        return {request_key(asks[body.table].url, asks[body.table].params): body.read() for body in found}
 
     def fetch(self, unit: FetchUnit) -> AsyncIterator[bytes]:
         body = unit.path or unit.body
@@ -344,13 +312,11 @@ def adapter_of(
     *,
     limit: int | None = None,
     to_end: bool = False,
-    resume: Path | None = None,
     deadline: datetime | None = None,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> ConnectorAdapter:
     """The adapter of a catalogue entry. `limit` reads a sample (a pin): it is recorded in the snapshot's parameters,
-    so a parse later builds the same connector. `to_end`, for a check, reads one page past the sample. `resume` is a
-    scratch folder for pages already received, so a fetch that was interrupted goes on from where it stopped. After
+    so a parse later builds the same connector. `to_end`, for a check, reads one page past the sample. After
     `deadline` no more requests are made."""
 
     # Only a kind that says so has its state handed back: its ETag saves the body. ArcGIS given its own would answer 304
@@ -371,7 +337,6 @@ def adapter_of(
         known,
         limit=limit,
         to_end=to_end,
-        cache=None if resume is None else DirPageCache(resume),
         by_reference=storage_of(spec.kind, spec.storage) is Storage.REFERENCE
         and not registry.traits(spec.kind).is_listing,
         deadline=deadline,
