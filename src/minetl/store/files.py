@@ -1,8 +1,8 @@
 """The `Files` port and its fsspec implementation.
 
-A store is a root URL (`file:///…` in S1, `hf://datasets/…` from S2) and store-relative POSIX paths. Every method is
-async; fsspec's blocking calls run in a thread. A write is whole or absent: the bytes go to a temporary name beside
-the target and are renamed.
+A store is a root URL (`file:///…`, or `hf://datasets/…` to read the published copy) and store-relative POSIX paths.
+Every method is async; fsspec's blocking calls run in a thread. A write is whole or absent: the bytes go to a temporary
+name beside the target and are renamed.
 """
 
 from __future__ import annotations

@@ -387,7 +387,7 @@ def status_command(
     found = asyncio.run(
         states(
             files,
-            StoreRaw(files, root),  # only its snapshot reading is used: nothing is written
+            StoreRaw(files, root),  # it reads snapshots, and a body that no reader takes; nothing is written
             catalog,
             sources or all_sources(catalog),
             published,

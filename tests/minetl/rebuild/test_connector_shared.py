@@ -187,3 +187,20 @@ def test_what_is_held_for_one_frozen_source_goes_with_the_frozen_pipeline(
     assert (SRC / "jobs").is_dir(), f"the frozen pipeline is gone: {at_cutover}"
     without = {i for i, e in _entries(kind).items() if _lacks(e, option)}
     assert without == {source}, f"when {source} no longer needs it: {at_cutover}"
+
+
+def _imports(path: Path) -> set[str]:
+    return {n.module or "" for n in ast.walk(ast.parse(path.read_text())) if isinstance(n, ast.ImportFrom)}
+
+
+def test_the_rebuild_takes_one_module_of_the_frozen_publisher() -> None:
+    files = [path for package in (*REBUILD, "connectors") for path in (SRC / package).rglob("*.py")]
+    found = {(str(p.relative_to(SRC)), m) for p in files for m in _imports(p) if m.startswith("minetl.publish")}
+    assert found == {("runner/__main__.py", "minetl.publish.stores")}, "at the cutover: `LocalObjectStore` moves"
+
+
+def test_the_run_reaches_above_layer_1_by_these_modules_alone() -> None:
+    above = {"minetl.producers.statement", "minetl.runner.holds", "minetl.runner.publish_facets"}
+    layers = ("minetl.producers", "minetl.runner.derived", "minetl.runner.holds", "minetl.runner.publish_facets")
+    found = {m for m in _imports(SRC / "runner" / "cycle.py") if m.startswith(layers)}
+    assert found == above, "when the layers above are approved, `cycle.py` is split into layer 1's run and theirs"

@@ -240,7 +240,6 @@ class Adapter(Protocol):
     `units` lists what there is to fetch, in a stable order; `fetch` yields one unit's body in chunks, exactly as
     served; `parse` turns stored bodies (their bytes, or the file of a large one) back into the source's tables
     (publisher's table name -> table, geometry as the one column `geometry_wkb`) and never touches the network.
-    One whose requests can take another step of the access ladder also has `answered_by`, as `Snapshot.answered_by`.
     """
 
     source: str
@@ -249,6 +248,11 @@ class Adapter(Protocol):
     @property
     def left_out(self) -> Mapping[str, tuple[str, ...]]:
         """`Snapshot.left_out` of what `units` listed."""
+        ...
+
+    @property
+    def answered_by(self) -> tuple[str, ...]:
+        """`Snapshot.answered_by` of what was fetched."""
         ...
 
     @property

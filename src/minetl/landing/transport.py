@@ -6,10 +6,7 @@ needs. Two thin wrappers go round the client: `Recording` caps the bodies of a s
 `Replay` answers from stored bodies and refuses anything else. A pin (`pins.py`) is what a `Recording` kept,
 answered again by a `Replay`.
 
-Places left for later policies, each a change to this file and to no connector: a circuit breaker per host (S7, from
-the run rows), one in-flight call per identical request, and resuming a large
-download by range after a break (S4; a broken one starts again now; resume matters more than parallel parts). Uploads to
-Hugging Face are left to `huggingface_hub`, which already chunks, de-duplicates and runs in parallel.
+A download that breaks starts again: resuming one by range would be a change to this file and to no connector.
 """
 
 from __future__ import annotations

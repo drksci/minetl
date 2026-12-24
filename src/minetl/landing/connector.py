@@ -1,4 +1,4 @@
-"""Every existing `Connector` as an `Adapter`, unchanged.
+"""A connector kind that gives tables, as an `Adapter`.
 
 The kind is sync, so `units` runs the driver it is given in worker threads, a page at a time: the next is asked for when
 the last has been taken. A unit is one page as served; its id is the page's place in the connector's stable order within
@@ -30,7 +30,7 @@ from minetl.connectors import registry
 from minetl.connectors.drive import AUX, Body, Getter, Want, aux_bodies, combined, cut, sample_cap
 from minetl.connectors.kind import Kind
 from minetl.connectors.ports import GEOJSON, JSON, ConnectorContext, ConnectorSpec, Limits, Probe
-from minetl.contracts import Storage, jcs, resource_name, sha256_hex, unit_id
+from minetl.contracts import Storage, UnitStatus, jcs, resource_name, sha256_hex, unit_id
 from minetl.contracts.rows import row_faults
 from minetl.core.errors import ChangedShapeError, UpstreamError
 from minetl.core.http import HttpClient
@@ -80,6 +80,23 @@ def storage_of(kind: str, declared: str | None) -> Storage | None:
 
 def ext_of(media_type: str) -> str:
     return EXTENSIONS.get(media_type.split(";")[0].strip().lower(), "bin")
+
+
+def record_of(unit: FetchUnit, sha256: str, byte_count: int, status: UnitStatus) -> UnitRecord:
+    """How a snapshot records a unit whose body this is."""
+    return UnitRecord(
+        unit_id=unit.unit_id,
+        sha256=sha256,
+        byte_count=byte_count,
+        status=status.value,
+        resource=unit.resource,
+        table=unit.table,
+        media_type=unit.media_type,
+        ext=ext_of(unit.media_type),
+        part=unit.part,
+        index=unit.index,
+        marker=unit.marker,
+    )
 
 
 class ConnectorAdapter:
