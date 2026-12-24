@@ -23,10 +23,8 @@ from minetl.core.http import HttpClient, HttpResponse
 from minetl.landing.check import check
 from minetl.landing.connector import adapter_of
 from minetl.runner import discover
-from rebuild.serving import Served, listed_tables
-from rebuild.test_adapter_stac import CHILDREN, Releases
-from rebuild.test_adapter_stac import ROOT as CATALOGUE
-from rebuild.test_connector_contract import CASES, make, spec
+from rebuild.serving import CASES, CHILDREN, STAC_ROOT, Releases, Served, listed_tables, source_spec
+from rebuild.test_connector_contract import make
 
 pytestmark = pytest.mark.fast
 
@@ -78,13 +76,12 @@ def _units(kind: Kind, get: Getter) -> list[Unit]:
 
 def test_every_unit_of_every_kind_can_be_hashed() -> None:
     seen: set[str] = set()
-    for case in CASES:
-        units = _units(make(case.spec), Getter(cast("HttpClient", case.serve())))
-        assert len({hash(u) for u in units}) == len(units) == len(set(units)) > 0, case.name
+    for name, case in CASES.items():
+        kind = make(case.spec, known={LISTED: listed_tables()})  # what only a collection reads
+        units = _units(kind, Getter(cast("HttpClient", case.serve())))
+        assert len({hash(u) for u in units}) == len(units) == len(set(units)) > 0, name
         seen.add(case.spec.kind)
-    files = make(spec("ckan_files", BASE, **{"from": "xx_test_source"}), known={LISTED: listed_tables()})
-    assert {hash(u) for u in files.units(NONE)}
-    assert seen | {"ckan_files"} == registry.kinds()
+    assert seen == registry.kinds()
 
 
 def test_an_ask_keeps_the_order_its_parameters_are_sent_in_and_does_not_change_with_them() -> None:
@@ -102,7 +99,7 @@ CUT = ("arcgis", "ckan", "ogc_api", "stac", "wfs")  # the kinds whose answers ar
 
 @pytest.mark.parametrize("name", CUT)
 def test_a_json_answer_cut_short_is_worth_another_try(name: str) -> None:
-    (case,) = [c for c in CASES if c.name == name]
+    case = CASES[name]
     with pytest.raises(TransientError):
         list(walk(make(case.spec), Getter(cast("HttpClient", Served(b'{"type": "Feat')))))
 
@@ -110,7 +107,7 @@ def test_a_json_answer_cut_short_is_worth_another_try(name: str) -> None:
 @pytest.mark.parametrize("link", ["child", "item"])
 def test_a_catalogue_does_not_send_stac_to_another_host(link: str) -> None:
     publisher = Releases()
-    holder = CATALOGUE if link == "child" else f"{CATALOGUE.rsplit('/', 1)[0]}/r1/places/x/collection.json"
+    holder = STAC_ROOT if link == "child" else f"{STAC_ROOT.rsplit('/', 1)[0]}/r1/places/x/collection.json"
     other = "https://elsewhere.test/a.json"
     publisher.documents[holder]["links"] = [{"rel": link, "href": other, "latest": True}]
     asked = list[str]()
@@ -120,7 +117,7 @@ def test_a_catalogue_does_not_send_stac_to_another_host(link: str) -> None:
             asked.append(url)
             return publisher.get(url)
 
-    entry = spec("stac", CATALOGUE, children=CHILDREN)
+    entry = source_spec("stac", STAC_ROOT, children=CHILDREN)
     with pytest.raises(ChangedShapeError, match="another host"):
         list(walk(make(entry), Getter(cast("HttpClient", Watched()))))
     assert asked and other not in asked
