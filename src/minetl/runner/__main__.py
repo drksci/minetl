@@ -37,13 +37,14 @@ from minetl.connectors.ports import Backoff, ConnectorSpec, HttpClient
 from minetl.contracts.types import ErrorClass
 from minetl.core.errors import ChangedShapeError, MinetlError
 from minetl.core.http import FetchConfig
+from minetl.engine.fetch import driver
 from minetl.landing import pins
 from minetl.landing.check import check as check_source
 from minetl.landing.check import classify, unbuilt
 from minetl.landing.collection import collection_of
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land as land_source
-from minetl.landing.raw import SOURCE_REPO, StoreRaw
+from minetl.landing.raw import FETCH, SOURCE_REPO, StoreRaw
 from minetl.landing.transport import Recording
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner.add import add as add_url
@@ -184,9 +185,9 @@ def land(
     with _session() as session:
         http = _client(catalog, plan.entry.backoff, session)
         adapter = adapter_of(plan.entry.spec, http, _staging(), limit=units * per_page, resume=resume)
-        raw = StoreRaw(FsFiles(store), work / "scratch" if work else None)
+        raw = StoreRaw(FsFiles(store), work / FETCH if work else None)
         try:
-            snapshot = asyncio.run(land_source(adapter, raw, is_complete=False))
+            snapshot = asyncio.run(land_source(adapter, raw, driver(raw, plan.entry.spec.kind), is_complete=False))
         except Exception as exc:
             _heard(plan.entry.url, work or DEFAULT_WORK, classify(exc), http)
             raise

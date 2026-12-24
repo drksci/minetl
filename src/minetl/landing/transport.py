@@ -16,12 +16,13 @@ from __future__ import annotations
 
 import urllib.parse
 from collections.abc import Mapping, Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from minetl.contracts import jcs, sha256_hex
 from minetl.contracts.states import Named
-from minetl.core.errors import UpstreamError
+from minetl.core.errors import TransientError, UpstreamError
 from minetl.core.http import HostStats, HttpClient, HttpResponse, Validators
 from minetl.landing.ports import ScratchFullError
 
@@ -48,8 +49,16 @@ def note_step(steps: set[str], reply: HttpResponse) -> None:
 class Recording:
     """An `HttpClient` that passes every call on, notes what came back and caps a body at the source's scratch."""
 
-    def __init__(self, inner: HttpClient, max_scratch_bytes: int | None = None, *, keep: bool = False) -> None:
-        """`keep` keeps every answer by its request, for a pin."""
+    def __init__(
+        self,
+        inner: HttpClient,
+        max_scratch_bytes: int | None = None,
+        *,
+        keep: bool = False,
+        deadline: datetime | None = None,
+    ) -> None:
+        """`keep` keeps every answer by its request, for a pin. After `deadline` nothing more is asked."""
+        self._deadline = deadline
         self._inner = inner
         self.answers: dict[str, HttpResponse] | None = {} if keep else None
         self._cap = max_scratch_bytes
@@ -71,6 +80,8 @@ class Recording:
     ) -> HttpResponse:
         if self.is_closed:
             raise RuntimeError("the listing was left; no more requests are made for it")
+        if self._deadline is not None and datetime.now(UTC) >= self._deadline:
+            raise TransientError("the source's time cap has passed; no more requests are made for it")
         extra: dict[str, Any] = {"byte_range": byte_range} if byte_range is not None else {}
         if to is not None:
             extra["to"] = to

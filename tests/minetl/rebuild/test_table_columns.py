@@ -29,6 +29,7 @@ from minetl.core.http import HttpClient, HttpResponse
 from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing.connector import ConnectorAdapter
 from minetl.landing.land import land
+from minetl.landing.ports import PLAIN
 from minetl.landing.raw import StoreRaw
 from minetl.runner.add import suggestions
 from minetl.store.files import FsFiles
@@ -161,14 +162,14 @@ def test_arcgis_leaves_out_a_field_it_cannot_hold_and_the_snapshot_names_it(tmp_
 
     async def go() -> None:
         raw = StoreRaw(FsFiles(f"file://{tmp_path / 'store'}"))
-        old = await land(adapter(Before), raw)
+        old = await land(adapter(Before), raw, PLAIN)
         assert "left_out" not in old.to_json()
-        named = await land(adapter(ConnectorAdapter), raw)
+        named = await land(adapter(ConnectorAdapter), raw, PLAIN)
         assert named.snapshot_id != old.snapshot_id
         assert [u.sha256 for u in named.units] == [u.sha256 for u in old.units]
         held = await StoreRaw(FsFiles(f"file://{tmp_path / 'store'}")).snapshot(SOURCE)
         assert held is not None and held.left_out == {"data": ("scan (esriFieldTypeRaster)",)}
-        assert (await land(adapter(ConnectorAdapter), raw)).snapshot_id == named.snapshot_id
+        assert (await land(adapter(ConnectorAdapter), raw, PLAIN)).snapshot_id == named.snapshot_id
 
     asyncio.run(go())
 

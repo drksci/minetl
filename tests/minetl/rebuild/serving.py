@@ -33,6 +33,7 @@ from minetl.core.http import HttpClient, HttpResponse
 from minetl.landing.collection import collection_of
 from minetl.landing.connector import ConnectorAdapter, adapter_of
 from minetl.landing.land import land
+from minetl.landing.ports import PLAIN
 from minetl.landing.raw import StoreRaw
 from minetl.store.files import FsFiles
 
@@ -470,7 +471,7 @@ def parsed_from_store(lands: ConnectorAdapter, parses: ConnectorAdapter, folder:
 
     async def go() -> Mapping[str, pa.Table]:
         raw = StoreRaw(FsFiles(f"file://{folder}"))
-        snapshot = await land(lands, raw)
+        snapshot = await land(lands, raw, PLAIN)
         return parses.parse([(u, await raw.open(lands.source, u)) for u in snapshot.stored])
 
     return asyncio.run(go())

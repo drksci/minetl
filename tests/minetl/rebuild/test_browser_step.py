@@ -34,7 +34,7 @@ from minetl.core.errors import RefusedError, TransientError, UpstreamError
 from minetl.landing.collection import CollectionAdapter
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land, land_collection
-from minetl.landing.ports import Snapshot, Watermark
+from minetl.landing.ports import PLAIN, Snapshot, Watermark
 from minetl.landing.raw import StoreRaw
 from minetl.runner import __main__ as commands
 from minetl.services.browser import SessionBrowser
@@ -105,8 +105,8 @@ def test_a_refused_source_is_landed_by_the_browser_and_the_snapshot_says_so(tmp_
 
     async def go() -> tuple[Snapshot, Snapshot, Snapshot]:
         raw = store(tmp_path)
-        first = await land(adapter_of(spec, http, none), raw)
-        again = await land(adapter_of(spec, http, none), raw)
+        first = await land(adapter_of(spec, http, none), raw, PLAIN)
+        again = await land(adapter_of(spec, http, none), raw, PLAIN)
         held = await store(tmp_path).snapshot(spec.source_id)
         assert held is not None
         return first, again, held
@@ -125,8 +125,10 @@ def test_the_step_alone_makes_no_new_snapshot(tmp_path: Path) -> None:
 
     async def go() -> tuple[Snapshot, Snapshot]:
         raw = store(tmp_path)
-        plain = await land(adapter_of(spec, cast("Any", FakeArcgis()), none), raw)
-        browsed = await land(adapter_of(spec, client(cast("Any", Refusing()), session=Session(arcgis)), none), raw)
+        plain = await land(adapter_of(spec, cast("Any", FakeArcgis()), none), raw, PLAIN)
+        browsed = await land(
+            adapter_of(spec, client(cast("Any", Refusing()), session=Session(arcgis)), none), raw, PLAIN
+        )
         return plain, browsed
 
     plain, browsed = asyncio.run(go())

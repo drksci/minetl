@@ -11,13 +11,14 @@ is replayed after a crash have the same names and bytes, and those already there
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import hashlib
 import io
 import json
 import shutil
 import tempfile
 import uuid
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Mapping
 from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
 from typing import cast
@@ -38,6 +39,7 @@ PACK_SCHEMA = pa.schema(
 SOURCE_REPO = "drksci/minetl-source"  # the public dataset the raw files are published to
 PACK_ROW_GROUP = 8  # a few bodies a group, so one body is read without the whole pack
 _PIECE = 8 * 1024 * 1024  # read from a remote store at a time
+FETCH = "fetch"  # the folder of a work folder that a `StoreRaw` is given: a folder a source
 
 
 @dataclass
@@ -67,25 +69,35 @@ class StoreRaw:
         self._open: _OpenPack | None = None
         self._read: dict[str, Snapshot] = {}  # snapshots read or written, by path: add only, so never stale
 
-    def scratch(self, source: str) -> Path:
+    def folder(self, source: str) -> Path:
         return self._scratch / source
 
+    def scratch(self, source: str) -> Path:
+        return self.folder(source) / "bodies"
+
+    def passing(self, source: str) -> Path:
+        return self.scratch(source) / "passing"
+
     def _waiting(self, source: str, sha256: str, ext: str) -> Path:
-        return self._scratch / source / f"{sha256}.{ext}"
+        return self.scratch(source) / f"{sha256}.{ext}"
+
+    def _wait(self, source: str) -> list[Path]:
+        return [p for p in self.scratch(source).glob("*") if p.is_file()]
 
     async def put(self, source: str, chunks: AsyncIterator[bytes], ext: str) -> tuple[str, int]:
         """Keep a body in scratch under its hash until its snapshot is committed; return the hash and the length. It is
         written as it arrives, and takes its name only when whole. The file of a `FileBody` is renamed, not copied, and
         is gone afterwards however this ends. Idempotent."""
-        folder = self.scratch(source)
-        folder.mkdir(parents=True, exist_ok=True)
-        used = self._used.get(source, 0)
+        self.passing(source).mkdir(parents=True, exist_ok=True)
+        if source not in self._used:  # what an attempt before this process left waiting counts too
+            self._used[source] = sum(p.stat().st_size for p in self._wait(source))
+        used = self._used[source]
 
         def fits(size: int) -> None:
             if used + size > self.max_scratch_bytes:
                 raise ScratchFullError(f"{source}: more than {self.max_scratch_bytes} bytes wait in scratch")
 
-        tmp = chunks.path if isinstance(chunks, FileBody) else folder / f".{uuid.uuid4().hex}.tmp"
+        tmp = chunks.path if isinstance(chunks, FileBody) else self.passing(source) / f"{uuid.uuid4().hex}.tmp"
         try:
             if isinstance(chunks, FileBody):
                 size = tmp.stat().st_size
@@ -145,6 +157,7 @@ class StoreRaw:
         await self._files.write(path, (json.dumps(done.to_json(), indent=1, sort_keys=True) + "\n").encode())
         self._read[path] = done
         await self.discard(source)
+        await self.clear(source)
         return done
 
     def _pack_bytes(self, source: str, snapshot_id: str, units: list[UnitRecord]) -> bytes:
@@ -161,9 +174,25 @@ class StoreRaw:
         return parquet_bytes(table, meta, row_group_size=PACK_ROW_GROUP)
 
     async def discard(self, source: str) -> None:
-        """Drop the bodies waiting in scratch for a source (they are stored, or were not needed)."""
-        shutil.rmtree(self._scratch / source, ignore_errors=True)
+        """Drop what was only passing through: an unfinished download, a decode's copies."""
+        shutil.rmtree(self.passing(source), ignore_errors=True)
+        self._remove_empty(source)
+
+    async def clear(self, source: str) -> None:
+        """Drop the bodies waiting for a source (they are stored, or are not wanted any more)."""
+        for path in self._wait(source):
+            path.unlink(missing_ok=True)
         self._used.pop(source, None)
+        self._remove_empty(source)
+
+    def _remove_empty(self, source: str) -> None:
+        with contextlib.suppress(OSError):  # not there, or something else is still in it
+            self.scratch(source).rmdir()
+
+    async def missing(self, source: str, bodies: Mapping[str, str]) -> set[str]:
+        left = {sha256 for sha256, ext in bodies.items() if not self._waiting(source, sha256, ext).is_file()}
+        latest = await self.snapshot(source, complete=False) if left else None
+        return left - (await self._held(source, latest.snapshot_id, left)).keys() if latest else left
 
     async def _held(self, source: str, parent: str | None, wanted: set[str]) -> dict[str, str | None]:
         """Body hash -> where an earlier snapshot keeps it (a pack's stem, or None for a file of its own), looking back
@@ -202,7 +231,7 @@ class StoreRaw:
         stored = raw_path(source, unit.sha256, unit.ext)
         files = await self._holding(stored)
         local = files.local_path(stored)
-        target = Path(local) if local else self._waiting(source, unit.sha256, unit.ext)
+        target = Path(local) if local else self.passing(source) / f"{unit.sha256}.{unit.ext}"
         if not target.is_file():
             if unit.byte_count > self.max_scratch_bytes:
                 raise ScratchFullError(f"{unit.unit_id}: {unit.byte_count} bytes are over the scratch cap")

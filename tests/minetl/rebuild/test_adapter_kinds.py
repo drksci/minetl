@@ -23,6 +23,7 @@ from minetl.core.http import HttpClient
 from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing import pins
 from minetl.landing.land import land
+from minetl.landing.ports import PLAIN
 from minetl.landing.raw import StoreRaw
 from minetl.publish.stores import LocalObjectStore
 from minetl.store.files import FsFiles
@@ -106,7 +107,7 @@ def test_stored_bodies_decode_to_what_the_connector_decodes(name: str, tmp_path:
 
     async def go() -> tuple[list[tuple[str, str]], Mapping[str, pa.Table]]:
         raw = StoreRaw(FsFiles(f"file://{tmp_path}"))
-        snapshot = await land(landing, raw)
+        snapshot = await land(landing, raw, PLAIN)
         stored = [(u, await raw.open(landing.source, u)) for u in snapshot.stored]
         return [(u.part, u.ext) for u in snapshot.units], adapter(case.spec, Down()).parse(stored)
 

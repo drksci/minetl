@@ -25,7 +25,7 @@ from minetl.contracts import table_resource, tables_prefix, unit_id
 from minetl.contracts.metadata import META_SNAPSHOT
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
-from minetl.landing.ports import FetchUnit, UnitRecord, Watermark
+from minetl.landing.ports import NOTHING_BEFORE, Before, Drive, FetchUnit, UnitRecord, Watermark
 from minetl.landing.transport import Recording
 from minetl.store.files import Files
 
@@ -99,7 +99,8 @@ class CollectionAdapter:
             found.update((t.schema.metadata or {}).get(META_SNAPSHOT.encode(), b"").decode() for t in tables)
         return Watermark(",".join(sorted(found - {""})) or None)
 
-    async def units(self) -> AsyncGenerator[FetchUnit, None]:
+    async def units(self, drive: Drive, before: Before = NOTHING_BEFORE) -> AsyncGenerator[FetchUnit, None]:
+        """The files listed, none fetched, so there is nothing for a driver to do."""
         self._known[LISTED] = await self.tables(self._kind.inputs)
         for unit in islice(self._kind.units(self._get), self._limit):
             ident = unit_id(self.source, unit.table, "id", unit.key)

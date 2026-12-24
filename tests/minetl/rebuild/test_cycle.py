@@ -628,11 +628,11 @@ def test_a_source_marked_not_filled_is_not_asked(tmp_path: Path) -> None:
 
 
 def test_transient_files_are_trimmed_oldest_first_until_the_floor_is_met(tmp_path: Path) -> None:
-    for n, name in enumerate(("resume/a", "scratch/b", "decode/c")):
+    for n, name in enumerate(("resume/a", "fetch/b", "decode/c")):
         (tmp_path / name).mkdir(parents=True)
         os.utime(tmp_path / name, (n, n))
     (tmp_path / "runs.jsonl").touch()
-    left = lambda: [p for p in ("resume/a", "scratch/b", "decode/c") if (tmp_path / p).exists()]  # noqa: E731
+    left = lambda: [p for p in ("resume/a", "fetch/b", "decode/c") if (tmp_path / p).exists()]  # noqa: E731
     assert trim(tmp_path, 2, free=lambda _: 3 - len(left()))
     assert left() == ["decode/c"] and (tmp_path / "runs.jsonl").is_file()
     assert not trim(tmp_path, FLOOR_BYTES, free=lambda _: 0) and left() == []

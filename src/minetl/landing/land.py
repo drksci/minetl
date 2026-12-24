@@ -19,7 +19,18 @@ from minetl.contracts.types import ErrorClass
 from minetl.core.errors import ChangedShapeError, RefusedError, TransientError, UpstreamError
 from minetl.landing.collection import CollectionAdapter
 from minetl.landing.connector import AUX, ext_of
-from minetl.landing.ports import Adapter, FetchMark, FetchUnit, LastFetch, Raw, Snapshot, UnitRecord
+from minetl.landing.ports import (
+    PLAIN,
+    Adapter,
+    Before,
+    Drive,
+    FetchMark,
+    FetchUnit,
+    LastFetch,
+    Raw,
+    Snapshot,
+    UnitRecord,
+)
 
 MAX_DROP = 0.5  # a whole fetch this much smaller than the last one is held, not published
 BATCH_BYTES = 256 * 1024**2  # of bodies in one delta: its pack stays publishable, and a kill loses only minutes
@@ -42,6 +53,7 @@ def _row_bytes(units: Sequence[UnitRecord]) -> int:
 async def land(
     adapter: Adapter,
     raw: Raw,
+    drive: Drive,
     *,
     is_complete: bool = True,
     accept_drop: bool = False,
@@ -53,14 +65,25 @@ async def land(
 
     A body goes to scratch as it arrives and is never joined up in memory; bodies enter the store with the snapshot,
     after the last one, so a run that fails part-way leaves the previous snapshot current. An unchanged source gives no
-    new snapshot.
+    new snapshot. `drive` goes through the units; what one that resumes has fetched is left waiting by a run that fails,
+    and is spent once there is a snapshot or a drop is held.
     """
-    await raw.discard(adapter.source)  # what a run that was killed left behind
-    adapter.download_into(raw.scratch(adapter.source) / "download", raw.max_scratch_bytes)
+    source, is_spent = adapter.source, not drive.is_resumable
+    await raw.discard(source)
+    if is_spent:
+        await raw.clear(source)  # what a run that was killed left behind
+    adapter.download_into(raw.passing(source), raw.max_scratch_bytes)
     try:
-        return await _land(adapter, raw, is_complete, accept_drop, now, last, on_mark)
+        snapshot = await _land(adapter, raw, drive, is_complete, accept_drop, now, last, on_mark)
+        is_spent = True
+        return snapshot
+    except SuspiciousDropError:
+        is_spent = True
+        raise
     finally:
-        await raw.discard(adapter.source)
+        await raw.discard(source)
+        if is_spent:
+            await raw.clear(source)
 
 
 async def _held_whole(adapter: Adapter, raw: Raw, last: LastFetch | None, now: datetime) -> Snapshot | None:
@@ -79,6 +102,7 @@ async def _held_whole(adapter: Adapter, raw: Raw, last: LastFetch | None, now: d
 async def _land(
     adapter: Adapter,
     raw: Raw,
+    drive: Drive,
     is_complete: bool,
     accept_drop: bool,
     now: Callable[[], datetime],
@@ -105,11 +129,16 @@ async def _land(
         if watermark.is_strong and before.is_strong and watermark.value is not None and watermark.value == before.value:
             return mark(held, is_fetched=False)
 
+    whole = await raw.snapshot(adapter.source) if is_complete and not accept_drop else None
+    fetched_at = last.fetched_at if last else None
+    is_believed = fetched_at is None or now() - datetime.fromisoformat(fetched_at) < MAX_UNCHANGED
+    listed = Before(fetched_at, is_believed, may_be_empty=whole is None or not whole.units)
     records: list[UnitRecord] = []
-    async with aclosing(adapter.units()) as units:  # a failure below ends the listing and its thread at once
+    # a failure below ends the listing and its thread at once
+    async with aclosing(adapter.units(drive, listed)) as units:
         async for unit in units:
             ext = ext_of(unit.media_type)
-            digest, byte_count = await raw.put(adapter.source, adapter.fetch(unit), ext)
+            digest, byte_count = unit.kept or await raw.put(adapter.source, adapter.fetch(unit), ext)
             old = readable.get(unit.unit_id)
             status = UnitStatus.UNCHANGED if old and old.sha256 == digest else UnitStatus.LANDED
             if (unit.unit_id, digest) in unreadable:  # the same bytes again: still quarantined, its kept body beside it
@@ -139,7 +168,6 @@ async def _land(
         and all((a.unit_id, a.sha256) == (b.unit_id, b.sha256) for a, b in zip(previous.units, records, strict=True))
     ):
         return mark(previous, is_fetched=True)
-    whole = await raw.snapshot(adapter.source) if is_complete and not accept_drop else None
     if whole is not None and dict(whole.params) == params:
         before, after = _row_bytes(whole.units), _row_bytes(records)
         if after < before * (1 - MAX_DROP):
@@ -196,7 +224,7 @@ async def land_collection(
     adds."""
     source = collection.source
     held = await raw.units(source, complete=False)
-    listed = select([u async for u in collection.units()])
+    listed = select([u async for u in collection.units(PLAIN)])
     todo = [u for u in listed if u.unit_id not in held or held[u.unit_id].marker != u.marker]
     result = Collected(listed=len(listed), held=len(listed) - len(todo))
     result.todo, result.todo_bytes = len(todo), sum(u.size_bytes or 0 for u in todo)
@@ -233,8 +261,9 @@ async def land_collection(
         result.snapshot_count += 1
         log(f"{result.fetched + result.failed}/{result.todo} bytes={result.byte_count}")
 
-    await raw.discard(source)  # what a run that was killed left behind
-    collection.download_into(raw.scratch(source) / "download", raw.max_scratch_bytes)
+    await raw.discard(source)
+    await raw.clear(source)  # what a run that was killed left behind
+    collection.download_into(raw.passing(source), raw.max_scratch_bytes)
     try:
         for n, unit in enumerate(todo):
             if n and deadline is not None and now() >= deadline:
@@ -286,4 +315,5 @@ async def land_collection(
         await commit()
     finally:
         await raw.discard(source)
+        await raw.clear(source)
     return result

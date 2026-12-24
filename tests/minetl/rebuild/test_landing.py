@@ -26,6 +26,7 @@ from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing.check import NO_MARKER, check, classify
 from minetl.landing.connector import ConnectorAdapter
 from minetl.landing.land import land
+from minetl.landing.ports import PLAIN
 from minetl.landing.raw import StoreRaw
 from minetl.landing.transport import request_key
 from minetl.publish.stores import LocalObjectStore
@@ -102,7 +103,7 @@ class Twice(FakeArcgis):
 def test_two_units_with_identical_bytes_are_one_stored_body(padding: int, tmp_path: Path) -> None:
     async def go() -> Any:
         raw = StoreRaw(FsFiles(f"file://{tmp_path}"))
-        snapshot = await land(adapter(Twice(padding)), raw)
+        snapshot = await land(adapter(Twice(padding)), raw, PLAIN)
         pages = [u for u in snapshot.units if u.unit_id.endswith(("rows-000000", "rows-000001"))]
         return pages, [sha256_hex(await raw.open(SOURCE, u)) for u in pages]
 
@@ -169,9 +170,9 @@ def test_a_body_that_differs_only_in_its_wrapper_gives_the_same_table_and_no_new
         store = FsFiles(f"file://{tmp_path / 'store'}")
         raw = StoreRaw(store)
         none: Any = None
-        one = await land(adapter_of(spec, Stamped(), none), raw)
+        one = await land(adapter_of(spec, Stamped(), none), raw, PLAIN)
         first = await run(store, raw, tmp_path / "work", catalog, [SOURCE])
-        two = await land(adapter_of(spec, Stamped(), none), raw)
+        two = await land(adapter_of(spec, Stamped(), none), raw, PLAIN)
         second = await run(store, raw, tmp_path / "work", catalog, [SOURCE])
         return one, two, first, second
 
@@ -189,13 +190,13 @@ def test_a_fetch_far_smaller_than_the_last_is_held_until_accepted(tmp_path: Path
 
     async def go() -> Any:
         raw = StoreRaw(FsFiles(f"file://{tmp_path}"))
-        first = await land(adapter(FakeArcgis()), raw)
+        first = await land(adapter(FakeArcgis()), raw, PLAIN)
         gutted = FakeArcgis()
         gutted.features = gutted.features[:1]
         with pytest.raises(SuspiciousDropError):
-            await land(adapter(gutted), raw)
+            await land(adapter(gutted), raw, PLAIN)
         held = await raw.snapshot(SOURCE)
-        accepted = await land(adapter(gutted), raw, accept_drop=True)
+        accepted = await land(adapter(gutted), raw, PLAIN, accept_drop=True)
         return first, held, accepted
 
     first, held, accepted = asyncio.run(go())
@@ -210,7 +211,7 @@ def test_packs_hold_no_more_than_a_part_and_one_body_reads_one_row_group(
 
     async def go() -> Any:
         raw = StoreRaw(FsFiles(f"file://{tmp_path}"))
-        snapshot = await land(adapter(FakeArcgis()), raw)
+        snapshot = await land(adapter(FakeArcgis()), raw, PLAIN)
         return snapshot, [sha256_hex(await raw.open(SOURCE, u)) for u in snapshot.units]
 
     snapshot, read = asyncio.run(go())
@@ -244,21 +245,21 @@ def test_a_source_over_time_keeps_every_body_and_writes_no_file_twice(tmp_path: 
         store = Recorded(tmp_path / "a", dies=True)
         raw = StoreRaw(store)
         with pytest.raises(OSError):
-            await land(adapter(FakeArcgis()), raw)
+            await land(adapter(FakeArcgis()), raw, PLAIN)
         packs = list(store.written)
         assert packs and await raw.snapshot(SOURCE) is None
 
         other = Recorded(tmp_path / "b")
-        await land(adapter(FakeArcgis()), StoreRaw(other))  # the same commit, from nothing: the same packs
+        await land(adapter(FakeArcgis()), StoreRaw(other), PLAIN)  # the same commit, from nothing: the same packs
         for path in packs:
             assert await other.read(path) == await store.read(path)
 
-        a = await land(adapter(FakeArcgis()), raw)  # replayed over what the crash left
+        a = await land(adapter(FakeArcgis()), raw, PLAIN)  # replayed over what the crash left
         writes = len(store.written)
-        assert (await land(adapter(FakeArcgis()), raw)).snapshot_id == a.snapshot_id
+        assert (await land(adapter(FakeArcgis()), raw, PLAIN)).snapshot_id == a.snapshot_id
         assert len(store.written) == writes, "an unchanged refresh writes nothing"
 
-        b = await land(adapter(changed), raw)
+        b = await land(adapter(changed), raw, PLAIN)
         first, second = (next(u for u in s.units if u.unit_id.endswith("rows-000000")) for s in (a, b))
         assert b.parent == a.snapshot_id and second.sha256 != first.sha256
         assert second.pack == f"{b.snapshot_id}-00000" and second.status == "landed"
@@ -266,7 +267,7 @@ def test_a_source_over_time_keeps_every_body_and_writes_no_file_twice(tmp_path: 
         held = {u.unit_id: u.pack for u in a.units}
         assert all(u.pack == held[u.unit_id] for u in b.units if u.unit_id != second.unit_id)
 
-        back = await land(adapter(FakeArcgis()), raw)
+        back = await land(adapter(FakeArcgis()), raw, PLAIN)
         latest = await raw.snapshot(SOURCE)
         assert len({a.snapshot_id, b.snapshot_id, back.snapshot_id}) == 3 and back.parent == b.snapshot_id
         assert latest is not None and latest.snapshot_id == back.snapshot_id

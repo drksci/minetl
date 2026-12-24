@@ -35,6 +35,7 @@ from minetl.landing.check import check
 from minetl.landing.collection import collection_of
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land
+from minetl.landing.ports import PLAIN
 from minetl.landing.raw import StoreRaw
 from minetl.sources.catalogue import SourceEntry
 from minetl.store.files import FsFiles
@@ -148,7 +149,7 @@ def test_a_kind_with_only_list_fetch_and_parse_is_landed_and_parsed(
     async def go() -> Mapping[str, pa.Table]:
         assert (await landing.probe()).value is None  # no `mark`: only the cadence
         raw = StoreRaw(FsFiles(f"file://{tmp_path}"))
-        snapshot = await land(landing, raw)
+        snapshot = await land(landing, raw, PLAIN)
         return landing.parse([(u, await raw.body("xx_test_index", u)) for u in snapshot.stored])
 
     assert asyncio.run(go())["data"].to_pylist() == [{"text": "one"}]
@@ -328,7 +329,7 @@ def test_the_state_of_a_downloaded_file_survives_the_file(tmp_path: Path) -> Non
 
     async def go() -> None:
         await landing.probe()
-        await land(landing, StoreRaw(FsFiles(f"file://{tmp_path}")))
+        await land(landing, StoreRaw(FsFiles(f"file://{tmp_path}")), PLAIN)
 
     asyncio.run(go())
     assert landing.state["digest"]
@@ -390,7 +391,7 @@ def test_a_source_is_landed_and_parsed_without_the_bridge(
         none = cast("Any", None)
         live = adapter_of(case.spec, served, none, limit=limit, resume=tmp_path / "resume")
         await live.probe()
-        snapshot = await land(live, raw)
+        snapshot = await land(live, raw, PLAIN)
         stored = [(u, await raw.open(case.spec.source_id, u)) for u in snapshot.stored]
         assert adapter_of(case.spec, cast("HttpClient", Down()), none, limit=limit).parse(stored)
         assert isinstance(live.state, Mapping) and isinstance(live.left_out, Mapping)

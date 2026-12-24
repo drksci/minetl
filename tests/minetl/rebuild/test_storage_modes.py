@@ -23,6 +23,7 @@ from minetl.core.http import HttpClient, HttpResponse
 from minetl.landing.check import check
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land
+from minetl.landing.ports import PLAIN
 from minetl.landing.raw import StoreRaw
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner.__main__ import app
@@ -73,7 +74,7 @@ def _landed(spec: ConnectorSpec, http: Any, tmp: Path, limit: int | None = None)
 
     async def go() -> tuple[Any, dict[str, Any]]:
         raw = StoreRaw(FsFiles(f"file://{tmp / 'raw'}"))
-        snapshot = await land(adapter, raw)
+        snapshot = await land(adapter, raw, PLAIN)
         return snapshot, dict(adapter.parse([(u, await raw.open(adapter.source, u)) for u in snapshot.stored]))
 
     return asyncio.run(go())

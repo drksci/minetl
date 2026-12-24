@@ -25,7 +25,7 @@ from minetl.contracts.sizes import MAX_UNITS_CHANGED_BY_GROWTH
 from minetl.contracts.states import Part
 from minetl.landing.check import check
 from minetl.landing.land import land
-from minetl.landing.ports import Adapter, UnitRecord
+from minetl.landing.ports import PLAIN, Adapter, UnitRecord
 from minetl.landing.raw import StoreRaw
 from minetl.store.files import FsFiles
 
@@ -37,7 +37,7 @@ async def _bodies(raw: StoreRaw, source: str, units: Sequence[UnitRecord]) -> li
 async def _listing(adapter: Adapter) -> list[str]:
     """Unit ids as `land` sees them: the change marker is read first, then the units are listed."""
     await adapter.probe()
-    return [u.unit_id async for u in adapter.units()]
+    return [u.unit_id async for u in adapter.units(PLAIN)]
 
 
 async def assert_adapter_contract(
@@ -64,13 +64,13 @@ async def assert_adapter_contract(
     # 2. bodies and snapshots
     store = FsFiles(f"file://{tmp / 'store'}")
     raw = StoreRaw(store)
-    one = await land(make(), raw)
+    one = await land(make(), raw, PLAIN)
     assert [u.unit_id for u in one.units] == first
     for unit, held in await _bodies(raw, source, one.stored):
         body = held.read_bytes() if isinstance(held, Path) else held
         assert sha256_hex(body) == unit.sha256 and len(body) == unit.byte_count
     files_before = await store.list("")
-    two = await land(make(), raw)
+    two = await land(make(), raw, PLAIN)
     assert two.snapshot_id == one.snapshot_id, "an unchanged source gave a new snapshot"
     assert await store.list("") == files_before, "landing an unchanged source wrote files"
     latest = await raw.snapshot(source)
@@ -94,7 +94,7 @@ async def assert_adapter_contract(
     # 5. a failure writes no snapshot
     empty = StoreRaw(FsFiles(f"file://{tmp / 'broken'}"))
     try:
-        await land(make_broken(), empty)
+        await land(make_broken(), empty, PLAIN)
     except Exception:
         pass
     else:
@@ -103,7 +103,7 @@ async def assert_adapter_contract(
 
     # 6. stable boundaries
     if make_grown is not None:
-        grown = await land(make_grown(), raw)
+        grown = await land(make_grown(), raw, PLAIN)
         before = {u.unit_id: u.sha256 for u in one.units if u.part == Part.ROWS}
         after = {u.unit_id: u.sha256 for u in grown.units if u.part == Part.ROWS}
         assert set(before) <= set(after), "a unit that existed is gone after the source grew"

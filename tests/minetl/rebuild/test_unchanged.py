@@ -22,7 +22,7 @@ from minetl.core.errors import TransientError
 from minetl.core.http import HttpClient, HttpResponse, Validators
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import MAX_UNCHANGED, land
-from minetl.landing.ports import FetchMark, LastFetch
+from minetl.landing.ports import PLAIN, FetchMark, LastFetch
 from minetl.landing.raw import StoreRaw
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.fill import BY_WATERMARK, fill
@@ -64,7 +64,15 @@ def fetch(
     marks: list[FetchMark] = []
     adapter = adapter_of(spec, cast("HttpClient", fake), None, limit=limit)  # type: ignore[arg-type]
     snapshot = asyncio.run(
-        land(adapter, history.raw, is_complete=limit is None, now=lambda: at, last=history.last, on_mark=marks.append)
+        land(
+            adapter,
+            history.raw,
+            PLAIN,
+            is_complete=limit is None,
+            now=lambda: at,
+            last=history.last,
+            on_mark=marks.append,
+        )
     )
     if marks and marks[0].is_fetched:
         history.last = LastFetch(snapshot.snapshot_id, at.isoformat(), marks[0])

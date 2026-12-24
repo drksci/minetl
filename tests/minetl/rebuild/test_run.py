@@ -40,6 +40,7 @@ from minetl.engine.stamp import stamp, unstamp
 from minetl.harness.baseline import differences
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land
+from minetl.landing.ports import PLAIN
 from minetl.landing.raw import StoreRaw
 from minetl.producers.site import SITE
 from minetl.producers.spec import Output, ProducerSpec
@@ -70,7 +71,10 @@ def _run(tmp: Path, fake: Any = None, catalog: Path = CATALOG, at: datetime | No
 
     async def go() -> Any:
         snapshot = await land(
-            adapter_of(spec, cast("HttpClient", fake or FakeArcgis()), none), raw, now=lambda: at or datetime.now(UTC)
+            adapter_of(spec, cast("HttpClient", fake or FakeArcgis()), none),
+            raw,
+            PLAIN,
+            now=lambda: at or datetime.now(UTC),
         )
         return snapshot, await run(store, raw, tmp / "work", catalog, [SOURCE])
 
@@ -147,7 +151,7 @@ def _fetched_and_run(tmp: Path, *collections: str) -> Any:
 
     async def go() -> Any:
         raw = StoreRaw(store)
-        await land(adapter(Catalogue(catalog).source(TWO).entry.spec, FakeApi()), raw)
+        await land(adapter(Catalogue(catalog).source(TWO).entry.spec, FakeApi()), raw, PLAIN)
         return await run(store, raw, tmp / "work", catalog, [TWO])
 
     return asyncio.run(go())

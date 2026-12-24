@@ -24,6 +24,7 @@ import yaml
 from minetl.core.errors import RefusedError, UpstreamError
 from minetl.core.http import HttpResponse
 from minetl.landing.connector import adapter_of
+from minetl.landing.ports import PLAIN
 from minetl.producers.statement import statement_rows
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner.add import add, kind_of_address
@@ -220,7 +221,7 @@ def _parsed(adapter: Any) -> Any:
 
     async def read() -> Any:
         bodies = []
-        async for u in adapter.units():
+        async for u in adapter.units(PLAIN):
             body = b"".join([c async for c in adapter.fetch(u)])
             record = UnitRecord(
                 u.unit_id, "", len(body), "landed", u.resource, u.table, u.media_type, "json", u.part, u.index

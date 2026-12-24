@@ -37,7 +37,7 @@ from minetl.core.sourceinfo import SourceInfo
 from minetl.landing.check import REASONS, classify
 from minetl.landing.collection import collection_of
 from minetl.landing.land import land_collection
-from minetl.landing.raw import SOURCE_REPO, StoreRaw
+from minetl.landing.raw import FETCH, SOURCE_REPO, StoreRaw
 from minetl.producers.statement import STATEMENT
 from minetl.runner.catalogue import Catalogue, SourcePlan, document, is_on_demand, waits_for
 from minetl.runner.fill import CAPPED, PARALLEL, SOURCE_CAP, UNFILLED, fill, is_filled, last_fetch, listed, waiting_on
@@ -66,7 +66,7 @@ from minetl.store.ports import Publisher
 
 FLOOR_BYTES = 5 * 10**9  # free on the disk of the work folder before a run starts
 TRANSIENT = (
-    "scratch",
+    FETCH,
     "resume",
     "decode",
     BuildStage.BASE,
@@ -195,7 +195,7 @@ class _Cycle:
         self.http, self.staging, self.now, self.sleep, self.log = http, staging, now, sleep, log
         self.store = FsFiles(url)
         self.root = store_root(self.store)
-        self.raw = StoreRaw(self.store, work / "scratch")
+        self.raw = StoreRaw(self.store, work / FETCH)
         self.catalogue = Catalogue(catalog)
         self.run_id = f"urn:minetl:run:run/{now().astimezone(UTC).strftime('%Y-%m-%dt%H%M%Sz')}"
         self.decoding = asyncio.Lock()  # the one user of the store's open pack and of the engine
@@ -619,7 +619,7 @@ async def plan(
 ) -> list[str]:
     """What a run would do, one line a source. It reads the run history and the store; no request, no write."""
     store = FsFiles(url)
-    raw = StoreRaw(store, work / "scratch")
+    raw = StoreRaw(store, work / FETCH)
     catalogue = Catalogue(catalog)
     rows = history(store_root(store))
     at = now or datetime.now(UTC)

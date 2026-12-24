@@ -25,7 +25,7 @@ from minetl.core.errors import (
     UpstreamError,
 )
 from minetl.landing.connector import AUX, ext_of
-from minetl.landing.ports import Adapter, UnitRecord, Watermark
+from minetl.landing.ports import PLAIN, Adapter, UnitRecord, Watermark
 
 REASONS = {
     ErrorClass.TRANSIENT: "the publisher did not answer or answered with a temporary error; it will be tried again",
@@ -96,7 +96,7 @@ async def check(sample: Adapter, *, expect_columns: Sequence[str] = ()) -> Check
     try:
         watermark = await sample.probe()
         bodies: list[tuple[UnitRecord, bytes | Path]] = []
-        async for unit in sample.units():
+        async for unit in sample.units(PLAIN):
             body = unit.path or b"".join([chunk async for chunk in sample.fetch(unit)])
             bodies.append(
                 (
