@@ -40,7 +40,7 @@ from minetl.landing.check import CheckResult, check
 from minetl.landing.connector import adapter_of
 from minetl.landing.ports import NOTHING_BEFORE, Adapter, Before, Drive, FetchUnit, UnitRecord, Watermark
 from minetl.runner.catalogue import Catalogue
-from minetl.runner.probe import HostRestingError, probe
+from minetl.runner.probe import HostRestingError, note_check, probe, refuse_resting
 
 # A token of a layer's or service's name that starts with one of these, or is one of `WORDS`.
 STEMS = (
@@ -619,16 +619,22 @@ class Checked:
     tables: Mapping[str, pa.Table] = field(default_factory=dict[str, pa.Table])
 
 
-def check_draft(catalog: Path, source: str, http: HttpClient, staging: ObjectStore) -> Checked:
-    """`check` on an entry of a catalogue folder. An entry no connector can be built for fails as `invalid`."""
+def check_draft(catalog: Path, source: str, http: HttpClient, staging: ObjectStore, work: Path) -> Checked:
+    """`check` on an entry of a catalogue folder. An entry no connector can be built for fails as `invalid`. A resting
+    host is not asked, and how one that was asked answered is recorded, as `check` does."""
     try:
         plan = Catalogue(catalog).source(source)
+        refuse_resting(plan.entry.url, work, datetime.now(UTC))
         adapter = _Keeping(adapter_of(plan.entry.spec, http, staging, limit=1, to_end=True))
         expect = (plan.entry.native_id,) if plan.entry.native_id else ()
         result = asyncio.run(check(cast("Adapter", adapter), expect_columns=expect))  # check reads four of its methods
+    except HostRestingError as exc:
+        return Checked(CheckResult(False, reason=str(exc)), f"{source}: {exc}"[:300])
     except (MinetlError, KeyError, ValueError) as exc:
         why = f"{type(exc).__name__}: {exc}"
         return Checked(CheckResult(False, ErrorClass.INVALID.value, why), f"{source}: needs a reader ({why})"[:300])
+    if result.error_class != ErrorClass.INVALID:  # which a client that has stopped asking also gives
+        note_check(plan.entry.url, work, result.error_class)
     verdict = "ok" if result.is_ok else result.error_class
     detail = f" [{result.detail}]" if result.detail else ""
     line = f"{source}: {verdict} rows={result.row_count} {result.reason}{detail}"[:300]
