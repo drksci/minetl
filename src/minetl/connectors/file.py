@@ -50,7 +50,16 @@ from minetl.connectors.kind import AUX, Answer, Ask, Body, Fetched, Get, Kind, P
 from minetl.connectors.mirrored import Storage
 from minetl.connectors.ogr import vector_tables
 from minetl.connectors.osm_pbf import OsmTable, osm_tables
-from minetl.connectors.ports import DATA, GEOJSON, ConnectorContext, ConnectorSpec, FormatOptions, Probe, own_name
+from minetl.connectors.ports import (
+    DATA,
+    GEOJSON,
+    ConnectorContext,
+    ConnectorSpec,
+    Format,
+    FormatOptions,
+    Probe,
+    own_name,
+)
 from minetl.connectors.registry import connector
 from minetl.connectors.staged import ACCESS_SUFFIXES
 from minetl.core.canon import sha256_hex
@@ -59,15 +68,15 @@ from minetl.core.http import Validators
 from minetl.core.paths import staged_path
 
 _MEDIA = {
-    "csv": "text/csv",
-    "geojson": GEOJSON,
-    "xml": "application/xml",
-    "sparql_json": "application/sparql-results+json",
-    "osm_pbf": "application/vnd.openstreetmap.data+pbf",
-    "mdb": "application/x-msaccess",
-    "gpkg": "application/geopackage+sqlite3",
-    "kml": "application/vnd.google-earth.kml+xml",
-    "parquet": "application/vnd.apache.parquet",
+    Format.CSV: "text/csv",
+    Format.GEOJSON: GEOJSON,
+    Format.XML: "application/xml",
+    Format.SPARQL_JSON: "application/sparql-results+json",
+    Format.OSM_PBF: "application/vnd.openstreetmap.data+pbf",
+    Format.MDB: "application/x-msaccess",
+    Format.GPKG: "application/geopackage+sqlite3",
+    Format.KML: "application/vnd.google-earth.kml+xml",
+    Format.PARQUET: "application/vnd.apache.parquet",
 }
 _ZIP = "application/zip"
 
@@ -87,9 +96,7 @@ class Refresh(StrEnum):
 class FileOptions(FormatOptions):
     """The keys of `options:` this kind reads. Any other key is refused."""
 
-    format: Literal[  # pyright: ignore[reportIncompatibleVariableOverride]
-        "csv", "geojson", "xml", "sparql_json", "osm_pbf", "mdb", "gpkg", "kml", "shapefile", "gdb", "parquet"
-    ]
+    format: Format  # pyright: ignore[reportIncompatibleVariableOverride]
     """The decoder that reads the file: this kind's own fixed list, and it must be given."""
     encoding: str = "utf-8-sig"
     """The text encoding of a csv."""
@@ -141,22 +148,24 @@ class FileConnector(Kind):
     spools = True
 
     def __init__(self, spec: ConnectorSpec, options: FileOptions, context: ConnectorContext) -> None:
-        if options.format == "xml" and not options.record_tag:
+        if options.format == Format.XML and not options.record_tag:
             raise OptionsError(f"{spec.source_id}: options.format xml needs options.record_tag")
-        if options.format == "mdb" and options.archive is None:
+        if options.format == Format.MDB and options.archive is None:
             raise OptionsError(f"{spec.source_id}: options.format mdb is read from a zip (options.archive)")
-        if options.format in ("shapefile", "gdb") and options.archive is None:
+        if options.format in (Format.SHAPEFILE, Format.GDB) and options.archive is None:
             raise OptionsError(
                 f"{spec.source_id}: options.format {options.format} is read from a zip (options.archive)"
             )
-        if options.format not in ("mdb", "shapefile", "gdb") and (options.archive is None) != (options.member is None):
+        if options.format not in (Format.MDB, Format.SHAPEFILE, Format.GDB) and (options.archive is None) != (
+            options.member is None
+        ):
             raise OptionsError(f"{spec.source_id}: options.archive and options.member go together")
-        if isinstance(options.member, tuple) and options.format not in ("shapefile", "gdb"):
+        if isinstance(options.member, tuple) and options.format not in (Format.SHAPEFILE, Format.GDB):
             raise OptionsError(f"{spec.source_id}: options.member is one name for {options.format}")
-        if options.attributes and options.format != "xml":
+        if options.attributes and options.format != Format.XML:
             raise OptionsError(f"{spec.source_id}: options.attributes is for xml")
         csv_only = options.position is not None or options.columns or not options.quoting
-        if csv_only and options.format != "csv":
+        if csv_only and options.format != Format.CSV:
             raise OptionsError(f"{spec.source_id}: options.position, columns and quoting are for csv")
         super().__init__(spec, options, context)
 
@@ -210,7 +219,7 @@ class FileConnector(Kind):
         only = held[0].data if len(held) == 1 else None
         path = only if isinstance(only, Path) else None
         o = self.options
-        if o.format == "gpkg":
+        if o.format == Format.GPKG:
             if o.archive is None:
                 with _as_file(path, held) as file:
                     return gpkg_tables(file, self.spec.crs)
@@ -218,24 +227,24 @@ class FileConnector(Kind):
                 shutil.copyfileobj(stream, copy)
                 copy.flush()
                 return gpkg_tables(Path(copy.name), self.spec.crs)
-        if o.format == "shapefile" or o.format == "gdb":
+        if o.format == Format.SHAPEFILE or o.format == Format.GDB:
             with _as_file(path, held) as file:
                 named = o.member if isinstance(o.member, tuple) else (o.member,) if o.member else ()
                 return vector_tables(file, o.format, named, self.spec.crs, self.context.sample)
-        if o.format in ("osm_pbf", "mdb"):
+        if o.format in (Format.OSM_PBF, Format.MDB):
             with _as_file(path, held) as file:
                 return (
                     osm_tables(file, o.tables)
-                    if o.format == "osm_pbf"
+                    if o.format == Format.OSM_PBF
                     else _access_tables(file, str(o.member) if o.member else None)
                 )
         with self._open(path, held) as (stream, size):
-            if o.format == "xml":
+            if o.format == Format.XML:
                 return {DATA: xml_table(stream, record_tag=str(o.record_tag), attributes=o.attributes)}
-            if o.format == "csv":
+            if o.format == Format.CSV:
                 return {DATA: self._csv(stream, size)}
             body = stream.read()
-        by_crs = {"geojson": geojson_table, "kml": kml_table, "parquet": parquet_table}.get(o.format)
+        by_crs = {Format.GEOJSON: geojson_table, Format.KML: kml_table, Format.PARQUET: parquet_table}.get(o.format)
         return {DATA: by_crs(body, self.spec.crs) if by_crs else sparql_json_table(body)}
 
     def _csv(self, stream: IO[bytes], size: int) -> pa.Table:

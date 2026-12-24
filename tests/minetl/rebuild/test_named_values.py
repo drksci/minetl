@@ -2,8 +2,10 @@
 one is declared, and `runner` names no connector kind. What is declared is every member of a `StrEnum` of these
 packages and of the connector registry, and every constant of them whose value is one word.
 
-Read: comparisons (`==`, `!=`, `in`, `not in`), `match` cases and keyword arguments. Not read: positional arguments,
-dictionary keys and values, assignments, defaults and `startswith`; the type checker sees some of those."""
+Read: comparisons (`==`, `!=`, `in`, `not in`), `match` cases and keyword arguments; in `runner` also the name of a
+resource and the format of a file as any argument of a call or value of a dictionary. Not read: other positional
+arguments and dictionary values, dictionary keys, assignments, defaults and `startswith`; the type checker sees some
+of those."""
 
 from __future__ import annotations
 
@@ -15,10 +17,12 @@ from pathlib import Path
 
 import pytest
 
-import minetl.runner.report_files  # noqa: F401  # pyright: ignore[reportUnusedImport]  registers the runner's kind
+from minetl.connectors.ckan import DOCUMENT_FILES, DOCUMENTS
+from minetl.connectors.ports import DATA, Format
 from minetl.connectors.registry import kinds
 from minetl.contracts.states import Cost, PartitionedBy, SourceState
 from minetl.contracts.types import ErrorClass, Origin
+from minetl.runner.report_files import OCR_TEXT, REPORT_MAIN
 
 pytestmark = pytest.mark.fast
 
@@ -27,16 +31,17 @@ PACKAGES = ("connectors", "contracts", "store", "landing", "producers", "engine"
 ENUM_BASES = {"StrEnum", "Named"}
 # keyword arguments whose strings are names of things (a producer's id, columns), never one of these values
 NAMING = {"id", "optional_id", "unhashed", "layer_in_query", "layers_option", "part_option"}
+# read in `runner` wherever they are handed on: resources and file formats
+HANDED = frozenset({DATA, DOCUMENTS, DOCUMENT_FILES, OCR_TEXT, REPORT_MAIN, *Format})
 
 # (file, function, literal) -> why the string is right there. One that is no longer needed fails the test.
 _LAYOUT = "a folder of the dataset's layout, not a stage"
 _ONTOLOGY = "the ontology's entity or the facet `site`, not the run history's row of that name"
 EXCEPTIONS: dict[tuple[str, str, str], str] = {
     ("runner/add.py", "", "file"): "a key of the record fields CKAN serves, not the kind",
+    ("runner/derived/links.py", "_sources", "documents"): "an entry's stream, not the resource",
     ("connectors/arcgis_layer.py", "arcgis_json", "error"): "a key of the body ArcGIS serves",
-    ("contracts/paths.py", "table_resource", "tables"): _LAYOUT,
     ("contracts/paths.py", "facet_partition", "facets"): _LAYOUT,
-    ("runner/card.py", "configs", "tables"): _LAYOUT,
     ("runner/add.py", "draft_mapping", "site"): _ONTOLOGY,
     ("runner/catalog_tables.py", "_site_attributes", "site"): _ONTOLOGY,
     ("runner/catalog_tables.py", "_definition", "site"): _ONTOLOGY,
@@ -98,6 +103,13 @@ def _used(node: ast.AST) -> Iterator[ast.Constant]:
         yield from _literals(node.value)
 
 
+def _handed(node: ast.AST) -> Iterator[ast.Constant]:
+    """The strings a node passes to a call by position, or puts in a dictionary as a value."""
+    passed = node.args if isinstance(node, ast.Call) else node.values if isinstance(node, ast.Dict) else []
+    for value in passed:
+        yield from _literals(value)
+
+
 def _walk(node: ast.AST, function: str = "") -> Iterator[tuple[str, ast.AST]]:
     """Every node with the function or class it is in."""
     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
@@ -116,7 +128,8 @@ def bare(path: str, tree: ast.Module, values: Mapping[str, set[str]], named: fro
     for function, node in _walk(tree):
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "connector":
             registrations.update(id(a) for a in node.args)
-        for found in _used(node):
+        handed = [s for s in _handed(node) if s.value in HANDED] if path.startswith("runner/") else []
+        for found in (*_used(node), *handed):
             if found.value in values:
                 key = (path, function, str(found.value))
                 out[key] = f"line {found.lineno}: {found.value!r} is {', '.join(sorted(values[str(found.value)]))}"
@@ -152,6 +165,10 @@ def test_no_bare_string_stands_for_a_declared_value_and_runner_names_no_kind() -
         "if site == 'site': pass",
         "if kind == 'arcgis': pass",
         "KINDS = ('wfs', 'x')",
+        "reader.tables(source, 'documents')",
+        "reader.tables(source, 'ocr_text' if words else 'report_main')",
+        "draft = {'format': 'csv'}",
+        "frozenset({'pdf', 'xml'})",
     ],
 )
 def test_the_reading_finds_each_form(planted: str) -> None:

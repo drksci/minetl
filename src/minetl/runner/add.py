@@ -28,7 +28,7 @@ from pyproj.exceptions import CRSError
 
 from minetl.connectors import registry
 from minetl.connectors.kind import Answer, PointsAt
-from minetl.connectors.ports import HttpClient, geometry_column
+from minetl.connectors.ports import Format, HttpClient, geometry_column
 from minetl.contracts.states import NotFilled
 from minetl.core.errors import MinetlError, RefusedError, UpstreamError
 from minetl.core.http import HostStats, HttpResponse, Validators, is_html
@@ -52,7 +52,9 @@ REFUSED = (
     "refused: a plain request from our client (rung 1 of D83) was refused; nothing more is asked of the host and "
     "nothing is worked round. Next: python -m minetl.runner probe --compare {url}"
 )
-NOT_FILE = frozenset({"pdf", "doc", "docx", "xls", "xlsx", "html", "htm", "tif", "tiff", "jpg", "png", "kmz", "xml"})
+NOT_FILE = frozenset(
+    {"pdf", "doc", "docx", "xls", "xlsx", "html", "htm", "tif", "tiff", "jpg", "png", "kmz", Format.XML}
+)
 # the standard keys of any CKAN 2.x, as the catalogue's own portal entries write them
 CKAN_FIELDS: dict[str, Any] = {
     "record": {
@@ -295,13 +297,13 @@ def _in_zip(path: Path) -> tuple[dict[str, Any], str | None]:
         names = z.namelist()
     inside = f"/vsizip/{{{path.resolve()}}}/"
     if shapes := sorted(n for n in names if n.lower().endswith(".shp")):
-        return {"format": "shapefile", "archive": "zip"}, _layers_crs([(inside + n, None) for n in shapes])
+        return {"format": Format.SHAPEFILE, "archive": "zip"}, _layers_crs([(inside + n, None) for n in shapes])
     folders = (PurePosixPath(n).parts for n in names)
     bases = sorted({"/".join(p[: i + 1]) for p in folders for i, part in enumerate(p) if part.lower().endswith(".gdb")})
     if bases:
         datasets = [(inside + b, str(layer)) for b in bases for layer, _ in pyogrio.list_layers(inside + b)]
-        return {"format": "gdb", "archive": "zip"}, _layers_crs(datasets)
-    readable = [n for n in names if _ending(n) in ("gpkg", "geojson", "csv", "kml")]
+        return {"format": Format.GDB, "archive": "zip"}, _layers_crs(datasets)
+    readable = [n for n in names if _ending(n) in (Format.GPKG, Format.GEOJSON, Format.CSV, Format.KML)]
     if len(readable) != 1:
         shown = ", ".join(readable[:10]) or ", ".join(sorted({_ending(n) or "?" for n in names}))
         raise NoDraftError(f"the zip holds {len(readable)} files that can be read ({shown}); nothing drafted")
@@ -318,7 +320,7 @@ def _file_options(path: Path) -> tuple[dict[str, Any], str | None]:
     if head.startswith(b"SQLite format 3"):
         import pyogrio
 
-        return {"format": "gpkg"}, _layers_crs([(str(path), str(n)) for n, _ in pyogrio.list_layers(path)])
+        return {"format": Format.GPKG}, _layers_crs([(str(path), str(n)) for n, _ in pyogrio.list_layers(path)])
     if start.startswith(b"{"):
         try:
             data = cast("dict[str, Any]", json.loads(path.read_bytes()))
@@ -327,16 +329,16 @@ def _file_options(path: Path) -> tuple[dict[str, Any], str | None]:
         if data.get("type") != "FeatureCollection":
             raise _no_connector("json")
         named = cast("dict[str, Any]", (data.get("crs") or {}).get("properties") or {}).get("name")
-        return {"format": "geojson"}, _epsg(named)
+        return {"format": Format.GEOJSON}, _epsg(named)
     if start.startswith(b"<"):
         if b"<kml" in head:
-            return {"format": "kml"}, None
+            return {"format": Format.KML}, None
         raise _no_connector("html" if b"<html" in head.lower() else "xml (its record element is not known)")
     first = head.split(b"\n", 1)[0]
     delimiter = max((",", ";", "\t", "|"), key=lambda d: first.count(d.encode()))
     if not first.count(delimiter.encode()):
         raise _no_connector("unknown")
-    return {"format": "csv"} | ({} if delimiter == "," else {"delimiter": delimiter}), None
+    return {"format": Format.CSV} | ({} if delimiter == "," else {"delimiter": delimiter}), None
 
 
 def _from_file(url: str, kind: str, path: Path) -> tuple[Layer, list[str]]:
@@ -344,6 +346,7 @@ def _from_file(url: str, kind: str, path: Path) -> tuple[Layer, list[str]]:
         options, crs = _file_options(path)
     except zipfile.BadZipFile:
         raise _no_connector("unreadable zip") from None
+    options["format"] = str(options["format"])  # the draft is written as YAML, which knows no enumeration
     name = urllib.parse.unquote(PurePosixPath(urllib.parse.urlsplit(url).path).stem) or "data"
     return Layer(name=name, kind=kind, url=url, crs=crs, options=options), []
 
@@ -419,7 +422,7 @@ def draft_mapping(
     # these formats are longitude and latitude by their own standard when they name nothing else
     written = cast("dict[str, Any]", entry.get("options") or {}).get("format")
     standard = registry.traits(str(entry["kind"])).standard_crs or (
-        "EPSG:4326" if written in ("geojson", "kml") else ""
+        "EPSG:4326" if written in (Format.GEOJSON, Format.KML) else ""
     )
     if not crs and standard:
         crs = standard

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+from pathlib import Path
 from typing import NamedTuple
 
 
@@ -20,8 +21,16 @@ class Refs(NamedTuple):
     tags: dict[str, str]
 
 
-def git_blob_id(data: bytes) -> str:
-    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+def git_blob_id(data: bytes | Path) -> str:
+    """Git's id of a blob holding these bytes, or this file's, which is read in pieces."""
+    size = data.stat().st_size if isinstance(data, Path) else len(data)
+    blob = hashlib.sha1(b"blob %d\0" % size)
+    if isinstance(data, Path):
+        with data.open("rb") as file:
+            hashlib.file_digest(file, lambda: blob)
+    else:
+        blob.update(data)
+    return blob.hexdigest()
 
 
 def same_content(remote: RemoteFile | None, data: bytes) -> bool:

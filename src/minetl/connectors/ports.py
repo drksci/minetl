@@ -6,6 +6,7 @@ import threading
 from collections.abc import Container, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
+from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, Any, Protocol
 
@@ -36,6 +37,23 @@ class Probe(BaseModel):
 DATA = "data"  # the one table of a source whose publisher names none
 JSON = "application/json"
 GEOJSON = "application/geo+json"
+
+
+# beside `FormatOptions`, not in `file.py`: the readers that `file.py` imports name them too
+class Format(StrEnum):
+    """What the `file` kind reads: the values of its `options.format`."""
+
+    CSV = "csv"
+    GEOJSON = "geojson"
+    XML = "xml"
+    SPARQL_JSON = "sparql_json"
+    OSM_PBF = "osm_pbf"
+    MDB = "mdb"
+    GPKG = "gpkg"
+    KML = "kml"
+    SHAPEFILE = "shapefile"
+    GDB = "gdb"
+    PARQUET = "parquet"
 
 
 class Page(BaseModel):

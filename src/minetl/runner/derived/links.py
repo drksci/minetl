@@ -14,6 +14,7 @@ from typing import Any, cast
 import pyarrow as pa
 import pyarrow.compute as pc
 
+from minetl.connectors.ckan import DOCUMENT_FILES, DOCUMENTS
 from minetl.contracts import input_hash
 from minetl.contracts.paths import ALL
 from minetl.engine.app import Step
@@ -22,6 +23,7 @@ from minetl.producers.extent import EXTENT, extent_rows
 from minetl.producers.resolve import RESOLVE, Resolver, load_params, params_files
 from minetl.runner.catalogue import document, is_on_demand
 from minetl.runner.derived.reader import Reader
+from minetl.runner.report_files import REPORT_MAIN
 
 DOCUMENT_COLUMNS = ("urn", "native_id", "title", "permits", "geometry_wkb", "geometry_field", "crs")
 SITE_COLUMNS = ("id", "name", "lon", "lat", "licence")
@@ -46,9 +48,9 @@ async def _sources(reader: Reader) -> list[_Source]:
         is_barred = entry.get("redistribute") is False or is_on_demand(entry)  # the publisher's terms (D177), ours
         if entry.get("stream") != "documents" or is_barred:
             continue
-        documents = await reader.tables(source_id, "documents")
-        files = await reader.tables(source_id, "document_files")
-        main = await reader.tables(source_id, "report_main")
+        documents = await reader.tables(source_id, DOCUMENTS)
+        files = await reader.tables(source_id, DOCUMENT_FILES)
+        main = await reader.tables(source_id, REPORT_MAIN)
         if documents or main:
             licence = reader.catalogue.source(source_id).licence
             out.append(_Source(source_id, licence, documents, files, main))

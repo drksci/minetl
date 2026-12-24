@@ -17,6 +17,7 @@ ALL = "all"  # the one partition of a facet that is not cut by source or area
 MANIFEST = "manifest.json"  # the facets dataset's list of its files, with their hashes; a version is a commit
 FACETS = "facets/"  # every facet file is under it
 DOCS = "docs.json"  # the documentation of the facets dataset as data, generated with each commit
+TABLES = "tables"  # every table file is under it
 CARDS = "cards/"  # the generated cards of the facets dataset
 SCHEMAS = "schemas/"  # JSON Schema of the records published
 _PART = re.compile(r"part-([0-9]{5})\.parquet")  # the name `_part` writes
@@ -62,12 +63,12 @@ def blob_path(sha256: str, ext: str) -> str:
 
 def table_path(source: str, resource: str, part: int) -> str:
     """A table resource in the publisher's own columns: `tables/<source>/<resource>/part-<n>.parquet`."""
-    return f"tables/{check_source_id(source)}/{check_name(resource, 'resource')}/{_part(part, 'part')}"
+    return f"{TABLES}/{check_source_id(source)}/{check_name(resource, 'resource')}/{_part(part, 'part')}"
 
 
 def tables_prefix(source: str) -> str:
     """The folder that holds a source's table resources."""
-    return f"tables/{check_source_id(source)}/"
+    return f"{TABLES}/{check_source_id(source)}/"
 
 
 def raw_prefix(source: str) -> str:
@@ -78,7 +79,7 @@ def raw_prefix(source: str) -> str:
 def table_resource(path: str) -> str:
     """The resource a table path belongs to."""
     parts = path.split("/")
-    if len(parts) != 4 or parts[0] != "tables":
+    if len(parts) != 4 or parts[0] != TABLES:
         raise ContractError(f"{path!r} is not a table path")
     return check_name(parts[2], "resource")
 
@@ -130,7 +131,7 @@ def staging_path(facet: str, partition: str, key: str) -> str:
 def table_staging_path(source: str, resource: str, key: str) -> str:
     """A local, unpublished file of one table resource. `tables` is never a facet name (facets are singular)."""
     check_sha256(key)
-    return f"staging/tables/{check_source_id(source)}/{check_name(resource, 'resource')}/{key}.parquet"
+    return f"staging/{TABLES}/{check_source_id(source)}/{check_name(resource, 'resource')}/{key}.parquet"
 
 
 def snapshot_prefix(source: str) -> str:

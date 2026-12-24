@@ -28,7 +28,7 @@ import pyarrow.parquet as pq
 from minetl.contracts import raw_path, raw_prefix, snapshot_path, snapshot_prefix, table_resource, tables_prefix
 from minetl.contracts.metadata import META_CONTENT, META_SNAPSHOT, META_TABLES
 from minetl.core.errors import TransientError
-from minetl.core.remote import RemoteFile
+from minetl.core.remote import RemoteFile, git_blob_id, same_content
 from minetl.core.sourceinfo import SourceInfo
 from minetl.landing.ports import Snapshot
 from minetl.landing.raw import StoreRaw
@@ -140,14 +140,11 @@ def _sha256(path: Path) -> str:
 
 def _same(path: Path, remote: RemoteFile) -> bool:
     """Whether a local file holds the bytes the dataset lists, by the hash the listing gives. Nothing is downloaded."""
-    size = path.stat().st_size
-    if size != remote.size:
+    if path.stat().st_size != remote.size:
         return False
     if remote.lfs_sha256:
         return _sha256(path) == remote.lfs_sha256
-    git = hashlib.sha1(b"blob %d\0" % size)
-    git.update(path.read_bytes())
-    return git.hexdigest() == remote.blob_id
+    return git_blob_id(path) == remote.blob_id
 
 
 def _footer_value(path: Path, key: str) -> str:
@@ -598,8 +595,7 @@ def _write_card(
         if not rows:
             return
         text = card.render(repo.repo_id, rows, list(tree)).encode()
-        held = tree.get(README)
-        if held is not None and held.blob_id == hashlib.sha1(b"blob %d\0" % len(text) + text).hexdigest():
+        if same_content(tree.get(README), text):
             return
         try:
             with tempfile.TemporaryDirectory(prefix="minetl-card-") as tmp:

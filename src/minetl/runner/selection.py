@@ -21,6 +21,7 @@ from typing import Any, cast
 import pyarrow.parquet as pq
 import shapely
 
+from minetl.connectors.ckan import DOCUMENTS
 from minetl.contracts import facet_prefix, table_resource, tables_prefix
 from minetl.landing.collection import CollectionAdapter
 from minetl.landing.ports import FetchUnit
@@ -72,7 +73,7 @@ async def record_scores(store: Files, source: str, near: str, has: str | None) -
         raise ValueError(f"the facet {near} has no points to measure from")
     boxes: dict[str, Any] = {}
     for path in await store.list(tables_prefix(source)):
-        if path.endswith(".parquet") and table_resource(path) == "documents":
+        if path.endswith(".parquet") and table_resource(path) == DOCUMENTS:
             for row in pq.read_table(await _parquet(store, path), columns=["native_id", "bbox"]).to_pylist():
                 boxes[row["native_id"]] = row["bbox"]
     return dict(zip(boxes, scores(list(boxes.values()), points), strict=True))
