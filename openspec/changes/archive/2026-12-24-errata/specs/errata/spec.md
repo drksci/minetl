@@ -3,7 +3,8 @@
 ## Purpose
 
 Defines the public list of corrections minetl makes to publishers' data: what an entry of it says, how the list is
-checked, and how a writer sees what would become of it before anything is built from it.
+checked, and how a writer sees what would become of it before anything is built from it. No table is built from the
+list yet (`errata-application`): an erratum that is "used" here is one whose state is `applied`.
 
 ## ADDED Requirements
 

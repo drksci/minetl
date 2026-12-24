@@ -143,7 +143,7 @@ async def _state(
         return State(source, SourceState.WAITING, f"waiting: {why}")
     if not is_filled(catalogue, source, str(entry.get("kind"))):
         return State(source, SourceState.NO_READER, f"kind {entry.get('kind')}")
-    backoff, cadence = pace(entry)
+    backoff, cadence = pace(catalogue, source, runs)
     if trouble := _trouble(source, runs, checks, backoff, cadence, now):
         is_ours = trouble.state == SourceState.FAILING and bool(entry.get("row_schema"))
         if is_ours and (why := await _undecoded(catalogue, raw, source, runs)):

@@ -204,12 +204,23 @@ class Limits:
 
 
 ALWAYS = timedelta(0)  # due whenever a run is started, and asked once in it
-CADENCE = {"always": ALWAYS, "daily": timedelta(days=1), "weekly": timedelta(days=7), "monthly": timedelta(days=30)}
+ONCE = timedelta(days=36_500)  # never by the clock: when a person says so, or the entry asks for something else
+CADENCE = {
+    "always": ALWAYS,
+    "daily": timedelta(days=1),
+    "weekly": timedelta(days=7),
+    "monthly": timedelta(days=30),
+    "semi-annual": timedelta(days=182),
+    "annual": timedelta(days=365),
+    "one-off": ONCE,
+    "frozen": ONCE,
+}
 
 
 def period_of(cadence: str) -> timedelta:
-    """The time between two fetches; a cadence with no known period is asked weekly."""
-    return CADENCE.get(cadence, CADENCE["weekly"])
+    """The time between two fetches; a cadence with no known period is asked weekly. Its first word says which it is:
+    `one-off (2012)` is one-off."""
+    return CADENCE.get(cadence.partition(" ")[0], CADENCE["weekly"])
 
 
 class SourceSettings(BaseModel):
@@ -226,7 +237,8 @@ class SourceSettings(BaseModel):
     storage: Storage | None = None
     """Whether the bytes are kept, only pointed to, or never stored; unset: the kind's default."""
     cadence: str = "weekly"
-    """How often the publisher changes it, in its words; one with no known period is asked weekly."""
+    """How often the publisher changes it, in its words; one with no known period is asked weekly, and `one-off` and
+    `frozen` are not asked again by themselves."""
     crs: str | None = None
     """"EPSG:4283": the CRS geometry is asked for and kept in."""
     backoff: Backoff = Backoff()

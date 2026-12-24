@@ -9,6 +9,7 @@ import hashlib
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
+from difflib import get_close_matches
 from functools import cache, cached_property
 from pathlib import Path
 from typing import Any, cast
@@ -27,6 +28,34 @@ from minetl.sources.study import load_study_area
 
 _LOADER: Any = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 _UNNAMED = re.compile(r"unknown|unclear|confirm|per[ -](item|dataset)", re.I)
+
+
+# What an entry may say beside the fields of `SourceEntry`: for a card, for `status`, for a person who keeps the
+# catalogue, or for the current pipeline.
+_DESCRIBED = frozenset({
+    "title", "title_en", "publisher", "admin1", "language", "role",
+    "summary", "caveats", "note", "notes", "status", "verified",
+    "verified_on", "verify_note",
+    "licence", "licence_url", "licence_checked", "licence_evidence", "licence_statement", "licence_statement_url",
+    "licence_conditions",
+    "attribution", "redistribute", "link_only", "attach_only",
+    "not_filled", "covered_by", "waits_for",
+    "landing_url", "sciencebase_item", "alternate_distributions", "edition", "records", "size",
+    "bytes", "feature_types", "tables", "access",
+    "entity", "stream", "slice", "buckets", "derived_from", "exclude_keys_in",
+    "native_id_normalise", "site_ref_source", "status_available",
+})  # fmt: skip
+_KEYS = (SourceEntry.model_fields.keys() - {"source_id", "entry_sha256"}) | _DESCRIBED
+
+
+def unknown_keys(entry: Mapping[str, Any]) -> list[str]:
+    """The keys of an entry that are none, each with the one that may have been meant: a setting that is misspelt
+    would else be left at its default and nobody told."""
+    found: list[str] = []
+    for key in sorted(str(k) for k in entry.keys() - _KEYS):
+        meant = get_close_matches(key, _KEYS, 1)
+        found.append(f"`{key}` (`{meant[0]}`?)" if meant else f"`{key}`")
+    return found
 
 
 def names_licence(licence: str | None) -> bool:
@@ -155,11 +184,13 @@ class Catalogue:
         return {**body, "options": {**rest, "envelopes": [list(box) for box in boxes]}}
 
     def _entry(self, source_id: str) -> SourceEntry:
-        """What `load_entry` returns, from the parsed country file."""
+        """What `load_entry` returns, from the parsed country file. It lets a key that is none pass; this refuses it."""
         source_id_to_path(source_id)  # raises IdError outside the grammar
         path, raw = self._country_file(source_id), self.raw_entry(source_id)
         if not raw:
             raise ChangedShapeError(f"no catalogue entry for {source_id} in {self.root / 'sources'}")
+        if unknown := unknown_keys(raw):
+            raise ChangedShapeError(f"catalogue entry {source_id} in {path.name}: no such key: {', '.join(unknown)}")
         body = self._with_envelopes(raw)
         try:
             return SourceEntry.model_validate({**body, "source_id": source_id, "entry_sha256": entry_hash(body)})

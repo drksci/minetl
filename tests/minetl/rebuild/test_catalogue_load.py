@@ -4,6 +4,7 @@ Every case uses a catalogue folder of its own, so nothing another case parsed is
 
 from __future__ import annotations
 
+import re
 import shutil
 import sys
 from collections import Counter
@@ -20,11 +21,12 @@ from typer.testing import CliRunner
 from minetl.core.errors import ChangedShapeError, IdError
 from minetl.runner import catalogue as module
 from minetl.runner.__main__ import app
-from minetl.runner.catalogue import Catalogue
+from minetl.runner.catalogue import Catalogue, unknown_keys
 from minetl.sources.catalogue import load_entry
 from rebuild.test_cycle import ENTRIES, FILES, GOOD, LISTING, World, catalogue
 
 SOURCES = (GOOD, LISTING, FILES)
+CATALOG = Path(__file__).resolve().parents[3] / "catalog"
 _watching: list[tuple[Path, Counter[str], Counter[str]]] = []  # root, opens by anyone, opens by the catalogue
 
 
@@ -143,3 +145,21 @@ def test_an_entry_is_what_load_entry_returns(tmp_path: Path) -> None:
         expected = _outcome(partial(load_entry, root, source))
         assert (found if isinstance(found, tuple) else found.entry) == expected, source
     assert loaded.source("au_area_layer").entry.options["envelopes"]
+
+
+@pytest.mark.parametrize(
+    ("key", "said"), [("cadance", "`cadance` (`cadence`?)"), ("zzz", "`zzz`")], ids=["misspelt", "unknown"]
+)
+def test_a_key_that_is_none_is_refused_by_name(key: str, said: str, tmp_path: Path) -> None:
+    root = catalogue(tmp_path, GOOD, extra={"au_x_layer": {**ENTRIES[GOOD], key: "daily"}})
+    loaded = Catalogue(root)
+    with pytest.raises(ChangedShapeError, match=re.escape(f"au_x_layer in au.yaml: no such key: {said}")):
+        loaded.source("au_x_layer")
+    assert loaded.source(GOOD).entry.source_id == GOOD, "it is that entry's own fault"
+
+
+def test_every_key_of_the_catalogue_is_one() -> None:
+    entries: dict[str, dict[str, Any]] = {}
+    for path in (CATALOG / "sources").glob("*.yaml"):
+        entries |= module.document(path) or {}
+    assert len(entries) > 500 and {s: found for s, e in entries.items() if (found := unknown_keys(e))} == {}

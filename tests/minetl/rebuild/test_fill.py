@@ -104,6 +104,7 @@ def _fill(
     store = FsFiles(f"file://{tmp / 'store'}")
     none: Any = None
     options.setdefault("now", lambda: at)
+    options.setdefault("run_id", "urn:minetl:run:fill/test")
 
     def shared(_: Backoff) -> Any:
         return server
@@ -118,7 +119,6 @@ def _fill(
             catalog,
             sources,
             staging=none,
-            run_id="urn:minetl:run:fill/test",
             **options,
         )
     )
@@ -341,6 +341,43 @@ def test_a_source_that_keeps_failing_is_tried_less_and_less_often() -> None:
     assert next_try(failed(30), Backoff(), WEEK) == at + timedelta(days=1)
     good = [RunRow("s", "r", "run", at.isoformat(), at.isoformat(), "ok")]
     assert next_try(good, Backoff(), WEEK) == at + WEEK
+
+
+@pytest.mark.parametrize(
+    ("cadence", "days"),
+    [
+        ("weekly", 7),
+        ("irregular", 7),
+        ("semi-annual", 182),
+        ("annual", 365),
+        ("one-off (2012)", None),
+        ("frozen", None),
+    ],
+)
+def test_each_cadence_is_asked_after_its_own_period(cadence: str, days: int | None, tmp_path: Path) -> None:
+    catalog = _catalog(tmp_path / "real", GOOD)
+    file = catalog / "sources" / "au.yaml"
+
+    def write(**changed: Any) -> None:
+        file.write_text(yaml.safe_dump({GOOD: {**ENTRIES[GOOD], "cadence": cadence, **changed}}))
+
+    def asked(day: int, **options: Any) -> int:
+        at, run_id = AT + timedelta(days=day), f"urn:minetl:run:fill/{day}"
+        return len(_fill(tmp_path, FakeArcgis(), at, (GOOD,), catalog=catalog, run_id=run_id, **options))
+
+    write()
+    assert asked(0) == 1
+    if days is not None:
+        assert (asked(days - 1), asked(days)) == (0, 1)
+        return
+    late = 365 * 20
+    assert (asked(late), asked(late, accept=(GOOD,)), asked(late + 1)) == (0, 1, 0), "a person can ask"
+    write(title="Another title")
+    assert asked(late + 2) == 0, "what is asked of the publisher is the same"
+    write(options={"page_size": 1000})
+    (state,) = _states(tmp_path, (GOOD,), AT + timedelta(days=late + 2)).values()
+    assert state.state == "due"
+    assert (asked(late + 2), asked(late + 3)) == (1, 0), "a changed entry is asked once"
 
 
 def test_a_fetch_held_for_its_drop_is_recorded_as_held_and_tried_again(tmp_path: Path) -> None:

@@ -33,7 +33,7 @@ from pathlib import Path
 from typing import Any, cast
 from urllib.parse import urlsplit
 
-from minetl.connectors.ports import ALWAYS, Backoff, period_of
+from minetl.connectors.ports import ALWAYS, ONCE, Backoff, period_of
 from minetl.connectors.registry import kinds, table_kinds
 from minetl.contracts import UnitStatus, facet_prefix
 from minetl.contracts.records import RunRow
@@ -186,22 +186,37 @@ def is_filled(catalogue: Catalogue, source: str, kind: str) -> bool:
     return kind in table_kinds() or (kind in kinds() and listed(catalogue, source) is not None)
 
 
-def pace(entry: Mapping[str, Any]) -> tuple[Backoff, timedelta]:
-    """How an entry says a source may be asked."""
+def _asks_anew(catalogue: Catalogue, source: str, rows: Sequence[RunRow]) -> bool:
+    """Whether the entry asks its publisher for something else than the last fetch did."""
+    last = last_fetch(rows, source)
+    if last is None:
+        return False
+    none: Any = NoNetwork()
+    try:
+        return adapter_of(catalogue.source(source).entry.spec, none, none).request != last.mark.request
+    except Exception:  # an entry that can no longer be read is due, so that the attempt records why
+        return True
+
+
+def pace(catalogue: Catalogue, source: str, rows: Sequence[RunRow]) -> tuple[Backoff, timedelta]:
+    """How an entry says a source may be asked. One that is asked once is due when its entry asks for something new."""
+    entry = catalogue.raw_entry(source)
     cadence = period_of(str(entry.get("cadence")))
+    if cadence == ONCE and _asks_anew(catalogue, source, rows):
+        cadence = ALWAYS
     try:
         return Backoff.of(cast("Mapping[str, Any] | None", entry.get("backoff"))), cadence
     except (TypeError, ValueError):
         return Backoff(), cadence
 
 
-def _pace(catalogue: Catalogue, source: str) -> tuple[Backoff, timedelta] | None:
+def _pace(catalogue: Catalogue, source: str, rows: Sequence[RunRow]) -> tuple[Backoff, timedelta] | None:
     """How often a source may be asked; None when it is not one this fills. An entry that cannot be read is due like
     any other, so that the attempt records why."""
     entry = catalogue.raw_entry(source)
     if is_on_demand(entry) or waits_for(entry) or (entry and not is_filled(catalogue, source, str(entry.get("kind")))):
         return None
-    return pace(entry)
+    return pace(catalogue, source, rows)
 
 
 def _host(catalogue: Catalogue, source: str) -> str:
@@ -431,10 +446,10 @@ async def fill(
     far smaller fetch of it is taken."""
     work.mkdir(parents=True, exist_ok=True)
     catalogue = Catalogue(catalog_dir)
-    paces = {s: pace for s in sources if (pace := _pace(catalogue, s)) is not None}
     recorded: list[RunRow] = []
     root = store_root(store)
     rows = history(root)
+    paces = {s: pace for s in sources if (pace := _pace(catalogue, s, rows)) is not None}
     done = {r.source for r in rows if r.run == run_id and r.kind == RowKind.RUN and r.status not in UNFILLED}
     paces = {s: pace for s, pace in paces.items() if pace[1] != ALWAYS or s not in done}
     slots = asyncio.Semaphore(parallel)
