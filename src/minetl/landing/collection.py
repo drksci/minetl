@@ -8,7 +8,6 @@ adapter reads the store for it.
 from __future__ import annotations
 
 import asyncio
-import io
 from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Mapping, Sequence
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
@@ -17,19 +16,19 @@ from pathlib import Path
 from typing import Any, cast
 
 import pyarrow as pa
-import pyarrow.parquet as pq
 
 from minetl.connectors import registry
 from minetl.connectors.drive import Body, Getter, Unit
 from minetl.connectors.kind import LISTED, Collection
 from minetl.connectors.ports import ConnectorContext, ConnectorSpec, period_of
-from minetl.contracts import table_resource, tables_prefix, unit_id
+from minetl.contracts import unit_id
 from minetl.contracts.metadata import META_SNAPSHOT
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
 from minetl.landing.ports import NOTHING_BEFORE, Before, Drive, FetchUnit, Kept, Patience, UnitRecord, Watermark
 from minetl.landing.transport import Recording, to_its_end
 from minetl.store.files import Files
+from minetl.store.tables import open_parts
 
 _PIECE = 1 << 20
 
@@ -85,13 +84,10 @@ class CollectionAdapter:
         """The listing source's stored tables, by resource, with those of `columns` that each one has."""
         if self._files is None:
             raise ValueError(f"{self.source}: listing needs the store")
-        out: dict[str, list[pa.Table]] = {name: [] for name in columns}
-        for path in await self._files.list(tables_prefix(self.options.from_source)):
-            if path.endswith(".parquet") and (name := table_resource(path)) in out:
-                local = self._files.local_path(path)
-                source: Any = local or io.BytesIO(await self._files.read(path))
-                file = pq.ParquetFile(source)
-                out[name].append(file.read([c for c in columns[name] if c in file.schema_arrow.names]))
+        out: dict[str, list[pa.Table]] = {}
+        for name, wanted in columns.items():
+            parts = await open_parts(self._files, self.options.from_source, name)
+            out[name] = [p.read([c for c in wanted if c in p.schema_arrow.names]) for p in parts]
         missing = sorted(name for name, found in out.items() if not found)
         if missing:
             raise ValueError(f"{self.options.from_source}: its tables {missing} are not decoded yet")

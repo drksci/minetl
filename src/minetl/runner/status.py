@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Collection, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -21,12 +21,14 @@ from minetl.contracts import snapshot_path
 from minetl.contracts.records import RunRow
 from minetl.contracts.states import AttemptStage, RowKind, RunStatus, SourceState, Unclassed
 from minetl.contracts.types import ErrorClass
-from minetl.landing.connector import ROWS_REFUSED
+from minetl.landing.connector import adapter_of
 from minetl.landing.ports import Raw
+from minetl.landing.quarantine import quarantined_count, why_unreadable
 from minetl.runner.catalogue import Catalogue, is_on_demand, waits_for
 from minetl.runner.derived.history import HELD
-from minetl.runner.errata import ErrataError, check, count_line, stored_list
+from minetl.runner.errata import ErrataError, check, count_line, stored_list, why_undecoded
 from minetl.runner.fill import CAPPED, OVER_SCRATCH, UNFILLED, is_filled, listed, next_try, pace, waiting_on
+from minetl.runner.run import NoNetwork
 from minetl.runner.runlog import history, store_root
 from minetl.store.files import Files
 
@@ -83,7 +85,7 @@ def _trouble(source: str, runs: Sequence[RunRow], checks: Sequence[RunRow], back
         when = None if is_check else next_try(rows, backoff, cadence)
         is_long = now - since >= LONG
         message = rows[-1].message or ""
-        is_over = OVER_SCRATCH in message or ROWS_REFUSED in message  # no later run gets further by itself
+        is_over = OVER_SCRATCH in message  # no later run gets further
         said = rows[-1].error_class
         public = f"{said if said in set(ErrorClass) else Unclassed.ERROR} since {since:%Y-%m-%d}"
         reason = f"{rows[-1].error_class or Unclassed.ERROR} since {since:%Y-%m-%d} ({len(failed)} tries)"
@@ -99,6 +101,21 @@ def _trouble(source: str, runs: Sequence[RunRow], checks: Sequence[RunRow], back
             source, SourceState.FAILING, reason, command, needs_person=needs, is_listed=is_listed, public=public
         )
     return None
+
+
+async def _undecoded(catalogue: Catalogue, raw: Raw, source: str, runs: Sequence[RunRow]) -> str:
+    """Why the newest body of a source whose rows are ours (`row_schema`) cannot be decoded: no later run mends that.
+    Found by reading the stored body again, since a run row keeps no more than the class of the failure."""
+    failed = bool(runs) and runs[-1].status == RunStatus.FAILED
+    if not failed or not (runs[-1].message or "").startswith(f"{AttemptStage.DECODE}:"):
+        return ""
+    entry = catalogue.source(source).entry
+    snapshot = await raw.snapshot(source)
+    if snapshot is None or not quarantined_count(snapshot):
+        return ""
+    none: Any = NoNetwork()
+    why = await why_unreadable(adapter_of(entry.spec, none, none, row_schema=entry.row_schema), raw, snapshot)
+    return why_undecoded(why) if why else ""
 
 
 async def _state(
@@ -122,6 +139,9 @@ async def _state(
         return State(source, SourceState.NO_READER, f"kind {entry.get('kind')}")
     backoff, cadence = pace(entry)
     if trouble := _trouble(source, runs, checks, backoff, cadence, now):
+        is_ours = trouble.state == SourceState.FAILING and bool(entry.get("row_schema"))
+        if is_ours and (why := await _undecoded(catalogue, raw, source, runs)):
+            return replace(trouble, reason=f"{why}; {trouble.reason}", needs_person=True, is_listed=True)
         return trouble
     collection = listed(catalogue, source)
     if collection and (on := await waiting_on(store, raw, collection)):

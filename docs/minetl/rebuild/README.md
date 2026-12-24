@@ -104,15 +104,33 @@ An erratum says what is wrong with one record of a publisher. The list is `errat
 columns and operations are in [NAMING.md](NAMING.md) sections 6 and 7. Nothing in this repository changes, and the next
 `run` reads it.
 
-1. Print a row for the cell: `errata draft au_x_mines data site_no 12 depth --reason "…" --author "…"`. It is a `note`,
-   which changes nothing. To correct the cell, set `op` to `replace` and give `value`, or to `clear`. Correct a value only
-   when the evidence gives the right one.
-2. Add it to a copy of the list and run `errata --file <copy>`. Each row should be `applied` or `recorded`.
-3. Commit the copy to the dataset, or open a pull request there.
+The steps are run on the iMac, where the stored tables are, after the `export` lines and `cd` of
+"[Running it](#running-it)":
 
-The list is public. Write the reason in your own words, and never say or imply that a site is open, safe or accessible. To
-withdraw an erratum, delete its row; its id is not used again. A list with one bad row is refused whole: `status` names
-the row and the column, and the last good list stays in use.
+```sh
+mkdir -p ~/errata && list=~/errata/errata/errata.csv
+export HF_TOKEN=$(cat ~/.config/minetl/hf_token)
+hf download drksci/minetl-facets errata/errata.csv --repo-type dataset --local-dir ~/errata      # 1. get the list
+
+"$python" -m minetl.runner errata draft au_x_mines data site_no 12 depth \
+  --reason "…" --author "…" --value 20.15 > ~/errata/new.csv                                     # 2. draft a row
+tail -n +2 ~/errata/new.csv >> "$list"                                                           #    without its header
+"$python" -m minetl.runner errata --file "$list"                                                 # 3. exits 0 when all is well
+hf upload drksci/minetl-facets "$list" errata/errata.csv --repo-type dataset \
+  --commit-message "errata: depth of au_x_mines 12"                                              # 4. commit it
+```
+
+- With `--value` the row is a `replace`: use it only when the evidence gives the right value. Without it the row is a
+  `note`, which changes nothing. For another operation, change `op` by hand ([NAMING.md](NAMING.md) section 7).
+- Step 3 says `applied` or `recorded` for each good row and exits 1 for any other state.
+- An upload replaces the whole file, so get the list again if someone else may have changed it. `--create-pr` on step 4
+  opens a pull request instead.
+- The list is public. Write the reason in your own words, and never say or imply that a site is open, safe or accessible.
+- To withdraw an erratum, delete its row; its id is not used again.
+
+A list with one bad row is refused whole: `run` and `status` say why, and the last good list stays in use. After three
+failed runs the next ones wait before they ask again, and a list less than half the size of the last is held. Once the list
+is right, `run --accept xx_minetl_errata` asks for it at once and takes it.
 
 ## Rules for anyone working here
 

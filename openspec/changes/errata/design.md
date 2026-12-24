@@ -197,6 +197,13 @@ Chosen while it was built, and accepted by the architect on 2026-12-24:
   `op` and gives a `value`.
 - What a `link` points to is checked for its form only: `<source>:<key>` names no table or column to look in.
 - `status` and `run` exit 1 for an erratum that is neither `applied` nor `recorded`.
+- An erratum that cannot be compared, or whose table cannot be read, is `unmatched` with the reason: no row ends a run.
+- `5.0` is the whole number 5, and a time that names no zone is in the column's zone, so a bare date is its midnight.
+- `draft` prints the header and the row, a `replace` with `--value` and else a `note`. It refuses a value that is not of
+  the column's type or is there already.
+- Why a list was refused is found by reading the stored body again (`status`), as a run row keeps the class alone.
+- A list is under the same drop rule and the same wait after failures as any source. `run --accept xx_minetl_errata`
+  releases both.
 - The columns that find a record are read whole. Of any other column only the row group with the record is read.
 
 `python -m minetl.runner errata` prints an id, a state and the number of records its

@@ -37,7 +37,11 @@ A change to the list SHALL be picked up by the next `run`, with no change to cod
 - **THEN** the new list is landed
 
 ### Requirement: The list is taken whole or not at all
-A list with any row that breaks its schema, or with a repeated id, SHALL NOT come into use. The last good list SHALL stay in use, and `status` SHALL say that the newer one was refused.
+A list that cannot be decoded, that has any row that breaks its schema, or that has a repeated id SHALL NOT come into use. The last good list SHALL stay in use, and `run` and `status` SHALL say why the newer one was refused and SHALL exit as for a thing that needs a person, from the first time. An id SHALL be printable and without spaces, and a reason and an author SHALL be more than blanks.
+
+#### Scenario: A file that is not a list
+- **WHEN** the new list is not UTF-8 text, or has a row with too few cells
+- **THEN** the last good list stays in use, and `run` and `status` say so with the reason and exit 1
 
 #### Scenario: One bad row
 - **WHEN** a list of ten errata is landed and one has no reason
@@ -48,7 +52,15 @@ A list with any row that breaks its schema, or with a repeated id, SHALL NOT com
 - **THEN** the last good list stays in use and `status` shows the source as failing
 
 ### Requirement: An erratum applies only to what it was written against
-The guard SHALL be compared with the publisher's value as decoded, and never with a value another erratum gave. An erratum whose key finds no record, or more than one, SHALL be `unmatched` and SHALL NOT be used. One whose guard does not fit SHALL be `stale`, or `adopted` when the publisher's value is now the corrected one, and SHALL NOT be used.
+The guard SHALL be compared with the publisher's value as decoded, and never with a value another erratum gave. An erratum whose key finds no record, or more than one, SHALL be `unmatched` and SHALL NOT be used. One whose guard does not fit SHALL be `stale`, or `adopted` when the publisher's value is now the corrected one, and SHALL NOT be used. A guard, a key and a value SHALL be compared in the column's own type. An erratum that cannot be compared SHALL be `unmatched` with a reason, and SHALL NOT end the command or keep another from its state.
+
+#### Scenario: A date against a time
+- **WHEN** a guard says `2099-01-01` and the column holds midnight of that day, in UTC
+- **THEN** the guard fits
+
+#### Scenario: A table that cannot be read
+- **WHEN** the table one erratum names cannot be read
+- **THEN** that erratum is `unmatched` with a reason, and every other has its own state
 
 #### Scenario: The publisher changes the value
 - **WHEN** a guard says `2015` and the publisher now serves `205`
@@ -78,7 +90,7 @@ For one column of one record at most one erratum SHALL be used. Two SHALL both b
 - **THEN** both are `conflict`, whichever comes first in the list
 
 ### Requirement: A dry run
-The command `errata` SHALL say, for the list in use or for a file given to it, the state of each erratum and how many records its key finds. It SHALL write nothing and SHALL print no publisher's value.
+The command `errata` SHALL say, for the list in use or for a file given to it, the state of each erratum and how many records its key finds. It SHALL write nothing and SHALL print no publisher's value. It SHALL exit 1 when an erratum is neither `applied` nor `recorded`.
 
 #### Scenario: Before committing
 - **WHEN** `errata --file <path>` is run on a changed list
@@ -92,8 +104,12 @@ The command `errata` SHALL say, for the list in use or for a file given to it, t
 - **THEN** its id and state are printed, and the command exits 1
 
 ### Requirement: Withdrawal
-An erratum SHALL be withdrawn by removing its row, and SHALL then have no effect from the next run. The landed snapshots SHALL keep the list as it was.
+An erratum SHALL be withdrawn by removing its row, and SHALL then have no effect from the next run that lands the list. A list that is much smaller than the one before it is held as any source is: `status` SHALL show the hold and the command that releases it. The landed snapshots SHALL keep the list as it was.
 
 #### Scenario: A row is removed
 - **WHEN** a row is removed from the list and `run` is started
 - **THEN** the erratum is not in use, and the earlier snapshot still holds it
+
+#### Scenario: The list becomes much smaller
+- **WHEN** a long row is removed and the new list is less than half the size of the last
+- **THEN** the last list stays in use, and `status` names the hold and `run --accept xx_minetl_errata`

@@ -73,6 +73,7 @@ from minetl.runner.derived.reader import Reader, Registered
 from minetl.runner.holds import columns
 from minetl.runner.runlog import history, store_root
 from minetl.store.files import Files
+from minetl.store.tables import part_paths
 
 STAGES = tuple(BuildStage)
 # What `site` holds for each statement it joins: 4.20 GB at 2,484,972 statements (MEASUREMENTS.md, S7)
@@ -169,12 +170,6 @@ async def _table(store: Files, path: str, columns: Sequence[str] | None = None) 
     )
 
 
-async def table_parts(store: Files, source: str, table: str) -> list[str]:
-    """The files of a source's stored table, in part order."""
-    found = await store.list(tables_prefix(source))
-    return sorted(p for p in found if p.endswith(".parquet") and table_resource(p) == table)
-
-
 class StorePublished:
     """Reuse by lookup on published data: a file written by the same producer, version and input hash is the answer."""
 
@@ -209,7 +204,7 @@ class StoreReader:
         return out
 
     async def tables(self, source: str, table: str) -> Sequence[str]:
-        return await table_parts(self._store, source, table)
+        return await part_paths(self._store, source, table)
 
     async def content(self, path: str) -> str:
         return (await _meta(self._store, path))[META_CONTENT]

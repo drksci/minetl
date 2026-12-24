@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import csv
 import io
+import re
 import uuid
 from collections import Counter
 from collections.abc import Sequence
@@ -30,8 +31,8 @@ from minetl.contracts.records import ERRATUM, Erratum
 from minetl.contracts.rows import row_faults
 from minetl.contracts.types import ErratumOp, ErratumState
 from minetl.core.errors import ChangedShapeError
-from minetl.runner.run import table_parts
 from minetl.store.files import Files
+from minetl.store.tables import open_parts
 
 COLUMNS = tuple(f.name for f in fields(Erratum))
 LONGEST = 200  # a longer text is given in a guard as its hash
@@ -76,28 +77,28 @@ def errata_of(table: pa.Table) -> list[Erratum]:
     return [Erratum(**row) for row in rows]
 
 
+def why_undecoded(exc: Exception) -> str:
+    """Why a list of ours cannot be decoded, in our words."""
+    if isinstance(exc, UnicodeDecodeError):
+        return "the file is not UTF-8 text"
+    return str(exc) if isinstance(exc, (ChangedShapeError, csv.Error)) else type(exc).__name__
+
+
 def read_list(body: bytes) -> list[Erratum]:
     """The errata of a CSV, as the connector would decode it."""
     try:
         return errata_of(csv_table(body))
-    except (ChangedShapeError, csv.Error) as exc:
-        raise ErrataError(str(exc)) from None
-    except UnicodeDecodeError:
-        raise ErrataError("the file is not UTF-8 text") from None
+    except (ChangedShapeError, csv.Error, UnicodeDecodeError) as exc:
+        raise ErrataError(why_undecoded(exc)) from None
 
 
 async def stored_list(store: Files) -> list[Erratum] | None:
     """The errata of the list in use, or None when none was ever landed: never the same as an empty one."""
-    parts = await _parts(store, ERRATA_SOURCE, DATA)
+    parts = await open_parts(store, ERRATA_SOURCE, DATA)
     return errata_of(pa.concat_tables([p.read() for p in parts])) if parts else None
 
 
 # The stored tables
-
-
-async def _parts(store: Files, source: str, table: str) -> list[pq.ParquetFile]:
-    paths = await table_parts(store, source, table)
-    return [pq.ParquetFile(store.local_path(p) or io.BytesIO(await store.read(p))) for p in paths]
 
 
 class _Stored:
@@ -152,35 +153,51 @@ class _Stored:
         return [row for row in found if part_of[row] == last[files[row].as_py()]]
 
 
+def _bytes(cell: pa.Scalar) -> bytes | None:
+    kind = cell.type
+    is_bytes = pa.types.is_binary(kind) or pa.types.is_large_binary(kind) or pa.types.is_fixed_size_binary(kind)
+    return cast("bytes | None", cell.as_py()) if is_bytes else None
+
+
 def _text(cell: pa.Scalar) -> str:
-    """A cell as the text a guard or a value gives it by: a geometry as WKT, an empty one as nothing."""
-    value: Any = cell.as_py()
-    if value is None:
+    """A cell as the text a guard or a value gives it by: a geometry as WKT, an empty one as nothing. Arrow writes the
+    text, because Python has no date past the year 9999."""
+    if not cell.is_valid:
         return ""
-    if isinstance(value, bytes):
+    if (body := _bytes(cell)) is not None:
         try:
-            return shapely.to_wkt(shapely.from_wkb(value), rounding_precision=-1)
+            return shapely.to_wkt(shapely.from_wkb(body), rounding_precision=-1)
         except shapely.errors.GEOSException:
-            return value.hex()
+            return body.hex()
     if pa.types.is_nested(cell.type):
-        return jcs(plain(value)).decode()
+        return jcs(plain(cell.as_py())).decode()
     return str(cell.cast(pa.string()).as_py())
 
 
 def _read(text: str, kind: pa.DataType) -> pa.Scalar | None:
-    """A text as a value of a column's type, or None when it is not one."""
+    """A text as a value of a column's type, or None when it is not one. 5.0 is a whole number, and a time that names
+    no zone is in the column's."""
+    if pa.types.is_integer(kind):
+        text = re.sub(r"\.0+\Z", "", text)
     try:
         if pa.types.is_binary(kind) or pa.types.is_large_binary(kind):
             return pa.scalar(shapely.to_wkb(shapely.from_wkt(text)), kind)
-        return pa.scalar(text, pa.string()).cast(kind)
+        said = pa.scalar(text, pa.string())
+        if pa.types.is_timestamp(kind) and kind.tz:
+            try:
+                return said.cast(kind)
+            except pa.ArrowInvalid:
+                local: Any = said.cast(pa.timestamp(kind.unit))
+                return cast("pa.Scalar", pc.assume_timezone(local, kind.tz))
+        return said.cast(kind)
     except (pa.ArrowInvalid, pa.ArrowNotImplementedError, shapely.errors.GEOSException):
         return None
 
 
 def _hashed(cell: pa.Scalar) -> str:
     """A long value as a guard gives it. A geometry is hashed as stored, so a new version of shapely changes none."""
-    value: Any = cell.as_py()
-    return HASHED + sha256_hex(value if isinstance(value, bytes) else _text(cell).encode())
+    body = _bytes(cell)
+    return HASHED + sha256_hex(_text(cell).encode() if body is None else body)
 
 
 def _is(cell: pa.Scalar, text: str) -> bool:
@@ -192,18 +209,22 @@ def _is(cell: pa.Scalar, text: str) -> bool:
 # What becomes of an erratum
 
 
+def _no_column(name: str) -> str:
+    return f"no column {name if name.isprintable() else ascii(name)}"
+
+
 def _find(stored: _Stored | None, key_column: str, key: str, *others: str | None) -> tuple[list[int], str]:
     """The rows a key finds, and why they are not the one record wanted, if they are not."""
     if stored is None:
         return [], "no such table is stored"
     if (kind := stored.type_of(key_column)) is None:
-        return [], f"no column {key_column}"
+        return [], _no_column(key_column)
     wanted = _read(key, kind)
     found = [] if wanted is None else stored.rows(key_column, wanted)
     if len(found) != 1:
         return found, "the key finds more than one record" if found else "the key finds no record"
     missing = [c for c in others if c and stored.type_of(c) is None]
-    return found, f"no column {missing[0]}" if missing else ""
+    return found, _no_column(missing[0]) if missing else ""
 
 
 def _look(e: Erratum, stored: _Stored | None) -> tuple[Outcome, int | None]:
@@ -229,8 +250,13 @@ def _look(e: Erratum, stored: _Stored | None) -> tuple[Outcome, int | None]:
     return Outcome(e.id, ErratumState.RECORDED if e.op == ErratumOp.NOTE else ErratumState.APPLIED, 1), row
 
 
+def _failed(e: Erratum, exc: Exception) -> Outcome:
+    """What cannot be compared is a state too: no erratum ends a run."""
+    return Outcome(e.id, ErratumState.UNMATCHED, 0, f"the stored table cannot be compared: {type(exc).__name__}")
+
+
 async def _stored(store: Files, source: str, table: str) -> _Stored | None:
-    parts = await _parts(store, source, table)
+    parts = await open_parts(store, source, table)
     return _Stored(parts) if parts else None
 
 
@@ -252,13 +278,20 @@ async def check(errata: Sequence[Erratum], store: Files) -> list[Outcome]:
     """What would become of each erratum, in the order given."""
     out: dict[str, Outcome] = {}
     for at in sorted({(e.source, e.table) for e in errata}):  # one table in memory at a time
-        stored = await _stored(store, *at)
+        mine = [e for e in errata if (e.source, e.table) == at]
+        try:
+            stored = await _stored(store, *at)
+        except Exception as exc:
+            out |= {e.id: _failed(e, exc) for e in mine}
+            continue
         used: list[tuple[Erratum, int]] = []
-        for e in errata:
-            if (e.source, e.table) == at:
+        for e in mine:
+            try:
                 out[e.id], row = _look(e, stored)
-                if row is not None and e.op != ErratumOp.NOTE:
-                    used.append((e, row))
+            except Exception as exc:
+                out[e.id], row = _failed(e, exc), None
+            if row is not None and e.op != ErratumOp.NOTE:
+                used.append((e, row))
         out |= {i: replace(out[i], state=ErratumState.CONFLICT) for i in _conflicts(used)}
     return [out[e.id] for e in errata]
 
@@ -273,8 +306,10 @@ async def draft(
     reason: str,
     author: str,
     today: date,
+    value: str | None = None,
 ) -> str:
-    """A `note` on one cell as a CSV row of the list, its guard the publisher's value of now."""
+    """A list of one erratum on one cell, its guard the publisher's value of now: a `replace` where a `value` is given,
+    else a `note`."""
     try:
         stored = await _stored(store, source, table)
     except ContractError as exc:
@@ -283,7 +318,10 @@ async def draft(
     if why or stored is None:
         raise ErrataError(why)
     cell = stored.cell(column, found[0])
-    text = _text(cell)
+    try:
+        text = _text(cell)
+    except (ValueError, OverflowError) as exc:
+        raise ErrataError(f"the cell cannot be given as text: {type(exc).__name__}") from None
     erratum = Erratum(
         id=uuid.uuid4().hex[:12],  # not made from the key, which is a publisher's value: `errata` prints ids
         source=source,
@@ -291,17 +329,21 @@ async def draft(
         key_column=key_column,
         key=key,
         column=column,
-        op=ErratumOp.NOTE,
+        op=ErratumOp.REPLACE if value else ErratumOp.NOTE,
         match_column=None,
         match_value=(_hashed(cell) if len(text) > LONGEST else text) or None,
-        value=None,
+        value=value or None,
         reason=reason,
         evidence=f"{source}:{key}",
         author=author,
         written_on=today.isoformat(),
     )
     out = io.StringIO()
-    csv.writer(out).writerow(astuple(erratum))
-    row = out.getvalue().removesuffix("\r\n")
-    read_list(f"{','.join(COLUMNS)}\n{row}\n".encode())  # a blank reason or author is refused here
-    return row
+    csv.writer(out, lineterminator="\n").writerows([COLUMNS, astuple(erratum)])
+    read_list(out.getvalue().encode())  # a blank reason or author is refused here
+    outcome, _ = _look(erratum, stored)
+    if outcome.state == ErratumState.ADOPTED:
+        raise ErrataError("the cell already holds that value")
+    if outcome.needs_person:
+        raise ErrataError(outcome.reason or outcome.state)
+    return out.getvalue()
