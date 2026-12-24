@@ -345,6 +345,25 @@ class StoreRaw:
             raise DamagedStoreError(f"{unit.unit_id}: the stored body does not have the hash its snapshot records")
         return await self._undamaged(source, replace(unit, pack=place[unit.sha256]), read)  # each place once
 
+    async def lost(self, source: str) -> set[str]:
+        wanted = {sha256 for sha256, _ in self._damage(source)}
+        latest = await self.snapshot(source, complete=False) if wanted else None
+        return wanted - (await self._held(source, latest.snapshot_id, wanted)).keys() if latest else wanted
+
+    async def look_again(self, source: str) -> None:
+        damaged = self._damage(source)
+        if not damaged:
+            return
+        self._open = None  # it may be of the file that was replaced
+        whole: set[_Place] = set()
+        for unit in [u for s in await self.chain(source, complete=False) for u in s.units]:
+            if (place := (unit.sha256, unit.pack)) in damaged - whole:
+                with contextlib.suppress(OSError, ValueError):  # as damaged as before, or not to be had now
+                    await (self._path if unit.pack is None else self._opened)(source, unit)
+                    whole.add(place)
+        if whole:
+            self._note(source, damaged - whole)
+
     async def restore(self, source: str) -> None:
         damaged = self._damage(source)
         if not damaged:

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import json
 import os
 import resource
 import shutil
@@ -48,6 +49,7 @@ from minetl.services.http import Client
 from minetl.store.files import FsFiles
 from minetl.store.publisher import FilePublisher
 from rebuild.serving import docx
+from rebuild.test_fetch_integrity import packed, spoil_alone
 
 CATALOG = Path(__file__).resolve().parents[3] / "catalog"
 GOOD, BAD = "au_qld_minocc", "au_qld_mineopenings"  # both ArcGIS layers; the fake serves one of them
@@ -1183,3 +1185,105 @@ def test_fetching_memory_does_not_grow_with_the_number_of_sources(
 
 if __name__ == "__main__":
     _stage(Path(sys.argv[1]), sys.argv[2], sys.argv[3:])
+
+
+SPOILED = (b'{"source": "au_x', b'{"\xff": 1}', b"[]", b"3", b'{"source": "au_x"}')
+
+
+def test_a_spoiled_line_of_the_history_is_left_out_counted_and_ends_nothing(tmp_path: Path) -> None:
+    world = World(tmp_path, GOOD, BAD)
+    world.run()
+    file = world.root / "runs.jsonl"
+    said = json.loads(file.read_bytes().splitlines()[0])
+    spoiled = [*SPOILED, *(json.dumps(said | wrong).encode() for wrong in (
+        {"ended_at": "2026-13-45"}, {"ended_at": "2026-12-23T00:00:00"}, {"started_at": None}, {"status": "o"},
+        {"kind": 1}, {"failed_units": 3},
+    ))]  # fmt: skip
+    whole = history(world.root)
+    file.write_bytes(b"\n".join([*spoiled, b"", file.read_bytes()]))
+    assert history(world.root) == whole
+    code, text = _cli(world, "status", "--offline", "--all")
+    assert code in (0, 1) and f"run history: left out {len(spoiled)} lines that cannot be read" in text
+    world.lines.clear()
+    assert world.run(AT + WEEK) in (0, 1) and any(line.startswith("run history: ") for line in world.lines)
+
+
+def test_a_source_whose_snapshot_is_cut_needs_a_person_and_the_others_are_as_they_were(tmp_path: Path) -> None:
+    world = World(tmp_path, GOOD, LISTING, FILES, publishers=Publishers(reports(2)))
+    world.run()
+    before = world.states(GOOD, LISTING, FILES)
+    (cut, *_) = (world.root / "snapshots" / GOOD).rglob("*.json")
+    cut.write_bytes(cut.read_bytes()[:40])
+    after = world.states(GOOD, LISTING, FILES)
+    assert (after[GOOD].state, after[GOOD].needs_person, after[GOOD].is_listed) == ("failing", True, True)
+    assert "could not be read" in after[GOOD].reason
+    assert {s: after[s] for s in (LISTING, FILES)} == {s: before[s] for s in (LISTING, FILES)}
+    for command in (("status", "--offline"), ("run", "--dry-run")):
+        code, text = _cli(world, *command)
+        assert code in (0, 1) and GOOD in text and "failing" in text
+
+
+def test_a_collection_whose_listing_is_cut_costs_a_dry_run_its_own_line_only(tmp_path: Path) -> None:
+    world = World(tmp_path, GOOD, LISTING, FILES, publishers=Publishers(reports(2)))
+    world.run()
+    for table in (world.root / "tables" / LISTING).rglob("*.parquet"):
+        table.write_bytes(b"PAR1")
+    lines = asyncio.run(plan(world.url, world.work, world.catalog, (), now=AT + WEEK))
+    (mine,) = [line for line in lines if FILES in line]
+    assert "cannot be read" in mine and any(GOOD in line and line.endswith("watermark first") for line in lines)
+
+
+def test_a_damaged_file_nobody_lists_is_left_out_named_and_needs_a_person_until_it_is_put_back(tmp_path: Path) -> None:
+    portal = reports(3)
+    world = World(tmp_path, GOOD, LISTING, FILES, publishers=Publishers(portal))
+    assert world.run() == 0, world.lines
+    (pack,) = (world.root / "raw" / FILES).rglob("*.parquet")
+    whole = pack.read_bytes()
+
+    def read_again() -> None:
+        for folder in (world.root / "tables" / FILES, world.work / "decode"):
+            shutil.rmtree(folder)
+
+    def texts() -> list[str]:
+        found = sorted((world.root / "tables" / FILES / "ocr_text").glob("*.parquet"))
+        return sorted(str(t) for p in found for t in pq.read_table(p)["text"].to_pylist())
+
+    everything = texts()
+    held = sorted(packed(whole))
+    spoil_alone(pack, held[0])
+    read_again()
+    assert world.run(is_offline=True) == 1
+    left = texts()
+    assert len(left) == 2 and set(left) < set(everything), "the others keep their rows"
+    state = world.states(FILES)[FILES]
+    assert (state.state, state.needs_person, state.is_listed) == ("failing", True, True)
+    assert f"{FILES}/ocr_text/id:" in state.reason and "1 stored file is damaged" in state.reason
+    assert state.command == f"run --accept {FILES}"
+
+    rows, decoded = len(history(world.root)), _written(world.root / "tables" / FILES)
+    assert world.run(is_offline=True) == 1
+    assert (len(history(world.root)), _written(world.root / "tables" / FILES)) == (rows, decoded), "nothing twice"
+
+    spoil_all = bytearray(whole)
+    spoil_all[-12:-8] = b"\xff" * 4
+    pack.write_bytes(spoil_all)
+    read_again()
+    assert world.run(is_offline=True) == 1 and texts() == []
+    assert "3 stored files are damaged" in world.states(FILES)[FILES].reason
+
+    pack.write_bytes(whole)  # as a person puts the published copy back
+    assert world.run(is_offline=True) == 0, world.lines
+    assert texts() == everything and not world.states(FILES)[FILES].needs_person
+
+
+def test_a_damaged_file_that_is_still_listed_is_asked_for_again_when_a_person_says_so(tmp_path: Path) -> None:
+    world = World(tmp_path, GOOD, LISTING, FILES, publishers=Publishers(reports(2)))
+    assert world.run() == 0, world.lines
+    (pack,) = (world.root / "raw" / FILES).rglob("*.parquet")
+    whole = pack.read_bytes()
+    spoil_alone(pack, sorted(packed(whole))[0])
+    for folder in (world.root / "tables" / FILES, world.work / "decode"):
+        shutil.rmtree(folder)
+    assert world.run(is_offline=True) == 1
+    assert world.run(accept=(FILES,)) == 0, world.lines
+    assert pack.read_bytes() == whole and world.states(FILES)[FILES].state == "live"

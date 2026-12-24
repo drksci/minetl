@@ -38,8 +38,7 @@ from minetl.connectors.registry import kinds, table_kinds
 from minetl.contracts import UnitStatus, facet_prefix
 from minetl.contracts.records import RunRow
 from minetl.contracts.states import AttemptStage, BuildStage, RowKind, RunStatus
-from minetl.contracts.types import ErrorClass
-from minetl.core.errors import ChangedShapeError, RefusedError, TransientError
+from minetl.core.errors import ChangedShapeError, TransientError
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
 from minetl.engine.fetch import driver, forget, is_recorded
@@ -263,6 +262,7 @@ async def fill(
         previous: Snapshot | None = None
         snapshot: Snapshot | None = None
         failure: Exception | None = None
+        missed: Exception | None = None  # why some files of a slice that got others were not got
         row_count = 0
         stage = AttemptStage.SOURCE
         is_capped = False
@@ -352,21 +352,16 @@ async def fill(
             if report.failure is not None:
                 raise report.failure
             row_count = report.table_rows
-            if slice_ is not None:  # what it did fetch is kept and decoded; a host that stopped it is backed off
-                why = slice_.stopped
-                if not slice_.fetched:
-                    why = why or next(
-                        (k for k in (ErrorClass.REFUSED, ErrorClass.TRANSIENT) if k in slice_.errors), None
-                    )
-                if why:
-                    stage = AttemptStage.FETCH
-                    error = RefusedError if why == ErrorClass.REFUSED else TransientError
-                    raise error(f"{source}: the host stopped answering")
+            if slice_ is not None and slice_.failure is not None:
+                stage = AttemptStage.FETCH
+                missed = slice_.failure
+                if slice_.stopped or not slice_.fetched:  # backed off; what it did fetch is kept and decoded
+                    raise missed
         except Exception as exc:
             failure = exc
         await raw.discard(source)  # copies the decode made of bodies the store does not hold locally
         held = isinstance(failure, SuspiciousDropError)
-        kind = classify(failure) if failure else None
+        kind = classify(error) if (error := failure or missed) else None
         message = None
         if held:
             message = HELD
@@ -424,7 +419,8 @@ async def fill(
         )
         record(root, row)  # no await inside: rows of sources side by side never interleave
         recorded.append(row)
-        detail = f" {row.error_class} ({stage})" if row.error_class else f" rows={row.row_count}"
+        detail = f" {row.error_class} ({stage})" if row.error_class else ""
+        detail += "" if failure else f" rows={row.row_count}"
         log(f"{source}: {row.status}{detail} units={row.unit_count} bytes={row.byte_count}")
         if then is not None:
             await then(row)

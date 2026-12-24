@@ -17,7 +17,6 @@ that no record of this fetch names is removed before anything is asked, so it ta
 from __future__ import annotations
 
 import asyncio
-import json
 import shutil
 import warnings
 from collections import Counter
@@ -26,8 +25,10 @@ from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from functools import partial
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 from uuid import uuid4
+
+from pydantic import AfterValidator, Field, NonNegativeInt, TypeAdapter
 
 # before cocoindex: it turns the usage events off
 from minetl.engine.app import UnreadableStateError, is_unreadable, opened
@@ -41,6 +42,7 @@ from minetl.connectors.ports import UNFINISHED_FOR_S, Page
 from minetl.contracts import jcs, sha256_hex
 from minetl.core.errors import NotAskedError, RefusedError, TransientError, UpstreamError
 from minetl.core.http import HttpResponse, Validators
+from minetl.core.lines import zoned
 from minetl.landing.connector import ext_of
 from minetl.landing.land import MAX_UNCHANGED, NothingListedError
 from minetl.landing.ports import READING, Drive, Kept, Patience, Raw, chunks_of
@@ -102,14 +104,18 @@ class _Wanted:
         return coco.MemoStateOutcome(state=None, memo_valid=_Record.read(self.records / self.record) is not None)
 
 
+type _Sha256 = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+type _Ext = Annotated[str, Field(pattern=r"^[\w.+-]+$")]
+
+
 @dataclass(frozen=True)
 class _Record:
-    """What is written of a finished unit."""
+    """What is written of a finished unit. The types are checked when one is read."""
 
     request: str
     version: str
-    fetched_at: str
-    bodies: tuple[tuple[str, int, str], ...]  # the hash, the length and the extension of each
+    fetched_at: Annotated[str, AfterValidator(zoned)]
+    bodies: tuple[tuple[_Sha256, NonNegativeInt, _Ext], ...]  # the hash, the length and the extension of each
     steps: tuple[str, ...]  # of the access ladder, other than the plain request, that answered
 
     def to_bytes(self) -> bytes:
@@ -125,18 +131,18 @@ class _Record:
 
     @staticmethod
     def read(path: Path) -> _Record | None:
-        """None: there is none, or it cannot be read."""
+        """None: there is none, or it cannot be read or is not one."""
         try:
-            data = json.loads(path.read_bytes())
-            bodies = tuple((str(sha), int(size), str(ext)) for sha, size, ext in data["bodies"])
-            steps = tuple(str(step) for step in data["steps"])
-            return _Record(str(data["request"]), str(data["version"]), str(data["fetched_at"]), bodies, steps)
-        except (OSError, ValueError, KeyError, TypeError):
+            return _RECORD.validate_json(path.read_bytes())
+        except (OSError, ValueError):
             return None
 
     @property
     def at(self) -> datetime:
         return datetime.fromisoformat(self.fetched_at)
+
+
+_RECORD = TypeAdapter(_Record)
 
 
 def _too_old(found: Mapping[Path, _Record], now: datetime, weak: frozenset[str]) -> set[Path]:

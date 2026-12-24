@@ -55,6 +55,7 @@ from minetl.connectors.kind import (
     Unit,
 )
 from minetl.connectors.mirrored import Storage
+from minetl.connectors.ogr import require_crs
 from minetl.connectors.ports import DATA, EnvelopedOptions
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, MinetlError, OptionsError, UpstreamError
@@ -296,6 +297,10 @@ class ArcgisImageWindows(Rasters):
             raise UpstreamError(f"an image of {header['width']},{header['height']} pixels was served, not {size}")
         if bands is not None and header["band_count"] != bands:
             raise UpstreamError(f"an image of {header['band_count']} bands was served, not {bands}")
+        try:
+            require_crs(header["crs"], cast("str", self.spec.crs), "the image")
+        except ChangedShapeError as error:
+            raise UpstreamError(str(error)) from None  # this window's own failure: the others may be right
         half_a_pixel = (box[2] - box[0]) / header["width"] / 2
         served = cast("Any", shapely.from_wkb(header["geometry_wkb"])).bounds
         if any(abs(got - edge) > half_a_pixel for got, edge in zip(served, box, strict=True)):

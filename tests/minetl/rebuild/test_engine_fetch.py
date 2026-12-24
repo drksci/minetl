@@ -4,6 +4,7 @@ real module, and what is ours round it. No network."""
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import pickle
 import signal
@@ -227,13 +228,41 @@ def test_a_record_without_its_body_is_fetched_again(tmp_path: Path) -> None:
     assert waiting == {cast("Kept", p).sha256 for p in pages}
 
 
-@pytest.mark.parametrize("left", [None, b'[{"sha'], ids=["gone", "cut short"])
+def _said(**changed: Any) -> Callable[[bytes], bytes]:
+    return lambda whole: json.dumps(json.loads(whole) | changed).encode()
+
+
+def _instead(body: bytes) -> Callable[[bytes], bytes]:
+    return lambda _: body
+
+
+@pytest.mark.parametrize(
+    "spoiled",
+    [
+        None,
+        _instead(b'[{"sha'),
+        _said(fetched_at="2026-13-45T00:00:00+00:00"),
+        _said(fetched_at="2026-12-23T00:00:00"),
+        _said(fetched_at=None),
+        _said(bodies=[["not a hash", 1, "json"]]),
+        _said(bodies=[["0" * 64, -1, "json"]]),
+        _said(bodies=[["0" * 64, 1, "../x"]]),
+        _said(bodies="ab"),
+        _said(steps=3),
+        _said(version=3),
+        _instead(b"[]"),
+        _instead(b"\xff{}"),
+    ],
+    ids=["gone", "cut short", "no date", "no zone", "null date", "no hash", "no size", "no extension", "no bodies",
+         "no steps", "no version", "a list", "no text"],
+)  # fmt: skip
 def test_a_finished_unit_whose_record_cannot_be_read_is_fetched_again_and_no_other(
-    tmp_path: Path, left: bytes | None
+    tmp_path: Path, spoiled: Callable[[bytes], bytes] | None
 ) -> None:
     raw, publisher = store_raw(tmp_path), Publisher()
     pages = go(raw, publisher)
-    records(raw)[0].unlink() if left is None else records(raw)[0].write_bytes(left)
+    record = records(raw)[0]
+    record.unlink() if spoiled is None else record.write_bytes(spoiled(record.read_bytes()))
     later = AT + timedelta(minutes=5)
     assert go(raw, publisher, later) == pages and len(publisher.asked) == 4
     assert go(raw, publisher, later) == pages and len(publisher.asked) == 4, "its record is whole again"

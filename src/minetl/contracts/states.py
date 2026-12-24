@@ -78,7 +78,7 @@ class AttemptStage(Named):
 
 
 class Unclassed(Named):
-    """The error of a failure that no `ErrorClass` names: one file's own answer, or what a run could not finish."""
+    """The error of a failure that no `ErrorClass` names: what a run could not finish."""
 
     ERROR = "error"
 

@@ -14,9 +14,9 @@ from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 
 from minetl.contracts import UnitStatus, snapshot_id
-from minetl.contracts.states import Unclassed
 from minetl.contracts.types import ErrorClass
 from minetl.core.errors import ChangedShapeError, RefusedError, TransientError
+from minetl.landing.check import classify
 from minetl.landing.collection import CollectionAdapter
 from minetl.landing.connector import AUX, ext_of
 from minetl.landing.ports import (
@@ -215,12 +215,19 @@ class Collected:
     snapshot_count: int = 0
     stopped: str | None = None
     errors: dict[str, int] = field(default_factory=lambda: {})
+    first: dict[ErrorClass, Exception] = field(default_factory=lambda: {})  # the first failure of each class
 
+    @property
+    def failure(self) -> Exception | None:
+        """The failure that says most of the pass: a host that refuses or is down before a file's own."""
+        return next((self.first[k] for k in (ErrorClass.REFUSED, ErrorClass.TRANSIENT, *self.first) if k in self.first),
+                    None)  # fmt: skip
 
-def _failure(error: Exception) -> ErrorClass | Unclassed:
-    if isinstance(error, RefusedError):
-        return ErrorClass.REFUSED
-    return ErrorClass.TRANSIENT if isinstance(error, TransientError) else Unclassed.ERROR
+    def note(self, error: Exception) -> None:
+        kind = classify(error)
+        self.failed += 1
+        self.errors[kind.value] = self.errors.get(kind.value, 0) + 1
+        self.first.setdefault(kind, error)
 
 
 class _Patience:
@@ -235,13 +242,14 @@ class _Patience:
         self._refused = self._transient = 0
 
     def failed(self, error: Exception) -> None:
-        kind = _failure(error)
-        if kind == Unclassed.ERROR:  # gone (404, 410) or too large: that file's answer, so the host is serving
+        if isinstance(error, RefusedError):
+            self._refused += 1
+        elif isinstance(error, TransientError):
+            self._transient += 1
+        else:  # gone (404, 410) or too large: that file's answer, so the host is serving
             self.answered()
-        self._refused += kind == ErrorClass.REFUSED
-        self._transient += kind == ErrorClass.TRANSIENT
         if self._refused >= STOP_REFUSED or self._transient >= STOP_TRANSIENT:
-            self.stopped = kind.value
+            self.stopped = classify(error).value
             self._close()
 
 
@@ -326,9 +334,7 @@ async def land_collection(
             todo = [u for u in todo if u.unit_id not in settled]
             for unit, what in done:
                 if isinstance(what, Exception):
-                    kind = _failure(what)
-                    result.failed += 1
-                    result.errors[kind.value] = result.errors.get(kind.value, 0) + 1
+                    result.note(what)
                     on_failure(unit.unit_id)
                     continue
                 before = held.get(unit.unit_id)

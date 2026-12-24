@@ -718,6 +718,33 @@ def test_a_failed_file_is_named_though_the_update_returned(tmp_path: Path) -> No
     assert [len(s.units) for s in world.chain()] == [2], "the others are committed together"
 
 
+@pytest.mark.parametrize(
+    ("answer", "said"),
+    [
+        (UpstreamError("HTTP 404", status=404), "changed_shape"),
+        (UpstreamError("HTTP 413", status=413), "resource"),
+        (transient(), "transient"),
+        (RefusedError("403"), "refused"),
+    ],
+    ids=["gone", "too large", "down", "refused"],
+)
+def test_a_slice_whose_every_file_failed_has_failed_and_one_that_got_some_says_what_it_did_not(
+    tmp_path: Path, answer: Exception, said: str
+) -> None:
+    world = World(tmp_path, {"cr1": None, "cr2": None})
+    server = FileServer({"u/f-cr1": answer, "u/f-cr2": answer})
+    (none,) = world.fill(server)
+    assert (none.status, none.error_class, len(none.failed_units)) == ("failed", said, 2)
+    assert (none.message or "").startswith("fetch: ")
+
+    server.files["u/f-cr1"] = docx(para("report 1"))
+    (some,) = world.fill(server, AT + WEEK)
+    assert (some.status, some.error_class, some.failed_units) == ("ok", said, (unit("f-cr2"),))
+    (state,) = asyncio.run(states(world.store, world.raw, world.catalog, [SOURCE], None, AT + WEEK))
+    assert state.state == "stored" and state.is_listed and not state.needs_person
+    assert f"1 of the files asked for failed ({said})" in state.reason
+
+
 def test_dead_files_at_the_head_of_the_order_do_not_stop_the_pass(tmp_path: Path) -> None:
     world = World(tmp_path, {f"cr{n}": None for n in range(1, 7)})
     gone = {f"u/f-cr{n}": UpstreamError("HTTP 404", status=404) for n in (1, 2, 3)}

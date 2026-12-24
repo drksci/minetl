@@ -21,7 +21,7 @@ import asyncio
 import io
 import json
 import os
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -59,7 +59,7 @@ from minetl.engine.app import Counts, Engine, Step
 from minetl.engine.stamp import unstamp
 from minetl.landing.collection import collection_of
 from minetl.landing.connector import adapter_of
-from minetl.landing.ports import Raw, Snapshot, UnitRecord
+from minetl.landing.ports import DamagedStoreError, Raw, Snapshot, UnitRecord
 from minetl.landing.quarantine import quarantined_count
 from minetl.producers.decode import DECODE, decode_tables
 from minetl.producers.site import SITE, register_source, site_rows
@@ -101,6 +101,7 @@ class StageReport:
 class RunReport:
     stages: list[StageReport] = field(default_factory=lambda: [])
     table_rows: int = 0  # rows of the sources' tables, whether decoded now or already published
+    lost: list[str] = field(default_factory=lambda: [])  # files of collections not decoded: their bodies are damaged
 
     @property
     def calls(self) -> int:
@@ -224,12 +225,17 @@ class NoNetwork:
 
 
 async def _decode_step(
-    plan: SourcePlan, snapshot: Snapshot, raw: Raw, staging: ObjectStore | None, part: int | None = None
+    plan: SourcePlan,
+    snapshot: Snapshot,
+    raw: Raw,
+    staging: ObjectStore | None,
+    part: int | None = None,
+    lost: Collection[str] = (),
 ) -> Step:
     """`part` is the place of a delta snapshot in its chain, which is the table part it writes; None for a snapshot
-    that is the whole listing."""
+    that is the whole listing. The files whose bodies are `lost` are left out."""
     source = plan.entry.source_id
-    units = snapshot.stored
+    units = [u for u in snapshot.stored if u.sha256 not in lost]
     limit = snapshot.params.get("limit")
     none: Any = NoNetwork()
     # A layer read from pinned copies (D83) reads them again to decode; `staging` is local files, not the publisher.
@@ -485,25 +491,55 @@ async def run(
             if counts.error or (steps and len(counts.failed) == len(steps)):
                 failed.add(producer)
 
+    async def decode_delta(plan: SourcePlan, snapshot: Snapshot, part: int, files: Mapping[str, list[str]]) -> bool:
+        """Decode one delta of a collection, without the files whose bodies are lost: the others keep their rows.
+        A body is found damaged when it is read, so the delta is then tried again. Whether the engine worked."""
+        lost: set[str] = set()
+        while True:
+            step = await _decode_step(plan, snapshot, raw, staging, part, lost)
+            if (rows := await _decoded_rows(store, step, files)) is not None:
+                report.table_rows += rows
+                return True
+            known = {u.sha256 for u in snapshot.stored} & await raw.lost(plan.entry.source_id)
+            if known > lost:
+                lost = known
+                continue
+            counts = await stage(BuildStage.TABLES, [step])
+            known = {u.sha256 for u in snapshot.stored} & await raw.lost(plan.entry.source_id)
+            if known > lost and any(isinstance(e, DamagedStoreError) for e in counts.failed.values()):
+                report.stages.pop()
+                lost = known
+                continue
+            report.table_rows += sum(f.row_count for f in report.stages[-1].files)
+            return counts.error is None
+
     decode: list[Step] = []  # whole listings, decoded side by side
-    batches: list[Step] = []  # the deltas of collections, one at a time: each loads a batch of files
+    deltas: list[tuple[SourcePlan, Snapshot, int, Mapping[str, list[str]]]] = []  # one at a time: each loads a batch
     for plan in plans if BuildStage.TABLES in stages else ():
         chain = await raw.chain(plan.entry.source_id)
         files = await _table_files(store, plan.entry.source_id)
-        for n, snapshot in enumerate(chain):
-            part = n if chain[-1].is_delta else None
-            if part is None and not quarantined_count(snapshot):
+        if chain and chain[-1].is_delta:
+            await raw.look_again(plan.entry.source_id)
+            deltas += [(plan, snapshot, part, files) for part, snapshot in enumerate(chain)]
+            continue
+        for snapshot in chain:
+            if not quarantined_count(snapshot):
                 whole.add(plan.entry.source_id)
-            step = await _decode_step(plan, snapshot, raw, staging, part)
+            step = await _decode_step(plan, snapshot, raw, staging)
             rows = await _decoded_rows(store, step, files)
             if rows is None:
-                (decode if part is None else batches).append(step)
+                decode.append(step)
             else:
                 report.table_rows += rows
     decoded = True
-    for steps in [decode, *([s] for s in batches)] if BuildStage.TABLES in stages else ():
-        decoded = (await stage(BuildStage.TABLES, steps)).error is None and decoded
+    if BuildStage.TABLES in stages:
+        decoded = (await stage(BuildStage.TABLES, decode)).error is None
         report.table_rows += sum(f.row_count for f in report.stages[-1].files)
+        for delta in deltas:
+            decoded = await decode_delta(*delta) and decoded
+        for source in dict.fromkeys(plan.entry.source_id for plan, *_ in deltas):
+            if lost := await raw.lost(source):
+                report.lost += sorted(i for i, u in (await raw.units(source)).items() if u.sha256 in lost)
     if not decoded:
         return report
     if BuildStage.BASE in stages:
