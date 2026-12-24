@@ -20,16 +20,20 @@ import numpy as np
 import pytest
 import shapely
 import yaml
+from typer.testing import CliRunner
 
 from minetl.core.errors import RefusedError, UpstreamError
 from minetl.core.http import HttpResponse
 from minetl.landing.connector import adapter_of
 from minetl.producers.statement import statement_rows
 from minetl.publish.stores import LocalObjectStore
+from minetl.runner.__main__ import app
 from minetl.runner.add import add, kind_of_address
 from minetl.runner.discover import catalogued
+from minetl.runner.probe import note_outcome
 from minetl.sources.catalogue import load_entry
 from minetl.sources.crosswalk import Vocabularies
+from rebuild.serving import commands_over
 from rebuild.test_adapter_ows import BODIES as CAPABILITIES
 from rebuild.test_adapter_stac import ROOT, Releases
 
@@ -400,3 +404,40 @@ def test_a_service_or_catalogue_is_drafted_as_its_listing(
     _, entry, folder = _drafted(tmp_path)
     assert (entry["kind"], entry.get("options", {}), entry["url"]) == (kind, options, url)
     assert "no mapping: what it lists is read without one" in lines and not (folder / "mapping.yaml").exists()
+
+
+def _command(tmp_path: Path, url: str) -> tuple[int, str]:
+    args = ["add", url, "--licence", "CC-BY-4.0", "--catalog", str(CATALOG), "--work", str(tmp_path / "work")]
+    done = CliRunner().invoke(app, args)
+    return done.exit_code, done.output
+
+
+def _refused(url: str) -> bytes:
+    raise RefusedError("HTTP 403 in the browser")
+
+
+@pytest.mark.parametrize("url", [f"{ARC}/0", "https://f.test/mines.csv", ROOT], ids=["server", "file", "listing"])
+def test_the_command_asks_nothing_of_a_resting_host(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, url: str) -> None:
+    opener, session = commands_over(monkeypatch, tmp_path, _refused)
+    for _ in range(3):
+        note_outcome(url, tmp_path / "work", datetime.now(UTC), is_ok=False)
+    code, output = _command(tmp_path, url)
+    assert code == 1 and "failed 3 times in the last day" in output, output
+    assert opener.asked == session.asked == []
+
+
+def test_a_download_that_is_refused_is_remembered_for_its_host(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    opener, session = commands_over(monkeypatch, tmp_path, _refused)
+    said = [_command(tmp_path, "https://f.test/mines.csv")[1] for _ in range(4)]
+    assert len(opener.asked) == len(session.asked) == 3, said
+    assert "failed 3 times in the last day" in said[-1]
+
+
+def test_the_command_goes_on_in_the_browser_when_the_plain_request_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    publisher = Publisher(_arcgis)
+    opener, session = commands_over(monkeypatch, tmp_path, lambda url: publisher.get(url).body)
+    code, output = _command(tmp_path, f"{ARC}/0")
+    assert code == 0 and "check: xx_agency_mines: ok rows=1" in output, output
+    assert len(opener.asked) == 1 and len(session.asked) > 1

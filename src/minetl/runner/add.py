@@ -18,6 +18,7 @@ import urllib.parse
 import zipfile
 from collections import Counter
 from collections.abc import Mapping, Sequence
+from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any, cast
 
@@ -45,7 +46,7 @@ from minetl.runner.discover import (
     trial_catalog,
     walk,
 )
-from minetl.runner.probe import HostRestingError, probe
+from minetl.runner.probe import HostRestingError, probe, refuse_resting
 
 ANSWERED = "answered: a plain request from our client (rung 1 of D83)"
 REFUSED = (
@@ -529,6 +530,7 @@ def add(
     work.mkdir(parents=True, exist_ok=True)
     try:
         with tempfile.TemporaryDirectory(dir=work) as tmp:
+            refuse_resting(url, work, datetime.now(UTC))  # a listing is asked only by `check`
             held = Path(tmp) / "download"
             kind = kind_of_address(url)
             if kind is None:
@@ -536,7 +538,7 @@ def add(
                 held.write_bytes(reply.body)
                 kind = _kind_of_answer(reply)
             elif registry.traits(kind).points_at is PointsAt.FILE:
-                guard.get(url, to=held)
+                probe(url, guard, work, to=held)
             client: HttpClient = guard
             points_at = registry.traits(kind).points_at
             if points_at is PointsAt.SERVER:

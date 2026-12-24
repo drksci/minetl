@@ -84,13 +84,19 @@ def note_outcome(url: str, work: Path, at: datetime, *, is_ok: bool) -> None:
 
 
 def probe(
-    url: str, http: HttpClient, work: Path, *, now: Callable[[], datetime] = lambda: datetime.now(UTC)
+    url: str,
+    http: HttpClient,
+    work: Path,
+    *,
+    to: Path | None = None,
+    now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> HttpResponse:
+    """One GET, not made to a resting host, and recorded. A download `to` a file has no size limit."""
     at = now()
     refuse_resting(url, work, at)
     ok = False
     try:
-        reply = http.get(url, retries=0, max_bytes=MAX_BYTES)
+        reply = http.get(url, retries=0, max_bytes=None if to else MAX_BYTES, to=to)
         ok = True
         return reply
     finally:

@@ -96,6 +96,8 @@ async def decoded(pin: Pin, folder: Path, staging: ObjectStore) -> Mapping[str, 
 async def write(folder: Path, spec: ConnectorSpec, answers: Mapping[str, HttpResponse], staging: ObjectStore) -> int:
     """Write the answers of a check that was ok as a pin, having read the source again from them alone; the bytes it
     takes. A folder that holds something other than a pin is left as it is."""
+    if registry.is_collection(spec.kind):
+        raise PinError(f"{spec.kind} is a collection, listed from another source's tables, which a pin does not hold")
     if folder.exists() and any(folder.iterdir()) and not (folder / MANIFEST).is_file():
         raise PinError(f"{folder} holds something that is not a pin")
     pin = Pin(
