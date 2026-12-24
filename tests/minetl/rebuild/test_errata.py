@@ -287,6 +287,13 @@ def test_a_file_fetched_again_is_one_record_and_its_last_part_counts(tmp_path: P
     assert _state(store, _row(key="2", column="name", match_value="")) == ErratumState.APPLIED  # no such column then
 
 
+def test_a_record_that_only_a_replaced_file_had_is_not_found(tmp_path: Path) -> None:
+    first = pa.table({FILE_ID: ["f1", "f2"], "site_no": [1, 2], "depth": [2015.0, 6.0]})
+    again = pa.table({FILE_ID: ["f1"], "site_no": [9], "depth": [2015.0]})
+    store = _store(tmp_path, first, again)
+    assert _check(store, _row()) == [Outcome("e1", ErratumState.UNMATCHED, 0, "the key finds no record")]
+
+
 # 2.2 the command
 
 

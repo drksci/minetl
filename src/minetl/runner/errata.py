@@ -169,7 +169,7 @@ class _Stored:
         """Where a column holds a value. A file of a collection that was fetched again is in more than one part, and
         only the rows of the last part that has it count (NAMING.md, "Collections")."""
         found = cast("list[int]", pc.indices_nonzero(pc.equal(self.column(column), key)).to_pylist())
-        if len(found) < 2 or len(self.parts) == 1 or self.type_of(FILE_ID) is None:
+        if not found or len(self.parts) == 1 or self.type_of(FILE_ID) is None:
             return found
         files = self.column(FILE_ID)
         part_of = [n for n, p in enumerate(self.parts) for _ in range(p.metadata.num_rows)]
