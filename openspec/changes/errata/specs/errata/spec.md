@@ -52,15 +52,7 @@ A list that cannot be decoded, that has any row that breaks its schema, or that 
 - **THEN** the last good list stays in use and `status` shows the source as failing
 
 ### Requirement: An erratum applies only to what it was written against
-The guard SHALL be compared with the publisher's value as decoded, and never with a value another erratum gave. An erratum whose key finds no record, or more than one, SHALL be `unmatched` and SHALL NOT be used. One whose guard does not fit SHALL be `stale`, or `adopted` when the publisher's value is now the corrected one, and SHALL NOT be used. A guard, a key and a value SHALL be compared in the column's own type. An erratum that cannot be compared SHALL be `unmatched` with a reason, and SHALL NOT end the command or keep another from its state.
-
-#### Scenario: A date against a time
-- **WHEN** a guard says `2099-01-01` and the column holds midnight of that day, in UTC
-- **THEN** the guard fits
-
-#### Scenario: A table that cannot be read
-- **WHEN** the table one erratum names cannot be read
-- **THEN** that erratum is `unmatched` with a reason, and every other has its own state
+The guard SHALL be compared with the publisher's value as decoded, and never with a value another erratum gave. An erratum whose key finds no record, or more than one, SHALL be `unmatched` and SHALL NOT be used. One whose guard does not fit SHALL be `stale`, or `adopted` when the publisher's value is now the corrected one, and SHALL NOT be used.
 
 #### Scenario: The publisher changes the value
 - **WHEN** a guard says `2015` and the publisher now serves `205`
@@ -73,6 +65,17 @@ The guard SHALL be compared with the publisher's value as decoded, and never wit
 #### Scenario: The publisher makes the correction
 - **WHEN** an erratum replaces `2015` with `20.15` and the publisher now serves `20.15`
 - **THEN** the erratum is `adopted`
+
+### Requirement: Every erratum has a state
+A guard, a key and a value SHALL be compared in the column's own type. An erratum that cannot be compared SHALL be `unmatched` with a reason, and SHALL NOT end the command or keep another from its state.
+
+#### Scenario: A date against a time
+- **WHEN** a guard says `2099-01-01` and the column holds midnight of that day, in UTC
+- **THEN** the guard fits
+
+#### Scenario: A table that cannot be read
+- **WHEN** the table one erratum names cannot be read
+- **THEN** that erratum is `unmatched` with a reason, and every other has its own state
 
 ### Requirement: Conflicts do not depend on order
 For one column of one record at most one erratum SHALL be used. Two SHALL both be `conflict`, and neither SHALL be used. A `link` or `unlink` names a pair and not a cell: for one relation of one record and one `value`, at most one SHALL be used. An `exclude` SHALL conflict with any other erratum on its record but a `note`. The order of rows in the list SHALL have no effect.
