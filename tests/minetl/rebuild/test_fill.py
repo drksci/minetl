@@ -10,11 +10,18 @@ import io
 import json
 import shutil
 import threading
+import urllib.error
+import urllib.parse
+import urllib.request
 import zipfile
 from collections import Counter
-from collections.abc import AsyncIterator, Mapping
+from collections.abc import AsyncIterator, Callable, Container, Mapping
+from contextlib import nullcontext
 from datetime import UTC, datetime, timedelta
+from email.message import Message
+from itertools import pairwise
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, cast
 
 import pyarrow as pa
@@ -30,7 +37,7 @@ from minetl.contracts import raw_prefix, snapshot_id, table_path
 from minetl.contracts.records import RunRow
 from minetl.core.arrow import parquet_bytes
 from minetl.core.errors import RefusedError, UpstreamError
-from minetl.core.http import HttpResponse
+from minetl.core.http import FetchConfig, HttpResponse
 from minetl.core.ids import document_urn
 from minetl.landing.collection import collection_of
 from minetl.landing.land import Collected, land_collection
@@ -47,6 +54,7 @@ from minetl.runner.publish import publish, verify
 from minetl.runner.run import run
 from minetl.runner.selection import anchor_points, selection
 from minetl.runner.status import states
+from minetl.services.http import Client, Pace
 from minetl.store.files import FsFiles
 from minetl.store.publisher import FilePublisher
 
@@ -94,6 +102,11 @@ def _fill(
     store = FsFiles(f"file://{tmp / 'store'}")
     none: Any = None
     options.setdefault("now", lambda: at)
+
+    def shared(_: Backoff) -> Any:
+        return server
+
+    options.setdefault("http", shared)
     catalog = catalog or _catalog(tmp / "real", GOOD, BAD, "nz_nzpam_permits")
     return asyncio.run(
         fill(
@@ -102,7 +115,6 @@ def _fill(
             tmp / "work",
             catalog,
             sources,
-            http=lambda _: server,
             staging=none,
             run_id="urn:minetl:run:fill/test",
             **options,
@@ -180,6 +192,76 @@ def test_a_hanging_fetch_holds_up_no_other_publisher_and_resumes_after_the_cap(t
     second = _fill(tmp_path, healthy, at + timedelta(minutes=15), (GOOD,))
     assert second[0].status == "ok"
     assert 0 not in [offset for offset, _ in healthy.page_calls], "the page already received was not asked for again"
+
+
+class Opener:
+    """`urllib`'s opener over the fake layer, so the real client counts and paces. The requests named in `down`, by
+    their number from 1, are answered 503."""
+
+    def __init__(self, down: Container[int] = (), clock: Callable[[], float] = lambda: 0.0) -> None:
+        self.layer, self.down, self.clock = FakeArcgis(), down, clock
+        self.asked: list[tuple[float, str]] = []  # when, and the address
+
+    def __call__(self, req: urllib.request.Request, timeout: float) -> Any:
+        self.asked.append((self.clock(), req.full_url))
+        if len(self.asked) in self.down:
+            raise urllib.error.HTTPError(req.full_url, 503, "busy", Message(), None)
+        address = urllib.parse.urlsplit(req.full_url)
+        url = f"{address.scheme}://{address.netloc}{address.path}"
+        reply = self.layer.get(url, dict(urllib.parse.parse_qsl(address.query)))
+        body = io.BytesIO(reply.body)
+        return nullcontext(SimpleNamespace(status=reply.status, headers=dict(reply.headers), read=body.read))
+
+
+@pytest.mark.parametrize(
+    ("down", "status", "retries"), [((2,), "ok", 1), (range(1, 100), "failed", 4)], ids=["once", "for good"]
+)
+def test_the_row_counts_every_request_and_retry_of_the_attempt(
+    down: Container[int], status: str, retries: int, tmp_path: Path
+) -> None:
+    opener = Opener(down)
+
+    def http(backoff: Backoff) -> Client:
+        return Client(opener=opener, sleep=lambda _: None, log=lambda _: None, **backoff.client_arguments())
+
+    (row,) = _fill(tmp_path, None, AT, (GOOD,), http=http)
+    assert (row.status, row.request_count, row.retry_count) == (status, len(opener.asked), retries)
+
+
+def test_a_hosts_pause_holds_from_one_source_to_the_next(tmp_path: Path) -> None:
+    now = [0.0]
+
+    def sleep(seconds: float) -> None:
+        now[0] += seconds
+
+    opener, pace = Opener(clock=lambda: now[0]), Pace()
+
+    def http(_: Backoff) -> Client:  # a client for each source, as the `run` command makes them
+        config = FetchConfig(default_interval_s=7)
+        return Client(opener=opener, sleep=sleep, clock=lambda: now[0], config=config, pace=pace)
+
+    rows = _fill(tmp_path, None, AT, (GOOD, BAD), http=http)
+    assert len(rows) == 2
+    times = [at for at, _ in opener.asked]
+    assert {"MapServer/12" in url for _, url in opener.asked} == {True, False}
+    assert all(b - a >= 7 for a, b in pairwise(times)), times
+
+
+def test_a_collections_scratch_cap_is_the_entrys(tmp_path: Path) -> None:
+    world = World(tmp_path, {"cr1": None})
+    with (world.catalog / "sources" / "au.yaml").open("a") as file:
+        file.write("  limits: {max_scratch_bytes: 5}\n")
+
+    class Held(FileServer):
+        """Holds a file to the caller's cap, as the shared client does."""
+
+        def get(self, url: str, params: Any = None, **kw: Any) -> HttpResponse:
+            if len(cast("bytes", self.files[url])) > kw["max_bytes"]:
+                raise UpstreamError(f"body is over {kw['max_bytes']} bytes", status=413)
+            return super().get(url, params, **kw)
+
+    (row,) = world.fill(Held({"u/f-cr1": docx(para("one"))}))
+    assert (row.status, row.error_class) == ("failed", "resource"), row.message
 
 
 def test_a_source_that_keeps_failing_is_tried_less_and_less_often() -> None:
@@ -286,6 +368,9 @@ class FileServer:
         assert to is not None, "a file of a collection is downloaded to disk"
         to.write_bytes(reply)
         return HttpResponse(200, {}, b"")
+
+    def stats(self) -> Mapping[str, Any]:
+        return {}
 
 
 class World:

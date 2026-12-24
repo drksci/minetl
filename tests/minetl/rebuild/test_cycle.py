@@ -11,8 +11,11 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.error
+import urllib.request
 from collections.abc import AsyncIterator, Callable, Mapping
 from datetime import UTC, datetime, timedelta, tzinfo
+from email.message import Message
 from pathlib import Path
 from typing import Any, cast
 
@@ -23,9 +26,11 @@ from fakes import FakeArcgis, recorded_features, transient
 from test_minetl_documents import Web, client, package
 from typer.testing import CliRunner
 
-from minetl.contracts import facet_path, snapshot_id, snapshot_path, table_path
+from minetl.connectors.ports import Backoff
+from minetl.contracts import ErrorClass, facet_path, snapshot_id, snapshot_path, table_path
 from minetl.contracts.records import RunRow
-from minetl.core.errors import TransientError, UpstreamError
+from minetl.core.errors import RefusedError, TransientError, UpstreamError
+from minetl.landing.check import classify
 from minetl.landing.ports import Snapshot, UnitRecord, Watermark
 from minetl.landing.raw import SOURCE_REPO, StoreRaw
 from minetl.publish.stores import LocalObjectStore
@@ -39,6 +44,7 @@ from minetl.runner.publish_facets import FACETS_REPO
 from minetl.runner.rehearse import rehearsal
 from minetl.runner.runlog import history, record
 from minetl.runner.status import State, states, summary
+from minetl.services.http import Client
 from minetl.store.files import FsFiles
 from minetl.store.publisher import FilePublisher
 from rebuild.serving import docx
@@ -441,6 +447,137 @@ def test_every_source_has_one_state(tmp_path: Path) -> None:
     head, *rest = summary(list(found.values()))
     assert head == "live 1   stored 1   due 1   waiting 1   failing 1   held 1   not filled 1   no reader 1"
     assert [line.split()[:2] for line in rest] == [["held", "au_x_held"]]
+
+
+class Refuses:
+    """Every step of the ladder refuses: the plain request and the browser."""
+
+    def __init__(self) -> None:
+        self.asked: list[str] = []
+
+    def plain(self, req: urllib.request.Request, timeout: float) -> Any:
+        self.asked.append("plain")
+        raise urllib.error.HTTPError(req.full_url, 403, "no", Message(), None)
+
+    def answers(self, host: str) -> bool:
+        return False
+
+    def fetch(self, url: str, **_: Any) -> bytes:
+        self.asked.append("browser")
+        raise RefusedError("the browser was refused too")
+
+
+def _tables(world: World) -> dict[str, str]:
+    return _hashes(world.root / "tables" / GOOD)
+
+
+def test_a_source_refused_at_every_step_keeps_what_it_had_and_is_left_for_the_run(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    assert world.run() == 0
+    tables, snapshots, published = _tables(world), _hashes(world.root / "snapshots"), _data(world)
+    rows = len(history(world.root))
+
+    refuses = Refuses()
+    client_ = Client(opener=refuses.plain, session=cast("Any", refuses), sleep=lambda _: None)
+    world.publishers = cast("Publishers", client_)
+    world.run(AT + WEEK)
+
+    (row,) = history(world.root)[rows:]
+    assert (row.status, row.error_class, row.snapshot_id) == ("failed", "refused", None)
+    assert refuses.asked == ["plain", "browser"], "asked once, at each step"
+    assert tables and (_tables(world), _hashes(world.root / "snapshots"), _data(world)) == (
+        tables,
+        snapshots,
+        published,
+    )
+
+
+def _capped(world: World) -> None:
+    catalogue(world.catalog, GOOD, extra={GOOD: {**ENTRIES[GOOD], "limits": {"max_scratch_bytes": 5}}})
+
+
+def _asks(monkeypatch: pytest.MonkeyPatch, publishers: Any) -> None:
+    """The commands that make their own client get this one."""
+
+    def client_(*_: object) -> Any:
+        return publishers
+
+    monkeypatch.setattr("minetl.runner.__main__._client", client_)
+
+
+class Held(Publishers):
+    """Holds a body to the caller's cap, as the shared client does."""
+
+    def get(self, url: str, params: Any = None, **kw: Any) -> Any:
+        reply = super().get(url, params, **kw)
+        cap = kw.get("max_bytes")
+        if cap is not None and len(reply.body) > cap:
+            raise UpstreamError(f"body is over {cap} bytes", status=413)
+        return reply
+
+
+def test_check_land_and_run_follow_the_entrys_scratch_cap(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    world = World(tmp_path, publishers=Held())
+    _capped(world)
+    _asks(monkeypatch, world.publishers)
+    code, output = _cli(world, "check", GOOD)
+    assert code == 1 and f"{GOOD}: resource " in output, output
+
+    args = ["land", GOOD, "--units", "1", "--store", world.url, "--catalog", str(world.catalog)]
+    landed = CliRunner().invoke(app, args)
+    assert landed.exception is not None and classify(landed.exception) == ErrorClass.RESOURCE, landed.output
+
+    world.run()
+    (row,) = [r for r in history(world.root) if r.source == GOOD]
+    assert (row.status, row.error_class) == ("failed", "resource")
+
+
+class Silent(Publishers):
+    def get(self, url: str, params: Any = None, **kw: Any) -> Any:
+        self.asked.append(url)
+        raise transient()
+
+
+@pytest.mark.parametrize(
+    "command", [("check",), ("check", "--record", "pin"), ("land", "--units", "1")], ids=["check", "record", "land"]
+)
+def test_a_command_that_keeps_finding_a_publisher_down_stops_asking_it(
+    command: tuple[str, ...], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = World(tmp_path, publishers=Silent())
+    monkeypatch.chdir(tmp_path)
+    _asks(monkeypatch, world.publishers)
+    args = [command[0], GOOD, *command[1:]]
+    for _ in range(3):
+        assert _cli(world, *args)[0] != 0
+    assert [(r.kind, r.status, r.error_class) for r in history(world.root)] == [("run", "failed", "transient")] * 3
+    asked = len(world.publishers.asked)
+    code, output = _cli(world, *args)
+    assert code == 1 and "not asked before" in output and len(world.publishers.asked) == asked, output
+    world.run(datetime.now(UTC))
+    assert len(world.publishers.asked) == asked, "`run` counts from the same history"
+
+
+def test_a_check_that_passes_records_nothing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    world = World(tmp_path)
+    _asks(monkeypatch, world.publishers)
+    code, output = _cli(world, "check", GOOD)
+    assert code == 0 and history(world.root) == [], output
+
+
+def test_every_client_of_a_run_shares_one_pace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    made: list[Any] = []
+
+    async def cycle_(*_: Any, http: Callable[[Backoff], Any], **__: Any) -> int:
+        made.extend(http(Backoff()) for _ in range(2))
+        return 0
+
+    monkeypatch.setattr("minetl.runner.__main__.cycle", cycle_)
+    monkeypatch.setenv("HF_TOKEN", "")
+    world = World(tmp_path)
+    shutil.copy(CATALOG / "minetl" / "fetch.yaml", world.catalog / "minetl" / "fetch.yaml")
+    code, output = _cli(world, "run", "--offline")
+    assert code == 0 and made[0] is not made[1] and made[0].pace is made[1].pace, output
 
 
 def test_a_source_marked_not_filled_is_not_asked(tmp_path: Path) -> None:

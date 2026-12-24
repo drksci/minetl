@@ -11,20 +11,25 @@ from typing import Any
 
 import pyarrow.parquet as pq
 import pytest
-from fakes import FakeArcgis, make_connector, transient
+import yaml
+from fakes import FakeArcgis, make_connector, recorded_features, transient
 
 from minetl.connectors import registry
+from minetl.connectors.arcgis import ArcgisConnector
 from minetl.connectors.arcgis_layer import arcgis_json
 from minetl.connectors.arcgis_staged import LayerPin, StagedLayer, StagedOptions
-from minetl.connectors.ports import Backoff, ConnectorContext, ConnectorSpec, Limits
-from minetl.contracts import ErrorClass, sha256_hex, sizes
+from minetl.connectors.kind import Kind
+from minetl.connectors.ports import Backoff, ConnectorContext, ConnectorSpec
+from minetl.contracts import ErrorClass, raw_path, sha256_hex, sizes
+from minetl.core.errors import ChangedShapeError
 from minetl.harness.adapter_contract import assert_adapter_contract
-from minetl.landing.check import check, classify
+from minetl.landing.check import NO_MARKER, check, classify
 from minetl.landing.connector import ConnectorAdapter
 from minetl.landing.land import land
 from minetl.landing.raw import StoreRaw
 from minetl.landing.transport import request_key
 from minetl.publish.stores import LocalObjectStore
+from minetl.runner.catalogue import Catalogue
 from minetl.services.http import Client
 from minetl.store.files import FsFiles
 
@@ -61,10 +66,79 @@ def test_the_arcgis_connector_passes_the_adapter_contract(tmp_path: Path) -> Non
 
 def test_backoff_overrides_only_what_a_source_names() -> None:
     assert Backoff.of(None) == Backoff()
-    assert Backoff.of({"attempts": 2}).client_arguments()["retries"] == 2
+    assert Backoff.of({"attempts": 2}).client_arguments()["retries"] == 1
     with pytest.raises(TypeError):
         Backoff.of({"no_such_setting": 1})
-    assert Limits.of({"page_rows": 500}).page_rows == 500 and Limits.of(None).requests_per_host is None
+
+
+@pytest.mark.parametrize(
+    ("setting", "key"),
+    [
+        ({"backoff": {"pause_s": 1}}, "pause_s"),
+        ({"limits": {"requests_per_host": 2}}, "requests_per_host"),
+        ({"limits": {"page_rows": 500}}, "page_rows"),
+        ({"limits": {"cpu_workers": 2}}, "cpu_workers"),
+        ({"backoff": {"attempts": 0}}, "attempts"),
+    ],
+)
+def test_a_setting_that_would_do_nothing_is_refused_by_name(setting: dict[str, Any], key: str, tmp_path: Path) -> None:
+    entry = {"title": "A layer", "publisher": "A Survey", "country": "AU", "kind": "arcgis", "url": "https://x.test/1"}
+    (tmp_path / "sources").mkdir()
+    (tmp_path / "sources" / "au.yaml").write_text(yaml.safe_dump({SOURCE: entry | setting}))
+    with pytest.raises(ChangedShapeError, match=key):
+        Catalogue(tmp_path).source(SOURCE)
+
+
+class Twice(FakeArcgis):
+    """A layer whose first two pages are the same bytes."""
+
+    def __init__(self, padding: int) -> None:
+        one = recorded_features()[0]
+        super().__init__([{**one, "attributes": {**one["attributes"], "padding": "x" * padding}}] * 3)
+        self.max_per_page = 1
+
+
+@pytest.mark.parametrize("padding", [0, sizes.TARGET_UNIT_BYTES], ids=["packed", "a file of its own"])
+def test_two_units_with_identical_bytes_are_one_stored_body(padding: int, tmp_path: Path) -> None:
+    async def go() -> Any:
+        raw = StoreRaw(FsFiles(f"file://{tmp_path}"))
+        snapshot = await land(adapter(Twice(padding)), raw)
+        pages = [u for u in snapshot.units if u.unit_id.endswith(("rows-000000", "rows-000001"))]
+        return pages, [sha256_hex(await raw.open(SOURCE, u)) for u in pages]
+
+    (first, second), read = asyncio.run(go())
+    assert first.sha256 == second.sha256 and read == [first.sha256] * 2 and first.pack == second.pack
+    assert (first.byte_count >= sizes.TARGET_UNIT_BYTES) == bool(padding)
+    own = tmp_path / raw_path(SOURCE, first.sha256, first.ext)
+    packed = [
+        sha
+        for pack in (tmp_path / "raw" / SOURCE).rglob("*.parquet")
+        if pack != own
+        for sha in pq.read_table(pack, columns=["sha256"]).column("sha256").to_pylist()
+        if sha == first.sha256
+    ]
+    assert (own.is_file(), len(packed)) == ((True, 0) if padding else (False, 1))
+
+
+def test_a_publisher_that_gives_no_change_marker_still_passes_and_is_said_so(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(ArcgisConnector, "mark", Kind.mark)  # a kind need give none
+    result = asyncio.run(check(adapter(FakeArcgis())))
+    assert result.is_ok and result.reason == NO_MARKER and result.watermark is not None
+    assert result.watermark.value is None
+    asyncio.run(assert_adapter_contract(lambda: adapter(FakeArcgis()), lambda: adapter(Down()), tmp_path))
+
+
+def test_a_marker_request_that_fails_fails_the_check() -> None:
+    class NoMetadata(FakeArcgis):
+        def get(self, url: str, params: Any = None, **kw: Any) -> Any:
+            if not url.endswith("/query"):
+                raise transient()
+            return super().get(url, params, **kw)
+
+    result = asyncio.run(check(adapter(NoMetadata())))
+    assert not result.is_ok and result.error_class == ErrorClass.TRANSIENT
 
 
 def test_a_request_key_ignores_parameter_order() -> None:

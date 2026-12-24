@@ -33,11 +33,12 @@ from typing import Annotated
 import typer
 import yaml
 
-from minetl.connectors.ports import Backoff
-from minetl.core.errors import MinetlError
+from minetl.connectors.ports import Backoff, ConnectorSpec, HttpClient
+from minetl.core.errors import ChangedShapeError, MinetlError
 from minetl.core.http import FetchConfig
 from minetl.landing import pins
 from minetl.landing.check import check as check_source
+from minetl.landing.check import classify, unbuilt
 from minetl.landing.collection import collection_of
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land as land_source
@@ -45,11 +46,11 @@ from minetl.landing.raw import SOURCE_REPO, StoreRaw
 from minetl.landing.transport import Recording
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner.add import add as add_url
-from minetl.runner.catalogue import Catalogue, is_on_demand
+from minetl.runner.catalogue import Catalogue, SourcePlan, is_on_demand
 from minetl.runner.cycle import Options, all_sources, cycle, plan, published_paths, rehearse
 from minetl.runner.discover import StoppingClient, check_draft
 from minetl.runner.discover import discover as discover_url
-from minetl.runner.fill import is_working, only_run
+from minetl.runner.fill import is_working, note_failed_ask, only_run, rests_until
 from minetl.runner.hub import HubPublisher
 from minetl.runner.probe import CONTROL, TIMEOUT_S, HostRestingError, chrome
 from minetl.runner.probe import compare as compare_urls
@@ -57,11 +58,11 @@ from minetl.runner.probe import probe as probe_url
 from minetl.runner.publish import Check, verify
 from minetl.runner.publish_facets import FACETS_REPO, verify_facets
 from minetl.runner.rehearse import RehearsalFullError, rehearsal
-from minetl.runner.runlog import store_root
+from minetl.runner.runlog import history, store_root
 from minetl.runner.status import states, summary
 from minetl.services.browser import SessionBrowser
 from minetl.services.hf import client
-from minetl.services.http import BrowserSession, Client
+from minetl.services.http import BrowserSession, Client, Pace
 from minetl.store.files import FsFiles
 
 # A traceback that printed local variables could print the Hub token.
@@ -78,7 +79,7 @@ def _session() -> SessionBrowser:
     return SessionBrowser(Path(__file__).resolve().parents[3] / "scripts" / "browser_session.mjs")
 
 
-def _client(catalog: Path, backoff: Backoff, session: BrowserSession | None = None) -> Client:
+def _client(catalog: Path, backoff: Backoff, session: BrowserSession | None = None, pace: Pace | None = None) -> Client:
     """The one client, under `fetch.yaml`'s rules: each host's headers, pause and runtime (`MINETL_RUNTIME`).
 
     `probe` gives it no `session`: its first arm is the plain request alone."""
@@ -86,7 +87,11 @@ def _client(catalog: Path, backoff: Backoff, session: BrowserSession | None = No
     pinned = {host: str(catalog / "certs" / name) for host, name in config.host_ca.items()}
     config = config.model_copy(update={"host_ca": pinned})
     return Client(
-        config=config, session=session, runtime=os.environ.get("MINETL_RUNTIME"), **backoff.client_arguments()
+        config=config,
+        session=session,
+        pace=pace,
+        runtime=os.environ.get("MINETL_RUNTIME"),
+        **backoff.client_arguments(),
     )
 
 
@@ -101,17 +106,16 @@ def _staging() -> LocalObjectStore:
     return LocalObjectStore(Path(os.environ.get("MINETL_STAGING", "out/staged")))
 
 
-def _adapter(
-    catalog: Path,
-    store: str,
-    source: str,
-    limit: int | None,
-    session: BrowserSession,
-    resume: Path | None = None,
-):
-    plan = Catalogue(catalog).source(source)
-    http = _client(catalog, plan.entry.backoff, session)
-    return plan, adapter_of(plan.entry.spec, http, _staging(), limit=limit, resume=resume)
+def _adapter(spec: ConnectorSpec, http: HttpClient, limit: int, resume: Path | None):
+    return adapter_of(spec, http, _staging(), limit=limit, resume=resume)
+
+
+def _leave_alone(root: Path, plan: SourcePlan) -> None:
+    """Exit while the history `run` counts from says this publisher keeps failing."""
+    source = plan.entry.source_id
+    if when := rests_until(history(root), source, plan.entry.backoff, datetime.now(UTC)):
+        typer.echo(f"{source}: its publisher keeps failing; not asked before {when:%Y-%m-%dT%H:%MZ}", err=True)
+        raise typer.Exit(1)
 
 
 @app.command()
@@ -124,18 +128,28 @@ def check(
     """Read one record of a source, to say whether the source still works.
 
     A paged source is asked for one page more, so a short one is read to its end."""
-    plan = Catalogue(catalog).source(source)
-    spec = plan.entry.spec if record is None else pins.pin_spec(plan.entry.spec)
-    with _session() as session:
-        http = Recording(_client(catalog, plan.entry.backoff, session), keep=record is not None)
-        adapter = collection_of(spec, http, _staging(), FsFiles(store), limit=pins.LIMIT)
-        adapter = adapter or adapter_of(spec, http, _staging(), limit=pins.LIMIT, to_end=True)
-        expect = (plan.entry.native_id,) if plan.entry.native_id else ()
-        result = asyncio.run(check_source(adapter, expect_columns=expect))
+    root = _root(store)
+    http: Recording | None = None
+    spec: ConnectorSpec | None = None
+    try:
+        plan = Catalogue(catalog).source(source)
+        _leave_alone(root, plan)
+        spec = plan.entry.spec if record is None else pins.pin_spec(plan.entry.spec)
+        started = datetime.now(UTC)
+        with _session() as session:
+            http = Recording(_client(catalog, plan.entry.backoff, session), keep=record is not None)
+            adapter = collection_of(spec, http, _staging(), FsFiles(store), limit=pins.LIMIT)
+            adapter = adapter or adapter_of(spec, http, _staging(), limit=pins.LIMIT, to_end=True)
+            expect = (plan.entry.native_id,) if plan.entry.native_id else ()
+            result = asyncio.run(check_source(adapter, expect_columns=expect))
+        if result.error_class is not None:
+            note_failed_ask(root, source, "check", result.error_class, http, started, datetime.now(UTC))
+    except ChangedShapeError as exc:  # raised only for the entry's own text: `check_source` raises nothing
+        result = unbuilt(exc)
     verdict = "ok" if result.is_ok else result.error_class
     detail = f" [{result.detail}]" if result.detail else ""
     typer.echo(f"{source}: {verdict} rows={result.row_count} {result.reason}{detail}")
-    if record is not None and result.is_ok and http.answers is not None:
+    if record is not None and result.is_ok and spec and http and http.answers is not None:
         try:
             size = asyncio.run(pins.write(record, spec, http.answers, _staging()))
         except pins.PinError as exc:
@@ -158,12 +172,20 @@ def land(
         typer.echo(f"{source}: storage is never: nothing of it is stored", err=True)
         raise typer.Exit(1)
     resume = work / "resume" / source if work else None
+    root = _root(store)
+    plan = Catalogue(catalog).source(source)
+    _leave_alone(root, plan)
+    per_page = int(plan.entry.options.get("page_size") or 1)
+    started = datetime.now(UTC)
     with _session() as session:
-        plan, _ = _adapter(catalog, store, source, None, session)
-        per_page = int(plan.entry.options.get("page_size") or 1)
-        _, adapter = _adapter(catalog, store, source, units * per_page, session, resume)
+        http = _client(catalog, plan.entry.backoff, session)
+        adapter = _adapter(plan.entry.spec, http, units * per_page, resume)
         raw = StoreRaw(FsFiles(store), work / "scratch" if work else None)
-        snapshot = asyncio.run(land_source(adapter, raw, is_complete=False))
+        try:
+            snapshot = asyncio.run(land_source(adapter, raw, is_complete=False))
+        except Exception as exc:
+            note_failed_ask(root, source, "land", classify(exc).value, http, started, datetime.now(UTC))
+            raise
     size = sum(u.byte_count for u in snapshot.units)
     typer.echo(f"{source}: snapshot={snapshot.snapshot_id} units={len(snapshot.units)} bytes={size}")
 
@@ -205,6 +227,7 @@ def run(
             return
         options = Options(tuple(sources or ()), is_offline=offline, accept=frozenset(accept or ()))
         try:
+            pace = Pace()  # one for every client of this run, so a host's pause holds from one source to the next
             with _session() as session:
                 code = asyncio.run(
                     cycle(
@@ -214,7 +237,7 @@ def run(
                         _hub(SOURCE_REPO, token),
                         _hub(FACETS_REPO, token),
                         options,
-                        http=lambda backoff: _client(catalog, backoff, session),
+                        http=lambda backoff: _client(catalog, backoff, session, pace),
                         staging=_staging(),
                         log=typer.echo,
                     )
