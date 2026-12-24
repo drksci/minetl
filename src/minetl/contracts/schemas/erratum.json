@@ -1,0 +1,192 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "erratum",
+ "description": "One correction to one record of a source, a row of errata/errata.csv. A blank cell is a property left out.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "source",
+  "table",
+  "key_column",
+  "key",
+  "op",
+  "reason",
+  "evidence",
+  "author",
+  "written_on"
+ ],
+ "properties": {
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "source": {
+   "type": "string",
+   "pattern": "^[a-z]{2}(_[a-z0-9]+){2,}$"
+  },
+  "table": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$"
+  },
+  "key_column": {
+   "type": "string",
+   "minLength": 1
+  },
+  "key": {
+   "type": "string",
+   "minLength": 1
+  },
+  "column": {
+   "type": "string",
+   "minLength": 1
+  },
+  "op": {
+   "enum": [
+    "replace",
+    "clear",
+    "exclude",
+    "link",
+    "unlink",
+    "note"
+   ]
+  },
+  "match_column": {
+   "type": "string",
+   "minLength": 1
+  },
+  "match_value": {
+   "type": "string",
+   "minLength": 1
+  },
+  "value": {
+   "type": "string",
+   "minLength": 1
+  },
+  "reason": {
+   "type": "string",
+   "minLength": 1
+  },
+  "evidence": {
+   "type": "string",
+   "pattern": "^(https?://\\S+|[a-z]{2}(_[a-z0-9]+){2,}:.+)$"
+  },
+  "author": {
+   "type": "string",
+   "minLength": 1
+  },
+  "written_on": {
+   "type": "string",
+   "format": "date"
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "op": {
+      "enum": [
+       "replace"
+      ]
+     }
+    },
+    "required": [
+     "op"
+    ]
+   },
+   "then": {
+    "required": [
+     "column",
+     "value"
+    ]
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "op": {
+      "enum": [
+       "clear",
+       "note"
+      ]
+     }
+    },
+    "required": [
+     "op"
+    ]
+   },
+   "then": {
+    "required": [
+     "column"
+    ],
+    "properties": {
+     "value": {
+      "maxLength": 0
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "op": {
+      "enum": [
+       "exclude"
+      ]
+     }
+    },
+    "required": [
+     "op"
+    ]
+   },
+   "then": {
+    "required": [
+     "match_column"
+    ],
+    "properties": {
+     "column": {
+      "maxLength": 0
+     },
+     "value": {
+      "maxLength": 0
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "op": {
+      "enum": [
+       "link",
+       "unlink"
+      ]
+     }
+    },
+    "required": [
+     "op"
+    ]
+   },
+   "then": {
+    "required": [
+     "column",
+     "match_column",
+     "value"
+    ],
+    "properties": {
+     "column": {
+      "enum": [
+       "same_as",
+       "part_of",
+       "site_document"
+      ]
+     },
+     "value": {
+      "type": "string",
+      "pattern": "^([a-z]{2}(_[a-z0-9]+){2,}|urn:minetl:document):.+$"
+     }
+    }
+   }
+  }
+ ]
+}

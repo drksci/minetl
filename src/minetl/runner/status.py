@@ -24,6 +24,7 @@ from minetl.contracts.types import ErrorClass
 from minetl.landing.ports import Raw
 from minetl.runner.catalogue import Catalogue, is_on_demand, waits_for
 from minetl.runner.derived.history import HELD
+from minetl.runner.errata import ErrataError, check, count_line, stored_list
 from minetl.runner.fill import CADENCE, CAPPED, OVER_SCRATCH, UNFILLED, is_filled, listed, next_try, pace, waiting_on
 from minetl.runner.runlog import history, store_root
 from minetl.store.files import Files
@@ -173,3 +174,17 @@ def summary(found: Sequence[State], *, is_all: bool = False) -> list[str]:
     counts = Counter(s.state for s in found if s.source not in (SITE_ROW, PUBLISH_ROW))
     head = "   ".join(f"{name} {counts[name]}" for name in STATES if counts[name])
     return [head or "no sources", *(s.line for s in found if is_all or s.is_listed)]
+
+
+async def errata_lines(store: Files) -> tuple[list[str], bool]:
+    """The stored errata counted by state, a line for each that a person has to look at, and whether there is one.
+    Nothing is said while no list is stored."""
+    try:
+        errata = await stored_list(store)
+    except ErrataError as exc:
+        return [f"errata: the list is refused: {line}" for line in str(exc).splitlines()], True
+    if errata is None:
+        return [], False
+    found = await check(errata, store)
+    wanted = [o.line for o in found if o.needs_person]
+    return [f"errata: {count_line(found)}", *wanted], bool(wanted)

@@ -12,6 +12,8 @@
     add <url> --licence <id>   draft one source's entry and mapping under the work folder and check it
     land <source> --units N    fetch N pages into the store as a sample, never published; or N files of a collection,
                                which the next run publishes with the rest
+    errata [--file <csv>]      what would become of each erratum of the list in use, or of a local copy; writes nothing
+    errata draft <source> <table> <key column> <key> <column>   a row for that cell, its guard filled in
     verify [source]            read a published source, or without one the facets, back anonymously and check it
     probe <url>                one request to an address by hand; a host that keeps failing is left alone for a day
     probe --compare <source|url>...  is it blocked, or down, or our client? one request from ours and one from Chrome
@@ -54,6 +56,8 @@ from minetl.runner.catalogue import Catalogue, is_on_demand
 from minetl.runner.cycle import Options, all_sources, cycle, plan, published_paths, rehearse
 from minetl.runner.discover import StoppingClient, check_draft
 from minetl.runner.discover import discover as discover_url
+from minetl.runner.errata import ErrataError, count_line, draft, read_list, stored_list
+from minetl.runner.errata import check as check_errata
 from minetl.runner.fill import counted, is_working, only_run
 from minetl.runner.hub import HubPublisher
 from minetl.runner.probe import CONTROL, TIMEOUT_S, HostRestingError, chrome, note_outcome, refuse_resting
@@ -63,7 +67,7 @@ from minetl.runner.publish import Check, verify
 from minetl.runner.publish_facets import FACETS_REPO, verify_facets
 from minetl.runner.rehearse import RehearsalFullError, rehearsal
 from minetl.runner.runlog import store_root
-from minetl.runner.status import states, summary
+from minetl.runner.status import errata_lines, states, summary
 from minetl.services.browser import SessionBrowser
 from minetl.services.hf import client
 from minetl.services.http import BrowserSession, Client, Pace
@@ -380,9 +384,61 @@ def status_command(
             datetime.now(UTC),
         )
     )
-    for line in summary(found, is_all=every or bool(sources)):
+    lines, is_wanted = asyncio.run(errata_lines(files))
+    for line in (*summary(found, is_all=every or bool(sources)), *lines):
         typer.echo(line)
-    raise typer.Exit(1 if any(s.needs_person for s in found) else 0)
+    raise typer.Exit(1 if is_wanted or any(s.needs_person for s in found) else 0)
+
+
+errata_app = typer.Typer(invoke_without_command=True, no_args_is_help=False)
+app.add_typer(errata_app, name="errata")
+
+
+@errata_app.callback()
+def errata_command(
+    context: typer.Context,
+    file: Annotated[Path | None, typer.Option(help="a local copy of the list", exists=True, dir_okay=False)] = None,
+    store: Store = DEFAULT_STORE,
+) -> None:
+    """Say what would become of each erratum, and how many records its key finds. Writes nothing."""
+    if context.invoked_subcommand:
+        return
+    files = FsFiles(store)
+    try:
+        errata = asyncio.run(stored_list(files)) if file is None else read_list(file.read_bytes())
+    except ErrataError as exc:
+        typer.echo(f"the list is refused:\n{exc}", err=True)
+        raise typer.Exit(1) from None
+    if errata is None:
+        typer.echo("no list of errata is stored", err=True)
+        raise typer.Exit(1)
+    outcomes = asyncio.run(check_errata(errata, files))
+    for outcome in outcomes:
+        typer.echo(outcome.line)
+    typer.echo(count_line(outcomes))
+
+
+@errata_app.command(name="draft")
+def draft_command(
+    source: str,
+    table: str,
+    key_column: str,
+    key: str,
+    column: str,
+    reason: Annotated[str, typer.Option(help="what is wrong, in your own words: it is published")],
+    author: Annotated[str, typer.Option(help="who says so: it is published")],
+    store: Store = DEFAULT_STORE,
+) -> None:
+    """Print a `note` on one cell as a row of the list, with the publisher's value of today as its guard.
+
+    To correct the cell, change `op` and give a `value`."""
+    today = datetime.now(UTC).date()
+    try:
+        row = asyncio.run(draft(FsFiles(store), source, table, key_column, key, column, reason, author, today))
+    except ErrataError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+    typer.echo(row)
 
 
 def _hub(repo_id: str, token: str | None) -> HubPublisher:

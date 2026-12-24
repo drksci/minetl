@@ -43,6 +43,8 @@ The frozen pipeline keeps its own words; these apply to the rebuild. Rules for f
 | **row hash** | SHA-256 of a row's canonical JSON. |
 | **staging** | Local, unpublished files between produce and publish. Transient. |
 | **plan** | The list of pending work and its cost, computed from catalogue and published state. |
+| **erratum** | Our statement that one record of a publisher is wrong or belongs with another: a row of the list of errata, with a reason and evidence. The publisher's table is not changed. Plural *errata*. |
+| **guard** | The publisher's value when an erratum was written (`match_column`, `match_value`). When it no longer fits, the erratum is `stale` and not used. |
 | **mention** | A value read from document text before it is tied to a row: a coordinate, a map sheet, a lease number, a name. |
 | **card** | A generated page describing a source, a facet or a property. Never written by hand. |
 

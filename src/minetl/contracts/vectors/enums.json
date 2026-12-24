@@ -5,5 +5,8 @@
  "ResourceKind": ["table", "files", "raster", "service"],
  "Storage": ["keep", "reference", "never"],
  "Completion": ["all", "metadata", "sample"],
- "ErrorClass": ["transient", "refused", "resource", "invalid", "changed_shape"]
+ "ErrorClass": ["transient", "refused", "resource", "invalid", "changed_shape"],
+ "ErratumOp": ["replace", "clear", "exclude", "link", "unlink", "note"],
+ "ErratumRelation": ["same_as", "part_of", "site_document"],
+ "ErratumState": ["applied", "recorded", "adopted", "stale", "unmatched", "conflict"]
 }
