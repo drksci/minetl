@@ -1,7 +1,7 @@
 # minetl rebuild: source to facets on CocoIndex v1
 
-**Status:** plan, 2026-12-23. S1 and S7 are built; [README.md](README.md)
-has the state of each step. Specs: `openspec/changes/`. Words: [GLOSSARY.md](GLOSSARY.md).
+**Status:** plan, 2026-12-23. S1 and S7 are built; [OPERATING.md](OPERATING.md)
+has the state of each step, and where what is built differs from this plan. Specs: `openspec/changes/`. Words: [GLOSSARY.md](GLOSSARY.md).
 Names, paths and keys: [NAMING.md](NAMING.md). Decisions: [adr/](adr/).
 
 The core plan is sections 1 to 6. Sections 7 to 17 are the tables the brief asked for. A worked example
@@ -160,7 +160,7 @@ served it, names included (D176).
 The pipeline reads it only to order sources, decide which are due and break the circuit on failing ones. It is published
 with the facets as an ordinary table from S2 and kept in detail for about 90 days, then as one summary row
 per source per month. A failed run is recorded even when nothing is published: rows are appended to a
-local file in the work folder and committed with the next data commit, or once a day when there was none,
+local file at the root of the store and committed with the next data commit, or once a day when there was none,
 never every 15 minutes. Cards show measured values only: last checked, last successful update, current state
 (live, stale against that source's usual cadence, held, failing since), the latest error in plain words, the
 success rate over 30 days. Alerts read the same table: one when a problem starts, one when it clears (S7).
@@ -473,7 +473,7 @@ drksci/minetl-facets   facets/<facet>/<partition>/part-*.parquet   blobs/<aa>/<s
 
 ## 4. Steps
 
-**The order and state of the remaining work are in [SPRINTS.md](SPRINTS.md)** (2026-12-23). The table below is the
+**The order and state of the remaining work are in [OPERATING.md](OPERATING.md).** The table below is the
 plan as first written: S7 was built ahead of S3 to S6, and S4 to S6 and S8 have been cut to what S7 left to do.
 
 Sequential except S3, which can run beside S1. Each ends in something that can be looked at and is one or

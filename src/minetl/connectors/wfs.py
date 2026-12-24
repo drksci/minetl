@@ -24,7 +24,7 @@ Behaviour:
   are still owed, it is a changed shape. MapServer answers a page past the last feature with no body at all: that is
   the end after a page that held fewer features than the first, and anywhere else a failed page. A page with the
   features of the one before is a changed shape: the service ignores `startIndex`, and would be asked for ever. Its
-  entry says `is_paged: false`; the one answer is refused when it holds exactly `page_size` features and no total.
+  entry says `is_paged: false`; the one answer is refused when it holds as many features as were asked for and no total.
 - The output format, when the entry names none, is asked of `GetCapabilities` once a fetch, before the first page it
   asks for: `application/json` if listed, else another GeoJSON or JSON name. With none listed, or an answer that is no
   capabilities document, `application/json` is asked for. `parse()` asks nothing.
@@ -254,7 +254,7 @@ class WfsConnector(Paged):
         returned, said, digest = self._read(body)
         total = at.total if said is None else said
         if not self.options.is_paged:
-            self._require_whole(returned or 0, total)
+            self._require_whole(returned or 0, total, int(params["count"]))
             return None
         if returned and digest == at.before:
             raise ChangedShapeError("the service ignores `startIndex`: a page repeats the one before (see `is_paged`)")
@@ -272,12 +272,14 @@ class WfsConnector(Paged):
         )
         return replace(unit, key=f"start-{start:09d}", ask=ask, at=following)
 
-    def _require_whole(self, returned: int, total: int | None) -> None:
+    def _require_whole(self, returned: int, total: int | None, asked: int) -> None:
         """The one answer of a service that does not page holds every feature."""
         if total is not None and returned < total:
             raise ChangedShapeError(f"the one answer lacks {total - returned} of {total} features")
-        if total is None and returned == self.options.page_size:
-            raise ChangedShapeError("the one answer holds `page_size` features, so some may be missing: raise it")
+        if total is None and returned == asked:
+            raise ChangedShapeError(
+                f"the one answer holds the {asked} features asked for: some may be missing (`page_size`)"
+            )
 
     def _read(self, body: bytes) -> tuple[int | None, int | None, str]:
         """The features a page holds (None: it has no `features` list), the number matched, if it says, and a digest

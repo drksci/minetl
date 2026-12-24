@@ -45,7 +45,7 @@ from minetl.runner.publish import RateLimited
 from minetl.runner.publish_facets import FACETS_REPO
 from minetl.runner.rehearse import rehearsal
 from minetl.runner.runlog import history, record
-from minetl.runner.status import State, states, summary
+from minetl.runner.status import PUBLISH_ROW, State, states, summary
 from minetl.services.http import Client
 from minetl.store.files import FsFiles
 from minetl.store.publisher import FilePublisher
@@ -408,6 +408,86 @@ def test_a_run_that_does_not_publish_leaves_a_failed_publish_to_be_seen(tmp_path
     record(world.root, RunRow(GOOD, "r", "check", at, at, "failed", "error", "publish: the dataset holds other bytes"))
     assert world.run(AT + timedelta(minutes=30), is_unpublished=True) == 1
     assert world.states(GOOD)[GOOD].state == "failing"
+
+
+def test_a_run_that_sends_nothing_hides_neither_a_failed_publish_nor_a_damaged_file(tmp_path: Path) -> None:
+    world = World(tmp_path, GOOD, LISTING, FILES, publishers=Publishers(reports(3)))
+    assert world.run() == 0, world.lines
+    at = AT.isoformat()
+    record(world.root, RunRow(GOOD, "r", "check", at, at, "failed", "error", "publish: the dataset holds other bytes"))
+    (pack,) = (world.root / "raw" / FILES).rglob("*.parquet")
+    spoil_alone(pack, sorted(packed(pack.read_bytes()))[0])
+    for folder in (world.root / "tables" / FILES, world.work / "decode"):
+        shutil.rmtree(folder)
+    modes: list[dict[str, Any]] = [{"is_unpublished": True}, {"is_offline": True}, {"is_unpublished": True}]
+    for options in modes:
+        assert world.run(AT + timedelta(minutes=30), **options) == 1
+        found = world.states(GOOD, FILES)
+        assert [s.state for s in found.values()] == ["failing", "failing"], options
+        assert "1 stored file is damaged" in found[FILES].reason and "other bytes" in found[GOOD].reason
+
+
+def test_a_hold_is_not_released_by_a_run_that_does_not_publish(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    world.run()
+    _without_column(world.publishers.layer, "occur_name")
+    world.publishers.layer.layer = {**world.publishers.layer.layer, "editingInfo": {"lastEditDate": 1_760_000_000_000}}
+    accept = frozenset({GOOD})
+    assert world.run(AT + WEEK) == 1
+    assert world.run(AT + WEEK + timedelta(hours=1), is_unpublished=True, accept=accept) == 1
+    assert world.states(GOOD, at=AT + WEEK)[GOOD].state == "held"
+    assert world.run(AT + WEEK + timedelta(hours=2), accept=accept) == 0, world.lines
+    assert world.run(AT + WEEK + timedelta(hours=3)) == 0
+
+
+@pytest.mark.parametrize("step", ["ensure", "card_and_clear"])
+def test_a_hub_that_cannot_be_reached_stops_no_fetch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, step: str
+) -> None:
+    def down(*_: object, **__: object) -> Any:
+        raise TransientError("the Hub did not answer: ConnectError")
+
+    world = World(tmp_path)
+    with monkeypatch.context() as patch:
+        patch.setattr(*((world.source_repo, step) if step == "ensure" else (cycle_module, step)), down)
+        world.run()
+    assert [(r.status, r.source) for r in history(world.root) if r.kind == "run"] == [("ok", GOOD)]
+    said = [r for r in history(world.root) if r.source == PUBLISH_ROW and r.status == "failed"]
+    assert [r.error_class for r in said] == ["transient"] and "429" not in str(said[0].message)
+    assert world.run(AT + timedelta(hours=1)) == 0 and world.states(GOOD)[GOOD].state == "live"
+
+
+def test_facets_kept_back_by_a_lost_connection_are_not_put_down_to_a_429(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def reset(*_: object, **__: object) -> Any:
+        raise ConnectionError("reset")
+
+    world = World(tmp_path)
+    monkeypatch.setattr(cycle_module, "publish_facets", reset)
+    world.run()
+    assert "429" not in "\n".join(world.lines) and PUBLISH_ROW not in world.states(GOOD)
+
+
+def test_a_server_that_hangs_past_the_cap_and_gives_nothing_is_failing(tmp_path: Path) -> None:
+    clock = [AT]
+
+    class Hanging(Publishers):
+        def get(self, url: str, params: Any = None, **kw: Any) -> Any:
+            clock[0] += timedelta(hours=1)
+            raise transient()
+
+    world = World(tmp_path, publishers=Hanging())
+    for day in range(4):
+        clock[0] = AT + timedelta(days=day)
+        world.run(clock=lambda: clock[0])
+    state = world.states(GOOD, at=clock[0])[GOOD]
+    assert (state.state, state.needs_person, state.is_listed) == ("failing", True, True)
+
+
+def test_a_name_that_is_not_in_the_catalogue_is_refused(tmp_path: Path) -> None:
+    code, output = _cli(World(tmp_path), "run", "--offline", "--accept", "au_qld_minoc")
+    assert code == 2 and "au_qld_minoc" in output
 
 
 def test_the_command_publishes_nothing_without_a_token(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -1245,7 +1325,7 @@ def _stage(tmp: Path, stage: str, names: list[str]) -> None:
         shutil.rmtree(tmp / "store" / "tables")
         shutil.rmtree(work)
         for name in names:  # as a run does: one source at a time, in one process
-            report = asyncio.run(run_module.run(store, raw, work, catalog, [name], stages=("tables",), staging=staging))
+            report = asyncio.run(run_module.run(store, raw, work, catalog, [name], stages=("tables",)))
             assert report.failure is None and report.table_rows == ROWS, report.failure
     print(_peak_bytes())
 

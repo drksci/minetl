@@ -15,6 +15,7 @@ import json
 import urllib.parse
 import xml.etree.ElementTree as ET
 import zipfile
+import zlib
 from collections.abc import Iterable, Iterator, Mapping
 from pathlib import Path
 from typing import Any, ClassVar, cast
@@ -121,7 +122,7 @@ class KmlLinks(Kind):
     def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
         rows: list[dict[str, str | None]] = []
         for body in bodies:
-            address, root = urllib.parse.urljoin(self.spec.url, f"/{body.table}"), _root(body.read())
+            address, root = urllib.parse.urljoin(self.spec.url, "/") + body.table, _root(body.read())
             if any(local_name(e.tag) == "Placemark" for e in root.iter()):
                 rows.append({"url": address, "name": None, "document": address})
             rows += [
@@ -181,8 +182,8 @@ def _document(data: bytes | Path) -> bytes:
             if name is None:
                 raise ChangedShapeError("the KMZ holds no KML")
             return archive.read(name)
-    except zipfile.BadZipFile:
-        raise ChangedShapeError("the KMZ is not whole") from None
+    except (zipfile.BadZipFile, zlib.error, EOFError, RuntimeError) as exc:  # cut, damaged, or locked with a password
+        raise ChangedShapeError(f"the KMZ cannot be read: {exc}") from None
 
 
 def _rows(data: bytes | Path, url: str, crs: str | None) -> Iterator[dict[str, Any]]:

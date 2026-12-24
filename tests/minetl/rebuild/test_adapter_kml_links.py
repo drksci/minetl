@@ -46,10 +46,29 @@ def site(name: str, more: str = "") -> bytes:
     return zipped("doc.kml", kml(f'<Placemark id="{name}"><name>{name}</name>{more}{point}</Placemark>').decode())
 
 
-class Tree:
-    """The publisher. With `tags`, each file has an ETag that changes with it, and a request that has it gets a 304."""
+def zip_with(text: str, **flags: int) -> bytes:
+    """A KMZ of one document. `damage` spoils the packed bytes; `locked` says they need a password."""
+    body = bytearray(zipped("doc.kml", text))
+    if flags.get("damage"):
+        start = body.index(b"doc.kml") + len(b"doc.kml")
+        body[start : start + 8] = b"\xff" * 8
+    if flags.get("locked"):
+        body[6] |= 1
+        body[body.index(b"PK\x01\x02") + 8] |= 1
+    return bytes(body)
 
-    def __init__(self, files: Mapping[str, bytes | BaseException], *, tags: bool = True) -> None:
+
+def encoded(name: str) -> str:
+    """A document that names an encoding the parser cannot read."""
+    return f'<?xml version="1.0" encoding="{name}"?>{kml("<Placemark/>").decode()}'
+
+
+class Tree:
+    """The publisher. With `tags`, each file has an ETag that changes with it, and a request that has it gets a 304,
+    which `is_bare` when it does not repeat the ETag."""
+
+    def __init__(self, files: Mapping[str, bytes | BaseException], *, tags: bool = True, is_bare: bool = False) -> None:
+        self.is_bare = is_bare
         self.files, self.tags = {HOST + path: body for path, body in files.items()}, tags
         self.asked: list[str] = []
         self.sent: list[str] = []  # the requests answered with a body
@@ -63,7 +82,7 @@ class Tree:
             raise reply
         headers = {"etag": f'"{hash(reply)}"'} if self.tags else {}
         if validators and validators.etag and validators.etag == headers.get("etag"):
-            return HttpResponse(304, headers, b"")
+            return HttpResponse(304, {} if self.is_bare else headers, b"")
         self.sent.append(url.removeprefix(HOST))
         if to is None:
             return HttpResponse(200, headers, reply)
@@ -150,8 +169,16 @@ def test_a_capped_fetch_keeps_what_it_got_and_the_next_goes_on(tmp_path: Path) -
 
 @pytest.mark.parametrize(
     "bad",
-    [UpstreamError("HTTP 404", status=404), b"PK\x03\x04 cut short", b"<html><body>gone</body></html>"],
-    ids=["gone", "broken", "a web page"],
+    [
+        UpstreamError("HTTP 404", status=404),
+        b"PK\x03\x04 cut short",
+        b"<html><body>gone</body></html>",
+        zip_with(kml("<Placemark/>" * 50).decode(), damage=1),
+        zip_with(kml("<Placemark/>").decode(), locked=1),
+        zip_with(encoded("GB2312")),
+        zip_with(encoded("x-unknown")),
+    ],
+    ids=["gone", "broken", "a web page", "damaged", "locked", "an encoding of many bytes", "an unknown encoding"],
 )
 def test_a_bad_file_costs_itself_only_and_is_counted(tmp_path: Path, bad: bytes | Exception) -> None:
     world, tree = World(tmp_path), Tree({**DOCUMENTS, **FILES, "data/PAST%20MINE/b.kmz": bad})
@@ -175,8 +202,11 @@ def test_a_file_with_nothing_to_read_says_so_in_a_row(tmp_path: Path) -> None:
     }
 
 
-def test_a_later_fetch_sends_the_validators_and_adds_no_row_for_an_unchanged_file(tmp_path: Path) -> None:
-    world, tree = World(tmp_path), Tree({**DOCUMENTS, **FILES})
+@pytest.mark.parametrize("is_bare", [False, True])
+def test_a_later_fetch_sends_the_validators_and_adds_no_row_for_an_unchanged_file(
+    tmp_path: Path, is_bare: bool
+) -> None:
+    world, tree = World(tmp_path), Tree({**DOCUMENTS, **FILES}, is_bare=is_bare)
     world.fill(tree)
     tree.files[f"{HOST}data/PROSPECT/c.kmz"] = site("c2")
     tree.asked.clear()

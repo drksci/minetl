@@ -16,6 +16,7 @@ from fakes import recorded_features
 
 from minetl.connectors import registry
 from minetl.connectors.kind import Kind
+from minetl.core.errors import ChangedShapeError
 from minetl.core.http import HttpResponse
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import ShortFetchError, land
@@ -53,6 +54,9 @@ class Publisher:
         self.names_ids = "objectid" if kind == "arcgis" else None  # as every ArcGIS server's page does
         self.counts = self.pages = 0
         self._came_short = False
+        self.repeats = False  # its last record is its first one again
+        self.has_ids = True
+        self._first: Any = None
 
     def stats(self) -> Mapping[str, Any]:
         return {}
@@ -85,6 +89,11 @@ class Publisher:
             return reply
         self.pages += 1
         kept = [i for i in holder[name] if not (self.leaves_out and _id(i) == self.last)]
+        if self.repeats:
+            self._first = self._first or kept[0]
+            kept = [self._first if _id(i) == self.last else i for i in kept]
+        if not self.has_ids:
+            kept = [{**i, "id": None} for i in kept]
         self._came_short |= len(kept) < len(holder[name])
         body = page | {name: kept} if holder is page else page | {"result": holder | {name: kept}}
         if self.names_ids is not None:
@@ -132,6 +141,25 @@ def test_the_pages_of_a_short_fetch_are_asked_for_again(
     fresh = Publisher(kind)
     whole = _land(kind, fresh, _raw(tmp_path / "other"))
     assert http.pages == fresh.pages and [u.sha256 for u in found.units] == [u.sha256 for u in whole.units]
+
+
+@pytest.mark.parametrize("kind", ["ogc_api", "wfs"])
+def test_a_record_sent_twice_is_refused_by_its_id_and_cannot_be_told_without_one(tmp_path: Path, kind: str) -> None:
+    http = Publisher(kind)
+    http.repeats = True
+    raw, reader = _raw(tmp_path), adapter(CASES[kind].spec, http)
+
+    def rows() -> int:
+        async def bodies() -> Any:
+            found = await land(reader, raw, PLAIN)
+            return reader.parse([(u, await raw.open(reader.source, u)) for u in found.stored])
+
+        return max(table.num_rows for table in asyncio.run(bodies()).values())
+
+    with pytest.raises(ChangedShapeError):
+        rows()
+    http.has_ids = False
+    assert rows() == {"ogc_api": 3, "wfs": 5}[kind]
 
 
 @pytest.mark.parametrize("kind", COUNTED)

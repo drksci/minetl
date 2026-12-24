@@ -42,7 +42,7 @@ from minetl.contracts.types import ErrorClass
 from minetl.core.errors import ChangedShapeError, TransientError
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
-from minetl.engine.fetch import driver, forget, is_recorded
+from minetl.engine.fetch import driver, forget, is_recorded, last_received
 from minetl.landing.check import REASONS, classify
 from minetl.landing.collection import CollectionAdapter, collection_of
 from minetl.landing.connector import ConnectorAdapter, RowsRefusedError, adapter_of
@@ -57,6 +57,7 @@ from minetl.store.files import Files
 
 LOCK = "fill.lock"
 PARALLEL = 4  # publishers asked at once
+DECODE = "decode"  # the folder of what decoding makes, in the work folder
 SOURCE_CAP = timedelta(minutes=45)  # one source's fetch, so a huge or hanging one gives up its place
 HELD = "held: the fetch was far smaller than the last one; the last snapshot stays until the drop is accepted"
 UNFILLED = (RunStatus.FAILED, RunStatus.HELD)  # an attempt that filled nothing: tried again, with backoff
@@ -160,7 +161,8 @@ def order(
     for source, (backoff, cadence) in paces.items():
         mine = by_source.get(source, [])
         when = next_try(mine, backoff, cadence)
-        if when is None or when <= now or source in force:
+        is_ahead = bool(mine) and datetime.fromisoformat(mine[-1].ended_at) > now  # written while the clock was wrong
+        if when is None or when <= now or is_ahead or source in force:
             due.append((mine[-1].ended_at if mine else "", source))
     out = [source for _, source in sorted(due)]
     for source, first in (after or {}).items():
@@ -385,6 +387,7 @@ class _Pass:
             one.mark = mark
 
         one.stage = AttemptStage.FETCH
+        before = last_received(raw, source)
         try:  # never cancelled: after the cap nothing more is asked, and the fetch ends by itself
             one.snapshot = await land(
                 adapter,
@@ -395,8 +398,8 @@ class _Pass:
                 last=last_fetch(self.rows, source),
                 on_mark=saw,
             )
-        except TransientError:
-            one.is_capped = adapter.is_over
+        except TransientError:  # one that nothing came of in all that time is a failure like any other
+            one.is_capped = adapter.is_over and last_received(raw, source) > before
             raise
 
     async def decode(self, one: _Attempt) -> None:
@@ -404,8 +407,8 @@ class _Pass:
         has since been mended, without a fetch."""
         one.stage = AttemptStage.DECODE
         source, adapter, raw = one.source, one.adapter, self.raw
-        decode = partial(run, self.store, raw, self.work / "decode" / source, self.catalogue.root, [source])
-        decode = partial(decode, stages=(BuildStage.TABLES,), staging=self.staging)
+        decode = partial(run, self.store, raw, self.work / DECODE / source, self.catalogue.root, [source])
+        decode = partial(decode, stages=(BuildStage.TABLES,))
         if adapter is not None and one.snapshot is not None and quarantined_count(one.snapshot):
             one.snapshot = await quarantine(adapter, raw, one.snapshot, only_quarantined=True)
             if is_unreadable(one.snapshot):

@@ -54,7 +54,6 @@ from minetl.contracts.paths import ALL
 from minetl.contracts.records import RunRow
 from minetl.contracts.states import BuildStage, OutputKind, Part
 from minetl.core.errors import ChangedShapeError
-from minetl.core.objects import ObjectStore
 from minetl.engine.app import Counts, Engine, Step
 from minetl.engine.stamp import unstamp
 from minetl.landing.collection import collection_of
@@ -228,7 +227,6 @@ async def _decode_step(
     plan: SourcePlan,
     snapshot: Snapshot,
     raw: Raw,
-    staging: ObjectStore | None,
     part: int | None = None,
     lost: Collection[str] = (),
 ) -> Step:
@@ -238,12 +236,11 @@ async def _decode_step(
     units = [u for u in snapshot.stored if u.sha256 not in lost]
     limit = snapshot.params.get("limit")
     none: Any = NoNetwork()
-    # A layer read from pinned copies (D83) reads them again to decode; `staging` is local files, not the publisher.
-    collection = collection_of(plan.entry.spec, none, staging or none) if part is not None else None
+    collection = collection_of(plan.entry.spec, none, none) if part is not None else None
     adapter = collection or adapter_of(
         plan.entry.spec,
         none,
-        staging or none,
+        none,
         limit=int(limit) if limit else None,
         row_schema=plan.entry.row_schema,
     )
@@ -433,7 +430,6 @@ async def run(
     sources: Sequence[str],
     *,
     stages: Sequence[str] = STAGES,
-    staging: ObjectStore | None = None,
     log: Callable[[str], None] = lambda _: None,
 ) -> RunReport:
     """Bring the store up to date for `sources` from what is already landed. Runs nothing whose inputs are unchanged.
@@ -496,7 +492,7 @@ async def run(
         A body is found damaged when it is read, so the delta is then tried again. Whether the engine worked."""
         lost: set[str] = set()
         while True:
-            step = await _decode_step(plan, snapshot, raw, staging, part, lost)
+            step = await _decode_step(plan, snapshot, raw, part, lost)
             if (rows := await _decoded_rows(store, step, files)) is not None:
                 report.table_rows += rows
                 return True
@@ -530,7 +526,7 @@ async def run(
         for snapshot in chain:
             if not quarantined_count(snapshot):
                 whole.add(plan.entry.source_id)
-            step = await _decode_step(plan, snapshot, raw, staging)
+            step = await _decode_step(plan, snapshot, raw)
             rows = await _decoded_rows(store, step, files)
             if rows is None:
                 decode.append(step)

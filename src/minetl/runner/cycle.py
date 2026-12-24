@@ -20,21 +20,20 @@ import shutil
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from functools import cached_property
+from functools import cached_property, partial
 from pathlib import Path
 from typing import Any, cast
 
 import yaml
 
-from minetl.connectors.ports import Backoff
+from minetl.connectors.ports import Backoff, Limits
 from minetl.contracts import ErrorClass, facet_prefix, snapshot_prefix, tables_prefix
 from minetl.contracts.records import RunRow
 from minetl.contracts.states import AttemptStage, BuildStage, RowKind, RunStatus, SourceState, Unclassed
-from minetl.core.errors import MinetlError
+from minetl.core.errors import MinetlError, TransientError
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
 from minetl.core.sourceinfo import SourceInfo
-from minetl.engine.fetch import last_received
 from minetl.landing.check import REASONS, classify
 from minetl.landing.collection import collection_of
 from minetl.landing.land import land_collection
@@ -42,7 +41,18 @@ from minetl.landing.ports import PLAIN
 from minetl.landing.raw import DAMAGED, FETCH, SOURCE_REPO, StoreRaw
 from minetl.producers.statement import STATEMENT
 from minetl.runner.catalogue import Catalogue, SourcePlan, document, is_on_demand, waits_for
-from minetl.runner.fill import CAPPED, PARALLEL, SOURCE_CAP, UNFILLED, fill, is_filled, last_fetch, listed, waiting_on
+from minetl.runner.fill import (
+    CAPPED,
+    DECODE,
+    PARALLEL,
+    SOURCE_CAP,
+    UNFILLED,
+    fill,
+    is_filled,
+    last_fetch,
+    listed,
+    waiting_on,
+)
 from minetl.runner.holds import column_hold, columns
 from minetl.runner.publish import (
     MAX_BYTES,
@@ -76,10 +86,11 @@ from minetl.sources.catalogue import load_source_infos
 from minetl.store.files import FsFiles
 from minetl.store.ports import Publisher
 
-FLOOR_BYTES = 5 * 10**9  # free on the disk of the work folder before a run starts
+# free on the disk of the work folder before a run starts: what the fetches side by side may hold, and as much again
+FLOOR_BYTES = 2 * PARALLEL * Limits().max_scratch_bytes
 TRANSIENT = (
     FETCH,
-    "decode",
+    DECODE,
     BuildStage.BASE,
     BuildStage.DERIVED,
 )  # in the work folder; all can be made again
@@ -236,6 +247,11 @@ class _Cycle:
         """The catalogue as publishing reads it, loaded once a run."""
         return load_source_infos(self.catalog)
 
+    @property
+    def is_sending(self) -> bool:
+        """Whether this run publishes."""
+        return not self.options.is_offline and not self.options.is_unpublished
+
     def _in_scope(self, source: str) -> bool:
         return not self.options.sources or source in self.options.sources
 
@@ -285,7 +301,7 @@ class _Cycle:
                     return False
                 hold = None
                 if plan is not None:
-                    work = self.work / "decode" / source
+                    work = self.work / DECODE / source
                     report = await run(
                         self.store,
                         self.raw,
@@ -293,7 +309,6 @@ class _Cycle:
                         self.catalog,
                         [source],
                         stages=(BuildStage.TABLES,),
-                        staging=self.staging,
                         log=self._stage_log(source),
                     )
                     await self.raw.discard(source)
@@ -302,16 +317,14 @@ class _Cycle:
                     self.lost.pop(source, None)
                     if report.lost:
                         self.lost[source] = _lost(source, report.lost)
-                    if source not in self.options.accept:
+                    # a hold is released by building what it holds back, so not by a run that builds nothing
+                    if source not in self.options.accept or self.options.is_unpublished:
                         hold = await column_hold(self.store, plan)
             if hold:
                 self.note(source, RunStatus.HELD, hold)
-            elif self.options.is_unpublished:
-                if not self._is_unsent(source):  # that it could not be sent is still so
-                    self.note(source, RunStatus.OK)
-            elif not self.options.is_offline and self.broken is None:
+            elif self.is_sending and self.broken is None:
                 return True
-            else:
+            elif source in self.lost or not self._is_unsent(source):  # that it could not be sent is still so
                 self._note_good(source)
         except Exception as exc:  # one source's failure is its own
             self._failed(source, AttemptStage.DECODE, exc)
@@ -477,7 +490,6 @@ class _Cycle:
                     self.catalog,
                     sources,
                     stages=stages,
-                    staging=self.staging,
                     log=self._stage_log(),
                 )
                 problems += [_build_failure(self.catalogue, p, why) for p, why in sorted(report.failed.items())]
@@ -508,8 +520,8 @@ class _Cycle:
                 self._failed(SITE_ROW, AttemptStage.FACETS, exc)
 
     async def _publish_facets(self, held: frozenset[str]) -> None:
-        self.owes_facets = True
-        if self._is_paused():
+        self.owes_facets = self._is_paused()
+        if self.owes_facets:
             return
         try:
             async with self.sending:
@@ -527,8 +539,7 @@ class _Cycle:
                 )
         except RateLimited as exc:
             self._pause(exc)
-        else:
-            self.owes_facets = False
+            self.owes_facets = True
 
     # -- the passes
 
@@ -546,7 +557,6 @@ class _Cycle:
         accept = set(self.options.accept)
         while self.broken is None:
             due = [s for s in sources if s not in left]
-            before = {s: last_received(self.raw, s) for s in due}
             stop = asyncio.Event()
             ticker = asyncio.create_task(self._tick(stop))
             try:
@@ -578,22 +588,27 @@ class _Cycle:
                 is_stuck = row.status in UNFILLED
                 if listed(self.catalogue, row.source) is not None:
                     is_stuck = is_stuck or not row.changed_unit_count  # a slice that got no file, capped or not
-                elif row.message == CAPPED and last_received(self.raw, row.source) > before[row.source]:
+                elif row.message == CAPPED:
                     is_stuck = False  # the time cap cut a listing that is still coming in
                 if is_stuck:
                     left.add(row.source)
             await self.facets()
 
+    async def _ask_the_hub(self, ask: Callable[[], object]) -> None:
+        """One request of the run's own, not of a source. A Hub that cannot be reached is said, and stops no fetch."""
+        try:
+            await asyncio.to_thread(ask)
+        except RateLimited as exc:
+            self._pause(exc)
+        except TransientError as exc:
+            self._failed(PUBLISH_ROW, AttemptStage.PUBLISH, exc)
+
     async def go(self) -> int:
         if not trim(self.work, self.options.floor_bytes):
             self.log(f"less than {self.options.floor_bytes} bytes free on the disk, and nothing left to trim")
             return 2
-        is_sending = not self.options.is_offline and not self.options.is_unpublished
-        if is_sending:
-            try:
-                await asyncio.to_thread(self.source_repo.ensure)
-            except RateLimited as exc:
-                self._pause(exc)
+        if self.is_sending:
+            await self._ask_the_hub(self.source_repo.ensure)
         stored = [s for s in Buffer(self.url).sources() if self._in_scope(s)]
         # what an earlier run stored and did not finish: all of it together
         self.waiting = {s: (0, 0) for s in stored if await self.finish(s)}
@@ -602,13 +617,12 @@ class _Cycle:
         if not self.options.is_offline:
             sources = list(self.options.sources) or catalogue_sources(self.catalog, self.log)
             await self.passes([s for s in sources if not self.catalogue.raw_entry(s).get("not_filled")])
-        if is_sending:
+        if self.is_sending:
             await self.drain()
-            if self.broken is None and not self._is_paused():
-                try:
-                    await asyncio.to_thread(card_and_clear, self.url, self.catalog, self.source_repo, infos=self.infos)
-                except RateLimited as exc:  # the next run writes it
-                    self._pause(exc)
+            if self.broken is None and not self._is_paused():  # the next run writes a card that this one could not
+                await self._ask_the_hub(
+                    partial(card_and_clear, self.url, self.catalog, self.source_repo, infos=self.infos)
+                )
         found = await self.states()
         errata, is_wanted = await errata_lines(self.store)
         for line in (*summary(found), *history_lines(self.store), *errata):
@@ -622,7 +636,7 @@ class _Cycle:
 
     async def states(self) -> list[State]:
         published = None
-        if not self.options.is_offline and not self.options.is_unpublished and self.broken is None:
+        if self.is_sending and self.broken is None:
             try:
                 published = await asyncio.to_thread(published_paths, self.source_repo)
             except Exception as exc:  # the rest is still true without it
