@@ -25,6 +25,7 @@ from __future__ import annotations
 import json
 import math
 from collections.abc import Iterable, Mapping
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Any, Literal, cast
 
@@ -35,7 +36,7 @@ from pyproj import Transformer
 from minetl.connectors.arcgis_layer import ID_CHUNK, LayerInfo, object_ids, query_params, require_rows
 from minetl.connectors.arcgis_layer import arcgis_json as _json
 from minetl.connectors.arcgis_table import POLYGON, build_table
-from minetl.connectors.kind import AUX, Ask, Body, Fetched, Get, Kind, Traits, Unit, beside
+from minetl.connectors.kind import AUX, Ask, Body, Fetched, Get, Paged, Traits, Unit, beside
 from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import (
     DATA,
@@ -55,6 +56,7 @@ from minetl.core.errors import ChangedShapeError, UpstreamError
 from minetl.core.spatial import box_wkb
 
 WEB_MERCATOR = 3857
+MIN_CHUNK = 10  # items; a failing page of the listing is halved down to this (footprints can make 100 items 40 MB)
 TIFF_STARTS = (b"II*\x00", b"MM\x00*")
 SERVICE = "service"  # the service's description, as an `aux` request and as the unit of a service with no catalogue
 SERVICE_ROW = pa.schema(
@@ -161,14 +163,26 @@ class ArcgisImageOptions(FilteredOptions, ViewedOptions, ItemOptions):
     """A catalogue item at this cell or finer is LiDAR; coarser is a marked fallback."""
 
 
+@dataclass(frozen=True)
+class _Chunk:
+    """A page of the listing: `size` of the catalogue's `count` ids from the place `start`."""
+
+    oid: str  # the object id field
+    start: int
+    size: int
+    count: int
+    listed: str  # the hash of the ids: places in another list are other pages
+
+
 @connector("arcgis_image")
-class ArcgisImageConnector(Kind):
+class ArcgisImageConnector(Paged):
     """An image service, listed by its catalogue of items or else its description; its pixels are not fetched."""
 
     traits = Traits(
         storage=(Storage.REFERENCE, Storage.NEVER), is_listing=True, address=r"/rest/services/.*ImageServer"
     )
     Options = ArcgisImageOptions
+    at_types = (_Chunk,)
     options: ArcgisImageOptions
 
     def __init__(self, spec: ConnectorSpec, options: ArcgisImageOptions, context: ConnectorContext) -> None:
@@ -198,18 +212,35 @@ class ArcgisImageConnector(Kind):
             return
         layer = LayerInfo.parse(get(self._service()).body, None)
         size = min(ID_CHUNK, layer.max_record_count or ID_CHUNK)
-        for start in range(0, len(ids), size):
-            params = query_params("", crs=self.spec.crs, order=layer.object_id_field)
-            del params["where"]
-            params["objectIds"] = ",".join(str(i) for i in ids[start : start + size])
-            ask = Ask(f"{self._url}/query", params, retries=2)
-            yield Unit(DATA, f"ids-{start:09d}", ask, JSON, at=layer.object_id_field)
+        listed = sha256_hex(",".join(map(str, ids)).encode())
+        yield self._page(_Chunk(layer.object_id_field, 0, size, len(ids), listed))
+
+    def _page(self, at: _Chunk) -> Unit:
+        """A page by its place. Its ids are filled in when it is fetched, from the listing's held answer."""
+        params = query_params("", crs=self.spec.crs, order=at.oid)
+        del params["where"]
+        params["objectIds"] = ""
+        return Unit(DATA, f"ids-{at.start:09d}", Ask(f"{self._url}/query", params, retries=2), JSON, at=at)
 
     def fetch(self, unit: Unit, get: Get) -> Fetched:
-        body = get(unit.ask).body
-        if unit.at is not None:
-            require_rows(body, unit.at, [int(i) for i in str((unit.ask.params or {})["objectIds"]).split(",")])
-        return Fetched((body,))
+        if unit.at is None:
+            return Fetched((get(unit.ask).body,))
+        at = cast("_Chunk", unit.at)
+        return super().fetch(_naming(unit, self._ids(get)[at.start : at.start + at.size]), get)
+
+    def smaller(self, unit: Unit, error: Exception) -> Unit | None:
+        """The first half of the page; the pages after it keep that size."""
+        at = cast("_Chunk", unit.at)
+        if (size := at.size // 2) < MIN_CHUNK:
+            return None
+        self._log(f"  items from place {at.start} failed ({error}); trying {size} a page")
+        return _naming(replace(unit, at=replace(at, size=size)), _named(unit)[:size])
+
+    def after(self, unit: Unit, body: bytes) -> Unit | None:
+        at = cast("_Chunk", unit.at)
+        require_rows(body, at.oid, _named(unit))
+        following = at.start + at.size
+        return self._page(replace(at, start=following)) if following < at.count else None
 
     def aux(self) -> Mapping[str, Ask]:
         return {SERVICE: self._service()}
@@ -293,6 +324,16 @@ class ArcgisImageConnector(Kind):
         if not reply.body.startswith(TIFF_STARTS):
             raise UpstreamError(f"exportImage did not return a TIFF ({len(reply.body)} bytes)")
         return Export(tiff=reply.body, width=size, height=size, bbox=bbox, wkid=info.wkid)
+
+
+def _named(unit: Unit) -> list[int]:
+    """The items a page of the listing asks for."""
+    return [int(i) for i in str((unit.ask.params or {})["objectIds"]).split(",")]
+
+
+def _naming(unit: Unit, ids: Iterable[int]) -> Unit:
+    params = dict(unit.ask.params or {}) | {"objectIds": ",".join(str(i) for i in ids)}
+    return replace(unit, ask=replace(unit.ask, params=params))
 
 
 def picked(items: list[ImageItem], options: ItemOptions) -> list[ImageItem]:

@@ -5,6 +5,10 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
+import signal
+import subprocess
+import sys
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -24,14 +28,14 @@ from minetl.connectors.arcgis_image import ArcgisImageConnector, Window, window_
 from minetl.connectors.ports import CADENCE, ConnectorContext, ConnectorSpec, ViewOptions
 from minetl.connectors.rasters import RASTER
 from minetl.contracts import ErrorClass, table_path
-from minetl.core.errors import ChangedShapeError
+from minetl.core.errors import ChangedShapeError, TransientError
 from minetl.core.spatial import box_wkb
 from minetl.engine.fetch import driver
 from minetl.jobs.capture import _export_window  # pyright: ignore[reportPrivateUsage]  the frozen capture is the measure
 from minetl.jobs.views import needed_tiles, tile_span
 from minetl.landing.check import check
 from minetl.landing.collection import collection_of
-from minetl.landing.land import Collected, land_collection
+from minetl.landing.land import Collected, land, land_collection
 from minetl.landing.ports import Snapshot
 from minetl.landing.raw import StoreRaw
 from minetl.runner.catalogue import Catalogue
@@ -69,6 +73,64 @@ def test_a_service_with_a_catalogue_gives_a_row_an_item_with_its_footprint_and_a
     first = rows.slice(0, 1).to_pylist()[0]
     assert (first["url"], first["res_value"], first["captureend"].year) == (f"{IMAGES}/1", 1.0, 2020)
     assert shapely.from_wkb(first["geometry_wkb"]).bounds == (0, 0, 1, 1)
+
+
+class Heavy(Images):
+    """Times out on a page of more than `most` items. Notes the first item and the length of each page asked for, and
+    kills its own process at the page numbered `deadly`."""
+
+    def __init__(self, most: int, book: Path, deadly: int | None = None) -> None:
+        super().__init__()
+        self.most, self.book, self.deadly = most, book, deadly
+
+    def get(self, url: str, params: Mapping[str, str | int] | None = None, **kw: Any) -> Any:
+        if ids := str((params or {}).get("objectIds", "")):
+            named = ids.split(",")
+            with self.book.open("a") as book:
+                book.write(f"{named[0]},{len(named)}\n")
+            if len(self.book.read_text().split()) == self.deadly:
+                os.kill(os.getpid(), signal.SIGKILL)
+            if len(named) > self.most:
+                raise TransientError("timed out")
+        return super().get(url, params, **kw)
+
+
+def land_heavy(folder: Path, most: int, deadly: int | None = None) -> pa.Table:
+    """The listing's table, landed through CocoIndex."""
+    lands = adapter(source_spec("arcgis_image", IMAGES), Heavy(most, folder / "asked", deadly))
+    raw = StoreRaw(FsFiles(f"file://{folder / 'store'}"), folder / "work")
+
+    async def go() -> pa.Table:
+        snapshot = await land(lands, raw, driver(raw))
+        return lands.parse([(u, await raw.open(lands.source, u)) for u in snapshot.stored])["data"]
+
+    return asyncio.run(go())
+
+
+def test_a_page_that_times_out_is_asked_for_smaller_until_every_item_is_listed(tmp_path: Path) -> None:
+    (tmp_path / "healthy").mkdir()
+    rows = land_heavy(tmp_path, most=30)
+    assert (tmp_path / "asked").read_text().split() == ["1,100", "1,50", *(f"{i},25" for i in range(1, 151, 25))]
+    assert rows.equals(table("arcgis_image", IMAGES, Images(), tmp_path / "healthy")), "footprints as served"
+
+
+def test_a_listing_that_fails_at_every_size_gives_up_at_the_smallest(tmp_path: Path) -> None:
+    with pytest.raises(TransientError):
+        land_heavy(tmp_path, most=0)
+    assert (tmp_path / "asked").read_text().split() == ["1,100", "1,50", "1,25", "1,12"]
+
+
+def test_the_page_size_a_listing_reached_survives_a_kill(tmp_path: Path) -> None:
+    call = f"land_heavy(Path({str(tmp_path)!r}), most=30, deadly=5)"
+    code = f"from pathlib import Path\nfrom rebuild.test_adapter_raster import land_heavy\n{call}"
+    path = os.pathsep.join([*(p for p in sys.path if p), str(Path(__file__).parents[1])])
+    done = subprocess.run([sys.executable, "-c", code], env={**os.environ, "PYTHONPATH": path}, capture_output=True)
+    assert done.returncode == -signal.SIGKILL, done.stderr.decode()[-3000:]
+    book = tmp_path / "asked"
+    assert book.read_text().split() == ["1,100", "1,50", "1,25", "26,25", "51,25"]
+    book.unlink()
+    assert land_heavy(tmp_path, most=30).num_rows == 150
+    assert book.read_text().split() == ["51,25", "76,25", "101,25", "126,25"]
 
 
 @pytest.mark.parametrize(
