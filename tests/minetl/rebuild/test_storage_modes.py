@@ -23,14 +23,13 @@ from minetl.core.http import HttpClient, HttpResponse
 from minetl.landing.check import check
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land
-from minetl.landing.ports import PLAIN
 from minetl.landing.raw import StoreRaw
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner.__main__ import app
 from minetl.runner.catalogue import Catalogue
 from minetl.services.http import Client
 from minetl.store.files import FsFiles
-from rebuild.serving import Served
+from rebuild.serving import Served, resuming
 from rebuild.test_adapter_ows import BODIES as CAPABILITIES
 from rebuild.test_adapter_raster import CELLS, GRID, IMAGES, TILE, Images
 from rebuild.test_adapter_stac import CHILDREN, Releases
@@ -74,7 +73,7 @@ def _landed(spec: ConnectorSpec, http: Any, tmp: Path, limit: int | None = None)
 
     async def go() -> tuple[Any, dict[str, Any]]:
         raw = StoreRaw(FsFiles(f"file://{tmp / 'raw'}"))
-        snapshot = await land(adapter, raw, PLAIN)
+        snapshot = await land(adapter, raw, resuming(raw))
         return snapshot, dict(adapter.parse([(u, await raw.open(adapter.source, u)) for u in snapshot.stored]))
 
     return asyncio.run(go())

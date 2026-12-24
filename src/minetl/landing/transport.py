@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import math
 import urllib.parse
 from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
@@ -24,7 +25,7 @@ from typing import Any
 
 from minetl.contracts import jcs, sha256_hex
 from minetl.contracts.states import Named
-from minetl.core.errors import TransientError, UpstreamError
+from minetl.core.errors import NotAskedError, UpstreamError
 from minetl.core.http import HostStats, HttpClient, HttpResponse, Validators
 from minetl.landing.ports import ScratchFullError
 
@@ -46,10 +47,6 @@ def note_step(steps: set[str], reply: HttpResponse) -> None:
     """Add the step of the access ladder (D83) that gave `reply`, when it was not the plain request."""
     if (step := reply.headers.get("x-minetl-rung", Rung.PLAIN)) != Rung.PLAIN:
         steps.add(step)
-
-
-class NotAskedError(TransientError):
-    """A request that was not sent, because the source's time is up or nobody waits for its answer."""
 
 
 async def to_its_end[**P, T](close: Callable[[], None], work: Callable[P, T], *args: P.args, **kw: P.kwargs) -> T:
@@ -93,6 +90,11 @@ class Recording:
         """Whether the time is up."""
         return self._deadline is not None and self._has_asked and self._now() >= self._deadline
 
+    def _until_deadline(self) -> Callable[[], float]:
+        """What the client asks before it sends anything. Its first question about the first request is answered yes."""
+        spared = iter(() if self._has_asked else (math.inf,))
+        return lambda: next(spared, None) or self._time_left()
+
     def _time_left(self) -> float:
         if self.is_closed or self._deadline is None:
             return 0.0
@@ -117,12 +119,12 @@ class Recording:
             raise NotAskedError("the source was left; no more requests are made for it")
         if self.is_over:
             raise NotAskedError("the source's time cap has passed; no more requests are made for it")
-        self._has_asked = True
         extra: dict[str, Any] = {"byte_range": byte_range} if byte_range is not None else {}
         if to is not None:
             extra["to"] = to
-        if self._deadline is not None:  # so that the client sends no retry after it either
-            extra["time_left"] = self._time_left
+        if self._deadline is not None:  # so that the client sends nothing after it either, a retry or after a pause
+            extra["time_left"] = self._until_deadline()
+        self._has_asked = True
         held = min((c for c in (self._cap, self.max_file_bytes if to else None) if c is not None), default=None)
         cap = min((c for c in (max_bytes, held) if c is not None), default=None)
         try:

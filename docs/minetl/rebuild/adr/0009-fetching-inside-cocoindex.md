@@ -19,6 +19,10 @@ anything is mounted. The time cap works in the one getter every request passes, 
 one standard base. The HTTP client's pauses, back-off and `Retry-After`: CocoIndex has no retry for a fetch function.
 The store commit: it exists already.
 
+**Why a page has a record too.** `use_mount` could return the bodies of a page, but `mount_each` returns nothing, so the
+files of a collection need records whatever a page does. One pattern for both is worth more than the records it would
+save (the architect, 2026-12-24, `fetch-integrity`).
+
 **Alternatives.** The permanent store as a CocoIndex target, through a connector of ours that never deletes (more code,
 and it would rebuild the commit). Fetching left outside (the least risk, but it is not what the owner intended, and we
 keep our own resume code).

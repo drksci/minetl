@@ -27,13 +27,13 @@ from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing.check import classify
 from minetl.landing.connector import ConnectorAdapter
 from minetl.landing.land import land
-from minetl.landing.ports import PLAIN, FileBody, ScratchFullError
+from minetl.landing.ports import FileBody, ScratchFullError
 from minetl.landing.raw import StoreRaw
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner.fill import fill
 from minetl.services.http import Client
 from minetl.store.files import FsFiles
-from rebuild.serving import Down
+from rebuild.serving import Down, resuming
 
 URL = "https://files.test/extract"
 CSV_OPTIONS = {"format": "csv"}
@@ -99,7 +99,7 @@ def test_a_large_body_is_read_in_pieces_and_its_hash_is_that_of_the_whole(tmp_pa
 
     async def go() -> None:
         raw = StoreRaw(FsFiles(f"file://{tmp_path / 'store'}"), tmp_path / "scratch")
-        snapshot = await land(adapter(client(reply)), raw, PLAIN)
+        snapshot = await land(adapter(client(reply)), raw, resuming(raw))
         (unit,) = snapshot.units
         assert unit.sha256 == sha256_hex(LARGE) and unit.byte_count == len(LARGE) >= sizes.TARGET_UNIT_BYTES
         assert unit.pack is None
@@ -109,7 +109,7 @@ def test_a_large_body_is_read_in_pieces_and_its_hash_is_that_of_the_whole(tmp_pa
     assert replies and max(r.largest for r in replies) <= 1 << 20
 
 
-def test_a_download_lands_in_the_scratch_folder_is_taken_over_without_a_copy_and_is_removed(tmp_path: Path) -> None:
+def test_a_download_lands_in_the_scratch_folder_is_taken_over_without_a_copy_and_waits_once(tmp_path: Path) -> None:
     seen: list[tuple[Path, int]] = []
 
     class Watched(StoreRaw):
@@ -129,9 +129,10 @@ def test_a_download_lands_in_the_scratch_folder_is_taken_over_without_a_copy_and
     async def go() -> None:
         raw = Watched(Fails(f"file://{tmp_path / 'store'}"), tmp_path / "scratch")
         with pytest.raises(OSError):
-            await land(adapter(client(lambda: Reply(LARGE))), raw, PLAIN)
+            await land(adapter(client(lambda: Reply(LARGE))), raw, resuming(raw))
         assert [moved for _, moved in seen] == [0]  # the same file, renamed
-        assert not [p for p in (tmp_path / "scratch").rglob("*") if p.is_file()]
+        # what failed is the store: the body waits under its hash for the next attempt, and nothing is left beside it
+        assert [p for p in raw.scratch("au_test_large").rglob("*") if p.is_file()] == [waiting for waiting, _ in seen]
 
     asyncio.run(go())
 
@@ -147,7 +148,7 @@ def test_a_large_body_is_copied_in_from_a_store_that_has_no_local_paths(tmp_path
 
     async def go() -> None:
         store = Remote(f"file://{tmp_path / 'store'}")
-        snapshot = await land(adapter(client(lambda: Reply(LARGE))), StoreRaw(store), PLAIN)
+        snapshot = await land(adapter(client(lambda: Reply(LARGE))), (raw := StoreRaw(store)), resuming(raw))
         path = await StoreRaw(store, tmp_path / "other").path("au_test_large", snapshot.units[0])
         assert path.is_relative_to(tmp_path / "other") and path.read_bytes() == LARGE
 
@@ -163,7 +164,7 @@ def test_a_download_that_stops_part_way_leaves_nothing_behind(tmp_path: Path) ->
         store = FsFiles(f"file://{tmp_path / 'store'}")
         raw = StoreRaw(store, tmp_path / "scratch")
         with pytest.raises(TransientError):
-            await land(adapter(client(lambda: Reply(LARGE, stops_at=3_000_000))), raw, PLAIN)
+            await land(adapter(client(lambda: Reply(LARGE, stops_at=3_000_000))), raw, resuming(raw))
         with pytest.raises(TransientError):
             await raw.put("au_test_large", stopped(), "csv")
         assert await store.list("") == [] and not [p for p in (tmp_path / "scratch").rglob("*") if p.is_file()]
@@ -179,13 +180,10 @@ def test_more_than_the_scratch_cap_is_a_resource_error(tmp_path: Path) -> None:
     async def go() -> None:
         small = adapter(client(lambda: Reply(LARGE)), limits=Limits(max_scratch_bytes=1000))
         with pytest.raises(ScratchFullError) as downloading:
-            await land(small, StoreRaw(FsFiles(f"file://{tmp_path}")), PLAIN)
+            await land(small, (raw := StoreRaw(FsFiles(f"file://{tmp_path}"))), resuming(raw))
         with pytest.raises(ScratchFullError):
-            await land(
-                adapter(client(lambda: Reply(LARGE))),
-                StoreRaw(FsFiles(f"file://{tmp_path}"), max_scratch_bytes=1000),
-                PLAIN,
-            )
+            raw = StoreRaw(FsFiles(f"file://{tmp_path}"), max_scratch_bytes=1000)
+            await land(adapter(client(lambda: Reply(LARGE))), raw, resuming(raw))
         assert classify(downloading.value).value == "resource"
 
     asyncio.run(go())
@@ -239,7 +237,7 @@ def test_a_larger_limit_in_an_entry_writes_nothing_past_the_source_cap(tmp_path:
         store = FsFiles(f"file://{tmp_path / 'store'}")
         larger = adapter(client(lambda: Watched(LARGE)), limits=Limits(max_scratch_bytes=2 * len(LARGE)))
         with pytest.raises(ScratchFullError):
-            await land(larger, StoreRaw(store, scratch, max_scratch_bytes=cap), PLAIN)
+            await land(larger, (raw := StoreRaw(store, scratch, max_scratch_bytes=cap)), resuming(raw))
         assert await store.list("") == []
 
     asyncio.run(go())

@@ -187,27 +187,31 @@ def land(
         raise typer.Exit(1)
     entry = Catalogue(catalog).source(source).entry
     _leave_alone(source, entry.url, work or DEFAULT_WORK)
-    per_page = int(entry.options.get("page_size") or 1)
-    files = FsFiles(store)
-    raw = StoreRaw(files, work / FETCH if work else None)
-    error_class: str | None = None
-    with _session() as session:
-        http = _client(catalog, entry.backoff, session)
-        try:
-            if collection := collection_of(entry.spec, http, _staging(), files, limit=units):
-                done = asyncio.run(land_collection(collection, raw, driver(raw)))
-                error_class = next(iter(done.errors), None)
-                said = f"listed={done.listed} held={done.held} fetched={done.fetched} errors={done.errors}"
-                said += f" bytes={done.byte_count}"
-            else:
-                adapter = adapter_of(entry.spec, http, _staging(), limit=units * per_page)
-                snapshot = asyncio.run(land_source(adapter, raw, driver(raw), is_complete=False))
-                size = sum(u.byte_count for u in snapshot.units)
-                said = f"snapshot={snapshot.snapshot_id} units={len(snapshot.units)} bytes={size}"
-        except Exception as exc:
-            _heard(entry.url, work or DEFAULT_WORK, classify(exc), http)
-            raise
-        _heard(entry.url, work or DEFAULT_WORK, error_class, http)
+    with only_run(_root(store)) as is_ours:
+        if not is_ours:
+            typer.echo("another run is working; nothing done")
+            return
+        per_page = int(entry.options.get("page_size") or 1)
+        files = FsFiles(store)
+        raw = StoreRaw(files, work / FETCH if work else None)
+        error_class: str | None = None
+        with _session() as session:
+            http = _client(catalog, entry.backoff, session)
+            try:
+                if collection := collection_of(entry.spec, http, _staging(), files, limit=units):
+                    done = asyncio.run(land_collection(collection, raw, driver(raw)))
+                    error_class = next(iter(done.errors), None)
+                    said = f"listed={done.listed} held={done.held} fetched={done.fetched} errors={done.errors}"
+                    said += f" bytes={done.byte_count}"
+                else:
+                    adapter = adapter_of(entry.spec, http, _staging(), limit=units * per_page)
+                    snapshot = asyncio.run(land_source(adapter, raw, driver(raw), is_complete=False))
+                    size = sum(u.byte_count for u in snapshot.units)
+                    said = f"snapshot={snapshot.snapshot_id} units={len(snapshot.units)} bytes={size}"
+            except Exception as exc:
+                _heard(entry.url, work or DEFAULT_WORK, classify(exc), http)
+                raise
+            _heard(entry.url, work or DEFAULT_WORK, error_class, http)
     typer.echo(f"{source}: {said}")
     raise typer.Exit(1 if error_class else 0)
 

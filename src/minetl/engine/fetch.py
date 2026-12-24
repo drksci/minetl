@@ -9,8 +9,9 @@ The bodies of a unit go to `Raw`'s waiting place, undeclared; what CocoIndex tra
 and size of each of its bodies. The permanent store is written afterwards, by `land`.
 
 `<folder of the source>/state` is CocoIndex's, `files` holds the records and `bodies` what waits. They are only good
-together: CocoIndex does not notice a file that went missing. A record that cannot be read costs its own unit. When a
-body is gone, or a record is too old, all three are discarded and the source is fetched again.
+together: CocoIndex does not notice a file that went missing. A record that cannot be read, or whose body is gone,
+costs its own unit. When a page of a table is too old, all three are discarded and the source is fetched again. A body
+that no record of this fetch names is removed before anything is asked, so it takes no room from what is to come.
 """
 
 from __future__ import annotations
@@ -20,14 +21,15 @@ import json
 import shutil
 import warnings
 from collections import Counter
-from collections.abc import Awaitable, Callable, Iterator, Sequence
+from collections.abc import Awaitable, Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from minetl.engine.app import environment  # before cocoindex: it turns the usage events off
+# before cocoindex: it turns the usage events off
+from minetl.engine.app import UnreadableStateError, is_unreadable, opened
 
 import cocoindex as coco  # isort: skip
 from cocoindex.connectors import localfs  # isort: skip
@@ -36,12 +38,12 @@ from minetl.connectors.drive import Ask, Get, Held, Params, Part, Unit, Want
 from minetl.connectors.kind import Kind
 from minetl.connectors.ports import UNFINISHED_FOR_S, Page
 from minetl.contracts import jcs, sha256_hex
-from minetl.core.errors import RefusedError, TransientError, UpstreamError
+from minetl.core.errors import NotAskedError, RefusedError, TransientError, UpstreamError
 from minetl.core.http import HttpResponse, Validators
 from minetl.landing.connector import ext_of
-from minetl.landing.land import MAX_UNCHANGED, SuspiciousDropError
+from minetl.landing.land import MAX_UNCHANGED, NothingListedError
 from minetl.landing.ports import READING, Drive, Kept, Patience, Raw, chunks_of
-from minetl.landing.transport import NotAskedError
+from minetl.landing.transport import note_step
 
 # The most files of one batch, however small they are: one that is mounted and not asked for, because the host was given
 # up on, still costs CocoIndex 0.13 s on a spinning disk.
@@ -50,6 +52,8 @@ UNSIZED_BYTES = 1024**2  # what a file counts for when its listing gives no size
 
 RECORDS = "files"  # in the folder of a source, beside its bodies
 STATE = "state"
+APP = "minetl_fetch"
+NO_MARKER = ""  # the version of a file whose listing says nothing that would change with it
 
 # What CocoIndex keeps of a page is the unit that follows it. `Kind.at_types` is registered with the kind.
 with warnings.catch_warnings():  # that a dataclass inside another is not pickled; a next unit is returned on its own
@@ -101,13 +105,22 @@ class _Wanted:
 class _Record:
     """What is written of a finished unit."""
 
+    request: str
     version: str
     fetched_at: str
     bodies: tuple[tuple[str, int, str], ...]  # the hash, the length and the extension of each
+    steps: tuple[str, ...]  # of the access ladder, other than the plain request, that answered
 
     def to_bytes(self) -> bytes:
-        said = {"version": self.version, "fetched_at": self.fetched_at, "bodies": [list(b) for b in self.bodies]}
-        return jcs(said)
+        return jcs(
+            {
+                "request": self.request,
+                "version": self.version,
+                "fetched_at": self.fetched_at,
+                "bodies": [list(b) for b in self.bodies],
+                "steps": list(self.steps),
+            }
+        )
 
     @staticmethod
     def read(path: Path) -> _Record | None:
@@ -115,15 +128,23 @@ class _Record:
         try:
             data = json.loads(path.read_bytes())
             bodies = tuple((str(sha), int(size), str(ext)) for sha, size, ext in data["bodies"])
-            return _Record(str(data["version"]), str(data["fetched_at"]), bodies)
+            steps = tuple(str(step) for step in data["steps"])
+            return _Record(str(data["request"]), str(data["version"]), str(data["fetched_at"]), bodies, steps)
         except (OSError, ValueError, KeyError, TypeError):
             return None
 
-    def is_good(self, now: datetime, weak: frozenset[str]) -> bool:
-        """What was received under a weak marker is good for `UNFINISHED_FOR_S` (once the fetch is whole the marker is
-        another), and under any marker for as long as `land` believes an equal one."""
-        limit = timedelta(seconds=UNFINISHED_FOR_S) if self.version in weak else MAX_UNCHANGED
-        return now - datetime.fromisoformat(self.fetched_at) <= limit
+    @property
+    def at(self) -> datetime:
+        return datetime.fromisoformat(self.fetched_at)
+
+
+def _too_old(found: Mapping[Path, _Record], now: datetime, weak: frozenset[str]) -> set[Path]:
+    """The records not to go on from. Under any marker one is good for as long as `land` believes an equal one. Under a
+    weak marker all of them are good until `UNFINISHED_FOR_S` after the last was written: a fetch that gets somewhere
+    goes on, however long it takes, and one that was left does not (once it is whole the marker is another)."""
+    weakly = {path: record.at for path, record in found.items() if record.version in weak}
+    is_left = bool(weakly) and now - max(weakly.values()) > timedelta(seconds=UNFINISHED_FOR_S)
+    return {path for path, r in found.items() if now - r.at > MAX_UNCHANGED} | (set(weakly) if is_left else set())
 
 
 class _OneInMemory:
@@ -132,19 +153,24 @@ class _OneInMemory:
 
     def __init__(self, get: Get, folder: Path) -> None:
         self._get, self._folder, self._is_reading = get, folder, False
+        self.steps: set[str] = set()  # `_Record.steps`
 
     def __call__(self, ask: Ask, to: Path | None = None, *, fresh: bool = False) -> HttpResponse:
         self.let_go()
         if to is not None or ask.hold or ask.byte_range is not None:  # a file of the kind's own, or a small answer
-            return self._get(ask, to, fresh=fresh)
+            return self._noted(self._get(ask, to, fresh=fresh))
         path = self._folder / uuid4().hex
         try:
-            reply = self._get(ask, path, fresh=fresh)
+            reply = self._noted(self._get(ask, path, fresh=fresh))
             READING.acquire()
             self._is_reading = True
             return reply._replace(body=path.read_bytes()) if path.is_file() else reply
         finally:
             path.unlink(missing_ok=True)
+
+    def _noted(self, reply: HttpResponse) -> HttpResponse:
+        note_step(self.steps, reply)
+        return reply
 
     def spool(self, name: str) -> Path | None:
         return self._get.spool(name)
@@ -173,7 +199,7 @@ class _Fetcher:
         if self.room is not None and self.room <= 0:
             raise _NextBatchError
         try:
-            bodies, following = await self._fetched(wanted.unit)
+            bodies, steps, following = await self._fetched(wanted.unit)
         except NotAskedError:
             raise
         except Exception as exc:
@@ -184,15 +210,16 @@ class _Fetcher:
             self.patience.answered()
         if self.room is not None:
             self.room -= sum(size for _, size, _ in bodies)
-        return _Record(wanted.version, self.now().astimezone(UTC).isoformat(), bodies), following
+        at = self.now().astimezone(UTC).isoformat()
+        return _Record(wanted.request, wanted.version, at, bodies, steps), following
 
-    async def _fetched(self, unit: Unit) -> tuple[tuple[tuple[str, int, str], ...], Unit | None]:
+    async def _fetched(self, unit: Unit) -> tuple[tuple[tuple[str, int, str], ...], tuple[str, ...], Unit | None]:
         ext, source = ext_of(unit.media_type), self.kind.spec.source_id
         get = _OneInMemory(self.get, self.raw.passing(source))
         try:
             fetched = await asyncio.to_thread(self.kind.fetch, unit, get)
             bodies = [(*await self.raw.put(source, chunks_of(data), ext), ext) for data in fetched.bodies]
-            return tuple(bodies), fetched.next
+            return tuple(bodies), tuple(sorted(get.steps)), fetched.next
         finally:
             get.let_go()
 
@@ -265,16 +292,26 @@ class _Fetching:
             for unit in kind.units(get)
         )
         if not units and not want.may_be_empty:  # to CocoIndex it would say that nothing exists any more
-            raise SuspiciousDropError(f"{source}: nothing is listed, where the last whole fetch had units")
+            raise NothingListedError(f"{source}: nothing is listed, where the last whole fetch had units")
+        versions = {want.version, *want.versions.values(), *(wanted.version for wanted in units)}
         for _ in range(2):
-            if await self._is_sound(source, want.weak):
+            found = self._read(source)
+            if _too_old(found, self.now(), want.weak):  # all of it: pages of one table are of one time
+                await self._discard(source)
+                found = {}
+            current = {p: r for p, r in found.items() if r.request == want.request and r.version in versions}
+            await self._make_room(source, found, current)
+            try:
                 done = await self._update(
                     lambda config: coco.App(config, _source, units, want.cap), _Fetcher(kind, get, self.raw, self.now)
                 )
-                records = [_Record.read(self._records(source) / wanted.record) for wanted in done]
-                if None not in records and await self._is_sound(source, want.weak):
-                    found = [(w.unit, r) for w, r in zip(done, records, strict=True) if r is not None]
-                    return _kept(found, want.cap)
+            except UnreadableStateError:
+                await self._discard(source)
+                continue
+            records = [(wanted.unit, _Record.read(self._records(source) / wanted.record)) for wanted in done]
+            kept = [(unit, record) for unit, record in records if record is not None]
+            if len(kept) == len(records) and not await self._missing(source, (record for _, record in kept)):
+                return _kept(kept, want.cap)
             await self._discard(source)
         raise RuntimeError(f"{source}: the records of a fetch made just now cannot be read")
 
@@ -283,21 +320,37 @@ class _Fetching:
     ) -> list[tuple[Unit, Kept | Exception]]:
         source = kind.spec.source_id
         for _ in range(2):
-            if await self._is_sound(source):
-                picked, held = self._picked(source, units, batch_bytes)
-                failed: dict[str, Exception] = {}
+            found = self._read(source)
+            for path in _too_old(found, self.now(), frozenset({NO_MARKER})):  # each file stands alone
+                path.unlink()
+                del found[path]
+            wanted = (self._file(source, unit) for unit in units[:BATCH_FILES])
+            versions = {self._records(source) / w.record: w.version for w in wanted}
+            current = {path: r for path, r in found.items() if versions.get(path, r.version) == r.version}
+            await self._make_room(source, found, current)
+            picked, held = self._picked(source, units, batch_bytes)
+            failed: dict[str, Exception] = {}
 
-                async def told(error: BaseException, context: coco.ExceptionContext, to: dict[str, Exception] = failed):
-                    if not isinstance(error, Exception):
-                        raise error
-                    to[context.stable_path.rpartition("/")[2].strip('"')] = error  # the key `_batch` mounted it under
+            async def told(error: BaseException, context: coco.ExceptionContext, to: dict[str, Exception] = failed):
+                if not isinstance(error, Exception):
+                    raise error
+                to[context.stable_path.rpartition("/")[2].strip('"')] = error  # the key `_batch` mounted it under
 
-                fetcher = _Fetcher(kind, get, self.raw, self.now, patience, batch_bytes - held)
+            fetcher = _Fetcher(kind, get, self.raw, self.now, patience, batch_bytes - held)
+            try:
                 await self._update(lambda config, picked=picked: coco.App(config, _batch, picked), fetcher, told)
-                if await self._is_sound(source) and (done := self._settled(source, picked, failed)) is not None:
+            except UnreadableStateError:
+                await self._discard(source)
+                continue
+            if not any(is_unreadable(error) for error in failed.values()):
+                done = self._settled(source, picked, failed)
+                if done is not None and not await self._missing(source, self._read(source).values()):
                     return done
             await self._discard(source)
         raise RuntimeError(f"{source}: the records of a fetch made just now cannot be read")
+
+    def _file(self, source: str, unit: Unit) -> _Wanted:
+        return _Wanted(unit, "", unit.version or NO_MARKER, self._records(source))
 
     def _picked(self, source: str, units: Sequence[Unit], batch_bytes: int) -> tuple[tuple[_Wanted, ...], int]:
         """The next files, about `batch_bytes` of them, and the bytes of those that a killed run had finished."""
@@ -306,7 +359,7 @@ class _Fetching:
         for unit in units:
             if picked and (size >= batch_bytes or len(picked) == BATCH_FILES):
                 break
-            wanted = _Wanted(unit, "", unit.version or "", self._records(source))
+            wanted = self._file(source, unit)
             record = _Record.read(self._records(source) / wanted.record)
             if record is not None and record.version == wanted.version:
                 known = sum(length for _, length, _ in record.bodies)
@@ -344,22 +397,12 @@ class _Fetching:
         told: Callable[..., Awaitable[None]] | None = None,
     ) -> R:
         source = fetcher.kind.spec.source_id
-        builder = coco.EnvironmentBuilder()
-        builder.provide(_FETCHER, fetcher)
-        builder.provide(_RECORDS, self._records(source))
+        context = coco.ContextProvider()
+        context.provide(_FETCHER, fetcher)
+        context.provide(_RECORDS, self._records(source))
         self.raw.passing(source).mkdir(parents=True, exist_ok=True)
-        state = self.raw.folder(source) / STATE
-        env = environment(state, builder, told)
-        if env is None:
-            await self._discard(source)
-            env = environment(state, builder, told)
-        if env is None:
-            raise RuntimeError(f"{source}: a new state folder cannot be read")
-        try:
-            settings = coco.AppConfig(name="minetl_fetch", environment=env, max_inflight_components=1)
-            return await app(settings).update()
-        finally:
-            env.close()
+        with opened(self.raw.folder(source) / STATE, APP, context, told) as env:
+            return await app(coco.AppConfig(name=APP, environment=env, max_inflight_components=1)).update()
 
     # -- the records
 
@@ -369,15 +412,24 @@ class _Fetching:
     async def _discard(self, source: str) -> None:
         await forget(self.raw, source)
 
-    async def _is_sound(self, source: str, weak: frozenset[str] = frozenset()) -> bool:
-        """Whether no record is too old, and each body they name is waiting or stored. One that cannot be read says
-        nothing here: a kill leaves the record of the unit in flight half-written, and that unit is asked for again.
-        `_Wanted` tells CocoIndex so. Whoever reads the records after the update checks once more."""
-        found = [_Record.read(path) for path in self._records(source).glob("*.json")]
-        records = [record for record in found if record is not None]
-        if not all(r.is_good(self.now(), weak) for r in records):
-            return False
-        return not await self.raw.missing(source, {sha: ext for r in records for sha, _, ext in r.bodies})
+    def _read(self, source: str) -> dict[Path, _Record]:
+        """The records by their files. One that cannot be read is left out: a kill leaves the record of the unit in
+        flight half-written. `_Wanted` tells CocoIndex that its unit is not finished."""
+        found = {path: _Record.read(path) for path in self._records(source).glob("*.json")}
+        return {path: record for path, record in found.items() if record is not None}
+
+    async def _missing(self, source: str, records: Iterable[_Record]) -> set[str]:
+        """The bodies they name that are neither waiting nor stored."""
+        return await self.raw.missing(source, {sha: ext for record in records for sha, _, ext in record.bodies})
+
+    async def _make_room(self, source: str, found: Mapping[Path, _Record], current: Mapping[Path, _Record]) -> None:
+        """Drop the waiting bodies that only a superseded record names, or none, and then the records whose bodies are
+        gone, so that their units are asked for again."""
+        await self.raw.clear(source, keep={sha for record in current.values() for sha, _, _ in record.bodies})
+        gone = await self._missing(source, found.values())
+        for path, record in found.items():
+            if any(sha in gone for sha, _, _ in record.bodies):
+                path.unlink()
 
 
 def _kept(found: Sequence[tuple[Unit, _Record]], cap: int | None) -> list[Kept]:
@@ -389,8 +441,13 @@ def _kept(found: Sequence[tuple[Unit, _Record]], cap: int | None) -> list[Kept]:
             seen[unit.table, unit.part] += 1
             if cap is None or seen[unit.table, unit.part] <= cap:
                 said = Page(index=len(out), body=b"", media_type=unit.media_type, table=unit.table, part=unit.part)
-                out.append(Kept(**dict(said), sha256=sha256, byte_count=byte_count))
+                out.append(Kept(**dict(said), sha256=sha256, byte_count=byte_count, steps=record.steps))
     return out
+
+
+def is_recorded(raw: Raw, source: str) -> bool:
+    """Whether anything is known of a fetch of the source."""
+    return any((raw.folder(source) / RECORDS).glob("*.json"))
 
 
 async def forget(raw: Raw, source: str) -> None:
