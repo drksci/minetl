@@ -14,8 +14,10 @@ from huggingface_hub.errors import HfHubHTTPError
 from huggingface_hub.utils import are_progress_bars_disabled, enable_progress_bars
 from typer.testing import CliRunner
 
+from minetl.contracts import ErrorClass
 from minetl.core.errors import TransientError
 from minetl.core.remote import RemoteFile, git_blob_id
+from minetl.landing.check import classify
 from minetl.runner import __main__ as cli
 from minetl.runner import cycle, rehearse
 from minetl.runner import publish as pub
@@ -272,6 +274,39 @@ def test_a_429_is_rate_limited_with_the_time_the_hub_gives(
     with pytest.raises(pub.RateLimited) as raised:
         repo.commit(repo.head(), {"one": _file(tmp_path, "one", b"1")}, [], "one")
     assert (raised.value.status, raised.value.retry_after) == (429, wait)
+
+
+@pytest.mark.parametrize("error", [httpx2.ConnectError, httpx2.ReadTimeout])
+@pytest.mark.parametrize("call", ["ensure", "head", "tree", "read", "open", "fetch", "commit"])
+def test_a_connection_to_the_hub_that_fails_is_transient(
+    tmp_path: Path, error: type[httpx2.TransportError], call: str
+) -> None:
+    is_down = False
+
+    class Down(Hub):
+        def __getattribute__(self, name: str) -> Any:
+            if is_down and not name.startswith("_"):
+                raise error("no answer")
+            return super().__getattribute__(name)
+
+    hub = Down()
+    repo = HubPublisher(hub, "a/b", add_op=Add, delete_op=Delete, filesystem=hub)
+    repo.ensure()
+    one = _file(tmp_path, "one", b"1")
+    head = repo.commit(repo.head(), {"one": one}, [], "one")
+    calls = {
+        "ensure": repo.ensure,
+        "head": repo.head,
+        "tree": repo.tree,
+        "read": lambda: repo.read("one"),
+        "open": lambda: repo.open("one"),
+        "fetch": lambda: repo.fetch("one", tmp_path / "got"),
+        "commit": lambda: repo.commit(head, {"two": one}, [], "two"),
+    }
+    is_down = True
+    with pytest.raises(TransientError) as raised:
+        calls[call]()
+    assert classify(raised.value) is ErrorClass.TRANSIENT
 
 
 def test_a_server_error_to_a_commit_keeps_its_status_and_the_lines_after_the_first_describe(tmp_path: Path) -> None:

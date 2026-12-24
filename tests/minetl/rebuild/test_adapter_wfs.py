@@ -117,6 +117,108 @@ def test_an_empty_last_page_with_no_features_list_ends_the_paging(tmp_path: Path
     )
 
 
+def mapserver(*features: int) -> bytes:
+    """A MapServer page, which says neither how many features matched nor how many it holds."""
+    body = {"type": "FeatureCollection", "features": [{**feature(n), "id": None} for n in features]}
+    return json.dumps(body).encode()
+
+
+def test_an_empty_answer_after_a_short_page_ends_the_paging(tmp_path: Path) -> None:
+    """MapServer answers a page past the last feature with a 200 and no body."""
+
+    def served() -> Recorded:
+        return Recorded({0: mapserver(1, 2), 2: mapserver(3), 3: b""}, count=None)
+
+    http = served()
+    assert listed(http, page_size=5) == 3 and starts(http) == [0, 2, 3]
+    asyncio.run(
+        assert_adapter_contract(
+            lambda: adapter(wfs(), served()), lambda: adapter(wfs(), Down()), tmp_path, expect_columns=("name",)
+        )
+    )
+
+
+@pytest.mark.parametrize(
+    "after_first",
+    [{2: page([{**feature(3), "id": None}], 3)}, {2: mapserver(3), 3: b""}, {2: mapserver(3), 3: page([])}],
+    ids=["a page that says it is the last", "no body", "no features"],
+)
+def test_a_paging_that_ends_short_of_the_services_own_count_is_a_changed_shape(after_first: dict[int, bytes]) -> None:
+    """MapServer calls a page the last, and counts to its end, when it left a feature out of it."""
+
+    def read(count: int) -> int:
+        reading = connector(wfs(), Recorded({0: mapserver(1, 2), **after_first}, count=count))
+        reading.probe()
+        return reading.decode(list(reading.pages()))["data"].num_rows
+
+    assert read(count=3) == 3
+    with pytest.raises(ChangedShapeError, match="2 of 5 features are still owed"):
+        read(count=5)
+
+
+def test_a_count_the_service_caps_does_not_end_the_paging() -> None:
+    http = Recorded({0: mapserver(1, 2), 2: mapserver(3, 4), 4: mapserver(5), 5: b""}, count=2)
+    reading = connector(wfs(), http)
+    reading.probe()
+    assert len(list(reading.pages())) == 4 and starts(http) == [0, 2, 4, 5]
+
+
+GML_FORMAT = "application/gml+xml; version=3.2"
+
+
+class Whole(Recorded):
+    """A service that ignores `startIndex` and `count`: every answer holds every feature, and differs in its time
+    alone."""
+
+    def __init__(self, features: int, *, is_gml: bool) -> None:
+        super().__init__({}, count=None)
+        self.features, self.is_gml = features, is_gml
+
+    def get(self, url: str, params: Any = None, **kw: Any) -> HttpResponse:
+        if "startIndex" not in params:
+            return super().get(url, params, **kw)
+        self.asked.append(dict(params))
+        if len(self.asked) > 20:
+            raise AssertionError("the paging does not end")
+        if not self.is_gml:
+            body = json.loads(mapserver(*range(self.features)))
+            return HttpResponse(200, {}, json.dumps(body | {"timeStamp": len(self.asked)}).encode())
+        members = "".join(f'<m:member><a id="a.{n}"><name>{n}</name></a></m:member>' for n in range(self.features))
+        root = f'<m:FeatureCollection xmlns:m="urn:m" timeStamp="{len(self.asked)}" numberMatched="unknown">'
+        return HttpResponse(200, {}, f"{root}{members}</m:FeatureCollection>".encode())
+
+
+@pytest.mark.parametrize("is_gml", [False, True])
+def test_a_service_that_repeats_its_page_is_asked_no_third_time(is_gml: bool) -> None:
+    http = Whole(3, is_gml=is_gml)
+    with pytest.raises(ChangedShapeError, match="is_paged"):
+        listed(http, page_size=5, output_format=GML_FORMAT if is_gml else "application/json")
+    assert starts(http) == [0, 3]
+
+
+@pytest.mark.parametrize("is_gml", [False, True])
+def test_a_service_that_does_not_page_is_asked_once(is_gml: bool) -> None:
+    http, said = Whole(3, is_gml=is_gml), GML_FORMAT if is_gml else "application/json"
+    assert listed(http, page_size=5, is_paged=False, output_format=said) == 3 and starts(http) == [0]
+    with pytest.raises(ChangedShapeError, match="page_size"):  # as many as were asked for: perhaps not all
+        listed(Whole(5, is_gml=is_gml), page_size=5, is_paged=False, output_format=said)
+
+
+def test_a_service_that_does_not_page_and_says_more_matched_is_refused() -> None:
+    with pytest.raises(ChangedShapeError, match="1 of 3"):
+        listed(Recorded({0: page([feature(1), feature(2)], 3)}), page_size=5, is_paged=False)
+
+
+def test_an_empty_answer_anywhere_else_never_ends_the_paging() -> None:
+    for pages in (
+        {0: b""},
+        {0: mapserver(1, 2), 2: b""},  # after a full page: more may follow
+        {0: page([feature(1), feature(2)], 4), 2: page([feature(3)], 4), 3: b""},  # one is still owed
+    ):
+        with pytest.raises((ChangedShapeError, TransientError)):
+            listed(Recorded(pages, count=None))
+
+
 def test_a_page_with_no_features_while_more_are_owed_is_a_changed_shape() -> None:
     with pytest.raises(ChangedShapeError, match="1 of 3 still owed"):
         listed(Recorded({0: page([feature(1), feature(2)], 3), 2: page(None)}))

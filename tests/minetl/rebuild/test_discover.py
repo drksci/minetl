@@ -267,6 +267,8 @@ def test_the_command_goes_on_in_the_browser_when_the_plain_request_is_refused(
     def serve(url: str) -> bytes:
         if re.search(r"startIndex=[1-9]", url):  # the one feature is the whole type, so `check` can read to its end
             return b'{"type": "FeatureCollection", "features": []}'
+        if "resultType=hits" in url:
+            return b'<wfs:FeatureCollection numberMatched="1"/>'
         return publisher.get(url).body
 
     opener, session = commands_over(monkeypatch, tmp_path, serve)

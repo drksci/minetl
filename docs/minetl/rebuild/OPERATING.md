@@ -156,6 +156,7 @@ What a publisher's server did that our side cannot mend. Nothing is changed for 
 | Source | Seen | What |
 |---|---|---|
 | `au_qld_gsq_maps`, and any search of the same portal | 2026-12-23 22:49 UTC | `geoscience.data.qld.gov.au/api/3/action/package_search` answered HTTP 200 with a web page (`text/html`), not JSON, to our client and to headless Chrome alike |
+| `au_sa_mindep` | 2026-12-22 to 2026-12-24 | `services.sarig.sa.gov.au` resets the connection or lets it time out, to our client and to headless Chrome alike, while a control site passes. The entry is held for the live edition, so it is said here and not there |
 
 ## Held, and waiting for the owner
 

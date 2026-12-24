@@ -81,8 +81,8 @@ fr_camino_mining_titles:
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
   note: "CSV feed, updated daily; a GeoJSON feed is at the same address with format=geojson. Row count not read."
-  verified: false
-  verify_note: "never read yet: the last try, 2026-12-23, failed as invalid"
+  verified: true
+  verified_on: 2026-12-24
 
 fr_brgm_datagouv:
   title: "BRGM datasets on data.gouv.fr"
