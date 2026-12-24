@@ -2,7 +2,7 @@
 
 How the work is run, where it stands, and how a new session picks it up. The lead keeps the state table below true
 in the same pull request as any merge that changes it. The design is [PLAN.md](PLAN.md); the tasks are
-`openspec/changes/`; the order of work is [SPRINTS.md](SPRINTS.md); this page is the method and the state.
+`openspec/changes/`; this page is the method, the order of work and the state. [SPRINTS.md](SPRINTS.md) is the earlier plan, on hold.
 
 ## Starting a session, or taking one over
 
@@ -10,7 +10,7 @@ in the same pull request as any merge that changes it. The design is [PLAN.md](P
    [SPRINTS.md](SPRINTS.md) and this page. Not a summary of them.
 2. Load the skill of every framework the task touches before designing, specifying or reviewing with it: `cocoindex` (project skill, `.claude/skills/cocoindex`, from the CocoIndex repository), `hf-cli`, and `wrangler` for Cloudflare. A spec that says what a framework cannot do cites the skill or the framework's documentation for it, not memory.
 3. Read the state table below and `openspec list`. Do not rely on what a previous session remembered.
-4. Continue the lowest layer that is not closed. Start nothing above it, and nothing the owner has not approved.
+4. Continue the lowest layer that is not closed. Build nothing above it, and nothing whose change is not approved. A layer above may be designed when the owner asks for it.
 
 ## Roles
 
@@ -30,7 +30,7 @@ without that approval; their code is on `main` and their data is public, and non
 
 **The circuit breaker.** Work stops, and the owner is asked, the moment any of these is true:
 
-- the task belongs to a layer whose spec the owner has not approved (the table below says which are);
+- the task belongs to a layer that is not approved (the table below says which are);
 - a plan, ruling or task contradicts a decision in `openspec/config.yaml` or PLAN.md section 17;
 - the next task would be built on a layer that is not closed.
 
@@ -190,7 +190,7 @@ What a publisher's server did that our side cannot mend. Nothing is changed for 
 
 ## A pull request, from task to merge
 
-1. The task is a row of SPRINTS.md and a task of an OpenSpec change, with the files it owns and the check that proves it.
+1. The task belongs to an approved OpenSpec change, with the files it owns and the check that proves it.
 2. One worker, one branch, one worktree on the iMac. It changes code, tests, the spec text and these documents together.
 3. The lead reads the diff against the spec, then runs the whole fast tier on the merged tree (`gate`, below). A test
    is changed only when the design changed, and the pull request says so.

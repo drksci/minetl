@@ -1,5 +1,10 @@
 # Proposal
 
+**On hold.** This change belongs to a layer that is not approved ([OPERATING.md](../../../docs/minetl/rebuild/OPERATING.md),
+"Scope, and the circuit breaker"). No task of it is to be started, built on or archived until the architect approves the
+layer and writes the approval and its date here. The guardrails of fetching that
+layer 1 needed are built (milestones M3 and M7).
+
 ## Why
 
 Streaming makes publishing part of the core path, not a late milestone: bytes go from the publisher
