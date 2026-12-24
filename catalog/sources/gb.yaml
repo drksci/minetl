@@ -87,8 +87,8 @@ gb_bgs_mine_plans:
   redistribute: unclear
   licence_checked: 2026-12-23
   note: "OGC API features without a string id. 131,768 records on 2026-12-23. OGC API Features. GeoIndex map layers on map.bgs.ac.uk refused our client (403)."
-  verified: false
-  verify_note: "never read yet: the last try, 2026-12-23, failed as changed_shape"
+  verified: true
+  verified_on: 2026-12-24
 
 gb_bgs_ogc_services:
   title: "BGS web map and feature services"
