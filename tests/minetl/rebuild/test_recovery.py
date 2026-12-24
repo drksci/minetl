@@ -207,6 +207,13 @@ def test_after_a_kill_between_the_fetch_and_the_store_no_page_is_asked_for(tmp_p
     assert one.publishers.layer.page_calls == [] and one.states(GOOD)[GOOD].state == "live"
 
 
+def test_after_a_kill_in_the_first_decode_no_page_is_asked_for(tmp_path: Path) -> None:
+    _kill_at(tmp_path, "mid-decode")
+    one = world(tmp_path)
+    assert (one.root / "raw" / GOOD).exists() and one.run() == 0
+    assert one.publishers.layer.page_calls == [] and one.states(GOOD)[GOOD].state == "live"
+
+
 def _catalogue_rows(tmp: Path, path: str) -> list[dict[str, Any]]:
     """A published catalogue table without the hash of the files it was made from, the history's included."""
     fetched = world(tmp).facets_repo.fetch(path, tmp / "read-back")

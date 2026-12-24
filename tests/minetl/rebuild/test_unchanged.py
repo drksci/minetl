@@ -6,6 +6,7 @@ import asyncio
 import contextlib
 import inspect
 import json
+import shutil
 from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -20,9 +21,10 @@ from minetl.connectors.ports import ConnectorSpec
 from minetl.contracts.records import RunRow
 from minetl.core.errors import TransientError
 from minetl.core.http import HttpClient, HttpResponse, Validators
+from minetl.engine.fetch import driver
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import MAX_UNCHANGED, land
-from minetl.landing.ports import PLAIN, FetchMark, LastFetch
+from minetl.landing.ports import FetchMark, LastFetch
 from minetl.landing.raw import StoreRaw
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.fill import BY_WATERMARK, fill
@@ -67,7 +69,7 @@ def fetch(
         land(
             adapter,
             history.raw,
-            PLAIN,
+            driver(history.raw, lambda: at),
             is_complete=limit is None,
             now=lambda: at,
             last=history.last,
@@ -202,6 +204,7 @@ def test_the_run_history_says_that_nothing_was_fetched_and_a_skip_renews_nothing
 def test_a_lost_history_means_one_full_fetch(tmp_path: Path) -> None:
     filled(tmp_path, AT)
     (tmp_path / "store" / "runs.jsonl").unlink()
+    shutil.rmtree(tmp_path / "work")  # with the records of the fetch, from which it would go on
     row, fake = filled(tmp_path, AT + timedelta(days=8))
     assert (row.status, row.error_class, row.message) == ("unchanged", None, None) and fake.page_calls
 

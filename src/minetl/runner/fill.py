@@ -42,7 +42,7 @@ from minetl.contracts.types import ErrorClass
 from minetl.core.errors import ChangedShapeError, RefusedError, TransientError
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
-from minetl.engine.fetch import driver, forget
+from minetl.engine.fetch import driver, forget, is_recorded
 from minetl.landing.check import REASONS, classify
 from minetl.landing.collection import CollectionAdapter, collection_of
 from minetl.landing.connector import ConnectorAdapter, RowsRefusedError, adapter_of
@@ -302,7 +302,9 @@ async def fill(
                         f"declared_bytes={slice_.todo_bytes} errors={slice_.errors}"
                     )
                 else:
-                    if previous is not None and not any(r.source == source and r.kind == RowKind.RUN for r in rows):
+                    is_known = any(r.source == source and r.kind == RowKind.RUN for r in rows)
+                    # a run killed before it wrote its row leaves its records, and the fetch goes on from them
+                    if previous is not None and not is_known and not is_recorded(raw, source):
                         stored = previous.fetched_at[:10]
                         log(f"{source}: stored {stored}, no fetch recorded: fetching it whole")
                         await forget(raw, source)

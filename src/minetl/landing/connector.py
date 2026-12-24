@@ -14,7 +14,6 @@ It names those requests (`Kind.aux`), and each answer is kept as a unit of part 
 
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import json
 import sys
@@ -214,7 +213,7 @@ class ConnectorAdapter:
 
     async def probe(self) -> Watermark:
         if self._by_reference:
-            rows = await asyncio.to_thread(self._listing)
+            rows = await to_its_end(self._recording.close, self._listing)
             return Watermark(sha256_hex(jcs(rows)), all(r["version"] for r in rows), None)
 
         def mark() -> Probe:
@@ -222,7 +221,7 @@ class ConnectorAdapter:
             self._marks = kind.mark(get)
             return combined(self._marks)
 
-        p = await asyncio.to_thread(mark)
+        p = await to_its_end(self._recording.close, mark)
         return Watermark(p.fingerprint, p.strong, p.modified_at.isoformat() if p.modified_at else None)
 
     def _want(self, kind: Kind, before: Before) -> Want:
@@ -252,7 +251,7 @@ class ConnectorAdapter:
                 resource=LISTING,
                 table=LISTING,
                 media_type=JSON,
-                body=jcs(await asyncio.to_thread(self._listing)),
+                body=jcs(await to_its_end(self._recording.close, self._listing)),
             )
             return
         kind, get = self._connected()
@@ -262,6 +261,8 @@ class ConnectorAdapter:
         is_done = False
         try:
             while (page := await to_its_end(close, next, pages, None)) is not None:
+                if isinstance(page, Kept):  # one of an attempt before this one was asked for then
+                    self._recording.steps.update(page.steps)
                 resource = resource_name(page.table)
                 n = seen[(page.table, page.part)] = seen.get((page.table, page.part), -1) + 1
                 yield FetchUnit(

@@ -173,6 +173,7 @@ class CollectionAdapter:
         ]
         listed = {id(unit): u for u, unit in zip(todo, units, strict=True)}
         done = await to_its_end(self.close, drive.files, self._kind, self._get, units, batch_bytes, patience)
+        self.steps.update(step for _, what in done if isinstance(what, Kept) for step in what.steps)
         return [(listed[id(unit)], what) for unit, what in done]
 
     def parse(self, bodies: Iterable[tuple[UnitRecord, bytes | Path]]) -> Mapping[str, pa.Table]:

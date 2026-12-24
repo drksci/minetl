@@ -18,10 +18,10 @@ import json
 import shutil
 import tempfile
 import uuid
-from collections.abc import AsyncIterator, Mapping
+from collections.abc import AsyncIterator, Collection, Mapping
 from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
-from typing import cast
+from typing import NoReturn, cast
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -30,7 +30,7 @@ from minetl.connectors.ports import Limits
 from minetl.contracts import raw_pack_path, raw_path, sha256_hex, sizes, snapshot_path, snapshot_prefix
 from minetl.contracts.metadata import META_SNAPSHOT, META_SOURCE
 from minetl.core.arrow import parquet_bytes
-from minetl.landing.ports import READING, FileBody, ScratchFullError, Snapshot, UnitRecord
+from minetl.landing.ports import READING, DamagedBodyError, FileBody, ScratchFullError, Snapshot, UnitRecord
 from minetl.store.files import Files, FsFiles
 
 PACK_SCHEMA = pa.schema(
@@ -40,6 +40,12 @@ SOURCE_REPO = "drksci/minetl-source"  # the public dataset the raw files are pub
 PACK_ROW_GROUP = 8  # a few bodies a group, so one body is read without the whole pack
 _PIECE = 8 * 1024 * 1024  # read from a remote store at a time
 FETCH = "fetch"  # the folder of a work folder that a `StoreRaw` is given: a folder a source
+
+
+def _hash_of(path: Path) -> str:
+    """Read a piece at a time."""
+    with path.open("rb") as file:
+        return hashlib.file_digest(file, "sha256").hexdigest()
 
 
 @dataclass
@@ -113,9 +119,9 @@ class StoreRaw:
                         digest.update(chunk)
                         file.write(chunk)
             path = self._waiting(source, digest.hexdigest(), ext)
-            if not path.is_file():
-                shutil.move(tmp, path)  # a rename on one disk
-                self._used[source] = used + size
+            before = path.stat().st_size if path.is_file() else 0
+            shutil.move(tmp, path)  # a rename on one disk; in place of one that waits, whose bytes nobody has checked
+            self._used[source] = used + size - before
         finally:
             tmp.unlink(missing_ok=True)
         return digest.hexdigest(), size
@@ -124,7 +130,8 @@ class StoreRaw:
         """Store the snapshot's new bodies, then the snapshot; return it with each unit's place filled in.
 
         The snapshot file is written last: a crash before it leaves the previous snapshot current and at most packs
-        nobody names yet, which the same commit finds and keeps.
+        nobody names yet, which the same commit finds and keeps. Each body is hashed as it is stored: one that a disk or
+        a hand has changed since it was received would else be kept under its old hash for good.
         """
         source = snapshot.source
         held = await self._held(source, snapshot.parent, {u.sha256 for u in snapshot.units})
@@ -139,7 +146,10 @@ class StoreRaw:
                 held[unit.sha256] = None
                 path = raw_path(source, unit.sha256, unit.ext)
                 if not await self._files.exists(path):
-                    await self._files.put_file(path, self._waiting(source, unit.sha256, unit.ext))
+                    waiting = self._waiting(source, unit.sha256, unit.ext)
+                    if await asyncio.to_thread(_hash_of, waiting) != unit.sha256:
+                        await self._refuse_damage(source)
+                    await self._files.put_file(path, waiting)
                 continue
             if not parts or size + unit.byte_count > sizes.PACK_PART_BYTES:
                 parts.append([])
@@ -151,6 +161,8 @@ class StoreRaw:
             held.update({u.sha256: PurePosixPath(path).stem for u in part})
             if not await self._files.exists(path):
                 data = await asyncio.to_thread(self._pack_bytes, source, snapshot.snapshot_id, part)
+                if data is None:
+                    await self._refuse_damage(source)
                 await self._files.write(path, data)
         done = replace(snapshot, units=tuple(replace(u, pack=held[u.sha256]) for u in snapshot.units))
         path = snapshot_path(source, snapshot.snapshot_id)
@@ -160,14 +172,30 @@ class StoreRaw:
         await self.clear(source)
         return done
 
-    def _pack_bytes(self, source: str, snapshot_id: str, units: list[UnitRecord]) -> bytes:
+    async def _refuse_damage(self, source: str) -> NoReturn:
+        """Remove every waiting body that is not what its name says, so that one more attempt is enough."""
+
+        def damaged() -> list[Path]:
+            return [path for path in self._wait(source) if _hash_of(path) != path.stem]
+
+        found = await asyncio.to_thread(damaged)
+        for path in found:
+            path.unlink(missing_ok=True)
+        self._used.pop(source, None)
+        raise DamagedBodyError(f"{source}: {len(found)} bodies changed on this disk while they waited to be stored")
+
+    def _pack_bytes(self, source: str, snapshot_id: str, units: list[UnitRecord]) -> bytes | None:
+        """The pack; None when a body is damaged."""
         with READING:
+            bodies = [self._waiting(source, u.sha256, u.ext).read_bytes() for u in units]
+            if any(sha256_hex(body) != u.sha256 for body, u in zip(bodies, units, strict=True)):
+                return None
             table = pa.table(
                 {
                     "unit_id": [u.unit_id for u in units],
                     "sha256": [u.sha256 for u in units],
                     "ext": [u.ext for u in units],
-                    "body": [self._waiting(source, u.sha256, u.ext).read_bytes() for u in units],
+                    "body": bodies,
                 },
                 schema=PACK_SCHEMA,
             )
@@ -179,10 +207,11 @@ class StoreRaw:
         shutil.rmtree(self.passing(source), ignore_errors=True)
         self._remove_empty(source)
 
-    async def clear(self, source: str) -> None:
-        """Drop the bodies waiting for a source (they are stored, or are not wanted any more)."""
+    async def clear(self, source: str, keep: Collection[str] = ()) -> None:
+        """Drop the bodies waiting for a source (they are stored, or are not wanted any more), but those in `keep`."""
         for path in self._wait(source):
-            path.unlink(missing_ok=True)
+            if path.stem not in keep:
+                path.unlink(missing_ok=True)
         self._used.pop(source, None)
         self._remove_empty(source)
 
@@ -243,9 +272,8 @@ class StoreRaw:
                     end = min(start + _PIECE, unit.byte_count)
                     file.write(await files.read_range(stored, start, end))
             tmp.replace(target)
-        with target.open("rb") as file:
-            if (await asyncio.to_thread(hashlib.file_digest, file, "sha256")).hexdigest() != unit.sha256:
-                raise ValueError(f"{unit.unit_id}: the stored body does not have the hash its snapshot records")
+        if await asyncio.to_thread(_hash_of, target) != unit.sha256:
+            raise ValueError(f"{unit.unit_id}: the stored body does not have the hash its snapshot records")
         return target
 
     async def body(self, source: str, unit: UnitRecord) -> bytes | Path:

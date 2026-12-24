@@ -6,6 +6,7 @@ from __future__ import annotations
 import asyncio
 import functools
 import io
+import itertools
 import json
 import socket
 import urllib.error
@@ -13,7 +14,7 @@ import urllib.parse
 import zipfile
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
 
@@ -36,10 +37,11 @@ from minetl.contracts.metadata import META_SNAPSHOT
 from minetl.core.errors import TransientError
 from minetl.core.http import HttpClient, HttpResponse
 from minetl.core.spatial import box_wkb
+from minetl.engine.fetch import driver
 from minetl.landing.collection import collection_of
 from minetl.landing.connector import ConnectorAdapter, adapter_of
 from minetl.landing.land import land
-from minetl.landing.ports import PLAIN
+from minetl.landing.ports import PLAIN, Drive
 from minetl.landing.raw import StoreRaw
 from minetl.runner import __main__ as commands
 from minetl.services.http import Client
@@ -515,6 +517,16 @@ def adapter(spec: ConnectorSpec, http: object, listing: Path | None = None) -> C
         assert listing is not None, "a collection needs a folder for its stored listing"
         return cast("ConnectorAdapter", collection_of(spec, given, cast("Any", None), stored_listing(listing)))
     return adapter_of(spec, given, cast("Any", None))
+
+
+_WEEKS = itertools.count()
+
+
+def resuming(raw: StoreRaw) -> Drive:
+    """The driver `run` lands with. Each use is a week after the one before it, as between two runs, so that what an
+    unfinished fetch left is not gone on from by a fake whose marker proves nothing."""
+    at = datetime(2026, 1, 1, tzinfo=UTC) + timedelta(weeks=next(_WEEKS))
+    return driver(raw, lambda: at)
 
 
 @dataclass(frozen=True)

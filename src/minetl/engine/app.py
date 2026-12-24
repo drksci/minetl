@@ -13,7 +13,8 @@ from __future__ import annotations
 import asyncio
 import os
 import shutil
-from collections.abc import Awaitable, Callable, Mapping, Sequence
+from collections.abc import Awaitable, Callable, Generator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
@@ -29,11 +30,13 @@ from minetl.contracts.metadata import META_CONTENT, META_INPUT, META_KIND, META_
 from minetl.contracts.sizes import ROW_GROUP_ROWS
 from minetl.contracts.states import Cost, OutputKind
 from minetl.core.arrow import parquet_bytes
+from minetl.engine.readable import is_readable
 from minetl.engine.stamp import stamp, table_hash
 from minetl.producers.spec import Output, ProducerSpec
 
 ROW_GROUP = ROW_GROUP_ROWS
 _UNREADABLE = ("MDB_INVALID", "MDB_CORRUPTED", "MDB_VERSION_MISMATCH", "MDB_PAGE_NOTFOUND")  # what LMDB says of state
+OPEN = "open"  # in a state folder, while a process has it open
 
 
 @dataclass(frozen=True)
@@ -185,23 +188,43 @@ async def _main(steps: Sequence[Step], one_at_a_time: bool) -> None:
             await handle.ready()
 
 
-def environment(
-    state: Path, builder: coco.EnvironmentBuilder, told: Callable[..., Awaitable[None]] | None = None
-) -> coco.Environment | None:
-    """CocoIndex over the state in a folder; None when what is there cannot be read, and the caller discards it. `told`
-    hears of a component that failed on its own."""
+class UnreadableStateError(RuntimeError):
+    """CocoIndex's state in a folder cannot be used. The caller discards it and starts again without it."""
+
+
+def is_unreadable(error: BaseException) -> bool:
+    """Whether LMDB says so, on opening or at a page met later."""
+    return isinstance(error, RuntimeError) and any(word in str(error) for word in _UNREADABLE)
+
+
+@contextmanager
+def opened(
+    state: Path, app: str, context: coco.ContextProvider, told: Callable[..., Awaitable[None]] | None = None
+) -> Generator[coco.Environment]:
+    """CocoIndex over the state in a folder, for as long as it is used. `told` hears of a component that failed on its
+    own. Raises `UnreadableStateError` when what is there cannot be used.
+
+    A file marks the folder while it is open. One that is found says that the process before was killed, by us or by a
+    spoiled page, so the state is tried in a process of its own before this one touches it."""
     state.mkdir(parents=True, exist_ok=True)
+    mark = state / OPEN
+    if mark.exists() and not is_readable(state, app):
+        raise UnreadableStateError(f"{state}: a process that read it did not end in order")
+    mark.touch()
     try:
-        return coco.Environment(
-            coco.Settings(db_path=state),
-            name=str(state),
-            context_provider=builder._context_provider,  # pyright: ignore[reportPrivateUsage]
-            exception_handler=told,
+        env = coco.Environment(
+            coco.Settings(db_path=state), name=str(state), context_provider=context, exception_handler=told
         )
+        try:
+            yield env
+        finally:
+            env.close()
     except RuntimeError as exc:
-        if not any(word in str(exc) for word in _UNREADABLE):
+        if not is_unreadable(exc):
             raise
-        return None
+        raise UnreadableStateError(f"{state}: {exc}") from exc
+    finally:
+        mark.unlink(missing_ok=True)
 
 
 class Engine:
@@ -226,25 +249,27 @@ class Engine:
         keys = [(s.producer.id, s.partition, s.part) for s in steps]
         if len(set(keys)) != len(keys):
             raise ValueError(f"stage {self.name}: a producer is asked for the same partition twice")
-        counts = Counts()
-        builder = coco.EnvironmentBuilder()
-        builder.provide(_SERVICES, _Services(counts, published or NothingPublished(), log))
-        builder.provide(_FILES, self.files)
-        env = environment(self.work / "state", builder)
-        if env is None:
-            shutil.rmtree(self.work)  # state that cannot be read is discarded: what is published is reused by its hash
-            env = environment(self.work / "state", builder)
-        if env is None:
-            raise RuntimeError(f"stage {self.name}: a new state folder cannot be read")
-        try:
-            app = coco.App(
-                coco.AppConfig(name=f"minetl_{self.name}", environment=env), _main, tuple(steps), one_at_a_time
-            )
+        for _ in range(2):
+            try:
+                return self._update(steps, published or NothingPublished(), log, one_at_a_time)
+            except UnreadableStateError:
+                shutil.rmtree(self.work)  # what is published is reused by its hash
+        raise RuntimeError(f"stage {self.name}: a new state folder cannot be read")
+
+    def _update(
+        self, steps: Sequence[Step], published: Published, log: Callable[[str], None], one_at_a_time: bool
+    ) -> Counts:
+        counts, name = Counts(), f"minetl_{self.name}"
+        context = coco.ContextProvider()
+        context.provide(_SERVICES, _Services(counts, published, log))
+        context.provide(_FILES, self.files)
+        with opened(self.work / "state", name, context) as env:
+            app = coco.App(coco.AppConfig(name=name, environment=env), _main, tuple(steps), one_at_a_time)
             try:
                 app.update_blocking()
             except Exception as exc:
+                if found := next((e for e in (exc, *counts.failed.values()) if is_unreadable(e)), None):
+                    raise found from None
                 if not counts.failed:
                     counts.error = exc
-        finally:
-            env.close()
         return counts
