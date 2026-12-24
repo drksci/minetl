@@ -33,6 +33,28 @@ An image asked of a map service SHALL be stored only when the CRS its header sta
 - **WHEN** an image has the size, bands and edges that were asked for, in another CRS
 - **THEN** it is not stored, and that window alone has failed
 
+### Requirement: Each cadence has its own period
+A source SHALL be asked again after the period its entry's cadence names: every run, a day, a week, 30 days, half a year
+or a year. One that is `one-off` or `frozen` SHALL be asked again only when a person names it in `run --accept`, or when
+its entry asks the publisher for something else than its last fetch did. A cadence with no known period SHALL be asked
+weekly.
+
+#### Scenario: A yearly source
+- **WHEN** a source whose cadence is `annual` was fetched 364 days ago
+- **THEN** `run` asks its publisher for nothing, and a day later it is due
+
+#### Scenario: A source that was published once
+- **WHEN** the options of a `one-off` source that was fetched years ago are changed
+- **THEN** the next run fetches it once, and a changed title alone fetches nothing
+
+### Requirement: An entry has only the keys that are known
+The rebuild SHALL refuse an entry with a key that is neither a setting nor one of the descriptive keys it lists, and
+SHALL name the key and the one that may have been meant. The other entries SHALL be read as before.
+
+#### Scenario: A misspelt setting
+- **WHEN** an entry says `cadance: daily`
+- **THEN** it is refused as having no such key, `cadence` is suggested, and no default is used in its place
+
 ## MODIFIED Requirements
 
 ### Requirement: Whole sources and collections fail differently

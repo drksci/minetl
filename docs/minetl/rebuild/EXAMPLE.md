@@ -156,7 +156,6 @@ its own page.
 
 ```console
 $ minetl status
-live     minetl-facets 2026-12-23.1 (6 facets, 15,124 rows)   minetl-source 2026-12-23.1
-held     au_qld_minocc        fetch under half the bytes of the last one; the last snapshot stays
-         next: review, then `python -m minetl.runner fill --accept-drop au_qld_minocc`
+live 212   held 1
+held        au_qld_minocc  held: the fetch was far smaller than the last one; the last snapshot stays until the drop is accepted  run --accept au_qld_minocc
 ```

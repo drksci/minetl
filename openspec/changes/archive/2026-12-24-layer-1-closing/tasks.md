@@ -35,8 +35,12 @@ Verify for all of it: the tests pass with no assertion edited.
 
 ## 3. Two behaviours, and the documents
 
-- [ ] 3.1 Each cadence has its own period; `one-off` and `frozen` are asked again only when a person says so or the
-  entry changes. No entry's hash changes.
-- [ ] 3.2 An entry with a key that is none is refused by name, by the rebuild's loader and not by the frozen one.
-- [ ] 3.3 `OPERATING.md`, `EXAMPLE.md` and ADR 0002 say what is true.
-- [ ] 3.4 The slow tests pass on the merged result.
+- [x] 3.1 Each cadence has its own period; `one-off` and `frozen` are asked again only when a person says so or the
+  entry asks for something else. No entry's hash changes.
+  Verify: `test_fill.py::test_each_cadence_is_asked_after_its_own_period`, `test_live_entries.py`
+- [x] 3.2 An entry with a key that is none is refused by name, by the rebuild's loader and not by the frozen one.
+  Verify: `test_catalogue_load.py::test_a_key_that_is_none_is_refused_by_name`,
+  `test_every_key_of_the_catalogue_is_one`
+- [x] 3.3 `OPERATING.md`, `EXAMPLE.md` and ADR 0002 say what is true; a count that would go stale is a command.
+- [x] 3.4 The slow tests pass on the merged result (`pytest -m slow tests/minetl`, 2026-12-24: 5 passed; the frozen
+  edition side by side, with `MINETL_BASELINE`: passed; one skipped, which needs a private pin).

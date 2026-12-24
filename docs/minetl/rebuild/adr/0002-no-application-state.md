@@ -10,7 +10,7 @@ to a component and stored in a local LMDB directory whose portability is undocum
 output is a facet row or a blob with a blob row, stamped with `producer`, `producer_version` and
 `input_hash`. Before a non-free producer runs, the engine reuses published rows with the same three
 values. A source's memory is its latest snapshot. Holds are recomputed each run; a person accepts a drop in
-size with `fill --accept-drop <source>`. Engine state, leases, scratch and staging are transient.
+size with `run --accept <source>`. Engine state, leases, scratch and staging are transient.
 
 **Alternatives.** A content-addressed result store beside the facets (an earlier draft of this plan;
 rejected by the owner because it holds content outside the model). Source state tables (more to keep
