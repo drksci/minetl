@@ -10,6 +10,7 @@ One kind for every ArcGIS server and every shape of one. The catalogue entry's `
                                          `geometry_window` object ids; a failing window is probed at five single
                                          rows and, if all fail, taken as failing whole, else bisected. A row the
                                          server will not give geometry for stays without one, never given a position
+                                         and counted in `status`
     max_allowable_offset: 0.0001         generalise geometry on the server (`maxAllowableOffset`, in the output
                                          units: degrees for EPSG:4326), for national layers too big at full detail
     envelopes: [[lon0, lat0, lon1, lat1]]  only features touching a box (a study area), read by object id in
@@ -26,6 +27,10 @@ Behaviour of a live layer:
 - the pages: `orderByFields` the object id (unique and stable, unlike a publisher's own number), `resultOffset`
   paging, in the order of the offset. The bodies are yielded exactly as served. A layer whose metadata says
   `supportsPagination: false` is read by object id in chunks instead, and a chunk short of a row is an error.
+- A server can leave rows out of an answer and not say so. In the rebuild (`ConnectorContext.halves_short`) a page
+  with fewer rows than the layer still owes is asked for at half the size, down to `min_page_size`, and the halves of a
+  geometry window that lack a row are asked for on their own, down to one row. An answer with every row asked for
+  costs no other request than before, and the frozen pipeline asks what it always did.
 - Resumable: every page received is put in the `PageCache`; a rerun reads those first.
 - A sample (`max_pages`) caps the pages and the geometry windows of each layer.
 - `parse()` builds the typed tables (`arcgis_table.py`); geometry is the one column `geometry_wkb`.
@@ -87,6 +92,10 @@ class ArcgisOptions(HalvingOptions, FilteredOptions, OrderedOptions, LayeredOpti
     """`maxAllowableOffset` (output units), which generalises geometry on the server."""
 
 
+class ShortPageError(TransientError):
+    """A page holds fewer rows than were asked for, does not say that there are more, and can be asked for smaller."""
+
+
 class _Mode(StrEnum):
     """How a layer's units are asked for."""
 
@@ -103,7 +112,9 @@ class _At:
     url: str = ""
     oid: str = ""  # the object id field
     start: int = 0  # the offset, the last id, or the place of a chunk among the layer's ids
-    count: int = 0  # of the layer's ids, for a chunk; the ids themselves are the listing's held answer
+    # of the layer's ids, for a chunk (the ids themselves are the listing's held answer); for a page, and only while it
+    # is fetched, of the rows the layer has from it on
+    count: int = 0
     listed: str = ""  # the hash of those ids: places in another list are other chunks
     size: int = 0  # ids a chunk holds
     ids: tuple[int, ...] = ()  # of one geometry window, and no others
@@ -124,6 +135,7 @@ class ArcgisConnector(Paged):
         layers_option="layers",
         layer_path="/{}",
         reads_study_area=True,
+        gaps_option="gappy",
         address=r"/rest/services",
     )
     Options = ArcgisOptions
@@ -184,25 +196,40 @@ class ArcgisConnector(Paged):
             return None  # a staged file does not report a count of its own to check the rows against
         if self.options.envelopes:
             return len(self._object_ids(name, get))
-        params: dict[str, str | int] = {"where": self._where(), "returnCountOnly": "true", "f": "json"}
-        value = arcgis_json(get(Ask(f"{self._url(name)}/query", params, hold=True)).body).get("count")
+        value = arcgis_json(get(self._count_ask(name)).body).get("count")
         if not isinstance(value, int):
             raise ChangedShapeError("returnCountOnly gave no integer `count`")
         return value
+
+    def _count_ask(self, name: str) -> Ask:
+        params: dict[str, str | int] = {"where": self._where(), "returnCountOnly": "true", "f": "json"}
+        return Ask(f"{self._url(name)}/query", params, hold=True)
 
     def total(self, get: Get) -> int | None:
         counts = [self._count(name, get) for name in self._names()]
         return None if any(c is None for c in counts) else sum(cast("list[int]", counts))
 
-    def records(self, body: Body) -> int | None:
+    def records(self, body: Body) -> frozenset[int] | None:
         """None when the features have no object id: a view without one is not counted as it is served."""
         page = arcgis_json(body.read())
         fields = cast("list[dict[str, Any]]", page.get("fields") or [])
         oid = page.get("objectIdFieldName") or next((f["name"] for f in fields if f.get("type") == OID_TYPE), None)
         found = cast("list[dict[str, Any]]", page.get("features") or [])
-        if any((f.get("attributes") or {}).get(oid) is None for f in found):
-            return None
-        return len(found)
+        ids = [cast("dict[str, Any]", f.get("attributes") or {}).get(str(oid)) for f in found]
+        return None if None in ids else frozenset(cast("list[int]", ids))
+
+    def absent(self, get: Get, bodies: Iterable[Body]) -> tuple[str, ...]:
+        """By object id, after the name of the layer where there are several."""
+        came: dict[str, set[object]] = {name: set() for name in self._names()}
+        for body in bodies:
+            oid = self._layer(body.table, get).object_id_field
+            came[body.table] |= {(f.get("attributes") or {}).get(oid) for f in features_of(body.read())}
+        return tuple(
+            f"{name}/{i}" if self.options.layers else str(i)
+            for name in self._names()
+            for i in self._object_ids(name, get)
+            if i not in came[name]
+        )
 
     def _object_ids(self, name: str, get: Get) -> tuple[int, ...]:
         return object_ids(get, f"{self._url(name)}/query", self._where(), self.options.envelopes)
@@ -292,7 +319,7 @@ class ArcgisConnector(Paged):
         if at.mode is _Mode.WINDOW:
             return self.answered(unit, get(unit.ask).body)
         if at.mode is not _Mode.IDS:
-            return super().fetch(unit, get)
+            return super().fetch(replace(unit, at=replace(at, count=self._owed(unit.table, at, get))), get)
         ids = self._object_ids(unit.table, get)[at.start : at.start + at.size]  # no request: `units` asked for them
         named = dict(unit.ask.params or {}) | {"objectIds": ",".join(str(i) for i in ids)}
         unit = replace(unit, ask=replace(unit.ask, params=named))
@@ -301,6 +328,16 @@ class ArcgisConnector(Paged):
         body = get(unit.ask).body  # no `resultRecordCount`, and no row may be missing
         require_rows(body, at.oid, ids)
         return self.answered(unit, body)
+
+    def _owed(self, name: str, at: _At, get: Get) -> int:
+        """The rows the layer has from this page on, by an answer that is held; 0 when nothing says so."""
+        if not self.context.halves_short:
+            return 0
+        if at.mode is _Mode.KEYSET:
+            return sum(i > at.start for i in self._object_ids(name, get))
+        held = get.held(self._count_ask(name))
+        count = arcgis_json(held.reply.body).get("count") if held else None
+        return max(0, count - at.start) if isinstance(count, int) else 0
 
     def smaller(self, unit: Unit, error: Exception) -> Unit | None:
         """Half the page size after a transient failure; after a refused default order, the object id's own."""
@@ -318,13 +355,22 @@ class ArcgisConnector(Paged):
         return other
 
     def answered(self, unit: Unit, body: bytes) -> Fetched:
-        if cast("_At", unit.at).mode is not _Mode.WINDOW:
-            return super().answered(unit, body)
-        return self._covered(unit, body)
+        at = cast("_At", unit.at)
+        if at.mode is _Mode.WINDOW:
+            return self._covered(unit, body)
+        if (
+            at.mode is not _Mode.IDS and at.count and self.halved(unit, "resultRecordCount")
+        ):  # at the smallest size what comes is taken and counted
+            wanted = min(int((unit.ask.params or {})["resultRecordCount"]), at.count)
+            came = len(features_of(body))
+            if came < wanted and not arcgis_json(body).get("exceededTransferLimit"):
+                raise ShortPageError(f"{came} of {wanted} rows")
+        return super().answered(unit, body)
 
     def _covered(self, unit: Unit, body: bytes) -> Fetched:
         """A window the server gave is a page. One it fails is probed at five single rows and, if all fail, taken as
-        failing whole, else bisected. A row the server will not give geometry for stays without one."""
+        failing whole, else bisected. A row the server will not give geometry for stays without one. In the rebuild
+        the halves of a window given without some of its rows are windows still to cover."""
         at = cast("_At", unit.at)
         try:
             arcgis_json(body)
@@ -339,6 +385,7 @@ class ArcgisConnector(Paged):
         if not at.probes:
             if given:
                 pages = (body,)
+                rest = (*self._lacking(at, body), *rest)
             elif n > 1:
                 ids = at.ids
                 spread = (start, start + n // 4, start + n // 2, start + 3 * n // 4, end - 1)
@@ -352,6 +399,15 @@ class ArcgisConnector(Paged):
         following = self._window(unit.table, replace(at, todo=rest, probes=())) if rest else None
         return Fetched(pages, following, body)
 
+    def _lacking(self, at: _At, body: bytes) -> tuple[tuple[int, int], ...]:
+        """The halves of the first window that lack a row of this answer; none for a window of one row."""
+        start, end = at.todo[0]
+        if not self.context.halves_short or end - start < 2:
+            return ()
+        came = {cast("dict[str, Any]", f.get("attributes") or {}).get(at.oid) for f in features_of(body)}
+        mid = start + (end - start) // 2
+        return tuple((lo, hi) for lo, hi in ((start, mid), (mid, end)) if not came.issuperset(at.ids[lo:hi]))
+
     def after(self, unit: Unit, body: bytes) -> Unit | None:
         at, params = cast("_At", unit.at), dict(unit.ask.params or {})
         size = int(params.get("resultRecordCount", self.options.page_size))
@@ -363,7 +419,8 @@ class ArcgisConnector(Paged):
         if not features:
             return None
         if at.mode is _Mode.OFFSET:
-            if not more:
+            is_full = 0 < size <= len(features) < at.count  # a page made smaller, whose server does not say "more"
+            if not more and not is_full:
                 return None
             order = str(params["orderByFields"])
             return self._offset(unit.table, at.url, at.oid, at.start + len(features), order, size)

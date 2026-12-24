@@ -18,7 +18,7 @@ import hashlib
 import json
 import sys
 import tempfile
-from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Mapping
+from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Mapping, Sequence
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -323,12 +323,21 @@ class ConnectorAdapter:
         kind, get = self._connected()
         return await to_its_end(self._recording.close, kind.total, Getter(self._recording) if again else get)
 
-    def records(self, unit: UnitRecord, body: bytes | Path) -> int | None:
+    def records(self, unit: UnitRecord, body: bytes | Path) -> int | frozenset[int] | None:
         """How many of those a body holds (`Kind.records`). One that cannot be read is for the parse to refuse."""
         try:
             return self._connected()[0].records(Body(unit.table, body, unit.part, unit.media_type))
         except ChangedShapeError:
             return None
+
+    async def absent(self, bodies: Sequence[tuple[UnitRecord, bytes | Path]]) -> tuple[str, ...]:
+        """The publisher's ids of the records that none of these holds (`Kind.absent`); none when it does not say."""
+        kind = self._connected()[0]
+        given = [Body(u.table, body, u.part, u.media_type) for u, body in bodies]
+        try:
+            return await to_its_end(self._recording.close, kind.absent, Getter(self._recording), given)
+        except (ChangedShapeError, UpstreamError):  # the fetch fails whether or not they can be named
+            return ()
 
     def fetch(self, unit: FetchUnit) -> AsyncIterator[bytes]:
         body = unit.path or unit.body
@@ -379,7 +388,9 @@ def adapter_of(
     known: dict[str, Any] | None = {} if registry.traits(spec.kind).keeps_validators else None
 
     def build(client: HttpClient) -> object:
-        context = ConnectorContext(http=client, staging=staging, known=dict(known or {}), sample=limit)
+        context = ConnectorContext(
+            http=client, staging=staging, known=dict(known or {}), sample=limit, halves_short=True
+        )
         return registry.build(spec, context)
 
     return ConnectorAdapter(

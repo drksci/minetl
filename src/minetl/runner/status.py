@@ -16,8 +16,10 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from minetl.connectors import registry
+from minetl.connectors.arcgis_table import GEOMETRY_ERROR, GEOMETRY_WKB
 from minetl.connectors.ports import Backoff, period_of
-from minetl.contracts import snapshot_path
+from minetl.contracts import snapshot_path, table_resource, tables_prefix
 from minetl.contracts.records import RunRow
 from minetl.contracts.states import AttemptStage, RowKind, RunStatus, SourceState, Unclassed
 from minetl.contracts.types import ErrorClass
@@ -31,6 +33,7 @@ from minetl.runner.fill import CAPPED, OVER_SCRATCH, UNFILLED, UNREAD, is_filled
 from minetl.runner.run import NoNetwork
 from minetl.runner.runlog import history, read_history, store_root
 from minetl.store.files import Files
+from minetl.store.tables import open_parts
 
 SITE_ROW = "site"  # the facets stage in the run history, and what `--accept` names to take lost site ids
 PUBLISH_ROW = "publish"  # what a run could not send because the Hub answered 429, in one row
@@ -181,6 +184,31 @@ def _with_failed_files(found: State, runs: Sequence[RunRow]) -> State:
     return replace(found, reason=reason, is_listed=True, public=found.public_reason or "")
 
 
+async def _with_gaps(found: State, catalogue: Catalogue, store: Files) -> State:
+    """The state of a source whose server gives some rows without a geometry says how many, by the stored tables."""
+    entry = catalogue.raw_entry(found.source)
+    option = registry.traits(str(entry.get("kind"))).gaps_option
+    if not option or not (entry.get("options") or {}).get(option):
+        return found
+    tables = {table_resource(p) for p in await store.list(tables_prefix(found.source)) if p.endswith(".parquet")}
+    rows = without = 0
+    for table in tables:
+        for part in await open_parts(store, found.source, table):
+            if GEOMETRY_WKB in (names := part.schema_arrow.names):
+                rows += part.metadata.num_rows
+                without += part.read(columns=[GEOMETRY_WKB])[GEOMETRY_WKB].null_count
+                if GEOMETRY_ERROR in names:  # a geometry came, and has no WKB
+                    without -= part.metadata.num_rows - part.read(columns=[GEOMETRY_ERROR])[GEOMETRY_ERROR].null_count
+    if not without:
+        return found
+    said = f"the publisher gives no geometry for {without} of the {rows} rows stored"
+
+    def also(reason: str | None) -> str:
+        return f"{reason}; {said}" if reason else said
+
+    return replace(found, reason=also(found.reason), is_listed=True, public=also(found.public_reason))
+
+
 async def states(
     store: Files,
     raw: Raw,
@@ -200,6 +228,7 @@ async def states(
         mine = runs.get(source, [])
         try:
             found = await _state(catalogue, store, raw, source, mine, checks.get(source, []), published, now)
+            found = await _with_gaps(found, catalogue, store)
         except Exception as exc:  # its own: every other source still has its state
             reason = f"{UNREAD} ({type(exc).__name__})"
             return State(source, SourceState.FAILING, reason, needs_person=True, is_listed=True, public=UNREAD)

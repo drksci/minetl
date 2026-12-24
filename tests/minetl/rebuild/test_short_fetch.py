@@ -127,10 +127,11 @@ def test_the_pages_of_a_short_fetch_are_asked_for_again(
     http.leaves_out = True
     with pytest.raises(ShortFetchError):
         _land(kind, http, raw, drive)
-    asked, http.leaves_out, http.pages = http.pages, False, 0
+    http.leaves_out, http.pages = False, 0
     found = _land(kind, http, raw, drive)
-    whole = _land(kind, Publisher(kind), _raw(tmp_path / "other"))
-    assert http.pages == asked and [u.sha256 for u in found.units] == [u.sha256 for u in whole.units]
+    fresh = Publisher(kind)
+    whole = _land(kind, fresh, _raw(tmp_path / "other"))
+    assert http.pages == fresh.pages and [u.sha256 for u in found.units] == [u.sha256 for u in whole.units]
 
 
 @pytest.mark.parametrize("kind", COUNTED)

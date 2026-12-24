@@ -26,6 +26,7 @@ from minetl.sources.catalogue import load_source_infos
 from minetl.store.publisher import FilePublisher
 from rebuild.test_cycle import AT, BAD, ENTRIES, GOOD, World, catalogue
 from rebuild.test_run import CATALOG, _repo, _run  # pyright: ignore[reportPrivateUsage]
+from rebuild.test_short_windows import Quiet
 
 BLOCKED, NEVER = "au_x_blocked", "au_x_never"
 HEALTH = ("last_checked_at", "last_ok_at", "failing_since", "last_error_class", "last_error", "success_rate_30d")
@@ -44,6 +45,19 @@ def _world(tmp: Path) -> World:
     world = World(tmp, GOOD, BAD)
     catalogue(world.catalog, GOOD, BAD, extra=EXTRA)
     return world
+
+
+def test_geometry_the_server_leaves_out_is_counted_in_status_and_the_table(tmp_path: Path) -> None:
+    gappy = {**ENTRIES[GOOD], "options": {"page_size": 8, "gappy": True, "geometry_window": 16}}
+    world = World(tmp_path, GOOD)
+    catalogue(world.catalog, GOOD, extra={GOOD: gappy})
+    world.publishers.layer = Quiet(21, lost=(5, 6, 19))
+    assert world.run() == 0, world.lines
+    said = "the publisher gives no geometry for 3 of the 21 rows stored"
+    found = world.states(GOOD)[GOOD]
+    assert (found.state, found.reason, found.is_listed) == ("live", said, True)
+    row = _table(world.facets_repo, tmp_path / "got")[GOOD]
+    assert (row["state"], row["state_reason"]) == ("live", said)
 
 
 def test_the_table_and_status_give_every_source_the_same_state(tmp_path: Path) -> None:
