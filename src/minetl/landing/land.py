@@ -22,6 +22,7 @@ from minetl.landing.connector import AUX, ext_of
 from minetl.landing.ports import (
     Adapter,
     Before,
+    DamagedBodyError,
     Drive,
     FetchMark,
     FetchUnit,
@@ -41,6 +42,10 @@ MAX_UNCHANGED = timedelta(days=30)  # since the last whole fetch; then a matchin
 class SuspiciousDropError(ChangedShapeError):
     """A whole fetch came back far smaller than the last one. The last snapshot stays current until someone accepts
     the drop: a publisher's outage that answers 200 with half the data must not look like half the mines closing."""
+
+
+class NothingListedError(SuspiciousDropError):
+    """The publisher listed nothing at all, so nothing was fetched and what an earlier attempt left still waits."""
 
 
 def _row_bytes(units: Sequence[UnitRecord]) -> int:
@@ -65,7 +70,8 @@ async def land(
     A body goes to scratch as it arrives and is never joined up in memory; bodies enter the store with the snapshot,
     after the last one, so a run that fails part-way leaves the previous snapshot current. An unchanged source gives no
     new snapshot. `drive` goes through the units; what one that resumes has fetched is left waiting by a run that fails,
-    and is spent once there is a snapshot or a drop is held.
+    and is spent once there is a snapshot or a drop is held. When a body that waited is found damaged, the units are
+    gone through once more, and one that resumes asks for the damaged ones only.
     """
     source, is_spent = adapter.source, not drive.is_resumable
     await raw.discard(source)
@@ -73,9 +79,14 @@ async def land(
         await raw.clear(source)  # what a run that was killed left behind
     adapter.download_into(raw.passing(source), raw.max_scratch_bytes)
     try:
-        snapshot = await _land(adapter, raw, drive, is_complete, accept_drop, now, last, on_mark)
+        try:
+            snapshot = await _land(adapter, raw, drive, is_complete, accept_drop, now, last, on_mark)
+        except DamagedBodyError:
+            snapshot = await _land(adapter, raw, drive, is_complete, accept_drop, now, last, on_mark)
         is_spent = True
         return snapshot
+    except NothingListedError:
+        raise
     except SuspiciousDropError:
         is_spent = True
         raise
@@ -272,6 +283,7 @@ async def land_collection(
     parent = previous.snapshot_id if previous else None
     records: list[UnitRecord] = []
     patience = _Patience(collection.close)
+    again: set[str] = set()  # units whose waiting body was damaged; once each
 
     async def commit() -> None:
         nonlocal parent
@@ -332,7 +344,19 @@ async def land_collection(
                 )
                 result.fetched += 1
                 result.byte_count += what.byte_count
-            await commit()
+            try:
+                await commit()
+            except DamagedBodyError:
+                gone = await raw.missing(source, {r.sha256: r.ext for r in records})
+                damaged = {r.unit_id: r for r in records if r.sha256 in gone}
+                if not damaged or again & damaged.keys():
+                    raise
+                again |= damaged.keys()
+                records[:] = [r for r in records if r.unit_id not in damaged]
+                result.fetched -= len(damaged)
+                result.byte_count -= sum(r.byte_count for r in damaged.values())
+                todo = [u for u in listed if u.unit_id in damaged] + todo
+                await commit()
         result.stopped = patience.stopped
     finally:
         await raw.discard(source)

@@ -22,6 +22,10 @@ class TransientError(MinetlError):
         self.status = status
 
 
+class NotAskedError(TransientError):
+    """A request that was not sent, because the time for it is up or nobody waits for its answer."""
+
+
 class RefusedError(MinetlError):
     """An upstream refused a plain request: climb the access ladder (D83), never call it blocked untried."""
 

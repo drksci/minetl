@@ -221,8 +221,8 @@ def test_state_that_cannot_be_read_is_discarded(tmp_path: Path) -> None:
 def test_a_record_without_its_body_is_fetched_again(tmp_path: Path) -> None:
     raw, publisher = store_raw(tmp_path), Publisher()
     pages = go(raw, publisher)
-    next(p for p in raw.scratch(SOURCE).iterdir() if p.is_file()).unlink()
-    assert go(raw, publisher) == pages and publisher.asked == ["a", "b", "c"] * 2
+    next(p for p in raw.scratch(SOURCE).iterdir() if p.is_file() and p.read_bytes() == b"body of b").unlink()
+    assert go(raw, publisher, AT + timedelta(minutes=5)) == pages and publisher.asked == ["a", "b", "c", "b"]
     waiting = {p.stem for p in raw.scratch(SOURCE).iterdir() if p.is_file()}
     assert waiting == {cast("Kept", p).sha256 for p in pages}
 
@@ -434,6 +434,7 @@ class Noted(FakeWfs):
                 file.write(f"{params['startIndex']},{params['count']}\n")
             if params["startIndex"] == self.deadly:
                 os.kill(os.getpid(), signal.SIGKILL)
+                time.sleep(60)  # the thread runs on for a moment, and would answer
         return super().get(url, params, **kw)
 
 

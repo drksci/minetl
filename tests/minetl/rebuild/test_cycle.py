@@ -727,6 +727,7 @@ def test_a_stored_source_with_no_record_is_said_so_and_not_fetched_unawares(tmp_
     world = World(tmp_path)
     world.run()
     (world.root / "runs.jsonl").unlink()
+    shutil.rmtree(world.work)  # with the records of the fetch, from which it would go on
     found = world.states(GOOD)[GOOD]
     stored = f"stored {AT:%Y-%m-%d}, no fetch recorded: the next run fetches it whole"
     assert (found.state, found.reason, found.is_listed, found.needs_person) == ("due", stored, True, False)
@@ -736,6 +737,14 @@ def test_a_stored_source_with_no_record_is_said_so_and_not_fetched_unawares(tmp_
     assert world.run(AT + timedelta(hours=1)) == 0
     assert f"{GOOD}: stored {AT:%Y-%m-%d}, no fetch recorded: fetching it whole" in world.lines
     assert world.states(GOOD)[GOOD].state == "live"
+
+
+def test_a_stored_source_whose_fetch_is_recorded_goes_on_without_its_run_history(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    world.run()
+    (world.root / "runs.jsonl").unlink()
+    world.publishers.layer.calls.clear()
+    assert world.run(AT + timedelta(hours=1)) == 0 and world.publishers.layer.page_calls == []
 
 
 def test_status_says_first_that_a_run_is_working(tmp_path: Path) -> None:
@@ -790,6 +799,18 @@ def test_land_fetches_the_first_files_of_a_collection_and_a_run_asks_for_none_ag
     assert code == 0 and "listed=1 held=1 fetched=0" in output, output
     assert world.run(AT + WEEK) == 0, world.lines
     assert asked() == [], "what is held stays known"
+
+
+@pytest.mark.parametrize("source", [GOOD, FILES])
+def test_land_does_nothing_while_a_run_is_working(source: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    world = World(tmp_path, GOOD, LISTING, FILES, publishers=Publishers(reports(1)))
+    assert world.run(sources=(GOOD, LISTING)) == 0, world.lines
+    _asks(monkeypatch, world.publishers)
+    world.publishers.asked.clear()
+    with only_run(world.root):
+        code, output = _ask(world, "land", source)
+    assert code == 0 and "another run is working; nothing done" in output, output
+    assert world.publishers.asked == []
 
 
 def test_land_fails_when_a_file_of_a_collection_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

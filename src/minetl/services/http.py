@@ -37,7 +37,7 @@ from pathlib import Path
 from typing import Any, Protocol, cast
 
 from minetl import __version__
-from minetl.core.errors import CertificateError, RefusedError, TransientError, UpstreamError
+from minetl.core.errors import CertificateError, NotAskedError, RefusedError, TransientError, UpstreamError
 from minetl.core.http import FetchConfig, HostStats, HttpResponse, Validators
 from minetl.core.objects import ObjectStore
 from minetl.core.paths import staged_url_path
@@ -299,7 +299,8 @@ class Client:
             except RefusedError as exc:
                 log.append(f"plain: {exc}")
         for rung in self.config.ladder:
-            _in_time(time_left, parts.netloc)
+            if not is_browsed:  # nothing was refused yet: the browser itself is asked whether there is time
+                _in_time(time_left, parts.netloc)
             if is_browsed and rung == "alternate_url":
                 continue
             if rung == "alternate_url":
@@ -353,11 +354,14 @@ class Client:
         host = urllib.parse.urlsplit(url).netloc
         tries = self._tries(retries)
         for attempt in range(tries):
-            self._count(host, "requests")
-            emit("http.request", 1, "request", host=host)
             try:
                 with self.turn(host), span("fetch browser", **{"minetl.rung": "browser"}):
+                    _in_time(time_left, host)
+                    self._count(host, "requests")
+                    emit("http.request", 1, "request", host=host)
                     body = session.fetch(url, max_bytes=max_bytes or self.config.max_bytes, to=to)
+            except NotAskedError:
+                raise
             except TransientError as exc:
                 if attempt == tries - 1:
                     raise
@@ -477,6 +481,7 @@ class Client:
             retry_after: float | None = None
             failure: BaseException
             with self.turn(host):
+                _in_time(time_left, host)
                 try:
                     with self._open(
                         urllib.request.Request(url, data=data[0] if data else None, headers=headers, method=method),
@@ -533,8 +538,9 @@ class Client:
 
 
 def _in_time(time_left: Callable[[], float] | None, host: str) -> None:
+    """Asked just before a request is sent, the host's pause over. A caller that gives no `time_left` has the time."""
     if time_left is not None and time_left() <= 0:
-        raise TransientError(f"{host}: refused, and no time was left to ask another way")
+        raise NotAskedError(f"{host}: no time was left to ask")
 
 
 def with_query(url: str, params: Mapping[str, str | int] | None) -> str:
