@@ -13,8 +13,8 @@ so a connector does not have to:
 
 Errors once the retries are spent: `TransientError`, `RefusedError` (401, 403, 451: climb the access ladder,
 never call a source blocked untried), `UpstreamError` (any other status). TLS is always verified against the system
-roots, plus any `ca_files` the caller adds; D70's one pinned host (Northern Territory) completes its chain from
-`config.host_ca`, an intermediate trusted for that host only.
+roots, plus any `ca_files` the caller adds. A host in `config.host_ca` does not send its intermediate certificate: the
+one listed completes the chain of that host alone, a redirect's host being another (D70, D179).
 The User-Agent names the project and its repository, nothing personal.
 """
 
@@ -106,6 +106,18 @@ def _urlopen(req: urllib.request.Request, timeout: float) -> AbstractContextMana
     return cast("AbstractContextManager[_Reply]", urllib.request.urlopen(req, timeout=timeout))
 
 
+class _TrustByHost(urllib.request.HTTPSHandler):
+    """Opens each connection with the context of the host it goes to. A redirect is a new connection."""
+
+    def __init__(self, context_of: Callable[[str], ssl.SSLContext | None]) -> None:
+        super().__init__()
+        self._context_of = context_of
+
+    def https_open(self, req: urllib.request.Request) -> http.client.HTTPResponse:
+        host = urllib.parse.urlsplit(req.full_url).netloc  # `req.host` is the proxy's when there is one
+        return self.do_open(http.client.HTTPSConnection, req, context=self._context_of(host))
+
+
 class BrowserFetcher(Protocol):
     """Ladder rung three: a real headless browser fetches the URL and lets the site's own check run. Contract: the
     file's bytes, or `RefusedError`; never solves a CAPTCHA, logs in or takes credentials. Adapter:
@@ -189,23 +201,31 @@ class Client:
         self._guard = threading.Lock()
         self._stats: dict[str, dict[str, int]] = {}
         self._contexts: dict[str, ssl.SSLContext] = {}
+        self._director: urllib.request.OpenerDirector | None = None
 
-    def _open(self, req: urllib.request.Request, host: str) -> AbstractContextManager[_Reply]:
-        """The opener. `ca_files`, and a host's pinned intermediate (D70), are trusted beside the system roots."""
+    def _open(self, req: urllib.request.Request) -> AbstractContextManager[_Reply]:
+        if self._opener is not _urlopen or not (self._ca_files or self.config.host_ca):
+            return self._opener(req, self.timeout)
+        if self._director is None:
+            self._director = urllib.request.build_opener(_TrustByHost(self._context))
+        return cast("AbstractContextManager[_Reply]", self._director.open(req, timeout=self.timeout))
+
+    def _context(self, host: str) -> ssl.SSLContext | None:
+        """What a connection to `host` trusts beside the system roots: `ca_files`, and the intermediate listed for it.
+        None: nothing more."""
         pem = self.config.host_ca.get(host)
         extra = [*self._ca_files, *([pem] if pem else [])]
-        if not extra or self._opener is not _urlopen:
-            return self._opener(req, self.timeout)
+        if not extra:
+            return None
         key = host if pem else ""
         if key not in self._contexts:
             context = ssl.create_default_context()
             for cafile in extra:
                 context.load_verify_locations(cafile=cafile)
+            if pem:  # it completes a chain, which must still end at a root
+                context.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN
             self._contexts[key] = context
-        return cast(
-            "AbstractContextManager[_Reply]",
-            urllib.request.urlopen(req, timeout=self.timeout, context=self._contexts[key]),
-        )
+        return self._contexts[key]
 
     def stats(self) -> Mapping[str, HostStats]:
         with self._guard:
@@ -484,8 +504,7 @@ class Client:
                 _in_time(time_left, host)
                 try:
                     with self._open(
-                        urllib.request.Request(url, data=data[0] if data else None, headers=headers, method=method),
-                        host,
+                        urllib.request.Request(url, data=data[0] if data else None, headers=headers, method=method)
                     ) as reply:
                         if length is not None:
                             body = _first(reply, length if max_bytes is None else min(length, max_bytes + 1))
