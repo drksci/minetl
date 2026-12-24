@@ -49,6 +49,7 @@ EXTENSIONS = {
     "application/zip": "zip",
     "application/vnd.apache.parquet": "parquet",
     "application/x-protobuf": "pbf",
+    "image/tiff": "tif",
     "application/octet-stream": "bin",
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
 }

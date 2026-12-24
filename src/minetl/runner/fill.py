@@ -33,7 +33,7 @@ from pathlib import Path
 from typing import Any, cast
 from urllib.parse import urlsplit
 
-from minetl.connectors.ports import Backoff
+from minetl.connectors.ports import ALWAYS, Backoff, period_of
 from minetl.connectors.registry import kinds, table_kinds
 from minetl.contracts import UnitStatus, facet_prefix
 from minetl.contracts.records import RunRow
@@ -55,8 +55,6 @@ from minetl.runner.runlog import history, record, store_root
 from minetl.runner.selection import selection
 from minetl.store.files import Files
 
-ALWAYS = timedelta(0)  # due whenever a run is started, and asked once in it
-CADENCE = {"always": ALWAYS, "daily": timedelta(days=1), "weekly": timedelta(days=7), "monthly": timedelta(days=30)}
 LOCK = "fill.lock"
 PARALLEL = 4  # publishers asked at once
 SOURCE_CAP = timedelta(minutes=45)  # one source's fetch, so a huge or hanging one gives up its place
@@ -190,7 +188,7 @@ def is_filled(catalogue: Catalogue, source: str, kind: str) -> bool:
 
 def pace(entry: Mapping[str, Any]) -> tuple[Backoff, timedelta]:
     """How an entry says a source may be asked."""
-    cadence = CADENCE.get(str(entry.get("cadence")), CADENCE["weekly"])
+    cadence = period_of(str(entry.get("cadence")))
     try:
         return Backoff.of(cast("Mapping[str, Any] | None", entry.get("backoff"))), cadence
     except (TypeError, ValueError):

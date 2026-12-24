@@ -5,7 +5,7 @@ import re
 import threading
 from collections.abc import Container, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, Any, Protocol
@@ -134,6 +134,11 @@ class LayeredOptions(Options):
     """The layers the entry reads, by the service's names, a row or a table each; each kind says what none means."""
 
 
+class EnvelopedOptions(Options):
+    envelopes: tuple[tuple[float, float, float, float], ...] = ()
+    """Lon/lat boxes: only what touches one is read."""
+
+
 class ViewOptions(BaseModel):
     """Elevation views on a fixed grid of projected square tiles, for every site (`minetl capture-views`); the keys of
     `options.views` of any raster source that serves them."""
@@ -196,6 +201,15 @@ class Limits:
     __pydantic_config__ = ConfigDict(extra="forbid")
 
     max_scratch_bytes: int = 2 * 1024**3  # on disk for what waits to be stored; past it, error class `resource`
+
+
+ALWAYS = timedelta(0)  # due whenever a run is started, and asked once in it
+CADENCE = {"always": ALWAYS, "daily": timedelta(days=1), "weekly": timedelta(days=7), "monthly": timedelta(days=30)}
+
+
+def period_of(cadence: str) -> timedelta:
+    """The time between two fetches; a cadence with no known period is asked weekly."""
+    return CADENCE.get(cadence, CADENCE["weekly"])
 
 
 class SourceSettings(BaseModel):
