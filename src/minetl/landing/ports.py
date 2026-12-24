@@ -8,7 +8,7 @@ may pass in what its last whole fetch saw (`LastFetch`); without it everything i
 from __future__ import annotations
 
 import threading
-from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Iterator, Mapping, Sequence
+from collections.abc import AsyncGenerator, AsyncIterator, Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Protocol, cast
@@ -28,6 +28,11 @@ READING = threading.Lock()
 
 class ScratchFullError(OSError):
     """What waits to be stored passed the scratch cap (`Limits.max_scratch_bytes`); error class `resource`."""
+
+
+class DamagedBodyError(OSError):
+    """Bodies waiting to be stored no longer had the bytes that were received. They are removed, nothing of the snapshot
+    is written, and their units are to be fetched again; error class `resource`."""
 
 
 class FileBody:
@@ -64,6 +69,7 @@ class Kept(Page):
 
     sha256: str
     byte_count: int
+    steps: tuple[str, ...] = ()  # as `Snapshot.answered_by`, of the requests that gave it
 
 
 class Patience(Protocol):
@@ -294,7 +300,9 @@ class Raw(Protocol):
         """Of these bodies (hash -> extension), those that neither wait nor are stored."""
         ...
 
-    async def commit(self, snapshot: Snapshot) -> Snapshot: ...
+    async def commit(self, snapshot: Snapshot) -> Snapshot:
+        """Store the bodies and then the snapshot; `DamagedBodyError` when one is not what was received."""
+        ...
 
     async def open(self, source: str, unit: UnitRecord) -> bytes: ...
 
@@ -304,7 +312,9 @@ class Raw(Protocol):
 
     async def discard(self, source: str) -> None: ...
 
-    async def clear(self, source: str) -> None: ...
+    async def clear(self, source: str, keep: Collection[str] = ()) -> None:
+        """Remove the bodies that wait, but those of these hashes."""
+        ...
 
     async def snapshot(self, source: str, *, complete: bool = True) -> Snapshot | None: ...
 

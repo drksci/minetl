@@ -24,12 +24,13 @@ from minetl.core.errors import ChangedShapeError
 from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land
-from minetl.landing.ports import NOTHING_BEFORE, PLAIN, Before, Drive, FetchUnit, Snapshot, UnitRecord, Watermark
+from minetl.landing.ports import NOTHING_BEFORE, Before, Drive, FetchUnit, Snapshot, UnitRecord, Watermark
 from minetl.landing.quarantine import is_unreadable, quarantine, quarantined_count
 from minetl.landing.raw import StoreRaw
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.fill import fill
 from minetl.store.files import FsFiles
+from rebuild.serving import resuming
 
 CATALOG = Path(__file__).resolve().parents[3] / "catalog"
 SOURCE, LAYER = "au_test_wfs", "au_qld_minocc"
@@ -300,9 +301,9 @@ def test_another_part_is_judged_with_the_readable_rows_and_an_unjudged_snapshot_
 
     async def go() -> tuple[Snapshot, Snapshot, Snapshot]:
         raw = StoreRaw(FsFiles(f"file://{tmp_path}"))
-        first = await land(good, raw, PLAIN)
-        await land(broken, raw, PLAIN)  # a run that ended before it judged: the bad body is recorded as landed
-        unjudged = await land(broken, raw, PLAIN)
+        first = await land(good, raw, resuming(raw))
+        await land(broken, raw, resuming(raw))  # a run that ended before it judged: the bad body is recorded as landed
+        unjudged = await land(broken, raw, resuming(raw))
         judged = await quarantine(broken, raw, unjudged)
         assert await quarantine(broken, raw, judged) == judged
         return first, unjudged, judged

@@ -131,6 +131,40 @@ def _states(tmp: Path, sources: tuple[str, ...], at: datetime) -> dict[str, Any]
     return {s.source: s for s in found}
 
 
+def waits(tmp: Path) -> dict[str, tuple[set[str], set[str]]]:
+    """By source, the hashes of the bodies that wait in scratch and of those its records name; a source with none is
+    left out."""
+    found: dict[str, tuple[set[str], set[str]]] = {}
+    for folder in (tmp / "work" / "scratch").glob("*/bodies"):
+        records = [json.loads(p.read_bytes()) for p in (folder.parent / "files").glob("*.json")]
+        named = {sha for record in records for sha, _, _ in record["bodies"]}
+        if waiting := {p.stem for p in folder.rglob("*") if p.is_file()}:
+            found[folder.parent.name] = waiting, named
+    return found
+
+
+def test_after_a_failure_only_what_a_record_names_waits_and_after_success_nothing(tmp_path: Path) -> None:
+    class Drops(FakeArcgis):
+        """Drops the connection at the third page."""
+
+        max_per_page = 2
+
+        def get(self, url: str, params: Any = None, **kw: Any) -> Any:
+            if int(cast("dict[str, Any]", params or {}).get("resultOffset", 0)) == 4:
+                raise transient()
+            return super().get(url, params, **kw)
+
+    server = Drops()
+    server.max_per_page = 2
+    (row,) = _fill(tmp_path, server, AT, (GOOD,))
+    ((source, (waiting, named)),) = waits(tmp_path).items()
+    assert row.status == "failed" and source == GOOD and waiting == named and len(waiting) == 2
+    healthy = FakeArcgis()
+    healthy.max_per_page = 2
+    (row,) = _fill(tmp_path, healthy, AT + timedelta(hours=1), (GOOD,))
+    assert row.status == "ok" and waits(tmp_path) == {}
+
+
 def test_each_source_fails_or_fills_on_its_own(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     at = datetime(2026, 12, 23, tzinfo=UTC)
     unknown = "au_qld_minobs"  # not in the catalogue; asked between the source that is down and the good one
@@ -146,7 +180,7 @@ def test_each_source_fails_or_fills_on_its_own(tmp_path: Path, monkeypatch: pyte
     assert list(rows).index(BAD) < list(rows).index(GOOD), "one host, one source at a time, in the fair order"
     assert rows[BAD].error_class == "transient" and "HTTP" not in (rows[BAD].message or "")
     assert rows[GOOD].snapshot_id and (rows[GOOD].message or "").startswith("decode:")
-    assert not list((tmp_path / "work" / "scratch").glob("*/bodies")), "no body waits once a snapshot is committed"
+    assert waits(tmp_path) == {}, "no body waits once a snapshot is committed"
 
     again = {r.source: r for r in _fill(tmp_path, Server(), at + timedelta(hours=1), asked)}
     assert again[GOOD].status == "unchanged" and again[GOOD].row_count > 0
@@ -544,7 +578,7 @@ def test_files_are_stored_as_served_extracted_in_the_same_pass_and_never_fetched
     (again,) = world.fill(server, AT + WEEK)
     assert (again.status, again.unit_count, server.asked) == ("unchanged", 0, [])
     assert again.row_count == first.row_count == 4 and len(world.chain()) == 1
-    assert not list((tmp_path / "work" / "scratch").glob("*/bodies"))
+    assert waits(tmp_path) == {}
 
 
 def test_the_catalogue_says_which_files_and_the_facet_orders_them(tmp_path: Path) -> None:
