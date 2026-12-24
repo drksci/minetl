@@ -31,7 +31,7 @@ from minetl.publish.stores import LocalObjectStore
 from minetl.runner.__main__ import app
 from minetl.runner.add import add, kind_of_address
 from minetl.runner.discover import catalogued
-from minetl.runner.probe import note_outcome
+from minetl.runner.probe import FILE, note_outcome
 from minetl.sources.catalogue import load_entry
 from minetl.sources.crosswalk import Vocabularies
 from rebuild.serving import commands_over
@@ -442,3 +442,18 @@ def test_the_command_goes_on_in_the_browser_when_the_plain_request_is_refused(
     code, output = _command(tmp_path, f"{ARC}/0")
     assert code == 0 and "check: xx_agency_mines: ok rows=1" in output, output
     assert len(opener.asked) == 1 and len(session.asked) > 1
+
+
+def test_a_host_that_refuses_the_check_of_a_draft_is_remembered(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    publisher = Publisher(_arcgis)
+
+    def serve(url: str) -> bytes:
+        return _refused(url) if "resultOffset" in url else publisher.get(url).body
+
+    commands_over(monkeypatch, tmp_path, serve)
+    code, output = _command(tmp_path, f"{ARC}/0")
+    assert code == 1 and "refused" in output, output
+    said = [json.loads(line)["ok"] for line in (tmp_path / "work" / FILE).read_text().splitlines()]
+    assert said == [True, True, False]

@@ -8,17 +8,17 @@ import re
 import shutil
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
 import yaml
 from typer.testing import CliRunner
 
-from minetl.core.errors import RefusedError, TransientError
+from minetl.core.errors import RefusedError, TransientError, UpstreamError
 from minetl.core.http import HttpResponse
 from minetl.runner.__main__ import app
-from minetl.runner.discover import StoppingClient, discover, is_marked, walk
-from minetl.runner.probe import note_outcome
+from minetl.runner.discover import StoppingClient, check_draft, discover, is_marked, walk
+from minetl.runner.probe import FILE, note_outcome
 from minetl.sources.catalogue import load_entry
 from rebuild.serving import commands_over
 
@@ -273,3 +273,62 @@ def test_the_command_goes_on_in_the_browser_when_the_plain_request_is_refused(
     output = _command(tmp_path, WFS)
     assert "layers=1 marked=1 check_ok=1" in output, output
     assert len(opener.asked) == 1 and len(session.asked) > 1
+
+
+@pytest.mark.parametrize(
+    ("answer", "is_ok"),
+    [
+        (RefusedError("403"), False),
+        (TransientError("reset"), False),
+        (UpstreamError("404", status=404), True),
+        (b"no feature collection", True),
+    ],
+    ids=["refused", "silent", "gone", "unreadable"],
+)
+def test_how_the_host_answered_the_check_of_a_draft_is_recorded(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, answer: Any, is_ok: bool
+) -> None:
+    """The listing answers here and the check's page does not. An answer nobody can read is still an answer."""
+    publisher = Wfs({"capabilities": _capabilities("NONE", ("application/geo+json",))})
+
+    def serve(url: str) -> bytes:
+        if "startIndex" not in url:
+            return publisher.get(url).body
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    commands_over(monkeypatch, tmp_path, serve)
+    assert "check_ok=0" in _command(tmp_path, WFS)
+    said = [json.loads(line)["ok"] for line in (tmp_path / "work" / FILE).read_text().splitlines()]
+    assert said == [True, True, True, is_ok], "the capabilities, the count, a sample, and then the check"
+
+
+def test_a_host_that_only_fails_drafts_is_left_alone_after_three(tmp_path: Path) -> None:
+    server: Any = Server({WFS: TransientError("reset")})
+    trial, sid = tmp_path / "catalog", "xx_a_mines"
+    (trial / "sources").mkdir(parents=True)
+    entry = {"title": "Mines", "kind": "wfs", "url": WFS, "options": {"type_name": "a:mines"}}
+    (trial / "sources" / "xx.yaml").write_text(yaml.safe_dump({sid: _entry_of(tmp_path) | entry}))
+    none: Any = None
+    said = [check_draft(trial, sid, StoppingClient(server), none, tmp_path / "work") for _ in range(4)]
+    assert len(server.asked) == 3 and not any(c.result.is_ok for c in said)
+    assert "w.test failed 3 times in the last day" in said[-1].line
+
+
+def test_a_draft_no_request_was_sent_for_says_nothing_of_its_host(tmp_path: Path) -> None:
+    server: Any = Server({WFS: RefusedError("403")})
+    entry, none = _entry_of(tmp_path), cast("Any", None)
+    client = StoppingClient(server)  # the first is refused, so the second is not sent; the third cannot be built
+    for n, options in enumerate(({"type_name": "a:mines"}, {"type_name": "a:mines"}, {"no_such": 1})):
+        trial = tmp_path / str(n)
+        (trial / "sources").mkdir(parents=True)
+        (trial / "sources" / "xx.yaml").write_text(yaml.safe_dump({"xx_a_mines": entry | {"options": options}}))
+        assert not check_draft(trial, "xx_a_mines", client, none, tmp_path / "work").result.is_ok
+    assert len(server.asked) == 1 and len((tmp_path / "work" / FILE).read_text().splitlines()) == 1
+
+
+def _entry_of(tmp_path: Path) -> dict[str, Any]:
+    """An entry as `discover` drafts it."""
+    server: Any = Wfs({"capabilities": _capabilities("NONE", ("application/geo+json",))})
+    return _draft(tmp_path, WFS, server)[0]
