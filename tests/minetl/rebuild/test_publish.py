@@ -104,7 +104,7 @@ class World:
         day: int = 1,
         rows: int = 2,
     ) -> Snapshot:
-        units = []
+        units: list[UnitRecord] = []
         for n, body in enumerate(bodies):
             digest, _ = asyncio.run(self.raw.put(source, chunked(body), "json"))
             units.append(
@@ -133,12 +133,16 @@ class World:
         content: str | None = None,
         note: str = "",
         of: str | None = None,
+        resource: str = "data",
+        names: str = "",
     ) -> str:
         """A table decoded from snapshot `of`, by default one the store has."""
-        path = table_path(source, "data", part)
+        path = table_path(source, resource, part)
         (self.root / path).parent.mkdir(parents=True, exist_ok=True)
         of = of or next((self.root / "snapshots" / source).glob("*.json")).stem
         meta = {"minetl.content_hash": content or str(rows), "minetl.snapshot": of, "note": note}
+        if names:  # the tables the decode gave, as it writes them
+            meta["minetl.tables"] = names
         pq.write_table(pa.table({"n": list(range(rows))}).replace_schema_metadata(meta), self.root / path)
         return path
 
@@ -204,6 +208,22 @@ def test_order_and_add_only_raw_files_while_a_table_folder_is_replaced_whole(
     path = max(world.raw_files(OPEN), key=lambda p: (world.root / p).suffix == ".json")
     (world.root / path).write_bytes(_big(b"z"))
     assert path in world.publish().failed[OPEN] and world.remote() == before
+
+
+def test_a_table_its_source_no_longer_has_leaves_the_dataset_with_the_next_commit(world: World) -> None:
+    world.fetch(OPEN, b"small")
+    data = world.table(OPEN, 2, names="areas,data")
+    areas = world.table(OPEN, 2, resource="areas", names="areas,data")
+    world.publish()
+
+    (world.root / areas).unlink()  # this machine only lacks it: its sibling still names it
+    assert world.publish().removed == 0 and areas in world.remote()
+
+    world.table(OPEN, 3, names="data")
+    report = world.publish()
+    assert report.removed == 1 and areas not in world.remote()
+    assert set(world.hub.sent[-2]) >= {data, areas}, "the removal goes in the commit of what changed"
+    assert world.publish().commits == 0
 
 
 def test_a_crash_is_repaired_by_running_again_and_a_moved_branch_is_reread_once(

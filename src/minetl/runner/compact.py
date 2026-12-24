@@ -2,24 +2,33 @@
 
 S1 has one step per partition and output, so a partition's published file is its staging file, byte for byte. Several
 staging files of one partition are concatenated in the order of their keys. A partition whose content is already
-published is not written again.
+published is not written again, but for a table whose rows are the same under a new input: its footer is rewritten
+to say so, or the next run would decode it again. A table a source's whole listing no longer gives is removed.
 """
 
 from __future__ import annotations
 
 import io
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from minetl.contracts import facet_path, sha256_hex, table_path
-from minetl.contracts.metadata import META_CONTENT, META_INPUT, META_PRODUCER, META_VERSION
+from minetl.contracts import facet_path, sha256_hex, table_path, tables_prefix
+from minetl.contracts.metadata import (
+    META_CONTENT,
+    META_FETCHED,
+    META_INPUT,
+    META_PRODUCER,
+    META_SNAPSHOT,
+    META_VERSION,
+)
 from minetl.contracts.states import OutputKind
 from minetl.core.arrow import parquet_bytes
 from minetl.engine.app import ROW_GROUP, Step
+from minetl.producers.decode import DECODE
 from minetl.producers.spec import Output
 from minetl.store.files import Files
 
@@ -58,17 +67,36 @@ def _same(published: bytes, data: bytes, kind: str) -> bool:
     return all(old.get(k.encode()) is not None and old.get(k.encode()) == new.get(k.encode()) for k in keys)
 
 
-async def compact(staging: Path, steps: Sequence[Step], store: Files) -> list[Compacted]:
-    """Publish each partition's staging files; a partition that is already published is left as it is."""
+def _restamped(published: bytes, data: bytes) -> bytes | None:
+    """`data` for a table that holds the same rows under a new input, with the fetch of the first file to hold them;
+    None when the published footer already names this input."""
+    old, new = (pq.read_schema(io.BytesIO(b)).metadata or {} for b in (published, data))
+    if old.get(META_INPUT.encode()) == new.get(META_INPUT.encode()):
+        return None
+    kept = {k: old[k] for k in (META_FETCHED.encode(), META_SNAPSHOT.encode()) if k in old}
+    table = pq.read_table(io.BytesIO(data))
+    meta = {k.decode(): v.decode() for k, v in {**new, **kept}.items() if not k.startswith(b"ARROW")}
+    return parquet_bytes(table, meta, row_group_size=ROW_GROUP)
+
+
+async def compact(staging: Path, steps: Sequence[Step], store: Files, whole: Collection[str] = ()) -> list[Compacted]:
+    """Publish each partition's staging files. `whole` are the sources whose decode reads their whole listing."""
     groups: dict[str, tuple[str, list[Path]]] = {}
     for step in steps:
         for output, file in step.staged_files(staging):
             groups.setdefault(published_path(output, step.partition, step.part), (output.kind, []))[1].append(file)
+    for source in {s.partition for s in steps if s.producer.id == DECODE.id and s.partition in whole}:
+        for path in await store.list(tables_prefix(source)):
+            if path not in groups:  # before the writes: a run stopped between the two decodes again
+                await store.delete(path)
     out: list[Compacted] = []
     for path, (kind, files) in sorted(groups.items()):
         data = _merge([f.read_bytes() for f in sorted(files)])
-        same = await store.exists(path) and _same(await store.read(path), data, kind)
+        published = await store.read(path) if await store.exists(path) else None
+        same = published is not None and _same(published, data, kind)
         if not same:
             await store.write(path, data)
+        elif kind == OutputKind.TABLE and (restamped := _restamped(published or data, data)):
+            await store.write(path, restamped)
         out.append(Compacted(path, pq.read_metadata(io.BytesIO(data)).num_rows, sha256_hex(data), not same))
     return out

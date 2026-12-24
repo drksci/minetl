@@ -5,7 +5,8 @@ from __future__ import annotations
 import asyncio
 import json
 import shutil
-from datetime import UTC, datetime
+from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
 
@@ -31,6 +32,7 @@ from minetl.contracts import (
 )
 from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.contracts.metadata import META_CONTENT, META_SOURCES
+from minetl.contracts.states import BuildStage
 from minetl.core.arrow import parquet_bytes
 from minetl.core.http import HttpClient
 from minetl.engine.app import Step
@@ -43,6 +45,7 @@ from minetl.producers.site import SITE
 from minetl.producers.spec import Output, ProducerSpec
 from minetl.producers.statement import STATEMENT, mapping_tables, with_record_ids
 from minetl.runner import derived
+from minetl.runner import run as run_module
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.derived import links
 from minetl.runner.derived.reader import Reader, Registered
@@ -129,40 +132,90 @@ def test_a_changed_page_reruns_only_what_depends_on_it(tmp_path: Path) -> None:
     assert second.error is None and [s.counts.total_calls for s in second.stages] == [1, 1, 1]
 
 
-def _a_table_leaves(tmp: Path) -> Path:
-    """A source of two tables is fetched and run, then again with one of them gone; the folder of the store."""
+TWO = "au_xx_two"
+
+
+def _fetched_and_run(tmp: Path, *collections: str) -> Any:
+    """A source of an OGC API with these collections, fetched and run; the run's report."""
     from rebuild.serving import API_ROOT, FakeApi, adapter
     from rebuild.test_cycle import catalogue
 
-    source, store = "au_xx_two", FsFiles(f"file://{tmp / 'store'}")
+    store = FsFiles(f"file://{tmp / 'store'}")
     entry = {"title": "Two", "publisher": "A Survey", "country": "AU", "kind": "ogc_api", "url": API_ROOT}
+    options = {"collections": list(collections), "page_size": 2}
+    catalog = catalogue(tmp / "catalog", extra={TWO: entry | {"options": options, "licence": "CC-BY-4.0"}})
 
-    async def go(*collections: str) -> None:
-        options = {"collections": list(collections), "page_size": 2}
-        catalog = catalogue(tmp / "catalog", extra={source: entry | {"options": options, "licence": "CC-BY-4.0"}})
-        spec = Catalogue(catalog).source(source).entry.spec
+    async def go() -> Any:
         raw = StoreRaw(store)
-        await land(adapter(spec, FakeApi()), raw)
-        report = await run(store, raw, tmp / "work", catalog, [source])
-        assert report.error is None, report.error
+        await land(adapter(Catalogue(catalog).source(TWO).entry.spec, FakeApi()), raw)
+        return await run(store, raw, tmp / "work", catalog, [TWO])
 
-    asyncio.run(go("points", "areas"))
-    assert {p.parent.name for p in (tmp / "work").rglob("staging/**/*.parquet")} == {"points", "areas"}
-    asyncio.run(go("points"))
-    return tmp / "store" / tables_prefix(source)
+    return asyncio.run(go())
 
 
-def test_the_staging_file_of_a_table_that_left_is_gone(tmp_path: Path) -> None:
-    _a_table_leaves(tmp_path)
-    assert {p.parent.name for p in (tmp_path / "work").rglob("staging/**/*.parquet")} == {"points"}
+def _stored_tables(tmp: Path) -> set[str]:
+    root = tmp / "store"
+    return {table_resource(p.relative_to(root).as_posix()) for p in (root / tables_prefix(TWO)).rglob("*.parquet")}
 
 
-@pytest.mark.xfail(strict=True, reason="runner/compact.py writes the files of a stage and removes none that left")
-def test_the_published_file_of_a_table_that_left_is_gone(tmp_path: Path) -> None:
-    folder = _a_table_leaves(tmp_path)
-    assert {table_resource(p.relative_to(tmp_path / "store").as_posix()) for p in folder.rglob("*.parquet")} == {
-        "points"
-    }
+def _staged_tables(tmp: Path) -> set[str]:
+    return {p.parent.name for p in (tmp / "work").rglob("staging/**/*.parquet")}
+
+
+def test_a_table_that_left_is_gone_and_the_next_run_does_nothing(tmp_path: Path) -> None:
+    assert _fetched_and_run(tmp_path, "points", "areas").error is None
+    assert _staged_tables(tmp_path) == _stored_tables(tmp_path) == {"points", "areas"}
+    assert _fetched_and_run(tmp_path, "points").error is None
+    assert _staged_tables(tmp_path) == _stored_tables(tmp_path) == {"points"}
+
+    again = _fetched_and_run(tmp_path, "points")
+    assert [s.steps for s in again.stages if s.name == BuildStage.TABLES] == [0], "decoded again"
+    assert again.calls == 0 and again.written == 0
+
+
+def _raises(*_: object) -> None:
+    raise ValueError("unreadable")
+
+
+def _one(*_: object) -> int:
+    return 1
+
+
+STAND_INS: list[tuple[str, Callable[..., object]]] = [("decode_tables", _raises), ("quarantined_count", _one)]
+
+
+@pytest.mark.parametrize(("name", "stand_in"), STAND_INS, ids=["failed", "set-aside"])
+def test_no_table_is_removed_by_a_decode_that_failed_or_set_a_body_aside(
+    name: str, stand_in: Callable[..., object], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _fetched_and_run(tmp_path, "points", "areas")
+    monkeypatch.setattr(f"minetl.runner.run.{name}", stand_in)
+    _fetched_and_run(tmp_path, "points")
+    assert _stored_tables(tmp_path) == {"points", "areas"}
+
+
+def test_a_part_of_a_collection_removes_no_table_of_an_earlier_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from rebuild.test_cycle import FILES, GOOD, LISTING, Publishers, World, reports
+
+    portal, clock, decoded = reports(2), [datetime(2026, 12, 23, tzinfo=UTC)], run_module.decode_tables
+    names = iter(("ocr_first", "ocr_second"))
+
+    class Slow(Publishers):
+        def get(self, url: str, params: Any = None, **kw: Any) -> Any:
+            if url in portal.routes:
+                clock[0] += timedelta(hours=1)  # a file takes longer than a slice
+            return super().get(url, params, **kw)
+
+    def renamed(tables: Any) -> Any:  # each part of the collection gives a table the other does not
+        return decoded({next(names) if n == "ocr_text" else n: t for n, t in tables.items()})
+
+    monkeypatch.setattr(run_module, "decode_tables", renamed)
+    world = World(tmp_path, GOOD, LISTING, FILES, publishers=Slow(portal))
+    assert world.run(clock=lambda: clock[0]) == 0, world.lines
+    held = (world.root / tables_prefix(FILES)).rglob("*.parquet")
+    assert {"ocr_first", "ocr_second"} <= {p.parent.name for p in held}
 
 
 def _facet(tmp: Path, name: str, partition: str = "all") -> pa.Table:
