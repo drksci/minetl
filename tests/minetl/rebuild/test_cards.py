@@ -112,7 +112,7 @@ def test_the_cards_say_what_was_measured_from_the_facets(tmp_path: Path) -> None
 
     readme = (out / "README.md").read_text()
     configs = {c["config_name"] for c in yaml.safe_load(readme.split("---\n")[1])["configs"]}
-    assert configs == {*FACETS, *(f"catalog_{t}" for t in TABLES)}
+    assert configs == {*FACETS, *(f"catalog_{t}" for t in TABLES), "errata"}
     assert f"| {sites.num_rows:,} | `id` |" in readme
 
 

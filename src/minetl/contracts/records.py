@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 SCHEMA_FOLDER = Path(__file__).parent / "schemas"  # `<record>.json`, the JSON Schema of each record that has one
+ERRATUM = "erratum"  # the record `Erratum`, as its schema and an entry's `row_schema` name it
 
 
 @dataclass(frozen=True)

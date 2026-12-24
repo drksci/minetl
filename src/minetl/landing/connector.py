@@ -32,7 +32,8 @@ from minetl.connectors.drive import AUX, Body, Getter, Want, aux_bodies, combine
 from minetl.connectors.kind import Kind
 from minetl.connectors.ports import GEOJSON, JSON, ConnectorContext, ConnectorSpec, Limits, Probe
 from minetl.contracts import Storage, jcs, resource_name, sha256_hex, unit_id
-from minetl.core.errors import UpstreamError
+from minetl.contracts.rows import row_faults
+from minetl.core.errors import ChangedShapeError, UpstreamError
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
 from minetl.landing.ports import NOTHING_BEFORE, Before, Drive, FetchUnit, Kept, UnitRecord, Watermark, chunks_of
@@ -56,6 +57,18 @@ LISTING_SCHEMA = pa.schema(
     [("table", pa.string()), ("url", pa.string()), ("media_type", pa.string()), ("size_bytes", pa.int64()),
      ("version", pa.string())]
 )  # fmt: skip
+
+
+ROWS_REFUSED = "rows refused"
+FAULTS_SAID = 3  # of a refused table, in the message of its run; `errata --file` gives them all
+
+
+class RowsRefusedError(ChangedShapeError):
+    """A body with a row that is not what the entry's `row_schema` says. The message is our own words."""
+
+    def __init__(self, faults: list[str]) -> None:
+        more = f"; and {len(faults) - FAULTS_SAID} more" if len(faults) > FAULTS_SAID else ""
+        super().__init__(f"{ROWS_REFUSED}: {'; '.join(faults[:FAULTS_SAID])}{more}")
 
 
 def storage_of(kind: str, declared: str | None) -> Storage | None:
@@ -87,12 +100,14 @@ class ConnectorAdapter:
         limit: int | None = None,
         to_end: bool = False,
         by_reference: bool = False,
+        row_schema: str | None = None,
         deadline: datetime | None = None,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         """`request` hashes what is asked (without it the source is always fetched); `known` is the mapping `build`
         hands the kind as its remembered state, for a kind whose state is kept between runs. `limit` reads a sample,
-        `to_end` one page past it (`drive.sample_cap`). `by_reference` lists and fetches no item."""
+        `to_end` one page past it (`drive.sample_cap`). `by_reference` lists and fetches no item. A table
+        with a row that is not the record `row_schema` names is not read."""
         self._request, self._known = request, known
         self.source = source
         self.params: Mapping[str, Any] = dict(params or {})
@@ -101,7 +116,7 @@ class ConnectorAdapter:
         self._recording = Recording(http, self._limits.max_scratch_bytes, deadline=deadline, now=now)
         self._live: tuple[Kind, Getter] | None = None
         self._limit, self._to_end = limit, to_end
-        self._by_reference = by_reference
+        self._by_reference, self._row_schema = by_reference, row_schema
         self._listed: list[dict[str, Any]] | None = None  # by reference: asked once, for the marker and the unit
         self._left_out: Mapping[str, tuple[str, ...]] = {}
         self._marks: Mapping[str, Probe] = {}  # what `probe` found, by table
@@ -302,6 +317,9 @@ class ConnectorAdapter:
                 yield Body(table, body, unit.part, unit.media_type)
 
         tables = kind.parse(stored())
+        for table in tables.values() if self._row_schema else ():
+            if faults := row_faults(str(self._row_schema), table.column_names, table.to_pylist()):
+                raise RowsRefusedError(faults)
         return cut(tables, self._limit) if self._limit else tables
 
 
@@ -312,12 +330,14 @@ def adapter_of(
     *,
     limit: int | None = None,
     to_end: bool = False,
+    row_schema: str | None = None,
     deadline: datetime | None = None,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> ConnectorAdapter:
     """The adapter of a catalogue entry. `limit` reads a sample (a pin): it is recorded in the snapshot's parameters,
-    so a parse later builds the same connector. `to_end`, for a check, reads one page past the sample. After
-    `deadline` no more requests are made."""
+    so a parse later builds the same connector. `to_end`, for a check, reads one page past the sample.
+    `row_schema` is the entry's: it decides what is read and not what is asked. After `deadline` no more
+    requests are made."""
 
     # Only a kind that says so has its state handed back: its ETag saves the body. ArcGIS given its own would answer 304
     # and report no edit date, which makes its marker weak.
@@ -339,6 +359,7 @@ def adapter_of(
         to_end=to_end,
         by_reference=storage_of(spec.kind, spec.storage) is Storage.REFERENCE
         and not registry.traits(spec.kind).is_listing,
+        row_schema=row_schema,
         deadline=deadline,
         now=now,
     )
