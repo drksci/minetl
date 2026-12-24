@@ -25,8 +25,8 @@ from urllib.parse import parse_qsl, urlsplit
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from minetl.contracts import raw_path, raw_prefix, snapshot_path, snapshot_prefix, tables_prefix
-from minetl.contracts.metadata import META_CONTENT, META_SNAPSHOT
+from minetl.contracts import raw_path, raw_prefix, snapshot_path, snapshot_prefix, table_resource, tables_prefix
+from minetl.contracts.metadata import META_CONTENT, META_SNAPSHOT, META_TABLES
 from minetl.core.errors import TransientError
 from minetl.core.remote import RemoteFile
 from minetl.core.sourceinfo import SourceInfo
@@ -150,10 +150,10 @@ def _same(path: Path, remote: RemoteFile) -> bool:
     return git.hexdigest() == remote.blob_id
 
 
-def _decoded_from(path: Path) -> str:
-    """The snapshot a table was decoded from, read from its footer."""
+def _footer_value(path: Path, key: str) -> str:
+    """One value of a table file's footer; empty when it has none."""
     footer: Any = cast("Any", pq).read_metadata(path)
-    return cast("dict[bytes, bytes]", footer.metadata or {}).get(META_SNAPSHOT.encode(), b"").decode()
+    return cast("dict[bytes, bytes]", footer.metadata or {}).get(key.encode(), b"").decode()
 
 
 def _content_hash(file: Path | BinaryIO) -> bytes | None:
@@ -221,11 +221,22 @@ def changes(
     replaced: list[Step] = []
     # Only a folder that is here is compared: a table this machine lacks is never a reason to delete one.
     for folder, parts in folders.items():
-        if any(_decoded_from(buffer.root / p) not in whole for p in parts):  # a sample never replaces a whole table
+        if any(
+            _footer_value(buffer.root / p, META_SNAPSHOT) not in whole for p in parts
+        ):  # a sample never replaces a whole table
             continue
         stale = tuple(sorted(p for p in tree if p.rsplit("/", 1)[0] == folder and p not in parts))
         if stale or not all(p in tree and is_published(p) for p in parts):
             replaced.append(Step(add=tuple(parts), delete=stale))
+    # A table that the decode of a whole listing no longer names has left the source; one this machine only lacks is
+    # still named. A collection's parts each name their own, so nothing is concluded from them.
+    named = set[str]()
+    if not any(s.is_delta for s in complete.values()):
+        of_whole = (p for p in tables if _footer_value(buffer.root / p, META_SNAPSHOT) in whole)
+        named = {n for p in of_whole for n in _footer_value(buffer.root / p, META_TABLES).split(",") if n}
+    there = (p for p in tree if named and p.startswith(tables_prefix(source)))
+    if gone := tuple(sorted(p for p in there if table_resource(p) not in named)):
+        replaced.append(Step(delete=gone))
     snapshots = [s for s in new if s.add[0] in complete]
     out.steps = [s for s in new if s.add[0] not in complete] + replaced + snapshots
     return out

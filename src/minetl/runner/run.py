@@ -60,6 +60,7 @@ from minetl.engine.stamp import unstamp
 from minetl.landing.collection import collection_of
 from minetl.landing.connector import adapter_of
 from minetl.landing.ports import Raw, Snapshot, UnitRecord
+from minetl.landing.quarantine import quarantined_count
 from minetl.producers.decode import DECODE, decode_tables
 from minetl.producers.site import SITE, register_source, site_rows
 from minetl.producers.spec import Output
@@ -431,6 +432,7 @@ async def run(
     plans = [catalogue.source(s) for s in sources]
     published = StorePublished(store)
     report = RunReport()
+    whole = set[str]()  # sources decoded from a whole listing with nothing set aside: a table they lack has left
 
     async def stage(
         name: str, steps: Sequence[Step], folder: Path | None = None, *, one_at_a_time: bool = False
@@ -440,7 +442,7 @@ async def run(
             engine = Engine(folder or work / name, name)
             counts = await asyncio.to_thread(engine.update, steps, published, log, one_at_a_time=one_at_a_time)
             good = [s for s in steps if (s.producer.id, s.partition, s.part) not in counts.failed]
-            files = [] if counts.error else await compact(engine.files, good, store)
+            files = [] if counts.error else await compact(engine.files, good, store, whole)
         report.stages.append(StageReport(name, len(steps), counts, files))
         log(report.lines()[-1])
         return counts
@@ -484,6 +486,8 @@ async def run(
         files = await _table_files(store, plan.entry.source_id)
         for n, snapshot in enumerate(chain):
             part = n if chain[-1].is_delta else None
+            if part is None and not quarantined_count(snapshot):
+                whole.add(plan.entry.source_id)
             step = await _decode_step(plan, snapshot, raw, staging, part)
             rows = await _decoded_rows(store, step, files)
             if rows is None:
