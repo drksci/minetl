@@ -36,7 +36,7 @@ from minetl.engine.app import UnreadableStateError, is_unreadable, opened
 import cocoindex as coco  # isort: skip
 from cocoindex.connectors import localfs  # isort: skip
 
-from minetl.connectors.drive import Ask, Get, Held, Params, Part, Unit, Want
+from minetl.connectors.drive import Ask, Fetched, Get, Held, Params, Part, Unit, Want
 from minetl.connectors.kind import Kind
 from minetl.connectors.ports import UNFINISHED_FOR_S, Page
 from minetl.contracts import jcs, sha256_hex
@@ -117,6 +117,7 @@ class _Record:
     fetched_at: Annotated[str, AfterValidator(zoned)]
     bodies: tuple[tuple[_Sha256, NonNegativeInt, _Ext], ...]  # the hash, the length and the extension of each
     steps: tuple[str, ...]  # of the access ladder, other than the plain request, that answered
+    etag: str | None = None  # of a file of a collection
 
     def to_bytes(self) -> bytes:
         return jcs(
@@ -126,6 +127,7 @@ class _Record:
                 "fetched_at": self.fetched_at,
                 "bodies": [list(b) for b in self.bodies],
                 "steps": list(self.steps),
+                **({"etag": self.etag} if self.etag else {}),
             }
         )
 
@@ -206,7 +208,7 @@ class _Fetcher:
         if self.room is not None and self.room <= 0:
             raise _NextBatchError
         try:
-            bodies, steps, following = await self._fetched(wanted.unit)
+            bodies, steps, fetched = await self._fetched(wanted.unit)
         except NotAskedError:
             raise
         except Exception as exc:
@@ -218,15 +220,17 @@ class _Fetcher:
         if self.room is not None:
             self.room -= sum(size for _, size, _ in bodies)
         at = self.now().astimezone(UTC).isoformat()
-        return _Record(wanted.request, wanted.version, at, bodies, steps), following
+        return _Record(wanted.request, wanted.version, at, bodies, steps, fetched.etag), fetched.next
 
-    async def _fetched(self, unit: Unit) -> tuple[tuple[tuple[str, int, str], ...], tuple[str, ...], Unit | None]:
+    async def _fetched(self, unit: Unit) -> tuple[tuple[tuple[str, int, str], ...], tuple[str, ...], Fetched]:
         ext, source = ext_of(unit.media_type), self.kind.spec.source_id
         get = _OneInMemory(self.get, self.raw.passing(source))
         try:
             fetched = await asyncio.to_thread(self.kind.fetch, unit, get)
             bodies = [(*await self.raw.put(source, chunks_of(data), ext), ext) for data in fetched.bodies]
-            return tuple(bodies), tuple(sorted(get.steps)), fetched.next
+            if not bodies and unit.stored and fetched.etag:
+                bodies = [(*unit.stored, ext)]
+            return tuple(bodies), tuple(sorted(get.steps)), fetched
         finally:
             get.let_go()
 
@@ -450,7 +454,9 @@ def _kept(found: Sequence[tuple[Unit, _Record]], cap: int | None) -> list[Kept]:
             seen[unit.table, unit.part] += 1
             if cap is None or seen[unit.table, unit.part] <= cap:
                 said = Page(index=len(out), body=b"", media_type=unit.media_type, table=unit.table, part=unit.part)
-                out.append(Kept(**dict(said), sha256=sha256, byte_count=byte_count, steps=record.steps))
+                out.append(
+                    Kept(**dict(said), sha256=sha256, byte_count=byte_count, steps=record.steps, etag=record.etag)
+                )
     return out
 
 

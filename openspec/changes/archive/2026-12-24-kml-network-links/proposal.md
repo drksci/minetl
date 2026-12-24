@@ -10,7 +10,9 @@ tables of a CKAN portal. The ruling is to read the files one by one, at the host
 
 ## What Changes
 
-- The `file` format `kml` follows the network links of the document it is given, as units of the same source.
+- `kml_links` lists the files that a KML document and the documents below it link to, and stores those documents.
+- `kml_link_files` is the collection of those files: one unit a file, one table with the rows of all of them.
+- A file of a collection is asked for again with the server's ETag, and one that has not changed adds no row.
 
 ## Capabilities
 
@@ -24,8 +26,9 @@ None.
 
 ## Impact
 
-`src/minetl/connectors/{file,ogr}.py` or one new kind, whichever the design settles; `catalog/sources/ca.yaml`; a test on a
-written tree of three files. Hundreds of requests to one host at its pause, once, by the run and not by the change.
+`connectors/kml_links.py`; the KML reader in `file_tables.py`, split so that both use it; `landing`, `engine/fetch.py`
+and `runner/run.py` for the ETag; two entries in `catalog/sources/ca.yaml`. 1,379 requests to one host at its pause, once,
+by the run and not by the change.
 
 **Owner decisions touched, none contradicted:** nothing twice (D79); D178.
 
@@ -36,4 +39,5 @@ written tree of three files. Hundreds of requests to one host at its pause, once
 **The hold is lifted (architect, 2026-12-24).** The owner has allowed the certificate for the Ontario host (D179), and
 the collections of `cocoindex-sources` are merged.
 
-Task 1.1 is done, and its result is in `design.md`. Not built: the architect decides on the cost of a full read first.
+Approved to build by the architect on 2026-12-24, at 1,389 requests for a full read, on the condition that a fetch that is
+killed or capped goes on from where it was.

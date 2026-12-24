@@ -405,7 +405,7 @@ def test_every_table_kind_is_filled_without_being_listed(tmp_path: Path, monkeyp
     filled = registry.table_kinds()
     assert {"arcgis", "arcgis_image", "cog_grid", "wfs", "file", "ckan", "new_tables"} <= filled
     # `ckan_files` is a collection the runner registers, so it is there only once `runner.run` is imported
-    collections = {"new_collection", "cog_grid_files", "arcgis_image_windows"}
+    collections = {"new_collection", "cog_grid_files", "arcgis_image_windows", "kml_link_files"}
     assert collections <= registry.kinds() - filled <= collections | {"ckan_files"}
 
     (tmp_path / "sources").mkdir()

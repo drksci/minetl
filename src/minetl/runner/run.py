@@ -22,7 +22,7 @@ import io
 import json
 import os
 from collections.abc import Callable, Collection, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 from typing import Any, cast
@@ -520,7 +520,12 @@ async def run(
         files = await _table_files(store, plan.entry.source_id)
         if chain and chain[-1].is_delta:
             await raw.look_again(plan.entry.source_id)
-            deltas += [(plan, snapshot, part, files) for part, snapshot in enumerate(chain)]
+            seen: set[tuple[str, str, str | None]] = set()
+            for part, snapshot in enumerate(chain):  # a file fetched again and unchanged has its rows already
+                places = {(u.unit_id, u.sha256, u.pack): u for u in snapshot.units}
+                if new := tuple(u for place, u in places.items() if place not in seen):
+                    deltas.append((plan, replace(snapshot, units=new), part, files))
+                seen |= places.keys()
             continue
         for snapshot in chain:
             if not quarantined_count(snapshot):

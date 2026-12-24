@@ -510,6 +510,10 @@ def stored_listing(folder: Path, source: str = "xx_test_source") -> FsFiles:
     return FsFiles(f"file://{folder / 'listing'}")
 
 
+def kml(inside: str) -> bytes:
+    return f'<kml xmlns="http://www.opengis.net/kml/2.2"><Document>{inside}</Document></kml>'.encode()
+
+
 # -- the one table and the one builder -----------------------------------------------------------------------------
 
 
@@ -672,6 +676,18 @@ CASES: dict[str, Case] = {
         Drawing,
         "item_url",
         "a GeoTIFF drawn by the test for an item of a stored listing it writes",
+    ),
+    "kml_links": Case(
+        source_spec("kml_links", URL),
+        lambda: Served(kml("<NetworkLink><Link><href>a.kmz</href></Link></NetworkLink>")),
+        "url",
+        "a document written by the test",
+    ),
+    "kml_link_files": Case(
+        source_spec("kml_link_files", GRID, "EPSG:4326", **{"from": "xx_test_source"}),
+        lambda: Served(zipped("doc.kml", kml("<Placemark><name>a</name></Placemark>").decode())),
+        "file_url",
+        "a KMZ named by a stored listing the test writes",
     ),
     "stac": Case(source_spec("stac", STAC_ROOT, children=CHILDREN), Releases),
     "wms": Case(source_spec("wms", "https://x.test/wms"), lambda: Served(CAPABILITIES["wms"])),

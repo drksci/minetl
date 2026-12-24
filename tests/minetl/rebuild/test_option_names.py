@@ -51,6 +51,7 @@ NEEDS: dict[str, dict[str, Any]] = {
     "ckan_files": {"from": "xx_source"},
     "cog_grid_files": {"from": "xx_source"},
     "arcgis_image_windows": {"from": "xx_source"},
+    "kml_link_files": {"from": "xx_source"},
     "cog_grid": {"tile": "{lat}{lon}.tif"},
     "file": {"format": "csv"},
     "wfs": {"type_name": "a:b"},

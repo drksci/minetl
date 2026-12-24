@@ -23,7 +23,7 @@ from minetl.connectors.kind import LISTED, Collection
 from minetl.connectors.ports import ConnectorContext, ConnectorSpec, period_of
 from minetl.contracts import unit_id
 from minetl.contracts.metadata import META_SNAPSHOT
-from minetl.core.http import HttpClient
+from minetl.core.http import HttpClient, Validators
 from minetl.core.objects import ObjectStore
 from minetl.landing.ports import NOTHING_BEFORE, Before, Drive, FetchUnit, Kept, Patience, UnitRecord, Watermark
 from minetl.landing.transport import Recording, to_its_end
@@ -153,17 +153,27 @@ class CollectionAdapter:
         batch_bytes: int,
         patience: Patience,
         fetched_at: Mapping[str, str],
+        held: Mapping[str, UnitRecord],
     ) -> list[tuple[FetchUnit, Kept | Exception]]:
         """The next files of `todo`, about `batch_bytes` of them, and what became of each one that was asked for.
 
         `fetched_at` is when each stored file was last fetched. One without a marker has that time as its version, so
-        that the driver takes it for another fetch than the last, and goes on with it after a kill."""
+        that the driver takes it for another fetch than the last, and goes on with it after a kill. `held` are the
+        stored files with a validator, which is sent: a 304 stands for the stored body."""
         if drive.files is None:
             raise ValueError(f"{self.source}: this driver fetches no collection")
         units = [self._units[u.unit_id] for u in todo]
         units = [
             replace(unit, version=f"@{fetched_at[u.unit_id]}")
             if unit.version is None and u.unit_id in fetched_at
+            else unit
+            for u, unit in zip(todo, units, strict=True)
+        ]
+        units = [
+            replace(
+                unit, ask=replace(unit.ask, validators=Validators(etag=old.etag)), stored=(old.sha256, old.byte_count)
+            )
+            if (old := held.get(u.unit_id))
             else unit
             for u, unit in zip(todo, units, strict=True)
         ]

@@ -299,27 +299,44 @@ ca_bc_dc_minfile:
   verified_on: 2026-12-23
   note: "Stored but not published: its terms allow no reproduction without written permission."
 
+ca_on_mineral_inventory_links:
+  title: "Ontario Mineral Inventory, the list of its files"
+  publisher: "Ontario Geological Survey"
+  country: CA
+  admin1: CA-ON
+  url: https://www.geologyontario.mndm.gov.on.ca/mines/data/google/MDI/files/MDI.kml
+  kind: kml_links
+  options: {levels: 2}
+  cadence: semi-annual
+  language: en
+  role: reference
+  verified: true
+  verified_on: 2026-12-24
+  licence: "King's Printer for Ontario copyright"
+  licence_url: https://www.ontario.ca/page/copyright-information
+  redistribute: unclear
+  licence_checked: 2026-12-23
+  note: "2026-12-24: the KML links to nine others, one for each status of a site, and they to 1,379 KMZ files of a map tile each. Ten requests a fetch."
+
 ca_on_mineral_inventory:
   title: "Ontario Mineral Inventory"
   publisher: "Ontario Geological Survey"
   country: CA
   admin1: CA-ON
   url: https://www.geologyontario.mndm.gov.on.ca/mines/data/google/MDI/files/MDI.kml
-  kind: file
-  options: {format: kml}
+  kind: kml_link_files
+  options: {from: ca_on_mineral_inventory_links}
   crs: EPSG:4326
-  cadence: irregular
+  cadence: semi-annual
   language: en
   role: primary
-  status: planned
   verified: true
-  verified_on: 2026-12-23
+  verified_on: 2026-12-24
   licence: "King's Printer for Ontario copyright"
   licence_url: https://www.ontario.ca/page/copyright-information
   redistribute: unclear
   licence_checked: 2026-12-23
-  waits_for: "a kind that follows a KML's network links to its tile files (OpenSpec change kml-network-links)"
-  note: "2026-12-24: the host is read now. The KML holds no sites itself: it links to hundreds of small map-tile KMZ files that do, and no kind follows such links. The GeologyOntario application offers the inventory as one package, and no address of it was found. The tile files are to be read one by one, at the host's pause (D178). The one collection kind, ckan_files, lists its files from the stored tables of a CKAN portal, so it cannot list these without new code."
+  note: "2026-12-24: a check of five of its 1,379 files was ok. A full read is a request a file at the host's pause, 45 to 60 minutes; one that is cut short goes on from there. The server gives each file an ETag, so a later read costs the same requests and only the files that changed. When a file changes, its later rows replace the earlier ones. The King's Printer terms are those of ontario.ca; the files state none."
 
 ca_on_abandoned_mines:
   title: "Ontario Abandoned Mines Information System (AMIS)"

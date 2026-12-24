@@ -48,6 +48,8 @@ kind is neither run by the adapter contract suite nor listed with a reason, or w
 | `cog_grid` | yes, on a list of cells written by the test; no pin: the list of the one grid catalogued makes a pin over 1 MB, and its entry waits for `tile_list` |
 | `cog_grid_files` | yes, on a GeoTIFF named by a stored listing the test writes; no pin: its listing is another source's stored tables, which a pin does not hold |
 | `file` | yes, on a pin of `ca_qc_orphaned_mines` |
+| `kml_link_files` | yes, on a KMZ named by a stored listing the test writes; no pin: its listing is another source's stored tables, which a pin does not hold |
+| `kml_links` | yes, on a document written by the test; no pin: the documents of the one source of this kind make a pin of about 1 MB |
 | `ogc_api` | yes, on a pin of `se_sgu_oppnadata` |
 | `stac` | yes, on a pin of `xx_overture_places` |
 | `wfs` | yes, on a pin of `lv_lvgmc_website` |
