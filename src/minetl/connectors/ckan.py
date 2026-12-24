@@ -77,7 +77,9 @@ FILE_SCHEMA = pa.schema(
         ("is_open", pa.bool_()),
     ]
 )
-TABLES = {"documents": ("urn",), "document_files": ("urn",)}  # name -> key columns (upsert keys)
+DOCUMENTS = "documents"  # the resources: a row a record, and a row a file of one
+DOCUMENT_FILES = "document_files"
+TABLES = {DOCUMENTS: ("urn",), DOCUMENT_FILES: ("urn",)}  # name -> key columns (upsert keys)
 
 
 class Split(BaseModel):
@@ -168,7 +170,7 @@ class CkanConnector(Paged):
         stamp = str(results[0].get("metadata_modified")) if results else None
         modified = datetime.fromisoformat(stamp) if stamp and stamp != "None" else None
         fingerprint = f"count={self.total(get)};modified={stamp}"  # a count is weak
-        return {"documents": Probe(fingerprint=fingerprint, modified_at=modified, strong=modified is not None)}
+        return {DOCUMENTS: Probe(fingerprint=fingerprint, modified_at=modified, strong=modified is not None)}
 
     def _page(self, index: int, last: str | None) -> Unit:
         """Keyset paging: each page asks for ids after the last one seen, so the cost of a page does not grow with
@@ -206,8 +208,8 @@ class CkanConnector(Paged):
                 docs.append(d)
                 files.extend(f)
         return {
-            "documents": pa.Table.from_pylist(docs, schema=DOCUMENT_SCHEMA),
-            "document_files": pa.Table.from_pylist(files, schema=FILE_SCHEMA),
+            DOCUMENTS: pa.Table.from_pylist(docs, schema=DOCUMENT_SCHEMA),
+            DOCUMENT_FILES: pa.Table.from_pylist(files, schema=FILE_SCHEMA),
         }
 
     def _field(self, package: dict[str, Any], name: str) -> Any:
