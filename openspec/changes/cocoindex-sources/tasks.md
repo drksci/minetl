@@ -6,7 +6,7 @@ Tests use fakes and recorded bodies; only 5.3 asks a publisher.
 ## 1. What the design rests on
 
 - [x] 1.1 The experiments X1 to X6 on cocoindex 1.4.0, with no network. Verify: design section 11 has each result; scripts and logs in `~/minetl-runs/x-coco/` on the iMac.
-- [ ] 1.2 The merged contract of `source-coverage` and the merged `fill.py` and `transport.py` of `source-layer-defects` are compared with design sections 3, 5 and 8, and the names there corrected. Verify: `openspec validate --all --strict`; a difference in substance goes to the architect before 2.1.
+- [x] 1.2 The merged contract of `source-coverage` and the merged `fill.py` and `transport.py` of `source-layer-defects` are compared with design sections 3, 5 and 8, and the names there corrected. Verify: `openspec validate --all --strict`; a difference in substance goes to the architect before 2.1: seven do, S1 to S7 of design section 8.
 
 ## 2. The smallest proof: `file`
 

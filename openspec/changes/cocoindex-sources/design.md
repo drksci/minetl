@@ -6,7 +6,7 @@ Today `landing` lists and fetches in plain Python, and CocoIndex starts at the s
 listing and fetching into CocoIndex components and leaves the permanent store as it is.
 
 **How claims are marked.** A claim about CocoIndex carries a reference: a page from the table, read on 2026-12-24, or
-an experiment, X1 to X6 of section 11, run the same day on 1.4.0, the version locked in `uv.lock`. Where a page and an
+an experiment, X1 to X9 of section 11, run the same day on 1.4.0, the version locked in `uv.lock`. Where a page and an
 experiment both speak, the experiment is what the design rests on. What is documented and was not run is listed there too.
 
 | Ref | Page |
@@ -54,12 +54,12 @@ Files of a collection are independent, so they use `mount_each()`.
 |---|---|---|---|
 | Listing | the first page of each table | one unit | the files, from the stored tables of the listing source |
 | Item | a page | the file | a file |
-| Item key | `(table, part, position)`, as in today's unit id | the same | the file's id |
+| Item key | `(Unit.table, Unit.part, Unit.key)` | the same | the file's id (`Unit.key`) |
 | Version | the table's change marker, see below | ETag or hash of the body | the listing's marker (size, modified time) |
 | Mounted by | `use_mount`, one after another | `use_mount` | `mount_each`, a batch at a time |
 | One failure | stops the source | stops the source | is that file's own |
 
-The last row is one property of a kind, `is_whole`: a table is of use only if all its pages arrived, and a collection is
+The last row is one property of a kind, `Kind.is_whole`: a table is of use only if all its pages arrived, and a collection is
 worth having in part. `use_mount` passes a child's error to the parent; `mount_each` does not [component].
 
 ```python
@@ -91,7 +91,9 @@ commits, and picks again. The records of the batch before are no longer mounted,
 done their work: the store now says what it holds. A batch killed before its commit is picked again and its finished
 files are hits. When nothing is left to pick there is no update.
 
-**The version.** `Unit` defines `__coco_memo_key__` [memo] as its path, its request and its version.
+**The memo key** is a unit's path, its request and its version, and the version is the publisher's change marker
+(architect, 2026-12-24). It is given with `memo_key=` on `_unit` [function], so `connectors/drive.py:Unit` needs no
+method of CocoIndex's. A unit whose `Unit.version` is None has the version of its table, from `Kind.mark`.
 
 - *Strong marker* (an edit date, a content hash): the marker and the request hash of today. A layer that did not change
   is not fetched again, even when another layer of the same source did. Today the whole source is fetched.
@@ -114,18 +116,26 @@ after an edit "the next run fetches every ticket once" [source]. With `version=`
 and `logic_tracking="self"` ignores the functions it calls [function]. `_unit` sets both. What does change the requests
 is already in the request hash (`REQUESTS` in a kind's module).
 
+A version of our own code is CocoIndex's own `version=` and never part of the key (architect, 2026-12-24). The rule: a
+code change never fetches again, unless the request itself changes. X7 saw this with both settings on a small function;
+`logic_tracking="self"` without `version=` fetched again. Task 2.1 holds it on the real module.
+
+**What growth costs.** A service that puts its total in every page changes every page when it grows, so all of them are
+stored again, as served (D176): nothing is stripped or normalised to save bytes, and this is a known cost (architect,
+2026-12-24).
+
 **What becomes of today's parts:**
 
 | Today | Becomes |
 |---|---|
-| `FetchUnit`, unit ids | `Unit`; the ids do not change |
+| `landing/ports.py:FetchUnit`, unit ids | `connectors/drive.py:Unit` to fetch, and `FetchUnit` for what `land` records of a body; the ids do not change |
 | `Snapshot`, packs, `Raw.commit` | unchanged |
 | the change marker | the version in the memo key; the rule "do not even list" stays, below |
-| the listing thread, its queue and the hand-over in `ConnectorAdapter.units` | deleted: the loop above |
+| the listing thread, its queue and the hand-over in `ConnectorAdapter.units` | deleted: the loop above. The loop they run, `connectors/drive.py:walk`, stays for the frozen pipeline's bridge |
 | `PageCache` and the `resume` folder, in the rebuild | deleted: the memo of each page. The frozen pipeline uses `DirPageCache` until the cutover |
 | `land` | split: listing and fetching are components; what comes after (status of each unit, the drop hold, the snapshot) stays plain Python and keeps its name |
 | `land_collection` | the choice of the next batch and the commit; fetching is `_unit` |
-| `Recording`, `Needed`, `Replay` | kept, for the requests a decode needs again (`aux`). They no longer hold page bodies |
+| `Recording`, `Replay` | kept. `Recording` keeps answers only for a pin. The answers `parse` reads beside the pages are named by `Kind.aux`, asked by `aux_bodies` and held by `Getter` |
 | HTTP client, pauses, back-off, access ladder, browser session | unchanged, called inside `_unit` |
 
 **The store stays the memory (ADR 0002).** Before the update, the rule of today is asked first: if the last whole fetch
@@ -274,20 +284,24 @@ Owner: "structured and generic and standardised for all connectors other than th
 
 CocoIndex gives no base for this: "There is no connector interface to implement" [source]. So the standard is ours. It
 is plain Python, and **`source-coverage` builds it** (`connectors/kind.py`, its design section 1), with the names this
-design proposed:
+design proposed. As merged, without the methods that have a default and do not matter here:
 
 ```python
 class Kind(ABC):                        # one subclass for each protocol
     Options: ClassVar[type[Options]]
     traits: ClassVar[Traits]            # also the storage modes it supports
+    is_whole: ClassVar[bool]            # every unit, or no snapshot
+    spools: ClassVar[bool]              # its bodies can be files on disk
     def units(self, get: Get) -> Iterable[Unit]: ...                        # what exists: table, key, address, version
     def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]: ...  # no request
     def mark(self, get: Get) -> Mapping[str, Probe]: ...                    # change markers; default: none
     def fetch(self, unit: Unit, get: Get) -> Fetched: ...                   # the bodies as served, and the next unit
+    def total(self, get: Get) -> int | None: ...                            # records of the whole source upstream
+    def aux(self) -> Mapping[str, Ask]: ...                                 # what `parse` reads beside the pages
 
 class Paged(Kind):                      # paging and halving, once
-    def after(self, unit: Unit, body: Path) -> Unit | None: ...             # checks the page, names the next
-    def smaller(self, unit: Unit) -> Unit | None: ...                       # after a transient failure
+    def after(self, unit: Unit, body: bytes) -> Unit | None: ...            # checks the page, names the next
+    def smaller(self, unit: Unit, error: Exception) -> Unit | None: ...     # another way to ask after a failure
 ```
 
 **One rule makes a kind safe in a memoised component: it keeps nothing on itself between two calls.** On a hit `fetch`
@@ -299,7 +313,8 @@ does not run, so anything it would have remembered is lost. What the next reques
 | Part | Where |
 |---|---|
 | options and their validation, finding a kind by name | `connectors/registry.py`, as today |
-| unit ids, the next page, halving | `connectors/kind.py` |
+| the next page, halving | `connectors/kind.py` |
+| unit ids | `landing/connector.py`, `landing/collection.py` |
 | the component, memo, records | `engine/fetch.py` |
 | requests, pauses, ladder, browser | `services/http.py`, `landing/transport.py` |
 | storing, snapshot, drop hold, quarantine | `landing/` |
@@ -325,7 +340,7 @@ class JsonIndex(Kind):
             yield Unit(table=f["name"], key="0", ask=Ask(f["url"]), media_type="text/csv", version=f["modified"])
 
     def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
-        return {b.unit.table: csv_table(b) for b in bodies}
+        return {b.table: csv_table(b.read()) for b in bodies}
 ```
 
 It has resume, versions, retries, the ladder, `check`, quarantine, state and the contract suite, and wrote none of them.
@@ -406,13 +421,24 @@ are counted in `source-coverage`.
 
 ## 8. `source-coverage`: nothing is built twice
 
-It owns the contract, the settings and the storage modes, and drives them with a loop in `landing`. This change replaces
-that loop with the one in section 1. Its five properties are the ones this design asked for: a kind only lists, fetches
-one and parses; a unit is plain frozen data; `fetch` returns the next unit; a kind keeps nothing between calls; a kind
-does not import CocoIndex, write to the store or read `storage`. The names above were compared with its design on
-2026-12-24, before its code was written. Task 1.2 compares them again with what was merged.
+It owns the contract, the settings and the storage modes. Its loop is `connectors/drive.py:walk`, run in a thread by
+`ConnectorAdapter.units`; this change replaces the thread and the rebuild's use of the loop. Its five properties are the
+ones this design asked for (`connectors/kind.py`, first lines): a kind only lists, fetches one and parses; a unit is
+plain frozen data; `fetch` returns the next unit; a kind keeps nothing between calls; a kind does not import CocoIndex,
+write to the store or read `storage`.
 
-`source-layer-defects` is built between the two. It edits `fill.py` and `transport.py`, which this change edits next.
+**Compared with the merged code on 2026-12-24 (task 1.2).** The names above are corrected. These differ in substance.
+**Each waits for the architect's ruling, and task 2.1 does not start before it:**
+
+| | The design says | The code | Touches |
+|---|---|---|---|
+| S1 | `_unit` returns the next `Unit`, which CocoIndex keeps for a hit | CocoIndex cannot serialise it: `Ask.params` is our `Params` mapping ("Cannot serialize Params"). With a plain dict it comes back, but `Unit.at`, typed `Any`, comes back as a dict and not the kind's own class (X8). Pickled, with every type registered as safe, it comes back equal; each kind's private `at` class has then to be named, and "this change edits no kind" does not hold | 3.1 to 3.3 |
+| S2 | the request for a `file` is made in `_unit`; a run killed before the commit makes none again | `FileConnector.mark` downloads the document, because its marker is the hash of the body; `fetch` takes the held answer and asks nothing (X9). The component guards no request, the time cap within a unit does not reach the download, and a first fetch killed before its commit downloads again | 2.1, 2.4, 4.1 |
+| S3 | a short listing is taken when the publisher's own count agrees | `Kind.total` counts records of the whole source, not units or tables. The kinds that have it (`arcgis`, `ckan`, `ogc_api`, `wfs`) list the tables their entry names (a gappy `arcgis` layer its windows too); those whose listing can shrink at the publisher (`stac`, `arcgis_image`, `cog_grid`, collections) have none. An entry edited to name fewer tables is also a shorter listing | 2.3, 3.1 |
+| S4 | one body for each unit, named by its record | `Fetched.bodies` is none, one or several, and unit ids number the bodies of a table, not its units | 2.1, 2.2 |
+| S5 | bodies wait in `work/fetch/<source>/bodies` until the commit | They wait in `StoreRaw`'s scratch, which `land` empties before and after each fetch and `fill` after each attempt. A failed fetch would lose its bodies and keep its memo. `fill.py` is a file of 4.1, not of 2.5 | 2.2, 2.5 |
+| S6 | a page is read under one lock, after the wait for it | `Paged.fetch` asks and reads in one call, and holds the page as bytes | 4.2 |
+| S7 | `land` keeps its name and calls the component in `engine/fetch.py` | `landing` may not import `engine` (`test_packages_import_only_downwards`), and `land` is also called by `pins.py`, the contract suite and the `land` command. The component has to be handed to `land`, or `land` called from above, so the callers change; 2.5 names none of them | 2.5 |
 
 ## 9. Alternatives considered
 
@@ -454,7 +480,7 @@ table; and the resume code goes.
 ## 11. What was observed, and what was not run
 
 Run on the iMac on 2026-12-24 with cocoindex 1.4.0, fake units and no network. Scripts and logs are in
-`~/minetl-runs/x-coco/` there. Task groups 2 and 3 turn X1 to X3 and X5 into tests on the real module, so an upgrade
+`~/minetl-runs/x-coco/` there, those of X7 to X9 in its `lead/`. Task groups 2 and 3 turn X1 to X3 and X5 into tests on the real module, so an upgrade
 of CocoIndex that changes one of them fails.
 
 | | Question | Observed | Effect on the design |
@@ -465,12 +491,15 @@ of CocoIndex that changes one of them fails.
 | X4 | What does `update()` raise? | The original exception object, with its attributes, from the main function and from a `use_mount` child | `classify()` reads it directly |
 | X5 | What is deleted? | Declared files only. A listing that raises: nothing. **A listing of nothing, with no error: every record.** A file removed by hand does not come back on a hit | the check of a short listing; the two checks of the folder (section 2) |
 | X6 | Does memory grow with the number of hosts? | Not with streamed bodies: 48 MB for 4, 56 MB for 40. Pages were not read | the first half of section 4 holds; the 20% limit is still to be measured |
+| X7 | Does an edit to the code run a memoised component again? (task 1.2, a small function) | Its own source: yes with the default and with `logic_tracking="self"`; no with `version=1`. A decorated function it calls: yes with `version=1` alone; no with both settings. Raising `version` runs it again | both settings are needed, as designed |
+| X8 | Is the merged `Unit` the same on a hit? (task 1.2) | No: see S1 in section 8 | open |
+| X9 | Where does `file` make its request? (task 1.2, a fake client) | In `mark`, and again after a restart: see S2 in section 8 | open |
 
 **Documented, not run, and not used:** `coco.timeout()` [timeouts], `component_selector` [app] and `RateLimiter` [rate].
 Nothing in the design depends on them, so they have no task.
 
-**Documented, not run, and used:** that `version=` with `logic_tracking="self"` keeps the memo through a code edit
-[function]. Task 2.1 tests it before a second kind is moved.
+**On a small function only:** that `version=` with `logic_tracking="self"` keeps the memo through a code edit
+[function] (X7). Task 2.1 tests it on the real module before a second kind is moved.
 
 ## Risks
 
