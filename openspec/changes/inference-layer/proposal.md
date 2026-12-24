@@ -18,13 +18,13 @@ does not say". This design replaces 16.4.
 
 ## What Changes
 
-- **A question is what is meant; a call is only how it is sent.** The answer is kept by question and evidence, so a new
-  question, lesson, prompt or model never pays again for an answer already held.
-- **The model points, code reads.** An answer about text is a verbatim quote. Code finds it in the evidence and reads the
-  value from it, with the parsers the procedural steps use.
-- Five things and no more: question, ask, answer, lesson, rule. The work to do is one query: wanted, less answered.
-- Lessons are a public list like errata, inherited along a path, and join a question only after they pass its examples.
-- Nothing is spent without a limit written in a rule; every run can say the price first.
+- **A question is one pass:** a kind of thing and the attributes of it wanted together. One added later is its own question,
+  run once. The answer is kept by what was asked and shown, so a new lesson, wording, title or model pays for nothing again.
+- **The model points, code reads.** Each answer names the thing it found and quotes the words; code finds the quote and
+  reads the number from it.
+- Four things: question, answer, call, rule. The work to do is one query over published tables.
+- Lessons are inherited along the document's type and apply themselves when they measure better.
+- Nothing is spent without a rule's limit and a monthly one.
 
 ## Capabilities
 
@@ -37,13 +37,21 @@ does not say". This design replaces 16.4.
 New: `src/minetl/producers/ask/`, `catalog/questions/`, the tables `answer` and `inference_call`, `lessons/lessons.csv` in
 `drksci/minetl-facets`. Changed: `PLAN.md` 16.4 and 17, `NAMING.md` (the value `not_stated`, the call record),
 `later-shared-work` (inference and spending move here), `docs/COSTS.md`. The frozen pipeline is not touched (D172).
-One dependency, `anthropic`, when the batch adapter is built.
+One dependency, `anthropic`, when the `api` adapter is built.
 
 **Waits for:** layer 1 closed; the mapping layer approved; document text (`s4-document-text`) approved and closed.
 
-**Owner decisions it touches:** D49, D53, D77, D125, D134, D145, D161 kept, with one reading of D145 to confirm (design,
-section 9). D86 is not touched. D176: no stored source is altered.
+**Decisions:** keeps D49, D53, D77, D111, D133, D134, D161, D176. Departs from D145 (direct calls in place of batches; tiers 2 and 3
+later) and narrows D125: the owner decides, `comparison.md` C1 to C9. D112 and D136 belong to other changes.
 
-**Not in this change:** prose written by a model, posters, web research, chat, private assessments (design, section 8).
+**Not in this change:** prose written by a model, plans read into geometry, imagery, posters, research, private assessments. Each is a gap for
+cutover (design, section 7).
 
 **Reviewer:** two agents that did not write it, on different briefs (tasks 0.2, 0.3), then the architect, then the owner.
+
+**Milestone:** M12, after M8 and the mapping and document layers. It shows depth and type of workings read from Queensland reports,
+each with its quote, by an unattended run within a limit. Opus leads and reviews; Sonnet writes code; the audit is by an agent that
+built none of it. The time target is set when the gate passes.
+
+**Success:** on pinned documents, `run --dry-run` prints the calls and worst cost in under a minute; `run` publishes `answer`;
+a second `run` sends 0 calls.

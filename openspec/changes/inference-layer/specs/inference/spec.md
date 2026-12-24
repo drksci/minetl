@@ -2,115 +2,122 @@
 
 ## ADDED Requirements
 
-### Requirement: An answer is kept by what was asked
-An answer SHALL be known by its question, the question's version and the evidence shown, and by nothing else. An ask that has an answer SHALL NOT be sent again unless a rule says `refresh`.
+### Requirement: An answer is kept by what was asked and shown
+An answer SHALL be known by its question, the question's version and exactly what was shown, and by nothing else. An ask with a recorded attempt SHALL NOT be sent again unless a rule says `refresh` and no attempt has today's recipe.
 
-#### Scenario: A question is added
-- **WHEN** a second question is added for evidence that already has an answer to the first
-- **THEN** the next run sends asks for the second question only
+#### Scenario: An attribute is wanted later
+- **WHEN** a question is added for evidence that another question was asked of
+- **THEN** the next run sends the new question only
 
-#### Scenario: A lesson is approved
-- **WHEN** a lesson is approved, or the wording or the model of a question changes
-- **THEN** the next run sends nothing for asks that have an answer, and their recipe says how each was made
+#### Scenario: A lesson, a wording or a model changes
+- **WHEN** a question's recipe changes and no rule says `refresh`
+- **THEN** the next run sends nothing for asks that have an attempt, failed ones included
 
-#### Scenario: A better recipe is rolled out
-- **WHEN** a rule says `refresh` and its answers have another recipe than today's
-- **THEN** they are asked again within the rule's limit, and each old answer stays until a new one passes its checks
+#### Scenario: A title is corrected
+- **WHEN** a document's title changes and its text does not
+- **THEN** nothing is sent
 
-#### Scenario: The same passage in two reports
-- **WHEN** two documents hold the same evidence as shown
+#### Scenario: The same words in two reports
+- **WHEN** two documents with different titles hold the same passage
 - **THEN** it is asked once, and both documents have the answer
+
+#### Scenario: Refresh fails
+- **WHEN** a rule says `refresh` and the new reply fails its checks
+- **THEN** the old answer stays, and the next run does not ask again
 
 #### Scenario: Engine state is deleted
 - **WHEN** the work folder is deleted and `run` is started
-- **THEN** no ask that has an answer is sent
+- **THEN** nothing with a published attempt is sent
 
 ### Requirement: Work is found, not queued
-The asks to send SHALL be computed on every run from the rules, the evidence and the answers. No list of pending work SHALL be needed for a run to be right.
+The asks to send SHALL be computed on every run from the rules, the evidence and the recorded attempts. A question that no rule names SHALL be asked of nothing.
 
-#### Scenario: A value is known without a model
-- **WHEN** a source or a rule in code gives the attribute for a subject
-- **THEN** no ask is made for it
+#### Scenario: Stopped in the middle
+- **WHEN** a run is killed after some replies were stored
+- **THEN** the next run sends only what has no stored reply
 
-#### Scenario: No rule
-- **WHEN** no rule names a question
-- **THEN** it is asked of nothing
+### Requirement: An answer names its thing
+Every value SHALL belong to a thing named by a quoted label, and values of one thing SHALL be joined by it. A thing SHALL be attached to a site only by a recorded method.
 
-### Requirement: The absence of an answer is an answer
-When the evidence does not say, the answer SHALL be kept as `not_stated`, and SHALL differ from not asked, pending, failed and invalid.
+#### Scenario: Two shafts in a passage
+- **WHEN** a passage reads "No. 2 shaft, 180 ft deep, and No. 3, 95 ft deep"
+- **THEN** there are two things, and each depth and type belongs to its own
+
+#### Scenario: No site matches
+- **WHEN** no known site or working matches a label
+- **THEN** the answer is published with its document and is attached to no site
+
+### Requirement: The absence of an answer is recorded
+When the evidence does not say, that SHALL be recorded as `not_stated`, apart from not asked, failed and invalid.
 
 #### Scenario: A passage that says nothing
-- **WHEN** a model answers `not_stated` for an ask
-- **THEN** the answer is stored and the next run does not send that ask
+- **WHEN** a reply finds no thing in a passage
+- **THEN** `not_stated` is recorded and the next run does not send that ask
 
 ### Requirement: Evidence for every value
-An answer about text SHALL hold a quote that is in the evidence, and its value SHALL be read from that quote by code. An answer that fails this, or the range or vocabulary of its attribute, SHALL NOT be published as a value.
+An answer about text SHALL hold a quote found once, on whole words, in what was shown. A quantity SHALL be read from the quote by code, and its unit SHALL be quoted. A value that fails this, or its attribute's range or vocabulary, SHALL NOT be published.
 
-#### Scenario: An invented figure
-- **WHEN** a reply quotes words that are not in the passage
-- **THEN** no value is published, and the ask goes once to the next model up
+#### Scenario: Part of a number
+- **WHEN** the text says "95 ft deep" and the reply quotes "5 ft deep"
+- **THEN** no value is published
 
-#### Scenario: A measure in feet
-- **WHEN** the quote is "about 200 ft"
-- **THEN** the value, unit and qualifier are those the procedural parser gives for the same words
+#### Scenario: Thousands
+- **WHEN** the quote is "1,200 feet deep"
+- **THEN** the value is 365.76 m
+
+#### Scenario: No unit
+- **WHEN** the quote is "180 deep" and no quote gives a unit
+- **THEN** no value is published
 
 ### Requirement: Inferred values never replace others
-An answer SHALL have the origin `inferred`, SHALL stand apart from source and derived values, and SHALL NOT change a stored source.
+An answer SHALL have the origin `inferred` and SHALL stand apart from source and derived values.
 
 #### Scenario: A source later gives the value
-- **WHEN** a source begins to give an attribute that has an answer
-- **THEN** a reader of one value gets the source's, and the answer is still in `answer`
+- **WHEN** a source begins to give a value that an answer gives
+- **THEN** a reader of one value gets the source's, and the answer remains
 
-### Requirement: Asks about one document share a call
-Asks of one document for one model SHALL be sent together, up to the limits of tokens and questions, with each passage once.
+### Requirement: No model speaks of access or safety
+A question that gives an attribute marked as speaking of access or safety SHALL be refused when the catalogue loads.
 
-#### Scenario: Three questions of one report
-- **WHEN** three questions want passages of one report that fit one call
-- **THEN** one call is sent
+#### Scenario: Working status
+- **WHEN** a question gives `working_status`
+- **THEN** the load fails and names the question
 
 ### Requirement: Nothing is spent without a limit
-A call SHALL be sent only when a rule with a limit asks for it, and the most it can cost fits in what is left of that limit. A dry run SHALL state that cost for each rule and send nothing.
+A call SHALL be sent only for a rule with a limit, and only when its worst cost fits in what is left of that limit and of the month's. Testing models SHALL have a limit of its own. A dry run SHALL state the worst cost and send nothing.
 
-#### Scenario: The limit is reached
-- **WHEN** the next call could pass the rule's limit
-- **THEN** it is not sent, and `status` says how many asks wait and what they would cost
+#### Scenario: The month's limit is reached
+- **WHEN** the worst cost of the next call is more than the month has left
+- **THEN** no rule sends a call, and `status` says how many asks wait
 
-#### Scenario: No key
-- **WHEN** a rule wants asks and the machine has no key and was not told to use a session
-- **THEN** nothing is sent, the rest of the run goes on, and `status` says what waits
+#### Scenario: No reply came
+- **WHEN** a request ends without a reply
+- **THEN** it is counted at its worst cost and is not sent again in that run
 
-### Requirement: A call is never paid for twice
-A call SHALL have an id made from its content, written before it is sent. After an interruption the provider SHALL be asked which calls it holds before any is sent again.
-
-#### Scenario: Killed between sending and recording
-- **WHEN** a run is killed after the provider accepted a batch and before that was recorded
-- **THEN** the next run collects that batch and sends none of its calls
+### Requirement: Replies are kept whole
+Every reply SHALL be stored as received before it is read.
 
 #### Scenario: A better parser
 - **WHEN** the code that reads quotes changes
-- **THEN** the stored replies are read again and nothing is sent
+- **THEN** stored replies are read again and nothing is sent
 
 ### Requirement: Quality is measured before use
-A question SHALL be asked only by a model that reached the question's bar on its examples. Confidence SHALL come from the examples, with their number beside it, and never from the model's statement about itself.
+A question SHALL be asked only by a model that reached the bars of precision and recall on a test set that no wording, lesson or correction has used. Confidence SHALL be the lower bound measured there, published with the counts.
 
 #### Scenario: No model reaches the bar
-- **WHEN** every model offered is under the bar of a question
+- **WHEN** every model offered is under a bar
 - **THEN** the question is not asked, and `status` names it with the best result
 
-### Requirement: Lessons are inherited by path
-A question SHALL be given the approved lessons whose scope is a whole-segment start of its path, general first. A lesson SHALL be approved by a person after the question's examples were run with and without it.
+### Requirement: Lessons follow the document's type
+An ask SHALL be given the lessons in force whose scope is a whole-segment start of its document's type path and that name no other question, general first.
 
-#### Scenario: A general and a special lesson
-- **WHEN** there are approved lessons for `document`, `document/text/working` and `document/figure`
-- **THEN** `document/text/working/depth` is given the first two, in that order
-
-#### Scenario: A malformed list
-- **WHEN** the list of lessons does not pass its checks
-- **THEN** the last good list is used, and `status` says why
+#### Scenario: An annual report
+- **WHEN** there are lessons for `document`, `document/report/annual` and `document/plan`
+- **THEN** a question of an annual report is given the first two, in that order
 
 ### Requirement: Evidence is data
-Text and images from a source SHALL be sent as evidence only. The model SHALL have no tools, and a reply that is not the typed answer SHALL be discarded.
+The model SHALL have no tools, and a reply that is not the typed answer SHALL be recorded as failed.
 
 #### Scenario: A document that gives orders
 - **WHEN** a passage tells the reader to do something else
-- **THEN** the reply is a typed answer with a quote from the passage, or no answer is kept
+- **THEN** the reply is a typed answer quoted from the passage, or no answer is kept

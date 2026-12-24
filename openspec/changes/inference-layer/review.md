@@ -1,0 +1,25 @@
+# Reviews
+
+Two agents that wrote none of this read the first version (82c73dee) on 2026-12-25, on different briefs. Both said: not
+ready. All findings that block were accepted; none was argued away.
+
+| Found | By | Ruling, in the second version |
+|---|---|---|
+| An answer had no subject: depths of three shafts in a list | both | an answer names its thing; assays fit (1, 4) |
+| The query asked whether a value was known before knowing for what | both | removed; the order is applied when reading; the SQL is written out (3) |
+| The title in the key bought answers again and shared none | both | the key is only what is shown (2) |
+| The present parser reads 1,200 ft as 200 | adversary | a new one is task 1.1 |
+| "A made-up figure cannot pass" was false | adversary | whole words, one match, no assumed unit; the claim is narrowed (4) |
+| `refresh` and failures could pay for ever | adversary | attempts are recorded with the question's recipe (2) |
+| Calls in flight paid twice; recovery failed in three cases; the worst cost was not the worst | adversary | direct calls; two limits; no SDK retries; only finished replies (5) |
+| 20 examples cannot show 0.9; no recall; leakage | adversary | 100 unseen examples, two bars, stated counts (6) |
+| A model could say a working is accessible | adversary | refused at load (4) |
+| The reason for our own loop was not the real one | adversary | the real one is given, with the prices (5, 8) |
+| Lessons did not follow the document's type | completeness | they do (6) |
+| No total monthly limit (D133); tiers 2 and 3 of D145, D125 site text, six current functions not named | completeness | limit (5); `remark` (1); gaps that block cutover (7); C6 to C9 |
+| Related pages, research and automation had no row | completeness | rows 35 to 40; C1, C5, C6 |
+
+Smaller findings: session replies are no longer published; the id of a question is fixed; vocabulary, titles and cutting are in
+the table of section 2; `answer` has one writer; the funnel is recorded; citations are compared before quotes are settled.
+
+Second reading: pending.
