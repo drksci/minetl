@@ -59,7 +59,7 @@ from minetl.runner.status import states
 from minetl.services.http import Client, Pace
 from minetl.store.files import FsFiles
 from minetl.store.publisher import FilePublisher
-from rebuild.test_short_fetch import Publisher
+from rebuild.test_short_fetch import LAST_ID, Publisher
 
 CATALOG = Path(__file__).resolve().parents[3] / "catalog"
 GOOD, BAD = "au_qld_minocc", "au_qld_mineopenings"  # both ArcGIS layers; the fake serves one of them
@@ -401,8 +401,8 @@ def test_a_fetch_short_of_the_publishers_count_fails_with_both_numbers_and_the_t
     short.leaves_out = True
     failed = _fill(tmp_path, short, AT + WEEK, (GOOD,))[0]
     assert (failed.status, failed.error_class) == ("failed", "changed_shape")
-    said = f"{first.row_count - 1} of the {first.row_count} records the publisher counts arrived; the last table stays"
-    assert failed.message == f"fetch: {said}"
+    said = f"{first.row_count - 1} of the {first.row_count} records the publisher counts arrived"
+    assert failed.message == f"fetch: {said}; without {LAST_ID}; the last table stays"
     assert tables and all(path.read_bytes() == body for path, body in tables.items())
 
 
