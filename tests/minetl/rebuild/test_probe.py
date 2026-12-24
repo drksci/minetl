@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from contextlib import nullcontext
+from contextlib import AbstractContextManager, nullcontext
 from datetime import UTC, datetime, timedelta
 from io import BytesIO
 from pathlib import Path
@@ -16,7 +16,7 @@ from minetl.core.errors import MinetlError, RefusedError, TransientError, Upstre
 from minetl.core.http import FetchConfig, HttpResponse
 from minetl.runner import __main__ as cli
 from minetl.runner.probe import FILE, HostRestingError, Look, client_look, compare, kind_of, probe, verdict
-from minetl.services.http import Client, Pace
+from minetl.services.http import Client
 
 AT = datetime(2026, 12, 23, tzinfo=UTC)
 
@@ -25,10 +25,9 @@ class Server:
     def __init__(self) -> None:
         self.asked: list[int | None] = []
         self.is_up = False
-        self.pace = Pace()
 
-    def interval(self, host: str) -> float:
-        return 0
+    def turn(self, host: str) -> AbstractContextManager[None]:
+        return nullcontext()
 
     def get(self, url: str, params: Any = None, *, retries: int | None = None, **kw: Any) -> HttpResponse:
         self.asked.append(retries)
@@ -155,7 +154,7 @@ def test_the_browser_asks_a_host_after_its_pause(tmp_path: Path) -> None:
     config = FetchConfig(default_interval_s=5, host_interval_s={"a.test": 30})
     http = Client(config=config, opener=opener, clock=lambda: clock[0], sleep=sleep)
     a, b = "https://a.test/", "https://b.test/"
-    compare([a, b], http, browser, tmp_path, control=CONTROL, clock=lambda: clock[0], sleep=sleep)
+    compare([a, b], http, browser, tmp_path, control=CONTROL)
     waited = {url: theirs[url] - ours[url] for url in ours}
     assert waited == {CONTROL: 5, a: 30, b: 30}, "the browser asks at once, so after the longest pause of its hosts"
 

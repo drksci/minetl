@@ -228,7 +228,8 @@ class Client:
         """The most times one request is sent: a call may ask for fewer retries than the client's, never more."""
         return (self.retries if retries is None else min(retries, self.retries)) + 1
 
-    def _turn(self, host: str) -> AbstractContextManager[None]:
+    def turn(self, host: str) -> AbstractContextManager[None]:
+        """One request to `host`, after its pause."""
         return self.pace.turn(host, self.interval(host), self._clock, self._sleep)
 
     def interval(self, host: str) -> float:
@@ -340,7 +341,7 @@ class Client:
             self._count(host, "requests")
             emit("http.request", 1, "request", host=host)
             try:
-                with self._turn(host), span("fetch browser", **{"minetl.rung": "browser"}):
+                with self.turn(host), span("fetch browser", **{"minetl.rung": "browser"}):
                     body = session.fetch(url, max_bytes=max_bytes or self.config.max_bytes, to=to)
             except TransientError as exc:
                 if attempt == tries - 1:
@@ -447,7 +448,7 @@ class Client:
         for attempt in range(tries):
             retry_after: float | None = None
             failure: BaseException
-            with self._turn(host):
+            with self.turn(host):
                 try:
                     with self._open(
                         urllib.request.Request(url, data=data[0] if data else None, headers=headers, method=method),

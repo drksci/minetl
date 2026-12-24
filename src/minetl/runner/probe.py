@@ -12,7 +12,6 @@ from __future__ import annotations
 import json
 import re
 import subprocess
-import time
 import urllib.parse
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
@@ -191,8 +190,6 @@ def compare(
     *,
     control: str = CONTROL,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
-    clock: Callable[[], float] = time.monotonic,  # the client's own two, which its pace is kept by
-    sleep: Callable[[float], None] = time.sleep,
 ) -> list[Comparison]:
     """The control first, alone, so a fault on our side asks nothing of a publisher; then every host at once."""
     log, at = work / FILE, now()
@@ -209,7 +206,7 @@ def compare(
             ours = {url: look.result() for url, look in asked.items()}
         with ExitStack() as turns:  # the browser's requests are turns of each host, like any other of the command
             for host in (urllib.parse.urlsplit(url).netloc for url in some):
-                turns.enter_context(http.pace.turn(host, http.interval(host), clock, sleep))
+                turns.enter_context(http.turn(host))
             theirs = browser(some)
         out = [Comparison(url, verdict(ours[url], theirs[url]), ours[url], theirs[url]) for url in some]
         work.mkdir(parents=True, exist_ok=True)

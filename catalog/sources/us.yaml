@@ -2326,7 +2326,7 @@ us_tn_dep:
   licence: "unknown"
   redistribute: unclear
   not_filled: blocked
-  note: "Not read: tdeconline.tn.gov refused (403) on 2026-12-23; a DMGR_Permits map service is listed there. probe --compare 2026-12-23: tdeconline.tn.gov answered 403 to our client and to headless Chrome. probe --compare 2026-12-24: no answer; www.tn.gov reset our client and timed out for headless Chrome."
+  note: "Not read: tdeconline.tn.gov refused (403) on 2026-12-23; a DMGR_Permits map service is listed there. probe --compare 2026-12-23: tdeconline.tn.gov answered 403 to our client and to headless Chrome. probe --compare 2026-12-24: no answer; www.tn.gov reset our client and timed out for headless Chrome. probe --compare 2026-12-24, second look: tdeconline.tn.gov answered 403 to our client and to headless Chrome, and the control site passed: refused to both, the block stands (D175)."
 us_al_osm:
   title: "Alabama abandoned mine land data"
   publisher: "Alabama Department of Labor, Abandoned Mine Land Division"
