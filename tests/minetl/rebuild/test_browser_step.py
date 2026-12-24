@@ -11,9 +11,8 @@ import subprocess
 import sys
 import threading
 import time
-import urllib.error
 import urllib.parse
-from collections.abc import Callable, Generator, Iterable, Mapping
+from collections.abc import Generator, Iterable, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -40,41 +39,10 @@ from minetl.runner import __main__ as commands
 from minetl.services.browser import SessionBrowser
 from minetl.services.http import Client
 from minetl.store.files import FsFiles
+from rebuild.serving import Refusing, Session
 
 REPO = Path(__file__).resolve().parents[3]
 SCRIPT = REPO / "scripts" / "browser_session.mjs"
-
-
-class Refusing:
-    """The plain client's opener: every request is answered 403."""
-
-    def __init__(self) -> None:
-        self.asked: list[str] = []
-
-    def __call__(self, req: Any, timeout: float) -> Any:
-        self.asked.append(req.full_url)
-        raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", cast("Any", {}), None)
-
-
-class Session:
-    """A browser session that gives what `serve` returns for the whole address."""
-
-    def __init__(self, serve: Callable[[str], bytes]) -> None:
-        self.serve = serve
-        self.asked: list[str] = []
-        self.hosts: set[str] = set()
-
-    def answers(self, host: str) -> bool:
-        return host in self.hosts
-
-    def fetch(self, url: str, *, max_bytes: int, to: Path | None = None) -> bytes:
-        self.asked.append(url)
-        body = self.serve(url)
-        self.hosts.add(urllib.parse.urlsplit(url).netloc)
-        if to is None:
-            return body
-        to.write_bytes(body)
-        return b""
 
 
 def test_a_request_in_the_browser_waits_its_hosts_pause_once() -> None:

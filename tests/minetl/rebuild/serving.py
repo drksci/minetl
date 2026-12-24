@@ -4,9 +4,11 @@ over one (`adapter`), and a source landed by one adapter and parsed by another."
 from __future__ import annotations
 
 import asyncio
+import functools
 import io
 import json
 import socket
+import urllib.error
 import urllib.parse
 import zipfile
 from collections.abc import Callable, Iterator, Mapping
@@ -34,6 +36,8 @@ from minetl.landing.collection import collection_of
 from minetl.landing.connector import ConnectorAdapter, adapter_of
 from minetl.landing.land import land
 from minetl.landing.raw import StoreRaw
+from minetl.runner import __main__ as commands
+from minetl.services.http import Client
 from minetl.store.files import FsFiles
 
 API_ROOT = "https://example.test/api/minerals"  # the OGC API
@@ -77,6 +81,56 @@ def no_network(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     monkeypatch.setattr(socket, "getaddrinfo", refused)
     yield
     assert not reached, f"reached for the network: {reached}"
+
+
+class Refusing:
+    """The plain client's opener: every request is answered 403."""
+
+    def __init__(self) -> None:
+        self.asked: list[str] = []
+
+    def __call__(self, req: Any, timeout: float) -> Any:
+        self.asked.append(req.full_url)
+        raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", cast("Any", {}), None)
+
+
+class Session:
+    """A browser session that gives what `serve` returns for the whole address."""
+
+    def __init__(self, serve: Callable[[str], bytes]) -> None:
+        self.serve = serve
+        self.asked: list[str] = []
+        self.hosts: set[str] = set()
+
+    def __enter__(self) -> Session:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        pass
+
+    def answers(self, host: str) -> bool:
+        return host in self.hosts
+
+    def fetch(self, url: str, *, max_bytes: int, to: Path | None = None) -> bytes:
+        self.asked.append(url)
+        body = self.serve(url)
+        self.hosts.add(urllib.parse.urlsplit(url).netloc)
+        if to is None:
+            return body
+        to.write_bytes(body)
+        return b""
+
+
+def commands_over(
+    monkeypatch: pytest.MonkeyPatch, tmp: Path, serve: Callable[[str], bytes]
+) -> tuple[Refusing, Session]:
+    """The commands' own client and browser step over fakes: every plain request is refused, the browser gives what
+    `serve` returns."""
+    opener, session = Refusing(), Session(serve)
+    monkeypatch.setattr(commands, "Client", functools.partial(Client, opener=opener, sleep=lambda _: None))
+    monkeypatch.setattr(commands, "_session", lambda: session)
+    monkeypatch.setenv("MINETL_STAGING", str(tmp / "staged"))
+    return opener, session
 
 
 def parquet(geo: dict[str, Any] | None = None) -> bytes:
