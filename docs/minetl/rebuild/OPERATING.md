@@ -94,7 +94,7 @@ written here in the same merge. Until then it is **OPEN**. M1's tasks are in
 | M4 | The sources that failed on our side work, through options and the common adapters | `source-fixes` 1.1 to 1.8 | `openspec/specs/landing`, `openspec/specs/naming-and-contracts` | OPEN, 7 of 8 | #308 to #310: 1033 passed. Left: 1.6, the Norwegian entry, whose service answered 503 again on 2026-12-24 at 09:25 AEST |
 | M5 | A refused source is tried in a browser; one session a host; each blocked source is tested once | `browser-access` 1.1 to 1.3, 2.1 to 2.3 | `openspec/specs/landing` | **built 2026-12-24**, open until the architect's drift check | `test_browser_step.py`: 12 passed with the real script and Chrome on the iMac. The gate skips 4 of them unless it is given `NODE_PATH`, as `run.sh` is (below). One pass of `probe --compare` on 13 sources (#314): none became fetchable |
 | M6 | Sources and connectors describe themselves: state, health, the connector table, shared option names, named values | `source-metadata` 1.1 to 1.4, `named-values` 1.1 | `openspec/specs/cards`, `openspec/specs/naming-and-contracts` | **built 2026-12-24**, open until the architect's drift check | `test_source_state.py` (#316), `test_option_names.py` (#315), `test_named_values.py` (#320). The WFS renames wait for the cutover (#313). `connectors` is read by `test_named_values.py` too (#349) |
-| M7 | Fetching runs as CocoIndex custom sources, within the memory limit | `cocoindex-sources` 1.1 to 5.3; the fetching part of `s2-first-publish/tasks.md` 2.2 moves here | `cocoindex-sources/specs/landing` | OPEN, **every kind is fetched through the engine, within the memory limit and with no published byte changed (groups 2 to 5)**; left: the live check (5.3), which found a defect, now mended, and has to be repeated; and the architect's audit | replaces ADR 0001 with ADR 0009. Six experiments on cocoindex 1.4.0 are in its design, section 11. `source-coverage` and `source-layer-defects`, which it waited for, have merged. Memory with ten sources is about 19% over one, against 20% |
+| M7 | Fetching runs as CocoIndex custom sources, within the memory limit | `cocoindex-sources` 1.1 to 5.3; the fetching part of `s2-first-publish/tasks.md` 2.2 moves here | `cocoindex-sources/specs/landing` | OPEN, **every kind is fetched through the engine, within the memory limit and with no published byte changed (groups 2 to 5)**; the live check (5.3) passed the second time; left: the architect's audit | replaces ADR 0001 with ADR 0009. Six experiments on cocoindex 1.4.0 are in its design, section 11. `source-coverage` and `source-layer-defects`, which it waited for, have merged. Memory with ten sources is about 19% over one, against 20% |
 | M8 | Layer 1 closed | | all of the above, archived into `openspec/specs/` | OPEN | archived: `s1-first-table`, `named-values`, `source-metadata`, `source-coverage`, `source-layer-defects`, `browser-access`, `source-layer-audit-2`. Left: `source-fixes` 1.6, M7, M9, the architect's review, the commands run on the real store on the new code, shown to the owner |
 | M9 | A correction to one record, committed to a Hugging Face dataset, is checked and reported by the next run, with no merge | `errata` 1.1 to 2.5; 3.1 to 3.5 with the mapping layer | `errata/specs/{errata,errata-application,landing}` | OPEN, 1.1 and 2.1 to 2.4 built: the shape of the list, `errata`, `errata draft`, and the errata in `status` | ADR 0010. `test_errata.py`. Left: 1.2 to 1.4 (landing the list) and 2.5 (its first rows), so no list is stored yet and `status` says nothing of errata |
 | M10 | Every catalogue entry has a kind that reads it, or says why it is not read | `source-coverage` 1.1 to 5.1 | `openspec/specs/{cards,harness,landing}` | **built 2026-12-24**, open until the architect's drift check | `test_catalogue_reasons.py`: an entry says the day it was read, or that it never was and what the last try got, or what it waits for, or why it is never fetched. It proves what each entry says, not that a service answers today: that is `check`, one source at a time |
@@ -120,7 +120,7 @@ is not passed.
 
 | Drift from the design as first agreed | Found | State |
 |---|---|---|
-| Fetching was built outside CocoIndex (ADR 0001); the owner intended connectors as CocoIndex custom sources | 2026-12-24 | open: `cocoindex-sources` (ADR 0009), built; left: its live check and the audit; M7 |
+| Fetching was built outside CocoIndex (ADR 0001); the owner intended connectors as CocoIndex custom sources | 2026-12-24 | open: `cocoindex-sources` (ADR 0009), built and checked live; left: the audit; M7 |
 | Work ran past the layer the owner approved (mapping, cards, text, links, app tables) | 2026-12-24 | stopped; held for the owner |
 | `openspec/specs/` was empty: no change was ever archived, and the design lived in PLAN.md and a sprint table | 2026-12-24 | put right: seven changes are archived and 56 requirements are in force |
 | The browser step of the access ladder (D83) was left out of the rebuild's client | 2026-12-24 | put right (#314) |
@@ -218,6 +218,25 @@ What a publisher's server did that our side cannot mend. Nothing is changed for 
 | Not to be touched | `~/minetl-runs/{home,home-edition,edition-state,minetl}` and `~/prospect-atlas`: the old pipeline |
 
 A `run` on the real store is started by hand, detached, and left: nobody watches it, and a kill is safe.
+
+## The tests the gate leaves out
+
+The gate runs pytest with its default, `-m 'not slow and not live'` (`pyproject.toml`). **The lead runs the slow tests once
+before a milestone is passed**, on `main`, and records the result: a slow test that errors is seen by nobody otherwise.
+
+```bash
+cd <worktree of main> && PYTHONPATH=src TMPDIR=/Volumes/minetl-test/<name> MINETL_BASELINE=$HOME/minetl-runs/rebuild-baseline \
+  ~/bin/imac-build ~/minetl-runs/rebuild/.venv/bin/python -m pytest -q -s -rs -m slow -p no:cacheprovider tests/minetl
+```
+
+| Left out | What it holds |
+|---|---|
+| `rebuild/test_cycle.py`, two tests | memory with ten sources against one, fetching and decoding: at most 20% more |
+| `rebuild/test_run.py`, two tests | a changed page reruns only what depends on it; published rows are reused when the engine's state is lost |
+| `test_dossier_e2e.py` | one site through every stage of the current pipeline |
+| `rebuild/test_side_by_side.py` | the rows of the frozen edition; skipped without `MINETL_BASELINE` |
+| `rebuild/test_large_bodies.py`, one test | the pinned Access database; skipped without `MINETL_ACCESS_PIN` and mdbtools, which the iMac does not have |
+| `test_minetl_arcgis_live.py` (`live`) | asks a publisher; not part of this run |
 
 ## The design check at every gate
 

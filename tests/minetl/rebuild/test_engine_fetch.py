@@ -226,11 +226,15 @@ def test_a_record_without_its_body_is_fetched_again(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("left", [None, b'[{"sha'], ids=["gone", "cut short"])
-def test_a_record_removed_by_hand_is_fetched_again(tmp_path: Path, left: bytes | None) -> None:
+def test_a_finished_unit_whose_record_cannot_be_read_is_fetched_again_and_no_other(
+    tmp_path: Path, left: bytes | None
+) -> None:
     raw, publisher = store_raw(tmp_path), Publisher()
     pages = go(raw, publisher)
     records(raw)[0].unlink() if left is None else records(raw)[0].write_bytes(left)
-    assert go(raw, publisher) == pages and publisher.asked == ["a", "b", "c"] * 2
+    later = AT + timedelta(minutes=5)
+    assert go(raw, publisher, later) == pages and len(publisher.asked) == 4
+    assert go(raw, publisher, later) == pages and len(publisher.asked) == 4, "its record is whole again"
 
 
 def test_what_was_fetched_waits_for_the_next_attempt_when_the_commit_fails(tmp_path: Path) -> None:
@@ -480,7 +484,7 @@ def test_a_record_that_a_kill_left_half_written_costs_its_own_unit_only(tmp_path
     assert killed.returncode == -signal.SIGKILL
     (known,) = (tmp_path / "work").rglob(fetch_module.RECORDS)
     (first,) = cast("Kind", connector(source_spec("wfs", URL, None, **WFS), None)).units(cast("Any", None))
-    in_flight = fetch_module._Wanted(replace(first, key="start-000000003"), "", "").record  # pyright: ignore[reportPrivateUsage]
+    in_flight = fetch_module._Wanted(replace(first, key="start-000000003"), "", "", known).record  # pyright: ignore[reportPrivateUsage]
     assert len(list(known.iterdir())) == 3 and not (known / in_flight).exists()
     (known / in_flight).touch()
     (tmp_path / "asked").unlink()

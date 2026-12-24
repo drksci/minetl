@@ -181,7 +181,7 @@ work/fetch/<source>/bodies/           bodies waiting for the commit, by hash; em
 work/fetch/<source>/bodies/passing/   a download under way and a decode's copies; emptied around each attempt
 ```
 
-State, records and bodies belong to the engine and are discarded together, never one alone: `land` and `fill` do not
+State, records and bodies belong to the engine and are discarded together: `land` and `fill` do not
 empty the bodies around an attempt. `StoreRaw` writes them, so there is one waiting place. After a commit, and after a
 fetch that is held (`SuspiciousDropError`), they are spent, as the pages kept today are.
 
@@ -190,10 +190,12 @@ Unit ids are given after the update, in mount order, as today, so stored ids do 
  **CocoIndex does not notice a file that went missing**: a declared
 file removed by hand did not come back on a memo hit, and neither did a body (X5). So there are two checks:
 
-- before an update, each record can be read and each body it names is waiting or in the store;
-- after it and before the commit, each unit the update went through has a record.
+- before an update, each body that a readable record names is waiting or in the store;
+- after it and before the commit, each unit the update went through has a readable record.
 
-If either fails the folder is discarded and the source is fetched again. A record on disk does not prove that its unit
+If either fails the folder is discarded and the source is fetched again. A record that is missing or cannot be read
+costs less: CocoIndex asks a unit's argument whether its memo still holds (`__coco_memo_state__`), and `_Wanted` says no
+when the record cannot be read, so that unit alone is fetched again. A record on disk does not prove that its unit
 is finished, because it is written before the memo is saved (X1); that costs a request and is never wrong.
 
 ## 3. Failure, the time cap and partial runs
@@ -234,7 +236,8 @@ publisher for the same page twice at the same time (X3). So:
 is left: it sends no retry after the deadline, waits before one no longer than until then, and climbs no further step of
 the access ladder. So what can still be under way is one request. The client bounds each wait for the server's next
 bytes, 120 seconds unless the entry says otherwise, and not the whole answer: a silent server costs up to 120 seconds
-after the cap, and a large file that keeps arriving is received to its end.
+after the cap, and a large file that keeps arriving is received to its end. **A slow and steady answer has no limit on
+its total time**, before the cap or after it. Its host and its slot are held until it ends. Nothing is built for that.
 
 `coco.timeout()` is not used. It is cooperative and does not interrupt an `await` of our own [timeouts], so the timeout
 inside the unit would still be needed.
@@ -389,8 +392,8 @@ code asked for:
 
 - **A record can be half-written.** CocoIndex creates a file and then fills it, so a kill between the two leaves an empty
   one (seen in one tight kill of six, and the likely reason why the live check of 5.3 asked for a finished page again).
-  Before an update a record that cannot be read therefore says nothing: its unit was in flight and is asked for again.
-  After the update a finished unit without a readable record still discards the source.
+  Such a record costs its own unit, whether or not CocoIndex has the unit as finished. The repeated live check left two
+  whole records and no unreadable one, so the reason for the first failure is still likely and not observed.
 
 A host is given up on where the failure passes, in the component, and not in the handler: the handler can hear of a
 failure after the next file has begun. The handler is what names the failed files.

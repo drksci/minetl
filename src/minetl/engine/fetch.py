@@ -9,8 +9,8 @@ The bodies of a unit go to `Raw`'s waiting place, undeclared; what CocoIndex tra
 and size of each of its bodies. The permanent store is written afterwards, by `land`.
 
 `<folder of the source>/state` is CocoIndex's, `files` holds the records and `bodies` what waits. They are only good
-together: CocoIndex does not notice a file that went missing, so the records are checked before an update and after it,
-and when one fails, all three are discarded and the source is fetched again.
+together: CocoIndex does not notice a file that went missing. A record that cannot be read costs its own unit. When a
+body is gone, or a record is too old, all three are discarded and the source is fetched again.
 """
 
 from __future__ import annotations
@@ -70,6 +70,7 @@ class _Wanted:
     unit: Unit
     request: str
     version: str
+    records: Path  # the folder of the source's records
     turn: int = 0  # of a place that comes again in one pass, as a gappy layer's windows do while they narrow
 
     @property
@@ -87,9 +88,13 @@ class _Wanted:
     def then(self, unit: Unit) -> _Wanted:
         return replace(self, unit=unit, version=unit.version or self.version, turn=0)
 
+    def __coco_memo_key__(self) -> object:
+        return (*self.path, self.request, self.version)
 
-def _key(wanted: _Wanted) -> object:
-    return (*wanted.path, wanted.request, wanted.version)
+    def __coco_memo_state__(self, before: object) -> coco.MemoStateOutcome:
+        """CocoIndex asks this before it takes a unit for finished: it is not when its record cannot be read, and then
+        that unit alone is fetched again."""
+        return coco.MemoStateOutcome(state=None, memo_valid=_Record.read(self.records / self.record) is not None)
 
 
 @dataclass(frozen=True)
@@ -198,7 +203,7 @@ _RECORDS = coco.ContextKey[Path]("minetl_fetch_records")
 
 # `version` with `logic_tracking="self"`: an edit to our code is not a reason to ask a publisher again. What does change
 # a request is in `Want.request`.
-@coco.fn(memo=True, memo_key={"wanted": _key}, logic_tracking="self", version=1)
+@coco.fn(memo=True, logic_tracking="self", version=1)
 async def _unit(wanted: _Wanted, records: localfs.DirTarget[Any]) -> Unit | None:
     record, following = await coco.use_context(_FETCHER).fetch(wanted)
     records.declare_file(filename=Path(wanted.record), content=record.to_bytes(), create_parent_dirs=True)
@@ -254,7 +259,9 @@ class _Fetching:
         for cls in kind.at_types:
             coco.unpickle_safe(cls)
         units = tuple(
-            _Wanted(unit, want.request, unit.version or want.versions.get(unit.table, want.version))
+            _Wanted(
+                unit, want.request, unit.version or want.versions.get(unit.table, want.version), self._records(source)
+            )
             for unit in kind.units(get)
         )
         if not units and not want.may_be_empty:  # to CocoIndex it would say that nothing exists any more
@@ -299,7 +306,7 @@ class _Fetching:
         for unit in units:
             if picked and (size >= batch_bytes or len(picked) == BATCH_FILES):
                 break
-            wanted = _Wanted(unit, "", unit.version or "")
+            wanted = _Wanted(unit, "", unit.version or "", self._records(source))
             record = _Record.read(self._records(source) / wanted.record)
             if record is not None and record.version == wanted.version:
                 known = sum(length for _, length, _ in record.bodies)
@@ -365,7 +372,7 @@ class _Fetching:
     async def _is_sound(self, source: str, weak: frozenset[str] = frozenset()) -> bool:
         """Whether no record is too old, and each body they name is waiting or stored. One that cannot be read says
         nothing here: a kill leaves the record of the unit in flight half-written, and that unit is asked for again.
-        When CocoIndex takes its unit for finished, whoever reads it after the update finds that out."""
+        `_Wanted` tells CocoIndex so. Whoever reads the records after the update checks once more."""
         found = [_Record.read(path) for path in self._records(source).glob("*.json")]
         records = [record for record in found if record is not None]
         if not all(r.is_good(self.now(), weak) for r in records):
