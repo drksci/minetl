@@ -185,7 +185,7 @@ Every catalogue entry without `waits_for` or `not_filled` SHALL have a registere
 - **THEN** a test fails and names the entry
 
 ### Requirement: An entry that is not read says why
-An entry that is never fetched SHALL have a `not_filled` reason from one list: `blocked`, `terms`, `login`, `no dataset`, `down`, `covered`, `undecided`. An entry that only waits SHALL say for what in `waits_for`, and its state is `waiting`. Either SHALL say in its note the date and what was looked at, and one that is `covered` SHALL name in `covered_by` an entry that is read.
+An entry that is never fetched SHALL have a `not_filled` reason from one list: `blocked`, `terms`, `login`, `no dataset`, `down`, `covered`, `undecided`. An entry that only waits SHALL say for what in `waits_for`, and its state is `waiting`. Either SHALL say in its note the date and what was looked at, and one that is `covered` SHALL name in `covered_by` an entry that is read or waiting, never one that has a `not_filled` reason.
 
 #### Scenario: A web page
 - **WHEN** an entry points at a publisher's web page and no dataset was found behind it
@@ -198,6 +198,10 @@ An entry that is never fetched SHALL have a `not_filled` reason from one list: `
 #### Scenario: Only waiting
 - **WHEN** an entry says `waits_for: "its regions"`
 - **THEN** `run` does not fetch it, and its state is `waiting` with that reason
+
+#### Scenario: Covered by an entry that is not filled
+- **WHEN** an entry names in `covered_by` one that has a `not_filled` reason
+- **THEN** a test fails and names the entry
 
 ### Requirement: The live pipeline's entries stay as they are
 Until the cutover, the entry hash and the request hash of every entry the live pipeline reads SHALL be those recorded when the rebuild began, so that no publisher is asked again because the rebuild changed.
@@ -295,6 +299,10 @@ Any two requests of one command to one host SHALL be at least the interval apart
 #### Scenario: Two sources on one host
 - **WHEN** a run fetches a source and then another from the same host
 - **THEN** the first request of the second waits for the host's interval after the last request of the first
+
+#### Scenario: Two clients compared
+- **WHEN** `probe --compare` has asked a host with our client
+- **THEN** the browser asks it no sooner than the host's interval later
 
 ### Requirement: An attempt counts its requests
 The run history SHALL hold, for each attempt on a source, the requests sent and how many of them were retries, for an attempt that failed as for one that did not.
@@ -413,12 +421,27 @@ kept on disk. The browser SHALL be gone when the command ends, however it ends.
 - **THEN** no browser process is left
 
 ### Requirement: A blocked source has been tested beside a browser
-An entry marked `not_filled: blocked` SHALL give in its note the date of a `probe --compare` whose control site passed, and what our client and a headless browser each got. An entry whose data is on a host that refused both SHALL be marked `blocked` unless the owner decided otherwise (D175). One whose data's host answers SHALL NOT be; a web page that answers and only links to a refusing host is still blocked.
+An entry marked `not_filled: blocked` SHALL give in its note the date of a `probe --compare`, that its control site passed, and what our client and a headless browser each got; `probe --compare` SHALL print each of these. An entry whose data is on a host that refused both SHALL be marked `blocked` unless the owner decided otherwise (D175). One whose data's host answers SHALL NOT be; a web page that answers and only links to a refusing host is still blocked.
 
 #### Scenario: Refused to both
 - **WHEN** a host refuses our client and the headless browser, and the control site passes
-- **THEN** the entry's note gives the date and both answers, and the entry is `not_filled: blocked`
+- **THEN** the entry's note gives the date, both answers and that the control site passed, and the entry is `not_filled: blocked`
+
+#### Scenario: The control is not mentioned
+- **WHEN** a blocked entry's note gives both refusals and says nothing of the control site
+- **THEN** a test fails and names the entry
 
 #### Scenario: The browser passes
 - **WHEN** a host refuses our client and serves the source's data to the headless browser
 - **THEN** the entry is not marked blocked and the source is fetched through the browser step
+
+### Requirement: A collection is landed by hand as a run lands it
+`land <source> --units N` SHALL work for every kind. For a collection it SHALL fetch those of the first N listed files that are not held with the same change marker, and record them as `run` does, so that no file is asked for again because of it. It SHALL fail when a file fails.
+
+#### Scenario: One file of a collection
+- **WHEN** `land` is run with `--units 1` on an entry of kind `ckan_files` whose listing source is stored
+- **THEN** one file is fetched and stored
+
+#### Scenario: Files already held
+- **WHEN** a collection is held whole, `land --units 1` is run on it, and then `run`
+- **THEN** neither asks for a file

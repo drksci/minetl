@@ -6,7 +6,7 @@ An independent audit of the source layer on 2026-12-24 read its code and records
 is what does not: one command that fails for a whole kind of source, one promise the code breaks, facts that entries should
 give and do not, behaviour no test holds, repeated code, and things kept for the frozen pipeline that no table admits.
 
-**Milestone:** M1, M5, M6 and M10 of [OPERATING.md](../../../docs/minetl/rebuild/OPERATING.md), before the architect's drift
+**Milestone:** M1, M5, M6 and M10 of [OPERATING.md](../../../../docs/minetl/rebuild/OPERATING.md), before the architect's drift
 check. **It demonstrates** that `land`, `probe --compare` and the catalogue do what their specs say. **Time target:** half a
 day of agent time. **Implementer:** Sonnet. **Reviewer:** Opus.
 
