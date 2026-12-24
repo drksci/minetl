@@ -203,7 +203,8 @@ class Limits:
     max_scratch_bytes: int = 2 * 1024**3  # on disk for what waits to be stored; past it, error class `resource`
 
 
-CADENCE = {"daily": timedelta(days=1), "weekly": timedelta(days=7), "monthly": timedelta(days=30)}
+ALWAYS = timedelta(0)  # due whenever a run is started, and asked once in it
+CADENCE = {"always": ALWAYS, "daily": timedelta(days=1), "weekly": timedelta(days=7), "monthly": timedelta(days=30)}
 
 
 def period_of(cadence: str) -> timedelta:

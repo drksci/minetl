@@ -33,7 +33,7 @@ from pathlib import Path
 from typing import Any, cast
 from urllib.parse import urlsplit
 
-from minetl.connectors.ports import Backoff, period_of
+from minetl.connectors.ports import ALWAYS, Backoff, period_of
 from minetl.connectors.registry import kinds, table_kinds
 from minetl.contracts import UnitStatus, facet_prefix
 from minetl.contracts.records import RunRow
@@ -45,10 +45,10 @@ from minetl.core.objects import ObjectStore
 from minetl.engine.fetch import driver, forget
 from minetl.landing.check import REASONS, classify
 from minetl.landing.collection import CollectionAdapter, collection_of
-from minetl.landing.connector import ConnectorAdapter, adapter_of
+from minetl.landing.connector import ConnectorAdapter, RowsRefusedError, adapter_of
 from minetl.landing.land import Collected, SuspiciousDropError, land, land_collection
 from minetl.landing.ports import FetchMark, LastFetch, Raw, ScratchFullError, Snapshot
-from minetl.landing.quarantine import is_of_the_body, is_unreadable, quarantine, quarantined_count
+from minetl.landing.quarantine import is_of_the_body, is_unreadable, quarantine, quarantined_count, why_unreadable
 from minetl.runner.catalogue import Catalogue, is_on_demand, waits_for
 from minetl.runner.run import NoNetwork, run
 from minetl.runner.runlog import history, record, store_root
@@ -250,6 +250,8 @@ async def fill(
     recorded: list[RunRow] = []
     root = store_root(store)
     rows = history(root)
+    done = {r.source for r in rows if r.run == run_id and r.kind == RowKind.RUN and r.status not in UNFILLED}
+    paces = {s: pace for s, pace in paces.items() if pace[1] != ALWAYS or s not in done}
     slots = asyncio.Semaphore(parallel)
     hosts: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
     decoding = decoding or asyncio.Lock()
@@ -304,7 +306,14 @@ async def fill(
                         stored = previous.fetched_at[:10]
                         log(f"{source}: stored {stored}, no fetch recorded: fetching it whole")
                         await forget(raw, source)
-                    adapter = adapter_of(plan.entry.spec, client, staging, deadline=until, now=now)
+                    adapter = adapter_of(
+                        plan.entry.spec,
+                        client,
+                        staging,
+                        row_schema=plan.entry.row_schema,
+                        deadline=until,
+                        now=now,
+                    )
                     stage = AttemptStage.FETCH
                     try:  # never cancelled: after the cap nothing more is asked, and the fetch ends by itself
                         snapshot = await land(
@@ -327,6 +336,9 @@ async def fill(
                     # a reader since mended takes them back, without a fetch
                     snapshot = await quarantine(adapter, raw, snapshot, only_quarantined=True)
                     if is_unreadable(snapshot):
+                        why = await why_unreadable(adapter, raw, snapshot)
+                        if isinstance(why, RowsRefusedError):
+                            raise why
                         raise ChangedShapeError(f"{source}: none of the fetched bodies can be read")
                 report = await decode()
                 failed = report.failure
@@ -361,6 +373,8 @@ async def fill(
         elif isinstance(failure, ScratchFullError):  # our own words and a count of bytes, never the publisher's
             why = str(failure).removeprefix(f"{source}: ")
             message = f"{stage}: {why}; {OVER_SCRATCH}"
+        elif isinstance(failure, RowsRefusedError):  # our own words too: a row of ours, and the column
+            message = f"{stage}: {failure}"
         elif kind:
             message = UNREAD if stage == AttemptStage.SOURCE else f"{stage}: {REASONS[kind]}"
         elif snapshot is not None and quarantined_count(snapshot):

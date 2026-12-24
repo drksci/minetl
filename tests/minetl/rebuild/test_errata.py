@@ -1,5 +1,5 @@
 """The list of errata: its shape, what becomes of each row against the stored tables, and the commands that say so
-(change `errata`, tasks 1.1 and 2.1 to 2.4). Every table here is written by the test."""
+(change `errata`). Every table here is written by the test, and the Hub is a double."""
 
 from __future__ import annotations
 
@@ -8,28 +8,40 @@ import csv
 import io
 import itertools
 import json
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import fields
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any, cast
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 import shapely
+import yaml
 from typer.testing import CliRunner, Result
 
 from minetl.connectors.file_tables import csv_table
-from minetl.connectors.ports import DATA
-from minetl.contracts import sha256_hex, table_path
+from minetl.connectors.ports import DATA, Backoff
+from minetl.contracts import ContractError, facet_path, sha256_hex, snapshot_prefix, table_path
 from minetl.contracts.columns import FILE_ID
 from minetl.contracts.names import check_source_id
-from minetl.contracts.paths import ERRATA_SOURCE
-from minetl.contracts.records import SCHEMA_FOLDER, Erratum
+from minetl.contracts.paths import ERRATA, ERRATA_SOURCE
+from minetl.contracts.records import SCHEMA_FOLDER, Erratum, RunRow
+from minetl.contracts.rows import row_faults
+from minetl.contracts.states import RunStatus, SourceState
 from minetl.contracts.types import ErratumOp, ErratumRelation, ErratumState
+from minetl.core.http import HttpResponse, Validators
+from minetl.landing.connector import _request_hash  # pyright: ignore[reportPrivateUsage]
+from minetl.landing.raw import StoreRaw
 from minetl.runner.__main__ import app
+from minetl.runner.catalogue import Catalogue, document
 from minetl.runner.errata import COLUMNS, ErrataError, Outcome, check, read_list
+from minetl.runner.fill import fill
+from minetl.runner.status import State, states
+from minetl.sources.catalogue import entry_hash
 from minetl.store.files import FsFiles
+from rebuild.test_cycle import GOOD, Publishers, World
 
 pytestmark = pytest.mark.fast
 
@@ -158,6 +170,147 @@ def test_the_schema_has_the_names_of_the_contracts() -> None:
     assert check_source_id(ERRATA_SOURCE)
 
 
+# 1.2 to 1.4 the list as a source
+
+CATALOG = Path(__file__).resolve().parents[3] / "catalog"
+ENTRY: dict[str, Any] = yaml.safe_load((CATALOG / "sources" / "xx.yaml").read_text())[ERRATA_SOURCE]
+AT = datetime(2026, 12, 24, tzinfo=UTC)
+SOON = timedelta(minutes=1)
+
+
+class Hub:
+    """The one file of the dataset, with an ETag it answers 304 to."""
+
+    def __init__(self, body: bytes) -> None:
+        self.body, self.answers = body, list[int]()
+
+    def get(
+        self, url: str, params: Any = None, *, validators: Validators | None = None, to: Path | None = None, **kw: Any
+    ) -> HttpResponse:
+        etag = f'"{sha256_hex(self.body)}"'
+        assert url == ENTRY["url"] and url.endswith(f"/{ERRATA}")
+        self.answers.append(304 if validators and validators.etag == etag else 200)
+        if self.answers[-1] == 304:
+            return HttpResponse(304, {}, b"")
+        if to is not None:
+            to.write_bytes(self.body)
+        return HttpResponse(200, {"etag": etag}, b"" if to else self.body)
+
+    def stats(self) -> Mapping[str, Any]:
+        return {}
+
+
+def _catalog(tmp: Path) -> Path:
+    folder = tmp / "catalog"
+    (folder / "sources").mkdir(parents=True, exist_ok=True)
+    (folder / "countries.yaml").write_text("XX:\n  name: World\n")
+    (folder / "sources" / "xx.yaml").write_text(yaml.safe_dump({ERRATA_SOURCE: ENTRY}))
+    return folder
+
+
+def _fill(tmp: Path, hub: Hub, at: datetime, run: str | None = None) -> list[RunRow]:
+    store = FsFiles(f"file://{tmp / 'store'}")
+    raw, none = StoreRaw(store, tmp / "work" / "scratch"), cast("Any", None)
+    http: Callable[[Backoff], Any] = lambda _: hub  # noqa: E731
+    run_id = run or f"urn:minetl:run:fill/{at:%H%M}"
+    options: dict[str, Any] = {"http": http, "staging": none, "run_id": run_id, "now": lambda: at}
+    return asyncio.run(fill(store, raw, tmp / "work", _catalog(tmp), [ERRATA_SOURCE], **options))
+
+
+def _snapshots(tmp: Path) -> int:
+    return len(list((tmp / "store" / snapshot_prefix(ERRATA_SOURCE)).iterdir()))
+
+
+def _in_use(tmp: Path) -> list[str]:
+    return [str(i) for i in pq.read_table(tmp / "store" / table_path(ERRATA_SOURCE, DATA, 0))["id"].to_pylist()]
+
+
+def _source_state(tmp: Path, at: datetime) -> State:
+    store = FsFiles(f"file://{tmp / 'store'}")
+    raw = StoreRaw(store, tmp / "work" / "scratch")
+    return asyncio.run(states(store, raw, _catalog(tmp), [ERRATA_SOURCE], None, at))[0]
+
+
+@pytest.mark.parametrize(
+    ("bad", "said"),
+    [
+        ([_row(id="n1"), _row(id="n2", key="2", reason="")], "n2: reason is missing"),
+        ([_row(id="n1"), _row(id="n1", key="2")], "n1: id is repeated"),
+    ],
+)
+def test_a_bad_list_is_set_aside_and_the_last_good_one_stays_in_use(
+    tmp_path: Path, bad: list[dict[str, str]], said: str
+) -> None:
+    hub = Hub(_csv(_row(id="good")))
+    [first] = _fill(tmp_path, hub, AT)
+    assert (first.status, _in_use(tmp_path)) == (RunStatus.OK, ["good"]), first.message
+    table = (tmp_path / "store" / table_path(ERRATA_SOURCE, DATA, 0)).read_bytes()
+
+    hub.body = _csv(*bad)
+    for n in (1, 2):  # as it arrives, and again when the publisher has not changed it
+        [row] = _fill(tmp_path, hub, AT + n * SOON)
+        assert (row.status, row.held_unit_count) == (RunStatus.FAILED, 1)
+        assert row.message == f"decode: rows refused: {said}"
+        assert (tmp_path / "store" / table_path(ERRATA_SOURCE, DATA, 0)).read_bytes() == table
+        state = _source_state(tmp_path, AT + n * SOON)
+        assert state.state == SourceState.FAILING and state.needs_person and said in state.reason
+        assert said not in (state.public_reason or "")
+
+    hub.body = _csv(_row(id="mended"))
+    [row] = _fill(tmp_path, hub, AT + 3 * SOON)
+    assert (row.status, _in_use(tmp_path)) == (RunStatus.OK, ["mended"])
+
+
+def test_a_first_list_that_is_bad_leaves_no_list(tmp_path: Path) -> None:
+    [row] = _fill(tmp_path, Hub(_csv(_row(op="nothing"))), AT)
+    assert (row.status, row.error_class) == (RunStatus.FAILED, "changed_shape")
+    assert "no list of errata is stored" in _errata(tmp_path).output
+
+
+def test_a_list_with_no_rows_is_landed_and_a_withdrawn_erratum_is_in_the_earlier_snapshot(tmp_path: Path) -> None:
+    hub = Hub(_csv(_row(), _row(id="e2", key="2")))
+    _fill(tmp_path, hub, AT)
+    hub.body = _csv(_row())
+    [row] = _fill(tmp_path, hub, AT + SOON)
+    assert (row.status, _in_use(tmp_path), _snapshots(tmp_path)) == (RunStatus.OK, ["e1"], 2)
+    empty = tmp_path / "empty"
+    [row] = _fill(empty, Hub(_csv()), AT)
+    assert (row.status, _in_use(empty)) == (RunStatus.OK, [])
+
+
+def test_the_list_is_asked_for_in_every_run_once_and_a_304_stores_nothing(tmp_path: Path) -> None:
+    hub = Hub(_csv(_row()))
+    assert len(_fill(tmp_path, hub, AT, "one")) == 1
+    assert _fill(tmp_path, hub, AT, "one") == [], "a pass of the same run"
+    before = hub.answers.copy()
+    [again] = _fill(tmp_path, hub, AT + SOON, "two")
+    assert (again.status, hub.answers) == (RunStatus.UNCHANGED, [*before, 304])
+    assert _snapshots(tmp_path) == 1
+
+
+def test_a_row_schema_changes_no_hash_of_an_entry_without_one_and_no_request_of_one_with_it(tmp_path: Path) -> None:
+    entry = Catalogue(_catalog(tmp_path)).source(ERRATA_SOURCE).entry
+    assert entry.row_schema == "erratum"
+    bare = {k: v for k, v in ENTRY.items() if k != "row_schema"}
+    path = tmp_path / "catalog" / "sources" / "xx.yaml"
+    path.write_text(yaml.safe_dump({ERRATA_SOURCE: bare}))
+    without = Catalogue(tmp_path / "catalog").source(ERRATA_SOURCE).entry
+    assert without.row_schema is None and without.entry_sha256 == entry_hash(bare)
+    assert _request_hash(without.spec, None) == _request_hash(entry.spec, None)
+
+
+def test_every_row_schema_of_the_catalogue_is_a_record() -> None:
+    entries = [
+        entry
+        for path in (CATALOG / "sources").glob("*.yaml")
+        for entry in cast("dict[str, dict[str, Any]]", document(path) or {}).values()
+    ]
+    named = {str(entry["row_schema"]) for entry in entries if "row_schema" in entry}
+    assert named and all((SCHEMA_FOLDER / f"{name}.json").is_file() for name in named)
+    with pytest.raises(ContractError):
+        row_faults("nothing", [], [])
+
+
 # 2.1 what becomes of each
 
 
@@ -276,6 +429,24 @@ def test_an_exclude_conflicts_with_all_but_a_note(tmp_path: Path) -> None:
     for other in (_row(id="e3"), _row(ErratumOp.LINK, id="e3")):
         states = [o.state for o in _check(store, exclude, note, other)]
         assert states == [ErratumState.CONFLICT, ErratumState.RECORDED, ErratumState.CONFLICT]
+
+
+def test_two_pairs_of_one_record_do_not_conflict_and_one_pair_said_twice_does(tmp_path: Path) -> None:
+    store = _store(tmp_path, _mines())
+    for op, other in itertools.product((ErratumOp.LINK, ErratumOp.UNLINK), repeat=2):
+        two = [_row(op), _row(other, id="e2", value="au_y_mines:8")]
+        assert [o.state for o in _check(store, *two)] == [ErratumState.APPLIED] * 2
+    twice = [_row(ErratumOp.UNLINK), _row(ErratumOp.UNLINK, id="e2")]
+    assert [o.state for o in _check(store, *twice)] == [ErratumState.CONFLICT] * 2
+
+
+def test_a_cell_is_found_in_whichever_row_group_holds_it(tmp_path: Path) -> None:
+    path = tmp_path / "store" / table_path(SOURCE, DATA, 0)
+    path.parent.mkdir(parents=True)
+    pq.write_table(pa.table({"site_no": range(10), "depth": [float(n) for n in range(10)]}), path, row_group_size=3)
+    store = FsFiles(f"file://{tmp_path / 'store'}")
+    rows = [_row(id=f"e{n}", key=str(n), match_value=str(n), value="99") for n in range(10)]
+    assert {o.state for o in _check(store, *rows)} == {ErratumState.APPLIED}
 
 
 def test_a_file_fetched_again_is_one_record_and_its_last_part_counts(tmp_path: Path) -> None:
@@ -446,3 +617,38 @@ def test_status_says_that_a_stored_list_is_refused(tmp_path: Path) -> None:
     result = _status(tmp_path)
     assert result.exit_code == 1
     assert "errata: the list is refused: e1: reason is missing" in result.output
+
+
+# the whole run
+
+
+def test_a_run_asks_for_the_list_once_says_what_became_of_it_and_leaves_the_file_in_place(tmp_path: Path) -> None:
+    hub, publishers = Hub(b""), Publishers()
+    layer = publishers.get
+    publishers.get = lambda url, params=None, **kw: (hub.get if url == ENTRY["url"] else layer)(url, params, **kw)
+    world = World(tmp_path, publishers=publishers)
+    (world.catalog / "sources" / "xx.yaml").write_text(yaml.safe_dump({ERRATA_SOURCE: ENTRY}))
+    note = {"source": GOOD, "key_column": "objectid", "column": "occur_name", "match_value": "not this"}
+    hub.body = _csv(_row(ErratumOp.NOTE, **note, id="old", key="-1"))
+    file = tmp_path / "errata.csv"
+    file.write_bytes(hub.body)
+    world.facets_repo.ensure()
+    world.facets_repo.commit(parent=None, add={ERRATA: file}, delete=[], message="the first list")
+
+    assert world.run(AT) == 1, world.lines  # an erratum that finds nothing needs a person
+    assert hub.answers.count(200) == 1
+    assert "errata: unmatched 1" in world.lines
+    assert [line.split()[:2] for line in world.lines if "records=" in line] == [["unmatched", "old"]]
+    assert facet_path("site", "all", 0) in world.facets_repo.tree()
+    assert world.facets_repo.read(ERRATA) == hub.body
+    (config,) = [
+        c
+        for c in yaml.safe_load(world.facets_repo.read("README.md").decode().split("---\n")[1])["configs"]
+        if c["config_name"] == "errata"
+    ]
+    assert config["data_files"] == ERRATA
+
+    head, asked = world.facets_repo.head(), len(hub.answers)
+    world.run(AT + SOON)
+    assert hub.answers[asked:] == [304], "asked again in the next run, a minute later, and only once"
+    assert world.facets_repo.head() == head

@@ -87,6 +87,7 @@ class SourceEntry(SourceSettings):
     mapping: str | None = None  # the stem of `catalog/mappings/<stem>.yaml` that expresses the source's rows
     admission: Admission = Admission()
     identity: Identity | None = None  # present when rows of several layers can be one site
+    row_schema: str | None = None  # the record of `contracts/schemas` that each row of its tables has to be
     entry_sha256: str = ""
 
     @model_validator(mode="after")

@@ -442,3 +442,19 @@ xx_copernicus_dem_glo30:
   licence_statement_url: "https://docs.sentinel-hub.com/api/latest/static/files/data/dem/resources/license/License-COPDEM-30.pdf"
   licence_checked: "2026-12-22"
   licence_conditions: [attribution]
+xx_minetl_errata:
+  title: "minetl's list of errata: corrections to single records of publishers"
+  publisher: minetl
+  country: XX
+  url: "https://huggingface.co/datasets/drksci/minetl-facets/resolve/main/errata/errata.csv"
+  kind: file
+  options: {format: csv}
+  native_id: id
+  storage: keep
+  row_schema: erratum
+  cadence: always
+  language: en
+  role: primary
+  verified: true
+  verified_on: 2026-12-24
+  note: "Written by people, in the dataset; a run reads it each time and never writes it. Its rows have to meet contracts/schemas/erratum.json (ADR 0010)."
