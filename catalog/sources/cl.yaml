@@ -129,8 +129,8 @@ cl_sernageomin_mining_concessions:
   licence_checked: 2026-12-23
   licence_conditions: [attribution, no-derivatives]
   note: "598,034 polygon features on 2026-12-23. Carries holder names and tax numbers (TITULAR_RUT). Vertices, pertenencia and demasia layers are not catalogued."
-  verified: false
-  verify_note: "never read yet: the last try, 2026-12-23, failed as transient"
+  verified: true
+  verified_on: 2026-12-24
 
 cl_sernageomin_pasivos:
   title: "Chile mining environmental liabilities (pasivos ambientales)"

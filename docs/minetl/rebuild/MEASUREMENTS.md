@@ -131,6 +131,16 @@ with no run row, so the listing will be fetched whole once more.
 | `run`, killed after ten minutes | was sending the 47 changed files (1.21 GB) of `au_qld_gsq_report_files`; 28 were up, nothing committed; 0.16 GB peak memory |
 | `run`, started again | sent none of the 28 again and committed all 47 five minutes after its start, `5468b373` of `drksci/minetl-source` |
 
+**From the start of a whole `run` to its first source** (task E.7 of S7), read on 2026-12-25 from the run history: the
+time in the run's name against the earliest `started_at` of its rows.
+
+| Run (UTC) | Code | Time | What it sent first |
+|---|---|---|---|
+| 2026-12-23 10:54 | `63dbbd4d`, before E.2 | 702 s | 47 files, 1.21 GB |
+| 2026-12-23 13:56 | `a44fc8d7`, with E.2 | 310 s | small files of several sources |
+
+Both had files to send, and not the same ones, so the difference is not what E.2 saved.
+
 `run` was then left alone, checked once at 8 min 22 s: still working through the stored sources, 0.15 GB, no error. At
 that check it had not reached the 241 whole fetches or the facets, so neither is measured here.
 
