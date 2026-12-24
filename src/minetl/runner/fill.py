@@ -26,7 +26,7 @@ import resource
 from collections import Counter, defaultdict
 from collections.abc import Awaitable, Callable, Collection, Generator, Mapping, Sequence
 from contextlib import contextmanager
-from dataclasses import asdict
+from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime, timedelta
 from functools import partial
 from pathlib import Path
@@ -38,6 +38,7 @@ from minetl.connectors.registry import kinds, table_kinds
 from minetl.contracts import UnitStatus, facet_prefix
 from minetl.contracts.records import RunRow
 from minetl.contracts.states import AttemptStage, BuildStage, RowKind, RunStatus
+from minetl.contracts.types import ErrorClass
 from minetl.core.errors import ChangedShapeError, TransientError
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
@@ -48,7 +49,7 @@ from minetl.landing.connector import ConnectorAdapter, RowsRefusedError, adapter
 from minetl.landing.land import Collected, SuspiciousDropError, land, land_collection
 from minetl.landing.ports import DamagedStoreError, FetchMark, LastFetch, Raw, ScratchFullError, Snapshot
 from minetl.landing.quarantine import is_of_the_body, is_unreadable, quarantine, quarantined_count, why_unreadable
-from minetl.runner.catalogue import Catalogue, is_on_demand, waits_for
+from minetl.runner.catalogue import Catalogue, SourcePlan, is_on_demand, waits_for
 from minetl.runner.run import NoNetwork, run
 from minetl.runner.runlog import history, record, store_root
 from minetl.runner.selection import selection
@@ -221,6 +222,191 @@ async def waiting_on(store: Files, raw: Raw, collection: CollectionAdapter) -> s
     return None
 
 
+@dataclass
+class _Attempt:
+    """What one attempt on a source has come to so far; `row` writes it down."""
+
+    source: str
+    started: datetime
+    stage: AttemptStage = AttemptStage.SOURCE
+    client: HttpClient | None = None  # this attempt's own, so its counts are the attempt's
+    previous: Snapshot | None = None
+    snapshot: Snapshot | None = None
+    adapter: ConnectorAdapter | None = None  # of a source of tables
+    mark: FetchMark | None = None  # what the fetch of one saw
+    slice_: Collected | None = None  # what this slice of a collection did
+    failed_units: list[str] = field(default_factory=lambda: [])
+    is_capped: bool = False
+    row_count: int = 0
+    failure: Exception | None = None
+    missed: Exception | None = None  # why some files of a slice that got others were not got
+
+    def message(self, kind: ErrorClass | None) -> str | None:
+        """What the row says in words: our own, never the publisher's."""
+        if isinstance(self.failure, SuspiciousDropError):
+            return HELD
+        if self.is_capped and (self.failure is None or self.slice_ is None):
+            return CAPPED
+        if isinstance(self.failure, ScratchFullError):  # a count of bytes
+            why = str(self.failure).removeprefix(f"{self.source}: ")
+            return f"{self.stage}: {why}; {OVER_SCRATCH}"
+        if isinstance(self.failure, DamagedStoreError):
+            return f"{self.stage}: a stored body is damaged; the next fetch brings it again"
+        if isinstance(self.failure, RowsRefusedError):  # a row of ours, and the column
+            return f"{self.stage}: {self.failure}"
+        if kind:
+            return UNREAD if self.stage == AttemptStage.SOURCE else f"{self.stage}: {REASONS[kind]}"
+        if self.snapshot is not None and quarantined_count(self.snapshot):
+            return f"{quarantined_count(self.snapshot)} {QUARANTINED}"
+        return BY_WATERMARK if self.mark is not None and not self.mark.is_fetched else None
+
+    def row(self, run_id: str, ended: datetime) -> RunRow:
+        snapshot, previous = self.snapshot, self.previous
+        kind = classify(error) if (error := self.failure or self.missed) else None
+        unchanged = snapshot is not None and previous is not None and snapshot.snapshot_id == previous.snapshot_id
+        if isinstance(self.failure, SuspiciousDropError):
+            status = RunStatus.HELD
+        elif self.failure:
+            status = RunStatus.FAILED
+        else:
+            status = RunStatus.UNCHANGED if unchanged and not self.is_capped else RunStatus.OK
+        if self.slice_ is not None:  # a slice, not the whole listing: what it asked for and got
+            unit_count, changed_unit_count = self.slice_.fetched + self.slice_.failed, self.slice_.fetched
+            byte_count = self.slice_.byte_count
+        else:
+            units = snapshot.units if snapshot else ()
+            unit_count = len({u.unit_id for u in units})  # a quarantined unit is recorded beside its kept body
+            byte_count = sum(u.byte_count for u in (snapshot.stored if snapshot else ()))
+            changed_unit_count = 0 if unchanged else sum(1 for u in units if u.status == UnitStatus.LANDED)
+        request_count, retry_count = counted(self.client)
+        return RunRow(
+            source=self.source,
+            run=run_id,
+            kind=RowKind.RUN,
+            started_at=self.started.isoformat(),
+            ended_at=ended.isoformat(),
+            status=status,
+            error_class=kind.value if kind else None,
+            message=self.message(kind),
+            unit_count=unit_count,
+            held_unit_count=quarantined_count(snapshot) if snapshot else 0,
+            changed_unit_count=changed_unit_count,
+            row_count=self.row_count,
+            byte_count=byte_count,
+            peak_memory_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+            snapshot_id=snapshot.snapshot_id if snapshot else None,
+            watermark=asdict(self.mark) if self.mark else None,
+            failed_units=tuple(self.failed_units),
+            request_count=request_count,
+            retry_count=retry_count,
+        )
+
+
+@dataclass(frozen=True)
+class _Pass:
+    """What the attempts of one pass share, and the two steps of an attempt."""
+
+    store: Files
+    raw: Raw
+    work: Path
+    catalogue: Catalogue
+    rows: Sequence[RunRow]
+    http: Callable[[Backoff], HttpClient]
+    staging: ObjectStore
+    accept: Collection[str]
+    now: Callable[[], datetime]
+    log: Callable[[str], None]
+    cap: timedelta
+
+    async def fetch(self, one: _Attempt) -> str | None:
+        """Fetch the source, or a slice of a collection. What it waits on, when it cannot be asked for yet."""
+        one.started = self.now()
+        plan = self.catalogue.source(one.source)
+        one.previous = await self.raw.snapshot(one.source)
+        one.client = self.http(plan.entry.backoff)
+        until = self.now() + self.cap
+        spec = plan.entry.spec
+        collection = collection_of(spec, one.client, self.staging, self.store, deadline=until, now=self.now)
+        if collection is None:
+            await self._whole(one, plan, one.client, until)
+        elif on := await waiting_on(self.store, self.raw, collection):
+            return on
+        else:
+            await self._slice(one, collection)
+        return None
+
+    async def _slice(self, one: _Attempt, collection: CollectionAdapter) -> None:
+        one.stage = AttemptStage.FETCH
+        one.slice_ = done = await land_collection(
+            collection,
+            self.raw,
+            driver(self.raw, self.now),
+            select=await selection(self.store, collection, Counter(_failed(self.rows, one.source))),
+            on_failure=one.failed_units.append,
+            now=self.now,
+            log=lambda line: self.log(f"{one.source}: {line}"),
+        )
+        one.is_capped = done.is_capped
+        one.snapshot = await self.raw.snapshot(one.source)
+        self.log(
+            f"{one.source}: listed={done.listed} held={done.held} todo={done.todo} "
+            f"declared_bytes={done.todo_bytes} errors={done.errors}"
+        )
+
+    async def _whole(self, one: _Attempt, plan: SourcePlan, client: HttpClient, until: datetime) -> None:
+        source, raw = one.source, self.raw
+        is_known = any(r.source == source and r.kind == RowKind.RUN for r in self.rows)
+        # a run killed before it wrote its row leaves its records, and the fetch goes on from them
+        if one.previous is not None and not is_known and not is_recorded(raw, source):
+            self.log(f"{source}: stored {one.previous.fetched_at[:10]}, no fetch recorded: fetching it whole")
+            await forget(raw, source)
+        one.adapter = adapter = adapter_of(
+            plan.entry.spec, client, self.staging, row_schema=plan.entry.row_schema, deadline=until, now=self.now
+        )
+
+        def saw(mark: FetchMark) -> None:
+            one.mark = mark
+
+        one.stage = AttemptStage.FETCH
+        try:  # never cancelled: after the cap nothing more is asked, and the fetch ends by itself
+            one.snapshot = await land(
+                adapter,
+                raw,
+                driver(raw, self.now),
+                accept_drop=source in self.accept,
+                now=self.now,
+                last=last_fetch(self.rows, source),
+                on_mark=saw,
+            )
+        except TransientError:
+            one.is_capped = adapter.is_over
+            raise
+
+    async def decode(self, one: _Attempt) -> None:
+        """Decode what is stored of the source. A body that cannot be read is set aside, and taken back when a reader
+        has since been mended, without a fetch."""
+        one.stage = AttemptStage.DECODE
+        source, adapter, raw = one.source, one.adapter, self.raw
+        decode = partial(run, self.store, raw, self.work / "decode" / source, self.catalogue.root, [source])
+        decode = partial(decode, stages=(BuildStage.TABLES,), staging=self.staging)
+        if adapter is not None and one.snapshot is not None and quarantined_count(one.snapshot):
+            one.snapshot = await quarantine(adapter, raw, one.snapshot, only_quarantined=True)
+            if is_unreadable(one.snapshot):
+                why = await why_unreadable(adapter, raw, one.snapshot)
+                if isinstance(why, RowsRefusedError):
+                    raise why
+                raise ChangedShapeError(f"{source}: none of the fetched bodies can be read")
+        report = await decode()
+        failed = report.failure
+        if adapter is not None and one.snapshot is not None and failed is not None and is_of_the_body(failed):
+            before, one.snapshot = one.snapshot, await quarantine(adapter, raw, one.snapshot)
+            if one.snapshot.snapshot_id != before.snapshot_id and not is_unreadable(one.snapshot):
+                report = await decode()
+        if report.failure is not None:
+            raise report.failure
+        one.row_count = report.table_rows
+
+
 async def fill(
     store: Files,
     raw: Raw,
@@ -254,173 +440,31 @@ async def fill(
     slots = asyncio.Semaphore(parallel)
     hosts: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
     decoding = decoding or asyncio.Lock()
+    this = _Pass(store, raw, work, catalogue, rows, http, staging, accept, now, log, cap)
 
     async def attempt(source: str, first: asyncio.Task[None] | None) -> None:
         if first is not None:  # a collection is listed from what that source's attempt stores and decodes
             await first
-        started = now()
-        previous: Snapshot | None = None
-        snapshot: Snapshot | None = None
-        failure: Exception | None = None
-        missed: Exception | None = None  # why some files of a slice that got others were not got
-        row_count = 0
-        stage = AttemptStage.SOURCE
-        is_capped = False
-        marks: list[FetchMark] = []  # what the fetch saw, for the run row
-        collection: CollectionAdapter | None = None
-        adapter: ConnectorAdapter | None = None  # of a table source
-        slice_: Collected | None = None  # what this slice of a collection did
-        failed_units: list[str] = []
-        client: HttpClient | None = None  # this attempt's own, so its counts are the attempt's
+        one = _Attempt(source, now())
         try:  # whatever goes wrong is this source's failure, recorded by class; the others go on
             async with hosts[_host(catalogue, source)], slots:
-                started = now()
-                plan = catalogue.source(source)
-                backoff = plan.entry.backoff
-                previous = await raw.snapshot(source)
-                client = http(backoff)
-                until = now() + cap
-                collection = collection_of(plan.entry.spec, client, staging, store, deadline=until, now=now)
-                if collection is not None:
-                    if on := await waiting_on(store, raw, collection):
-                        log(f"{source}: waiting on {on}")
-                        return
-                    stage = AttemptStage.FETCH
-                    slice_ = await land_collection(
-                        collection,
-                        raw,
-                        driver(raw, now),
-                        select=await selection(store, collection, Counter(_failed(rows, source))),
-                        on_failure=failed_units.append,
-                        now=now,
-                        log=lambda line, source=source: log(f"{source}: {line}"),
-                    )
-                    is_capped = slice_.is_capped
-                    snapshot = await raw.snapshot(source)
-                    log(
-                        f"{source}: listed={slice_.listed} held={slice_.held} todo={slice_.todo} "
-                        f"declared_bytes={slice_.todo_bytes} errors={slice_.errors}"
-                    )
-                else:
-                    is_known = any(r.source == source and r.kind == RowKind.RUN for r in rows)
-                    # a run killed before it wrote its row leaves its records, and the fetch goes on from them
-                    if previous is not None and not is_known and not is_recorded(raw, source):
-                        stored = previous.fetched_at[:10]
-                        log(f"{source}: stored {stored}, no fetch recorded: fetching it whole")
-                        await forget(raw, source)
-                    adapter = adapter_of(
-                        plan.entry.spec,
-                        client,
-                        staging,
-                        row_schema=plan.entry.row_schema,
-                        deadline=until,
-                        now=now,
-                    )
-                    stage = AttemptStage.FETCH
-                    try:  # never cancelled: after the cap nothing more is asked, and the fetch ends by itself
-                        snapshot = await land(
-                            adapter,
-                            raw,
-                            driver(raw, now),
-                            accept_drop=source in accept,
-                            now=now,
-                            last=last_fetch(rows, source),
-                            on_mark=marks.append,
-                        )
-                    except TransientError:
-                        is_capped = adapter.is_over
-                        raise
-            stage = AttemptStage.DECODE
+                if on := await this.fetch(one):
+                    log(f"{source}: waiting on {on}")
+                    return
             async with decoding:
-                decode = partial(run, store, raw, work / "decode" / source, catalog_dir, [source])
-                decode = partial(decode, stages=(BuildStage.TABLES,), staging=staging)
-                if adapter is not None and snapshot is not None and quarantined_count(snapshot):
-                    # a reader since mended takes them back, without a fetch
-                    snapshot = await quarantine(adapter, raw, snapshot, only_quarantined=True)
-                    if is_unreadable(snapshot):
-                        why = await why_unreadable(adapter, raw, snapshot)
-                        if isinstance(why, RowsRefusedError):
-                            raise why
-                        raise ChangedShapeError(f"{source}: none of the fetched bodies can be read")
-                report = await decode()
-                failed = report.failure
-                if adapter is not None and snapshot is not None and failed is not None and is_of_the_body(failed):
-                    judged = await quarantine(adapter, raw, snapshot)
-                    is_changed, snapshot = judged.snapshot_id != snapshot.snapshot_id, judged
-                    if is_changed and not is_unreadable(snapshot):
-                        report = await decode()
-            if report.failure is not None:
-                raise report.failure
-            row_count = report.table_rows
-            if slice_ is not None and slice_.failure is not None:
-                stage = AttemptStage.FETCH
-                missed = slice_.failure
-                if slice_.stopped or not slice_.fetched:  # backed off; what it did fetch is kept and decoded
-                    raise missed
+                await this.decode(one)
+            if one.slice_ is not None and one.slice_.failure is not None:
+                one.stage, one.missed = AttemptStage.FETCH, one.slice_.failure
+                if one.slice_.stopped or not one.slice_.fetched:  # backed off; what it did fetch is kept and decoded
+                    raise one.missed
         except Exception as exc:
-            failure = exc
+            one.failure = exc
         await raw.discard(source)  # copies the decode made of bodies the store does not hold locally
-        held = isinstance(failure, SuspiciousDropError)
-        kind = classify(error) if (error := failure or missed) else None
-        message = None
-        if held:
-            message = HELD
-        elif is_capped and (failure is None or slice_ is None):
-            message = CAPPED
-        elif isinstance(failure, ScratchFullError):  # our own words and a count of bytes, never the publisher's
-            why = str(failure).removeprefix(f"{source}: ")
-            message = f"{stage}: {why}; {OVER_SCRATCH}"
-        elif isinstance(failure, DamagedStoreError):
-            message = f"{stage}: a stored body is damaged; the next fetch brings it again"
-        elif isinstance(failure, RowsRefusedError):  # our own words too: a row of ours, and the column
-            message = f"{stage}: {failure}"
-        elif kind:
-            message = UNREAD if stage == AttemptStage.SOURCE else f"{stage}: {REASONS[kind]}"
-        elif snapshot is not None and quarantined_count(snapshot):
-            message = f"{quarantined_count(snapshot)} {QUARANTINED}"
-        elif marks and not marks[0].is_fetched:
-            message = BY_WATERMARK
-        unchanged = snapshot is not None and previous is not None and snapshot.snapshot_id == previous.snapshot_id
-        if slice_ is not None:  # a slice, not the whole listing: what it asked for and got
-            unit_count, changed_unit_count = slice_.fetched + slice_.failed, slice_.fetched
-            byte_count = slice_.byte_count
-        else:
-            units = snapshot.units if snapshot else ()
-            unit_count = len({u.unit_id for u in units})  # a quarantined unit is recorded beside its kept body
-            byte_count = sum(u.byte_count for u in (snapshot.stored if snapshot else ()))
-            changed_unit_count = 0 if unchanged else sum(1 for u in units if u.status == UnitStatus.LANDED)
-        request_count, retry_count = counted(client)
-        row = RunRow(
-            source=source,
-            run=run_id,
-            kind=RowKind.RUN,
-            started_at=started.isoformat(),
-            ended_at=now().isoformat(),
-            status=RunStatus.HELD
-            if held
-            else RunStatus.FAILED
-            if failure
-            else RunStatus.UNCHANGED
-            if unchanged and not is_capped
-            else RunStatus.OK,
-            error_class=kind.value if kind else None,
-            message=message,
-            unit_count=unit_count,
-            held_unit_count=quarantined_count(snapshot) if snapshot else 0,
-            changed_unit_count=changed_unit_count,
-            row_count=row_count,
-            byte_count=byte_count,
-            peak_memory_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
-            snapshot_id=snapshot.snapshot_id if snapshot else None,
-            watermark=asdict(marks[0]) if marks else None,
-            failed_units=tuple(failed_units),
-            request_count=request_count,
-            retry_count=retry_count,
-        )
+        row = one.row(run_id, now())
         record(root, row)  # no await inside: rows of sources side by side never interleave
         recorded.append(row)
-        detail = f" {row.error_class} ({stage})" if row.error_class else ""
-        detail += "" if failure else f" rows={row.row_count}"
+        detail = f" {row.error_class} ({one.stage})" if row.error_class else ""
+        detail += "" if one.failure else f" rows={row.row_count}"
         log(f"{source}: {row.status}{detail} units={row.unit_count} bytes={row.byte_count}")
         if then is not None:
             await then(row)

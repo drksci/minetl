@@ -271,6 +271,10 @@ class Parts:
         return ""
 
     @property
+    def answered_by(self) -> tuple[str, ...]:
+        return ()
+
+    @property
     def state(self) -> Mapping[str, Any]:
         return {}
 

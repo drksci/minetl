@@ -8,7 +8,7 @@ fetch saw and that fetch asked for the same thing. A weak watermark, such as a r
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from contextlib import aclosing
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
@@ -18,7 +18,7 @@ from minetl.contracts.types import ErrorClass
 from minetl.core.errors import ChangedShapeError, RefusedError, TransientError
 from minetl.landing.check import classify
 from minetl.landing.collection import CollectionAdapter
-from minetl.landing.connector import AUX, ext_of
+from minetl.landing.connector import AUX, ext_of, record_of
 from minetl.landing.ports import (
     Adapter,
     Before,
@@ -26,10 +26,12 @@ from minetl.landing.ports import (
     Drive,
     FetchMark,
     FetchUnit,
+    Kept,
     LastFetch,
     Raw,
     Snapshot,
     UnitRecord,
+    Watermark,
 )
 
 MAX_DROP = 0.5  # a whole fetch this much smaller than the last one is held, not published
@@ -147,26 +149,14 @@ async def _land(
     # a failure below ends the listing and its thread at once
     async with aclosing(adapter.units(drive, listed)) as units:
         async for unit in units:
-            ext = ext_of(unit.media_type)
-            digest, byte_count = unit.kept or await raw.put(adapter.source, adapter.fetch(unit), ext)
+            digest, byte_count = unit.kept or await raw.put(
+                adapter.source, adapter.fetch(unit), ext_of(unit.media_type)
+            )
             old = readable.get(unit.unit_id)
             status = UnitStatus.UNCHANGED if old and old.sha256 == digest else UnitStatus.LANDED
             if (unit.unit_id, digest) in unreadable:  # the same bytes again: still quarantined, its kept body beside it
                 status = UnitStatus.QUARANTINED
-            records.append(
-                UnitRecord(
-                    unit_id=unit.unit_id,
-                    sha256=digest,
-                    byte_count=byte_count,
-                    status=status.value,
-                    resource=unit.resource,
-                    table=unit.table,
-                    media_type=unit.media_type,
-                    ext=ext,
-                    part=unit.part,
-                    index=unit.index,
-                )
-            )
+            records.append(record_of(unit, digest, byte_count, status))
             if status is UnitStatus.QUARANTINED and old:
                 records.append(replace(old, status=UnitStatus.UNCHANGED.value))
     params, left_out = dict(adapter.params), dict(adapter.left_out)
@@ -195,7 +185,7 @@ async def _land(
         params=params,
         units=tuple(records),
         left_out=left_out,
-        answered_by=tuple(getattr(adapter, "answered_by", ())),  # only one that asks the publisher has it
+        answered_by=adapter.answered_by,
     )
     return mark(await raw.commit(snapshot), is_fetched=True)
 
@@ -253,6 +243,71 @@ class _Patience:
             self._close()
 
 
+@dataclass
+class _Filling:
+    """One pass over a collection: the files it got that wait for the next delta snapshot, and what it did so far."""
+
+    collection: CollectionAdapter
+    raw: Raw
+    held: Mapping[str, UnitRecord]
+    done: Collected
+    watermark: Watermark
+    parent: str | None
+    now: Callable[[], datetime]
+    log: Callable[[str], None]
+    records: list[UnitRecord] = field(default_factory=lambda: [])
+    again: set[str] = field(default_factory=lambda: set())  # units whose waiting body was damaged; once each
+
+    def take(self, unit: FetchUnit, kept: Kept) -> None:
+        before = self.held.get(unit.unit_id)
+        status = UnitStatus.UNCHANGED if before and before.sha256 == kept.sha256 else UnitStatus.LANDED
+        self.records.append(record_of(unit, kept.sha256, kept.byte_count, status))
+        self.done.fetched += 1
+        self.done.byte_count += kept.byte_count
+
+    async def commit(self) -> None:
+        if not self.records:
+            return
+        source = self.collection.source
+        identity = snapshot_id(source, [(u.unit_id, u.sha256) for u in self.records], {}, self.parent)
+        await self.raw.commit(
+            Snapshot(
+                snapshot_id=identity,
+                source=source,
+                parent=self.parent,
+                watermark=self.watermark,
+                fetched_at=self.now().astimezone(UTC).isoformat(),
+                is_complete=True,
+                params={},
+                units=tuple(self.records),
+                is_delta=True,
+                answered_by=self.collection.answered_by,
+            )
+        )
+        self.collection.steps.clear()
+        self.parent = identity
+        self.records.clear()
+        self.done.snapshot_count += 1
+        self.log(f"{self.done.fetched + self.done.failed}/{self.done.todo} bytes={self.done.byte_count}")
+
+    async def commit_whole(self) -> set[str]:
+        """Commit what is not damaged. The units whose waiting body was: they are to be fetched again."""
+        try:
+            await self.commit()
+            return set()
+        except DamagedBodyError:
+            gone = await self.raw.missing(self.collection.source, {r.sha256: r.ext for r in self.records})
+            damaged = {r.unit_id: r for r in self.records if r.sha256 in gone}
+            if not damaged or self.again & damaged.keys():
+                raise
+        self.again |= damaged.keys()
+        self.records[:] = [r for r in self.records if r.unit_id not in damaged]
+        self.done.fetched -= len(damaged)
+        self.done.byte_count -= sum(r.byte_count for r in damaged.values())
+        await self.commit()
+        return set(damaged)
+
+
 async def land_collection(
     collection: CollectionAdapter,
     raw: Raw,
@@ -293,35 +348,8 @@ async def land_collection(
     watermark = await collection.probe()
     previous = await raw.snapshot(source, complete=False)
     parent = previous.snapshot_id if previous else None
-    records: list[UnitRecord] = []
+    filling = _Filling(collection, raw, held, result, watermark, parent, now, log)
     patience = _Patience(collection.close)
-    again: set[str] = set()  # units whose waiting body was damaged; once each
-
-    async def commit() -> None:
-        nonlocal parent
-        if not records:
-            return
-        identity = snapshot_id(source, [(u.unit_id, u.sha256) for u in records], {}, parent)
-        await raw.commit(
-            Snapshot(
-                snapshot_id=identity,
-                source=source,
-                parent=parent,
-                watermark=watermark,
-                fetched_at=now().astimezone(UTC).isoformat(),
-                is_complete=True,
-                params={},
-                units=tuple(records),
-                is_delta=True,
-                answered_by=tuple(sorted(collection.steps)),
-            )
-        )
-        collection.steps.clear()
-        parent = identity
-        records.clear()
-        result.snapshot_count += 1
-        log(f"{result.fetched + result.failed}/{result.todo} bytes={result.byte_count}")
-
     await raw.discard(source)  # what a run that was killed was downloading; what it had finished waits
     collection.download_into(raw.passing(source), raw.max_scratch_bytes)
     try:
@@ -336,37 +364,10 @@ async def land_collection(
                 if isinstance(what, Exception):
                     result.note(what)
                     on_failure(unit.unit_id)
-                    continue
-                before = held.get(unit.unit_id)
-                status = UnitStatus.UNCHANGED if before and before.sha256 == what.sha256 else UnitStatus.LANDED
-                records.append(
-                    UnitRecord(
-                        unit_id=unit.unit_id,
-                        sha256=what.sha256,
-                        byte_count=what.byte_count,
-                        status=status.value,
-                        resource=unit.resource,
-                        table=unit.table,
-                        media_type=unit.media_type,
-                        ext=ext_of(unit.media_type),
-                        marker=unit.marker,
-                    )
-                )
-                result.fetched += 1
-                result.byte_count += what.byte_count
-            try:
-                await commit()
-            except DamagedBodyError:
-                gone = await raw.missing(source, {r.sha256: r.ext for r in records})
-                damaged = {r.unit_id: r for r in records if r.sha256 in gone}
-                if not damaged or again & damaged.keys():
-                    raise
-                again |= damaged.keys()
-                records[:] = [r for r in records if r.unit_id not in damaged]
-                result.fetched -= len(damaged)
-                result.byte_count -= sum(r.byte_count for r in damaged.values())
-                todo = [u for u in listed if u.unit_id in damaged] + todo
-                await commit()
+                else:
+                    filling.take(unit, what)
+            damaged = await filling.commit_whole()
+            todo = [u for u in listed if u.unit_id in damaged] + todo
         result.stopped = patience.stopped
     finally:
         await raw.discard(source)

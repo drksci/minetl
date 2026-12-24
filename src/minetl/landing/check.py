@@ -24,7 +24,7 @@ from minetl.core.errors import (
     TransientError,
     UpstreamError,
 )
-from minetl.landing.connector import AUX, ext_of
+from minetl.landing.connector import AUX, record_of
 from minetl.landing.ports import PLAIN, Adapter, UnitRecord, Watermark
 
 REASONS = {
@@ -98,23 +98,8 @@ async def check(sample: Adapter, *, expect_columns: Sequence[str] = ()) -> Check
         bodies: list[tuple[UnitRecord, bytes | Path]] = []
         async for unit in sample.units(PLAIN):
             body = unit.path or b"".join([chunk async for chunk in sample.fetch(unit)])
-            bodies.append(
-                (
-                    UnitRecord(
-                        unit.unit_id,
-                        "",
-                        body.stat().st_size if isinstance(body, Path) else len(body),
-                        UnitStatus.LANDED.value,
-                        unit.resource,
-                        unit.table,
-                        unit.media_type,
-                        ext_of(unit.media_type),
-                        unit.part,
-                        unit.index,
-                    ),
-                    body,
-                )
-            )
+            size = body.stat().st_size if isinstance(body, Path) else len(body)
+            bodies.append((record_of(unit, "", size, UnitStatus.LANDED), body))
     except Exception as exc:
         return _failed(classify(exc), detail=_raised(exc))
     pages = [u for u, _ in bodies if u.part != AUX]

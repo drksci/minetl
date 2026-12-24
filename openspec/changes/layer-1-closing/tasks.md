@@ -26,11 +26,12 @@ Each has a test that failed before the fix.
 
 Verify for all of it: the tests pass with no assertion edited.
 
-- [ ] 2.1 `fill` and `land_collection` are split into named parts; a `UnitRecord` is built in one place.
-- [ ] 2.2 The code of `runner/catalogue.py` that `sources/catalogue.py` also has is shared, or is a Held row.
-- [ ] 2.3 `answered_by` is declared by the adapter's protocol; the stale words of four docstrings are corrected.
-- [ ] 2.4 `runner/__main__.py` importing `publish.stores`, and `runner/cycle.py` working for more than layer 1, are Held
-  rows.
+- [x] 2.1 `fill` and `land_collection` are split into named parts; a `UnitRecord` is built in one place.
+- [x] 2.2 The code of `runner/catalogue.py` that `sources/catalogue.py` also has is shared, or is a Held row.
+  It is a Held row: `test_catalogue_load.py::test_an_entry_is_what_load_entry_returns`
+- [x] 2.3 `answered_by` is declared by the adapter's protocol; the stale words of four docstrings are corrected.
+- [x] 2.4 `runner/__main__.py` importing `publish.stores`, and `runner/cycle.py` working for more than layer 1, are Held
+  rows, held by two tests of `test_connector_shared.py`.
 
 ## 3. Two behaviours, and the documents
 
