@@ -31,6 +31,30 @@ Copernicus row is measured. Bytes of the others are pixels times sample size, be
 The 23 is an estimate from edition 13: 43 captured sites have 108 surfaces, one each being the mosaic, so at most 1.5 a
 site are of the time series.
 
+**The Queensland services read live, 2026-12-25, 05:31 to 05:40 AEST.** The real store, code `ac3dac65`.
+
+| Listing | Requests | Bytes | Items | No resolution | No capture date |
+|---|---|---|---|---|---|
+| `au_qld_dem_latest` | 1 | 24,036 | the service | | |
+| `au_qld_dem_timeseries` | 9, one of them after a timeout; 4 minutes | 208,879,928 | 536 | 0 | 0 |
+| `au_qld_aerial_latest` | 7; 15 seconds | 14,214,517 | 426 | 0 | 0 |
+
+The columns are `res_value`, `capturestart` and `captureend`. These counts replace the estimates above:
+
+| Entry | Exports | Pixels | Bands and type | Bytes before compression | The one read |
+|---|---|---|---|---|---|
+| `au_qld_dem_latest_windows` | 15 | 55.4 million | 1, float32 | 222 MB | 1,887 a side, 14,748,546 bytes |
+| `au_qld_dem_latest_scene` | 27 | 4.0 million | 1, float32 | 16 MB | 384 a side, 591,042 bytes |
+| `au_qld_dem_timeseries_windows` | 40, of 22 items | 18.5 million | 1, float32 | 74 MB | 31 a side, 66,700 bytes |
+| `au_qld_aerial_latest_windows` | 163, of 6 items | 427.5 million | 3, uint8 | 1.28 GB | 1,398 a side, 5,949,600 bytes |
+
+Asked for a second time, each of the four fetched nothing.
+
+**One window beside the frozen capture**, site 36229 of `au_qld_dem_latest`: 1,887 by 1,887 in both, 14,748,546 bytes in
+both, the extents within 0.00006 units. 27 of 3,560,769 pixels are unlike, by up to 0.65 m, and each holds the value of a
+pixel beside it: the two boxes are less than 0.1 mm apart, and the server takes the nearest cell. The frozen function,
+asked for the box of the rebuild, gave the same bytes.
+
 ## The guardrails of S2 (2026-12-24)
 
 Machine: the iMac. Fakes only: ArcGIS layers of 5,000 rows, each on a host of its own; no publisher asked. Peak

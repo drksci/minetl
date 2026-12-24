@@ -1351,8 +1351,9 @@ au_qld_dem_latest_windows:
   licence_statement_url: "https://spatial-img.information.qld.gov.au/arcgis/rest/services/Elevation/QldDem/ImageServer/info/metadata"
   licence_checked: "2026-12-22"
   licence_conditions: [attribution, non-commercial]
-  waits_for: one window read
-  note: "2026-12-24: no window was asked for. The host had timed out on another listing that day, and was left alone."
+  verified: true
+  verified_on: 2026-12-25
+  note: "2026-12-25: 15 windows, about 222 MB. The first was read, 1,887 pixels a side and 14.7 MB; asked for again, it sent no request."
 
 au_qld_dem_latest_scene:
   title: Queensland Elevation DEM, tiles of 384 pixels at 5 m around the exemplar sites
@@ -1380,8 +1381,9 @@ au_qld_dem_latest_scene:
   licence_statement_url: "https://spatial-img.information.qld.gov.au/arcgis/rest/services/Elevation/QldDem/ImageServer/info/metadata"
   licence_checked: "2026-12-22"
   licence_conditions: [attribution, non-commercial]
-  waits_for: one window read
-  note: "2026-12-24: no window was asked for. The host had timed out on another listing that day, and was left alone."
+  verified: true
+  verified_on: 2026-12-25
+  note: "2026-12-25: 27 tiles, about 16 MB. The first was read, 384 pixels a side and 0.6 MB; asked for again, it sent no request."
 
 au_qld_dem_timeseries_windows:
   title: Queensland Elevation DEM Public Time Series, a window of 900 m of every dated surface at the exemplar sites
@@ -1408,8 +1410,9 @@ au_qld_dem_timeseries_windows:
   licence_statement_url: "https://www.data.qld.gov.au/dataset/queensland-elevation-dem-public-time-series-service"
   licence_checked: "2026-12-22"
   licence_conditions: [attribution, non-commercial]
-  waits_for: its items counted from the stored listing, and one window read
-  note: "2026-12-24: the service lists 536 items. A page of 100 with their footprints is 39 MB, and the second of the first load timed out, so the listing is not stored and no window was asked for."
+  verified: true
+  verified_on: 2026-12-25
+  note: "2026-12-25: the listing holds 536 items, 22 of them over the 15 sites, which makes 40 windows, about 74 MB. The first was read; asked for again, it sent no request."
 
 au_qld_aerial_latest_windows:
   title: Queensland Latest State Program imagery, a window of 800 m of the finest aerial orthophoto at the exemplar sites
@@ -1437,8 +1440,9 @@ au_qld_aerial_latest_windows:
   licence_statement_url: "https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer/info/metadata"
   licence_checked: "2026-12-22"
   licence_conditions: [attribution, non-commercial]
-  waits_for: its items counted from the stored listing, and one window read
-  note: "2026-12-24: no window was asked for. The host had timed out on another listing that day, and was left alone."
+  verified: true
+  verified_on: 2026-12-25
+  note: "2026-12-25: the listing holds 426 items, 6 of them drawn, which makes 163 windows, about 1.3 GB. The first was read, 1,398 pixels a side and 5.9 MB; asked for again, it sent no request."
 
 au_qld_lidar_project_extents:
   title: Queensland LiDAR project extents (which survey covers where, with year and resolution)
