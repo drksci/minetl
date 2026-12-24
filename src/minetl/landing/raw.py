@@ -447,6 +447,14 @@ class StoreRaw:
         """What a parse is given: the bytes of a small body, the file of a large one."""
         return await (self.path(source, unit) if unit.pack is None else self.open(source, unit))
 
+    async def received(self, source: str, unit: UnitRecord) -> bytes | Path:
+        waiting = self._waiting(source, unit.sha256, unit.ext)
+        if waiting.is_file():
+            return waiting
+        latest = await self.snapshot(source, complete=False)
+        held = await self._held(source, latest.snapshot_id if latest else None, {unit.sha256})
+        return await self.body(source, replace(unit, pack=held[unit.sha256]))
+
     async def _packed(self, source: str, pack: str, sha256: str) -> bytes:
         """One body of a pack, reading only its row group from a local store."""
         snapshot_id, _, part = pack.rpartition("-")

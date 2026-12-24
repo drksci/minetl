@@ -165,6 +165,9 @@ class CkanConnector(Paged):
             raise ChangedShapeError("package_search gave no integer `count`")
         return value
 
+    def records(self, body: Body) -> int | None:
+        return len(_results(body.read()))
+
     def mark(self, get: Get) -> Mapping[str, Probe]:
         ask = self._search(self.options.where, rows=1, sort="metadata_modified desc", fl="metadata_modified")
         results = _results(get(ask).body)

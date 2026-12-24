@@ -429,7 +429,7 @@ ca_on_aggregate_inactive:
   licence_statement_url: https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA/LIO_Open05/MapServer/16?f=json
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
-  note: "2,802 polygon features on 2026-12-23. ALPS_ID repeats."
+  note: "2,802 polygon features on 2026-12-23. ALPS_ID repeats. The table read that day holds 1,281 of them: the server leaves the others out of an answer with geometry and says nothing of it. On 2026-12-24 all 2,802 came without geometry. Asked for apart (gappy), the geometry of some rows is missing, and which ones changes with the size of the window."
 
 ca_on_aggregate_partial_surrender:
   title: "Ontario aggregate sites, partial surrender"

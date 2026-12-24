@@ -107,9 +107,9 @@ class OgcApiConnector(Paged):
     def _matched(self, get: Get) -> list[int | None]:
         found: list[int | None] = []
         for _, url in self._tables():
-            matched = feature_collection(get(Ask(url, self._params(1))).body, PAGE, requires_features=True).get(
-                "numberMatched"
-            )
+            matched = feature_collection(
+                get(Ask(url, self._params(1), hold=True)).body, PAGE, requires_features=True
+            ).get("numberMatched")
             found.append(matched if isinstance(matched, int) else None)
         return found
 
@@ -120,6 +120,9 @@ class OgcApiConnector(Paged):
     def total(self, get: Get) -> int | None:
         matched = self._matched(get)
         return None if None in matched else sum(n for n in matched if n is not None)
+
+    def records(self, body: Body) -> int | None:
+        return len(feature_collection(body.read(), PAGE, requires_features=True)["features"])
 
     def units(self, get: Get) -> Iterable[Unit]:
         for table, items in self._tables():

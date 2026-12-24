@@ -17,10 +17,10 @@ eu_egdi_mines:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "check got HTTP 500. 62,409 features on 2026-12-23. A GeoJSON GetFeature answered 500 that day. Without an order its pages overlap: some features came twice and others not at all (2026-12-24), so they are ordered by hidden_id, which no two features share. In that order 32,000 distinct features arrived on 2026-12-24, and the next page came short and said that it was the last. The server seems to stop at a feature it cannot give: whether to pass over it, and keep a table that lacks it, is to be decided."
+  note: "check got HTTP 500. 62,409 features on 2026-12-23. A GeoJSON GetFeature answered 500 that day. Without an order its pages overlap: some features came twice and others not at all (2026-12-24), so they are ordered by hidden_id, which no two features share. In that order 32,000 distinct features arrived on 2026-12-24, and the next page came short and said that it was the last. The server stops at a feature it cannot give: the one at position 32,492 in that order, asked for alone, comes back as no features, and the ones before and after it (hidden_id 903401621448508 and 903401621448510) are served. In GML the page from 32,000 also lacks it, and two more of its 2,000."
   verified: false
-  verify_note: "never read whole: 2026-12-24, 32,000 of 62,409 features, then a page the server ends early"
-  not_filled: "undecided"
+  verify_note: "never read whole: 2026-12-24, 32,000 of 62,409 features, then a page without the feature at position 32,492, which the server does not give in GeoJSON or GML"
+  not_filled: "down"
 
 eu_egdi_mineral_occurrences:
   title: "European mineral occurrences, INSPIRE (EGDI)"

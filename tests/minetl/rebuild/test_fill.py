@@ -59,6 +59,7 @@ from minetl.runner.status import states
 from minetl.services.http import Client, Pace
 from minetl.store.files import FsFiles
 from minetl.store.publisher import FilePublisher
+from rebuild.test_short_fetch import Publisher
 
 CATALOG = Path(__file__).resolve().parents[3] / "catalog"
 GOOD, BAD = "au_qld_minocc", "au_qld_mineopenings"  # both ArcGIS layers; the fake serves one of them
@@ -391,6 +392,18 @@ def test_a_fetch_held_for_its_drop_is_recorded_as_held_and_tried_again(tmp_path:
     assert [r.status for r in _fill(tmp_path, gutted, at + WEEK + timedelta(hours=1), (GOOD,))] == ["held"]
     assert next_try([held] * 3, Backoff(), WEEK) == at + WEEK + timedelta(minutes=15)
     assert [r.status for r in _fill(tmp_path, FakeArcgis(), at + WEEK * 2, (GOOD,))] == ["unchanged"]
+
+
+def test_a_fetch_short_of_the_publishers_count_fails_with_both_numbers_and_the_table_stays(tmp_path: Path) -> None:
+    first = _fill(tmp_path, FakeArcgis(), AT, (GOOD,))[0]
+    tables = {p: p.read_bytes() for p in (tmp_path / "store" / "tables").rglob("*.parquet")}
+    short = Publisher("arcgis")
+    short.leaves_out = True
+    failed = _fill(tmp_path, short, AT + WEEK, (GOOD,))[0]
+    assert (failed.status, failed.error_class) == ("failed", "changed_shape")
+    said = f"{first.row_count - 1} of the {first.row_count} records the publisher counts arrived; the last table stays"
+    assert failed.message == f"fetch: {said}"
+    assert tables and all(path.read_bytes() == body for path, body in tables.items())
 
 
 def test_every_table_kind_is_filled_without_being_listed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

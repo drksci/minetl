@@ -43,6 +43,7 @@ import pyarrow as pa
 
 from minetl.connectors.arcgis_layer import (
     ID_CHUNK,
+    OID_TYPE,
     ArcgisQueryError,
     LayerInfo,
     arcgis_json,
@@ -192,6 +193,16 @@ class ArcgisConnector(Paged):
     def total(self, get: Get) -> int | None:
         counts = [self._count(name, get) for name in self._names()]
         return None if any(c is None for c in counts) else sum(cast("list[int]", counts))
+
+    def records(self, body: Body) -> int | None:
+        """None when the features have no object id: a view without one is not counted as it is served."""
+        page = arcgis_json(body.read())
+        fields = cast("list[dict[str, Any]]", page.get("fields") or [])
+        oid = page.get("objectIdFieldName") or next((f["name"] for f in fields if f.get("type") == OID_TYPE), None)
+        found = cast("list[dict[str, Any]]", page.get("features") or [])
+        if any((f.get("attributes") or {}).get(oid) is None for f in found):
+            return None
+        return len(found)
 
     def _object_ids(self, name: str, get: Get) -> tuple[int, ...]:
         return object_ids(get, f"{self._url(name)}/query", self._where(), self.options.envelopes)

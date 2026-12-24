@@ -25,7 +25,6 @@ Behaviour:
   the end after a page that held fewer features than the first, and anywhere else a failed page. A page with the
   features of the one before is a changed shape: the service ignores `startIndex`, and would be asked for ever. Its
   entry says `is_paged: false`; the one answer is refused when it holds exactly `page_size` features and no total.
-  Pages that end with fewer features than the change marker counted are a changed shape too, whatever they say.
 - The output format, when the entry names none, is asked of `GetCapabilities` once a fetch, before the first page it
   asks for: `application/json` if listed, else another GeoJSON or JSON name. With none listed, or an answer that is no
   capabilities document, `application/json` is asked for. `parse()` asks nothing.
@@ -94,11 +93,6 @@ class WfsOptions(HalvingOptions):
     """False: the service ignores `startIndex` and gives every feature in one answer, so it is asked once."""
 
 
-def _matched(hits: bytes) -> int | None:
-    found = _MATCHED.search(hits[:4096])
-    return int(found.group(1)) if found else None
-
-
 def get_feature_formats(root: ET.Element) -> list[str]:
     """The output formats `GetFeature` offers, as the capabilities list them for every type."""
     for operation in root.iter():
@@ -148,7 +142,6 @@ class _At:
     last_try: bool = False
     first: int = 0  # the features the first page held
     is_after_short: bool = False  # the page before held fewer than the first
-    counted: int | None = None  # the service's own count, when its change marker was asked for; it may be capped
     before: str = ""  # the digest of the features of the page before
 
 
@@ -211,14 +204,16 @@ class WfsConnector(Paged):
             offered = get_feature_formats(ET.fromstring(get(Ask(self.spec.url, ask, hold=True)).body))
         return geojson_format(offered) or JSON
 
-    def _hits(self) -> Ask:
-        return Ask(self.spec.url, self._params("hits"), hold=True)
-
     def total(self, get: Get) -> int | None:
-        body = get(self._hits()).body
-        if (count := _matched(body)) is None:
-            gml_page(body)  # an exception report or any other body is refused
-        return count
+        body = get(Ask(self.spec.url, self._params("hits"), hold=True)).body
+        if found := _MATCHED.search(body[:4096]):
+            return int(found.group(1))
+        gml_page(body)  # an exception report or any other body is refused
+        return None
+
+    def records(self, body: Body) -> int | None:
+        page = body.read()
+        return self._read(page)[0] or 0 if page.strip() else 0
 
     def mark(self, get: Get) -> Mapping[str, Probe]:
         count = self.total(get)
@@ -237,9 +232,6 @@ class WfsConnector(Paged):
         if "outputFormat" not in params:  # asked for before the first request, then carried from page to page
             asked = {**params, "outputFormat": self._output_format(get)}
             unit = replace(unit, ask=replace(unit.ask, params=asked))
-        at = cast("_At", unit.at)
-        if at.start == 0 and (held := get.held(self._hits())):  # asked for with the change marker: no request
-            unit = replace(unit, at=replace(at, counted=_matched(held.reply.body)))
         return super().fetch(unit, get)
 
     def smaller(self, unit: Unit, error: Exception) -> Unit | None:
@@ -258,12 +250,12 @@ class WfsConnector(Paged):
     def after(self, unit: Unit, body: bytes) -> Unit | None:
         at, params = cast("_At", unit.at), dict(unit.ask.params or {})
         if not body.strip() and at.is_after_short and (at.total is None or at.start >= at.total):
-            return self._ended(at.start, at)
+            return None
         returned, said, digest = self._read(body)
         total = at.total if said is None else said
         if not self.options.is_paged:
             self._require_whole(returned or 0, total)
-            return self._ended(returned or 0, at)
+            return None
         if returned and digest == at.before:
             raise ChangedShapeError("the service ignores `startIndex`: a page repeats the one before (see `is_paged`)")
         if returned is None:  # no `features` list: the end, unless features are still owed
@@ -272,20 +264,13 @@ class WfsConnector(Paged):
             returned = 0
         start = at.start + returned
         if not returned or (total is not None and start >= total):
-            return self._ended(start, at)
+            return None
         ask = replace(unit.ask, params=params | {"startIndex": start}, retries=2)
         first = at.first or returned
         following = replace(
             at, start=start, total=total, last_try=False, first=first, is_after_short=returned < first, before=digest
         )
         return replace(unit, key=f"start-{start:09d}", ask=ask, at=following)
-
-    def _ended(self, received: int, at: _At) -> None:
-        """The paging is over. A page may say so wrongly, but never with fewer features than the service counts."""
-        if at.counted is not None and received < at.counted:
-            raise ChangedShapeError(
-                f"the pages ended and {at.counted - received} of {at.counted} features are still owed"
-            )
 
     def _require_whole(self, returned: int, total: int | None) -> None:
         """The one answer of a service that does not page holds every feature."""

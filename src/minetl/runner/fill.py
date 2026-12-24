@@ -46,7 +46,7 @@ from minetl.engine.fetch import driver, forget, is_recorded
 from minetl.landing.check import REASONS, classify
 from minetl.landing.collection import CollectionAdapter, collection_of
 from minetl.landing.connector import ConnectorAdapter, RowsRefusedError, adapter_of
-from minetl.landing.land import Collected, SuspiciousDropError, land, land_collection
+from minetl.landing.land import Collected, ShortFetchError, SuspiciousDropError, land, land_collection
 from minetl.landing.ports import DamagedStoreError, FetchMark, LastFetch, Raw, ScratchFullError, Snapshot
 from minetl.landing.quarantine import is_of_the_body, is_unreadable, quarantine, quarantined_count, why_unreadable
 from minetl.runner.catalogue import Catalogue, SourcePlan, is_on_demand, waits_for
@@ -262,6 +262,8 @@ class _Attempt:
             return HELD
         if self.is_capped and (self.failure is None or self.slice_ is None):
             return CAPPED
+        if isinstance(self.failure, ShortFetchError):  # two counts
+            return f"{self.stage}: {str(self.failure).removeprefix(f'{self.source}: ')}; the last table stays"
         if isinstance(self.failure, ScratchFullError):  # a count of bytes
             why = str(self.failure).removeprefix(f"{self.source}: ")
             return f"{self.stage}: {why}; {OVER_SCRATCH}"

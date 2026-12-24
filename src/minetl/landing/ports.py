@@ -8,7 +8,17 @@ may pass in what its last whole fetch saw (`LastFetch`); without it everything i
 from __future__ import annotations
 
 import threading
-from collections.abc import AsyncGenerator, AsyncIterator, Callable, Collection, Iterable, Iterator, Mapping, Sequence
+from collections.abc import (
+    AsyncGenerator,
+    AsyncIterator,
+    Awaitable,
+    Callable,
+    Collection,
+    Iterable,
+    Iterator,
+    Mapping,
+    Sequence,
+)
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Protocol, cast
@@ -95,6 +105,7 @@ class Drive:
     go: Callable[[Kind, Get, Want], Iterator[Page]]
     files: Callable[[Kind, Get, Sequence[Unit], int, Patience], list[tuple[Unit, Kept | Exception]]] | None = None
     is_resumable: bool = False  # what it fetched waits for the next attempt when this one fails
+    forget: Callable[[str], Awaitable[None]] | None = None  # have a driver that resumes ask for all of a source again
 
 
 PLAIN = Drive(walk)  # no engine and nothing kept: `check`, pins, the contract suite
@@ -340,6 +351,10 @@ class Raw(Protocol):
     async def path(self, source: str, unit: UnitRecord) -> Path: ...
 
     async def body(self, source: str, unit: UnitRecord) -> bytes | Path: ...
+
+    async def received(self, source: str, unit: UnitRecord) -> bytes | Path:
+        """The body of a unit whose snapshot is not committed yet: it waits, or an earlier snapshot has it."""
+        ...
 
     async def discard(self, source: str) -> None: ...
 

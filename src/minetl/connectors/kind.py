@@ -153,6 +153,11 @@ class Kind(Bridged, ABC):
         """The number of records upstream, when the protocol can say."""
         return None
 
+    def records(self, body: Body) -> int | None:
+        """How many of the records `total` counts a page holds; None: it cannot be told, and nothing is compared. A
+        kind that has a count has this too."""
+        return None
+
     def aux(self) -> Mapping[str, Ask]:
         """The requests whose answers `parse` reads beside the pages (a layer's metadata), by a name of the kind's."""
         return {}

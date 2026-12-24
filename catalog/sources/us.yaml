@@ -1789,9 +1789,9 @@ us_ky_eec_mine_permits:
   status: planned
   licence: "not stated"
   redistribute: unclear
-  note: "the server answers error 500 to the feature query (2026-12-23). 22,569 polygon features on 2026-12-23. No public abandoned mine inventory layer found. 2026-12-24: error 500 again to a page of any size with every field and the geometry, while a query for the object id alone is answered, so attributes and geometry are asked for apart (gappy). Asked for apart that day, all 22,569 rows of attributes arrived, and the geometry failed with a temporary error of the server."
+  note: "the server answers error 500 to the feature query (2026-12-23). 22,569 polygon features on 2026-12-23. No public abandoned mine inventory layer found. 2026-12-24: error 500 again to a page of any size with every field and the geometry, while a query for the object id alone is answered, so attributes and geometry are asked for apart (gappy). Asked for apart that day, all 22,569 rows of attributes arrived, and the geometry failed with a temporary error of the server. The geometry of one row alone (OBJECTID 1) failed too: error 500 as Esri JSON, and a web page in place of GeoJSON in EPSG:4326."
   verified: false
-  verify_note: "never read whole: 2026-12-24, every page of attributes arrived and the geometry failed with a temporary error of the server"
+  verify_note: "never read whole: 2026-12-24, every page of attributes arrived, and the geometry of a single row failed in two formats"
   not_filled: "down"
 us_ky_kgs:
   title: "Kentucky industrial mineral points"
