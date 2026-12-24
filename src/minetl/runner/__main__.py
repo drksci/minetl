@@ -402,8 +402,9 @@ def errata_command(
     file: Annotated[Path | None, typer.Option(help="a local copy of the list", exists=True, dir_okay=False)] = None,
     store: Store = DEFAULT_STORE,
 ) -> None:
-    """Say what would become of each erratum, and how many records its key finds. Writes nothing. Exits 1 when one is
-    neither applied nor recorded."""
+    """Say what would become of each erratum, and how many records its key finds. Writes nothing.
+
+    Exits 1 when one is neither applied nor recorded."""
     if context.invoked_subcommand:
         return
     files = FsFiles(store)
