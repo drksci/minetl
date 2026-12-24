@@ -1,7 +1,7 @@
 # Rebuild naming and contracts
 
 **Status:** S1 and S7 are built: `minetl.contracts`, the store, landing, the engine, the runner and both
-publishers with their cards. The other cards, schemas, the blob table and leases are specified, not built.
+publishers with their cards. The other cards and schemas are specified, not built.
 
 Every name, path and key in the rebuild is produced by one module, `minetl.contracts`, and nowhere else.
 The module is pure (no I/O, no clock, no environment), so the same rules can be implemented in TypeScript
@@ -43,7 +43,6 @@ ontology's names keeps the S1 comparison a plain equality with no mapping table.
 | `blobs/<aa>/<sha256>.<ext>` | source files: report PDFs, scans | add only |
 | `tables/<source>/<resource>/part-<n>.parquet` | table resources, decoded, in the publisher's own columns | replaced by commit |
 | `snapshots/<source>/<snapshot_id>.json` | snapshots | add only |
-| `blob/<source>/part-<n>.parquet` | the blob table: one row per source blob | replaced by commit |
 
 ### `drksci/minetl-facets`: the same data through the ontology
 
@@ -51,7 +50,6 @@ ontology's names keeps the S1 comparison a plain equality with no mapping table.
 |---|---|---|
 | `facets/<facet>/<partition>/part-<n>.parquet` | the rows | replaced by commit |
 | `blobs/<aa>/<sha256>.<ext>` | derived files that pages link to: renders, posters | add only |
-| `views/<facet>.sql` | views | per commit |
 | `cards/sources/<source>.md`, `cards/facets/<facet>.md` | generated cards | per commit |
 | `schemas/<name>.json` | JSON Schema of every record and facet | per commit |
 | `manifest.json` | every facet file with its hash, and what they were built from | replaced by commit |
@@ -90,16 +88,14 @@ Nothing durable exists beside the data. What a run needs to know, it reads from 
 | Is this work already done? | published rows with the same producer, version and input hash |
 | Is a fetch suspiciously small? | under half the bytes of the last whole fetch: it is held (run status `held`), the last snapshot stays |
 | Has a person accepted the drop? | `run --accept <source>`, for that run |
-| Is someone else working on this partition? | a lease file, transient |
 
 The run history is `runs.jsonl` in the root of the store, published as the facet `run`: the run row of section 7
 without `watermark` and `failed_units`, with `run` as `run_id`, `started_at` and `ended_at` as UTC timestamps,
 `status` as `outcome`, `token_count` as `model_token_count` and `message` in our own words.
 
-A private working store (`MINETL_STATE_URL`) holds only transient things: lease files, a saved copy of
-engine state to spare a rebuild, and facets declared `visibility: private`. Deleting the first two costs
-time only. Fault tolerance is asking again: every step is idempotent, so the answer to any failure is the
-next run.
+A private working store (`MINETL_STATE_URL`) holds only transient things: a saved copy of engine state to
+spare a rebuild, and facets declared `visibility: private`. Deleting the saved state costs time only. Fault
+tolerance is asking again: every step is idempotent, so the answer to any failure is the next run.
 
 ## 3. Identity and hashes
 
@@ -177,8 +173,7 @@ value of either name is `extended_<name>`.
 | `list<…>`, `struct<…>` | of the above |
 
 A property also has a **content type** when its value is content to render: a media type such as
-`text/plain`, `text/markdown`, `application/pdf`, `image/svg+xml`, `model/gltf-binary`. For a blob, the
-blob table holds the measured media type and a mismatch with the allowed list fails the check.
+`text/plain`, `text/markdown`, `application/pdf`, `image/svg+xml`, `model/gltf-binary`.
 
 ## 6. Enumerations
 
@@ -200,20 +195,19 @@ From S2 each has a JSON Schema in `src/minetl/contracts/schemas/`, published und
 | Record | Properties |
 |---|---|
 | snapshot | `snapshot_id`, `source`, `parent`, `watermark`, `fetched_at`, `is_complete`, `is_delta` (left out when false), `params` (name → `value`, `sql`, `edition`), `units` in the adapter's order (`unit_id`, `sha256`, `byte_count`, `status`, `resource`, `table`, `media_type`, `ext`, `part`, `index`, `pack`, and `marker` when a listing gave one) |
-| blob row | `sha256`, `media_type`, `byte_count`, `kind`, `source`, `url`, `unit_id`, `producer`, `producer_version`, `input_hash`, `licence`, `storage`, `path` |
 | run row | `source`, `run`, `kind` (`run`, `check`), `started_at`, `ended_at`, `status` (`ok`, `unchanged`, `held`, `failed`), `error_class`, `message`, `unit_count`, `changed_unit_count`, `held_unit_count`, `row_count`, `byte_count`, `request_count`, `retry_count`, `cpu_seconds`, `peak_memory_bytes`, `token_count`, `cost_usd`, `snapshot_id`, `edition`, `watermark` (null, or `value`, `is_strong`, `request`, `state`, `is_fetched`) (`contracts/records.py`) |
 | manifest | `code`, `catalog_hash`, `snapshots` (source → `snapshot_id`), `files` (`path`, `media_type`, `sha256`, `byte_count`, `row_count`, `partition`, `licence`, `bbox`) |
-| lease | `partition`, `runner`, `expires_at` |
 | inference call (later) | `call_id`, `task`, `model`, `prompt_version`, `input_hash`, `lessons_hash`, `lesson_ids`, `output`, `usage`, `cost_usd`, `status` |
 | claim (later) | `cell_id`, `priority`, `deadline_at`, `payer`, `count`, `first_at` |
 
 ## 8. Conformance vectors
 
-`src/minetl/contracts/vectors/*.json`, one file per function, each a list of
-`{"name", "input", "expected"}`. The Python tests run every vector; a TypeScript module, when the first
-edge consumer needs one, runs the same files. A change to any rule here changes a vector in the same pull
-request. Vectors cover paths, ids and hashes (including the RFC 8785 edge cases), enums and the naming rules
-of section 1.
+`src/minetl/contracts/vectors/*.json`, four files by subject. `keys.json` (ids, hashes, canonical JSON with
+the published cases of RFC 8785), `paths.json` and `names.json` (the rules of section 1) are lists of
+`{"fn", "name", "input", "expected"}`, or `"error": true` in place of `expected`; `enums.json` gives each
+enumeration its values. A cell JSON cannot hold is written `{"$<type>": <text>}`, and a double by the
+hexadecimal of its bits. The Python tests run every vector; a TypeScript module, when the first edge consumer
+needs one, runs the same files. A change to any rule here changes a vector in the same pull request.
 
 ## 9. Commands, code and configuration
 
@@ -223,11 +217,11 @@ of section 1.
 | flags | `--store`, `--catalog`, `--work`; `land --units <n>`; `run --dry-run`, `--offline`, `--rehearse`, `--keep`, `--accept <source>`; `status --all`, `--offline` |
 | flags reserved | `--where <sql>`, `--until <time>`, `--max-usd <n>`, `--part <i/n>` |
 | packages | `contracts`, `landing`, `producers`, `engine`, `store`, `runner`, `harness` |
-| ports | `Adapter`, `Raw`, `Files`, `Published`, `Publisher` (`HubPublisher`, `FilePublisher`); to come: `Staging`, `Lease` |
+| ports | `Adapter`, `Raw`, `Files`, `Published`, `Publisher` (`HubPublisher`, `FilePublisher`); to come: `Staging` |
 | runners (later) | `imac`, `cloud`, `burst` (`catalog/minetl/runners.yaml`; detected, not required) |
 | image (later) | `ghcr.io/drksci/minetl:<git sha>`, targets `net` and `doc` |
 | environment | `MINETL_STORE`, `MINETL_CATALOG`, `MINETL_STAGING`; with two datasets (S2): `MINETL_SOURCE_URL`, `MINETL_FACETS_URL`, `MINETL_STATE_URL`, `MINETL_WORK_DIR` |
-| source YAML keys read today | `kind`, `url`, `options` (with `backoff`, `limits`, `page_size`), `native_id`, `crs`, `cadence`, `mapping`, `licence`, `redistribute`, `not_filled`; a collection's `options.from` and `options.select` |
-| source YAML keys to come | `resources` (each with `kind`, `media_type`, optional `text_of`, `match`), `unit`, `watermark`, `rate`, `completion`, `storage`, `params`, `title`, `summary`, `caveats` |
+| source YAML keys read today | `kind`, `url`, `options` (with `page_size`), `storage`, `backoff`, `limits`, `native_id`, `crs`, `cadence`, `mapping`, `licence`, `redistribute`, `not_filled`, `covered_by` (with `not_filled: covered`, the entry that reads it), `waits_for` (`waits_for: "<reason>"` says what an entry waits for); a collection's `options.from` and `options.select` |
+| source YAML keys to come | `resources` (each with `kind`, `media_type`, optional `text_of`, `match`), `unit`, `watermark`, `rate`, `completion`, `params`, `title`, `summary`, `caveats` |
 | facet YAML keys | `id`, `title`, `summary`, `producer`, `partition`, `properties`, `visibility` |
 | property YAML keys | `name`, `type`, `unit`, `content_type`, `summary`, `values`, `to`, `is_many`, `required` |
