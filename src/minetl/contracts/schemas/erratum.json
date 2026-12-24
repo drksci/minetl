@@ -19,7 +19,7 @@
  "properties": {
   "id": {
    "type": "string",
-   "minLength": 1
+   "pattern": "^[A-Za-z0-9._-]+$(?!\\n)"
   },
   "source": {
    "type": "string",
@@ -65,7 +65,7 @@
   },
   "reason": {
    "type": "string",
-   "minLength": 1
+   "pattern": "\\S"
   },
   "evidence": {
    "type": "string",
@@ -73,7 +73,7 @@
   },
   "author": {
    "type": "string",
-   "minLength": 1
+   "pattern": "\\S"
   },
   "written_on": {
    "type": "string",

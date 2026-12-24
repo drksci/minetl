@@ -31,6 +31,7 @@ from minetl.contracts.records import SCHEMA_FOLDER, Erratum, RunRow
 from minetl.contracts.rows import row_faults
 from minetl.contracts.states import RunStatus, SourceState
 from minetl.contracts.types import ErratumOp, ErratumRelation, ErratumState
+from minetl.core.errors import TransientError
 from minetl.core.http import HttpResponse, Validators
 from minetl.landing.connector import _request_hash  # pyright: ignore[reportPrivateUsage]
 from minetl.landing.raw import StoreRaw
@@ -143,6 +144,25 @@ def test_a_cell_that_does_not_fit_is_refused_by_name_and_not_shown(
     assert "Hidden" not in str(refused.value)
 
 
+@pytest.mark.parametrize(
+    ("cells", "said"),
+    [
+        ({"source": "au_x_mines\n"}, "e1: source "),
+        ({"table": "data\n"}, "e1: table "),
+        ({"reason": " \t "}, "e1: reason "),
+        ({"author": "  "}, "e1: author "),
+        ({"id": "e1\n"}, "row 1: id "),
+        ({"id": "e\x1b[31m1"}, "row 1: id "),
+        ({"id": "e 1"}, "row 1: id "),
+    ],
+)
+def test_a_name_an_id_or_a_reason_that_is_not_one_is_refused(cells: dict[str, str], said: str) -> None:
+    with pytest.raises(ErrataError) as refused:
+        read_list(_csv(_row(**cells)))
+    assert str(refused.value).startswith(said) and len(str(refused.value).splitlines()) == 1
+    assert str(refused.value).isprintable()
+
+
 def test_a_list_is_refused_whole_for_a_repeated_id_a_pair_both_ways_or_another_header() -> None:
     with pytest.raises(ErrataError, match=r"^e1: id is repeated$"):
         read_list(_csv(_row(), _row(key="2")))
@@ -208,12 +228,13 @@ def _catalog(tmp: Path) -> Path:
     return folder
 
 
-def _fill(tmp: Path, hub: Hub, at: datetime, run: str | None = None) -> list[RunRow]:
+def _fill(tmp: Path, hub: Any, at: datetime, run: str | None = None, *, accept: bool = False) -> list[RunRow]:
     store = FsFiles(f"file://{tmp / 'store'}")
     raw, none = StoreRaw(store, tmp / "work" / "scratch"), cast("Any", None)
     http: Callable[[Backoff], Any] = lambda _: hub  # noqa: E731
     run_id = run or f"urn:minetl:run:fill/{at:%H%M}"
     options: dict[str, Any] = {"http": http, "staging": none, "run_id": run_id, "now": lambda: at}
+    options |= {"accept": [ERRATA_SOURCE] if accept else []}
     return asyncio.run(fill(store, raw, tmp / "work", _catalog(tmp), [ERRATA_SOURCE], **options))
 
 
@@ -259,6 +280,76 @@ def test_a_bad_list_is_set_aside_and_the_last_good_one_stays_in_use(
     hub.body = _csv(_row(id="mended"))
     [row] = _fill(tmp_path, hub, AT + 3 * SOON)
     assert (row.status, _in_use(tmp_path)) == (RunStatus.OK, ["mended"])
+
+
+@pytest.mark.parametrize(
+    ("bad", "why"),
+    [
+        (_csv(_row(reason="caf")).replace(b"caf", b"caf\xe9"), "the file is not UTF-8 text"),
+        (_csv(_row()) + b"e2,au_x_mines\r\n", "a CSV row has 2 cells, the header 14"),
+    ],
+)
+def test_a_list_that_cannot_be_decoded_needs_a_person_at_once_and_says_why(
+    tmp_path: Path, bad: bytes, why: str
+) -> None:
+    hub = Hub(_csv(_row(id="good")))
+    _fill(tmp_path, hub, AT)
+    hub.body = bad
+    for n in (1, 2):
+        [row] = _fill(tmp_path, hub, AT + n * SOON)
+        assert (row.status, _in_use(tmp_path)) == (RunStatus.FAILED, ["good"])
+        state = _source_state(tmp_path, AT + n * SOON)
+        assert state.needs_person and state.is_listed and why in state.reason
+        assert why not in (state.public_reason or "")
+
+
+def test_a_list_with_any_line_ends_is_read() -> None:
+    crlf = _csv(_row(reason="two\nlines"), _row(id="e2", key="2")).replace(b"two\nlines", b"two lines")
+    for ends in (b"\r\n", b"\n", b"\r"):
+        assert read_list(crlf.replace(b"\r\n", ends)) == read_list(crlf)
+    table = csv_table(b'a,b\r\n"x\ry\r\nz",2\r\n')
+    assert table.to_pylist() == [{"a": "x\ry\r\nz", "b": "2"}], "a line end inside a quoted cell is kept as served"
+
+
+class Down:
+    """A dataset that does not answer."""
+
+    def get(self, url: str, params: Any = None, **kw: Any) -> HttpResponse:
+        raise TransientError("no answer")
+
+    def stats(self) -> Mapping[str, Any]:
+        return {}
+
+
+def test_when_the_list_cannot_be_reached_the_last_good_one_stays_in_use(tmp_path: Path) -> None:
+    _fill(tmp_path, Hub(_csv(_row(id="good"))), AT)
+    [row] = _fill(tmp_path, Down(), AT + SOON)
+    assert (row.status, row.error_class, _in_use(tmp_path)) == (RunStatus.FAILED, "transient", ["good"])
+    assert _source_state(tmp_path, AT + SOON).state == SourceState.FAILING
+
+
+def test_accept_asks_for_a_mended_list_before_the_wait_after_failures_ends(tmp_path: Path) -> None:
+    hub = Hub(_csv(_row(reason="")))
+    at = AT
+    while rows := _fill(tmp_path, hub, at):
+        assert rows[0].status == RunStatus.FAILED and at < AT + 9 * SOON
+        at += SOON
+    hub.body = _csv(_row(id="mended"))
+    assert _fill(tmp_path, hub, at) == [], "still waiting"
+    [row] = _fill(tmp_path, hub, at, accept=True)
+    assert (row.status, _in_use(tmp_path)) == (RunStatus.OK, ["mended"])
+
+
+def test_a_withdrawal_held_as_a_drop_is_shown_with_the_command_that_releases_it(tmp_path: Path) -> None:
+    hub = Hub(_csv(_row(), _row(id="long", key="2", reason="why " * 500)))
+    _fill(tmp_path, hub, AT)
+    hub.body = _csv(_row())
+    [row] = _fill(tmp_path, hub, AT + SOON)
+    assert (row.status, _in_use(tmp_path)) == (RunStatus.HELD, ["e1", "long"])
+    state = _source_state(tmp_path, AT + SOON)
+    assert state.needs_person and f"run --accept {ERRATA_SOURCE}" in state.line
+    [row] = _fill(tmp_path, hub, AT + 2 * SOON, accept=True)
+    assert (row.status, _in_use(tmp_path)) == (RunStatus.OK, ["e1"])
 
 
 def test_a_first_list_that_is_bad_leaves_no_list(tmp_path: Path) -> None:
@@ -398,6 +489,69 @@ def test_what_an_erratum_cannot_be_matched_with_is_said(
     assert _check(store, _row(**cells)) == [Outcome("e1", ErratumState.UNMATCHED, found, reason)]
 
 
+FAR = 253_402_300_800_000  # ms: the first moment of the year 10000, which Python has no date for
+
+
+def _odd() -> pa.Table:
+    return pa.table(
+        {
+            "site_no": pa.array([1, 2], pa.int32()),
+            "size": pa.array([5, 6], pa.int64()),
+            "found": pa.array([datetime(2099, 1, 1, tzinfo=UTC), None], pa.timestamp("ms", "UTC")),
+            "seen": pa.array([datetime(2099, 1, 1), None], pa.timestamp("us")),
+            "far": pa.array([FAR, None], pa.timestamp("ms", "UTC")),
+            "fars": pa.array([[FAR], None], pa.list_(pa.timestamp("ms", "UTC"))),
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    ("column", "guard", "state"),
+    [
+        ("found", "2099-01-01", ErratumState.RECORDED),
+        ("found", "2099-01-02", ErratumState.STALE),
+        ("found", "2099-01-01 10:00:00+10:00", ErratumState.RECORDED),
+        ("seen", "2099-01-01", ErratumState.RECORDED),
+        ("size", "5.0", ErratumState.RECORDED),
+        ("size", "5.5", ErratumState.STALE),
+        ("size", "9" * 30 + ".0", ErratumState.STALE),
+        ("far", "2099-01-01", ErratumState.STALE),
+    ],
+)
+def test_a_guard_is_compared_in_the_type_of_the_column(
+    tmp_path: Path, column: str, guard: str, state: ErratumState
+) -> None:
+    assert _state(_store(tmp_path, _odd()), _row(ErratumOp.NOTE, column=column, match_value=guard)) == state
+
+
+def test_a_date_past_the_year_9999_can_be_drafted_and_checked(tmp_path: Path) -> None:
+    store = _store(tmp_path, _odd())
+    result = _draft(tmp_path, "1", "far", key_column="site_no")
+    assert result.exit_code == 0, result.output
+    assert [o.state for o in asyncio.run(check(read_list(result.stdout.encode()), store))] == [ErratumState.RECORDED]
+
+
+def test_a_cell_or_a_table_that_cannot_be_read_is_the_state_of_its_errata_alone(tmp_path: Path) -> None:
+    store = _store(tmp_path, _odd())
+    path = tmp_path / "store" / table_path("au_z_broken", DATA, 0)
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b"not a table")
+    rows = [
+        _row(ErratumOp.NOTE, id="list", column="fars", match_value="x"),
+        _row(ErratumOp.NOTE, id="table", source="au_z_broken"),
+        _row(ErratumOp.NOTE, id="column", column="no\x1b[31m\n", match_value="x"),
+        _row(ErratumOp.NOTE, id="fine", column="size", match_value="5"),
+    ]
+    found = _check(store, *rows)
+    assert [o.state for o in found] == [ErratumState.UNMATCHED] * 3 + [ErratumState.RECORDED]
+    assert all(o.reason and o.line.isprintable() for o in found[:3])
+    _land(tmp_path, *rows)
+    result = _status(tmp_path)
+    assert result.exit_code == 1 and "errata: recorded 1   unmatched 3" in result.output
+    refused = _draft(tmp_path, "1", "fars", key_column="site_no")
+    assert refused.exit_code == 1 and isinstance(refused.exception, SystemExit)
+
+
 def test_two_for_one_cell_conflict_in_any_order_and_however_the_record_is_named(tmp_path: Path) -> None:
     store = _store(tmp_path, _mines())
     rows = [
@@ -494,7 +648,7 @@ def test_the_command_prints_ids_states_and_counts_and_no_publishers_value(tmp_pa
         _row(id="e3", column="name", match_value="Other", value="Third"),
     ]
     result = _errata(tmp_path, "--file", _file(tmp_path, *rows))
-    assert result.exit_code == 0, result.output
+    assert result.exit_code == 1, "one is stale"
     assert [line.split() for line in result.output.splitlines()] == [
         ["applied", "e1", "records=1"],
         ["applied", "e2", "records=1"],
@@ -504,6 +658,22 @@ def test_the_command_prints_ids_states_and_counts_and_no_publishers_value(tmp_pa
     for value in ("2015", "20.15", "Secret", "Hidden", "Other", "Third"):
         assert value not in result.output
     assert _bytes(tmp_path) == before
+
+
+@pytest.mark.parametrize(
+    ("rows", "code"),
+    [
+        ([_row(), _row(ErratumOp.NOTE, id="e2")], 0),
+        ([_row(match_value="1")], 1),
+        ([_row(key="99")], 1),
+        ([_row(), _row(id="e2")], 1),
+    ],
+)
+def test_a_file_exits_1_when_a_row_is_not_applied_or_recorded(
+    tmp_path: Path, rows: list[dict[str, str]], code: int
+) -> None:
+    _store(tmp_path, _mines())
+    assert _errata(tmp_path, "--file", _file(tmp_path, *rows)).exit_code == code
 
 
 def _land(tmp: Path, *rows: Mapping[str, str]) -> None:
@@ -525,9 +695,11 @@ def test_without_a_file_the_stored_list_is_read_and_no_list_is_not_an_empty_one(
 # 2.3 the draft
 
 
-def _draft(tmp: Path, key: str, column: str, *, key_column: str = "ref", reason: str = "looks wrong") -> Result:
+def _draft(
+    tmp: Path, key: str, column: str, *more: str, key_column: str = "ref", reason: str = "looks wrong"
+) -> Result:
     cell = [SOURCE, DATA, key_column, key, column]
-    return _errata(tmp, "draft", *cell, "--reason", reason, "--author", "a reader")
+    return _errata(tmp, "draft", *cell, "--reason", reason, "--author", "a reader", *more)
 
 
 @pytest.mark.parametrize(
@@ -554,12 +726,11 @@ def test_a_drafted_row_passes_the_check_with_its_guard_filled_in(
     store = _store(tmp_path, _mines())
     result = _draft(tmp_path, key, column)
     assert result.exit_code == 0, result.output
-    header = ",".join(COLUMNS).encode()
-    (erratum,) = read_list(header + b"\n" + result.stdout.encode())
+    (erratum,) = read_list(result.stdout.encode())
     assert (erratum.op, erratum.match_value or "") == (ErratumOp.NOTE, guard)
     assert asyncio.run(check([erratum], store)) == [Outcome(erratum.id, ErratumState.RECORDED, 1)]
 
-    (tmp_path / "errata.csv").write_bytes(header + b"\n" + result.stdout.encode())
+    (tmp_path / "errata.csv").write_bytes(result.stdout.encode())
     dry = _errata(tmp_path, "--file", str(tmp_path / "errata.csv"))
     assert dry.output.split() == ["recorded", erratum.id, "records=1", "recorded", "1"]
 
@@ -574,6 +745,18 @@ def test_a_draft_of_no_one_record_or_with_no_reason_is_refused(tmp_path: Path) -
     ):
         assert result.exit_code == 1
         assert said in result.output
+
+
+def test_a_draft_with_a_value_is_a_replace_that_would_be_applied(tmp_path: Path) -> None:
+    store = _store(tmp_path, _mines())
+    result = _draft(tmp_path, "A1", "depth", "--value", "20.15")
+    assert result.exit_code == 0, result.output
+    (erratum,) = read_list(result.stdout.encode())
+    assert (erratum.op, erratum.match_value, erratum.value) == (ErratumOp.REPLACE, "2015", "20.15")
+    assert [o.state for o in asyncio.run(check([erratum], store))] == [ErratumState.APPLIED]
+    for value, said in (("deep", "value is not a double"), ("2015", "already")):
+        refused = _draft(tmp_path, "A1", "depth", "--value", value)
+        assert refused.exit_code == 1 and said in refused.output
 
 
 def test_a_geometry_can_be_replaced_and_adopted(tmp_path: Path) -> None:

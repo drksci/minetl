@@ -402,7 +402,9 @@ def errata_command(
     file: Annotated[Path | None, typer.Option(help="a local copy of the list", exists=True, dir_okay=False)] = None,
     store: Store = DEFAULT_STORE,
 ) -> None:
-    """Say what would become of each erratum, and how many records its key finds. Writes nothing."""
+    """Say what would become of each erratum, and how many records its key finds. Writes nothing.
+
+    Exits 1 when one is neither applied nor recorded."""
     if context.invoked_subcommand:
         return
     files = FsFiles(store)
@@ -418,6 +420,7 @@ def errata_command(
     for outcome in outcomes:
         typer.echo(outcome.line)
     typer.echo(count_line(outcomes))
+    raise typer.Exit(1 if any(o.needs_person for o in outcomes) else 0)
 
 
 @errata_app.command(name="draft")
@@ -429,18 +432,18 @@ def draft_command(
     column: str,
     reason: Annotated[str, typer.Option(help="what is wrong, in your own words: it is published")],
     author: Annotated[str, typer.Option(help="who says so: it is published")],
+    value: Annotated[str | None, typer.Option(help="the right value, where the evidence gives one")] = None,
     store: Store = DEFAULT_STORE,
 ) -> None:
-    """Print a `note` on one cell as a row of the list, with the publisher's value of today as its guard.
-
-    To correct the cell, change `op` and give a `value`."""
+    """Print a list of one erratum on one cell, with the publisher's value of today as its guard: a `replace` with
+    `--value`, else a `note`. For a list that has rows, leave out the header, the first line."""
     today = datetime.now(UTC).date()
     try:
-        row = asyncio.run(draft(FsFiles(store), source, table, key_column, key, column, reason, author, today))
+        row = asyncio.run(draft(FsFiles(store), source, table, key_column, key, column, reason, author, today, value))
     except ErrataError as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from None
-    typer.echo(row)
+    typer.echo(row, nl=False)
 
 
 def _hub(repo_id: str, token: str | None) -> HubPublisher:

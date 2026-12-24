@@ -127,7 +127,7 @@ def csv_table(
     if isinstance(source, bytes):
         source, size = io.BytesIO(source), len(source)
     allow_field_size(size or sys.maxsize)
-    text = io.TextIOWrapper(source, encoding=encoding, newline="\n")
+    text = io.TextIOWrapper(source, encoding=encoding, newline="")  # any line end, kept in a quoted cell
     reader = csv.reader(text, delimiter=delimiter, quoting=csv.QUOTE_MINIMAL if quoting else csv.QUOTE_NONE)
     header = list(columns) or next(reader, None)
     if header is None:
