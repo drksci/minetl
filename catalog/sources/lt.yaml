@@ -16,4 +16,4 @@ lt_lgt_website:
   licence: "unknown"
   redistribute: unclear
   not_filled: blocked
-  note: "LGT's mineral resources dataset is not public; INSPIRE services give an example only, data on request. probe --compare 2026-12-23: www.lgt.lt answered 403 to our client and to headless Chrome. probe --compare 2026-12-24: www.lgt.lt answered 403 to our client and to headless Chrome: refused to both, the block stands (D175)."
+  note: "LGT's mineral resources dataset is not public; INSPIRE services give an example only, data on request. probe --compare 2026-12-23: www.lgt.lt answered 403 to our client and to headless Chrome. probe --compare 2026-12-24: www.lgt.lt answered 403 to our client and to headless Chrome, and the control site passed: refused to both, the block stands (D175)."

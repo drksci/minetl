@@ -4,16 +4,19 @@ between is not asked again that day; the count is kept in the work folder, so it
 
 `probe --compare <source|url>...` tells a blocked source from one that is down or that only our client cannot read
 (AGENTS.md, D175): each host is asked once by the shared client and once by an ordinary headless Chrome, after a control
-address that must answer both. Every answer is a line of the same file, with the verdict."""
+address that must answer both. The browser asks a host only after the shared client's pause for it. Every answer is a
+line of the same file, with the verdict, and each publisher's line names the control that passed."""
 
 from __future__ import annotations
 
 import json
 import re
 import subprocess
+import time
 import urllib.parse
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -22,6 +25,7 @@ from minetl.connectors.ports import HttpClient
 from minetl.contracts.states import Named
 from minetl.core.errors import MinetlError, RefusedError, TransientError
 from minetl.core.http import HttpResponse
+from minetl.services.http import Client
 
 STOP_AFTER = 3
 WINDOW = timedelta(days=1)
@@ -181,12 +185,14 @@ def chrome(script: Path, *, timeout_s: float = TIMEOUT_S) -> Browser:
 
 def compare(
     urls: Sequence[str],
-    http: HttpClient,
+    http: Client,
     browser: Browser,
     work: Path,
     *,
     control: str = CONTROL,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
+    clock: Callable[[], float] = time.monotonic,  # the client's own two, which its pace is kept by
+    sleep: Callable[[float], None] = time.sleep,
 ) -> list[Comparison]:
     """The control first, alone, so a fault on our side asks nothing of a publisher; then every host at once."""
     log, at = work / FILE, now()
@@ -197,11 +203,14 @@ def compare(
     if resting := [h for h in hosts if _failures(log, h, at) + 2 > STOP_AFTER]:
         raise HostRestingError(f"failed too often in the last day for two more requests: {', '.join(resting)}")
 
-    def both(some: Sequence[str]) -> list[Comparison]:
+    def both(some: Sequence[str], passed: Mapping[str, str]) -> list[Comparison]:
         with ThreadPoolExecutor(len(some)) as pool:
             asked = {url: pool.submit(client_look, url, http) for url in some}
             ours = {url: look.result() for url, look in asked.items()}
-        theirs = browser(some)
+        with ExitStack() as turns:  # the browser's requests are turns of each host, like any other of the command
+            for host in (urllib.parse.urlsplit(url).netloc for url in some):
+                turns.enter_context(http.pace.turn(host, http.interval(host), clock, sleep))
+            theirs = browser(some)
         out = [Comparison(url, verdict(ours[url], theirs[url]), ours[url], theirs[url]) for url in some]
         work.mkdir(parents=True, exist_ok=True)
         with log.open("a") as f:
@@ -212,13 +221,13 @@ def compare(
                         "at": at.isoformat(),
                         "ok": look.kind == LookKind.OK,
                     }
-                    row |= {"url": c.url, "arm": arm, "verdict": c.verdict, **asdict(look)}
+                    row |= {"url": c.url, "arm": arm, "verdict": c.verdict, **passed, **asdict(look)}
                     f.write(json.dumps(row) + "\n")
         return out
 
-    [first] = both([control])
+    [first] = both([control], {})
     if (first.client.kind, first.browser.kind) != (LookKind.OK, LookKind.OK):
         raise MinetlError(
             f"the control did not pass, so nothing else was asked: client {first.client}, browser {first.browser}"
         )
-    return [first, *(both(urls) if urls else [])]
+    return [first, *(both(urls, {"control_passed": control}) if urls else [])]
