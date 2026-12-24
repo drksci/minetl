@@ -32,9 +32,14 @@ runtimes:
 # site's own check runs; never a CAPTCHA, a login or credentials); a pinned copy supplied by the owner.
 ladder: [plain, alternate_url, browser, pinned]
 evidence_root: ""   # the bucket holds <product>/<table>/<sha>.<suffix> at its top level, not staged/<product>/...
-# D70: hosts whose server does not send its intermediate certificate. The file (in catalog/certs/) is trusted for that host only;
-# verification is never switched off.
+# D70, D179: hosts whose server does not send its intermediate certificate. The file (in catalog/certs/) completes the chain of
+# that host only, and the chain must still end at a public root. Verification is never switched off, and any further host is a
+# question for the owner.
 host_ca:
   geology.data.nt.gov.au: digicert-g5-tls-rsa4096-sha384-2021-ca1.pem
   # sends its own certificate alone (2026-12-24); the same intermediate, which chains to a root in the public bundle
   www.geologyontario.mndm.gov.on.ca: digicert-g5-tls-rsa4096-sha384-2021-ca1.pem
+  # each sends its own certificate alone (2026-12-24)
+  geocatmin.ingemmet.gob.pe: sectigo-public-server-authentication-ca-ov-r36.pem
+  www.onhym.com: sectigo-public-server-authentication-ca-ov-r36.pem
+  mining.onhym.com: sectigo-public-server-authentication-ca-ov-r36.pem

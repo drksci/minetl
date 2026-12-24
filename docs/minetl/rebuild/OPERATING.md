@@ -181,7 +181,7 @@ What a publisher's server did that our side cannot mend. Nothing is changed for 
 | Move `LocalObjectStore` out of `publish/stores.py`, which `runner/__main__.py` imports | `publish/` belongs to the current pipeline, which imports it from there. `test_connector_shared.py::test_the_rebuild_takes_one_module_of_the_frozen_publisher` holds that it is the only one | at the cutover |
 | Split `runner/cycle.py`: it runs layer 1 (fetch, decode, publish the sources) and also the facets and column holds of the layers above | their design is not approved, so where to cut is not known. `test_connector_shared.py::test_the_run_reaches_above_layer_1_by_these_modules_alone` holds what it reaches | when those layers are approved |
 | What comes after layer 1, and in what order | nothing above it is approved | when layer 1 is closed |
-| The intermediate certificate for `geocatmin.ingemmet.gob.pe`, `www.onhym.com` and `mining.onhym.com` | each server leaves it out, so verification fails; D70 allows it for one host and "never another". `pe_ingemmet_geocatmin` and `ma_onhym_mining` are `undecided` until it is decided | 2026-12-24 |
+| AGENTS.md on certificates: "Never turn off TLS verification. D179 allows a public intermediate certificate for the hosts it lists; another host is a question for the owner." in place of "D70 is the one exception" | the owner makes or approves the edit | 2026-12-24 |
 | A scheduled `run` | `AGENTS.md` and PLAN.md section 2: no schedule without the owner's decision | when layer 1 is closed |
 | `mx_sgm_geoinfomex` and the other refused sources | a block stands unless the owner decides (D175) | at the cutover |
 
