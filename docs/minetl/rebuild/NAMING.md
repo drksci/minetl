@@ -53,6 +53,7 @@ ontology's names keeps the S1 comparison a plain equality with no mapping table.
 | `cards/sources/<source>.md`, `cards/facets/<facet>.md` | generated cards | per commit |
 | `schemas/<name>.json` | JSON Schema of every record and facet | per commit |
 | `manifest.json` | every facet file with its hash, and what they were built from | replaced by commit |
+| `errata/errata.csv` | the list of errata: corrections to single records, written by people and never by a run (`paths.ERRATA`; the entry that reads it is `xx_minetl_errata`) | a person's commit |
 | `docs.json` | the documentation as data: datasets, facets and their properties, producers, sources, commands, enumerations; generated from the catalogue, the data and the code, with no time or commit in it; its schema is `schemas/docs.json` | per commit |
 
 ### Both
@@ -187,6 +188,9 @@ A property also has a **content type** when its value is content to render: a me
 | `partition` | `source`, `h3`, `all`; reserved `time` |
 | `visibility` | `public`, `private` |
 | `error` | `transient`, `refused`, `resource`, `invalid`, `changed_shape` |
+| `erratum_op` | `replace`, `clear`, `exclude`, `link`, `unlink`, `note` |
+| `erratum_relation` (the `column` of a `link` or `unlink`) | `same_as`, `part_of`, `site_document` |
+| `erratum_state` | `applied`, `recorded`, `adopted`, `stale`, `unmatched`, `conflict` |
 
 ## 7. Records
 
@@ -197,6 +201,7 @@ From S2 each has a JSON Schema in `src/minetl/contracts/schemas/`, published und
 | snapshot | `snapshot_id`, `source`, `parent`, `watermark`, `fetched_at`, `is_complete`, `is_delta` (left out when false), `params` (name → `value`, `sql`, `edition`), `units` in the adapter's order (`unit_id`, `sha256`, `byte_count`, `status`, `resource`, `table`, `media_type`, `ext`, `part`, `index`, `pack`, and `marker` when a listing gave one) |
 | run row | `source`, `run`, `kind` (`run`, `check`), `started_at`, `ended_at`, `status` (`ok`, `unchanged`, `held`, `failed`), `error_class`, `message`, `unit_count`, `changed_unit_count`, `held_unit_count`, `row_count`, `byte_count`, `request_count`, `retry_count`, `cpu_seconds`, `peak_memory_bytes`, `token_count`, `cost_usd`, `snapshot_id`, `edition`, `watermark` (null, or `value`, `is_strong`, `request`, `state`, `is_fetched`) (`contracts/records.py`) |
 | manifest | `code`, `catalog_hash`, `snapshots` (source → `snapshot_id`), `files` (`path`, `media_type`, `sha256`, `byte_count`, `row_count`, `partition`, `licence`, `bbox`) |
+| erratum | `id`, `source`, `table`, `key_column`, `key`, `column`, `op`, `match_column`, `match_value`, `value`, `reason`, `evidence`, `author`, `written_on` (`contracts/records.py`). A blank cell is one not given. A cell is written as text in its column's own type, a geometry as WKT in the table's CRS; a `match_value` over 200 characters as `sha256:<hex>` of its UTF-8 text, or of a geometry's stored bytes |
 | inference call (later) | `call_id`, `task`, `model`, `prompt_version`, `input_hash`, `lessons_hash`, `lesson_ids`, `output`, `usage`, `cost_usd`, `status` |
 | claim (later) | `cell_id`, `priority`, `deadline_at`, `payer`, `count`, `first_at` |
 
@@ -213,8 +218,8 @@ needs one, runs the same files. A change to any rule here changes a vector in th
 
 | Thing | Names |
 |---|---|
-| commands, until the cutover | `python -m minetl.runner run`, `status`, `check`, `verify`, `probe`, `land` (the `minetl` verbs are untouched) |
-| flags | `--store`, `--catalog`, `--work`; `land --units <n>`; `run --dry-run`, `--offline`, `--rehearse`, `--keep`, `--accept <source>`; `status --all`, `--offline` |
+| commands, until the cutover | `python -m minetl.runner run`, `status`, `check`, `verify`, `probe`, `land`, `errata` and `errata draft` (the `minetl` verbs are untouched) |
+| flags | `--store`, `--catalog`, `--work`; `land --units <n>`; `run --dry-run`, `--offline`, `--rehearse`, `--keep`, `--accept <source>`; `status --all`, `--offline`; `errata --file <csv>`; `errata draft --reason`, `--author` |
 | flags reserved | `--where <sql>`, `--until <time>`, `--max-usd <n>`, `--part <i/n>` |
 | packages | `contracts`, `landing`, `producers`, `engine`, `store`, `runner`, `harness` |
 | ports | `Adapter`, `Raw`, `Files`, `Published`, `Publisher` (`HubPublisher`, `FilePublisher`); to come: `Staging` |
