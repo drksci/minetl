@@ -15,7 +15,7 @@ from datetime import UTC, datetime, timedelta
 
 from minetl.contracts import UnitStatus, snapshot_id
 from minetl.contracts.types import ErrorClass
-from minetl.core.errors import ChangedShapeError, RefusedError, TransientError
+from minetl.core.errors import ChangedShapeError, RefusedError, TransientError, UpstreamError
 from minetl.landing.check import classify
 from minetl.landing.collection import CollectionAdapter
 from minetl.landing.connector import AUX, ext_of, record_of
@@ -36,6 +36,7 @@ from minetl.landing.ports import (
 
 MAX_DROP = 0.5  # a whole fetch this much smaller than the last one is held, not published
 BATCH_BYTES = 256 * 1024**2  # of bodies in one delta: its pack stays publishable, and a kill loses only minutes
+GONE = (404, 410)  # the statuses that say a file is no more
 STOP_REFUSED = 3  # refusals in a row: the host is refusing us, not one file
 STOP_TRANSIENT = 5  # transient failures in a row: the server is down, so the next run tries
 MAX_UNCHANGED = timedelta(days=30)  # since the last whole fetch; then a matching watermark is no longer believed
@@ -200,6 +201,7 @@ class Collected:
     todo_bytes: int = 0  # as the listing declares them
     fetched: int = 0
     failed: int = 0
+    gone: int = 0  # of those, the ones the publisher says are no more
     is_capped: bool = False  # the deadline came with files still to fetch
     byte_count: int = 0
     snapshot_count: int = 0
@@ -216,6 +218,7 @@ class Collected:
     def note(self, error: Exception) -> None:
         kind = classify(error)
         self.failed += 1
+        self.gone += isinstance(error, UpstreamError) and error.status in GONE
         self.errors[kind.value] = self.errors.get(kind.value, 0) + 1
         self.first.setdefault(kind, error)
 

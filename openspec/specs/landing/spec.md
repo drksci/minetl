@@ -602,9 +602,10 @@ A source's engine state SHALL NOT be opened again, and its host SHALL NOT be giv
 - **THEN** it ends only when that request has ended
 
 ### Requirement: Whole sources and collections fail differently
-A source of tables SHALL give no snapshot unless every unit arrived. In a collection a file that fails SHALL be left out and recorded with its error class, also when the update itself reports no error. A run that
-got none of the files it asked for SHALL have failed, with the class; one that got some SHALL keep its status and carry
-the class and the files it missed. A host that keeps refusing or failing SHALL be asked for nothing more in that run.
+A source of tables SHALL give no snapshot unless every unit arrived. In a collection a file that fails SHALL be left out
+and recorded with its error class. A run that got none of the files it asked for SHALL have failed, unless the
+collection holds files and all it asked for are gone (404 or 410). A run that has not failed SHALL carry the class and
+the files it missed. A host that keeps refusing or failing SHALL be asked for nothing more in that run.
 
 #### Scenario: A page fails
 - **WHEN** the third page of a table fails after its retries
@@ -619,12 +620,16 @@ the class and the files it missed. A host that keeps refusing or failing SHALL b
 - **THEN** no further request is made to that host in that run, and what was fetched is committed
 
 #### Scenario: Every file fails
-- **WHEN** a run asks for two files and both are gone at the publisher
+- **WHEN** a run of a collection that holds nothing asks for two files, and both are gone at the publisher
 - **THEN** its row is `failed` with the class of that failure, and the source is tried less and less often
 
 #### Scenario: Some files fail
 - **WHEN** one of the two arrives
 - **THEN** the row is `ok`, has the class of the other's failure, and `status` says that one file failed
+
+#### Scenario: Only gone files are left
+- **WHEN** a collection holds files, and the publisher answers 404 or 410 for every other one it lists
+- **THEN** its row is `ok` with their count and class, `status` shows the count, no person is needed, and it is asked again at its cadence
 
 ### Requirement: Fetching memory is bounded
 Page bodies SHALL be written to disk as they arrive, and at most one page SHALL be read into memory at a time in a run, however many hosts are asked. Waiting for a publisher MUST NOT hold up the reading of another's page.
