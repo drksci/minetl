@@ -37,8 +37,8 @@ de_ni_exploration_permits:
   redistribute: unclear
   licence_checked: 2026-12-23
   note: "108 features on 2026-12-23. The service ignores startIndex and gives every feature in one answer (seen 2026-12-24)."
-  verified: false
-  verify_note: "never read yet: the last try, 2026-12-23, failed as transient"
+  verified: true
+  verified_on: 2026-12-24
 
 de_ni_mining_property:
   title: "Lower Saxony mining property (Bergwerkseigentum)"
@@ -57,8 +57,8 @@ de_ni_mining_property:
   redistribute: unclear
   licence_checked: 2026-12-23
   note: "757 features on 2026-12-23. Its fetches ran into the time cap like those of de_ni_exploration_permits, on the same server, which ignores startIndex (seen 2026-12-24)."
-  verified: false
-  verify_note: "never read yet: the last try, 2026-12-23, failed as transient"
+  verified: true
+  verified_on: 2026-12-24
 
 de_ni_lbeg:
   title: "LBEG mining and raw-materials data"

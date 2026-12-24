@@ -5,7 +5,7 @@
 `status` listed 24 sources as failing, all from tries by code that has since been replaced. Layer 1 closes when every
 source works or says why it does not.
 
-**Milestone M8** of [OPERATING.md](../../../docs/minetl/rebuild/OPERATING.md). **Implementer and reviewer:** Opus.
+**Milestone M8** of [OPERATING.md](../../../../docs/minetl/rebuild/OPERATING.md). **Implementer and reviewer:** Opus.
 
 ## What Changes
 
