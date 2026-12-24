@@ -93,6 +93,11 @@ class Recording:
         """Whether the time is up."""
         return self._deadline is not None and self._has_asked and self._now() >= self._deadline
 
+    def _time_left(self) -> float:
+        if self.is_closed or self._deadline is None:
+            return 0.0
+        return (self._deadline - self._now()).total_seconds()
+
     def close(self) -> None:
         self.is_closed = True
 
@@ -116,6 +121,8 @@ class Recording:
         extra: dict[str, Any] = {"byte_range": byte_range} if byte_range is not None else {}
         if to is not None:
             extra["to"] = to
+        if self._deadline is not None:  # so that the client sends no retry after it either
+            extra["time_left"] = self._time_left
         held = min((c for c in (self._cap, self.max_file_bytes if to else None) if c is not None), default=None)
         cap = min((c for c in (max_bytes, held) if c is not None), default=None)
         try:

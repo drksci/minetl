@@ -31,6 +31,7 @@ import pytest
 from minetl.contracts import facet_path
 from minetl.contracts.paths import MANIFEST
 from minetl.landing.land import land_collection
+from minetl.landing.raw import StoreRaw
 from minetl.runner import derived
 from minetl.runner import run as run_module
 from minetl.runner.derived import history
@@ -40,8 +41,8 @@ from minetl.store.publisher import FilePublisher
 from rebuild.test_cycle import FILES, GOOD, LISTING, Publishers, World, reports
 
 SOURCES = (GOOD, LISTING, FILES)
-POINTS = ("mid-fetch", "mid-decode", "mid-compact", "mid-upload", "after-commit", "in-batch", "before-facets-commit",
-          "in-finish")  # fmt: skip
+POINTS = ("mid-fetch", "before-store", "mid-decode", "mid-compact", "mid-upload", "after-commit", "in-batch",
+          "before-facets-commit", "in-finish")  # fmt: skip
 MARKER = "reached"
 WITH_HISTORY = "history:"  # before a point: the child keeps the `run` producer
 WAIT_S = 60
@@ -110,6 +111,8 @@ def child(tmp: Path, point: str) -> int:
     publishers = one.publishers
     if point == "mid-fetch":  # the second page of the layer
         _at(publishers.layer, "get", lambda url, params=None: int((params or {}).get("resultOffset", 0)) > 0, tmp)
+    elif point == "before-store":  # every page of the layer is received, and nothing of it is stored
+        _at(StoreRaw, "commit", lambda _, snapshot: snapshot.source == GOOD, tmp)
     elif point == "mid-decode":
         _at(run_module, "decode_tables", lambda *_: True, tmp)
     elif point == "mid-compact":  # `site` is in the store and `site_alias` is not
@@ -195,6 +198,13 @@ def test_the_next_run_ends_as_one_never_killed_did(
     assert after.published == unkilled
     found = after.states(*SOURCES)
     assert {s.state for s in found.values()} == {"live"} and not any(s.needs_person for s in found.values())
+
+
+def test_after_a_kill_between_the_fetch_and_the_store_no_page_is_asked_for(tmp_path: Path) -> None:
+    _kill_at(tmp_path, "before-store")
+    one = world(tmp_path)
+    assert not (one.root / "raw" / GOOD).exists() and one.run() == 0
+    assert one.publishers.layer.page_calls == [] and one.states(GOOD)[GOOD].state == "live"
 
 
 def _catalogue_rows(tmp: Path, path: str) -> list[dict[str, Any]]:

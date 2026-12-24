@@ -10,6 +10,7 @@ import io
 import json
 import shutil
 import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -181,11 +182,15 @@ def test_a_hanging_fetch_holds_up_no_other_publisher_and_resumes_after_the_cap(t
     server = Hanging()
     server.max_per_page = 2
     try:
-        rows = {r.source: r for r in _fill(tmp_path, server, at, (GOOD, elsewhere), cap=timedelta(seconds=2))}
+        began = time.monotonic()
+        clock = lambda: at + timedelta(seconds=time.monotonic() - began)  # noqa: E731
+        cap = timedelta(seconds=2)
+        rows = {r.source: r for r in _fill(tmp_path, server, at, (GOOD, elsewhere), cap=cap, now=clock)}
     finally:
         release.set()
     assert overlapped == [True] and rows[elsewhere].status == "ok"
     assert rows[GOOD].status == "failed" and rows[GOOD].error_class == "transient" and rows[GOOD].snapshot_id is None
+    assert rows[GOOD].message == CAPPED
     assert next_try([rows[GOOD]] * 9, Backoff(), WEEK) is None, "a capped fetch goes on in the next run"
 
     healthy = FakeArcgis()

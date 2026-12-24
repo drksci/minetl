@@ -25,21 +25,22 @@ from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from minetl.engine.app import environment  # before cocoindex: it turns the usage events off
 
 import cocoindex as coco  # isort: skip
 from cocoindex.connectors import localfs  # isort: skip
 
-from minetl.connectors.drive import Ask, Get, Params, Part, Unit, Want
+from minetl.connectors.drive import Ask, Get, Held, Params, Part, Unit, Want
 from minetl.connectors.kind import Kind
 from minetl.connectors.ports import UNFINISHED_FOR_S, Page
 from minetl.contracts import jcs, sha256_hex
 from minetl.core.errors import RefusedError, TransientError, UpstreamError
-from minetl.core.http import Validators
+from minetl.core.http import HttpResponse, Validators
 from minetl.landing.connector import ext_of
 from minetl.landing.land import MAX_UNCHANGED, SuspiciousDropError
-from minetl.landing.ports import Drive, Kept, Patience, Raw, chunks_of
+from minetl.landing.ports import READING, Drive, Kept, Patience, Raw, chunks_of
 from minetl.landing.transport import NotAskedError
 
 # The most files of one batch, however small they are: one that is mounted and not asked for, because the host was given
@@ -120,6 +121,38 @@ class _Record:
         return now - datetime.fromisoformat(self.fetched_at) <= limit
 
 
+class _OneInMemory:
+    """`Get` for one unit: a page is received into a file and read only when no other source's is in memory. It is held
+    until the unit is written, or asks again; never while a publisher is waited for."""
+
+    def __init__(self, get: Get, folder: Path) -> None:
+        self._get, self._folder, self._is_reading = get, folder, False
+
+    def __call__(self, ask: Ask, to: Path | None = None, *, fresh: bool = False) -> HttpResponse:
+        self.let_go()
+        if to is not None or ask.hold or ask.byte_range is not None:  # a file of the kind's own, or a small answer
+            return self._get(ask, to, fresh=fresh)
+        path = self._folder / uuid4().hex
+        try:
+            reply = self._get(ask, path, fresh=fresh)
+            READING.acquire()
+            self._is_reading = True
+            return reply._replace(body=path.read_bytes()) if path.is_file() else reply
+        finally:
+            path.unlink(missing_ok=True)
+
+    def spool(self, name: str) -> Path | None:
+        return self._get.spool(name)
+
+    def held(self, ask: Ask) -> Held | None:
+        return self._get.held(ask)
+
+    def let_go(self) -> None:
+        if self._is_reading:
+            self._is_reading = False
+            READING.release()
+
+
 @dataclass
 class _Fetcher:
     """What a component fetches with; nothing of it is part of a memo."""
@@ -149,10 +182,14 @@ class _Fetcher:
         return _Record(wanted.version, self.now().astimezone(UTC).isoformat(), bodies), following
 
     async def _fetched(self, unit: Unit) -> tuple[tuple[tuple[str, int, str], ...], Unit | None]:
-        fetched = await asyncio.to_thread(self.kind.fetch, unit, self.get)
         ext, source = ext_of(unit.media_type), self.kind.spec.source_id
-        bodies = [(*await self.raw.put(source, chunks_of(data), ext), ext) for data in fetched.bodies]
-        return tuple(bodies), fetched.next
+        get = _OneInMemory(self.get, self.raw.passing(source))
+        try:
+            fetched = await asyncio.to_thread(self.kind.fetch, unit, get)
+            bodies = [(*await self.raw.put(source, chunks_of(data), ext), ext) for data in fetched.bodies]
+            return tuple(bodies), fetched.next
+        finally:
+            get.let_go()
 
 
 _FETCHER = coco.ContextKey[_Fetcher]("minetl_fetcher")
@@ -354,9 +391,10 @@ async def forget(raw: Raw, source: str) -> None:
     await raw.clear(source)
 
 
-def received(raw: Raw, source: str) -> int:
-    """The units an unfinished fetch of a source has, to tell a fetch that is coming in from one that is stuck."""
-    return sum(1 for _ in (raw.folder(source) / RECORDS).glob("*.json"))
+def last_received(raw: Raw, source: str) -> int:
+    """When the newest unit of a source was finished, to tell a fetch that is coming in from one that is stuck; 0: none
+    was. A count would not do: a unit fetched again replaces its record."""
+    return max((path.stat().st_mtime_ns for path in (raw.folder(source) / RECORDS).glob("*.json")), default=0)
 
 
 def driver(raw: Raw, now: Callable[[], datetime] = lambda: datetime.now(UTC)) -> Drive:

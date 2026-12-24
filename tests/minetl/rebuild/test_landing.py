@@ -5,7 +5,10 @@ from __future__ import annotations
 import asyncio
 import ssl
 import urllib.error
+import urllib.request
 from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
+from email.message import Message
 from pathlib import Path
 from typing import Any
 
@@ -21,14 +24,14 @@ from minetl.connectors.arcgis_staged import LayerPin, StagedLayer, StagedOptions
 from minetl.connectors.kind import Kind
 from minetl.connectors.ports import Backoff, ConnectorContext, ConnectorSpec
 from minetl.contracts import ErrorClass, raw_path, sha256_hex, sizes
-from minetl.core.errors import ChangedShapeError
+from minetl.core.errors import ChangedShapeError, TransientError
 from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing.check import NO_MARKER, check, classify
 from minetl.landing.connector import ConnectorAdapter
 from minetl.landing.land import land
 from minetl.landing.ports import PLAIN
 from minetl.landing.raw import StoreRaw
-from minetl.landing.transport import request_key
+from minetl.landing.transport import Recording, request_key
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner.catalogue import Catalogue
 from minetl.services.http import Client
@@ -351,3 +354,26 @@ def test_the_key_of_a_request_is_the_one_stored_snapshots_hold() -> None:
         request_key("https://example.test/a/MapServer/1", params, (0, 65535))
         == "4039daafec0d7bd9e72540d211400db0eaab4fe9d4f38f5a14e9ec53c9f55ce5"
     )
+
+
+@pytest.mark.parametrize(("status", "asked"), [(503, 3), (403, 1)])
+def test_nothing_more_is_sent_after_the_deadline(status: int, asked: int) -> None:
+    """A server that answers 503 is tried again until the deadline and not after it, and the wait before a retry ends
+    with it; one that refuses just before it is not asked by the next step of the ladder."""
+    at, clock, sent = datetime(2026, 12, 24, tzinfo=UTC), [0.0], list[float]()
+
+    def opener(req: urllib.request.Request, timeout: float) -> Any:
+        sent.append(clock[0])
+        clock[0] += 6 if status == 503 else 20
+        raise urllib.error.HTTPError(req.full_url, status, "no", Message(), None)
+
+    def sleep(seconds: float) -> None:
+        clock[0] += seconds
+
+    inner = Client(opener=opener, clock=lambda: clock[0], sleep=sleep, rand=lambda: 1.0, pause=0.0, log=lambda _: None)
+    now = lambda: at + timedelta(seconds=clock[0])  # noqa: E731
+    http = Recording(inner, deadline=at + timedelta(seconds=20), now=now)
+    with pytest.raises(TransientError):
+        http.get("https://x.test/a", alternates=("https://y.test/a",))
+    assert len(sent) == asked and max(sent) < 20 and clock[0] <= 26
+    assert http.is_over

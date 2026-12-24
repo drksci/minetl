@@ -56,7 +56,17 @@ class FakeArcgis:
         retries: int | None = None,
         max_bytes: int | None = None,
         alternates: Sequence[str] = (),
+        to: Path | None = None,
+        **_: Any,
     ) -> HttpResponse:
+        """With `to` the body is written there, as the client does."""
+        reply = self._answer(url, params, validators)
+        if to is None or reply.status != 200:
+            return reply
+        to.write_bytes(reply.body)
+        return reply._replace(body=b"")
+
+    def _answer(self, url: str, params: Mapping[str, str | int] | None, validators: Validators | None) -> HttpResponse:
         params = dict(params or {})
         if url.rstrip("/").endswith("/query"):
             return self._query(params)

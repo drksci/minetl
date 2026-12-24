@@ -30,7 +30,7 @@ from minetl.connectors.ports import Limits
 from minetl.contracts import raw_pack_path, raw_path, sha256_hex, sizes, snapshot_path, snapshot_prefix
 from minetl.contracts.metadata import META_SNAPSHOT, META_SOURCE
 from minetl.core.arrow import parquet_bytes
-from minetl.landing.ports import FileBody, ScratchFullError, Snapshot, UnitRecord
+from minetl.landing.ports import READING, FileBody, ScratchFullError, Snapshot, UnitRecord
 from minetl.store.files import Files, FsFiles
 
 PACK_SCHEMA = pa.schema(
@@ -161,17 +161,18 @@ class StoreRaw:
         return done
 
     def _pack_bytes(self, source: str, snapshot_id: str, units: list[UnitRecord]) -> bytes:
-        table = pa.table(
-            {
-                "unit_id": [u.unit_id for u in units],
-                "sha256": [u.sha256 for u in units],
-                "ext": [u.ext for u in units],
-                "body": [self._waiting(source, u.sha256, u.ext).read_bytes() for u in units],
-            },
-            schema=PACK_SCHEMA,
-        )
-        meta = {META_SOURCE: source, META_SNAPSHOT: snapshot_id}
-        return parquet_bytes(table, meta, row_group_size=PACK_ROW_GROUP)
+        with READING:
+            table = pa.table(
+                {
+                    "unit_id": [u.unit_id for u in units],
+                    "sha256": [u.sha256 for u in units],
+                    "ext": [u.ext for u in units],
+                    "body": [self._waiting(source, u.sha256, u.ext).read_bytes() for u in units],
+                },
+                schema=PACK_SCHEMA,
+            )
+            meta = {META_SOURCE: source, META_SNAPSHOT: snapshot_id}
+            return parquet_bytes(table, meta, row_group_size=PACK_ROW_GROUP)
 
     async def discard(self, source: str) -> None:
         """Drop what was only passing through: an unfinished download, a decode's copies."""

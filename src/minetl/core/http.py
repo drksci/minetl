@@ -86,7 +86,8 @@ class HttpClient(Protocol):
     A caller that can change the request (a pager that halves its page) asks for fewer `retries`. `byte_range`
     (first and last byte, inclusive) asks for part of a file (a Cloud-Optimised GeoTIFF's header or block): the answer
     is 206; a refusal is raised as it is, the ladder's other rungs serving whole files only. `to` writes a whole body
-    to that file as it arrives, for one larger than memory; the reply's body is then empty.
+    to that file as it arrives, for one larger than memory; the reply's body is then empty. The client itself also takes
+    `time_left`, the seconds in which a retry may still be sent; a caller gives it only when it has a deadline.
     """
 
     def get(

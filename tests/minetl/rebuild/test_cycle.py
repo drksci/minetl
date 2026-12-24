@@ -38,7 +38,7 @@ from minetl.runner import cycle as cycle_module
 from minetl.runner import run as run_module
 from minetl.runner.__main__ import app
 from minetl.runner.cycle import FLOOR_BYTES, Options, cycle, plan, rehearse, trim
-from minetl.runner.fill import fill, only_run
+from minetl.runner.fill import CAPPED, fill, only_run
 from minetl.runner.publish import RateLimited
 from minetl.runner.publish_facets import FACETS_REPO
 from minetl.runner.rehearse import rehearsal
@@ -627,12 +627,35 @@ def test_a_source_marked_not_filled_is_not_asked(tmp_path: Path) -> None:
     assert world.run() == 0 and world.publishers.asked == [] and world.states(GOOD)[GOOD].state == "not filled"
 
 
+def test_a_changed_source_that_reaches_the_cap_goes_on_in_the_same_run(tmp_path: Path) -> None:
+    """Its units replace those of the last fetch, so what tells that it is coming in is when, not how many."""
+    clock = [AT]
+
+    class Slow(FakeArcgis):
+        def get(self, url: str, params: Any = None, **kw: Any) -> Any:
+            if "resultOffset" in (params or {}):
+                clock[0] += timedelta(hours=1)  # a page takes longer than the cap
+            return super().get(url, params, **kw)
+
+    world = World(tmp_path)
+    layer = world.publishers.layer = Slow()
+    layer.max_per_page = 2
+    for n in range(2):
+        layer.layer = {**layer.layer, "editingInfo": {"lastEditDate": 1_750_000_000_000 + n}}
+        layer.calls.clear()
+        clock[0] += WEEK
+        assert world.run(clock=lambda: clock[0]) == 0, world.lines
+        rows = [r for r in history(world.root) if r.source == GOOD and r.kind == "run"][-3:]
+        assert [r.message == CAPPED for r in rows] == [True, True, False], [r.message for r in rows]
+        assert [offset for offset, _ in layer.page_calls] == [0, 2, 4], "each page once"
+
+
 def test_transient_files_are_trimmed_oldest_first_until_the_floor_is_met(tmp_path: Path) -> None:
-    for n, name in enumerate(("resume/a", "fetch/b", "decode/c")):
+    for n, name in enumerate(("base/a", "fetch/b", "decode/c")):
         (tmp_path / name).mkdir(parents=True)
         os.utime(tmp_path / name, (n, n))
     (tmp_path / "runs.jsonl").touch()
-    left = lambda: [p for p in ("resume/a", "fetch/b", "decode/c") if (tmp_path / p).exists()]  # noqa: E731
+    left = lambda: [p for p in ("base/a", "fetch/b", "decode/c") if (tmp_path / p).exists()]  # noqa: E731
     assert trim(tmp_path, 2, free=lambda _: 3 - len(left()))
     assert left() == ["decode/c"] and (tmp_path / "runs.jsonl").is_file()
     assert not trim(tmp_path, FLOOR_BYTES, free=lambda _: 0) and left() == []
@@ -1049,6 +1072,9 @@ class Layers:
             layer.layer = {**layer.layer, "editingInfo": {"lastEditDate": 1_750_000_000_000}}
         return self.layers[host].get(url, params, **kw)
 
+    def stats(self) -> Mapping[str, Any]:
+        return {}
+
 
 def _sized(tmp: Path, count: int) -> list[str]:
     """A catalogue of `count` sources of one size, each on a host of its own, so `fill` asks them side by side."""
@@ -1127,11 +1153,6 @@ def test_decoding_memory_does_not_grow_with_the_number_of_sources(
 
 
 @pytest.mark.slow
-@pytest.mark.xfail(
-    strict=True,
-    reason="S2 task 2.2 is not met for fetching: `fill` asks four hosts at once, so ten sources peak about 40% above "
-    "one; asked one at a time they peak 14% above (docs/minetl/rebuild/MEASUREMENTS.md)",
-)
 def test_fetching_memory_does_not_grow_with_the_number_of_sources(
     peaks: tuple[dict[str, int], dict[str, int]],
 ) -> None:

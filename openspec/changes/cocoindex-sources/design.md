@@ -230,6 +230,12 @@ publisher for the same page twice at the same time (X3). So:
    thread has ended. A request already sent is bounded by the client's own read timeout.
 3. An environment is opened again, and a host given on, only after that. The same holds for a run that is cancelled.
 
+**After the cap (4.1).** `fill` gives the getter its deadline and waits for the update. The client is told the time that
+is left: it sends no retry after the deadline, waits before one no longer than until then, and climbs no further step of
+the access ladder. So what can still be under way is one request. The client bounds each wait for the server's next
+bytes, 120 seconds unless the entry says otherwise, and not the whole answer: a silent server costs up to 120 seconds
+after the cap, and a large file that keeps arriving is received to its end.
+
 `coco.timeout()` is not used. It is cooperative and does not interrupt an `await` of our own [timeouts], so the timeout
 inside the unit would still be needed.
 
@@ -265,16 +271,19 @@ place of 11 for 32 pages); that is not worth sharing one state between sources.
 design:
 
 1. A body goes to a file as it arrives (`get(..., to=path)`, which the client has).
-2. Reading a page, to check it and find the next one, is done by one source at a time in the whole process, under one
-   lock. Waiting for a publisher never holds the lock. The intended shape, unproven until 4.2: `Paged.answered(unit,
-   body)` is already apart from the request inside `Paged.fetch`, the lock goes round it, and no kind should have to
-   change.
+2. Bodies are read by one source at a time in the whole process, under one lock (`landing.ports.READING`). Waiting for
+   a publisher never holds it. No kind changed.
+
+**As built (4.2).** The lock goes round two things. The first is a page, from the moment it is read from its file until
+it is written or its unit asks again. It is taken in the `Get` that the engine gives a kind, not round
+`Paged.answered`: ArcGIS reads some of its answers outside that method. The second is the pack of a snapshot, in
+`StoreRaw`. That one was missing from this design, and it was most of the growth: each of four sources read all its
+pages again and compressed them at the same time. With the lock round pages alone, ten sources peaked about 30% above
+one; the numbers are in `MEASUREMENTS.md`.
 
 **Measured (X6), for the first part only:** with bodies streamed from disk to disk, four hosts peaked at 48 MB and forty
 hosts, four at a time, at 56 MB, level after the eighth. Importing CocoIndex is about 44 MB of that. So the engine and
-one environment a source do not grow with the number of sources. **Not measured:** the reading of pages under the lock,
-which is where today's growth is. The 20% limit is therefore still open, and task 4.2 measures it. If it fails,
-`PARALLEL` becomes the largest number that passes, and one is already known to.
+one environment a source do not grow with the number of sources.
 
 ## 5. One source framework for all kinds
 

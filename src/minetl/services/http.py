@@ -249,6 +249,7 @@ class Client:
         alternates: Sequence[str] = (),
         byte_range: tuple[int, int] | None = None,
         to: Path | None = None,
+        time_left: Callable[[], float] | None = None,
     ) -> HttpResponse:
         """One GET, through the access ladder of D83 when the server refuses it (401, 403, 451, a bot challenge):
         rung two
@@ -261,7 +262,7 @@ class Client:
         the answer must be that part of the file (206); no more than the range's length is read of any answer, and the
         `UpstreamError` of another one carries its status and headers. With `to` the body is written there
         as it arrives, the reply's own body is empty, and the file is there only when the whole body is; a retry
-        starts it again."""
+        starts it again. Once `time_left` says no seconds are left, no retry is sent and no further rung is climbed."""
         log: list[str] = []
         parts = urllib.parse.urlsplit(url)
         rule = self.config.hosts.get(parts.netloc)
@@ -278,7 +279,9 @@ class Client:
         if byte_range is not None:
             part = {"Range": f"bytes={byte_range[0]}-{byte_range[1]}"}
             length = byte_range[1] - byte_range[0] + 1
-            reply = self._attempt("GET", url, None, params, validators, retries, max_bytes, part, length=length)
+            reply = self._attempt(
+                "GET", url, None, params, validators, retries, max_bytes, part, length=length, time_left=time_left
+            )
             if reply.status != 206:
                 raise UpstreamError(
                     f"{parts.netloc} did not serve the byte range asked", status=reply.status, headers=reply.headers
@@ -289,23 +292,29 @@ class Client:
             log.append("plain: not asked; the browser answers for this host")
         else:
             try:
-                reply = self._attempt("GET", url, None, params, validators, retries, max_bytes, to=to)
+                reply = self._attempt(
+                    "GET", url, None, params, validators, retries, max_bytes, to=to, time_left=time_left
+                )
                 return self._tag(reply, "plain", url, log)
             except RefusedError as exc:
                 log.append(f"plain: {exc}")
         for rung in self.config.ladder:
+            _in_time(time_left, parts.netloc)
             if is_browsed and rung == "alternate_url":
                 continue
             if rung == "alternate_url":
                 for alt in alternates:
+                    _in_time(time_left, parts.netloc)
                     try:
-                        reply = self._attempt("GET", alt, None, None, None, retries, max_bytes, to=to)
+                        reply = self._attempt(
+                            "GET", alt, None, None, None, retries, max_bytes, to=to, time_left=time_left
+                        )
                         return self._tag(reply, rung, alt, log)
                     except RefusedError as exc:
                         log.append(f"alternate_url: {exc}")
             elif rung == "browser" and self._session is not None:
                 try:
-                    reply = self._browse(self._session, with_query(url, params), retries, max_bytes, to)
+                    reply = self._browse(self._session, with_query(url, params), retries, max_bytes, to, time_left)
                     return self._tag(reply, rung, url, log)
                 except RefusedError as exc:
                     log.append(f"browser: {exc}")
@@ -332,7 +341,13 @@ class Client:
         raise RefusedError(f"{url}: no rung of the ladder gave the file. " + "; ".join(log))
 
     def _browse(
-        self, session: BrowserSession, url: str, retries: int | None, max_bytes: int | None, to: Path | None
+        self,
+        session: BrowserSession,
+        url: str,
+        retries: int | None,
+        max_bytes: int | None,
+        to: Path | None,
+        time_left: Callable[[], float] | None = None,
     ) -> HttpResponse:
         """One GET by the browser session, with the shared retries of a transient failure, counted like any other."""
         host = urllib.parse.urlsplit(url).netloc
@@ -349,7 +364,8 @@ class Client:
                 wait_s = self.delay(attempt)
                 self._count(host, "retries")
                 self._log(f"  retry {attempt + 1}/{tries - 1} after {exc}, in {wait_s:.0f}s")
-                self._sleep(wait_s)
+                if not self._wait(wait_s, time_left):
+                    raise
                 continue
             size = len(body) if to is None else to.stat().st_size
             self._count(host, "bytes", size)
@@ -388,6 +404,7 @@ class Client:
         to: Path | None = None,
         *,
         length: int | None = None,
+        time_left: Callable[[], float] | None = None,
     ) -> HttpResponse:
         """One request with retries. Every call is a span with `http.*` attributes and records `http.request` and
         `http.bytes` usage against the current scope, a refused call too."""
@@ -400,7 +417,17 @@ class Client:
                 **{"http.request.method": method, "server.address": host, "url.full": url.split("?")[0]},
             ) as s:
                 response, size = self._get(
-                    url, params, validators, retries, max_bytes, method, data, extra, to, length=length
+                    url,
+                    params,
+                    validators,
+                    retries,
+                    max_bytes,
+                    method,
+                    data,
+                    extra,
+                    to,
+                    length=length,
+                    time_left=time_left,
                 )
                 s.set_attribute("http.response.status_code", response.status)
                 s.set_attribute("http.response.body.size", size)
@@ -426,6 +453,7 @@ class Client:
         to: Path | None = None,
         *,
         length: int | None = None,
+        time_left: Callable[[], float] | None = None,
     ) -> tuple[HttpResponse, int]:
         """The reply and the bytes received (those of `to` when the body went there). `length` is all that is read of
         the body, whatever is sent."""
@@ -491,8 +519,22 @@ class Client:
             wait_s = self.delay(attempt, retry_after)
             self._count(host, "retries")
             self._log(f"  retry {attempt + 1}/{tries - 1} after {_describe(failure)}, in {wait_s:.0f}s")
-            self._sleep(wait_s)
+            if not self._wait(wait_s, time_left):
+                raise _typed(failure, host, transient) from None
         raise AssertionError("unreachable")
+
+    def _wait(self, wait_s: float, time_left: Callable[[], float] | None) -> bool:
+        """Sleep before a retry, no longer than the time that is left. Whether there is time to send it."""
+        if time_left is None:
+            self._sleep(wait_s)
+            return True
+        self._sleep(max(0.0, min(wait_s, time_left())))
+        return time_left() > 0
+
+
+def _in_time(time_left: Callable[[], float] | None, host: str) -> None:
+    if time_left is not None and time_left() <= 0:
+        raise TransientError(f"{host}: refused, and no time was left to ask another way")
 
 
 def with_query(url: str, params: Mapping[str, str | int] | None) -> str:

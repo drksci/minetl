@@ -235,6 +235,7 @@ def test_run_does_not_fetch_store_or_publish_a_source_that_is_never_kept(tmp_pat
     catalogue(world.catalog, GOOD, extra={GOOD: {**ENTRIES[GOOD], "storage": "never"}})
     assert world.run() == 0, world.lines
     assert not world.publishers.asked and not _raw_sources(world)
+    assert not [p for p in world.work.rglob("*") if p.name == GOOD], "no folder of the source either"
     assert not [p for p in world.published if "minetl-source/" in p and GOOD in p]
 
 
