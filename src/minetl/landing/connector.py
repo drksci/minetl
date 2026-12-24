@@ -317,7 +317,6 @@ def adapter_of(
     *,
     limit: int | None = None,
     to_end: bool = False,
-    limits: Limits | None = None,
     resume: Path | None = None,
 ) -> ConnectorAdapter:
     """The adapter of a catalogue entry. `limit` reads a sample (a pin): it is recorded in the snapshot's parameters,
@@ -337,7 +336,7 @@ def adapter_of(
         build,
         http,
         {"limit": limit} if limit else {},
-        limits,
+        spec.limits,
         lambda: _request_hash(spec, limit),
         known,
         limit=limit,

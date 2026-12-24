@@ -49,6 +49,7 @@ class CollectionAdapter:
         files: Files | None,
         *,
         limit: int | None = None,
+        max_scratch_bytes: int | None = None,
     ) -> None:
         """`known` is what the kind was built over: its listing source's tables are put there. `limit` lists only the
         first files."""
@@ -56,7 +57,7 @@ class CollectionAdapter:
         self.options = kind.options
         self.parse_version = kind.parse_version
         self._kind, self._known, self._files, self._limit = kind, known, files, limit
-        self._recording = Recording(http)
+        self._recording = Recording(http, max_scratch_bytes)
         self._get = Getter(self._recording)
         self._units: dict[str, Unit] = {}
 
@@ -144,4 +145,12 @@ def collection_of(
         return None
     known: dict[str, Any] = {}
     built = registry.build(spec, ConnectorContext(http=http, staging=staging, known=known))
-    return CollectionAdapter(spec.source_id, cast("Collection", built), known, http, files, limit=limit)
+    return CollectionAdapter(
+        spec.source_id,
+        cast("Collection", built),
+        known,
+        http,
+        files,
+        limit=limit,
+        max_scratch_bytes=spec.limits.max_scratch_bytes,
+    )

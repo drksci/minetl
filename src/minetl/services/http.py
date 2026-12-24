@@ -3,7 +3,8 @@
 Ported from AMA's `acquire/client.py` (branch `claude/sources-robust`, 915a488) and owned here. What it does,
 so a connector does not have to:
 
-- one request at a time per host (a lock per host) and a pause between requests to the same host;
+- one request at a time per host and a pause between requests to the same host, between all the clients that share
+  a `Pace`;
 - retries with exponential backoff and jitter on HTTP 408, 425, 429, 5xx and Cloudflare 52x, on a connection
   reset, refused or timed out, a TLS handshake timeout, and a response cut short; `Retry-After` (seconds or
   an HTTP date) is honoured up to a cap;
@@ -30,8 +31,8 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Callable, Mapping, Sequence
-from contextlib import AbstractContextManager
+from collections.abc import Callable, Generator, Mapping, Sequence
+from contextlib import AbstractContextManager, contextmanager
 from pathlib import Path
 from typing import Any, Protocol, cast
 
@@ -123,6 +124,32 @@ class BrowserSession(Protocol):
     def fetch(self, url: str, *, max_bytes: int, pause_s: float, to: Path | None = None) -> bytes: ...
 
 
+class Pace:
+    """The lock of each host and when its last request ended. Clients that share one keep a host's pause between
+    them, whichever of them asked last."""
+
+    def __init__(self) -> None:
+        self._guard = threading.Lock()
+        self._locks: dict[str, threading.Lock] = {}
+        self._last: dict[str, float] = {}
+
+    @contextmanager
+    def turn(
+        self, host: str, interval_s: float, clock: Callable[[], float], sleep: Callable[[float], None]
+    ) -> Generator[None]:
+        """One request to `host`: alone, and `interval_s` after the one before."""
+        with self._guard:
+            lock = self._locks.setdefault(host, threading.Lock())
+        with lock:
+            wait = self._last.get(host, -1e18) + interval_s - clock()
+            if wait > 0:
+                sleep(wait)
+            try:
+                yield
+            finally:
+                self._last[host] = clock()
+
+
 class Client:
     """Implements `connectors.ports.HttpClient`."""
 
@@ -146,7 +173,9 @@ class Client:
         pinned: ObjectStore | None = None,
         runtime: str | None = None,
         ca_files: Sequence[str] = (),
+        pace: Pace | None = None,
     ) -> None:
+        self.pace = pace or Pace()
         self.config = config or FetchConfig()
         self.runtime = runtime  # the named runtime this process runs on (`MINETL_RUNTIME`), or None
         self._configured = config is not None
@@ -157,8 +186,6 @@ class Client:
         self.retry_after_cap, self.timeout, self.pause = retry_after_cap, timeout, pause
         self._sleep, self._clock, self._rand, self._opener = sleep, clock, rand, opener
         self._log = log or _stderr
-        self._locks: dict[str, threading.Lock] = {}
-        self._last: dict[str, float] = {}
         self._guard = threading.Lock()
         self._stats: dict[str, dict[str, int]] = {}
         self._contexts: dict[str, ssl.SSLContext] = {}
@@ -197,9 +224,12 @@ class Client:
             counts = self._stats.setdefault(host, {"requests": 0, "bytes": 0, "retries": 0, "not_modified": 0})
             counts[key] += n
 
-    def _host_lock(self, host: str) -> threading.Lock:
-        with self._guard:
-            return self._locks.setdefault(host, threading.Lock())
+    def _tries(self, retries: int | None) -> int:
+        """The most times one request is sent: a call may ask for fewer retries than the client's, never more."""
+        return (self.retries if retries is None else min(retries, self.retries)) + 1
+
+    def _turn(self, host: str) -> AbstractContextManager[None]:
+        return self.pace.turn(host, self.interval(host), self._clock, self._sleep)
 
     def interval(self, host: str) -> float:
         """The pause before a request to `host`: from fetch.yaml when configured, else the constructor's `pause`."""
@@ -305,12 +335,12 @@ class Client:
     ) -> HttpResponse:
         """One GET by the browser session, with the shared retries of a transient failure, counted like any other."""
         host = urllib.parse.urlsplit(url).netloc
-        tries = (self.retries if retries is None else retries) + 1
+        tries = self._tries(retries)
         for attempt in range(tries):
             self._count(host, "requests")
             emit("http.request", 1, "request", host=host)
             try:
-                with span("fetch browser", **{"minetl.rung": "browser"}):
+                with self._turn(host), span("fetch browser", **{"minetl.rung": "browser"}):
                     body = session.fetch(
                         url, max_bytes=max_bytes or self.config.max_bytes, pause_s=self.interval(host), to=to
                     )
@@ -413,16 +443,13 @@ class Client:
             headers["If-None-Match"] = validators.etag
         if validators and validators.last_modified:
             headers["If-Modified-Since"] = validators.last_modified
-        tries = (self.retries if retries is None else retries) + 1
+        tries = self._tries(retries)
         if not url.isascii():  # a service named in its own script; `urllib` sends ASCII alone, and `%` is kept as it is
             url = urllib.parse.quote(url, safe="%/:=&?~#+!$,;'@()*[]")
         for attempt in range(tries):
             retry_after: float | None = None
             failure: BaseException
-            with self._host_lock(host):
-                wait = self._last.get(host, -1e18) + self.interval(host) - self._clock()
-                if wait > 0:
-                    self._sleep(wait)
+            with self._turn(host):
                 try:
                     with self._open(
                         urllib.request.Request(url, data=data[0] if data else None, headers=headers, method=method),
@@ -459,8 +486,6 @@ class Client:
                 except Exception as exc:
                     self._count(host, "requests")
                     failure = exc
-                finally:
-                    self._last[host] = self._clock()
             transient = _is_transient_exc(failure)
             if not transient or attempt == tries - 1:
                 raise _typed(failure, host, transient) from None

@@ -2,12 +2,12 @@
 
 Retry with backoff, the pause per host, conditional requests and the access ladder (D83) are the existing client's
 (`services/http.Client`); `connectors.ports.Backoff` is how a source sets them, and a source overrides only what it
-needs. Two thin wrappers go round the client: `Recording` counts the requests and caps the bodies of a source, and
+needs. Two thin wrappers go round the client: `Recording` caps the bodies of a source and counts their bytes, and
 `Replay` answers from stored bodies and refuses anything else. A pin (`pins.py`) is what a `Recording` kept,
 answered again by a `Replay`.
 
-Places left for later policies, each a change to this file and to no connector: a circuit breaker per host and the
-automatic tuning of `Limits` (S7, from the run rows), one in-flight call per identical request, and resuming a large
+Places left for later policies, each a change to this file and to no connector: a circuit breaker per host (S7, from
+the run rows), one in-flight call per identical request, and resuming a large
 download by range after a break (S4; a broken one starts again now; resume matters more than parallel parts). Uploads to
 Hugging Face are left to `huggingface_hub`, which already chunks, de-duplicates and runs in parallel.
 """
@@ -24,9 +24,6 @@ from minetl.contracts.states import Named
 from minetl.core.errors import UpstreamError
 from minetl.core.http import HostStats, HttpClient, HttpResponse, Validators
 from minetl.landing.ports import ScratchFullError
-
-DEFAULT_REQUESTS_PER_HOST = 2
-MAX_REQUESTS_PER_HOST = 4  # across every source on one host: many share one government server
 
 
 def request_key(url: str, params: Mapping[str, str | int] | None, byte_range: tuple[int, int] | None = None) -> str:
@@ -49,7 +46,7 @@ def note_step(steps: set[str], reply: HttpResponse) -> None:
 
 
 class Recording:
-    """An `HttpClient` that passes every call on, counts what came back and caps a body at the source's scratch."""
+    """An `HttpClient` that passes every call on, notes what came back and caps a body at the source's scratch."""
 
     def __init__(self, inner: HttpClient, max_scratch_bytes: int | None = None, *, keep: bool = False) -> None:
         """`keep` keeps every answer by its request, for a pin."""
@@ -58,7 +55,6 @@ class Recording:
         self._cap = max_scratch_bytes
         self.max_file_bytes: int | None = None  # the source's scratch cap, for a body written to a file
         self.byte_count = 0
-        self.request_count = 0
         self.steps: set[str] = set()  # of the access ladder, other than the plain request, that answered
         self.is_closed = False  # set when nobody waits for the answers any more: a listing left behind stops here
 
@@ -89,7 +85,6 @@ class Recording:
             if exc.status == 413 and cap == held and cap != max_bytes:
                 raise ScratchFullError(f"a body is over the {cap} bytes of scratch") from None
             raise
-        self.request_count += 1
         key = request_key(url, params, byte_range)
         if self.answers is not None and (reply.status != 304 or key not in self.answers):  # a 304 has no body
             self.answers[key] = reply._replace(body=to.read_bytes()) if to and reply.status == 200 else reply
