@@ -520,10 +520,21 @@ def test_check_land_and_run_follow_the_entrys_scratch_cap(tmp_path: Path, monkey
     world = World(tmp_path, publishers=Held())
     _capped(world)
     _asks(monkeypatch, world.publishers)
-    code, output = _cli(world, "check", GOOD)
+    code, output = _cli(world, "check", GOOD, "--work", str(world.work))
     assert code == 1 and f"{GOOD}: resource " in output, output
 
-    args = ["land", GOOD, "--units", "1", "--store", world.url, "--catalog", str(world.catalog)]
+    args = [
+        "land",
+        GOOD,
+        "--units",
+        "1",
+        "--store",
+        world.url,
+        "--catalog",
+        str(world.catalog),
+        "--work",
+        str(world.work),
+    ]
     landed = CliRunner().invoke(app, args)
     assert landed.exception is not None and classify(landed.exception) == ErrorClass.RESOURCE, landed.output
 
@@ -538,31 +549,60 @@ class Silent(Publishers):
         raise transient()
 
 
-@pytest.mark.parametrize(
-    "command", [("check",), ("check", "--record", "pin"), ("land", "--units", "1")], ids=["check", "record", "land"]
-)
-def test_a_command_that_keeps_finding_a_publisher_down_stops_asking_it(
-    command: tuple[str, ...], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+class Flaky(Silent):
+    """Down until `is_up`."""
+
+    is_up = False
+
+    def get(self, url: str, params: Any = None, **kw: Any) -> Any:
+        return Publishers.get(self, url, params, **kw) if self.is_up else super().get(url, params, **kw)
+
+
+COMMANDS = {"check": ("check",), "record": ("check", "--record", "pin"), "land": ("land", "--units", "1")}
+
+
+def _ask(world: World, command: str, source: str) -> tuple[int, str]:
+    name, *options = COMMANDS[command]
+    return _cli(world, name, source, *options, "--work", str(world.work))
+
+
+@pytest.mark.parametrize("command", COMMANDS)
+def test_commands_leave_a_host_alone_that_failed_three_times_for_any_of_its_sources(
+    command: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    world = World(tmp_path, publishers=Silent())
+    world = World(tmp_path, GOOD, BAD, publishers=Silent())  # two sources of one host
     monkeypatch.chdir(tmp_path)
     _asks(monkeypatch, world.publishers)
-    args = [command[0], GOOD, *command[1:]]
-    for _ in range(3):
-        assert _cli(world, *args)[0] != 0
-    assert [(r.kind, r.status, r.error_class) for r in history(world.root)] == [("run", "failed", "transient")] * 3
+    for source in (GOOD, BAD, GOOD):
+        assert _ask(world, command, source)[0] != 0
     asked = len(world.publishers.asked)
-    code, output = _cli(world, *args)
-    assert code == 1 and "not asked before" in output and len(world.publishers.asked) == asked, output
-    world.run(datetime.now(UTC))
-    assert len(world.publishers.asked) == asked, "`run` counts from the same history"
+    code, output = _ask(world, command, BAD)
+    assert code == 1 and "spatial-gis.information.qld.gov.au failed 3 times" in output, output
+    assert len(world.publishers.asked) == asked
+    assert history(world.root) == [], "no run was made"
 
 
-def test_a_check_that_passes_records_nothing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("command", ["check", "land"])
+def test_an_answer_resets_the_count_of_a_hosts_failures(
+    command: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    publishers = Flaky()
+    world = World(tmp_path, publishers=publishers)
+    _asks(monkeypatch, publishers)
+    for is_up in (False, False, True, False, False):
+        publishers.is_up = is_up
+        assert (_ask(world, command, GOOD)[0] == 0) == is_up
+    asked = len(publishers.asked)
+    _ask(world, command, GOOD)
+    assert len(publishers.asked) > asked, "two failures since the answer: still asked"
+    assert history(world.root) == []
+
+
+def test_check_needs_no_folder_for_its_store(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     world = World(tmp_path)
     _asks(monkeypatch, world.publishers)
-    code, output = _cli(world, "check", GOOD)
-    assert code == 0 and history(world.root) == [], output
+    code, output = _cli(world, "check", GOOD, "--work", str(world.work), store="memory://checked")
+    assert code == 0, output
 
 
 def test_every_client_of_a_run_shares_one_pace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -96,7 +96,9 @@ def test_a_catalogue_entry_with_an_unsupported_mode_is_invalid_and_names_the_mod
     with pytest.raises(ChangedShapeError) as refused:
         Catalogue(world.catalog).source(GOOD)
     assert said in str(refused.value)
-    out = CliRunner().invoke(app, ["check", GOOD, "--store", world.url, "--catalog", str(world.catalog)])
+    out = CliRunner().invoke(
+        app, ["check", GOOD, "--store", world.url, "--catalog", str(world.catalog), "--work", str(world.work)]
+    )
     assert out.exit_code == 1 and isinstance(out.exception, SystemExit), out.output
     assert out.output.startswith(f"{GOOD}: {ErrorClass.INVALID} ") and said in out.output
 

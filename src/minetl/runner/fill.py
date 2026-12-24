@@ -61,7 +61,6 @@ PARALLEL = 4  # publishers asked at once
 SOURCE_CAP = timedelta(minutes=45)  # one source's fetch, so a huge or hanging one gives up its place
 HELD = "held: the fetch was far smaller than the last one; the last snapshot stays until the drop is accepted"
 UNFILLED = (RunStatus.FAILED, RunStatus.HELD)  # an attempt that filled nothing: tried again, with backoff
-HOST_FAILURES = (ErrorClass.TRANSIENT, ErrorClass.REFUSED)  # the publisher did not give what was asked
 CAPPED = "fetch: stopped at the time cap; the pages received are kept for the next attempt"
 UNREAD = "the catalogue entry or the stored snapshot could not be read"
 OVER_SCRATCH = "make the source a collection"  # the way out of the cap on what one fetch may hold
@@ -113,39 +112,6 @@ def counted(http: HttpClient | None) -> tuple[int, int]:
     """The requests a client sent and how many of them were retries, over every host it asked."""
     hosts = http.stats().values() if http else ()
     return sum(h.requests for h in hosts), sum(h.retries for h in hosts)
-
-
-def rests_until(rows: Sequence[RunRow], source: str, backoff: Backoff, now: datetime) -> datetime | None:
-    """Until when a source whose publisher keeps failing is left alone, for a command that asks it outside a run
-    (`check`, `land`); None: it may be asked. Only a publisher's failure counts: `check` is how ours are looked at."""
-    mine = [r for r in rows if r.source == source and r.kind == RowKind.RUN]
-    if not mine or mine[-1].status != RunStatus.FAILED or mine[-1].error_class not in HOST_FAILURES:
-        return None
-    when = next_try(mine, backoff, timedelta())  # the cadence says nothing after a failure
-    return when if when is not None and when > now else None
-
-
-def note_failed_ask(
-    root: Path, source: str, command: str, kind: str, http: HttpClient, started: datetime, ended: datetime
-) -> None:
-    """Put a publisher's failure seen by `command` on the history `run` counts from. Nothing else is recorded: a
-    good sample fetched nothing, and must not put off the source's next fetch."""
-    if kind not in HOST_FAILURES:
-        return
-    requests, retries = counted(http)
-    row = RunRow(
-        source=source,
-        run=f"urn:minetl:run:{command}/{started:%Y-%m-%dt%H%M%Sz}",
-        kind=RowKind.RUN,
-        started_at=started.isoformat(),
-        ended_at=ended.isoformat(),
-        status=RunStatus.FAILED,
-        error_class=kind,
-        message=f"{AttemptStage.FETCH}: {REASONS[ErrorClass(kind)]}",
-        request_count=requests,
-        retry_count=retries,
-    )
-    record(root, row)
 
 
 def _failed(rows: Sequence[RunRow], source: str) -> Generator[str]:

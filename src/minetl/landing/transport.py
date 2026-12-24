@@ -2,7 +2,7 @@
 
 Retry with backoff, the pause per host, conditional requests and the access ladder (D83) are the existing client's
 (`services/http.Client`); `connectors.ports.Backoff` is how a source sets them, and a source overrides only what it
-needs. Two thin wrappers go round the client: `Recording` caps the bodies of a source and counts their bytes, and
+needs. Two thin wrappers go round the client: `Recording` caps the bodies of a source, and
 `Replay` answers from stored bodies and refuses anything else. A pin (`pins.py`) is what a `Recording` kept,
 answered again by a `Replay`.
 
@@ -54,7 +54,6 @@ class Recording:
         self.answers: dict[str, HttpResponse] | None = {} if keep else None
         self._cap = max_scratch_bytes
         self.max_file_bytes: int | None = None  # the source's scratch cap, for a body written to a file
-        self.byte_count = 0
         self.steps: set[str] = set()  # of the access ladder, other than the plain request, that answered
         self.is_closed = False  # set when nobody waits for the answers any more: a listing left behind stops here
 
@@ -89,7 +88,6 @@ class Recording:
         if self.answers is not None and (reply.status != 304 or key not in self.answers):  # a 304 has no body
             self.answers[key] = reply._replace(body=to.read_bytes()) if to and reply.status == 200 else reply
         note_step(self.steps, reply)
-        self.byte_count += to.stat().st_size if to is not None and reply.status == 200 else len(reply.body)
         return reply
 
     def post(self, url: str, body: bytes, headers: Mapping[str, str]) -> HttpResponse:

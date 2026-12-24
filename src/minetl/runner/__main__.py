@@ -34,6 +34,7 @@ import typer
 import yaml
 
 from minetl.connectors.ports import Backoff, ConnectorSpec, HttpClient
+from minetl.contracts.types import ErrorClass
 from minetl.core.errors import ChangedShapeError, MinetlError
 from minetl.core.http import FetchConfig
 from minetl.landing import pins
@@ -46,19 +47,19 @@ from minetl.landing.raw import SOURCE_REPO, StoreRaw
 from minetl.landing.transport import Recording
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner.add import add as add_url
-from minetl.runner.catalogue import Catalogue, SourcePlan, is_on_demand
+from minetl.runner.catalogue import Catalogue, is_on_demand
 from minetl.runner.cycle import Options, all_sources, cycle, plan, published_paths, rehearse
 from minetl.runner.discover import StoppingClient, check_draft
 from minetl.runner.discover import discover as discover_url
-from minetl.runner.fill import is_working, note_failed_ask, only_run, rests_until
+from minetl.runner.fill import counted, is_working, only_run
 from minetl.runner.hub import HubPublisher
-from minetl.runner.probe import CONTROL, TIMEOUT_S, HostRestingError, chrome
+from minetl.runner.probe import CONTROL, TIMEOUT_S, HostRestingError, chrome, note_outcome, refuse_resting
 from minetl.runner.probe import compare as compare_urls
 from minetl.runner.probe import probe as probe_url
 from minetl.runner.publish import Check, verify
 from minetl.runner.publish_facets import FACETS_REPO, verify_facets
 from minetl.runner.rehearse import RehearsalFullError, rehearsal
-from minetl.runner.runlog import history, store_root
+from minetl.runner.runlog import store_root
 from minetl.runner.status import states, summary
 from minetl.services.browser import SessionBrowser
 from minetl.services.hf import client
@@ -70,6 +71,7 @@ app = typer.Typer(no_args_is_help=True, add_completion=False, pretty_exceptions_
 Store = Annotated[str, typer.Option(help="the store's root URL", envvar="MINETL_STORE")]
 Catalog = Annotated[Path, typer.Option(help="the catalogue folder", envvar="MINETL_CATALOG")]
 DEFAULT_STORE = f"file://{Path.cwd() / 'out' / 'store'}"
+DEFAULT_WORK = Path("out/work")
 Work = Annotated[Path, typer.Option(help="scratch: staging files, resume pages, engine state")]
 
 
@@ -110,12 +112,22 @@ def _adapter(spec: ConnectorSpec, http: HttpClient, limit: int, resume: Path | N
     return adapter_of(spec, http, _staging(), limit=limit, resume=resume)
 
 
-def _leave_alone(root: Path, plan: SourcePlan) -> None:
-    """Exit while the history `run` counts from says this publisher keeps failing."""
-    source = plan.entry.source_id
-    if when := rests_until(history(root), source, plan.entry.backoff, datetime.now(UTC)):
-        typer.echo(f"{source}: its publisher keeps failing; not asked before {when:%Y-%m-%dT%H:%MZ}", err=True)
-        raise typer.Exit(1)
+def _leave_alone(source: str, url: str, work: Path) -> None:
+    """Exit without a request while `url`'s host is being left alone."""
+    try:
+        refuse_resting(url, work, datetime.now(UTC))
+    except HostRestingError as exc:
+        typer.echo(f"{source}: {exc}", err=True)
+        raise typer.Exit(1) from None
+
+
+def _heard(url: str, work: Path, error_class: str | None, http: HttpClient) -> None:
+    """Record for `url`'s host how asking it went: only a silence or a refusal is the host's failure. A verdict of
+    `invalid` that sent no request says nothing of the host."""
+    if error_class == ErrorClass.INVALID and not counted(http)[0]:
+        return
+    is_ok = error_class not in (ErrorClass.TRANSIENT, ErrorClass.REFUSED)
+    note_outcome(url, work, datetime.now(UTC), is_ok=is_ok)
 
 
 @app.command()
@@ -124,26 +136,24 @@ def check(
     store: Store = DEFAULT_STORE,
     catalog: Catalog = Path("catalog"),
     record: Annotated[Path | None, typer.Option(help="write the answers of a check that is ok as a pin here")] = None,
+    work: Work = DEFAULT_WORK,
 ) -> None:
     """Read one record of a source, to say whether the source still works.
 
     A paged source is asked for one page more, so a short one is read to its end."""
-    root = _root(store)
     http: Recording | None = None
     spec: ConnectorSpec | None = None
     try:
         plan = Catalogue(catalog).source(source)
-        _leave_alone(root, plan)
+        _leave_alone(source, plan.entry.url, work)
         spec = plan.entry.spec if record is None else pins.pin_spec(plan.entry.spec)
-        started = datetime.now(UTC)
         with _session() as session:
             http = Recording(_client(catalog, plan.entry.backoff, session), keep=record is not None)
             adapter = collection_of(spec, http, _staging(), FsFiles(store), limit=pins.LIMIT)
             adapter = adapter or adapter_of(spec, http, _staging(), limit=pins.LIMIT, to_end=True)
             expect = (plan.entry.native_id,) if plan.entry.native_id else ()
             result = asyncio.run(check_source(adapter, expect_columns=expect))
-        if result.error_class is not None:
-            note_failed_ask(root, source, "check", result.error_class, http, started, datetime.now(UTC))
+        _heard(plan.entry.url, work, result.error_class, http)
     except ChangedShapeError as exc:  # raised only for the entry's own text: `check_source` raises nothing
         result = unbuilt(exc)
     verdict = "ok" if result.is_ok else result.error_class
@@ -172,11 +182,9 @@ def land(
         typer.echo(f"{source}: storage is never: nothing of it is stored", err=True)
         raise typer.Exit(1)
     resume = work / "resume" / source if work else None
-    root = _root(store)
     plan = Catalogue(catalog).source(source)
-    _leave_alone(root, plan)
+    _leave_alone(source, plan.entry.url, work or DEFAULT_WORK)
     per_page = int(plan.entry.options.get("page_size") or 1)
-    started = datetime.now(UTC)
     with _session() as session:
         http = _client(catalog, plan.entry.backoff, session)
         adapter = _adapter(plan.entry.spec, http, units * per_page, resume)
@@ -184,8 +192,9 @@ def land(
         try:
             snapshot = asyncio.run(land_source(adapter, raw, is_complete=False))
         except Exception as exc:
-            note_failed_ask(root, source, "land", classify(exc).value, http, started, datetime.now(UTC))
+            _heard(plan.entry.url, work or DEFAULT_WORK, classify(exc), http)
             raise
+        _heard(plan.entry.url, work or DEFAULT_WORK, None, http)
     size = sum(u.byte_count for u in snapshot.units)
     typer.echo(f"{source}: snapshot={snapshot.snapshot_id} units={len(snapshot.units)} bytes={size}")
 
@@ -195,7 +204,7 @@ def run(
     sources: Annotated[list[str] | None, typer.Argument()] = None,
     store: Store = DEFAULT_STORE,
     catalog: Catalog = Path("catalog"),
-    work: Work = Path("out/work"),
+    work: Work = DEFAULT_WORK,
     dry_run: Annotated[bool, typer.Option("--dry-run", help="say what would be done; no request, no write")] = False,
     offline: Annotated[bool, typer.Option("--offline", help="no fetch and no publish")] = False,
     accept: Annotated[list[str] | None, typer.Option(help="a source, or `site`, whose hold is released")] = None,
@@ -264,7 +273,7 @@ def _rehearse(store: str, catalog: Path, sources: list[str], accept: frozenset[s
 def probe(
     targets: Annotated[list[str], typer.Argument(help="an address; with --compare, addresses or source ids")],
     catalog: Catalog = Path("catalog"),
-    work: Annotated[Path, typer.Option(help="scratch: remembers which hosts are being left alone")] = Path("out/work"),
+    work: Annotated[Path, typer.Option(help="scratch: remembers which hosts are being left alone")] = DEFAULT_WORK,
     show: Annotated[int, typer.Option(help="how many bytes of the answer to print")] = 400,
     compare: Annotated[bool, typer.Option("--compare", help="ask with our client and with Chrome")] = False,
     control: Annotated[str, typer.Option(help="the address that must answer both")] = CONTROL,
@@ -295,7 +304,7 @@ def probe(
 def discover_command(
     url: Annotated[str, typer.Argument(help="an ArcGIS REST root, folder or service, a WFS, or an OGC API")],
     catalog: Catalog = Path("catalog"),
-    work: Work = Path("out/work"),
+    work: Work = DEFAULT_WORK,
     prefix: Annotated[str | None, typer.Option(help="drafted ids start with this, e.g. us_co_drms")] = None,
     out: Annotated[Path | None, typer.Option(help="where the draft entries go")] = None,
     every: Annotated[bool, typer.Option("--all", help="draft every layer, whatever it is called")] = False,
@@ -320,7 +329,7 @@ def add_command(
     layer: Annotated[str | None, typer.Option(help="which layer of a server: its name or number")] = None,
     prefix: Annotated[str | None, typer.Option(help="the drafted id starts with this, e.g. us_co_drms")] = None,
     catalog: Catalog = Path("catalog"),
-    work: Work = Path("out/work"),
+    work: Work = DEFAULT_WORK,
 ) -> None:
     """Draft and check the catalogue entry and mapping of one new source from its address."""
     with _session() as session:
