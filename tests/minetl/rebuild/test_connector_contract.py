@@ -407,6 +407,19 @@ def test_landing_runner_harness_and_the_kinds_do_not_import_the_bridge() -> None
         assert "connectors.bridge" not in path.read_text(), path
 
 
+KEPT_TO_RESUME = {"cached", "answer", "PageCache", "DirPageCache"}
+
+
+def test_the_rebuild_reads_nothing_of_the_frozen_pipelines_page_cache() -> None:
+    """The kinds still say `Unit.cached` and `Fetched.answer` for it; nothing above them asks."""
+    for package in ("landing", "engine", "runner", "producers", "harness", "store", "contracts"):
+        for path in (SRC / package).rglob("*.py"):
+            nodes = list(ast.walk(ast.parse(path.read_text())))
+            named = {getattr(n, "attr", None) or getattr(n, "id", None) or getattr(n, "name", None) for n in nodes}
+            assert not [n for n in nodes if isinstance(n, ast.keyword) and n.arg == "cache"], path
+            assert not named & KEPT_TO_RESUME and "connectors.pagecache" not in path.read_text(), path
+
+
 @pytest.mark.parametrize("limit", [None, 1], ids=["whole", "sample"])
 @BY_NAME
 def test_a_source_is_landed_and_parsed_without_the_bridge(
@@ -422,7 +435,7 @@ def test_a_source_is_landed_and_parsed_without_the_bridge(
     async def go() -> None:
         raw = StoreRaw(FsFiles(f"file://{tmp_path}"))
         none = cast("Any", None)
-        live = adapter_of(case.spec, served, none, limit=limit, resume=tmp_path / "resume")
+        live = adapter_of(case.spec, served, none, limit=limit)
         await live.probe()
         snapshot = await land(live, raw, PLAIN)
         stored = [(u, await raw.open(case.spec.source_id, u)) for u in snapshot.stored]
@@ -483,7 +496,7 @@ def test_every_kind_states_its_storage_modes_the_first_its_default() -> None:
 
 @pytest.mark.parametrize("kind", sorted(MODES))
 def test_an_entry_of_every_kind_refuses_what_is_unknown(kind: str) -> None:
-    assert SourceEntry.model_validate(entry(kind, backoff={"timeout_s": 5}, limits={"buffer_units": 1}))
+    assert SourceEntry.model_validate(entry(kind, backoff={"timeout_s": 5}, limits={"max_scratch_bytes": 1}))
     for bad in (
         {"storage": "somewhere"},
         {"backoff": {"no_such_setting": 1}},

@@ -79,7 +79,7 @@ Store = Annotated[str, typer.Option(help="the store's root URL", envvar="MINETL_
 Catalog = Annotated[Path, typer.Option(help="the catalogue folder", envvar="MINETL_CATALOG")]
 DEFAULT_STORE = f"file://{Path.cwd() / 'out' / 'store'}"
 DEFAULT_WORK = Path("out/work")
-Work = Annotated[Path, typer.Option(help="scratch: staging files, resume pages, engine state")]
+Work = Annotated[Path, typer.Option(help="scratch: staging files, received pages, engine state")]
 
 
 def _session() -> SessionBrowser:
@@ -186,7 +186,6 @@ def land(
     if is_on_demand(Catalogue(catalog).raw_entry(source)):
         typer.echo(f"{source}: storage is never: nothing of it is stored", err=True)
         raise typer.Exit(1)
-    resume = work / "resume" / source if work else None
     entry = Catalogue(catalog).source(source).entry
     _leave_alone(source, entry.url, work or DEFAULT_WORK)
     per_page = int(entry.options.get("page_size") or 1)
@@ -202,7 +201,7 @@ def land(
                 said = f"listed={done.listed} held={done.held} fetched={done.fetched} errors={done.errors}"
                 said += f" bytes={done.byte_count}"
             else:
-                adapter = adapter_of(entry.spec, http, _staging(), limit=units * per_page, resume=resume)
+                adapter = adapter_of(entry.spec, http, _staging(), limit=units * per_page)
                 snapshot = asyncio.run(land_source(adapter, raw, driver(raw), is_complete=False))
                 size = sum(u.byte_count for u in snapshot.units)
                 said = f"snapshot={snapshot.snapshot_id} units={len(snapshot.units)} bytes={size}"

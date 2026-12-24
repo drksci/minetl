@@ -50,6 +50,23 @@ it, the client alone asking for the same files. Seconds a file:
 
 The pause runs from the end of an answer, so CocoIndex's commit falls inside it.
 
+## A live fetch killed and started again (2026-12-24)
+
+`cocoindex-sources` 5.3, one attempt, into a scratch store, with folders in place of both datasets. Each request was
+noted. `check` of `us_ut_sgid_mineral_locations_crib` (ArcGIS, 7,155 rows, four pages) and of
+`ch_swisstopo_salt_extraction` (one file, 26 rows): both ok. Then `run` of both, killed with `kill -9` as the record of
+the second page appeared, and the same `run` again:
+
+| Run | ArcGIS pages asked for | File asked for | End |
+|---|---|---|---|
+| first | 0, 2000 | yes | killed; the file's source was stored and decoded |
+| second | 0, 2000, 4000, 6000 | no | both sources live, 7,155 and 26 rows, no retries |
+
+**Not what was wanted: page 0 was finished and was asked for again.** The publisher's change marker was the same in both
+runs. The likely cause is a record left empty by the kill, which made the next run discard all of them. That the kill can
+do this, and what follows from it, was shown with fakes; the live folder itself was not looked at in time. It is mended,
+and `test_a_record_that_a_kill_left_half_written_costs_its_own_unit_only` holds it. The live check has not been repeated.
+
 ## S7 on the real store (2026-12-23)
 
 Machine: the iMac. Code: #271 before its rebase, `63dbbd4d`; the first offline run used `1ff4b487`. Store

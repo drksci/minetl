@@ -387,6 +387,11 @@ code asked for:
   are mounted and not asked for, and each costs CocoIndex 0.13 s on the iMac's disk (X11). A file with no declared size
   counts as 1 MB; when the bytes received reach the batch's size, the rest wait for the next batch.
 
+- **A record can be half-written.** CocoIndex creates a file and then fills it, so a kill between the two leaves an empty
+  one (seen in one tight kill of six, and the likely reason why the live check of 5.3 asked for a finished page again).
+  Before an update a record that cannot be read therefore says nothing: its unit was in flight and is asked for again.
+  After the update a finished unit without a readable record still discards the source.
+
 A host is given up on where the failure passes, in the component, and not in the handler: the handler can hear of a
 failure after the next file has begun. The handler is what names the failed files.
 

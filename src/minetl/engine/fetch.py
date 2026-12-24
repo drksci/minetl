@@ -363,10 +363,12 @@ class _Fetching:
         await forget(self.raw, source)
 
     async def _is_sound(self, source: str, weak: frozenset[str] = frozenset()) -> bool:
-        """Whether every record can be read, none is too old, and each body they name is waiting or stored."""
+        """Whether no record is too old, and each body they name is waiting or stored. One that cannot be read says
+        nothing here: a kill leaves the record of the unit in flight half-written, and that unit is asked for again.
+        When CocoIndex takes its unit for finished, whoever reads it after the update finds that out."""
         found = [_Record.read(path) for path in self._records(source).glob("*.json")]
         records = [record for record in found if record is not None]
-        if len(records) < len(found) or not all(r.is_good(self.now(), weak) for r in records):
+        if not all(r.is_good(self.now(), weak) for r in records):
             return False
         return not await self.raw.missing(source, {sha: ext for r in records for sha, _, ext in r.bodies})
 

@@ -84,7 +84,7 @@ Nothing durable exists beside the data. What a run needs to know, it reads from 
 | What did we last fetch from this source? | its latest snapshot (units, hashes, watermark, parameters): the one no other names as parent |
 | Is the source due? | its cadence and the run history: never fetched first, then longest ago; repeated failures wait longer |
 | Did the source change? | a strong watermark equal to the one its last whole fetch recorded in the run history, under 30 days old, says no; otherwise fetch it: the same unit hashes and parameters as the latest snapshot write no new one |
-| Where did an interrupted fetch get to? | the pages it received, kept in the work folder; a collection, its last committed delta |
+| Where did an interrupted fetch get to? | the units finished, by the records and bodies in the work folder's `fetch/<source>`; a collection, also its last committed delta |
 | What does a collection hold? | the union of its chain of delta snapshots, the later unit winning |
 | Is this work already done? | published rows with the same producer, version and input hash |
 | Is a fetch suspiciously small? | under half the bytes of the last whole fetch: it is held (run status `held`), the last snapshot stays |
@@ -120,7 +120,7 @@ timestamp, a run, a machine path, a version or a scope.
   A `document`'s id is the publisher record's URN (`urn:minetl:document:au/qld/gsq-reports/cr015690`). `document`
   and `chunk` are partitioned by collection, a part a part of it. An id is one row of its facet: when a file is
   fetched again, the earlier part is built without it.
-- CocoIndex's memo keys are its own and are not a contract.
+- CocoIndex's memo keys are its own and are not a contract, nor is anything under `fetch/<source>` in the work folder.
 
 ### Collections
 
