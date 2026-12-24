@@ -27,6 +27,7 @@ import pyarrow.compute as pc
 import yaml
 from pydantic import BaseModel, ConfigDict
 
+from minetl.connectors.ckan import DOCUMENT_FILES, DOCUMENTS
 from minetl.contracts import input_hash, part_number
 from minetl.contracts.metadata import META_FETCHED
 from minetl.engine.app import Step
@@ -42,6 +43,7 @@ from minetl.producers.text import (
     reports,
 )
 from minetl.runner.derived.reader import Reader
+from minetl.runner.report_files import OCR_TEXT, REPORT_MAIN
 
 SETTINGS = ("minetl", "rebuild", "document.yaml")
 WORD_COLUMNS = ("file_id", "word_page", "text", "text_missing", "sha256")
@@ -88,8 +90,8 @@ async def document_steps(reader: Reader) -> Sequence[Step]:
         return []
     steps: list[Step] = []
     for collection in settings.collections:
-        words = {part_number(p): p for p in await reader.tables(collection, "ocr_text")}
-        mains = {part_number(p): p for p in await reader.tables(collection, "report_main")}
+        words = {part_number(p): p for p in await reader.tables(collection, OCR_TEXT)}
+        mains = {part_number(p): p for p in await reader.tables(collection, REPORT_MAIN)}
         if words or mains:
             steps += await _collection_steps(reader, settings, collection, words, mains)
     return steps
@@ -170,8 +172,8 @@ async def _collection_steps(
 
 async def _listing(reader: Reader, source: str) -> Reports | None:
     """What the report source lists, read by column; None when it has no tables."""
-    records = await reader.tables(source, "documents")
-    files = await reader.tables(source, "document_files")
+    records = await reader.tables(source, DOCUMENTS)
+    files = await reader.tables(source, DOCUMENT_FILES)
     if not records or not files:
         return None
     return reports(

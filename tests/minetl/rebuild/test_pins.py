@@ -11,6 +11,7 @@ from typing import Any, cast
 
 import pyarrow as pa
 import pytest
+from typer.testing import CliRunner
 
 from minetl.connectors.ports import ConnectorSpec
 from minetl.core.http import HttpClient, HttpResponse
@@ -19,8 +20,10 @@ from minetl.landing.check import check
 from minetl.landing.connector import adapter_of
 from minetl.landing.transport import Recording, Replay
 from minetl.publish.stores import LocalObjectStore
+from minetl.runner.__main__ import app
 from rebuild.serving import Served
 from rebuild.test_adapter_ogc_api import ROOT, ROWS, FakeApi
+from rebuild.test_cycle import FILES, GOOD, LISTING, Publishers, World, reports
 
 pytestmark = pytest.mark.fast
 
@@ -114,3 +117,18 @@ def test_the_manifest_is_readable_and_states_each_request(tmp_path: Path) -> Non
     manifest = json.loads((tmp_path / "pin" / pins.MANIFEST).read_text())
     assert set(manifest) == {"settings", "limit", "requests", "tables"}
     assert set(manifest["requests"]) == {f.name for f in (tmp_path / "pin").iterdir()} - {pins.MANIFEST}
+
+
+def test_a_collection_has_no_pin(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    world = World(tmp_path, GOOD, LISTING, FILES, publishers=Publishers(reports(1)))
+    world.run()  # the collection is listed from the other source's stored tables
+
+    def given(*_: object) -> Publishers:
+        return world.publishers
+
+    monkeypatch.setattr("minetl.runner.__main__._client", given)
+    monkeypatch.setenv("MINETL_STAGING", str(tmp_path / "staged"))
+    args = ["check", FILES, "--store", world.url, "--catalog", str(world.catalog), "--work", str(world.work)]
+    done = CliRunner().invoke(app, [*args, "--record", str(tmp_path / "pin")])
+    assert done.exit_code == 1 and f"{FILES}: no pin, ckan_files is a collection" in done.output, done.output
+    assert not (tmp_path / "pin").exists()

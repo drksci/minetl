@@ -30,6 +30,13 @@ from rebuild.test_run import CATALOG
 from rebuild.test_run import _run as run_the_pin  # pyright: ignore[reportPrivateUsage]
 
 
+def test_a_file_and_its_bytes_have_the_blob_id_git_gives(tmp_path: Path) -> None:
+    for name, data in (("known", b"hello\n"), ("large", bytes(range(256)) * 5000)):  # the large one takes many reads
+        (tmp_path / name).write_bytes(data)
+        assert git_blob_id(tmp_path / name) == git_blob_id(data)
+    assert git_blob_id(b"hello\n") == "ce013625030ba8dba906f756967f9e9ca394464a"  # `git hash-object`
+
+
 def _hashes(root: Path) -> dict[str, str]:
     """Every file under `root` but a run's empty lock, which the store's root holds."""
     return {

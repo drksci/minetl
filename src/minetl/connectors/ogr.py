@@ -22,7 +22,7 @@ import pyarrow as pa
 from pyproj import CRS
 
 from minetl.connectors.access import slugs
-from minetl.connectors.ports import own_name
+from minetl.connectors.ports import Format, own_name
 from minetl.core.errors import ChangedShapeError
 
 
@@ -32,7 +32,7 @@ def _datasets(archive: Path, kind: str) -> list[str]:
             names = z.namelist()
     except zipfile.BadZipFile:
         raise ChangedShapeError("the document is not a zip") from None
-    if kind == "shapefile":
+    if kind == Format.SHAPEFILE:
         return sorted(n for n in names if n.lower().endswith(".shp"))
     folders = (PurePosixPath(n).parts for n in names)
     return sorted({"/".join(p[: i + 1]) for p in folders for i, part in enumerate(p) if part.lower().endswith(".gdb")})
@@ -49,7 +49,7 @@ def require_crs(stored: object, crs: str, what: str) -> None:
 
 def vector_tables(
     archive: Path,
-    kind: Literal["shapefile", "gdb"],
+    kind: Literal[Format.SHAPEFILE, Format.GDB],
     members: tuple[str, ...],
     crs: str | None,
     max_features: int | None = None,
@@ -68,7 +68,7 @@ def vector_tables(
     inside = f"/vsizip/{{{archive.resolve()}}}/"
     layers: list[tuple[str, str, str | None]] = []  # table name, dataset, layer
     for dataset in found:
-        if kind == "shapefile":
+        if kind == Format.SHAPEFILE:
             layers.append((PurePosixPath(dataset).stem, inside + dataset, None))
         else:
             layers.extend((str(n), inside + dataset, str(n)) for n, _ in pyogrio.list_layers(inside + dataset))
@@ -85,7 +85,9 @@ def _layer(path: str, layer: str | None, kind: str, crs: str | None, max_feature
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always", RuntimeWarning)
         try:
-            meta, table = pyogrio.read_arrow(path, layer=layer, return_fids=kind == "gdb", max_features=max_features)
+            meta, table = pyogrio.read_arrow(
+                path, layer=layer, return_fids=kind == Format.GDB, max_features=max_features
+            )
         except Exception as exc:
             raise ChangedShapeError(f"the {kind} cannot be read: {exc}") from None
     said = sorted({str(w.message) for w in caught if issubclass(w.category, RuntimeWarning)})

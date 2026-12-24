@@ -20,7 +20,7 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any, BinaryIO, cast
 
-from minetl.core.remote import RemoteFile
+from minetl.core.remote import RemoteFile, git_blob_id
 from minetl.store.ports import Stale
 
 _FICLONE = 0x40049409  # linux/fs.h
@@ -124,8 +124,7 @@ class FilePublisher:
         size = tmp.stat().st_size
         with tmp.open("rb") as f:
             sha256 = hashlib.file_digest(f, "sha256").hexdigest()
-        with tmp.open("rb") as f:
-            blob_id = hashlib.file_digest(f, lambda: hashlib.sha1(b"blob %d\0" % size)).hexdigest()
+        blob_id = git_blob_id(tmp)
         tmp.replace(self.folder / "objects" / sha256)
         return {"size": size, "sha256": sha256, "blob_id": blob_id}
 

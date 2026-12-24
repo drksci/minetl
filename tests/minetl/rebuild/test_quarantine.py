@@ -4,6 +4,7 @@ publishers, with the decode never touching the network."""
 from __future__ import annotations
 
 import asyncio
+import errno
 from collections.abc import AsyncGenerator, AsyncIterator, Iterable, Mapping
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -193,6 +194,29 @@ def test_a_fault_in_our_reader_on_bytes_it_read_before_is_a_failure_not_a_smalle
     assert (row.status, row.error_class, row.held_unit_count) == ("failed", "changed_shape", 0)
     snapshot, count = latest(tmp_path)
     assert names(tmp_path) == ORIGINAL and count == 2 and quarantined_count(snapshot) == 0, "nothing was set aside"
+
+
+@pytest.mark.parametrize(
+    "limit", [MemoryError(), OSError(errno.ENOSPC, "No space left on device")], ids=["memory", "disk"]
+)
+def test_a_decode_this_machine_cannot_finish_quarantines_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, limit: Exception
+) -> None:
+    filled(tmp_path, served(), AT)
+    built = wfs.build_table
+
+    def short(features: list[dict[str, Any]], **options: Any) -> pa.Table:
+        # only the new body of one page: were it the body's fault, it would be set aside and the old one kept
+        if any(f["properties"]["name"] == "New 3" for f in features):
+            raise limit
+        return built(features, **options)
+
+    monkeypatch.setattr(wfs, "build_table", short)
+    row = filled(tmp_path, served(renamed="New"), AT + LATER)
+    assert (row.status, row.error_class, row.held_unit_count) == ("failed", "resource", 0)
+    snapshot, count = latest(tmp_path)
+    assert count == 2 and quarantined_count(snapshot) == 0, "the fetch's own snapshot and no other"
+    assert names(tmp_path) == ORIGINAL
 
 
 def test_a_mended_reader_takes_back_what_it_quarantined_without_a_fetch(

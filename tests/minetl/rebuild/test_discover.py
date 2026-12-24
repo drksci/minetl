@@ -4,17 +4,23 @@ there are none."""
 from __future__ import annotations
 
 import json
+import re
 import shutil
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import pytest
 import yaml
+from typer.testing import CliRunner
 
 from minetl.core.errors import RefusedError, TransientError
 from minetl.core.http import HttpResponse
+from minetl.runner.__main__ import app
 from minetl.runner.discover import StoppingClient, discover, is_marked, walk
+from minetl.runner.probe import note_outcome
 from minetl.sources.catalogue import load_entry
+from rebuild.serving import commands_over
 
 ROOT = "https://gis.agency.test/arcgis/rest/services"
 CATALOG = Path(__file__).parents[3] / "catalog"
@@ -235,3 +241,35 @@ def test_a_wfs_with_no_geojson_is_drafted_as_gml(tmp_path: Path) -> None:
     assert entry["options"] == {"type_name": "a:mines", "output_format": "application/gml+xml; version=3.2"}
     assert any(line.startswith("* a:mines | Point | 3 | EPSG:3059 | gid") for line in lines)
     assert "outputFormat=application%2Fgml%2Bxml" in server.asked[-1] and "srsName=EPSG%3A3059" in server.asked[-1]
+
+
+def _command(tmp_path: Path, url: str) -> str:
+    args = ["discover", url, "--catalog", str(CATALOG), "--work", str(tmp_path / "work"), "--prefix", "xx_a"]
+    done = CliRunner().invoke(app, [*args, "--out", str(tmp_path / "drafts.yaml")])
+    assert done.exit_code == 0, done.output
+    return done.output
+
+
+def test_the_command_asks_nothing_of_a_resting_host(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    opener, session = commands_over(monkeypatch, tmp_path, lambda url: b"")
+    for _ in range(3):
+        note_outcome(WFS, tmp_path / "work", datetime.now(UTC), is_ok=False)
+    output = _command(tmp_path, WFS)
+    assert "w.test failed 3 times in the last day" in output, output
+    assert opener.asked == session.asked == []
+
+
+def test_the_command_goes_on_in_the_browser_when_the_plain_request_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    publisher = Wfs({"capabilities": _capabilities("NONE", ("application/geo+json",))})
+
+    def serve(url: str) -> bytes:
+        if re.search(r"startIndex=[1-9]", url):  # the one feature is the whole type, so `check` can read to its end
+            return b'{"type": "FeatureCollection", "features": []}'
+        return publisher.get(url).body
+
+    opener, session = commands_over(monkeypatch, tmp_path, serve)
+    output = _command(tmp_path, WFS)
+    assert "layers=1 marked=1 check_ok=1" in output, output
+    assert len(opener.asked) == 1 and len(session.asked) > 1

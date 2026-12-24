@@ -8,7 +8,10 @@ The table by kind in `docs/minetl/rebuild/README.md` is `table()`.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Mapping
+import inspect
+import socket
+import urllib.request
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import cast
 
@@ -19,6 +22,7 @@ import minetl.runner.run  # noqa: F401  # pyright: ignore[reportUnusedImport]  r
 from minetl.connectors import registry
 from minetl.connectors.kind import Paged
 from minetl.contracts.states import Part
+from minetl.core.errors import TransientError
 from minetl.core.http import HttpClient
 from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing import pins
@@ -26,6 +30,7 @@ from minetl.landing.land import land
 from minetl.landing.ports import PLAIN
 from minetl.landing.raw import StoreRaw
 from minetl.publish.stores import LocalObjectStore
+from minetl.services.http import Client
 from minetl.store.files import FsFiles
 from rebuild.serving import (
     API_ROOT,
@@ -71,6 +76,31 @@ def test_the_kind_passes_the_adapter_contract(case: Case, tmp_path: Path) -> Non
             expect_columns=(case.column,),
         )
     )
+
+
+def _socket(method: str) -> object:
+    with socket.socket() as s:
+        return getattr(s, method)(("127.0.0.1", 9))
+
+
+@pytest.mark.parametrize(
+    "reach",
+    [
+        lambda: _socket("connect"),
+        lambda: _socket("connect_ex"),
+        lambda: urllib.request.urlopen("http://pins.test/"),
+        lambda: Client(retries=0).get("https://pins.test/"),
+    ],
+    ids=["connect", "connect_ex", "urllib", "client"],
+)
+def test_the_fixture_that_forbids_the_network_stops_a_connection(reach: Callable[[], object]) -> None:
+    with pytest.MonkeyPatch.context() as patch:
+        forbidding = inspect.unwrap(no_network)(patch)  # driven by hand, so that its failure can be expected
+        next(forbidding)
+        with pytest.raises((OSError, TransientError), match="a test reached for the network"):
+            reach()
+        with pytest.raises(AssertionError, match="reached for the network"):  # also when the error was caught
+            next(forbidding)
 
 
 @pytest.mark.usefixtures(no_network.__name__)
