@@ -51,7 +51,6 @@ NOT_RUN: dict[str, str] = {}
 
 # A kind the suite runs on a written body for want of a pin, and why.
 NO_PIN = {
-    "ckan": "a search of the portals tried takes over the 1 MB of a pin, or was not answered with JSON (2026-12-24)",
     "ckan_files": "its listing is another source's stored tables, which a pin does not hold",
     "cog_grid": "the list of the one grid catalogued makes a pin over 1 MB, and its entry waits for `tile_list`",
 }

@@ -1,0 +1,255 @@
+{
+ "limit": 1,
+ "requests": {
+  "75969cf13153e1fa18a063bd0b7caf79c98025c7130f7d7d7cb3e23db01b711b": {
+   "headers": {
+    "content-length": "257",
+    "content-type": "application/json;charset=utf-8"
+   },
+   "status": 200
+  },
+  "c848a800874adb60403dd170cb7b511e74e93a953ee335566d360b323b0c546c": {
+   "headers": {
+    "content-length": "15255",
+    "content-type": "application/json;charset=utf-8"
+   },
+   "status": 200
+  },
+  "c993cabbc16be6c9d1df2d9c1fc200f77d8ced10aacb0fdd1842d8b4ae635338": {
+   "headers": {
+    "content-length": "220",
+    "content-type": "application/json;charset=utf-8"
+   },
+   "status": 200
+  },
+  "d19d9bda2f383cdb17d8331778f016aeed4251d4cdf9b9baafcfda439c8f8cd2": {
+   "headers": {
+    "content-length": "15451",
+    "content-type": "application/json;charset=utf-8"
+   },
+   "status": 200
+  }
+ },
+ "settings": {
+  "kind": "ckan",
+  "options": {
+   "fields": {
+    "file": {
+     "file_id": [
+      "id"
+     ],
+     "format": [
+      "format"
+     ],
+     "name": [
+      "name",
+      "description"
+     ],
+     "size": [
+      "size"
+     ],
+     "urls": [
+      "url"
+     ]
+    },
+    "record": {
+     "is_open": [
+      "isopen"
+     ],
+     "landing": "{base}/dataset/{name}",
+     "licence": [
+      "license_title",
+      "license_id"
+     ],
+     "licence_url": [
+      "license_url"
+     ],
+     "modified_at": [
+      "metadata_modified"
+     ],
+     "native_id": [
+      "name"
+     ],
+     "notes": [
+      "notes"
+     ],
+     "owner": [
+      "author",
+      "maintainer"
+     ],
+     "record_type": [
+      "type"
+     ],
+     "start_date": [
+      "metadata_created"
+     ],
+     "title": [
+      "title"
+     ]
+    }
+   },
+   "page_size": 5,
+   "q": "mine OR mining OR \"mineral lease\" OR \"mine plan\""
+  },
+  "source_id": "au_qld_data_portal_mines",
+  "url": "https://www.data.qld.gov.au"
+ },
+ "tables": {
+  "document_files": {
+   "columns": [
+    [
+     "urn",
+     "string"
+    ],
+    [
+     "document_urn",
+     "string"
+    ],
+    [
+     "source_id",
+     "string"
+    ],
+    [
+     "file_id",
+     "string"
+    ],
+    [
+     "name",
+     "string"
+    ],
+    [
+     "format",
+     "string"
+    ],
+    [
+     "size_bytes",
+     "int64"
+    ],
+    [
+     "modified_at",
+     "string"
+    ],
+    [
+     "urls",
+     "list<item: string>"
+    ],
+    [
+     "is_open",
+     "bool"
+    ]
+   ],
+   "rows": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "documents": {
+   "columns": [
+    [
+     "urn",
+     "string"
+    ],
+    [
+     "source_id",
+     "string"
+    ],
+    [
+     "native_id",
+     "string"
+    ],
+    [
+     "title",
+     "string"
+    ],
+    [
+     "notes",
+     "string"
+    ],
+    [
+     "record_type",
+     "string"
+    ],
+    [
+     "publisher_type",
+     "string"
+    ],
+    [
+     "owner",
+     "string"
+    ],
+    [
+     "permits",
+     "list<item: string>"
+    ],
+    [
+     "commodities",
+     "list<item: string>"
+    ],
+    [
+     "start_date",
+     "date32[day]"
+    ],
+    [
+     "end_date",
+     "date32[day]"
+    ],
+    [
+     "open_file_date",
+     "date32[day]"
+    ],
+    [
+     "modified_at",
+     "string"
+    ],
+    [
+     "landing_url",
+     "string"
+    ],
+    [
+     "licence",
+     "string"
+    ],
+    [
+     "licence_url",
+     "string"
+    ],
+    [
+     "is_open",
+     "bool"
+    ],
+    [
+     "bbox",
+     "list<item: double>"
+    ],
+    [
+     "geometry_wkb",
+     "binary"
+    ],
+    [
+     "geometry_field",
+     "string"
+    ],
+    [
+     "crs",
+     "string"
+    ],
+    [
+     "geometry_missing",
+     "string"
+    ],
+    [
+     "was_generated_by",
+     "list<item: string>"
+    ],
+    [
+     "map_series",
+     "list<item: string>"
+    ],
+    [
+     "file_count",
+     "int64"
+    ]
+   ],
+   "rows": 10,
+   "sha256": "9b8565f85a5518beaaf21674e34228de1e03eff3f032d57d94e554b82c9aafae"
+  }
+ }
+}
