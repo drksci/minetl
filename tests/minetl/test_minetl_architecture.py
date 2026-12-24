@@ -62,6 +62,36 @@ def test_packages_import_only_downwards() -> None:
     assert not offenders, offenders
 
 
+# the frozen pipeline runs CocoIndex in modules of its own
+FROZEN_WITH_COCOINDEX = {
+    "connectors/access.py", "facets/runner.py", "sources/extract.py", "jobs/harmonise.py", "jobs/minetl_ingest.py",
+}  # fmt: skip
+
+
+def _importing_cocoindex(root: Path) -> set[str]:
+    """The modules under `root`, outside `engine`, that import CocoIndex, also inside a function."""
+    found = {p.relative_to(root): _imports(p) for p in root.rglob("*.py")}
+    return {
+        path.as_posix()
+        for path, names in found.items()
+        if path.parts[0] != "engine" and any(name.split(".")[0] == "cocoindex" for name in names)
+    }
+
+
+def test_only_the_engine_imports_cocoindex() -> None:
+    assert _importing_cocoindex(SRC) == FROZEN_WITH_COCOINDEX
+
+
+def test_a_producer_that_imports_cocoindex_is_found(tmp_path: Path) -> None:
+    for name, text in {
+        "producers/planted.py": "def f():\n    from cocoindex.connectors import localfs\n",
+        "engine/app.py": "import cocoindex\n",
+    }.items():
+        (tmp_path / name).parent.mkdir()
+        (tmp_path / name).write_text(text)
+    assert _importing_cocoindex(tmp_path) == {"producers/planted.py"}
+
+
 def test_a_declared_producer_does_not_import_what_runs_it() -> None:
     above = {f"minetl.runner.{name}" for name in ("run", "fill", "cycle", "publish", "publish_facets")}
     offenders: list[str] = []
