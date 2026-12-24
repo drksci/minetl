@@ -32,14 +32,13 @@ from minetl.contracts import (
     facet_partition,
     facet_path,
     facet_prefix,
-    schema_path,
     source_card_path,
     tables_prefix,
 )
 from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.contracts.metadata import META_CONTENT, META_SNAPSHOT, META_SOURCES
 from minetl.contracts.paths import ALL, CARDS, FACETS, MANIFEST, SCHEMAS
-from minetl.contracts.records import RunRow
+from minetl.contracts.records import SCHEMA_FOLDER, RunRow
 from minetl.core.remote import RemoteFile, same_content
 from minetl.core.sourceinfo import SourceInfo
 from minetl.landing.raw import StoreRaw
@@ -60,7 +59,7 @@ from minetl.store.ports import Publisher, Stale
 FACETS_REPO = "drksci/minetl-facets"
 MAX_GONE = 0.01  # of the published site ids; more is a source that failed quietly, not publishers' withdrawals
 PARQUET = "application/vnd.apache.parquet"
-MANIFEST_SCHEMA = Path(__file__).parents[1] / "contracts" / "schemas" / "manifest.json"
+MANIFEST_SCHEMA = SCHEMA_FOLDER / "manifest.json"
 
 
 class RefusedError(ValueError):
@@ -247,7 +246,6 @@ def _publish_once(
             texts[source_card_path(source)] = facet_card.render_source_card(repo.repo_id, tables, source)
         for facet in sorted({path.split("/")[1] for path in files} - set(tables)):
             texts[facet_card_path(facet)] = facet_card.render_facet_card(repo.repo_id, tables, facet)
-        texts[schema_path("manifest")] = MANIFEST_SCHEMA.read_text()
         texts |= docs_json.documents(repo.repo_id, tables)
         small = {name: written(name, text.encode()) for name, text in texts.items()}
 

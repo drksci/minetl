@@ -65,3 +65,33 @@ class ErrorClass(StrEnum):
     RESOURCE = "resource"
     INVALID = "invalid"
     CHANGED_SHAPE = "changed_shape"
+
+
+class ErratumOp(StrEnum):
+    """What an erratum does to the record it names."""
+
+    REPLACE = "replace"
+    CLEAR = "clear"
+    EXCLUDE = "exclude"
+    LINK = "link"
+    UNLINK = "unlink"
+    NOTE = "note"
+
+
+class ErratumRelation(StrEnum):
+    """The relations an erratum can say a record has (`link`) or does not have (`unlink`)."""
+
+    SAME_AS = "same_as"
+    PART_OF = "part_of"
+    SITE_DOCUMENT = "site_document"
+
+
+class ErratumState(StrEnum):
+    """What became of an erratum when it was compared with the publisher's stored tables."""
+
+    APPLIED = "applied"
+    RECORDED = "recorded"
+    ADOPTED = "adopted"
+    STALE = "stale"
+    UNMATCHED = "unmatched"
+    CONFLICT = "conflict"

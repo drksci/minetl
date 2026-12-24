@@ -20,6 +20,8 @@ DOCS = "docs.json"  # the documentation of the facets dataset as data, generated
 TABLES = "tables"  # every table file is under it
 CARDS = "cards/"  # the generated cards of the facets dataset
 SCHEMAS = "schemas/"  # JSON Schema of the records published
+ERRATA = "errata/errata.csv"  # the list of errata, in the facets dataset: written by people, never by a run
+ERRATA_SOURCE = "xx_minetl_errata"  # the catalogue entry that reads that list
 _PART = re.compile(r"part-([0-9]{5})\.parquet")  # the name `_part` writes
 
 

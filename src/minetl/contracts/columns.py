@@ -15,4 +15,5 @@ COMMON_COLUMNS = (
     "producer_version",
     "input_hash",
 )
+FILE_ID = "file_id"  # which file of a collection a row was read from
 BASE_COLUMNS = (*COMMON_COLUMNS, "unit_id")  # a base facet's rows also say which unit they came from

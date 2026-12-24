@@ -14,7 +14,6 @@ import re
 import sys
 from collections.abc import Mapping
 from enum import StrEnum
-from pathlib import Path
 from types import ModuleType
 from typing import Any, cast
 
@@ -25,6 +24,7 @@ import typer
 from minetl.contracts import docs_path, facet_card_path, facet_prefix, schema_path, source_card_path, types
 from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.contracts.paths import MANIFEST
+from minetl.contracts.records import SCHEMA_FOLDER
 from minetl.contracts.states import StatSubject
 from minetl.landing.raw import SOURCE_REPO
 from minetl.producers.site import SITE
@@ -34,7 +34,6 @@ from minetl.runner import card, derived, facet_card
 from minetl.runner.catalog_tables import CATALOG, CatalogueError
 from minetl.runner.catalogue import licence_label
 
-SCHEMA_FOLDER = Path(__file__).parents[1] / "contracts" / "schemas"
 Row = dict[str, Any]
 
 
@@ -251,7 +250,7 @@ def check(data: bytes) -> Row:
 
 
 def documents(repo_id: str, tables: Mapping[str, pa.Table]) -> dict[str, str]:
-    """`docs.json` and its schema, by dataset path. `tables` are the commit's `catalog_*` tables."""
+    """`docs.json` and the schema of every record, by dataset path. `tables` are the commit's `catalog_*` tables."""
     from minetl.runner.__main__ import app  # here: `__main__` imports the cycle, which imports this
 
     docs = {
@@ -266,4 +265,4 @@ def documents(repo_id: str, tables: Mapping[str, pa.Table]) -> dict[str, str]:
     }
     text = json.dumps(docs, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
     check(text.encode())
-    return {docs_path(): text, schema_path("docs"): (SCHEMA_FOLDER / "docs.json").read_text()}
+    return {docs_path(): text} | {schema_path(p.stem): p.read_text() for p in sorted(SCHEMA_FOLDER.glob("*.json"))}
