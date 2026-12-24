@@ -94,6 +94,11 @@ class WfsOptions(HalvingOptions):
     """False: the service ignores `startIndex` and gives every feature in one answer, so it is asked once."""
 
 
+def _matched(hits: bytes) -> int | None:
+    found = _MATCHED.search(hits[:4096])
+    return int(found.group(1)) if found else None
+
+
 def get_feature_formats(root: ET.Element) -> list[str]:
     """The output formats `GetFeature` offers, as the capabilities list them for every type."""
     for operation in root.iter():
@@ -211,10 +216,9 @@ class WfsConnector(Paged):
 
     def total(self, get: Get) -> int | None:
         body = get(self._hits()).body
-        if found := _MATCHED.search(body[:4096]):
-            return int(found.group(1))
-        gml_page(body)  # an exception report or any other body is refused
-        return None
+        if (count := _matched(body)) is None:
+            gml_page(body)  # an exception report or any other body is refused
+        return count
 
     def mark(self, get: Get) -> Mapping[str, Probe]:
         count = self.total(get)
@@ -226,14 +230,16 @@ class WfsConnector(Paged):
         size = self.options.page_size
         ask = Ask(self.spec.url, {**self._params(), "startIndex": 0, "count": size}, retries=1)
         media = GML_MEDIA if self._gml else JSON
-        counted = self.total(get) if get.held(self._hits()) else None
-        yield Unit(DATA, f"start-{0:09d}", ask, media, cached=True, at=_At(0, counted=counted))
+        yield Unit(DATA, f"start-{0:09d}", ask, media, cached=True, at=_At(0))
 
     def fetch(self, unit: Unit, get: Get) -> Fetched:
         params = unit.ask.params or {}
         if "outputFormat" not in params:  # asked for before the first request, then carried from page to page
             asked = {**params, "outputFormat": self._output_format(get)}
             unit = replace(unit, ask=replace(unit.ask, params=asked))
+        at = cast("_At", unit.at)
+        if at.start == 0 and (held := get.held(self._hits())):  # asked for with the change marker: no request
+            unit = replace(unit, at=replace(at, counted=_matched(held.reply.body)))
         return super().fetch(unit, get)
 
     def smaller(self, unit: Unit, error: Exception) -> Unit | None:
