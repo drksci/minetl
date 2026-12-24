@@ -11,6 +11,7 @@ import yaml
 
 from minetl.contracts import Storage, facet_card_path, facet_path, facet_prefix, source_card_path
 from minetl.contracts.columns import NOT_STATED_LICENCE
+from minetl.contracts.paths import ERRATA
 from minetl.contracts.states import StatSubject
 from minetl.runner.catalogue import licence_label
 
@@ -34,6 +35,14 @@ CATALOG_ABOUT = {
     "catalog_connector": "The connector kinds: what each reads, whether it is fetched and tested, and its options",
     "catalog_stat": "Counts measured from the facet files of the same commit",
 }
+
+ERRATA_ABOUT = f"""\
+## Corrections
+
+`{ERRATA}` is the list of errata: what we say is wrong with one record of a publisher, why, and on what evidence. A run
+reads it and never writes it. The publishers' own tables are not changed by it. It is about what a record says, and is
+no place for a judgement about access to a site.
+"""
 
 CITE = "`<commit>` is the commit of this dataset that you read; they are listed in its [commit history]({url})."
 
@@ -161,7 +170,8 @@ def render_readme(repo_id: str, tables: Mapping[str, pa.Table]) -> str:
         "configs": [
             {"config_name": name, "data_files": f"{facet_prefix(name)}*/part-*.parquet"}
             for name in [*(f["id"] for f in found.facets), *CATALOG_ABOUT]
-        ],
+        ]
+        + [{"config_name": ERRATA.split("/")[0], "data_files": ERRATA}],
     }
     facets = [
         (f"[`{f['id']}`]({facet_card_path(f['id'])})", f"{found.total(f['id']):,}", "`id`", _cell(f["summary"]))
@@ -199,6 +209,7 @@ def render_readme(repo_id: str, tables: Mapping[str, pa.Table]) -> str:
         "`input_hash`. In `site`, each attribute has columns that say where its value came from:",
         "`<attribute>__source_id`, `__origin`, `__confidence`, `__statement_id` and `__n_values`.",
         "",
+        ERRATA_ABOUT,
         "## Reading it",
         "",
         "```sql",

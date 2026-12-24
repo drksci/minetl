@@ -29,8 +29,7 @@ dataset is checked, counted and reported by the next run, with no code change, m
 - An entry may name the JSON Schema its rows must meet. A list that does not meet it is set aside, and the last good one
   stays in use.
 - `errata`, a command that says what would become of each erratum, and which no longer fit.
-- Later, with the mapping layer: errata applied to a copy of the tables as they are read, and a published table of what
-  was applied to what.
+- Not here: applying errata, which is the change `errata-application` and waits for the mapping layer.
 
 Source bytes and source tables are not changed by any of this (D176).
 
@@ -43,7 +42,6 @@ list.
 ### New Capabilities
 
 - `errata`: the list of corrections, its checks and the dry run. Source layer; can be built now.
-- `errata-application`: how errata take effect and how that is audited. Mapping layer; waits for it.
 
 ### Modified Capabilities
 
@@ -115,4 +113,4 @@ owner asked for a way to store errata on 2026-12-24, and delegated decisions oth
 (`AGENTS.md`, "Live systems").
 
 - **Groups 1 and 2** are built after `source-coverage` merges, and after `source-layer-defects`.
-- **Group 3** is built with the mapping layer.
+- **Group 3** was moved to `errata-application`, on hold for the mapping layer (the architect's ruling, 2026-12-24).

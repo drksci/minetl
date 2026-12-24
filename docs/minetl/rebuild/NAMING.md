@@ -226,7 +226,7 @@ needs one, runs the same files. A change to any rule here changes a vector in th
 | runners (later) | `imac`, `cloud`, `burst` (`catalog/minetl/runners.yaml`; detected, not required) |
 | image (later) | `ghcr.io/drksci/minetl:<git sha>`, targets `net` and `doc` |
 | environment | `MINETL_STORE`, `MINETL_CATALOG`, `MINETL_STAGING`; with two datasets (S2): `MINETL_SOURCE_URL`, `MINETL_FACETS_URL`, `MINETL_STATE_URL`, `MINETL_WORK_DIR` |
-| source YAML keys read today | `kind`, `url`, `options` (with `page_size`), `storage`, `backoff`, `limits`, `native_id`, `crs`, `cadence`, `mapping`, `licence`, `redistribute`, `not_filled`, `covered_by` (with `not_filled: covered`, the entry that reads it), `waits_for` (`waits_for: "<reason>"` says what an entry waits for); a collection's `options.from` and `options.select` |
+| source YAML keys read today | `kind`, `url`, `options` (with `page_size`), `storage`, `backoff`, `limits`, `native_id`, `row_schema` (the record of `contracts/schemas` each row of its tables has to be), `crs`, `cadence` (`always` is due in every run), `mapping`, `licence`, `redistribute`, `not_filled`, `covered_by` (with `not_filled: covered`, the entry that reads it), `waits_for` (`waits_for: "<reason>"` says what an entry waits for); a collection's `options.from` and `options.select` |
 | source YAML keys to come | `resources` (each with `kind`, `media_type`, optional `text_of`, `match`), `unit`, `watermark`, `rate`, `completion`, `params`, `title`, `summary`, `caveats` |
 | facet YAML keys | `id`, `title`, `summary`, `producer`, `partition`, `properties`, `visibility` |
 | property YAML keys | `name`, `type`, `unit`, `content_type`, `summary`, `values`, `to`, `is_many`, `required` |

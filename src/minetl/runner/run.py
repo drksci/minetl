@@ -169,6 +169,12 @@ async def _table(store: Files, path: str, columns: Sequence[str] | None = None) 
     )
 
 
+async def table_parts(store: Files, source: str, table: str) -> list[str]:
+    """The files of a source's stored table, in part order."""
+    found = await store.list(tables_prefix(source))
+    return sorted(p for p in found if p.endswith(".parquet") and table_resource(p) == table)
+
+
 class StorePublished:
     """Reuse by lookup on published data: a file written by the same producer, version and input hash is the answer."""
 
@@ -203,8 +209,7 @@ class StoreReader:
         return out
 
     async def tables(self, source: str, table: str) -> Sequence[str]:
-        found = await self._store.list(tables_prefix(source))
-        return sorted(p for p in found if p.endswith(".parquet") and table_resource(p) == table)
+        return await table_parts(self._store, source, table)
 
     async def content(self, path: str) -> str:
         return (await _meta(self._store, path))[META_CONTENT]
@@ -234,7 +239,13 @@ async def _decode_step(
     none: Any = NoNetwork()
     # A layer read from pinned copies (D83) reads them again to decode; `staging` is local files, not the publisher.
     collection = collection_of(plan.entry.spec, none, staging or none) if part is not None else None
-    adapter = collection or adapter_of(plan.entry.spec, none, staging or none, limit=int(limit) if limit else None)
+    adapter = collection or adapter_of(
+        plan.entry.spec,
+        none,
+        staging or none,
+        limit=int(limit) if limit else None,
+        row_schema=plan.entry.row_schema,
+    )
     params: dict[str, Any] = {"entry": plan.entry.entry_sha256, "params": dict(snapshot.params)}
     if collection is not None:
         params |= {"part": part, "parse": collection.parse_version}

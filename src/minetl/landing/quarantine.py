@@ -43,6 +43,16 @@ def is_unreadable(snapshot: Snapshot) -> bool:
     return bool(served) and served <= {u.unit_id for u in snapshot.units if u.status == UnitStatus.QUARANTINED}
 
 
+async def why_unreadable(adapter: Adapter, raw: Raw, snapshot: Snapshot) -> Exception | None:
+    """What the reader says of the bodies set aside, for a source that has no other."""
+    served = [u for u in snapshot.units if u.status == UnitStatus.QUARANTINED]
+    try:
+        await asyncio.to_thread(adapter.parse, await _bodies(raw, snapshot.source, served))
+    except Exception as exc:
+        return exc
+    return None
+
+
 async def _bodies(raw: Raw, source: str, units: Sequence[UnitRecord]) -> list[Body]:
     return [(u, await raw.body(source, u)) for u in units]
 

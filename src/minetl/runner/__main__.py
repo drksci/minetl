@@ -150,7 +150,9 @@ def check(
         with _session() as session:
             http = Recording(_client(catalog, plan.entry.backoff, session), keep=record is not None)
             adapter = collection_of(spec, http, _staging(), FsFiles(store), limit=pins.LIMIT)
-            adapter = adapter or adapter_of(spec, http, _staging(), limit=pins.LIMIT, to_end=True)
+            adapter = adapter or adapter_of(
+                spec, http, _staging(), limit=pins.LIMIT, to_end=True, row_schema=plan.entry.row_schema
+            )
             expect = (plan.entry.native_id,) if plan.entry.native_id else ()
             result = asyncio.run(check_source(adapter, expect_columns=expect))
         _heard(plan.entry.url, work, result.error_class, http)
