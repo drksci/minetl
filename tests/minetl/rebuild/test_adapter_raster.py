@@ -25,6 +25,7 @@ from pyproj import Transformer
 
 from minetl.connectors import registry
 from minetl.connectors.arcgis_image import ArcgisImageConnector, Window, window_bbox
+from minetl.connectors.kind import Body
 from minetl.connectors.ports import CADENCE, ConnectorContext, ConnectorSpec, ViewOptions
 from minetl.connectors.rasters import RASTER
 from minetl.contracts import ErrorClass, table_path
@@ -238,9 +239,9 @@ class World:
         return asyncio.run(go())
 
 
-def items(*found: Item, folder: Path) -> World:
+def items(*found: Item, folder: Path, limit: int = 2048) -> World:
     """A world whose listing is what `arcgis_image` makes of a service with these items."""
-    return World(folder, table("arcgis_image", IMAGES, Drawing(*found), folder / "listing"))
+    return World(folder, table("arcgis_image", IMAGES, Drawing(*found, limit=limit), folder / "listing"))
 
 
 def cells(folder: Path) -> World:
@@ -248,17 +249,20 @@ def cells(folder: Path) -> World:
 
 
 class Files:
-    """Serves the same body for every file and notes what was asked."""
+    """Serves the same body for every file, but `first` the first time, and notes what was asked."""
 
-    def __init__(self, body: bytes) -> None:
-        self.body, self.asked = body, list[str]()
+    def __init__(self, body: bytes, first: bytes | None = None) -> None:
+        self.body, self.first, self.asked = body, first, list[str]()
 
     def get(self, url: str, params: Any = None, *, to: Path | None = None, **kw: Any) -> Any:
         self.asked.append(url)
-        return Served(self.body).get(url, params, to=to)
+        body, self.first = self.body if self.first is None else self.first, None
+        return Served(body).get(url, params, to=to)
 
 
 CELL = geotiff((140, -1, 141, 0), 4, crs="EPSG:4326")
+PNG = b"\x89PNG\r\n\x1a\n" + bytes(64)
+BOX = (0.0, 0.0, 100.0, 100.0)
 
 
 @pytest.mark.parametrize(
@@ -297,14 +301,66 @@ def test_a_raster_row_says_what_the_header_states(tmp_path: Path) -> None:
     }
 
 
-def test_a_body_with_no_readable_header_keeps_its_row(tmp_path: Path) -> None:
-    box = (0.0, 0.0, 10.0, 10.0)
-    world, spec = items(Item(1, box), Item(2, box), folder=tmp_path), windows(box)
-    cut = geotiff(box, 10)[:6]
-    assert world.land(spec, Drawing(Item(1, box), Item(2, box), answers=(cut,))).fetched == 2
-    broken, whole = world.rows(spec)
-    assert (broken["byte_count"], broken["width"], broken["crs"], broken["geometry_wkb"]) == (6, None, None, None)
-    assert broken["sha256"] and whole["width"] == 10
+@pytest.mark.parametrize("held", [b"", b"II*\x00\x08\x00"], ids=["empty", "cut in its header"])
+def test_a_body_with_no_readable_header_keeps_its_row(held: bytes) -> None:
+    """Such a body is not stored by a fetch of today; one that is there does not stop the decode."""
+    reader = registry.build(files(BOX), ConnectorContext(http=cast("Any", None), staging=cast("Any", None)))
+    bodies = [Body(table=RASTER, data=data, key=key, sha256=key) for key, data in (("a", held), ("b", CELL))]
+    broken, whole = cast("Any", reader).kind.parse(bodies)[RASTER].to_pylist()
+    assert (broken["byte_count"], broken["width"], broken["crs"], broken["geometry_wkb"]) == (
+        len(held),
+        None,
+        None,
+        None,
+    )
+    assert (broken["sha256"], whole["width"]) == ("a", 4)
+
+
+def _half(body: bytes) -> bytes:
+    return body[: len(body) // 2]
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        b"<html><body>Service unavailable</body></html>",
+        b'<?xml version="1.0"?><Error><Code>NoSuchKey</Code></Error>',
+        PNG,
+        b"",
+        _half(geotiff((140, -1, 141, 0), 256, crs="EPSG:4326")),
+        _half(geotiff((140, -1, 141, 0), 256, crs="EPSG:4326", compress=None)),
+        geotiff((140, -1, 141, 0), 256, crs="EPSG:4326", compress=None)[:-1],
+    ],
+    ids=["html", "xml", "png", "empty", "half", "half, uncompressed", "a byte short"],
+)
+def test_an_answer_that_is_no_whole_grid_file_is_not_stored(answer: bytes, tmp_path: Path) -> None:
+    world, spec = cells(tmp_path), files((140.9, -0.8, 141.1, -0.6))
+    server = Files(CELL, first=answer)
+    result = world.land(spec, server)
+    assert (result.fetched, result.failed) == (1, 1), "a failure is that file's own"
+    server.asked.clear()
+    assert world.land(spec, server).fetched == 1 and len(server.asked) == 1, "it is asked for again"
+    assert [r["width"] for r in world.rows(spec)] == [4, 4]
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        geotiff((0, 0, 100, 100), 50),
+        geotiff((50, 0, 150, 100), 100),
+        geotiff((0, 0, 100, 100), 100, bands=3),
+        _half(geotiff((0, 0, 100, 100), 100, compress=None)),
+        _half(geotiff((0, 0, 100, 100), 100)),
+    ],
+    ids=["size", "place", "bands", "half", "half, compressed"],
+)
+def test_an_image_that_is_not_the_window_asked_for_is_not_stored(answer: bytes, tmp_path: Path) -> None:
+    found = (Item(1, BOX), Item(2, BOX))
+    world, spec = items(*found, folder=tmp_path), windows(BOX)
+    first = world.land(spec, Drawing(*found, answers=(answer,)))
+    assert (first.fetched, first.failed) == (1, 1)
+    server = Drawing(*found)
+    assert world.land(spec, server).fetched == 1 and sizes(server) == [([1], "100,100")]
 
 
 @pytest.mark.parametrize("kind", ["cog_grid_files", "arcgis_image_windows"])
@@ -324,9 +380,6 @@ def test_a_raster_entry_refuses_select(kind: str) -> None:
 
 def one_row() -> pa.Table:
     return listed_tables()["data"][0]
-
-
-BOX = (0.0, 0.0, 100.0, 100.0)
 
 
 def sizes(server: Drawing) -> list[tuple[list[int], str]]:
@@ -352,8 +405,8 @@ def test_the_finest_item_alone_is_drawn_when_the_entry_says_so(tmp_path: Path) -
 def test_a_service_with_no_catalogue_is_drawn_at_its_own_cell_or_the_entrys(
     cell: float | None, side: int, tmp_path: Path
 ) -> None:
-    world, server = items(folder=tmp_path), Drawing()
-    world.land(windows((0.0, 0.0, 1920.0, 1920.0), catalogue="none", max_px=4000, cell=cell), server)
+    world, server = items(folder=tmp_path, limit=4000), Drawing(limit=4000)
+    world.land(windows((0.0, 0.0, 1920.0, 1920.0), catalogue="none", cell=cell), server)
     ((export,),) = (server.drawn,)
     assert (export["size"], "mosaicRule" in export) == (f"{side},{side}", False)
 
@@ -381,11 +434,67 @@ def test_a_service_that_lists_no_item_is_not_exported_as_a_mosaic(
     assert server.asked == []
 
 
-def test_an_item_that_states_no_resolution_is_named(tmp_path: Path) -> None:
-    world, server = items(Item(5, BOX, res=None), folder=tmp_path), Drawing()
-    with pytest.raises(ChangedShapeError, match="item 5 states no resolution"):
+def test_an_item_that_states_no_resolution_is_drawn_at_the_services_cell(tmp_path: Path) -> None:
+    found = (Item(5, BOX, res=None), Item(6, BOX))
+    world, server = items(*found, folder=tmp_path), Drawing(*found)
+    assert world.land(windows(BOX), server).fetched == 2
+    assert sizes(server) == [([5], "200,200"), ([6], "100,100")]  # as the frozen capture: 0.5, the service's own
+
+
+def test_an_envelope_with_no_item_has_no_window_and_stops_no_other(tmp_path: Path) -> None:
+    found = (Item(1, BOX), Item(2, FAR, res=5))
+    world, server = items(*found, folder=tmp_path), Drawing(*found)
+    nowhere = (5000.0, 5000.0, 5100.0, 5100.0)
+    spec = windows(nowhere, BOX, FAR, item_max_res_m=1)  # nothing listed there; one item; one that is too coarse
+    result = world.land(spec, server)
+    assert (result.listed, result.fetched, result.failed) == (1, 1, 0) and sizes(server) == [([1], "100,100")]
+    server.asked.clear()
+    assert world.land(spec, server).todo == 0 and server.asked == [], "a source with nothing to do says so"
+
+
+def test_the_items_are_those_under_the_centre_and_not_under_a_corner(tmp_path: Path) -> None:
+    corners = [(x, y, x + 20, y + 20) for x in (-10.0, 90.0) for y in (-10.0, 90.0)]
+    found = (*(Item(n, corner) for n, corner in enumerate(corners, 1)), Item(9, (40.0, 40.0, 60.0, 60.0)))
+    world, server = items(*found, folder=tmp_path), Drawing(*found)
+    world.land(windows(BOX), server)
+    assert sizes(server) == [([9], "100,100")]
+
+
+def test_a_service_in_another_crs_than_the_entrys_is_not_drawn(tmp_path: Path) -> None:
+    found = (Item(1, BOX), Item(2, BOX))
+    world, server = items(*found, folder=tmp_path), Drawing(*found, wkid=28356)
+    with pytest.raises(ChangedShapeError, match="28356"):
         world.land(windows(BOX), server)
-    assert server.asked == []
+    assert server.drawn == []
+
+
+def test_a_satellite_item_is_drawn_only_when_the_entry_says_so(tmp_path: Path) -> None:
+    """D90: whatever the listing's own filter let through."""
+    found = (Item(1, BOX, res=0.2, platform=2), Item(2, BOX, res=0.5, platform=1), Item(3, BOX))
+    world, server = items(*found, folder=tmp_path), Drawing(*found)
+    world.land(windows(BOX, item_pick="finest"), server)
+    assert sizes(server) == [([2], "200,200")]
+    entries = Catalogue(CATALOG)
+    allowing = [s for s in ENTRIES if entries.source(s).entry.options.get("satellite_items")]
+    assert allowing == ["au_qld_dem_timeseries_windows"], "elevation of the State's own, and not imagery"
+    everything = Drawing(*found)
+    world.land(windows(BOX, satellite_items=True), everything)
+    assert [oid for ids, _ in sizes(everything) for oid in ids] == [1, 3], "the second is held"
+
+
+@pytest.mark.parametrize("limit", [1000, 2048, 300])
+def test_a_window_is_split_at_the_services_limit_as_the_frozen_capture_splits_it(limit: int, tmp_path: Path) -> None:
+    lon, lat = POINTS[SITE]
+    x, y = Transformer.from_crs(4326, 3857, always_xy=True).transform(lon, lat)
+    here = Item(1, (x - 5000, y - 5000, x + 5000, y + 5000), 0.5)
+    theirs, ours = Drawing(here, limit=limit), Drawing(here, limit=limit)
+    frozen, _ = _kind("au_qld_dem_timeseries", theirs)
+    (item,) = frozen.items_at(lon, lat) or []
+    _export_window(frozen, Window(lon=lon, lat=lat, half_m=450, cell=0.5), item, frozen.info())
+    world = items(here, folder=tmp_path, limit=limit)
+    world.land(windows(_window(SITE, 900)), ours)
+    assert len(ours.drawn) == {1000: 4, 2048: 1, 300: 49}[limit]
+    assert sorted(sizes(ours)) == sorted(sizes(theirs))
 
 
 @pytest.mark.parametrize(
