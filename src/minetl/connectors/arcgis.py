@@ -66,6 +66,7 @@ from minetl.connectors.ports import (
     Probe,
 )
 from minetl.connectors.registry import connector
+from minetl.core.canon import sha256_hex
 from minetl.core.errors import ChangedShapeError, TransientError
 from minetl.core.http import Validators
 
@@ -100,9 +101,11 @@ class _At:
     mode: _Mode
     url: str = ""
     oid: str = ""  # the object id field
-    start: int = 0  # the offset, the last id, or the place of a chunk in `ids`
-    ids: tuple[int, ...] = ()
+    start: int = 0  # the offset, the last id, or the place of a chunk among the layer's ids
+    count: int = 0  # of the layer's ids, for a chunk; the ids themselves are the listing's held answer
+    listed: str = ""  # the hash of those ids: places in another list are other chunks
     size: int = 0  # ids a chunk holds
+    ids: tuple[int, ...] = ()  # of one geometry window, and no others
     whole: bool = False  # a layer that cannot page: every row of a chunk, or an error
     todo: tuple[tuple[int, int], ...] = ()  # windows still to cover, as slices of `ids`
     probes: tuple[int, ...] = ()  # the single rows still to try in the first window of `todo`
@@ -219,7 +222,8 @@ class ArcgisConnector(Paged):
                 oid = self._layer(name, get).object_id_field if ids else ""
                 step = self.options.geometry_window
                 for start in range(0, len(ids), step):
-                    at = _At(_Mode.WINDOW, url, oid, ids=ids, todo=((start, min(start + step, len(ids))),))
+                    own = ids[start : start + step]
+                    at = _At(_Mode.WINDOW, url, oid, ids=own, todo=((0, len(own)),))
                     yield self._window(name, at)
 
     def _page(self, name: str, key: str, at: _At, params: dict[str, str | int]) -> Unit:
@@ -241,13 +245,16 @@ class ArcgisConnector(Paged):
         fetched once."""
         size = ID_CHUNK if layer.paginates else min(ID_CHUNK, layer.max_record_count or ID_CHUNK)
         if ids:
-            at = _At(_Mode.IDS, url, layer.object_id_field, ids=ids, size=size, whole=not layer.paginates)
+            listed = sha256_hex(",".join(map(str, ids)).encode())
+            at = _At(_Mode.IDS, url, layer.object_id_field, 0, len(ids), listed, size, whole=not layer.paginates)
             yield self._chunk(name, at, self.options.page_size)
 
     def _chunk(self, name: str, at: _At, size: int) -> Unit:
+        """A chunk by its place. Its ids are filled in when it is fetched: a unit that carried the layer's would make
+        what is kept of each page grow with the layer."""
         params = self._query("1=1", order=at.oid)
         del params["where"]
-        params["objectIds"] = ",".join(str(i) for i in at.ids[at.start : at.start + at.size])
+        params["objectIds"] = ""
         if not at.whole:
             params["resultRecordCount"] = size
         return self._page(name, f"ids-{at.start:09d}", at, params)
@@ -273,11 +280,16 @@ class ArcgisConnector(Paged):
             return Fetched(staged.pages())
         if at.mode is _Mode.WINDOW:
             return self.answered(unit, get(unit.ask).body)
-        if at.whole:  # no `resultRecordCount`, and no row may be missing
-            body = get(unit.ask).body
-            require_rows(body, at.oid, at.ids[at.start : at.start + at.size])
-            return self.answered(unit, body)
-        return super().fetch(unit, get)
+        if at.mode is not _Mode.IDS:
+            return super().fetch(unit, get)
+        ids = self._object_ids(unit.table, get)[at.start : at.start + at.size]  # no request: `units` asked for them
+        named = dict(unit.ask.params or {}) | {"objectIds": ",".join(str(i) for i in ids)}
+        unit = replace(unit, ask=replace(unit.ask, params=named))
+        if not at.whole:
+            return super().fetch(unit, get)
+        body = get(unit.ask).body  # no `resultRecordCount`, and no row may be missing
+        require_rows(body, at.oid, ids)
+        return self.answered(unit, body)
 
     def smaller(self, unit: Unit, error: Exception) -> Unit | None:
         """Half the page size after a transient failure; after a refused default order, the object id's own."""
@@ -336,7 +348,7 @@ class ArcgisConnector(Paged):
         more = arcgis_json(body).get("exceededTransferLimit")
         if at.mode is _Mode.IDS:
             following = at.start + at.size
-            return self._chunk(unit.table, replace(at, start=following), size) if following < len(at.ids) else None
+            return self._chunk(unit.table, replace(at, start=following), size) if following < at.count else None
         if not features:
             return None
         if at.mode is _Mode.OFFSET:

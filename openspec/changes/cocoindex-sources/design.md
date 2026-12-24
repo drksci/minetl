@@ -395,6 +395,13 @@ code asked for:
   Such a record costs its own unit, whether or not CocoIndex has the unit as finished. The repeated live check left two
   whole records and no unreadable one, so the reason for the first failure is still likely and not observed.
 
+- **No page carries the layer's id list.** CocoIndex keeps the unit that follows each page, so an ArcGIS layer read by
+  object id, whose units held every id, made the state grow with the square of the layer. A chunk is now known by its
+  place, the number of ids and their hash; its ids are taken from the listing's held answer when it is fetched. A gappy
+  layer's window holds its own ids only. Because places in another list are other chunks, `Unit.at` is part of what
+  CocoIndex compares. The chunks stay a chain and are not all named up front: a sample stops within a chain and would
+  ask for more chunks otherwise, and a page size halved after a failure is kept for the chunks that follow.
+
 A host is given up on where the failure passes, in the component, and not in the handler: the handler can hear of a
 failure after the next file has begun. The handler is what names the failed files.
 

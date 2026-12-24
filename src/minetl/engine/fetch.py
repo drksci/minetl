@@ -89,7 +89,7 @@ class _Wanted:
         return replace(self, unit=unit, version=unit.version or self.version, turn=0)
 
     def __coco_memo_key__(self) -> object:
-        return (*self.path, self.request, self.version)
+        return (*self.path, self.request, self.version, self.unit.at)  # `at` says which listing a chain follows
 
     def __coco_memo_state__(self, before: object) -> coco.MemoStateOutcome:
         """CocoIndex asks this before it takes a unit for finished: it is not when its record cannot be read, and then
