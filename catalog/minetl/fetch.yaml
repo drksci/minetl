@@ -39,3 +39,7 @@ host_ca:
   geology.data.nt.gov.au: digicert-g5-tls-rsa4096-sha384-2021-ca1.pem
   # sends its own certificate alone (2026-12-24); the same intermediate, which chains to a root in the public bundle
   www.geologyontario.mndm.gov.on.ca: digicert-g5-tls-rsa4096-sha384-2021-ca1.pem
+  # each sends its own certificate alone (2026-12-24)
+  geocatmin.ingemmet.gob.pe: sectigo-public-server-authentication-ca-ov-r36.pem
+  www.onhym.com: sectigo-public-server-authentication-ca-ov-r36.pem
+  mining.onhym.com: sectigo-public-server-authentication-ca-ov-r36.pem
