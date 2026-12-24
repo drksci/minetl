@@ -16,7 +16,7 @@ us_co_drms_mines:
   licence: "unknown"
   redistribute: unclear
   not_filled: blocked
-  note: "No dataset found: drms.colorado.gov refused plain requests (403) and no official permit service turned up (2026-12-23). probe --compare 2026-12-23: drms.colorado.gov answered 403 to our client and to headless Chrome. probe --compare 2026-12-24: drms.colorado.gov answered 403 to our client and to headless Chrome: refused to both, the block stands (D175)."
+  note: "No dataset found: drms.colorado.gov refused plain requests (403) and no official permit service turned up (2026-12-23). probe --compare 2026-12-23: drms.colorado.gov answered 403 to our client and to headless Chrome. probe --compare 2026-12-24: drms.colorado.gov answered 403 to our client and to headless Chrome, and the control site passed: refused to both, the block stands (D175)."
 us_co_dnr_gis:
   title: "Colorado DNR GIS services (mining layers)"
   publisher: "Colorado Department of Natural Resources"
@@ -2227,7 +2227,7 @@ us_mn_dnr_mines:
   licence: "unknown"
   redistribute: unclear
   not_filled: blocked
-  note: "Not read: dnr.state.mn.us refused (403) on 2026-12-23. Its Central Iron Range underground mine shapefiles are the dataset to ask for. probe --compare 2026-12-23: www.dnr.state.mn.us answered 403 to our client and to headless Chrome. probe --compare 2026-12-24: www.dnr.state.mn.us answered 403 to our client and to headless Chrome: refused to both, the block stands (D175)."
+  note: "Not read: dnr.state.mn.us refused (403) on 2026-12-23. Its Central Iron Range underground mine shapefiles are the dataset to ask for. probe --compare 2026-12-23: www.dnr.state.mn.us answered 403 to our client and to headless Chrome. probe --compare 2026-12-24: www.dnr.state.mn.us answered 403 to our client and to headless Chrome, and the control site passed: refused to both, the block stands (D175)."
 us_mi_egle:
   title: "Michigan EGLE mine data"
   publisher: "Michigan Department of Environment, Great Lakes and Energy"
@@ -2244,7 +2244,7 @@ us_mi_egle:
   licence: "unknown"
   redistribute: unclear
   not_filled: blocked
-  note: "Not read: EGLE/GrmdOpenData/MapServer on gisagoegle.state.mi.us (layer 4 inactive coal mine extents, 5 inactive mine features, 7 sand and gravel) timed out twice and www.michigan.gov refused (403) on 2026-12-23. probe --compare 2026-12-23: www.michigan.gov answered 403 to our client and to headless Chrome. probe --compare 2026-12-24: www.michigan.gov answered 403 to our client and to headless Chrome: refused to both, the block stands (D175)."
+  note: "Not read: EGLE/GrmdOpenData/MapServer on gisagoegle.state.mi.us (layer 4 inactive coal mine extents, 5 inactive mine features, 7 sand and gravel) timed out twice and www.michigan.gov refused (403) on 2026-12-23. probe --compare 2026-12-23: www.michigan.gov answered 403 to our client and to headless Chrome. probe --compare 2026-12-24: www.michigan.gov answered 403 to our client and to headless Chrome, and the control site passed: refused to both, the block stands (D175)."
 us_mo_dnr_aml:
   title: "Missouri abandoned mine land projects"
   publisher: "Missouri Department of Natural Resources"
@@ -2326,7 +2326,7 @@ us_tn_dep:
   licence: "unknown"
   redistribute: unclear
   not_filled: blocked
-  note: "Not read: tdeconline.tn.gov refused (403) on 2026-12-23; a DMGR_Permits map service is listed there. probe --compare 2026-12-23: tdeconline.tn.gov answered 403 to our client and to headless Chrome. probe --compare 2026-12-24: no answer; www.tn.gov reset our client and timed out for headless Chrome."
+  note: "Not read: tdeconline.tn.gov refused (403) on 2026-12-23; a DMGR_Permits map service is listed there. probe --compare 2026-12-23: tdeconline.tn.gov answered 403 to our client and to headless Chrome. probe --compare 2026-12-24: no answer; www.tn.gov reset our client and timed out for headless Chrome. probe --compare 2026-12-24, second look: tdeconline.tn.gov answered 403 to our client and to headless Chrome, and the control site passed: refused to both, the block stands (D175)."
 us_al_osm:
   title: "Alabama abandoned mine land data"
   publisher: "Alabama Department of Labor, Abandoned Mine Land Division"

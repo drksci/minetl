@@ -295,7 +295,7 @@ def probe(
             urls = [t if "://" in t else entries.source(t).entry.url for t in targets]
             http = _client(catalog, Backoff(timeout_s=TIMEOUT_S))
             for c in compare_urls(urls, http, chrome(Path("scripts/browser_look.mjs")), work, control=control):
-                typer.echo(f"{c.verdict}: {c.url}")
+                typer.echo(f"{c.verdict}: {c.url} (the control site passed)")  # or `compare` would have raised
                 for arm, look in (("client", c.client), ("chrome", c.browser)):
                     seen = " ".join(str(v) for v in (look.status, look.content_type, look.server, look.detail) if v)
                     typer.echo(f"  {arm}: {look.kind} {seen}"[:300])

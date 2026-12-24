@@ -19,9 +19,11 @@ from minetl.runner.catalogue import waits_for
 CATALOG = Path(__file__).resolve().parents[3] / "catalog"
 LIVE: dict[str, dict[str, Any]] = json.loads(Path(__file__).with_name("live_entries.json").read_text())
 DATED = re.compile(r"\b20\d\d-\d\d-\d\d\b")
-# what `probe --compare` found on one day, with no other date between: a refusal to each of the two clients
+# what `probe --compare` found on one day, with no other date between: a refusal to each of the two clients, and a
+# control site that passed
 REFUSED_TO_BOTH = re.compile(
-    r"20\d\d-\d\d-\d\d(?:(?!\b20\d\d-).)*? answered (?:401|403|451) to our client and to headless Chrome\b"
+    r"20\d\d-\d\d-\d\d(?:(?!\b20\d\d-).)*? answered (?:401|403|451) to our client and to headless Chrome"
+    r"(?: again)?, and the control site passed\b"
 )
 STANDS = "refused to both, the block stands"  # how a note says that the host refused both the last time
 
@@ -67,13 +69,13 @@ def unexplained(entries: Mapping[str, Mapping[str, Any]]) -> dict[str, str]:
         elif not DATED.search(note):
             found[source] = "the note gives no date"
         elif reason == NotFilled.BLOCKED and not REFUSED_TO_BOTH.search(note):
-            found[source] = "blocked, and the note does not give what each client got on a day"
+            found[source] = "blocked, and the note lacks what each client got on a day, or that the control passed"
         if STANDS in note and reason != NotFilled.BLOCKED:
             found[source] = "refused to both clients, and not marked blocked"
         if (reason == NotFilled.COVERED) != (by is not None):
             found[source] = "covered and covered_by go together"
         elif by is not None and (by not in entries or entries[by].get("not_filled")):
-            found[source] = f"covered_by {by}, which is read by nothing"
+            found[source] = f"covered_by {by}, which is neither read nor waiting"
     return found
 
 
@@ -82,7 +84,9 @@ def test_every_entry_works_or_says_why_not() -> None:
 
 
 NOTE = "2026-12-24: looked at https://example.test/."
-BOTH = "probe --compare 2026-12-24: example.test answered 403 to our client and to headless Chrome"
+ASKED = "probe --compare 2026-12-24: example.test answered 403 to our client and to headless Chrome"
+PASSED = ", and the control site passed"
+BOTH = ASKED + PASSED
 
 
 @pytest.mark.parametrize(
@@ -95,7 +99,7 @@ BOTH = "probe --compare 2026-12-24: example.test answered 403 to our client and 
         ({"kind": "html", "not_filled": "stale", "note": NOTE}, "not a reason"),
         ({"kind": "html", "not_filled": "down", "note": "it did not answer"}, "no date"),
         ({"kind": "html", "not_filled": "covered", "note": NOTE}, "go together"),
-        ({"kind": "html", "not_filled": "covered", "covered_by": "planted", "note": NOTE}, "read by nothing"),
+        ({"kind": "html", "not_filled": "covered", "covered_by": "planted", "note": NOTE}, "neither read nor"),
         ({"kind": "file", "verified": True, "verified_on": "2026-12-24", "covered_by": "planted"}, "go together"),
         ({"kind": "html", "waits_for": "a region", "not_filled": "down", "note": NOTE}, "never to be filled"),
         ({"kind": "html", "waits_for": "a region", "note": "regions to be chosen"}, "no date"),
@@ -104,6 +108,8 @@ BOTH = "probe --compare 2026-12-24: example.test answered 403 to our client and 
         ({"kind": "html", "not_filled": "blocked", "note": BOTH.replace(" and to headless Chrome", "")}, "each client"),
         ({"kind": "html", "not_filled": "blocked", "note": BOTH.replace("403", "200")}, "each client"),
         ({"kind": "html", "not_filled": "down", "note": f"{BOTH}: {STANDS}"}, "not marked blocked"),
+        ({"kind": "html", "not_filled": "blocked", "note": f"{ASKED}: {STANDS}"}, "the control passed"),
+        ({"kind": "html", "not_filled": "blocked", "note": f"{ASKED}. 2026-12-25{PASSED}."}, "the control passed"),
     ],
 )
 def test_an_entry_that_does_not_say_is_named(entry: dict[str, Any], said: str) -> None:
@@ -125,3 +131,15 @@ def test_an_entry_that_says_is_not_named(entry: dict[str, Any]) -> None:
 
 def test_an_entry_that_waits_says_for_what() -> None:
     assert waits_for({"kind": "html", "waits_for": "a region", "note": NOTE}) == "a region"
+
+
+def test_the_entry_that_covers_another_is_read_or_waiting() -> None:
+    covered = {"kind": "html", "not_filled": "covered", "covered_by": "other", "note": NOTE}
+    read = {"kind": "file", "verified": True, "verified_on": "2026-12-24"}
+    waiting = {"kind": "html", "waits_for": "a region", "note": NOTE}
+    unfilled = {"kind": "html", "not_filled": "down", "note": NOTE}
+    assert unexplained({"planted": covered, "other": read}) == {}
+    assert unexplained({"planted": covered, "other": waiting}) == {}
+    assert unexplained({"planted": covered, "other": unfilled}) == {
+        "planted": "covered_by other, which is neither read nor waiting"
+    }

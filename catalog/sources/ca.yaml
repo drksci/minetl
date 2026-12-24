@@ -1080,7 +1080,7 @@ ca_nb_geo:
   licence: "unknown"
   redistribute: unclear
   not_filled: blocked
-  note: "403 to our client and to Chrome (probe --compare). Data exists on gis-erd-der.gnb.ca (OpenData mineral occurrences and claims services; open.canada.ca lists them under Open Government Licence - New Brunswick), but that host and geonb.snb.ca refused our client with HTTP 403 and the older gnb.socrata.com copy is gone (410), 2026-12-23. Ask the publisher, or try the access ladder. probe --compare 2026-12-24: www2.gnb.ca answered 403 to our client and to headless Chrome: refused to both, the block stands (D175)."
+  note: "403 to our client and to Chrome (probe --compare). Data exists on gis-erd-der.gnb.ca (OpenData mineral occurrences and claims services; open.canada.ca lists them under Open Government Licence - New Brunswick), but that host and geonb.snb.ca refused our client with HTTP 403 and the older gnb.socrata.com copy is gone (410), 2026-12-23. Ask the publisher, or try the access ladder. probe --compare 2026-12-24: www2.gnb.ca answered 403 to our client and to headless Chrome, and the control site passed: refused to both, the block stands (D175)."
 
 ca_ns_abandoned_mine_openings:
   title: "Nova Scotia abandoned mine openings"
