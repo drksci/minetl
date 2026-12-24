@@ -1,5 +1,9 @@
 # Proposal
 
+**On hold.** This change belongs to a layer that is not approved ([OPERATING.md](../../../docs/minetl/rebuild/OPERATING.md),
+"Scope, and the circuit breaker"). No task of it is to be started, built on or archived until the architect approves the
+layer and writes the approval and its date here.
+
 ## Why
 
 The cutover waits for the tables the app reads, not for anything else the rebuild can do. `site` and its three

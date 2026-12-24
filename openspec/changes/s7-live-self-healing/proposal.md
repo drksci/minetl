@@ -1,5 +1,10 @@
 # Proposal
 
+**On hold.** This change belongs to a layer that is not approved ([OPERATING.md](../../../docs/minetl/rebuild/OPERATING.md),
+"Scope, and the circuit breaker"). No task of it is to be started, built on or archived until the architect approves the
+layer and writes the approval and its date here. Its fetch half is
+layer 1 and is built; what is on hold is the facets stage.
+
 ## Why
 
 The pieces exist: sources are fetched in a fair order, decoded, turned into facets and published. But each piece is a
