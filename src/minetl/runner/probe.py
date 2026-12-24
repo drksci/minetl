@@ -21,6 +21,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from minetl.connectors.ports import HttpClient
+from minetl.contracts import ErrorClass
 from minetl.contracts.states import Named
 from minetl.core.errors import MinetlError, RefusedError, TransientError
 from minetl.core.http import HttpResponse
@@ -74,6 +75,12 @@ def refuse_resting(url: str, work: Path, at: datetime) -> None:
     host = urllib.parse.urlsplit(url).netloc
     if (failed := _failures(work / FILE, host, at)) >= STOP_AFTER:
         raise HostRestingError(f"{host} failed {failed} times in the last day; leave it alone")
+
+
+def note_check(url: str, work: Path, error_class: str | None) -> None:
+    """Record for `url`'s host how checking a source there went: only a silence or a refusal is the host's failure."""
+    is_ok = error_class not in (ErrorClass.TRANSIENT, ErrorClass.REFUSED)
+    note_outcome(url, work, datetime.now(UTC), is_ok=is_ok)
 
 
 def note_outcome(url: str, work: Path, at: datetime, *, is_ok: bool) -> None:

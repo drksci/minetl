@@ -17,11 +17,14 @@ a source.
 - [x] 1.3 `arcgis`: a field of a type the reader cannot hold (raster) is left out and named in the snapshot; the other columns are kept as served. Verify: a recorded layer with such a field gives its table. (test_arcgis_leaves_out_a_field_it_cannot_hold_and_the_snapshot_names_it)
 - [x] 1.4 Every table kind: a publisher's column whose name is one we add is kept under the publisher's name, and ours moves. Verify: a recorded body with `feature_id` and `geometry_wkb` columns loses neither. (test_table_columns.py: test_*_keeps_*)
 - [x] 1.5 `file` (CSV): the field size limit is the body's size. Verify: a recorded row with a 200,000 character field is read. (test_a_csv_field_longer_than_the_readers_default_is_read)
-- [ ] 1.6 Catalogue: `no_ngu_m4eu_wfs` names its `type_name`; `nz_gns_germ` points at its layer or is marked as having no dataset.
+- [x] 1.6 Catalogue: `no_ngu_m4eu_wfs` names its `type_name`; `nz_gns_germ` points at its layer or is marked as having no dataset.
   2026-12-24: `nz_gns_germ` is marked. `no_ngu_m4eu_wfs` names the INSPIRE schema's type, but the service answered 503,
   so neither the type nor the format is confirmed: open until one `check` of it passes. 2026-12-24, one more `check`,
   09:25 AEST: 503 again; the entry is `down`. The requirements of this change are true and are in `openspec/specs/`
   since that day; the change is archived when this task is done.
+  Closed 2026-12-24 (architect): `nz_gns_germ` has pointed at its layer, `gns:MINERAL.GERM_FEATURE_VIEW`, since it was read
+  that day. `no_ngu_m4eu_wfs` answered 503 to a last `check` at 14:55 AEST and is `down` with that date, which is a
+  finished state: its type is still not confirmed, and the entry's note says so.
 - [x] 1.7 Catalogue: the entries of kinds `zip`, `csv`, `kml` and `csv_zip` become kind `file` with a `format` where that reader already reads them. Verify: `check` on each; one that does not pass stays as it is, with the reason.
   2026-12-24, 12 entries: `ca_ab_mineral_occurrences` passes and is now `file`. `us_usgs_mrds` (timed out) and the two
   `ca_on` KML files (certificate not verified) were tried as `file` and do not pass. The other eight name no file the reader

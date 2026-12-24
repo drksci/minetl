@@ -483,7 +483,7 @@ def _draft(
     prefix = prefix or prefix_of(url)
     [(sid, entry)] = drafts([found], prefix, taken, licence, by="add").items()
     with trial_catalog(catalog, {sid: entry}) as trial:
-        checked = check_draft(trial, sid, http, staging)
+        checked = check_draft(trial, sid, http, staging, work)
     mark = checked.result.watermark
     if mark and mark.value is not None:
         strength = "strong (a change date or content hash)" if mark.is_strong else "weak (a count)"

@@ -60,7 +60,7 @@ from minetl.runner.errata import ErrataError, count_line, draft, read_list, stor
 from minetl.runner.errata import check as check_errata
 from minetl.runner.fill import counted, is_working, only_run
 from minetl.runner.hub import HubPublisher
-from minetl.runner.probe import CONTROL, TIMEOUT_S, HostRestingError, chrome, note_outcome, refuse_resting
+from minetl.runner.probe import CONTROL, TIMEOUT_S, HostRestingError, chrome, note_check, refuse_resting
 from minetl.runner.probe import compare as compare_urls
 from minetl.runner.probe import probe as probe_url
 from minetl.runner.publish import Check, verify
@@ -125,12 +125,9 @@ def _leave_alone(source: str, url: str, work: Path) -> None:
 
 
 def _heard(url: str, work: Path, error_class: str | None, http: HttpClient) -> None:
-    """Record for `url`'s host how asking it went: only a silence or a refusal is the host's failure. A verdict of
-    `invalid` that sent no request says nothing of the host."""
-    if error_class == ErrorClass.INVALID and not counted(http)[0]:
-        return
-    is_ok = error_class not in (ErrorClass.TRANSIENT, ErrorClass.REFUSED)
-    note_outcome(url, work, datetime.now(UTC), is_ok=is_ok)
+    """Record how asking `url`'s host went. A verdict of `invalid` that sent no request says nothing of the host."""
+    if error_class != ErrorClass.INVALID or counted(http)[0]:
+        note_check(url, work, error_class)
 
 
 @app.command()
@@ -331,7 +328,7 @@ def discover_command(
         http = StoppingClient(_client(catalog, Backoff(timeout_s=TIMEOUT_S), session))
 
         def check_one(trial: Path, source: str) -> tuple[bool, str]:
-            checked = check_draft(trial, source, http, _staging())
+            checked = check_draft(trial, source, http, _staging(), work)
             return checked.result.is_ok, checked.line
 
         for line in discover_url(url, http, work, catalog, check_one, prefix=prefix, out=out, every=every):

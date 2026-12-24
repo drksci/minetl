@@ -5,7 +5,7 @@
 Some sources could not work because of our readers or their catalogue entries, not because of the publisher. The owner
 asked on 2026-12-24 that they be mended by options and the common adapters, never by code for one source.
 
-**Milestone M4** ([OPERATING.md](../../../docs/minetl/rebuild/OPERATING.md)): the sources that failed on our side
+**Milestone M4** ([OPERATING.md](../../../../docs/minetl/rebuild/OPERATING.md)): the sources that failed on our side
 work. Written on 2026-12-24, after the work: the tasks and requirements stood in `s1-first-table`. No time target was set. **Implementer:** Sonnet for the readers, Opus for the catalogue. **Reviewer:**
 Opus, who merged it; the architect's drift check (Fable) is still to do.
 

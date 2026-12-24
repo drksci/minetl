@@ -163,7 +163,7 @@ def test_check_reads_a_short_source_to_its_end(tmp_path: Path, monkeypatch: pyte
     large = Recorded({n: page([feature(n + 1), feature(n + 2)], 100) for n in range(0, 100, 2)}, count=100)
     assert run(large) == 0 and starts(large) == [0, 2], "a large source costs one page more, never all of it"
     drafted = two_pages()
-    assert check_draft(folder, SOURCE, cast("HttpClient", drafted), None).result.is_ok  # type: ignore[arg-type]
+    assert check_draft(folder, SOURCE, cast("HttpClient", drafted), None, tmp_path).result.is_ok  # type: ignore[arg-type]
     assert starts(drafted) == [0, 2]
 
 
