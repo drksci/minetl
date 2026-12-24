@@ -694,7 +694,7 @@ Engine state that a killed process had open SHALL be tried in another process be
 - **THEN** it says so, and sends no request
 
 ### Requirement: A run can stop before publishing
-`run --no-publish` SHALL fetch what is due, store it and decode it, and SHALL build no facet. It MUST NOT read or change a published dataset, SHALL need no token, and SHALL say in its summary that nothing was published. The next ordinary run SHALL publish what waits, as if every run had been an ordinary one, and SHALL NOT fetch it again.
+`run --no-publish` SHALL fetch what is due, store it and decode it, and SHALL build no facet. It MUST NOT change a published dataset, and SHALL read one only for a stored file that was cleared here. It SHALL need no token, and SHALL say in its summary that nothing was published. The next ordinary run SHALL publish what waits, as if every run had been an ordinary one, and SHALL NOT fetch it again.
 
 #### Scenario: Stored and not published
 - **WHEN** a source is due and `run --no-publish` is started without a token
@@ -711,6 +711,14 @@ Engine state that a killed process had open SHALL be tried in another process be
 #### Scenario: A collection ordered by a facet
 - **WHEN** a collection is ordered by a facet that has not been built
 - **THEN** it waits, and is fetched by an ordinary run
+
+#### Scenario: A held source
+- **WHEN** a source is held because a column that a facet reads is gone, and `run --no-publish --accept` names it
+- **THEN** it stays held, until an ordinary run accepts it
+
+#### Scenario: A damaged file
+- **WHEN** a stored file of a collection is damaged and `run --no-publish` is started
+- **THEN** `status` goes on saying that the source needs a person
 
 ### Requirement: An entry may state the shape of its rows
 A catalogue entry MAY name a JSON Schema that each row of its tables has to meet. A body with a row that does not SHALL be treated as one that cannot be read: it is stored as served and set aside, and the last readable body stays current. An entry that names none SHALL be decoded as before.
@@ -801,7 +809,7 @@ Where a server omits its intermediate certificate, the client SHALL complete the
 - **THEN** the request fails
 
 ### Requirement: The network links of a KML document are read
-Where a KML document links to KML or KMZ files, one table SHALL hold the placemarks of all of them, and each row SHALL name its file. A linked file SHALL be stored as served and be a unit of its own: one that is gone or broken costs itself only and is counted. Links to another host MUST be refused, and the depth and number of links SHALL be bounded.
+Where a KML document links to KML or KMZ files, one table SHALL hold the placemarks of all of them, and each row SHALL name its file. A linked file SHALL be stored as served and be a unit of its own: one that is gone or cannot be read costs itself only and is counted. Links to another host MUST be refused, and the depth and number of links SHALL be bounded.
 
 #### Scenario: A document that only links
 - **WHEN** a KML document holds no placemark and links to two files that hold three each
@@ -815,6 +823,10 @@ Where a KML document links to KML or KMZ files, one table SHALL hold the placema
 - **WHEN** a fetch is killed, or reaches its time cap, with half of the files received
 - **THEN** the next one asks only for the others
 
+#### Scenario: Files that cannot be read
+- **WHEN** one linked file is cut short, damaged, locked with a password or in an encoding that cannot be read
+- **THEN** the rows of the other files are stored, and that file is counted as failed and asked for by a later run
+
 ### Requirement: A file of a collection is asked for again with its validator
 Where a kind keeps the server's validators, a file of a collection that is due again SHALL be asked for with the ETag it was last served with, and a 304 SHALL stand for the stored body. A file that is unchanged MUST NOT repeat its rows in the table.
 
@@ -827,7 +839,7 @@ Where a kind keeps the server's validators, a file of a collection that is due a
 - **THEN** each is received again and no row is added
 
 ### Requirement: Where the paging of a WFS ends
-A page that holds the features of the page before it SHALL be a changed shape, and the service SHALL NOT be asked for another. An entry MAY say `is_paged: false` for a service that gives every feature in one answer: it SHALL be asked once, and an answer that holds fewer features than matched, or exactly `page_size` and no total, SHALL be a changed shape. An answer with no body SHALL end the paging only after a page with fewer features than the first, and while no total says that more are owed.
+A page that holds the features of the page before it SHALL be a changed shape, and the service SHALL NOT be asked for another. An entry MAY say `is_paged: false` for a service that gives every feature in one answer: it SHALL be asked once, and an answer that holds fewer features than matched, or as many as asked for and no total, SHALL be a changed shape. An answer with no body SHALL end the paging only after a page with fewer features than the first, and while no total says that more are owed.
 
 #### Scenario: A service that ignores where a page starts
 - **WHEN** the second page holds the same features as the first and only its time differs
@@ -846,11 +858,19 @@ A page that holds the features of the page before it SHALL be a changed shape, a
 - **THEN** the fetch fails and the last good snapshot stays
 
 ### Requirement: The Hub cannot be reached
-A connection to the Hub that fails or times out SHALL be `transient`, for a read and for a write, and SHALL NOT be taken for the fault of one source.
+A connection to the Hub that fails or times out SHALL be `transient`, for a read and for a write, and SHALL NOT be taken for the fault of one source, unless a later commit of the same run gets through. A run SHALL go on without it: the publishers that are due are asked, what is stored waits, and one row SHALL say why nothing was sent.
 
 #### Scenario: No connection while publishing
 - **WHEN** the Hub cannot be reached
 - **THEN** the row's error class is `transient`, and the next run tries again
+
+#### Scenario: Away for a day
+- **WHEN** two sources are live, and the Hub gives no answer or a server error to every run for over a day
+- **THEN** neither source is said to fail, and `status` says that publishing waits and needs a person
+
+#### Scenario: Commits fail while reads work
+- **WHEN** every commit of a run is answered with a server error or not at all
+- **THEN** the sources wait and none is said to fail
 
 ### Requirement: A fetch holds what the publisher counted
 A whole fetch of a kind that asks the publisher for a count (`arcgis`, `ogc_api`, `ckan`, `wfs`) SHALL fail as a changed shape when it ends with fewer records than that count. The count SHALL be asked for once more before it fails, and the later one decides. The last snapshot SHALL stay current, and the next try SHALL ask for every page again. A count lower than what arrived is no fault, since some services cap it. A sample is not compared.
@@ -883,7 +903,7 @@ Nothing SHALL be compared where the publisher gives no number (`numberMatched` m
 - **THEN** the fetch is not compared with the count
 
 ### Requirement: A short answer of an ArcGIS server is asked for in halves
-A page of an ArcGIS layer that holds fewer rows than were asked for and does not say that there are more SHALL be asked for at half the size, down to `min_page_size`. The halves of a geometry window that lack a row SHALL be asked for on their own, down to one row. An answer that holds every row SHALL cost no further request. The frozen pipeline SHALL send the requests it always did.
+A page of an ArcGIS layer read by offset or by object id order that holds fewer rows than were asked for and does not say that there are more SHALL be asked for at half the size, down to `min_page_size`. The halves of a geometry window that lack a row SHALL be asked for on their own, down to one row. An answer that holds every row SHALL cost no further request, and the frozen pipeline SHALL send the requests it always did.
 
 #### Scenario: An answer cut short in silence
 - **WHEN** a server gives at most three rows an answer and does not say that there are more
@@ -1025,3 +1045,52 @@ A page of an image service's items that keeps failing for a passing cause SHALL 
 #### Scenario: Killed after the size was reached
 - **WHEN** that fetch is killed at its third page of 25 and run again
 - **THEN** the first request for items is that page, of 25
+
+### Requirement: Pinned copies are stored whole
+A layer read from pinned copies SHALL be stored with its description beside its rows, as a layer read from its server is, so that its table can be built again from the store alone.
+
+#### Scenario: The staging folder is lost
+- **WHEN** the stored bodies of a pinned layer are decoded and the staging store is empty
+- **THEN** the table is the same as when it was fetched
+
+### Requirement: A list of object ids that comes short fails
+A layer read by lists of object ids, which is a study area or a server that cannot page, SHALL NOT be asked for in halves. An answer that lacks a row of its list SHALL fail the fetch, and the last table SHALL stay.
+
+#### Scenario: A list cut short
+- **WHEN** a server gives 3 rows for a list of 21 object ids
+- **THEN** the fetch fails and nothing of it is stored as the table
+
+### Requirement: One answer cut at a smaller size is refused
+Where an entry says `is_paged: false` and its request is sent again for fewer features, the answer SHALL be compared with the number that request asked for.
+
+#### Scenario: A service that times out at the full size
+- **WHEN** the request for 4 features times out, and the one for 2 is answered with 2 and no total
+- **THEN** the fetch ends as a changed shape and nothing is stored
+
+### Requirement: What a count cannot show
+A table of a WFS or an OGC API in which a publisher's own id comes twice SHALL be refused. Where such a service gives its records no id, a record sent twice SHALL be counted twice: it can stand for one that was left out, and the fetch SHALL be whole.
+
+#### Scenario: A repeated record
+- **WHEN** a WFS counts 5 features, and its pages hold 5 of which one came twice
+- **THEN** the table is refused when the features have ids, and is stored when they have none
+
+### Requirement: A source that the Hub never takes
+When a commit gets no answer or a server error, the run SHALL try the next one. When a later commit gets through, the failure SHALL be put down to the sources of the failed one; when the next fails too, the Hub SHALL be taken to be away. A row that says that sources wait SHALL name them when they are three or fewer.
+
+#### Scenario: One of six
+- **WHEN** six sources go in a commit each, and the Hub never answers the commit of the first
+- **THEN** the other five and the facets are published, and what is said names the first
+
+### Requirement: A fetch that gets nothing is failing
+A fetch that reaches the time cap SHALL go on in the next run when it received anything. When it received nothing it SHALL be a failed attempt: it is waited for as any failure is, and `status` SHALL say so.
+
+#### Scenario: A server that hangs
+- **WHEN** a server gives no answer before the time cap in four runs, a day apart
+- **THEN** `status` says that the source is failing and needs a person
+
+### Requirement: A wrong clock stops no source
+A source whose last run row is from a time that has not come SHALL be due.
+
+#### Scenario: The clock was ten years ahead
+- **WHEN** a source was fetched while the clock was ten years ahead, and the clock is right again
+- **THEN** the next run asks for it

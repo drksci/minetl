@@ -30,7 +30,7 @@
 - **THEN** `status` goes on saying that the source needs a person
 
 ### Requirement: The Hub cannot be reached
-A connection to the Hub that fails or times out SHALL be `transient`, for a read and for a write, and SHALL NOT be taken for the fault of one source. A run SHALL go on without it: the publishers that are due are asked, what is stored waits, and one row SHALL say why nothing was sent.
+A connection to the Hub that fails or times out SHALL be `transient`, for a read and for a write, and SHALL NOT be taken for the fault of one source, unless a later commit of the same run gets through. A run SHALL go on without it: the publishers that are due are asked, what is stored waits, and one row SHALL say why nothing was sent.
 
 #### Scenario: No connection while publishing
 - **WHEN** the Hub cannot be reached

@@ -6,4 +6,4 @@
 - [x] 1.4 A fetch that gets nothing until the cap is failing. Verify: `test_a_server_that_hangs_past_the_cap_and_gives_nothing_is_failing`.
 - [x] 1.5 A row from the future stops nothing, an unknown name is refused, and the free disk asked for covers the fetches side by side. Verify: `test_a_row_from_a_time_that_has_not_come_does_not_stop_a_source`, `test_a_name_that_is_not_in_the_catalogue_is_refused`.
 - [x] 1.6 The differences are in `OPERATING.md`, and the untrue lines in `README.md`, `PLAN.md` and `OPERATING.md` are corrected.
-- [ ] 1.7 (lead) The gate passes.
+- [x] 1.7 (lead) The gate passes. Passed 2026-12-25 on `98217d28`: 2,042 tests.
