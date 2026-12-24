@@ -28,7 +28,7 @@ de_ni_exploration_permits:
   url: https://nibis.lbeg.de/net3/public/ogc.ashx?NodeId=91
   kind: wfs
   crs: EPSG:4647
-  options: {type_name: 'cls:L50', output_format: 'application/gml+xml;version=3.2'}
+  options: {type_name: 'cls:L50', output_format: 'application/gml+xml;version=3.2', is_paged: false}
   cadence: irregular
   language: de
   role: primary
@@ -36,7 +36,7 @@ de_ni_exploration_permits:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "108 features on 2026-12-23."
+  note: "108 features on 2026-12-23. The service ignores startIndex and gives every feature in one answer (seen 2026-12-24)."
   verified: false
   verify_note: "never read yet: the last try, 2026-12-23, failed as transient"
 
@@ -48,7 +48,7 @@ de_ni_mining_property:
   url: https://nibis.lbeg.de/net3/public/ogc.ashx?NodeId=75
   kind: wfs
   crs: EPSG:4647
-  options: {type_name: 'cls:L34', output_format: 'application/gml+xml;version=3.2'}
+  options: {type_name: 'cls:L34', output_format: 'application/gml+xml;version=3.2', is_paged: false}
   cadence: irregular
   language: de
   role: primary
@@ -56,7 +56,7 @@ de_ni_mining_property:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "757 features on 2026-12-23."
+  note: "757 features on 2026-12-23. Its fetches ran into the time cap like those of de_ni_exploration_permits, on the same server, which ignores startIndex (seen 2026-12-24)."
   verified: false
   verify_note: "never read yet: the last try, 2026-12-23, failed as transient"
 
@@ -195,8 +195,8 @@ de_bb_mine_operating_sites:
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
   note: "242 features on 2026-12-23. GeoJSON is offered as application/geo+json."
-  verified: false
-  verify_note: "never read yet: the last try, 2026-12-23, failed as changed_shape"
+  verified: true
+  verified_on: 2026-12-24
 
 de_bb_mining_rights:
   title: "Brandenburg mining rights"
@@ -248,8 +248,8 @@ de_bb_old_mining_areas:
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
   note: "Count not read. GeoJSON is offered as application/geo+json."
-  verified: false
-  verify_note: "never read yet: the last try, 2026-12-23, failed as changed_shape"
+  verified: true
+  verified_on: 2026-12-24
 
 de_bb_mining_supervision_areas:
   title: "Brandenburg areas under mining supervision"
@@ -274,8 +274,8 @@ de_bb_mining_supervision_areas:
   licence_checked: 2026-12-23
   licence_conditions: [attribution]
   note: "Count not read. GeoJSON is offered as application/geo+json."
-  verified: false
-  verify_note: "never read yet: the last try, 2026-12-23, failed as changed_shape"
+  verified: true
+  verified_on: 2026-12-24
 
 de_bb_lignite_old_mining_limits:
   title: "Brandenburg limits of influence of old lignite mining"

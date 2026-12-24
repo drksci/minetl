@@ -9,7 +9,7 @@ eu_egdi_mines:
   url: https://maps.europe-geology.eu/wfs/
   kind: wfs
   crs: EPSG:4326
-  options: {type_name: 'ms:egdi_mines'}
+  options: {type_name: 'ms:egdi_mines', sort_by: hidden_id}
   cadence: irregular
   language: en
   role: primary
@@ -17,7 +17,7 @@ eu_egdi_mines:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "check got HTTP 500. 62,409 features on 2026-12-23. A GeoJSON GetFeature answered 500 that day."
+  note: "check got HTTP 500. 62,409 features on 2026-12-23. A GeoJSON GetFeature answered 500 that day. Without an order its pages overlap: some features came twice and others not at all (2026-12-24), so they are ordered by hidden_id, which no two features share."
   verified: false
   verify_note: "never read yet: the last try, 2026-12-23, failed as transient"
 
@@ -28,7 +28,7 @@ eu_egdi_mineral_occurrences:
   url: https://maps.europe-geology.eu/wfs/
   kind: wfs
   crs: EPSG:4326
-  options: {type_name: 'ms:egdi_mineraloccurrences_inspire'}
+  options: {type_name: 'ms:egdi_mineraloccurrences_inspire', sort_by: id_hidden}
   cadence: irregular
   language: en
   role: primary
@@ -36,7 +36,7 @@ eu_egdi_mineral_occurrences:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "check got HTTP 500. 187,386 features on 2026-12-23. A GeoJSON GetFeature answered 500 that day."
+  note: "check got HTTP 500. 187,386 features on 2026-12-23. A GeoJSON GetFeature answered 500 that day. Without an order its pages overlap: some features came twice and others not at all (2026-12-24), so they are ordered by id_hidden, which no two features share."
   verified: false
   verify_note: "never read yet: the last try, 2026-12-23, failed as transient"
 
@@ -47,7 +47,7 @@ eu_egdi_critical_raw_materials:
   url: https://maps.europe-geology.eu/wfs/
   kind: wfs
   crs: EPSG:4326
-  options: {type_name: 'ms:egdi_mineraloccurr_critical_raw_materials_2025'}
+  options: {type_name: 'ms:egdi_mineraloccurr_critical_raw_materials_2025', sort_by: id_hidden}
   cadence: irregular
   language: en
   role: primary
@@ -55,7 +55,7 @@ eu_egdi_critical_raw_materials:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "check got HTTP 500. 28,320 features on 2026-12-23. A GeoJSON GetFeature answered 500 that day."
+  note: "check got HTTP 500. 28,320 features on 2026-12-23. A GeoJSON GetFeature answered 500 that day. Without an order its pages overlap: some features came twice and others not at all (2026-12-24), so they are ordered by id_hidden, which no two features share."
   verified: false
   verify_note: "never read yet: the last try, 2026-12-23, failed as transient"
 
@@ -75,8 +75,8 @@ eu_egdi_mining_waste:
   redistribute: unclear
   licence_checked: 2026-12-23
   note: "check got HTTP 500. Count not read. A GeoJSON GetFeature on this server answered 500 on 2026-12-23."
-  verified: false
-  verify_note: "never read yet: the last try, 2026-12-23, failed as transient"
+  verified: true
+  verified_on: 2026-12-24
 
 eu_egdi_metadata:
   title: "EGDI metadata catalogue"

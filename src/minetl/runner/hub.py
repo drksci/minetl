@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, BinaryIO
 
+import httpx2
 from huggingface_hub import CommitOperationAdd, CommitOperationDelete
 from huggingface_hub.utils import parse_ratelimit_headers
 
@@ -33,9 +34,11 @@ def _pause(exc: BaseException) -> float | None:
 
 @contextmanager
 def _asking() -> Generator[None]:
-    """A 429, to a read or a commit, is `RateLimited`."""
+    """A 429, to a read or a commit, is `RateLimited`, and a connection that fails is transient."""
     try:
         yield
+    except httpx2.TransportError as exc:  # not one of Python's own connection errors
+        raise TransientError(f"the Hub did not answer: {type(exc).__name__}") from exc
     except Exception as exc:
         if answered(exc) != 429:
             raise
@@ -84,16 +87,19 @@ class HubPublisher:
             return self._repo.tree(self._revision())
 
     def read(self, path: str) -> bytes:
-        data = self._repo.read(path, self._revision())
+        with _asking():
+            data = self._repo.read(path, self._revision())
         if data is None:
             raise FileNotFoundError(f"{self.repo_id}: no {path}")
         return data
 
     def open(self, path: str) -> BinaryIO:
-        return self._repo.open(path, self._revision())
+        with _asking():
+            return self._repo.open(path, self._revision())
 
     def fetch(self, path: str, folder: Path) -> Path:
-        return self._repo.fetch(path, self._revision(), folder)
+        with _asking():
+            return self._repo.fetch(path, self._revision(), folder)
 
     def commit(self, parent: str | None, add: Mapping[str, Path], delete: Sequence[str], message: str) -> str:
         """A moved parent, which the Hub answers with 412, is `Stale`, and a 429 is `RateLimited`. Every other failure
