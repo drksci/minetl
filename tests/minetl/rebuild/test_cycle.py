@@ -745,6 +745,38 @@ def test_land_without_units_is_refused_before_anything_is_asked(
     assert code == 2 and "--units" in output and not world.root.exists(), output
 
 
+def test_land_fetches_the_first_files_of_a_collection_and_a_run_asks_for_none_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    portal = reports(2)
+    world = World(tmp_path, GOOD, LISTING, FILES, publishers=Publishers(portal))
+    _asks(monkeypatch, world.publishers)
+
+    def asked() -> list[str]:
+        return [url for url in world.publishers.asked if url in portal.routes]
+
+    assert world.run(sources=(GOOD, LISTING)) == 0 and asked() == [], world.lines
+    code, output = _ask(world, "land", FILES)
+    assert code == 0 and "listed=1 held=0 fetched=1" in output, output
+    assert len(asked()) == 1
+    assert world.run(AT + timedelta(hours=1)) == 0, world.lines
+    assert sorted(asked()) == sorted(portal.routes), "the run asks for the other file only"
+
+    world.publishers.asked.clear()
+    code, output = _ask(world, "land", FILES)
+    assert code == 0 and "listed=1 held=1 fetched=0" in output, output
+    assert world.run(AT + WEEK) == 0, world.lines
+    assert asked() == [], "what is held stays known"
+
+
+def test_land_fails_when_a_file_of_a_collection_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    world = World(tmp_path, GOOD, LISTING, FILES, publishers=Publishers(reports(1)))
+    assert world.run(sources=(GOOD, LISTING)) == 0, world.lines
+    _asks(monkeypatch, Silent())
+    code, output = _ask(world, "land", FILES)
+    assert code == 1 and "fetched=0 errors={'transient': 1}" in output, output
+
+
 class Counting(FilePublisher):
     def __init__(self, folder: Path, repo_id: str) -> None:
         super().__init__(folder, repo_id)

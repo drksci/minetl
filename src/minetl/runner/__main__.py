@@ -10,7 +10,8 @@
     check <source>             one cheap pass that says whether the source still works (--record: keep it as a pin)
     discover <url>             list a server's layers, draft entries for the mining ones and check each
     add <url> --licence <id>   draft one source's entry and mapping under the work folder and check it
-    land <source> --units N    fetch N pages or files into the store: a pin, never data that is published
+    land <source> --units N    fetch N pages into the store as a sample, never published; or N files of a collection,
+                               which the next run publishes with the rest
     verify [source]            read a published source, or without one the facets, back anonymously and check it
     probe <url>                one request to an address by hand; a host that keeps failing is left alone for a day
     probe --compare <source|url>...  is it blocked, or down, or our client? one request from ours and one from Chrome
@@ -44,6 +45,7 @@ from minetl.landing.check import classify, unbuilt
 from minetl.landing.collection import collection_of
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land as land_source
+from minetl.landing.land import land_collection
 from minetl.landing.raw import FETCH, SOURCE_REPO, StoreRaw
 from minetl.landing.transport import Recording
 from minetl.publish.stores import LocalObjectStore
@@ -174,26 +176,38 @@ def land(
     catalog: Catalog = Path("catalog"),
     work: Annotated[Path | None, typer.Option(help="scratch: keeps received pages, so a stop resumes")] = None,
 ) -> None:
-    """Fetch a given number of pages or files of a source into the store, as a sample that is never published."""
+    """Fetch a given number of pages of a source into the store, as a sample that is never published.
+
+    Files of a collection are landed as `run` lands them, those it holds left out, and the next run publishes them."""
     if is_on_demand(Catalogue(catalog).raw_entry(source)):
         typer.echo(f"{source}: storage is never: nothing of it is stored", err=True)
         raise typer.Exit(1)
     resume = work / "resume" / source if work else None
-    plan = Catalogue(catalog).source(source)
-    _leave_alone(source, plan.entry.url, work or DEFAULT_WORK)
-    per_page = int(plan.entry.options.get("page_size") or 1)
+    entry = Catalogue(catalog).source(source).entry
+    _leave_alone(source, entry.url, work or DEFAULT_WORK)
+    per_page = int(entry.options.get("page_size") or 1)
+    files = FsFiles(store)
+    raw = StoreRaw(files, work / FETCH if work else None)
+    error_class: str | None = None
     with _session() as session:
-        http = _client(catalog, plan.entry.backoff, session)
-        adapter = adapter_of(plan.entry.spec, http, _staging(), limit=units * per_page, resume=resume)
-        raw = StoreRaw(FsFiles(store), work / FETCH if work else None)
+        http = _client(catalog, entry.backoff, session)
         try:
-            snapshot = asyncio.run(land_source(adapter, raw, driver(raw, plan.entry.spec.kind), is_complete=False))
+            if collection := collection_of(entry.spec, http, _staging(), files, limit=units):
+                done = asyncio.run(land_collection(collection, raw))
+                error_class = next(iter(done.errors), None)
+                said = f"listed={done.listed} held={done.held} fetched={done.fetched} errors={done.errors}"
+                said += f" bytes={done.byte_count}"
+            else:
+                adapter = adapter_of(entry.spec, http, _staging(), limit=units * per_page, resume=resume)
+                snapshot = asyncio.run(land_source(adapter, raw, driver(raw, entry.spec.kind), is_complete=False))
+                size = sum(u.byte_count for u in snapshot.units)
+                said = f"snapshot={snapshot.snapshot_id} units={len(snapshot.units)} bytes={size}"
         except Exception as exc:
-            _heard(plan.entry.url, work or DEFAULT_WORK, classify(exc), http)
+            _heard(entry.url, work or DEFAULT_WORK, classify(exc), http)
             raise
-        _heard(plan.entry.url, work or DEFAULT_WORK, None, http)
-    size = sum(u.byte_count for u in snapshot.units)
-    typer.echo(f"{source}: snapshot={snapshot.snapshot_id} units={len(snapshot.units)} bytes={size}")
+        _heard(entry.url, work or DEFAULT_WORK, error_class, http)
+    typer.echo(f"{source}: {said}")
+    raise typer.Exit(1 if error_class else 0)
 
 
 @app.command()
