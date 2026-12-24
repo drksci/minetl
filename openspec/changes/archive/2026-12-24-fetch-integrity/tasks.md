@@ -42,4 +42,5 @@ another file is named).
 - [x] 6.2 A state that two processes in a row ended with, and nothing finished, is discarded; one that gets further is kept
 - [x] 6.3 `status` does not say that a stored source is fetched whole when its fetch may go on (`test_cycle.py`: the wording)
 - [x] 6.4 `OPERATING.md`: what the gate script does now. ADR 0009: the limits
-- [ ] 6.5 The gate and the slow tests once on `main`
+- [x] 6.5 The gate and the slow tests once on `main`: on `434af167`, 1805 passed and 2 skipped; slow, 6 passed and the
+  Access one skipped; with ten sources in place of one, fetching took 11% more memory and decoding 10%

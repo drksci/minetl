@@ -34,7 +34,17 @@ from rebuild.test_adapter_ows import BODIES as CAPABILITIES
 from rebuild.test_adapter_raster import CELLS, GRID, IMAGES, TILE, Images
 from rebuild.test_adapter_stac import CHILDREN, Releases
 from rebuild.test_adapter_stac import ROOT as CATALOGUE
-from rebuild.test_cycle import AT, BAD, ENTRIES, GOOD, Publishers, World, catalogue
+from rebuild.test_cycle import (
+    AT,
+    BAD,
+    ENTRIES,
+    GOOD,
+    Publishers,
+    World,
+    _asks,  # pyright: ignore[reportPrivateUsage]
+    _cli,  # pyright: ignore[reportPrivateUsage]
+    catalogue,
+)
 
 URL = "https://example.org/register.csv"
 # a source of each kind whose units are the publisher's listing: its address, options and publisher
@@ -236,6 +246,21 @@ def test_run_does_not_fetch_store_or_publish_a_source_that_is_never_kept(tmp_pat
     assert not world.publishers.asked and not _raw_sources(world)
     assert not [p for p in world.work.rglob("*") if p.name == GOOD], "no folder of the source either"
     assert not [p for p in world.published if "minetl-source/" in p and GOOD in p]
+
+
+def test_check_and_then_run_leave_nothing_of_a_source_that_is_never_kept(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = World(tmp_path, GOOD)
+    catalogue(world.catalog, GOOD, extra={GOOD: {**ENTRIES[GOOD], "storage": "never"}})
+    _asks(monkeypatch, world.publishers)
+    code, output = _cli(world, "check", GOOD, "--work", str(world.work))
+    assert code == 0 and world.publishers.asked, output
+    assert world.run() == 0, world.lines
+    served = [str(f["attributes"]["occur_name"]).encode() for f in world.publishers.layer.features]
+    left = [p for p in world.work.rglob("*") if p.is_file()]
+    assert served and not [p for p in world.work.rglob("*") if p.name == GOOD]
+    assert not [p for p in left if any(name in p.read_bytes() for name in served)]
 
 
 # -- a kind whose units are the publisher's listing

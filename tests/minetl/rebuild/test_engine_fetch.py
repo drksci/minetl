@@ -38,7 +38,7 @@ from minetl.engine.fetch import driver
 from minetl.landing.check import classify
 from minetl.landing.connector import ConnectorAdapter
 from minetl.landing.land import SuspiciousDropError, land
-from minetl.landing.ports import PLAIN, Drive, FetchMark, Kept, LastFetch
+from minetl.landing.ports import PLAIN, Drive, FetchMark, Kept, LastFetch, Snapshot
 from minetl.landing.raw import StoreRaw
 from minetl.store.files import FsFiles
 from rebuild.serving import CASES, Served, adapter, connector, source_spec
@@ -306,6 +306,30 @@ def test_an_empty_listing_removes_no_record(tmp_path: Path) -> None:
         asyncio.run(once())
     assert len(held) == 3 and [p.name for p in records(raw)] == held and files(tmp_path / "store") == stored
     assert asyncio.run(once(accept_drop=True)) == 0 and records(raw) == []
+
+
+def test_a_shorter_listing_and_one_that_fails_take_nothing_out_of_the_store(tmp_path: Path) -> None:
+    raw, publisher = store_raw(tmp_path), Publisher("acdefghijk")
+
+    def landed(marker: str) -> Snapshot:
+        return asyncio.run(land(many(publisher, marker), raw, drive(raw)))
+
+    first, stored = landed("1"), files(tmp_path / "store")
+    del publisher.names[8:]
+    assert (len(first.units), len(landed("2").units)) == (10, 8)
+    after = files(tmp_path / "store")
+    assert stored.items() <= after.items(), "nothing that was stored is changed or gone"
+    assert len({asyncio.run(raw.open(SOURCE, u)) for u in first.units}) == 10
+    kept, broken = records(raw), many(publisher, "3")
+
+    def failing(self: Many, get: Get) -> Iterable[Unit]:
+        raise TransientError("the listing")
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(Many, "units", failing)
+        with pytest.raises(TransientError):
+            asyncio.run(land(broken, raw, drive(raw)))
+    assert files(tmp_path / "store") == after and records(raw) == kept
 
 
 # -- 2.4 the cap and the stop flag ----------------------------------------------------------------------------------
