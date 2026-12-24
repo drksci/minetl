@@ -7,11 +7,11 @@ from collections.abc import Container, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Annotated, Any, Protocol
 
 import certifi
 import pyarrow as pa
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from minetl.connectors.mirrored import Part, Storage
 from minetl.core.http import HttpClient
@@ -146,12 +146,11 @@ class Backoff:
 
     __pydantic_config__ = ConfigDict(extra="forbid")
 
-    attempts: int = 5
+    attempts: Annotated[int, Field(ge=1)] = 5  # the most times one request is sent
     first_delay_s: float = 2.0
     max_delay_s: float = 120.0
     retry_after_cap_s: float = 600.0  # a server's Retry-After is honoured up to this
     timeout_s: float = 120.0
-    pause_s: float = 0.5  # between two requests to one host
     breaker_after: int = 3  # failed runs in a row before a source is tried less often (S7)
     breaker_max_wait_s: float = 86_400.0
 
@@ -162,12 +161,11 @@ class Backoff:
     def client_arguments(self) -> dict[str, Any]:
         """The keyword arguments of `services.http.Client` that say the same thing."""
         return {
-            "retries": self.attempts,
+            "retries": self.attempts - 1,
             "backoff": self.first_delay_s,
             "max_backoff": self.max_delay_s,
             "retry_after_cap": self.retry_after_cap_s,
             "timeout": self.timeout_s,
-            "pause": self.pause_s,
             # some publishers chain to roots a machine's own store lacks (D173); added to it, never in its place
             "ca_files": (certifi.where(),),
         }
@@ -175,22 +173,12 @@ class Backoff:
 
 @dataclass(frozen=True)
 class Limits:
-    """How much of a publisher and of this machine a source may use at once. `None` means automatic: the base starts
-    from the server's stated limit and a polite default and, from S7, tunes within the ceilings from the run rows.
-    A value set in the catalogue (`limits`) turns tuning off for that key only. No connector sets its own.
-    """
+    """How much of this machine a source may use at once; `limits` of a catalogue entry overrides single values."""
 
     __pydantic_config__ = ConfigDict(extra="forbid")
 
-    requests_per_host: int | None = None  # concurrent requests; automatic starts at DEFAULT_REQUESTS_PER_HOST
-    page_rows: int | None = None  # rows a request; a unit may take several requests, so this never moves a boundary
     buffer_units: int = 2  # units waiting between fetch and store: the bound on bodies held in memory
     max_scratch_bytes: int = 2 * 1024**3  # on disk for what waits to be stored; past it, error class `resource`
-    cpu_workers: int | None = None
-
-    @staticmethod
-    def of(overrides: Mapping[str, Any] | None) -> Limits:
-        return Limits(**dict(overrides or {}))
 
 
 class SourceSettings(BaseModel):
@@ -213,7 +201,7 @@ class SourceSettings(BaseModel):
     backoff: Backoff = Backoff()
     """How hard to try the publisher."""
     limits: Limits = Limits()
-    """How much of the publisher and of this machine the source may use at once."""
+    """How much of this machine the source may use at once."""
 
 
 class ConnectorSpec(SourceSettings):

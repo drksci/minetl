@@ -12,17 +12,21 @@ from typing import Any, ClassVar, cast
 import pyarrow.parquet as pq
 import pytest
 from fakes import LAYER_URL, FakeArcgis
+from typer.testing import CliRunner
 
 from minetl.connectors.file import FileConnector
 from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import ConnectorSpec
-from minetl.contracts import ErrorClass, facet_path, source_card_path
+from minetl.contracts import ErrorClass, facet_path, source_card_path, table_path
+from minetl.core.errors import ChangedShapeError
 from minetl.core.http import HttpClient, HttpResponse
 from minetl.landing.check import check
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land
 from minetl.landing.raw import StoreRaw
 from minetl.publish.stores import LocalObjectStore
+from minetl.runner.__main__ import app
+from minetl.runner.catalogue import Catalogue
 from minetl.services.http import Client
 from minetl.store.files import FsFiles
 from rebuild.serving import Served
@@ -30,7 +34,7 @@ from rebuild.test_adapter_ows import BODIES as CAPABILITIES
 from rebuild.test_adapter_raster import CELLS, GRID, IMAGES, TILE, Images
 from rebuild.test_adapter_stac import CHILDREN, Releases
 from rebuild.test_adapter_stac import ROOT as CATALOGUE
-from rebuild.test_cycle import AT, BAD, ENTRIES, GOOD, World, catalogue
+from rebuild.test_cycle import AT, BAD, ENTRIES, GOOD, Publishers, World, catalogue
 
 URL = "https://example.org/register.csv"
 # a source of each kind whose units are the publisher's listing: its address, options and publisher
@@ -83,6 +87,20 @@ def test_an_unsupported_mode_is_refused_and_names_the_modes(tmp_path: Path) -> N
     result = asyncio.run(check(adapter_of(spec, _layer(), LocalObjectStore(tmp_path), limit=1)))
     assert not result.is_ok and result.error_class == ErrorClass.INVALID
     assert "'arcgis' does not support storage 'reference', only ['keep', 'never']" in result.detail
+
+
+def test_a_catalogue_entry_with_an_unsupported_mode_is_invalid_and_names_the_modes(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    catalogue(world.catalog, GOOD, extra={GOOD: {**ENTRIES[GOOD], "storage": "reference"}})
+    said = "'arcgis' does not support storage 'reference', only ['keep', 'never']"
+    with pytest.raises(ChangedShapeError) as refused:
+        Catalogue(world.catalog).source(GOOD)
+    assert said in str(refused.value)
+    out = CliRunner().invoke(
+        app, ["check", GOOD, "--store", world.url, "--catalog", str(world.catalog), "--work", str(world.work)]
+    )
+    assert out.exit_code == 1 and isinstance(out.exception, SystemExit), out.output
+    assert out.output.startswith(f"{GOOD}: {ErrorClass.INVALID} ") and said in out.output
 
 
 def test_stating_the_default_mode_changes_nothing_that_is_asked(tmp_path: Path) -> None:
@@ -185,6 +203,38 @@ def test_a_stored_source_that_is_no_longer_kept_is_not_fetched_and_nothing_of_it
     assert "| Source state | on demand |" in card
     assert "| Stored | Not stored or published: read from the publisher when asked for |" in card
     assert "read on demand: nothing more is stored or published" in world.source_repo.read("README.md").decode()
+
+
+def _raw_sources(world: World) -> set[str]:
+    return {p.name for p in (world.root / "raw").glob("*")}
+
+
+def test_run_stores_and_publishes_the_listing_of_a_reference_source_and_never_asks_for_its_item(
+    tmp_path: Path,
+) -> None:
+    class Register(Publishers):
+        item = Large()  # fails the test when the file itself is asked for
+
+        def get(self, url: str, params: Any = None, **kw: Any) -> Any:
+            return self.item.get(url, params, **kw) if url == URL else super().get(url, params, **kw)
+
+    publishers, source = Register(), "au_x_register"
+    world = World(tmp_path, publishers=publishers)
+    entry = {**ENTRIES[GOOD], "kind": "file", "url": URL, "storage": "reference", "options": {"format": "csv"}}
+    catalogue(world.catalog, GOOD, extra={source: entry})
+    world.run()
+    assert publishers.item.ranges == [(0, 0)] and source in _raw_sources(world)
+    path = table_path(source, "listing", 0)
+    assert f"drksci/minetl-source/{path}" in world.published
+    assert pq.read_table(world.root / path).column("url").to_pylist() == [URL]
+
+
+def test_run_does_not_fetch_store_or_publish_a_source_that_is_never_kept(tmp_path: Path) -> None:
+    world = World(tmp_path, GOOD)
+    catalogue(world.catalog, GOOD, extra={GOOD: {**ENTRIES[GOOD], "storage": "never"}})
+    assert world.run() == 0, world.lines
+    assert not world.publishers.asked and not _raw_sources(world)
+    assert not [p for p in world.published if "minetl-source/" in p and GOOD in p]
 
 
 # -- a kind whose units are the publisher's listing

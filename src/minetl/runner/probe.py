@@ -66,21 +66,32 @@ def _failures(log: Path, host: str, now: datetime) -> int:
     return count
 
 
+def refuse_resting(url: str, work: Path, at: datetime) -> None:
+    """Raise when the host of `url` has failed too often in the last day to be asked again."""
+    host = urllib.parse.urlsplit(url).netloc
+    if (failed := _failures(work / FILE, host, at)) >= STOP_AFTER:
+        raise HostRestingError(f"{host} failed {failed} times in the last day; leave it alone")
+
+
+def note_outcome(url: str, work: Path, at: datetime, *, is_ok: bool) -> None:
+    """Record whether the host of `url` answered."""
+    work.mkdir(parents=True, exist_ok=True)
+    with (work / FILE).open("a") as f:
+        f.write(json.dumps({"host": urllib.parse.urlsplit(url).netloc, "at": at.isoformat(), "ok": is_ok}) + "\n")
+
+
 def probe(
     url: str, http: HttpClient, work: Path, *, now: Callable[[], datetime] = lambda: datetime.now(UTC)
 ) -> HttpResponse:
-    log, host, at = work / FILE, urllib.parse.urlsplit(url).netloc, now()
-    if (failed := _failures(log, host, at)) >= STOP_AFTER:
-        raise HostRestingError(f"{host} failed {failed} times in the last day; leave it alone")
+    at = now()
+    refuse_resting(url, work, at)
     ok = False
     try:
         reply = http.get(url, retries=0, max_bytes=MAX_BYTES)
         ok = True
         return reply
     finally:
-        work.mkdir(parents=True, exist_ok=True)
-        with log.open("a") as f:
-            f.write(json.dumps({"host": host, "at": at.isoformat(), "ok": ok}) + "\n")
+        note_outcome(url, work, at, is_ok=ok)
 
 
 @dataclass(frozen=True)

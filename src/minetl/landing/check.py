@@ -1,8 +1,9 @@
 """`check`: one cheap pass over a sample of a source that says whether it still works, in plain words.
 
 Every adapter gets it from the three things it implements (list, fetch, parse); none writes its own. An address that
-merely answers is not ok: the change marker must be readable, a unit must arrive, it must parse, at least one record
-must come out and the columns the mapping reads must still be there.
+merely answers is not ok: what asks for the change marker must answer, a unit must arrive, it must parse, at least one
+record must come out and the columns the mapping reads must still be there. A publisher need not give a change marker;
+`check` says when it gives none.
 """
 
 from __future__ import annotations
@@ -67,6 +68,8 @@ class CheckResult:
     detail: str = ""  # what was raised, for the person running `check`; never kept in a run row
 
 
+NO_MARKER = "ok; the publisher gives no change marker"
+
 _QUERY = re.compile(r"(https?://[^\s?'\"]*)\?[^\s'\"]*")
 
 
@@ -79,6 +82,12 @@ def _raised(exc: BaseException) -> str:
 def _failed(kind: ErrorClass, note: str = "", **known: object) -> CheckResult:
     reason = REASONS[kind] + (f" ({note})" if note else "")
     return CheckResult(False, kind.value, reason, **known)  # pyright: ignore[reportArgumentType]
+
+
+def unbuilt(exc: ChangedShapeError) -> CheckResult:
+    """The verdict on a source whose catalogue entry no adapter can be made from: the fault is its own text's, not a
+    changed answer of the publisher."""
+    return _failed(ErrorClass.INVALID, detail=_raised(exc))
 
 
 async def check(sample: Adapter, *, expect_columns: Sequence[str] = ()) -> CheckResult:
@@ -125,6 +134,5 @@ async def check(sample: Adapter, *, expect_columns: Sequence[str] = ()) -> Check
     missing = sorted(set(expect_columns) - set(columns))
     if missing:
         return _failed(ErrorClass.CHANGED_SHAPE, f"missing columns: {', '.join(missing)}", **known)
-    if watermark.value is None:
-        return _failed(ErrorClass.CHANGED_SHAPE, "the change marker could not be read", **known)
-    return CheckResult(True, None, "ok", watermark, len(pages), rows, columns)
+    reason = "ok" if watermark.value is not None else NO_MARKER
+    return CheckResult(True, None, reason, watermark, len(pages), rows, columns)

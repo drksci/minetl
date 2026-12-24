@@ -108,6 +108,12 @@ def last_fetch(rows: Sequence[RunRow], source: str) -> LastFetch | None:
     return None
 
 
+def counted(http: HttpClient | None) -> tuple[int, int]:
+    """The requests a client sent and how many of them were retries, over every host it asked."""
+    hosts = http.stats().values() if http else ()
+    return sum(h.requests for h in hosts), sum(h.retries for h in hosts)
+
+
 def _failed(rows: Sequence[RunRow], source: str) -> Generator[str]:
     """The files of a collection that failed, once for each slice they failed in."""
     for row in rows:
@@ -264,13 +270,15 @@ async def fill(
         adapter: ConnectorAdapter | None = None  # of a table source
         slice_: Collected | None = None  # what this slice of a collection did
         failed_units: list[str] = []
+        client: HttpClient | None = None  # this attempt's own, so its counts are the attempt's
         try:  # whatever goes wrong is this source's failure, recorded by class; the others go on
             async with hosts[_host(catalogue, source)], slots:
                 started = now()
                 plan = catalogue.source(source)
                 backoff = plan.entry.backoff
                 previous = await raw.snapshot(source)
-                collection = collection_of(plan.entry.spec, http(backoff), staging, store)
+                client = http(backoff)
+                collection = collection_of(plan.entry.spec, client, staging, store)
                 if collection is not None:
                     if on := await waiting_on(store, raw, collection):
                         log(f"{source}: waiting on {on}")
@@ -295,13 +303,7 @@ async def fill(
                     if previous is not None and not any(r.source == source and r.kind == RowKind.RUN for r in rows):
                         stored = previous.fetched_at[:10]
                         log(f"{source}: stored {stored}, no fetch recorded: fetching it whole")
-                    adapter = adapter_of(
-                        plan.entry.spec,
-                        http(backoff),
-                        staging,
-                        limits=plan.entry.limits,
-                        resume=work / "resume" / source,
-                    )
+                    adapter = adapter_of(plan.entry.spec, client, staging, resume=work / "resume" / source)
                     stage = AttemptStage.FETCH
                     deadline = asyncio.timeout(cap.total_seconds())
                     try:
@@ -378,6 +380,7 @@ async def fill(
             unit_count = len({u.unit_id for u in units})  # a quarantined unit is recorded beside its kept body
             byte_count = sum(u.byte_count for u in (snapshot.stored if snapshot else ()))
             changed_unit_count = 0 if unchanged else sum(1 for u in units if u.status == UnitStatus.LANDED)
+        request_count, retry_count = counted(client)
         row = RunRow(
             source=source,
             run=run_id,
@@ -402,6 +405,8 @@ async def fill(
             snapshot_id=snapshot.snapshot_id if snapshot else None,
             watermark=asdict(marks[0]) if marks else None,
             failed_units=tuple(failed_units),
+            request_count=request_count,
+            retry_count=retry_count,
         )
         record(root, row)  # no await inside: rows of sources side by side never interleave
         recorded.append(row)

@@ -7,7 +7,8 @@ responses. It checks what the rest of the system relies on and no connector may 
 2. bodies are kept as served: each stored body's hash is its name, and landing twice stores nothing new and gives the
    same snapshot id;
 3. parse needs no network and is deterministic: stored bodies give the same tables twice, with at least one row;
-4. `check` says ok on a working source and names an error class on a broken one, without raising;
+4. `check` says ok on a working source, with a change marker or without one (a kind need give none), and names an
+   error class on a broken one, a failed marker request included, without raising;
 5. a failure part-way writes no snapshot: the previous one stays current;
 6. boundaries are stable (when `make_grown` is given: the same source with records added): the units that existed
    keep their ids, and all but the last two keep their bytes, so growth refetches a little and shifts nothing.

@@ -12,9 +12,10 @@ from typing import Any
 
 import pytest
 
+from minetl.connectors.ports import Backoff
 from minetl.core.errors import RefusedError, TransientError, UpstreamError
-from minetl.core.http import Validators
-from minetl.services.http import Client, retry_after_seconds
+from minetl.core.http import FetchConfig, Validators
+from minetl.services.http import Client, Pace, retry_after_seconds
 
 URL = "https://example.test/layer"
 
@@ -139,3 +140,49 @@ def test_a_pause_separates_requests_to_one_host() -> None:
     c.get(URL)
     c.get(URL)
     assert sleeps == [0.5]
+
+
+@pytest.mark.parametrize(("attempts", "asked", "sent"), [(1, None, 1), (3, None, 3), (1, 2, 1), (5, 2, 3)])
+def test_attempts_is_the_most_times_one_request_is_sent(attempts: int, asked: int | None, sent: int) -> None:
+    script = Script(*[http_error(503)] * 6)
+    c = client(script, [], **Backoff(attempts=attempts).client_arguments())
+    with pytest.raises(TransientError):
+        c.get(URL, retries=asked)
+    assert len(script.seen) == sent
+
+
+class Session:
+    """A browser session that answers for every host and notes when it was asked."""
+
+    def __init__(self, asked: list[float], clock: Callable[[], float]) -> None:
+        self.asked, self.clock = asked, clock
+
+    def answers(self, host: str) -> bool:
+        return True
+
+    def fetch(self, url: str, **_: Any) -> bytes:
+        self.asked.append(self.clock())
+        return b"ok"
+
+
+@pytest.mark.parametrize("second_is_browsed", [False, True])
+def test_clients_that_share_a_pace_keep_the_hosts_own_interval(second_is_browsed: bool) -> None:
+    now = [100.0]
+    asked: list[float] = []
+
+    def clock() -> float:
+        return now[0]
+
+    def sleep(seconds: float) -> None:
+        now[0] += seconds
+
+    def opener(req: urllib.request.Request, timeout: float) -> Any:
+        asked.append(clock())
+        return Script(Reply())(req, timeout)
+
+    config = FetchConfig(default_interval_s=1, host_interval_s={"example.test": 7})
+    pace = Pace()
+    kw: dict[str, Any] = {"opener": opener, "sleep": sleep, "clock": clock, "config": config, "pace": pace}
+    Client(**kw).get(URL)
+    Client(**kw, session=Session(asked, clock) if second_is_browsed else None).get(URL)
+    assert asked == [100.0, 107.0]

@@ -201,6 +201,9 @@ def test_a_source_past_the_scratch_cap_fails_and_stores_no_snapshot_and_no_table
             body = LARGE if "large" in url else b"ID\n1\n"
             return client(lambda: Reply(body)).get(url, params, **kw)
 
+        def stats(self) -> Mapping[str, Any]:
+            return {}
+
     store = FsFiles(f"file://{tmp_path / 'store'}")
     rows = asyncio.run(
         fill(
