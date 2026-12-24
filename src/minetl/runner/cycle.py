@@ -61,7 +61,7 @@ from minetl.runner.rehearse import Rehearsal
 from minetl.runner.run import NoNetwork, SiteMemoryError, run
 from minetl.runner.runlog import history, record, store_root
 from minetl.runner.selection import selection
-from minetl.runner.status import PUBLISH_ROW, SITE_ROW, State, states, summary
+from minetl.runner.status import PUBLISH_ROW, SITE_ROW, State, errata_lines, states, summary
 from minetl.sources.catalogue import load_source_infos
 from minetl.store.files import FsFiles
 from minetl.store.ports import Publisher
@@ -561,12 +561,13 @@ class _Cycle:
                 except RateLimited as exc:  # the next run writes it
                     self._pause(exc)
         found = await self.states()
-        for line in summary(found):
+        errata, is_wanted = await errata_lines(self.store)
+        for line in (*summary(found), *errata):
             self.log(line)
         if self.broken:
             self.log(f"the run could not work: {self.broken}")
             return 2
-        return 1 if any(s.needs_person for s in found) else 0
+        return 1 if is_wanted or any(s.needs_person for s in found) else 0
 
     async def states(self) -> list[State]:
         published = None

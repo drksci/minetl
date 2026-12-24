@@ -77,7 +77,7 @@ source and `site` alone has not been measured.
 `irregular`, `monthly` and `one-off`; the runner knows `daily`, `weekly` and `monthly` and asks any other weekly
 (`fill.py:58`, `:186`). `continuous` is the publisher's word on 84 entries, and giving it this meaning would ask those
 publishers on every run. `always` is a period of zero in the runner's
-table.
+table. A run makes passes until nothing is due, so a source that is always due is asked once in a run.
 
 **Why in `drksci/minetl-facets`.** The owner's decision is two datasets, and what we say about a source is on the facets
 side. The facets publisher deletes only under `facets/`, `cards/` and `schemas/`, and re-plans once when the dataset
@@ -140,6 +140,8 @@ A guard is one equality. A range ("deeper than 2,500 m") stays a limit in the ma
 
 - Every guard is tested against **the publisher's value**, never against what another erratum made of it. So the order of
   rows in the file means nothing.
+- A `link` or `unlink` says something of a pair, not of a cell, so what must be single is its relation and `value`
+  together: a record can be parted from two documents (the architect's ruling, 2026-12-24).
 - For one column of one record, at most one erratum applies. Two are a **conflict**: neither applies, the source keeps
   its last good facets, and both are reported. An `exclude` conflicts with any other erratum on its record. A `note`
   conflicts with nothing.
@@ -158,7 +160,7 @@ A guard is one equality. A range ("deeper than 2,500 m") stays a limit in the ma
 | `recorded` | it is a `note` | are built |
 | `adopted` | the publisher now says what we said | are built from the publisher's value |
 | `stale` | the record is there and the guard no longer fits | are built from the publisher's value |
-| `unmatched` | no such table or column, or the key finds no record or more than one | are built, without it |
+| `unmatched` | no such table or column, the key finds no record or more than one, or `value` is not of the column's type; the reason is printed | are built, without it |
 | `conflict` | section 3 | **are held**: the last good ones stay |
 
 `stale` does not hold, because the publisher's newer value is better evidence than a correction of the old one. A
@@ -170,6 +172,10 @@ conflict holds, because building either way would publish something nobody decid
 Nothing on the Hub stops a bad commit. The roles its documentation lists are for a whole repository, and no required
 check is described for a pull request. So every check is made on reading:
 
+The first check is one function, `row_faults` in `contracts/rows.py`, for the rules of a row and those of the list as a
+whole (a repeated id, a pair both linked and unlinked). Landing calls it with the record the entry's `row_schema` names,
+and so does the command. JSON Schema cannot say the second kind of rule, so it is kept beside the schema, by record.
+
 1. **Shape.** Each row meets `erratum.json`: a known `op`, a `value` where the `op` needs one, a reason, evidence, a
    guard. Ids are unique. A failure makes the body unreadable, and quarantine, which exists, sets it aside and keeps the
    last readable one. **The list is taken whole or not at all.**
@@ -178,9 +184,20 @@ check is described for a pull request. So every check is made on reading:
 
 ```python
 # runner/errata.py: reads the store, writes nothing
-def check(errata: pa.Table, tables: TableReader) -> list[Outcome]: ...      # Outcome: id, state, records found
-def draft(source: str, table: str, key_column: str, key: str, column: str) -> str: ...   # a CSV row, guard filled in
+async def check(errata: Sequence[Erratum], store: Files) -> list[Outcome]: ...   # id, state, records found, why unmatched
+async def draft(store: Files, source, table, key_column, key, column, reason, author, today) -> str: ...   # a CSV row
 ```
+
+Chosen while it was built, and accepted by the architect on 2026-12-24:
+
+- An `exclude`, `link` or `unlink` has to give `match_column`: it has no column of its own that could stand for it.
+- A geometry over 200 characters is hashed from its stored bytes, not from its WKT, which a new version of the library
+  could write differently.
+- `draft` writes a `note`, and asks for `--reason` and `--author`, which only the writer knows. The writer then changes
+  `op` and gives a `value`.
+- What a `link` points to is checked for its form only: `<source>:<key>` names no table or column to look in.
+- `status` and `run` exit 1 for an erratum that is neither `applied` nor `recorded`.
+- The columns that find a record are read whole. Of any other column only the row group with the record is read.
 
 `python -m minetl.runner errata` prints an id, a state and the number of records its
 key finds for each, then the count of each state, and never a publisher's value. `--file` checks a local copy
@@ -200,24 +217,9 @@ discussion on it.
 
 An empty list is a file with a header and no rows. It is never the same thing as no list.
 
-### 6. Applying them (mapping layer, later)
+### 6. Applying them
 
-```python
-def corrected(tables: Mapping[str, pa.Table], errata: pa.Table) -> tuple[dict[str, pa.Table], pa.Table]:
-    """Copies of the tables as they are to be read, and a row of `erratum_use` for each erratum."""
-```
-
-`statement` calls it on what it has read, before the mapping. Its input hash gains the hash of that source's errata.
-`site` takes `link` and `unlink` of `same_as` and `part_of`; the producer of `site_document` takes its own. Nothing is
-written to `tables/`.
-
-**The audit** is a facet, `erratum_use`, partitioned by source: `erratum_id`, `source`, `table`, `key`, `column`,
-`value_served`, `value_used`, `state`, and the snapshots of the list and of the source. `statement` gains `erratum_id`,
-and a statement that has one does not have the origin `source`. A site already names the statement behind each value
-(`<attribute>__statement_id`), so any value goes from site to statement to erratum to the publisher's cell.
-
-A `link` or `unlink` can change which record a site's id is made from. The existing alias and the existing hold on lost
-ids (`MAX_GONE`) apply; nothing is added.
+Moved to the change `errata-application`, on hold with the mapping layer.
 
 ### 7. What moves and what stays
 
@@ -252,7 +254,7 @@ One web search for a standard format for corrections to tables found none, only 
 | Claim | State |
 |---|---|
 | Data Studio edits cells of CSV, TSV and Parquet and commits them | verified: <https://huggingface.co/docs/hub/en/datasets-editing> |
-| It can add a row; it works on one table of many; what someone without write permission gets | **unconfirmed**; task 1.4 |
+| It can add a row; it works on one table of many; what someone without write permission gets | **untried, for the owner**: it commits as whoever is signed in, and nobody signed in for this. To try: open `errata/errata.csv` in the dataset's Data Studio, edit a cell, add a row |
 | Anyone can open a pull request on a dataset, without a fork; a file can be proposed as one from the browser | verified: <https://huggingface.co/docs/hub/repositories-pull-requests-discussions>, <https://huggingface.co/docs/hub/repositories-getting-started> |
 | Roles are for a repository, not a path | the documentation lists none for a path, <https://huggingface.co/docs/hub/organizations-security>; that none exists is **unconfirmed** |
 | No required check or review can block a merge on the Hub | not described on the pages read; **unconfirmed** |

@@ -68,6 +68,8 @@ The rebuild runs **by hand**. Nothing fetches or publishes on a schedule, and no
 | `run --accept <source>` | releases the hold on a source (`site`: publishes though many site ids are gone) |
 | `run --rehearse [--keep]` | publishes the store into a temporary folder, reads it back and removes it; no token; the store is not changed |
 | `status [source...]` | counts by state and a line for each thing that needs a person; `--all` for every source |
+| `errata [--file <csv>]` | what would become of each erratum of the list in use, or of a local copy; writes nothing |
+| `errata draft <source> <table> <key column> <key> <column> --reason … --author …` | prints a row for that cell with the publisher's value filled in |
 | `add <url> --licence <id>` | drafts one source's entry and mapping under `out/work/add/<id>/` and runs `check` on it; for a server, lists its layers until `--layer` names one; kinds: ArcGIS, WFS, OGC API, a CKAN dataset page, a GeoJSON, CSV, GeoPackage, KML, shapefile or geodatabase file. A person reads the suggestions and moves both files into `catalog/` |
 | `verify [source]` | reads a published source, or without one the facets, back without a token and checks its bytes |
 
@@ -95,6 +97,22 @@ HF_TOKEN=$(cat ~/.config/minetl/hf_token) HF_HUB_DISABLE_XET=1 "$python" -m mine
 ```
 
 `HF_HUB_DISABLE_XET=1` works around a hang described in [NOTES.md](NOTES.md).
+
+## Writing an erratum
+
+An erratum says what is wrong with one record of a publisher. The list is `errata/errata.csv` in `drksci/minetl-facets`; its
+columns and operations are in [NAMING.md](NAMING.md) sections 6 and 7. Nothing in this repository changes, and the next
+`run` reads it.
+
+1. Print a row for the cell: `errata draft au_x_mines data site_no 12 depth --reason "…" --author "…"`. It is a `note`,
+   which changes nothing. To correct the cell, set `op` to `replace` and give `value`, or to `clear`. Correct a value only
+   when the evidence gives the right one.
+2. Add it to a copy of the list and run `errata --file <copy>`. Each row should be `applied` or `recorded`.
+3. Commit the copy to the dataset, or open a pull request there.
+
+The list is public. Write the reason in your own words, and never say or imply that a site is open, safe or accessible. To
+withdraw an erratum, delete its row; its id is not used again. A list with one bad row is refused whole: `status` names
+the row and the column, and the last good list stays in use.
 
 ## Rules for anyone working here
 

@@ -63,11 +63,15 @@ The guard SHALL be compared with the publisher's value as decoded, and never wit
 - **THEN** the erratum is `adopted`
 
 ### Requirement: Conflicts do not depend on order
-For one column of one record at most one erratum SHALL be used. Two SHALL both be `conflict`, and neither SHALL be used. An `exclude` SHALL conflict with any other erratum on its record but a `note`. The order of rows in the list SHALL have no effect.
+For one column of one record at most one erratum SHALL be used. Two SHALL both be `conflict`, and neither SHALL be used. A `link` or `unlink` names a pair and not a cell: for one relation of one record and one `value`, at most one SHALL be used. An `exclude` SHALL conflict with any other erratum on its record but a `note`. The order of rows in the list SHALL have no effect.
 
 #### Scenario: A note beside a correction
 - **WHEN** a record has a `replace` and a `note` on the same column
 - **THEN** the `replace` is used
+
+#### Scenario: Two documents that are not about one site
+- **WHEN** two `unlink`s name the same record and relation and different values
+- **THEN** neither is a `conflict`
 
 #### Scenario: Two for one cell
 - **WHEN** two errata name the same record and column and both guards fit
@@ -79,6 +83,13 @@ The command `errata` SHALL say, for the list in use or for a file given to it, t
 #### Scenario: Before committing
 - **WHEN** `errata --file <path>` is run on a changed list
 - **THEN** each erratum's id, state and number of records found is printed, and the store is the same as before
+
+### Requirement: Errata are reported
+`run` and `status` SHALL count the errata of the list in use by state, SHALL name each that is neither `applied` nor `recorded`, and SHALL then say by their exit code that something needs a person.
+
+#### Scenario: A stale erratum
+- **WHEN** an erratum in use is `stale` and `run` or `status` is started
+- **THEN** its id and state are printed, and the command exits 1
 
 ### Requirement: Withdrawal
 An erratum SHALL be withdrawn by removing its row, and SHALL then have no effect from the next run. The landed snapshots SHALL keep the list as it was.
