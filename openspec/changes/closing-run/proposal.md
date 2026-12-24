@@ -22,8 +22,8 @@ fetches side by side may hold 8 GB of scratch, and the run asked for 5 GB free.
 ## What Changes
 
 - What a run that sends nothing may say of a source is decided in one place, for `--offline` and `--no-publish` alike.
-- The two requests a run makes of the Hub for itself go through one function: when the Hub cannot be reached it says so
-  and the run goes on.
+- A Hub that is away (no answer, or a server error) is treated as a 429 already was: publishing pauses, the sources wait
+  and none is said to fail, the run tries once more at its end, and one `publish` row says why.
 - A hold is released only by a run that builds what it held back.
 - A fetch that reaches the time cap with nothing received is a failure like any other: it is counted, waited for and shown.
 - The requirement on `--no-publish` (4) is corrected, and the code stays: a body cleared here has its only copy in the
@@ -31,10 +31,13 @@ fetches side by side may hold 8 GB of scratch, and the run asked for 5 GB free.
 - `OPERATING.md` lists every difference the audit found between the design and what is built.
 
 Left as it is, and said here: `status` says `live` of a source whose table was decoded anew by `--no-publish`, until the
-next ordinary run sends it; and what a check row is about is read from the start of its message, since a row has no field for
-its stage.
+next ordinary run sends it, and of one with a row from the future until the next run asks for it; what a check row is
+about is read from the start of its message, since a row has no field for its stage; `status` reads whole columns to
+count rows without a geometry; a `run` that starts in the instant `status` looks whether one is working says that another
+is; and a publish that failed is forgotten once the same source's stored file was damaged and mended, until the next ordinary
+run tries it again.
 
 ## Impact
 
-`src/minetl/runner/{cycle,fill,__main__}.py`, tests under `tests/minetl/rebuild/`, `openspec/specs/landing`,
+`src/minetl/runner/{cycle,fill,publish,status,__main__}.py`, tests under `tests/minetl/rebuild/`, `openspec/specs/landing`,
 `docs/minetl/rebuild/{OPERATING,README,PLAN}.md`. The frozen pipeline uses none of these.

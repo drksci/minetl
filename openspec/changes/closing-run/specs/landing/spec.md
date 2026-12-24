@@ -22,23 +22,23 @@
 - **THEN** it waits, and is fetched by an ordinary run
 
 #### Scenario: A held source
-- **WHEN** a source is held and `run --no-publish --accept` names it
-- **THEN** it is fetched and stays held, until an ordinary run accepts it
+- **WHEN** a source is held because a column that a facet reads is gone, and `run --no-publish --accept` names it
+- **THEN** it stays held, until an ordinary run accepts it
 
 #### Scenario: A damaged file
 - **WHEN** a stored file of a collection is damaged and `run --no-publish` is started
 - **THEN** `status` goes on saying that the source needs a person
 
 ### Requirement: The Hub cannot be reached
-A connection to the Hub that fails or times out SHALL be `transient`, for a read and for a write, and SHALL NOT be taken for the fault of one source or stop a run: the publishers that are due are still asked.
+A connection to the Hub that fails or times out SHALL be `transient`, for a read and for a write, and SHALL NOT be taken for the fault of one source. A run SHALL go on without it: the publishers that are due are asked, what is stored waits, and one row SHALL say why nothing was sent.
 
 #### Scenario: No connection while publishing
 - **WHEN** the Hub cannot be reached
 - **THEN** the row's error class is `transient`, and the next run tries again
 
-#### Scenario: No connection when a run starts
-- **WHEN** a source is due and the Hub cannot be reached
-- **THEN** the source is fetched and stored, and the summary says that publishing failed
+#### Scenario: Away for a day
+- **WHEN** two sources are live, and the Hub gives no answer or a server error to every run for over a day
+- **THEN** neither source is said to fail, and `status` says that publishing waits and needs a person
 
 ## ADDED Requirements
 

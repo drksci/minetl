@@ -52,6 +52,8 @@ def zip_with(text: str, **flags: int) -> bytes:
     if flags.get("damage"):
         start = body.index(b"doc.kml") + len(b"doc.kml")
         body[start : start + 8] = b"\xff" * 8
+    if flags.get("no_directory"):  # the place of the directory, in the last record of the file
+        body[-6:-2] = b"\xff" * 4
     if flags.get("locked"):
         body[6] |= 1
         body[body.index(b"PK\x01\x02") + 8] |= 1
@@ -174,11 +176,21 @@ def test_a_capped_fetch_keeps_what_it_got_and_the_next_goes_on(tmp_path: Path) -
         b"PK\x03\x04 cut short",
         b"<html><body>gone</body></html>",
         zip_with(kml("<Placemark/>" * 50).decode(), damage=1),
+        zip_with(kml("<Placemark/>").decode(), no_directory=1),
         zip_with(kml("<Placemark/>").decode(), locked=1),
         zip_with(encoded("GB2312")),
         zip_with(encoded("x-unknown")),
     ],
-    ids=["gone", "broken", "a web page", "damaged", "locked", "an encoding of many bytes", "an unknown encoding"],
+    ids=[
+        "gone",
+        "broken",
+        "a web page",
+        "damaged",
+        "a damaged directory",
+        "locked",
+        "an encoding of many bytes",
+        "an unknown encoding",
+    ],
 )
 def test_a_bad_file_costs_itself_only_and_is_counted(tmp_path: Path, bad: bytes | Exception) -> None:
     world, tree = World(tmp_path), Tree({**DOCUMENTS, **FILES, "data/PAST%20MINE/b.kmz": bad})

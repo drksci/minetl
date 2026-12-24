@@ -68,8 +68,8 @@ Where an entry says `is_paged: false` and its request is sent again for fewer fe
 - **THEN** the fetch ends as a changed shape and nothing is stored
 
 ### Requirement: What a count cannot show
-A table in which a publisher's own id comes twice SHALL be refused. Where the publisher gives its records no id, a record sent twice SHALL be counted twice: it can stand for one that was left out, and the fetch SHALL be whole.
+A table of a WFS or an OGC API in which a publisher's own id comes twice SHALL be refused. Where such a service gives its records no id, a record sent twice SHALL be counted twice: it can stand for one that was left out, and the fetch SHALL be whole.
 
 #### Scenario: A repeated record
-- **WHEN** a service counts 5 features, and its pages hold 5 of which one came twice
+- **WHEN** a WFS counts 5 features, and its pages hold 5 of which one came twice
 - **THEN** the table is refused when the features have ids, and is stored when they have none

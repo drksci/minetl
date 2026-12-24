@@ -9,8 +9,9 @@ a later run.
 Sources that are ready wait and are sent together (`publish`): when they fill a commit, when the first has waited
 `SEND_AFTER`, and at the end of a pass; at the start everything stored goes in as few commits as the limits allow. So
 the source dataset gets at most 6 commits an hour from the clock, one for every half commit or more of files or bytes
-gathered, one at the end of each pass, and the card. A 429 pauses publishing for the time the Hub gives, while fetching
-goes on; what waits is sent afterwards, or is left in the store for the next run.
+gathered, one at the end of each pass, and the card. A 429 pauses publishing for the time the Hub gives, and a Hub that
+is away for a minute at a time, while fetching goes on; what waits is sent afterwards, or is left in the store for the
+next run.
 """
 
 from __future__ import annotations
@@ -30,7 +31,7 @@ from minetl.connectors.ports import Backoff, Limits
 from minetl.contracts import ErrorClass, facet_prefix, snapshot_prefix, tables_prefix
 from minetl.contracts.records import RunRow
 from minetl.contracts.states import AttemptStage, BuildStage, RowKind, RunStatus, SourceState, Unclassed
-from minetl.core.errors import MinetlError, TransientError
+from minetl.core.errors import MinetlError
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
 from minetl.core.sourceinfo import SourceInfo
@@ -62,6 +63,7 @@ from minetl.runner.publish import (
     ReadOnce,
     answered,
     card_and_clear,
+    is_hub_away,
     publish,
     verify,
     weigh,
@@ -239,8 +241,9 @@ class _Cycle:
         self.lost: dict[str, str] = {}  # by source, what is said of its stored files that are damaged
         self.waiting: dict[str, tuple[int, int]] = {}  # ready to be sent: source -> files and bytes
         self.since: datetime | None = None  # when the first of them began to wait
-        self.paused_until: datetime | None = None  # after a 429
-        self.owes_facets = False  # facets that a 429 kept back
+        self.paused_until: datetime | None = None  # after a 429, or when the Hub is away
+        self.why_paused = ""
+        self.owes_facets = False  # facets that a pause kept back
 
     @cached_property
     def infos(self) -> dict[str, SourceInfo]:
@@ -317,7 +320,7 @@ class _Cycle:
                     self.lost.pop(source, None)
                     if report.lost:
                         self.lost[source] = _lost(source, report.lost)
-                    # a hold is released by building what it holds back, so not by a run that builds nothing
+                    # a missing column is accepted by building the facets without it, so not by a run that builds none
                     if source not in self.options.accept or self.options.is_unpublished:
                         hold = await column_hold(self.store, plan)
             if hold:
@@ -335,10 +338,15 @@ class _Cycle:
     def _is_paused(self) -> bool:
         return self.paused_until is not None and self.now() < self.paused_until
 
-    def _pause(self, exc: RateLimited) -> None:
-        wait = PAUSE if exc.retry_after is None else max(MIN_PAUSE, timedelta(seconds=exc.retry_after))
+    def _pause(self, exc: Exception) -> None:
+        """Send nothing for a while: the Hub answered 429, or it is away."""
+        wait = MIN_PAUSE
+        if isinstance(exc, RateLimited):
+            wait = PAUSE if exc.retry_after is None else max(MIN_PAUSE, timedelta(seconds=exc.retry_after))
         self.paused_until = self.now() + wait
-        self.log(f"the Hub answered 429: publishing pauses for {wait.total_seconds() / 60:.0f} minutes")
+        status = answered(exc)
+        self.why_paused = "the Hub cannot be reached" if status is None else f"the Hub answered {status}"
+        self.log(f"{self.why_paused}: publishing pauses for {wait.total_seconds() / 60:.0f} minutes")
 
     async def queue(self, source: str) -> None:
         """Have a source wait to be sent with others."""
@@ -349,10 +357,9 @@ class _Cycle:
                     weight = await asyncio.to_thread(
                         weigh, self.url, self.catalog, self.source_repo, source, self.infos
                     )
-                except RateLimited as exc:
-                    self._pause(exc)
-                except Exception:  # sending it says what is wrong
-                    pass
+                except Exception as exc:  # of any other, sending it says what is wrong
+                    if is_hub_away(exc):
+                        self._pause(exc)
             self.waiting[source] = weight
             self.since = self.since or self.now()
         await self.flush()
@@ -375,10 +382,12 @@ class _Cycle:
 
     async def _send(self, sources: Sequence[str]) -> bool:
         """Publish these sources in one call, which reads the dataset once however many there are. False when a 429
-        stopped it: they go on waiting, and none of them has failed."""
+        or a Hub that is away stopped it: they go on waiting, and none of them has failed."""
         errors: dict[str, Exception] = {}
 
         def on_error(source: str, exc: Exception) -> None:
+            if is_hub_away(exc) and answered(exc) is None:  # no answer at all: not this source's doing
+                raise exc
             errors[source] = exc
             if _refused_credential(exc):  # nothing else can be sent either
                 raise exc
@@ -396,10 +405,10 @@ class _Cycle:
                 is_carded=False,
                 log=self.log,
             )
-        except RateLimited as exc:
-            self._pause(exc)
-            return False
         except Exception as exc:
+            if is_hub_away(exc):
+                self._pause(exc)
+                return False
             if _refused_credential(exc):
                 self.broken = "the Hub refused the credential"
             for source in errors or sources:
@@ -425,11 +434,13 @@ class _Cycle:
             await self.facets()
         if self.broken is not None:
             return
+        is_carded = not self._is_paused() and await self._ask_the_hub(
+            partial(card_and_clear, self.url, self.catalog, self.source_repo, infos=self.infos)
+        )
         kept = [f"{len(self.waiting)} sources"] * bool(self.waiting) + ["the facets"] * self.owes_facets
-        if kept:
-            said = (
-                f"{AttemptStage.PUBLISH}: the Hub answered 429: {' and '.join(kept)} stay in the store for the next run"
-            )
+        if kept or not is_carded:
+            left_over = f"{' and '.join(kept)} stay in the store" if kept else "the card is left"
+            said = f"{AttemptStage.PUBLISH}: {self.why_paused}: {left_over} for the next run"
             self.note(PUBLISH_ROW, RunStatus.FAILED, said, ErrorClass.TRANSIENT.value)
         else:
             self.note(PUBLISH_ROW, RunStatus.OK)
@@ -537,7 +548,9 @@ class _Cycle:
                     log=self.log,
                     published=published,
                 )
-        except RateLimited as exc:
+        except Exception as exc:
+            if not is_hub_away(exc):
+                raise
             self._pause(exc)
             self.owes_facets = True
 
@@ -594,14 +607,16 @@ class _Cycle:
                     left.add(row.source)
             await self.facets()
 
-    async def _ask_the_hub(self, ask: Callable[[], object]) -> None:
-        """One request of the run's own, not of a source. A Hub that cannot be reached is said, and stops no fetch."""
+    async def _ask_the_hub(self, ask: Callable[[], object]) -> bool:
+        """One request of the run's own, not of a source. A Hub that is away stops no fetch. Whether it was answered."""
         try:
             await asyncio.to_thread(ask)
-        except RateLimited as exc:
+        except Exception as exc:
+            if not is_hub_away(exc):
+                raise
             self._pause(exc)
-        except TransientError as exc:
-            self._failed(PUBLISH_ROW, AttemptStage.PUBLISH, exc)
+            return False
+        return True
 
     async def go(self) -> int:
         if not trim(self.work, self.options.floor_bytes):
@@ -619,10 +634,6 @@ class _Cycle:
             await self.passes([s for s in sources if not self.catalogue.raw_entry(s).get("not_filled")])
         if self.is_sending:
             await self.drain()
-            if self.broken is None and not self._is_paused():  # the next run writes a card that this one could not
-                await self._ask_the_hub(
-                    partial(card_and_clear, self.url, self.catalog, self.source_repo, infos=self.infos)
-                )
         found = await self.states()
         errata, is_wanted = await errata_lines(self.store)
         for line in (*summary(found), *history_lines(self.store), *errata):

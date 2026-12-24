@@ -440,21 +440,64 @@ def test_a_hold_is_not_released_by_a_run_that_does_not_publish(tmp_path: Path) -
     assert world.run(AT + WEEK + timedelta(hours=3)) == 0
 
 
-@pytest.mark.parametrize("step", ["ensure", "card_and_clear"])
-def test_a_hub_that_cannot_be_reached_stops_no_fetch(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, step: str
-) -> None:
-    def down(*_: object, **__: object) -> Any:
+class Away(FilePublisher):
+    """The Hub when it is away: with a status, or with no answer at all."""
+
+    def __init__(self, folder: Path, repo_id: str, status: int | None = None) -> None:
+        super().__init__(folder, repo_id)
+        self.status, self.is_away = status, True
+
+    def _ask(self) -> None:
+        if self.is_away:
+            raise TransientError("the Hub did not answer: ConnectError", status=self.status)
+
+    def ensure(self) -> None:
+        self._ask()
+        super().ensure()
+
+    def head(self) -> str | None:
+        self._ask()
+        return super().head()
+
+
+@pytest.mark.parametrize("status", [None, 503])
+def test_a_hub_that_is_away_stops_no_fetch_and_is_no_sources_fault(tmp_path: Path, status: int | None) -> None:
+    world, sleeps = _many(tmp_path), Sleeps()
+    repos = [Away(tmp_path / folder, name, status) for folder, name in
+             (("source-repo", SOURCE_REPO), ("facets-repo", FACETS_REPO))]  # fmt: skip
+    world.source_repo, world.facets_repo = repos
+    for repo in repos:
+        repo.is_away = False
+    assert world.run(clock=lambda: sleeps.at, sleep=sleeps) == 0, world.lines
+    for repo in repos:
+        repo.is_away = True
+    asked = len(world.publishers.asked)
+    code, checks = 0, list[RunRow]()
+    for _ in range(2):  # over a day apart: a person is needed by then, for the Hub and for no source
+        sleeps.at += WEEK
+        code = world.run(clock=lambda: sleeps.at, sleep=sleeps)
+        checks = [r for r in history(world.root) if r.kind == "check" and r.status == "failed"]
+        assert {r.source for r in checks} == {PUBLISH_ROW}, checks
+    why = "the Hub cannot be reached" if status is None else f"the Hub answered {status}"
+    assert len(checks) == 1 and str(checks[0].message).startswith(f"publish: {why}: ")
+    assert code == 1 and len(world.publishers.asked) > asked, "the publishers are asked all the same"
+    for repo in repos:
+        repo.is_away = False
+    assert world.run(clock=lambda: sleeps.at, sleep=sleeps) == 0, world.lines
+    assert {s.state for s in world.states(*CLONES, at=sleeps.at).values()} == {"live"}
+
+
+def test_a_card_that_could_not_be_written_is_said(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def away(*_: object, **__: object) -> Any:
         raise TransientError("the Hub did not answer: ConnectError")
 
     world = World(tmp_path)
     with monkeypatch.context() as patch:
-        patch.setattr(*((world.source_repo, step) if step == "ensure" else (cycle_module, step)), down)
-        world.run()
-    assert [(r.status, r.source) for r in history(world.root) if r.kind == "run"] == [("ok", GOOD)]
-    said = [r for r in history(world.root) if r.source == PUBLISH_ROW and r.status == "failed"]
-    assert [r.error_class for r in said] == ["transient"] and "429" not in str(said[0].message)
-    assert world.run(AT + timedelta(hours=1)) == 0 and world.states(GOOD)[GOOD].state == "live"
+        patch.setattr(cycle_module, "card_and_clear", away)
+        assert world.run() == 0
+    said = "publish: the Hub cannot be reached: the card is left for the next run"
+    assert world.states(GOOD, PUBLISH_ROW)[PUBLISH_ROW].reason == said
+    assert world.run(AT + timedelta(hours=1)) == 0 and PUBLISH_ROW not in world.states(GOOD)
 
 
 def test_facets_kept_back_by_a_lost_connection_are_not_put_down_to_a_429(
@@ -463,10 +506,11 @@ def test_facets_kept_back_by_a_lost_connection_are_not_put_down_to_a_429(
     def reset(*_: object, **__: object) -> Any:
         raise ConnectionError("reset")
 
-    world = World(tmp_path)
+    world, sleeps = World(tmp_path), Sleeps()
     monkeypatch.setattr(cycle_module, "publish_facets", reset)
-    world.run()
-    assert "429" not in "\n".join(world.lines) and PUBLISH_ROW not in world.states(GOOD)
+    world.run(clock=lambda: sleeps.at, sleep=sleeps)
+    said = "publish: the Hub cannot be reached: the facets stay in the store for the next run"
+    assert world.states(GOOD)[PUBLISH_ROW].reason == said and "429" not in "\n".join(world.lines)
 
 
 def test_a_server_that_hangs_past_the_cap_and_gives_nothing_is_failing(tmp_path: Path) -> None:

@@ -59,13 +59,18 @@ def answered(exc: BaseException) -> int | None:
     return found if isinstance(found, int) else None
 
 
-def _is_one_sources_fault(exc: Exception) -> bool:
+def is_one_sources_fault(exc: Exception) -> bool:
     """Whether a refused commit may be one source's doing, so that each is worth sending alone: not when the host or
     the connection is what failed."""
     status = answered(exc)
     if status is not None:
         return status < 500 and status not in (401, 403, 429)
     return not isinstance(exc, (TransientError, ConnectionError, TimeoutError))
+
+
+def is_hub_away(exc: Exception) -> bool:
+    """Whether the dataset host is what failed: a 429, a server error or no answer at all."""
+    return not is_one_sources_fault(exc) and answered(exc) not in (401, 403)
 
 
 _URL = re.compile(r"[a-z][a-z0-9+.-]*://[^\s\"'<>\\]+", re.I)
@@ -495,7 +500,7 @@ def _send(
         except (Stale, RateLimited):
             raise
         except Exception as exc:
-            if on_error is not None and len(commit) > 1 and _is_one_sources_fault(exc):
+            if on_error is not None and len(commit) > 1 and is_one_sources_fault(exc):
                 alone = [[one] for one in commit]
             else:
                 for source, _ in commit:

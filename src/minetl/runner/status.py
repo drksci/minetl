@@ -36,7 +36,7 @@ from minetl.store.files import Files
 from minetl.store.tables import open_parts
 
 SITE_ROW = "site"  # the facets stage in the run history, and what `--accept` names to take lost site ids
-PUBLISH_ROW = "publish"  # what a run could not send because the Hub answered 429, in one row
+PUBLISH_ROW = "publish"  # what a run could not send because the Hub answered 429 or was away, in one row
 STATES = tuple(SourceState)
 LONG = timedelta(days=1)  # a publisher that has failed this long needs a person
 MANY = 3  # failed attempts in a row that are worth a line

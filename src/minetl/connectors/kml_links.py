@@ -15,7 +15,6 @@ import json
 import urllib.parse
 import xml.etree.ElementTree as ET
 import zipfile
-import zlib
 from collections.abc import Iterable, Iterator, Mapping
 from pathlib import Path
 from typing import Any, ClassVar, cast
@@ -179,11 +178,12 @@ def _document(data: bytes | Path) -> bytes:
     try:
         with zipfile.ZipFile(io.BytesIO(body)) as archive:
             name = next((n for n in archive.namelist() if n.lower().endswith(DOCUMENT)), None)
-            if name is None:
-                raise ChangedShapeError("the KMZ holds no KML")
-            return archive.read(name)
-    except (zipfile.BadZipFile, zlib.error, EOFError, RuntimeError) as exc:  # cut, damaged, or locked with a password
-        raise ChangedShapeError(f"the KMZ cannot be read: {exc}") from None
+            document = archive.read(name) if name else None
+    except Exception as exc:  # the bytes are in memory, so whatever is wrong is the file's: `zipfile` raises many kinds
+        raise ChangedShapeError(f"the KMZ cannot be read: {type(exc).__name__}") from None
+    if document is None:
+        raise ChangedShapeError("the KMZ holds no KML")
+    return document
 
 
 def _rows(data: bytes | Path, url: str, crs: str | None) -> Iterator[dict[str, Any]]:
