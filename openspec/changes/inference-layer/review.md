@@ -36,4 +36,16 @@ Both: most of the first findings are settled; what follows still blocked, and is
 | One pass is for each kind of thing; session answers; paying twice after a kill; budgets of research | completeness | C10, C11, C4; section 5 |
 | Recorded state and hazards of openings | completeness | a gap that blocks cutover (7) |
 
-The smaller findings are taken into the text. Third reading: pending.
+The smaller findings are taken into the text.
+
+## Third reading (f1913372)
+
+Both: everything above is settled. Three findings, made by the changes themselves, blocked; each came with its fix, and both
+reviewers wrote that with it nothing of theirs blocks. The fixes are in this version. The query was run again by the author on
+made-up rows for the cases of the adversary, and gives the expected asks. The reviewers have not read this version.
+
+| Found | By | Ruling |
+|---|---|---|
+| Passages that code had read were sent all the same | completeness | `read_by_code` (3) |
+| `refresh` on a later rule was ignored | adversary | one row is chosen last (3) |
+| The model was not told the type its lessons speak of | adversary | told with the call, outside the key (2) |

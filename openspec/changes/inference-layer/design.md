@@ -1,7 +1,7 @@
 # Design: the inference layer
 
 **Ask each question once, of the right evidence, and keep the answer.** *What* is asked is kept apart from *how* it is
-sent. This is the second version; what the reviews broke in the first is in `review.md`.
+sent. What the reviews broke in earlier versions is in `review.md`.
 
 "Inference layer" is read as: models that read documents, remarks and plans to give what the source tables lack. The
 mapping of source columns is another layer and another change; the owner is asked to confirm this reading (task 0.4).
@@ -13,7 +13,7 @@ mapping of source columns is another layer and another change; the owner is aske
 | **question** | what to find in one kind of evidence: a kind of thing, and the attributes of it wanted together | `catalog/questions/<id>.yaml` |
 | **answer** | one attribute of one thing found, with the words that say so | the table `answer` |
 | **call** | one request to a model: what it asked, the whole reply, what it cost | the table `inference_call` |
-| **rule** | which questions, of which documents, for how much money | `catalog/questions/rules.yaml` |
+| **rule** | which questions, of which sources and types, for how much money | `catalog/questions/rules.yaml` |
 
 A **lesson** is a row of a public list, read as errata are, and belongs to the wording of a question.
 
@@ -50,11 +50,12 @@ interval]`.
 ask_key = sha256(question id, question version, exactly what is shown)
 ```
 
-No title, no document id, no tokenizer. Which documents hold the passage is a join, made when reading.
+No title, no document id, no tokenizer. The type of the parent is told with the call, as part of *how*: the lessons need it. A
+passage held by two types is read once, under the type of its first parent. Which documents hold the passage is a join, made when reading.
 
 | What changes | Paid for |
 |---|---|
-| nothing; the work folder is lost | nothing |
+| nothing; the work folder is lost | nothing that was published (at most the last 100 calls) |
 | a title, a date, a link | nothing |
 | a lesson, a wording, a model | nothing, until a rule says `refresh` |
 | a question is added | that question |
@@ -73,23 +74,25 @@ that fails its checks counts, so nothing is retried for ever. An old answer stay
 ## 3. The work is a query
 
 ```sql
-WITH asked AS (                                    -- evidence: kind, source, type, parent, own text, shown, only
-  SELECT q.id AS question, q.version, q.recipe, r.name AS rule, r.priority, r.refresh, e.parent,
+WITH asked AS (                -- evidence: kind, source, type, parent, own text and its hash, shown
+  SELECT q.id AS question, q.version, q.recipe, r.name AS rule, r.priority, r.refresh, e.parent, e.text_sha256,
          ask_key(q.id, q.version, e.shown) AS ask_key
   FROM rules r JOIN questions q ON q.id = r.question JOIN evidence e ON e.kind = q.of
-  WHERE <rule.where on source and type> AND <question.only on the text>
-  QUALIFY row_number() OVER (PARTITION BY ask_key ORDER BY r.priority, e.parent) = 1)
+  WHERE <rule.where on source and type> AND <question.only on the text>)
 SELECT * FROM asked k
-WHERE NOT EXISTS (SELECT 1 FROM attempt a WHERE a.ask_key = k.ask_key AND (NOT k.refresh OR a.recipe = k.recipe))
+WHERE NOT EXISTS (SELECT 1 FROM read_by_code c WHERE c.question = k.question AND c.text_sha256 = k.text_sha256)
+  AND NOT EXISTS (SELECT 1 FROM attempt a WHERE a.ask_key = k.ask_key AND (NOT k.refresh OR a.recipe = k.recipe))
+QUALIFY row_number() OVER (PARTITION BY ask_key ORDER BY priority, parent) = 1
 ```
 
 `evidence` is one view over the kinds. Each row has its own `source` and `type`, and a `parent`: the document, or for a remark the
-source's record, which already names its site. `shown` is built first and is what the key is made of. `attempt` is a view of
-`inference_call`. There is no queue: the query finds
-the same work again after any stop.
+source's record, which already names its site. `shown` is built first and is what the key is made of. `attempt`
+is a view of `inference_call`: a *finished* check of one ask. A call written down and not answered is none. There is no queue:
+the query finds the same work again after any stop.
 
-**Code first** is not in this query, because which working a passage describes is not known until it is read. Code comes
-first in three other places: `only` leaves out what cannot hold an answer; code reads every number (section 4); and a reader of one value gets the source's, then a derived, then an inferred.
+**Code first.** `read_by_code` lists the passages from which a producer in code has read all that the question gives, with
+certainty; they are never sent. A model gets the remainder only (D53, D134). `only` leaves out what cannot hold an answer. Code reads
+every number (section 4). A reader of one value gets the source's, then a derived, then an inferred.
 
 ## 4. The model points, code reads
 
@@ -119,17 +122,20 @@ feet deep". It is the first thing built (task 1.1), and the producers in code us
 | `call_id`, `recipe`, `model`, `confidence`, `right`, `tried` | how, and how good (section 6) |
 | the common columns | `origin` is always `inferred` |
 
+A remark that names nothing ("Sunk to 30 m") speaks of its own record, and needs no label. The reply to a `mention` is the number of a
+candidate: code checks that it is on the list and stores the candidate's id.
+
 **Which site a thing belongs to is a second step.** Code matches the label and the document's links to known sites and
 workings. One match is a link with its method and confidence. Several make a `mention`, asked as a question whose answer
 is the number of a candidate, which code checks is on the list. None leaves the answer with its document, published and
 not attached to a site.
 
-**Terms no model may give.** The ontology gets a mark for terms that judge access or safety (`ACCESSIBLE`, `REHABILITATED`), and
+**Terms no model may give.** The ontology gets a mark for terms that judge access or safety (`ACCESSIBLE`, `REHABILITATED`, `REMEDIATED`, `PARTLY_REMEDIATED`), and
 the loader refuses a question whose answer could be one. The recorded state and hazards of an opening are a gap (section 7). A model never says that a working can be entered or was made safe.
 
 ## 5. Sending and paying
 
-`run` asks as its last stage: the query, then for each question and parent **one direct call** with the passages wanted, up
+`run` asks as its last stage: the query, then for each question and parent (for remarks, each question and source) **one direct call** with the passages wanted, up
 to the reply limit; the reply is written to the store, checked, and the next call is made. A few go at once.
 
 - **A call is written down before it is sent,** at its worst cost, and its real cost replaces that. So calls that go at once each
@@ -180,7 +186,8 @@ decision.**
 - **Lessons learn by themselves, in editions.** `check` proposes lessons from failed checks and errata, in words that quote no document,
   and tries each on the practice set. Those that help are gathered into a new wording, and that is measured once on fresh test
   examples. If it passes the bars and is no worse, it is in force; if not, the old wording stays. Old answers stay. A person can
-  strike out a lesson as an erratum. (C5: the owner's decision.)
+  strike out a lesson as an erratum, and it is dropped at once: the wording without it was measured before. An edition waits until there are
+  100 fresh values, marked by sources or a person. (C5: the owner's decision.)
 - **Widening** (D134): a rule widens by an edit of its `where`, with the measured precision, recall and price in the pull request.
 - **The funnel is recorded** on every run (D53): evidence, after `where`, after `only`, already answered, sent, passed, cost.
 

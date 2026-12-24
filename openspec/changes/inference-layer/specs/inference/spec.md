@@ -36,6 +36,18 @@ The asks to send SHALL be computed on every run from the rules, the evidence and
 - **WHEN** a run is killed after some replies were stored
 - **THEN** the next run sends only what has no stored reply
 
+#### Scenario: One passage spoils a call
+- **WHEN** a reply for twenty passages is cut short
+- **THEN** each passage is sent again by itself, and only one that fails by itself is recorded as failed
+
+#### Scenario: Code has read it
+- **WHEN** a producer in code has read from a passage all that a question gives
+- **THEN** that passage is not sent for that question
+
+#### Scenario: Only the second rule refreshes
+- **WHEN** two rules want the same asks, only the later one says `refresh`, and the recipe has changed
+- **THEN** the asks are sent once, for that rule
+
 #### Scenario: A remark in a source table
 - **WHEN** a rule names a question of remarks and a source has a column marked `infer`
 - **THEN** its remarks are asked, and the answers belong to the record's site
@@ -85,7 +97,7 @@ An answer SHALL have the origin `inferred` and SHALL stand apart from source and
 - **THEN** a reader of one value gets the source's, and the answer remains
 
 ### Requirement: No model speaks of access or safety
-A question that gives an attribute marked as speaking of access or safety SHALL be refused when the catalogue loads.
+A question whose answer could be a term marked as judging access or safety SHALL be refused when the catalogue loads.
 
 #### Scenario: Working status
 - **WHEN** a question gives `working_status`, which has the term `ACCESSIBLE`
@@ -117,10 +129,6 @@ Every reply SHALL be stored as received before it is read.
 - **WHEN** the code that reads quotes changes
 - **THEN** stored replies are read again and nothing is sent
 
-#### Scenario: One passage spoils a call
-- **WHEN** a reply for twenty passages is cut short
-- **THEN** each passage is sent again by itself, and only one that fails by itself is recorded as failed
-
 ### Requirement: Quality is measured before use
 A question SHALL be asked only by a model that reached the bars of precision and recall on a test set that no wording, lesson or correction has used. Confidence SHALL be the lower bound measured there, published with the counts.
 
@@ -133,7 +141,7 @@ A question's wording SHALL hold the lessons in force for it, by document type, g
 
 #### Scenario: An annual report
 - **WHEN** there are lessons for `report`, `report/annual` and `plan`
-- **THEN** an annual report is read by the first two, in that order
+- **THEN** the call for an annual report names its type, and the wording holds the first two for it, in that order
 
 #### Scenario: A lesson that helps in practice only
 - **WHEN** a wording with new lessons does better on the practice set and misses a bar on the test set
@@ -141,7 +149,7 @@ A question's wording SHALL hold the lessons in force for it, by document type, g
 
 #### Scenario: Struck out
 - **WHEN** a person strikes out a lesson
-- **THEN** the next wording is without it, and no old answer is asked again
+- **THEN** it is dropped at once, and no old answer is asked again
 
 ### Requirement: Evidence is data
 The model SHALL have no tools, and a reply that is not the typed answer SHALL be recorded as failed.

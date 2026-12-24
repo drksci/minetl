@@ -5,8 +5,8 @@
 ## 0. The gate
 
 - [x] 0.1 Every quotation in `comparison.md` is in the transcripts, word for word. Verify: a script finds each; none missing.
-- [ ] 0.2 Completeness, by an agent that did not write this. Verify: `review.md`; none that blocks is open.
-- [ ] 0.3 Adversarial review, by another agent that did not write this. Verify: `review.md`; none that blocks is open.
+- [x] 0.2 Completeness, by an agent that did not write this. Verify: `review.md`; none that blocks is open.
+- [x] 0.3 Adversarial review, by another agent that did not write this. Verify: `review.md`; none that blocks is open.
 - [ ] 0.4 The owner has seen the design, confirms what "inference layer" means, decides C1 to C12 and agrees to the bespoke part (design, section 8). Verify: the words and the date in `proposal.md`; ADR 0011.
 - [ ] 0.5 The layers below are closed: sources, mapping, document text. Verify: `OPERATING.md`.
 
@@ -19,7 +19,7 @@
 ## 2. Asking, with no model
 
 - [ ] 2.1 `Question`, `Rule`, the type of the reply, the ontology's mark for access and safety, and the refusals at load. Verify: each fault by name, `working_status` included.
-- [ ] 2.2 The view `evidence`, the key, the recipe and the query. Verify: a test for each row of the table in design section 2, and for `refresh`.
+- [ ] 2.2 The view `evidence`, the key, the recipe and the query. Verify: a test for each row of the table in design section 2, for `refresh` with one rule and with two, and for `read_by_code`.
 - [ ] 2.3 The dry run and the funnel. Verify: on pinned documents, the counts and worst cost, with no request.
 
 ## 3. Answers
