@@ -17,9 +17,10 @@ eu_egdi_mines:
   licence: "not stated"
   redistribute: unclear
   licence_checked: 2026-12-23
-  note: "check got HTTP 500. 62,409 features on 2026-12-23. A GeoJSON GetFeature answered 500 that day. Without an order its pages overlap: some features came twice and others not at all (2026-12-24), so they are ordered by hidden_id, which no two features share."
+  note: "check got HTTP 500. 62,409 features on 2026-12-23. A GeoJSON GetFeature answered 500 that day. Without an order its pages overlap: some features came twice and others not at all (2026-12-24), so they are ordered by hidden_id, which no two features share. In that order 32,000 distinct features arrived on 2026-12-24, and the next page came short and said that it was the last. The server seems to stop at a feature it cannot give: whether to pass over it, and keep a table that lacks it, is to be decided."
   verified: false
-  verify_note: "never read yet: the last try, 2026-12-23, failed as transient"
+  verify_note: "never read whole: 2026-12-24, 32,000 of 62,409 features, then a page the server ends early"
+  not_filled: "undecided"
 
 eu_egdi_mineral_occurrences:
   title: "European mineral occurrences, INSPIRE (EGDI)"
@@ -37,8 +38,8 @@ eu_egdi_mineral_occurrences:
   redistribute: unclear
   licence_checked: 2026-12-23
   note: "check got HTTP 500. 187,386 features on 2026-12-23. A GeoJSON GetFeature answered 500 that day. Without an order its pages overlap: some features came twice and others not at all (2026-12-24), so they are ordered by id_hidden, which no two features share."
-  verified: false
-  verify_note: "never read yet: the last try, 2026-12-23, failed as transient"
+  verified: true
+  verified_on: 2026-12-24
 
 eu_egdi_critical_raw_materials:
   title: "European critical raw material occurrences 2025 (EGDI)"
@@ -56,8 +57,8 @@ eu_egdi_critical_raw_materials:
   redistribute: unclear
   licence_checked: 2026-12-23
   note: "check got HTTP 500. 28,320 features on 2026-12-23. A GeoJSON GetFeature answered 500 that day. Without an order its pages overlap: some features came twice and others not at all (2026-12-24), so they are ordered by id_hidden, which no two features share."
-  verified: false
-  verify_note: "never read yet: the last try, 2026-12-23, failed as transient"
+  verified: true
+  verified_on: 2026-12-24
 
 eu_egdi_mining_waste:
   title: "European mining waste sites (EGDI)"

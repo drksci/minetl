@@ -1789,9 +1789,10 @@ us_ky_eec_mine_permits:
   status: planned
   licence: "not stated"
   redistribute: unclear
-  note: "the server answers error 500 to the feature query (2026-12-23). 22,569 polygon features on 2026-12-23. No public abandoned mine inventory layer found. 2026-12-24: error 500 again to a page of any size with every field and the geometry, while a query for the object id alone is answered, so attributes and geometry are asked for apart (gappy)."
+  note: "the server answers error 500 to the feature query (2026-12-23). 22,569 polygon features on 2026-12-23. No public abandoned mine inventory layer found. 2026-12-24: error 500 again to a page of any size with every field and the geometry, while a query for the object id alone is answered, so attributes and geometry are asked for apart (gappy). Asked for apart that day, all 22,569 rows of attributes arrived, and the geometry failed with a temporary error of the server."
   verified: false
-  verify_note: "never read yet: the last try, 2026-12-23, failed as transient"
+  verify_note: "never read whole: 2026-12-24, every page of attributes arrived and the geometry failed with a temporary error of the server"
+  not_filled: "down"
 us_ky_kgs:
   title: "Kentucky industrial mineral points"
   publisher: "Kentucky Geological Survey"

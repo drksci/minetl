@@ -10,5 +10,7 @@
   `test_a_count_the_service_caps_does_not_end_the_paging`
 - [x] 1.4 A failed connection to the Hub is transient. Files: `runner/hub.py`. Verify, in `test_publisher.py`:
   `test_a_connection_to_the_hub_that_fails_is_transient`
-- [ ] 1.5 Each of the 24 entries says what was found. Verify: `test_catalogue_reasons.py`, and one retry of each that was
+- [x] 1.5 Each of the 24 entries says what was found. Verify: `test_catalogue_reasons.py`, and one retry of each that was
   fixed
+  2026-12-24, on the real store: of the eight that were fixed, six are read whole. `us_ky_eec_mine_permits` gives its
+  attributes and fails on geometry; `eu_egdi_mines` ends early at 32,000 of 62,409. Each entry says so.
