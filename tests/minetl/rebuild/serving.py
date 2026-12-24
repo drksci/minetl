@@ -196,10 +196,10 @@ CELLS = "".join(f"Cell_S{lat:02d}_E{lon:03d}\n" for lat in range(1, 11) for lon 
 
 
 class Images:
-    """An image service of 150 dated items, or of none with a catalogue (`capabilities`)."""
+    """An image service of `count` dated items, or of none with a catalogue (`capabilities`)."""
 
-    def __init__(self, capabilities: str = "Image,Catalog", drop: int = 0) -> None:
-        self.capabilities, self.drop = capabilities, drop
+    def __init__(self, capabilities: str = "Image,Catalog", drop: int = 0, count: int = 150) -> None:
+        self.capabilities, self.drop, self.count = capabilities, drop, count
         self.asked: list[str] = []
 
     def get(self, url: str, params: Mapping[str, str | int] | None = None, **kw: Any) -> HttpResponse:
@@ -223,7 +223,7 @@ class Images:
                 ],
             }
         elif query.get("returnIdsOnly"):
-            answer = {"objectIds": list(range(1, 151))}
+            answer = {"objectIds": list(range(1, self.count + 1))}
         else:
             assert url == f"{IMAGES}/query", "something other than the listing was asked for"
             ids = [int(i) for i in str(query["objectIds"]).split(",")][self.drop :]
@@ -623,7 +623,7 @@ CASES: dict[str, Case] = {
     "file_parquet": _file(parquet(), "parquet", format="parquet"),
     "file_geojson": _file(_GEOJSON, "geojson", format="geojson"),
     "file_zip": _file(zipped("a.csv", CSV), "zip", archive="zip", member="a.csv", position=_GRID_POSITION),
-    "arcgis_image": Case(source_spec("arcgis_image", IMAGES), Images),
+    "arcgis_image": Case(source_spec("arcgis_image", IMAGES), Images, growth=(lambda: Images(count=100), Images)),
     "cog_grid": Case(
         source_spec("cog_grid", GRID, tile=TILE, tile_list="cells.txt"),
         lambda: Served(CELLS),

@@ -255,11 +255,14 @@ The principle: parity with what the current pipeline fetches, not more.
 ## Risks
 
 - **A grid tile reissued under the same address is not noticed.** "Versions", section 2.
-- **The listing of items is heavy.** `arcgis_image` asks for 100 items a page with their footprints, and a page of the time
-  series was 39 MB, so its six pages are about 210 MB. The second timed out on 2026-12-24. Until that listing lands, no
-  entry that reads it can load. It is a fault of the listing kind, and a change of its own.
-- **A killed refetch of an unmarked unit may be finished up to 30 days later** from the bodies it had, since the engine keeps
-  the records of a collection that long; for a paged source with a weak marker the limit is 12 hours.
+- **The listing of items is heavy.** `arcgis_image` asks for 100 items a page with their footprints as served, and a page of
+  the time series was 39 MB. The second timed out on 2026-12-24 and the listing was lost, because the kind named every page
+  in advance and had no smaller one to ask for. It is now `Paged`, as `arcgis` is: a page that fails is asked for at half
+  the size, down to 12 items, and the pages after it, also after a kill, keep the size that worked. A healthy listing sends
+  the requests it sent before. This is proven over a fake server; the real one has not been asked again.
+- **A killed refetch of a unit without a marker can resume from bodies up to 30 days old.** The engine believes the records of
+  a collection for as long as `land` believes an equal marker (`MAX_UNCHANGED`); for a paged source with a weak marker the
+  limit is 12 hours. This stands unless the change `fetch-integrity` shortens it first.
 - **A footprint in the listing and the server's own test of a point may disagree** at the edge of an item. The frozen code
   asks the server; this reads the stored footprint.
 - **A longer list of envelopes changes the entry's hash,** so the headers of all held bodies are read again, from the
