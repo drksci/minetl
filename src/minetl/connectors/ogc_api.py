@@ -26,7 +26,8 @@ from typing import Any, cast
 
 import pyarrow as pa
 
-from minetl.connectors.kind import Answer, Ask, Body, Get, Paged, PointsAt, Traits, Unit
+from minetl.connectors.drive import same_host
+from minetl.connectors.kind import Answer, Ask, Body, Get, LayerList, Paged, PointsAt, Traits, Unit
 from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import DATA, GEOJSON, ConnectorContext, ConnectorSpec, FormatOptions, PagedOptions, Probe
 from minetl.connectors.registry import connector
@@ -51,10 +52,7 @@ def _next(page: dict[str, Any], url: str) -> str | None:
     """The `next` link of a page, resolved against the request; a link to another host is refused."""
     for link in cast("list[dict[str, Any]]", page.get("links") or []):
         if link.get("rel") == "next" and isinstance(link.get("href"), str):
-            found = urllib.parse.urljoin(url, link["href"])
-            if urllib.parse.urlsplit(found)[:2] != urllib.parse.urlsplit(url)[:2]:
-                raise ChangedShapeError(f"the next page is on another host: {urllib.parse.urlsplit(found).netloc}")
-            return found
+            return same_host(urllib.parse.urljoin(url, link["href"]), url, "the next page")
     return None
 
 
@@ -76,6 +74,7 @@ class OgcApiConnector(Paged):
     traits = Traits(
         storage=(Storage.KEEP, Storage.NEVER),
         points_at=PointsAt.SERVER,
+        lists_layers=LayerList.FEATURE_COLLECTIONS,
         layer_in_path=r"^(?P<server>.*)/collections/(?P<layer>[^/]+)(/items)?$",
         layers_option="collections",
         layer_path="/collections/{}",

@@ -22,11 +22,12 @@ import pyarrow as pa
 import shapely
 from pydantic import BaseModel, ConfigDict
 
+from minetl.connectors.drive import json_answer
 from minetl.connectors.kind import Ask, Body, Fetched, Get, Paged, PointsAt, Traits, Unit
 from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import DATA, JSON, ConnectorContext, ConnectorSpec, FilteredOptions, PagedOptions, Probe
 from minetl.connectors.registry import connector
-from minetl.core.errors import ChangedShapeError, TransientError
+from minetl.core.errors import ChangedShapeError
 from minetl.core.ids import document_urn
 
 _UNITS = {"B": 1, "KB": 1024, "MB": 1024**2, "GB": 1024**3}
@@ -114,10 +115,7 @@ class CkanOptions(PagedOptions, FilteredOptions):
 
 
 def _body(raw: bytes) -> dict[str, Any]:
-    try:
-        data = cast("object", json.loads(raw))
-    except ValueError:
-        raise TransientError(f"CKAN response is not JSON ({len(raw)} bytes)") from None
+    data = cast("object", json_answer(raw, "CKAN response is not JSON"))
     if not isinstance(data, dict) or not cast("dict[str, Any]", data).get("success"):
         raise ChangedShapeError("CKAN response has no `success: true`")
     result = cast("dict[str, Any]", data).get("result")
@@ -147,7 +145,6 @@ class CkanConnector(Paged):
     )
     Options = CkanOptions
     options: CkanOptions
-    stops_a_sample = False  # a sample keeps its first pages of a listing that is read to the end
 
     def __init__(self, spec: ConnectorSpec, options: CkanOptions, context: ConnectorContext) -> None:
         super().__init__(spec, options, context)

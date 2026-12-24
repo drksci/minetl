@@ -23,21 +23,17 @@ from minetl.contracts.types import ErrorClass, Origin
 pytestmark = pytest.mark.fast
 
 SRC = Path(__file__).resolve().parents[3] / "src" / "minetl"
-PACKAGES = ("contracts", "store", "landing", "producers", "engine", "runner", "harness")
+PACKAGES = ("connectors", "contracts", "store", "landing", "producers", "engine", "runner", "harness")
 ENUM_BASES = {"StrEnum", "Named"}
 # keyword arguments whose strings are names of things (a producer's id, columns), never one of these values
-NAMING = {"id", "optional_id", "unhashed"}
+NAMING = {"id", "optional_id", "unhashed", "layer_in_query", "layers_option", "part_option"}
 
 # (file, function, literal) -> why the string is right there. One that is no longer needed fails the test.
-_WALK = "drafting logic: this walker speaks one protocol and drafts entries of that kind"
 _LAYOUT = "a folder of the dataset's layout, not a stage"
 _ONTOLOGY = "the ontology's entity or the facet `site`, not the run history's row of that name"
 EXCEPTIONS: dict[tuple[str, str, str], str] = {
-    ("runner/discover.py", "_arcgis_service", "arcgis"): _WALK,
-    ("runner/discover.py", "_wfs", "wfs"): _WALK,
-    ("runner/discover.py", "_ogc", "ogc_api"): _WALK,
-    **{("runner/discover.py", "", k): _WALK for k in ("arcgis", "wfs")},
     ("runner/add.py", "", "file"): "a key of the record fields CKAN serves, not the kind",
+    ("connectors/arcgis_layer.py", "arcgis_json", "error"): "a key of the body ArcGIS serves",
     ("contracts/paths.py", "table_resource", "tables"): _LAYOUT,
     ("contracts/paths.py", "facet_partition", "facets"): _LAYOUT,
     ("runner/card.py", "configs", "tables"): _LAYOUT,
@@ -52,7 +48,7 @@ EXCEPTIONS: dict[tuple[str, str, str], str] = {
 
 
 def _modules() -> Iterator[tuple[str, ast.Module]]:
-    for path in [p for package in PACKAGES for p in (SRC / package).rglob("*.py")] + [SRC / "connectors/registry.py"]:
+    for path in [p for package in PACKAGES for p in (SRC / package).rglob("*.py")]:
         yield path.relative_to(SRC).as_posix(), ast.parse(path.read_text())
 
 
@@ -135,8 +131,7 @@ def test_no_bare_string_stands_for_a_declared_value_and_runner_names_no_kind() -
     values = declared(tree for _, tree in modules)
     found: dict[tuple[str, str, str], str] = {}
     for path, tree in modules:
-        if path != "connectors/registry.py":
-            found |= bare(path, tree, values, kinds())
+        found |= bare(path, tree, values, kinds())
     assert not (new := {k: v for k, v in found.items() if k not in EXCEPTIONS}), "\n".join(
         f"{path}, {why}" for (path, _, _), why in sorted(new.items())
     )

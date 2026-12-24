@@ -48,7 +48,8 @@ class Feature(NamedTuple):
     has_geometry: bool
 
 
-def _local(tag: str) -> str:
+def local_name(tag: str) -> str:
+    """An element's or attribute's name without its namespace."""
     return tag.rsplit("}", 1)[-1]
 
 
@@ -60,9 +61,9 @@ def gml_page(body: bytes) -> tuple[ET.Element, list[ET.Element]]:
         root = ET.fromstring(body)
     except ET.ParseError as exc:
         raise TransientError(f"a WFS page is cut short: {exc}") from None
-    if _local(root.tag) != "FeatureCollection":
+    if local_name(root.tag) != "FeatureCollection":
         raise ChangedShapeError(f"a WFS page is not a GML FeatureCollection: {body[:200]!r}")
-    members = [c for c in root if _local(c.tag) in ("member", "featureMember", "featureMembers")]
+    members = [c for c in root if local_name(c.tag) in ("member", "featureMember", "featureMembers")]
     return root, [feature for member in members for feature in member]
 
 
@@ -74,15 +75,15 @@ def matched(root: ET.Element) -> int | None:
 def _geometries(element: ET.Element) -> Iterator[ET.Element]:
     """The outermost geometries under a feature; its envelope is not one."""
     for child in element:
-        if _local(child.tag) in _GEOMETRIES:
+        if local_name(child.tag) in _GEOMETRIES:
             yield child
-        elif _local(child.tag) != "boundedBy":
+        elif local_name(child.tag) != "boundedBy":
             yield from _geometries(child)
 
 
 def _numbers(geometry: ET.Element) -> bool:
     for element in geometry.iter():
-        if _local(element.tag) in _COORDINATES and len(element) == 0:
+        if local_name(element.tag) in _COORDINATES and len(element) == 0:
             tokens = re.split(r"[\s,]+", (element.text or "").strip())
             try:
                 for token in tokens:
@@ -103,7 +104,7 @@ def _feature(element: ET.Element, code: str | None) -> Feature:
                 got = re.split(r"[:/#]", name)[-1]
                 if ("4326" if got == "CRS84" else got) != code:
                     raise ChangedShapeError(f"the GML is in {name}, not the entry's EPSG:{code}")
-    fid = next((v for k, v in element.attrib.items() if _local(k) in ("id", "fid")), None)
+    fid = next((v for k, v in element.attrib.items() if local_name(k) in ("id", "fid")), None)
     values: dict[str, list[str | None]] = {}
     _values(element, "", values)
     error = None if all(_numbers(g) for g in found) else "a coordinate is not a number"
@@ -112,12 +113,12 @@ def _feature(element: ET.Element, code: str | None) -> Feature:
 
 def _values(element: ET.Element, path: str, into: dict[str, list[str | None]]) -> None:
     for child in element:
-        name = _local(child.tag)
+        name = local_name(child.tag)
         if name in _GEOMETRIES or name == "boundedBy":
             continue
         here = f"{path}.{name}" if path else name
         for attribute, value in child.attrib.items():
-            into.setdefault(f"{here}_{_local(attribute)}", []).append(value)
+            into.setdefault(f"{here}_{local_name(attribute)}", []).append(value)
         if len(child):
             _values(child, here, into)
         else:

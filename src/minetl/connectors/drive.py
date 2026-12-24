@@ -7,6 +7,8 @@ data is here, below `kind.py`, only so that the loop and the bridge need not imp
 
 from __future__ import annotations
 
+import json
+import urllib.parse
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -18,12 +20,38 @@ from minetl.connectors.mirrored import Part
 from minetl.connectors.ports import Page, PageCache, Probe
 from minetl.connectors.staged import sha256_of
 from minetl.core.canon import sha256_hex
+from minetl.core.errors import ChangedShapeError, TransientError
 from minetl.core.http import HttpClient, HttpResponse, Validators
 
 if TYPE_CHECKING:
     from minetl.connectors.kind import Kind, Paged
 
 AUX = "aux"  # the part of a body that is no page of a table: an answer `parse` reads beside the pages
+
+
+class Params(Mapping[str, "str | int"]):
+    """A request's parameters, in the order they are sent: a mapping nothing changes, so that an `Ask` can be
+    hashed."""
+
+    __slots__ = ("_held",)
+
+    def __init__(self, params: Mapping[str, str | int]) -> None:
+        self._held = dict(params)
+
+    def __getitem__(self, name: str) -> str | int:
+        return self._held[name]
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._held)
+
+    def __len__(self) -> int:
+        return len(self._held)
+
+    def __hash__(self) -> int:
+        return hash(frozenset(self._held.items()))  # as equality: the order of the pairs is not part of it
+
+    def __repr__(self) -> str:
+        return repr(self._held)
 
 
 @dataclass(frozen=True)
@@ -38,6 +66,10 @@ class Ask:
     max_bytes: int | None = None
     byte_range: tuple[int, int] | None = None
     hold: bool = False  # one answer serves the whole run (metadata, a count, a whole document): asked once
+
+    def __post_init__(self) -> None:
+        if self.params is not None:
+            object.__setattr__(self, "params", Params(self.params))
 
 
 @dataclass(frozen=True)
@@ -77,6 +109,24 @@ class Body:
 
     def read(self) -> bytes:
         return self.data if isinstance(self.data, bytes) else self.data.read_bytes()
+
+
+def json_answer(body: bytes, what: str) -> Any:
+    """The JSON of an answer. One that does not parse was cut short on the way, or is a proxy's page in its place, and
+    is worth another try."""
+    try:
+        return json.loads(body)
+    except ValueError:
+        raise TransientError(f"{what} ({len(body)} bytes)") from None
+
+
+def same_host(found: str, asked: str, what: str) -> str:
+    """`found`, an address a publisher's answer gives, when it is on the host and scheme of `asked`: an answer does not
+    send us to another server."""
+    there = urllib.parse.urlsplit(found)
+    if there[:2] != urllib.parse.urlsplit(asked)[:2]:
+        raise ChangedShapeError(f"{what} is on another host: {there.netloc}")
+    return found
 
 
 def _of(ask: Ask) -> tuple[str, tuple[tuple[str, str], ...]]:
@@ -139,14 +189,14 @@ class Getter:
 
 def walk(kind: Kind, get: Get, *, cache: PageCache | None = None, cap: int | None = None) -> Iterator[Page]:
     """Every body of a source as a page, in order. `cap` is a sample's: that many bodies of each table and part, and
-    no further request for it from a kind that `stops_a_sample`."""
+    no further request for it."""
     index = 0
     seen: dict[tuple[str, str], int] = {}
     for first in kind.units(get):
         unit: Unit | None = first
         while unit is not None:
             of = (unit.table, unit.part)
-            if cap is not None and kind.stops_a_sample and seen.get(of, 0) >= cap:
+            if cap is not None and seen.get(of, 0) >= cap:
                 break
             fetched = _fetched(kind, unit, get, cache)
             for data in fetched.bodies:
@@ -162,7 +212,7 @@ def walk(kind: Kind, get: Get, *, cache: PageCache | None = None, cap: int | Non
                         part=unit.part,
                     )
                     index += 1
-                if cap is not None and kind.stops_a_sample and seen[of] >= cap:
+                if cap is not None and seen[of] >= cap:
                     break
             unit = fetched.next
 

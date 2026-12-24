@@ -18,7 +18,7 @@ from typing import Any, cast
 
 from pydantic import ValidationError
 
-from minetl.connectors.kind import Answer, Kind, Traits
+from minetl.connectors.kind import Answer, Kind, LayerList, Traits
 from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec, Options
 from minetl.core.errors import ChangedShapeError, OptionsError
@@ -110,6 +110,12 @@ def traits(kind: str) -> Traits:
     """The traits of a kind; the defaults for one that declares none or is not registered."""
     _load()
     return getattr(_KINDS.get(kind), "traits", None) or Traits()
+
+
+def kind_that_lists(listing: LayerList) -> str:
+    """The kind whose server lists its layers this way."""
+    _load()
+    return next(kind for kind in sorted(_KINDS) if traits(kind).lists_layers is listing)
 
 
 def kind_of_address(address: str) -> tuple[str, int] | None:

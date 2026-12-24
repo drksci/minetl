@@ -52,7 +52,7 @@ __all__ = [
     "Kind",
     "Paged",
 ]
-__all__ += ["PointsAt", "Select", "Traits", "Unit", "beside"]
+__all__ += ["LayerList", "PointsAt", "Select", "Traits", "Unit", "beside"]
 
 LISTED = "tables"  # the key of `known` under which a collection is given its listing source's stored tables
 
@@ -68,6 +68,14 @@ class PointsAt(StrEnum):
     RECORD = "record"  # a catalogue's record of a dataset; what the entry reads are document records, with no mapping
     FILE = "file"  # one file, downloaded once and read from that copy
     LISTING = "listing"  # the publisher's own listing, drafted as it is; its rows are read without a mapping
+
+
+class LayerList(StrEnum):
+    """How a server lists its layers, which is how `discover` walks it."""
+
+    REST_DIRECTORY = "rest_directory"  # folders, services and their layers, as ArcGIS REST gives them
+    FEATURE_TYPES = "feature_types"  # the feature types of a capabilities document
+    FEATURE_COLLECTIONS = "feature_collections"  # the collections of an OGC API
 
 
 @dataclass(frozen=True)
@@ -88,6 +96,7 @@ class Traits:
     # the modes the kind supports, the first its default; a kind states them, with these names or `contracts`'
     storage: tuple[StrEnum, ...] = ()
     points_at: PointsAt | None = None  # None: `add` drafts nothing for this kind
+    lists_layers: LayerList | None = None  # None: its server has no list of layers that `discover` walks
     # One layer's own address: a pattern over the address without its query, with a group `layer`, and a group
     # `server` when the server is walked from a shorter address than the layer's.
     layer_in_path: str = ""
@@ -119,7 +128,6 @@ class Kind(Bridged, ABC):
     traits: ClassVar[Traits] = Traits()
     is_whole: ClassVar[bool] = True  # every unit, or no snapshot
     spools: ClassVar[bool] = False  # its bodies can be files on disk
-    stops_a_sample: ClassVar[bool] = True  # a sample asks it for no unit past its cap
 
     def __init__(self, spec: ConnectorSpec, options: Any, context: ConnectorContext) -> None:
         self.spec, self.options, self.context = spec, options, context

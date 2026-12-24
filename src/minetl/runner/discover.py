@@ -27,12 +27,12 @@ import shapely
 import yaml
 
 from minetl.connectors import registry
-from minetl.connectors.gml import gml_table
-from minetl.connectors.kind import PointsAt
+from minetl.connectors.gml import gml_table, local_name
+from minetl.connectors.kind import LayerList, PointsAt
 from minetl.connectors.ports import JSON, HttpClient, geometry_column
-from minetl.connectors.wfs import geojson_format, get_feature_formats, local_name
+from minetl.connectors.wfs import geojson_format, get_feature_formats
 from minetl.contracts import ErrorClass
-from minetl.contracts.states import Named
+from minetl.contracts.states import NotFilled
 from minetl.core.errors import MinetlError, RefusedError, TransientError
 from minetl.core.http import HostStats, HttpResponse, Validators
 from minetl.core.objects import ObjectStore
@@ -55,13 +55,6 @@ REFUSED_CODES = frozenset({401, 403, 498, 499})  # an ArcGIS error body's own co
 STOP_CODES = REFUSED_CODES | {429, 500}
 # what WFS capabilities write when there is no term
 NO_TERMS = frozenset({"", "none", "no", "no conditions apply", "nil", "na", "n a", "-"})
-
-
-class Failure(Named):
-    """Why a walk may have missed layers."""
-
-    BLOCKED = "blocked"
-    DOWN = "down"
 
 
 class HostStoppedError(RuntimeError):
@@ -181,14 +174,14 @@ class Layer:
 class Walk:
     layers: list[Layer] = field(default_factory=list[Layer])
     problems: list[str] = field(default_factory=list[str])  # one line each
-    kinds_of_failure: set[str] = field(default_factory=set[str])  # `Failure`s
+    kinds_of_failure: set[NotFilled] = field(default_factory=set[NotFilled])
     stopped: str = ""  # why the host was asked nothing more
 
     def reason(self) -> str:
         """Why nothing is marked, as far as this walk saw. It is for the person reading; nothing writes it down."""
-        if Failure.BLOCKED in self.kinds_of_failure:
-            return "blocked (unconfirmed: run probe --compare first)"
-        return "down" if Failure.DOWN in self.kinds_of_failure else "no dataset"
+        if NotFilled.BLOCKED in self.kinds_of_failure:
+            return f"{NotFilled.BLOCKED} (unconfirmed: run probe --compare first)"
+        return NotFilled.DOWN if NotFilled.DOWN in self.kinds_of_failure else NotFilled.NO_DATASET
 
 
 class _Server:
@@ -210,9 +203,9 @@ class _Server:
             raise
         except MinetlError as exc:
             if isinstance(exc, RefusedError):
-                self.walk.kinds_of_failure.add(Failure.BLOCKED)
+                self.walk.kinds_of_failure.add(NotFilled.BLOCKED)
             elif isinstance(exc, TransientError):
-                self.walk.kinds_of_failure.add(Failure.DOWN)
+                self.walk.kinds_of_failure.add(NotFilled.DOWN)
             self.walk.problems.append(f"{url}: {type(exc).__name__}: {exc}"[:300])
             return None
 
@@ -230,7 +223,7 @@ class _Server:
         reply = cast("dict[str, Any]", data)
         if error := reply.get("error"):
             code = cast("dict[str, Any]", error).get("code") if isinstance(error, dict) else None
-            self.walk.kinds_of_failure.add(Failure.BLOCKED if code in REFUSED_CODES else Failure.DOWN)
+            self.walk.kinds_of_failure.add(NotFilled.BLOCKED if code in REFUSED_CODES else NotFilled.DOWN)
             self.walk.problems.append(f"{url}: error {error}"[:300])
             return None
         return reply
@@ -255,7 +248,7 @@ def _words(html: object) -> str:
     return " ".join(re.sub(r"<[^>]+>", " ", str(html or "")).split())[:600]
 
 
-def _arcgis_service(server: _Server, url: str, only: int | None = None) -> None:
+def _arcgis_service(server: _Server, url: str, kind: str, only: int | None = None) -> None:
     data = server.json(f"{url}/layers", f="json")
     if data is None:
         return
@@ -269,7 +262,7 @@ def _arcgis_service(server: _Server, url: str, only: int | None = None) -> None:
         )
         layer = Layer(
             name=str(meta.get("name")),
-            kind="arcgis",
+            kind=kind,
             url=f"{url}/{meta.get('id')}",
             geometry=str(meta.get("geometryType", "-")).removeprefix("esriGeometry"),
             crs=_epsg(meta.get("sourceSpatialReference") or _dict(meta, "extent").get("spatialReference")),
@@ -291,10 +284,10 @@ def _arcgis_service(server: _Server, url: str, only: int | None = None) -> None:
         layer.count = counted.get("count") if counted else None
 
 
-def _arcgis(server: _Server, url: str) -> bool:
+def _arcgis(server: _Server, url: str, kind: str) -> bool:
     clean = url.split("?")[0].rstrip("/")
     if service := re.match(r"(.*/(?:MapServer|FeatureServer))(?:/(\d+))?$", clean):
-        _arcgis_service(server, service[1], int(service[2]) if service[2] else None)
+        _arcgis_service(server, service[1], kind, int(service[2]) if service[2] else None)
         return True
     root = clean[: clean.index("/rest/services") + len("/rest/services")]
     folders = [clean]
@@ -310,8 +303,8 @@ def _arcgis(server: _Server, url: str) -> bool:
             # one server of a pair is read: the MapServer
             if entry.get("type") in ("MapServer", "FeatureServer") and services.get(str(entry["name"])) != "MapServer":
                 services[str(entry["name"])] = str(entry["type"])
-    for name, kind in list(services.items())[:MAX_SERVICES]:
-        _arcgis_service(server, f"{root}/{name}/{kind}")
+    for name, served in list(services.items())[:MAX_SERVICES]:
+        _arcgis_service(server, f"{root}/{name}/{served}", kind)
     if len(services) > MAX_SERVICES:
         server.walk.problems.append(f"stopped after {MAX_SERVICES} of {len(services)} services; name a folder")
     return True
@@ -351,7 +344,7 @@ def _statement(root: ET.Element) -> str:
     return "; ".join(said)
 
 
-def _wfs(server: _Server, url: str) -> bool:
+def _wfs(server: _Server, url: str, kind: str) -> bool:
     base = url.split("?")[0]
     body = server.body(base, service="WFS", version="2.0.0", request="GetCapabilities")
     if body is None or b"WFS_Capabilities" not in body:
@@ -364,7 +357,7 @@ def _wfs(server: _Server, url: str) -> bool:
             continue
         text = {local_name(child.tag): (child.text or "").strip() for child in node}
         name, code = text.get("Name", ""), re.search(r"EPSG:+(\d+)$", text.get("DefaultCRS", ""))
-        layer = Layer(name=name, kind="wfs", url=base, crs=f"EPSG:{code[1]}" if code else None)
+        layer = Layer(name=name, kind=kind, url=base, crs=f"EPSG:{code[1]}" if code else None)
         layer.title, layer.publisher = text.get("Title", ""), publisher
         layer.summary = _words(text.get("Abstract"))
         if terms:
@@ -426,14 +419,14 @@ def _licence_link(*documents: dict[str, Any]) -> tuple[str, str]:
     return "", ""
 
 
-def _ogc(server: _Server, url: str) -> bool:
+def _ogc(server: _Server, url: str, kind: str) -> bool:
     base = url.split("?")[0].rstrip("/").removesuffix("/collections")
     data = server.json(f"{base}/collections", f="json")
     if not data or "collections" not in data:
         return False
     for item in _list(data, "collections"):
         cid = str(item.get("id"))
-        layer = Layer(name=str(item.get("title") or cid), kind="ogc_api", url=f"{base}/collections/{cid}", service=cid)
+        layer = Layer(name=str(item.get("title") or cid), kind=kind, url=f"{base}/collections/{cid}", service=cid)
         layer.terms, layer.terms_url = _licence_link(item, data)
         layer.summary = _words(item.get("description"))
         server.walk.layers.append(layer)
@@ -455,14 +448,15 @@ def walk(url: str, http: HttpClient, work: Path, *, every: bool = False, only: s
     try:
         said = registry.kind_of_address(url)
         kind = said[0] if said else ""
-        if registry.traits(kind).points_at is PointsAt.LISTING:
+        traits = registry.traits(kind)
+        if traits.points_at is PointsAt.LISTING:
             found.problems.append(f"{url}: kind {kind} is a listing, not a server's layers; `add` drafts it")
         else:
-            for walker in (_WALKERS[kind],) if kind in _WALKERS else (_ogc, _wfs):
-                if walker(server, url):
+            for listing in (traits.lists_layers,) if traits.lists_layers else _TRIED:
+                if _WALKERS[listing](server, url, registry.kind_that_lists(listing)):
                     break
     except HostRestingError as exc:
-        found.kinds_of_failure.add(Failure.DOWN)
+        found.kinds_of_failure.add(NotFilled.DOWN)
         found.problems.append(str(exc))
     except HostStoppedError:
         pass  # the reason is on the client, and the request that caused it is among the problems
@@ -470,8 +464,12 @@ def walk(url: str, http: HttpClient, work: Path, *, every: bool = False, only: s
     return found
 
 
-# the walker of a server whose address says its protocol; an address that says neither is tried as each of the others
-_WALKERS: dict[str, Callable[[_Server, str], bool]] = {"arcgis": _arcgis, "wfs": _wfs}
+_WALKERS: dict[LayerList, Callable[[_Server, str, str], bool]] = {
+    LayerList.REST_DIRECTORY: _arcgis,
+    LayerList.FEATURE_TYPES: _wfs,
+    LayerList.FEATURE_COLLECTIONS: _ogc,
+}
+_TRIED = (LayerList.FEATURE_COLLECTIONS, LayerList.FEATURE_TYPES)  # in turn, for an address that says no protocol
 
 
 def slug(text: str) -> str:

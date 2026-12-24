@@ -4,13 +4,12 @@ the live and staged layers and the image service's catalogue)."""
 from __future__ import annotations
 
 import hashlib
-import json
 from collections.abc import Sequence
 from typing import Any, cast
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from minetl.connectors.drive import Ask, Get
+from minetl.connectors.drive import Ask, Get, json_answer
 from minetl.core.errors import ChangedShapeError, HtmlAnswerError, RefusedError, TransientError
 
 ID_CHUNK = 100  # object ids a request names (200 seven-digit ids made a URL a host refused)
@@ -80,12 +79,11 @@ class ArcgisQueryError(ChangedShapeError):
 def arcgis_json(body: bytes) -> dict[str, Any]:
     """Parse a body and turn an ArcGIS `{"error": ...}` (often served with HTTP 200) into a typed error."""
     try:
-        data = cast("object", json.loads(body))
-    except ValueError:
-        # An HTML error page from a proxy, or a body cut short: worth another try, so transient.
+        data = cast("object", json_answer(body, "response is not JSON"))
+    except TransientError:
         if body.removeprefix(b"\xef\xbb\xbf").lstrip().startswith(b"<"):
             raise HtmlAnswerError(f"response is HTML, not JSON ({len(body)} bytes)") from None
-        raise TransientError(f"response is not JSON ({len(body)} bytes)") from None
+        raise
     if not isinstance(data, dict):
         raise ChangedShapeError("response is JSON but not an object")
     obj = cast("dict[str, Any]", data)

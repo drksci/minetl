@@ -1,7 +1,7 @@
 """The `stac` connector kind: a static STAC catalogue, read with `pystac` through the shared client.
 
-`url` is a catalogue or collection. The entry's `children` are followed from it, one level each, to the catalogue whose
-items are the source:
+`url` is a catalogue or collection, and every document followed from it is on its host. The entry's `children` are
+followed from it, one level each, to the catalogue whose items are the source:
 
     children: [latest, places, place]   a child's title or folder name, or `latest`, the one marked `latest: true`
 
@@ -15,7 +15,7 @@ items are the source:
 from __future__ import annotations
 
 # pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false, reportMissingTypeStubs=false
-# (shapely ships partial types)
+# (pystac ships partial types)
 import json
 import os
 import posixpath
@@ -24,15 +24,15 @@ from collections.abc import Iterable, Mapping
 from typing import TYPE_CHECKING, Any, cast
 
 import pyarrow as pa
-import shapely
-from shapely.geometry import shape
 
+from minetl.connectors.drive import json_answer, same_host
 from minetl.connectors.kind import Answer, Ask, Body, Get, Kind, PointsAt, Traits, Unit
 from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import DATA, GEOJSON, JSON, Options, Probe
 from minetl.connectors.registry import connector
 from minetl.core.canon import sha256_hex
 from minetl.core.errors import ChangedShapeError
+from minetl.core.spatial import geojson_wkb
 
 if TYPE_CHECKING:
     import pystac
@@ -68,7 +68,10 @@ def _reader(get: Get) -> pystac.StacIO:
 
     class Reader(pystac.StacIO):
         def read_text(self, source: pystac.link.HREF, *args: Any, **kwargs: Any) -> str:
-            return get(Ask(os.fspath(source), hold=True)).body.decode()
+            body = get(Ask(os.fspath(source), hold=True)).body
+            if body.lstrip()[:1] == b"{":  # anything else is no document, which `_read` says
+                json_answer(body, "a STAC document is cut short")
+            return body.decode()
 
         def write_text(self, dest: pystac.link.HREF, txt: str, *args: Any, **kwargs: Any) -> None:
             raise NotImplementedError("a source is only read")
@@ -128,9 +131,13 @@ class StacConnector(Kind):
         reader, followed = _reader(get), [self.spec.url]
         document = _read(followed[0], reader)
         for step in self.options.children:
-            followed.append(_child(document.get_links(pystac.RelType.CHILD), step))
+            child = _child(document.get_links(pystac.RelType.CHILD), step)
+            followed.append(same_host(child, self.spec.url, "a child"))
             document = _read(followed[-1], reader)
-        items = [str(link.get_absolute_href()) for link in document.get_links(pystac.RelType.ITEM)]
+        items = [
+            same_host(str(link.get_absolute_href()), self.spec.url, "an item")
+            for link in document.get_links(pystac.RelType.ITEM)
+        ]
         return followed, items
 
     def mark(self, get: Get) -> Mapping[str, Probe]:
@@ -153,11 +160,11 @@ class StacConnector(Kind):
 def _row(body: bytes) -> dict[str, Any]:
     import pystac
 
+    served = cast("dict[str, Any]", json_answer(body, "a STAC item is cut short"))
     try:
-        served = cast("dict[str, Any]", json.loads(body))
         item = pystac.Item.from_dict(served)
         footprint = served.get("geometry")
-        wkb = None if footprint is None else bytes(shapely.to_wkb(shape(footprint), byte_order=1))
+        wkb = None if footprint is None else geojson_wkb(footprint)
     except (pystac.STACError, ValueError, KeyError, TypeError, AttributeError) as exc:
         raise ChangedShapeError(f"no STAC item: {type(exc).__name__}: {exc}"[:300]) from None
     properties = cast("dict[str, Any]", served["properties"])
