@@ -1,18 +1,57 @@
-"""The `arcgis_image` and `cog_grid` kinds read by reference, on answers written here: only the listing is asked for."""
+"""The `arcgis_image` and `cog_grid` kinds read by reference, on answers written here: only the listing is asked for.
+And the two collections beside them, `arcgis_image_windows` and `cog_grid_files`, which fetch what the listings name."""
 
 from __future__ import annotations
 
 import asyncio
+import json
+from collections.abc import Mapping
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pyarrow as pa
+import pyarrow.parquet as pq
 import pytest
 import shapely
+import yaml
+from pydantic import ValidationError
+from pyproj import Transformer
 
-from minetl.contracts import ErrorClass
+from minetl.connectors import registry
+from minetl.connectors.arcgis_image import ArcgisImageConnector, Window, window_bbox
+from minetl.connectors.ports import CADENCE, ConnectorContext, ConnectorSpec, ViewOptions
+from minetl.connectors.rasters import RASTER
+from minetl.contracts import ErrorClass, table_path
+from minetl.core.errors import ChangedShapeError
+from minetl.core.spatial import box_wkb
+from minetl.engine.fetch import driver
+from minetl.jobs.capture import _export_window  # pyright: ignore[reportPrivateUsage]  the frozen capture is the measure
+from minetl.jobs.views import needed_tiles, tile_span
 from minetl.landing.check import check
-from rebuild.serving import CELLS, GRID, IMAGES, TILE, Images, Served, adapter, parsed_from_store, source_spec
+from minetl.landing.collection import collection_of
+from minetl.landing.land import Collected, land_collection
+from minetl.landing.ports import Snapshot
+from minetl.landing.raw import StoreRaw
+from minetl.runner.catalogue import Catalogue
+from minetl.sources.study import load_study_area
+from minetl.store.files import FsFiles
+from rebuild.serving import (
+    CELLS,
+    GRID,
+    IMAGES,
+    TILE,
+    Drawing,
+    Images,
+    Item,
+    Served,
+    adapter,
+    geotiff,
+    listed_tables,
+    parsed_from_store,
+    source_spec,
+)
 
 pytestmark = pytest.mark.fast
 
@@ -66,3 +105,408 @@ def test_a_line_that_is_no_cell_of_the_pattern_is_a_changed_shape() -> None:
 def test_a_grid_whose_entry_names_no_list_says_which_option_is_unset() -> None:
     result = asyncio.run(check(adapter(source_spec("cog_grid", GRID, tile=TILE), Served(CELLS))))
     assert result.error_class == ErrorClass.INVALID.value and "options.tile_list" in result.detail
+
+
+# -- the bodies, as collections ----------------------------------------------------------------------------------------
+
+LISTING = "xx_test_source"
+CATALOG = Path(__file__).resolve().parents[3] / "catalog"
+AT = datetime(2026, 12, 24, tzinfo=UTC)
+FAR = (900.0, 900.0, 901.0, 901.0)
+
+
+def degrees(*box: float) -> list[float]:
+    """An envelope in degrees that is this box of Web Mercator."""
+    back = Transformer.from_crs(3857, 4326, always_xy=True).transform
+    west, south, east, north = box
+    return [*back(west, south), *back(east, north)]
+
+
+def windows(*boxes: tuple[float, float, float, float], **options: Any) -> ConnectorSpec:
+    given = {"from": LISTING, "envelopes": [degrees(*box) for box in boxes], **options}
+    return source_spec("arcgis_image_windows", IMAGES, "EPSG:3857", **given)
+
+
+def files(*boxes: tuple[float, float, float, float], **options: Any) -> ConnectorSpec:
+    given = {"from": LISTING, "envelopes": boxes, **options}
+    return source_spec("cog_grid_files", GRID, "EPSG:4326", **given)
+
+
+@dataclass
+class World:
+    """A store with the listing's one table, and collections landed into it through CocoIndex."""
+
+    folder: Path
+    listing: pa.Table
+
+    def __post_init__(self) -> None:
+        self.store = FsFiles(f"file://{self.folder / 'store'}")
+        self.list(self.listing)
+
+    def list(self, listing: pa.Table) -> None:
+        path = self.folder / "store" / table_path(LISTING, "data", 0)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        pq.write_table(listing, path)
+
+    @property
+    def raw(self) -> StoreRaw:
+        return StoreRaw(self.store, self.folder / "work")
+
+    def land(self, spec: ConnectorSpec, server: object, at: datetime = AT, **options: Any) -> Collected:
+        collection = collection_of(spec, cast("Any", server), cast("Any", None), self.store)
+        assert collection is not None
+        raw = self.raw
+        return asyncio.run(land_collection(collection, raw, driver(raw, lambda: at), now=lambda: at, **options))
+
+    def chain(self, spec: ConnectorSpec) -> list[Snapshot]:
+        return asyncio.run(self.raw.chain(spec.source_id))
+
+    def rows(self, spec: ConnectorSpec) -> list[dict[str, Any]]:
+        """The rows of every part, in order."""
+
+        async def go() -> list[dict[str, Any]]:
+            reader = collection_of(spec, cast("Any", None), cast("Any", None))
+            assert reader is not None
+            out: list[dict[str, Any]] = []
+            for snapshot in await self.raw.chain(spec.source_id):
+                bodies = [(u, await self.raw.open(spec.source_id, u)) for u in snapshot.stored]
+                out += reader.parse(bodies)[RASTER].to_pylist()
+            return out
+
+        return asyncio.run(go())
+
+
+def items(*found: Item, folder: Path) -> World:
+    """A world whose listing is what `arcgis_image` makes of a service with these items."""
+    return World(folder, table("arcgis_image", IMAGES, Drawing(*found), folder / "listing"))
+
+
+def cells(folder: Path) -> World:
+    return World(folder, table("cog_grid", GRID, Served(CELLS), folder / "listing", tile=TILE, tile_list="cells.txt"))
+
+
+class Files:
+    """Serves the same body for every file and notes what was asked."""
+
+    def __init__(self, body: bytes) -> None:
+        self.body, self.asked = body, list[str]()
+
+    def get(self, url: str, params: Any = None, *, to: Path | None = None, **kw: Any) -> Any:
+        self.asked.append(url)
+        return Served(self.body).get(url, params, to=to)
+
+
+CELL = geotiff((140, -1, 141, 0), 4, crs="EPSG:4326")
+
+
+@pytest.mark.parametrize(
+    ("box", "wanted"),
+    [((140.2, -0.8, 140.4, -0.6), ["S01_E140"]), ((140.9, -0.8, 141.1, -0.6), ["S01_E140", "S01_E141"])],
+    ids=["inside one", "across an edge"],
+)
+def test_only_the_files_an_envelope_touches_are_fetched(
+    box: tuple[float, float, float, float], wanted: list[str], tmp_path: Path
+) -> None:
+    world, server, spec = cells(tmp_path), Files(CELL), files(box)
+    assert world.land(spec, server).fetched == len(wanted)
+    assert server.asked == [f"{GRID}/Cell_{n}/Cell_{n}.tif" for n in wanted]
+    unit = world.chain(spec)[0].units[0]
+    assert (unit.ext, asyncio.run(world.raw.open(spec.source_id, unit))) == ("tif", CELL)
+    assert [r["item_url"] for r in world.rows(spec)] == server.asked
+
+
+def test_a_raster_row_says_what_the_header_states(tmp_path: Path) -> None:
+    box = (0.0, 0.0, 187.0, 187.0)
+    world, spec = items(Item(7, box), folder=tmp_path), windows(box)
+    world.land(spec, Drawing(Item(7, box)))
+    ((unit,), (row,)) = world.chain(spec)[0].units, world.rows(spec)
+    assert cast("Any", shapely.from_wkb(row.pop("geometry_wkb"))).bounds == pytest.approx(box, abs=1e-4)
+    assert row == {
+        "key": "7:0.00,0.00,187.00,187.00@1",
+        "item_url": f"{IMAGES}/7",
+        "crs": "EPSG:3857",
+        "width": 187,
+        "height": 187,
+        "band_count": 1,
+        "pixel_type": "float32",
+        "nodata": -9999.0,
+        "byte_count": unit.byte_count,
+        "sha256": unit.sha256,
+    }
+
+
+def test_a_body_with_no_readable_header_keeps_its_row(tmp_path: Path) -> None:
+    box = (0.0, 0.0, 10.0, 10.0)
+    world, spec = items(Item(1, box), Item(2, box), folder=tmp_path), windows(box)
+    cut = geotiff(box, 10)[:6]
+    assert world.land(spec, Drawing(Item(1, box), Item(2, box), answers=(cut,))).fetched == 2
+    broken, whole = world.rows(spec)
+    assert (broken["byte_count"], broken["width"], broken["crs"], broken["geometry_wkb"]) == (6, None, None, None)
+    assert broken["sha256"] and whole["width"] == 10
+
+
+@pytest.mark.parametrize("kind", ["cog_grid_files", "arcgis_image_windows"])
+def test_a_raster_entry_with_no_envelopes_is_invalid(kind: str, tmp_path: Path) -> None:
+    server = Files(CELL)
+    spec = source_spec(kind, GRID, "EPSG:4326", **{"from": LISTING})
+    collection = collection_of(spec, cast("Any", server), cast("Any", None), World(tmp_path, one_row()).store)
+    result = asyncio.run(check(cast("Any", collection)))
+    assert (result.error_class, server.asked) == (ErrorClass.INVALID.value, []) and "envelopes" in result.detail
+
+
+@pytest.mark.parametrize("kind", ["cog_grid_files", "arcgis_image_windows"])
+def test_a_raster_entry_refuses_select(kind: str) -> None:
+    with pytest.raises(ValidationError, match="select"):
+        registry.options_model(kind).model_validate({"from": LISTING, "select": {"near": "site"}})
+
+
+def one_row() -> pa.Table:
+    return listed_tables()["data"][0]
+
+
+BOX = (0.0, 0.0, 100.0, 100.0)
+
+
+def sizes(server: Drawing) -> list[tuple[list[int], str]]:
+    """Of each export: the items it is locked to, and its pixels."""
+    return [(json.loads(p["mosaicRule"])["lockRasterIds"], str(p["size"])) for p in server.drawn]
+
+
+def test_every_item_at_the_centre_is_drawn_at_its_own_cell(tmp_path: Path) -> None:
+    found = (Item(1, BOX, res=1), Item(2, BOX, res=0.5), Item(3, FAR))
+    world, server = items(*found, folder=tmp_path), Drawing(*found)
+    assert world.land(windows(BOX), server).fetched == 2
+    assert sizes(server) == [([1], "100,100"), ([2], "200,200")]
+
+
+def test_the_finest_item_alone_is_drawn_when_the_entry_says_so(tmp_path: Path) -> None:
+    found = (Item(1, BOX, res=0.5), Item(2, BOX, res=0.2), Item(3, BOX, res=2), Item(4, BOX, res=None))
+    world, server = items(*found, folder=tmp_path), Drawing(*found)
+    world.land(windows(BOX, item_pick="finest", item_max_res_m=1), server)
+    assert sizes(server) == [([2], "500,500")]
+
+
+@pytest.mark.parametrize(("cell", "side"), [(None, 3840), (5, 384)], ids=["the service's", "the entry's"])
+def test_a_service_with_no_catalogue_is_drawn_at_its_own_cell_or_the_entrys(
+    cell: float | None, side: int, tmp_path: Path
+) -> None:
+    world, server = items(folder=tmp_path), Drawing()
+    world.land(windows((0.0, 0.0, 1920.0, 1920.0), catalogue="none", max_px=4000, cell=cell), server)
+    ((export,),) = (server.drawn,)
+    assert (export["size"], "mosaicRule" in export) == (f"{side},{side}", False)
+
+
+def test_a_window_over_the_limit_is_a_grid_of_equal_images(tmp_path: Path) -> None:
+    box = (0.0, 0.0, 3000.0, 3000.0)
+    world, spec = items(Item(1, box), folder=tmp_path), windows(box)
+    assert world.land(spec, Drawing(Item(1, box))).fetched == 4
+    rows = world.rows(spec)
+    assert {(r["width"], r["height"]) for r in rows} == {(1500, 1500)}
+    drawn: list[Any] = [shapely.from_wkb(r["geometry_wkb"]) for r in rows]
+    joined = shapely.union_all(drawn, grid_size=0.01)
+    assert joined.bounds == pytest.approx(box, abs=0.01) and joined.area == pytest.approx(sum(d.area for d in drawn))
+
+
+@pytest.mark.parametrize(
+    ("found", "catalogue"), [((), "items"), ((Item(1, BOX),), "none")], ids=["the service alone", "items unasked for"]
+)
+def test_a_service_that_lists_no_item_is_not_exported_as_a_mosaic(
+    found: tuple[Item, ...], catalogue: str, tmp_path: Path
+) -> None:
+    world, server = items(*found, folder=tmp_path), Drawing(*found)
+    with pytest.raises(ChangedShapeError, match="catalogue"):
+        world.land(windows(BOX, catalogue=catalogue), server)
+    assert server.asked == []
+
+
+def test_an_item_that_states_no_resolution_is_named(tmp_path: Path) -> None:
+    world, server = items(Item(5, BOX, res=None), folder=tmp_path), Drawing()
+    with pytest.raises(ChangedShapeError, match="item 5 states no resolution"):
+        world.land(windows(BOX), server)
+    assert server.asked == []
+
+
+@pytest.mark.parametrize(
+    "answer", [b'{"error": {"code": 400, "message": "Unable to complete"}}', b"{}"], ids=["error", "other"]
+)
+def test_an_error_served_as_an_image_is_not_stored(answer: bytes, tmp_path: Path) -> None:
+    found = (Item(1, BOX), Item(2, BOX))
+    world, spec = items(*found, folder=tmp_path), windows(BOX)
+    first = world.land(spec, Drawing(*found, answers=(answer,)))
+    assert (first.fetched, first.failed) == (1, 1) and len(world.rows(spec)) == 1
+    server = Drawing(*found)
+    assert world.land(spec, server).fetched == 1 and sizes(server) == [([1], "100,100")]
+
+
+# -- what is asked for again ----------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("cadence", [name for name, period in CADENCE.items() if period])
+def test_a_unit_with_no_marker_is_asked_again_after_the_cadence_and_not_before(cadence: str, tmp_path: Path) -> None:
+    world, server = items(folder=tmp_path), Drawing()
+    spec = windows(BOX, catalogue="none").model_copy(update={"cadence": cadence})
+    period = CADENCE[cadence]
+    assert [world.land(spec, server, AT + after).fetched for after in (timedelta(0), period - timedelta(hours=1))] == [
+        1,
+        0,
+    ]
+    assert len(server.drawn) == 1
+    # the publisher is asked, not only the driver: its memo must not answer with the last body
+    assert world.land(spec, server, AT + period).fetched == 1 and len(server.drawn) == 2
+    assert world.land(spec, server, AT + period * 1.5).fetched == 0 and len(server.drawn) == 2
+    assert [len(s.units) for s in world.chain(spec)] == [1, 1], (
+        "a later part has the later body; the first is as it was"
+    )
+
+
+def test_an_interrupted_refetch_goes_on_from_what_it_finished(tmp_path: Path) -> None:
+    boxes = (BOX, (100.0, 0.0, 200.0, 100.0))
+    world, spec = items(folder=tmp_path), windows(*boxes, catalogue="none")
+    world.land(spec, Drawing())
+    later = AT + CADENCE["weekly"]
+    with pytest.raises(KeyboardInterrupt):
+        world.land(spec, Drawing(answers=(geotiff(BOX, 200), KeyboardInterrupt())), later)
+    server = Drawing()
+    assert world.land(spec, server, later + timedelta(hours=1)).fetched == 2
+    assert len(server.drawn) == 1, "the first window was finished"
+
+
+def test_an_item_with_a_new_date_is_drawn_again_and_no_other(tmp_path: Path) -> None:
+    before = (Item(1, BOX), Item(2, BOX))
+    world, spec = items(*before, folder=tmp_path), windows(BOX)
+    world.land(spec, Drawing(*before))
+    after = (Item(1, BOX), Item(2, BOX, end=1_700_000_000_000))
+    world.list(table("arcgis_image", IMAGES, Drawing(*after), tmp_path / "relisted"))
+    server = Drawing(*after)
+    assert world.land(spec, server, AT + timedelta(days=400)).fetched == 1
+    assert sizes(server) == [([2], "100,100")]
+
+
+def test_a_longer_list_of_envelopes_fetches_the_difference_only(tmp_path: Path) -> None:
+    more = (100.0, 0.0, 200.0, 100.0)
+    world, server = items(folder=tmp_path), Drawing()
+    world.land(windows(BOX, catalogue="none"), server)
+    assert world.land(windows(more, BOX, catalogue="none"), server).fetched == 1
+    assert [round(float(str(p["bbox"]).split(",")[0])) for p in server.drawn] == [0, 100]
+
+
+def test_a_collection_whose_files_all_have_markers_fetches_none_again(tmp_path: Path) -> None:
+    world, server, spec = cells(tmp_path), Files(CELL), files((140.9, -0.8, 141.1, -0.6))
+    world.land(spec, server)
+    added = {"name": "new", "url": f"{GRID}/new.tif", "geometry_wkb": box_wkb(0, 0, 1, 1)}
+    world.list(pa.concat_tables([world.listing, pa.Table.from_pylist([added], schema=world.listing.schema)]))
+    server.asked.clear()
+    assert world.land(spec, server, AT + timedelta(days=4000)).todo == 0 and server.asked == []
+
+
+# -- the frozen captures --------------------------------------------------------------------------------------------
+
+
+def _kind(source: str, http: object) -> tuple[ArcgisImageConnector, Mapping[str, Any]]:
+    entry = Catalogue(CATALOG).source(source).entry
+    built = registry.build(entry.spec, ConnectorContext(http=cast("Any", http), staging=cast("Any", None)))
+    return cast("ArcgisImageConnector", built), entry.options
+
+
+POINTS = load_study_area(CATALOG, "qld-exemplars").points
+SITE = sorted(POINTS)[0]
+SPAN = tile_span(ViewOptions())
+
+
+def _tiles() -> list[tuple[float, float, float, float]]:
+    points = [(name, *POINTS[name]) for name in sorted(POINTS)]
+    keys = needed_tiles(points, 3857, ViewOptions(), 128)
+    return [(x * SPAN, y * SPAN, (x + 1) * SPAN, (y + 1) * SPAN) for x, y in keys]
+
+
+def _window(name: str, metres: float) -> tuple[float, float, float, float]:
+    lon, lat = POINTS[name]
+    return window_bbox(Window(lon=lon, lat=lat, half_m=metres / 2, cell=1), 3857)[0]
+
+
+@pytest.mark.parametrize(
+    ("area", "boxes"),
+    [
+        ("qld-exemplars-terrain", [_window(name, 900) for name in sorted(POINTS)]),
+        ("qld-exemplars-aerial", [_window(name, 800) for name in sorted(POINTS)]),
+        ("qld-exemplars-scene", _tiles()),
+    ],
+)
+def test_the_written_envelopes_are_those_of_the_frozen_capture(
+    area: str, boxes: list[tuple[float, float, float, float]]
+) -> None:
+    project = Transformer.from_crs(4326, 3857, always_xy=True).transform
+    written = [(*project(*b[:2]), *project(*b[2:])) for b in load_study_area(CATALOG, area).boxes()]
+    assert len(written) == len(boxes) > 14
+    for ours, frozen in zip(written, boxes, strict=True):
+        assert ours == pytest.approx(frozen, abs=1e-4)
+        cells_ = (0.1, 0.5, 1.0, 5.0)
+        assert [round((ours[2] - ours[0]) / c) for c in cells_] == [round((frozen[2] - frozen[0]) / c) for c in cells_]
+
+
+ENTRIES = {
+    "au_qld_dem_latest_windows": "au_qld_dem_latest",
+    "au_qld_dem_latest_scene": "au_qld_dem_latest",
+    "au_qld_dem_timeseries_windows": "au_qld_dem_timeseries",
+    "au_qld_aerial_latest_windows": "au_qld_aerial_latest",
+    "xx_copernicus_dem_glo30_files": "xx_copernicus_dem_glo30",
+}
+
+
+@pytest.mark.parametrize(
+    ("source", "exports"),
+    [
+        ("au_qld_dem_latest_windows", 1),
+        ("au_qld_dem_latest_scene", 1),
+        ("au_qld_dem_timeseries_windows", 28),  # 1 each for the items of 0.5, 1 and 10 m, and 25 for that of 0.1 m
+        ("au_qld_aerial_latest_windows", 25),  # the finest item alone
+    ],
+)
+def test_the_requests_are_those_of_the_frozen_capture(source: str, exports: int, tmp_path: Path) -> None:
+    entry = Catalogue(CATALOG).source(source).entry
+    lon, lat = POINTS[SITE]
+    x, y = Transformer.from_crs(4326, 3857, always_xy=True).transform(lon, lat)
+    here = (x - 5000, y - 5000, x + 5000, y + 5000)
+    is_mosaic, bands = entry.options.get("catalogue") == "none", 3 if "aerial" in source else 1
+    found = (
+        ()
+        if is_mosaic
+        else (Item(1, here, 1), Item(2, here, 0.5), Item(3, here, 0.1), Item(4, FAR, 0.1), Item(5, here, 10))
+    )
+    frozen_asks, ours = Drawing(*found, bands=bands), Drawing(*found, bands=bands)
+
+    frozen, options = _kind(ENTRIES[source], frozen_asks)
+    if "scene" in source:
+        frozen.export_box(_tiles()[0], ViewOptions().tile_px)
+        envelopes = entry.options["envelopes"][:1]
+    else:
+        listed = frozen.items_at(lon, lat)
+        for item in [None] if listed is None else frozen.select(listed):
+            cell = item.res_m if item and item.res_m else frozen.info().native_cell
+            _export_window(
+                frozen, Window(lon=lon, lat=lat, half_m=options["window_m"] / 2, cell=cell), item, frozen.info()
+            )
+        envelopes = [entry.options["envelopes"][sorted(POINTS).index(SITE)]]
+
+    world = World(tmp_path, table("arcgis_image", entry.url, Drawing(*found), tmp_path / "listing"))
+    spec = entry.spec.model_copy(update={"options": {**entry.options, "from": LISTING, "envelopes": envelopes}})
+    world.land(spec, ours)
+
+    def asked(server: Drawing) -> tuple[list[dict[str, Any]], list[float]]:
+        """The exports in one order: their parameters, and the edges of their boxes."""
+        found = [(dict(p), [float(v) for v in str(p["bbox"]).split(",")]) for p in server.drawn]
+        found.sort(key=lambda f: (str(f[0].get("mosaicRule")), round(f[1][3]), round(f[1][0])))
+        return [{k: v for k, v in p.items() if k != "bbox"} for p, _ in found], [e for _, box in found for e in box]
+
+    (params, edges), (frozen_params, frozen_edges) = asked(ours), asked(frozen_asks)
+    assert params == frozen_params and len(params) == exports
+    assert edges == pytest.approx(frozen_edges, abs=1e-3)
+
+
+@pytest.mark.parametrize(("source", "listing"), ENTRIES.items())
+def test_the_raster_entries_have_the_licence_of_their_listing(source: str, listing: str) -> None:
+    country = source.split("_")[0]
+    held = yaml.load((CATALOG / "sources" / f"{country}.yaml").read_text(), Loader=yaml.CSafeLoader)
+    ours, theirs = held[source], held[listing]
+    same = {"url", "crs", "cadence", "redistribute", "attribution"} | {k for k in theirs if k.startswith("licence")}
+    assert {k: ours[k] for k in same} == {k: theirs[k] for k in same} and ours["options"]["from"] == listing

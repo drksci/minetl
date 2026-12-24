@@ -2,6 +2,35 @@
 
 Every measured number of the rebuild, with the machine and the command.
 
+## Raster windows (2026-12-24)
+
+One attempt a host, through the project's client, into a scratch store that is deleted.
+
+| Source | Asked | Result |
+|---|---|---|
+| `au_qld_dem_latest` | 1 request for the description | landed and decoded: 1 row, the service, 24,036 bytes stored |
+| `au_qld_dem_timeseries` | the description, the ids and 2 pages of 100 items | 536 items. Page 1 is 39,018,989 bytes, nearly all of it footprints of up to 14,342 points. Page 2 timed out, so nothing landed and the host was not asked again |
+| `au_qld_aerial_latest`, and any window | nothing | the same host |
+| `xx_copernicus_dem_glo30` | 1 request | 26,450 files listed, 1,110,900 bytes, 3.1 s |
+| `xx_copernicus_dem_glo30_files` | 1 request, and none the second time | 1 file of 37,644,445 bytes in 9.5 s; 3,600 by 3,600, one band, float32, EPSG:4326, no no-data value stated |
+
+The first 100 items of the time series: none lacks a resolution (`res_value`) or a capture date (`capturestart`,
+`captureend`). 86 are 1 m, 6 are 0.5 m, and 8 are 10 to 250 m.
+
+**What a first load would cost**, for the 15 exemplar points. The image host's pause is 1 s, the grid's 0.05 s. Only the
+Copernicus row is measured. Bytes of the others are pixels times sample size, before any compression by the server.
+
+| Entry | Units | Pauses | Bytes |
+|---|---|---|---|
+| `au_qld_dem_latest_scene` | 27 | 28 s | 16 MB |
+| `au_qld_dem_latest_windows` | 15 | 16 s | 222 MB |
+| `au_qld_dem_timeseries_windows` | about 23 | about 24 s | 90 MB if all are 1 m, 340 MB if all are 0.5 m |
+| `au_qld_aerial_latest_windows` | at most 375 | at most 6.3 min | at most 3.3 GB |
+| `xx_copernicus_dem_glo30_files` | 1 | 0.05 s | 37.6 MB |
+
+The 23 is an estimate from edition 13: 43 captured sites have 108 surfaces, one each being the mosaic, so at most 1.5 a
+site are of the time series.
+
 ## The guardrails of S2 (2026-12-24)
 
 Machine: the iMac. Fakes only: ArcGIS layers of 5,000 rows, each on a host of its own; no publisher asked. Peak

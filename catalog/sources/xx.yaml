@@ -442,3 +442,29 @@ xx_copernicus_dem_glo30:
   licence_statement_url: "https://docs.sentinel-hub.com/api/latest/static/files/data/dem/resources/license/License-COPDEM-30.pdf"
   licence_checked: "2026-12-22"
   licence_conditions: [attribution]
+
+xx_copernicus_dem_glo30_files:
+  title: "Copernicus DEM GLO-30, whole files of the grid (30 m digital surface model)"
+  publisher: "European Union and ESA (Copernicus); produced by Airbus Defence and Space GmbH"
+  country: XX
+  role: reference
+  stream: terrain
+  priority: 421
+  kind: cog_grid_files
+  url: "https://copernicus-dem-30m.s3.amazonaws.com"
+  options:
+    from: xx_copernicus_dem_glo30
+    envelopes: [[133.4, -23.6, 133.6, -23.4]]  # inside one cell, near Alice Springs, outside the Queensland tiles
+  crs: EPSG:4326
+  cadence: monthly
+  licence: "Copernicus-DEM-GLO-30"
+  licence_url: "https://docs.sentinel-hub.com/api/latest/static/files/data/dem/resources/license/License-COPDEM-30.pdf"
+  attribution: "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "Licence for the use of the Copernicus WorldDEM-30, Articles 4 to 6: free of charge; reproduction, distribution, communication to the public, adaptation and combination are granted; an adapted product carries the notice given in `attribution`. The organisations in charge of the Copernicus programme accept no liability for its use. A digital surface model: it includes buildings and vegetation. Read 2026-12-22."
+  licence_statement_url: "https://docs.sentinel-hub.com/api/latest/static/files/data/dem/resources/license/License-COPDEM-30.pdf"
+  licence_checked: "2026-12-22"
+  licence_conditions: [attribution]
+  waits_for: its listing, which waits for `tile_list` until the cutover
+  note: "2026-12-24: read on a copy of the catalogue whose listing names the list. A held file is asked for again only under a new address."

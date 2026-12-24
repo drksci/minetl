@@ -42,9 +42,11 @@ kind is neither run by the adapter contract suite nor listed with a reason, or w
 |---|---|
 | `arcgis` | yes, on a pin of `au_qld_gauges_closed` |
 | `arcgis_image` | yes, on a pin of `au_qld_dem_latest` |
+| `arcgis_image_windows` | yes, on a GeoTIFF drawn by the test for an item of a stored listing it writes; no pin: its listing is another source's stored tables, which a pin does not hold |
 | `ckan` | yes, on a pin of `au_qld_data_portal_mines` |
 | `ckan_files` | yes, on a Word file named by a stored listing the test writes; no pin: its listing is another source's stored tables, which a pin does not hold |
 | `cog_grid` | yes, on a list of cells written by the test; no pin: the list of the one grid catalogued makes a pin over 1 MB, and its entry waits for `tile_list` |
+| `cog_grid_files` | yes, on a GeoTIFF named by a stored listing the test writes; no pin: its listing is another source's stored tables, which a pin does not hold |
 | `file` | yes, on a pin of `ca_qc_orphaned_mines` |
 | `ogc_api` | yes, on a pin of `se_sgu_oppnadata` |
 | `stac` | yes, on a pin of `xx_overture_places` |

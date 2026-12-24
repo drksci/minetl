@@ -62,7 +62,7 @@ Each stored image or grid file SHALL have one row in the table `raster` with the
 - **THEN** that window is recorded as failed and not stored, and a later run asks for it again
 
 ### Requirement: A unit of a collection is asked for again when it may have changed
-A stored unit of a collection whose listing gives a change marker SHALL be requested again only when the marker changes. One whose listing gives none SHALL be requested again only once its last fetch is older than the entry's cadence. Neither SHALL depend on what else the entry lists. A unit fetched more than once SHALL have in the tables the rows of its latest body only.
+A stored unit of a collection whose listing gives a change marker SHALL be requested again only when the marker changes. One whose listing gives none SHALL be requested again only once its last fetch is older than the entry's cadence. Neither SHALL depend on what else the entry lists. A refetch that is interrupted SHALL go on from the units it had finished.
 
 #### Scenario: A longer list
 - **WHEN** an entry whose windows are held gets one more envelope
@@ -74,4 +74,12 @@ A stored unit of a collection whose listing gives a change marker SHALL be reque
 
 #### Scenario: No marker, and a month gone by
 - **WHEN** a window of a service that states no change marker was fetched 31 days ago and the cadence is monthly
-- **THEN** it is requested again, and the table has one row for it
+- **THEN** it is requested again
+
+#### Scenario: A refetch is stopped
+- **WHEN** two windows are due again and the run is killed after the first
+- **THEN** the next run requests the second and not the first
+
+#### Scenario: A grid file that is still listed
+- **WHEN** a grid file is held and the listing still has it at the same address
+- **THEN** it is not requested, however long ago it was fetched

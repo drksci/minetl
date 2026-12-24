@@ -2,8 +2,8 @@
 
 The owner's condition for the cutover is that the rebuild supports everything the current pipeline and site do, in the
 same detail. This page lists what that is, read from the code and the catalogue on 2026-12-24. Of 109 things the
-current pipeline publishes, reads, works out or does, **31 are built and proven, 6 are built and unproven,
-23 are specified and not built, 46 are not specified, and 3 are not needed**. They come down to
+current pipeline publishes, reads, works out or does, **32 are built and proven, 7 are built and unproven,
+23 are specified and not built, 44 are not specified, and 3 are not needed**. They come down to
 27 gaps, 19 of which need a new change in whole or in part. This page is an inventory: work is approved and
 tracked in `openspec/changes/`, not here.
 
@@ -151,10 +151,10 @@ partly built from other repositories, which were not read.
 
 | Status | Count |
 |---|---|
-| BUILT AND PROVEN | 31 |
-| BUILT, UNPROVEN | 6 |
+| BUILT AND PROVEN | 32 |
+| BUILT, UNPROVEN | 7 |
 | SPECIFIED NOT BUILT | 23 |
-| NOT SPECIFIED | 46 |
+| NOT SPECIFIED | 44 |
 | NOT NEEDED | 3 |
 | All | 109 |
 
@@ -223,7 +223,7 @@ partly built from other repositories, which were not read.
 | S6 | 1 `file` source as an OpenStreetMap extract | BUILT AND PROVEN | `test_the_osm_format_passes_the_adapter_contract` |
 | S7 | 1 `file` source as XML | BUILT, UNPROVEN | Same reader; no rebuild test reads XML. `source-coverage` 3.2 covers nested XML |
 | S8 | 2 `file` sources as query results | BUILT, UNPROVEN | Same reader; no rebuild test reads this format |
-| S9 | 4 raster sources | NOT SPECIFIED | `test_adapter_kinds.py` names both kinds as not run. `source-coverage` 2.3 adds their listing and `s9-app-tables` 2.3 measures them; neither reads a window |
+| S9 | 4 raster sources | BUILT, UNPROVEN | `raster-windows`: the kinds `arcgis_image_windows` and `cog_grid_files`, with `test_the_requests_are_those_of_the_frozen_capture`. A Copernicus file was read live; no window of the Queensland image services has been |
 | S10 | Report catalogues | BUILT AND PROVEN | More than the old Job does: `test_the_ckan_connector_passes_the_adapter_contract`, `test_files_are_stored_as_served_extracted_in_the_same_pass_and_never_fetched_twice` |
 
 ### Processing
@@ -239,7 +239,7 @@ partly built from other repositories, which were not read.
 | P7 | Scene checks | NOT SPECIFIED | `s9-app-tables` 2.4 does not name them |
 | P8 | Licence gate | BUILT AND PROVEN | `test_a_source_that_may_not_be_redistributed_stops_the_publish`. The rule is wider by decision (D177) |
 | P9 | Credit line and licence of each source on what is published | BUILT AND PROVEN | `test_rows_stamp_as_a_derived_facet_and_carry_both_licences`, `test_a_card_says_a_licence_is_not_stated` |
-| P10 | Raster capture | NOT SPECIFIED | `s9-app-tables` 2.3 measures and recommends; no task builds it |
+| P10 | Raster capture | NOT SPECIFIED | The windows are fetched and stored by `raster-windows` (S9). What is made from their pixels, terrain products and elevation tiles, is in no task: `s9-app-tables` 2.3 measures and recommends |
 | P11 | Links from reports to sites | BUILT AND PROVEN | `site_document`: `test_a_mine_record_that_names_a_report_is_a_stated_link_even_when_no_site_holds_the_record`. The old Job never publishes its own version |
 | P12 | Joining all links in one table | NOT NEEDED | Written, and never run by the Job, so not something it does (parity as set in `OPERATING.md`) |
 | P13 | Fetching documents and single addresses on request | BUILT AND PROVEN | As collections, without a request: `test_a_collection_waits_for_its_listing_and_is_fetched_after_it_in_the_same_pass` |
@@ -288,7 +288,7 @@ partly built from other repositories, which were not read.
 | H5 | The list of 28 dossier sites | NOT SPECIFIED | With the dossier |
 | H6 | Models' answers | NOT SPECIFIED | In the private store and the document store. No change copies or keeps them |
 | H7 | Rules of the Fossicking Act and the ground advice | SPECIFIED NOT BUILT | With `site_access` and `site_ground`: `s9-app-tables` 2.1, 2.4 |
-| H8 | Study areas | NOT SPECIFIED | Used by the raster capture and `area_waypoints` |
+| H8 | Study areas | BUILT AND PROVEN | For the raster windows: `test_the_written_envelopes_are_those_of_the_frozen_capture`. `area_waypoints` is O28 |
 | H9 | Poster styles | NOT SPECIFIED | With the posters |
 | H10 | Pinned copies | BUILT, UNPROVEN | Landing stores the bytes in the new dataset; whether all six are there is not visible from this repository |
 
@@ -300,7 +300,7 @@ Lowest layer first. S is one task, M a change of fewer than ten tasks, L more th
 |---|---|---|---|---|---|
 | 1 | Sources | Proof that the pinned layers, the XML and the query results land and decode | S2, S7, S8, H10 | needs a new change; XML is near `source-coverage` 3.2, pins of each kind 1.6 | S |
 | 2 | Sources | The pause between two sources of one host | R5 | `source-layer-defects` 2.1 | S |
-| 3 | Sources | Raster windows as a source: fetched, stored, or the frozen tables landed as they are | S9, P10, H8 | measured by `s9-app-tables` 2.3; needs a new change to build | L |
+| 3 | Sources | Raster windows as a source: the source half is built. Left: one live window of each Queensland service, then the products made from the pixels | S9, P10 | `raster-windows` 1.1 and group 3; the products need a new change | M |
 | 4 | Sources | Hosts that need one named machine: a test, and a word on `run-on` | R7 | needs a new change | S |
 | 5 | Mapping to the shared model | The decision on the mapping layer, which all below rests on | P1 | `mapping-as-built` 2.1 | S |
 | 6 | Mapping to the shared model | Workings, places and their links as facets | O8, O9 | needs a new change, before `s9-app-tables` 2.4 | M |
