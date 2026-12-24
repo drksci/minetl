@@ -186,6 +186,26 @@ def test_a_service_that_does_not_page_is_asked_once(is_gml: bool) -> None:
         listed(Whole(5, is_gml=is_gml), page_size=5, is_paged=False, output_format=said)
 
 
+def test_one_answer_cut_at_a_smaller_size_is_not_taken_for_the_whole() -> None:
+    class Slow(Whole):
+        """It honours `count`, and times out over two features."""
+
+        def get(self, url: str, params: Any = None, **kw: Any) -> HttpResponse:
+            if "startIndex" not in params:
+                return super().get(url, params, **kw)
+            size = int(params["count"])
+            self.features = min(size, 3)
+            reply = super().get(url, params, **kw)
+            if size > 2:
+                raise TransientError("timed out")
+            return reply
+
+    http = Slow(3, is_gml=False)
+    with pytest.raises(ChangedShapeError, match="the 2 features asked for"):
+        listed(http, page_size=4, min_page_size=1, is_paged=False)
+    assert [p["count"] for p in http.asked if "startIndex" in p] == [4, 2]
+
+
 def test_a_service_that_does_not_page_and_says_more_matched_is_refused() -> None:
     with pytest.raises(ChangedShapeError, match="1 of 3"):
         listed(Recorded({0: page([feature(1), feature(2)], 3)}), page_size=5, is_paged=False)

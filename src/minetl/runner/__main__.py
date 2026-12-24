@@ -68,7 +68,7 @@ from minetl.runner.publish import Check, verify
 from minetl.runner.publish_facets import FACETS_REPO, verify_facets
 from minetl.runner.rehearse import RehearsalFullError, rehearsal
 from minetl.runner.runlog import store_root
-from minetl.runner.status import errata_lines, history_lines, states, summary
+from minetl.runner.status import SITE_ROW, errata_lines, history_lines, states, summary
 from minetl.services.browser import SessionBrowser
 from minetl.services.hf import client
 from minetl.services.http import BrowserSession, Client, Pace
@@ -239,6 +239,8 @@ def run(
         raise typer.BadParameter("--keep is for --rehearse")
     if no_publish and (offline or rehearsed or dry_run):
         raise typer.BadParameter("--no-publish is for a run that fetches")
+    if unknown := {*(sources or ()), *(accept or ())} - {SITE_ROW, *all_sources(catalog)}:
+        raise typer.BadParameter(f"not in the catalogue: {', '.join(sorted(unknown))}")
     root = _root(store)
     if dry_run:
         if rehearsed:

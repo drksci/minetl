@@ -9,24 +9,25 @@ a later run.
 Sources that are ready wait and are sent together (`publish`): when they fill a commit, when the first has waited
 `SEND_AFTER`, and at the end of a pass; at the start everything stored goes in as few commits as the limits allow. So
 the source dataset gets at most 6 commits an hour from the clock, one for every half commit or more of files or bytes
-gathered, one at the end of each pass, and the card. A 429 pauses publishing for the time the Hub gives, while fetching
-goes on; what waits is sent afterwards, or is left in the store for the next run.
+gathered, one at the end of each pass, and the card. A 429 pauses publishing for the time the Hub gives, and a Hub that
+is away for a minute at a time, while fetching goes on; what waits is sent afterwards, or is left in the store for the
+next run.
 """
 
 from __future__ import annotations
 
 import asyncio
 import shutil
-from collections.abc import Awaitable, Callable, Sequence
+from collections.abc import Awaitable, Callable, Collection, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from functools import cached_property
+from functools import cached_property, partial
 from pathlib import Path
 from typing import Any, cast
 
 import yaml
 
-from minetl.connectors.ports import Backoff
+from minetl.connectors.ports import Backoff, Limits
 from minetl.contracts import ErrorClass, facet_prefix, snapshot_prefix, tables_prefix
 from minetl.contracts.records import RunRow
 from minetl.contracts.states import AttemptStage, BuildStage, RowKind, RunStatus, SourceState, Unclassed
@@ -34,7 +35,6 @@ from minetl.core.errors import MinetlError
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
 from minetl.core.sourceinfo import SourceInfo
-from minetl.engine.fetch import last_received
 from minetl.landing.check import REASONS, classify
 from minetl.landing.collection import collection_of
 from minetl.landing.land import land_collection
@@ -42,7 +42,18 @@ from minetl.landing.ports import PLAIN
 from minetl.landing.raw import DAMAGED, FETCH, SOURCE_REPO, StoreRaw
 from minetl.producers.statement import STATEMENT
 from minetl.runner.catalogue import Catalogue, SourcePlan, document, is_on_demand, waits_for
-from minetl.runner.fill import CAPPED, PARALLEL, SOURCE_CAP, UNFILLED, fill, is_filled, last_fetch, listed, waiting_on
+from minetl.runner.fill import (
+    CAPPED,
+    DECODE,
+    PARALLEL,
+    SOURCE_CAP,
+    UNFILLED,
+    fill,
+    is_filled,
+    last_fetch,
+    listed,
+    waiting_on,
+)
 from minetl.runner.holds import column_hold, columns
 from minetl.runner.publish import (
     MAX_BYTES,
@@ -52,6 +63,7 @@ from minetl.runner.publish import (
     ReadOnce,
     answered,
     card_and_clear,
+    is_hub_away,
     publish,
     verify,
     weigh,
@@ -76,10 +88,11 @@ from minetl.sources.catalogue import load_source_infos
 from minetl.store.files import FsFiles
 from minetl.store.ports import Publisher
 
-FLOOR_BYTES = 5 * 10**9  # free on the disk of the work folder before a run starts
+# free on the disk of the work folder before a run starts: what the fetches side by side may hold, and as much again
+FLOOR_BYTES = 2 * PARALLEL * Limits().max_scratch_bytes
 TRANSIENT = (
     FETCH,
-    "decode",
+    DECODE,
     BuildStage.BASE,
     BuildStage.DERIVED,
 )  # in the work folder; all can be made again
@@ -87,7 +100,7 @@ SEND_AFTER = timedelta(minutes=10)  # the longest a source waits for company in 
 TICK_S = 30.0  # how often that is looked at while nothing finishes
 PAUSE = timedelta(minutes=10)  # after a 429 that names no time
 MIN_PAUSE = timedelta(minutes=1)  # never a tight retry, whatever a 429 names
-NAMED = 3  # files named of the ones a collection lost
+NAMED = 3  # how many are named: of the files a collection lost, of the sources that wait
 MAX_WAIT = timedelta(hours=1)  # the longest a finished run waits out a pause before leaving it to the next
 UNPUBLISHED = "nothing was published and no facet was built: the next `run` does both with what is stored"
 Log = Callable[[str], None]
@@ -228,13 +241,20 @@ class _Cycle:
         self.lost: dict[str, str] = {}  # by source, what is said of its stored files that are damaged
         self.waiting: dict[str, tuple[int, int]] = {}  # ready to be sent: source -> files and bytes
         self.since: datetime | None = None  # when the first of them began to wait
-        self.paused_until: datetime | None = None  # after a 429
-        self.owes_facets = False  # facets that a 429 kept back
+        self.paused_until: datetime | None = None  # after a 429, or when the Hub is away
+        self.is_limited = False  # whether a 429 is why
+        self.why_paused = ""
+        self.owes_facets = False  # facets that a pause kept back
 
     @cached_property
     def infos(self) -> dict[str, SourceInfo]:
         """The catalogue as publishing reads it, loaded once a run."""
         return load_source_infos(self.catalog)
+
+    @property
+    def is_sending(self) -> bool:
+        """Whether this run publishes."""
+        return not self.options.is_offline and not self.options.is_unpublished
 
     def _in_scope(self, source: str) -> bool:
         return not self.options.sources or source in self.options.sources
@@ -262,6 +282,8 @@ class _Cycle:
             why = f"the Hub answered {status}"
             if status >= 500:
                 kind = ErrorClass.TRANSIENT
+        elif stage == AttemptStage.PUBLISH and is_hub_away(exc):
+            why = "the Hub did not answer"
         self.note(source, RunStatus.FAILED, f"{stage}: {why or REASONS[kind]} ({type(exc).__name__})", kind.value)
 
     def _note_good(self, source: str) -> None:
@@ -285,7 +307,7 @@ class _Cycle:
                     return False
                 hold = None
                 if plan is not None:
-                    work = self.work / "decode" / source
+                    work = self.work / DECODE / source
                     report = await run(
                         self.store,
                         self.raw,
@@ -293,7 +315,6 @@ class _Cycle:
                         self.catalog,
                         [source],
                         stages=(BuildStage.TABLES,),
-                        staging=self.staging,
                         log=self._stage_log(source),
                     )
                     await self.raw.discard(source)
@@ -302,16 +323,14 @@ class _Cycle:
                     self.lost.pop(source, None)
                     if report.lost:
                         self.lost[source] = _lost(source, report.lost)
-                    if source not in self.options.accept:
+                    # a missing column is accepted by building the facets without it, so not by a run that builds none
+                    if source not in self.options.accept or self.options.is_unpublished:
                         hold = await column_hold(self.store, plan)
             if hold:
                 self.note(source, RunStatus.HELD, hold)
-            elif self.options.is_unpublished:
-                if not self._is_unsent(source):  # that it could not be sent is still so
-                    self.note(source, RunStatus.OK)
-            elif not self.options.is_offline and self.broken is None:
+            elif self.is_sending and self.broken is None:
                 return True
-            else:
+            elif source in self.lost or not self._is_unsent(source):  # that it could not be sent is still so
                 self._note_good(source)
         except Exception as exc:  # one source's failure is its own
             self._failed(source, AttemptStage.DECODE, exc)
@@ -322,10 +341,16 @@ class _Cycle:
     def _is_paused(self) -> bool:
         return self.paused_until is not None and self.now() < self.paused_until
 
-    def _pause(self, exc: RateLimited) -> None:
-        wait = PAUSE if exc.retry_after is None else max(MIN_PAUSE, timedelta(seconds=exc.retry_after))
+    def _pause(self, exc: Exception) -> None:
+        """Send nothing for a while: the Hub answered 429, or it is away."""
+        wait = MIN_PAUSE
+        if isinstance(exc, RateLimited):
+            wait = PAUSE if exc.retry_after is None else max(MIN_PAUSE, timedelta(seconds=exc.retry_after))
         self.paused_until = self.now() + wait
-        self.log(f"the Hub answered 429: publishing pauses for {wait.total_seconds() / 60:.0f} minutes")
+        status = answered(exc)
+        self.is_limited = status == 429
+        self.why_paused = "the Hub cannot be reached" if status is None else f"the Hub answered {status}"
+        self.log(f"{self.why_paused}: publishing pauses for {wait.total_seconds() / 60:.0f} minutes")
 
     async def queue(self, source: str) -> None:
         """Have a source wait to be sent with others."""
@@ -336,10 +361,9 @@ class _Cycle:
                     weight = await asyncio.to_thread(
                         weigh, self.url, self.catalog, self.source_repo, source, self.infos
                     )
-                except RateLimited as exc:
-                    self._pause(exc)
-                except Exception:  # sending it says what is wrong
-                    pass
+                except Exception as exc:  # of any other, sending it says what is wrong
+                    if is_hub_away(exc):
+                        self._pause(exc)
             self.waiting[source] = weight
             self.since = self.since or self.now()
         await self.flush()
@@ -355,14 +379,15 @@ class _Cycle:
             if not (is_forced or is_full or is_old):
                 return
             sources = list(self.waiting)
-            if await self._send(sources):
-                for source in sources:
+            left = await self._send(sources)
+            for source in sources:
+                if source not in left:
                     del self.waiting[source]
-                self.since = self.now() if self.waiting else None
+            self.since = self.since if left else None
 
-    async def _send(self, sources: Sequence[str]) -> bool:
-        """Publish these sources in one call, which reads the dataset once however many there are. False when a 429
-        stopped it: they go on waiting, and none of them has failed."""
+    async def _send(self, sources: Sequence[str]) -> Collection[str]:
+        """Publish these sources in one call, which reads the dataset once however many there are. Those that a 429 or
+        a Hub that is away kept back are returned: they go on waiting, and none of them has failed."""
         errors: dict[str, Exception] = {}
 
         def on_error(source: str, exc: Exception) -> None:
@@ -383,23 +408,27 @@ class _Cycle:
                 is_carded=False,
                 log=self.log,
             )
-        except RateLimited as exc:
-            self._pause(exc)
-            return False
         except Exception as exc:
+            if is_hub_away(exc):
+                self._pause(exc)
+                return sources
             if _refused_credential(exc):
                 self.broken = "the Hub refused the credential"
             for source in errors or sources:
                 self._failed(source, AttemptStage.PUBLISH, errors.get(source, exc))
-            return True
+            return ()
+        if sent.waiting:
+            self._pause(next(iter(sent.waiting.values())))
         for source in sources:
+            if source in sent.waiting:
+                continue
             if source in errors:
                 self._failed(source, AttemptStage.PUBLISH, errors[source])
             elif why := sent.failed.get(source):
                 self.note(source, RunStatus.FAILED, f"{AttemptStage.PUBLISH}: {why}", Unclassed.ERROR)
             else:
                 self._note_good(source)
-        return True
+        return sent.waiting
 
     async def drain(self) -> None:
         """At the end of the run: wait out a pause, try once more, and say what is left for the next run."""
@@ -408,15 +437,21 @@ class _Cycle:
         if is_owed and timedelta(0) < left <= MAX_WAIT:
             await self.sleep(left.total_seconds())
         await self.flush(is_forced=True)
+        if not self.is_limited:  # a source that the Hub never takes keeps neither the facets nor the card back
+            self.paused_until = None
         if self.owes_facets and not self._is_paused():
             await self.facets()
         if self.broken is not None:
             return
-        kept = [f"{len(self.waiting)} sources"] * bool(self.waiting) + ["the facets"] * self.owes_facets
-        if kept:
-            said = (
-                f"{AttemptStage.PUBLISH}: the Hub answered 429: {' and '.join(kept)} stay in the store for the next run"
-            )
+        is_carded = not self._is_paused() and await self._ask_the_hub(
+            partial(card_and_clear, self.url, self.catalog, self.source_repo, infos=self.infos)
+        )
+        names = f"{len(self.waiting)} sources" if len(self.waiting) > NAMED else ", ".join(sorted(self.waiting))
+        kept = [names] * bool(self.waiting) + ["the facets"] * self.owes_facets
+        if kept or not is_carded:
+            stay = "stays" if len(self.waiting) == 1 and not self.owes_facets else "stay"
+            left_over = f"{' and '.join(kept)} {stay} in the store" if kept else "the card is left"
+            said = f"{AttemptStage.PUBLISH}: {self.why_paused}: {left_over} for the next run"
             self.note(PUBLISH_ROW, RunStatus.FAILED, said, ErrorClass.TRANSIENT.value)
         else:
             self.note(PUBLISH_ROW, RunStatus.OK)
@@ -477,7 +512,6 @@ class _Cycle:
                     self.catalog,
                     sources,
                     stages=stages,
-                    staging=self.staging,
                     log=self._stage_log(),
                 )
                 problems += [_build_failure(self.catalogue, p, why) for p, why in sorted(report.failed.items())]
@@ -508,8 +542,8 @@ class _Cycle:
                 self._failed(SITE_ROW, AttemptStage.FACETS, exc)
 
     async def _publish_facets(self, held: frozenset[str]) -> None:
-        self.owes_facets = True
-        if self._is_paused():
+        self.owes_facets = self._is_paused()
+        if self.owes_facets:
             return
         try:
             async with self.sending:
@@ -525,10 +559,11 @@ class _Cycle:
                     log=self.log,
                     published=published,
                 )
-        except RateLimited as exc:
+        except Exception as exc:
+            if not is_hub_away(exc):
+                raise
             self._pause(exc)
-        else:
-            self.owes_facets = False
+            self.owes_facets = True
 
     # -- the passes
 
@@ -546,7 +581,6 @@ class _Cycle:
         accept = set(self.options.accept)
         while self.broken is None:
             due = [s for s in sources if s not in left]
-            before = {s: last_received(self.raw, s) for s in due}
             stop = asyncio.Event()
             ticker = asyncio.create_task(self._tick(stop))
             try:
@@ -578,22 +612,29 @@ class _Cycle:
                 is_stuck = row.status in UNFILLED
                 if listed(self.catalogue, row.source) is not None:
                     is_stuck = is_stuck or not row.changed_unit_count  # a slice that got no file, capped or not
-                elif row.message == CAPPED and last_received(self.raw, row.source) > before[row.source]:
+                elif row.message == CAPPED:
                     is_stuck = False  # the time cap cut a listing that is still coming in
                 if is_stuck:
                     left.add(row.source)
             await self.facets()
 
+    async def _ask_the_hub(self, ask: Callable[[], object]) -> bool:
+        """One request of the run's own, not of a source. A Hub that is away stops no fetch. Whether it was answered."""
+        try:
+            await asyncio.to_thread(ask)
+        except Exception as exc:
+            if not is_hub_away(exc):
+                raise
+            self._pause(exc)
+            return False
+        return True
+
     async def go(self) -> int:
         if not trim(self.work, self.options.floor_bytes):
             self.log(f"less than {self.options.floor_bytes} bytes free on the disk, and nothing left to trim")
             return 2
-        is_sending = not self.options.is_offline and not self.options.is_unpublished
-        if is_sending:
-            try:
-                await asyncio.to_thread(self.source_repo.ensure)
-            except RateLimited as exc:
-                self._pause(exc)
+        if self.is_sending:
+            await self._ask_the_hub(self.source_repo.ensure)
         stored = [s for s in Buffer(self.url).sources() if self._in_scope(s)]
         # what an earlier run stored and did not finish: all of it together
         self.waiting = {s: (0, 0) for s in stored if await self.finish(s)}
@@ -602,13 +643,8 @@ class _Cycle:
         if not self.options.is_offline:
             sources = list(self.options.sources) or catalogue_sources(self.catalog, self.log)
             await self.passes([s for s in sources if not self.catalogue.raw_entry(s).get("not_filled")])
-        if is_sending:
+        if self.is_sending:
             await self.drain()
-            if self.broken is None and not self._is_paused():
-                try:
-                    await asyncio.to_thread(card_and_clear, self.url, self.catalog, self.source_repo, infos=self.infos)
-                except RateLimited as exc:  # the next run writes it
-                    self._pause(exc)
         found = await self.states()
         errata, is_wanted = await errata_lines(self.store)
         for line in (*summary(found), *history_lines(self.store), *errata):
@@ -622,7 +658,7 @@ class _Cycle:
 
     async def states(self) -> list[State]:
         published = None
-        if not self.options.is_offline and not self.options.is_unpublished and self.broken is None:
+        if self.is_sending and self.broken is None:
             try:
                 published = await asyncio.to_thread(published_paths, self.source_repo)
             except Exception as exc:  # the rest is still true without it

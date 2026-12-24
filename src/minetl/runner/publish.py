@@ -16,6 +16,7 @@ import hashlib
 import json
 import re
 import tempfile
+from collections import deque
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -59,13 +60,18 @@ def answered(exc: BaseException) -> int | None:
     return found if isinstance(found, int) else None
 
 
-def _is_one_sources_fault(exc: Exception) -> bool:
+def is_one_sources_fault(exc: Exception) -> bool:
     """Whether a refused commit may be one source's doing, so that each is worth sending alone: not when the host or
     the connection is what failed."""
     status = answered(exc)
     if status is not None:
         return status < 500 and status not in (401, 403, 429)
     return not isinstance(exc, (TransientError, ConnectionError, TimeoutError))
+
+
+def is_hub_away(exc: Exception) -> bool:
+    """Whether the dataset host is what failed: a 429, a server error or no answer at all."""
+    return not is_one_sources_fault(exc) and answered(exc) not in (401, 403)
 
 
 _URL = re.compile(r"[a-z][a-z0-9+.-]*://[^\s\"'<>\\]+", re.I)
@@ -310,6 +316,7 @@ class Report:
     cleared: int = 0
     held: dict[str, str] = field(default_factory=dict[str, str])
     failed: dict[str, str] = field(default_factory=dict[str, str])
+    waiting: dict[str, Exception] = field(default_factory=dict[str, Exception])  # not sent: the host was away
 
 
 def _remote(repo: Publisher) -> tuple[str | None, Mapping[str, RemoteFile]]:
@@ -375,8 +382,9 @@ def publish(
     """Send what these sources have to send, several to a commit. `buffer_bytes=None` never clears the store: for a
     publisher whose copy does not last. With `is_carded` false, the card and the clearing are left to `card_and_clear`,
     once for many sources. `infos` is the catalogue's, when the caller has loaded it. With `on_error`, a source whose
-    publishing raises is handed to it and the others go on. `RateLimited` is raised as it is: what was not sent stays in
-    the store, and sending again finds what is left."""
+    publishing raises is handed to it and the others go on; those that the host was away for are in the report's
+    `waiting`. `RateLimited` is raised as it is: what was not sent stays in the store, and sending again finds what is
+    left."""
     buffer, report = Buffer(store), Report()
     infos = load_source_infos(catalog) if infos is None else infos
     repo = repo if isinstance(repo, ReadOnce) else ReadOnce(repo)
@@ -463,13 +471,25 @@ def _send(
     log: Callable[[str], None],
 ) -> None:
     """One pass over `sources` against one reading of the dataset. `done` gets each source that needs no more work:
-    sent, nothing to send, or failed."""
+    sent, nothing to send, or failed. A request that the host was away for says nothing of its source until a later
+    commit gets through; the second such request in a row ends the pass, and what is left waits."""
+    away = report.waiting
+    away.clear()
 
-    def failed(source: str, exc: Exception) -> None:
+    def failed(names: Sequence[str], exc: Exception) -> bool:
+        """Whether the pass goes on."""
         if on_error is None:
             raise exc
-        done.add(source)
-        on_error(source, exc)
+        if is_hub_away(exc):
+            is_second = bool(away)
+            away.update(dict.fromkeys(names, exc))
+            if is_second:
+                away.update((s, exc) for s in sources if s not in done and s not in away)
+            return not is_second
+        for source in names:
+            done.add(source)
+            on_error(source, exc)
+        return True
 
     head, tree = _remote(repo)
     todo: list[tuple[str, list[Step]]] = []
@@ -482,33 +502,33 @@ def _send(
                 todo.append((source, steps))
             else:
                 done.add(source)
+        except RateLimited:
+            raise
         except Exception as exc:
-            failed(source, exc)
+            if not failed([source], exc):
+                return
     last = {source: steps[-1] for source, steps in todo}
-    for commit in _commits(buffer, todo):
-        commit = [(s, steps) for s, steps in commit if s not in done]  # a source that failed sends no more
-        if not commit:
+    queue = deque(_commits(buffer, todo))
+    while queue:
+        commit = [(s, steps) for s, steps in queue.popleft() if s not in done and s not in away]
+        if not commit:  # a source that failed sends no more
             continue
-        alone: list[Commit] = []
         try:
             head = _commit(buffer, repo, head, commit, report)
         except (Stale, RateLimited):
             raise
         except Exception as exc:
-            if on_error is not None and len(commit) > 1 and _is_one_sources_fault(exc):
-                alone = [[one] for one in commit]
-            else:
-                for source, _ in commit:
-                    failed(source, exc)
-                continue
-        for one in alone:
-            try:
-                head = _commit(buffer, repo, head, one, report)
-            except (Stale, RateLimited):
-                raise
-            except Exception as exc:
-                failed(one[0][0], exc)
+            if on_error is not None and len(commit) > 1 and is_one_sources_fault(exc):
+                queue.extendleft([one] for one in reversed(commit))
+            elif not failed([s for s, _ in commit], exc):
+                return
+            continue
         done.update(s for s, steps in commit if steps[-1] == last[s])
+        for source, exc in away.items():  # the host is there: it was theirs
+            done.add(source)
+            if on_error is not None:
+                on_error(source, exc)
+        away.clear()
 
 
 def _card_and_clear(

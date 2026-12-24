@@ -51,7 +51,7 @@ from minetl.runner import run as run_module
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.compact import published_path
 from minetl.runner.cycle import catalogue_sources
-from minetl.runner.fill import CAPPED, fill, next_try
+from minetl.runner.fill import CAPPED, fill, next_try, order
 from minetl.runner.publish import publish, verify
 from minetl.runner.run import run
 from minetl.runner.selection import anchor_points, selection
@@ -327,6 +327,13 @@ def test_a_collections_scratch_cap_is_the_entrys(tmp_path: Path) -> None:
 
     (row,) = world.fill(Held({"u/f-cr1": docx(para("one"))}))
     assert (row.status, row.error_class) == ("failed", "resource"), row.message
+
+
+def test_a_row_from_a_time_that_has_not_come_does_not_stop_a_source() -> None:
+    at = datetime(2026, 12, 23, tzinfo=UTC)
+    then = (at + timedelta(days=3650)).isoformat()
+    row = RunRow("s", "r", "run", then, then, "ok")
+    assert order({"s": (Backoff(), WEEK)}, [row], at) == ["s"]
 
 
 def test_a_source_that_keeps_failing_is_tried_less_and_less_often() -> None:

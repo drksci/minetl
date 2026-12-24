@@ -5,7 +5,7 @@ current pipeline, which is frozen (D172) and deleted at cutover.
 
 **Status, 2026-12-24:** the source layer is built and being closed; what it does is specified in
 `openspec/specs/`, and what is left is in [OPERATING.md](OPERATING.md), "Milestones of layer 1". S7 is built. Both datasets are public:
-[`drksci/minetl-source`](https://huggingface.co/datasets/drksci/minetl-source) (95 sources are live) and
+[`drksci/minetl-source`](https://huggingface.co/datasets/drksci/minetl-source) and
 [`drksci/minetl-facets`](https://huggingface.co/datasets/drksci/minetl-facets) (`statement` for 22 sources, and the
 sites built from them). `run` published its first source on 2026-12-23 ([MEASUREMENTS.md](MEASUREMENTS.md), S7).
 Nothing in the live app has changed.

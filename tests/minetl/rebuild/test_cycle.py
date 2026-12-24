@@ -37,6 +37,7 @@ from minetl.landing.ports import Snapshot, UnitRecord, Watermark
 from minetl.landing.raw import SOURCE_REPO, StoreRaw
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner import cycle as cycle_module
+from minetl.runner import publish as publish_module
 from minetl.runner import run as run_module
 from minetl.runner.__main__ import app
 from minetl.runner.cycle import FLOOR_BYTES, Options, cycle, plan, rehearse, trim
@@ -45,7 +46,7 @@ from minetl.runner.publish import RateLimited
 from minetl.runner.publish_facets import FACETS_REPO
 from minetl.runner.rehearse import rehearsal
 from minetl.runner.runlog import history, record
-from minetl.runner.status import State, states, summary
+from minetl.runner.status import PUBLISH_ROW, State, states, summary
 from minetl.services.http import Client
 from minetl.store.files import FsFiles
 from minetl.store.publisher import FilePublisher
@@ -408,6 +409,170 @@ def test_a_run_that_does_not_publish_leaves_a_failed_publish_to_be_seen(tmp_path
     record(world.root, RunRow(GOOD, "r", "check", at, at, "failed", "error", "publish: the dataset holds other bytes"))
     assert world.run(AT + timedelta(minutes=30), is_unpublished=True) == 1
     assert world.states(GOOD)[GOOD].state == "failing"
+
+
+def test_a_run_that_sends_nothing_hides_neither_a_failed_publish_nor_a_damaged_file(tmp_path: Path) -> None:
+    world = World(tmp_path, GOOD, LISTING, FILES, publishers=Publishers(reports(3)))
+    assert world.run() == 0, world.lines
+    at = AT.isoformat()
+    record(world.root, RunRow(GOOD, "r", "check", at, at, "failed", "error", "publish: the dataset holds other bytes"))
+    (pack,) = (world.root / "raw" / FILES).rglob("*.parquet")
+    spoil_alone(pack, sorted(packed(pack.read_bytes()))[0])
+    for folder in (world.root / "tables" / FILES, world.work / "decode"):
+        shutil.rmtree(folder)
+    modes: list[dict[str, Any]] = [{"is_unpublished": True}, {"is_offline": True}, {"is_unpublished": True}]
+    for options in modes:
+        assert world.run(AT + timedelta(minutes=30), **options) == 1
+        found = world.states(GOOD, FILES)
+        assert [s.state for s in found.values()] == ["failing", "failing"], options
+        assert "1 stored file is damaged" in found[FILES].reason and "other bytes" in found[GOOD].reason
+
+
+def test_a_hold_is_not_released_by_a_run_that_does_not_publish(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    world.run()
+    _without_column(world.publishers.layer, "occur_name")
+    world.publishers.layer.layer = {**world.publishers.layer.layer, "editingInfo": {"lastEditDate": 1_760_000_000_000}}
+    accept = frozenset({GOOD})
+    assert world.run(AT + WEEK) == 1
+    assert world.run(AT + WEEK + timedelta(hours=1), is_unpublished=True, accept=accept) == 1
+    assert world.states(GOOD, at=AT + WEEK)[GOOD].state == "held"
+    assert world.run(AT + WEEK + timedelta(hours=2), accept=accept) == 0, world.lines
+    assert world.run(AT + WEEK + timedelta(hours=3)) == 0
+
+
+class Away(FilePublisher):
+    """The Hub when it is away: with a status, or with no answer at all."""
+
+    def __init__(self, folder: Path, repo_id: str, status: int | None = None) -> None:
+        super().__init__(folder, repo_id)
+        self.status, self.is_away = status, True
+
+    def _ask(self) -> None:
+        if self.is_away:
+            raise TransientError("the Hub did not answer: ConnectError", status=self.status)
+
+    def ensure(self) -> None:
+        self._ask()
+        super().ensure()
+
+    def head(self) -> str | None:
+        self._ask()
+        return super().head()
+
+
+@pytest.mark.parametrize("status", [None, 503])
+def test_a_hub_that_is_away_stops_no_fetch_and_is_no_sources_fault(tmp_path: Path, status: int | None) -> None:
+    world, sleeps = _many(tmp_path), Sleeps()
+    repos = [Away(tmp_path / folder, name, status) for folder, name in
+             (("source-repo", SOURCE_REPO), ("facets-repo", FACETS_REPO))]  # fmt: skip
+    world.source_repo, world.facets_repo = repos
+    for repo in repos:
+        repo.is_away = False
+    assert world.run(clock=lambda: sleeps.at, sleep=sleeps) == 0, world.lines
+    for repo in repos:
+        repo.is_away = True
+    asked = len(world.publishers.asked)
+    code, checks = 0, list[RunRow]()
+    for _ in range(2):  # over a day apart: a person is needed by then, for the Hub and for no source
+        sleeps.at += WEEK
+        code = world.run(clock=lambda: sleeps.at, sleep=sleeps)
+        checks = [r for r in history(world.root) if r.kind == "check" and r.status == "failed"]
+        assert {r.source for r in checks} == {PUBLISH_ROW}, checks
+    why = "the Hub cannot be reached" if status is None else f"the Hub answered {status}"
+    assert len(checks) == 1 and str(checks[0].message).startswith(f"publish: {why}: ")
+    assert code == 1 and len(world.publishers.asked) > asked, "the publishers are asked all the same"
+    for repo in repos:
+        repo.is_away = False
+    assert world.run(clock=lambda: sleeps.at, sleep=sleeps) == 0, world.lines
+    assert {s.state for s in world.states(*CLONES, at=sleeps.at).values()} == {"live"}
+
+
+class Refusing(FilePublisher):
+    """The Hub when it reads, but fails the commits that hold a file of `hurt` (of anything, when it is empty)."""
+
+    hurt = ""
+    status: int | None = None
+
+    def commit(self, parent: str | None, add: Mapping[str, Path], delete: Any, message: str) -> str:
+        if any(f"/{self.hurt}" in f"/{path}" for path in add):
+            raise TransientError("the Hub did not answer: ReadTimeout", status=self.status)
+        return super().commit(parent, add, delete, message)
+
+
+@pytest.mark.parametrize("status", [None, 503])
+def test_a_commit_of_several_that_the_hub_fails_is_no_sources_fault(tmp_path: Path, status: int | None) -> None:
+    world, sleeps = _many(tmp_path), Sleeps()
+    world.source_repo = repo = Refusing(tmp_path / "source-repo", SOURCE_REPO)
+    repo.status = status
+    world.run(clock=lambda: sleeps.at, sleep=sleeps)
+    checks = [r for r in history(world.root) if r.kind == "check"]
+    assert {r.source for r in checks} == {PUBLISH_ROW} and "6 sources stay" in str(checks[-1].message), checks
+
+
+@pytest.mark.parametrize("status", [None, 503])
+def test_one_source_that_the_hub_never_takes_keeps_no_other_back(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, status: int | None
+) -> None:
+    monkeypatch.setattr(publish_module, "MAX_FILES", 1)  # a commit a source
+    world, sleeps = _many(tmp_path), Sleeps()
+    world.source_repo = repo = Refusing(tmp_path / "source-repo", SOURCE_REPO)
+    repo.hurt, repo.status = f"{CLONES[0]}/", status
+    for _ in range(2):
+        world.run(clock=lambda: sleeps.at, sleep=sleeps)
+        found = world.states(*CLONES, at=sleeps.at)
+        assert {found[name].state for name in CLONES[1:]} == {"live"}, world.lines
+        assert found[CLONES[0]].state != "live"
+        said = [str(r.message) for r in history(world.root) if r.kind == "check" and r.status == "failed"]
+        assert any(r.source == CLONES[0] for r in history(world.root) if r.status == "failed") or CLONES[0] in said[-1]
+        sleeps.at += timedelta(hours=1)
+
+
+def test_a_card_that_could_not_be_written_is_said(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def away(*_: object, **__: object) -> Any:
+        raise TransientError("the Hub did not answer: ConnectError")
+
+    world = World(tmp_path)
+    with monkeypatch.context() as patch:
+        patch.setattr(cycle_module, "card_and_clear", away)
+        assert world.run() == 0
+    said = "publish: the Hub cannot be reached: the card is left for the next run"
+    assert world.states(GOOD, PUBLISH_ROW)[PUBLISH_ROW].reason == said
+    assert world.run(AT + timedelta(hours=1)) == 0 and PUBLISH_ROW not in world.states(GOOD)
+
+
+def test_facets_kept_back_by_a_lost_connection_are_not_put_down_to_a_429(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def reset(*_: object, **__: object) -> Any:
+        raise ConnectionError("reset")
+
+    world, sleeps = World(tmp_path), Sleeps()
+    monkeypatch.setattr(cycle_module, "publish_facets", reset)
+    world.run(clock=lambda: sleeps.at, sleep=sleeps)
+    said = "publish: the Hub cannot be reached: the facets stay in the store for the next run"
+    assert world.states(GOOD)[PUBLISH_ROW].reason == said and "429" not in "\n".join(world.lines)
+
+
+def test_a_server_that_hangs_past_the_cap_and_gives_nothing_is_failing(tmp_path: Path) -> None:
+    clock = [AT]
+
+    class Hanging(Publishers):
+        def get(self, url: str, params: Any = None, **kw: Any) -> Any:
+            clock[0] += timedelta(hours=1)
+            raise transient()
+
+    world = World(tmp_path, publishers=Hanging())
+    for day in range(4):
+        clock[0] = AT + timedelta(days=day)
+        world.run(clock=lambda: clock[0])
+    state = world.states(GOOD, at=clock[0])[GOOD]
+    assert (state.state, state.needs_person, state.is_listed) == ("failing", True, True)
+
+
+def test_a_name_that_is_not_in_the_catalogue_is_refused(tmp_path: Path) -> None:
+    code, output = _cli(World(tmp_path), "run", "--offline", "--accept", "au_qld_minoc")
+    assert code == 2 and "au_qld_minoc" in output
 
 
 def test_the_command_publishes_nothing_without_a_token(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -1156,7 +1321,12 @@ def test_the_row_and_status_name_what_the_hub_answered(tmp_path: Path, status: i
     world.source_repo = Answering(tmp_path / "source-repo", SOURCE_REPO)
     world.run()
     said = f"publish: the Hub answered {status} (TransientError)"
-    assert [r.message for r in history(world.root) if r.source == GOOD and r.kind == "check"] == [said]
+    if status == 503:  # the Hub's own trouble, so not the source's: it waits
+        said = f"publish: the Hub answered 503: {GOOD} stays in the store for the next run"
+    source = PUBLISH_ROW if status == 503 else GOOD
+    assert [r.message for r in history(world.root) if r.source == source and r.kind == "check"] == [said]
+    assert status != 503 or not [r for r in history(world.root) if r.source == GOOD and r.kind == "check"]
+    assert world.facets_repo.head() is not None, "the facets do not wait for a source"
     output = _cli(world, "status", "--all", "--offline")[1]
     assert said in output and "token" not in output, output
 
@@ -1245,7 +1415,7 @@ def _stage(tmp: Path, stage: str, names: list[str]) -> None:
         shutil.rmtree(tmp / "store" / "tables")
         shutil.rmtree(work)
         for name in names:  # as a run does: one source at a time, in one process
-            report = asyncio.run(run_module.run(store, raw, work, catalog, [name], stages=("tables",), staging=staging))
+            report = asyncio.run(run_module.run(store, raw, work, catalog, [name], stages=("tables",)))
             assert report.failure is None and report.table_rows == ROWS, report.failure
     print(_peak_bytes())
 

@@ -431,7 +431,7 @@ class Placemark(NamedTuple):
 def kml_root(body: bytes) -> ET.Element:
     try:
         return ET.fromstring(body)
-    except ET.ParseError as exc:
+    except (ET.ParseError, ValueError, LookupError) as exc:  # the last two: an encoding that cannot be read
         raise ChangedShapeError(f"the KML does not parse: {exc}") from None
 
 

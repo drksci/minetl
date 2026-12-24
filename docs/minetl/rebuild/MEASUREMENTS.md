@@ -2,6 +2,19 @@
 
 Every measured number of the rebuild, with the machine and the command.
 
+## Layer 1 on the real store, at its closing (2026-12-25)
+
+On the iMac with `98217d28`, publishing nothing.
+
+| Command | What it printed |
+|---|---|
+| `status --offline` | 343 stored, 24 due, 4 waiting, 4 failing, 158 not filled, in 3.8 s; exit 1, since something needs a person |
+| `run --dry-run` | 536 lines, exit 0 |
+| `run not_a_source --no-publish` | refused: not in the catalogue |
+| `run gb_mra_coal_mine_entry --no-publish --accept gb_mra_coal_mine_entry` | 1 request, `unchanged`, 4 rows |
+| the same without `--accept` | no request and no new row in the history |
+| `run --no-publish --accept` on the five sources with pinned layers | no request; 13,176 rows with the same content hashes; the description of each layer stored beside them |
+
 ## Raster windows (2026-12-24)
 
 One attempt a host, through the project's client, into a scratch store that is deleted.
