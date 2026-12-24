@@ -13,6 +13,7 @@ from collections.abc import Callable, Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import certifi
 import pytest
 
 from minetl.connectors.ports import Backoff
@@ -163,7 +164,9 @@ def test_a_redirect_to_a_listed_host_uses_its_certificate(serve: Serve, client: 
     assert _get(client(listed), unlisted) == b"ok"
 
 
-def test_the_chain_of_a_listed_host_must_end_at_a_public_root(serve: Serve, client: Callable[..., Client]) -> None:
+def test_a_chain_that_ends_at_a_root_in_neither_store_fails_on_a_listed_host(
+    serve: Serve, client: Callable[..., Client]
+) -> None:
     listed = serve()
     with pytest.raises(CertificateError):
         _get(client(listed, trusts_root=False), listed)
@@ -183,6 +186,17 @@ def test_a_wrong_certificate_fails_on_a_listed_host(
     listed = serve(sends=sends)
     with pytest.raises(CertificateError, match=said):
         _get(client(listed, gives=gives), listed)
+
+
+def test_a_listed_host_alone_has_the_roots_of_certifi_beside_the_machines_own(certs: Path) -> None:
+    client = Client(config=FetchConfig(host_ca={"listed.test": str(certs / "intermediate.pem")}))
+    listed = client._context("listed.test")  # pyright: ignore[reportPrivateUsage]
+    ours = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    ours.load_verify_locations(cafile=certifi.where())
+    assert listed is not None
+    held = {c["serialNumber"] for c in listed.get_ca_certs()}
+    assert {c["serialNumber"] for c in ours.get_ca_certs()} <= held
+    assert client._context("unlisted.test") is None  # pyright: ignore[reportPrivateUsage]
 
 
 def test_every_certificate_listed_is_a_file_that_loads_in_both_pipelines() -> None:

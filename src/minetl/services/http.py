@@ -36,6 +36,8 @@ from contextlib import AbstractContextManager, contextmanager
 from pathlib import Path
 from typing import Any, Protocol, cast
 
+import certifi
+
 from minetl import __version__
 from minetl.core.errors import CertificateError, NotAskedError, RefusedError, TransientError, UpstreamError
 from minetl.core.http import FetchConfig, HostStats, HttpResponse, Validators
@@ -214,7 +216,8 @@ class Client:
         """What a connection to `host` trusts beside the system roots: `ca_files`, and the intermediate listed for it.
         None: nothing more."""
         pem = self.config.host_ca.get(host)
-        extra = [*self._ca_files, *([pem] if pem else [])]
+        # a machine's own store can lack the root such a chain ends at, so a listed host has certifi's roots too
+        extra = [*self._ca_files, *([certifi.where(), pem] if pem else [])]
         if not extra:
             return None
         key = host if pem else ""
