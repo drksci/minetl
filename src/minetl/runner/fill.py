@@ -284,7 +284,7 @@ class _Attempt:
         elif self.failure:
             status = RunStatus.FAILED
         else:
-            status = RunStatus.UNCHANGED if unchanged and not self.is_capped else RunStatus.OK
+            status = RunStatus.UNCHANGED if unchanged and not self.is_capped and not self.missed else RunStatus.OK
         if self.slice_ is not None:  # a slice, not the whole listing: what it asked for and got
             unit_count, changed_unit_count = self.slice_.fetched + self.slice_.failed, self.slice_.fetched
             byte_count = self.slice_.byte_count
@@ -470,7 +470,9 @@ async def fill(
                 await this.decode(one)
             if one.slice_ is not None and one.slice_.failure is not None:
                 one.stage, one.missed = AttemptStage.FETCH, one.slice_.failure
-                if one.slice_.stopped or not one.slice_.fetched:  # backed off; what it did fetch is kept and decoded
+                # nothing is wrong with a collection that holds files when all it still lacks is gone
+                is_settled = one.previous is not None and one.slice_.gone == one.slice_.failed
+                if one.slice_.stopped or not (one.slice_.fetched or is_settled):  # backed off; what it got is kept
                     raise one.missed
         except Exception as exc:
             one.failure = exc

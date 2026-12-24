@@ -37,7 +37,7 @@ from minetl.connectors.ports import Backoff
 from minetl.contracts import raw_prefix, snapshot_id, table_path
 from minetl.contracts.records import RunRow
 from minetl.core.arrow import parquet_bytes
-from minetl.core.errors import RefusedError, UpstreamError
+from minetl.core.errors import HtmlAnswerError, RefusedError, UpstreamError
 from minetl.core.http import FetchConfig, HttpResponse
 from minetl.core.ids import document_urn
 from minetl.engine.fetch import driver
@@ -780,6 +780,34 @@ def test_a_slice_whose_every_file_failed_has_failed_and_one_that_got_some_says_w
     (state,) = asyncio.run(states(world.store, world.raw, world.catalog, [SOURCE], None, AT + WEEK))
     assert state.state == "stored" and state.is_listed and not state.needs_person
     assert f"1 of the files asked for failed ({said})" in state.reason
+
+
+@pytest.mark.parametrize(
+    ("answers", "said"),
+    [
+        ((UpstreamError("HTTP 404", status=404), UpstreamError("HTTP 410", status=410)), "ok"),
+        ((UpstreamError("HTTP 404", status=404), UpstreamError("HTTP 400", status=400)), "failed"),
+        ((UpstreamError("HTTP 404", status=404), RefusedError("403")), "failed"),
+        ((UpstreamError("HTTP 404", status=404), transient()), "failed"),
+        ((UpstreamError("HTTP 404", status=404), HtmlAnswerError("a web page")), "failed"),
+    ],
+    ids=["gone", "another status", "refused", "down", "a web page"],
+)
+def test_a_collection_that_holds_files_is_not_failing_when_the_rest_are_gone(
+    answers: tuple[Exception, Exception], said: str, tmp_path: Path
+) -> None:
+    world = World(tmp_path, {"cr1": None, "cr2": None, "cr3": None})
+    lost = {f"u/f-cr{n}": answer for n, answer in zip((2, 3), answers, strict=True)}
+    server = FileServer({"u/f-cr1": docx(para("report 1")), **lost})
+    world.fill(server)
+    rows = [row for n in range(1, 5) for row in world.fill(server, AT + WEEK * n)]  # more than the breaker allows
+    assert [(r.status, r.changed_unit_count, len(r.failed_units)) for r in rows] == [(said, 0, 2)] * 4
+    if said == "ok":
+        assert {r.error_class for r in rows} == {"changed_shape"}
+        assert world.fill(server, AT + WEEK * 4 + timedelta(days=6)) == [], "asked at its cadence, as any other"
+        (state,) = asyncio.run(states(world.store, world.raw, world.catalog, [SOURCE], None, AT + WEEK * 4))
+        assert state.state == "stored" and state.is_listed and not state.needs_person
+        assert "2 of the files asked for failed (changed_shape)" in state.reason
 
 
 def test_dead_files_at_the_head_of_the_order_do_not_stop_the_pass(tmp_path: Path) -> None:
