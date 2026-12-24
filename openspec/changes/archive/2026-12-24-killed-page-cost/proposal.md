@@ -9,7 +9,7 @@ between costs that page, and no earlier one.
 A SIGKILL on a clone of the real store did this on 2026-12-24, and a local server repeated it: 12 of 12 kills as the
 page's record appeared, and 1 of 12 kills 0.3 seconds later, asked for that one page again.
 
-**Milestone M8** of [OPERATING.md](../../../docs/minetl/rebuild/OPERATING.md). **Implementer and reviewer:** Opus.
+**Milestone M8** of [OPERATING.md](../../../../docs/minetl/rebuild/OPERATING.md). **Implementer and reviewer:** Opus.
 
 ## What Changes
 

@@ -5,7 +5,7 @@
 `run` cannot fetch without publishing: `--offline` turns off both. So the commands could not be shown on the real store
 without changing the public datasets, and the facets, which are on hold, are built by every run.
 
-**Milestone M8** of [OPERATING.md](../../../docs/minetl/rebuild/OPERATING.md). **Implementer and reviewer:** Opus.
+**Milestone M8** of [OPERATING.md](../../../../docs/minetl/rebuild/OPERATING.md). **Implementer and reviewer:** Opus.
 
 ## What Changes
 
