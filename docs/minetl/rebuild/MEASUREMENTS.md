@@ -65,7 +65,21 @@ the second page appeared, and the same `run` again:
 **Not what was wanted: page 0 was finished and was asked for again.** The publisher's change marker was the same in both
 runs. The likely cause is a record left empty by the kill, which made the next run discard all of them. That the kill can
 do this, and what follows from it, was shown with fakes; the live folder itself was not looked at in time. It is mended,
-and `test_a_record_that_a_kill_left_half_written_costs_its_own_unit_only` holds it. The live check has not been repeated.
+and `test_a_record_that_a_kill_left_half_written_costs_its_own_unit_only` holds it.
+
+**Second attempt, the same day, after the mend: passed.** The same two sources and commands. Both checks ok. This time the
+work folder was looked at between the kill and the second run.
+
+| | |
+|---|---|
+| Asked before the kill | ArcGIS pages 0 and 2000; the file, whose source was stored |
+| Left by the kill | 2 records of 189 bytes, both readable, none empty; 2 bodies, 297,844 and 299,165 bytes; no download under way |
+| Asked by the second run | ArcGIS pages 2000, 4000 and 6000; not page 0, and not the file |
+| End | both sources live, 7,155 and 26 rows, no retries |
+
+Page 2000 was asked for again although its record and body were whole: the kill came within about 50 ms of the record,
+before CocoIndex had saved the unit, so it still counted as in flight. This kill left no unreadable record, so the reason
+for the first attempt's failure remains the likely one and was not observed.
 
 ## S7 on the real store (2026-12-23)
 

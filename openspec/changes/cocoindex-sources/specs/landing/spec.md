@@ -40,7 +40,7 @@ A listing of no units, for a source whose last whole snapshot had some, SHALL fa
 - **THEN** the units listed are fetched and the records of the others are removed from the work folder
 
 ### Requirement: A record without its body is not trusted
-Before a snapshot is written, every unit of the fetch SHALL have a readable record that lists its bodies, none included, and each of them SHALL be waiting or stored. When one is missing, the source's fetch folder SHALL be discarded and the source fetched again.
+Before a snapshot is written, every unit of the fetch SHALL have a readable record that lists its bodies, none included, and each of them SHALL be waiting or stored. A unit whose record is missing or cannot be read SHALL be fetched again, and no other unit for that reason. When a body is missing, the source's fetch folder SHALL be discarded and the source fetched again.
 
 #### Scenario: A body removed by hand
 - **WHEN** a waiting body is deleted between two runs
@@ -48,7 +48,7 @@ Before a snapshot is written, every unit of the fetch SHALL have a readable reco
 
 #### Scenario: A record removed by hand
 - **WHEN** a unit's record is deleted and its version is unchanged
-- **THEN** no snapshot is written without that unit
+- **THEN** the next run requests that unit and no other, and no snapshot is written without it
 
 ### Requirement: A killed fetch goes on
 A run killed at any point SHALL cost, of the pages of a table and the files of a collection, at most the requests that were in flight: those finished before it are not requested again by the next run, for a source whose marker has not changed. Units of an unfinished fetch with a weak marker SHALL be used for at most 12 hours.
@@ -122,3 +122,24 @@ For an entry with `storage: never` the engine SHALL keep nothing: no work folder
 #### Scenario: Checked and run
 - **WHEN** `check` and then `run` are started on an entry with `storage: never`
 - **THEN** there is no fetch folder for the source, and no byte of a served body is in the work folder
+
+## MODIFIED Requirements
+
+### Requirement: Polite and bounded fetching
+The requests of one source to a host SHALL be a pause apart, and one run SHALL fetch one source at a time from a host. A transient failure SHALL be retried with backoff. A refusal SHALL NOT be retried: the access ladder of D83 is followed. A block stands unless the owner decided otherwise for that source (D175). Each wait for the server's next bytes SHALL be bounded; the total time of one answer is not.
+
+#### Scenario: Transient failure
+- **WHEN** a request returns 503, then 504, then 200
+- **THEN** the body is returned once, after a longer wait each time
+
+#### Scenario: Refusal
+- **WHEN** a request returns 401, 403 or 451
+- **THEN** the same request is not sent again
+
+#### Scenario: A silent server
+- **WHEN** a server sends nothing for the read timeout, 120 seconds unless the entry says otherwise
+- **THEN** the request ends as `transient`, and is not retried after the source's time cap
+
+#### Scenario: A slow and steady answer
+- **WHEN** an answer keeps arriving, however slowly, and the source's time cap passes
+- **THEN** it is received to its end, and its host is held until then

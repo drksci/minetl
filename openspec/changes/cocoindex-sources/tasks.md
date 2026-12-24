@@ -35,4 +35,4 @@ The lead stops here and shows the result to the architect.
 
 - [x] 5.1 Delete the listing thread, its queue, the `resume` folder and the rebuild's use of `DirPageCache`. `Unit.cached`, `Fetched.answer` and `DirPageCache` are then the frozen pipeline's alone: a row for each in "Held, and waiting" with the test that holds it. Verify: a search finds none of them outside the frozen pipeline.
 - [x] 5.2 PLAN.md (section 2 rule 1, section 7, rows C1 and C2), `GLOSSARY.md`, `NAMING.md`, `docs/minetl/rebuild/README.md` and `openspec/config.yaml` say what is built; ADR 0009 says it is built. Verify: `openspec validate --all --strict`.
-- [ ] 5.3 (lead) One live check: `check`, then `run`, on one ArcGIS source and one file source, with one kill during the fetch. Verify: the second run says which pages it did not ask for again; the commands and output are in `MEASUREMENTS.md`.
+- [x] 5.3 (lead) One live check: `check`, then `run`, on one ArcGIS source and one file source, with one kill during the fetch. Verify: the second run says which pages it did not ask for again; the commands and output are in `MEASUREMENTS.md`.
