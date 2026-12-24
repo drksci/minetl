@@ -83,3 +83,14 @@ A stored unit of a collection whose listing gives a change marker SHALL be reque
 #### Scenario: A grid file that is still listed
 - **WHEN** a grid file is held and the listing still has it at the same address
 - **THEN** it is not requested, however long ago it was fetched
+
+### Requirement: A listing of raster items is read in smaller pages when a page fails
+A page of an image service's items that keeps failing for a passing cause SHALL be asked for again at half the size, down to a smallest page of ten items. The pages after it SHALL keep the size that was answered, also when the fetch is killed and started again. Footprints SHALL be stored as served at every size.
+
+#### Scenario: A page too large to be answered in time
+- **WHEN** a service lists 150 items and times out on any page of more than 30
+- **THEN** all 150 are listed, in pages of 25, each with the footprint the service gives
+
+#### Scenario: Killed after the size was reached
+- **WHEN** that fetch is killed at its third page of 25 and run again
+- **THEN** the first request for items is that page, of 25
