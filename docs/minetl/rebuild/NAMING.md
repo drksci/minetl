@@ -219,7 +219,7 @@ needs one, runs the same files. A change to any rule here changes a vector in th
 | Thing | Names |
 |---|---|
 | commands, until the cutover | `python -m minetl.runner run`, `status`, `check`, `verify`, `probe`, `land`, `errata` and `errata draft` (the `minetl` verbs are untouched) |
-| flags | `--store`, `--catalog`, `--work`; `land --units <n>`; `run --dry-run`, `--offline`, `--rehearse`, `--keep`, `--accept <source>`; `status --all`, `--offline`; `errata --file <csv>`; `errata draft --reason`, `--author` |
+| flags | `--store`, `--catalog`, `--work`; `land --units <n>`; `run --dry-run`, `--offline`, `--no-publish`, `--rehearse`, `--keep`, `--accept <source>`; `status --all`, `--offline`; `errata --file <csv>`; `errata draft --reason`, `--author` |
 | flags reserved | `--where <sql>`, `--until <time>`, `--max-usd <n>`, `--part <i/n>` |
 | packages | `contracts`, `landing`, `producers`, `engine`, `store`, `runner`, `harness` |
 | ports | `Adapter`, `Raw`, `Files`, `Published`, `Publisher` (`HubPublisher`, `FilePublisher`); to come: `Staging` |

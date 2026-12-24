@@ -17,6 +17,7 @@ from collections.abc import AsyncIterator, Callable, Mapping
 from datetime import UTC, datetime, timedelta, tzinfo
 from email.message import Message
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, cast
 
 import pyarrow.parquet as pq
@@ -362,6 +363,71 @@ def test_offline_replays_what_is_landed_without_a_request_or_a_commit(tmp_path: 
     assert world.publishers.asked == [] and (world.source_repo.head(), world.facets_repo.head()) == heads
 
 
+class NoPublisher:
+    """A dataset that nothing may ask or tell anything."""
+
+    repo_id = "a dataset"
+
+    def __getattr__(self, name: str) -> Any:
+        raise AssertionError(f"the publisher was asked for `{name}`")
+
+
+def test_a_run_that_does_not_publish_asks_no_publisher_and_the_next_run_sends_what_waits(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def measured(_: int) -> Any:  # the `run` facet has each run's memory, the one thing two equal runs differ in
+        return SimpleNamespace(ru_maxrss=1)
+
+    monkeypatch.setattr("minetl.runner.fill.resource.getrusage", measured)
+    held_back, ordinary = World(tmp_path / "a"), World(tmp_path / "b")
+    datasets = held_back.source_repo, held_back.facets_repo
+    none: Any = NoPublisher()
+    held_back.source_repo = held_back.facets_repo = none
+    assert held_back.run(is_unpublished=True) == 0, held_back.lines
+    assert (held_back.root / table_path(GOOD, "data", 0)).is_file(), "fetched, stored and decoded"
+    assert not (held_back.root / "facets").exists(), "and nothing above the sources' tables is built"
+    assert held_back.lines[-1] == cycle_module.UNPUBLISHED
+    asked = list(held_back.publishers.layer.calls)
+    assert held_back.run(AT + timedelta(minutes=30), is_unpublished=True) == 0
+    assert held_back.publishers.layer.calls == asked, "nothing twice"
+
+    held_back.source_repo, held_back.facets_repo = datasets
+    assert ordinary.run() == 0 and ordinary.published
+    for world in (held_back, ordinary):
+        assert world.run(AT + timedelta(hours=1)) == 0, world.lines
+    assert held_back.published == ordinary.published
+    assert held_back.publishers.layer.calls == asked, "what was stored is published without a fetch"
+
+
+def test_a_run_that_does_not_publish_leaves_a_failed_publish_to_be_seen(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    world.run()
+    at = AT.isoformat()
+    record(world.root, RunRow(GOOD, "r", "check", at, at, "failed", "error", "publish: the dataset holds other bytes"))
+    assert world.run(AT + timedelta(minutes=30), is_unpublished=True) == 1
+    assert world.states(GOOD)[GOOD].state == "failing"
+
+
+def test_the_command_publishes_nothing_without_a_token(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def no_hub(*_: object) -> Any:
+        return NoPublisher()
+
+    def has_room(*_: object) -> bool:
+        return True
+
+    world = World(tmp_path)
+    _asks(monkeypatch, world.publishers)
+    monkeypatch.setattr("minetl.runner.__main__._hub", no_hub)
+    monkeypatch.setattr(cycle_module, "trim", has_room)  # the disk of the tests may be small
+    monkeypatch.delenv("HF_TOKEN", raising=False)
+    work = "--work", str(world.work)
+    code, output = _cli(world, "run", GOOD, "--no-publish", *work)
+    assert code == 0 and cycle_module.UNPUBLISHED in output, output
+    for other in ("--offline", "--rehearse", "--dry-run"):
+        code, output = _cli(world, "run", "--no-publish", other, *work)
+        assert code == 2 and "--no-publish" in output, output
+
+
 def _hashes(folder: Path) -> dict[str, str]:
     return {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.rglob("*") if p.is_file()}
 
@@ -490,6 +556,45 @@ def test_a_source_refused_at_every_step_keeps_what_it_had_and_is_left_for_the_ru
         snapshots,
         published,
     )
+
+
+class Portal(Web):
+    """A CKAN portal that answers some of its requests with a web page."""
+
+    pages_from: int | None = None  # the least `rows` that is answered so; None: no request
+
+    def _ckan(self, q: dict[str, str]) -> bytes:
+        if self.pages_from is not None and int(q.get("rows", 10)) >= self.pages_from:
+            return b"<!DOCTYPE html><title>Please wait</title>"
+        return super()._ckan(q)
+
+
+@pytest.mark.parametrize("pages_from", [0, 2], ids=["every answer", "the pages alone"])
+def test_a_ckan_portal_that_answers_with_a_web_page_leaves_the_old_tables_until_a_whole_fetch(
+    tmp_path: Path, pages_from: int
+) -> None:
+    """Also when the entry's requests are not those of the last fetch, so that its marker keeps nothing."""
+    portal = Portal(reports(3).packages)
+    world = World(tmp_path, LISTING, publishers=Publishers(portal))
+    assert world.run() == 0, world.lines
+
+    def held() -> tuple[dict[str, Any], ...]:
+        # rows and not bytes: a table's footer names the entry's options, which change here
+        rows = {str(p): pq.read_table(p).to_pylist() for p in (world.root / "tables").rglob("*.parquet")}
+        return rows, _hashes(world.root / "snapshots"), _data(world)
+
+    before = held()
+    options = {**ENTRIES[LISTING]["options"], "page_size": 50}
+    catalogue(world.catalog, extra={LISTING: {**ENTRIES[LISTING], "options": options}})
+    portal.packages = [{**p, "title": f"{p['title']}, revised"} for p in portal.packages]
+    portal.pages_from = pages_from
+    world.run(AT + WEEK)
+    assert history(world.root)[-1].status == "failed" and before[0]
+    assert held() == before
+
+    portal.pages_from = None
+    assert world.run(AT + WEEK + timedelta(hours=1)) == 0, world.lines
+    assert all(now != old for now, old in zip(held(), before, strict=True)), "the whole new fetch replaces them"
 
 
 def _capped(world: World) -> None:

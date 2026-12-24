@@ -534,11 +534,15 @@ Before a snapshot is written, every unit of the fetch SHALL have a readable reco
 - **THEN** the next run requests that unit and no other, and no snapshot is written without it
 
 ### Requirement: A killed fetch goes on
-A run killed at any point SHALL cost, of the pages of a table and the files of a collection, at most the requests that were in flight: those finished before it are not requested again by the next run, for a source whose marker has not changed. Units of an unfinished fetch without a strong marker SHALL be used until 12 hours after the last of them was finished.
+A run killed at any point SHALL cost, of the pages of a table and the files of a collection, at most those that CocoIndex had not committed: the ones in flight, and one that had just arrived. Those committed before it are not requested again by the next run, for a source whose marker has not changed. Units of an unfinished fetch without a strong marker SHALL be used until 12 hours after the last of them was finished.
 
 #### Scenario: Killed in the fourth page of five
 - **WHEN** a run is killed while it fetches the fourth page and is started again
 - **THEN** only the fourth and fifth pages are requested
+
+#### Scenario: Killed as a page is committed
+- **WHEN** a run is killed after its third page arrived and before CocoIndex committed that page
+- **THEN** the next run requests the third page and the later ones, and neither of the first two
 
 #### Scenario: Killed before the commit
 - **WHEN** a run is killed after the last page was finished and before the snapshot was written
@@ -669,3 +673,22 @@ Engine state that a killed process had open SHALL be tried in another process be
 #### Scenario: A run is working
 - **WHEN** `land` is started while `run` works on the store
 - **THEN** it says so, and sends no request
+
+### Requirement: A run can stop before publishing
+`run --no-publish` SHALL fetch what is due, store it and decode it, and SHALL build no facet. It MUST NOT read or change a published dataset, SHALL need no token, and SHALL say in its summary that nothing was published. The next ordinary run SHALL publish what waits, as if every run had been an ordinary one, and SHALL NOT fetch it again.
+
+#### Scenario: Stored and not published
+- **WHEN** a source is due and `run --no-publish` is started without a token
+- **THEN** its bodies, snapshot and tables are in the store, no facet is built, and no dataset is asked for anything
+
+#### Scenario: The next ordinary run
+- **WHEN** an ordinary run follows
+- **THEN** both datasets hold what they would hold after ordinary runs alone, and the source is not requested again
+
+#### Scenario: A source that could not be published before
+- **WHEN** the last publishing of a source failed and `run --no-publish` is started
+- **THEN** `status` goes on saying that it failed
+
+#### Scenario: A collection ordered by a facet
+- **WHEN** a collection is ordered by a facet that has not been built
+- **THEN** it waits, and is fetched by an ordinary run
