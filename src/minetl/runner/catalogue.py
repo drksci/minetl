@@ -23,7 +23,7 @@ from minetl.core.errors import ChangedShapeError
 from minetl.core.ids import source_id_to_path
 from minetl.sources.catalogue import SourceEntry, entry_hash
 from minetl.sources.crosswalk import Vocabularies
-from minetl.sources.study import StudyArea
+from minetl.sources.study import load_study_area
 
 _LOADER: Any = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 _UNNAMED = re.compile(r"unknown|unclear|confirm|per[ -](item|dataset)", re.I)
@@ -150,15 +150,7 @@ class Catalogue:
         options = cast("dict[str, Any]", body.get("options") or {})
         if not registry.traits(str(body.get("kind"))).reads_study_area or "study_area" not in options:
             return body
-        path, name = self.root / "minetl" / "study_areas.yaml", str(options["study_area"])
-        area = self._file(path).get(name)
-        if not isinstance(area, dict):
-            raise ChangedShapeError(f"no study area {name!r} in {path}")
-        try:
-            boxes = StudyArea.model_validate(area).boxes()
-        except ValidationError as exc:
-            first = exc.errors()[0]
-            raise ChangedShapeError(f"study area {name}: {first['loc']}: {first['msg']}") from None
+        boxes = load_study_area(self.root, str(options["study_area"])).boxes()
         rest = {k: v for k, v in options.items() if k != "study_area"}
         return {**body, "options": {**rest, "envelopes": [list(box) for box in boxes]}}
 

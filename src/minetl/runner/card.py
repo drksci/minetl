@@ -8,6 +8,7 @@ from dataclasses import dataclass
 import yaml
 
 from minetl.contracts import table_resource, tables_prefix
+from minetl.contracts.paths import TABLES
 from minetl.runner.catalogue import licence_label, names_licence
 
 MAX_CONFIGS = 20  # the viewer shows a few tables; a list of hundreds would help nobody
@@ -79,7 +80,7 @@ def _link(text: str, url: str | None) -> str:
 
 def configs(paths: Sequence[str]) -> list[dict[str, str]]:
     """One viewer config per published table resource, at most `MAX_CONFIGS`."""
-    tables = [p for p in paths if p.split("/")[0] == "tables" and p.endswith(".parquet")]
+    tables = [p for p in paths if p.split("/")[0] == TABLES and p.endswith(".parquet")]
     found = {(p.split("/")[1], table_resource(p)) for p in tables}
     return [
         {"config_name": f"{source}.{resource}", "data_files": f"{tables_prefix(source)}{resource}/part-*.parquet"}

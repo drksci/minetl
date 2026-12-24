@@ -16,7 +16,7 @@ mx_sgm_geoinfomex:
   verified: true
   verified_on: 2026-12-21
   not_filled: blocked
-  note: "resets our client, answers a browser (mapasims.sgm.gob.mx, probe --compare 2026-12-23: Chrome got a 302), so whether it holds a dataset is unknown. The Economy ministry's CartoMinMex folder needs a token and its other folder holds test services. probe --compare 2026-12-24: www.sgm.gob.mx/GeoInfoMexGobMx/ answered 200 to our client and to headless Chrome. It is a web page; no dataset is known at this address. 2026-12-24: the viewer page names its datasets on datos.gob.mx (cartografia-minera-de-se, inventarios-mineros-municipales-de-servicio-geologico-mexicano), which answered 403 to our client and to headless Chrome."
+  note: "resets our client, answers a browser (mapasims.sgm.gob.mx, probe --compare 2026-12-23: Chrome got a 302), so whether it holds a dataset is unknown. The Economy ministry's CartoMinMex folder needs a token and its other folder holds test services. probe --compare 2026-12-24: www.sgm.gob.mx/GeoInfoMexGobMx/ answered 200 to our client and to headless Chrome. It is a web page; no dataset is known at this address. 2026-12-24: the viewer page names its datasets on datos.gob.mx (cartografia-minera-de-se, inventarios-mineros-municipales-de-servicio-geologico-mexicano), which answered 403 to our client and to headless Chrome, and the control site passed."
 mx_sgm_dataset:
   title: "SGM open data catalogue"
   publisher: "Servicio Geologico Mexicano"
@@ -33,4 +33,4 @@ mx_sgm_dataset:
   verified: true
   verified_on: 2026-12-21
   not_filled: "blocked"
-  note: "Search SGM mining datasets on datos.gob.mx; confirm exact dataset. 2026-12-24: probe --compare: datos.gob.mx answered 403 to our client and to headless Chrome: refused to both, the block stands (D175)."
+  note: "Search SGM mining datasets on datos.gob.mx; confirm exact dataset. 2026-12-24: probe --compare: datos.gob.mx answered 403 to our client and to headless Chrome, and the control site passed: refused to both, the block stands (D175)."

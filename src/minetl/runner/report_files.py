@@ -23,6 +23,7 @@ from typing import Any, ClassVar, cast
 import pyarrow as pa
 import pyarrow.compute as pc
 
+from minetl.connectors.ckan import DOCUMENT_FILES, DOCUMENTS
 from minetl.connectors.kind import LISTED, Ask, Body, Collection, Get, Traits, Unit
 from minetl.connectors.ports import JSON
 from minetl.connectors.registry import connector
@@ -60,16 +61,16 @@ class CkanFilesConnector(Collection):
     traits = Traits(storage=(Storage.KEEP,))
     parse_version = str(VERSION)
     inputs: ClassVar[Mapping[str, tuple[str, ...]]] = {
-        "documents": ("urn", "native_id"),
-        "document_files": ("document_urn", "file_id", "name", "format", "size_bytes", "modified_at", "urls", "is_open"),
+        DOCUMENTS: ("urn", "native_id"),
+        DOCUMENT_FILES: ("document_urn", "file_id", "name", "format", "size_bytes", "modified_at", "urls", "is_open"),
     }
 
     def units(self, get: Get) -> Iterable[Unit]:
         """The listing source's stored tables, given as `known`: nothing is asked of the publisher."""
         tables = cast("Mapping[str, list[pa.Table]]", self.context.known[LISTED])
-        records = {r["urn"]: r["native_id"] for t in tables["documents"] for r in t.to_pylist()}
+        records = {r["urn"]: r["native_id"] for t in tables[DOCUMENTS] for r in t.to_pylist()}
         out: dict[str, Unit] = {}
-        for table in tables["document_files"]:
+        for table in tables[DOCUMENT_FILES]:
             wanted = table.filter(pc.field("format").isin(["docx", "json"]) & pc.field("is_open"))
             for row in wanted.to_pylist():
                 if row["format"] == "docx":

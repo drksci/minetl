@@ -40,7 +40,7 @@ from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.contracts.metadata import META_CONTENT, META_SNAPSHOT, META_SOURCES
 from minetl.contracts.paths import ALL, CARDS, FACETS, MANIFEST, SCHEMAS
 from minetl.contracts.records import RunRow
-from minetl.core.remote import RemoteFile
+from minetl.core.remote import RemoteFile, same_content
 from minetl.core.sourceinfo import SourceInfo
 from minetl.landing.raw import StoreRaw
 from minetl.producers.site import SITE
@@ -138,12 +138,6 @@ def _catalog_hash(catalog: Path) -> str:
         if p.is_file()
     ]
     return hashlib.sha256("".join(lines).encode()).hexdigest()
-
-
-def _is_published(path: Path, remote: RemoteFile | None) -> bool:
-    """Whether a small file's bytes are those the dataset lists at its path."""
-    data = path.read_bytes()
-    return remote is not None and remote.blob_id == hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
 
 
 def _states(
@@ -259,7 +253,7 @@ def _publish_once(
 
         hashes = {p: _sha256(path) for p, path in files.items()}
         changed = [p for p in files if p not in tree or tree[p].lfs_sha256 != hashes[p]]
-        rewritten = [p for p, path in small.items() if not _is_published(path, tree.get(p))]
+        rewritten = [p for p, path in small.items() if not same_content(tree.get(p), path.read_bytes())]
         stale = [p for p in tree if p.startswith((FACETS, CARDS, SCHEMAS)) and p not in files and p not in small]
 
         site = SITE.output("site")
