@@ -24,6 +24,7 @@ from collections import Counter
 from collections.abc import Awaitable, Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -401,7 +402,9 @@ class _Fetching:
         context.provide(_FETCHER, fetcher)
         context.provide(_RECORDS, self._records(source))
         self.raw.passing(source).mkdir(parents=True, exist_ok=True)
-        with opened(self.raw.folder(source) / STATE, APP, context, told) as env:
+        with opened(
+            self.raw.folder(source) / STATE, APP, context, partial(last_received, self.raw, source), told
+        ) as env:
             return await app(coco.AppConfig(name=APP, environment=env, max_inflight_components=1)).update()
 
     # -- the records

@@ -129,7 +129,7 @@ async def _state(
     when = next_try(runs, backoff, cadence)
     snapshot = await raw.snapshot(source)
     if not runs and snapshot is not None:  # a lost or unmoved history: said, so it is not fetched again unawares
-        then = "goes on with it" if collection else "fetches it whole"
+        then = "goes on with it" if collection else "fetches what its work folder does not hold"
         reason = f"stored {snapshot.fetched_at[:10]}, no fetch recorded: the next run {then}"
         return State(source, SourceState.DUE, reason, is_listed=True)
     if not runs or when is None or when <= now:

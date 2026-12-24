@@ -35,6 +35,11 @@ class DamagedBodyError(OSError):
     is written, and their units are to be fetched again; error class `resource`."""
 
 
+class DamagedStoreError(OSError):
+    """A stored body no longer has the hash its snapshot records. `Raw` remembers it, so that it does not count as held
+    and the next fetch brings it; error class `resource`."""
+
+
 class FileBody:
     """A body that is already a file: the iterator of its chunks, and the path by which `Raw.put` takes the file over
     instead of writing a second copy."""
@@ -298,6 +303,14 @@ class Raw(Protocol):
 
     async def missing(self, source: str, bodies: Mapping[str, str]) -> set[str]:
         """Of these bodies (hash -> extension), those that neither wait nor are stored."""
+        ...
+
+    def is_whole(self, source: str, units: Iterable[UnitRecord]) -> bool:
+        """Whether none of these was found damaged in the store. Nothing is read for it."""
+        ...
+
+    async def restore(self, source: str) -> None:
+        """Put back stored bodies that were found damaged, where one with their hash waits."""
         ...
 
     async def commit(self, snapshot: Snapshot) -> Snapshot:

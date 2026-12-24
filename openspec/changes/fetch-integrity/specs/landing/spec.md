@@ -21,7 +21,7 @@ Before a source is fetched, every waiting body that no record of this fetch name
 - **THEN** the second fetch is not refused for want of scratch
 
 ### Requirement: A state that cannot be used costs its own source
-Engine state that a killed process had open SHALL be tried in another process before it is used, and SHALL be discarded only when that process does not end in order. State that LMDB reports as damaged SHALL be discarded.
+Engine state that a killed process had open SHALL be tried in another process before it is used. It SHALL be discarded when that process does not end in order, when LMDB reports damage, or when two processes in a row ended while they had it open and nothing was finished in between. It SHALL NOT be discarded for a kill alone.
 
 #### Scenario: A real kill
 - **WHEN** a run is killed during a fetch and started again
@@ -31,6 +31,14 @@ Engine state that a killed process had open SHALL be tried in another process be
 - **WHEN** the pages of one source's state were overwritten and a process was ended by them
 - **THEN** the next run fetches that source again, asks for nothing of the other sources, and ends in order
 
+#### Scenario: A spoiled page that the trial does not see
+- **WHEN** a state is damaged between two runs in a page that the trial cannot read
+- **THEN** at most two runs are ended by it, and the third discards the state and fetches the source again
+
+#### Scenario: Killed again and again with progress
+- **WHEN** each of several runs is killed after it finished one more page
+- **THEN** no finished page is requested again
+
 ### Requirement: Landing by hand and a run exclude each other
 `land` SHALL take the lock of the store that `run` takes, and SHALL ask for nothing while another holds it.
 
@@ -39,6 +47,25 @@ Engine state that a killed process had open SHALL be tried in another process be
 - **THEN** it says so, and sends no request
 
 ## MODIFIED Requirements
+
+### Requirement: Bodies are stored once, as served
+A body SHALL be stored with the bytes served, under their SHA-256, and reading it SHALL check that hash. One of 8 MB or more is a file named by its hash; smaller ones are rows of the snapshot's pack. A body an earlier snapshot holds SHALL NOT be stored again, and a stored file SHALL NOT be overwritten, except that one found not to match its hash MAY be replaced by bytes that do. A local copy MAY be removed once the published dataset is confirmed to hold it.
+
+#### Scenario: The same body arrives twice
+- **WHEN** two units return identical bytes
+- **THEN** one body is stored and both unit records point to it
+
+#### Scenario: A damaged stored body
+- **WHEN** a byte of a stored body changed, a reader found it, and the next fetch is served the same bytes
+- **THEN** its file, or its pack, is again what it was byte for byte, no other file is written, and the snapshot is the same
+
+#### Scenario: A pack that cannot be made again
+- **WHEN** a body of a damaged pack is no longer served
+- **THEN** the others are stored in the next snapshot's pack, and a reader of the earlier snapshot is given them from there
+
+#### Scenario: A healthy store
+- **WHEN** a fetch is served the bytes that are stored, and no reader found damage
+- **THEN** no stored file is written, and none is read to look for damage
 
 ### Requirement: An empty listing removes nothing
 A listing of no units, for a source whose last whole snapshot had some, SHALL fail before anything is mounted, unless a person has accepted the drop. No record and no waiting body SHALL be removed by it. A listing that is shorter and not empty SHALL be fetched, and whether its snapshot is taken is decided as for any whole fetch.
