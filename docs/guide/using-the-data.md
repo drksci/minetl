@@ -12,10 +12,10 @@ flowchart TB
     want{"What do you need?"}
     want -->|"what one publisher says,<br/>in its own words"| source[("<b>minetl-source</b>")]
     want -->|"one record a mine,<br/>across publishers"| facets[("<b>minetl-facets</b>")]
-    source --> tables["<code>tables/</code><br/>rows, ready to query"]
-    source --> raw["<code>raw/</code><br/>the very bytes served"]
-    facets --> site["<code>facets/site</code><br/>best value of each attribute"]
-    facets --> statement["<code>facets/statement</code><br/>what every source says"]
+    source --> tables["<b>tables/</b><br/>rows, ready to query"]
+    source --> raw["<b>raw/</b><br/>the very bytes served"]
+    facets --> site["<b>facets/site</b><br/>best value of each attribute"]
+    facets --> statement["<b>facets/statement</b><br/>what every source says"]
 ```
 
 The shared tables in `minetl-facets` are a first version. **Their design is under review and will change.** The source tables change

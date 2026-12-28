@@ -9,7 +9,8 @@ required and configure to a professional / enterprise best practice level as aut
 specs and roadmap use that gh projects oto up to you though"; and "if you can make it a better / even more polished level to
 this https://github.com/drksci/pelickan (Reamme and docs via pages)"; "use svg / mermaid / whatever, that adapts with page style / light dark not raster images for
 daigrams figures etc etc (anything other than screenshots)"; "all docs should be under https://drksci.github.io/minetl/ other
-than the readme.md for git".
+than the readme.md for git"; "diagrams super ugly isn't there beautiful mermaid or ascii or ai diagarms we can use sleek shadcn
+style minimal modern elegant".
 
 ## Why
 

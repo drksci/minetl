@@ -3,13 +3,18 @@
 from __future__ import annotations
 
 import re
+from dataclasses import fields
 from pathlib import Path
 
 import pytest
 
 from minetl.connectors import registry
+from minetl.connectors.ports import Backoff, Limits
 from minetl.contracts.states import NotFilled, SourceState
+from minetl.contracts.types import ErrorClass, Storage, UnitStatus
 from minetl.runner import guide
+from minetl.runner.catalogue import unknown_keys
+from minetl.sources.catalogue import SourceEntry
 
 ROOT = Path(__file__).resolve().parents[3]
 PAGES = [ROOT / "README.md", *sorted((ROOT / guide.GUIDE).glob("*.md"))]
@@ -17,9 +22,8 @@ PAGES = [ROOT / "README.md", *sorted((ROOT / guide.GUIDE).glob("*.md"))]
 
 @pytest.mark.parametrize("file", guide.PARTS)
 def test_a_generated_part_is_what_the_code_and_the_catalogue_say(file: str) -> None:
-    name, make = guide.PARTS[file]
     page = (ROOT / guide.GUIDE / file).read_text()
-    is_same = page == guide.written(page, name, make(ROOT / "catalog"))
+    is_same = page == guide.made(page, guide.PARTS[file], ROOT / "catalog")
     assert is_same, f"{file} is behind: run `python -m minetl.runner.guide`"
 
 
@@ -35,6 +39,22 @@ def test_every_connector_and_every_source_is_in_the_guide() -> None:
 def test_every_state_is_explained() -> None:
     page = (ROOT / guide.GUIDE / "running.md").read_text()
     assert not [s for s in SourceState if f"| `{s}` |" not in page]
+
+
+def test_every_error_class_storage_mode_and_unit_status_is_explained() -> None:
+    checks, layer = ((ROOT / guide.GUIDE / f).read_text() for f in ("checks.md", "source-layer.md"))
+    assert not [e for e in ErrorClass if f"| `{e}` |" not in checks]
+    assert not [u for u in UnitStatus if f"| `{u}` |" not in checks]
+    assert not [s for s in Storage if f"| `{s}` |" not in layer]
+
+
+def test_every_setting_of_an_entry_is_in_the_guide() -> None:
+    keys = {key for group in guide.SETTINGS.values() for key in group}
+    ours = {"source_id", "entry_sha256"}  # the entry's own name, and what is worked out from it
+    assert SourceEntry.model_fields.keys() - keys - ours == {"backoff", "limits"}
+    assert not unknown_keys(dict.fromkeys(keys))
+    parts = {"backoff": Backoff, "limits": Limits}
+    assert guide.TRYING.keys() == {f"{name}.{f.name}" for name, part in parts.items() for f in fields(part)}
 
 
 def _anchors(page: Path) -> set[str]:

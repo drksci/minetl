@@ -31,30 +31,30 @@ flowchart TB
 erDiagram
     SOURCE ||--o{ SNAPSHOT : "is fetched as"
     SNAPSHOT ||--|{ UNIT : "lists"
-    UNIT }o--|| BODY : "is held in"
+    BODY ||--o{ UNIT : "holds"
     SNAPSHOT ||--o{ TABLE : "is decoded into"
     SOURCE {
-        string id "au_qld_minocc"
-        string kind "arcgis"
-        string licence "CC-BY-4.0"
+        string id
+        string kind
+        string licence
     }
     SNAPSHOT {
         string snapshot_id
-        string parent "the fetch before"
+        string parent
         timestamp fetched_at
     }
     UNIT {
-        string unit_id "a page or a file"
+        string unit_id
         string sha256
         int byte_count
     }
     BODY {
-        string sha256 "its name"
-        bytes body "as served"
+        string sha256
+        bytes body
     }
     TABLE {
-        string resource "data"
-        rows rows "publisher's columns"
+        string resource
+        rows rows
     }
 ```
 
@@ -66,15 +66,15 @@ Source data is never altered (D176): no correction, no redaction, no filtering. 
 These are published as they are built today. **Their design is under review and will change**, so this section only names them.
 
 ```mermaid
-erDiagram
-    STATEMENT }o--|| SITE : "says something about"
-    SITE ||--|{ SITE_MEMBER : "is made of"
-    SITE ||--o{ SITE_ALIAS : "is also known as"
-    SITE ||--o{ SITE_CONFLICT : "sources disagree on"
-    SITE ||--o{ SITE_DOCUMENT : "is written about in"
-    DOCUMENT ||--o{ SITE_DOCUMENT : "concerns"
-    DOCUMENT ||--o{ CHUNK : "is cut into"
-    DOCUMENT_EXTENT }o--|| DOCUMENT : "covers an area"
+flowchart LR
+    statement["statement"] -->|says something about| site["site"]
+    site -->|is made of| member["site_member"]
+    site -->|is also known as| alias["site_alias"]
+    site -->|sources disagree on| conflict["site_conflict"]
+    site -->|is written about in| link["site_document"]
+    document["document"] -->|concerns| link
+    document -->|is cut into| chunk["chunk"]
+    document -->|covers| extent["document_extent"]
 ```
 
 | Table | One row is |
@@ -89,7 +89,7 @@ erDiagram
 
 ## Cards
 
-Every source and every shared table has a card on Hugging Face, all in one layout: what it is, whose it is and its licence,
+Every source and every shared table is getting a card on Hugging Face, all in one layout: what it is, whose it is and its licence,
 its columns with how full each is, a query to run where there is a table, and how to cite it. Numbers are measured, never
 typed.
 

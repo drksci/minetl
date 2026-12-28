@@ -3,7 +3,7 @@
 The words this guide uses, from the outside in. Each means one thing.
 
 ```mermaid
-flowchart LR
+flowchart TB
     entry["<b>Entry</b><br/>in the catalogue"] -->|describes| source["<b>Source</b>"]
     entry -->|names| connector["<b>Connector</b>"]
     connector -->|lists| unit["<b>Units</b><br/>pages or files"]
@@ -30,7 +30,7 @@ flowchart LR
 | Word | Means | For example |
 |---|---|---|
 | **Body** | the bytes of one answer, exactly as served | the JSON of page 3 |
-| **SHA-256** | a fingerprint of those bytes, and the name they are kept under | the same file from two addresses is kept once |
+| **SHA-256** | a fingerprint of those bytes, and the name they are kept under | the same file twice in one source is kept once |
 | **Snapshot** | the record of one fetch: every unit, its fingerprint and size | what a source held on one day |
 | **Source table** | the bodies decoded, in the publisher's own columns | `tables/au_act_minocc/data` |
 
