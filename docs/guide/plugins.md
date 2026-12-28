@@ -93,7 +93,7 @@ class ExamplePagesOptions(HalvingOptions):
     """The keys of `options:` this connector reads. Any other key is refused."""
 
     page_size: int = 100
-    """Records a page (`limit`), at most what the server allows; a page that keeps failing is retried at half the size."""
+    """Records a page (`limit`), at most what the server allows; a page that keeps failing is asked for in halves."""
     region: str | None = None
     """Only the records of this region."""
 
@@ -221,7 +221,7 @@ class ExampleDocument(Kind):
         if not isinstance(records, list):
             raise ChangedShapeError("the register is not a list")
         rows = cast("list[dict[str, Any]]", records)
-        names = dict.fromkeys(name for row in rows for name in row)  # of every record: the first may lack a field
+        names = dict.fromkeys(name for row in rows for name in row)  # of every record, not only the first
         return {DATA: pa.table({name: [row.get(name) for row in rows] for name in names})}
 ```
 

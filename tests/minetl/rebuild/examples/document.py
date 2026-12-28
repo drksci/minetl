@@ -38,5 +38,5 @@ class ExampleDocument(Kind):
         if not isinstance(records, list):
             raise ChangedShapeError("the register is not a list")
         rows = cast("list[dict[str, Any]]", records)
-        names = dict.fromkeys(name for row in rows for name in row)  # of every record: the first may lack a field
+        names = dict.fromkeys(name for row in rows for name in row)  # of every record, not only the first
         return {DATA: pa.table({name: [row.get(name) for row in rows] for name in names})}

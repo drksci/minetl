@@ -23,7 +23,7 @@ class ExamplePagesOptions(HalvingOptions):
     """The keys of `options:` this connector reads. Any other key is refused."""
 
     page_size: int = 100
-    """Records a page (`limit`), at most what the server allows; a page that keeps failing is retried at half the size."""
+    """Records a page (`limit`), at most what the server allows; a page that keeps failing is asked for in halves."""
     region: str | None = None
     """Only the records of this region."""
 
