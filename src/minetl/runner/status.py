@@ -156,7 +156,7 @@ async def _state(
         left = files_of(source, published or ()) if is_withdrawn(entry) else ()
         if not left:
             return State(source, SourceState.NOT_FILLED, str(word))
-        reason = f"withdrawal not finished: {counted_of(len(left), 'file')} still public"
+        reason = f"withdrawal not finished: {counted_of(len(left), 'public file')} left"
         command = f"withdraw {source} --reason … --confirm"
         return State(source, SourceState.NOT_FILLED, reason, command, True, True, public=str(word))
     if is_on_demand(entry):

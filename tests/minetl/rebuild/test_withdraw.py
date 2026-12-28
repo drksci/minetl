@@ -269,7 +269,7 @@ def test_stopped_between_the_two_status_and_run_say_so_and_it_is_finished_by_run
     assert left and not any(p.startswith("facets/") for p in left), "the facets went first"
 
     code, said = command(world, "status", "--store", world.url)
-    assert code == 1 and f"{UNFINISHED}: {len(left)} files" in said and f"withdraw {GONE}" in said
+    assert code == 1 and f"{UNFINISHED}: {len(left)} public files" in said and f"withdraw {GONE}" in said
     world.lines.clear()
     assert world.run(AT + WEEK) == 1 and any(UNFINISHED in line for line in world.lines)
     assert world.of(GONE), "a run deletes none of them"
