@@ -53,8 +53,8 @@ def present(catalog: Path) -> Vocabulary:
         entity = str(row["entity"])
         if (kind := _FOLDED.get(entity, entity)) not in KINDS:
             continue
-        said = {
-            "label": (row.get("gold") or {}).get("label"),
+        said: dict[str, Any] = {
+            "label": cast("dict[str, Any]", row.get("gold") or {}).get("label"),
             "type": row.get("value_type"),
             "unit": row.get("unit"),
             "terms": row.get("vocabulary") if row.get("vocabulary") in terms else None,

@@ -28,6 +28,7 @@ type Json = dict[str, Any]
 
 # Kinds that are not asked yet: the form of a table's mapping is being settled, and `code` reads the table's answer.
 HELD = frozenset({QuestionKind.TABLE})
+_WORDS = ("label", "definition")  # what is said of a property in words
 
 
 @dataclass(frozen=True)
@@ -434,7 +435,7 @@ class Opening:
                 at = ids.setdefault((column.source, column.table, column.name), f"c{len(ids) + 1}")
                 said = {"of": f"{column.source}:{column.table}", "property": name, "terms": terms}
                 shown = {k: v for k, v in column.shown(0).items() if k != Basis.CODES}
-                about = {k: v for k, v in properties[name].items() if k in ("label", "definition")}
+                about = {k: v for k, v in properties[name].items() if k in _WORDS}
                 columns.setdefault(at, {**said, **about, **shown})
                 row = {"column": at, "value": value.value, "label": value.label, "rows": value.count}
                 values[f"v{n}"] = {k: v for k, v in row.items() if v is not None}
