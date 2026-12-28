@@ -7,7 +7,9 @@ reviewed by an Opus agent that did not write it.
 functionality / etc etc -- full docs, including diagrams concepts, flows, etc etc -- create and use a skill for this if
 required and configure to a professional / enterprise best practice level as autoamted as possible"; "if it helps to manage
 specs and roadmap use that gh projects oto up to you though"; and "if you can make it a better / even more polished level to
-this https://github.com/drksci/pelickan (Reamme and docs via pages)".
+this https://github.com/drksci/pelickan (Reamme and docs via pages)"; "use svg / mermaid / whatever, that adapts with page style / light dark not raster images for
+daigrams figures etc etc (anything other than screenshots)"; "all docs should be under https://drksci.github.io/minetl/ other
+than the readme.md for git".
 
 ## Why
 
@@ -17,7 +19,7 @@ search, and nobody can look one source up among hundreds. Its checks run only wh
 ## What Changes
 
 - `docs/guide`: pages for the architecture, the concepts, using the data and the roadmap. It stays the only copy.
-- `site/`: a website made from the guide, the requirements in force and the decision records, with search over all of it and a
+- `site/`: a website with a page for every document of `docs/` and each requirement in force, with search over all of it and a
   list of sources that can be narrowed. Astro Starlight, which the owner's reference uses, so nothing bespoke renders it.
 - `.github/workflows/docs.yml`: each pull request checks that the guide says what the code says, that every link leads
   somewhere, and that every page draws in a real browser. A merge to `main` publishes to GitHub Pages.

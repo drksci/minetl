@@ -1,13 +1,21 @@
 ## ADDED Requirements
 
 ### Requirement: The website is made from the repository
-The documentation website SHALL be made from the guide, the requirements in force and the decision records, and no page made from them SHALL be committed a second time.
+The documentation website SHALL have a page for every document under `docs/`, for the contributing guide and for each requirement in force, made from those files. No such page SHALL be committed a second time. Of the documents, only the README is meant to be read on GitHub.
 
 #### Scenario: A page of the guide changes
 - **WHEN** a change to `docs/guide` is merged to `main`
 - **THEN** the website shows it without any other step
 
-#### Scenario: A link to a file that is not a page
+#### Scenario: A document is added
+- **WHEN** a Markdown file is added under `docs/`
+- **THEN** it has a page and a place in the menu, or the check fails and says what is missing
+
+#### Scenario: The README leads to a page that is not there
+- **WHEN** the README links to an address of the website that has no page
+- **THEN** the check fails and names the link
+
+#### Scenario: A link to a file that is not a document
 - **WHEN** a page links to a file of the repository that the website does not show
 - **THEN** the website's link leads to that file on GitHub
 

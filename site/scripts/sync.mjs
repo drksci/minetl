@@ -1,41 +1,59 @@
-// Makes the site's pages from the repository's own files: the guide, the requirements in force and the decision records.
+// Makes the site's pages from the repository's own files: every document of docs/ and the requirements in force.
 // Nothing it writes is committed. A page is changed in docs/ or openspec/, never here.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, posix, relative } from 'node:path';
+import { basename, dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BASE, GUIDE, REPO } from './pages.mjs';
+import { BASE, GUIDE, PARTS, REPO, SITE } from './pages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const CONTENT = join(ROOT, 'site', 'src', 'content', 'docs');
 const DATA = join(ROOT, 'site', 'src', 'generated');
-const ADR = 'docs/minetl/rebuild/adr';
 const SPECS = 'openspec/specs';
 const CHANGES = 'openspec/changes';
+const FROZEN = `:::note[The current pipeline]
+This is about the pipeline that feeds the live site. It is frozen, and is deleted when the [rebuild](${BASE}/guide/roadmap/) takes over.
+:::`;
 
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
 const folders = (path) => readdirSync(join(ROOT, path), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
 
-/** Repository file -> page of the site. */
-const pages = new Map([['README.md', ''], ['docs/guide/README.md', '']]);
+/** Repository file -> page of the site. The two indexes are the front page and its menu. */
+const pages = new Map([['README.md', ''], ['docs/README.md', ''], ['docs/guide/README.md', ''], ['CONTRIBUTING.md', 'guide/contributing']]);
 for (const { file } of GUIDE) pages.set(`docs/guide/${file}.md`, `guide/${file}`);
 for (const name of folders(SPECS)) pages.set(`${SPECS}/${name}/spec.md`, `requirements/${name}`);
-for (const file of readdirSync(join(ROOT, ADR)).filter((f) => /^\d{4}-.*\.md$/.test(f)).sort())
-	pages.set(`${ADR}/${file}`, `decisions/${basename(file, '.md')}`);
+const documents = readdirSync(join(ROOT, 'docs'), { recursive: true }).filter((f) => f.endsWith('.md')).map((f) => `docs/${f}`).sort();
+for (const file of documents.filter((f) => !pages.has(f))) {
+	const part = PARTS.find(({ from }) => file.startsWith(from) && !file.startsWith('docs/guide/'));
+	if (!part) throw new Error(`${file} is not in the menu: add it to GUIDE in site/scripts/pages.mjs`);
+	const name = basename(file, '.md').toLowerCase();
+	const to = `${part.to}/${name === 'readme' ? 'overview' : name}`;
+	if ([...pages.values()].includes(to)) throw new Error(`${file}: another document is already at ${to}`);
+	pages.set(file, to);
+}
 
-/** A link of a repository file, as the site has it: a page here, or the file on GitHub. */
+/** A link of a repository file, as the site has it: a page here, or the file on GitHub. Nothing for one that leads nowhere. */
 function linked(from, target) {
 	if (/^(https?:|mailto:|#)/.test(target)) return target;
 	const [path, anchor] = target.split('#');
 	const to = posix.normalize(posix.join(posix.dirname(from), path)).replace(/\/$/, '');
 	const hash = anchor ? `#${anchor}` : '';
 	if (pages.has(to)) return `${BASE}/${pages.get(to)}/`.replace(/\/+$/, '/') + hash;
-	if (!existsSync(join(ROOT, to))) throw new Error(`${from}: ${target} leads nowhere`);
+	if (to === 'docs/minetl/rebuild/adr') return `${BASE}/decisions/0001-landing-outside-the-engine/`;
+	if (!existsSync(join(ROOT, to))) return undefined;
 	return `${REPO}/${statSync(join(ROOT, to)).isDirectory() ? 'tree' : 'blob'}/main/${to}${hash}`;
 }
 
 /** The text outside code, changed; code stays as it is. */
 const outsideCode = (text, change) =>
-	text.split(/(^```[\s\S]*?^```$)/m).map((part, i) => (i % 2 ? part : change(part))).join('');
+	text.split(/(^[ \t]*```[\s\S]*?^[ \t]*```[ \t]*$)/m).map((block, i) =>
+		i % 2 ? block : block.split(/(`+[^`]+`+)/).map((part, k) => (k % 2 ? part : change(part))).join(''),
+	).join('');
+
+const TAGS = 'a|b|i|em|strong|br|details|summary|sub|sup|kbd|p|div|span|img|table|tr|td|th|h[1-6]|Finder';
+const gone = [];
+
+/** `<source>` in a sentence is a word, not a tag. */
+const words = (text) => text.replace(new RegExp(`<(?!/?(?:${TAGS})\\b|!--|https?:)`, 'g'), '&lt;');
 
 const plain = (text) => text.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`]|\b_|_\b/g, '').replace(/\s+/g, ' ').trim();
 
@@ -55,10 +73,16 @@ function page(from, { title, append = '', change = (text) => text, ...more } = {
 	};
 	const out = join(CONTENT, `${pages.get(from)}.md${front.mdx ? 'x' : ''}`);
 	delete front.mdx;
-	const links = (part) => part.replace(/\]\(([^)\s]+)\)/g, (_, target) => `](${linked(from, target)})`);
+	const links = (part) =>
+		part.replace(/\]\(([^)\s]+)\)/g, (_, target) => {
+			const to = linked(from, target);
+			if (to) return `](${to})`;
+			gone.push(`${from}: ${target}`);
+			return `](${REPO}/commits/main/${posix.normalize(posix.join(posix.dirname(from), target))})`; // its history
+		});
 	const yaml = Object.entries(front).map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join('\n');
 	mkdirSync(dirname(out), { recursive: true });
-	writeFileSync(out, `---\n${yaml}\n---\n${outsideCode(body, links)}`);
+	writeFileSync(out, `---\n${yaml}\n---\n${outsideCode(body, (part) => links(words(part)))}`);
 }
 
 /** The rows of the list of sources that `minetl.runner.guide` wrote, for the page that searches them. */
@@ -93,7 +117,7 @@ function openChanges() {
 be on hold: the table at the top says which step it waits for.\n\n| Change | Tasks done |\n|---|---|\n${rows.join('\n')}\n`;
 }
 
-for (const name of ['guide', 'requirements', 'decisions']) rmSync(join(CONTENT, name), { recursive: true, force: true });
+for (const name of ['guide', 'requirements', ...PARTS.map((p) => p.to)]) rmSync(join(CONTENT, name), { recursive: true, force: true });
 mkdirSync(DATA, { recursive: true });
 const found = sources();
 writeFileSync(join(DATA, 'sources.json'), JSON.stringify(found));
@@ -109,11 +133,23 @@ for (const { file } of GUIDE) {
 		page(from, { mdx: true, change, tableOfContents: false });
 	} else page(from, { change: (text) => text.replace(/<!--[\s\S]*?-->/g, ''), append: file === 'roadmap' ? openChanges() : '' });
 }
-const words = (name) => name[0].toUpperCase() + name.slice(1).replaceAll('-', ' ');
-for (const name of folders(SPECS)) page(`${SPECS}/${name}/spec.md`, { title: words(name) });
-for (const [from, to] of pages)
-	if (to.startsWith('decisions/')) {
-		const [, number, title] = /^# ADR (\d+): (.+)$/m.exec(read(from));
-		page(from, { title: plain(title), sidebar: { label: `${Number(number)}. ${plain(title)}`, order: Number(number) } });
-	}
-console.log(`${pages.size - 2} pages and ${found.length} sources, from ${relative(process.cwd(), ROOT) || '.'}`);
+page('CONTRIBUTING.md');
+const heading = (name) => name[0].toUpperCase() + name.slice(1).replaceAll('-', ' ');
+for (const name of folders(SPECS)) page(`${SPECS}/${name}/spec.md`, { title: heading(name) });
+for (const file of documents) {
+	const to = pages.get(file);
+	if (!to || to.startsWith('guide/')) continue;
+	const adr = /^# ADR (\d+): (.+)$/m.exec(read(file));
+	if (adr) page(file, { title: plain(adr[2]), sidebar: { label: `${Number(adr[1])}. ${plain(adr[2])}`, order: Number(adr[1]) } });
+	else if (to.startsWith('current-pipeline/')) page(file, { change: (text) => `\n${FROZEN}\n${text}` });
+	else page(file, to.endsWith('/overview') ? { sidebar: { order: 0 } } : {});
+}
+
+// the front page on GitHub leads here, so what it leads to has to be here
+const slugs = new Set([...pages.values(), 'llms.txt']);
+for (const [link, slug] of read('README.md').matchAll(new RegExp(`${SITE}${BASE}/([^)"\\s#]*)`, 'g')))
+	if (!slugs.has(slug.replace(/\/$/, ''))) throw new Error(`README.md: ${link} is not a page`);
+// The guide's links are tested. A record of the past may name a file that is gone: its link then leads to the file's history.
+const now = gone.filter((g) => g.startsWith('docs/guide/') || g.startsWith('CONTRIBUTING.md'));
+if (now.length) throw new Error(`these lead nowhere: ${now.join(', ')}`);
+console.log(`${new Set(pages.values()).size - 1} pages and ${found.length} sources; ${gone.length} links of records to files that are gone`);

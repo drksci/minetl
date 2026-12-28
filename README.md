@@ -44,7 +44,7 @@ FROM 'hf://datasets/drksci/minetl-source/tables/au_act_minocc/data/part-*.parque
 LIMIT 10;
 ```
 
-[Using the data](docs/guide/using-the-data.md) has more queries, and shows how to follow a value back to who said it.
+[Using the data](https://drksci.github.io/minetl/guide/using-the-data/) has more queries, and shows how to follow a value back to who said it.
 
 ## How it works
 
@@ -60,12 +60,12 @@ flowchart LR
 
 | It | By |
 |---|---|
-| **adds a publisher with settings, not code** | [connectors](docs/guide/connectors.md), one for each protocol: ArcGIS, WFS, OGC API, CKAN, STAC, plain files and more |
+| **adds a publisher with settings, not code** | [connectors](https://drksci.github.io/minetl/guide/connectors/), one for each protocol: ArcGIS, WFS, OGC API, CKAN, STAC, plain files and more |
 | **never alters a source** | storing each answer under its SHA-256, and putting anything it adds in another table |
 | **does nothing twice** | asking first whether a source changed, where its publisher can say so reliably; data that did not change is not decoded or sent again |
 | **survives being killed** | going on from the last page that arrived, and never publishing a record of something that is not there |
 | **is polite** | one request at a time to a host, with pauses; a refused request may be tried in an ordinary browser that says what it is, never past a login or a CAPTCHA |
-| **says what it could not read** | [listing every source](docs/guide/sources.md), with the reason where one is not read |
+| **says what it could not read** | [listing every source](https://drksci.github.io/minetl/guide/sources/), with the reason where one is not read |
 
 ## Where it stands
 
@@ -76,7 +76,7 @@ flowchart LR
 | Scheduled runs | none: a run is started by hand, so the datasets are as fresh as the last run |
 | The live site and atlas | still read the current pipeline, below |
 
-The [roadmap](docs/guide/roadmap.md) says what comes next.
+The [roadmap](https://drksci.github.io/minetl/guide/roadmap/) says what comes next.
 
 ## What is published
 
@@ -113,10 +113,10 @@ The repository holds two pipelines while the second replaces the first.
 | Feeds | the registry and derived datasets, and through them the live site and atlas | `minetl-source` and `minetl-facets` |
 | Command | `minetl` | `python -m minetl.runner` |
 | Packages in `src/minetl/` | `jobs`, `requests`, `facets`, `checks`, `policy`, `publish`, `cards`, `usage` | `contracts`, `store`, `landing`, `producers`, `engine`, `runner`, `harness` |
-| Start reading at | [ARCHITECTURE.md](docs/minetl/ARCHITECTURE.md) | [the guide](docs/guide/README.md) |
+| Start reading at | [ARCHITECTURE.md](https://drksci.github.io/minetl/current-pipeline/architecture/) | [the guide](https://drksci.github.io/minetl/) |
 
 Both use `core`, `services`, `connectors`, `sources` and `registry`, and the same catalogue. The current pipeline is
-deleted once the atlas reads the rebuild's tables ([CUTOVER.md](docs/minetl/rebuild/CUTOVER.md)).
+deleted once the atlas reads the rebuild's tables ([CUTOVER.md](https://drksci.github.io/minetl/design/cutover/)).
 
 ## Layout
 
@@ -135,15 +135,15 @@ ops/           the launchd job of the current pipeline
 
 ## Documentation
 
-**[drksci.github.io/minetl](https://drksci.github.io/minetl/)** has all of this with search, and is built from [`docs/guide`](docs/guide/README.md)
-whenever it changes. [docs/README.md](docs/README.md) lists every other document.
+**[drksci.github.io/minetl](https://drksci.github.io/minetl/)** has every document, with search: the guide, the requirements, the design
+and its decisions, the current pipeline, records and studies. It is made from `docs/` and `openspec/` whenever they change.
 
 ## Contributing
 
 The most useful things are a [source to add](https://github.com/drksci/minetl/issues/new?template=source.yml), a [record that
 is wrong](https://github.com/drksci/minetl/issues/new?template=record.yml), and a word from [a
 publisher](https://github.com/drksci/minetl/issues/new?template=publisher.yml) about their data.
-[CONTRIBUTING.md](CONTRIBUTING.md) covers setting up, the test tiers and the checks a pull request needs.
+[CONTRIBUTING.md](https://drksci.github.io/minetl/guide/contributing/) covers setting up, the test tiers and the checks a pull request needs.
 
 ## Licences
 

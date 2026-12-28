@@ -51,6 +51,7 @@ pre.mermaid svg :is(rect.actor, .entityBox, .node .basic) {
 	fill: var(--sl-color-gray-6) !important; stroke: var(--line) !important; stroke-width: 1px; filter: none !important;
 }
 pre.mermaid svg :is(.row-rect-odd, .row-rect-even) path { fill: var(--sl-color-bg) !important; stroke: var(--line) !important; }
+pre.mermaid svg .node * { filter: none !important; }
 pre.mermaid svg .node .divider path { stroke: var(--line) !important; }
 pre.mermaid svg .cluster :is(rect, path) { fill: transparent !important; stroke: var(--sl-color-gray-5) !important; filter: none !important; }
 pre.mermaid svg .cluster-label :is(span, p, text) { color: var(--sl-color-gray-3) !important; fill: var(--sl-color-gray-3) !important; }

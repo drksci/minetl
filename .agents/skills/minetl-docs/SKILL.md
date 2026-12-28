@@ -5,7 +5,8 @@ description: How to write, draw, check and publish minetl's documentation (docs/
 
 # minetl's documentation
 
-`docs/guide` is the only copy. GitHub shows it as it is, and `site/` makes the website from it whenever it changes on `main`.
+All documents are read at https://drksci.github.io/minetl/; only the README is meant for GitHub. `docs/` holds their source and is
+the only copy: `site/` makes a page of every file in it whenever one changes on `main`. In the README, link to the website.
 
 ## Where a fact goes
 
@@ -16,7 +17,7 @@ description: How to write, draw, check and publish minetl's documentation (docs/
 | what the software must do | a spec, through an OpenSpec change | the guide |
 | why it is built this way | an ADR in `docs/minetl/rebuild/adr` | the guide, beyond a link |
 | what is next, and how far | `docs/guide/roadmap.md` for the steps; the tasks are read from OpenSpec | a board or an issue list |
-| how the work is run | `docs/minetl/rebuild/OPERATING.md` | the website |
+| how the work is run | `docs/minetl/rebuild/OPERATING.md` | the guide |
 
 Read the code before writing about it. A page says what is true on `main` today; what is only planned is called planned.
 
@@ -31,7 +32,8 @@ Write plain, short sentences in the present tense. One word for one thing: the w
 sales words. Numbers come from a generated part or are left out, because a number typed by hand goes stale. Never say or
 imply that a mine is open, safe or accessible.
 
-A new page also needs a line in `site/scripts/pages.mjs` (its place in the menu) and a row in `docs/guide/README.md`.
+A new page of the guide also needs a line in `site/scripts/pages.mjs` (its place in the menu) and a row in
+`docs/guide/README.md`. Any other new file under `docs/` gets its page by itself, under the part its folder belongs to.
 
 ## A drawing
 

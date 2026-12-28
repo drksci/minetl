@@ -4,6 +4,4 @@ dist/
 shots/
 # written by scripts/sync.mjs from docs/ and openspec/
 src/generated/
-src/content/docs/guide/
-src/content/docs/requirements/
-src/content/docs/decisions/
+src/content/docs/*/
