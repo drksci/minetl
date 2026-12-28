@@ -562,3 +562,19 @@ take 33 to 47 minutes; ONNX Runtime should be quicker. This says that it runs, *
 
 Plain mistakes only: §4 (the paper test's status and counts, `Production`, the claim that its reader was never
 written), §6 (the measured result on ids), §17 row 11 (nine concepts), and the paper-test lines on the page.
+
+## 11. The architect's answer to the second look
+
+| Finding | Answer | Where |
+|---|---|---|
+| R1 | Fixed | §5, after the table of operations: only coverage and the measures that must be "none" stop a change; the rest are published once a run. Spec scenario "A property only one publisher states" |
+| R2 | Fixed | §5 "Undone by itself": later changes that name what an undo takes away are tried again in the same run; those that fail wait. Task 2.5 |
+| R3 | Fixed | §5 `settle`: one table's changes as one, then the run's set once, leaving out the last on failure. Task 2.4 |
+| R4 | Fixed | §4: a shape query numbers its rows (`item`) and §7's id holds it; `Text.sql` joins with nothing after a piece of 254 characters or more, else a space. The broken words in today's text are named as a change of their own (task 0.10) |
+| R5 | Fixed | §4: 9 of 19, the estimate of lines, "most", and a paragraph on why rows still hold; one line on the page |
+| R6 | Fixed | §6 `join`: the later key space's number comes first in the order |
+| R7 | Fixed | §4: the first in the list that applies |
+| R8 | Fixed | page, under Questions: four lines |
+| R9 | Fixed | page: evidence and matches are marked as published beside the file; §5: a proposer is scored by group |
+| E9 | Settled on paper | §10: files sent first with `preupload_lfs_files`, then one `create_commit`; limits and sources given; to be tried on a scratch dataset (task 0.6) |
+| 10.4 | Taken | §3, §12, §16, task 0.5: ONNX Runtime and the quantised MiniLM model, downloaded only after the owner's yes |

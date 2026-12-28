@@ -178,8 +178,10 @@ source left out, proposed 168 of 358 columns and were right for 98: precision 0.
 the bar of section 5 (0.95). Descriptions, values and embeddings should lift it; **by how much is not measured**, and
 milestone 1 measures it before any money is asked for. My own guess, given as a guess: the free form reaches the bar
 for a third to a half of the columns by fill (the ones with a shared name, code list or unit), sets aside the
-system's own columns, and leaves the rest as candidates that are shown and not used. The embedding model is
-unconfirmed on the iMac, where PyTorch does not install natively (E8).
+system's own columns, and leaves the rest as candidates that are shown and not used. The embedding model needs
+neither PyTorch nor a container: ONNX Runtime has a build for the iMac, and the review timed a network of that shape
+at 33 to 47 minutes for all 16,900 columns *(review, 10.4)*. That shows it runs, not how well it groups (E8). Nothing
+is downloaded before the owner's yes.
 
 ### The form of the vocabulary
 
@@ -252,7 +254,7 @@ query that reshapes it first.** The rows lose all three escapes. What a row may 
 | `lang`, `country`, `distance_m`, `point_is` | table | language; where its points must fall; how near two records must be to be one; what a point stands for | in prose today |
 | `constant` | table | a property with one value for the whole table | |
 | `shape` | table | a query that runs first (below) | |
-| `is` | column | the property. Several: the value goes to each one that applies to the record (the vocabulary's `applies`) | |
+| `is` | column | the property. Several: the value goes to the first in the list that applies to the record (the vocabulary's `applies`); one with no `applies` always does, so it stands last | |
 | `of` | column | the term the value is about, a fixed term or another column: a count *of shafts* | the value of a term: 32 uses in 2 files |
 | `part`, `with` | column | the column is one part of another column's value: `lat`, `lon`, `zone`, `from`, `to`, `unit`, `qualifier`, `accuracy`, `note` | several columns to one value: 29 in 3; a unit in another column: 10 in 1; start and end to a period: 7 in 2 |
 | `names` | column | its value names the property of another column (a table of type and value) | |
@@ -268,7 +270,8 @@ column that `names`, that property.
 **A shape query** is one DuckDB `SELECT` over the stored table, kept beside the rows
 (`catalog/mappings/<source>/<table>.sql`). It gives a table whose rows are one fact each; the rows then say what its
 columns mean. It may unpivot, split a cell, join rows and cast. It may not name a property or a term: meaning stays
-in rows. DuckDB's own parser lists the columns a query reads (`json_serialize_sql`, tried in the first version: 4 of
+in rows. Where it gives several rows for one source row it numbers them (`item`), and the statement's id holds the
+number: without it 3,157 of the 55,379 statements of `Host_Rock` shared an id *(review, R4)*. DuckDB's own parser lists the columns a query reads (`json_serialize_sql`, tried in the first version: 4 of
 31 found), so "every column is read or set aside" still holds by construction, and each output column knows the
 source columns it came from.
 
@@ -325,7 +328,9 @@ Workings:
 
 ```sql
 -- Text.sql: one row a site and a kind of text
-SELECT SITE_NO, "Type of Text" AS kind, string_agg(TEXT, '' ORDER BY _ord) AS text
+-- the publisher cuts at 254 characters, in the middle of a word: nothing after a full piece, a space after a short one
+SELECT SITE_NO, "Type of Text" AS kind,
+       trim(string_agg(TEXT || CASE WHEN length(TEXT) >= 254 THEN '' ELSE ' ' END, '' ORDER BY _ord)) AS text
 FROM Text GROUP BY ALL
 ```
 
@@ -402,7 +407,7 @@ Production:
 | A shape query is needed for | 9 of the 19: `Workings`, `Text`, `Production`, `Resources`, `Host_Rock`, `Location`, `Explorer`, `Gen_Model`, `Det_Model`; and `au_qld_minocc`, for its commodity list. Across all 38 files, named functions that change a table's shape occur in 3 |
 | Nothing is lost when | the rows hold `of`, `part`, `names`, `to` and `by`, and the vocabulary holds `applies` |
 | The rows would have grown into a language of our own if | they had kept `when` and `value`: each new hard table would have added one more keyword. They are gone; what needs an expression is SQL in a file, which DuckDB checks |
-| Lines | today 454 for this source; as rows and five queries about 330 (an estimate: a line a column, three a table, eight a query) |
+| Lines | today 454 for this source; as rows and nine queries about 360 (an estimate: a line a column, three a table, eight a query) |
 | Still to prove | that a script converts all 36 real mappings with nothing left over (E1, first milestone). This test read three files by eye |
 | Found on the way | the source layer must keep the order of rows as served; statement ids need the row (section 7) |
 
@@ -414,7 +419,7 @@ and the same trial judges it.
 | | Rows, and a shape query where needed | SQL alone, written by a model |
 |---|---|---|
 | holds every table | yes: what rows cannot say goes in the query | yes |
-| what a model writes for a simple table (most are) | a row a column | a query whose lines are `column AS property`: the same facts, as text |
+| what a model writes for a plain table | a row a column | a query whose lines are `column AS property`: the same facts, as text |
 | what a model writes for a hard table | a query, and rows | a longer query |
 | the trial | the same | the same; it can score each output column apart, so a column can be judged alone |
 | `derive`'s groups | are the rows: a column in a group *is* its row | have to be written into each query, and read back out of it to know what a column means |
@@ -427,8 +432,16 @@ and the same trial judges it.
 
 **Recommended: rows, with a shape query where a table needs one.** SQL alone works, and is what was offered on
 22 December ("one view per source mapping"). But it needs a table of rows beside it to carry who said what and why,
-and its simple nine tenths repeat what those rows say. So the rows are the mapping, and SQL does the one thing rows
+and its plain lines repeat what those rows say. So the rows are the mapping, and SQL does the one thing rows
 are bad at.
+
+**Does that hold when 9 of 19 tables need a query, and not 5?** Yes, for three reasons. A query reshapes a few
+columns and leaves the rest of its table to plain rows: 13 of the 28 columns of `Workings`, one of the 21 of
+`Location`. Who said a column's meaning, and why a column was left out, is needed for every column of every table,
+query or not, and only rows hold it. And the review's run gave today's values from rows and queries together, value
+for value. What changes is the expectation: shape queries are not rare. In an old database with memo cells, about
+half the tables need one; in a flat register (`au_wa_minedex`: 239,174 values equal from rows alone) none does, or
+one for a list in a cell (`au_qld_minocc`). The loop's model therefore has to write SQL well, which E7 must test.
 
 **This is our own part, and the owner's to agree (question 2):** about 200 lines that write a query from rows. The
 framework's way is a plain function a source. linkml-map, LinkML's own mapping language, was looked at and set
@@ -480,7 +493,8 @@ def trial(change: Change, baseline: Layer, golden: Golden) -> Trial:
     Count what differs from the baseline."""
 
 def settle(trials: Sequence[Trial]) -> list[Change]:
-    """applied, waiting or refused, each with its figures. Applied changes go live together, in the run's one commit."""
+    """applied, waiting or refused, each with its figures. Changes to one table are tried as one, then the run's whole
+    set once; if the set fails, the last is left out and it is tried again. What is applied goes live together."""
 ```
 
 ### It starts by itself on a new source
@@ -512,7 +526,8 @@ last row, and section 6's rule on ids.
 | likeness | the embedding of name, description and commonest values, by a model on our own machine | `semapv:SemanticSimilarityThresholdMatching` | nothing |
 | a model | the table's profile, the candidates of the others, the vocabulary; writes rows, a shape query, or a change of the vocabulary | `semapv:UnspecifiedMatching`, with the model in `mapping_tool` and the call's id (semapv has no word of its own for a model's judgement that I know of; to be checked at the build) | money, under a rule's limit |
 
-**The bar.** Each run, every proposer is scored against what a person has written, with one source left out. A
+**The bar.** Each run, every proposer is scored against what a person has written, with one source left out. It is scored by group, not by name: right when the column lands with the columns a person mapped to the same thing,
+whatever `derive` has since called it. A
 proposer's change is applied by itself only while its measured precision is 0.95 or more, the trial passes, and a
 second look agrees. Below the bar its changes are kept as candidates: shown, not used, and counted as *not
 understood* in coverage. Names alone score 0.58, so the loop cannot rest on them.
@@ -534,8 +549,12 @@ Every change is tried the same way: the tables it touches are built to one side,
 | `choose` | which value wins for a property | `shown` changes on at most 1 site in 1,000 |
 | `undo` | takes back one applied change | always |
 
-And for every one of them: **no golden measure falls, every golden fact and pair holds, and the tables that feed
-matching (`name`, `position`, keys) change no membership beyond the bound of `map`.** A change that fails is not
+And for every one of them: **coverage does not fall, no measure whose wanted value is "none" rises (two properties
+that are the same; one that mixes two; one that no source states), every golden fact and pair holds, and the tables
+that feed matching (`name`, `position`, keys) change no membership beyond the bound of `map`.** The other measures
+(the share matched to a standard, properties of one publisher only, the tenth left out) stop nothing: a new
+property that one publisher states and no standard has would otherwise always be refused. They are worked out once a
+run and published, and a fall is shown in the digest. A change that fails is not
 lost: it is a `change` row in state `waiting`, with its figures, in the digest.
 
 **Never by itself:**
@@ -551,7 +570,9 @@ them, or none does. There is no state in which the vocabulary has moved and the 
 publisher changed the column, a new source states values that contradict a merge, a golden fact was added. A change
 that no longer passes is taken back by an `undo` row with the reason and the figures, and the next build is made
 without it. Because the tables are rebuilt from the stored ones, taking back is simply not applying. An undone
-change is not proposed again until the column's profile changes.
+change is not proposed again until the column's profile changes. **What was built on it is tried again:** `undo`
+finds the later applied changes that name what it takes away (the forty columns mapped to a merged property), tries
+each on the new baseline in the same run, and those that fail wait. One commit holds the undo and its consequences.
 
 **Pinned.** A person marks a property, a term, a mapping row or a `choose` as `pinned` in the repository's file.
 That is the whole of the control a person needs; everything else is the loop's.
@@ -657,7 +678,10 @@ Every candidate is a `link` row: `from_id`, `relation`, `to_id`, `method`, `conf
 
 ```python
 def join(pairs: Iterable[Link]) -> Members:
-    """Pairs in the order (method, confidence descending, distance ascending, ids). A pair of method 3 to 5 is not
+    """Pairs in the order (the later of the two key spaces' numbers, method, confidence descending, distance
+    ascending, ids), so a pair of older sources is settled before any pair with a newer one, and an added source
+    can move no record (review, R6: no id ended and no record moved over 11 key spaces, each added last in turn).
+    An erratum is never out-ordered: an `unlink` forbids whatever the order. A pair of method 3 to 5 is not
     used when it would put two records of one key space into one thing, or be the only tie between two things that
     each have a record of an earlier source, or when an `unlink` forbids it; it is kept with the reason.
     Union-find over the used pairs."""
@@ -719,7 +743,7 @@ publisher's own text), `origin`, `mapping_origin`, `confidence`, `mapping_id`, `
 column; or file, page, box and quote), `erratum_id`, and the common columns.
 
 **A statement's id** is the hash of record, property, `of`, mapping row, the source row (its key, or its hash where
-it has none) and the value's place in a list. The first version left out the row and `of`, and the review counted
+it has none), the shape query's `item` number where there is one, and the value's place in a list. The first version left out the row and `of`, and the review counted
 the cost on `au_qld_minocc_db`: 76,264 values of `OreObs` fell on at most 26,047 ids, and of the 37,467 working flags
 at 15,578 sites, 21,889 were hidden by the choice. Now two rows that say two things are two statements, and a count
 of shafts and a count of pits are two cells.
@@ -916,11 +940,22 @@ CocoIndex runs every step. What is claimed of it is marked.
   that resolves across items and is awaited, then the writing of what depends on it.
 - **Targets** are whole files through the built-in file target (review F1). `runner/compact.py` is deleted. Publishing,
   and skipping what is unchanged, stay the store's.
-- **Whole or not at all.** A run that changes fewer than 100 files and 3 GB publishes them in one commit, as ADR 0004
-  says. A rebuild after a rename, or a first build, is larger: the area files alone pass 99. **How a large build
-  stays whole is not settled** (E9): either the files go up first under names that carry their content hash and the
-  last commit moves `manifest.json`, which readers go by; or the store's commit is made larger than the limit we set
-  ourselves, if Hugging Face allows. Until E9, milestone 2 keeps to builds that fit one commit.
+- **Whole or not at all: one commit, whatever its size (E9, settled on paper).** The facets stage already publishes
+  in one commit, with `manifest.json`, refused when the dataset moved (`runner/publish_facets.py`, `runner/hub.py`).
+  The 99 files are a limit of our own (`MAX_FILES` in `runner/publish.py`, for the source dataset), taken from the
+  Hub's advice for commits made by hand: "keep around 50-100 files per commit". The same page says of the number of
+  operations in a commit: "There is no hard limit here." The hard limits are `create_commit`'s: "25k LFS files and a
+  1GB payload for regular files". **The way is the Hub's own:** the Parquet files are sent first with
+  `preupload_lfs_files`, in as many calls as it takes and safe to repeat; "until the commit is actually made, the
+  upload files are not accessible on the repo"; then one `create_commit` names them all, with `parent_commit` as
+  today. Only the adapter behind `Publisher.commit` changes. A reader never sees a half build, because `main` goes
+  from one whole commit to the next. Limits: 25,000 Parquet files a commit, far above a file an area and a file a
+  source; 1 GB for the files that are not LFS (cards, JSON); files sent and never committed stay in storage, unseen
+  (whether the Hub collects them was not found). A pull request merged at once was looked at and not needed; what a
+  merge does is not documented where it was read. Sources, read 28 December: `huggingface.co/docs/huggingface_hub/guides/upload`
+  ("Preupload LFS files before commit"), `huggingface.co/docs/hub/storage-limits`, the `HfApi.create_commit`
+  reference. **Not tried:** task 0.6 tries a commit of 500 files on a private scratch dataset, killed between the
+  sending and the commit.
 - **Isolation.** A table that fails keeps its last statements, and the run says so. An area that fails keeps its last
   rows. Only the join is shared; it works on ids alone.
 - **Scale**, for 589 sources, 10 million sites, a billion statements:
@@ -982,7 +1017,7 @@ touches this layer, and where it goes:
 | code mappings; matches to standards | SSSOM | none | no |
 | column mappings | SSSOM's columns for publishing; a plain function in CocoIndex | rows, and the writer of their query | **question 2** |
 | reshaping a table; running a mapping | DuckDB SQL | none | no |
-| grouping columns | embeddings by `sentence-transformers` through CocoIndex's embedder (unconfirmed on the iMac: E8); clustering by SciPy | the features and the threshold | no |
+| grouping columns | a small multilingual embedding model run by ONNX Runtime (it runs on the iMac: review 10.4; its quality: E8); clustering by SciPy | the features and the threshold | no |
 | units | UCUM codes; `pint` reads them through `ucumvert` *(review; not tried here)* | none intended; today `core/measure.py`, 91 lines | no |
 | provenance | PROV-O terms behind short column names; W3C Web Annotation selectors for page and box | none | no |
 | incremental work, memo, deletion, isolation | CocoIndex | none | no |
@@ -1030,7 +1065,7 @@ From `table-identity` (the source layer):
 8. Not needed: which page a row came from; when a row was first seen. A table is taken as of its `fetched_at`.
 
 From the catalogue: **a number on each key space that is given when it joins and only grows** (section 6). From the
-store: **an answer to E9**, how a build of more than 99 files stays whole. From the standards' publishers: nothing
+store: its Hub adapter sends files before the one commit (section 10, E9). From the standards' publishers: nothing
 asked; their schemas are landed as sources by catalogue entries, under their own licences, recorded as stated.
 
 ## 15. Answers of 21 to 23 December that were overtaken, and are not revived
@@ -1055,14 +1090,14 @@ asked; their schemas are landed as sources by catalogue entries, under their own
 
 | | Unsure of | Experiment | Cost |
 |---|---|---|---|
-| E1 | whether rows and shape queries hold all 36 real mappings with no new fact | convert them by script; count what does not fit; run the five queries of `au_qld_minocc_db` | a day, no build |
+| E1 | whether rows and shape queries hold all 36 real mappings with no new fact | convert them by script; count what does not fit; write the queries of `Resources`, `Explorer`, `Gen_Model` and `Det_Model`, which the review did not run | a day, no build |
 | E2 | parts of a million rows, and choosing by area, in time and memory | map a synthetic table of 20 million rows by part; choose one dense area | an hour on the iMac |
 | E3 | the ordered join with refusals at 10 million records | the review's test at ten times the size | an hour |
 | E4 | LinkML's weight at run time, and whether its generators give what `contracts` needs | write `site` and three enums; generate; time `SchemaView`. **Run first** | half a day |
 | E6 | DuckDB full-text search over a million passages | index the passages we have | an hour |
 | E7 | which model is enough for a column's meaning and a table's facts, and the real tokens, thinking included | the curated mappings, one left out, both models; ten tables for the tokens | 3 to 5 US dollars: the owner's yes |
-| E8 | whether a multilingual embedding model runs on the iMac without a container, and how well it groups across languages | embed the 10,568 stored columns' profiles; score against the curated mappings | half a day, no money |
-| E9 | how a build of more than 99 files is published whole | read Hugging Face's documentation on commits and branches; try on a private scratch dataset, as on 23 December | half a day; a scratch dataset the owner allowed once before |
+| E8 | how well a multilingual embedding model groups columns across languages (that it runs is the review's 10.4: `onnxruntime` 1.23.2, 18 MB, and `paraphrase-multilingual-MiniLM-L12-v2` quantised, 120 MB, Apache 2.0; downloaded only after the owner's yes) | embed the 10,568 stored columns' profiles; score against the curated mappings | half a day, no money |
+| E9 | settled on paper (section 10): files sent first, then one commit. Whether it behaves as documented | a commit of 500 files on a private scratch dataset, killed between the sending and the commit, as on 23 December | half a day; a scratch dataset the owner allowed once before |
 | | the free form's quality beyond names | milestone 1 is that measurement | with milestone 1 |
 | | the bounds (0.95, 98%, 1 in 1,000, 1 in 20, 90%) | set from E7's and milestone 1's errors: a bound is right when the changes it passes are right on the left-out sources | with E7 |
 | | whether `event` is one kind or two, and whether a row of `Production` is an event or statements of the site | `derive` proposes; the paper test of section 4 wrote it as an event | with milestone 1 |

@@ -77,6 +77,14 @@ A change of the vocabulary or of a mapping that a rule or a model proposes SHALL
 - **WHEN** an applied change no longer passes its trial on a later build
 - **THEN** a row undoes it with the reason, and the next build is made without it
 
+#### Scenario: Built on an undone change
+- **WHEN** a change is undone and later changes name what it takes away
+- **THEN** they are tried again on the new baseline in the same run, and those that fail wait
+
+#### Scenario: A property only one publisher states
+- **WHEN** a new property lowers the share of properties matched to a standard
+- **THEN** it is still applied, and the fall is published
+
 #### Scenario: A rebuild with no model
 - **WHEN** the layer is rebuilt with no network
 - **THEN** every row accepted before is used again from its recorded answer, and nothing is asked

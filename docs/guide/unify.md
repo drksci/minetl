@@ -122,6 +122,7 @@ depth_m:
   range: decimal
   unit: {ucum_code: m}
   annotations: {choose: largest, tolerance: 0.5}
+# published beside it, in the tables `property` and `mapping`:
   evidence: {columns: 41, sources: 17, countries: 4}     # made-up figures, to show the form
   matches:
     - {to: "INSPIRE EarthResourceDimension.depth", match: none, why: "that is the depth of the deposit, not of a working"}
@@ -161,6 +162,7 @@ xx_egs_occurrences:
   published in the same form.
 
 Tried on the hardest source we hold (19 tables): 10 fit rows alone and 9 need a query first. Nine of the 19 were run.
+So queries are not rare: about half the tables of an old database with notes in its cells, few or none of a flat register.
 Eight gave the values we publish today, but for a few blank or untrimmed comments. The ninth holds several facts in
 one cell, and gave every item that an earlier reader of ours had found.
 
@@ -184,7 +186,7 @@ flowchart LR
 | Propose | free ways first: the publisher's own description, a standard, the same column elsewhere, the values, and likeness worked out on our own machine. Then, where the owner allows the cost, an AI model |
 | Trial | the tables the change touches are built to one side and compared: statements lost, values shown that differ, sites joined or split, and the measures of the vocabulary |
 | Apply | all changes of a run go live together with their tables, or none does. Each is a row of `change`: what, before and after, the reason, the evidence, the figures of its trial, and who or which model made it |
-| Undo | a change that fails the same trial on a later build is taken back, with the reason, and the next build is made without it |
+| Undo | a change that fails the same trial on a later build is taken back, with the reason. Changes built on it are tried again at once, and those that fail wait |
 
 | The loop may | By itself when |
 |---|---|
@@ -337,3 +339,10 @@ These are the owner's. Each has a recommendation.
    meaning, or why a column was left out. *Recommended: the rows.*
 3. **May a rule lose its `trigger`?** It was agreed on 22 December with five parts. A run looks at every rule every
    time, so a trigger decides nothing. *Recommended: four parts: scope, fields, mode, limit.*
+
+Decided without the owner, under the delegation of 23 December, and open to a word against:
+
+- The vocabulary is worked out afresh. The lists of today are an input, where on 22 December they were to be the schema.
+- The loop may merge, split and restructure by itself, inside the bounds above. On 22 December such changes were to go live only once approved.
+- Every site id changes form once, at the cutover, with no table of old ids.
+- A digest is written each week. It informs, and nothing waits for it.
