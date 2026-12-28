@@ -3,6 +3,10 @@ offered, the order of key spaces, and the order of the rows of an Access table."
 
 from __future__ import annotations
 
+# pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false, reportMissingTypeStubs=false
+# pyright: reportUnknownLambdaType=false, reportUnknownParameterType=false, reportMissingParameterType=false
+# (shapely, pyarrow and pyogrio ship partial types)
+
 import io
 import json
 import shutil
@@ -154,7 +158,7 @@ def _read_back(tmp_path: Path, body: bytes, **options: Any) -> pa.Table:
 )
 def test_a_column_described_beside_a_file_carries_it(tmp_path: Path, body: bytes, options: dict[str, Any]) -> None:
     table = _read_back(tmp_path, body, **options)
-    assert SAID.items() <= table.schema.field("code").metadata.items()
+    assert SAID.items() <= (table.schema.field("code").metadata or {}).items()
     assert b"description" not in (table.schema.field("area").metadata or {})
 
 
@@ -169,7 +173,7 @@ def test_the_alias_a_geodatabase_holds_for_a_column_goes_with_it(tmp_path: Path)
     write_arrow(table, str(path), driver="OpenFileGDB", geometry_name="wkb", geometry_type="Point", crs="EPSG:4326")
     body = _zipped({str(f.relative_to(path.parent)): f.read_bytes() for f in path.rglob("*") if f.is_file()})
     read = _read_back(tmp_path, body, format="gdb")
-    assert read.schema.field("code").metadata[b"alias"] == b"Mine code"
+    assert (read.schema.field("code").metadata or {})[b"alias"] == b"Mine code"
 
 
 def test_a_source_that_says_nothing_of_its_columns_has_none_and_is_not_decoded_again(tmp_path: Path) -> None:

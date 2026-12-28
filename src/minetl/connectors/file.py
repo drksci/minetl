@@ -252,7 +252,6 @@ class FileConnector(Kind):
     def described(self, table: str, bodies: Sequence[Body]) -> Mapping[str, Mapping[str, str]]:
         return self.late_descriptions(bodies).get(table, {})
 
-    @property
     def describes_late(self) -> bool:
         """Of the formats that hold or are zipped with words for their columns."""
         o = self.options
@@ -262,7 +261,7 @@ class FileConnector(Kind):
         """A document that cannot be read says nothing here; its decode says why."""
         o = self.options
         held = [b for b in bodies if b.part != AUX]
-        if not self.describes_late or not held:
+        if not self.describes_late() or not held:
             return {}
         only = held[0].data if len(held) == 1 else None
         try:

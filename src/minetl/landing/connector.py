@@ -380,7 +380,7 @@ class ConnectorAdapter:
     @property
     def may_say_late(self) -> bool:
         """`Kind.describes_late`; not of a listing kept by reference."""
-        return not self._by_reference and self._kind(Replay({})).describes_late
+        return not self._by_reference and self._kind(Replay({})).describes_late()
 
     def said(self, bodies: Sequence[tuple[UnitRecord, bytes | Path]]) -> str | None:
         """A hash of what these bodies say of columns that a kind reads only since their tables may have been decoded

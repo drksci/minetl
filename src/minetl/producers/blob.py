@@ -1,6 +1,8 @@
-"""A file and where it is offered. `blob`: a row for each content that is stored. `blob_origin`: a row for each address
-at which a publisher offers a file, with the SHA-256 of its content once that address's file has been fetched. The same
-bytes at two addresses are one blob and two origins. Both are made from what is stored; nothing is asked of anyone."""
+"""A file, by its content, and each address that offers it.
+
+`blob`: a row for each content that is stored. `blob_origin`: a row for each address at which a publisher offers a
+file, with the SHA-256 of its content once that address's file has been fetched. The same bytes at two addresses are one
+blob and two origins. Both are made from what is stored; nothing is asked of anyone."""
 
 from __future__ import annotations
 
@@ -49,7 +51,8 @@ def origin_rows(offers: Sequence[pa.Table], fetched: Mapping[str, str], *, sourc
     listed = pa.concat_tables([t.select(["url", "marker"]) for t in offers]) if offers else None
     if listed is None:
         listed = pa.table({"url": pa.array([], _TEXT), "marker": pa.array([], _TEXT)})
-    listed = listed.filter(pc.greater(pc.utf8_length(listed["url"]), 0))  # a null is dropped with the empty
+    # a null is dropped with the empty
+    listed = listed.filter(pc.greater(pc.utf8_length(listed["url"]), 0))  # pyright: ignore[reportCallIssue, reportArgumentType]
     listed = listed.sort_by([("url", "ascending"), ("marker", "ascending")]).combine_chunks()
     if listed.num_rows:
         url = listed["url"].chunk(0)

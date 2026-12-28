@@ -275,7 +275,6 @@ class ArcgisImageConnector(Paged):
         """Of the catalogue's fields, from the service's description."""
         return described(beside(bodies, SERVICE))
 
-    @property
     def describes_late(self) -> bool:
         return True
 

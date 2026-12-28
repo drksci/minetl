@@ -15,8 +15,7 @@ from typing import Any, cast
 import pyarrow as pa
 
 from minetl.connectors import registry
-from minetl.connectors.mirrored import Storage
-from minetl.contracts import input_hash, jcs, sha256_hex
+from minetl.contracts import Storage, input_hash, jcs, sha256_hex
 from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.contracts.paths import ALL
 from minetl.engine.app import Step

@@ -364,6 +364,12 @@ MEMBERS: dict[type[Kind], dict[str, str]] = {
         "key_column": "The column the publisher keeps unique. The table names it, and repeated rows are found by it",
         "crs": "The coordinate system of the geometry. By default the entry's; write it when the answers state one",
         "described": "Column -> the publisher's label, description and codes for it",
+        "describes_from_pages": "Set where `described` reads the pages too, not the `aux` answers alone",
+        "describes_late": "Whether tables decoded before this kind read the publisher's words may lack them",
+        "late_descriptions": "Table -> `described` of it, for those. A source with none is not decoded again",
+        "lists_files": "The tables whose rows are files that the publisher offers, for `blob_origin`",
+        "offered_columns": "The columns of such a table that `offered` reads",
+        "offered": "Such a table as the address of each file and what says that it changed",
         "left_out_of": "The publisher's fields that the table will not have, so that they are reported",
         "remember": "What to be told at the next run, as `self.context.known`",
         "licences": "The licence texts that the answers already received state, whose change holds the source",
@@ -460,10 +466,13 @@ def _said(annotation: object) -> str:
 def _signature(cls: type[Kind], name: str) -> tuple[str, str]:
     """(a member as it is written, what it gives)."""
     found = inspect.getattr_static(cls, name, None)
+    if isinstance(found, classmethod):
+        found = cast("classmethod[Any, Any, Any]", found).__func__
     if not inspect.isfunction(found):
         return f"`{name}`", f"`{_said(cls.__annotations__[name])}`"
     given = inspect.signature(found)
-    return f"`{name}({', '.join(p for p in given.parameters if p != 'self')})`", f"`{_said(given.return_annotation)}`"
+    takes = ", ".join(p for p in given.parameters if p not in ("self", "cls"))
+    return f"`{name}({takes})`", f"`{_said(given.return_annotation)}`"
 
 
 def _is_needed(cls: type[Kind], name: str) -> bool:

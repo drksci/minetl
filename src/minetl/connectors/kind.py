@@ -195,7 +195,6 @@ class Kind(Bridged, ABC):
         """`url` and `marker` of each address a table of `lists_files` offers a file at."""
         return pa.table({"url": table["url"].cast(pa.string()), "marker": pa.nulls(table.num_rows, pa.string())})
 
-    @property
     def describes_late(self) -> bool:
         """Whether this source's answers may say something of its columns that its tables, decoded before the kind read
         it, do not carry (`late_descriptions`)."""
