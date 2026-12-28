@@ -41,7 +41,7 @@ from minetl.landing.land import land_collection
 from minetl.landing.ports import PLAIN
 from minetl.landing.raw import DAMAGED, FETCH, SOURCE_REPO, StoreRaw
 from minetl.producers.statement import STATEMENT
-from minetl.runner.catalogue import Catalogue, SourcePlan, document, is_on_demand, is_withdrawn, waits_for
+from minetl.runner.catalogue import Catalogue, SourcePlan, document, is_on_demand, waits_for
 from minetl.runner.fill import (
     CAPPED,
     DECODE,
@@ -84,6 +84,7 @@ from minetl.runner.status import (
     states,
     summary,
 )
+from minetl.runner.withdraw import facet_files
 from minetl.sources.catalogue import load_source_infos
 from minetl.store.files import FsFiles
 from minetl.store.ports import Publisher
@@ -172,6 +173,13 @@ def trim(work: Path, floor_bytes: int, free: Callable[[Path], int] = _free) -> b
 
 def published_paths(repo: Publisher) -> set[str]:
     return set(repo.tree()) if repo.head() else set()
+
+
+def public_paths(source_repo: Publisher, facets_repo: Publisher, catalog: Path) -> set[str]:
+    """What `status` reads: the paths of the source dataset and, while a source is marked to be withdrawn, the facet
+    files too, which may still have some of it."""
+    paths = published_paths(source_repo)
+    return paths | facet_files(published_paths(facets_repo)) if Catalogue(catalog).withdrawn else paths
 
 
 def _build_failure(catalogue: Catalogue, partition: str, exc: Exception) -> str:
@@ -308,8 +316,8 @@ class _Cycle:
     async def finish(self, source: str) -> bool:
         """Decode what is stored of a source. Whether it is now to be published: not when it failed, is held, or this
         run publishes nothing. Nothing is done twice."""
-        entry = self.catalogue.raw_entry(source)
-        if is_on_demand(entry) or is_withdrawn(entry):  # what was stored before stays, and goes nowhere
+        is_out = source in self.catalogue.withdrawn or is_on_demand(self.catalogue.raw_entry(source))
+        if is_out:  # what was stored before stays, and goes nowhere
             return False
         try:
             plan = _plan_of(self.catalogue, source)
@@ -489,7 +497,7 @@ class _Cycle:
         mapped: list[str] = []
         held: set[str] = set()
         for source in stored:
-            if is_withdrawn(self.catalogue.raw_entry(source)):
+            if source in self.catalogue.withdrawn:
                 continue
             plan = _plan_of(self.catalogue, source)
             if plan is None or plan.mapping_file is None or not await self.store.list(tables_prefix(source)):
@@ -595,7 +603,7 @@ class _Cycle:
     async def passes(self, sources: Sequence[str]) -> None:
         """Fetch in passes until one records nothing. A source that failed, was held or got nowhere is left."""
         left: set[str] = set()
-        accept = set(self.options.accept)
+        force = set(self.options.accept)
         while self.broken is None:
             due = [s for s in sources if s not in left]
             stop = asyncio.Event()
@@ -610,7 +618,8 @@ class _Cycle:
                     http=self.http,
                     staging=self.staging,
                     run_id=self.run_id,
-                    accept=accept,
+                    accept=self.options.accept,
+                    force=force,
                     now=self.now,
                     log=self.log,
                     parallel=self.options.parallel,
@@ -625,7 +634,7 @@ class _Cycle:
             if not rows:
                 return
             for row in rows:
-                accept.discard(row.source)  # forced to be due once only
+                force.discard(row.source)  # once only
                 is_stuck = row.status in UNFILLED
                 if listed(self.catalogue, row.source) is not None:
                     is_stuck = is_stuck or not row.changed_unit_count  # a slice that got no file, capped or not
@@ -677,9 +686,9 @@ class _Cycle:
         published = None
         if self.is_sending and self.broken is None:
             try:
-                published = await asyncio.to_thread(published_paths, self.source_repo)
+                published = await asyncio.to_thread(public_paths, self.source_repo, self.facets_repo, self.catalog)
             except Exception as exc:  # the rest is still true without it
-                self.log(f"the source dataset could not be read ({type(exc).__name__})")
+                self.log(f"the published datasets could not be read ({type(exc).__name__})")
         sources = list(self.options.sources) or all_sources(self.catalog)
         return await states(self.store, self.raw, self.catalog, sources, published, self.now())
 

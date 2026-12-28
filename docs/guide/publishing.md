@@ -32,7 +32,7 @@ read by its id ([D174](../DECISIONS.md)).
 | | Because |
 |---|---|
 | a source marked `redistribute: no` | its publisher's terms forbid it; only the record of the fetch goes out |
-| a source marked `redistribute: no` and `not_filled: terms` | it is [withdrawn](#withdrawal): nothing of it goes out, and the shared tables are made without it |
+| a source marked `redistribute: no` and `not_filled: terms` | it is [withdrawn](#withdrawal): nothing more of it goes out, and the shared tables are made without it |
 | a source read on demand | nothing of it is stored |
 | a sample | it is not the whole source, and never replaces it |
 | a source with what looks like a key or password in its record | the whole source waits for a person |
@@ -68,10 +68,13 @@ When a publisher objects, or a licence requires it, everything of one source is 
 
 3. Run it again with `--confirm`. The reason is public: it is the commit message.
 
-The shared tables are made again without the source and go first, in one commit. Its raw files, tables, snapshots and card follow in another,
-so nothing public ever names a file that is gone. If it stops in between, run it again. When the shared tables cannot be made without the
-source, nothing is taken down. The same goes for a store that is not level with the datasets: one that is older, or lacks another source,
-would take more away than was asked. Do an ordinary `run` first.
+4. Do a `run`. The tables made from several sources, the lists and the cards still hold the source's facts until it has made them without it.
+
+The command deletes the files whose path is the source's, in one commit to each dataset, which also
+takes it out of the list of tables in the README and out of the manifest. It writes nothing else. It reads the datasets and never the
+store here, so it can be run from any machine. It ends by counting what is gone and what is left. If it stops in between, run it again: until it is
+finished, `status` and `run` say "withdrawal not finished". A source that lists the files of another is taken down together with it, once both
+are marked.
 
 **Earlier commits on Hugging Face still hold all of it**, for anyone who has their id. Removing that history cannot be undone, and is a
 separate step that only the owner approves. The store on this machine keeps its copy, and the live site, which another pipeline feeds, is not

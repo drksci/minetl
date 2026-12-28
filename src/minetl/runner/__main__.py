@@ -16,7 +16,7 @@
     errata [--file <csv>]      what would become of each erratum of the list in use, or of a local copy; writes nothing
     errata draft <source> <table> <key column> <key> <column>   a row for that cell, its guard filled in
     verify [source]            read a published source, or without one the facets, back anonymously and check it
-    withdraw <source> --reason "..."   what taking the source down would remove; with --confirm, remove it from both
+    withdraw <source> --reason "..."   what taking the source down would remove; with --confirm, delete it from both
                                datasets, after its entry says that no run is to publish it again
     probe <url>                one request to an address by hand; a host that keeps failing is left alone for a day
     probe --compare <source|url>...  is it blocked, or down, or our client? one request from ours and one from Chrome
@@ -57,7 +57,7 @@ from minetl.landing.transport import Recording
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner.add import add as add_url
 from minetl.runner.catalogue import Catalogue, is_on_demand
-from minetl.runner.cycle import Options, all_sources, cycle, plan, published_paths, rehearse
+from minetl.runner.cycle import Options, all_sources, cycle, plan, public_paths, rehearse
 from minetl.runner.discover import StoppingClient, check_draft
 from minetl.runner.discover import discover as discover_url
 from minetl.runner.errata import ErrataError, count_line, draft, read_list, stored_list
@@ -68,11 +68,11 @@ from minetl.runner.probe import CONTROL, TIMEOUT_S, HostRestingError, chrome, no
 from minetl.runner.probe import compare as compare_urls
 from minetl.runner.probe import probe as probe_url
 from minetl.runner.publish import Check, verify
-from minetl.runner.publish_facets import FACETS_REPO, RefusedError, verify_facets
+from minetl.runner.publish_facets import FACETS_REPO, verify_facets
 from minetl.runner.rehearse import RehearsalFullError, rehearsal
 from minetl.runner.runlog import store_root
 from minetl.runner.status import SITE_ROW, errata_lines, history_lines, states, summary
-from minetl.runner.withdraw import not_level, preview, refusal, withdraw
+from minetl.runner.withdraw import NotMarkedError, marked, withdraw
 from minetl.services.browser import SessionBrowser
 from minetl.services.hf import client
 from minetl.services.http import BrowserSession, Client, Pace
@@ -388,9 +388,9 @@ def status_command(
     published = None
     if not offline:
         try:
-            published = published_paths(_hub(SOURCE_REPO, None))
+            published = public_paths(_hub(SOURCE_REPO, None), _hub(FACETS_REPO, None), catalog)
         except Exception as exc:  # the rest is still true without it
-            typer.echo(f"the source dataset could not be read ({type(exc).__name__})", err=True)
+            typer.echo(f"the published datasets could not be read ({type(exc).__name__})", err=True)
     found = asyncio.run(
         states(
             files,
@@ -485,6 +485,9 @@ def verify_command(
         commit, rows = verify_facets(_hub(FACETS_REPO, None))
         typer.echo(f"commit {commit}: every file is as listed; rows={rows}")
         return
+    if source in Catalogue(catalog).withdrawn:
+        typer.echo(f"{source}: withdrawn")
+        return
     found = verify(store, catalog, _hub(SOURCE_REPO, None), source)
     typer.echo(f"{source}: {_found(found)}")
     raise typer.Exit(0 if found.is_ok else 1)
@@ -495,42 +498,32 @@ def withdraw_command(
     source: str,
     reason: Annotated[str, typer.Option(help="why, in your own words: it is published, as the commit message")],
     confirm: Annotated[bool, typer.Option("--confirm", help="remove it; without this nothing is done")] = False,
-    store: Store = DEFAULT_STORE,
     catalog: Catalog = Path("catalog"),
-    work: Work = DEFAULT_WORK,
 ) -> None:
-    """Take everything of one source out of both public datasets. Without `--confirm`, only say what would go.
+    """Delete the files of one source from both public datasets. Without `--confirm`, only say what would go.
 
-    Its catalogue entry has to say first that no run is to publish it again. The store here keeps what it has, and
-    earlier commits of the datasets still hold what was public."""
-    if source not in all_sources(catalog):
-        raise typer.BadParameter(f"not in the catalogue: {source}. Its entry stays, to say why nothing of it is read")
+    Its catalogue entry has to say first that no run is to publish it again. No store is read or changed. The next
+    `run` makes the tables of several sources without it. Earlier commits still hold what was public."""
+    if not reason.strip():
+        raise typer.BadParameter("a reason is needed: it is the commit message")
     token = os.environ.get("HF_TOKEN") if confirm else None
     if confirm and not token:
         typer.echo("HF_TOKEN is not set", err=True)
         raise typer.Exit(2)
-    root = _root(store)
-    source_repo, facets_repo = _hub(SOURCE_REPO, token), _hub(FACETS_REPO, token)
     try:
-        why = refusal(catalog, source) or not_level(root, source, source_repo, facets_repo)
-        for line in preview(store, source_repo, facets_repo, source):
-            typer.echo(line)
-        if why or not confirm:
-            typer.echo(f"refused: {why}" if why else "nothing was done: --confirm removes it", err=bool(why))
-            raise typer.Exit(1 if why else 0)
-        with only_run(root) as is_ours:
-            if not is_ours:
-                typer.echo("another run is working; nothing done", err=True)
-                raise typer.Exit(1)
-            withdraw(store, work, catalog, source_repo, facets_repo, source, reason, log=typer.echo)
-    except RefusedError as exc:
+        repos = _hub(SOURCE_REPO, token), _hub(FACETS_REPO, token)
+        is_done = withdraw(*repos, marked(catalog, source), reason, is_confirmed=confirm, log=typer.echo)
+    except NotMarkedError as exc:
         typer.echo(f"refused: {exc}", err=True)
         raise typer.Exit(1) from None
-    except typer.Exit:
-        raise
     except Exception as exc:  # a commit that got through stays: running it again does what is left
-        typer.echo(f"it could not finish ({type(exc).__name__}): run it again", err=True)
+        typer.echo(f"it stopped before the end ({type(exc).__name__}): run it again", err=True)
         raise typer.Exit(2) from None
+    if not confirm:
+        typer.echo("nothing was done: --confirm removes it")
+    elif not is_done:
+        typer.echo("something of it is public again: run it again", err=True)
+        raise typer.Exit(1)
 
 
 if __name__ == "__main__":

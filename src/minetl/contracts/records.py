@@ -54,7 +54,8 @@ class RunRow:
     snapshot_id: str | None = None
     edition: str | None = None
     # `value`, `is_strong`, `request` (a hash of what was asked), `state` (an ETag), `is_fetched` and `licences` (the
-    # licence texts the publisher's answers stated)
+    # licence texts the publisher's answers stated); of an attempt that was held or failed, `hold`: what it found, or
+    # what a person had accepted (`runner.fill.Hold`)
     watermark: Mapping[str, Any] | None = None
     # files of a collection asked for and not got: the next slices ask for them last
     failed_units: Sequence[str] = ()

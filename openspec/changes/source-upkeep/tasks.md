@@ -24,22 +24,27 @@ Tests are in `tests/minetl/rebuild/`. A box is ticked when its check passed on t
   `test_a_text_that_changed_again_since_it_was_shown_is_held_again`,
   `test_a_missing_column_found_after_an_accepted_licence_is_shown_first`, and `test_cycle.py` unchanged
 
-## 2. Withdrawal
+- [x] 1.8 `--accept` compares every new text whole, and stays good over a cap and a failure (second review). Verify:
+  `test_a_second_text_that_differs_is_held_again`, `test_a_change_beyond_what_is_quoted_is_held_again`,
+  `test_what_was_accepted_stays_accepted_when_the_network_fails`, `test_what_was_accepted_stays_accepted_over_the_time_cap`
 
-- [x] 2.1 A withdrawn source is left out of publishing and of the shared tables; one with `redistribute: no` alone is refused
-  as before. Verify: `test_withdraw.py::test_it_takes_one_commit_a_dataset_and_no_later_run_brings_it_back`, and
-  `test_run.py` unchanged
-- [x] 2.2 The refusals: not marked, not in the catalogue, a listing whose files are still public, no reason, no token, another
-  run at work. Verify: the tests of those names in `test_withdraw.py`
-- [x] 2.3 Without `--confirm` it only says what would go. Verify:
-  `test_without_confirmation_it_says_what_would_go_and_does_nothing`
-- [x] 2.4 Order, a stop between the two commits, and shared tables that cannot be made. Verify:
-  `test_stopped_between_the_two_it_names_no_missing_file_and_goes_on`,
-  `test_when_the_shared_tables_cannot_be_made_without_it_nothing_goes`
+## 2. Withdrawal, from the datasets alone (second review)
 
-- [x] 2.5 Nothing of another source goes (fault 1). Verify:
-  `test_a_store_that_is_not_level_with_another_source_takes_nothing_down`,
-  `test_only_a_site_that_the_source_named_goes_with_it`
+- [x] 2.1 It deletes the files of the source by their path and changes no other. Verify: `test_withdraw.py`, the tests
+  `test_it_deletes_the_sources_files_and_changes_no_other_file`, `test_a_source_whose_name_begins_the_same_is_left`,
+  `test_the_store_is_never_read`
+- [x] 2.2 Another writer, before, between and during the commits. Verify: `test_what_another_writer_commits_meanwhile_stays`
+- [x] 2.3 The refusals, the listing with its files, and a source that was never published. Verify: the tests of those names
+- [x] 2.4 The preview counts what goes. Verify: `test_the_preview_counts_just_what_is_removed`
+- [x] 2.5 A stop between the commits is said by `status` and `run`, and is finished by running it again. Verify:
+  `test_stopped_between_the_two_status_and_run_say_so_and_it_is_finished_by_running_it_again`
+- [x] 2.6 `run` makes the shared tables without what is marked. Verify: `test_the_next_run_makes_the_shared_tables_without_two_sources`,
+  `test_a_run_before_the_withdrawal_leaves_the_files_to_it`, `test_the_last_source_with_a_mapping_goes_too`
+
+- [x] 2.7 The third review: redirects when the source that gave the ids goes, a README and a manifest that name no missing file, and a run that is
+  sending. Verify: `test_sites_that_others_name_keep_a_redirect_when_the_source_that_gave_their_ids_goes`,
+  `test_the_other_sources_still_load_and_verify_reads_the_facets_back` (with `datasets` 5.2.0 where it is installed),
+  `test_a_run_that_is_sending_does_not_bring_a_source_back`
 
 ## 3. Documents
 

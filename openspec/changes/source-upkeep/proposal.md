@@ -19,10 +19,11 @@ with both texts in `status`, and one command removes a source from both datasets
    text that says something new holds the source as a far smaller fetch does: the last good data stays public, `status`
    quotes the old and the new words, and `run <source> --accept <source>` releases it. The first sight of a text only
    records it. No request is added.
-2. **`withdraw <source> --reason "…"`.** Says what would go from both datasets and, with `--confirm`, removes it in one
-   commit each, the shared tables first, made without the source. The reason is the commit message.
+2. **`withdraw <source> --reason "…"`.** Says which files of the source are in the two datasets and, with `--confirm`, deletes them in one
+   commit each. It reads the datasets, never the store, and writes no data. The reason is the commit message.
 3. **A withdrawn source** is one whose entry says both `redistribute: no` and `not_filled: terms`. No run publishes
-   anything of it, and the shared tables are made without what is stored of it. The command refuses until both are set.
+   anything of it, and the next one makes the shared tables without it. The command refuses until both are set, and `status` and `run`
+   say so while the withdrawal is not finished.
 4. **`--accept` releases only what `status` has shown.** This also changes the holds that exist: a missing column is no longer
    released unseen together with a drop.
 5. The row on the 90-day trim of the run history in `OPERATING.md` says when it falls due. The trim is not built.
@@ -89,4 +90,7 @@ Hugging Face, which this change does not do.
 
 ## Approval
 
-_For the architect._
+Approved by the architect, 2026-12-29, after two independent reviews. The first showed that a takedown which rebuilt and
+republished the shared tables could put old rows over new ones, so `withdraw` was made again: it works from the published
+datasets alone and only deletes. The second found three faults, corrected in `c1136b08`. A `withdraw --confirm` on a
+published source, and the removal of its history on the Hub, each need the owner's yes at the time.

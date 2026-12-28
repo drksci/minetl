@@ -177,6 +177,23 @@ class Catalogue:
         found = self._file(self._country_file(source_id)).get(source_id)
         return cast("dict[str, Any]", found) if isinstance(found, dict) else {}
 
+    @cached_property
+    def entries(self) -> dict[str, dict[str, Any]]:
+        """Every entry as written, by its id. A country file that is not YAML has none."""
+        out: dict[str, dict[str, Any]] = {}
+        for path in sorted((self.root / "sources").glob("*.yaml")):
+            try:
+                found = self._file(path)
+            except yaml.YAMLError:
+                continue
+            out |= {s: cast("dict[str, Any]", entry) for s, entry in found.items() if isinstance(entry, dict)}
+        return out
+
+    @cached_property
+    def withdrawn(self) -> frozenset[str]:
+        """The sources that are marked to be taken down (`is_withdrawn`)."""
+        return frozenset(s for s, entry in self.entries.items() if is_withdrawn(entry))
+
     def _country_file(self, source_id: str) -> Path:
         return self.root / "sources" / f"{source_id.split('_', 1)[0]}.yaml"
 

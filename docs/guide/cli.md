@@ -259,7 +259,7 @@ python -m minetl.runner verify [source]
 
 ### `withdraw`
 
-Take everything of one source out of both public datasets. Without `--confirm`, only say what would go. Its catalogue entry has to say first that no run is to publish it again. The store here keeps what it has, and earlier commits of the datasets still hold what was public.
+Delete the files of one source from both public datasets. Without `--confirm`, only say what would go. Its catalogue entry has to say first that no run is to publish it again. No store is read or changed. The next `run` makes the tables of several sources without it. Earlier commits still hold what was public.
 
 ```sh
 python -m minetl.runner withdraw <source> --reason <reason>
@@ -269,8 +269,6 @@ python -m minetl.runner withdraw <source> --reason <reason>
 |---|---|---|
 | `--reason` | required | why, in your own words: it is published, as the commit message |
 | `--confirm` | - | remove it; without this nothing is done |
-| `--store` | `file://<here>/out/store` | the store's root URL |
 | `--catalog` | `catalog` | the catalogue folder |
-| `--work` | `out/work` | scratch: staging files, received pages, engine state |
 
 <!-- /generated: commands -->

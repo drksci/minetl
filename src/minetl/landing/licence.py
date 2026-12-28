@@ -65,14 +65,19 @@ def _shown(text: str, beside: str) -> str:
     return f'"{"…" * (start > 0)}{part}{"…" * (start + SHOWN < len(text))}"'
 
 
+def unlike(texts: Iterable[str], others: Iterable[str]) -> tuple[str, ...]:
+    """Those of the texts that say something none of the others does, compared whole."""
+    known = {_compared(t) for t in others}
+    return tuple(t for t in texts if _compared(t) not in known)
+
+
 def change(before: Sequence[str], now: Sequence[str]) -> str | None:
-    """What the texts of `now` say that those of `before` did not; None when nothing, or when none was known."""
-    known, said = {_compared(t) for t in before}, {_compared(t) for t in now}
-    new = [t for t in now if _compared(t) not in known]
-    if not known or not new:
+    """What the texts of `now` say that those of `before` did not, each quoted; None when nothing, or when none was
+    known."""
+    new = unlike(now, before)
+    if not before or not new:
         return None
-    gone = [t for t in before if _compared(t) not in said]
-    more = f" and {len(new) - 1} more" if len(new) > 1 else ""
-    if not gone:
-        return f"it now also says {_shown(new[0], before[0])}{more}"
-    return f"it said {_shown(gone[0], new[0])} and now says {_shown(new[0], gone[0])}{more}"
+    gone = unlike(before, now)
+    beside = gone[0] if gone else before[0]
+    says = "; ".join(_shown(text, beside) for text in new)
+    return f"it said {_shown(beside, new[0])} and now says {says}" if gone else f"it now also says {says}"

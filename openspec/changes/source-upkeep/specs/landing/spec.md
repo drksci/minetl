@@ -47,7 +47,7 @@ When a publisher's answers state a licence text for the first time and it has th
 - **THEN** its new data is published, and `status` has a line that quotes the text and asks for nothing
 
 ### Requirement: Only a hold that was shown is released
-`run --accept <source>` SHALL release only the reasons that the source's last hold gave. Any other reason found while it runs SHALL hold the source again, and `status` SHALL then show every reason that still holds it.
+`run --accept <source>` SHALL release only what the source's last hold found, comparing licence texts whole. Anything else SHALL hold the source again, and `status` SHALL then show every reason. What was accepted SHALL stay accepted until a fetch succeeds, also when the attempt fails or is cut at the time cap.
 
 #### Scenario: A licence and a drop
 - **WHEN** a hold for a licence text is accepted and the fetch is then found far smaller than the last
@@ -60,3 +60,11 @@ When a publisher's answers state a licence text for the first time and it has th
 #### Scenario: Another text
 - **WHEN** the licence text changed again after it was shown
 - **THEN** accepting holds the source again and shows the later text
+
+#### Scenario: A second text that differs
+- **WHEN** a hold was for two new texts and one of them is another when it is accepted
+- **THEN** the source is held again
+
+#### Scenario: The network fails
+- **WHEN** a hold is accepted and the fetch then fails or is cut at the time cap
+- **THEN** the next attempt takes the accepted text and does not hold it

@@ -7,7 +7,7 @@ half of one, and the commit is refused when the dataset moved meanwhile. Nothing
 
 It refuses, and sends nothing, when a source the rows came from may not be redistributed, when `site` was not built
 from exactly the statements beside it, or when more than `MAX_GONE` of the published sites would lose their id with no
-alias to say where they went.
+alias to say where they went; a site that only withdrawn sources named is not counted.
 """
 
 from __future__ import annotations
@@ -47,9 +47,9 @@ from minetl.producers.spec import Output
 from minetl.producers.statement import STATEMENT
 from minetl.runner import derived, docs_json, facet_card
 from minetl.runner.catalog_tables import CatalogueError, catalog_bytes, catalog_tables
-from minetl.runner.catalogue import Catalogue, is_withdrawn, licence_id
+from minetl.runner.catalogue import Catalogue, licence_id
 from minetl.runner.holds import hold_reason
-from minetl.runner.publish import README
+from minetl.runner.publish import README, file_sha256
 from minetl.runner.runlog import history
 from minetl.runner.status import State, states
 from minetl.sources.catalogue import load_source_infos
@@ -79,11 +79,6 @@ class FacetReport:
     gone: int = 0  # published site ids the new list has neither as a site nor as an alias
 
 
-def file_sha256(path: Path) -> str:
-    with path.open("rb") as f:
-        return hashlib.file_digest(f, "sha256").hexdigest()
-
-
 def _footer(path: Path) -> tuple[dict[str, str], int]:
     footer: Any = cast("Any", pq).read_metadata(path)
     raw = cast("dict[bytes, bytes]", footer.metadata or {})
@@ -100,19 +95,11 @@ def _ids(path: Path) -> set[str]:
     return set(cast("list[str]", cast("Any", pq).read_table(path, columns=["id"])["id"].to_pylist()))
 
 
-def site_sources(path: Path) -> dict[str, list[str]]:
-    """The sources that name each site, by its id."""
+def _ids_without(path: Path, sources: Collection[str]) -> set[str]:
+    """The ids of the sites that a source other than these names."""
     table = cast("Any", pq).read_table(path, columns=["id", "sources"])
-    return dict(zip(table["id"].to_pylist(), table["sources"].to_pylist(), strict=True))
-
-
-def facets_of(source: str, tree: Mapping[str, RemoteFile]) -> dict[str, RemoteFile]:
-    """The files of the facets dataset that hold this source's rows alone, and the cards of facets with no others."""
-    facets = {p for p in tree if p.startswith(FACETS)}
-    own = {p for p in facets if facet_partition(p) == source}
-    left = {p.split("/")[1] for p in facets - own}
-    cards = {facet_card_path(name) for name in {p.split("/")[1] for p in own} - left}
-    return {p: tree[p] for p in sorted(own | (cards & tree.keys()))}
+    named = zip(table["id"].to_pylist(), table["sources"].to_pylist(), strict=True)
+    return {one for one, by in named if not by or not set(by) <= set(sources)}
 
 
 def _licences(path: Path) -> set[str]:
@@ -175,14 +162,10 @@ def publish_facets(
     held: frozenset[str] = frozenset(),
     log: Callable[[str], None] = lambda _: None,
     published: Collection[str] | None = None,
-    leaving: str | None = None,
-    message: str | None = None,
 ) -> FacetReport:
     """`published` is the paths the source dataset holds, for the states the catalogue says; None: not asked.
     `held` sources have statements from an earlier snapshot than their tables, so the manifest names none. `infos`
-    is the catalogue's, when the caller has loaded it. `leaving` is a source that is taken down: its sites may go
-    however many they are, and nothing else may. `message` is the commit's, where the count of its files is not what
-    there is to say.
+    is the catalogue's, when the caller has loaded it.
 
     A dataset that moved meanwhile is read again and re-planned once."""
     infos = load_source_infos(catalog) if infos is None else infos
@@ -196,8 +179,6 @@ def publish_facets(
             held=held,
             log=log,
             published=published,
-            leaving=leaving,
-            message=message,
         )
     except Stale:
         return _publish_once(
@@ -209,8 +190,6 @@ def publish_facets(
             held=held,
             log=log,
             published=published,
-            leaving=leaving,
-            message=message,
         )
 
 
@@ -224,23 +203,17 @@ def _publish_once(
     held: frozenset[str],
     log: Callable[[str], None],
     published: Collection[str] | None,
-    leaving: str | None,
-    message: str | None,
 ) -> FacetReport:
-    catalogue = Catalogue(catalog)
-
-    def goes(partition: str) -> bool:
-        """What the store has of a source that is withdrawn stays there; the sites are checked to be made without it."""
-        return not is_withdrawn(catalogue.raw_entry(partition))
-
-    statements = {s: p for s, p in _partitions(root, STATEMENT.output("statement")).items() if goes(s)}
+    # what is stored of a source that is withdrawn stays here, and what is public of it is for `withdraw` to take
+    withdrawn = Catalogue(catalog).withdrawn
+    statements = {s: p for s, p in _partitions(root, STATEMENT.output("statement")).items() if s not in withdrawn}
     declared = [o for entry in derived.REGISTRY for o in entry.spec.outputs]
     # a declared producer's facet may have several parts a partition, or none yet when it has not been built
     built = {
         p.relative_to(root).as_posix(): p
         for o in declared
         for p in sorted((root / facet_prefix(o.name)).rglob("*.parquet"))
-        if goes(facet_partition(p.relative_to(root).as_posix()))
+        if facet_partition(p.relative_to(root).as_posix()) not in withdrawn
     }
     sources = sorted({*statements, *(facet_partition(p) for p in built)} - {ALL})  # whose rows are in this commit
     if barred := {s: why for s in sources if (why := hold_reason(infos.get(s)))}:
@@ -258,6 +231,8 @@ def _publish_once(
     report = FacetReport()
     repo.ensure()
     head = repo.head()
+    if Catalogue(catalog).withdrawn != withdrawn:
+        raise Stale("a source was withdrawn meanwhile")
     tree: Mapping[str, RemoteFile] = repo.tree() if head else {}
     with tempfile.TemporaryDirectory(prefix="minetl-facets-") as tmp:
         folder = Path(tmp)
@@ -303,21 +278,15 @@ def _publish_once(
         changed = [p for p in files if p not in tree or tree[p].lfs_sha256 != hashes[p]]
         rewritten = [p for p, path in small.items() if not same_content(tree.get(p), path.read_bytes())]
         stale = [p for p in tree if p.startswith((FACETS, CARDS, SCHEMAS)) and p not in files and p not in small]
-
-        if leaving is not None and (others := sorted(set(stale) - set(facets_of(leaving, tree)))):
-            raise RefusedError(f"files that are not {leaving}'s would go too, such as {others[0]}: run first")
+        stale = [p for p in stale if not (p.startswith(FACETS) and facet_partition(p) in withdrawn)]
 
         site = SITE.output("site")
         site_path = facet_path(site.name, ALL, 0)
         if head and site_path in tree and site_path in changed:
-            before = site_sources(repo.fetch(site_path, folder / "before"))
+            before = _ids_without(repo.fetch(site_path, folder / "before"), withdrawn)
             alias = SITE.output("site_alias")
-            gone = before.keys() - _ids(files[site_path]) - _ids(files[facet_path(alias.name, ALL, 0)])
-            report.gone = len(gone)
-            if leaving is not None:
-                if others := sum(leaving not in before[one] for one in gone):
-                    raise RefusedError(f"{others} site{'s' * (others > 1)} that {leaving} does not name would go too")
-            elif report.gone > MAX_GONE * len(before) and not accept_gone:
+            report.gone = len(before - _ids(files[site_path]) - _ids(files[facet_path(alias.name, ALL, 0)]))
+            if report.gone > MAX_GONE * len(before) and not accept_gone:
                 raise GoneError(f"{report.gone} of {len(before)} published site ids would be gone with no alias")
 
         entries: list[dict[str, Any]] = []
@@ -359,7 +328,7 @@ def _publish_once(
         report.commit = repo.commit(
             add={**{p: files[p] for p in changed}, **{p: small[p] for p in rewritten}, MANIFEST: record},
             delete=stale,
-            message=message or f"facets: {len(changed)} files",
+            message=f"facets: {len(changed)} files",
             parent=head,
         )
     return report

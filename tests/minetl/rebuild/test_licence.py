@@ -6,12 +6,13 @@ import asyncio
 import io
 import json
 from collections.abc import Callable, Mapping, Sequence
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
 import pyarrow.parquet as pq
 import pytest
-from fakes import FakeArcgis
+from fakes import FakeArcgis, transient
 from test_minetl_documents import Web, client, package
 from test_minetl_wfs import FakeWfs
 
@@ -21,6 +22,7 @@ from minetl.landing.land import LicenceChangedError, SuspiciousDropError, land
 from minetl.landing.licence import change, heard
 from minetl.landing.ports import FetchMark, LastFetch
 from minetl.landing.raw import StoreRaw
+from minetl.runner.fill import CAPPED
 from minetl.runner.status import State
 from minetl.store.files import FsFiles
 from rebuild.serving import (
@@ -79,10 +81,17 @@ def _stac(text: str) -> Releases:
     return fake
 
 
-def _portal(text: str) -> Any:
-    edited = f"2026-07-{len(text):02}T00:00:00"  # a portal dates the edit of a record, its licence's too
+def _portal(*texts: str) -> Any:
+    edited = (
+        f"2026-07-{len(''.join(texts)) % 28 + 1:02}T00:00:00"  # a portal dates the edit of a record, its licence's too
+    )
     packages = [
-        {**package(f"cr{i}", f"Report {i}"), "license_title": text, "metadata_modified": edited} for i in range(3)
+        {
+            **package(f"cr{i}", f"Report {i}"),
+            "license_title": texts[i % len(texts)],
+            "metadata_modified": edited,
+        }
+        for i in range(3)
     ]
     return client(Web(packages))
 
@@ -114,8 +123,21 @@ def test_a_new_licence_text_is_recorded_at_first_sight_then_holds_until_accepted
     with pytest.raises(LicenceChangedError, match="rights reserved"):
         _land(raw, spec, serve(CLOSED), (OPEN,))
     with pytest.raises(LicenceChangedError) as held:
-        _land(raw, spec, serve(CLOSED), (OPEN,), shown="held for another text", accept_drop=True)
-    assert _land(raw, spec, serve(CLOSED), (OPEN,), shown=str(held.value)).licences == (CLOSED,)
+        _land(raw, spec, serve(CLOSED), (OPEN,), accepted=("another text",), accept_drop=True)
+    assert held.value.licences == (CLOSED,)
+    assert _land(raw, spec, serve(CLOSED), (OPEN,), accepted=held.value.licences).licences == (CLOSED,)
+
+
+def test_a_second_text_that_differs_is_held_again(tmp_path: Path) -> None:
+    raw, spec = StoreRaw(FsFiles(f"file://{tmp_path}")), CASES["ckan"].spec
+    with pytest.raises(LicenceChangedError) as held:
+        _land(raw, spec, _portal("Terms B", "Not to be redistributed"), (OPEN,))
+    assert "Terms B" in str(held.value) and "Not to be redistributed" in str(held.value), "every new text is quoted"
+    seen = held.value.licences
+    with pytest.raises(LicenceChangedError, match="All use forbidden"):
+        _land(raw, spec, _portal("Terms B", "All use forbidden"), (OPEN,), accepted=seen)
+    done = _land(raw, spec, _portal("Terms B", "Not to be redistributed"), (OPEN,), accepted=seen)
+    assert set(done.licences) == set(seen)
 
 
 @pytest.mark.parametrize("kind", ["ogc_api", "file", "cog_grid", "kml_links", "wfs_halved"])
@@ -208,7 +230,7 @@ def test_a_changed_licence_holds_the_source_in_a_run_and_status_says_what_change
     assert world.run(later) == 1 and _tables(world) == before
     found: State = world.states(GOOD, at=later)[GOOD]
     assert (found.state, found.command, found.needs_person) == ("held", f"run --accept {GOOD}", True)
-    assert OPEN in found.line and CLOSED in found.line
+    assert OPEN in found.line and CLOSED in found.line and "runs.jsonl" in found.line
     repo = world.facets_repo
     public = [repo.read(p) for p in repo.tree() if not p.endswith(".parquet")]
     public += [str(pq.read_table(io.BytesIO(repo.read(p))).to_pylist()).encode() for p in repo.tree() if ".parq" in p]
@@ -291,3 +313,53 @@ def test_a_missing_column_found_after_an_accepted_licence_is_shown_first(tmp_pat
     assert _say(world, CLOSED, at=AT + 2 * WEEK, accept=accept) == 1
     assert f"column {gone}" in world.states(GOOD, at=AT + 2 * WEEK)[GOOD].line
     assert _say(world, CLOSED, at=AT + 3 * WEEK, accept=accept) == 0
+
+
+def test_a_change_beyond_what_is_quoted_is_held_again(tmp_path: Path) -> None:
+    world, accept = World(tmp_path), frozenset({GOOD})
+    long = "Other terms. " + "You may read it. " * 40
+    assert _say(world, OPEN) == 0 and _say(world, f"{long}You may pass it on.", at=AT + WEEK) == 1
+    first = world.states(GOOD, at=AT + WEEK)[GOOD].reason
+    assert _say(world, f"{long}You may not pass it on.", at=AT + 2 * WEEK, accept=accept) == 1
+    assert world.states(GOOD, at=AT + 2 * WEEK)[GOOD].reason == first, "what is quoted is the same"
+    assert _say(world, f"{long}You may not pass it on.", at=AT + 3 * WEEK, accept=accept) == 0
+
+
+class _Down(FakeArcgis):
+    def get(self, url: str, params: Any = None, **kw: Any) -> Any:
+        raise transient()
+
+
+@pytest.mark.parametrize("then", [CLOSED, "Not for commercial use"])
+def test_what_was_accepted_stays_accepted_when_the_network_fails(tmp_path: Path, then: str) -> None:
+    world, accept = World(tmp_path), frozenset({GOOD})
+    assert _say(world, OPEN) == 0 and _say(world, CLOSED, at=AT + WEEK) == 1
+    layer, world.publishers.layer = world.publishers.layer, _Down()
+    for hours in (1, 2):
+        world.run(AT + WEEK + timedelta(hours=hours), accept=accept if hours == 1 else frozenset())
+    world.publishers.layer = layer
+    code = _say(world, then, at=AT + 2 * WEEK)
+    assert (code, world.states(GOOD, at=AT + 2 * WEEK)[GOOD].state) == ((0, "live") if then == CLOSED else (1, "held"))
+
+
+def test_what_was_accepted_stays_accepted_over_the_time_cap(tmp_path: Path) -> None:
+    clock = [AT]
+
+    class Slow(FakeArcgis):
+        def get(self, url: str, params: Any = None, **kw: Any) -> Any:
+            if "resultOffset" in (params or {}):
+                clock[0] += timedelta(hours=1)  # a page takes longer than the cap
+            return super().get(url, params, **kw)
+
+    world = World(tmp_path)
+    layer = world.publishers.layer = Slow()
+    layer.max_per_page = 2
+    layer.layer = {**layer.layer, "editingInfo": {"lastEditDate": 1_750_000_000_000}}
+    assert _say(world, OPEN, clock=lambda: clock[0]) == 0
+    layer.layer = {**layer.layer, "editingInfo": {"lastEditDate": 1_750_000_000_001}}
+    clock[0] += WEEK
+    assert _say(world, CLOSED, clock=lambda: clock[0]) == 1
+    clock[0] += WEEK
+    assert _say(world, CLOSED, clock=lambda: clock[0], accept=frozenset({GOOD})) == 0, world.lines
+    rows = [r for r in history(world.root) if r.source == GOOD and r.kind == "run"][-3:]
+    assert [r.message == CAPPED for r in rows] == [True, True, False]

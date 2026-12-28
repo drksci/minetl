@@ -38,10 +38,11 @@ says why it is held and how to release it.
 | the fetch was far smaller, or listed nothing | fetches the source again and takes what comes |
 | the publisher's licence text says something new | fetches the source again and takes the new text as the one to compare with |
 | a column that is used is gone, or has another type | builds the shared tables without it. Mending the mapping releases it too |
-| many site ids would disappear (`site`) | publishes the shared tables without them |
+| many site ids would disappear (`site`) | publishes the shared tables without them. Those that only a [withdrawn](publishing.md#withdrawal) source named are not counted |
 
 Without the first name, everything else that is due runs too. Accepting works once. If the same thing happens again, the source is held again. Accepting
-releases only what `status` has shown: a second reason that is found on the way holds the source again, and `status` then names both.
+releases only what the last hold found: a second reason that is found on the way holds the source again, and `status` then names both. What was
+accepted stays accepted when the publisher then does not answer.
 
 ## Licences
 
