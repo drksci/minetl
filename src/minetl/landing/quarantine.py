@@ -104,7 +104,8 @@ async def quarantine(adapter: Adapter, raw: Raw, snapshot: Snapshot, *, only_qua
     newest = {u.unit_id: bad.get(u.unit_id, u) for u in snapshot.units}
     aux = await _bodies(raw, source, [u for u in kept.values() if u.part == AUX])
     judged: dict[str, tuple[UnitRecord, ...]] = {}
-    rows: list[Body] = []  # one readable body of rows a unit, for judging the other parts
+    rows: list[Body] = []  # one readable body of rows a unit, for judging the other parts: kept only when there are any
+    is_beside = any(u.part not in (Part.ROWS, AUX) for u in newest.values())
     for unit in sorted(newest.values(), key=lambda u: u.part != Part.ROWS):  # rows first
         uid = unit.unit_id
         if unit.part == AUX:
@@ -128,7 +129,7 @@ async def quarantine(adapter: Adapter, raw: Raw, snapshot: Snapshot, *, only_qua
                     return snapshot
             judged[uid] = (replace(unit, status=UnitStatus.QUARANTINED.value), *([old] if old else []))
             readable = await _bodies(raw, source, [old]) if old and unit.part == Part.ROWS else []
-        if unit.part == Part.ROWS:
+        if unit.part == Part.ROWS and is_beside:
             rows += readable
     as_is: dict[str, list[UnitRecord]] = {}
     for unit in snapshot.units:
