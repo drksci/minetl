@@ -74,3 +74,6 @@ pre.mermaid svg #sequencenumber circle { fill: var(--sl-color-accent) !important
 .facts dd { margin: 0; font-size: 2rem; font-weight: 650; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--sl-color-white); }
 .hero > img { width: min(60%, 15rem); }
 .facts + * { margin-top: 3rem; }
+/* On a phone the figure keeps a size that can be read, and scrolls. */
+.flow { overflow-x: auto; }
+.flow img { min-width: 46rem; width: 100%; height: auto; }
