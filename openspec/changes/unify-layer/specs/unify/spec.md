@@ -17,8 +17,12 @@ The kinds, properties, relations and terms of the unify layer SHALL be one vocab
 The vocabulary SHALL be derived from the columns, codes and descriptions of every stored source and from the named standards, before any mapping; the lists that exist today SHALL be one input. Every property and term SHALL state the evidence it rests on, and every match to a standard SHALL be one of `exact`, `close`, `broad` and `none` with the standard's definition quoted. The measures of the vocabulary's quality SHALL be published with every build.
 
 #### Scenario: Without a model
-- **WHEN** the vocabulary is derived with no model and no network
-- **THEN** it is derived from names, descriptions, units, values and a local embedding, no match is called `exact`, and the measures say what was reached
+- **WHEN** the vocabulary is built with no model and no network
+- **THEN** it is built from the recorded answers, a column with no answer is listed as not understood, and nothing is asked
+
+#### Scenario: A match to a standard
+- **WHEN** an answer quotes a definition that is not in the standard's own text
+- **THEN** the answer is refused
 
 #### Scenario: Two columns that mean one thing
 - **WHEN** two publishers state the same property under different names
@@ -31,6 +35,44 @@ The vocabulary SHALL be derived from the columns, codes and descriptions of ever
 #### Scenario: A tenth left out
 - **WHEN** the vocabulary is derived with a tenth of the sources left out
 - **THEN** the share of columns that land in the same group, and the share of the left-out columns that find a property, are published
+
+### Requirement: A model proposes the vocabulary and the mappings
+The kinds, properties, terms, groups of columns, matches to standards, table facts, column and code mappings, merges, splits and restructurings SHALL be proposed by an AI model, asked typed questions of a closed set. Each question SHALL have a version, its evidence and a schema for its answer; each answer SHALL cite its evidence, state its confidence, and be able to say that it does not understand. Rules SHALL supply the evidence and check the answer, and SHALL NOT be a proposer of meaning.
+
+#### Scenario: An answer breaks its schema or its checks
+- **WHEN** an answer lacks a column it was asked about, names a property nobody defined, or cites evidence it was not shown
+- **THEN** it is refused with the reason, nothing of it is used, and the question stays open
+
+#### Scenario: A publisher's text that reads like an instruction
+- **WHEN** a column's description or value tells the reader to do something
+- **THEN** it is shown as data inside the marked block, and the answer is held to the same schema and checks
+
+#### Scenario: A column that names people
+- **WHEN** a column holds the names of people
+- **THEN** no question shows a value of it
+
+#### Scenario: A blind second look
+- **WHEN** a question is asked a second time
+- **THEN** it shows the same evidence and neither the first answer nor what the first answer added to the vocabulary
+
+### Requirement: Who answers is a setting
+The provider, the model, effort and limits for each kind of question, and the spending caps SHALL be read from one file. The same question SHALL be answerable by a working session through files or by the provider's API, and SHALL be recorded in one form whoever answered. A paid call SHALL be recorded at the most it can cost before it is sent, and SHALL NOT be sent beyond a cap.
+
+#### Scenario: No key
+- **WHEN** the provider is an API and the variable that holds its key is not set
+- **THEN** the command says so, sends nothing and spends nothing
+
+#### Scenario: No cap left
+- **WHEN** the next call could pass the cap of the month or the cap over all time
+- **THEN** it is not sent, and the command says how many questions are left
+
+#### Scenario: The provider is changed
+- **WHEN** the settings name another provider or another model
+- **THEN** no question that has an answer is asked again
+
+#### Scenario: The model declines or is cut short
+- **WHEN** a reply ends by refusal or at its token limit
+- **THEN** nothing of it is used, its cost is recorded, and the question stays open until its tries are used
 
 ### Requirement: Every column has a mapping row
 For every column of every stored table of a mapped source there SHALL be a mapping row that gives it a meaning, sets it aside with a reason, or says that it is not understood; or the column SHALL be read by the table's shape query. A mapping row SHALL state only facts of a closed list, and SHALL hold no expression.
@@ -98,7 +140,7 @@ A change of the vocabulary or of a mapping that a rule or a model proposes SHALL
 - **THEN** the erratum's meaning is used on the next run, with no release
 
 ### Requirement: What was accepted is kept
-An applied change SHALL be stored and read by every later build as an input. A recorded answer SHALL be keyed by the question's version and the column's profile, and by neither the rows shown nor the vocabulary.
+An applied change SHALL be stored and read by every later build as an input. A recorded answer SHALL be keyed by the question's kind, version and look and by the publisher's facts of the columns it covers, and by neither the rows shown, the vocabulary nor the model.
 
 #### Scenario: A rebuild from nothing
 - **WHEN** the layer is rebuilt from the stored tables, the file and the applied changes, with the engine's state lost

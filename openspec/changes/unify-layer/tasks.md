@@ -9,29 +9,31 @@ comes first. Each group can be built, shown and stopped on its own. Each task na
 - [ ] 0.2 E1: convert the 36 real mappings to rows and shape queries by script; write the queries of `Resources`, `Explorer`, `Gen_Model` and `Det_Model`, which the review did not run. Check: the list of what does not fit is in design section 16, and is empty or each item is a shape query; no fact is added to the closed list without a change to the design.
 - [ ] 0.3 E4, first: LinkML at run time. Check: design section 3 says which reader loads the file, with the measured time.
 - [ ] 0.4 E3, E2: the ordered join with refusals at 10 million records; mapping by part; choosing one dense area. Check: figures in design section 10.
-- [ ] 0.5 E8: the free form's embedding model, as the review measured it (10.4): `onnxruntime` 1.23.2 and `paraphrase-multilingual-MiniLM-L12-v2`, quantised, about 140 MB together. **Downloaded only after the owner's yes.** Check: its score at grouping the stored columns is in design section 3; `docs/COSTS.md` says it costs nothing.
+- [x] 0.5 E8 is dropped: no local embedding model (design section 3). Check: no task, setting or dependency names one.
 - [ ] 0.6 E9: the Hub adapter sends files first (`preupload_lfs_files`) and commits once. Check: a commit of 500 files on a private scratch dataset is whole; killed between the sending and the commit, a reader sees the earlier commit, and the next run sends nothing twice.
 - [ ] 0.7 ADRs: our own matching rules; the trial and its bounds; mapping rows and their query writer (if question 2 is yes); the correction of ADR 0003. Check: `openspec validate --all --strict`.
 - [ ] 0.8 Close `mapping-as-built` and `errata-application` into this change; re-base `s4-document-text`, `s5-links`, `s6-document-layout` and `s9-app-tables` on design sections 8 and 11. Check: `openspec list` shows no change that contradicts this one.
 - [ ] 0.9 Ask the source layer for the eight things of design section 14, the catalogue for the order of key spaces, and tell the lead that P4, P6 and H2 are in no change. Check: a change's proposal lists each.
 - [ ] 0.10 Named only, not part of this change: `joined-text-words`, a small change of its own for the words broken by a space in the text published today (review R4: at least 5,118, in up to 7,407 sites). Check: the lead has opened it or ruled on it.
 
-## 1. `derive`, free
+## 1. `derive`: the model proposes
 
-- [ ] 1.1 Entries for the standards as sources (INSPIRE Mineral Resources, EarthResourceML, GeoSciML, the CGI vocabularies), landed as rows of element, label, definition, parent. Check: a test reads each from a pinned copy; the licence of each is recorded as stated.
-- [ ] 1.2 `profile` for every stored column and coded value, memoised on the table's content hash. Check: a second run makes none; no row of data is in the table.
-- [ ] 1.3 `group`, with today's lists, crosswalks, mappings and `proposed/global-sources.yaml` as groups a person made. Check: scored against the curated mappings with one source left out; the figures are printed for each kind of evidence.
-- [ ] 1.4 `align`: a match is `exact`, `close`, `broad` or `none` with the definition quoted; the free form never says `exact`. Check: a test; the depth of a working is not matched to the deposit's.
+- [ ] 1.0 The questions, the record, the providers `session` and `anthropic`, the settings and the command (design section 5, "Questions and answers"). Check: `tests/minetl/rebuild/unify`, with no network: an answer that breaks its schema or its checks is refused with the reason; a second run asks nothing; the SDK is pointed at a local fake; with no key or no cap left nothing is sent.
+- [ ] 1.1 Entries for the standards as sources (INSPIRE Mineral Resources, EarthResourceML, GeoSciML, the CGI vocabularies), landed as rows of element, label, definition, parent. Check: a test reads each from a pinned copy; the licence of each is recorded as stated. Until then no `standard` question opens.
+- [ ] 1.2 `profile` for every stored column and coded value, memoised on the table's content hash. Check: a second run makes none; no row of data is in the table; no value of a column that names people is.
+- [ ] 1.3 The recorded answers to `vocabulary`, `table`, `code` and `change` become groups and proposed changes, with today's lists, crosswalks, mappings and `proposed/global-sources.yaml` as groups a person made. Check: scored against the curated mappings, which the model is not shown; the figures are printed for each kind of question and each look.
+- [ ] 1.3a Every kept source is asked about, in the session, in packs. Check: `ask --dry-run` prints `0 open` for them.
+- [ ] 1.4 `align`: a match is `exact`, `close`, `broad` or `none` with the definition quoted. Check: a quote that is not in the standard's text is refused; a test; the depth of a working is not matched to the deposit's.
 - [ ] 1.5 `property`, `term`, `mapping` and `change` are published from the file and the applied changes; code is generated only for the names code uses. Check: a property added by a change has its column after the next build with no file edited.
 - [ ] 1.6 The golden measures as rows of `check`, and on the schema page. Check: a failing fixture for each measure; only coverage and the measures that must be none stop a change.
 - [ ] 1.7 The comparison with today's list: found again, not found, new. Check: the table is in the repository, and every property of today's list that was not found has a sentence.
 - [ ] 1.8 The vocabulary worked out with a tenth of the sources left out. Check: the two shares are printed.
 
-## 1b. `derive` with a model (needs the owner's yes to question 1)
+## 1b. Folded into group 1 (the owner, 28 December)
 
-- [ ] 1b.1 E7: both models on the curated mappings, one left out; the tokens of ten tables, thinking included. Check: figures in `docs/COSTS.md`; under the agreed amount.
-- [ ] 1b.2 The model as one more proposer, under a cap that is checked before each call; each call recorded in `inference_call`, keyed by the question's version and the column's profile. Check: a rebuild with the network off gives the same `mapping`; adding a term asks nothing again.
-- [ ] 1b.3 The blind second look; judgement terms refused. Check: a test for each.
+- [ ] 1b.1 E7, when a key is set and the owner says so: both models on the curated mappings, one left out; the tokens of ten tables, thinking included. Check: figures in `docs/COSTS.md`; under the agreed amount.
+- [ ] 1b.2 A rebuild with the network off gives the same `mapping` from the recorded answers; adding a term asks nothing again. Check: a test.
+- [ ] 1b.3 The blind second look is compared with the first, and what they disagree on waits. Check: a test.
 
 ## 2. One loop, end to end, on four sources
 

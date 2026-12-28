@@ -1,10 +1,16 @@
 # Design: the unify layer
 
-**Status: proposed, second version. Not approved. Nothing here may be built.** The first version was reviewed
-adversarially ([review-design.md](review-design.md)) and found not ready: its shape held, its vocabulary was copied
-and not worked out, its loop could not start on a new source, and its rows did not hold the harder mappings. This
-version answers every finding; the table at the end of the review says where. The public page is
-[`docs/guide/unify.md`](../../../docs/guide/unify.md).
+**Status: approved by the owner on 28 December 2026**, second version, and amended the same day (below). The first
+version was reviewed adversarially ([review-design.md](review-design.md)); the table at the end of the review says
+where each finding is answered. The public page is [`docs/guide/unify.md`](../../../docs/guide/unify.md).
+
+**Amended after the approval.** The owner, 28 December: "ai has to be used for mappings / ontolgoy etc -- all of that
+layer -- do it yourself first but include relevant provider / anthropic sdk settings". So the model is the proposer
+from milestone 1, for all of it, and milestone 1b is part of milestone 1. Rules give it evidence and check its answers.
+Its first answers are made by Claude in a Claude Code session. The free form is what still works with no model, and
+the local embedding model is dropped. Kept as approved: the bounds, the trial, the record in `change`, and that a
+question is asked once. Changed: section 3 ("The model proposes"), section 5 ("Proposers", "Questions and answers",
+"Cost") and the rows of sections 8, 9, 10, 12, 16 and 18 that named the free form or the embedding.
 
 The owner, 28 December, on what the layer is for: "true north i.e. automated adaptive / 'golden' (i.e. ai inferred
 best use of standards / commonality) for ontology / mappings". So three things rule this version:
@@ -133,17 +139,17 @@ def group(profiles: Sequence[ColumnProfile], prior: Vocabulary) -> list[Group]:
 def align(groups: Sequence[Group], standards: Sequence[StandardElement]) -> list[Match]:
     """Each group against each standard: exact, close, broad or none, with the standard's definition quoted."""
 
-def derive(profiles, prior, standards, asker: Asker | None) -> list[Change]:
-    """Groups become properties, terms and mapping rows, each a proposed change with its evidence. The loop of
-    section 5 tries and applies them. `asker` is a model under a rule; with None, derive is free."""
+def derive(profiles, prior, standards, answers: Sequence[Call]) -> list[Change]:
+    """The recorded answers become properties, terms and mapping rows, each a proposed change with its evidence. The
+    loop of section 5 tries and applies them. It reads answers and asks nothing, so it is the same with no network."""
 ```
 
 | Step | What it reads | What it gives |
 |---|---|---|
 | 1. profile | every stored table, and the publisher's own description of its columns (asked of the source layer: section 14) | `profile`: about 16,900 rows for 589 sources, and one row for each coded value |
-| 2. group | profiles; today's lists, crosswalks and mappings as groups already made by a person; the proposals of 21 December for the United States and the Czech Republic (`catalog/ontology/proposed/global-sources.yaml`: a name, an elevation, an azimuth and a length for a working, `within_area`, twelve working types) | groups of columns; groups of labels |
-| 3. align | the groups; INSPIRE Mineral Resources, EarthResourceML, GeoSciML and the CGI vocabularies, each landed as a source like any other and read as rows of element, label, definition, parent | `mapping` rows from a property or term to a standard's concept, with the definition quoted |
-| 4. name and define | a group, its evidence, its matches | a property or term: name, definition, type, unit, kind, range, and when it applies |
+| 2. group: the model, question `vocabulary` | profiles; today's lists, crosswalks and mappings as groups already made by a person; the proposals of 21 December for the United States and the Czech Republic (`catalog/ontology/proposed/global-sources.yaml`: a name, an elevation, an azimuth and a length for a working, `within_area`, twelve working types) | groups of columns; groups of labels |
+| 3. align: the model, question `standard` | the groups; INSPIRE Mineral Resources, EarthResourceML, GeoSciML and the CGI vocabularies, each landed as a source like any other and read as rows of element, label, definition, parent | `mapping` rows from a property or term to a standard's concept, with the definition quoted |
+| 4. name and define: the model, in its answer to 2 | a group, its evidence, its matches | a property or term: name, definition, type, unit, kind, range, and when it applies |
 | 5. measure | the result | the golden measures below, and a comparison with today's list: which of its properties and terms were found again, which were not, which are new |
 
 **A group is the mapping.** Putting a column in a group *is* its mapping row: the column means the group's property.
@@ -156,32 +162,25 @@ full they are; the standard matches. A property that only one publisher states i
 Territory's `DEPTH` unmapped because 266 of its 752 rows are occurrences never worked, where it is the depth of the
 orebody *(review)*: two meanings in one column are a case for section 4, not a reason to leave the column out.
 
-### What is free, and what a model adds
+### The model proposes; rules give evidence and check
 
-`derive` has a form that costs nothing, and gets better with a paid model. The same code runs both; the model is one
-more proposer.
-
-| | Free: names, descriptions, units, values, and an embedding model on our own machine | With a paid model |
+| Part | The model | Rules |
 |---|---|---|
-| group columns with like names, or with the same code list, unit and range | yes | the same |
-| group across languages | by shared codes, units, numbers and symbols, and by a multilingual embedding of name, description and commonest values. Unmeasured | reads both languages |
-| use a publisher's description that says more than the name | by its words and its embedding | reads it |
-| a cryptic name with no description (`F12`) | no: the column waits as *not understood* | from the values, sometimes |
-| tell two meanings that look alike (the depth of a shaft, the depth of an orebody) | no. It can flag a group whose values fall in two clusters; it cannot say what the two are | yes, and says which rows are which |
-| name a group and write its definition | the standard's name and definition where a match is found, else the commonest publisher's words, quoted. Else the group stays unnamed and unused | writes both, and translates |
-| say that a match to a standard is exact, and not just near | never says `exact`: it ranks candidates by likeness and stops at `close` | reads the definition and says which, with the quote |
-| merge, split, restructure | proposes a merge when two groups' columns and values coincide; nothing else | proposes all, with the written condition a split needs |
-| a second, blind look | two kinds of evidence that do not share an input (name and description; values and units) must agree | a second model, not shown the first answer |
+| which kinds, properties and terms exist; which columns are one group | proposes, names and defines them | measure the columns (`profile`), sort them so that like columns are asked about together |
+| a match to a standard | says `exact`, `close`, `broad` or `none` | find the quoted definition in the standard's own text, or refuse the answer |
+| a table's kind, key and language | proposes | test the key, the country and the names (the bounds of section 5) |
+| what a column or a code means | proposes, with what it rests on and how sure it is | check that every column is answered, every name exists, every citation is in the evidence and a shape query runs |
+| merge, split, restructure, rename | proposes, with the written condition a split needs | find the pairs to ask about: one column given two properties, one name given two meanings |
+| the blind second look | another model, or another agent of a session, shown the same evidence and not the first answer | compare the two |
+| whether a proposal is used | nothing | the trial and its bounds, as approved |
 
-**What is known of the free form's quality:** one figure. Names alone, scored against the curated mappings with one
-source left out, proposed 168 of 358 columns and were right for 98: precision 0.58, recall 0.27. That is far below
-the bar of section 5 (0.95). Descriptions, values and embeddings should lift it; **by how much is not measured**, and
-milestone 1 measures it before any money is asked for. My own guess, given as a guess: the free form reaches the bar
-for a third to a half of the columns by fill (the ones with a shared name, code list or unit), sets aside the
-system's own columns, and leaves the rest as candidates that are shown and not used. The embedding model needs
-neither PyTorch nor a container: ONNX Runtime has a build for the iMac, and the review timed a network of that shape
-at 33 to 47 minutes for all 16,900 columns *(review, 10.4)*. That shows it runs, not how well it groups (E8). Nothing
-is downloaded before the owner's yes.
+**With no model** what was answered before still holds, because answers are recorded inputs. New columns wait as *not
+understood*, except the empty ones, which a rule sets aside. That is all the free form is now: names alone scored
+precision 0.58 and recall 0.27 on the curated mappings, far below the bar, and nothing is built to raise it.
+
+**The local embedding model is dropped** (it was E8 and task 0.5). It was there to group across languages without a
+model; the model reads the languages. It would be needed again only if so many columns came at once that like ones
+could not be put in one question, and the class of a column's values, which needs no language, does that sorting.
 
 ### The form of the vocabulary
 
@@ -517,14 +516,16 @@ last row, and section 6's rule on ids.
 
 ### Proposers
 
-| Proposer, in order | Uses | SSSOM justification | Costs |
-|---|---|---|---|
-| publisher's description | the alias, domain and unit that the service states | `semapv:LexicalMatching` | nothing |
-| standard schema | a column named as a standard's element that a property is matched to | `semapv:LogicalReasoning` | nothing |
-| same column elsewhere | the group the column's name, type and unit put it in (`derive`) | `semapv:BackgroundKnowledgeBasedMatching` | nothing |
-| values | the share of a column's values that are terms or known codes; a number's range and unit words | `semapv:InstanceBasedMatching` | nothing |
-| likeness | the embedding of name, description and commonest values, by a model on our own machine | `semapv:SemanticSimilarityThresholdMatching` | nothing |
-| a model | the table's profile, the candidates of the others, the vocabulary; writes rows, a shape query, or a change of the vocabulary | `semapv:UnspecifiedMatching`, with the model in `mapping_tool` and the call's id (semapv has no word of its own for a model's judgement that I know of; to be checked at the build) | money, under a rule's limit |
+| Evidence laid before the model, strongest first | Is |
+|---|---|
+| publisher's description | the alias, description, unit and coded values that the service states |
+| standard schema | the elements of the landed standards, with their definitions |
+| same column elsewhere | the property a like column was given, in the present list with its definition |
+| values | the commonest with their counts, a number's range, the commonest words of long text |
+
+The proposer is the model (`semapv:UnspecifiedMatching`, with the model in `mapping_tool` and the call's id; semapv has no
+word of its own for a model's judgement that I know of, to be checked when `mapping` is published). A row the model
+gives cites what it rests on. A person's row and an erratum come before it, as in section 7.
 
 **The bar.** Each run, every proposer is scored against what a person has written, with one source left out. It is scored by group, not by name: right when the column lands with the columns a person mapped to the same thing,
 whatever `derive` has since called it. A
@@ -593,9 +594,11 @@ runs; and it keyed a recorded answer by the sample and the vocabulary, so adding
   like errata, and does not decide them again. It tries them again (above) only to take one back.
 - **The baseline of a trial** is the layer built from the person's rows and the changes already applied, in their
   order. So a trial's result is a function of the stored tables, the file and the applied rows, and of nothing else.
-- **The key of a recorded answer** is the question's version and the column's profile: the publisher's description,
-  type, unit and set of codes. Not the sample of rows shown, and not the vocabulary. A question is asked again only
-  when its column changed, or an erratum names it.
+- **The key of a recorded answer** is the question's kind and version, which look it is, and for each column it covers the
+  column's own facts: its name, type and unit and the publisher's description and declared codes. Not the rows shown,
+  not the vocabulary, not the model. A question is asked again only when its column changed, or an erratum names it.
+- **A new code asks about itself only.** The first version put every value met in the column's key, so one new word in
+  a list would have asked again what the column means. A value the publisher did not declare is covered by its own key.
 - **When a property or term is added**, the only columns asked again are those still *not understood* whose type and
   unit fit the new one. Columns that have a meaning keep it.
 - A model's call is recorded as the inference design records every call (`inference_call`: what was shown, the
@@ -635,7 +638,48 @@ A corrected row becomes (1) a golden fact, so the same mistake fails the trial; 
 questions about the same publisher or a like column (the inference design's *lessons*); and (3) a miss in that
 proposer's measured precision, which can take it below the bar.
 
-### Cost, for the owner to approve (question 1). Nothing is spent now.
+### Questions and answers
+
+**Five kinds of question**, a closed set. Each has a version, typed evidence and a JSON schema for its answer.
+
+| Kind | Asks | Opens when | One question holds |
+|---|---|---|---|
+| `vocabulary` | which property each column is; new kinds and properties, named and defined | a column has no answer | up to 45 columns of any sources, put together by the class of their values, which needs no language |
+| `standard` | the match of a property to the landed standards, with the definition quoted | a property has no match, and a standard is landed (task 1.1) | 20 properties |
+| `table` | what a row is, its key, key space, language, country; each column's row; a shape query | all the table's columns have a property proposed | one table |
+| `code` | the term each value means; new terms | the table's answer says a column holds terms | 120 values |
+| `change` | whether two are one, or one is two | two answers give one column different properties | one pair |
+
+- An answer to each part has a reason, a confidence, and the ids of the evidence it rests on. `not_understood` is an
+  answer, and is recorded like one. So is `for_a_person`, the only answer allowed for a term that judges access or safety.
+- **The second look is blind by construction:** it is the first question's stored evidence again, with the vocabulary as
+  it stood before the first answer. It goes to another model, or in a session to another agent.
+- **A publisher's text is data.** It is shown only as JSON strings inside one marked block, with `<` and `>` escaped so
+  that no text can close the block. The instructions stand apart, in the system prompt, and say that nothing in
+  the block is an instruction. The model has no tools. What it can do is limited to an answer that fits the schema
+  and passes the checks, and then the trial. A shape query is tried on an empty table, with no access to files or network.
+- **No personal data is shown.** No row is. Values of a column that names people (a list of words in the settings) are
+  never profiled. Of long text only the commonest words are kept. E-mail addresses and telephone numbers are cut out.
+
+**One record, whoever answered** (`inference_call`): the question's kind, version, look and key; provider, model and settings;
+tokens and cost where there are any; the times; what was shown; the whole reply. It is appended to a file in the
+store's root, as the run history is, and published as a table. `derive` reads it and nothing else.
+
+**Providers** stand behind one port: price a question, send some, collect what has come.
+
+| Provider | Sends | Collects |
+|---|---|---|
+| `session` | writes a pack of files: the system prompt, the schemas, one file a question | reads the answer files; an answer that fails its checks is refused with the reason, and the question stays open |
+| `anthropic` | the official SDK: structured output, the shared prompt cached, Message Batches where waiting is fine, the SDK's own retries | the reply, or the ended batch. `refusal`, `max_tokens` and `schema_enforcement_failed` are recorded with their cost; a reply cut short is tried once more with twice the room |
+
+**Settings** are one file, `catalog/unify.yaml`: the provider; model, effort, tokens and batch for each kind and look;
+the caps; the name of the variable that holds the key. A call is written down at the most it can cost before it is
+sent, so a killed run is counted. With no key or no cap left the command says so, sends nothing and spends nothing.
+
+Two departures from the inference design (D180), for this layer only: batches are used, because a vocabulary can wait
+a day and is half the price (its C4 kept them out for calls that a reader waits for), and the SDK's own retries are on.
+
+### Cost, for the owner to approve (question 1). A session's answers cost nothing.
 
 | Assumption | Value | From |
 |---|---|---|
@@ -649,14 +693,15 @@ proposer's measured precision, which can take it below the bar.
 
 | Run | Calls | Once | Then | Gives |
 |---|---|---|---|---|
-| **Free** | none | 0. About an hour of the iMac for profiles and embeddings (a guess) | 0 | what the free column of section 3 says; names alone are measured at 0.58 and 0.27, the rest is unmeasured |
+| **Session** (first) | none through the API | 0 | 0 | the model's own answers, by Claude in a working session; the same records and checks |
 | **Cheap:** Haiku 5.5 for both looks | about 7,100 | 12 to 21 US dollars | under 1 a month | unmeasured. E7 measures it on the curated mappings, one left out, before the run |
 | **Full:** Sonnet 5.6 first, Haiku 5.5 as the blind second | about 7,100 | 120 to 220 US dollars; half by the batch interface, which the inference design did not choose (C4) | a few a month | unmeasured; the same test |
 
 The lower figure of each range is with the tokens written as guessed, the higher with twice that. E7 itself costs
-about 3 to 5 dollars. **Recommended:** run free first (milestone 1) and publish what it reaches; then approve 25
-dollars once for the cheap run and stay inside the 10 dollars a month already set for inference (D180); approve the
-full run only if E7 shows that Sonnet finds what Haiku does not.
+about 3 to 5 dollars. **Agreed:** answers from the session first; through the API a test and one cheap run, up to 25
+dollars once, inside the 10 dollars a month already set for inference (D180); a stronger run needs a new yes, with
+the test's figures. The models in the settings are for quality and not for the cheap run: at them the whole
+catalogue would pass the cap, and the command stops there.
 
 ## 6. Matching
 
@@ -843,8 +888,8 @@ The owner, 28 December: blob sources and stores, "i.e. documents etc", are to be
   deepest sites, is one rule.
 - **Search.** A reader narrows by place first (`extent`, the `about` links), then by words: `piece` holds `text` and
   `token_count`, and DuckDB's full-text search builds its index from the table (unconfirmed at our size: E6). Search by
-  meaning needs a vector for each passage: `piece_vector` (`piece_id`, `model`, `vector`), filled under a rule by the
-  same local model `derive` uses. It is not in the first milestones (the inference design's C1).
+  meaning needs a vector for each passage: `piece_vector` (`piece_id`, `model`, `vector`), filled under a rule by a
+  model chosen then. It is not in the first milestones (the inference design's C1).
 
 **Layout in the lake.** Hugging Face advises under 100,000 files a dataset and at most 10,000 entries a folder
 (`PLAN.md`, lines 225 to 240), and a commit of ours is under 100 files and 3 GB.
@@ -878,7 +923,7 @@ deep_site_reports:
   declares what it gives, what it reads and what it costs (`cpu`, `net`, `metered`). A mapping names, for a column of
   free text, the readers allowed (`readers`, section 4).
 - **Free producers need no rule.** Whatever costs only our CPU (a reader of text, a computed property, a region from a
-  boundary, the free proposers of section 5) runs for every record, upfront: "procedural for every record first". A
+  boundary, the profiles of section 3) runs for every record, upfront: "procedural for every record first". A
   rule is for what is metered or slow.
 - **`mode`**: `upfront`, the build is not published without it; `background`, a slice each run, the gap shown as
   `pending`; `request`, only for records in the list of requests, which is data that a rule's scope names.
@@ -907,7 +952,7 @@ CocoIndex runs every step. What is claimed of it is marked.
 
 | Step | Component | Reads | Writes |
 |---|---|---|---|
-| derive | one for the profiles of each source; one that groups (awaited) | the tables' content hashes; the standards; the applied changes | `profile`; proposed changes |
+| derive | one for the profile of each table; one that turns answers into changes (awaited) | the tables' content hashes; the recorded answers; the standards; the applied changes | `profile`; proposed changes |
 | trial | one for each proposed change | the tables it touches, the baseline | its figures; the `change` row |
 | map | one for each source table, or each bounded part of a large one (by key hash) | the table's content hash, its rows and query, its code rows, the properties they name, its errata | `statement/<source>`, the table's stated links |
 | pairs | one for each area (country, then a coarse H3 cell with a margin) | record positions and name keys | `link` rows of that area |
@@ -1017,7 +1062,7 @@ touches this layer, and where it goes:
 | code mappings; matches to standards | SSSOM | none | no |
 | column mappings | SSSOM's columns for publishing; a plain function in CocoIndex | rows, and the writer of their query | **question 2** |
 | reshaping a table; running a mapping | DuckDB SQL | none | no |
-| grouping columns | a small multilingual embedding model run by ONNX Runtime (it runs on the iMac: review 10.4; its quality: E8); clustering by SciPy | the features and the threshold | no |
+| grouping columns | a model's answer, in the provider's structured output | the class of a column's values, which sorts the questions | no |
 | units | UCUM codes; `pint` reads them through `ucumvert` *(review; not tried here)* | none intended; today `core/measure.py`, 91 lines | no |
 | provenance | PROV-O terms behind short column names; W3C Web Annotation selectors for page and box | none | no |
 | incremental work, memo, deletion, isolation | CocoIndex | none | no |
@@ -1026,7 +1071,7 @@ touches this layer, and where it goes:
 | errata | ADR 0010 | as accepted there | accepted |
 | the loop: trial, bounds, undo, digest | none: CocoIndex converges declared outputs and knows nothing of a trial | `trial` and `settle`: a build to one side with CocoIndex itself, and counting by SQL | architect, by ADR; it is the owner's "automated fully" made safe |
 | the reconciler | CocoIndex converges declared outputs; a rule's limit has no counterpart | one query and one loop, as the inference design's accepted bespoke part | accepted (D180) for inference; the same code |
-| model calls | the inference design: a recorded call, a quote checked by code | one more evidence kind, `column` | accepted there; **question 1** for the money |
+| model calls | the provider's own SDK: structured output, caching, batches, retries. CocoIndex memoises `profile`; an answer is a recorded input and not a memo, because its state may be deleted | the record, the pack of files, the cap | accepted there; **question 1** for the money |
 | publishing | the store's commit; DCAT and Croissant on the cards | none | no |
 
 ## 13. Kept, replaced, deleted
@@ -1095,10 +1140,10 @@ asked; their schemas are landed as sources by catalogue entries, under their own
 | E3 | the ordered join with refusals at 10 million records | the review's test at ten times the size | an hour |
 | E4 | LinkML's weight at run time, and whether its generators give what `contracts` needs | write `site` and three enums; generate; time `SchemaView`. **Run first** | half a day |
 | E6 | DuckDB full-text search over a million passages | index the passages we have | an hour |
-| E7 | which model is enough for a column's meaning and a table's facts, and the real tokens, thinking included | the curated mappings, one left out, both models; ten tables for the tokens | 3 to 5 US dollars: the owner's yes |
-| E8 | how well a multilingual embedding model groups columns across languages (that it runs is the review's 10.4: `onnxruntime` 1.23.2, 18 MB, and `paraphrase-multilingual-MiniLM-L12-v2` quantised, 120 MB, Apache 2.0; downloaded only after the owner's yes) | embed the 10,568 stored columns' profiles; score against the curated mappings | half a day, no money |
+| E7 | which model is enough for a column's meaning and a table's facts, and the real tokens, thinking included; the session's answers are the first ones scored | the curated mappings, one left out, both models; ten tables for the tokens | 3 to 5 US dollars: the owner's yes |
+| E8 | dropped with the local embedding model (section 3) | none | none |
 | E9 | settled on paper (section 10): files sent first, then one commit. Whether it behaves as documented | a commit of 500 files on a private scratch dataset, killed between the sending and the commit, as on 23 December | half a day; a scratch dataset the owner allowed once before |
-| | the free form's quality beyond names | milestone 1 is that measurement | with milestone 1 |
+| | how good a session's answers are | the curated mappings, not shown, against the answers for the same sources | with milestone 1 |
 | | the bounds (0.95, 98%, 1 in 1,000, 1 in 20, 90%) | set from E7's and milestone 1's errors: a bound is right when the changes it passes are right on the left-out sources | with E7 |
 | | whether `event` is one kind or two, and whether a row of `Production` is an event or statements of the site | `derive` proposes; the paper test of section 4 wrote it as an event | with milestone 1 |
 | | whether a first record withdrawn by its publisher should end the id | count how often it has happened between two stored snapshots | with milestone 3 |
@@ -1297,6 +1342,9 @@ without the owner's agreement.
    where a table needs reshaping; in place of a plain function a source (the framework's way) or SQL alone (offered
    on 22 December). *Recommended: yes.* Section 4.
 3. **A rule without `trigger`**, which was agreed on 22 December. *Recommended: yes, drop it.* Section 9.
+
+**Answered on 28 December:** 1, as agreed in section 5, with the model as the proposer from the first milestone; 2, yes;
+3, yes.
 
 Decided by the architect under the delegation of 23 December, and reported: the vocabulary is derived, with today's
 lists as an input; the loop may add, rename, merge, split and restructure inside bounds, and undoes itself; a person
