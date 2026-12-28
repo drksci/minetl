@@ -20,7 +20,7 @@ import json
 import os
 import posixpath
 import urllib.parse
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from typing import TYPE_CHECKING, Any, cast
 
 import pyarrow as pa
@@ -28,8 +28,9 @@ import pyarrow as pa
 from minetl.connectors.drive import json_answer, same_host
 from minetl.connectors.kind import Answer, Ask, Body, Get, Kind, PointsAt, Traits, Unit
 from minetl.connectors.mirrored import Storage
-from minetl.connectors.ports import DATA, GEOJSON, JSON, Options, Probe
+from minetl.connectors.ports import DATA, GEOJSON, JSON, WGS84, Options, Probe
 from minetl.connectors.registry import connector
+from minetl.core.arrow import added
 from minetl.core.canon import sha256_hex
 from minetl.core.errors import ChangedShapeError
 from minetl.core.spatial import geojson_wkb
@@ -50,7 +51,7 @@ ITEM_ROWS = pa.schema(
         ("end_datetime", pa.string()),
         ("properties", pa.string()),
         ("assets", pa.list_(ASSET)),
-        ("geometry_wkb", pa.binary()),
+        added("geometry_wkb", pa.binary()),
     ]
 )
 
@@ -145,12 +146,25 @@ class StacConnector(Kind):
         bodies = b"".join(get(Ask(href, hold=True)).body for href in followed)
         return {DATA: Probe(fingerprint=sha256_hex(bodies), strong=False)}  # an item can change under its address
 
+    def licences(self, get: Get, page: Body | None) -> Iterable[str]:
+        """The `license` of each document followed, which the marker asked for."""
+        held = () if page else (get.held(Ask(href, hold=True)) for href in self._follow(get)[0])
+        for one in held:
+            if one:
+                yield str(json.loads(one.reply.body).get("license") or "")
+
     def units(self, get: Get) -> Iterable[Unit]:
         followed, items = self._follow(get)
         for href in followed:
             yield Unit(CATALOGS, href, Ask(href, hold=True), JSON)
         for href in items:
             yield Unit(ITEMS, href, Ask(href), GEOJSON)
+
+    def crs(self, table: str, bodies: Iterable[Body]) -> str | None:
+        return WGS84  # a footprint is GeoJSON
+
+    def key_column(self, table: str, parsed: pa.Table | None, bodies: Sequence[Body]) -> str | None:
+        return "id"
 
     def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
         rows = [_row(body.read()) for body in bodies if body.table == ITEMS]

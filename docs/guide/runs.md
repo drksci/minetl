@@ -65,6 +65,7 @@ Every state, in the order they are tried. The first that fits is the source's.
 | What | Then |
 |---|---|
 | a publisher does not answer | that source waits longer before each new try; the others go on |
+| a publisher's licence text changes | that source is held, where [its answers state one](checks.md#licences) |
 | a publisher changes a column that is used | that source is held, and its last good data stays published |
 | Hugging Face says slow down, or is away | publishing pauses and fetching goes on; what was not sent goes later |
 | the run is killed | the next one repairs what was half done and goes on |

@@ -97,6 +97,14 @@ class OutputKind(Named):
     TABLE = "table"
 
 
+class KeyFrom(Named):
+    """How the key column of a source table is known."""
+
+    STATED = "stated"  # the service or its protocol keeps it unique
+    FOUND = "found"  # nobody states one, and this column is distinct on every row
+    NONE = "none"
+
+
 class Cost(Named):
     """What making a producer's rows again costs."""
 

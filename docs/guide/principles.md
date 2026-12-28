@@ -17,6 +17,9 @@ flowchart TB
     objects --> down(["Taken down"])
 ```
 
+What the terms say can change later. Where a publisher's own answers state them, a new text [holds the source](checks.md#licences) until a
+person has read it. Taking a source down is [one command](publishing.md#withdrawal).
+
 | Rule | What makes it hold | Decision |
 |---|---|---|
 | Public data is open by default. A missing licence is recorded as not stated, never as an open one | only `redistribute: no` keeps a source back, checked again just before it is sent | D177 |

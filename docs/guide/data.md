@@ -60,6 +60,34 @@ LIMIT 10;
 
 `site` and `statement` are large: a query over the web can take a minute. Download the files to ask many questions.
 
+## Metadata
+
+Each file of `minetl-source` carries, beside the publisher's columns:
+
+| Name | Where | Says |
+|---|---|---|
+| `minetl.crs` | file metadata | the coordinate system of the geometry, as `EPSG:4283`. Absent when it is not known, or when each row states its own |
+| `geo` | file metadata | the same in the GeoParquet standard, which DuckDB, GDAL and GeoPandas read by themselves |
+| `minetl.key_column` | file metadata | the column that tells one row from another |
+| `minetl.key_from` | file metadata | `stated` by the publisher's service, `found` by minetl to be filled and distinct on every row, or `none` |
+| `minetl_row_hash` | last column | a hash of the row's filled cells, the same for as long as the row says the same. Two equal rows have one hash |
+| `minetl.added` | metadata of a column | minetl added this column; every other is the publisher's |
+| `alias`, `description`, `codes` | metadata of a column | the publisher's own words for it, where its service gives them |
+
+A `found` key is what the rows show today. The publisher has promised nothing, and a later fetch can break it.
+
+```sql
+SELECT decode(key) AS name, decode(value) AS says
+FROM parquet_kv_metadata('hf://datasets/drksci/minetl-source/tables/au_act_minocc/data/part-00000.parquet')
+WHERE decode(key) LIKE 'minetl.%';
+```
+
+DuckDB gives `geometry_wkb` as a `GEOMETRY` with its coordinate system. For the bytes, write `ST_AsWKB(geometry_wkb)`.
+The rows are in the order the publisher served, or by the id of its service; `file_row_number` numbers them. DuckDB does not
+show the metadata of a column: read it with `pyarrow.parquet.read_schema`. The card of each source shows all of this.
+
+The tables get these one by one, as each source is next decoded.
+
 ## Python
 
 ```python

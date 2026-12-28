@@ -21,6 +21,7 @@ import shapely
 from pydantic import BaseModel, ConfigDict
 
 from minetl.connectors.ports import own_name
+from minetl.core.arrow import added
 from minetl.core.errors import ChangedShapeError
 
 
@@ -95,7 +96,7 @@ def _table(rows: list[dict[str, Any]], spec: OsmTable) -> pa.Table:
     osm_id = own_name("osm_id", spec.keep)
     fields: list[pa.Field[Any]] = [pa.field(c, pa.string()) for c in (osm_id, *spec.keep)]
     if spec.geometry == "point":
-        fields += [pa.field(own_name(c, spec.keep), pa.float64()) for c in ("lon", "lat")]
-    fields.append(pa.field(own_name("geometry_wkb", spec.keep), pa.binary()))
+        fields += [added(own_name(c, spec.keep), pa.float64()) for c in ("lon", "lat")]
+    fields.append(added(own_name("geometry_wkb", spec.keep), pa.binary()))
     ordered = sorted(rows, key=lambda r: (r[osm_id][0], int(r[osm_id][1:])))
     return pa.Table.from_pylist(ordered, schema=pa.schema(fields))

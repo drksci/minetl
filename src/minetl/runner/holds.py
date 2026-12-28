@@ -1,4 +1,5 @@
-"""The holds on publishing. A source whose publisher's terms rule it out is held (`hold_reason`).
+"""The holds on publishing. A source whose publisher's terms rule it out is held (`hold_reason`). The holds on a fetch,
+for one far smaller than the last or a changed licence text, are `landing.land`'s.
 
 The column hold: a column a facet reads that is gone, or has another type, keeps the source's last good data live.
 
@@ -12,16 +13,17 @@ from __future__ import annotations
 import io
 import json
 import re
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from typing import Any, cast
 
 import pyarrow.parquet as pq
 
 from minetl.contracts import facet_path, table_resource, tables_prefix
 from minetl.contracts.metadata import META_COLUMNS
+from minetl.core.errors import MinetlError
 from minetl.core.sourceinfo import SourceInfo
 from minetl.producers.statement import STATEMENT, mapping_tables
-from minetl.runner.catalogue import SourcePlan
+from minetl.runner.catalogue import Catalogue, SourcePlan
 from minetl.store.files import Files
 
 _NOT_READ = frozenset({"exclude", "absent", "deferred", "unlisted"})
@@ -84,6 +86,19 @@ async def columns(store: Files, plan: SourcePlan) -> dict[str, dict[str, str]]:
     return out
 
 
+async def column_held(store: Files, catalogue: Catalogue, sources: Iterable[str]) -> frozenset[str]:
+    """Those of the sources that the column hold holds."""
+    held: set[str] = set()
+    for source in sources:
+        try:
+            plan = catalogue.source(source)
+        except MinetlError:  # an entry that cannot be read has no mapping to compare with
+            continue
+        if await column_hold(store, plan):
+            held.add(source)
+    return frozenset(held)
+
+
 async def column_hold(store: Files, plan: SourcePlan) -> str | None:
     """Why the source's new tables must not be built or published, or None."""
     if plan.mapping_file is None:
@@ -100,6 +115,7 @@ async def column_hold(store: Files, plan: SourcePlan) -> str | None:
         return None
     now = await columns(store, plan)
     declared = cast("dict[str, Any]", plan.mapping.get("tables") or {})
+    why: list[str] = []
     for name, before in recorded.items():
         read = read_columns(cast("dict[str, Any]", declared.get(name) or {}))  # a column no longer read holds nothing
         for column, kind in before.items():
@@ -108,5 +124,5 @@ async def column_hold(store: Files, plan: SourcePlan) -> str | None:
             found = now.get(name, {}).get(column)
             if found != kind:
                 what = "is gone" if found is None else f"was {kind} and is now {found}"
-                return f"column {column} of table {name} {what} (edit catalog/mappings/{plan.mapping_file.name})"
-    return None
+                why.append(f"column {column} of table {name} {what}")
+    return f"{'; '.join(why)} (edit catalog/mappings/{plan.mapping_file.name})" if why else None
