@@ -6,14 +6,10 @@ comes first. Each group can be built, shown and stopped on its own. Each task na
 ## 0. Paper and measures
 
 - [x] 0.1 The owner has read `docs/guide/unify.md` and answered the three questions. Check: recorded in proposal.md.
-- [ ] 0.2 E1: convert the 36 real mappings to rows and shape queries by script; write the queries of `Resources`, `Explorer`, `Gen_Model` and `Det_Model`, which the review did not run. Check: the list of what does not fit is in design section 16, and is empty or each item is a shape query; no fact is added to the closed list without a change to the design.
-  - Run 28 December; figures in design section 16. **Not ticked: the check fails.** The list is not empty and not every item
-    is a shape query, so it needs a change to the design.
-  - **Design changed 28 December** (section 4, "After milestone 0"): blocks, one part and one reason added, each misfit
-    settled. Converted again on paper only. **To tick:** run the script with the final list; the list is empty.
-  - Run again 29 December with the settled form (design section 16). **Not ticked:** four things are left over: 397
-    columns today's mapping never names, 6 staged tables with no true reason, 1 other register's key, and words whose
-    code row names no term.
+- [x] 0.2 E1: convert the 36 real mappings to rows and shape queries by script; write the queries of `Resources`, `Explorer`, `Gen_Model` and `Det_Model`, which the review did not run. Check: the list of what does not fit is in design section 16, and is empty or each item is a shape query; no fact is added to the closed list without a change to the design.
+  - Run 28 December: the closed list did not hold every mapping, and the design changed (section 4).
+  - Run again 29 December with the settled form and the architect's rulings (design section 16): all accounted for.
+    397 columns wait for the AI step as `not_understood`: open, not failed.
 - [ ] 0.3 E4, first: LinkML at run time. Check: design section 3 says which reader loads the file, with the measured time.
   - Measured 28 December; figures in design section 16. Section 3 is amended on another branch.
 - [x] 0.4 E3, E2: the ordered join with refusals at 10 million records; mapping by part; choosing one dense area. Check: figures in design section 10.

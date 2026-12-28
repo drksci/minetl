@@ -255,20 +255,20 @@ the three escapes are gone. What a mapping may say is a closed list, **as it sta
 | Fact | On | Says |
 |---|---|---|
 | `lang`, `country`, `distance_m` | table | the language; where its points must fall; how near another record must lie to be matched to one of its own (section 6) |
-| `aside` | table | each stored column that no block reads, with one reason: `system`, `repeated`, `constant`, `projection`, `code_of`, `empty`, `not_understood` |
+| `aside` | table | each stored column that no block reads, with one reason: `system`, `repeated`, `constant`, `projection`, `code_of`, `empty`, `not_understood` (not judged yet: it waits for the AI step). A table outside the subject says `aside: out_of_scope` and nothing else: said of a whole table, never of a column |
 | `record` | block | the record a row speaks of, or is: kind, key space, key columns; `compiles` (section 6) |
 | `query` | block | the file of a query that runs first (below) |
 | `point_is`, `constant` | block | what a point stands for; a property with one value for every row of the block |
 | `is` | column | the property. Several: the value goes to the first in the list that applies to the record (the vocabulary's `applies`); one with no `applies` always does, so it stands last |
-| `of` | column | the term the value is about, a fixed term or another column: a count *of shafts*, a report that is the reference *for the genetic model* |
+| `of` | column | the term the value is about, a fixed term written with its list (`place_kind.MAP_SHEET`, `text_kind.LOCALITY`), or another column: a count *of shafts*, a report that is the reference *for the genetic model*. A bare name is a column, and the loader refuses one that is none |
 | `part`, `with` | column | the column is one part of another column's value: `lat`, `lon`, `zone`, `from`, `to`, `unit`, `qualifier`, `accuracy`, `note`, `label` (the publisher's own name for the term, or for the record, that the other column holds) |
 | `names` | column | its value names the property of another column (a table of type and value) |
 | `to` | column | a relation: the kind and key space the column's value is a key in |
-| `by` | column | terms are found by the publisher's `code` or by its `label`. A value with no code row is a term of the publisher's own list, kept under the source's name until `derive` groups it |
+| `by` | column | terms are found by the publisher's `code` or by its `label`. A value with no code row, or whose code row names no term, is a term of the publisher's own list, kept under the source's name, with the publisher's word as its label, until `derive` groups it. A publisher's text is never lost |
 | `unit`, `nothing`, `split` | column | the unit (UCUM); values that mean no value; a list in one cell, by a pattern DuckDB reads |
 | `readers` | column | the readers of free text allowed on it (the owner's "polyfills": the source says) |
 
-That is 4 keys on a table, 4 on a block and 11 on a column, with 10 parts and 7 reasons. Against the list the owner
+That is 4 keys on a table, 4 on a block and 11 on a column, with 10 parts and 8 reasons (the eighth, `out_of_scope`, was added on 29 December). Against the list the owner
 read: `shape` is `query` and stands on a block; `aside` stands on the table; one part (`label`) and one reason
 (`constant`) are added. Nothing else is, and each misfit of milestone 0 is taken below.
 
@@ -482,13 +482,13 @@ without need, then a query, and a fact only where many tables need it and a quer
 | codes matched without regard to case | 16 / 16 | **dropped**: the writer always does | |
 | the label of a term, as a value | 14 / 7 | **the one part added: `label`.** It is meaning, so no query can say it, and set aside it would lose the publisher's names of its own terms | `group_name: {part: label, with: group_code}` |
 | the name of the thing linked to | 7 / 7 | the same part | `sheet_100_name: {part: label, with: sheet_100_no}` |
-| a column set aside for a reason not in the list | 12 / 10 | a constant: **the one reason added, `constant`** (its profile says one value; when that changes the row is a gap again). A geometry's measure: `system`. Another register's key: not set aside, a row with `to`, or a plain property where the register is not known | `site_type: constant` |
+| a column set aside for a reason not in the list | 12 / 10 | a constant: **the one reason added, `constant`** (its profile says one value; when that changes the row is a gap again). A geometry's measure: `system`. Another register's key joins sources, so it is never set aside: a row with `to` where the register is a key space here, else the property `identifier` with the register beside it, the `{scheme, value}` pair PLAN.md has for documents: `OTHER_ID: {is: identifier, of: register.au_act_minocc_other_id}` | `site_type: constant` |
 | a rule not built today | 8 / 8 | the size band is a computed property (section 9); a prefix is cut by a query | |
 | a property of another record | 4 / 1 | **a second block**, whose record is the document | `Biblio`, above |
 | one column with a second meaning | 4 / 3 | **a second block** with no query over the same record, for the second row. Where the second is the first item of a list, a query that keeps `item` 1 | status and kind of site: two blocks, a row each |
 | one cell, two properties | 2 / 1 | the same | `ftr_sub`: `working_type` in one block, `tailings_containment` in the next |
 | a link to the nearest site | 3 / 3 | **not a mapping's**: matching by place, with the table's `distance_m` (section 6) | `distance_m: 250` |
-| a role on a relation | 2 / 2 | **`of`** | `REFERENCE: {is: site_document, of: MODEL_REFERENCE, to: {kind: document, key_space: minocc-br}}` |
+| a role on a relation | 2 / 2 | **`of`** | `REFERENCE: {is: site_document, of: role.reference_for_model, to: {kind: document, key_space: minocc-br}}` |
 | a second constant on a value (tin, as concentrate) | 2 / 2 | **a query** that turns the amount columns into rows and gives the column's name twice; code rows say which commodity and which form each name is | `what: {names: amount}`, `form: {is: product_form, by: code}`, `amount`, `unit` |
 | a constant accuracy of position | 1 / 1 | **a query** adds the number as a column | `_accuracy: {part: accuracy, with: geometry_wkb}` |
 | a key that holds a term (a permit's type and number) | 1 / 1 | **a query** builds the key from the publisher's own code and the number | `Tenure`, as run in milestone 0 |
@@ -501,8 +501,7 @@ records make a site): section 6, the key space's own source. A priority by names
 `newer_release_wins`: the order of section 7, not a mapping's. A former name: a property. A key space that depends
 on a rule: a block for each key space, each with a query that keeps its rows.
 
-**Converted again, on paper: nothing is left over.** That is a reading of the 19 lines above against the converted
-files, not a run. Task 0.2 runs the script again with this list, and its check is an empty list.
+**Run on 29 December** with this list (section 16): every difference is accounted for.
 
 ### Rows with a query, or SQL alone
 
@@ -543,7 +542,7 @@ the table of codes, five helpers), with no blocks, no check of the file and no e
 | Part | Lines, about | Basis |
 |---|---|---|
 | `select_of`: the query of a block | 260 | the runner's 225, less what was dropped (the `_raw` row, the level, the case flag), plus `label`, the block's key and `item` |
-| the pydantic model of the closed list, and the loader that refuses an unknown key | 90 | 19 keys, 10 parts, 7 reasons |
+| the pydantic model of the closed list, and the loader that refuses an unknown key | 90 | 19 keys, 10 parts, 8 reasons |
 | the check that every column is read | 40 | the parser's list against the rows |
 | `map_table`: errata laid over, codes joined, units, `applies` | 50 | the calls; the work is DuckDB's and the unit library's |
 | **all** | **about 440** | an estimate, from code that ran |
@@ -1155,7 +1154,7 @@ touches this layer, and where it goes:
 |---|---|---|---|
 | vocabulary | LinkML's shape, SKOS-style labels and mappings, UCUM units; LinkML and JSON Schema exported | five annotations; a loader, if E4 finds LinkML's too heavy | no: the standard's own place for additions |
 | code mappings; matches to standards | SSSOM | none | no |
-| column mappings | SSSOM's columns for publishing; a plain function in CocoIndex | rows, and the writer of their query | about 440 lines, agreed 2026-12-29; 389 measured (section 16) |
+| column mappings | SSSOM's columns for publishing; a plain function in CocoIndex | rows, and the writer of their query | about 440 lines, agreed 2026-12-29; 409 measured (section 16) |
 | reshaping a table; running a mapping | DuckDB SQL | none | no |
 | grouping columns | a small multilingual embedding model run by ONNX Runtime (it runs on the iMac: review 10.4; its quality: E8); clustering by SciPy | the features and the threshold | no |
 | units | UCUM codes; `pint` reads them through `ucumvert` *(review; not tried here)* | none intended; today `core/measure.py`, 91 lines | no |
@@ -1338,54 +1337,62 @@ the dates of `production_date_v1`, which need a query.
 | P4, P6, H2 in no change | P4 and P6: a change of the source layer. H2: split | section 14 |
 | `mapping-as-built`, `errata-application` | archived without their specs; three requirements and one task moved here. A conflict of two errata holds the table, as section 7 has it, not the source | the `errata` delta; task 3.9 |
 
-**Still open after this:** the four things left over from the second run of task 0.2 (below). Whether a second set of an
+**Still open after this:** the 397 columns that wait for the AI step (below). Whether a second set of an
 area's files under a binding licence is wanted. How many stored tables have no key (53 were not counted).
 Sorting by H3 in the putting together of slices, a real area, and more than 1,000,000 things (`choose-in-slices`).
 
 ### Task 0.2 run again with the settled form (29 December)
 
-The 36 mappings converted to exactly the form of section 4 (blocks, 19 keys, ten parts, seven reasons), 65 queries and
-10,427 code rows, run over the stored copies by a runner written cleanly, and compared with today's output value by
-value. **The check does not pass: four things are left over, so 0.2 is not ticked.** No key, part or reason was added.
+The 36 mappings in exactly the form of section 4 (blocks, 19 keys, ten parts, eight reasons), 65 queries and their code
+rows, run over the stored copies by a runner written cleanly, and compared with today's output value by value. The first
+of these runs left four things over; the architect ruled on each (section 4), and the second run accounts for all.
+**0.2 is ticked.**
 
-| Left over | Count |
+| Ruled | Shown by the second run |
 |---|---|
-| a stored column that today's mapping never names: set aside `not_understood`, though nobody has judged it | 397 columns, 26 tables |
-| a whole table today only stages (petroleum, Kidston and other planning tables): no reason says "out of scope" | 6 tables |
-| another register's key (`OTHER_ID`): there is no property for it | 1 column |
-| a word whose code row names no term: no statement carries it, so the publisher's text is gone | 23,838 statement rows (`working_type`), 14 feature rows (two columns each), 1 product form |
+| a stored column that today's mapping never names is `not_understood`: the AI step exists for it, and no person judges it here. **Open, not failed** | 397 columns, 26 tables |
+| `out_of_scope`, for a whole table only | 6 tables; the loader refuses it on a column |
+| another register's key is the property `identifier` | 76 new statements |
+| a word whose code row names no term is the source's own term | none of today's `_raw` text or feature text is missing (before: 23,838 statement rows and 14 feature rows); the product form is 8,390 of 8,390 |
+| a fixed term is written with its list | the loader refuses a bare `of` that is no column |
 
 | Compared | Result |
 |---|---|
-| statements (today's, without derived ones, `_raw` and the deferred tables) | 1,733,527 today, 1,754,019 from the blocks; 28,319 only new and 7,827 only today, all but 1 each explained below (the one is a position differing in the 7th decimal) |
+| statements (today's, without derived ones, `_raw` and the deferred tables) | 1,733,527 today, 1,780,066 from the blocks; 54,366 only new and 7,827 only today, all but 1 each explained below (the one is a position differing in the 7th decimal) |
 | publisher's text, 1,608,567 values | none of today's is missing |
 | positions 191,689; feature geometry 512,574; document properties 27,857 distinct | equal |
 | dimensions read from text | 59,663, no difference |
-| feature rows | 2,575,577 today, 2,577,626: 2,010 a second cell of one row, where today keeps the last; 39 own terms |
+| feature rows | 2,575,577 today, 2,577,640: 2,010 a second cell of one row, where today keeps the last; 53 own terms |
 | links | 21,533 today; 6 only today, each with no key |
-| `Production`, `Resources` against the deleted readers | dates 4,672, ore amounts 4,756, grades 1,734 and 2,045, ore tonnage 1,329 equal; 2 commodity amounts more, from memos that reader refused; 2 more where it read carats (`CM`) as centimetres |
+| `Production`, `Resources` against the deleted readers | dates 4,672, ore amounts 4,756, grades 1,734 and 2,045, ore tonnage 1,329, product forms 8,390 equal; 2 commodity amounts more, from memos that reader refused; 2 more where it read carats (`CM`) as centimetres |
 | confidence | 2,022 differ: today drops the crosswalk's confidence for the working flags of `Workings` |
+| the 3 format-1 mappings | run: 3,090, 8,345 and 10,439 rows, 121,668 statements. No producer reads them, so **nothing was compared** |
+| errata and `applies`, which no real mapping uses | one small case each: an erratum that replaces, one that clears, one stale; the first `is` that applies, and the last otherwise |
 
-| Difference from today, by design or a fault of today's | Only new | Only today |
+| Difference from today, by the design or a fault of today's | Only new | Only today |
 |---|---|---|
+| a word with no code row, or none with a term, is the source's own term (25,760 of them a working present in `au_wa_minedex`) | 33,440 | |
 | two cells of a row say the same, today says it once | 7,762 | |
-| a word with no code row is a term of the publisher's own list (387 of them the coal size class's commodity) | 7,469 | 387 |
 | a unit as UCUM has it (`KG` becomes `kg`) | 4,937 | 4,937 |
 | the product form of tin is a statement | 3,972 | |
 | the role of a report is in `of` | 1,790 | 1,790 |
 | the size word cut by a query (today says nothing) | 1,275 | |
 | a record's date as a period | 712 | 712 |
 | a period with only an end | 401 | |
+| the coal size class keeps its commodity | (in own terms) | 387 |
+| another register's key | 76 | |
 
 **The writer does these, and section 4 does not say them** (no new key): a statement is no surer than its least sure
 code row; `nothing` is said of the number in "0 metres"; a query keeps the publisher's text of what it builds in a
-`label` column; a column that only an `of` names needs no row; a column is never its own `of` (`LOCALITY: {is: locality,
-of: LOCALITY}`: the fixed term and the column have one name); a table with a built record key is all queries.
+`label` column; a column that only an `of` names needs no row; a table with a built record key is all queries.
 
-**The size: 389 lines**, formatted, without blank lines, comments and docstrings (468 with them): the closed list and
-its loader 88, SQL helpers 20, the column check 47, the query writer 141, errata 23, `map_table` and the choice among
-several `is` 60, imports 10. No converter or comparison code is counted. Not exercised by any real mapping: errata and
-`applies`. The 3 format-1 mappings are converted and not run: no producer reads them, so there is nothing to compare.
+**Two readings for the architect.** `LOCALITY` as a kind of text is in the list `text_kind`, not `place_kind`, so it is
+written `text_kind.LOCALITY`. The role of a report is written `role.reference_for_model`: the roles are a list on the
+relation kind, not a vocabulary file.
+
+**The size: 409 lines**, formatted, without blank lines, comments and docstrings (494 with them): the closed list and
+its loader 96, SQL helpers 20, the column check 57, the query writer 141, errata 23, `map_table` and the choice among
+several `is` 60, imports 12. No converter or comparison code is counted.
 
 ## 17. Every statement of the owner, and what this design does
 

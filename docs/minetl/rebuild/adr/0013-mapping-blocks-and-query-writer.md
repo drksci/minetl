@@ -9,7 +9,7 @@ real mappings: rows and queries gave today's values; the first closed list did n
 query's result beside their plain rows.
 
 **Decision.** A table's mapping is one or more blocks. A block is an optional DuckDB query, the record its rows are
-about, and a row for each column. Rows state facts of a closed list (19 keys, 10 parts, 7 reasons) and hold no
+about, and a row for each column. Rows state facts of a closed list (19 keys, 10 parts, 8 reasons) and hold no
 expression. A query reshapes and may not name a property or a term of ours. Every stored column is set aside with a
 reason, has a row, or is read by a query, or the load fails.
 
