@@ -1,9 +1,9 @@
-# Checks and holds
+# Checks
 
 What a source has to pass between the publisher's answer and the public dataset, and who decides when it does not. One rule
 holds everywhere: **the last good copy stays until a better one has passed.**
 
-## From an answer to the public
+## Order
 
 ```mermaid
 flowchart TB
@@ -32,15 +32,15 @@ flowchart TB
 A hold is for a change that may be right, but that a program should not decide. The source keeps its last good data, and `status`
 says why it is held and how to release it.
 
-| Held because | `run --accept …` does |
+| Held because | `run <source> --accept <source>` does |
 |---|---|
 | the fetch was far smaller, or listed nothing | fetches the source again and takes what comes |
 | a column that is used is gone, or has another type | builds the shared tables without it. Mending the mapping releases it too |
 | many site ids would disappear (`site`) | publishes the shared tables without them |
 
-Accepting works once. If the same thing happens again, the source is held again.
+Without the first name, everything else that is due runs too. Accepting works once. If the same thing happens again, the source is held again.
 
-## Set aside
+## Quarantine
 
 A body that cannot be read is stored like any other, as served, and marked `quarantined`. The last readable body of the same page
 stays beside it and is the one that is used. When the reader is mended, the stored body is read again with no request.
@@ -58,19 +58,24 @@ Every page or file in a snapshot has one of these:
 | `quarantined` | stored, but cannot be read |
 | `gone` | the publisher no longer has it (not used yet; a file that is gone is counted as a failed file) |
 
-## Kinds of failure
+## Failures
 
-Each failure has one of five classes, which are what `status` and the public [state of each source](using-the-data.md) show.
+Each failure has one of five classes, which are what `status` and the public [state of each source](data.md) show.
 
 | Class | Means | Tried again by itself |
 |---|---|---|
 | `transient` | no answer, or a temporary error | yes, within the request and on later runs |
-| `refused` | the publisher refused, after [every step](fetching.md#when-we-are-refused) | on later runs, less and less often |
+| `refused` | the publisher refused, after [every step](fetching.md#refusals) | on later runs, less and less often |
 | `changed_shape` | the answer is not what it used to be | on later runs; a person should look |
 | `invalid` | the entry, or something it needs here, cannot be used | on later runs; a person has to mend it |
 | `resource` | a limit on memory, disk, time or size was reached | on later runs; a larger source may need another mode |
 
-## Is it them, or us?
+## Diagnosis
+
+```sh
+python -m minetl.runner check au_act_minocc
+python -m minetl.runner probe --compare au_act_minocc
+```
 
 `check <source>` reads one record and says whether the source still works: the publisher answers, a page arrives, it can be read, a
 row comes out, and the key column is there. It stores nothing.
@@ -88,7 +93,7 @@ answer both.
 A host that keeps failing is left alone for a day by `check`, `land`, `add`, `discover` and `probe`. `run` keeps its own count, for each
 source.
 
-## Checked without a publisher
+## Tests
 
 Where a connector's real answer is small enough, one is recorded with `check --record`; the other connectors run on answers that the tests
 write. The tests need no network, so a change in

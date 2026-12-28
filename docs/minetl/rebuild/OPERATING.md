@@ -173,7 +173,7 @@ Built and passing but **not** a milestone of this layer, because the owner has n
 
 **Whether a kind of source works is said by the tests.** `tests/minetl/rebuild/test_adapter_kinds.py` runs the adapter
 contract suite on a recorded body for each registered kind, and fails when a kind has neither that nor a written
-reason; the table by kind is in [the guide](../../guide/connectors.md#how-each-is-proven). `status` says why a single source cannot work. How much has been fetched is the run's
+reason; the table by kind is in [the guide](../../guide/connectors.md#tests). `status` says why a single source cannot work. How much has been fetched is the run's
 business and is not a measure of anything here.
 
 ## Publisher breakage seen

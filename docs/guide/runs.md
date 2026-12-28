@@ -1,11 +1,11 @@
-# A run
+# Runs
 
 `python -m minetl.runner run` does the whole job: it works out what is due, fetches it, decodes it and publishes what changed.
 Nothing has to be remembered between runs beyond what is in the store.
 
 > **Today a run is started by hand, on one machine.** Nothing is scheduled.
 
-## In order
+## Order
 
 ```mermaid
 flowchart TB
@@ -30,7 +30,7 @@ flowchart TB
   is already published is not sent.
 - **Time limit.** One source may fetch only for [so long](settings.md#limits). What arrived is kept, and it goes on from there next time.
 
-## The state of a source
+## States
 
 `status` puts each source in exactly one state. This is the life of a source that is read and published:
 
@@ -54,13 +54,13 @@ Every state, in the order they are tried. The first that fits is the source's.
 | `on demand` | read when asked for; nothing is stored | nothing: it is meant to be so |
 | `waiting` | needs another source or a setting first | that source or setting |
 | `no reader` | no connector for it yet | writing one |
-| `held` | something changed that a person should look at | `run --accept <source>` |
+| `held` | something changed that a person should look at | `run <source> --accept <source>` |
 | `failing` | the last try failed; the last good copy stays published | the next run, or a person after a day |
 | `due` | the next run asks for it or publishes it | the next run |
 | `live` | stored, published and not yet due again | time |
 | `stored` | on our machine: its terms keep it here, or publication was not checked | a run, or nothing where its terms keep it |
 
-## When something fails
+## Failures
 
 | What | Then |
 |---|---|
@@ -69,12 +69,22 @@ Every state, in the order they are tried. The first that fits is the source's.
 | Hugging Face says slow down, or is away | publishing pauses and fetching goes on; what was not sent goes later |
 | the run is killed | the next one repairs what was half done and goes on |
 
-What is checked, held and set aside is in [checks and holds](checks.md), and how a commit is made is in [publishing](publishing.md).
+What is checked, held and set aside is in [checks](checks.md), and how a commit is made is in [publishing](publishing.md).
 
-## The record of a run
+## History
 
 Each try of a source adds one line to the history, good or bad: when, how it ended, the class of failure, how many pages or files, rows and
 bytes, how many requests and retries, and what the publisher's change marker was. The order, the waits and the states above are worked out from
 that history each time. Pages of an unfinished fetch wait in the work folder; losing them costs only requests.
 
-Every command is in the [command reference](commands.md).
+## CLI
+
+```sh
+python -m minetl.runner run --dry-run     # say what is due; asks and writes nothing
+python -m minetl.runner run               # do it
+python -m minetl.runner status            # count the sources by state, and list what needs a person
+python -m minetl.runner status --all      # a line for every source
+python -m minetl.runner run au_act_minocc --accept au_act_minocc   # release a hold
+```
+
+Every option is in the [CLI](cli.md#reference).

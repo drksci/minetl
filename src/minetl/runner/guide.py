@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import inspect
 from collections import Counter
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import MISSING, Field, fields
 from datetime import timedelta
 from pathlib import Path
 from typing import Any, cast
@@ -18,8 +19,9 @@ import yaml
 
 import minetl.runner.report_files  # noqa: F401  # pyright: ignore[reportUnusedImport]  registers `ckan_files`
 from minetl.connectors import registry
-from minetl.connectors.kind import Collection, CollectionOptions, Kind, Paged
-from minetl.connectors.ports import ALWAYS, CADENCE, ONCE, UNFINISHED_FOR_S, Backoff, Limits
+from minetl.connectors.drive import Ask, Body, Fetched, Unit
+from minetl.connectors.kind import Collection, CollectionOptions, Kind, Paged, Traits
+from minetl.connectors.ports import ALWAYS, CADENCE, ONCE, UNFINISHED_FOR_S, Backoff, Limits, Options
 from minetl.core.http import FetchConfig
 from minetl.core.sourceinfo import SourceInfo
 from minetl.engine import fetch as engine
@@ -52,10 +54,10 @@ def _table(*rows: tuple[object, ...]) -> list[str]:
 
 def _shape(cls: type[Kind]) -> str:
     if issubclass(cls, Paged):
-        return "[pages](#a-table-in-pages)"
+        return "[pages](#pages)"
     if issubclass(cls, Collection):
-        return "[many files](#many-files)"
-    return "[one document](#one-document)"
+        return "[many files](#files)"
+    return "[one document](#document)"
 
 
 def _type(option: Mapping[str, Any]) -> str:
@@ -77,8 +79,39 @@ def _entries(catalog: Path) -> tuple[dict[str, SourceInfo], dict[str, dict[str, 
     return infos, {source: catalogue.raw_entry(source) for source in sorted(infos)}
 
 
+# The keys of an entry that its example shows, in this order.
+SHOWN = ("title", "country", "url", "kind", "options", "native_id", "crs", "cadence", "storage", "licence")
+LONGEST = 900  # characters of an example; a longer entry is shown only where the kind has no other
+
+
+def _yaml(key: str, value: object) -> list[str]:
+    """One setting as YAML: on its own line where it fits there."""
+    line = yaml.safe_dump({key: value}, default_flow_style=True, allow_unicode=True, width=10_000).strip()[1:-1]
+    if len(line) <= 120:
+        return [line]
+    return yaml.safe_dump({key: value}, sort_keys=False, allow_unicode=True, width=110).strip().splitlines()
+
+
+def _example(kind: str, entries: Mapping[str, Mapping[str, Any]]) -> list[str]:
+    """A real entry of this kind, for its options: of those that are read, the one that sets the most of them."""
+    found: list[tuple[bool, bool, int, str, str]] = []
+    for source, entry in entries.items():
+        if entry.get("kind") != kind:
+            continue
+        shown = [line for key in SHOWN if entry.get(key) not in (None, "", {}, []) for line in _yaml(key, entry[key])]
+        text = "\n".join([f"{source}:", *(f"  {line}" for line in shown)])
+        is_unread, n_options = bool(entry.get("not_filled")), len(entry.get("options") or {})
+        found.append((is_unread, len(text) > LONGEST, -n_options, source, text))
+    if not found:
+        return ["No entry uses it yet.", ""]
+    is_unread, _, _, source, text = min(found)
+    note = "An entry that uses it, which is not read today" if is_unread else "An entry that uses it"
+    file = f"catalog/sources/{source.split('_', 1)[0]}.yaml"
+    return [f"{note}, from [`{file}`](../../{file}):", "", "```yaml", text.strip(), "```", ""]
+
+
 def kinds(catalog: Path) -> str:
-    """Every connector: what it reads, how, what is kept and how many entries use it, then its options."""
+    """Every connector: what it reads, how, what is kept and how many entries use it, then its options and an entry."""
     _, entries = _entries(catalog)
     used = Counter(e.get("kind") for e in entries.values() if not e.get("not_filled"))
     found = sorted(registry.registered().items())
@@ -100,6 +133,7 @@ def kinds(catalog: Path) -> str:
             shown = "-" if default in (None, "", [], {}) else f"`{_cell(default)}`"
             listed.append((f"`{name}`", _cell(_type(option)), shown, _cell(option.get("description"))))
         lines += ["<details><summary>Options</summary>", "", *_table(*listed), "", "</details>", ""]
+        lines += _example(kind, entries)
     return "\n".join(lines)
 
 
@@ -145,21 +179,21 @@ def sources(catalog: Path) -> str:
 
 # The keys of a catalogue entry, by what they are for. A key without words says it in its own model.
 SETTINGS: dict[str, dict[str, str]] = {
-    "Where it is, and how it is read": {
+    "Location": {
         "url": "",
         "kind": "",
         "options": "",
         "crs": "",
         "row_schema": "The record that each row of its tables has to be; for a source that is ours, such as the errata",
     },
-    "When, and what is kept": {
+    "Schedule": {
         "cadence": "",
         "storage": "",
         "waits_for": "What has to be there before it can be read; until then its state is `waiting`",
         "not_filled": "Why it is not read, in one of [seven words](sources.md)",
         "covered_by": "The entry that already reads the same data",
     },
-    "Whose it is, and on what terms": {
+    "Provenance": {
         "title": "The publisher's name for it",
         "publisher": "Who publishes it, credited on its card",
         "country": "The country's two-letter code",
@@ -170,13 +204,13 @@ SETTINGS: dict[str, dict[str, str]] = {
         "attribution": "The credit in the publisher's own words",
         "redistribute": "`no` keeps it on our machine, because the publisher's terms forbid passing it on",
     },
-    "What the shared tables take from it": {
+    "Mapping": {
         "native_id": "The publisher's key column",
         "mapping": "The file in `catalog/mappings` that says what its columns mean",
         "priority": "Which source is believed first when two state the same site; the lower number wins",
         "identity": "How its records find the site that they are another record of",
     },
-    "Read by the current pipeline alone": {"admission": "Its limits for a sudden loss of rows or a point out of place"},
+    "Legacy": {"admission": "Its limits for a sudden loss of rows or a point out of place"},
 }
 TRYING: dict[str, str] = {
     "backoff.attempts": "The most times one request is sent",
@@ -229,7 +263,7 @@ def settings(catalog: Path) -> str:
         value = getattr(of[part], name)
         said = _time(value) if name.endswith("_s") else _size(value) if name.endswith("_bytes") else "-"
         rows.append((f"`{key}`", f"`{value:.15g}`", said, words))
-    lines += ["### How hard to try", "", *_table(*rows), "", "### How often it is asked", ""]
+    lines += ["### Retries", "", *_table(*rows), "", "### Cadence", ""]
     periods: dict[str, list[str]] = {}
     for word, period in CADENCE.items():
         said = {ALWAYS: "on every run", ONCE: "once, and again when its entry asks for something else"}
@@ -245,7 +279,7 @@ def limits(catalog: Path) -> str:
     config = FetchConfig.model_validate(yaml.safe_load((catalog / "minetl" / "fetch.yaml").read_text()))
     file_cap: int = CollectionOptions.model_fields["max_bytes"].default
     groups: dict[str, tuple[tuple[str, str], ...]] = {
-        "Asking a publisher": (
+        "Requests": (
             ("Requests to one host at a time", "1"),
             ("Pause between two requests to one host", _time(config.default_interval_s)),
             ("Hosts with a pause of their own", str(len(config.host_interval_s))),
@@ -255,14 +289,14 @@ def limits(catalog: Path) -> str:
             ("Failures in a row that end such a pass", str(land.STOP_TRANSIENT)),
             ("Failures in a day after which a host is left alone by a command run by hand", str(probe.STOP_AFTER)),
         ),
-        "Believing what is held": (
+        "Freshness": (
             ("Age at which a source is fetched whatever its change marker says", _time(land.MAX_UNCHANGED)),
             ("How long an unfinished fetch can be left and still be gone on with, where no strong marker shows that "
              "the data is the same", _time(UNFINISHED_FOR_S)),
             ("Loss of bytes against the last whole fetch that holds a source", f"over {land.MAX_DROP:.0%}"),
             ("Published site ids that may go at once", f"{publish_facets.MAX_GONE:.0%}"),
         ),
-        "Memory and disk": (
+        "Resources": (
             ("Of one source, waiting to be stored", _size(Limits().max_scratch_bytes)),
             ("Free on the disk before a run starts", _size(cycle.FLOOR_BYTES)),
             ("One file of a collection, unless its entry says otherwise", _size(file_cap)),
@@ -313,12 +347,201 @@ def commands(catalog: Path) -> str:
     return "\n".join(lines)
 
 
+# What a connector is made of, in words. The names, types and defaults are read from the classes.
+MEMBERS: dict[type[Kind], dict[str, str]] = {
+    Kind: {
+        "Options": "The model of its `options:`. A key it does not declare is refused",
+        "traits": "What the rest of the program has to know of it ([below](#traits))",
+        "units": "What there is to fetch, in a stable order. A paged table is named by its first page",
+        "parse": "Stored answers into tables, with no request. A position is the one column `geometry_wkb`",
+        "fetch": "One unit: its answer as served, and the next unit. Seldom written: the default asks for `unit.ask`",
+        "mark": "Table -> its change marker, by one cheap request. Without it a source is fetched each time it is due",
+        "total": "How many records the publisher says there are. A fetch with fewer is refused",
+        "records": "How many of those a page holds, or their ids. Give it whenever `total` is given",
+        "absent": "The ids that did not come, asked only after a fetch came short",
+        "aux": "Requests whose answers `parse` reads beside the pages, such as a layer's description",
+        "answer": "How one of those is fetched, where it takes more than the request",
+        "key_column": "The column the publisher keeps unique, for the check on repeated rows",
+        "left_out_of": "The publisher's fields that the table will not have, so that they are reported",
+        "remember": "What to be told at the next run, as `self.context.known`",
+        "is_whole": "Whether every unit has to come before there is a snapshot",
+        "spools": "Whether an answer can be a file on disk, for one too large for memory",
+        "at_types": "The classes that `Unit.at` is made of, so that a next page can be kept over a stop",
+    },
+    Paged: {
+        "after": "Check the page, raising for one that is no page, and name the next. None: it was the last",
+        "smaller": "Another way to ask for a page that failed, often `self.halved(unit, \"limit\")`. None: give up",
+        "answered": "What an answer gives, whether it just came or was kept. Seldom written",
+        "halved": "To call, not to write: the same page at half the size, down to `min_page_size`",
+        "retries_on": "The errors that `smaller` is asked about",
+    },
+    Collection: {
+        "inputs": "The listing source's tables, and the columns of them that `units` reads",
+        "parse_version": "Raise it when `parse` changes: the stored files are then decoded again, not fetched",
+    },
+}  # fmt: skip
+FIELDS: dict[type, dict[str, str]] = {
+    Ask: {
+        "url": "The address",
+        "params": "Its query, sent in this order",
+        "alternates": "The publisher's other official addresses of the same file, tried after a refusal",
+        "validators": "The `ETag` or date of the copy that is held, so that the server can say nothing changed",
+        "retries": "Fewer tries than usual, for a request that can be asked another way",
+        "max_bytes": "A larger answer is refused",
+        "byte_range": "First and last byte, for a part of a file",
+        "hold": "One answer serves the whole run: a count, a description, a whole document",
+    },
+    Unit: {
+        "table": "The publisher's name for the table, or `data`",
+        "key": "What it is within the table, the same at every run: a page's position, a file's id",
+        "ask": "The request",
+        "media_type": "What the answer is, which gives the stored file its extension",
+        "part": "Rows, or the geometry that completes them",
+        "version": "This unit's own change marker, such as a file's edit date",
+        "size_bytes": "Its size, where the listing says it",
+        "cached": "Kept as it comes, so that a stopped fetch goes on from here",
+        "at": "What `after` has to know that is not in the answer: frozen data of the connector's own",
+        "stored": "Set by the program: the copy that is held",
+    },
+    Fetched: {
+        "bodies": "The answers as served. Empty: the server has nothing here",
+        "next": "The unit that follows",
+        "answer": "The answer to keep, for a stopped fetch to go on from",
+        "etag": "Of a file, sent when it is asked for again",
+    },
+    Body: {
+        "table": "The table it belongs to; for an `aux` answer, its name",
+        "data": "Bytes or a file. Use `body.read()`",
+        "part": "Rows, geometry or `aux`",
+        "media_type": "As the unit said",
+        "key": "Of a file of a collection: its unit's key",
+        "sha256": "Of a file of a collection: the hash it is stored under",
+    },
+    Traits: {
+        "storage": "Required. The [storage modes](pipeline.md#storage) it supports, its default first",
+        "points_at": "What its address is, from which `add` drafts an entry: a server, a record, a file or a listing",
+        "lists_layers": "How its server lists layers, so that `discover` can walk them",
+        "layer_in_path": "A pattern that finds one layer in an address, with the group `layer`",
+        "layer_in_query": "Or the query parameters that name the layer",
+        "layers_option": "The option that names several layers",
+        "layer_path": "The address each of those has under the entry's",
+        "part_option": "The option that says which part of an address is read, to tell two entries apart",
+        "standard_crs": "The coordinate system the protocol itself fixes",
+        "keeps_validators": "Files are asked for with their `ETag`, so an unchanged one is not sent again",
+        "gaps_option": "The option of an entry whose server gives no geometry for some rows",
+        "reads_study_area": "An entry may name a study area in place of boxes",
+        "is_listing": "What it fetches is the publisher's own list, kept even when the items are not",
+        "needs_option": "An option without which an entry waits",
+        "address": "A pattern that recognises its addresses, for `add`",
+        "answers": "Or a function that recognises its answers",
+    },
+}
+
+
+def members(cls: type[Kind]) -> set[str]:
+    """What a connector may give or use of this class, and not of the one it is built on."""
+    own = {name for name in vars(cls) if not name.startswith("_")} | set(cls.__annotations__)
+    of_kind: set[str] = set() if cls is Kind else {n for n in dir(Kind)} | set(Kind.__annotations__)
+    return own - of_kind - {"options"}
+
+
+def field_names(cls: type) -> list[str]:
+    return [f.name for f in fields(cls)]
+
+
+def _said(annotation: object) -> str:
+    """A type as it is written in the code, without the parts that say nothing to a reader."""
+    return _cell(str(annotation).removeprefix("ClassVar[").removesuffix("]" * str(annotation).startswith("ClassVar[")))
+
+
+def _signature(cls: type[Kind], name: str) -> tuple[str, str]:
+    """(a member as it is written, what it gives)."""
+    found = inspect.getattr_static(cls, name, None)
+    if not inspect.isfunction(found):
+        return f"`{name}`", f"`{_said(cls.__annotations__[name])}`"
+    given = inspect.signature(found)
+    return f"`{name}({', '.join(p for p in given.parameters if p != 'self')})`", f"`{_said(given.return_annotation)}`"
+
+
+def _is_needed(cls: type[Kind], name: str) -> bool:
+    return name in cls.__abstractmethods__ or name in ("Options", "traits") or not hasattr(cls, name)
+
+
+def base(catalog: Path) -> str:
+    """Every member of the classes a connector is built on."""
+    titles = {
+        Kind: "Kind",
+        Paged: "Paged",
+        Collection: "Collection",
+    }
+    lines: list[str] = []
+    for cls, words in MEMBERS.items():
+        rows: list[tuple[object, ...]] = [("Member", "Gives", "", "What it is for")]
+        for name, about in sorted(words.items(), key=lambda w: not _is_needed(cls, w[0])):
+            needed = "**required**" if _is_needed(cls, name) else "optional"
+            rows.append((*_signature(cls, name), needed, about))
+        lines += [f"### {titles[cls]}", "", *_table(*rows), ""]
+    return "\n".join(lines)
+
+
+def _default(field: Field[Any]) -> str:
+    if field.default is MISSING:
+        return "required"
+    return "-" if field.default in (None, "", (), False) else f"`{field.default}`"
+
+
+def data(catalog: Path) -> str:
+    """The fields of the plain data a connector gives and is given."""
+    lines: list[str] = []
+    for cls, words in FIELDS.items():
+        rows: list[tuple[object, ...]] = [("Field", "Type", "Default", "What it says")]
+        rows += [(f"`{f.name}`", f"`{_said(f.type)}`", _default(f), words[f.name]) for f in fields(cls)]
+        lines += [f"### {cls.__name__}", "", *_table(*rows), ""]
+    return "\n".join(lines)
+
+
+def groups(catalog: Path) -> str:
+    """The groups of options that connectors share."""
+    rows: list[tuple[object, ...]] = [("Build on", "Its options", "Meaning")]
+    for cls in Options.__subclasses__():
+        if cls.__module__ == Options.__module__:
+            rows += _group(cls)
+            rows += [row for sub in cls.__subclasses__() if sub.__module__ == Options.__module__ for row in _group(sub)]
+    return "\n".join(_table(*rows))
+
+
+def _group(cls: type[Options]) -> Sequence[tuple[object, ...]]:
+    own = {name: field for name, field in cls.model_fields.items() if name in cls.__annotations__}
+    return [(f"`{cls.__name__}`", f"`{name}`", _cell(field.description)) for name, field in own.items()]
+
+
+EXAMPLES = "tests/minetl/rebuild/examples"
+
+
+def example(name: str) -> Callable[[Path], str]:
+    """One of the example connectors, whole. The tests run it."""
+
+    def shown(catalog: Path) -> str:
+        file = f"{EXAMPLES}/{name}.py"
+        return f"[`{file}`](../../{file})\n\n```python\n{(catalog.parent / file).read_text().strip()}\n```"
+
+    return shown
+
+
 Make = Callable[[Path], str]
 PARTS: dict[str, dict[str, Make]] = {
+    "plugins.md": {
+        "example pages": example("pages"),
+        "example document": example("document"),
+        "example files": example("files"),
+        "base": base,
+        "data": data,
+        "groups": groups,
+    },
     "connectors.md": {"connectors": kinds},
     "sources.md": {"sources": sources},
     "settings.md": {"settings": settings, "limits": limits},
-    "commands.md": {"commands": commands},
+    "cli.md": {"commands": commands},
 }
 
 

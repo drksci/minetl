@@ -31,3 +31,12 @@ correction is out of date and is not used.
 **Today** corrections are checked and reported. Applying them is part of the intermediate layer, which is being designed. The
 steps, with commands, are in the [rebuild's README](../minetl/rebuild/README.md#writing-an-erratum), and the reasons are in
 [ADR 0010](../minetl/rebuild/adr/0010-errata.md).
+
+## CLI
+
+```sh
+python -m minetl.runner errata draft <source> <table> <key_column> <key> <column> --reason "…" --author "…" > errata.csv
+python -m minetl.runner errata --file errata.csv     # what would become of each correction
+```
+
+`draft` prints a header and one row, with the publisher's value of today filled in. Both only read.

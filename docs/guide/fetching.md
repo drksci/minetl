@@ -1,9 +1,9 @@
 # Fetching
 
 How minetl decides what to ask a publisher for, how much of it to take, and what it does when the answer is slow, short or a
-refusal. Every number below is in [settings and limits](settings.md#limits).
+refusal. Every number below is in [settings](settings.md#limits).
 
-## Which way a source is loaded
+## Modes
 
 The [catalogue entry](settings.md) decides. No code names a source.
 
@@ -28,17 +28,17 @@ flowchart TB
 | Sample | the first pages, with `land --units` | a snapshot marked as a sample, never published. Files of a collection are kept as a run keeps them, and the next run publishes them | trying a source out |
 | Supplied copy | a file that the owner gave us, named in the entry by its SHA-256 | as whole | what cannot be fetched by a program |
 
-What `keep`, `reference` and `never` mean for the stored files is in the [source layer](source-layer.md#what-is-kept).
+What `keep`, `reference` and `never` mean for the stored files is in the [source layer](pipeline.md#storage).
 
-## When it is asked
+## Schedule
 
 - An entry's `cadence` says how often it is worth asking. A source that is not due costs no request.
 - A source whose tries fail is asked at the next run. After a few failures in a row it is left alone for longer each time.
 - A source that is a set of files waits until the source that lists them is stored, and the table that orders them is built.
 - A `one-off` or `frozen` source is not asked again by the clock. It is due when its entry asks for something else, such as another layer, or
-  when a person runs `run --accept <source>`. Any other source waits for its `cadence`.
+  when a person runs `run <source> --accept <source>`. Any other source waits for its `cadence`.
 
-## Whether it changed
+## Changes
 
 ```mermaid
 flowchart TB
@@ -59,7 +59,7 @@ flowchart TB
 
 Even a strong marker is believed only for so long. Then the source is fetched whole again, in case the marker is stuck.
 
-## Going on after a stop
+## Resume
 
 Each page or file is remembered when it has arrived, by what was asked and by the change marker. After a kill or a time limit, the next
 run asks only for the rest.
@@ -69,7 +69,7 @@ run asks only for the rest.
 - What waits is checked against its SHA-256 before it is stored. A damaged page is asked for again, alone.
 - A source that reaches its time limit gives up its turn and is due again at once.
 
-## When an answer is wrong or short
+## Recovery
 
 | The server | Then |
 |---|---|
@@ -80,7 +80,7 @@ run asks only for the rest.
 | gives fewer records than it counts | it is asked for the count once more; still short, the fetch is refused |
 | lists nothing, where there was something | nothing is removed, and the source is held |
 
-## When we are refused
+## Refusals
 
 The steps are always the same, in this order, and stop at the first that gives the file. The snapshot names the step.
 
@@ -101,6 +101,14 @@ flowchart TB
   `MINETL_RUNTIME`; anywhere else it counts as refused.
 
 What minetl will not do to get past a refusal is in the [policies](policies.md#access).
+
+## CLI
+
+```sh
+python -m minetl.runner run au_act_minocc            # fetch and publish one source, if it is due
+python -m minetl.runner land au_qld_minocc --units 3 # its first three pages, as a sample
+python -m minetl.runner probe --compare au_act_minocc # our client beside a browser
+```
 
 The requirements behind this page are in [`openspec/specs/landing`](../../openspec/specs/landing/spec.md), and the code is in
 [`landing`](../../src/minetl/landing) and [`engine/fetch.py`](../../src/minetl/engine/fetch.py).

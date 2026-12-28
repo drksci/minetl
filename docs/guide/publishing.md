@@ -1,9 +1,9 @@
 # Publishing
 
 How what is stored here becomes the two public datasets on Hugging Face, and why a reader never sees half of a change. Every number
-is in [settings and limits](settings.md#publishing).
+is in [settings](settings.md#publishing).
 
-## In order
+## Order
 
 ```mermaid
 flowchart TB
@@ -27,7 +27,7 @@ public, by hash, and sends the rest. A file that is already there is not sent ag
 There are no version numbers and no old forms to support: the version of the data is the commit on Hugging Face, and an earlier one can be
 read by its id ([D174](../DECISIONS.md)).
 
-## What is not sent
+## Exclusions
 
 | | Because |
 |---|---|
@@ -38,7 +38,7 @@ read by its id ([D174](../DECISIONS.md)).
 | shared tables made from a source that may not be passed on | the whole set is refused |
 | a source that is [held](checks.md#holds) | its last good data stays public |
 
-## Few, large commits
+## Commits
 
 Hugging Face limits how often a dataset is committed to, so finished sources wait for one another and go out together: when a commit is
 full, when the first has waited long enough, and at the end of a pass. A source is split only when it does not fit in one commit.
@@ -53,7 +53,7 @@ Each source has a card with the same parts: what it is, whose it is and on what 
 columns and how full each is, and how to read it. Cards are written from the catalogue and from the files
 themselves, so they are never edited by hand ([D180](../DECISIONS.md)).
 
-## Trying it first
+## Rehearsal
 
 | Command | Does |
 |---|---|

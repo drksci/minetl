@@ -1,29 +1,104 @@
-# Commands
+# CLI
 
-Every command of the rebuild, as the program describes itself. `run` is the only one that has to be used; the others look, test or
-prepare.
+minetl is run from the command line. One command, `run`, does the daily work; the others help to add a source, look, or find a fault.
 
 ```mermaid
-flowchart TB
-    subgraph new ["A new source"]
-        direction LR
-        discover["discover"] --> add["add"] --> check["check"]
-    end
-    subgraph daily ["Every day"]
-        direction LR
-        run["run"] --> status["status"]
-    end
-    subgraph doubt ["When in doubt"]
-        direction LR
-        probe["probe"] --> verify["verify"] --> errata["errata"]
-    end
-    new --> daily
-    daily --> doubt
+flowchart LR
+    try["<b>Try</b><br/>check"] --> work["<b>Work</b><br/>run"] --> look["<b>Look</b><br/>status"]
+    look -->|something is wrong| find["<b>Find out</b><br/>check, probe"]
 ```
 
-They print counts and not rows of data, but for `probe`, which shows the start of an answer, and `errata draft`, which shows the value to
-correct. `run` ends with 0 when nothing needs a person or another run is already working, 1 when something needs a person, and 2 when it could
-not work. To publish it needs a Hugging Face token in `HF_TOKEN`. Where the store is can be set once, in `MINETL_STORE`, and the catalogue in `MINETL_CATALOG`.
+## Install
+
+Needs Python 3.12 or later and [uv](https://docs.astral.sh/uv/).
+
+```sh
+git clone https://github.com/drksci/minetl && cd minetl
+uv sync
+uv run python -m minetl.runner --help
+```
+
+The rest of this page leaves out `uv run`. Two things are only needed by some sources: `mdbtools` for Access databases, and Node with Chrome for
+servers that refuse a plain request.
+
+## Start
+
+Three commands read one small source, the mineral occurrences of the Australian Capital Territory. They need no account and publish nothing.
+`run` needs 16 GiB free on the disk.
+
+```sh
+python -m minetl.runner check au_act_minocc              # does it answer? stores nothing
+python -m minetl.runner run au_act_minocc --no-publish   # fetch it, and make its tables
+python -m minetl.runner status au_act_minocc             # what is stored now
+```
+
+`check` answers in one line: the source, `ok` or the [kind of failure](checks.md#failures), how many rows came, and why.
+
+```text
+au_act_minocc: ok rows=1 ok
+```
+
+The tables are Parquet files under `out/store`:
+
+```sh
+duckdb -c "SELECT count(*) FROM 'out/store/tables/au_act_minocc/data/part-*.parquet'"
+```
+
+## Tasks
+
+| To | Use | More |
+|---|---|---|
+| see what a run would do | `run --dry-run` | [Runs](runs.md) |
+| fetch and publish all that is due | `run` | [Runs](runs.md) |
+| do so for some sources only | `run <source> <source>` | [Runs](runs.md) |
+| fetch without publishing | `run --no-publish` | [Publishing](publishing.md#rehearsal) |
+| make the tables that are missing or out of date, with no request | `run --offline` | [Pipeline](pipeline.md) |
+| practise publishing | `run --rehearse` | [Publishing](publishing.md#rehearsal) |
+| see what needs a person | `status` | [Runs](runs.md#states) |
+| let a held source go on | `run <source> --accept <source>` | [Checks](checks.md#holds) |
+| add a source from its address | `add <url> --licence <licence>` | [Catalogue](catalogue.md) |
+| list what a server has | `discover <url>` | [Catalogue](catalogue.md) |
+| try a source, or a connector you wrote | `check <source>` | [Plugins](plugins.md#steps) |
+| record its answers for the tests | `check <source> --record <folder>` | [Plugins](plugins.md#testing) |
+| read a few pages of a large source, whose entry sets `page_size` | `land <source> --units 3` | [Fetching](fetching.md#modes) |
+| learn whether a server blocks us | `probe --compare <source>` | [Checks](checks.md#diagnosis) |
+| compare what is public with what is here | `verify <source>` | [Publishing](publishing.md#rehearsal) |
+| report a wrong record | `errata draft …` | [Corrections](corrections.md) |
+
+`run --no-publish` and `run --offline` leave the results for the next ordinary `run` to publish. `run` with no source named
+does all that is due, with `--accept` too.
+
+## Environment
+
+| Variable | Sets | Without it |
+|---|---|---|
+| `MINETL_STORE` | where data is kept, as an address such as `file:///data/minetl` | `out/store` here |
+| `MINETL_CATALOG` | the folder of settings | `catalog` here |
+| `MINETL_STAGING` | the folder of copies that the owner supplied | `out/staged` here |
+| `MINETL_RUNTIME` | the name of this machine, for the few hosts that answer only one | those sources are refused |
+| `HF_TOKEN` | the Hugging Face token, needed only to publish | `run` that would publish stops at once |
+
+An option on the command wins over its variable. Keep the token in a file that only you can read, and never in the repository:
+
+```sh
+export MINETL_STORE=file:///data/minetl
+HF_TOKEN=$(cat ~/.config/minetl/hf_token) python -m minetl.runner run
+```
+
+## Exit
+
+| Code | From `run` | From the others |
+|---|---|---|
+| 0 | done, or another run is already working | what was asked about is well |
+| 1 | done, and something needs a person; or a rehearsal failed | it is not, or something needs a person |
+| 2 | it could not work | the command was not understood |
+
+`discover`, `probe --compare` and `run --dry-run` end with 0 once they have answered, whatever they found: read the lines.
+
+Commands print counts and not rows of data, but for `probe`, which shows the start of an answer, and `errata draft`, which shows the value to
+correct.
+
+## Reference
 
 <!-- generated by minetl.runner.guide: commands -->
 

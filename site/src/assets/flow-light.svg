@@ -1,23 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" role="img" aria-labelledby="t">
-<title id="t">Publishers in many formats, read by minetl, which publishes what they served and one record a site on Hugging Face</title>
-<style>text{font-family:Inter,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#0c0c0b}.m{fill:#474643;font-size:17px}.b{font-weight:650;font-size:21px;letter-spacing:-.3px}.h{fill:#474643;font-size:16px}.c{fill:#f6f6f3;stroke:#d2d1cc;stroke-width:1.5}.l{fill:none;stroke:#d2d1cc;stroke-width:2}.p{fill:none;stroke:#009488;stroke-width:2.5}</style>
-<text class="h" x="20" y="28">Publishers</text><text class="h" x="470" y="28">minetl</text><text class="h" x="850" y="28">Hugging Face, open to everyone</text>
-<rect class="c" x="20" y="48" width="300" height="88" rx="10"/><text class="b" x="42" y="86">Geological surveys</text><text class="m" x="42" y="114">ArcGIS, WFS, OGC API</text>
-<path class="l" d="M320 92C395 92 395 200 470 200"/>
-<rect class="c" x="20" y="156" width="300" height="88" rx="10"/><text class="b" x="42" y="194">Data portals</text><text class="m" x="42" y="222">CKAN, STAC</text>
-<path class="l" d="M320 200C395 200 395 200 470 200"/>
-<rect class="c" x="20" y="264" width="300" height="88" rx="10"/><text class="b" x="42" y="302">Mining agencies</text><text class="m" x="42" y="330">CSV, Access, shapefile, KML</text>
-<path class="l" d="M320 308C395 308 395 200 470 200"/>
-<rect class="c" x="470" y="48" width="260" height="304" rx="10"/>
-<circle cx="500" cy="94" r="6" fill="#009488"/><text class="b" x="522" y="96">Fetch</text><text class="m" x="522" y="120">politely, when it is due</text>
-<path class="p" d="M500 100V158"/>
-<circle cx="500" cy="164" r="6" fill="#009488"/><text class="b" x="522" y="166">Keep</text><text class="m" x="522" y="190">byte for byte</text>
-<path class="p" d="M500 170V228"/>
-<circle cx="500" cy="234" r="6" fill="#009488"/><text class="b" x="522" y="236">Decode</text><text class="m" x="522" y="260">the publisher’s columns</text>
-<path class="p" d="M500 240V298"/>
-<circle cx="500" cy="304" r="6" fill="#009488"/><text class="b" x="522" y="306">Join</text><text class="m" x="522" y="330">into one record a site</text>
-<rect class="c" x="850" y="48" width="330" height="142" rx="10"/><text class="b" x="876" y="94">minetl-source</text><text class="m" x="876" y="126">Every source as it was served,</text><text class="m" x="876" y="150">and as tables</text>
-<path class="p" d="M730 200C790 200 790 119 846 119"/>
-<rect class="c" x="850" y="210" width="330" height="142" rx="10"/><text class="b" x="876" y="256">minetl-facets</text><text class="m" x="876" y="288">One record a site, with the</text><text class="m" x="876" y="312">source of every value</text>
-<path class="p" d="M730 200C790 200 790 281 846 281"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="t">
+<title id="t">Many publishers, each in its own format, become open data through minetl</title>
+<style>text{font-family:Inter,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#0c0c0b;text-anchor:middle}.b{font-weight:650;font-size:26px;letter-spacing:-.4px}.m{fill:#474643;font-size:20px}.c{fill:#f6f6f3;stroke:#c4c3bd;stroke-width:2}.l{fill:none;stroke:#c4c3bd;stroke-width:2.5}.s{stroke:#c4c3bd;stroke-width:5;stroke-linecap:round}.p{fill:none;stroke:#009488;stroke-width:3}.d{fill:#009488}</style>
+<rect class="c" x="70" y="60" width="86" height="112" rx="9"/>
+<path class="s" d="M88 88H136"/>
+<path class="s" d="M88 110H124"/>
+<path class="s" d="M88 132H138"/>
+<path class="s" d="M88 154H114"/>
+<rect class="c" x="170" y="30" width="86" height="112" rx="9"/>
+<path class="l" d="M184 110C200 70 220 130 242 64"/>
+<circle class="d" cx="213" cy="96" r="7"/>
+<rect class="c" x="270" y="60" width="86" height="112" rx="9"/>
+<path class="l" d="M284 84H342M284 84V152"/>
+<path class="l" d="M284 107H342M313 84V152"/>
+<path class="l" d="M284 130H342M342 84V152"/>
+<path class="l" d="M284 152H342"/>
+<path class="l" d="M385 116H505"/><path class="p" d="M695 116H812M800 105L813 116L800 127"/>
+<circle class="c" cx="600" cy="116" r="86"/><svg x="545" y="61" width="110" height="110" viewBox="0 0 32 32" fill="none" stroke="#0c0c0b" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="16" cy="7" r="3.5"/>
+  <path d="M14 10 8.5 20M18 10l5.5 10M11 16h10"/>
+  <path d="M3 20h26"/>
+  <path d="M16 20v9" stroke="#009488"/>
+  <path d="M5 25h7M20 25h7" stroke="#009488"/>
+</svg>
+<rect class="c" x="850" y="36" width="270" height="160" rx="12"/><path class="p" d="M870 76H1100"/>
+<circle class="d" cx="878" cy="102" r="6"/>
+<path class="s" d="M900 102H960"/>
+<path class="s" d="M980 102H1024"/>
+<path class="s" d="M1052 102H1092"/>
+<circle class="d" cx="878" cy="134" r="6"/>
+<path class="s" d="M900 134H952"/>
+<path class="s" d="M980 134H1030"/>
+<path class="s" d="M1052 134H1086"/>
+<circle class="d" cx="878" cy="166" r="6"/>
+<path class="s" d="M900 166H944"/>
+<path class="s" d="M980 166H1036"/>
+<path class="s" d="M1052 166H1080"/>
+<path class="s" d="M872 56H920M980 56H1020M1052 56H1090"/>
+<text class="b" x="213" y="262">Many publishers</text><text class="m" x="213" y="296">each in its own format</text>
+<text class="b" x="600" y="262">minetl</text><text class="m" x="600" y="296">collects and keeps</text>
+<text class="b" x="985" y="262">Open data</text><text class="m" x="985" y="296">every value traced</text>
 </svg>
