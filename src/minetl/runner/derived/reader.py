@@ -14,8 +14,18 @@ import pyarrow as pa
 
 from minetl.contracts.records import RunRow
 from minetl.engine.app import Step
+from minetl.landing.ports import UnitRecord
 from minetl.producers.spec import ProducerSpec
 from minetl.runner.catalogue import Catalogue
+
+
+@dataclass(frozen=True)
+class Offer:
+    """One file of a collection: the addresses it is offered at, best first, and the listing's change marker."""
+
+    unit_id: str
+    urls: tuple[str, ...]
+    marker: str | None
 
 
 class Reader(Protocol):
@@ -38,6 +48,14 @@ class Reader(Protocol):
 
     async def table(self, path: str, columns: Sequence[str] | None = None) -> pa.Table:
         """A published file, or only the named columns of it."""
+        ...
+
+    async def held(self, source: str) -> Sequence[UnitRecord]:
+        """The units a source's snapshots have stored, oldest snapshot first. No body is read."""
+        ...
+
+    async def offered(self, source: str) -> Sequence[Offer]:
+        """The files a collection lists from the stored tables; nothing is asked of a publisher."""
         ...
 
     async def history(self) -> Sequence[RunRow]:

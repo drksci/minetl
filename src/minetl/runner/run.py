@@ -18,6 +18,7 @@ hashes are read from the published files' metadata, never from a local record.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import io
 import json
 import os
@@ -58,7 +59,7 @@ from minetl.core.errors import ChangedShapeError
 from minetl.engine.app import Counts, Engine, Step
 from minetl.engine.stamp import unstamp
 from minetl.landing.collection import collection_of
-from minetl.landing.connector import adapter_of
+from minetl.landing.connector import ConnectorAdapter, adapter_of
 from minetl.landing.ports import DamagedStoreError, Raw, Snapshot, UnitRecord
 from minetl.landing.quarantine import quarantined_count
 from minetl.producers.decode import DECODE, decode_tables, identified
@@ -69,7 +70,7 @@ from minetl.runner import derived
 from minetl.runner import report_files as _report_files  # noqa: F401  # pyright: ignore[reportUnusedImport]  registers the kind
 from minetl.runner.catalogue import Catalogue, SourcePlan, is_on_demand
 from minetl.runner.compact import Compacted, compact, published_path
-from minetl.runner.derived.reader import Reader, Registered
+from minetl.runner.derived.reader import Offer, Reader, Registered
 from minetl.runner.holds import columns
 from minetl.runner.runlog import history, store_root
 from minetl.store.files import Files
@@ -193,9 +194,10 @@ class StorePublished:
 class StoreReader:
     """`derived.reader.Reader` over the store. Nothing of a source that is withdrawn is read."""
 
-    def __init__(self, store: Files, catalogue: Catalogue) -> None:
+    def __init__(self, store: Files, catalogue: Catalogue, raw: Raw | None = None) -> None:
         self.catalogue = catalogue
         self._store = store
+        self._raw = raw
 
     async def facet(self, name: str) -> Mapping[str, Sequence[str]]:
         out: dict[str, list[str]] = {}
@@ -212,6 +214,18 @@ class StoreReader:
 
     async def table(self, path: str, columns: Sequence[str] | None = None) -> pa.Table:
         return await _table(self._store, path, columns)
+
+    async def held(self, source: str) -> Sequence[UnitRecord]:
+        if self._raw is None:
+            raise ValueError("this reader was given no `Raw` to read snapshots from")
+        return [u for snapshot in await self._raw.chain(source) for u in snapshot.stored]
+
+    async def offered(self, source: str) -> Sequence[Offer]:
+        none: Any = NoNetwork()
+        collection = collection_of(self.catalogue.source(source).entry.spec, none, none, self._store)
+        if collection is None:
+            return ()
+        return [Offer(unit_id, urls, marker) for unit_id, urls, marker in await collection.offered()]
 
     async def history(self) -> Sequence[RunRow]:
         return history(store_root(self._store))
@@ -248,6 +262,10 @@ async def _decode_step(
     params: dict[str, Any] = {"entry": plan.entry.entry_sha256, "params": dict(snapshot.params)}
     if collection is not None:
         params |= {"part": part, "parse": collection.parse_version}
+    elif isinstance(adapter, ConnectorAdapter) and adapter.may_say_late:
+        with contextlib.suppress(DamagedStoreError):  # for the decode to report
+            if said := adapter.said([(u, await raw.body(source, u)) for u in units]):
+                params["described"] = said  # the tables were decoded without these words: decoded once more
 
     async def load() -> list[tuple[UnitRecord, bytes | Path]]:
         return [(u, await raw.body(source, u)) for u in units]
@@ -466,7 +484,7 @@ async def run(
 
     async def derive() -> None:
         """The sites, then the declared producers. Whatever reads one that built nothing is left as it is."""
-        reader = StoreReader(store, catalogue)
+        reader = StoreReader(store, catalogue, raw)
         seen, failed = {STATEMENT.id}, set[str]()
         for entry in (Registered(SITE, (STATEMENT.id,), site_steps), *derived.REGISTRY):
             producer = entry.spec.id

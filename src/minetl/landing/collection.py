@@ -26,8 +26,9 @@ from minetl.contracts.metadata import META_SNAPSHOT
 from minetl.contracts.records import About
 from minetl.core.http import HttpClient, Validators
 from minetl.core.objects import ObjectStore
-from minetl.landing.ports import NOTHING_BEFORE, Before, Drive, FetchUnit, Kept, Patience, UnitRecord, Watermark
+from minetl.landing.ports import NOTHING_BEFORE, PLAIN, Before, Drive, FetchUnit, Kept, Patience, UnitRecord, Watermark
 from minetl.landing.transport import Recording, to_its_end
+from minetl.services.http import with_query
 from minetl.store.files import Files
 from minetl.store.tables import open_parts
 
@@ -117,6 +118,20 @@ class CollectionAdapter:
                 size_bytes=unit.size_bytes,
                 record=unit.at,
             )
+
+    async def offered(self) -> list[tuple[str, tuple[str, ...], str | None]]:
+        """Each file listed as (unit id, the addresses it is asked at, its marker); none when the listing source's
+        tables are not decoded. Nothing is asked of the publisher."""
+        columns = self._kind.inputs
+        parts = [await open_parts(self._files, self.options.from_source, n) for n in columns] if self._files else []
+        if not parts or not all(parts):
+            return []
+        out: list[tuple[str, tuple[str, ...], str | None]] = []
+        async for unit in self.units(PLAIN):
+            ask = self._units[unit.unit_id].ask
+            urls = (with_query(ask.url, ask.params), *ask.alternates)
+            out.append((unit.unit_id, urls, unit.marker))
+        return out
 
     async def fetch(self, unit: FetchUnit) -> AsyncIterator[bytes]:
         """One file as served."""
