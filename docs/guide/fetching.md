@@ -1,42 +1,7 @@
 # Fetching
 
-How minetl decides what to ask a publisher for, how much of it to take, and what it does when the answer is slow, short or a
-refusal. Every number below is in [settings](settings.md#limits).
-
-## Modes
-
-The [catalogue entry](settings.md) decides. No code names a source.
-
-```mermaid
-flowchart TB
-    entry["<b>Catalogue entry</b>"] --> read{"Is it read<br/>at all?"}
-    read -->|not_filled| none(["Listed, with<br/>the reason"])
-    read -->|yes| storage{"What is<br/>kept?"}
-    storage -->|never| demand(["<b>On demand</b><br/>read when asked for"])
-    storage -->|reference| listing(["<b>Listing only</b><br/>address, size, version"])
-    storage -->|keep| many{"Too many files<br/>for one go?"}
-    many -->|no| whole(["<b>Whole</b><br/>all of it, or nothing"])
-    many -->|yes| slices(["<b>In slices</b><br/>a batch at a time"])
-```
-
-| Mode | Takes | Recorded as | Used for |
-|---|---|---|---|
-| Whole | every page or document of the source | one snapshot, only when all of it came | most sources |
-| In slices | files, in the order the entry chooses, until its time is up | a snapshot for each batch, each adding to the last | scanned reports, elevation and image files |
-| Listing only | what the publisher says it has, not the items themselves | one table, `listing`, or the publisher's own listing | imagery, map tiles, very large files |
-| On demand | nothing | nothing | what is only passed through |
-| Sample | the first pages, with `land --units` | a snapshot marked as a sample, never published. Files of a collection are kept as a run keeps them, and the next run publishes them | trying a source out |
-| Supplied copy | a file that the owner gave us, named in the entry by its SHA-256 | as whole | what cannot be fetched by a program |
-
-What `keep`, `reference` and `never` mean for the stored files is in the [source layer](pipeline.md#storage).
-
-## Schedule
-
-- An entry's `cadence` says how often it is worth asking. A source that is not due costs no request.
-- A source whose tries fail is asked at the next run. After a few failures in a row it is left alone for longer each time.
-- A source that is a set of files waits until the source that lists them is stored, and the table that orders them is built.
-- A `one-off` or `frozen` source is not asked again by the clock. It is due when its entry asks for something else, such as another layer, or
-  when a person runs `run <source> --accept <source>`. Any other source waits for its `cadence`.
+How a source is read once it is due: what is skipped, how a stop is made good, and what happens when the answer is slow, short or a
+refusal. What is due, and how much of it is taken, is decided by the [policies](policies.md). Every number below is in [settings](settings.md#limits).
 
 ## Changes
 
@@ -100,7 +65,7 @@ flowchart TB
   [`catalog/minetl/fetch.yaml`](../../catalog/minetl/fetch.yaml). An address there can also be tied to one machine, named to the program in
   `MINETL_RUNTIME`; anywhere else it counts as refused.
 
-What minetl will not do to get past a refusal is in the [policies](policies.md#access).
+What minetl will not do to get past a refusal is in the [principles](principles.md#access).
 
 ## CLI
 

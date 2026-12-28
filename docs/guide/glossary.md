@@ -20,6 +20,8 @@ flowchart TB
 |---|---|---|
 | **Source layer** | what each publisher served, unchanged, and tables of it in their own columns | the dataset `minetl-source` |
 | **Harmonised layer** | the same facts in one vocabulary, one record a site | the dataset `minetl-facets` |
+| **Policy** | what decides which data is loaded, when and in what order | `cadence: weekly` |
+| **Rule** | a policy for single records; designed, not built | the reports of the 25 deepest sites |
 | **Lake** | where both layers are published, as open files | the live minetl's, on Hugging Face |
 | **Mapping** | what a publisher's column means in the shared vocabulary | `DEPTH_FT` is `depth_m`, in feet |
 

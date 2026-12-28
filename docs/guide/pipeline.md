@@ -80,7 +80,7 @@ flowchart TB
 - It never solves a CAPTCHA, logs in, or uses credentials found in a site's code.
 - A block stands unless the owner decides otherwise for that source (D175).
 
-Every step of a refusal is in [fetching](fetching.md#refusals), and the rules are in the [policies](policies.md#access).
+Every step of a refusal is in [fetching](fetching.md#refusals), and the rules are in the [principles](principles.md#access).
 
 ## Storage
 

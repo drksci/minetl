@@ -15,11 +15,12 @@ flowchart LR
 |  | [Sources](sources.md) | Which sources are there, and which are read? |
 | **Design** | [Architecture](architecture.md) | What are the parts, and why is it built so? |
 |  | [Pipeline](pipeline.md) | What happens to one source, from end to end? |
-|  | [Fetching](fetching.md) | How is a source loaded, and when is it skipped? |
+|  | [Policies](policies.md) | What is loaded, when, how much and in what order? |
+|  | [Fetching](fetching.md) | How is a source read, and when is it skipped? |
 |  | [Checks](checks.md) | What has to pass before data is public? |
 |  | [Publishing](publishing.md) | How does it reach Hugging Face? |
 |  | [Schema](schema.md) | What is in the datasets? |
-|  | [Policies](policies.md) | Which rules hold for access, licences and safety? |
+|  | [Principles](principles.md) | What does minetl promise on access, licences and safety? |
 | **Use** | [CLI](cli.md) | How do I run it? |
 |  | [Runs](runs.md) | What does a run do, and what do the states mean? |
 |  | [Settings](settings.md) | What can be set, and which limits hold? |

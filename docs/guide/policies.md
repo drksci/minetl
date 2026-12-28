@@ -1,57 +1,121 @@
 # Policies
 
-The rules minetl works under, why each is there, and what makes it hold. They are the owner's decisions, recorded with a `D` number in
-the [decision log](../DECISIONS.md).
+A policy says what is loaded, when, how much and in what order. It is written as data, so nobody has to start a backfill by hand and no code
+names a source.
 
-## Publication
+```mermaid
+flowchart LR
+    policy["<b>Policy</b><br/>what we want"] --> compare{"What is<br/>missing?"}
+    have["<b>State</b><br/>what we have"] --> compare
+    compare --> work["<b>Work</b><br/>in a fair order"] --> have
+```
+
+Each run works out what is missing again, from the policies and from what is stored. There is no queue to lose or repair: a run that was killed is
+made good by the next.
+
+| Level | Decides for | State |
+|---|---|---|
+| [Source](#modes) | a whole source, or which of its files | built |
+| [Record](#rules) | one record or value, such as "read the reports of the 25 deepest sites" | designed, not built |
+
+## Modes
+
+The [catalogue entry](catalogue.md) chooses how a source is loaded.
 
 ```mermaid
 flowchart TB
-    source["Data that a government<br/>offers to the public"] --> terms{"Do its terms forbid<br/>passing it on?"}
-    terms -->|yes| here(["Kept on our machine;<br/>only our record is public"])
-    terms -->|no| stated{"Is a licence<br/>stated?"}
-    stated -->|yes| credit(["Published, with<br/>credit and licence"])
-    stated -->|no| unknown(["Published, with credit and<br/>marked as not stated"])
-    credit --> objects["A publisher objects"]
-    unknown --> objects
-    objects --> down(["Taken down"])
+    entry["<b>Catalogue entry</b>"] --> read{"Is it read<br/>at all?"}
+    read -->|not_filled| none(["<b>Not read</b><br/>listed, with why"])
+    read -->|yes| storage{"What is<br/>kept?"}
+    storage -->|never| demand(["<b>On demand</b><br/>read when asked for"])
+    storage -->|reference| listing(["<b>Listing</b><br/>address, size, version"])
+    storage -->|keep| many{"One table,<br/>or many files?"}
+    many -->|table| whole(["<b>Whole</b><br/>all of it, or nothing"])
+    many -->|files| slices(["<b>Backfill</b><br/>a slice each run"])
 ```
 
-| Rule | What makes it hold | Decision |
+| Mode | Takes | Used for |
 |---|---|---|
-| Public data is open by default. A missing licence is recorded as not stated, never as an open one | only `redistribute: no` keeps a source back, checked again just before it is sent | D177 |
-| Data is published as the publisher served it: nothing removed, hidden or corrected | raw files are kept by their SHA-256; tables keep the publisher's columns | D176 |
-| What minetl adds is in tables of its own that point back to the source | the two datasets, and `origin` on each value | D176 |
-| A wrong record is reported in a public list, not changed | [corrections](corrections.md) | D176 |
-| Each source has a card with its publisher, credit and licence | cards are made from the catalogue | D180 |
-| Every row of the shared tables that comes from one source carries that source's licence | the licence is a column | D173 |
+| Whole | every page or document, recorded only when all of it came | most sources |
+| Backfill | files, in the order the entry chooses, for up to 45 minutes a turn, until none is left | scanned reports, elevation and image files |
+| Listing | what the publisher says it has, not the items | map tiles, very large files |
+| On demand | nothing until someone asks, and then nothing is stored | what is only passed through; no source uses it today |
+| Sample | the first pages, with `land --units`; never published | trying a source out |
+| Supplied | a file the owner gave us, named by its SHA-256 | what a program cannot fetch |
 
-## Access
+## Settings
 
-| Rule | What makes it hold | Decision |
+| To decide | Set | Without it |
 |---|---|---|
-| Publishers' servers are slow and shared: one request at a time to each, with a pause | one [HTTP client](../../src/minetl/services/http.py) for every connector and command | D83 |
-| Nothing is asked for twice | [change markers](fetching.md#changes), and what has already arrived | D79 |
-| A plain request says that it is minetl, and links to this project; one server that answers only an ordinary browser's headers is sent those instead | `User-Agent`, and `fetch.yaml` | D83 |
-| A refusal is met with the [same steps](fetching.md#refusals) each time | the client climbs them; no connector has its own | D83 |
-| It never solves a CAPTCHA, logs in, or uses credentials found in a site's code | there is no code for it, and a challenge page counts as a refusal | D83, D175 |
-| A source is called blocked only after a [test beside a browser](checks.md#diagnosis) | a test reads the note of every blocked entry | D175 |
-| A block stands, unless the owner decides otherwise for that source | `not_filled: blocked`, with the date of the test | D175 |
-| Certificates are always verified. Where a listed server leaves out a public intermediate certificate, minetl supplies it, for that host alone | `host_ca` in `fetch.yaml` | D70, D179 |
+| how often to ask | `cadence`: `always`, `daily`, `weekly`, `monthly`, `semi-annual`, `annual`, `one-off`, `frozen` | weekly |
+| what is kept | `storage`: `keep`, `reference`, `never` | what its connector does by default |
+| which files, and in what order | `options.select`: `near`, `has`, `within_km` | every file, by its id |
+| the largest file to take | `options.max_bytes` | 256 MiB |
+| how hard to try | `backoff` | the [usual waits](settings.md#retries) |
+| what must be there first | `waits_for`, or the source in `options.from` | nothing |
+| never to read it | `not_filled`, with the reason | it is read |
+| never to publish it | `redistribute: no` | it is published |
 
-## Safety
+Every setting is in [settings](settings.md#sources).
 
-| Rule | What makes it hold |
-|---|---|
-| Nothing in our own words says or implies that a mine is open, safe or accessible | review; a publisher's own words are kept as they are |
-| No key, password or token in code, logs, output or commits | errors are printed without local values, and a fetch record that looks like it has one is not sent |
-| Checks of data print counts, not rows | commands print counts. Two show a value because it is what they are for: `probe` the start of an answer, `errata draft` the value to correct |
+This one backfills the reports of a portal, nearest first to mines whose depth is known, and leaves out those over 5 km away:
 
-## Changes
+```yaml
+xx_example_report_files:
+  title: Report files of the example portal
+  publisher: Example Geological Survey
+  country: XX
+  url: https://data.example
+  kind: ckan_files
+  options:
+    from: xx_example_reports                                # the source that lists the files
+    select: {near: site, has: depth_m, within_km: 5}
+  cadence: weekly
+  licence: CC-BY-4.0
+```
 
-| Rule | What makes it hold | Decision |
+It uses the harmonised layer to decide what the source layer fetches. When more mines have a depth, more reports are in reach, and the next
+run takes them.
+
+## Order
+
+1. Sources that were never fetched, then those fetched longest ago.
+2. One source at a time from each publisher, and four publishers side by side.
+3. A backfill stops when its turn is up, and goes on at the next. A file that failed goes to the end.
+4. A source that keeps failing is asked less and less often.
+5. A source that is not due costs no request. `one-off` and `frozen` are due again only when their entry asks for something else, or a person says so.
+
+## Rules
+
+**Designed, not built.** Some work is too large or too dear to do for every record: reading scanned plans, or asking a model. A rule will say
+which records get it.
+
+```mermaid
+flowchart LR
+    rule["<b>Rule</b><br/>which, when,<br/>how much"] --> fill["Fill"] --> value["Value"]
+    reader["Reader"] -->|sees| value
+    reader -.->|never starts| fill
+```
+
+| Part | Says | For example |
 |---|---|---|
-| When a schema or an id changes, everything is made again from the stored originals. There are no old forms to support | [publishing](publishing.md) replaces whole tables | D174 |
-| Nothing is built without a written requirement | OpenSpec: [contributing](../../CONTRIBUTING.md) | |
-| The framework's own way comes first; one of ours needs the owner's agreement | a [decision record](../minetl/rebuild/adr) for each | |
-| The pipeline that feeds the live site is frozen until this one can replace it | only fixes for live breakage or security | D172 |
+| `trigger` | what makes it look again | a source changed; a new edition; a request |
+| `scope` | which records, as a query over our own tables | the 25 deepest sites |
+| `fields` | what to fill for them | the text of their reports |
+| `mode` | when | upfront, before publishing; in the background; only on request |
+| `limit` | the most it may cost, in money, time or requests | 5 US dollars a run |
+
+- **Reading never starts a fill.** Only a rule does, so a visitor or a query cannot spend money.
+- **Every gap says why it is one:** not asked for, pending, failed, not valid, or cannot be filled.
+- **A fill is safe to repeat.** The same inputs give the same result, which is kept once.
+- **A source's own limits come first.** A rule can ask for less than a publisher allows, and never for more.
+
+The rules are part of the design of the [harmonised layer](roadmap.md), whose tables their scope is a query over.
+
+## CLI
+
+```sh
+python -m minetl.runner run --dry-run        # what the policies make due now; asks and writes nothing
+python -m minetl.runner status --all         # the state each source is in, and why
+python -m minetl.runner run <source>         # one source, if it is due
+```
