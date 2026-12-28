@@ -84,6 +84,7 @@ flowchart LR
 | `document`, `chunk` | a report's text, and a passage of it |
 | `document_extent`, `site_document` | the area a report covers, and the sites it concerns |
 | `run` | one attempt on a source |
+| `blob`, `blob_origin` | a file's content, by its SHA-256, and an address at which a publisher offers a file |
 | `catalog_*` | the sources, tables, columns, mappings and connectors, described as data |
 
 ## Cards

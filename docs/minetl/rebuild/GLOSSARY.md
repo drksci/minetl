@@ -40,9 +40,10 @@ being built (`openspec/changes/unify-layer`); where the code still has the older
 | **origin** | Where a value came from: `source`, `derived`, `inferred`; Unify adds `curated`, said by a named person. |
 | **missing** | Why a cell has no value: `not_asked`, `pending`, `error`, `invalid`, `not_fillable`; Unify adds `unknown` (the publisher says so) and `not_applicable`. |
 | **record** | Unify: one thing as one key space names it. |
-| **key space** | Unify: one publisher's numbering of its records. Each has one own source and a place in one order. |
+| **key space** | Unify: one publisher's numbering of its records. Each has one own source and a place in one order (`catalog/key_spaces.yaml`). |
 | **thing** | Unify: the records joined as one, under the id of the first. |
 | **statement** | Unify: one value of one property said of one record, with what made it. |
+| **blob**, **file origin** | A stored file content, by SHA-256 (`blob`); an address a publisher offers a file at (`blob_origin`). |
 | **piece** | Unify: a part cut from a file's content: `page`, `passage`, `table`, `figure`. A `chunk` as built is a passage. |
 | **member** | Unify: the row that says which thing a record is in. There is no alias table (D174). |
 | **input hash** | SHA-256 over a producer's named inputs' content hashes and its parameters. With producer and version it identifies a piece of work; published rows carry all three and are reused when they match. |

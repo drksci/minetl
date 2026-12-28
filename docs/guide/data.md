@@ -72,7 +72,7 @@ Each file of `minetl-source` carries, beside the publisher's columns:
 | `minetl.key_from` | file metadata | `stated` by the publisher's service, `found` by minetl to be filled and distinct on every row, or `none` |
 | `minetl_row_hash` | last column | a hash of the row's filled cells, the same for as long as the row says the same. Two equal rows have one hash |
 | `minetl.added` | metadata of a column | minetl added this column; every other is the publisher's |
-| `alias`, `description`, `codes` | metadata of a column | the publisher's own words for it, where its service gives them |
+| `alias`, `description`, `codes` | metadata of a column | the publisher's own words for it, where its service or its file gives them |
 
 A `found` key is what the rows show today. The publisher has promised nothing, and a later fetch can break it.
 
@@ -87,6 +87,18 @@ The rows are in the order the publisher served, or by the id of its service; `fi
 show the metadata of a column: read it with `pyarrow.parquet.read_schema`. The card of each source shows all of this.
 
 The tables get these one by one, as each source is next decoded.
+
+## Files
+
+Two tables of `minetl-facets` say which files the publishers offer and which of them minetl holds. `blob` has one row for
+each file content, by its SHA-256: media type, size and what is kept of it. `blob_origin` has one row for each address at
+which a publisher offers a file, with the SHA-256 once it has been fetched and nothing where it has not. The same file at
+two addresses is one `blob` and two origins.
+
+```sql
+SELECT source, count(*) AS offered, count(sha256) AS fetched
+FROM 'hf://datasets/drksci/minetl-facets/facets/blob_origin/*/*.parquet' GROUP BY source;
+```
 
 ## Python
 
