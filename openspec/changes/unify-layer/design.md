@@ -264,13 +264,15 @@ the three escapes are gone. What a mapping may say is a closed list, **as it sta
 | `part`, `with` | column | the column is one part of another column's value: `lat`, `lon`, `zone`, `from`, `to`, `unit`, `qualifier`, `accuracy`, `note`, `label` (the publisher's own name for the term, or for the record, that the other column holds) |
 | `names` | column | its value names the property of another column (a table of type and value) |
 | `to` | column | a relation: the kind and key space the column's value is a key in |
-| `by` | column | terms are found by the publisher's `code` or by its `label`. A value with no code row, or whose code row names no term, is a term of the publisher's own list, kept under the source's name, with the publisher's word as its label, until `derive` groups it. A publisher's text is never lost |
+| `by` | column | terms are found by the publisher's `code` or by its `label`. A value with no code row has not been judged: it is a term of the publisher's own list, kept under the source's name, with the publisher's word as its label, until `derive` groups it. A code row with no term (`sssom:NoTermFound`) has been judged: the word names nothing of this list, so it makes no statement of that property and is kept as text in `<property>_raw`. A publisher's text is never lost |
 | `unit`, `nothing`, `split` | column | the unit (UCUM); values that mean no value; a list in one cell, by a pattern DuckDB reads |
 | `readers` | column | the readers of free text allowed on it (the owner's "polyfills": the source says) |
 
 That is 4 keys on a table, 4 on a block and 11 on a column, with 10 parts and 8 reasons (the eighth, `out_of_scope`, was added on 29 December). Against the list the owner
 read: `shape` is `query` and stands on a block; `aside` stands on the table; one part (`label`) and one reason
 (`constant`) are added. Nothing else is, and each misfit of milestone 0 is taken below.
+
+**No presence or count from a word without a term**, judged or not: the word alone is kept, as the source's own term or as text. A judged word is never written as an `of`; where only an `of` names its column, it is kept as text.
 
 **What the writer always does, and no row says** (found by milestone 0; today's mappings ask for each by a flag):
 text is trimmed, and empty text is no value; a key that is a whole number served as a decimal is the whole number;
@@ -1154,7 +1156,7 @@ touches this layer, and where it goes:
 |---|---|---|---|
 | vocabulary | LinkML's shape, SKOS-style labels and mappings, UCUM units; LinkML and JSON Schema exported | five annotations; a loader, if E4 finds LinkML's too heavy | no: the standard's own place for additions |
 | code mappings; matches to standards | SSSOM | none | no |
-| column mappings | SSSOM's columns for publishing; a plain function in CocoIndex | rows, and the writer of their query | about 440 lines, agreed 2026-12-29; 409 measured (section 16) |
+| column mappings | SSSOM's columns for publishing; a plain function in CocoIndex | rows, and the writer of their query | about 440 lines, agreed 2026-12-29; 444 measured (section 16) |
 | reshaping a table; running a mapping | DuckDB SQL | none | no |
 | grouping columns | a small multilingual embedding model run by ONNX Runtime (it runs on the iMac: review 10.4; its quality: E8); clustering by SciPy | the features and the threshold | no |
 | units | UCUM codes; `pint` reads them through `ucumvert` *(review; not tried here)* | none intended; today `core/measure.py`, 91 lines | no |
@@ -1353,16 +1355,16 @@ of these runs left four things over; the architect ruled on each (section 4), an
 | a stored column that today's mapping never names is `not_understood`: the AI step exists for it, and no person judges it here. **Open, not failed** | 397 columns, 26 tables |
 | `out_of_scope`, for a whole table only | 6 tables; the loader refuses it on a column |
 | another register's key is the property `identifier` | 76 new statements |
-| a word whose code row names no term is the source's own term | none of today's `_raw` text or feature text is missing (before: 23,838 statement rows and 14 feature rows); the product form is 8,390 of 8,390 |
+| a word judged to name nothing of its list (`NoTermFound`) makes no statement and is kept as text; a word with no code row is the source's own term; neither states a presence | of today's words without a term, 23,838 statement rows, 14 feature rows and 1 commodity of a `Production` item are all judged, none unjudged, and each is found again as text. A further 632 `_raw` rows are presence words not yet judged: each is found as the source's own term. No presence or count is stated of a word without a term |
 | a fixed term is written with its list | the loader refuses a bare `of` that is no column |
 
 | Compared | Result |
 |---|---|
-| statements (today's, without derived ones, `_raw` and the deferred tables) | 1,733,527 today, 1,780,066 from the blocks; 54,366 only new and 7,827 only today, all but 1 each explained below (the one is a position differing in the 7th decimal) |
+| statements (today's, without derived ones, `_raw` and the deferred tables) | 1,733,527 today, 1,753,382 from the blocks; 27,682 only new and 7,827 only today, all but 1 each explained below (the one is a position differing in the 7th decimal) |
 | publisher's text, 1,608,567 values | none of today's is missing |
 | positions 191,689; feature geometry 512,574; document properties 27,857 distinct | equal |
 | dimensions read from text | 59,663, no difference |
-| feature rows | 2,575,577 today, 2,577,640: 2,010 a second cell of one row, where today keeps the last; 53 own terms |
+| feature rows | 2,575,577 today, 2,577,626: 2,010 a second cell of one row, where today keeps the last; 39 own terms |
 | links | 21,533 today; 6 only today, each with no key |
 | `Production`, `Resources` against the deleted readers | dates 4,672, ore amounts 4,756, grades 1,734 and 2,045, ore tonnage 1,329, product forms 8,390 equal; 2 commodity amounts more, from memos that reader refused; 2 more where it read carats (`CM`) as centimetres |
 | confidence | 2,022 differ: today drops the crosswalk's confidence for the working flags of `Workings` |
@@ -1371,7 +1373,7 @@ of these runs left four things over; the architect ruled on each (section 4), an
 
 | Difference from today, by the design or a fault of today's | Only new | Only today |
 |---|---|---|
-| a word with no code row, or none with a term, is the source's own term (25,760 of them a working present in `au_wa_minedex`) | 33,440 | |
+| a word with no code row is the source's own term | 6,369 | |
 | two cells of a row say the same, today says it once | 7,762 | |
 | a unit as UCUM has it (`KG` becomes `kg`) | 4,937 | 4,937 |
 | the product form of tin is a statement | 3,972 | |
@@ -1379,7 +1381,7 @@ of these runs left four things over; the architect ruled on each (section 4), an
 | the size word cut by a query (today says nothing) | 1,275 | |
 | a record's date as a period | 712 | 712 |
 | a period with only an end | 401 | |
-| the coal size class keeps its commodity | (in own terms) | 387 |
+| the coal size class keeps its commodity | 387 | 387 |
 | another register's key | 76 | |
 
 **The writer does these, and section 4 does not say them** (no new key): a statement is no surer than its least sure
@@ -1390,9 +1392,9 @@ code row; `nothing` is said of the number in "0 metres"; a query keeps the publi
 written `text_kind.LOCALITY`. The role of a report is written `role.reference_for_model`: the roles are a list on the
 relation kind, not a vocabulary file.
 
-**The size: 409 lines**, formatted, without blank lines, comments and docstrings (494 with them): the closed list and
-its loader 96, SQL helpers 20, the column check 57, the query writer 141, errata 23, `map_table` and the choice among
-several `is` 60, imports 12. No converter or comparison code is counted.
+**The size: 444 lines**, formatted, without blank lines, comments and docstrings (536 with them): the closed list and
+its loader 96, SQL helpers 20, the column check 57, the query writer 176 (35 of them for words without a term), errata 23,
+`map_table` and the choice among several `is` 60, imports 12. No converter or comparison code is counted.
 
 ## 17. Every statement of the owner, and what this design does
 
