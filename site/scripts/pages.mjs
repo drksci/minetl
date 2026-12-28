@@ -23,6 +23,7 @@ export const GUIDE = [
 	{ file: 'architecture', section: 'design' },
 	{ file: 'pipeline', section: 'design' },
 	{ file: 'policies', section: 'design' },
+	{ file: 'unify', section: 'design' },
 	{ file: 'fetching', section: 'design' },
 	{ file: 'checks', section: 'design' },
 	{ file: 'publishing', section: 'design' },
