@@ -149,7 +149,7 @@ def derive(profiles, prior, standards, answers: Sequence[Call]) -> list[Change]:
 | 1. profile | every stored table, and the publisher's own description of its columns (asked of the source layer: section 14) | `profile`: about 16,900 rows for 589 sources, and one row for each coded value |
 | 2. group: the model, question `vocabulary` | profiles; today's lists, crosswalks and mappings as groups already made by a person; the proposals of 21 December for the United States and the Czech Republic (`catalog/ontology/proposed/global-sources.yaml`: a name, an elevation, an azimuth and a length for a working, `within_area`, twelve working types) | groups of columns; groups of labels |
 | 3. align: the model, question `standard` | the groups; INSPIRE Mineral Resources, EarthResourceML, GeoSciML and the CGI vocabularies, each landed as a source like any other and read as rows of element, label, definition, parent | `mapping` rows from a property or term to a standard's concept, with the definition quoted |
-| 4. name and define: the model, in its answer to 2 | a group, its evidence, its matches | a property or term: name, definition, type, unit, kind, range, and when it applies |
+| 4. name and define: the model, in its answers to `vocabulary` and `change` | a group, its evidence, its matches | a property or term: name, definition, type, unit, kind, range, and when it applies |
 | 5. measure | the result | the golden measures below, and a comparison with today's list: which of its properties and terms were found again, which were not, which are new |
 
 **A group is the mapping.** Putting a column in a group *is* its mapping row: the column means the group's property.
@@ -648,12 +648,15 @@ proposer's measured precision, which can take it below the bar.
 | `standard` | the match of a property to the landed standards, with the definition quoted | a property has no match, and a standard is landed (task 1.1) | 20 properties |
 | `table` | what a row is, its key, key space, language, country; each column's row; a shape query | all the table's columns have a property proposed | one table |
 | `code` | the term each value means; new terms | the table's answer says a column holds terms | 120 values |
-| `change` | whether two are one, or one is two | two answers give one column different properties | one pair |
+| `change` | which new properties are one, and which are two; which of two answers is right about a column | every column asked about has its answers | up to 60 properties of one kind |
 
 - An answer to each part has a reason, a confidence, and the ids of the evidence it rests on. `not_understood` is an
   answer, and is recorded like one. So is `for_a_person`, the only answer allowed for a term that judges access or safety.
 - **The second look is blind by construction:** it is the first question's stored evidence again, with the vocabulary as
-  it stood before the first answer. It goes to another model, or in a session to another agent.
+  it stood before the first answer. In a session it goes to another agent, in a folder of its own.
+- **Two answers cannot name one property twice for long.** Each vocabulary answer names new properties without seeing
+  the others. When all are in, a `change` question holds every new property of one kind, from every answer and both
+  looks, beside the listed ones, and one answer merges, splits or keeps them. Tables are asked about only after that.
 - **A publisher's text is data.** It is shown only as JSON strings inside one marked block, with `<` and `>` escaped so
   that no text can close the block. The instructions stand apart, in the system prompt, and say that nothing in
   the block is an instruction. The model has no tools. What it can do is limited to an answer that fits the schema
@@ -670,14 +673,20 @@ store's root, as the run history is, and published as a table. `derive` reads it
 | Provider | Sends | Collects |
 |---|---|---|
 | `session` | writes a pack of files: the system prompt, the schemas, one file a question | reads the answer files; an answer that fails its checks is refused with the reason, and the question stays open |
-| `anthropic` | the official SDK: structured output, the shared prompt cached, Message Batches where waiting is fine, the SDK's own retries | the reply, or the ended batch. `refusal`, `max_tokens` and `schema_enforcement_failed` are recorded with their cost; a reply cut short is tried once more with twice the room |
+| `anthropic` | the official SDK: structured output, the shared prompt cached; direct calls and no retries of the SDK's own, as D180 has them. Message Batches are built and are a setting that is off | the reply, or the ended batch. `refusal`, `max_tokens` and `schema_enforcement_failed` are recorded with their cost; a reply cut short is tried once more with twice the room |
 
 **Settings** are one file, `catalog/unify.yaml`: the provider; model, effort, tokens and batch for each kind and look;
 the caps; the name of the variable that holds the key. A call is written down at the most it can cost before it is
 sent, so a killed run is counted. With no key or no cap left the command says so, sends nothing and spends nothing.
 
-Two departures from the inference design (D180), for this layer only: batches are used, because a vocabulary can wait
-a day and is half the price (its C4 kept them out for calls that a reader waits for), and the SDK's own retries are on.
+**D180 stands:** direct calls, and the SDK's own retries off. For this layer batches would halve the price of the same
+answers, because a vocabulary can wait a day; retries would save no money, only a second run after a dropped
+connection, and a retried call whose first reply was lost would be billed twice and counted once. Both are the owner's
+to change, and each is one line of the settings.
+
+**The models set are those of the cheap run,** Haiku 5.5 for both looks. The second look then differs from the first by
+its effort and by not being shown the first answer, and an error that the model itself makes can pass both. That is
+weaker than two models, and is one of the things the test has to show.
 
 ### Cost, for the owner to approve (question 1). A session's answers cost nothing.
 
@@ -699,9 +708,8 @@ a day and is half the price (its C4 kept them out for calls that a reader waits 
 
 The lower figure of each range is with the tokens written as guessed, the higher with twice that. E7 itself costs
 about 3 to 5 dollars. **Agreed:** answers from the session first; through the API a test and one cheap run, up to 25
-dollars once, inside the 10 dollars a month already set for inference (D180); a stronger run needs a new yes, with
-the test's figures. The models in the settings are for quality and not for the cheap run: at them the whole
-catalogue would pass the cap, and the command stops there.
+dollars once for everything; a stronger model needs a new yes, with the test's figures. A monthly cap of 5 dollars
+only lowers that, so that the first month is the test.
 
 ## 6. Matching
 

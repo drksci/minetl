@@ -51,6 +51,10 @@ The kinds, properties, terms, groups of columns, matches to standards, table fac
 - **WHEN** a column holds the names of people
 - **THEN** no question shows a value of it
 
+#### Scenario: Two answers name one property
+- **WHEN** answers that did not see each other define properties of one kind
+- **THEN** one question compares them all before any table is asked about, and each is kept, merged, renamed, split or moved
+
 #### Scenario: A blind second look
 - **WHEN** a question is asked a second time
 - **THEN** it shows the same evidence and neither the first answer nor what the first answer added to the vocabulary

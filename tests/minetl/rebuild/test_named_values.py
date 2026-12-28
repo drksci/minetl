@@ -27,7 +27,7 @@ from minetl.runner.report_files import OCR_TEXT, REPORT_MAIN
 pytestmark = pytest.mark.fast
 
 SRC = Path(__file__).resolve().parents[3] / "src" / "minetl"
-PACKAGES = ("connectors", "contracts", "store", "landing", "producers", "engine", "runner", "harness")
+PACKAGES = ("connectors", "contracts", "store", "landing", "producers", "engine", "runner", "harness", "unify")
 ENUM_BASES = {"StrEnum", "Named"}
 # keyword arguments whose strings are names of things (a producer's id, columns), never one of these values
 NAMING = {"id", "optional_id", "unhashed", "layer_in_query", "layers_option", "part_option"}

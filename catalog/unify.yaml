@@ -5,45 +5,52 @@ provider: session               # session: Claude in a Claude Code session answe
                                 # anthropic: the Claude API, through the official SDK
 anthropic:
   key_env: ANTHROPIC_API_KEY    # the name of the environment variable that holds the key; never the key
-  max_retries: 4                # the SDK's own: connection errors, 408, 409, 429 and 5xx, with its back-off
+  max_retries: 0                # the SDK's own retries. D180: off; a call with no answer is left for the next run
   timeout_s: 600
 
 cap:                            # both hold, and are checked before each call at the most that the call can cost
-  once_usd: 25                  # everything this layer ever spends, until the owner raises it (owner, 2026-12-28)
-  month_usd: 10                 # in one calendar month (D180)
+  once_usd: 25                  # everything this layer spends, until the owner agrees to more (owner, 2026-12-28)
+  month_usd: 5                  # in one calendar month: it only lowers the first. The first 5 dollars are the test
 
 tries: 2                        # attempts at one question through a paid provider; then it rests and `ask` says so
 max_input_tokens: 60000         # a question larger than this is not sent
 
-# batch: true sends by Message Batches: half the price, and the answers come up to a day later.
+# What the owner agreed is the cheap run: Haiku 5.5 for both looks. claude-sonnet-5-6 or claude-opus-5-6 for a first
+# look is NOT agreed: it needs a new yes, with the figures of the test. Both looks being one model, the second differs
+# only by its effort and by not being shown the first answer, so an error of the model itself can pass both.
+# A session records the model that really answered, whatever is set here.
+#
 # effort: low, medium, high, xhigh or max. max_tokens holds the thinking too, which is billed as output.
-# second: the blind look, by another model that is not shown the first answer; `second: null` turns it off.
+# batch: true sends by Message Batches, at half the price and up to a day later. D180 chose direct calls: false.
+# `second: null` turns the second look off.
 questions:
-  vocabulary:                   # which kinds and properties exist, and which columns belong to each
-    first: {model: claude-opus-5-6, effort: high, max_tokens: 32000, batch: true}
-    second: {model: claude-sonnet-5-6, effort: medium, max_tokens: 32000, batch: true}
+  vocabulary:                   # which kinds and properties exist, and which property each column is
+    first: {model: claude-haiku-5-5, effort: high, max_tokens: 32000, batch: false}
+    second: {model: claude-haiku-5-5, effort: xhigh, max_tokens: 32000, batch: false}
+  change:                       # whether two properties are one, or one is two: merge, rename, split, restructure
+    first: {model: claude-haiku-5-5, effort: high, max_tokens: 32000, batch: false}
+    second: {model: claude-haiku-5-5, effort: xhigh, max_tokens: 32000, batch: false}
   standard:                     # a property against the definitions of the open standards
-    first: {model: claude-opus-5-6, effort: medium, max_tokens: 16000, batch: true}
-    second: {model: claude-sonnet-5-6, effort: medium, max_tokens: 16000, batch: true}
+    first: {model: claude-haiku-5-5, effort: medium, max_tokens: 16000, batch: false}
+    second: {model: claude-haiku-5-5, effort: high, max_tokens: 16000, batch: false}
   table:                        # what a row is, its key and language, and the row of each column
-    first: {model: claude-sonnet-5-6, effort: medium, max_tokens: 32000, batch: true}
-    second: {model: claude-haiku-5-5, effort: high, max_tokens: 32000, batch: true}
+    first: {model: claude-haiku-5-5, effort: high, max_tokens: 32000, batch: false}
+    second: {model: claude-haiku-5-5, effort: xhigh, max_tokens: 32000, batch: false}
   code:                         # the term each coded value means
-    first: {model: claude-sonnet-5-6, effort: low, max_tokens: 16000, batch: true}
-    second: {model: claude-haiku-5-5, effort: medium, max_tokens: 16000, batch: true}
-  change:                       # whether two properties are one, or one is two: merge, split, rename, restructure
-    first: {model: claude-opus-5-6, effort: high, max_tokens: 16000, batch: false}
-    second: {model: claude-sonnet-5-6, effort: high, max_tokens: 16000, batch: false}
+    first: {model: claude-haiku-5-5, effort: medium, max_tokens: 16000, batch: false}
+    second: {model: claude-haiku-5-5, effort: high, max_tokens: 16000, batch: false}
 
 size:                           # how much one question holds
   columns: 45                   # of a vocabulary question
   codes: 120                    # of a code question
   properties: 20                # of a standard question
+  candidates: 60                # properties of one kind that a change question compares
 
 profile:                        # what is kept of a stored column, and so what a model can be shown
   commonest: 12                 # values of a column, with their counts
+  repeats: 3                    # a value that is in fewer rows is shown only if the column holds codes
   coded_at_most: 400            # a text column with no more distinct values than this, which repeat, holds codes
-  value_length: 80              # a longer value is cut
+  value_length: 80              # a longer value is not kept
 
 # Columns that name people. Their values are never profiled or shown; their name, type and fill are. A word matches a
 # whole word of the column's name or of the publisher's alias, in any case and without accents.
