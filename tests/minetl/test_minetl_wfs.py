@@ -181,7 +181,7 @@ def file_connector(**options: Any) -> FileConnector:
 def zipped(name: str, text: str) -> bytes:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
-        z.writestr(name, text)
+        z.writestr(zipfile.ZipInfo(name), text)  # a fixed time: the same content is the same bytes
     return buf.getvalue()
 
 
