@@ -60,7 +60,7 @@ LIMIT 10;
 
 `site` and `statement` are large: a query over the web can take a minute. Download the files to ask many questions.
 
-## What a table says of itself
+## Metadata
 
 Each file of `minetl-source` carries, beside the publisher's columns:
 

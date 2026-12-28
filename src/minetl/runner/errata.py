@@ -32,7 +32,7 @@ from minetl.contracts.rows import row_faults
 from minetl.contracts.types import ErratumOp, ErratumState
 from minetl.core.errors import ChangedShapeError
 from minetl.store.files import Files
-from minetl.store.tables import open_parts
+from minetl.store.tables import as_read, open_parts
 
 COLUMNS = tuple(f.name for f in fields(Erratum))
 LONGEST = 200  # a longer text is given in a guard as its hash
@@ -95,7 +95,7 @@ def read_list(body: bytes) -> list[Erratum]:
 async def stored_list(store: Files) -> list[Erratum] | None:
     """The errata of the list in use, or None when none was ever landed: never the same as an empty one."""
     parts = await open_parts(store, ERRATA_SOURCE, DATA)
-    return errata_of(pa.concat_tables([p.read() for p in parts])) if parts else None
+    return errata_of(as_read(pa.concat_tables([p.read() for p in parts]))) if parts else None
 
 
 # The stored tables

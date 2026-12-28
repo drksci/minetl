@@ -327,7 +327,7 @@ settings), `self.options` (its own, checked) and `self.context`.
 | `absent(get, bodies)` | `tuple[str, ...]` | optional | The ids that did not come, asked only after a fetch came short |
 | `aux()` | `Mapping[str, Ask]` | optional | Requests whose answers `parse` reads beside the pages, such as a layer's description |
 | `answer(name, ask, get)` | `bytes` | optional | How one of those is fetched, where it takes more than the request |
-| `key_column(table, parsed, bodies)` | `str \| None` | optional | The column the publisher keeps unique: the table names it, and a fetch is checked for repeated rows |
+| `key_column(table, parsed, bodies)` | `str \| None` | optional | The column the publisher keeps unique. The table names it, and repeated rows are found by it |
 | `crs(table, bodies)` | `str \| None` | optional | The coordinate system of the geometry. By default the entry's; write it when the answers state one |
 | `described(table, bodies)` | `Mapping[str, Mapping[str, str]]` | optional | Column -> the publisher's label, description and codes for it |
 | `left_out_of(bodies)` | `Mapping[str, tuple[str, ...]]` | optional | The publisher's fields that the table will not have, so that they are reported |

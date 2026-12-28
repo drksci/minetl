@@ -75,7 +75,8 @@ another**, so the refusal stops nothing today. 33 tables with geometry have no `
 | none, 20 rows or more | 32 | 14,020,422 (GeoNames alone 13,485,779) |
 | under 20 rows, not stated | 21 | 114 |
 
-The found ones read as ids but for about 5 of 110 (`description`, `ObName`, `url`). Neither word promises the publisher's own
+Counted before the rule on texts: about 5 of the 110 did not read as ids (`description`, `ObName`, `url`), and the rule leaves
+them out. Neither word promises the publisher's own
 number: of the 26 mapped tables with one key column, a person's key is distinct on every row in 25, and it is the first such
 column in 17. An ArcGIS object id is stated, and `site_no` is what a person chose. So Unify's `record` still decides, and starts from here.
 
@@ -134,7 +135,9 @@ An ordinary `run` does it. It is not part of the build, and is started by the le
 ## 10. Verified, and not
 
 Verified on the iMac: pyarrow 26.0.1 keeps field metadata through Parquet; DuckDB 2.0.1 as above; pyproj's PROJJSON;
-the figures above. **Unconfirmed:** that the Hugging Face viewer shows a file with a `geo` footer as before (a test on a
+the figures above. The found-key rule over the stored tables (2026-12-28): `description`, `ObName` and `url` are
+no longer named, and `geonameid` is, for GeoNames. The hash of a made-up table of 14 million rows and three columns: 1.83 GB at the
+peak, of which 0.98 GB is the table. **Unconfirmed:** that the Hugging Face viewer shows a file with a `geo` footer as before (a test on a
 private dataset would settle it, and it needs a yes); memory for GeoNames, whose last run peaked at 6.2 GB.
 
 ## 11. Alternatives not taken

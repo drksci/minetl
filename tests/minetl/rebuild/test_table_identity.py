@@ -80,7 +80,7 @@ class Layer(FakeArcgis):
     def _reply(self, payload: object, headers: dict[str, str] | None = None) -> Any:
         if self.reference and isinstance(payload, dict) and "features" in payload:
             payload = {"spatialReference": self.reference, **cast("dict[str, Any]", payload)}
-        return super()._reply(payload, headers)
+        return super()._reply(cast("object", payload), headers)
 
     def edited(self) -> None:
         self.etag = f'"{len(self.calls)}"'
@@ -104,6 +104,15 @@ def _published(world: test_cycle.World) -> pa.Table:
 
 def _said(table: pa.Table) -> dict[str, str]:
     return {k.decode(): v.decode() for k, v in (table.schema.metadata or {}).items()}
+
+
+def _words(table: pa.Table, column: str) -> dict[str, str]:
+    """What the publisher says of a column."""
+    return {k.decode(): v.decode() for k, v in (table.schema.field(column).metadata or {}).items()}
+
+
+def _sql(query: str) -> list[Any]:
+    return cast("Any", duckdb).sql(query).fetchall()
 
 
 def _landed(tmp: Path, spec: Any, fake: object) -> dict[str, pa.Table]:
@@ -138,9 +147,9 @@ def test_a_published_table_says_its_crs_its_key_and_the_publishers_words(tmp_pat
     assert geo["version"] == "1.1.0" and geo["primary_column"] == "geometry_wkb"
     column = geo["columns"]["geometry_wkb"]
     assert column["encoding"] == "WKB" and column["crs"]["id"] == {"authority": "EPSG", "code": 4283}
-    words = {k.decode(): v.decode() for k, v in table.schema.field("loc_accuracy").metadata.items()}
+    words = _words(table, "loc_accuracy")
     assert words["alias"] == "How well placed" and json.loads(words["codes"]) == [{"name": "Large", "code": "L"}]
-    assert "alias" not in {k.decode() for k in table.schema.field("occur_name").metadata or {}}, "it is the name"
+    assert "alias" not in _words(table, "occur_name"), "it is the name"
     assert table.column_names[-1] == SOURCE_ROW_HASH
     cells = [{k: v for k, v in r.items() if v is not None} for r in table.drop_columns([SOURCE_ROW_HASH]).to_pylist()]
     assert table[SOURCE_ROW_HASH].to_pylist() == [row_hash(c) for c in cells]
@@ -151,7 +160,7 @@ def test_duckdb_reads_the_geometry_with_its_crs(tmp_path: Path) -> None:
     world.run()
     path = tmp_path / "t.parquet"
     path.write_bytes(world.source_repo.read(DATA))
-    kind = duckdb.sql(f"SELECT typeof(geometry_wkb) FROM '{path}' LIMIT 1").fetchall()[0][0]
+    kind = _sql(f"SELECT typeof(geometry_wkb) FROM '{path}' LIMIT 1")[0][0]
     assert kind.startswith("GEOMETRY") and "4283" in kind
 
 
@@ -199,7 +208,7 @@ def test_a_new_fetch_of_the_same_rows_is_not_sent_and_a_new_label_is_sent_once(t
             f["alias"] = "Accuracy"
     assert world.run(AT + 2 * WEEK) == 0
     after = world.source_repo.tree()[DATA]
-    assert after != before and _published(world).schema.field("loc_accuracy").metadata[b"alias"] == b"Accuracy"
+    assert after != before and _words(_published(world), "loc_accuracy")["alias"] == "Accuracy"
 
     layer.edited()
     assert world.run(AT + 3 * WEEK) == 0 and world.source_repo.tree()[DATA] == after
@@ -218,7 +227,7 @@ def test_a_table_is_sent_for_what_it_says_and_not_for_the_words_of_proj(
     world.publish()
     path = world.root / world.table(test_publish.OPEN, 2)
     table = pq.read_table(path)
-    pq.write_table(table.replace_schema_metadata({**(table.schema.metadata or {}), key: value}), path)
+    pq.write_table(table.replace_schema_metadata(_said(table) | {key: value}), path)
     assert (world.publish().uploaded > 0) is is_sent
     assert world.publish().commits == 0
 
@@ -234,7 +243,7 @@ def test_the_parts_of_a_table_change_form_in_one_commit(tmp_path: Path, monkeypa
     for path in paths:
         old = pq.read_table(world.root / path)
         new, content = stamp.hashed(old)
-        meta = {**(old.schema.metadata or {}), META_CONTENT: content, META_KEY_FROM: str(KeyFrom.NONE)}
+        meta = _said(old) | {META_CONTENT: content, META_KEY_FROM: str(KeyFrom.NONE)}
         pq.write_table(new.replace_schema_metadata(meta), world.root / path)
     world.publish()
     assert [set(b) for b in world.hub.sent[sent:] if set(b) & set(paths)] == [set(paths)]
@@ -249,8 +258,8 @@ def test_merged_parts_keep_what_the_table_says() -> None:
         fields={"id": {"alias": "Number"}},
     )
     one = parquet_bytes(table, _said(table) | {META_CONTENT: "x", META_INPUT: "y"})
-    read = pq.read_table(io.BytesIO(compact._merge([one, one])))
-    assert _said(read)[META_CRS] == "EPSG:4283" and read.schema.field("id").metadata[b"alias"] == b"Number"
+    read = pq.read_table(io.BytesIO(cast("Any", compact)._merge([one, one])))
+    assert _said(read)[META_CRS] == "EPSG:4283" and _words(read, "id") == {"alias": "Number"}
 
 
 # -- the hash of a row ---------------------------------------------------------------------------------------------
@@ -418,7 +427,5 @@ def test_the_rows_of_a_file_keep_the_order_served(tmp_path: Path) -> None:
     (table,) = _landed(tmp_path, case.spec, Served(body.encode())).values()
     path = tmp_path / "t.parquet"
     path.write_bytes(parquet_bytes(stamp.hashed(table)[0], {}))
-    found = duckdb.sql(
-        f"SELECT ID FROM read_parquet('{path}', file_row_number=true) ORDER BY file_row_number"
-    ).fetchall()
+    found = _sql(f"SELECT ID FROM read_parquet('{path}', file_row_number=true) ORDER BY file_row_number")
     assert [int(n) for (n,) in found] == ids
