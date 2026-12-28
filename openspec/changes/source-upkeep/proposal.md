@@ -90,4 +90,7 @@ Hugging Face, which this change does not do.
 
 ## Approval
 
-_For the architect._
+Approved by the architect, 2026-12-29, after two independent reviews. The first showed that a takedown which rebuilt and
+republished the shared tables could put old rows over new ones, so `withdraw` was made again: it works from the published
+datasets alone and only deletes. The second found three faults, corrected in `c1136b08`. A `withdraw --confirm` on a
+published source, and the removal of its history on the Hub, each need the owner's yes at the time.
