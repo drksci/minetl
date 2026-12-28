@@ -25,7 +25,6 @@ from minetl.core.errors import OptionsError, TransientError
 from minetl.core.http import FetchConfig, HttpResponse
 from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing.collection import collection_of
-from minetl.landing.ports import Adapter
 from minetl.runner import guide
 from minetl.runner.catalogue import Catalogue, unknown_keys
 from minetl.sources.catalogue import SourceEntry
@@ -97,12 +96,10 @@ def test_the_paged_example_asks_for_a_failing_page_at_half_the_size(tmp_path: Pa
 
 def test_the_document_example_passes_the_contract(tmp_path: Path) -> None:
     spec = source_spec("example_document", URL)
-    body = json.dumps(_records(3)).encode()
-    asyncio.run(
-        assert_adapter_contract(
-            lambda: adapter(spec, Served(body)), lambda: adapter(spec, Down()), tmp_path, expect_columns=("name",)
-        )
-    )
+    body = json.dumps([*_records(3), {"id": 9, "name": "late", "found": "1871"}]).encode()  # a field the first lacks
+    names = ("name", "found")
+    good, down = lambda: adapter(spec, Served(body)), lambda: adapter(spec, Down())
+    asyncio.run(assert_adapter_contract(good, down, tmp_path, expect_columns=names))
     with pytest.raises(OptionsError):
         connector(source_spec("example_document", URL, page_size=5), Served(body))
 
@@ -116,10 +113,12 @@ def test_the_files_example_passes_the_contract(tmp_path: Path) -> None:
     spec = source_spec("example_files", URL, **{"from": "xx_test_holes"})
     log = json.dumps({"layers": [{"depth_m": 1.5, "rock": "slate"}]}).encode()
 
-    def over(http: object) -> Callable[[], Adapter]:
-        return lambda: cast("Adapter", collection_of(spec, cast("Any", http), cast("Any", None), store))
+    def over(http: object) -> Callable[[], Any]:
+        return lambda: cast("Any", collection_of(spec, cast("Any", http), cast("Any", None), store))
 
     asyncio.run(assert_adapter_contract(over(Served(log)), over(Down()), tmp_path, expect_columns=("rock", "sha256")))
+    bad = parsed_from_store(over(Served(b'{"layers": 5}'))(), over(Down())(), tmp_path / "bad")["logs"]
+    assert bad.column("layer_missing").to_pylist() == ["invalid"] * 2
 
 
 SHOWN = [

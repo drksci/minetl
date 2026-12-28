@@ -54,7 +54,7 @@ Every state, in the order they are tried. The first that fits is the source's.
 | `on demand` | read when asked for; nothing is stored | nothing: it is meant to be so |
 | `waiting` | needs another source or a setting first | that source or setting |
 | `no reader` | no connector for it yet | writing one |
-| `held` | something changed that a person should look at | `run --accept <source>` |
+| `held` | something changed that a person should look at | `run <source> --accept <source>` |
 | `failing` | the last try failed; the last good copy stays published | the next run, or a person after a day |
 | `due` | the next run asks for it or publishes it | the next run |
 | `live` | stored, published and not yet due again | time |
@@ -84,7 +84,7 @@ python -m minetl.runner run --dry-run     # say what is due; asks and writes not
 python -m minetl.runner run               # do it
 python -m minetl.runner status            # count the sources by state, and list what needs a person
 python -m minetl.runner status --all      # a line for every source
-python -m minetl.runner run --accept au_act_minocc   # release a hold
+python -m minetl.runner run au_act_minocc --accept au_act_minocc   # release a hold
 ```
 
 Every option is in the [CLI](cli.md#reference).

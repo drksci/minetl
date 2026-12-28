@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
+from typing import Any, cast
 
 import pyarrow as pa
 
@@ -36,4 +37,6 @@ class ExampleDocument(Kind):
         records = json_answer(body.read(), "the register is cut short")
         if not isinstance(records, list):
             raise ChangedShapeError("the register is not a list")
-        return {DATA: pa.Table.from_pylist(records)}  # pyright: ignore[reportUnknownArgumentType]
+        rows = cast("list[dict[str, Any]]", records)
+        names = dict.fromkeys(name for row in rows for name in row)  # of every record: the first may lack a field
+        return {DATA: pa.table({name: [row.get(name) for row in rows] for name in names})}

@@ -36,7 +36,7 @@ design has passed its review. What is published of it today is in the [schema](s
 ## Maintenance
 
 These files are the only copy: the website is built from them whenever they change on `main`. The references (connectors, sources,
-settings, limits and commands) are written by the code and the catalogue:
+settings, limits, commands, and the examples and base class of Plugins) are written by the code and the catalogue:
 
 ```sh
 python -m minetl.runner.guide

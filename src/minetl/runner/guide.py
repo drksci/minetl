@@ -404,7 +404,7 @@ FIELDS: dict[type, dict[str, str]] = {
         "stored": "Set by the program: the copy that is held",
     },
     Fetched: {
-        "bodies": "The answers as served. None: the server has nothing here",
+        "bodies": "The answers as served. Empty: the server has nothing here",
         "next": "The unit that follows",
         "answer": "The answer to keep, for a stopped fetch to go on from",
         "etag": "Of a file, sent when it is asked for again",

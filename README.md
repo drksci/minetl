@@ -29,7 +29,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="site/src/assets/flow-dark.svg">
-    <img src="site/src/assets/flow-light.svg" alt="Many publishers, each in its own format, become one open dataset through minetl" width="900">
+    <img src="site/src/assets/flow-light.svg" alt="Many publishers, each in its own format, become open data through minetl" width="900">
   </picture>
 </p>
 

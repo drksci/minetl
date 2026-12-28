@@ -36,7 +36,7 @@ What `keep`, `reference` and `never` mean for the stored files is in the [source
 - A source whose tries fail is asked at the next run. After a few failures in a row it is left alone for longer each time.
 - A source that is a set of files waits until the source that lists them is stored, and the table that orders them is built.
 - A `one-off` or `frozen` source is not asked again by the clock. It is due when its entry asks for something else, such as another layer, or
-  when a person runs `run --accept <source>`. Any other source waits for its `cadence`.
+  when a person runs `run <source> --accept <source>`. Any other source waits for its `cadence`.
 
 ## Changes
 
@@ -105,7 +105,7 @@ What minetl will not do to get past a refusal is in the [policies](policies.md#a
 ## CLI
 
 ```sh
-python -m minetl.runner run au_act_minocc            # fetch one source, if it is due
+python -m minetl.runner run au_act_minocc            # fetch and publish one source, if it is due
 python -m minetl.runner land au_qld_minocc --units 3 # its first three pages, as a sample
 python -m minetl.runner probe --compare au_act_minocc # our client beside a browser
 ```

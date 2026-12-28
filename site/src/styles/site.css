@@ -70,3 +70,4 @@ h1, h2, h3 { letter-spacing: -0.025em; }
 .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1.5rem; margin-block: 1.5rem 3rem; text-align: center; }
 .steps b { font-size: var(--sl-text-lg); color: var(--sl-color-white); }
 .steps p { margin: 0.25rem 0 0; color: var(--sl-color-gray-2); }
+td:first-child code { white-space: nowrap; }

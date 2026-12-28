@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Iterable, Mapping
 from typing import Any, ClassVar
 
@@ -12,9 +13,21 @@ from minetl.connectors.kind import LISTED, Ask, Body, Collection, Get, Traits, U
 from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import DATA, JSON
 from minetl.connectors.registry import connector
+from minetl.contracts.types import Missing
+from minetl.core.errors import ChangedShapeError, TransientError
 
 LOGS = "logs"
-ROWS = pa.schema([("file_id", pa.string()), ("sha256", pa.string()), ("depth_m", pa.float64()), ("rock", pa.string())])
+NAMES = ("file_id", "sha256", "depth_m", "rock", "layer", "layer_missing")
+ROWS = pa.schema([(name, pa.float64() if name == "depth_m" else pa.string()) for name in NAMES])
+
+
+def _layers(body: Body) -> list[dict[str, Any]]:
+    """The layers of one log; for a log that cannot be read, one row that says so, so that the others are kept."""
+    try:
+        layers = json_answer(body.read(), "a log is cut short")["layers"]
+        return [{"depth_m": x.get("depth_m"), "rock": x.get("rock"), "layer": json.dumps(x)} for x in layers]
+    except (ChangedShapeError, TransientError, KeyError, TypeError, AttributeError):
+        return [{"layer_missing": Missing.INVALID.value}]
 
 
 @connector("example_files")
@@ -33,8 +46,5 @@ class ExampleFiles(Collection):
                 yield Unit(LOGS, str(row["id"]), ask, JSON, version=row["edited"])  # same version: not fetched again
 
     def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
-        rows: list[dict[str, Any]] = []
-        for body in bodies:
-            for layer in json_answer(body.read(), "a log is cut short")["layers"]:
-                rows.append({"file_id": body.key, "sha256": body.sha256, **layer})
+        rows = [{**layer, "file_id": body.key, "sha256": body.sha256} for body in bodies for layer in _layers(body)]
         return {LOGS: pa.Table.from_pylist(rows, schema=ROWS)}

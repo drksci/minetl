@@ -35,8 +35,8 @@ steps, with commands, are in the [rebuild's README](../minetl/rebuild/README.md#
 ## CLI
 
 ```sh
-python -m minetl.runner errata draft <source> <table> <key_column> <key> <column> --reason "…" --author "…"
+python -m minetl.runner errata draft <source> <table> <key_column> <key> <column> --reason "…" --author "…" > errata.csv
 python -m minetl.runner errata --file errata.csv     # what would become of each correction
 ```
 
-`draft` prints a row with the publisher's value of today filled in. Both only read.
+`draft` prints a header and one row, with the publisher's value of today filled in. Both only read.

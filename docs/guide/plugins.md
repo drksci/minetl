@@ -41,11 +41,23 @@ flowchart TB
    python -m minetl.runner check <source>
    ```
 
-5. [Test it](#testing) on that publisher's recorded answers.
-6. Write its part of the guide with `python -m minetl.runner.guide`: the options come from the words under each one.
+   A collection reads another source's tables, so fetch that one first: `run <listing source> --no-publish`.
 
-Registration refuses a class that leaves a required member open, has no first line of documentation, no `Options`, or states no storage
+5. [Test it](#testing) on that publisher's recorded answers.
+6. Write its part of the guide with `python -m minetl.runner.guide`: the options come from the words under each one. A test then prints
+   the table of how each connector is tested; put it between the `kinds` marks of `connectors.md`.
+
+Registration refuses a class that leaves an abstract member open, has no first line of documentation, no `Options`, or states no storage
 mode, and says which.
+
+## Rules
+
+- **Keep nothing on `self` between calls.** What the next request needs goes into the next `Unit`.
+- **Drop nothing in silence.** Every field the publisher sent becomes a column, or is named by `left_out_of`.
+- **Say when the requests change.** Raise `REQUESTS`, a number in the module (1 when absent), when an edit changes what an existing entry
+  asks for or the bytes it stores. Without it, nothing is fetched again.
+- **Say when the reading changes.** Raise `parse_version` of a collection when `parse` changes, and its stored files are read again. The other
+  shapes have no such number: their tables are made again when their data or their entry changes.
 
 ## Pages
 
@@ -76,14 +88,12 @@ from minetl.connectors.ports import DATA, JSON, HalvingOptions, Probe
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, TransientError
 
-ROWS = pa.schema([("id", pa.int64()), ("name", pa.string()), ("lon", pa.float64()), ("lat", pa.float64())])
-
 
 class ExamplePagesOptions(HalvingOptions):
     """The keys of `options:` this connector reads. Any other key is refused."""
 
     page_size: int = 100
-    """Records a page (`limit`); a page that keeps failing is retried at half the size."""
+    """Records a page (`limit`), at most what the server allows; a page that keeps failing is retried at half the size."""
     region: str | None = None
     """Only the records of this region."""
 
@@ -100,7 +110,7 @@ def _page(body: bytes) -> dict[str, Any]:
 class ExamplePages(Paged):
     """The records of the example register, a page at a time."""
 
-    traits = Traits(storage=(Storage.KEEP, Storage.NEVER), address=r"/register/records(?=$|\?)")
+    traits = Traits(storage=(Storage.KEEP, Storage.NEVER))
     Options = ExamplePagesOptions
     options: ExamplePagesOptions
 
@@ -119,7 +129,7 @@ class ExamplePages(Paged):
         params = unit.ask.params or {}
         offset, limit = int(params["offset"]), int(params["limit"])
         came = len(_page(body)["records"])
-        if came < limit:
+        if came < limit:  # a short page is the last one
             return None
         return replace(unit, key=f"{offset + came:06d}", ask=self._ask(offset + came, limit))
 
@@ -131,17 +141,18 @@ class ExamplePages(Paged):
     def mark(self, get: Get) -> Mapping[str, Probe]:
         return {DATA: Probe(fingerprint=f"count:{self.total(get)}", strong=False)}
 
-    # did all of it come? the publisher's count, and how many of them a page holds
+    # did all of it come? the publisher's count, and the ids a page holds, so that one sent twice hides no other
     def total(self, get: Get) -> int | None:
         return _page(get(self._ask(0, 1, hold=True)).body).get("total")
 
-    def records(self, body: Body) -> int:
-        return len(_page(body.read())["records"])
+    def records(self, body: Body) -> frozenset[int]:
+        return frozenset(record["id"] for record in _page(body.read())["records"])
 
-    # stored pages into tables, with no request
+    # stored pages into tables, with no request: every field of every record, as the publisher named it
     def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
         rows = [record for body in bodies for record in _page(body.read())["records"]]
-        return {DATA: pa.Table.from_pylist(rows, schema=ROWS)}
+        names = dict.fromkeys(name for row in rows for name in row)
+        return {DATA: pa.table({name: [row.get(name) for row in rows] for name in names})}
 ```
 
 <!-- /generated: example pages -->
@@ -175,6 +186,7 @@ The whole register in one answer. `hold` makes the change marker and the fetch s
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
+from typing import Any, cast
 
 import pyarrow as pa
 
@@ -208,7 +220,9 @@ class ExampleDocument(Kind):
         records = json_answer(body.read(), "the register is cut short")
         if not isinstance(records, list):
             raise ChangedShapeError("the register is not a list")
-        return {DATA: pa.Table.from_pylist(records)}  # pyright: ignore[reportUnknownArgumentType]
+        rows = cast("list[dict[str, Any]]", records)
+        names = dict.fromkeys(name for row in rows for name in row)  # of every record: the first may lack a field
+        return {DATA: pa.table({name: [row.get(name) for row in rows] for name in names})}
 ```
 
 <!-- /generated: example document -->
@@ -226,6 +240,7 @@ Each file is named by another source, whose tables are already stored. A file is
 
 from __future__ import annotations
 
+import json
 from collections.abc import Iterable, Mapping
 from typing import Any, ClassVar
 
@@ -236,9 +251,21 @@ from minetl.connectors.kind import LISTED, Ask, Body, Collection, Get, Traits, U
 from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import DATA, JSON
 from minetl.connectors.registry import connector
+from minetl.contracts.types import Missing
+from minetl.core.errors import ChangedShapeError, TransientError
 
 LOGS = "logs"
-ROWS = pa.schema([("file_id", pa.string()), ("sha256", pa.string()), ("depth_m", pa.float64()), ("rock", pa.string())])
+NAMES = ("file_id", "sha256", "depth_m", "rock", "layer", "layer_missing")
+ROWS = pa.schema([(name, pa.float64() if name == "depth_m" else pa.string()) for name in NAMES])
+
+
+def _layers(body: Body) -> list[dict[str, Any]]:
+    """The layers of one log; for a log that cannot be read, one row that says so, so that the others are kept."""
+    try:
+        layers = json_answer(body.read(), "a log is cut short")["layers"]
+        return [{"depth_m": x.get("depth_m"), "rock": x.get("rock"), "layer": json.dumps(x)} for x in layers]
+    except (ChangedShapeError, TransientError, KeyError, TypeError, AttributeError):
+        return [{"layer_missing": Missing.INVALID.value}]
 
 
 @connector("example_files")
@@ -257,16 +284,14 @@ class ExampleFiles(Collection):
                 yield Unit(LOGS, str(row["id"]), ask, JSON, version=row["edited"])  # same version: not fetched again
 
     def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
-        rows: list[dict[str, Any]] = []
-        for body in bodies:
-            for layer in json_answer(body.read(), "a log is cut short")["layers"]:
-                rows.append({"file_id": body.key, "sha256": body.sha256, **layer})
+        rows = [{**layer, "file_id": body.key, "sha256": body.sha256} for body in bodies for layer in _layers(body)]
         return {LOGS: pa.Table.from_pylist(rows, schema=ROWS)}
 ```
 
 <!-- /generated: example files -->
 
-The entry names the source that lists the files:
+The entry names, in `from`, the source that lists the files. That source's table `data` needs the columns in `inputs`, here `id`,
+`log_url` and `edited`:
 
 ```yaml
 xx_example_logs:
@@ -275,7 +300,7 @@ xx_example_logs:
   country: XX
   url: https://register.example/logs
   kind: example_files
-  options: {from: xx_example_mines, max_bytes: 50000000}
+  options: {from: xx_example_holes, max_bytes: 50000000}
   cadence: monthly
   licence: CC-BY-4.0
 ```
@@ -330,7 +355,7 @@ settings), `self.options` (its own, checked) and `self.context`.
 
 ## Types
 
-Plain frozen data, from [`drive.py`](../../src/minetl/connectors/drive.py). A connector asks a publisher only through `get(ask)`, whose
+Plain frozen data, from [`kind.py`](../../src/minetl/connectors/kind.py) and [`drive.py`](../../src/minetl/connectors/drive.py). A connector asks a publisher only through `get(ask)`, whose
 reply has `status`, `headers` and `body`.
 
 <!-- generated by minetl.runner.guide: data -->
@@ -367,7 +392,7 @@ reply has `status`, `headers` and `body`.
 
 | Field | Type | Default | What it says |
 |---|---|---|---|
-| `bodies` | `Iterable[bytes \| Path]` | - | The answers as served. None: the server has nothing here |
+| `bodies` | `Iterable[bytes \| Path]` | - | The answers as served. Empty: the server has nothing here |
 | `next` | `Unit \| None` | - | The unit that follows |
 | `answer` | `bytes \| None` | - | The answer to keep, for a stopped fetch to go on from |
 | `etag` | `str \| None` | - | Of a file, sent when it is asked for again |
@@ -450,7 +475,8 @@ flowchart TB
 ```
 
 1. **Give it a fake publisher** in `CASES` of [`serving.py`](../../tests/minetl/rebuild/serving.py): an object with `get` that answers as
-   the server would. A paged connector also gives one that has grown.
+   the server would. A paged connector also gives one that
+   has grown; those two must not state a total.
 
    ```python
    "example_pages": Case(
@@ -466,6 +492,9 @@ flowchart TB
    ```sh
    python -m minetl.runner check <source> --record tests/pins/<name>
    ```
+
+   A collection cannot be recorded. Give the reason in `NO_PIN` of `test_adapter_kinds.py`, and add its listing to `listed_tables` in
+   `serving.py`.
 
 3. **Run the suite.** It fails for a connector that is registered and not tested:
 

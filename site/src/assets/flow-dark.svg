@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="t">
-<title id="t">Many publishers, each in its own format, become one open dataset through minetl</title>
+<title id="t">Many publishers, each in its own format, become open data through minetl</title>
 <style>text{font-family:Inter,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#f3f3f0;text-anchor:middle}.b{font-weight:650;font-size:26px;letter-spacing:-.4px}.m{fill:#a3a29e;font-size:20px}.c{fill:#1a1a19;stroke:#55544f;stroke-width:2}.l{fill:none;stroke:#55544f;stroke-width:2.5}.s{stroke:#55544f;stroke-width:5;stroke-linecap:round}.p{fill:none;stroke:#58efd9;stroke-width:3}.d{fill:#58efd9}</style>
 <rect class="c" x="70" y="60" width="86" height="112" rx="9"/>
 <path class="s" d="M88 88H136"/>
@@ -15,7 +15,7 @@
 <path class="l" d="M284 130H342M342 84V152"/>
 <path class="l" d="M284 152H342"/>
 <path class="l" d="M385 116H505"/><path class="p" d="M695 116H812M800 105L813 116L800 127"/>
-<circle class="c" cx="600" cy="116" r="86"/><svg x="545" y="61" width="110" height="110" viewBox="0 0 32 32">
+<circle class="c" cx="600" cy="116" r="86"/><svg x="545" y="61" width="110" height="110" viewBox="0 0 32 32" fill="none" stroke="#f3f3f0" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
   <circle cx="16" cy="7" r="3.5"/>
   <path d="M14 10 8.5 20M18 10l5.5 10M11 16h10"/>
   <path d="M3 20h26"/>
@@ -38,5 +38,5 @@
 <path class="s" d="M872 56H920M980 56H1020M1052 56H1090"/>
 <text class="b" x="213" y="262">Many publishers</text><text class="m" x="213" y="296">each in its own format</text>
 <text class="b" x="600" y="262">minetl</text><text class="m" x="600" y="296">collects and keeps</text>
-<text class="b" x="985" y="262">One open dataset</text><text class="m" x="985" y="296">every value traced</text>
+<text class="b" x="985" y="262">Open data</text><text class="m" x="985" y="296">every value traced</text>
 </svg>

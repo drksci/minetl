@@ -18,14 +18,12 @@ from minetl.connectors.ports import DATA, JSON, HalvingOptions, Probe
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, TransientError
 
-ROWS = pa.schema([("id", pa.int64()), ("name", pa.string()), ("lon", pa.float64()), ("lat", pa.float64())])
-
 
 class ExamplePagesOptions(HalvingOptions):
     """The keys of `options:` this connector reads. Any other key is refused."""
 
     page_size: int = 100
-    """Records a page (`limit`); a page that keeps failing is retried at half the size."""
+    """Records a page (`limit`), at most what the server allows; a page that keeps failing is retried at half the size."""
     region: str | None = None
     """Only the records of this region."""
 
@@ -42,7 +40,7 @@ def _page(body: bytes) -> dict[str, Any]:
 class ExamplePages(Paged):
     """The records of the example register, a page at a time."""
 
-    traits = Traits(storage=(Storage.KEEP, Storage.NEVER), address=r"/register/records(?=$|\?)")
+    traits = Traits(storage=(Storage.KEEP, Storage.NEVER))
     Options = ExamplePagesOptions
     options: ExamplePagesOptions
 
@@ -61,7 +59,7 @@ class ExamplePages(Paged):
         params = unit.ask.params or {}
         offset, limit = int(params["offset"]), int(params["limit"])
         came = len(_page(body)["records"])
-        if came < limit:
+        if came < limit:  # a short page is the last one
             return None
         return replace(unit, key=f"{offset + came:06d}", ask=self._ask(offset + came, limit))
 
@@ -73,14 +71,15 @@ class ExamplePages(Paged):
     def mark(self, get: Get) -> Mapping[str, Probe]:
         return {DATA: Probe(fingerprint=f"count:{self.total(get)}", strong=False)}
 
-    # did all of it come? the publisher's count, and how many of them a page holds
+    # did all of it come? the publisher's count, and the ids a page holds, so that one sent twice hides no other
     def total(self, get: Get) -> int | None:
         return _page(get(self._ask(0, 1, hold=True)).body).get("total")
 
-    def records(self, body: Body) -> int:
-        return len(_page(body.read())["records"])
+    def records(self, body: Body) -> frozenset[int]:
+        return frozenset(record["id"] for record in _page(body.read())["records"])
 
-    # stored pages into tables, with no request
+    # stored pages into tables, with no request: every field of every record, as the publisher named it
     def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
         rows = [record for body in bodies for record in _page(body.read())["records"]]
-        return {DATA: pa.Table.from_pylist(rows, schema=ROWS)}
+        names = dict.fromkeys(name for row in rows for name in row)
+        return {DATA: pa.table({name: [row.get(name) for row in rows] for name in names})}

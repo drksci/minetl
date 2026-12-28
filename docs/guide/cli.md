@@ -24,11 +24,12 @@ servers that refuse a plain request.
 ## Start
 
 Three commands read one small source, the mineral occurrences of the Australian Capital Territory. They need no account and publish nothing.
+`run` needs 16 GiB free on the disk.
 
 ```sh
 python -m minetl.runner check au_act_minocc              # does it answer? stores nothing
 python -m minetl.runner run au_act_minocc --no-publish   # fetch it, and make its tables
-python -m minetl.runner status au_act_minocc             # what is held now
+python -m minetl.runner status au_act_minocc             # what is stored now
 ```
 
 `check` answers in one line: the source, `ok` or the [kind of failure](checks.md#failures), how many rows came, and why.
@@ -51,20 +52,21 @@ duckdb -c "SELECT count(*) FROM 'out/store/tables/au_act_minocc/data/part-*.parq
 | fetch and publish all that is due | `run` | [Runs](runs.md) |
 | do so for some sources only | `run <source> <source>` | [Runs](runs.md) |
 | fetch without publishing | `run --no-publish` | [Publishing](publishing.md#rehearsal) |
-| make tables again from what is stored | `run --offline` | [Pipeline](pipeline.md) |
+| make the tables that are missing or out of date, with no request | `run --offline` | [Pipeline](pipeline.md) |
 | practise publishing | `run --rehearse` | [Publishing](publishing.md#rehearsal) |
 | see what needs a person | `status` | [Runs](runs.md#states) |
-| let a held source go on | `run --accept <source>` | [Checks](checks.md#holds) |
+| let a held source go on | `run <source> --accept <source>` | [Checks](checks.md#holds) |
 | add a source from its address | `add <url> --licence <licence>` | [Catalogue](catalogue.md) |
 | list what a server has | `discover <url>` | [Catalogue](catalogue.md) |
 | try a source, or a connector you wrote | `check <source>` | [Plugins](plugins.md#steps) |
 | record its answers for the tests | `check <source> --record <folder>` | [Plugins](plugins.md#testing) |
-| read a few pages of a large source | `land <source> --units 3` | [Fetching](fetching.md#modes) |
+| read a few pages of a large source, whose entry sets `page_size` | `land <source> --units 3` | [Fetching](fetching.md#modes) |
 | learn whether a server blocks us | `probe --compare <source>` | [Checks](checks.md#diagnosis) |
 | compare what is public with what is here | `verify <source>` | [Publishing](publishing.md#rehearsal) |
 | report a wrong record | `errata draft …` | [Corrections](corrections.md) |
 
-`run --no-publish` and `run --offline` leave the results for the next ordinary `run` to publish.
+`run --no-publish` and `run --offline` leave the results for the next ordinary `run` to publish. `run` with no source named
+does all that is due, with `--accept` too.
 
 ## Environment
 
@@ -88,8 +90,10 @@ HF_TOKEN=$(cat ~/.config/minetl/hf_token) python -m minetl.runner run
 | Code | From `run` | From the others |
 |---|---|---|
 | 0 | done, or another run is already working | what was asked about is well |
-| 1 | done, and something needs a person | it is not, or something needs a person |
+| 1 | done, and something needs a person; or a rehearsal failed | it is not, or something needs a person |
 | 2 | it could not work | the command was not understood |
+
+`discover`, `probe --compare` and `run --dry-run` end with 0 once they have answered, whatever they found: read the lines.
 
 Commands print counts and not rows of data, but for `probe`, which shows the start of an answer, and `errata draft`, which shows the value to
 correct.

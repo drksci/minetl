@@ -27,7 +27,9 @@ flowchart TB
 
 2. **Read the draft.** `add` names what it could not find and never guesses in silence. Record where the publisher states the
    licence. If none is stated, say so: that is not a reason to leave a source out (D177).
-3. **Open a pull request** with the entry, and update the [list of sources](sources.md) with `python -m minetl.runner.guide`.
+3. **Move it in.** Append the entry to `catalog/sources/<country>.yaml`, and copy the mapping, where one was drafted, to
+   `catalog/mappings/<source>.yaml`.
+4. **Open a pull request**, and update the [list of sources](sources.md) with `python -m minetl.runner.guide`.
 
 `check` names a misspelt key and the one that may have been meant, and names an option that the connector does not have.
 

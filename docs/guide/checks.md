@@ -32,13 +32,13 @@ flowchart TB
 A hold is for a change that may be right, but that a program should not decide. The source keeps its last good data, and `status`
 says why it is held and how to release it.
 
-| Held because | `run --accept …` does |
+| Held because | `run <source> --accept <source>` does |
 |---|---|
 | the fetch was far smaller, or listed nothing | fetches the source again and takes what comes |
 | a column that is used is gone, or has another type | builds the shared tables without it. Mending the mapping releases it too |
 | many site ids would disappear (`site`) | publishes the shared tables without them |
 
-Accepting works once. If the same thing happens again, the source is held again.
+Without the first name, everything else that is due runs too. Accepting works once. If the same thing happens again, the source is held again.
 
 ## Quarantine
 
