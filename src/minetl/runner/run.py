@@ -32,6 +32,7 @@ import pyarrow.parquet as pq
 
 from minetl.contracts import (
     facet_partition,
+    facet_path,
     facet_prefix,
     input_hash,
     table_resource,
@@ -190,7 +191,7 @@ class StorePublished:
 
 
 class StoreReader:
-    """`derived.reader.Reader` over the store."""
+    """`derived.reader.Reader` over the store. Nothing of a source that is withdrawn is read."""
 
     def __init__(self, store: Files, catalogue: Catalogue) -> None:
         self.catalogue = catalogue
@@ -199,12 +200,12 @@ class StoreReader:
     async def facet(self, name: str) -> Mapping[str, Sequence[str]]:
         out: dict[str, list[str]] = {}
         for path in sorted(await self._store.list(facet_prefix(name))):
-            if path.endswith(".parquet"):
+            if path.endswith(".parquet") and facet_partition(path) not in self.catalogue.withdrawn:
                 out.setdefault(facet_partition(path), []).append(path)
         return out
 
     async def tables(self, source: str, table: str) -> Sequence[str]:
-        return await part_paths(self._store, source, table)
+        return [] if source in self.catalogue.withdrawn else await part_paths(self._store, source, table)
 
     async def content(self, path: str) -> str:
         return (await _meta(self._store, path))[META_CONTENT]
@@ -363,15 +364,16 @@ async def _previous(store: Files, base: str) -> dict[str, str]:
 
 
 async def _site_step(catalogue: Catalogue, store: Files) -> Step | None:
+    """The sites of every stored statement. When all of those are of withdrawn sources there is no site, which is a
+    table with no row: the last good one would still hold theirs."""
     statement = STATEMENT.output("statement")
-    found = await store.list(facet_prefix(statement.name))
-    paths = {
-        facet_partition(p): p
-        for p in sorted(found)
-        if p.endswith(".parquet") and not is_on_demand(catalogue.raw_entry(facet_partition(p)))
+    found = {
+        facet_partition(p): p for p in sorted(await store.list(facet_prefix(statement.name))) if p.endswith(".parquet")
     }
-    if not paths:
+    found = {s: p for s, p in found.items() if not is_on_demand(catalogue.raw_entry(s))}
+    if not found:
         return None
+    paths = {s: p for s, p in found.items() if s not in catalogue.withdrawn}
     footers = {s: await _footer(store, p) for s, p in paths.items()}
     statements_count = sum(rows for _, rows in footers.values())
     need, limit = statements_count * BYTES_A_STATEMENT, _memory_limit()
@@ -389,7 +391,9 @@ async def _site_step(catalogue: Catalogue, store: Files) -> Step | None:
     before = await _previous(store, base)
 
     async def load() -> tuple[list[pa.Table], dict[str, pa.Table]]:
-        statements = [unstamp(await _table(store, p), statement, keep=("origin",)) for p in paths.values()]
+        read = [await _table(store, p) for p in paths.values()]
+        read = read or [(await _table(store, min(found.values()))).slice(0, 0)]  # for its columns
+        statements = [unstamp(table, statement, keep=("origin",)) for table in read]
         earlier: dict[str, pa.Table] = {}
         for name, content in before.items():
             path = published_path(SITE.output(name), ALL)
@@ -480,6 +484,9 @@ async def run(
                 failed.add(producer)
                 continue
             if not steps and producer != SITE.id:  # a declared producer with nothing to build has no stage
+                for path in [facet_path(o.name, ALL, 0) for o in entry.spec.outputs] if catalogue.withdrawn else ():
+                    if await store.exists(path):  # what it was made from may be withdrawn: it cannot stay as it was
+                        await store.delete(path)
                 continue
             # a folder a producer, all under `derived`, which a run may trim
             counts = await stage(producer, steps, work / BuildStage.DERIVED / producer, one_at_a_time=True)

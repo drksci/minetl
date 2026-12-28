@@ -4,7 +4,7 @@ the live and staged layers and the image service's catalogue)."""
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from typing import Any, cast
 
 from pydantic import BaseModel, ConfigDict, ValidationError
@@ -101,6 +101,13 @@ def arcgis_json(body: bytes) -> dict[str, Any]:
             raise RefusedError(text)
         raise ArcgisQueryError(text, code=code if isinstance(code, int) else None)
     return obj
+
+
+def copyright_texts(get: Get, asks: Iterable[Ask]) -> Iterator[str]:
+    """The `copyrightText` of each description that `get` holds."""
+    for ask in asks:
+        if held := get.held(ask):
+            yield str(arcgis_json(held.reply.body).get("copyrightText") or "")
 
 
 def query_params(

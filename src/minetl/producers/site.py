@@ -21,7 +21,7 @@ from minetl.sources.harmonise import site_namespaces, site_tables
 
 SITE = ProducerSpec(
     id="site",
-    version=1,
+    version=2,
     outputs=(
         Output("site", id=("site_id",), origin=Origin.DERIVED),
         # One row per subject and source that lists it; no source for a key only another record states (`same_as`).
@@ -51,6 +51,31 @@ def _licence(sources: Sequence[str] | None, licences: Mapping[str, str]) -> str 
     return " AND ".join(found) if found else None
 
 
+def _with_surviving_anchors(
+    sites: pa.Table | None, aliases: pa.Table | None, statements: pa.Table, register: Sequence[RegisterSource]
+) -> pa.Table | None:
+    """The previous sites, each whose anchor record is no longer listed anchored to another record it had, by the best
+    source. The registry leads a site's old id to wherever its anchor record is now, so without this a site that
+    others still name would change its id with no redirect when the source that gave it goes."""
+    if sites is None or aliases is None:
+        return sites
+    tables = {(r.source_id, table) for r in register for table in r.tables}
+    rows: Any = statements.select(["source_id", "source_table", "site_key"])
+    found = rows.group_by(["source_id", "source_table", "site_key"]).aggregate([]).to_pylist()
+    listed = {f"{r['source_id']}:{r['site_key']}" for r in found if (r["source_id"], r["source_table"]) in tables}
+    priority = {r.source_id: r.priority for r in register}
+    heirs: dict[str, tuple[int, str, int, str]] = {}
+    for a in aliases.to_pylist():
+        if a["alias_kind"] == "native" and (record := str(a["alias_id"])) in listed:
+            heir = (priority[a["source_id"]], str(a["source_id"]), len(record), record)
+            heirs[a["site_id"]] = min(heir, heirs.get(a["site_id"], heir))
+    anchors = [
+        heirs[site][-1] if anchor not in listed and site in heirs else anchor
+        for site, anchor in zip(sites["site_id"].to_pylist(), sites["anchor_uid"].to_pylist(), strict=True)
+    ]
+    return sites.set_column(sites.schema.get_field_index("anchor_uid"), "anchor_uid", pa.array(anchors, pa.string()))
+
+
 def site_rows(
     statements: Sequence[pa.Table],
     register: Sequence[RegisterSource],
@@ -59,10 +84,11 @@ def site_rows(
     previous_aliases: pa.Table | None,
     licences: Mapping[str, str],
 ) -> dict[str, pa.Table]:
+    stated = pa.concat_tables([s.replace_schema_metadata(None) for s in statements])
     registry = build_registry(
-        pa.concat_tables([s.replace_schema_metadata(None) for s in statements]),
+        stated,
         list(register),
-        previous_sites=previous_sites,
+        previous_sites=_with_surviving_anchors(previous_sites, previous_aliases, stated, register),
         previous_aliases=previous_aliases,
     )
     sites = registry.sites

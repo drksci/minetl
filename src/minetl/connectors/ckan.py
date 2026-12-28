@@ -168,6 +168,10 @@ class CkanConnector(Paged):
     def records(self, body: Body) -> int | None:
         return len(_results(body.read()))
 
+    def licences(self, get: Get, page: Body | None) -> Iterable[str]:
+        """What the records of a page say, by the keys the entry reads its column `licence` from."""
+        return {str(self._field(p, "licence") or "") for p in _results(page.read())} if page else ()
+
     def mark(self, get: Get) -> Mapping[str, Probe]:
         ask = self._search(self.options.where, rows=1, sort="metadata_modified desc", fl="metadata_modified")
         results = _results(get(ask).body)

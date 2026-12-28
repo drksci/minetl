@@ -33,7 +33,14 @@ import pyarrow as pa
 from pydantic import BaseModel, ConfigDict
 from pyproj import Transformer
 
-from minetl.connectors.arcgis_layer import ID_CHUNK, LayerInfo, object_ids, query_params, require_rows
+from minetl.connectors.arcgis_layer import (
+    ID_CHUNK,
+    LayerInfo,
+    copyright_texts,
+    object_ids,
+    query_params,
+    require_rows,
+)
 from minetl.connectors.arcgis_layer import arcgis_json as _json
 from minetl.connectors.arcgis_table import POLYGON, build_table
 from minetl.connectors.kind import AUX, Ask, Body, Fetched, Get, Paged, Traits, Unit, beside
@@ -258,6 +265,9 @@ class ArcgisImageConnector(Paged):
 
     def aux(self) -> Mapping[str, Ask]:
         return {SERVICE: self._service()}
+
+    def licences(self, get: Get, page: Body | None) -> Iterable[str]:
+        return () if page else copyright_texts(get, self.aux().values())
 
     def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
         held = list(bodies)

@@ -364,6 +364,7 @@ MEMBERS: dict[type[Kind], dict[str, str]] = {
         "key_column": "The column the publisher keeps unique, for the check on repeated rows",
         "left_out_of": "The publisher's fields that the table will not have, so that they are reported",
         "remember": "What to be told at the next run, as `self.context.known`",
+        "licences": "The licence texts that the answers already received state, whose change holds the source",
         "is_whole": "Whether every unit has to come before there is a snapshot",
         "spools": "Whether an answer can be a file on disk, for one too large for memory",
         "at_types": "The classes that `Unit.at` is made of, so that a next page can be kept over a stop",

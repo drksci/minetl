@@ -150,7 +150,7 @@ class Buffer:
         return sum(p.stat().st_size for p in self.root.rglob("*") if p.is_file())
 
 
-def _sha256(path: Path) -> str:
+def file_sha256(path: Path) -> str:
     with path.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
 
@@ -160,7 +160,7 @@ def _same(path: Path, remote: RemoteFile) -> bool:
     if path.stat().st_size != remote.size:
         return False
     if remote.lfs_sha256:
-        return _sha256(path) == remote.lfs_sha256
+        return file_sha256(path) == remote.lfs_sha256
     return git_blob_id(path) == remote.blob_id
 
 
@@ -405,6 +405,9 @@ def publish(
     for attempt in (1, 2):
         done: set[str] = set()
         try:
+            repo.head()  # before the catalogue: a source that is withdrawn after this moves the head
+            withdrawn = Catalogue(catalog).withdrawn
+            pending = [s for s in pending if s not in withdrawn]
             _send(buffer, infos, repo, pending, report, done, on_error, log)
             break
         except Stale as exc:  # another writer: read the head again and plan what is left
@@ -665,7 +668,8 @@ def _write_cards(
 ) -> None:
     """Replace the cards whose text changed: one a source, then the dataset's own, which links them. They describe what
     the dataset holds, not what was asked for. The card of a source that this machine lacks is left as it is, and so is
-    one whose tables here are not the dataset's, which are what it describes."""
+    one whose tables here are not the dataset's, which are what it describes. When every source has been withdrawn the
+    dataset's card lists none."""
     catalogue = Catalogue(catalog)
     for attempt in (1, 2):
         head, tree = _remote(repo)
@@ -685,7 +689,7 @@ def _write_cards(
                 )
             )
         ]
-        if not rows:
+        if not rows and (README not in tree or any(p.startswith(SNAPSHOTS) for p in tree)):
             return
         texts: dict[str, bytes] = {}
         for r in rows:
@@ -801,7 +805,7 @@ def verify(store: str, catalog: Path, repo: Publisher, source: str) -> Check:
                 if path not in tree:
                     out.bodies_missing += 1
                     continue
-                is_ok = _sha256(fetched(path)) == unit.sha256
+                is_ok = file_sha256(fetched(path)) == unit.sha256
             else:
                 prefix = raw_prefix(source) + unit.pack
                 names = [p for p in tree if p.startswith(prefix)]
@@ -819,7 +823,7 @@ def verify(store: str, catalog: Path, repo: Publisher, source: str) -> Check:
                 out.tables_missing += 1
                 continue
             got, ours = fetched(path), buffer.root / path
-            is_ok = _sha256(got) == _sha256(ours)
+            is_ok = file_sha256(got) == file_sha256(ours)
             if not is_ok and (content := _content_hash(ours)) is not None:
                 is_ok = _content_hash(got) == content
             out.tables_ok += is_ok

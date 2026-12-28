@@ -52,6 +52,7 @@ from typing import Any, cast
 
 import pyarrow as pa
 
+from minetl.connectors.capabilities import constraints
 from minetl.connectors.drive import json_answer
 from minetl.connectors.gml import GML_MEDIA, gml_page, gml_table, local_name, matched
 from minetl.connectors.kind import Ask, Body, Fetched, Get, LayerList, Paged, PointsAt, Traits, Unit
@@ -195,13 +196,15 @@ class WfsConnector(Paged):
             params["cql_filter"] = o.cql_filter
         return params
 
+    def _capabilities(self) -> Ask:
+        return Ask(self.spec.url, {"service": "WFS", "version": "2.0.0", "request": "GetCapabilities"}, hold=True)
+
     def _output_format(self, get: Get) -> str:
         if self.options.output_format is not None:
             return self.options.output_format
         offered: list[str] = []
-        ask: dict[str, str | int] = {"service": "WFS", "version": "2.0.0", "request": "GetCapabilities"}
         with contextlib.suppress(UpstreamError, ET.ParseError):  # no capabilities; a refusal or outage is raised
-            offered = get_feature_formats(ET.fromstring(get(Ask(self.spec.url, ask, hold=True)).body))
+            offered = get_feature_formats(ET.fromstring(get(self._capabilities()).body))
         return geojson_format(offered) or JSON
 
     def total(self, get: Get) -> int | None:
@@ -220,6 +223,10 @@ class WfsConnector(Paged):
         if count is None:  # the source has only its cadence
             return {}
         return {DATA: Probe(fingerprint=f"type={self.options.type_name};count={count}", strong=False)}
+
+    def licences(self, get: Get, page: Body | None) -> Iterable[str]:
+        """Of the capabilities, which are asked for only when the entry names no output format."""
+        return () if page else constraints(get, self._capabilities())
 
     def units(self, get: Get) -> Iterable[Unit]:
         size = self.options.page_size

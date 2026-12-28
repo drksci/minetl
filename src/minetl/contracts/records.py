@@ -17,7 +17,8 @@ class RunRow:
 
     The pipeline reads it for two things only: a circuit breaker's next-try time, and `watermark`, so that a source
     that has not changed is not fetched (without it, everything is fetched). `message` is the plain reason of an error
-    class, never a raw response; no row holds a secret, a token or a signed URL.
+    class, never a raw response, but for a hold on a changed licence text, which quotes it (the published table has
+    words of our own in its place). No row holds a secret, a token or a signed URL.
     """
 
     source: str
@@ -41,7 +42,9 @@ class RunRow:
     cost_usd: float = 0.0
     snapshot_id: str | None = None
     edition: str | None = None
-    # `value`, `is_strong`, `request` (a hash of what was asked), `state` (an ETag) and `is_fetched`
+    # `value`, `is_strong`, `request` (a hash of what was asked), `state` (an ETag), `is_fetched` and `licences` (the
+    # licence texts the publisher's answers stated); of an attempt that was held or failed, `hold`: what it found, or
+    # what a person had accepted (`runner.fill.Hold`)
     watermark: Mapping[str, Any] | None = None
     # files of a collection asked for and not got: the next slices ask for them last
     failed_units: Sequence[str] = ()

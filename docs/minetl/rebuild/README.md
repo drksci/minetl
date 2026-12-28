@@ -42,6 +42,7 @@ The rebuild runs **by hand**. Nothing fetches or publishes on a schedule, and no
 | `run --no-publish` | fetches what is due, stores and decodes it, and stops: no facet is built, neither dataset is read or changed, and no token is needed. The next `run` builds and publishes what is stored. A collection that is ordered by a facet uses the last one built, or waits when there is none |
 | `land <source> --units N` | fetches N pages into the store as a sample that is never published; of a collection, the first N files listed, less those held, which the next `run` publishes |
 | `run --accept <source>` | releases the hold on a source (`site`: publishes though many site ids are gone) |
+| `withdraw <source> --reason …` | what taking a source down would remove from both datasets; with `--confirm`, removes it, once its entry has `redistribute: no` and `not_filled: terms` |
 | `run --rehearse [--keep]` | publishes the store into a temporary folder, reads it back and removes it; no token; the store is not changed |
 | `status [source...]` | counts by state and a line for each thing that needs a person; `--all` for every source |
 | `errata [--file <csv>]` | what would become of each erratum of the list in use, or of a local copy; writes nothing |

@@ -62,6 +62,7 @@ duckdb -c "SELECT count(*) FROM 'out/store/tables/au_act_minocc/data/part-*.parq
 | record its answers for the tests | `check <source> --record <folder>` | [Plugins](plugins.md#testing) |
 | read a few pages of a large source | `land <source> --units 3` | [Policies](policies.md#modes) |
 | learn whether a server blocks us | `probe --compare <source>` | [Checks](checks.md#diagnosis) |
+| take a source out of the public data | `withdraw <source> --reason …` | [Publishing](publishing.md#withdrawal) |
 | compare what is public with what is here | `verify <source>` | [Publishing](publishing.md#rehearsal) |
 | report a wrong record | `errata draft …` | [Corrections](corrections.md) |
 
@@ -254,6 +255,20 @@ python -m minetl.runner verify [source]
 | Option | Default | Meaning |
 |---|---|---|
 | `--store` | `file://<here>/out/store` | the store's root URL |
+| `--catalog` | `catalog` | the catalogue folder |
+
+### `withdraw`
+
+Delete the files of one source from both public datasets. Without `--confirm`, only say what would go. Its catalogue entry has to say first that no run is to publish it again. No store is read or changed. The next `run` makes the tables of several sources without it. Earlier commits still hold what was public.
+
+```sh
+python -m minetl.runner withdraw <source> --reason <reason>
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--reason` | required | why, in your own words: it is published, as the commit message |
+| `--confirm` | - | remove it; without this nothing is done |
 | `--catalog` | `catalog` | the catalogue folder |
 
 <!-- /generated: commands -->

@@ -52,6 +52,7 @@ from minetl.connectors.arcgis_layer import (
     ArcgisQueryError,
     LayerInfo,
     arcgis_json,
+    copyright_texts,
     features_of,
     object_ids,
     query_params,
@@ -495,3 +496,6 @@ class ArcgisConnector(Paged):
             else:  # a 304 said nothing changed
                 etags[name], digests[name] = self._known("etags", name), self._known("digests", name)
         return {"etags": etags, "digests": digests}
+
+    def licences(self, get: Get, page: Body | None) -> Iterable[str]:
+        return () if page else copyright_texts(get, self.aux().values())

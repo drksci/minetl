@@ -330,6 +330,17 @@ class ConnectorAdapter:
         except ChangedShapeError:
             return None
 
+    def licences(self, unit: UnitRecord | None = None, body: bytes | Path = b"") -> tuple[str, ...]:
+        """The licence texts that the answers received so far state or, given a unit, its body (`Kind.licences`)."""
+        if self._live is None or self._by_reference:
+            return ()
+        kind, get = self._live
+        page = None if unit is None else Body(unit.table, body, unit.part, unit.media_type)
+        try:
+            return tuple(kind.licences(get, page))
+        except ChangedShapeError:  # for the parse to refuse
+            return ()
+
     async def absent(self, bodies: Sequence[tuple[UnitRecord, bytes | Path]]) -> tuple[str, ...]:
         """The publisher's ids of the records that none of these holds (`Kind.absent`); none when it does not say."""
         kind = self._connected()[0]

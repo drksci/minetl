@@ -141,6 +141,7 @@ class FetchMark:
     request: str  # `Adapter.request`
     state: Mapping[str, Any]  # `Adapter.state`
     is_fetched: bool  # false when the watermark decided and nothing was fetched
+    licences: Sequence[str] = ()  # the licence texts the publisher's answers stated (`landing.licence`)
 
 
 @dataclass(frozen=True)
