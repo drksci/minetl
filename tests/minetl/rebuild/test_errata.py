@@ -195,7 +195,7 @@ def test_the_schema_has_the_names_of_the_contracts() -> None:
 CATALOG = Path(__file__).resolve().parents[3] / "catalog"
 ENTRY: dict[str, Any] = yaml.safe_load((CATALOG / "sources" / "xx.yaml").read_text())[ERRATA_SOURCE]
 AT = datetime(2026, 12, 24, tzinfo=UTC)
-SOON = timedelta(minutes=1)
+SOON = timedelta(days=2, minutes=1)  # over the wait after one failure and two; the minute tells the runs apart
 
 
 class Hub:

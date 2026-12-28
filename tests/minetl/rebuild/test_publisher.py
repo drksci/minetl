@@ -10,6 +10,7 @@ from typing import Any
 import httpx2
 import pytest
 from hub_fake import Add, Delete, Hub
+from huggingface_hub import _commit_api  # pyright: ignore[reportPrivateUsage]
 from huggingface_hub.errors import HfHubHTTPError
 from huggingface_hub.utils import are_progress_bars_disabled, enable_progress_bars
 from typer.testing import CliRunner
@@ -323,3 +324,55 @@ def test_a_server_error_to_a_commit_keeps_its_status_and_the_lines_after_the_fir
     with pytest.raises(TransientError) as raised:
         repo.commit(repo.head(), {"one": _file(tmp_path, "one", b"1")}, [], "2 sources\na\nb")
     assert raised.value.status == 503 and said == [("2 sources", "a\nb")]
+
+
+def _answers(status: int, **headers: str) -> HfHubHTTPError:
+    response = httpx2.Response(status, request=httpx2.Request("PUT", "https://storage.test/x"), headers=headers)
+    return HfHubHTTPError(str(status), response=response)
+
+
+@pytest.mark.parametrize("is_one", [True, False], ids=["one file", "two files"])
+@pytest.mark.parametrize(
+    "error",
+    [_answers(503), _answers(403), _answers(429, **{"retry-after": "90"}), httpx2.ConnectError("no answer")],
+    ids=["503", "403", "429", "no answer"],
+)
+def test_a_file_that_cannot_be_uploaded_is_the_hubs_fault(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, error: Exception, is_one: bool
+) -> None:
+    """`huggingface_hub`'s own uploader, with a transfer that fails: it raises a bare `RuntimeError`."""
+
+    def transfer(**_: Any) -> None:
+        raise error
+
+    class Uploading(Hub):
+        def create_commit(self, repo_id: str, operations: Any, **_: Any) -> Any:
+            named = {str(n): op for n, op in enumerate(operations)}
+            actions: list[dict[str, Any]] = [{"oid": oid, "actions": {"upload": {}}} for oid in named]
+            _commit_api._upload_lfs_files(  # pyright: ignore[reportPrivateUsage]
+                actions=actions, oid2addop=named, headers={}, num_threads=1
+            )
+
+    monkeypatch.setattr(_commit_api, "lfs_upload", transfer)
+    repo = HubPublisher(Uploading(), "a/b", add_op=Add, delete_op=Delete)
+    repo.ensure()
+    files = {name: _file(tmp_path, name, b"1") for name in (("one",) if is_one else ("one", "two"))}
+    with pytest.raises(TransientError) as raised:
+        repo.commit(repo.head(), files, [], "files")
+    assert pub.is_hub_away(raised.value) and not pub.is_one_sources_fault(raised.value)
+    is_limited = isinstance(error, HfHubHTTPError) and error.response.status_code == 429
+    assert isinstance(raised.value, pub.RateLimited) is is_limited
+    if isinstance(raised.value, pub.RateLimited):
+        assert raised.value.retry_after == 90
+
+
+def test_a_file_that_cannot_be_read_here_is_not_the_hubs_fault(tmp_path: Path) -> None:
+    class Uploading(Hub):
+        def create_commit(self, *_: Any, **__: Any) -> Any:
+            raise RuntimeError("Error while uploading") from FileNotFoundError("one")
+
+    repo = HubPublisher(Uploading(), "a/b", add_op=Add, delete_op=Delete)
+    repo.ensure()
+    with pytest.raises(RuntimeError) as raised:
+        repo.commit(repo.head(), {"one": _file(tmp_path, "one", b"1")}, [], "files")
+    assert pub.is_one_sources_fault(raised.value)

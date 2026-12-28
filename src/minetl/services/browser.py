@@ -17,7 +17,7 @@ import urllib.parse
 from pathlib import Path
 from typing import Any, cast
 
-from minetl.core.errors import RefusedError, TransientError, UpstreamError
+from minetl.core.errors import HostAwayError, RefusedError, TransientError, UpstreamError
 from minetl.core.http import is_html
 
 ANSWER_CAP_S = 1800.0  # past any answer the script gives by itself: it ends a stalled transfer long before
@@ -181,7 +181,9 @@ def _judge(answer: dict[str, Any], out: Path, host: str, max_bytes: int) -> None
         raise UpstreamError(f"body is over {max_bytes} bytes ({host})", status=413)
     if status is not None and (status in (401, 403, 451) or (answer.get("challenge") and kind == "page")):
         raise RefusedError(f"HTTP {status} from {host} in the browser")
-    if status is not None and (status in (408, 425, 429) or status >= 500):
+    if status == 429:
+        raise HostAwayError(f"HTTP {status} from {host} in the browser", host=host, status=status)
+    if status is not None and (status in (408, 425) or status >= 500):
         raise TransientError(f"HTTP {status} from {host} in the browser", status=status)
     if status is not None and status >= 400:
         raise UpstreamError(f"HTTP {status} from {host} in the browser", status=status)

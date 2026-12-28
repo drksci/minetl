@@ -7,11 +7,13 @@ so a connector does not have to:
   a `Pace`;
 - retries with exponential backoff and jitter on HTTP 408, 425, 429, 5xx and Cloudflare 52x, on a connection
   reset, refused or timed out, a TLS handshake timeout, and a response cut short; `Retry-After` (seconds or
-  an HTTP date) is honoured up to a cap;
+  an HTTP date) is honoured: no client that shares the `Pace` asks the host before then, and a time over the cap
+  ends the request instead of being waited for;
 - conditional requests: `validators` send `If-None-Match` / `If-Modified-Since`, and a 304 is returned;
 - counts of requests, bytes, retries and 304s per host, for the run record.
 
-Errors once the retries are spent: `TransientError`, `RefusedError` (401, 403, 451: climb the access ladder,
+Errors once the retries are spent: `TransientError` (`HostAwayError` when no other request to the host would do better
+now), `RefusedError` (401, 403, 451: climb the access ladder,
 never call a source blocked untried), `UpstreamError` (any other status). TLS is always verified against the system
 roots, plus any `ca_files` the caller adds. A host in `config.host_ca` does not send its intermediate certificate: the
 one listed completes the chain of that host alone, a redirect's host being another (D70, D179).
@@ -23,6 +25,7 @@ from __future__ import annotations
 import email.utils
 import hashlib
 import http.client
+import math
 import random
 import ssl
 import sys
@@ -39,7 +42,14 @@ from typing import Any, Protocol, cast
 import certifi
 
 from minetl import __version__
-from minetl.core.errors import CertificateError, NotAskedError, RefusedError, TransientError, UpstreamError
+from minetl.core.errors import (
+    CertificateError,
+    HostAwayError,
+    NotAskedError,
+    RefusedError,
+    TransientError,
+    UpstreamError,
+)
 from minetl.core.http import FetchConfig, HostStats, HttpResponse, Validators
 from minetl.core.objects import ObjectStore
 from minetl.core.paths import staged_url_path
@@ -146,16 +156,36 @@ class Pace:
         self._guard = threading.Lock()
         self._locks: dict[str, threading.Lock] = {}
         self._last: dict[str, float] = {}
+        self._not_before: dict[str, float] = {}  # by host, what its `Retry-After` named
+
+    def rest(self, host: str, until: float) -> None:
+        """No request to `host` before `until`, by any client."""
+        with self._guard:
+            self._not_before[host] = max(until, self._not_before.get(host, until))
+
+    def left(self, host: str, now: float) -> float:
+        """The seconds that `host` is still to be left alone."""
+        with self._guard:
+            return max(0.0, self._not_before.get(host, now) - now)
 
     @contextmanager
     def turn(
-        self, host: str, interval_s: float, clock: Callable[[], float], sleep: Callable[[float], None]
+        self,
+        host: str,
+        interval_s: float,
+        clock: Callable[[], float],
+        sleep: Callable[[float], None],
+        longest_s: float = math.inf,
     ) -> Generator[None]:
-        """One request to `host`: alone, and `interval_s` after the one before."""
+        """One request to `host`: alone, `interval_s` after the one before and not before the time it named. A time
+        more than `longest_s` off is not waited for."""
         with self._guard:
             lock = self._locks.setdefault(host, threading.Lock())
         with lock:
-            wait = self._last.get(host, -1e18) + interval_s - clock()
+            now = clock()
+            if (left := self.left(host, now)) > longest_s:
+                raise HostAwayError(f"{host} asked for no request for {left:.0f}s more", host=host, retry_after=left)
+            wait = max(self._last.get(host, -1e18) + interval_s - now, left)
             if wait > 0:
                 sleep(wait)
             try:
@@ -253,7 +283,7 @@ class Client:
 
     def turn(self, host: str) -> AbstractContextManager[None]:
         """One request to `host`, after its pause."""
-        return self.pace.turn(host, self.interval(host), self._clock, self._sleep)
+        return self.pace.turn(host, self.interval(host), self._clock, self._sleep, self.retry_after_cap)
 
     def interval(self, host: str) -> float:
         """The pause before a request to `host`: from fetch.yaml when configured, else the constructor's `pause`."""
@@ -386,7 +416,8 @@ class Client:
             except NotAskedError:
                 raise
             except TransientError as exc:
-                if attempt == tries - 1:
+                is_left_alone = self.pace.left(host, self._clock()) > self.retry_after_cap
+                if is_left_alone or attempt == tries - 1:
                     raise
                 wait_s = self.delay(attempt)
                 self._count(host, "retries")
@@ -534,6 +565,8 @@ class Client:
                         return HttpResponse(304, {k.lower(): v for k, v in exc.headers.items()}, b""), 0
                     failure = exc
                     retry_after = retry_after_seconds(exc.headers.get("Retry-After") if exc.headers else None)
+                    if retry_after is not None and exc.code in TRANSIENT_STATUS:  # still alone with the host
+                        self.pace.rest(host, self._clock() + retry_after)
                 except _LocalWriteError as exc:
                     self._count(host, "requests")
                     raise exc.cause from None  # this machine's disk, not the publisher: no retry
@@ -541,13 +574,14 @@ class Client:
                     self._count(host, "requests")
                     failure = exc
             transient = _is_transient_exc(failure)
-            if not transient or attempt == tries - 1:
-                raise _typed(failure, host, transient) from None
+            is_too_long = transient and retry_after is not None and retry_after > self.retry_after_cap
+            if not transient or is_too_long or attempt == tries - 1:
+                raise _typed(failure, host, transient, retry_after, is_too_long=is_too_long) from None
             wait_s = self.delay(attempt, retry_after)
             self._count(host, "retries")
             self._log(f"  retry {attempt + 1}/{tries - 1} after {_describe(failure)}, in {wait_s:.0f}s")
             if not self._wait(wait_s, time_left):
-                raise _typed(failure, host, transient) from None
+                raise _typed(failure, host, transient, retry_after) from None
         raise AssertionError("unreachable")
 
     def _wait(self, wait_s: float, time_left: Callable[[], float] | None) -> bool:
@@ -612,10 +646,15 @@ def _receive(reply: _Reply, to: Path, max_bytes: int | None) -> int:
     return size
 
 
-def _typed(failure: BaseException, host: str, transient: bool) -> Exception:
+def _typed(
+    failure: BaseException, host: str, transient: bool, retry_after: float | None, *, is_too_long: bool = False
+) -> Exception:
     message = f"{_describe(failure)} ({host})"
     status = failure.code if isinstance(failure, urllib.error.HTTPError) else None
     if transient:
+        is_unsent = isinstance(failure, urllib.error.URLError) and status is None  # raised before any answer is awaited
+        if is_unsent or status == 429 or is_too_long:
+            return HostAwayError(message, host=host, status=status, retry_after=retry_after)
         return TransientError(message, status=status)
     if status in REFUSED_STATUS:
         return RefusedError(message)

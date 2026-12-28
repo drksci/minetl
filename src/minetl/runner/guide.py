@@ -216,10 +216,8 @@ TRYING: dict[str, str] = {
     "backoff.attempts": "The most times one request is sent",
     "backoff.first_delay_s": "The wait before the second try; each one after it is about twice as long",
     "backoff.max_delay_s": "The longest of those waits",
-    "backoff.retry_after_cap_s": "The longest wait a server can ask for",
+    "backoff.retry_after_cap_s": "The longest wait a server can ask for; one that asks for more is left alone",
     "backoff.timeout_s": "How long to wait for an answer",
-    "backoff.breaker_after": "Failed runs in a row before the source is asked less often",
-    "backoff.breaker_max_wait_s": "The longest it is then left alone",
     "limits.max_scratch_bytes": "How much of it may wait on disk to be stored",
 }
 
@@ -285,9 +283,14 @@ def limits(catalog: Path) -> str:
             ("Hosts with a pause of their own", str(len(config.host_interval_s))),
             ("Hosts asked side by side", str(fill.PARALLEL)),
             ("Fetching one source, before it gives up its turn", _time(fill.SOURCE_CAP)),
+            ("Turns of one source in a run", str(cycle.MAX_TURNS)),
+            ("Wait after a source failed or was held, doubled each time", _time(fill.FIRST_WAIT)),
+            ("The longest such wait", _time(fill.LONGEST_WAIT)),
+            ("How long before its end a period or such a wait is over, at most half of it", _time(fill.EARLY)),
             ("Refusals in a row that end a pass over many files", str(land.STOP_REFUSED)),
             ("Failures in a row that end such a pass", str(land.STOP_TRANSIENT)),
-            ("Failures in a day after which a host is left alone by a command run by hand", str(probe.STOP_AFTER)),
+            ("Failures in a day after which a host is left alone, by `run` and by every other command",
+             str(probe.STOP_AFTER)),
         ),
         "Freshness": (
             ("Age at which a source is fetched whatever its change marker says", _time(land.MAX_UNCHANGED)),
@@ -299,6 +302,8 @@ def limits(catalog: Path) -> str:
         "Resources": (
             ("Of one source, waiting to be stored", _size(Limits().max_scratch_bytes)),
             ("Free on the disk before a run starts", _size(cycle.FLOOR_BYTES)),
+            ("Free on the disk before each fetch starts: what the fetches side by side may hold",
+             _size(cycle.RESERVE_BYTES)),
             ("One file of a collection, unless its entry says otherwise", _size(file_cap)),
             ("Files of a collection stored together", f"{_size(land.BATCH_BYTES)} or {engine.BATCH_FILES} files"),
             ("The store here, above which raw files that are public are deleted", _size(publish.BUFFER_BYTES)),

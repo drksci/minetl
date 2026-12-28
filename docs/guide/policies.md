@@ -82,7 +82,7 @@ run takes them.
 1. Sources that were never fetched, then those fetched longest ago.
 2. One source at a time from each publisher, and four publishers side by side.
 3. A backfill stops when its turn is up, and goes on at the next. A file that failed goes to the end.
-4. A source that keeps failing is asked less and less often.
+4. A source that failed or is held waits a day, then longer each time, up to a week. A host that fails for three of its sources is left alone for a day.
 5. A source that is not due costs no request. `one-off` and `frozen` are due again only when their entry asks for something else, or a person says so.
 
 ## Rules

@@ -57,12 +57,12 @@ from minetl.landing.transport import Recording
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner.add import add as add_url
 from minetl.runner.catalogue import Catalogue, is_on_demand
-from minetl.runner.cycle import Options, all_sources, cycle, plan, public_paths, rehearse
+from minetl.runner.cycle import Options, all_sources, cycle, place, plan, public_paths, rehearse
 from minetl.runner.discover import StoppingClient, check_draft
 from minetl.runner.discover import discover as discover_url
 from minetl.runner.errata import ErrataError, count_line, draft, read_list, stored_list
 from minetl.runner.errata import check as check_errata
-from minetl.runner.fill import counted, is_working, only_run
+from minetl.runner.fill import counted, only_run, working_since
 from minetl.runner.hub import HubPublisher
 from minetl.runner.probe import CONTROL, TIMEOUT_S, HostRestingError, chrome, note_check, refuse_resting
 from minetl.runner.probe import compare as compare_urls
@@ -71,7 +71,15 @@ from minetl.runner.publish import Check, verify
 from minetl.runner.publish_facets import FACETS_REPO, verify_facets
 from minetl.runner.rehearse import RehearsalFullError, rehearsal
 from minetl.runner.runlog import store_root
-from minetl.runner.status import SITE_ROW, errata_lines, history_lines, states, summary
+from minetl.runner.status import (
+    SITE_ROW,
+    catalogue_lines,
+    errata_lines,
+    history_lines,
+    resting_lines,
+    states,
+    summary,
+)
 from minetl.runner.withdraw import NotMarkedError, marked, withdraw
 from minetl.services.browser import SessionBrowser
 from minetl.services.hf import client
@@ -129,10 +137,16 @@ def _leave_alone(source: str, url: str, work: Path) -> None:
         raise typer.Exit(1) from None
 
 
-def _heard(url: str, work: Path, error_class: str | None, http: HttpClient) -> None:
+def _heard(url: str, work: Path, error_class: str | None, http: HttpClient, error: Exception | None = None) -> None:
     """Record how asking `url`'s host went. A verdict of `invalid` that sent no request says nothing of the host."""
     if error_class != ErrorClass.INVALID or counted(http)[0]:
-        note_check(url, work, error_class)
+        note_check(url, work, error_class, error)
+
+
+def _busy(root: Path) -> typer.Exit:
+    """Say since when another run has the store. A timer that finds that every day has to be heard, so it exits 1."""
+    typer.echo(f"another run has been working since {working_since(root) or 'a moment ago'}; nothing done")
+    return typer.Exit(1)
 
 
 @app.command()
@@ -160,7 +174,7 @@ def check(
             )
             expect = (plan.entry.native_id,) if plan.entry.native_id else ()
             result = asyncio.run(check_source(adapter, expect_columns=expect))
-        _heard(plan.entry.url, work, result.error_class, http)
+        _heard(plan.entry.url, work, result.error_class, http, result.failure)
     except ChangedShapeError as exc:  # raised only for the entry's own text: `check_source` raises nothing
         result = unbuilt(exc)
     verdict = "ok" if result.is_ok else result.error_class
@@ -192,21 +206,21 @@ def land(
         raise typer.Exit(1)
     entry = Catalogue(catalog).source(source).entry
     _leave_alone(source, entry.url, work or DEFAULT_WORK)
-    with only_run(_root(store)) as is_ours:
+    root = _root(store)
+    with only_run(root) as is_ours:
         if not is_ours:
-            typer.echo("another run is working; nothing done")
-            return
+            raise _busy(root)
         default = registry.options_model(entry.kind).model_fields.get("page_size")
         per_page = int(entry.options.get("page_size") or getattr(default, "default", None) or 1)
         files = FsFiles(store)
         raw = StoreRaw(files, work / FETCH if work else None)
-        error_class: str | None = None
+        failure: Exception | None = None
         with _session() as session:
             http = _client(catalog, entry.backoff, session)
             try:
                 if collection := collection_of(entry.spec, http, _staging(), files, limit=units):
                     done = asyncio.run(land_collection(collection, raw, driver(raw)))
-                    error_class = next(iter(done.errors), None)
+                    failure = done.failure
                     said = f"listed={done.listed} held={done.held} fetched={done.fetched} errors={done.errors}"
                     said += f" bytes={done.byte_count}"
                 else:
@@ -215,9 +229,10 @@ def land(
                     size = sum(u.byte_count for u in snapshot.units)
                     said = f"snapshot={snapshot.snapshot_id} units={len(snapshot.units)} bytes={size}"
             except Exception as exc:
-                _heard(entry.url, work or DEFAULT_WORK, classify(exc), http)
+                _heard(entry.url, work or DEFAULT_WORK, classify(exc), http, exc)
                 raise
-            _heard(entry.url, work or DEFAULT_WORK, error_class, http)
+            error_class = None if failure is None else classify(failure)
+            _heard(entry.url, work or DEFAULT_WORK, error_class, http, failure)
     typer.echo(f"{source}: {said}")
     raise typer.Exit(1 if error_class else 0)
 
@@ -259,8 +274,7 @@ def run(
         raise typer.Exit(2)
     with only_run(root) as is_ours:
         if not is_ours:
-            typer.echo("another run is working; nothing done")
-            return
+            raise _busy(root)
         if rehearsed:
             _rehearse(store, catalog, sources or [], frozenset(accept or ()), keep=keep)
             return
@@ -283,8 +297,8 @@ def run(
                         log=typer.echo,
                     )
                 )
-        except Exception as exc:  # not one source's failure: the run itself
-            typer.echo(f"the run could not work: {type(exc).__name__}", err=True)
+        except Exception as exc:  # before the run began, or its summary: `cycle` says every other
+            typer.echo(f"the run could not work: {place(exc)}", err=True)
             raise typer.Exit(2) from None
     raise typer.Exit(code)
 
@@ -379,11 +393,12 @@ def status_command(
     catalog: Catalog = Path("catalog"),
     every: Annotated[bool, typer.Option("--all", help="a line for every source")] = False,
     offline: Annotated[bool, typer.Option("--offline", help="do not ask the dataset what it holds")] = False,
+    work: Annotated[Path, typer.Option(help="scratch of `run`: which hosts are being left alone")] = DEFAULT_WORK,
 ) -> None:
     """Count the sources by state and list the ones that need a person."""
     root = _root(store)
-    if is_working(root):
-        typer.echo("a run is working")
+    if since := working_since(root):
+        typer.echo(f"a run has been working since {since}")
     files = FsFiles(store)
     published = None
     if not offline:
@@ -391,6 +406,7 @@ def status_command(
             published = public_paths(_hub(SOURCE_REPO, None), _hub(FACETS_REPO, None), catalog)
         except Exception as exc:  # the rest is still true without it
             typer.echo(f"the published datasets could not be read ({type(exc).__name__})", err=True)
+    catalogue, now = Catalogue(catalog), datetime.now(UTC)
     found = asyncio.run(
         states(
             files,
@@ -398,13 +414,14 @@ def status_command(
             catalog,
             sources or all_sources(catalog),
             published,
-            datetime.now(UTC),
+            now,
         )
     )
     lines, is_wanted = asyncio.run(errata_lines(files))
-    for line in (*summary(found, is_all=every or bool(sources)), *history_lines(files), *lines):
+    broken, hosts = catalogue_lines(catalogue), resting_lines(catalogue, work, found, now)
+    for line in (*summary(found, is_all=every or bool(sources)), *broken, *history_lines(files), *lines, *hosts):
         typer.echo(line)
-    raise typer.Exit(1 if is_wanted or any(s.needs_person for s in found) else 0)
+    raise typer.Exit(1 if broken or is_wanted or any(s.needs_person for s in found) else 0)
 
 
 errata_app = typer.Typer(invoke_without_command=True, no_args_is_help=False)

@@ -20,6 +20,7 @@ import pyarrow.parquet as pq
 
 from minetl.contracts import facet_path, table_resource, tables_prefix
 from minetl.contracts.metadata import META_COLUMNS
+from minetl.core.arrow import is_spoiled
 from minetl.core.errors import MinetlError
 from minetl.core.sourceinfo import SourceInfo
 from minetl.producers.statement import STATEMENT, mapping_tables
@@ -92,7 +93,9 @@ async def column_held(store: Files, catalogue: Catalogue, sources: Iterable[str]
     for source in sources:
         try:
             plan = catalogue.source(source)
-        except MinetlError:  # an entry that cannot be read has no mapping to compare with
+        except MinetlError:  # with an entry, what holds it cannot be known; without one there is nothing to hold
+            if catalogue.raw_entry(source):
+                held.add(source)
             continue
         if await column_hold(store, plan):
             held.add(source)
@@ -106,7 +109,12 @@ async def column_hold(store: Files, plan: SourcePlan) -> str | None:
     path = facet_path(STATEMENT.output("statement").name, plan.entry.source_id, 0)
     if not await store.exists(path):
         return None
-    footer: Any = pq.read_metadata(store.local_path(path) or io.BytesIO(await store.read(path)))
+    try:
+        footer: Any = pq.read_metadata(store.local_path(path) or io.BytesIO(await store.read(path)))
+    except Exception as exc:
+        if not is_spoiled(exc):
+            raise
+        return None  # it is made again, and with it the record of the columns
     recorded = cast(
         "dict[str, dict[str, str]]",
         json.loads(cast("bytes", (footer.metadata or {}).get(META_COLUMNS.encode(), b"{}"))),

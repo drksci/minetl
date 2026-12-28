@@ -292,7 +292,7 @@ def test_two_runs_started_together_leave_one_working_and_a_killed_one_holds_noth
     try:
         wait(lambda: any(p.poll() is not None for p in both))
         other, working = sorted(both, key=lambda p: p.poll() is None)
-        assert other.communicate()[0] == "another run is working; nothing done\n" and other.returncode == 0
+        assert other.communicate()[0].startswith("another run has been working since 20") and other.returncode == 1
         wait((tmp_path / MARKER).exists)
         assert working.poll() is None
         working.kill()

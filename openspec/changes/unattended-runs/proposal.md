@@ -21,7 +21,7 @@ Findings are named as in the review. Each was checked at `f128e9b9`, after `sour
 3. **One request at a time to a host** is what is promised, whichever sources it is for (P2). It is so today; the text said more.
 4. **A source that failed or is held waits a day, then 2, 4 and 7** (U6). The settings `backoff.breaker_after` and
    `backoff.breaker_max_wait_s`, which no entry uses, are removed. A period counts as over half a day early, or a daily timer
-   would find a daily source not quite due and ask it every second day.
+   would find a daily source not quite due and ask it every second day. One that was accepted or mended since does not wait.
 5. **What cannot be read costs its own source** (U1, U2, U5). A table that cannot be read is made again. An entry that cannot be read holds
    its source. A country file that is not YAML leaves its sources, their cards and the shared tables as they are, and is said once.
 6. **A refused token stops publishing, not fetching** (U3).
@@ -44,13 +44,14 @@ None.
 
 ## Impact
 
-`src/minetl/__init__.py`, `src/minetl/connectors/{kind,ports}.py`, `src/minetl/core/errors.py`, `src/minetl/services/http.py`,
-`src/minetl/sources/catalogue.py`, `src/minetl/engine/{app,readable}.py`,
-`src/minetl/runner/{__main__,catalogue,compact,cycle,fill,guide,holds,hub,probe,publish,run,status}.py`, `tests/minetl/rebuild/`,
+`src/minetl/__init__.py`, `src/minetl/connectors/{kind,ports}.py`, `src/minetl/core/{arrow,errors}.py`,
+`src/minetl/services/{browser,http}.py`, `src/minetl/sources/catalogue.py`, `src/minetl/engine/{app,fetch,readable}.py`,
+`src/minetl/landing/check.py`,
+`src/minetl/runner/{__main__,catalogue,compact,cycle,discover,fill,guide,holds,hub,probe,publish,run,status}.py`, `tests/minetl/rebuild/`,
 `tests/minetl/test_minetl_http.py`, `docs/guide/{checks,cli,fetching,policies,publishing,runs,settings}.md`,
 `docs/minetl/rebuild/OPERATING.md`.
 
-**Shared with the frozen pipeline (D172), for the architect to accept:** `services/http.py` (a wait over the cap ends the request instead
+**Shared with the frozen pipeline (D172), accepted:** `services/http.py` (a wait over the cap ends the request instead
 of being cut short), `connectors/kind.py` (no halving after a 429 or without a connection) and `__init__.py` (the usage setting). None changes
 a byte that is stored; the first two send fewer requests.
 
@@ -67,4 +68,13 @@ host records are read as they are). PLAN.md section 17: no row.
 
 ## Approval
 
-Not yet approved.
+Approved by the architect, 2026-12-29, with these rulings:
+
+1. P2: the wording of the spec is corrected and a test holds it.
+2. The shared files (`services/http.py`, `connectors/kind.py`, `minetl/__init__.py`) may change, provided that the frozen pipeline's own tests pass
+   unchanged and the entry hashes of the live edition stay the same.
+3. A period counts as over twelve hours early, but never by more than half of it.
+4. The four tests of the old design that `tasks.md` names may change.
+5. A missing `HF_TOKEN` stays as it is today.
+6. U6: a source that was held for a licence or a wrong shape, and then accepted or corrected, is tried at the next run and not after its wait.
+7. U8: the 8 GiB is a named constant with its reason.

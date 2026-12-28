@@ -34,9 +34,18 @@ def _pause(exc: BaseException) -> float | None:
 
 @contextmanager
 def _asking() -> Generator[None]:
-    """A 429, to a read or a commit, is `RateLimited`, and a connection that fails is transient."""
+    """A 429, to a read or a commit, is `RateLimited`, and a connection that fails is transient. So is a file that
+    could not be uploaded, which `huggingface_hub` raises as a `RuntimeError` from what the storage behind the Hub
+    answered: a 403 there is of an address that expired, not of our token, and the next commit gets a new one."""
     try:
         yield
+    except RuntimeError as exc:
+        cause = exc.__cause__
+        if not isinstance(cause, (httpx2.HTTPError, ConnectionError, TimeoutError)):
+            raise
+        if answered(cause) == 429:
+            raise RateLimited("the Hub's storage answered 429", retry_after=_pause(cause)) from exc
+        raise TransientError(f"a file could not be uploaded: {type(cause).__name__}") from exc
     except httpx2.TransportError as exc:  # not one of Python's own connection errors
         raise TransientError(f"the Hub did not answer: {type(exc).__name__}") from exc
     except Exception as exc:

@@ -38,6 +38,7 @@ from minetl.contracts import (
 )
 from minetl.contracts.metadata import META_CONTENT, META_SNAPSHOT, META_TABLES
 from minetl.contracts.paths import CARDS, SNAPSHOTS
+from minetl.core.arrow import is_spoiled
 from minetl.core.errors import TransientError
 from minetl.core.remote import RemoteFile, git_blob_id, same_content
 from minetl.core.sourceinfo import SourceInfo
@@ -406,8 +407,9 @@ def publish(
         done: set[str] = set()
         try:
             repo.head()  # before the catalogue: a source that is withdrawn after this moves the head
-            withdrawn = Catalogue(catalog).withdrawn
-            pending = [s for s in pending if s not in withdrawn]
+            catalogue = Catalogue(catalog)
+            withdrawn = catalogue.withdrawn
+            pending = [s for s in pending if s not in withdrawn and not catalogue.is_unreadable(s)]
             _send(buffer, infos, repo, pending, report, done, on_error, log)
             break
         except Stale as exc:  # another writer: read the head again and plan what is left
@@ -658,6 +660,11 @@ def _card_row(
     )
 
 
+def _is_unreadable(exc: Exception) -> bool:
+    """Whether a stored snapshot or table is what cannot be read, and not the dataset or the disk."""
+    return is_spoiled(exc) or isinstance(exc, (ValueError, KeyError, TypeError))
+
+
 def _write_cards(
     buffer: Buffer,
     catalog: Path,
@@ -668,27 +675,29 @@ def _write_cards(
 ) -> None:
     """Replace the cards whose text changed: one a source, then the dataset's own, which links them. They describe what
     the dataset holds, not what was asked for. The card of a source that this machine lacks is left as it is, and so is
-    one whose tables here are not the dataset's, which are what it describes. When every source has been withdrawn the
-    dataset's card lists none."""
+    one whose tables here are not the dataset's, which are what it describes. One that cannot be made, because its
+    files here or its country's catalogue file cannot be read, stays too, and then so does the dataset's card, which
+    would lose the source. When every source has been withdrawn the dataset's card lists none."""
     catalogue = Catalogue(catalog)
     for attempt in (1, 2):
         head, tree = _remote(repo)
         is_published = _published(buffer, repo, tree)
-        rows = [
-            r
-            for s in buffer.sources()
-            if (
-                r := _card_row(
-                    buffer,
-                    s,
-                    infos.get(s),
-                    tree,
-                    is_published,
-                    is_kept=s not in on_demand,
-                    said=catalogue.raw_entry(s) if s in infos else {},
-                )
-            )
-        ]
+        rows: list[card.Source] = []
+        unmade: list[str] = []
+        for s in buffer.sources():
+            if catalogue.is_unreadable(s):
+                unmade.append(s)
+                continue
+            said = catalogue.raw_entry(s) if s in infos else {}
+            try:
+                row = _card_row(buffer, s, infos.get(s), tree, is_published, is_kept=s not in on_demand, said=said)
+            except Exception as exc:
+                if not _is_unreadable(exc):
+                    raise
+                unmade.append(s)
+                continue
+            if row:
+                rows.append(row)
         if not rows and (README not in tree or any(p.startswith(SNAPSHOTS) for p in tree)):
             return
         texts: dict[str, bytes] = {}
@@ -698,7 +707,8 @@ def _write_cards(
             is_unlisted = r.source_id not in infos  # its card still credits the publisher, and we no longer can
             if not ((is_unmeasured or is_unlisted) and path in tree):
                 texts[path] = card.render_source(repo.repo_id, r).encode()
-        texts[README] = card.render(repo.repo_id, rows, list(tree)).encode()
+        if not unmade:
+            texts[README] = card.render(repo.repo_id, rows, list(tree)).encode()
         changed = [p for p, text in texts.items() if not same_content(tree.get(p), text)]
         there = {p.split("/")[1] for p in tree if p.startswith(SNAPSHOTS)}
         stale = [p for p in tree if p.startswith(CARDS) and p not in texts and Path(p).stem not in there]
@@ -731,7 +741,13 @@ def clear(buffer: Buffer, infos: dict[str, SourceInfo], tree: Mapping[str, Remot
             continue
         prefix = raw_prefix(source)
         raw = buffer.files(prefix)
-        for snapshot in buffer.snapshots(source):
+        try:
+            snapshots = buffer.snapshots(source)
+        except Exception as exc:
+            if not _is_unreadable(exc):
+                raise
+            continue  # what it names cannot be known, so none of its files goes
+        for snapshot in snapshots:
             packs = tuple({u.pack for u in snapshot.units if u.pack})
             loose = {raw_path(source, u.sha256, u.ext) for u in snapshot.units if u.pack is None}
             for path in raw:

@@ -66,6 +66,7 @@ class CheckResult:
     row_count: int = 0
     columns: tuple[str, ...] = ()
     detail: str = ""  # what was raised, for the person running `check`; never kept in a run row
+    failure: Exception | None = None  # of what was asked of the publisher
 
 
 NO_MARKER = "ok; the publisher gives no change marker"
@@ -101,7 +102,7 @@ async def check(sample: Adapter, *, expect_columns: Sequence[str] = ()) -> Check
             size = body.stat().st_size if isinstance(body, Path) else len(body)
             bodies.append((record_of(unit, "", size, UnitStatus.LANDED), body))
     except Exception as exc:
-        return _failed(classify(exc), detail=_raised(exc))
+        return _failed(classify(exc), detail=_raised(exc), failure=exc)
     pages = [u for u, _ in bodies if u.part != AUX]
     if not pages:
         return _failed(ErrorClass.CHANGED_SHAPE, "nothing was listed", watermark=watermark)

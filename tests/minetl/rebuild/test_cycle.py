@@ -7,6 +7,7 @@ import asyncio
 import hashlib
 import json
 import os
+import re
 import resource
 import shutil
 import subprocess
@@ -235,11 +236,11 @@ def test_one_source_failing_leaves_the_others_published(tmp_path: Path) -> None:
     assert world.states(GOOD)[GOOD].state == "live"
     bad = world.states(BAD)[BAD]
     assert (bad.state, bad.is_listed, bad.needs_person) == ("failing", False, False)
-    for minutes in (1, 2):
-        assert world.run(AT + timedelta(minutes=minutes)) == 0
-    bad = world.states(BAD, at=AT + timedelta(minutes=2))[BAD]
-    assert bad.is_listed and "transient since 2026-12-23 (3 tries)  next try 2026-12-23T00:17Z" in bad.line
+    for hours, said in ((1, "(1 tries)  next try 2026-12-23T12:00Z"), (12, "(2 tries)  next try 2026-12-25T00:00Z")):
+        assert world.run(AT + timedelta(hours=hours)) == 0
+        assert f"transient since 2026-12-23 {said}" in world.states(BAD, at=AT + timedelta(hours=hours))[BAD].line
     assert world.run(AT + timedelta(days=1, hours=1)) == 1, "failed for a day: a person is told"
+    assert world.states(BAD, at=AT + timedelta(days=1, hours=1))[BAD].is_listed
 
 
 SECOND = "au_qld_second"  # the minocc layer again under another name, with a mapping of its own
@@ -628,7 +629,8 @@ def test_a_second_run_says_one_is_working_and_does_nothing(tmp_path: Path) -> No
     with only_run(tmp_path / "store") as is_ours:
         assert is_ours
         result = CliRunner().invoke(app, args)
-    assert (result.exit_code, result.output) == (0, "another run is working; nothing done\n")
+    assert result.exit_code == 1, "a timer has to hear of it"
+    assert re.fullmatch(r"another run has been working since \d{4}-\d\d-\d\dT\d\d:\d\dZ; nothing done\n", result.output)
     assert [p.name for p in (tmp_path / "store").iterdir()] == ["fill.lock"] and not (tmp_path / "work").exists()
 
 
@@ -769,7 +771,7 @@ def test_a_ckan_portal_that_answers_with_a_web_page_leaves_the_old_tables_until_
     assert held() == before
 
     portal.pages_from = None
-    assert world.run(AT + WEEK + timedelta(hours=1)) == 0, world.lines
+    assert world.run(AT + WEEK + timedelta(days=1)) == 0, world.lines
     assert all(now != old for now, old in zip(held(), before, strict=True)), "the whole new fetch replaces them"
 
 
@@ -1033,7 +1035,7 @@ def test_status_says_first_that_a_run_is_working(tmp_path: Path) -> None:
     world.run()
     with only_run(world.root):
         code, output = _cli(world, "status", "--offline")
-    assert code == 0 and output.splitlines()[0] == "a run is working"
+    assert code == 0 and output.splitlines()[0].startswith("a run has been working since 20")
     assert "working" not in _cli(world, "status", "--offline")[1]
 
 
@@ -1109,7 +1111,7 @@ def test_land_does_nothing_while_a_run_is_working(source: str, tmp_path: Path, m
     world.publishers.asked.clear()
     with only_run(world.root):
         code, output = _ask(world, "land", source)
-    assert code == 0 and "another run is working; nothing done" in output, output
+    assert code == 1 and "another run has been working since 20" in output, output
     assert world.publishers.asked == []
 
 
@@ -1146,9 +1148,9 @@ def test_a_run_with_nothing_to_send_reads_the_dataset_once(tmp_path: Path, monke
     loads: list[Path] = []
     real = cycle_module.load_source_infos
 
-    def load(catalog: Path) -> Any:
+    def load(catalog: Path, *on_bad: Any) -> Any:
         loads.append(catalog)
-        return real(catalog)
+        return real(catalog, *on_bad)
 
     for module in ("cycle", "publish", "publish_facets"):
         monkeypatch.setattr(f"minetl.runner.{module}.load_source_infos", load)

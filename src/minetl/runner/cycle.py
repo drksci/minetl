@@ -11,13 +11,18 @@ Sources that are ready wait and are sent together (`publish`): when they fill a 
 the source dataset gets at most 6 commits an hour from the clock, one for every half commit or more of files or bytes
 gathered, one at the end of each pass, and the card. A 429 pauses publishing for the time the Hub gives, and a Hub that
 is away for a minute at a time, while fetching goes on; what waits is sent afterwards, or is left in the store for the
-next run.
+next run. A refused credential ends publishing and nothing else.
+
+Every run ends, and with its summary: a source has at most `MAX_TURNS` turns that end at the time cap, no fetch starts
+without room on the disk, and an error that is no source's is noted (`RUN_ROW`) and said by its place in our code.
 """
 
 from __future__ import annotations
 
 import asyncio
 import shutil
+import traceback
+from collections import Counter
 from collections.abc import Awaitable, Callable, Collection, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -31,7 +36,6 @@ from minetl.connectors.ports import Backoff, Limits
 from minetl.contracts import ErrorClass, facet_prefix, snapshot_prefix, tables_prefix
 from minetl.contracts.records import RunRow
 from minetl.contracts.states import AttemptStage, BuildStage, RowKind, RunStatus, SourceState, Unclassed
-from minetl.core.errors import MinetlError
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
 from minetl.core.sourceinfo import SourceInfo
@@ -76,11 +80,14 @@ from minetl.runner.selection import selection
 from minetl.runner.status import (
     DAMAGED_FILES,
     PUBLISH_ROW,
+    RUN_ROW,
     SITE_ROW,
     State,
+    catalogue_lines,
     counted_of,
     errata_lines,
     history_lines,
+    resting_lines,
     states,
     summary,
 )
@@ -89,8 +96,11 @@ from minetl.sources.catalogue import load_source_infos
 from minetl.store.files import FsFiles
 from minetl.store.ports import Publisher
 
-# free on the disk of the work folder before a run starts: what the fetches side by side may hold, and as much again
-FLOOR_BYTES = 2 * PARALLEL * Limits().max_scratch_bytes
+# free on the disks of the store and of the work folder before each fetch starts: what the fetches side by side may
+# hold, as each may fill its scratch before it is stored. The run history is written from it when a disk fills up
+RESERVE_BYTES = PARALLEL * Limits().max_scratch_bytes
+FLOOR_BYTES = 2 * RESERVE_BYTES  # on the disk of the work folder before a run starts, so that it gets somewhere
+MAX_TURNS = 4  # of one source in a run that ended at the time cap: three hours, and then the next run goes on
 TRANSIENT = (
     FETCH,
     DECODE,
@@ -103,6 +113,7 @@ PAUSE = timedelta(minutes=10)  # after a 429 that names no time
 MIN_PAUSE = timedelta(minutes=1)  # never a tight retry, whatever a 429 names
 NAMED = 3  # how many are named: of the files a collection lost, of the sources that wait
 MAX_WAIT = timedelta(hours=1)  # the longest a finished run waits out a pause before leaving it to the next
+REFUSED_CREDENTIAL = "the Hub refused the credential"
 UNPUBLISHED = "nothing was published and no facet was built: the next `run` does both with what is stored"
 Log = Callable[[str], None]
 
@@ -113,16 +124,16 @@ class Options:
     is_offline: bool = False  # no fetch and no publish: replay what is landed
     is_unpublished: bool = False  # fetch, store and decode; build no facet, and neither ask nor tell a dataset anything
     accept: frozenset[str] = frozenset()  # sources (or `site`) whose hold a person has released
-    floor_bytes: int = FLOOR_BYTES
+    floor_bytes: int = FLOOR_BYTES  # to start with; half of it, the reserve, before each fetch
     cap: timedelta = SOURCE_CAP
     parallel: int = PARALLEL
 
 
-def catalogue_sources(catalog: Path, log: Log = lambda _: None) -> list[str]:
+def catalogue_sources(catalog: Path) -> list[str]:
     """Every catalogue entry a run fetches."""
     out: list[str] = []
     catalogue = Catalogue(catalog)
-    for source, entry in _entries(catalog, log):
+    for source, entry in _entries(catalogue):
         if (
             not entry.get("not_filled")
             and not is_on_demand(entry)
@@ -133,14 +144,13 @@ def catalogue_sources(catalog: Path, log: Log = lambda _: None) -> list[str]:
     return out
 
 
-def _entries(catalog: Path, log: Log) -> list[tuple[str, dict[str, Any]]]:
+def _entries(catalogue: Catalogue) -> list[tuple[str, dict[str, Any]]]:
+    """Every entry as written; one that is not a mapping has none of its keys."""
     out: list[tuple[str, dict[str, Any]]] = []
-    for path in sorted((catalog / "sources").glob("*.yaml")):
-        try:
-            data: Any = document(path) or {}
-        except yaml.YAMLError:  # one country's file being wrong does not stop the others
-            log(f"{path.name}: not valid YAML; its sources are left out")
+    for path in sorted((catalogue.root / "sources").glob("*.yaml")):
+        if path.stem in catalogue.unreadable:  # one country's file being wrong does not stop the others
             continue
+        data: Any = document(path) or {}
         for source, entry in cast("dict[str, Any]", data).items():
             out.append((source, cast("dict[str, Any]", entry) if isinstance(entry, dict) else {}))
     return out
@@ -148,7 +158,7 @@ def _entries(catalog: Path, log: Log) -> list[tuple[str, dict[str, Any]]]:
 
 def all_sources(catalog: Path) -> list[str]:
     """Every catalogue entry, filled or not: what `status` gives a state."""
-    return [source for source, _ in _entries(catalog, lambda _: None)]
+    return [source for source, _ in _entries(Catalogue(catalog))]
 
 
 def _free(folder: Path) -> int:
@@ -212,11 +222,14 @@ def _refused_credential(exc: Exception) -> bool:
     return getattr(getattr(exc, "response", None), "status_code", None) in (401, 403)
 
 
-def _plan_of(catalogue: Catalogue, source: str) -> SourcePlan | None:
-    try:
-        return catalogue.source(source)
-    except MinetlError:
-        return None
+def place(exc: BaseException) -> str:
+    """The class of an error and where in our code it came from. Never its text, which may quote data."""
+    while isinstance(exc, BaseExceptionGroup):
+        exc = cast("BaseExceptionGroup[BaseException]", exc).exceptions[0]
+    package = Path(__file__).resolve().parents[1]
+    ours = [f for f in traceback.extract_tb(exc.__traceback__) if Path(f.filename).is_relative_to(package)]
+    at = f" at {Path(ours[-1].filename).relative_to(package).as_posix()}:{ours[-1].lineno}" if ours else ""
+    return f"{type(exc).__name__}{at}"
 
 
 class _Cycle:
@@ -245,7 +258,8 @@ class _Cycle:
         self.run_id = f"urn:minetl:run:run/{now().astimezone(UTC).strftime('%Y-%m-%dt%H%M%Sz')}"
         self.decoding = asyncio.Lock()  # the one user of the store's open pack and of the engine
         self.sending = asyncio.Lock()  # one commit at a time
-        self.broken: str | None = None  # why the run itself cannot work
+        self.broken: str | None = None  # why nothing more is sent: fetching goes on
+        self.stopped: str | None = None  # why the run ended before its work was done
         self.lost: dict[str, str] = {}  # by source, what is said of its stored files that are damaged
         self.waiting: dict[str, tuple[int, int]] = {}  # ready to be sent: source -> files and bytes
         self.since: datetime | None = None  # when the first of them began to wait
@@ -261,8 +275,12 @@ class _Cycle:
 
     @cached_property
     def infos(self) -> dict[str, SourceInfo]:
-        """The catalogue as publishing reads it, loaded once a run."""
-        return load_source_infos(self.catalog)
+        """The catalogue as publishing reads it, loaded once a run, without the country files that cannot be read."""
+
+        def passed_over(path: Path, why: Exception) -> None:
+            """`catalogue_lines` says which file it is."""
+
+        return load_source_infos(self.catalog, passed_over)
 
     @property
     def is_sending(self) -> bool:
@@ -316,11 +334,14 @@ class _Cycle:
     async def finish(self, source: str) -> bool:
         """Decode what is stored of a source. Whether it is now to be published: not when it failed, is held, or this
         run publishes nothing. Nothing is done twice."""
+        if self.catalogue.is_unreadable(source):  # its country's file: nothing is known of it, and nothing changes
+            return False
         is_out = source in self.catalogue.withdrawn or is_on_demand(self.catalogue.raw_entry(source))
         if is_out:  # what was stored before stays, and goes nowhere
             return False
         try:
-            plan = _plan_of(self.catalogue, source)
+            # one that has left the catalogue is left as it is; an entry that cannot be read is the source's failure
+            plan = self.catalogue.source(source) if self.catalogue.raw_entry(source) else None
             async with self.decoding:
                 if await self.raw.snapshot(source, complete=False) is None:
                     return False
@@ -431,8 +452,9 @@ class _Cycle:
             if is_hub_away(exc):
                 self._pause(exc)
                 return sources
-            if _refused_credential(exc):
-                self.broken = "the Hub refused the credential"
+            if _refused_credential(exc):  # no source's fault
+                self.broken = REFUSED_CREDENTIAL
+                return sources
             for source in errors or sources:
                 self._failed(source, AttemptStage.PUBLISH, errors.get(source, exc))
             return ()
@@ -460,11 +482,17 @@ class _Cycle:
             self.paused_until = None
         if self.owes_facets and not self._is_paused():
             await self.facets()
-        if self.broken is not None:
-            return
-        is_carded = not self._is_paused() and await self._ask_the_hub(
-            partial(card_and_clear, self.url, self.catalog, self.source_repo, infos=self.infos)
+        is_carded = (
+            self.broken is None
+            and not self._is_paused()
+            and await self._ask_the_hub(
+                partial(card_and_clear, self.url, self.catalog, self.source_repo, infos=self.infos)
+            )
         )
+        if self.broken is not None:
+            said = f"{AttemptStage.PUBLISH}: {self.broken}: what is stored stays here until a run has a good one"
+            self.note(PUBLISH_ROW, RunStatus.FAILED, said, ErrorClass.REFUSED.value)
+            return
         names = f"{len(self.waiting)} sources" if len(self.waiting) > NAMED else ", ".join(sorted(self.waiting))
         kept = [names] * bool(self.waiting) + ["the facets"] * self.owes_facets
         if kept or not is_carded:
@@ -499,10 +527,12 @@ class _Cycle:
         for source in stored:
             if source in self.catalogue.withdrawn:
                 continue
-            plan = _plan_of(self.catalogue, source)
-            if plan is None or plan.mapping_file is None or not await self.store.list(tables_prefix(source)):
+            if not self.catalogue.raw_entry(source) or not await self.store.list(tables_prefix(source)):
                 continue
             try:
+                plan = self.catalogue.source(source)
+                if plan.mapping_file is None:
+                    continue
                 await columns(self.store, plan)  # what the statement step reads of the mapping before it runs
                 is_held = await self._column_hold(plan) is not None
             except Exception as exc:
@@ -516,8 +546,9 @@ class _Cycle:
 
     async def facets(self) -> None:
         """Build the statements and sites that are out of date (the engine skips the rest) and publish them. A source
-        whose statements fail keeps the ones it had, and the others go on."""
-        if self.options.is_unpublished:
+        whose statements fail keeps the ones it had, and the others go on. While a country file cannot be read they
+        stay as they are: they would lose its sources."""
+        if self.options.is_unpublished or self.catalogue.unreadable:
             return
         problems: list[str] = []
         error_class: str = Unclassed.ERROR
@@ -555,11 +586,12 @@ class _Cycle:
             else:
                 self.note(SITE_ROW, RunStatus.FAILED, f"{AttemptStage.PUBLISH}: {exc}", Unclassed.ERROR)
         except Exception as exc:
-            if _refused_credential(exc):
-                self.broken = "the Hub refused the credential"
+            is_refused = _refused_credential(exc)
+            if is_refused:
+                self.broken = REFUSED_CREDENTIAL
             if problems:  # the cause: the sites are not built without every mapping, and the last good ones stay
                 self.note(SITE_ROW, RunStatus.FAILED, f"{AttemptStage.BUILD}: {'; '.join(problems)}", error_class)
-            else:
+            elif not is_refused:
                 self._failed(SITE_ROW, AttemptStage.FACETS, exc)
 
     async def _publish_facets(self, held: frozenset[str]) -> None:
@@ -601,10 +633,12 @@ class _Cycle:
                 await self.flush()
 
     async def passes(self, sources: Sequence[str]) -> None:
-        """Fetch in passes until one records nothing. A source that failed, was held or got nowhere is left."""
+        """Fetch in passes until one records nothing. A source that failed, was held or got nowhere is left, and so is
+        one that has had its turns."""
         left: set[str] = set()
+        turns = Counter[str]()
         force = set(self.options.accept)
-        while self.broken is None:
+        while self.stopped is None:
             due = [s for s in sources if s not in left]
             stop = asyncio.Event()
             ticker = asyncio.create_task(self._tick(stop))
@@ -626,6 +660,7 @@ class _Cycle:
                     cap=self.options.cap,
                     decoding=self.decoding,
                     then=self._after_fetch,
+                    has_room=self._has_room,
                 )
             finally:  # never cancelled: a commit under way is finished
                 stop.set()
@@ -640,15 +675,29 @@ class _Cycle:
                     is_stuck = is_stuck or not row.changed_unit_count  # a slice that got no file, capped or not
                 elif row.message == CAPPED:
                     is_stuck = False  # the time cap cut a listing that is still coming in
-                if is_stuck:
+                turns[row.source] += row.message == CAPPED
+                if is_stuck or turns[row.source] >= MAX_TURNS:
                     left.add(row.source)
             await self.facets()
 
+    def _has_room(self) -> bool:
+        """Whether another fetch may start. Once there was no room none does, though some may come back."""
+        needed = self.options.floor_bytes // 2
+        if self.stopped is None and min(_free(self.work), _free(self.root)) < needed:
+            self.stopped = f"stopped fetching: less than {needed} bytes free on the disk"
+            self.log(self.stopped)
+            self.note(RUN_ROW, RunStatus.FAILED, self.stopped, ErrorClass.RESOURCE.value)
+        return self.stopped is None
+
     async def _ask_the_hub(self, ask: Callable[[], object]) -> bool:
-        """One request of the run's own, not of a source. A Hub that is away stops no fetch. Whether it was answered."""
+        """One request of the run's own, not of a source. Neither a Hub that is away nor a refused credential stops a
+        fetch. Whether it was answered."""
         try:
             await asyncio.to_thread(ask)
         except Exception as exc:
+            if _refused_credential(exc):
+                self.broken = REFUSED_CREDENTIAL
+                return False
             if not is_hub_away(exc):
                 raise
             self._pause(exc)
@@ -656,9 +705,22 @@ class _Cycle:
         return True
 
     async def go(self) -> int:
+        """The run and its summary, which comes whatever went wrong in the run."""
         if not trim(self.work, self.options.floor_bytes):
-            self.log(f"less than {self.options.floor_bytes} bytes free on the disk, and nothing left to trim")
+            self.stopped = f"stopped: less than {self.options.floor_bytes} bytes free on the disk, and nothing to trim"
+            self.log(self.stopped)
+            self.note(RUN_ROW, RunStatus.FAILED, self.stopped, ErrorClass.RESOURCE.value)
             return 2
+        try:
+            await self._work()
+            if self.stopped is None:
+                self.note(RUN_ROW, RunStatus.OK)
+        except Exception as exc:  # no source's: each of those was recorded where it was found
+            self.stopped = f"stopped: {place(exc)}"
+            self.note(RUN_ROW, RunStatus.FAILED, self.stopped, Unclassed.ERROR)
+        return await self._say()
+
+    async def _work(self) -> None:
         if self.is_sending:
             await self._ask_the_hub(self.source_repo.ensure)
         stored = [s for s in Buffer(self.url).sources() if self._in_scope(s)]
@@ -667,20 +729,25 @@ class _Cycle:
         await self.flush(is_forced=True)
         await self.facets()
         if not self.options.is_offline:
-            sources = list(self.options.sources) or catalogue_sources(self.catalog, self.log)
+            sources = list(self.options.sources) or catalogue_sources(self.catalog)
             await self.passes([s for s in sources if not self.catalogue.raw_entry(s).get("not_filled")])
         if self.is_sending:
             await self.drain()
+
+    async def _say(self) -> int:
+        """The summary, and the exit code."""
         found = await self.states()
         errata, is_wanted = await errata_lines(self.store)
-        for line in (*summary(found), *history_lines(self.store), *errata):
+        broken = catalogue_lines(self.catalogue)
+        hosts = resting_lines(self.catalogue, self.work, found, self.now())
+        for line in (*summary(found), *broken, *history_lines(self.store), *errata, *hosts):
             self.log(line)
         if self.options.is_unpublished:
             self.log(UNPUBLISHED)
-        if self.broken:
-            self.log(f"the run could not work: {self.broken}")
+        if why := self.stopped or self.broken:
+            self.log(f"the run could not work: {why}")
             return 2
-        return 1 if is_wanted or any(s.needs_person for s in found) else 0
+        return 1 if broken or is_wanted or any(s.needs_person for s in found) else 0
 
     async def states(self) -> list[State]:
         published = None
@@ -723,6 +790,7 @@ async def cycle(
         sleep=sleep,
         log=log,
     )
+    one.root.mkdir(parents=True, exist_ok=True)  # its disk is asked how much is free
     return await one.go()
 
 

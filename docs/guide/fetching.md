@@ -39,11 +39,26 @@ run asks only for the rest.
 | The server | Then |
 |---|---|
 | is busy, fails or drops the connection | the same request again, after a wait that doubles, or as long as the server asks |
-| fails on a large page | the same page at half the size, down to a smallest size (`arcgis`, `arcgis_image` and `wfs`) |
+| asks for a wait that is [too long](settings.md#retries) | the source gives up, and nobody asks the host before that time |
+| fails on a large page | the same page at half the size, down to a smallest size (`arcgis`, `arcgis_image` and `wfs`); not when it answers "too many requests" or takes no connection, which a smaller page does not mend |
 | gives fewer rows than asked for and says nothing (ArcGIS) | the page is asked for in halves, down to `min_page_size`; what is still missing shows in the count |
 | leaves out the geometry of some rows (ArcGIS) | the rows are kept, and `status` says how many have none, where the entry expects it |
 | gives fewer records than it counts | it is asked for the count once more; still short, the fetch is refused |
 | lists nothing, where there was something | nothing is removed, and the source is held |
+
+## Hosts
+
+One host is sent one request at a time, with a pause after each, whichever sources the requests are for. A source keeps its host until its turn is
+over, so two sources with the same address are never asked side by side.
+
+`run`, `check`, `land`, `add`, `discover` and `probe` share one record of hosts, in the work folder:
+
+- After three failures in a day with no answer in between, a host is left alone until the day is over. A silence or a refusal is a failure; an
+  answer that cannot be used is not.
+- A host that names a time to come back is left alone until then.
+- One answer ends the count.
+
+A source that was not asked for this reason has not failed: it stays due.
 
 ## Refusals
 

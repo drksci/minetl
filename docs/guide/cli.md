@@ -90,9 +90,11 @@ HF_TOKEN=$(cat ~/.config/minetl/hf_token) python -m minetl.runner run
 
 | Code | From `run` | From the others |
 |---|---|---|
-| 0 | done, or another run is already working | what was asked about is well |
-| 1 | done, and something needs a person; or a rehearsal failed | it is not, or something needs a person |
-| 2 | it could not work | the command was not understood |
+| 0 | done | what was asked about is well |
+| 1 | done, and something needs a person; another run is still working; or a rehearsal failed | it is not, or something needs a person |
+| 2 | it could not do all its work: no token or a refused one, no room on the disk, or a fault of the program | the command was not understood |
+
+After a refused token or a disk that filled up, the rest of the work was still done. The last lines say what stopped the run, and `status` repeats it.
 
 `discover`, `probe --compare` and `run --dry-run` end with 0 once they have answered, whatever they found: read the lines.
 
@@ -243,6 +245,7 @@ python -m minetl.runner status [sources]
 | `--catalog` | `catalog` | the catalogue folder |
 | `--all` | - | a line for every source |
 | `--offline` | - | do not ask the dataset what it holds |
+| `--work` | `out/work` | scratch of `run`: which hosts are being left alone |
 
 ### `verify`
 

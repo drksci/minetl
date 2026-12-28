@@ -11,15 +11,12 @@ hash is not run again: the published bytes are staged as they are (`Published`).
 from __future__ import annotations
 
 import asyncio
-import os
 import shutil
 from collections.abc import Awaitable, Callable, Generator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
-
-os.environ["COCOINDEX_DISABLE_USAGE_TRACKING"] = "1"  # before the import: it sends usage events otherwise
 
 import cocoindex as coco
 import pyarrow as pa

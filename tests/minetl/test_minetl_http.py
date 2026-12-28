@@ -3,17 +3,19 @@
 from __future__ import annotations
 
 import io
+import socket
+import threading
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Generator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from email.message import Message
 from typing import Any
 
 import pytest
 
 from minetl.connectors.ports import Backoff
-from minetl.core.errors import RefusedError, TransientError, UpstreamError
+from minetl.core.errors import HostAwayError, RefusedError, TransientError, UpstreamError
 from minetl.core.http import FetchConfig, Validators
 from minetl.services.http import Client, Pace, retry_after_seconds
 
@@ -186,3 +188,99 @@ def test_clients_that_share_a_pace_keep_the_hosts_own_interval(second_is_browsed
     Client(**kw).get(URL)
     Client(**kw, session=Session(asked, clock) if second_is_browsed else None).get(URL)
     assert asked == [100.0, 107.0]
+
+
+class Clock:
+    """Time that only a sleep moves."""
+
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def __call__(self) -> float:
+        return self.now
+
+    def sleep(self, seconds: float) -> None:
+        self.now += seconds
+
+
+def shared(script: Script, clock: Clock, pace: Pace, **kw: Any) -> Client:
+    return Client(opener=script, sleep=clock.sleep, clock=clock, rand=lambda: 0.0, log=lambda _m: None, pace=pace, **kw)
+
+
+def test_a_time_over_the_cap_ends_the_request_and_no_client_asks_the_host_before_it() -> None:
+    clock, pace, other = Clock(), Pace(), Script(Reply(), Reply())
+    script = Script(http_error(503, {"Retry-After": "3600"}))
+    with pytest.raises(HostAwayError) as caught:
+        shared(script, clock, pace).get(URL)
+    assert (len(script.seen), clock.now) == (1, 0.0), "neither waited for nor sent again"
+    assert (caught.value.host, caught.value.retry_after, caught.value.status) == ("example.test", 3600.0, 503)
+    second = shared(other, clock, pace)
+    with pytest.raises(HostAwayError):
+        second.get(URL)
+    assert other.seen == [] and second.get("https://another.test/").status == 200
+    clock.now += 3600
+    assert second.get(URL).status == 200
+
+
+def test_a_time_under_the_cap_holds_for_every_client_of_the_host() -> None:
+    clock, pace = Clock(), Pace()
+    with pytest.raises(HostAwayError):
+        shared(Script(http_error(429, {"Retry-After": "30"})), clock, pace, retries=0).get(URL)
+    assert clock.now == 0.0
+    assert shared(Script(Reply()), clock, pace).get(URL).status == 200 and clock.now == 30.0
+
+
+@contextmanager
+def served(answer: Callable[[socket.socket], None] | None) -> Generator[str]:
+    """The address of a server on this machine that treats each connection so; None: nothing listens there."""
+    with socket.create_server(("127.0.0.1", 0)) as server:
+        url = f"http://127.0.0.1:{server.getsockname()[1]}/"
+
+        def serve() -> None:
+            while True:
+                try:
+                    connection, _ = server.accept()
+                except OSError:
+                    return
+                with connection:
+                    connection.recv(4096)
+                    assert answer is not None
+                    answer(connection)
+
+        if answer is None:
+            server.close()
+        else:
+            threading.Thread(target=serve, daemon=True).start()
+        yield url
+
+
+def _hangs(connection: socket.socket) -> None:
+    connection.settimeout(5)
+    with suppress(OSError):
+        connection.recv(1)  # until the client gives up
+
+
+def _cuts(connection: socket.socket) -> None:
+    connection.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\nhalf")
+
+
+def _is_busy(connection: socket.socket) -> None:
+    connection.sendall(b"HTTP/1.1 429 Too Many Requests\r\nContent-Length: 0\r\n\r\n")
+
+
+def _fails(connection: socket.socket) -> None:
+    connection.sendall(b"HTTP/1.1 503 Busy\r\nContent-Length: 0\r\nRetry-After: 0\r\n\r\n")
+
+
+@pytest.mark.parametrize(
+    ("answer", "is_away"),
+    [(None, True), (_is_busy, True), (_hangs, False), (_cuts, False), (_fails, False)],
+    ids=["refuses", "429", "hangs", "cuts", "503"],
+)
+def test_only_a_host_that_wants_no_request_or_takes_none_is_away(
+    answer: Callable[[socket.socket], None] | None, is_away: bool
+) -> None:
+    """The others may be the fault of the page, which can be asked for in halves."""
+    with served(answer) as url, pytest.raises(TransientError) as caught:
+        Client(retries=0, pause=0.0, timeout=0.5, log=lambda _m: None).get(url)
+    assert isinstance(caught.value, HostAwayError) is is_away, caught.value

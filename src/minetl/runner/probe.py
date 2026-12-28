@@ -1,6 +1,7 @@
 """`probe <url>`: one look at an address by hand, through the shared client, so a person's or an agent's curiosity is
 as polite as a fill. One request, never retried. A host that has failed `STOP_AFTER` times in a day with no answer in
-between is not asked again that day; the count is kept in the work folder, so it holds from one command to the next.
+between is not asked again that day, nor is one that named a time to come back before then. Both are kept in the work
+folder, so they hold from one command to the next, `run` included.
 
 `probe --compare <source|url>...` tells a blocked source from one that is down or that only our client cannot read
 (AGENTS.md, D175): each host is asked once by the shared client and once by an ordinary headless Chrome, after a control
@@ -13,10 +14,11 @@ import json
 import re
 import subprocess
 import urllib.parse
+from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -25,15 +27,18 @@ from pydantic import AwareDatetime, TypeAdapter
 from minetl.connectors.ports import HttpClient
 from minetl.contracts import ErrorClass
 from minetl.contracts.states import Named
-from minetl.core.errors import MinetlError, RefusedError, TransientError
+from minetl.core.errors import HostAwayError, MinetlError, RefusedError, TransientError
 from minetl.core.http import HttpResponse
 from minetl.core.lines import read_lines
+from minetl.landing.check import classify
 from minetl.services.http import Client
 
 STOP_AFTER = 3
 WINDOW = timedelta(days=1)
+LONGEST_NAMED = timedelta(days=365)  # a host that names a later time than this is believed up to here
 MAX_BYTES = 16 * 1024 * 1024
 FILE = "probes.jsonl"
+_HOSTS_FAILURES = (ErrorClass.TRANSIENT, ErrorClass.REFUSED)
 CONTROL = "https://huggingface.co/robots.txt"  # steady, open to all, and no publisher's server
 TIMEOUT_S = 20.0
 
@@ -70,38 +75,92 @@ class _Outcome:
     host: str
     at: AwareDatetime
     ok: bool
+    until: AwareDatetime | None = None  # when the host said it may be asked again
 
 
 _OUTCOME = TypeAdapter(_Outcome)
 
 
-def _failures(log: Path, host: str, now: datetime) -> int:
-    """Failures of a host in the window since it last answered."""
-    count = 0
+@dataclass
+class _Standing:
+    """What the log says of a host since it last answered."""
+
+    failed: list[datetime] = field(default_factory=lambda: [])  # in the window
+    named: datetime | None = None  # when it said it may be asked again
+
+    def until(self, now: datetime) -> datetime | None:
+        """When the host may be asked again; None: now."""
+        counted = self.failed[-STOP_AFTER] + WINDOW if len(self.failed) >= STOP_AFTER else None
+        return max((t for t in (counted, self.named) if t is not None and t > now), default=None)
+
+
+def _standings(log: Path, now: datetime) -> defaultdict[str, _Standing]:
+    out: defaultdict[str, _Standing] = defaultdict(_Standing)
     for said in read_lines(log, _OUTCOME.validate_json)[0]:
-        if said.host == host and now - said.at < WINDOW:
-            count = 0 if said.ok else count + 1
-    return count
+        if said.ok:
+            out.pop(said.host, None)
+            continue
+        if now - said.at < WINDOW:
+            out[said.host].failed.append(said.at)
+        if said.until is not None:
+            out[said.host].named = said.until
+    return out
+
+
+def host_of(url: str) -> str:
+    return urllib.parse.urlsplit(url).netloc.lower()
+
+
+def resting(work: Path, at: datetime) -> dict[str, datetime]:
+    """The hosts that are being left alone, and until when."""
+    found = _standings(work / FILE, at)
+    return {host: until for host, one in sorted(found.items()) if (until := one.until(at)) is not None}
 
 
 def refuse_resting(url: str, work: Path, at: datetime) -> None:
-    """Raise when the host of `url` has failed too often in the last day to be asked again."""
-    host = urllib.parse.urlsplit(url).netloc
-    if (failed := _failures(work / FILE, host, at)) >= STOP_AFTER:
-        raise HostRestingError(f"{host} failed {failed} times in the last day; leave it alone")
+    """Raise when the host of `url` is not to be asked now: it failed too often in the last day, or named a time."""
+    host = host_of(url)
+    one = _standings(work / FILE, at)[host]
+    if (until := one.until(at)) is None:
+        return
+    if len(one.failed) >= STOP_AFTER:
+        raise HostRestingError(f"{host} failed {len(one.failed)} times in the last day; leave it alone")
+    raise HostRestingError(f"{host} asked for no request before {until:%Y-%m-%dT%H:%MZ}; leave it alone")
 
 
-def note_check(url: str, work: Path, error_class: str | None) -> None:
-    """Record for `url`'s host how checking a source there went: only a silence or a refusal is the host's failure."""
-    is_ok = error_class not in (ErrorClass.TRANSIENT, ErrorClass.REFUSED)
-    note_outcome(url, work, datetime.now(UTC), is_ok=is_ok)
+def note_check(url: str, work: Path, error_class: str | None, error: Exception | None = None) -> None:
+    """Record how checking a source at `url` went. Only a silence or a refusal is a host's failure: of the host that
+    `error` names, which can be another than the source's own, with the time it asked for."""
+    _note_class(url, work, datetime.now(UTC), error_class, error)
+
+
+def note_attempt(url: str, work: Path, at: datetime, error: Exception | None) -> None:
+    """The same of an attempt of `run`. An answer is written only when it ends something, so the file stays small."""
+    error_class = None if error is None else classify(error)
+    if error_class in _HOSTS_FAILURES or host_of(url) in _standings(work / FILE, at):
+        _note_class(url, work, at, error_class, error)
 
 
 def note_outcome(url: str, work: Path, at: datetime, *, is_ok: bool) -> None:
     """Record whether the host of `url` answered."""
+    _note(host_of(url), work, at, is_ok=is_ok)
+
+
+def _note_class(url: str, work: Path, at: datetime, error_class: str | None, error: Exception | None) -> None:
+    is_ok = error_class not in _HOSTS_FAILURES
+    if not is_ok and isinstance(error, HostAwayError):
+        _note(error.host.lower(), work, at, is_ok=False, retry_after=error.retry_after)
+    else:
+        _note(host_of(url), work, at, is_ok=is_ok)
+
+
+def _note(host: str, work: Path, at: datetime, *, is_ok: bool, retry_after: float | None = None) -> None:
+    row: dict[str, object] = {"host": host, "at": at.isoformat(), "ok": is_ok}
+    if retry_after is not None:
+        row["until"] = (at + timedelta(seconds=min(retry_after, LONGEST_NAMED.total_seconds()))).isoformat()
     work.mkdir(parents=True, exist_ok=True)
     with (work / FILE).open("a") as f:
-        f.write(json.dumps({"host": urllib.parse.urlsplit(url).netloc, "at": at.isoformat(), "ok": is_ok}) + "\n")
+        f.write(json.dumps(row) + "\n")
 
 
 def probe(
@@ -115,13 +174,14 @@ def probe(
     """One GET, not made to a resting host, and recorded. A download `to` a file has no size limit."""
     at = now()
     refuse_resting(url, work, at)
-    ok = False
     try:
         reply = http.get(url, retries=0, max_bytes=None if to else MAX_BYTES, to=to)
-        ok = True
-        return reply
-    finally:
-        note_outcome(url, work, at, is_ok=ok)
+    except Exception as exc:
+        named = exc.retry_after if isinstance(exc, HostAwayError) else None
+        _note(host_of(url), work, at, is_ok=False, retry_after=named)
+        raise
+    note_outcome(url, work, at, is_ok=True)
+    return reply
 
 
 @dataclass(frozen=True)
@@ -220,19 +280,20 @@ def compare(
 ) -> list[Comparison]:
     """The control first, alone, so a fault on our side asks nothing of a publisher; then every host at once."""
     log, at = work / FILE, now()
-    hosts = [urllib.parse.urlsplit(url).netloc for url in (control, *urls)]
+    hosts = [host_of(url) for url in (control, *urls)]
     if twice := sorted({h for h in hosts if hosts.count(h) > 1}):
         raise ValueError(f"one address a host: {', '.join(twice)}")
     # a comparison is two requests, and both may fail
-    if resting := [h for h in hosts if _failures(log, h, at) + 2 > STOP_AFTER]:
-        raise HostRestingError(f"failed too often in the last day for two more requests: {', '.join(resting)}")
+    standing = _standings(log, at)
+    if left_alone := [h for h in hosts if standing[h].until(at) or len(standing[h].failed) + 2 > STOP_AFTER]:
+        raise HostRestingError(f"failed too often in the last day for two more requests: {', '.join(left_alone)}")
 
     def both(some: Sequence[str], passed: Mapping[str, str]) -> list[Comparison]:
         with ThreadPoolExecutor(len(some)) as pool:
             asked = {url: pool.submit(client_look, url, http) for url in some}
             ours = {url: look.result() for url, look in asked.items()}
         with ExitStack() as turns:  # the browser's requests are turns of each host, like any other of the command
-            for host in (urllib.parse.urlsplit(url).netloc for url in some):
+            for host in map(host_of, some):
                 turns.enter_context(http.turn(host))
             theirs = browser(some)
         out = [Comparison(url, verdict(ours[url], theirs[url]), ours[url], theirs[url]) for url in some]
@@ -241,7 +302,7 @@ def compare(
             for c in out:
                 for arm, look in (("client", c.client), ("browser", c.browser)):
                     row = {
-                        "host": urllib.parse.urlsplit(c.url).netloc,
+                        "host": host_of(c.url),
                         "at": at.isoformat(),
                         "ok": look.kind == LookKind.OK,
                     }

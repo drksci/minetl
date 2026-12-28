@@ -33,6 +33,12 @@ def parquet_metadata(path: Path) -> dict[bytes, bytes]:
     return dict(pq.read_schema(path).metadata or {})
 
 
+def is_spoiled(exc: Exception) -> bool:
+    """Whether reading a Parquet file failed because of what is in it: Arrow's own `OSError` carries no number of the
+    system's, which one from the disk does."""
+    return isinstance(exc, pa.ArrowInvalid) or (type(exc) is OSError and exc.errno is None)
+
+
 def sort_by(table: pa.Table, columns: tuple[str, ...]) -> pa.Table:
     """The rows ordered ascending by `columns`."""
     return table.sort_by([(c, "ascending") for c in columns])

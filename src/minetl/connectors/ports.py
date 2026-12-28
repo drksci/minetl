@@ -172,10 +172,8 @@ class Backoff:
     attempts: Annotated[int, Field(ge=1)] = 5  # the most times one request is sent
     first_delay_s: float = 2.0
     max_delay_s: float = 120.0
-    retry_after_cap_s: float = 600.0  # a server's Retry-After is honoured up to this
+    retry_after_cap_s: float = 600.0  # a server's longer Retry-After ends the request: it is not asked before then
     timeout_s: float = 120.0
-    breaker_after: int = 3  # failed runs in a row before a source is tried less often (S7)
-    breaker_max_wait_s: float = 86_400.0
 
     @staticmethod
     def of(overrides: Mapping[str, Any] | None) -> Backoff:

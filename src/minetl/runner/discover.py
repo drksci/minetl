@@ -634,7 +634,7 @@ def check_draft(catalog: Path, source: str, http: HttpClient, staging: ObjectSto
         why = f"{type(exc).__name__}: {exc}"
         return Checked(CheckResult(False, ErrorClass.INVALID.value, why), f"{source}: needs a reader ({why})"[:300])
     if result.error_class != ErrorClass.INVALID:  # which a client that has stopped asking also gives
-        note_check(plan.entry.url, work, result.error_class)
+        note_check(plan.entry.url, work, result.error_class, result.failure)
     verdict = "ok" if result.is_ok else result.error_class
     detail = f" [{result.detail}]" if result.detail else ""
     line = f"{source}: {verdict} rows={result.row_count} {result.reason}{detail}"[:300]

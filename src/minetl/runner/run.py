@@ -54,6 +54,7 @@ from minetl.contracts.metadata import (
 from minetl.contracts.paths import ALL
 from minetl.contracts.records import RunRow
 from minetl.contracts.states import BuildStage, OutputKind, Part
+from minetl.core.arrow import is_spoiled
 from minetl.core.errors import ChangedShapeError
 from minetl.engine.app import Counts, Engine, Step
 from minetl.engine.stamp import unstamp
@@ -171,6 +172,16 @@ async def _table(store: Files, path: str, columns: Sequence[str] | None = None) 
     )
 
 
+async def _said(store: Files, path: str) -> tuple[dict[str, str], int] | None:
+    """`_footer`; None for a file that is spoiled, which is then made again like one that is not there."""
+    try:
+        return await _footer(store, path)
+    except Exception as exc:
+        if not is_spoiled(exc):
+            raise
+        return None
+
+
 class StorePublished:
     """Reuse by lookup on published data: a file written by the same producer, version and input hash is the answer."""
 
@@ -181,7 +192,8 @@ class StorePublished:
         path = published_path(output, step.partition, step.part)
         if not await self._store.exists(path):
             return None
-        meta = await _meta(self._store, path)
+        said = await _said(self._store, path)
+        meta = said[0] if said else {}
         same = (
             meta.get(META_PRODUCER) == step.producer.id
             and meta.get(META_VERSION) == str(step.producer.version)
@@ -287,9 +299,9 @@ async def _decoded_rows(store: Files, step: Step, files: Mapping[str, Sequence[s
     wrote = (step.producer.id, str(step.producer.version), step.input_hash)
     found: dict[str, tuple[dict[str, str], int]] = {}
     for path in files.get(name, ()):
-        meta, rows = await _footer(store, path)
-        if (meta.get(META_PRODUCER), meta.get(META_VERSION), meta.get(META_INPUT)) == wrote:
-            found[path] = (meta, rows)
+        said = await _said(store, path)
+        if said and (said[0].get(META_PRODUCER), said[0].get(META_VERSION), said[0].get(META_INPUT)) == wrote:
+            found[path] = said
     if not found:
         return None
     names = next(iter(found.values()))[0].get(META_TABLES, "").split(",")

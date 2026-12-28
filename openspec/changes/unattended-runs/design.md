@@ -26,6 +26,7 @@ Checked against documentation or installed code:
 
 ```python
 class HostAwayError(TransientError):      # core/errors.py: no smaller or other request will help now
+    host: str                             # which can be another than the source's own
     retry_after: float | None             # seconds, when the host named them
 
 # runner/probe.py, beside refuse_resting and note_check
@@ -35,9 +36,12 @@ def resting(work, at) -> dict[str, datetime]                       # host -> whe
 
 The client raises `HostAwayError` for a 429 and for a `URLError`, which is a request that could not be sent. When `Retry-After` is over
 `retry_after_cap_s` it raises at once: waiting less than was asked and sending again is what we must not do. A wait under the cap is put
-in `Pace`, so that no other source's request goes to the host meanwhile.
+in `Pace`, so that no other source's request goes to the host meanwhile. `Pace` keeps the long one too, and a client that is waiting for its turn is then
+refused it. A 5xx with a short `Retry-After` is still a server error, whose page is asked for in halves.
 
-`fill.attempt`, once it has the host's lock, asks `refuse_resting` and leaves the source without a row: nothing was tried. After the fetch
+`fill.attempt`, once it has the host's lock, asks `refuse_resting` and leaves the source without a row: nothing was tried. An attempt that sent no
+request says nothing of the host. A failure is written for the host that failed, which `HostAwayError` names. Only the host of an entry's own address is
+looked up before a fetch, so a collection whose files are on another host asks that host once more, and stops there. After the fetch
 it records the outcome by the rule of `check`: only a silence or a refusal is the host's failure, and a turn that ended at the cap with pages received
 is an answer. An answer is written only after a failure, so the file stays small. `run` and `status` (new option `--work`) end with one line
 for the hosts left alone, until when, and how many sources that is.
@@ -72,19 +76,24 @@ collections can wait for each other for ever.
 FIRST_WAIT, LONGEST_WAIT = timedelta(days=1), timedelta(days=7)
 EARLY = timedelta(hours=12)                    # a period is over this much before its end
 
-next_try = ended + min(FIRST_WAIT * 2 ** (failures - 1), LONGEST_WAIT)      # failed or held
-def is_due(when: datetime | None, now: datetime) -> bool: return when is None or when - EARLY <= now
+period = min(FIRST_WAIT * 2 ** (failures - 1), LONGEST_WAIT)      # failed or held; else the cadence
+next_try = ended + period - min(EARLY, period / 2)
 ```
 
-One rule for every class and for a hold. `order` and `status` both use `is_due`. `--accept` still asks at once. A week is the longest,
+One rule for every class and for a hold. `order` and `status` both read `next_try`, so what `status` says is the time from which a run asks.
+`--accept` still asks at once. A source that was mended is due at the next run: a failed or held row keeps a hash of the entry and of the connector's module
+(`ASKED_BY`, in `watermark`), and when the hash is another one now, the wait is over. That sees a corrected entry and a corrected connector, not a mend
+in the code they share; for that, and for a mend at the publisher, there are the wait and `--accept`. It also asks once more after an edit that mends nothing.
+A row from before this change has no hash and waits. A week is the longest,
 so that a source whose reader was mended is not left for a month. `EARLY` is not in the review: without it a source that ended at 02:40 is not
 due at 02:00 the next day, and a daily timer asks a daily source every second day.
 
 ### 5. What cannot be read (U1, U2, U5)
 
-- **A table file.** `run._decoded_rows` reads each footer before it decides to decode. One that cannot be read is deleted, so
-  the table is absent and is made from the raw files. `compact._same` takes an unreadable file for a different one, which mends a facet
-  too. `site` itself is the exception: the next one is made from it, because it holds the ids. It fails and says so.
+- **A table file.** `run._decoded_rows` reads each footer before it decides to decode. One that cannot be read counts as absent, so the table is made
+  from the raw files, and `compact._same` takes the unreadable file for a different one and replaces it, which mends a facet too. Nothing is deleted first:
+  should the decode fail, no more is lost. Only what Arrow says of a file's content counts, not an error of the disk. `site` itself is the exception: the next one is made from it, because it holds the ids. It fails and says so.
+- **A statement file** also holds the columns that the column hold compares with. While it is unreadable there is nothing to compare, so it is made again.
 - **An entry.** `_plan_of`, which turned an unreadable entry into "no hold", is deleted, here and in `holds.column_held`. The error is the
   source's: it is recorded, and nothing of the source is sent. A stored source with no entry at all stays as it is.
 - **A country file.** `Catalogue.unreadable` names the files. Their sources are passed over, the shared tables are not built (they would lose the
@@ -100,7 +109,9 @@ due at 02:00 the next day, and a daily timer asks a daily source every second da
 - **Uploads.** `hub._asking` turns the `RuntimeError` of a failed upload into `TransientError`, or `RateLimited` for a 429. A 401 or 403 there is of a storage
   address that expired, not of our token. What is really one source's fault is found by the rule that exists: a later commit gets through.
 - **Disk.** `fill` takes `has_room: Callable[[], bool]` and asks it before each fetch: free space on the work folder's and the store's disk, against
-  what the fetches side by side may hold (8 GiB). Without room nothing new starts and the run ends with 2. The history is still written, from that reserve.
+  what the fetches side by side may hold: `RESERVE_BYTES = PARALLEL * Limits().max_scratch_bytes`, 8 GiB, because each of the four may fill its
+  scratch before it is stored. The floor for starting a run stays twice that. Without room nothing new starts and the run ends with 2. The history is still written, from that reserve.
+- **Rows of the run's own.** A run that stopped, for a full disk or a crash, is the row `run` in the history, beside `site` and `publish`.
 - **Turns.** `passes` counts the turns of a source that ended at the cap: at `MAX_TURNS = 4` it is left for the next run. `status` lists a source of tables
   that has been cut for a week with no whole fetch: it starts again each time, and needs a person.
 - **A crash.** `go` catches what is no source's failure, notes it in a row `run` and goes on to the summary. What is said is the class and
@@ -123,5 +134,8 @@ token; the condition that ended the passes; two assignments of the usage setting
 - [A host that recovers within the hour is still left until the next day] → that is the rule in `AGENTS.md`; `status` says until when.
 - [After three failures at 02:00 the next daily run may find the host still resting by minutes, and ask it a day later] → accepted.
 - [A daily source that failed three times waits four days] → `status` gives the date, and `--accept` asks now. Four entries are daily.
-- [Deleting an unreadable table loses its old rows if the decode then fails] → the public copy stays, since a source that failed sends nothing.
+- [The errata list is mended on the Hub, where its mend is not seen without asking] → a list that was refused waits as any source does; `run --accept` with
+  its name asks at once.
+- [A statement file is spoiled in the same days as a column it used goes missing] → the hold is not seen, and the statements are made without the column.
+- [A file whose footer is whole and whose pages are damaged is not found by reading footers] → what reads it fails by name; hashing again is U7.
 - [The host record is in the work folder] → losing it costs three requests to a dead host.

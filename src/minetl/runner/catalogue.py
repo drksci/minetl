@@ -178,15 +178,30 @@ class Catalogue:
         return cast("dict[str, Any]", found) if isinstance(found, dict) else {}
 
     @cached_property
-    def entries(self) -> dict[str, dict[str, Any]]:
-        """Every entry as written, by its id. A country file that is not YAML has none."""
-        out: dict[str, dict[str, Any]] = {}
+    def unreadable(self) -> dict[str, str]:
+        """The country files that are not YAML, by the first part of their sources' ids -> the file and what is wrong.
+        Nothing is known of their sources, so nothing of them is changed."""
+        out: dict[str, str] = {}
         for path in sorted((self.root / "sources").glob("*.yaml")):
             try:
-                found = self._file(path)
-            except yaml.YAMLError:
-                continue
-            out |= {s: cast("dict[str, Any]", entry) for s, entry in found.items() if isinstance(entry, dict)}
+                self._file(path)
+            except (yaml.YAMLError, UnicodeDecodeError) as exc:
+                mark = exc.problem_mark if isinstance(exc, yaml.MarkedYAMLError) else None
+                out[path.stem] = f"{path.name}: not valid YAML" + (f" at line {mark.line + 1}" if mark else "")
+        return out
+
+    def is_unreadable(self, source_id: str) -> bool:
+        """Whether the country file of a source is not YAML."""
+        return self._country_file(source_id).stem in self.unreadable
+
+    @cached_property
+    def entries(self) -> dict[str, dict[str, Any]]:
+        """Every entry as written, by its id, but for those of a country file that is `unreadable`."""
+        out: dict[str, dict[str, Any]] = {}
+        for path in sorted((self.root / "sources").glob("*.yaml")):
+            if path.stem not in self.unreadable:
+                found = self._file(path).items()
+                out |= {s: cast("dict[str, Any]", entry) for s, entry in found if isinstance(entry, dict)}
         return out
 
     @cached_property

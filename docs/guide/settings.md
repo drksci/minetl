@@ -78,10 +78,8 @@ An entry can also have notes for a person, such as `summary`, `caveats` or `veri
 | `backoff.attempts` | `5` | - | The most times one request is sent |
 | `backoff.first_delay_s` | `2` | 2 seconds | The wait before the second try; each one after it is about twice as long |
 | `backoff.max_delay_s` | `120` | 2 minutes | The longest of those waits |
-| `backoff.retry_after_cap_s` | `600` | 10 minutes | The longest wait a server can ask for |
+| `backoff.retry_after_cap_s` | `600` | 10 minutes | The longest wait a server can ask for; one that asks for more is left alone |
 | `backoff.timeout_s` | `120` | 2 minutes | How long to wait for an answer |
-| `backoff.breaker_after` | `3` | - | Failed runs in a row before the source is asked less often |
-| `backoff.breaker_max_wait_s` | `86400` | 1 day | The longest it is then left alone |
 | `limits.max_scratch_bytes` | `2147483648` | 2 GiB | How much of it may wait on disk to be stored |
 
 ### Cadence
@@ -112,9 +110,13 @@ An entry can also have notes for a person, such as `summary`, `caveats` or `veri
 | Hosts with a pause of their own | 3 |
 | Hosts asked side by side | 4 |
 | Fetching one source, before it gives up its turn | 45 minutes |
+| Turns of one source in a run | 4 |
+| Wait after a source failed or was held, doubled each time | 1 day |
+| The longest such wait | 7 days |
+| How long before its end a period or such a wait is over, at most half of it | 12 hours |
 | Refusals in a row that end a pass over many files | 3 |
 | Failures in a row that end such a pass | 5 |
-| Failures in a day after which a host is left alone by a command run by hand | 3 |
+| Failures in a day after which a host is left alone, by `run` and by every other command | 3 |
 
 ### Freshness
 
@@ -131,6 +133,7 @@ An entry can also have notes for a person, such as `summary`, `caveats` or `veri
 |---|---|
 | Of one source, waiting to be stored | 2 GiB |
 | Free on the disk before a run starts | 16 GiB |
+| Free on the disk before each fetch starts: what the fetches side by side may hold | 8 GiB |
 | One file of a collection, unless its entry says otherwise | 256 MiB |
 | Files of a collection stored together | 256 MiB or 512 files |
 | The store here, above which raw files that are public are deleted | 50 GB |

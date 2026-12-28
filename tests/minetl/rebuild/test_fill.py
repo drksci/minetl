@@ -51,7 +51,7 @@ from minetl.runner import run as run_module
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.compact import published_path
 from minetl.runner.cycle import catalogue_sources
-from minetl.runner.fill import CAPPED, fill, next_try, order
+from minetl.runner.fill import CAPPED, Asking, fill, next_try, order
 from minetl.runner.publish import publish, verify
 from minetl.runner.run import run
 from minetl.runner.selection import anchor_points, selection
@@ -162,7 +162,7 @@ def test_after_a_failure_only_what_a_record_names_waits_and_after_success_nothin
     assert row.status == "failed" and source == GOOD and waiting == named and len(waiting) == 2
     healthy = FakeArcgis()
     healthy.max_per_page = 2
-    (row,) = _fill(tmp_path, healthy, AT + timedelta(hours=1), (GOOD,))
+    (row,) = _fill(tmp_path, healthy, AT + timedelta(days=1), (GOOD,))
     assert row.status == "ok" and waits(tmp_path) == {}
 
 
@@ -183,17 +183,17 @@ def test_each_source_fails_or_fills_on_its_own(tmp_path: Path, monkeypatch: pyte
     assert rows[GOOD].snapshot_id and (rows[GOOD].message or "").startswith("decode:")
     assert waits(tmp_path) == {}, "no body waits once a snapshot is committed"
 
-    again = {r.source: r for r in _fill(tmp_path, Server(), at + timedelta(hours=1), asked)}
+    again = {r.source: r for r in _fill(tmp_path, Server(), at + timedelta(days=1), asked)}
     assert again[GOOD].status == "unchanged" and again[GOOD].row_count > 0
     assert (tmp_path / "store" / table_path(GOOD, "data", 0)).is_file()
 
     shutil.rmtree(tmp_path / "work" / "decode")  # the engine's state is lost: what is published is not decoded again
     monkeypatch.setattr("minetl.runner.run.decode_tables", broken)
-    later = {r.source: r for r in _fill(tmp_path, Server(), at + WEEK + timedelta(hours=2), asked)}
+    later = {r.source: r for r in _fill(tmp_path, Server(), at + WEEK + timedelta(days=1), asked)}
     assert later[GOOD].status == "unchanged" and later[GOOD].row_count == again[GOOD].row_count
 
-    assert [r.source for r in _fill(tmp_path, Server(), at + WEEK + timedelta(hours=2, minutes=1), asked)] == []
-    found = _states(tmp_path, asked, at + WEEK + timedelta(hours=2, minutes=1))
+    assert [r.source for r in _fill(tmp_path, Server(), at + WEEK + timedelta(days=1, minutes=1), asked)] == []
+    found = _states(tmp_path, asked, at + WEEK + timedelta(days=1, minutes=1))
     assert (found[GOOD].state, found[unknown].state, found[BAD].state) == ("stored", "no reader", "failing")
     assert "transient since" in found[BAD].reason and "(3 tries)" in found[BAD].reason
 
@@ -217,7 +217,7 @@ def test_a_damaged_stored_body_fails_one_run_by_name_and_the_next_repairs_it(tmp
     failed = filled(24 * 40)
     assert (failed.status, failed.error_class) == ("failed", "resource")
     assert failed.message == "decode: a stored body is damaged; the next fetch brings it again"
-    mended = filled(24 * 40 + 1)
+    mended = filled(24 * 41)
     assert mended.status in ("ok", "unchanged") and pack.read_bytes() == whole
     assert (mended.snapshot_id, mended.row_count) == (first.snapshot_id, first.row_count)
 
@@ -250,7 +250,7 @@ def test_a_hanging_fetch_holds_up_no_other_publisher_and_resumes_after_the_cap(t
     assert overlapped == [True] and rows[elsewhere].status == "ok"
     assert rows[GOOD].status == "failed" and rows[GOOD].error_class == "transient" and rows[GOOD].snapshot_id is None
     assert rows[GOOD].message == CAPPED
-    assert next_try([rows[GOOD]] * 9, Backoff(), WEEK) is None, "a capped fetch goes on in the next run"
+    assert next_try([rows[GOOD]] * 9, Asking(WEEK)) is None, "a capped fetch goes on in the next run"
 
     healthy = FakeArcgis()
     healthy.max_per_page = 2
@@ -333,7 +333,7 @@ def test_a_row_from_a_time_that_has_not_come_does_not_stop_a_source() -> None:
     at = datetime(2026, 12, 23, tzinfo=UTC)
     then = (at + timedelta(days=3650)).isoformat()
     row = RunRow("s", "r", "run", then, then, "ok")
-    assert order({"s": (Backoff(), WEEK)}, [row], at) == ["s"]
+    assert order({"s": Asking(WEEK)}, [row], at) == ["s"]
 
 
 def test_a_source_that_keeps_failing_is_tried_less_and_less_often() -> None:
@@ -342,13 +342,13 @@ def test_a_source_that_keeps_failing_is_tried_less_and_less_often() -> None:
     def failed(n: int) -> list[RunRow]:
         return [RunRow("s", "r", "run", at.isoformat(), at.isoformat(), "failed", "transient") for _ in range(n)]
 
-    assert next_try([], Backoff(), WEEK) is None
-    assert next_try(failed(2), Backoff(), WEEK) is None
-    assert next_try(failed(3), Backoff(), WEEK) == at + timedelta(minutes=15)
-    assert next_try(failed(5), Backoff(), WEEK) == at + timedelta(hours=1)
-    assert next_try(failed(30), Backoff(), WEEK) == at + timedelta(days=1)
+    assert next_try([], Asking(WEEK)) is None
+    early = timedelta(hours=12)  # a timer never starts at quite the same time
+    waits = [next_try(failed(n), Asking(WEEK)) for n in (1, 2, 3, 4, 5, 3000)]
+    assert waits == [at + timedelta(days=n) - early for n in (1, 2, 4, 7, 7, 7)]
     good = [RunRow("s", "r", "run", at.isoformat(), at.isoformat(), "ok")]
-    assert next_try(good, Backoff(), WEEK) == at + WEEK
+    assert next_try(good, Asking(WEEK)) == at + WEEK - early
+    assert next_try(good, Asking(timedelta(hours=6))) == at + timedelta(hours=3), "never more than half of a period"
 
 
 @pytest.mark.parametrize(
@@ -396,8 +396,8 @@ def test_a_fetch_held_for_its_drop_is_recorded_as_held_and_tried_again(tmp_path:
     held = _fill(tmp_path, gutted, at + WEEK, (GOOD,))[0]
     assert held.status == "held" and held.snapshot_id is None and "held" in (held.message or "")
     assert _states(tmp_path, (GOOD,), at + WEEK)[GOOD].state == "held"
-    assert [r.status for r in _fill(tmp_path, gutted, at + WEEK + timedelta(hours=1), (GOOD,))] == ["held"]
-    assert next_try([held] * 3, Backoff(), WEEK) == at + WEEK + timedelta(minutes=15)
+    assert _fill(tmp_path, gutted, at + WEEK + timedelta(hours=1), (GOOD,)) == [], "not twice in a day"
+    assert [r.status for r in _fill(tmp_path, gutted, at + WEEK + timedelta(days=1), (GOOD,))] == ["held"]
     assert [r.status for r in _fill(tmp_path, FakeArcgis(), at + WEEK * 2, (GOOD,))] == ["unchanged"]
 
 
@@ -762,7 +762,7 @@ def test_a_failed_file_is_left_out_and_a_refusing_host_ends_the_pass(tmp_path: P
     assert list(row.failed_units) == [unit(f"f-cr{n}") for n in (3, 4, 5)]
     assert "u/f-cr6" not in server.asked and len(asyncio.run(world.raw.units(SOURCE))) == 2 and row.row_count == 2
     server.asked.clear()
-    world.fill(server)  # what failed before goes last, so the pass gets past the dead files
+    world.fill(server, AT + timedelta(days=1))  # what failed before goes last, so the pass gets past the dead files
     assert server.asked == ["u/f-cr6", "u/f-cr3", "u/f-cr4", "u/f-cr5"]
 
 

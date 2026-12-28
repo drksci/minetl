@@ -16,8 +16,6 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-os.environ["COCOINDEX_DISABLE_USAGE_TRACKING"] = "1"  # before the import: it sends usage events otherwise
-
 import cocoindex as coco
 from cocoindex import inspect
 from cocoindex.connectors import localfs

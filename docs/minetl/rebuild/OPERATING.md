@@ -102,6 +102,7 @@ written here in the same merge. Until then it is **OPEN**. M1's tasks are in
 | M12 | Both datasets are published, with one standard card for each source and each shared table | `standard-cards` 1.1 to 1.7 | `openspec/specs/cards` | **OPEN** | what is left is in `openspec/changes/standard-cards/tasks.md` |
 | M13 | How the source layer works can be read, with drawings, and cannot fall behind the code | `living-docs` 1.1 to 1.4 | `openspec/specs/documentation` | **DONE 2026-12-28**, archived | `test_guide.py`; [the guide](../../guide/README.md) |
 | M14 | Anyone can read how minetl works and look a source up, on a website that checks and publishes itself | `docs-site` 1.1 to 1.7 | `openspec/specs/documentation` | **DONE 2026-12-28**, archived | `npm run look`; https://drksci.github.io/minetl/ |
+| M15 | `run` can be started every day by a timer with nobody watching, and explains itself afterwards | `unattended-runs` 1.1 to 7.2 | `openspec/specs/landing` | **BUILT 2026-12-29**, waiting for its review: P1 to P3, U1 to U6, U8, U10 and U11 of the source review (`openspec/changes/archive/2026-12-29-source-review/review.md`), and CocoIndex's usage data off whichever module is loaded first. The timer itself is not loaded | `test_unattended.py`: each finding failed there first |
 
 **Layer 1 is closed: the architect's statement, 2026-12-25.** Every task of it is ticked by a check that was run. The
 gate passed on `98217d28`, 2,042 tests. What was run on the real store with that code is in

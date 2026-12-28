@@ -26,7 +26,7 @@ from minetl.contracts.metadata import (
     META_VERSION,
 )
 from minetl.contracts.states import OutputKind
-from minetl.core.arrow import parquet_bytes
+from minetl.core.arrow import is_spoiled, parquet_bytes
 from minetl.engine.app import ROW_GROUP, Step
 from minetl.producers.decode import DECODE
 from minetl.producers.spec import Output
@@ -61,7 +61,12 @@ def _same(published: bytes, data: bytes, kind: str) -> bool:
     and input, so a changed input that happens to give the same rows still updates the provenance it is found by."""
     if published == data:
         return True
-    old = pq.read_schema(io.BytesIO(published)).metadata or {}
+    try:
+        old = pq.read_schema(io.BytesIO(published)).metadata or {}
+    except Exception as exc:
+        if not is_spoiled(exc):
+            raise
+        return False  # it says nothing any more: `data` takes its place
     new = pq.read_schema(io.BytesIO(data)).metadata or {}
     keys = (META_CONTENT,) if kind == OutputKind.TABLE else (META_CONTENT, META_PRODUCER, META_VERSION, META_INPUT)
     return all(old.get(k.encode()) is not None and old.get(k.encode()) == new.get(k.encode()) for k in keys)

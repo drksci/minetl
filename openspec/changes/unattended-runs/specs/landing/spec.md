@@ -63,7 +63,7 @@ The requests of one source to a host SHALL be a pause apart, and one run SHALL s
 A source SHALL be asked again after the period its entry's cadence names: every run, a day, a week, 30 days, half a year
 or a year. One that is `one-off` or `frozen` SHALL be asked again only when a person names it in `run --accept`, or when
 its entry asks the publisher for something else than its last fetch did. A cadence with no known period SHALL be asked
-weekly. A period SHALL count as over twelve hours before its end, so that a run a day finds a daily source due.
+weekly. A period SHALL count as over twelve hours before its end, or at half of it when that is less.
 
 #### Scenario: A yearly source
 - **WHEN** a source whose cadence is `annual` was fetched 364 days ago
@@ -87,7 +87,7 @@ An entry with the cadence `always` SHALL be due whenever `run` is started, subje
 ## ADDED Requirements
 
 ### Requirement: A failed source waits for another day
-A source whose last attempt failed or was held SHALL be asked again after one day, and after two, four and then seven days as attempts go on failing, whatever the cause and whatever its cadence. A turn that ended at the time cap with something received is not a failure. `run --accept <source>` SHALL ask at once.
+A source whose last attempt failed or was held SHALL be asked again after one day, and after two, four and then seven days as attempts go on failing, whatever the cause and whatever its cadence. A turn that ended at the time cap with something received is not a failure. `run --accept <source>` SHALL ask at once, and a source whose entry or connector changed since its last attempt SHALL be asked at the next run.
 
 #### Scenario: Held, with a weak change marker
 - **WHEN** a source is held in every attempt and `run` is started each day for two weeks
@@ -96,6 +96,10 @@ A source whose last attempt failed or was held SHALL be asked again after one da
 #### Scenario: Asked twice in a day
 - **WHEN** a source fails and `run` is started again an hour later
 - **THEN** no request is made for it, and `status` says when it is tried next
+
+#### Scenario: Mended in the meantime
+- **WHEN** a source is held or failed for a wrong shape, and its entry or its connector is corrected
+- **THEN** the next run asks for it, whatever is left of its wait
 
 ### Requirement: A wait that a host asks for is kept
 When a host answers with a time after which it may be asked again, no request SHALL be sent to it before then, by any source of the run. A time longer than `backoff.retry_after_cap_s` SHALL end the attempt, and later commands SHALL leave the host alone until it has passed.
@@ -128,7 +132,7 @@ A stored table that cannot be read SHALL be made again from the stored bodies, w
 
 #### Scenario: A spoiled snapshot
 - **WHEN** a snapshot of one of two sources cannot be read
-- **THEN** the other is published, the public card of the first and the dataset's README stay as they were, and `status` names the first
+- **THEN** the other is published, the first's files and card in the source dataset and that dataset's README stay as they were, and `status` names the first
 
 #### Scenario: The stored sites are spoiled
 - **WHEN** the stored table of sites cannot be read

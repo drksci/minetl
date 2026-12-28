@@ -37,7 +37,7 @@ from minetl.connectors.ports import (
     Options,
     Probe,
 )
-from minetl.core.errors import TransientError
+from minetl.core.errors import HostAwayError, TransientError
 
 __all__ = [
     "AUX",
@@ -231,6 +231,8 @@ class Paged(Kind):
         while True:  # the tries of one page
             try:
                 return self.answered(unit, get(unit.ask).body)
+            except HostAwayError:  # a smaller page is one more request to a host that wants none
+                raise
             except self.retries_on as error:
                 other = self.smaller(unit, error)
                 if other is None:

@@ -3,8 +3,8 @@
 Nothing here is written down to make it true: the state is read from the run history (in the store's root), the store
 and the catalogue. The
 first state that matches is the source's: `not filled`, `no reader`, `held`, `failing`, `waiting`, `due`, `live`,
-`stored`. The facets stage has one line of its own, `site`, shown only when it is held or failing; so has a publisher
-that answered 429, `publish`, while sources wait for it.
+`stored`. The facets stage has one line of its own, `site`, shown only when it is held or failing; so has a Hub that
+was away or refused the credential, `publish`, while sources wait for it, and a run that ended before its work, `run`.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from typing import Any
 
 from minetl.connectors import registry
 from minetl.connectors.arcgis_table import GEOMETRY_ERROR, GEOMETRY_WKB
-from minetl.connectors.ports import Backoff, period_of
+from minetl.connectors.ports import period_of
 from minetl.contracts import snapshot_path, table_resource, tables_prefix
 from minetl.contracts.records import RunRow
 from minetl.contracts.states import AttemptStage, RowKind, RunStatus, SourceState, Unclassed
@@ -35,6 +35,7 @@ from minetl.runner.fill import (
     OVER_SCRATCH,
     UNFILLED,
     UNREAD,
+    Asking,
     is_filled,
     last_licences,
     listed,
@@ -42,6 +43,7 @@ from minetl.runner.fill import (
     pace,
     waiting_on,
 )
+from minetl.runner.probe import host_of, resting
 from minetl.runner.run import NoNetwork
 from minetl.runner.runlog import history, read_history, store_root
 from minetl.runner.withdraw import files_of
@@ -49,11 +51,14 @@ from minetl.store.files import Files
 from minetl.store.tables import open_parts
 
 SITE_ROW = "site"  # the facets stage in the run history, and what `--accept` names to take lost site ids
-PUBLISH_ROW = "publish"  # what a run could not send because the Hub answered 429 or was away, in one row
+PUBLISH_ROW = "publish"  # what a run could not send because of the Hub or the credential, in one row
+RUN_ROW = "run"  # a run that ended before its work was done, and where
+OUR_ROWS = (SITE_ROW, PUBLISH_ROW, RUN_ROW)  # in the run history, and no source
 STATES = tuple(SourceState)
 LONG = timedelta(days=1)  # a publisher that has failed this long needs a person
 FIRST_SAID = timedelta(days=30)  # how long a first licence text that may forbid something is worth a line
 MANY = 3  # failed attempts in a row that are worth a line
+CUT_FOR = timedelta(days=7)  # a table that the time cap has cut for this long does not come by itself
 DAMAGED_FILES = "damaged and not decoded"  # in the row of a collection some of whose stored files are
 
 
@@ -90,8 +95,9 @@ def trailing(rows: Sequence[RunRow]) -> list[RunRow]:
     return list(rows[n:])
 
 
-def _trouble(source: str, runs: Sequence[RunRow], checks: Sequence[RunRow], backoff: Backoff, cadence: timedelta,
-             now: datetime) -> State | None:  # fmt: skip
+def _trouble(
+    source: str, runs: Sequence[RunRow], checks: Sequence[RunRow], asking: Asking, now: datetime
+) -> State | None:
     """Held or failing, from the latest fetch row and the latest row of a later stage (`kind="check"`)."""
     latest = [rows[-1] for rows in (runs, checks) if rows]
     if any(r.status == RunStatus.HELD for r in latest):
@@ -104,7 +110,7 @@ def _trouble(source: str, runs: Sequence[RunRow], checks: Sequence[RunRow], back
             continue
         failed = trailing(rows)
         since = datetime.fromisoformat(failed[0].started_at)
-        when = None if is_check else next_try(rows, backoff, cadence)
+        when = None if is_check else next_try(rows, asking)
         is_long = now - since >= LONG
         message = rows[-1].message or ""
         is_over = OVER_SCRATCH in message  # no later run gets further
@@ -165,8 +171,8 @@ async def _state(
         return State(source, SourceState.WAITING, f"waiting: {why}")
     if not is_filled(catalogue, source, str(entry.get("kind"))):
         return State(source, SourceState.NO_READER, f"kind {entry.get('kind')}")
-    backoff, cadence = pace(catalogue, source, runs)
-    if trouble := _trouble(source, runs, checks, backoff, cadence, now):
+    asking = pace(catalogue, source, runs)
+    if trouble := _trouble(source, runs, checks, asking, now):
         is_ours = trouble.state == SourceState.FAILING and bool(entry.get("row_schema"))
         if is_ours and (why := await _undecoded(catalogue, raw, source, runs)):
             return replace(trouble, reason=f"{why}; {trouble.reason}", needs_person=True, is_listed=True)
@@ -174,7 +180,7 @@ async def _state(
     collection = listed(catalogue, source)
     if collection and (on := await waiting_on(store, raw, collection)):
         return State(source, SourceState.WAITING, f"waiting on {on}")
-    when = next_try(runs, backoff, cadence)
+    when = next_try(runs, asking)
     snapshot = await raw.snapshot(source)
     if not runs and snapshot is not None:  # a lost or unmoved history: said, so it is not fetched again unawares
         then = "goes on with it" if collection else "fetches what its work folder does not hold"
@@ -201,6 +207,20 @@ def _with_failed_files(found: State, runs: Sequence[RunRow]) -> State:
     said = f"{len(set(last.failed_units))} of the files asked for failed ({last.error_class})"
     reason = f"{found.reason}; {said}" if found.reason else said
     return replace(found, reason=reason, is_listed=True, public=found.public_reason or "")
+
+
+def _with_cuts(found: State, catalogue: Catalogue, runs: Sequence[RunRow], now: datetime) -> State:
+    """The state of a source of tables that ends at the time cap again and again says so: what is asked of it changes
+    while it is read, or it is too slow, and no later run gets further."""
+    if not runs or runs[-1].message != CAPPED or listed(catalogue, found.source) is not None:
+        return found
+    turns = [r for r in trailing(runs) if r.message == CAPPED]
+    since = datetime.fromisoformat(turns[0].started_at)
+    if now - since < CUT_FOR:
+        return found
+    said = f"stopped at the time cap {counted_of(len(turns), 'time')} since {since:%Y-%m-%d} with no whole fetch"
+    reason = f"{found.reason}; {said}" if found.reason else said
+    return replace(found, reason=reason, needs_person=True, is_listed=True, public=found.public_reason or "")
 
 
 def _with_first_licence(found: State, runs: Sequence[RunRow], now: datetime) -> State:
@@ -262,26 +282,31 @@ async def states(
         mine = runs.get(source, [])
         try:
             found = await _state(catalogue, store, raw, source, mine, checks.get(source, []), published, now)
-            found = await _with_gaps(found, catalogue, store)
+            found = _with_cuts(await _with_gaps(found, catalogue, store), catalogue, mine, now)
         except Exception as exc:  # its own: every other source still has its state
             reason = f"{UNREAD} ({type(exc).__name__})"
             return State(source, SourceState.FAILING, reason, needs_person=True, is_listed=True, public=UNREAD)
         return _with_first_licence(_with_failed_files(found, mine), mine, now)
 
     out = [await one(source) for source in sources]
-    if site := _trouble(SITE_ROW, [], checks.get(SITE_ROW, []), Backoff(), period_of("weekly"), now):
+    if site := _trouble(SITE_ROW, [], checks.get(SITE_ROW, []), Asking(period_of("weekly")), now):
         out.append(site)
     if waiting := trailing(checks.get(PUBLISH_ROW, [])):
         is_long = now - datetime.fromisoformat(waiting[0].started_at) >= LONG
+        is_long = is_long or waiting[-1].error_class == ErrorClass.REFUSED  # no later run mends the credential
         message = f"{waiting[-1].message}"
         command = "run" if is_long else ""
         out.append(State(PUBLISH_ROW, SourceState.WAITING, message, command, needs_person=is_long, is_listed=True))
+    if stopped := trailing(checks.get(RUN_ROW, [])):
+        when = datetime.fromisoformat(stopped[-1].started_at)
+        reason = f"the run of {when:%Y-%m-%dT%H:%MZ} {stopped[-1].message}"
+        out.append(State(RUN_ROW, SourceState.FAILING, reason, "run", needs_person=True, is_listed=True))
     return out
 
 
 def summary(found: Sequence[State], *, is_all: bool = False) -> list[str]:
     """Counts by state, then a line for each source that is worth one (all of them with `is_all`)."""
-    counts = Counter(s.state for s in found if s.source not in (SITE_ROW, PUBLISH_ROW))
+    counts = Counter(s.state for s in found if s.source not in OUR_ROWS)
     head = "   ".join(f"{name} {counts[name]}" for name in STATES if counts[name])
     return [head or "no sources", *(s.line for s in found if is_all or s.is_listed)]
 
@@ -290,6 +315,27 @@ def history_lines(store: Files) -> list[str]:
     """How many lines of the run history were left out, when any were."""
     bad = read_history(store_root(store))[1]
     return [f"run history: left out {counted_of(bad, 'line')} that cannot be read"] if bad else []
+
+
+def catalogue_lines(catalogue: Catalogue) -> list[str]:
+    """A line for each country file that cannot be read."""
+    left = "its sources, their cards and the shared tables stay as they are until it is mended"
+    return [f"{why}: {left}" for why in catalogue.unreadable.values()]
+
+
+def resting_lines(catalogue: Catalogue, work: Path, found: Sequence[State], now: datetime) -> list[str]:
+    """A line for each host that is being left alone and that sources wait for."""
+    waiting = Counter[str]()
+    for state in found:
+        is_asked = state.state in (SourceState.DUE, SourceState.FAILING) and state.source not in OUR_ROWS
+        if is_asked and not catalogue.is_unreadable(state.source):
+            waiting[host_of(str(catalogue.raw_entry(state.source).get("url") or ""))] += 1
+    return [
+        f"{host} is left alone until {until:%Y-%m-%dT%H:%MZ}: {counted_of(waiting[host], 'source')} "
+        f"{'waits' if waiting[host] == 1 else 'wait'} for it"
+        for host, until in resting(work, now).items()
+        if waiting[host]
+    ]
 
 
 async def errata_lines(store: Files) -> tuple[list[str], bool]:

@@ -22,6 +22,16 @@ class TransientError(MinetlError):
         self.status = status
 
 
+class HostAwayError(TransientError):
+    """The host would answer no other request now either: it answered 429, named a time to come back, or no connection
+    to it could be made. `retry_after` is the seconds it named."""
+
+    def __init__(self, message: str, *, host: str, status: int | None = None, retry_after: float | None = None) -> None:
+        super().__init__(message, status=status)
+        self.host = host
+        self.retry_after = retry_after
+
+
 class NotAskedError(TransientError):
     """A request that was not sent, because the time for it is up or nobody waits for its answer."""
 

@@ -2,15 +2,17 @@
 
 There is no queue and no scheduler state. Each pass works the order out again from the catalogue, each source's latest
 snapshot and the run history: sources never fetched first, then the ones fetched longest ago; a source whose snapshot
-is younger than its cadence is not asked at all; a source that keeps failing is tried less and less often. Each source
+is younger than its cadence is not asked at all; one that failed or is held waits a day, then longer. Each source
 is decoded as soon as it has landed, in a work folder of its own, so a run that is killed keeps what it finished and
 decoding holds one source in memory. Every attempt, good or bad, appends one row to the run history
 (`contracts.RunRow`). The history and the lock that lets one run at a time work a store are files in the store's root
 (`runlog`), never in the work folder, which holds only what can be made again.
 
 Publishers are asked side by side, so a slow one holds up only itself: one source at a time per host, `PARALLEL` hosts
-at once, in the order above. A fetch is stopped at `SOURCE_CAP`; the pages it received are kept and the next attempt
-goes on from them. Decoding, which takes the memory and the cores, is one source at a time.
+at once, in the order above. A host that failed too often in the last day, or that named a time to come back, is not
+asked (`probe`): its sources stay due, with no row, since nothing was tried. A fetch is stopped at `SOURCE_CAP`; the
+pages it received are kept and the next attempt goes on from them. Decoding, which takes the memory and the cores, is
+one source at a time.
 
 A collection, a source that is many files, is one more source: it waits until the source it is listed from is stored
 and the facet its files are ordered by is built, and each attempt is a time slice of `SOURCE_CAP`. What a slice
@@ -22,20 +24,20 @@ from __future__ import annotations
 
 import asyncio
 import fcntl
+import inspect
 import resource
 from collections import Counter, defaultdict
 from collections.abc import Awaitable, Callable, Collection, Generator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime, timedelta
-from functools import partial
+from functools import cache, partial
 from pathlib import Path
 from typing import Any, cast
-from urllib.parse import urlsplit
 
 from minetl.connectors.ports import ALWAYS, ONCE, Backoff, period_of
-from minetl.connectors.registry import kinds, table_kinds
-from minetl.contracts import UnitStatus, facet_prefix
+from minetl.connectors.registry import kinds, registered, table_kinds
+from minetl.contracts import UnitStatus, facet_prefix, sha256_hex
 from minetl.contracts.records import RunRow
 from minetl.contracts.states import AttemptStage, BuildStage, RowKind, RunStatus
 from minetl.contracts.types import ErrorClass
@@ -58,9 +60,11 @@ from minetl.landing.land import (
 from minetl.landing.ports import DamagedStoreError, FetchMark, LastFetch, Raw, ScratchFullError, Snapshot
 from minetl.landing.quarantine import is_of_the_body, is_unreadable, quarantine, quarantined_count, why_unreadable
 from minetl.runner.catalogue import Catalogue, SourcePlan, is_on_demand, waits_for
+from minetl.runner.probe import HostRestingError, host_of, note_attempt, refuse_resting
 from minetl.runner.run import NoNetwork, run
 from minetl.runner.runlog import HISTORY, history, record, store_root
 from minetl.runner.selection import selection
+from minetl.sources.catalogue import entry_hash
 from minetl.store.files import Files
 
 LOCK = "fill.lock"
@@ -69,18 +73,23 @@ DECODE = "decode"  # the folder of what decoding makes, in the work folder
 SOURCE_CAP = timedelta(minutes=45)  # one source's fetch, so a huge or hanging one gives up its place
 FAR_SMALLER = "the fetch was far smaller than the last one"
 HELD = f"{RunStatus.HELD}: {FAR_SMALLER}; the last snapshot stays until the drop is accepted"
-UNFILLED = (RunStatus.FAILED, RunStatus.HELD)  # an attempt that filled nothing: tried again, with backoff
+UNFILLED = (RunStatus.FAILED, RunStatus.HELD)  # an attempt that filled nothing: tried again, after a wait
+FIRST_WAIT = timedelta(days=1)  # after a failure or a hold; it doubles with each more in a row
+LONGEST_WAIT = timedelta(days=7)  # so that a source whose reader was mended is not left for a month
+EARLY = timedelta(hours=12)  # a period is over this much before its end: a daily timer never starts at the same minute
 CAPPED = "fetch: stopped at the time cap; the pages received are kept for the next attempt"
 UNREAD = "the catalogue entry or the stored snapshot could not be read"
 OVER_SCRATCH = "make the source a collection"  # the way out of the cap on what one fetch may hold
 QUARANTINED = "quarantined, served but not readable: the last readable body, where there is one, stays current"
+ASKED_BY = "asked_by"  # in a failed or held row's `watermark`: the entry and the reader that asked (`_asks_by`)
 HOLD = "hold"  # in a row's `watermark`: what held the source, or what of it was accepted when the attempt then failed
 BY_WATERMARK = "nothing fetched: the publisher's watermark has not changed"
 
 
 @contextmanager
 def only_run(root: Path) -> Generator[bool]:
-    """Whether this process got the store. The system drops the lock when its holder ends, however it ends."""
+    """Whether this process got the store. The system drops the lock when its holder ends, however it ends. The file
+    says when it was taken."""
     root.mkdir(parents=True, exist_ok=True)
     with (root / LOCK).open("a") as lock:
         try:
@@ -88,19 +97,23 @@ def only_run(root: Path) -> Generator[bool]:
         except BlockingIOError:
             yield False
             return
+        lock.truncate(0)
+        lock.write(f"{datetime.now(UTC):%Y-%m-%dT%H:%MZ}")
+        lock.flush()
         yield True
 
 
-def is_working(root: Path) -> bool:
-    """Whether a run holds the store now. Nothing is written."""
+def working_since(root: Path) -> str | None:
+    """When the run that holds the store now took it; None when none does. Nothing is written."""
     try:
         with (root / LOCK).open() as lock:
-            fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            try:
+                fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return lock.read() or "a moment ago"  # taken, and not yet written
     except FileNotFoundError:
-        return False
-    except BlockingIOError:
-        return True
-    return False
+        return None
+    return None
 
 
 def last_fetch(rows: Sequence[RunRow], source: str) -> LastFetch | None:
@@ -161,30 +174,31 @@ def _failed(rows: Sequence[RunRow], source: str) -> Generator[str]:
             yield from row.failed_units
 
 
-def next_try(rows: Sequence[RunRow], backoff: Backoff, cadence: timedelta) -> datetime | None:
-    """When a source may be asked again, from its own history: after its cadence when the last run was good, and
-    after a wait that doubles with each failure in a row (the circuit breaker) when it was not. None: now."""
-    if not rows:
+@dataclass(frozen=True)
+class Asking:
+    """How a source may be asked, as its entry and its connector are now."""
+
+    cadence: timedelta
+    by: str = ""  # `_asks_by`
+
+
+def next_try(rows: Sequence[RunRow], asking: Asking) -> datetime | None:
+    """When a source may be asked again, from its own history: after its cadence when the last run was good, and after
+    a wait that doubles with each failure or hold in a row when it was not. Either is over `EARLY` before its end, or
+    at half of it when that is less. None: now, as for one whose entry or connector was mended since it failed."""
+    if not rows or rows[-1].message == CAPPED:  # it was still coming: the next run goes on from where it left off
         return None
-    last = rows[-1]
-    ended = datetime.fromisoformat(last.ended_at)
-    if last.message == CAPPED:  # it was still coming: the next run goes on from where it left off
-        return None
-    if last.status not in UNFILLED:
-        return ended + cadence
-    failures = 0
-    for row in reversed(rows):
-        if row.status not in UNFILLED:
-            break
-        failures += 1
-    if failures < backoff.breaker_after:
-        return None
-    wait = min(backoff.breaker_max_wait_s, 900.0 * 2 ** (failures - backoff.breaker_after))
-    return ended + timedelta(seconds=wait)
+    period = asking.cadence
+    if rows[-1].status in UNFILLED:
+        if (rows[-1].watermark or {}).get(ASKED_BY, asking.by) != asking.by:
+            return None
+        failures = next((n for n, row in enumerate(reversed(rows)) if row.status not in UNFILLED), len(rows))
+        period = min(FIRST_WAIT * 2 ** min(failures - 1, 10), LONGEST_WAIT)
+    return datetime.fromisoformat(rows[-1].ended_at) + period - min(EARLY, period / 2)
 
 
 def order(
-    paces: Mapping[str, tuple[Backoff, timedelta]],
+    paces: Mapping[str, Asking],
     rows: Sequence[RunRow],
     now: datetime,
     after: Mapping[str, str] | None = None,
@@ -198,9 +212,9 @@ def order(
         if row.kind == RowKind.RUN:
             by_source.setdefault(row.source, []).append(row)
     due: list[tuple[str, str]] = []
-    for source, (backoff, cadence) in paces.items():
+    for source, asking in paces.items():
         mine = by_source.get(source, [])
-        when = next_try(mine, backoff, cadence)
+        when = next_try(mine, asking)
         is_ahead = bool(mine) and datetime.fromisoformat(mine[-1].ended_at) > now  # written while the clock was wrong
         if when is None or when <= now or is_ahead or source in force:
             due.append((mine[-1].ended_at if mine else "", source))
@@ -240,19 +254,29 @@ def _asks_anew(catalogue: Catalogue, source: str, rows: Sequence[RunRow]) -> boo
         return True
 
 
-def pace(catalogue: Catalogue, source: str, rows: Sequence[RunRow]) -> tuple[Backoff, timedelta]:
-    """How an entry says a source may be asked. One that is asked once is due when its entry asks for something new."""
+@cache
+def _code_of(kind: str) -> bytes:
+    """The module of a kind's connector, as this process loaded it."""
+    reader = registered().get(kind)
+    return Path(inspect.getfile(reader)).read_bytes() if reader is not None else b""
+
+
+def _asks_by(catalogue: Catalogue, source: str) -> str:
+    """A hash of what decides how a source is asked and read: its entry as written, and the code of its connector."""
     entry = catalogue.raw_entry(source)
-    cadence = period_of(str(entry.get("cadence")))
+    return sha256_hex(entry_hash(entry).encode() + _code_of(str(entry.get("kind"))))
+
+
+def pace(catalogue: Catalogue, source: str, rows: Sequence[RunRow]) -> Asking:
+    """How often an entry says a source may be asked. One that is asked once is due when its entry asks for something
+    new."""
+    cadence = period_of(str(catalogue.raw_entry(source).get("cadence")))
     if cadence == ONCE and _asks_anew(catalogue, source, rows):
         cadence = ALWAYS
-    try:
-        return Backoff.of(cast("Mapping[str, Any] | None", entry.get("backoff"))), cadence
-    except (TypeError, ValueError):
-        return Backoff(), cadence
+    return Asking(cadence, _asks_by(catalogue, source))
 
 
-def _pace(catalogue: Catalogue, source: str, rows: Sequence[RunRow]) -> tuple[Backoff, timedelta] | None:
+def _pace(catalogue: Catalogue, source: str, rows: Sequence[RunRow]) -> Asking | None:
     """How often a source may be asked; None when it is not one this fills. An entry that cannot be read is due like
     any other, so that the attempt records why."""
     entry = catalogue.raw_entry(source)
@@ -261,12 +285,12 @@ def _pace(catalogue: Catalogue, source: str, rows: Sequence[RunRow]) -> tuple[Ba
     return pace(catalogue, source, rows)
 
 
-def _host(catalogue: Catalogue, source: str) -> str:
-    """The server a source is asked of; the source itself when its entry names none that can be read."""
+def _url(catalogue: Catalogue, source: str) -> str | None:
+    """The address a source is asked at; None when its entry names none that can be read."""
     try:
-        return urlsplit(catalogue.source(source).entry.spec.url).netloc.lower() or source
+        return catalogue.source(source).entry.spec.url or None
     except Exception:
-        return source
+        return None
 
 
 async def waiting_on(store: Files, raw: Raw, collection: CollectionAdapter) -> str | None:
@@ -285,6 +309,7 @@ class _Attempt:
 
     source: str
     started: datetime
+    asked_by: str = ""  # `_asks_by`
     stage: AttemptStage = AttemptStage.SOURCE
     client: HttpClient | None = None  # this attempt's own, so its counts are the attempt's
     previous: Snapshot | None = None
@@ -298,6 +323,15 @@ class _Attempt:
     row_count: int = 0
     failure: Exception | None = None
     missed: Exception | None = None  # why some files of a slice that got others were not got
+
+    def note_host(self, url: str, work: Path, at: datetime, error: Exception | None) -> None:
+        """Record how the host at `url` did, if anything was sent. A turn that ended at the time cap with something
+        received is an answer, and so is a slice that got some of its files and was not stopped."""
+        if not counted(self.client)[0]:
+            return
+        if self.slice_ is not None and (self.slice_.stopped or not self.slice_.fetched):
+            error = error or self.slice_.failure
+        note_attempt(url, work, at, None if self.is_capped else error)
 
     def message(self, kind: ErrorClass | None) -> str | None:
         """What the row says in words: our own, but for the licence texts that a hold on them quotes. No row's message
@@ -327,13 +361,14 @@ class _Attempt:
 
     def watermark(self) -> dict[str, Any] | None:
         """What the next run is to know of this fetch."""
+        asked_by = {ASKED_BY: self.asked_by} if self.failure is not None and not self.is_capped else {}
         if self.mark is not None:
-            return asdict(self.mark)
+            return asdict(self.mark) | asked_by
         hold = self.released  # still good: the next attempt goes on with it
         if isinstance(self.failure, HeldError):
             is_smaller = isinstance(self.failure, SuspiciousDropError) or hold.is_smaller
             hold = Hold(self.failure.licences, is_smaller)
-        return {HOLD: asdict(hold)} if hold != Hold() else None
+        return (({HOLD: asdict(hold)} if hold != Hold() else {}) | asked_by) or None
 
     def row(self, run_id: str, ended: datetime) -> RunRow:
         snapshot, previous = self.snapshot, self.previous
@@ -504,12 +539,14 @@ async def fill(
     cap: timedelta = SOURCE_CAP,
     decoding: asyncio.Lock | None = None,
     then: Callable[[RunRow], Awaitable[None]] | None = None,
+    has_room: Callable[[], bool] = lambda: True,
 ) -> list[RunRow]:
     """One pass: fetch every due source and decode its tables. Returns the rows it recorded. The caller holds the
     store (`only_run`). `decoding` is the one user of the store's open pack and of the engine; `then` is told each
     row once it is recorded, while other sources are still being fetched. What the last hold of a
     source named in `accept` found is released. Anything else that is found holds it again, so nothing is accepted
-    unseen. A source named in `force` is due whatever its history; by default those of `accept`."""
+    unseen. A source named in `force` is due whatever its history; by default those of `accept`. `has_room` is asked
+    before each fetch: without room on the disk none starts, and the source stays due."""
     work.mkdir(parents=True, exist_ok=True)
     catalogue = Catalogue(catalog_dir)
     recorded: list[RunRow] = []
@@ -517,7 +554,7 @@ async def fill(
     rows = history(root)
     paces = {s: pace for s in sources if (pace := _pace(catalogue, s, rows)) is not None}
     done = {r.source for r in rows if r.run == run_id and r.kind == RowKind.RUN and r.status not in UNFILLED}
-    paces = {s: pace for s, pace in paces.items() if pace[1] != ALWAYS or s not in done}
+    paces = {s: pace for s, pace in paces.items() if pace.cadence != ALWAYS or s not in done}
     slots = asyncio.Semaphore(parallel)
     hosts: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
     decoding = decoding or asyncio.Lock()
@@ -526,12 +563,25 @@ async def fill(
     async def attempt(source: str, first: asyncio.Task[None] | None) -> None:
         if first is not None:  # a collection is listed from what that source's attempt stores and decodes
             await first
-        one = _Attempt(source, now())
+        one = _Attempt(source, now(), _asks_by(catalogue, source))
+        url = _url(catalogue, source)
         try:  # whatever goes wrong is this source's failure, recorded by class; the others go on
-            async with hosts[_host(catalogue, source)], slots:
-                if on := await this.fetch(one):
+            async with hosts[host_of(url) if url else source], slots:
+                if url:
+                    refuse_resting(url, work, now())
+                if not has_room():
+                    return
+                try:
+                    on = await this.fetch(one)
+                except Exception as exc:
+                    if url:
+                        one.note_host(url, work, now(), exc)
+                    raise
+                if on:
                     log(f"{source}: waiting on {on}")
                     return
+                if url:
+                    one.note_host(url, work, now(), None)
             async with decoding:
                 await this.decode(one)
             if one.slice_ is not None and one.slice_.failure is not None:
@@ -540,6 +590,8 @@ async def fill(
                 is_settled = one.previous is not None and one.slice_.gone == one.slice_.failed
                 if one.slice_.stopped or not (one.slice_.fetched or is_settled):  # backed off; what it got is kept
                     raise one.missed
+        except HostRestingError:  # nothing was tried, so nothing is recorded: the run says it once, at its end
+            return
         except Exception as exc:
             one.failure = exc
         await raw.discard(source)  # copies the decode made of bodies the store does not hold locally

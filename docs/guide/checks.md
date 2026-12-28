@@ -17,7 +17,7 @@ flowchart TB
 | Check | When it does not pass |
 |---|---|
 | The entry has only keys and options that exist | the source fails; `check` says which key or option it is, and suggests the key that may have been meant |
-| There is room on the disk | the run removes what it can make again; still too little, it does not start |
+| There is room on the disk | the run removes what it can make again; still too little, it does not start. Before each fetch it looks again, and starts no more without room |
 | Every record that the publisher counts has come | the fetch is refused; for ArcGIS the message names the rows that are missing |
 | A whole fetch is not far smaller than the last one | held; a collection is not compared, because it only adds files |
 | The licence text that the publisher's answers state is the one last heard | held ([below](#licences)) |
@@ -43,6 +43,9 @@ says why it is held and how to release it.
 Without the first name, everything else that is due runs too. Accepting works once. If the same thing happens again, the source is held again. Accepting
 releases only what the last hold found: a second reason that is found on the way holds the source again, and `status` then names both. What was
 accepted stays accepted when the publisher then does not answer.
+
+A held source is fetched again by itself after a day, then two, four and at most seven, in case the publisher put it right. Accepting it asks at once. So does
+the next run when its catalogue entry or its connector was mended in the meantime.
 
 ## Licences
 
@@ -90,10 +93,12 @@ Each failure has one of five classes, which are what `status` and the public [st
 | Class | Means | Tried again by itself |
 |---|---|---|
 | `transient` | no answer, or a temporary error | yes, within the request and on later runs |
-| `refused` | the publisher refused, after [every step](fetching.md#refusals) | on later runs, less and less often |
+| `refused` | the publisher refused, after [every step](fetching.md#refusals) | on later runs |
 | `changed_shape` | the answer is not what it used to be | on later runs; a person should look |
 | `invalid` | the entry, or something it needs here, cannot be used | on later runs; a person has to mend it |
 | `resource` | a limit on memory, disk, time or size was reached | on later runs; a larger source may need another mode |
+
+The waits between those runs are the same for every class: a day, then two, four and at most seven.
 
 ## Diagnosis
 
@@ -115,8 +120,7 @@ answer both.
 | no answer | no answer | the server is down: try another day |
 | refused | refused | the source is blocked, and what happens is [a decision](principles.md#access) |
 
-A host that keeps failing is left alone for a day by `check`, `land`, `add`, `discover` and `probe`. `run` keeps its own count, for each
-source.
+A host that keeps failing is [left alone](fetching.md#hosts) for a day by every command, `run` included.
 
 ## Tests
 

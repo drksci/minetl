@@ -28,13 +28,9 @@ from pathlib import Path
 from typing import Annotated, Any
 from uuid import uuid4
 
+import cocoindex as coco
+from cocoindex.connectors import localfs
 from pydantic import AfterValidator, Field, NonNegativeInt, TypeAdapter
-
-# before cocoindex: it turns the usage events off
-from minetl.engine.app import UnreadableStateError, is_unreadable, opened
-
-import cocoindex as coco  # isort: skip
-from cocoindex.connectors import localfs  # isort: skip
 
 from minetl.connectors.drive import Ask, Fetched, Get, Held, Params, Part, Unit, Want
 from minetl.connectors.kind import Kind
@@ -43,6 +39,7 @@ from minetl.contracts import jcs, sha256_hex
 from minetl.core.errors import NotAskedError, RefusedError, TransientError, UpstreamError
 from minetl.core.http import HttpResponse, Validators
 from minetl.core.lines import zoned
+from minetl.engine.app import UnreadableStateError, is_unreadable, opened
 from minetl.landing.connector import ext_of
 from minetl.landing.land import MAX_UNCHANGED, NothingListedError
 from minetl.landing.ports import READING, Drive, Kept, Patience, Raw, chunks_of

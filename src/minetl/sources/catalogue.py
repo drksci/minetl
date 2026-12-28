@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Literal, cast
 
@@ -152,13 +153,22 @@ def country_bbox(catalog_dir: Path, country: str) -> BBox | None:
     return None
 
 
-def load_source_infos(catalog_dir: Path) -> dict[str, SourceInfo]:
-    """The descriptive and licence fields of every entry in `catalog/sources/*.yaml`, for the gate and the cards."""
+def load_source_infos(
+    catalog_dir: Path, on_bad: Callable[[Path, Exception], None] | None = None
+) -> dict[str, SourceInfo]:
+    """The descriptive and licence fields of every entry in `catalog/sources/*.yaml`, for the gate and the cards. A
+    file that is not YAML raises, or is handed to `on_bad` and left out."""
     countries = cast("object", yaml.safe_load((catalog_dir / "countries.yaml").read_text()))
     country_table = cast("dict[str, Any]", countries) if isinstance(countries, dict) else {}
     out: dict[str, SourceInfo] = {}
     for path in sorted((catalog_dir / "sources").glob("*.yaml")):
-        data = cast("object", yaml.safe_load(path.read_text()))
+        try:
+            data = cast("object", yaml.safe_load(path.read_text()))
+        except (yaml.YAMLError, UnicodeDecodeError) as exc:
+            if on_bad is None:
+                raise
+            on_bad(path, exc)
+            continue
         if not isinstance(data, dict):
             continue
         for source_id, raw in cast("dict[str, Any]", data).items():

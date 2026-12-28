@@ -46,13 +46,18 @@ full, when the first has waited long enough, and at the end of a pass. A source 
 
 When Hugging Face answers that it is too much, or does not answer, publishing pauses and fetching goes on. What waits is sent
 later in the same run, or by the next one. A source that Hugging Face rejects does not hold up the others. When it gives an error or no
-answer, that commit waits, and a second one in a row stops sending for a while.
+answer, that commit waits, and a second one in a row stops sending for a while. A file that cannot be uploaded counts as no answer: the storage behind
+Hugging Face is another server.
+
+When Hugging Face refuses the token, nothing more is sent in that run and no source is said to have failed. Fetching goes on, `status` asks for a
+person at once, and the next run with a good token sends what is stored.
 
 ## Cards
 
 Each source has a card with the same parts: what it is, whose it is and on what terms, its state, its tables with their
 columns and how full each is, and how to read it. Cards are written from the catalogue and from the files
-themselves, so they are never edited by hand ([D180](../DECISIONS.md)).
+themselves, so they are never edited by hand ([D180](../DECISIONS.md)). A source whose files here or whose catalogue file cannot be read keeps the card
+it has, and then the README, which lists every source, stays too.
 
 ## Withdrawal
 
