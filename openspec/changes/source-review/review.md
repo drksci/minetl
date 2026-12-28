@@ -260,3 +260,14 @@ results as printed are in the report that goes with this change.
   `harness/*` and the catalogue's entries one by one were read by agents or not at all, not by the reviewer.
 - The cards, documentation and errata specs; the producers of shared tables; the frozen pipeline.
 - Whether the five entries without a `crs` are read today.
+
+## 10. What the architect decided (2026-12-28)
+
+| Finding | Decision |
+|---|---|
+| P1 to P3, U1 to U6, U8, U10, U11 | one change, `unattended-runs`, built next, when `source-upkeep` is merged. The daily run is not scheduled before it is done |
+| C4, C7, C8, C14 and the asks of section 7 | one change, `table-identity`: the CRS, the key column and the row hash in what is published, before any code of the unify layer |
+| C1, shared with the frozen pipeline | accepted. An answer that was cut short was stored as if whole, which is a breakage under D172 |
+| C2, C3 | corrected on the rebuild's side only. The frozen pipeline's hashes do not change (D172) |
+| A1 to A4, A7, P5 to P7, P9, C5, C9 to C12 | one change of upkeep after those two |
+| CocoIndex | nothing is rebuilt. The two small parts that could be handed back go when their file is next changed |
