@@ -1,7 +1,7 @@
 # ADR 0010: Corrections are data, read as a source; matching and applying them is our code
 
 **Status:** accepted by the architect, 2026-12-24, in the change `errata`, under the owner's delegation of that day. The
-list, its checks and the dry run are built; applying errata is the change `errata-application`, on hold.
+list, its checks and the dry run are built; applying errata is in the change `unify-layer` (`errata-application` was closed into it on 2026-12-28).
 
 **Context.** The owner asked for a way to store errata that does not need a merge for each. The inventory in the change
 found about 15 decisions about single records, with no good place, and many settings that say how to read a source, which

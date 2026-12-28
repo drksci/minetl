@@ -16,7 +16,7 @@ flowchart LR
 | **Design** | [Architecture](architecture.md) | What are the parts, and why is it built so? |
 |  | [Pipeline](pipeline.md) | What happens to one source, from end to end? |
 |  | [Policies](policies.md) | What is loaded, when, how much and in what order? |
-|  | [Unify](unify.md) | How will many sources become one record a site? (a proposal) |
+|  | [Unify](unify.md) | How will many sources become one record a site? (agreed, being built) |
 |  | [Fetching](fetching.md) | How is a source read, and when is it skipped? |
 |  | [Checks](checks.md) | What has to pass before data is public? |
 |  | [Publishing](publishing.md) | How does it reach Hugging Face? |
@@ -32,8 +32,8 @@ flowchart LR
 | **Project** | [Roadmap](roadmap.md) | What is built, and what comes next? |
 |  | [Glossary](glossary.md) | What does a word mean? |
 
-The **unify layer**, which turns source tables into shared ones, is being redesigned. [Unify](unify.md) is the proposal,
-for review: nothing of it is built. What is published of the layer today is in the [schema](schema.md#unify).
+The **unify layer**, which turns source tables into shared ones, has a new design, agreed on 28 December 2026. [Unify](unify.md) describes it,
+and its building has begun. What is published of the layer today is in the [schema](schema.md#unify).
 
 ## Maintenance
 

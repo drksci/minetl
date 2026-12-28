@@ -1,9 +1,9 @@
 # Unify
 
-> **A proposal for review. Nothing on this page is built.** It describes how the unify layer is meant to work, so that
-> it can be corrected before any code is written. The design behind it, with every earlier request it answers and the
-> review it has been through, is in the change [`unify-layer`](../../openspec/changes/unify-layer/design.md). What is
-> published today is in the [schema](schema.md#unify).
+> **Agreed on 28 December 2026, and not built yet.** This page describes how the unify layer will work. The design
+> behind it, with every earlier request it answers and the review it has been through, is in the change
+> [`unify-layer`](../../openspec/changes/unify-layer/design.md). What is published today is in the
+> [schema](schema.md#unify).
 
 The unify layer turns each publisher's tables into one vocabulary and one record a site.
 
@@ -132,39 +132,42 @@ depth_m:
 how many properties have a checked match to a standard; that no two properties mean the same thing and none mixes
 two; and how nearly the same vocabulary comes out when a tenth of the sources are left out.
 
-The file is in the shape of [LinkML](https://linkml.io), an open way to describe a schema, so the columns, the checks,
-the cards and this guide's schema page are made from it.
+The file keeps the shape of [LinkML](https://linkml.io), an open way to describe a schema. We read it as plain YAML
+with a check of our own, and can export it to LinkML's tools. The columns, the checks, the cards and this guide's
+schema page are made from the file by our own code, not by LinkML.
 
 ## Mapping
 
-A mapping is a list of rows. Each says that one column of one table means one property, and the few facts needed to
+A table's mapping is one or more blocks of rows. Each row says that one column means one property, and the few facts needed to
 read it: its unit, the text that means "nothing", the term a count is about. A second kind of row says that one code
 means one term. A row holds no formula.
 
 ```yml
 xx_egs_occurrences:
   data:
-    record: {kind: site, key: OCC_ID}
-    columns:
-      OCC_NAME: name
-      STATUS: status
-      DEPTH_FT: {is: depth_m, unit: "[ft_i]"}
-      SHAFTS: {is: working_count, of: SHAFT}
-      OBJECTID: {aside: system}
+    aside: {OBJECTID: system}
+    blocks:
+      - record: {kind: site, key: OCC_ID}
+        columns:
+          OCC_NAME: name
+          STATUS: status
+          DEPTH_FT: {is: depth_m, unit: "[ft_i]"}
+          SHAFTS: {is: working_count, of: SHAFT}
 ```
 
 - Every column of every table has a row: a meaning, set aside with a reason, or **not understood**. Nothing is dropped
   in silence, and a card shows the count of each.
-- Where a table has to be reshaped first (one text cut across many rows, or thirteen columns that are one list), a
-  short SQL query does that, and the rows then say what its columns mean.
+- A block is the record its rows are about, the rows, and sometimes a short SQL query that reshapes the table first
+  (one text cut across many rows, or a list in one cell). The block's rows then say what the query's columns mean.
+  Most tables have one block. A table with plain columns and a list in a cell has two.
 - A statement names the row that made it, and who wrote that row.
 - Codes are mapped in [SSSOM](https://mapping-commons.github.io/sssom/) tables, as today. The mapping of columns is
   published in the same form.
 
-Tried on the hardest source we hold (19 tables): 10 fit rows alone and 9 need a query first. Nine of the 19 were run.
-So queries are not rare: about half the tables of an old database with notes in its cells, few or none of a flat register.
-Eight gave the values we publish today, but for a few blank or untrimmed comments. The ninth holds several facts in
-one cell, and gave every item that an earlier reader of ours had found.
+Tried on all 36 mappings we have (71 tables): 31 tables need a query, 13 of them among the 19 tables of the hardest
+source. So queries are not rare: most tables of an old database with notes in its cells, few or none of a flat
+register. Rows and queries together gave the values we publish today: of 2,425,309 statements, 788 came only from
+the rows and 387 only from today's code, and each difference was traced to a fault in today's code.
 
 ## Adaptation
 
@@ -173,7 +176,7 @@ two properties that turn out to be one, is a gap, and one loop closes it.
 
 ```mermaid
 flowchart LR
-    notice["<b>Notice</b><br/>something with<br/>no meaning"] --> propose["<b>Propose</b><br/>rules, then a model"]
+    notice["<b>Notice</b><br/>something with<br/>no meaning"] --> propose["<b>Propose</b><br/>an AI model,<br/>shown the evidence"]
     propose --> trial["<b>Trial</b><br/>build it aside,<br/>count what differs"]
     trial -->|passes| apply["<b>Apply</b><br/>and write down why"]
     trial -->|fails| waits["<b>Waits</b><br/>with its figures"]
@@ -183,7 +186,7 @@ flowchart LR
 | Step | What happens |
 |---|---|
 | Notice | every run counts what has no meaning. For a new source that starts with the table itself: what kind of thing a row is, and which column is its key. There is no queue |
-| Propose | free ways first: the publisher's own description, a standard, the same column elsewhere, the values, and likeness worked out on our own machine. Then, where the owner allows the cost, an AI model |
+| Propose | an AI model does, with the evidence laid before it: the publisher's own description, a standard, the same column elsewhere, and the values |
 | Trial | the tables the change touches are built to one side and compared: statements lost, values shown that differ, sites joined or split, and the measures of the vocabulary |
 | Apply | all changes of a run go live together with their tables, or none does. Each is a row of `change`: what, before and after, the reason, the evidence, the figures of its trial, and who or which model made it |
 | Undo | a change that fails the same trial on a later build is taken back, with the reason. Changes built on it are tried again at once, and those that fail wait |
@@ -207,10 +210,10 @@ flowchart LR
   nothing. A question is asked again only when its column changes.
 - No old name is kept. A renamed property is renamed everywhere in the next build, and `change` says so.
 
-**Without a model** the loop can group columns with like names, codes, units and ranges, use a publisher's
+**With no model at hand** what has been learned still works, and the loop can still group columns with like names, codes, units and ranges, use a publisher's
 description, and find a standard's nearest label. It cannot tell two meanings that look alike (the depth of a shaft,
 the depth of an orebody), read a cryptic name, or say that a match to a standard is exact. How far the free form gets
-has not been measured beyond names. It is measured first, before any money is asked for.
+has not been measured beyond names.
 
 ## Matching
 
@@ -312,8 +315,9 @@ flowchart TB
 - A change to one mapping row redoes its own table and the areas its records are in. A change to a name or a position
   also redoes the matching there, which for a national source is the country.
 - A run publishes all of its files or none of them.
-- The join was timed by the review at 6.8 seconds for 1 million made-up records and 600,000 pairs. Ten million has not
-  been tried.
+- The join was timed at 19 seconds for 10 million made-up records and 5.1 million pairs.
+- A very dense area is chosen in slices of about 250,000 things, so memory stays under a set limit. Its files are the
+  same as if it had been chosen at once.
 
 ## Proof
 
@@ -325,24 +329,16 @@ flowchart TB
 | measures, published | how much of each source is mapped, how good the vocabulary is, how often proposals were right, how often sources disagree |
 | the current edition | the same sites and values, with a list of every difference that is wanted |
 
-## Questions
+## Decisions
 
-These are the owner's. Each has a recommendation.
+Agreed with the owner on 28 December 2026.
 
-1. **How much may be spent on a model?** For all 589 sources (833 tables, about 7,100 calls, on the assumptions in the
-   design): nothing for the free form; 12 to 21 US dollars once with the cheapest model; 120 to 220 once with a
-   stronger one. After that, under 1 to a few dollars a month. None of the three has been measured for quality.
-   *Recommended: run the free form first and publish what it reaches; then 25 dollars once for the cheap run; the
-   stronger one only if a test of about 5 dollars shows that it finds what the cheap one misses.*
-2. **May the mapping keep a small part of our own?** The rows are turned into queries by about 200 lines of ours. The
-   other way is one SQL query a table and no rows, which needs less of ours but cannot say who gave a column its
-   meaning, or why a column was left out. *Recommended: the rows.*
-3. **May a rule lose its `trigger`?** It was agreed on 22 December with five parts. A run looks at every rule every
-   time, so a trigger decides nothing. *Recommended: four parts: scope, fields, mode, limit.*
-
-Decided without the owner, under the delegation of 23 December, and open to a word against:
-
-- The vocabulary is worked out afresh. The lists of today are an input, where on 22 December they were to be the schema.
-- The loop may merge, split and restructure by itself, inside the bounds above. On 22 December such changes were to go live only once approved.
-- Every site id changes form once, at the cutover, with no table of old ids.
-- A digest is written each week. It informs, and nothing waits for it.
+| Decision | |
+|---|---|
+| AI | an AI model works out the vocabulary and the mappings, in all of the layer. Rules give it evidence and check what it says. Its first answers are made by Claude in a working session; the same questions can go to a provider's API, by settings |
+| Money for a model | nothing for the session. Through an API: a small test and one cheap run, up to 25 US dollars. Anything more is asked for again, with the figures |
+| A small part of our own | the rows of a mapping are checked and turned into queries by about 440 lines of ours, so that every column says who gave it its meaning |
+| Rules | four parts: scope, fields, mode, limit |
+| The vocabulary | worked out afresh. The lists of today are one input |
+| Changes | the loop may merge, split and restructure by itself, inside the bounds above. A weekly digest informs, and nothing waits for it |
+| Ids | every site id changes form once, at the cutover, with no table of old ids |
