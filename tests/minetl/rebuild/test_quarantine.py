@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import asyncio
 import errno
+import weakref
 from collections.abc import AsyncGenerator, AsyncIterator, Iterable, Mapping
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -20,6 +21,7 @@ from test_minetl_wfs import URL, FakeWfs
 from minetl.connectors import arcgis, wfs
 from minetl.contracts import table_path
 from minetl.contracts.records import RunRow
+from minetl.contracts.states import Part
 from minetl.core.errors import ChangedShapeError
 from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing.connector import adapter_of
@@ -318,3 +320,47 @@ def test_another_part_is_judged_with_the_readable_rows_and_an_unjudged_snapshot_
     assert (rows.status, bad.status, kept.status) == ("landed", "quarantined", "unchanged")
     assert kept.sha256 == first.units[1].sha256 and kept.pack == first.units[1].pack
     assert ["rows", "geometry"] in broken.parsed, "a window of geometry is never judged on its own"
+
+
+class _Held(bytes):
+    """A body that can be watched: it is gone once nothing holds it."""
+
+
+def test_a_source_of_rows_alone_is_judged_one_body_at_a_time(tmp_path: Path) -> None:
+    """Rows are kept beside the other parts of a source. One that has none holds the body it judges and the one
+    before it, never all of them: a source of many pages is judged in the memory of two."""
+    assert filled(tmp_path, FakeWfs(12), AT).status == "ok"  # six pages of rows, and no other part
+    snapshot, _ = latest(tmp_path)
+    spec = Catalogue(tmp_path / "catalog").source(SOURCE).entry.spec
+    none: Any = None
+    adapter = adapter_of(spec, cast("Any", Down()), none)
+    held: list[weakref.ref[_Held]] = []
+    most = 0
+
+    class Watched:
+        def __init__(self, raw: StoreRaw) -> None:
+            self._raw = raw
+
+        def __getattr__(self, name: str) -> Any:
+            return getattr(self._raw, name)
+
+        async def body(self, source: str, unit: UnitRecord) -> bytes | Path:
+            data = await self._raw.body(source, unit)
+            if unit.part != Part.ROWS or isinstance(data, Path):
+                return data
+            held.append(weakref.ref(body := _Held(data)))
+            return body
+
+    class Counting:
+        def __getattr__(self, name: str) -> Any:
+            return getattr(adapter, name)
+
+        def parse(self, bodies: Any) -> Any:
+            nonlocal most
+            most = max(most, sum(ref() is not None for ref in held))
+            return adapter.parse(bodies)
+
+    raw = Watched(StoreRaw(FsFiles(f"file://{tmp_path / 'store'}")))
+    judged = asyncio.run(quarantine(cast("Any", Counting()), cast("Any", raw), snapshot))
+    assert judged == snapshot and len(held) == 6, "every page was read, and nothing was set aside"
+    assert most <= 2, f"{most} bodies of rows were held at once"

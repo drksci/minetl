@@ -287,3 +287,12 @@ def test_the_pinned_access_database_passes_the_adapter_contract(tmp_path: Path) 
             expect_columns=("SITE_NO",),
         )
     )
+
+
+def test_an_answer_under_a_cap_that_stops_short_is_not_taken_for_the_whole() -> None:
+    """A capped body is read with `read(n)`, which ends quietly when the connection drops: what the publisher said it
+    would send is compared with what came, as it is for a body that goes to a file."""
+    body = b"ID,NAME\n" + b"1,one\n" * 200
+    assert client(lambda: Reply(body)).get(URL, max_bytes=len(body)).body == body
+    with pytest.raises(TransientError):
+        client(lambda: Reply(body, stops_at=400)).get(URL, max_bytes=len(body))
