@@ -11,7 +11,8 @@ comes first. Each group can be built, shown and stopped on its own. Each task na
     is a shape query, so it needs a change to the design.
 - [ ] 0.3 E4, first: LinkML at run time. Check: design section 3 says which reader loads the file, with the measured time.
   - Measured 28 December; figures in design section 16. Section 3 is amended on another branch.
-- [ ] 0.4 E3, E2: the ordered join with refusals at 10 million records; mapping by part; choosing one dense area. Check: figures in design section 10.
+- [x] 0.4 E3, E2: the ordered join with refusals at 10 million records; mapping by part; choosing one dense area. Check: figures in design section 10.
+  - 28 December: figures in design section 16, a line in section 10. Choosing by area does not hold: change `choose-in-slices`.
 - [ ] 0.5 E8: the free form's embedding model, as the review measured it (10.4): `onnxruntime` 1.23.2 and `paraphrase-multilingual-MiniLM-L12-v2`, quantised, about 140 MB together. **Downloaded only after the owner's yes.** Check: its score at grouping the stored columns is in design section 3; `docs/COSTS.md` says it costs nothing.
 - [ ] 0.6 E9: the Hub adapter sends files first (`preupload_lfs_files`) and commits once. Check: a commit of 500 files on a private scratch dataset is whole; killed between the sending and the commit, a reader sees the earlier commit, and the next run sends nothing twice.
 - [ ] 0.7 ADRs: our own matching rules; the trial and its bounds; mapping rows and their query writer (if question 2 is yes); the correction of ADR 0003. Check: `openspec validate --all --strict`.
