@@ -27,6 +27,7 @@ class Column:
     filled: str  # the share of the rows that have a value; `-` when it was not measured
     meaning: str | None = None
     unit: str | None = None
+    label: str | None = None  # the publisher's own words for it
 
 
 def cell(text: object) -> str:
@@ -55,6 +56,9 @@ def share(filled: int, total: int) -> str:
 
 def columns(found: Sequence[Column]) -> list[str]:
     """The columns of one table. A publisher's own columns have no unit or meaning of ours, so neither is shown."""
+    if any(c.label for c in found):
+        labelled = [(f"`{cell(c.name)}`", cell(c.type), cell(c.label), c.filled) for c in found]
+        return table(("Column", "Type", "Publisher's label", "Filled"), labelled)
     if not any(c.meaning or c.unit for c in found):
         return table(("Column", "Type", "Filled"), [(f"`{cell(c.name)}`", cell(c.type), c.filled) for c in found])
     rows = [(f"`{cell(c.name)}`", cell(c.type), cell(c.unit), cell(c.meaning), c.filled) for c in found]

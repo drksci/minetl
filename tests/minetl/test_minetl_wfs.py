@@ -44,6 +44,7 @@ class FakeWfs:
         self.body_override: bytes | None = None
         self.capabilities = b""  # what `GetCapabilities` answers; empty: nothing that can be read
         self.capability_requests = 0
+        self.states_crs = True
 
     def get(
         self,
@@ -71,7 +72,9 @@ class FakeWfs:
             return HttpResponse(200, {}, self.body_override)
         start, count = int(p["startIndex"]), int(p["count"])
         page = self.features[start : start + count]
-        body = {"type": "FeatureCollection", "features": page, "numberMatched": len(self.features)}
+        body: dict[str, Any] = {"type": "FeatureCollection", "features": page, "numberMatched": len(self.features)}
+        if self.states_crs and "srsName" in p:  # as GeoServer does
+            body["crs"] = {"type": "name", "properties": {"name": p["srsName"]}}
         return HttpResponse(200, {}, json.dumps(body).encode())
 
     def post(self, url: str, body: bytes, headers: Mapping[str, str]) -> HttpResponse:

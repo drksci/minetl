@@ -110,7 +110,8 @@ def base32(data: bytes) -> str:
 
 
 def unit_id(source: str, resource: str, kind: str, ident: str) -> str:
-    """`<source>/<resource>/<kind>:<range or name>`: what a unit covers, never its position in a listing."""
+    """`<source>/<resource>/<kind>:<range or name>`: what a unit covers. A file is
+    named by the publisher's id. A page is named by its place in the listing, so its id names no record."""
     if not ident or any(c in ident for c in "\n\r\t ") or "/" in ident:
         raise ContractError(f"unit identifier {ident!r} is empty or holds whitespace or '/'")
     return f"{check_source_id(source)}/{check_name(resource, 'resource')}/{check_name(kind, 'unit kind')}:{ident}"

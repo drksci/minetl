@@ -15,5 +15,6 @@ COMMON_COLUMNS = (
     "producer_version",
     "input_hash",
 )
+SOURCE_ROW_HASH = "minetl_row_hash"  # of a source table, last: the hash of the row's filled cells
 FILE_ID = "file_id"  # which file of a collection a row was read from
 BASE_COLUMNS = (*COMMON_COLUMNS, "unit_id")  # a base facet's rows also say which unit they came from

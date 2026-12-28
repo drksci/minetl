@@ -32,6 +32,7 @@ read by its id ([D174](../DECISIONS.md)).
 | | Because |
 |---|---|
 | a source marked `redistribute: no` | its publisher's terms forbid it; only the record of the fetch goes out |
+| a source marked `redistribute: no` and `not_filled: terms` | it is [withdrawn](#withdrawal): nothing more of it goes out, and the shared tables are made without it |
 | a source read on demand | nothing of it is stored |
 | a sample | it is not the whole source, and never replaces it |
 | a source with what looks like a key or password in its record | the whole source waits for a person |
@@ -53,6 +54,32 @@ Each source has a card with the same parts: what it is, whose it is and on what 
 columns and how full each is, and how to read it. Cards are written from the catalogue and from the files
 themselves, so they are never edited by hand ([D180](../DECISIONS.md)).
 
+## Withdrawal
+
+When a publisher objects, or a licence requires it, everything of one source is taken out of both datasets.
+
+1. In its [catalogue entry](catalogue.md), set `redistribute: no` and `not_filled: terms`. Until then the command refuses, because the next
+   run would publish the source again. The entry itself stays, to say why nothing is read.
+2. See what would go. Nothing is changed:
+
+   ```sh
+   python -m minetl.runner withdraw au_act_minocc --reason "the publisher asked us to"
+   ```
+
+3. Run it again with `--confirm`. The reason is public: it is the commit message.
+
+4. Do a `run`. The tables made from several sources, the lists and the cards still hold the source's facts until it has made them without it.
+
+The command deletes the files whose path is the source's, in one commit to each dataset, which also
+takes it out of the list of tables in the README and out of the manifest. It writes nothing else. It reads the datasets and never the
+store here, so it can be run from any machine. It ends by counting what is gone and what is left. If it stops in between, run it again: until it is
+finished, `status` and `run` say "withdrawal not finished". A source that lists the files of another is taken down together with it, once both
+are marked.
+
+**Earlier commits on Hugging Face still hold all of it**, for anyone who has their id. Removing that history cannot be undone, and is a
+separate step that only the owner approves. The store on this machine keeps its copy, and the live site, which another pipeline feeds, is not
+changed.
+
 ## Rehearsal
 
 | Command | Does |
@@ -70,5 +97,5 @@ Publishing needs a Hugging Face token in `HF_TOKEN`; without one `run` stops bef
 Once the store here is over its limit, raw files that are public with the same hash are deleted here, oldest first. Snapshots and tables stay, and so
 does everything that is not public.
 
-The code is in [`runner/publish.py`](../../src/minetl/runner/publish.py) and
-[`runner/publish_facets.py`](../../src/minetl/runner/publish_facets.py).
+The code is in [`runner/publish.py`](../../src/minetl/runner/publish.py),
+[`runner/publish_facets.py`](../../src/minetl/runner/publish_facets.py) and [`runner/withdraw.py`](../../src/minetl/runner/withdraw.py).

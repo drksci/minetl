@@ -29,7 +29,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 import yaml
-from fakes import FakeArcgis, transient
+from fakes import FakeArcgis, recorded_features, transient
 from test_minetl_documents import Web, client, package
 
 from minetl.connectors import registry
@@ -227,12 +227,13 @@ def test_a_hanging_fetch_holds_up_no_other_publisher_and_resumes_after_the_cap(t
     elsewhere = "nz_nzpam_permits"  # another host, later in the order than the source that hangs
     asked_elsewhere, release = threading.Event(), threading.Event()
     overlapped: list[bool] = []
+    there = [{**f, "geometry": {"x": 1_500_000, "y": 5_200_000}} for f in recorded_features()]  # in its entry's metres
 
     class Hanging(FakeArcgis):
         def get(self, url: str, params: Any = None, **kw: Any) -> Any:
             if "govt.nz" in url:
                 asked_elsewhere.set()
-                return FakeArcgis().get(url, params, **kw)
+                return FakeArcgis(there).get(url, params, **kw)
             if int(cast("dict[str, Any]", params or {}).get("resultOffset", 0)) > 0:
                 overlapped.append(asked_elsewhere.wait(10))
                 release.wait(2.5)  # past the cap; the run then waits for this thread to end

@@ -20,6 +20,7 @@ flowchart TB
 | There is room on the disk | the run removes what it can make again; still too little, it does not start |
 | Every record that the publisher counts has come | the fetch is refused; for ArcGIS the message names the rows that are missing |
 | A whole fetch is not far smaller than the last one | held; a collection is not compared, because it only adds files |
+| The licence text that the publisher's answers state is the one last heard | held ([below](#licences)) |
 | Each body can be read | the unreadable one is quarantined, and its last readable body stays in use |
 | Each row has the shape that the entry states, where it states one | the body is refused whole, with the first faults named |
 | The columns that the shared tables use are there, with the same type | held |
@@ -35,10 +36,34 @@ says why it is held and how to release it.
 | Held because | `run <source> --accept <source>` does |
 |---|---|
 | the fetch was far smaller, or listed nothing | fetches the source again and takes what comes |
+| the publisher's licence text says something new | fetches the source again and takes the new text as the one to compare with |
 | a column that is used is gone, or has another type | builds the shared tables without it. Mending the mapping releases it too |
-| many site ids would disappear (`site`) | publishes the shared tables without them |
+| many site ids would disappear (`site`) | publishes the shared tables without them. Those that only a [withdrawn](publishing.md#withdrawal) source named are not counted |
 
-Without the first name, everything else that is due runs too. Accepting works once. If the same thing happens again, the source is held again.
+Without the first name, everything else that is due runs too. Accepting works once. If the same thing happens again, the source is held again. Accepting
+releases only what the last hold found: a second reason that is found on the way holds the source again, and `status` then names both. What was
+accepted stays accepted when the publisher then does not answer.
+
+## Licences
+
+Some answers that minetl asks for anyway say on what terms the data may be used. That text is kept in the run history, and one that says
+something new holds the source: the message in `status` quotes the old words and the new. No page is asked for to find it.
+
+| Connector | Reads it from |
+|---|---|
+| `arcgis`, `arcgis_image` | `copyrightText` of each layer or of the service; not for a layer whose rows are staged |
+| `wfs` | `AccessConstraints` and `Fees`, when the entry names no `output_format`: only then are the capabilities asked for |
+| `wms`, `wmts` | `AccessConstraints` and `Fees` |
+| `stac` | `license` of each document that is followed |
+| `ckan` | the licence of each record, when the entry reads one |
+| the others | nothing: their answers do not state a licence, so a change is not noticed |
+
+- A text heard for the first time is recorded and holds nothing, because there is nothing to compare it with.
+- A date or a time may change, and so may the year of a copyright notice. Any other year holds: "Terms 2024" may be other terms than
+  "Terms 2019". Dates in words are known in English only.
+- A text may go: that holds nothing.
+- A first text with words such as "all rights reserved" or "non-commercial" holds nothing either, but `status` quotes it for a month.
+- For `ckan`, a record under a licence that the source has not had before holds it.
 
 ## Quarantine
 

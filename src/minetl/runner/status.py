@@ -24,14 +24,27 @@ from minetl.contracts.records import RunRow
 from minetl.contracts.states import AttemptStage, RowKind, RunStatus, SourceState, Unclassed
 from minetl.contracts.types import ErrorClass
 from minetl.landing.connector import adapter_of
+from minetl.landing.licence import restricts
 from minetl.landing.ports import Raw
 from minetl.landing.quarantine import quarantined_count, why_unreadable
-from minetl.runner.catalogue import Catalogue, is_on_demand, waits_for
+from minetl.runner.catalogue import Catalogue, is_on_demand, is_withdrawn, waits_for
 from minetl.runner.derived.history import HELD
 from minetl.runner.errata import ErrataError, check, count_line, stored_list, why_undecoded
-from minetl.runner.fill import CAPPED, OVER_SCRATCH, UNFILLED, UNREAD, is_filled, listed, next_try, pace, waiting_on
+from minetl.runner.fill import (
+    CAPPED,
+    OVER_SCRATCH,
+    UNFILLED,
+    UNREAD,
+    is_filled,
+    last_licences,
+    listed,
+    next_try,
+    pace,
+    waiting_on,
+)
 from minetl.runner.run import NoNetwork
 from minetl.runner.runlog import history, read_history, store_root
+from minetl.runner.withdraw import files_of
 from minetl.store.files import Files
 from minetl.store.tables import open_parts
 
@@ -39,6 +52,7 @@ SITE_ROW = "site"  # the facets stage in the run history, and what `--accept` na
 PUBLISH_ROW = "publish"  # what a run could not send because the Hub answered 429 or was away, in one row
 STATES = tuple(SourceState)
 LONG = timedelta(days=1)  # a publisher that has failed this long needs a person
+FIRST_SAID = timedelta(days=30)  # how long a first licence text that may forbid something is worth a line
 MANY = 3  # failed attempts in a row that are worth a line
 DAMAGED_FILES = "damaged and not decoded"  # in the row of a collection some of whose stored files are
 
@@ -81,7 +95,7 @@ def _trouble(source: str, runs: Sequence[RunRow], checks: Sequence[RunRow], back
     """Held or failing, from the latest fetch row and the latest row of a later stage (`kind="check"`)."""
     latest = [rows[-1] for rows in (runs, checks) if rows]
     if any(r.status == RunStatus.HELD for r in latest):
-        why = next(r.message or "" for r in latest if r.status == RunStatus.HELD)
+        why = "; ".join(r.message or "" for r in latest if r.status == RunStatus.HELD)  # all that accepting releases
         return State(
             source, SourceState.HELD, why, f"run --accept {source}", needs_person=True, is_listed=True, public=HELD
         )
@@ -139,7 +153,12 @@ async def _state(
 ) -> State:
     entry: dict[str, Any] = catalogue.raw_entry(source)
     if word := entry.get("not_filled"):
-        return State(source, SourceState.NOT_FILLED, str(word))
+        left = files_of(source, published or ()) if is_withdrawn(entry) else ()
+        if not left:
+            return State(source, SourceState.NOT_FILLED, str(word))
+        reason = f"withdrawal not finished: {counted_of(len(left), 'public file')} left"
+        command = f"withdraw {source} --reason … --confirm"
+        return State(source, SourceState.NOT_FILLED, reason, command, True, True, public=str(word))
     if is_on_demand(entry):
         return State(source, SourceState.ON_DEMAND, "read when asked for: not stored or published")
     if why := waits_for(entry):
@@ -184,6 +203,20 @@ def _with_failed_files(found: State, runs: Sequence[RunRow]) -> State:
     return replace(found, reason=reason, is_listed=True, public=found.public_reason or "")
 
 
+def _with_first_licence(found: State, runs: Sequence[RunRow], now: datetime) -> State:
+    """The state of a source whose publisher began to state a licence that seems to forbid something says so for a
+    month: nothing was there to compare it with, so it holds nothing."""
+    first = next((r for r in runs if (r.watermark or {}).get("licences")), None)
+    if first is None or now - datetime.fromisoformat(first.started_at) > FIRST_SAID:
+        return found
+    texts = last_licences([first], found.source)
+    if texts != last_licences(runs, found.source) or not (text := restricts(texts)):
+        return found
+    said = f"the publisher's first licence text may forbid something: {text}"
+    reason = f"{found.reason}; {said}" if found.reason else said
+    return replace(found, reason=reason, is_listed=True, public=found.public_reason or "")
+
+
 async def _with_gaps(found: State, catalogue: Catalogue, store: Files) -> State:
     """The state of a source whose server gives some rows without a geometry says how many, by the stored tables."""
     entry = catalogue.raw_entry(found.source)
@@ -217,7 +250,8 @@ async def states(
     published: Collection[str] | None,
     now: datetime,
 ) -> list[State]:
-    """`published` is the paths the source dataset holds, or None when it was not asked."""
+    """`published` is the paths the source dataset holds, with the facet files while a source is withdrawn, or None
+    when it was not asked."""
     catalogue = Catalogue(catalog_dir)
     runs: dict[str, list[RunRow]] = {}
     checks: dict[str, list[RunRow]] = {}
@@ -232,7 +266,7 @@ async def states(
         except Exception as exc:  # its own: every other source still has its state
             reason = f"{UNREAD} ({type(exc).__name__})"
             return State(source, SourceState.FAILING, reason, needs_person=True, is_listed=True, public=UNREAD)
-        return _with_failed_files(found, mine)
+        return _with_first_licence(_with_failed_files(found, mine), mine, now)
 
     out = [await one(source) for source in sources]
     if site := _trouble(SITE_ROW, [], checks.get(SITE_ROW, []), Backoff(), period_of("weekly"), now):

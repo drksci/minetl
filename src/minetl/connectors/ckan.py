@@ -27,6 +27,7 @@ from minetl.connectors.kind import Ask, Body, Fetched, Get, Paged, PointsAt, Tra
 from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import DATA, JSON, ConnectorContext, ConnectorSpec, FilteredOptions, PagedOptions, Probe
 from minetl.connectors.registry import connector
+from minetl.core.arrow import added
 from minetl.core.errors import ChangedShapeError
 from minetl.core.ids import document_urn
 
@@ -54,7 +55,7 @@ DOCUMENT_SCHEMA = pa.schema(
         ("is_open", pa.bool_()),
         ("bbox", pa.list_(pa.float64())),
         # the publisher's shape as published: no repair, no reprojection, the CRS only as it states it
-        ("geometry_wkb", pa.binary()),
+        added("geometry_wkb", pa.binary()),
         ("geometry_field", pa.string()),  # the CKAN key it came from: the first present of `fields.record.footprint`
         ("crs", pa.string()),
         ("geometry_missing", pa.string()),  # `invalid`: a shape was published and could not be read
@@ -167,6 +168,10 @@ class CkanConnector(Paged):
 
     def records(self, body: Body) -> int | None:
         return len(_results(body.read()))
+
+    def licences(self, get: Get, page: Body | None) -> Iterable[str]:
+        """What the records of a page say, by the keys the entry reads its column `licence` from."""
+        return {str(self._field(p, "licence") or "") for p in _results(page.read())} if page else ()
 
     def mark(self, get: Get) -> Mapping[str, Probe]:
         ask = self._search(self.options.where, rows=1, sort="metadata_modified desc", fl="metadata_modified")

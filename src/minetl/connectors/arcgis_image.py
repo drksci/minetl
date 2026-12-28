@@ -33,7 +33,14 @@ import pyarrow as pa
 from pydantic import BaseModel, ConfigDict
 from pyproj import Transformer
 
-from minetl.connectors.arcgis_layer import ID_CHUNK, LayerInfo, object_ids, query_params, require_rows
+from minetl.connectors.arcgis_layer import (
+    ID_CHUNK,
+    LayerInfo,
+    copyright_texts,
+    object_ids,
+    query_params,
+    require_rows,
+)
 from minetl.connectors.arcgis_layer import arcgis_json as _json
 from minetl.connectors.arcgis_table import POLYGON, build_table
 from minetl.connectors.kind import AUX, Ask, Body, Fetched, Get, Paged, Traits, Unit, beside
@@ -51,6 +58,7 @@ from minetl.connectors.ports import (
 )
 from minetl.connectors.ports import ViewOptions as ViewOptions  # the type of `options.views`
 from minetl.connectors.registry import connector
+from minetl.core.arrow import added
 from minetl.core.canon import sha256_hex
 from minetl.core.errors import ChangedShapeError, UpstreamError
 from minetl.core.spatial import box_wkb
@@ -75,7 +83,7 @@ SERVICE_ROW = pa.schema(
         (MAX_PX, pa.int32()),
         ("band_count", pa.int32()),
         ("wkid", pa.int32()),  # of `geometry_wkb` and the cell size
-        ("geometry_wkb", pa.binary()),
+        added("geometry_wkb", pa.binary()),
     ]
 )
 
@@ -259,6 +267,14 @@ class ArcgisImageConnector(Paged):
     def aux(self) -> Mapping[str, Ask]:
         return {SERVICE: self._service()}
 
+    def licences(self, get: Get, page: Body | None) -> Iterable[str]:
+        return () if page else copyright_texts(get, self.aux().values())
+
+    def crs(self, table: str, bodies: Iterable[Body]) -> str | None:
+        """Of the items; the row of a service that lists none has its own `wkid`."""
+        page = next((b for b in bodies if b.part != AUX), None)
+        return self.spec.crs if page and "features" in _json(page.read()) else None
+
     def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
         held = list(bodies)
         description = beside(held, SERVICE)
@@ -277,7 +293,7 @@ class ArcgisImageConnector(Paged):
             (CELL_SIZE, pa.repeat(pa.scalar(info.native_cell, pa.float64()), table.num_rows)),
             (MAX_PX, pa.repeat(pa.scalar(info.max_px, pa.int32()), table.num_rows)),
         ):
-            table = table.append_column(own_name(name, table.column_names), column)
+            table = table.append_column(added(own_name(name, table.column_names), column.type), column)
         return table
 
     def _service_row(self, description: bytes) -> pa.Table:

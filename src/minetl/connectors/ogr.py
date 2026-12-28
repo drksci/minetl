@@ -19,10 +19,10 @@ from pathlib import Path, PurePosixPath
 from typing import Any, Literal
 
 import pyarrow as pa
-from pyproj import CRS
 
 from minetl.connectors.access import slugs
-from minetl.connectors.ports import Format, own_name
+from minetl.connectors.ports import Format, own_name, require_crs
+from minetl.core.arrow import with_added
 from minetl.core.errors import ChangedShapeError
 
 
@@ -36,15 +36,6 @@ def _datasets(archive: Path, kind: str) -> list[str]:
         return sorted(n for n in names if n.lower().endswith(".shp"))
     folders = (PurePosixPath(n).parts for n in names)
     return sorted({"/".join(p[: i + 1]) for p in folders for i, part in enumerate(p) if part.lower().endswith(".gdb")})
-
-
-def require_crs(stored: object, crs: str, what: str) -> None:
-    """Refuse `what` when the CRS it states is not the entry's, or it states none: nothing is reprojected."""
-    if not stored:
-        raise ChangedShapeError(f"{what} has no stated CRS, not the entry's {crs}")
-    found = CRS.from_user_input(stored)
-    if not found.equals(CRS.from_user_input(crs), ignore_axis_order=True):
-        raise ChangedShapeError(f"{what} is in {found.name}, not the entry's {crs}")
 
 
 def vector_tables(
@@ -121,7 +112,8 @@ def _layer(path: str, layer: str | None, kind: str, crs: str | None, max_feature
             [f"not valid text: {', '.join(failed[i])}" if i in failed else None for i in range(table.num_rows)],
             type=pa.string(),
         )
-    return pa.table(columns)
+    ours = columns.keys() - set(table.column_names) - {fid}
+    return with_added(pa.table(columns), *ours)
 
 
 def _text(name: str, column: pa.ChunkedArray[Any], failed: dict[int, list[str]]) -> Any:

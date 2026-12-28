@@ -27,6 +27,7 @@ from urllib.parse import parse_qsl, urlsplit
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from minetl.connectors.ports import FIELD_ALIAS, FIELD_DESCRIPTION
 from minetl.contracts import (
     raw_path,
     raw_prefix,
@@ -36,8 +37,9 @@ from minetl.contracts import (
     table_resource,
     tables_prefix,
 )
-from minetl.contracts.metadata import META_CONTENT, META_SNAPSHOT, META_TABLES
+from minetl.contracts.metadata import META_CRS, META_GEO, META_KEY, META_KEY_FROM, META_SNAPSHOT, META_TABLES
 from minetl.contracts.paths import CARDS, SNAPSHOTS
+from minetl.core.arrow import is_added
 from minetl.core.errors import TransientError
 from minetl.core.remote import RemoteFile, git_blob_id, same_content
 from minetl.core.sourceinfo import SourceInfo
@@ -49,6 +51,7 @@ from minetl.runner.holds import hold_reason
 from minetl.sources.catalogue import load_source_infos
 from minetl.store.files import FsFiles
 from minetl.store.ports import Publisher, Stale
+from minetl.store.tables import is_same_table
 
 README = "README.md"
 CARDS_MESSAGE = "cards"
@@ -150,7 +153,7 @@ class Buffer:
         return sum(p.stat().st_size for p in self.root.rglob("*") if p.is_file())
 
 
-def _sha256(path: Path) -> str:
+def file_sha256(path: Path) -> str:
     with path.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
 
@@ -160,7 +163,7 @@ def _same(path: Path, remote: RemoteFile) -> bool:
     if path.stat().st_size != remote.size:
         return False
     if remote.lfs_sha256:
-        return _sha256(path) == remote.lfs_sha256
+        return file_sha256(path) == remote.lfs_sha256
     return git_blob_id(path) == remote.blob_id
 
 
@@ -170,23 +173,18 @@ def _footer_value(path: Path, key: str) -> str:
     return cast("dict[bytes, bytes]", footer.metadata or {}).get(key.encode(), b"").decode()
 
 
-def _content_hash(file: Path | BinaryIO) -> bytes | None:
-    """The hash of a table file's rows and columns, read from its footer."""
-    footer: Any = cast("Any", pq).read_metadata(file)
-    metadata = cast("dict[bytes, bytes]", footer.metadata or {})
-    return metadata.get(META_CONTENT.encode())
+def _schema(file: Path | BinaryIO) -> pa.Schema:
+    """A table file's columns and what it says of itself, read from its footer."""
+    return cast("Any", pq).read_schema(file)
 
 
 def _same_table(path: Path, remote: RemoteFile, repo: Publisher) -> bool:
-    """Whether the dataset already holds this table: the same bytes, or else the same content by its footer, which
-    is read by range."""
+    """Whether the dataset already holds this table: the same bytes, or else one whose footer, which is read by range,
+    says the same."""
     if _same(path, remote):
         return True
-    ours = _content_hash(path)
-    if ours is None:
-        return False
     with repo.open(remote.path) as published:
-        return _content_hash(published) == ours
+        return is_same_table(_schema(path), _schema(published))
 
 
 def _published(buffer: Buffer, repo: Publisher, tree: Mapping[str, RemoteFile]) -> Callable[[str], bool]:
@@ -405,6 +403,9 @@ def publish(
     for attempt in (1, 2):
         done: set[str] = set()
         try:
+            repo.head()  # before the catalogue: a source that is withdrawn after this moves the head
+            withdrawn = Catalogue(catalog).withdrawn
+            pending = [s for s in pending if s not in withdrawn]
             _send(buffer, infos, repo, pending, report, done, on_error, log)
             break
         except Stale as exc:  # another writer: read the head again and plan what is left
@@ -576,9 +577,20 @@ def _table(resource: str, files: Sequence[Path]) -> card.Table:
     nested column, or one whose file counted no nulls, is not measured."""
     types: dict[str, str] = {}
     filled: dict[str, int | None] = {}
+    labels: dict[str, str] = {}
+    ours: set[str] = set()
+    meta: dict[bytes, bytes] = {}
     rows = 0
     for file in files:
         footer: Any = cast("Any", pq).read_metadata(file)
+        schema = _schema(file)
+        meta |= schema.metadata or {}
+        for arrow in schema:
+            if is_added(arrow):
+                ours.add(arrow.name)
+            said = {k.decode(): v.decode() for k, v in (arrow.metadata or {}).items()}
+            if label := ": ".join(filter(None, (said.get(FIELD_ALIAS), said.get(FIELD_DESCRIPTION)))):
+                labels[arrow.name] = label
         rows += footer.num_rows
         flat = {footer.schema.column(n).path: n for n in range(footer.num_columns)}
         groups = [footer.row_group(n) for n in range(footer.num_row_groups)]
@@ -591,11 +603,21 @@ def _table(resource: str, files: Sequence[Path]) -> card.Table:
                 filled[column.name] = None
             else:
                 filled[column.name] = before + footer.num_rows - sum(s.null_count for s in stats)
-    columns = tuple(
-        card_page.Column(name, types[name], "-" if n is None else card_page.share(n, rows))
+    columns = [
+        card_page.Column(name, types[name], "-" if n is None else card_page.share(n, rows), label=labels.get(name))
         for name, n in filled.items()
+    ]
+    return card.Table(
+        resource,
+        rows,
+        len(files),
+        columns=tuple(c for c in columns if c.name not in ours),
+        ours=tuple(c for c in columns if c.name in ours),
+        key_from=meta.get(META_KEY_FROM.encode(), b"").decode(),
+        key_column=meta.get(META_KEY.encode(), b"").decode(),
+        crs=meta.get(META_CRS.encode(), b"").decode(),
+        has_geometry=META_GEO.encode() in meta,
     )
-    return card.Table(resource, rows, len(files), columns)
 
 
 def _tables(buffer: Buffer, paths: Sequence[str]) -> tuple[card.Table, ...]:
@@ -665,7 +687,8 @@ def _write_cards(
 ) -> None:
     """Replace the cards whose text changed: one a source, then the dataset's own, which links them. They describe what
     the dataset holds, not what was asked for. The card of a source that this machine lacks is left as it is, and so is
-    one whose tables here are not the dataset's, which are what it describes."""
+    one whose tables here are not the dataset's, which are what it describes. When every source has been withdrawn the
+    dataset's card lists none."""
     catalogue = Catalogue(catalog)
     for attempt in (1, 2):
         head, tree = _remote(repo)
@@ -685,7 +708,7 @@ def _write_cards(
                 )
             )
         ]
-        if not rows:
+        if not rows and (README not in tree or any(p.startswith(SNAPSHOTS) for p in tree)):
             return
         texts: dict[str, bytes] = {}
         for r in rows:
@@ -801,7 +824,7 @@ def verify(store: str, catalog: Path, repo: Publisher, source: str) -> Check:
                 if path not in tree:
                     out.bodies_missing += 1
                     continue
-                is_ok = _sha256(fetched(path)) == unit.sha256
+                is_ok = file_sha256(fetched(path)) == unit.sha256
             else:
                 prefix = raw_prefix(source) + unit.pack
                 names = [p for p in tree if p.startswith(prefix)]
@@ -819,9 +842,7 @@ def verify(store: str, catalog: Path, repo: Publisher, source: str) -> Check:
                 out.tables_missing += 1
                 continue
             got, ours = fetched(path), buffer.root / path
-            is_ok = _sha256(got) == _sha256(ours)
-            if not is_ok and (content := _content_hash(ours)) is not None:
-                is_ok = _content_hash(got) == content
+            is_ok = file_sha256(got) == file_sha256(ours) or is_same_table(_schema(ours), _schema(got))
             out.tables_ok += is_ok
             out.tables_differ += not is_ok
     return out

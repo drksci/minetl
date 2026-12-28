@@ -8,10 +8,11 @@ fetch saw and that fetch asked for the same thing. A weak watermark, such as a r
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from contextlib import aclosing
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
+from functools import partial
 
 from minetl.contracts import UnitStatus, snapshot_id
 from minetl.contracts.states import Part
@@ -20,6 +21,7 @@ from minetl.core.errors import ChangedShapeError, RefusedError, TransientError, 
 from minetl.landing.check import classify
 from minetl.landing.collection import CollectionAdapter
 from minetl.landing.connector import AUX, ConnectorAdapter, ext_of, record_of
+from minetl.landing.licence import change, heard, unlike
 from minetl.landing.ports import (
     Adapter,
     Before,
@@ -46,7 +48,21 @@ MAX_UNCHANGED = timedelta(days=30)  # since the last whole fetch; then a matchin
 ABSENT_SAID = 3  # of the records that did not come, in the message of the run
 
 
-class SuspiciousDropError(ChangedShapeError):
+class HeldError(ChangedShapeError):
+    """What came may be right and is for a person to accept (`run --accept <source>`). The last snapshot stays.
+    `licence` quotes changed licence texts, whether or not they are the only reason, and `licences` has them whole."""
+
+    def __init__(self, message: str, licence: str | None = None, licences: Sequence[str] = ()) -> None:
+        super().__init__(message)
+        self.licence = licence
+        self.licences = tuple(licences)
+
+
+class LicenceChangedError(HeldError):
+    """The publisher's own answers state a licence text they did not before."""
+
+
+class SuspiciousDropError(HeldError):
     """A whole fetch came back far smaller than the last one. The last snapshot stays current until someone accepts
     the drop: a publisher's outage that answers 200 with half the data must not look like half the mines closing."""
 
@@ -75,6 +91,8 @@ async def land(
     accept_drop: bool = False,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
     last: LastFetch | None = None,
+    licences: Sequence[str] = (),
+    accepted: Sequence[str] = (),
     on_mark: Callable[[FetchMark], None] = lambda _: None,
 ) -> Snapshot:
     """Store every unit of the source and record them as one snapshot.
@@ -84,17 +102,22 @@ async def land(
     new snapshot. `drive` goes through the units; what one that resumes has fetched is left waiting by a run that fails,
     and is spent once there is a snapshot or a drop is held. When a body that waited is found damaged, the units are
     gone through once more, and one that resumes asks for the damaged ones only.
+
+    `licences` are the licence texts last heard of the source. A whole fetch that hears another is held, before any page
+    where the text comes with the change marker; its pages wait for the person who accepts it. `accepted` are the
+    texts a person has accepted since: a changed text is taken only when it is one of them.
     """
     source, is_spent = adapter.source, not drive.is_resumable
     await raw.discard(source)
     if is_spent:
         await raw.clear(source)  # what a run that was killed left behind
     adapter.download_into(raw.passing(source), raw.max_scratch_bytes)
+    attempt = partial(_land, adapter, raw, drive, is_complete, accept_drop, now, last, licences, accepted, on_mark)
     try:
         try:
-            snapshot = await _land(adapter, raw, drive, is_complete, accept_drop, now, last, on_mark)
+            snapshot = await attempt()
         except DamagedBodyError:
-            snapshot = await _land(adapter, raw, drive, is_complete, accept_drop, now, last, on_mark)
+            snapshot = await attempt()
         is_spent = True
         return snapshot
     except NothingListedError:
@@ -126,28 +149,32 @@ async def _held_whole(adapter: Adapter, raw: Raw, last: LastFetch | None, now: d
     return whole if raw.is_whole(adapter.source, whole.units) else None  # a damaged body is only had by a fetch
 
 
-async def _require_every_record(adapter: ConnectorAdapter, raw: Raw, units: Sequence[UnitRecord]) -> None:
+async def _require_every_record(adapter: ConnectorAdapter, raw: Raw, units: Sequence[UnitRecord]) -> set[str]:
     """Refuse a fetch that ended before every record the publisher counts had come. Nothing is refused where either
-    number is not known. A table may have shrunk while it was read, so the count is asked for once more first."""
+    number is not known. A table may have shrunk while it was read, so the count is asked for once more first.
+
+    Returns the licence texts its pages state, since they are read here; none when they were not all read."""
     counted = await adapter.counted()
     if counted is None or any(u.status == UnitStatus.QUARANTINED for u in units):
-        return
-    count, ids = 0, set[tuple[str, int]]()
+        return set()
+    count, ids, licences = 0, set[tuple[str, int]](), set[str]()
     rows = [unit for unit in units if unit.part == Part.ROWS]
     for unit in rows:
-        found = adapter.records(unit, await raw.received(adapter.source, unit))
+        body = await raw.received(adapter.source, unit)
+        found = adapter.records(unit, body)
         if found is None:
-            return
+            return set()
+        licences.update(adapter.licences(unit, body))
         if isinstance(found, int):
             count += found
         else:
             ids.update((unit.table, i) for i in found)
     held = count + len(ids)
     if held >= counted:
-        return
+        return licences
     counted = await adapter.counted(again=True)
     if counted is None or held >= counted:
-        return
+        return licences
     absent = await adapter.absent([(u, await raw.received(adapter.source, u)) for u in rows])
     more = f" and {len(absent) - ABSENT_SAID} more" if len(absent) > ABSENT_SAID else ""
     named = f"; without {', '.join(absent[:ABSENT_SAID])}{more}" if absent else ""
@@ -162,6 +189,8 @@ async def _land(
     accept_drop: bool,
     now: Callable[[], datetime],
     last: LastFetch | None,
+    licences: Sequence[str],
+    accepted: Sequence[str],
     on_mark: Callable[[FetchMark], None],
 ) -> Snapshot:
     previous = await raw.snapshot(adapter.source, complete=False)
@@ -172,11 +201,29 @@ async def _land(
     if held is not None and last is not None:
         adapter.recall(last.mark.state)  # only then: a request answered "unchanged" must be one to believe
     watermark = await adapter.probe()
+    stated = set[str]()
+
+    def hear(texts: Collection[str]) -> tuple[str, ...]:
+        """Take note of licence texts. Those that say something new, when any was known."""
+        stated.update(texts)
+        return unlike(heard(stated), licences) if is_complete and licences else ()
+
+    def quoted(new: Sequence[str]) -> str | None:
+        return f"the publisher's licence text has changed: {change(licences, heard(stated))}" if new else None
+
+    def require_accepted(new: Sequence[str]) -> None:
+        if unlike(new, accepted):
+            raise LicenceChangedError(f"{adapter.source}: {quoted(new)}", quoted(new), new)
+
+    new: tuple[str, ...] = ()
+    if isinstance(adapter, ConnectorAdapter):  # before a matching watermark is believed: it does not cover the licence
+        new = hear(adapter.licences())
+        require_accepted(new)  # before any page is asked for
 
     def mark(snapshot: Snapshot, *, is_fetched: bool) -> Snapshot:
         if is_complete and adapter.request:
             state = dict(adapter.state)
-            on_mark(FetchMark(watermark.value, watermark.is_strong, adapter.request, state, is_fetched))
+            on_mark(FetchMark(watermark.value, watermark.is_strong, adapter.request, state, is_fetched, heard(stated)))
         return snapshot
 
     if held is not None and last is not None:
@@ -203,7 +250,7 @@ async def _land(
             if status is UnitStatus.QUARANTINED and old:
                 records.append(replace(old, status=UnitStatus.UNCHANGED.value))
     if is_complete and isinstance(adapter, ConnectorAdapter):
-        await _require_every_record(adapter, raw, records)
+        new = hear(await _require_every_record(adapter, raw, records) | set(adapter.licences()))
     params, left_out = dict(adapter.params), dict(adapter.left_out)
     same = previous is not None and dict(previous.params) == params and len(previous.units) == len(records)
     same = same and previous is not None and dict(previous.left_out) == left_out
@@ -212,13 +259,16 @@ async def _land(
         and same
         and all((a.unit_id, a.sha256) == (b.unit_id, b.sha256) for a, b in zip(previous.units, records, strict=True))
     ):
+        require_accepted(new)
         await raw.restore(adapter.source)
         if raw.is_whole(adapter.source, previous.units):  # else a snapshot of the same bodies gives them a new place
             return mark(previous, is_fetched=True)
     if whole is not None and dict(whole.params) == params:
         before, after = _row_bytes(whole.units), _row_bytes(records)
         if after < before * (1 - MAX_DROP):
-            raise SuspiciousDropError(f"{adapter.source}: {after} bytes where the last whole fetch had {before}")
+            dropped = f"{adapter.source}: {after} bytes where the last whole fetch had {before}"
+            raise SuspiciousDropError(dropped, quoted(new), new)  # a person sees both before either is accepted
+    require_accepted(new)
     parent = previous.snapshot_id if previous else None
     snapshot = Snapshot(
         snapshot_id=snapshot_id(adapter.source, [(u.unit_id, u.sha256) for u in records], params, parent),

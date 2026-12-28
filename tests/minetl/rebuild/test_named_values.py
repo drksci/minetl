@@ -51,6 +51,8 @@ EXCEPTIONS: dict[tuple[str, str, str], str] = {
     ("runner/catalog_tables.py", "catalog_tables", "run"): "the facet `run`, not a row kind",
     ("producers/resolve.py", "_references", "site_document"): "the ontology's attribute, not what an erratum says",
     ("runner/facet_card.py", "_history", "error"): "the name of a fetch statistic, not an error class",
+    ("connectors/file_tables.py", "placemarks", "description"): "an element of KML, not what a field's metadata says",
+    ("producers/resolve.py", "rows", "stated"): "how a mention was matched to a site, not how a key is known",
 }  # fmt: skip
 
 

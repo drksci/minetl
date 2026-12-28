@@ -5,10 +5,34 @@ from __future__ import annotations
 
 import io
 from pathlib import Path
+from typing import Any
 
 import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
+
+_ADDED = {b"minetl.added": b"true"}
+
+
+def added(name: str, kind: pa.DataType) -> pa.Field[Any]:
+    """The field of a column that a reader adds to a publisher's own, marked so."""
+    return pa.field(name, kind, metadata=_ADDED)
+
+
+def is_added(field: pa.Field[Any]) -> bool:
+    return bool(field.metadata) and _ADDED.items() <= field.metadata.items()
+
+
+def with_added(table: pa.Table, *names: str) -> pa.Table:
+    """The table with the columns of these names marked as added, where it has them."""
+    return table.cast(
+        pa.schema([added(f.name, f.type) if f.name in names else f for f in table.schema], table.schema.metadata)
+    )
+
+
+def without_marks(table: pa.Table) -> pa.Table:
+    fields = [f.remove_metadata() if is_added(f) else f for f in table.schema]
+    return table.cast(pa.schema(fields, table.schema.metadata))
 
 
 def read_parquet(path: Path | pa.BufferReader) -> pa.Table:

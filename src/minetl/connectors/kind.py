@@ -12,7 +12,7 @@ from stored bodies, with no request). `mark`, the change marker, is optional. Fi
 5. a kind imports no engine, writes to no store and reads no `storage`.
 
 `walk` (`drive.py`) is the loop over a kind. The other methods here have defaults, for a protocol that has no such
-thing: `total`, `aux`, `key_column`, `left_out_of` and `remember`.
+thing: `total`, `aux`, `key_column`, `crs`, `described`, `left_out_of`, `remember` and `licences`.
 """
 
 from __future__ import annotations
@@ -177,6 +177,15 @@ class Kind(Bridged, ABC):
         """The column the service guarantees unique, for the duplicate check; `bodies` are the `aux` ones."""
         return None
 
+    def crs(self, table: str, bodies: Iterable[Body]) -> str | None:
+        """The CRS of the table's geometry: the entry's, else the protocol's; None: not known, or not one for all rows.
+        A kind whose answers state it, and whose `parse` does not compare the two, refuses here one that differs."""
+        return self.spec.crs or self.traits.standard_crs or None
+
+    def described(self, table: str, bodies: Sequence[Body]) -> Mapping[str, Mapping[str, str]]:
+        """Column -> what the publisher says of it (`ports.FIELD_*`), from the `aux` bodies."""
+        return {}
+
     def left_out_of(self, bodies: Sequence[Body]) -> Mapping[str, tuple[str, ...]]:
         """Table -> the publisher's fields it will not have, from the `aux` bodies."""
         return {}
@@ -184,6 +193,11 @@ class Kind(Bridged, ABC):
     def remember(self, get: Get) -> Mapping[str, Any]:
         """What the next run is told as `known`, from what this one was told and the answers `get` holds."""
         return {}
+
+    def licences(self, get: Get, page: Body | None) -> Iterable[str]:
+        """The licence texts, as served, that the publisher's own answers state: those `get` holds or, given a page, the
+        page's. Nothing is asked for."""
+        return ()
 
 
 class Paged(Kind):

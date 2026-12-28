@@ -29,6 +29,7 @@ from minetl.connectors.kind import LISTED, Ask, Body, Collection, Fetched, Get, 
 from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import DATA, Format, Options, Probe
 from minetl.connectors.registry import connector
+from minetl.core.arrow import added
 from minetl.core.canon import sha256_hex
 from minetl.core.errors import ChangedShapeError, UpstreamError
 
@@ -40,14 +41,14 @@ FILE_ROWS = pa.schema(
     [
         ("file_url", pa.string()),
         ("sha256", pa.string()),  # of the file
-        ("feature_id", pa.string()),
-        ("folder", pa.string()),
+        added("feature_id", pa.string()),
+        added("folder", pa.string()),
         ("name", pa.string()),
         ("description", pa.string()),
         ("properties", pa.string()),  # JSON: the placemark's other values
-        ("geometry_wkb", pa.binary()),
-        ("geometry_error", pa.string()),
-        ("file_error", pa.string()),  # what of the file is not in the table, and why
+        added("geometry_wkb", pa.binary()),
+        added("geometry_error", pa.string()),
+        added("file_error", pa.string()),  # what of the file is not in the table, and why
     ]
 )
 

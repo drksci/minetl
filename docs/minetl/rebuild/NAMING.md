@@ -109,6 +109,7 @@ timestamp, a run, a machine path, a version or a scope.
 | `sha256` | of a blob's or unit body's bytes; 64 lower-case hex. A blob has no other id. |
 | `unit_id` | `<source>/<resource>/<kind>:<range or name>`, e.g. `au_qld_minocc/occurrence/oid:0-1999` |
 | `row_hash` | SHA-256 of the row as canonical JSON (geometry as hex WKB, a decimal as text) |
+| `minetl_row_hash` | `row_hash` of the filled cells of a source table's row, so that an empty column moves no hash |
 | `input_hash` | SHA-256 of canonical JSON `{inputs, params}`, `inputs` what a producer read as name → content hash |
 | `params_hash` | SHA-256 of the resolved parameters |
 | `snapshot_id` | first 26 base32 characters of SHA-256 of `{source, parent, units: [[unit_id, sha256]…], params}`, units sorted by id |
@@ -162,6 +163,11 @@ OpenStreetMap table's `osm_id`, `lon` and `lat`. When the publisher has a column
 name and its values, and ours is written `minetl_<name>`, prefixed again while that is taken too
 (`connectors.ports.own_name`). In KML, `name` and `description` are a placemark's own elements, so an `ExtendedData`
 value of either name is `extended_<name>`.
+
+Its last column is `minetl_row_hash`. A publisher's column of that name is refused. The names in the file's metadata are in
+`contracts.metadata`: `minetl.crs`, `geo` (GeoParquet, made from it), `minetl.key_column` and `minetl.key_from`
+(`contracts.states.KeyFrom`). The metadata of a field has the publisher's words for the column: `alias`, `description` and
+`codes`; a column that a reader adds has `minetl.added` (`core.arrow.added`). Two files are the same table when their columns, types, content hash, CRS, key, words and decoder version are.
 
 ## 5. Types
 

@@ -62,6 +62,7 @@ from minetl.connectors.ports import (
 )
 from minetl.connectors.registry import connector
 from minetl.connectors.staged import ACCESS_SUFFIXES
+from minetl.core.arrow import added
 from minetl.core.canon import sha256_hex
 from minetl.core.errors import ChangedShapeError, NotStagedError, OptionsError
 from minetl.core.http import Validators
@@ -255,7 +256,7 @@ class FileConnector(Kind):
         if o.position is None:
             return table
         name = own_name("geometry_wkb", table.column_names)
-        return table.append_column(name, point_column(table, o.position, self.spec.crs))
+        return table.append_column(added(name, pa.binary()), point_column(table, o.position, self.spec.crs))
 
     @contextmanager
     def _open(self, path: Path | None, bodies: list[Body]) -> Generator[tuple[IO[bytes], int]]:
