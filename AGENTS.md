@@ -3,7 +3,7 @@
 minetl collects open government data about mine sites, keeps it as each publisher served it, and publishes it on
 Hugging Face as tables that share one ontology. Applications that use the data live in their own repositories.
 
-Two pipelines share this repository ([README](README.md)):
+Two pipelines share this repository ([CONTRIBUTING.md](CONTRIBUTING.md)):
 
 - **The rebuild** is where new data-layer work goes. Start at `docs/minetl/rebuild/README.md`. To lead or review it, read
   `docs/minetl/rebuild/OPERATING.md` first: the method, the state of each step and what is held for the owner.

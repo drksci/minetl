@@ -2,7 +2,7 @@
 
 Every document here is read at **[drksci.github.io/minetl](https://drksci.github.io/minetl/)**, with search. These are its source files.
 
-Start with the [README](../README.md) of the repository, which explains the two pipelines. A `D` followed by a number
+The two pipelines are explained in [CONTRIBUTING.md](../CONTRIBUTING.md). A `D` followed by a number
 (D172) is a row of [DECISIONS.md](DECISIONS.md).
 
 ## The guide

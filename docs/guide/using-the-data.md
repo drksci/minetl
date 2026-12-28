@@ -21,6 +21,15 @@ flowchart TB
 The shared tables in `minetl-facets` are a first version. **Their design is under review and will change.** The source tables change
 when their publisher does, or when minetl changes how it reads them.
 
+The pipeline that feeds the live site publishes these, until the [cutover](roadmap.md):
+
+| Dataset | Holds |
+|---|---|
+| [`drksci/minetl`](https://huggingface.co/datasets/drksci/minetl) | the registry: one record a site, its other names, and where sources disagree |
+| [`drksci/minetl-sources`](https://huggingface.co/datasets/drksci/minetl-sources) | the current pipeline's copy of the sources, and the same values in minetl's schema |
+| [`drksci/minetl-derived`](https://huggingface.co/datasets/drksci/minetl-derived) | tables worked out from the sources and the registry, one folder a facet |
+| [`drksci/minetl-osm`](https://huggingface.co/datasets/drksci/minetl-osm) | places from OpenStreetMap and what rests on them, under the ODbL |
+
 ## With DuckDB
 
 Find a source:
