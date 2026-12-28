@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -9,8 +10,11 @@ from typing import Any
 import pyarrow as pa
 import pytest
 
+from minetl.connectors.ports import FIELD_CODES
+from minetl.core.arrow import with_added
 from minetl.engine.app import Engine
 from minetl.unify.ask import profiles
+from minetl.unify.columns import Column
 from minetl.unify.names import Relation
 from minetl.unify.opening import About, Opening
 from minetl.unify.profile import profile_step
@@ -22,7 +26,7 @@ pytestmark = pytest.mark.fast
 N = 60
 A, B = "xx_example_a", "xx_example_b"
 MINES = {
-    "no": list(range(500, 500 + N)),
+    "no": [500 + 7 * i for i in range(N)],
     "mine": [f"Mine {i}" for i in range(N)],
     "lat": [-20 - i / 7 for i in range(N)],
     "state": ["QLD"] * (N - 1) + ["NSW"],
@@ -71,7 +75,7 @@ def test_one_row_that_joins_nothing_keeps_a_column(tmp_path: Path) -> None:
     yields, mines = _yields(), {k: v for k, v in MINES.items() if k != "mine"}
     del yields["mine_name"]
     assert _relations(tmp_path, mines=mines, yields=yields)["yields.y"]["relation"] == Relation.REPEATED
-    yields["mine_no"][7] = 99999
+    yields["mine_no"][7] = 99998
     assert _relations(tmp_path, mines=mines, yields=yields)["yields.y"]["relation"] == Relation.NEAR
 
 
@@ -98,12 +102,111 @@ def test_another_datum_is_no_repeat_and_its_distance_is_shown(tmp_path: Path) ->
 
 def test_a_code_beside_its_label_is_set_aside_and_the_label_is_kept(tmp_path: Path) -> None:
     table = {
-        "code": [f"C{i % 12}" for i in range(N)],
-        "label": [f"A long label {i % 12}" for i in range(N)],
-        "other": [f"C{(i * i) % 13}" for i in range(N)],
+        "STATUS_CODE": [f"C{i % 12}" for i in range(N)],
+        "StatusDesc": [f"A long label {i % 12}" for i in range(N)],
+        "OTHER_CODE": [f"C{(i * i) % 13}" for i in range(N)],
     }
     found = _relations(tmp_path, t=table)
-    assert _of(found["t.code"]) == (Relation.CODE_OF, "t.label") and found.keys() == {"t.code"}
+    assert _of(found["t.STATUS_CODE"]) == (Relation.CODE_OF, "t.StatusDesc") and found.keys() == {"t.STATUS_CODE"}
+
+
+@pytest.mark.parametrize(
+    ("code", "label", "is_one"),
+    [
+        ("STATUS_CODE", "STATUS", True), ("statusCd", "StatusName", True), ("COD_ESTADO", "ESTADO", True),
+        ("OWNER", "MINE", False), ("OWNER_CODE", "MINE", False), ("OWNER_CODE", "MINE_NAME", False),
+        ("CODE", "NAME", False), ("STATUS", "STATUS_NAME", False), ("MINE_ID", "MINE_NAME", False),
+        ("STATUS_CODE", "STATUS_CD", False),
+    ],
+)  # fmt: skip
+def test_a_column_is_a_code_by_its_name_only_beside_a_label_of_the_same_words(
+    tmp_path: Path, code: str, label: str, is_one: bool
+) -> None:
+    table = {code: [f"C{i % 12}" for i in range(N)], label: [f"A long label {i % 12}" for i in range(N)]}
+    found = _relations(tmp_path, t=table)
+    assert found[f"t.{code}"]["relation"] == (Relation.CODE_OF if is_one else Relation.NEAR)
+    assert (f"t.{label}" in found) is not is_one
+
+
+def test_facts_of_one_thing_that_go_one_to_one_are_all_asked_about_and_shown(tmp_path: Path) -> None:
+    """Ten years of twelve mines, each with one owner, one year of opening and one depth."""
+    k, n = 12, 120
+    production = {
+        "MINE": [f"Mine number {i % k}" for i in range(n)],
+        "OWNER": [f"Owner {chr(65 + i % k)}" for i in range(n)],
+        "OPENED": [1900 + 3 * (i % k) for i in range(n)],
+        "DEPTH_M": [100 + 17 * (i % k) for i in range(n)],
+    }
+    found = _relations(tmp_path, production=production)
+    assert {r["relation"] for r in found.values()} == {Relation.NEAR} and len(found) == 4
+    assert all(r["equal"] is None for r in found.values())
+    row: dict[str, Any] = {"rows": n, "count": n, "distinct": k, "is_coded": False, "type": "string"}
+    row |= dict.fromkeys(("alias", "description", "unit", "low", "separator")) | {"shapes": [], "words": []}
+    row["names_people"] = False
+    shown = Column(A, "production", "OWNER", row, relations=(found["production.OWNER"],)).shown(3)
+    assert shown["equals"] == [{"column": "production.DEPTH_M", "one_to_one": True}]
+
+
+def _declaring(table: pa.Table, column: str, codes: dict[str, str]) -> pa.Table:
+    said = json.dumps([{"code": c, "name": n} for c, n in codes.items()])
+    at = table.schema.get_field_index(column)
+    return table.cast(table.schema.set(at, table.schema.field(at).with_metadata({FIELD_CODES: said})))
+
+
+@pytest.mark.parametrize("is_wrong", [False, True])
+def test_a_code_that_the_publisher_declares_needs_no_name_and_no_number_of_values(
+    tmp_path: Path, is_wrong: bool
+) -> None:
+    said = ["Open cut", "Shaft"] * (N // 2)
+    if is_wrong:
+        said[3] = "Adit"
+    table = _declaring(pa.table({"K": [1, 2] * (N // 2), "said": said}), "K", {"1": "Open cut", "2": "Shaft"})
+    rows = relations_of(A, {"t": [write(table, tmp_path / "t.parquet")]}).to_pylist()
+    assert [(r["column"], r["relation"]) for r in rows] == ([] if is_wrong else [("K", Relation.CODE_OF)])
+
+
+def test_numbers_that_only_count_rows_join_nothing_and_repeat_nothing(tmp_path: Path) -> None:
+    n = N
+    mines = {
+        "OBJECTID": list(range(1, n + 1)),
+        "SITE_NO": list(range(1, n + 1)),
+        "NAME": [f"Mine {i * 7 % 61}" for i in range(n)],
+    }
+    papers: dict[str, list[Any]] = {
+        "OBJECTID": list(range(1, 2 * n + 1)),
+        "PAPER_NO": [i for i in range(1, 2 * n + 20) if i % 7][: 2 * n],  # some are gone, and most are not
+        "TITLE": [f"Paper {i}" for i in range(2 * n)],
+    }
+    papers["PAPER_NO"] += list(range(9000, 9000 + 2 * n - len(papers["PAPER_NO"])))
+    found = _relations(tmp_path, mines=mines, papers=papers)
+    assert {r["relation"] for r in found.values()} <= {Relation.NEAR}
+
+
+def test_a_run_is_no_repeat_under_a_true_join(tmp_path: Path) -> None:
+    years = [1900 + i for i in range(N)]
+    found = _relations(tmp_path, mines={**MINES, "opened": years}, yields=_yields(from_year=[*years, *years]))
+    assert found["yields.mine_name"]["relation"] == Relation.REPEATED
+    assert found["yields.from_year"]["relation"] == Relation.NEAR
+
+
+def test_a_blank_where_the_other_is_filled_keeps_a_column(tmp_path: Path) -> None:
+    """The date of closing of a few mines, beside the last visit of every one."""
+    m = 400
+    days = [f"{1800 + i % 200}-{i % 12 + 1:02d}-{i % 28 + 1:02d}" for i in range(m)]
+    mines = {"no": [1000 + 3 * i for i in range(m)], "last_visit": days, "name": [f"m{i}" for i in range(m)]}
+    status = {"mine_no": mines["no"], "closed_on": [d if i < 25 else None for i, d in enumerate(days)]}
+    found = _relations(tmp_path, mines=mines, status=status)
+    assert found["status.closed_on"]["relation"] == Relation.NEAR
+    both = {**mines, "last_visit": status["closed_on"]}
+    assert _relations(tmp_path, mines=both, status=status)["status.closed_on"]["relation"] == Relation.REPEATED
+
+
+def test_nothing_is_set_aside_for_a_column_that_a_reader_added(tmp_path: Path) -> None:
+    ours = {name: with_added(pa.table(data), "lat") for name, data in (("mines", MINES), ("yields", _yields()))}
+    files = {name: [write(table, tmp_path / f"{name}.parquet")] for name, table in ours.items()}
+    rows = relations_of(A, files).to_pylist()
+    assert "mine_name" in {r["column"] for r in rows}
+    assert not [r for r in rows if "lat" in (r["column"], r["of_column"]) or r["column"] == "y"]
 
 
 def test_two_equal_columns_of_one_table_are_both_kept(tmp_path: Path) -> None:
@@ -129,7 +232,7 @@ def test_a_repeat_is_not_asked_about_and_is_asked_again_when_it_stops_agreeing(t
             for name, data in (("mines", MINES), ("yields", yields))
         }
         steps = [relations_step(A, paths, None)]
-        steps += [profile_step(A, t, n, p, [], SETTINGS, None) for n, (t, p) in enumerate(paths.items())]
+        steps += [profile_step(A, t, n, p, SETTINGS, None) for n, (t, p) in enumerate(paths.items())]
         measured = profiles({A: (steps, engine)}, lambda _: None)
         first, *_ = Opening(measured.columns, about, lists, SETTINGS, []).questions()
         return {c["name"] for c in first.shown["evidence"]["columns"].values()}, measured.made
@@ -148,6 +251,6 @@ def test_a_source_whose_columns_could_not_be_compared_is_not_asked_about(tmp_pat
 
     path = write(pa.table(MINES), tmp_path / "mines.parquet")
     broken = replace(relations_step(A, {"mines": [path]}, None), compute=fails)
-    steps = [broken, profile_step(A, "mines", 0, [path], [], SETTINGS, None)]
+    steps = [broken, profile_step(A, "mines", 0, [path], SETTINGS, None)]
     measured = profiles({A: (steps, Engine(tmp_path / "work", "profile"))}, lambda _: None)
     assert measured.columns == [] and list(measured.failed) == ["relations xx_example_a#0"]

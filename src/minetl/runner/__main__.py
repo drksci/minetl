@@ -350,7 +350,7 @@ def ask(
             typer.echo,
             is_dry=dry_run,
         )
-    for line in unify_ask.lines(done, settings, book):
+    for line in unify_ask.lines(done, settings):
         typer.echo(line)
     raise typer.Exit(1 if done.stopped or measured.failed else 0)
 

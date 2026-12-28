@@ -3,8 +3,9 @@ checks that the schema cannot make.
 
 **What a publisher wrote is data.** A prompt has two parts that never mix. The system prompt holds the instructions, in
 our words alone. The user turn holds two marked blocks of JSON, the lists and the evidence, with `<`, `>` and `&`
-escaped, so that no text in them can close a block or open another. The model has no tools: all that it can do is give
-an answer that fits the schema, and the answer is then checked against what was shown.
+escaped, so that no text in them can close a block or open another. Through the API the model has no tools: all that it
+can do is give an answer that fits the schema. An agent in a session has tools, and only the words of the pack's README
+keep it to the files. Whoever answers, the answer is then checked against what was shown.
 """
 
 from __future__ import annotations
@@ -35,7 +36,7 @@ from minetl.unify.parts import (
 )
 
 # Raise one when its question changes so much that the old answers no longer answer it: all are then asked again.
-VERSIONS = {QuestionKind.VOCABULARY: 2, QuestionKind.CHANGE: 2}
+VERSIONS = {QuestionKind.VOCABULARY: 3, QuestionKind.CHANGE: 3}
 PROPERTY_ID = re.compile(r"[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*")
 NAME = re.compile(r"[a-z][a-z0-9_]*")
 # how many properties each meaning names: the least and the most
@@ -49,6 +50,9 @@ _NEW_PROPERTY = object_of(
     id=TEXT, label=TEXT, definition=TEXT, type=one_of(ValueType), unit=MAYBE, terms=MAYBE, why=TEXT, confidence=SURE
 )
 
+# `not_understood` is a meaning. As a reason it is what a mapping says of a column that nobody has read.
+_ASIDE = or_null(one_of(a for a in Aside if a != Aside.NOT_UNDERSTOOD))
+
 SCHEMAS: dict[QuestionKind, Json] = {
     QuestionKind.VOCABULARY: object_of(
         columns=list_of(
@@ -58,7 +62,7 @@ SCHEMAS: dict[QuestionKind, Json] = {
                 properties=list_of(TEXT),
                 decided_by=MAYBE,
                 about=MAYBE,
-                aside=or_null(one_of(Aside)),
+                aside=_ASIDE,
                 why=TEXT,
                 rests_on=RESTS_ON,
                 confidence=SURE,
@@ -117,12 +121,14 @@ Give one entry in `columns` for every column id (`c1`, `c2`, ...), in order. `me
 - `key`: its value identifies a record, of this table or another, and says nothing else.
 - `aside`: it says nothing about the world, or says again what another column says. Give the reason in `aside`:
   `system` (an id or bookkeeping of the publisher's server, such as an object id or the length of a drawn shape),
-  `constant` (one value on every row, which says something of the table and not of a record), `repeated`, `projection`
-  (the position again, in another reference system), `code_of` (the code of a value whose label is in another column)
-  or `empty`.
+  `constant` (one value on every row that says nothing of the records, such as the name of the file), `repeated`,
+  `projection` (the position again, in another reference system), `code_of` (the code of a value whose label is in
+  another column) or `empty`.
 - `not_understood`: the evidence does not settle it.
 `properties` is empty, and `decided_by` and `aside` are null, where they do not apply.
 
+- A column with one value on every row is no exception: if the value means something of the records, such as one
+  accuracy, one country or one commodity for all, answer with that property. It then holds for the whole table.
 - The date on which the publisher made or changed a record, or to which its data are current, is a property of the
   record. It is never `system`.
 - A map sheet, a municipality, a district, a mining field or a cadastral area is a `place`, whatever the table is about:
@@ -132,7 +138,8 @@ Give one entry in `columns` for every column id (`c1`, `c2`, ...), in order. `me
 - `about` is the listed term that the column speaks of, as `<list>.<CODE>`: a count of shafts, a place of one kind, a
   party in one role. Only a term that is shown can be named. It is null where there is none.
 - `equals` in the evidence says on how many rows a column says the same as another. Two that differ on some rows are two
-  statements, and may mean two things.
+  statements, and may mean two things. `one_to_one` says that each value of one goes with one value of the other: one
+  may be the code of the other, or each may be a fact of its own about one thing, such as a mine's owner and its name.
 - Rest each answer on the evidence shown, and name the parts it rests on in `rests_on`. A part that a column does not
   have cannot be named. `table` stands for the table and the columns beside it, `lists` for the definitions.
 
@@ -146,15 +153,19 @@ each other. Make them one vocabulary: one meaning has one property, and one prop
 properties stand, and are what the candidates are compared with.
 
 Put every candidate id (`p1`, `p2`, ...) in exactly one of the `operations`:
-- `keep`: it stands as it is. `into` is empty. No other property that is kept or listed may have its name.
+- `keep`: it stands as it is. `into` is empty.
 - `merge`: the candidates mean one thing. `into` holds the id of one property: a listed one if it has the meaning, else
-  the best of the candidates' own.
+  the best of the candidates' own. One candidate that means a listed property, of its own kind or of another, is merged
+  into it.
 - `rename`: one candidate, whose name says something else than its definition. `into` holds the new property id.
 - `split`: one candidate that holds two meanings. `into` holds two property ids, and `condition` says in words when
   each applies.
 - `restructure`: one candidate that belongs to another kind, or is a relation. `into` holds the new property id, and
   `condition` says what changes.
 - `not_understood`: the evidence does not settle it.
+No two operations may end at one id, and only a merge may end at a listed one. Put a property with the kind of thing
+that it describes, not with the record that mentions it: the number of a report is the document's, also where a site
+cites it.
 A property id has the form `<kind>.<name>`. One in `into` that is neither listed nor a candidate's is defined in
 `new_properties`.
 
@@ -255,7 +266,8 @@ def _check_change(question: Question, answer: Json) -> list[str]:
     out += _new_properties(answer["new_properties"], listed, lists["kinds"], lists["terms"])
     known = {*listed, *(c["property"] for c in candidates.values()), *(p["id"] for p in answer["new_properties"])}
     sizes = {ChangeOp.KEEP: 0, ChangeOp.NOT_UNDERSTOOD: 0, ChangeOp.SPLIT: 2}
-    kept: list[str] = []
+    ends: list[str] = []  # where the operations leave a property, each id once
+    kept: set[str] = set()
     for row in answer["operations"]:
         op, into, at = ChangeOp(row["op"]), row["into"], ", ".join(row["candidates"])
         if len(into) != sizes.get(op, 1):
@@ -265,11 +277,17 @@ def _check_change(question: Question, answer: Json) -> list[str]:
         if op == ChangeOp.SPLIT and not row["condition"]:
             out.append(f"{at}: a split without its condition")
         if op == ChangeOp.KEEP:
-            kept += [candidates[c]["property"] for c in row["candidates"] if c in candidates]
+            stay = [candidates[c]["property"] for c in row["candidates"] if c in candidates]
+            ends += stay
+            kept.update(stay)
+        ends += into
+        if op != ChangeOp.MERGE:
+            out += [f"{at}: {i} is listed, so only a merge can end there" for i in into if i in listed]
         if op != ChangeOp.RENAME:
             out += [f"{at}: {i} is neither listed nor defined" for i in into if i not in known]
         out += [f"{at}: {i} is not an id of the form kind.name" for i in into if not PROPERTY_ID.fullmatch(i)]
-    out += [f"{i}: is kept as two different properties" for i in repeated([*kept, *(set(kept) & listed.keys())])]
+    out += [f"{i}: two different properties would have this id" for i in repeated(ends)]
+    out += [f"{i}: is kept, and another that is listed has this id" for i in sorted(kept & listed.keys())]
     for row in answer["choices"]:
         if row["side"] is not None and row["side"] not in disputes.get(row["dispute"], {}).get("sides", ()):
             out.append(f"{row['dispute']}: {row['side']} is not one of its sides")
@@ -283,10 +301,11 @@ CHECKS: dict[QuestionKind, Callable[[Question, Json], list[str]]] = {
 
 
 def _confidences(value: Any) -> Iterable[float]:
+    """As they stand: a whole number can be too large for a float."""
     if isinstance(value, dict):
         for key, inner in cast("Json", value).items():
             if key == "confidence":
-                yield float(inner)
+                yield inner
             else:
                 yield from _confidences(inner)
     elif isinstance(value, list):
@@ -295,7 +314,15 @@ def _confidences(value: Any) -> Iterable[float]:
 
 
 def read_answer(question: Question, text: str) -> tuple[Json | None, list[str]]:
-    """A reply as an answer, and what is wrong with it. With any fault, nothing of it is used."""
+    """A reply as an answer, and what is wrong with it. With any fault, nothing of it is used. Whatever goes wrong while
+    it is read or checked is a fault of the answer: one spoilt answer stops no other."""
+    try:
+        return _read(question, text)
+    except Exception as exc:
+        return None, [f"cannot be checked: {type(exc).__name__}"]
+
+
+def _read(question: Question, text: str) -> tuple[Json | None, list[str]]:
     try:
         answer = cast("Json", json_of(text))
         jsonschema.validate(answer, SCHEMAS[question.kind])

@@ -11,6 +11,9 @@ from pathlib import Path
 from typing import Any, cast
 
 import yaml
+from pydantic import BaseModel, ConfigDict
+
+from minetl.unify.names import ValueType
 
 # The kinds to start from (design section 2), and what the registry of attributes still calls them.
 KINDS = {
@@ -26,6 +29,16 @@ FOLDED = {"activity": "event", "measure": "event"}
 DEFINITIONS = "unify_definitions.yaml"
 FIRST_TERMS = 12  # terms shown of a list, with the number of them all
 _ORIGIN = re.compile(r"\s*\([^)]*\)")  # a note of where a term came from: it can name a publisher's column
+
+
+class _Own(BaseModel):
+    """A property that the registry does not have."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    label: str
+    definition: str
+    type: ValueType
 
 
 @dataclass(frozen=True)
@@ -45,8 +58,8 @@ class Vocabulary:
 
 def present(catalog: Path) -> Vocabulary:
     """The lists of the catalogue. A property is listed when `unify_definitions.yaml` defines it; its label, type, unit
-    and list are the registry's. The registry's notes are left out: they name the columns of publishers, and would give
-    away what a question asks."""
+    and list are the registry's, or said there of one that the registry does not have. The registry's notes are left
+    out: they name the columns of publishers, and would give away what a question asks."""
     terms: dict[str, dict[str, str]] = {}
     for file in sorted((catalog / "ontology").glob("*.yaml")):
         data = cast("dict[str, Any]", yaml.safe_load(file.read_text()))
@@ -60,11 +73,16 @@ def present(catalog: Path) -> Vocabulary:
     for row in cast("list[dict[str, Any]]", registry["attributes"]):
         entity = str(row["entity"])
         rows.setdefault(f"{FOLDED.get(entity, entity)}.{row['id']}", row)
-    defined = cast("dict[str, str]", yaml.safe_load((catalog / DEFINITIONS).read_text()))
-    if unknown := defined.keys() - rows.keys():
-        raise ValueError(f"{DEFINITIONS}: not in the registry: {', '.join(sorted(unknown))}")
-    properties: dict[str, dict[str, Any]] = {}
+    defined = cast("dict[str, str | dict[str, Any]]", yaml.safe_load((catalog / DEFINITIONS).read_text()))
+    ours = {name: said for name, said in defined.items() if not isinstance(said, str)}
+    if wrong := (defined.keys() - ours.keys() - rows.keys()) | (ours.keys() & rows.keys()):
+        raise ValueError(f"{DEFINITIONS}: in the registry, or with a type of its own: {', '.join(sorted(wrong))}")
+    properties: dict[str, dict[str, Any]] = {
+        name: _Own.model_validate(said).model_dump() for name, said in ours.items()
+    }
     for name, definition in defined.items():
+        if name in ours:
+            continue
         row = rows[name]
         said: dict[str, Any] = {
             "label": cast("dict[str, Any]", row.get("gold") or {}).get("label"),
@@ -74,4 +92,4 @@ def present(catalog: Path) -> Vocabulary:
             "terms": row.get("vocabulary") if row.get("vocabulary") in terms else None,
         }
         properties[name] = {k: v for k, v in said.items() if v}
-    return Vocabulary(KINDS, properties, terms)
+    return Vocabulary(KINDS, {name: properties[name] for name in defined}, terms)

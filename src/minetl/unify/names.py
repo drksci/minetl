@@ -43,6 +43,7 @@ class CallState(Named):
     DECLINED = "declined"  # the model refused
     CUT_SHORT = "cut_short"  # it reached its token limit
     BROKEN = "broken"  # the provider gave no reply, or not one to read
+    REFUSED = "refused"  # the provider would not take the question itself: free, and a try
 
 
 class Basis(Named):
@@ -59,7 +60,7 @@ class Basis(Named):
     WORDS = "words"
     RANGE = "range"
     CODES = "codes"
-    EQUALS = "equals"  # the columns whose values its values nearly equal
+    EQUALS = "equals"  # the columns whose values its values nearly equal, or go one to one with
     TABLE = "table"  # what the table is, and the columns beside it
     LISTS = "lists"  # the definitions already there
 
@@ -80,8 +81,8 @@ class Relation(Named):
     """What a join says of two columns of one source."""
 
     REPEATED = "repeated"  # it says what a column of another table says, on every row
-    CODE_OF = "code_of"  # it is one to one with a label beside it
-    NEAR = "near"  # most of it is the same: evidence, and no more
+    CODE_OF = "code_of"  # it is the code of a label beside it, as the publisher declares or names it
+    NEAR = "near"  # most of it is the same, or it goes one to one with it: evidence, and no more
 
 
 class Aside(Named):

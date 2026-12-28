@@ -1,8 +1,8 @@
 """The record of every question asked: `calls.jsonl` in the store's root, a line when a question is asked and a line
 when its call ends. One form whoever answered. A rebuild reads this file and asks nothing.
 
-A paid call is written down at the most that it can cost before it is sent, and its real cost replaces that. So a run
-that is killed is counted, and the sum of the file is what may have been spent.
+A paid call is written down at the most that it can cost before it is sent, and its real cost replaces that. What the
+caps are held against is not this file, which is one store's, but the machine's own (`spending.py`).
 """
 
 from __future__ import annotations
@@ -20,13 +20,8 @@ from pydantic import BaseModel, ConfigDict
 from minetl.core.lines import read_lines
 from minetl.unify.names import CallState, Effort, Look, ProviderName, QuestionKind
 from minetl.unify.parts import Question
-from minetl.unify.settings import Cap
 
 FILE = "calls.jsonl"
-
-
-class CapError(RuntimeError):
-    """The next call could pass a cap. Nothing was sent."""
 
 
 class Call(BaseModel):
@@ -67,6 +62,19 @@ class Call(BaseModel):
         return Call.model_validate({**self.model_dump(), "state": state, "ended_at": datetime.now(UTC), **found})
 
 
+def append_lines(path: Path, lines: Sequence[str]) -> None:
+    """Add lines, and be sure that they are on the disk: what follows may be paid for."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a+b") as file:
+        if file.tell():
+            file.seek(-1, os.SEEK_END)
+            if file.read(1) != b"\n":  # end a line cut short, so that the next is not lost with it
+                file.write(b"\n")
+        file.write(("\n".join(lines) + "\n").encode())
+        file.flush()
+        os.fsync(file.fileno())
+
+
 class CallBook:
     """The calls on record. The latest line of a call stands."""
 
@@ -87,7 +95,6 @@ class CallBook:
         return tuple(self._calls.values())
 
     def write(self, calls: Iterable[Call]) -> None:
-        """Append, and be sure that it is on the disk: what follows may be paid for."""
         lines: list[str] = []
         for call in calls:
             is_known = call.id in self._calls
@@ -95,33 +102,15 @@ class CallBook:
             self._keep(call)
         if not lines:
             return
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        with self.path.open("a+b") as file:
-            if file.tell():
-                file.seek(-1, os.SEEK_END)
-                if file.read(1) != b"\n":  # end a line cut short, so that this one is not lost with it
-                    file.write(b"\n")
-            file.write(("\n".join(lines) + "\n").encode())
-            file.flush()
-            os.fsync(file.fileno())
+        append_lines(self.path, lines)
 
-    def spent(self, month: datetime | None = None) -> Decimal:
-        """Everything, or what was asked in the calendar month (UTC) of a time."""
-        at = (month.year, month.month) if month else None
-        return sum(
-            (c.cost_usd for c in self.calls if at is None or (c.asked_at.year, c.asked_at.month) == at), Decimal(0)
-        )
+    def cost(self, call: Call) -> Decimal:
+        """What is on record for a call now: nothing, before it is asked."""
+        known = self._calls.get(call.id)
+        return known.cost_usd if known else Decimal(0)
 
-    def refuse_beyond(self, cap: Cap, cost: Decimal, now: datetime) -> None:
-        """Raise unless a call of at most `cost` fits under both caps."""
-        for name, limit, spent in (("once", cap.once_usd, self.spent()), ("month", cap.month_usd, self.spent(now))):
-            if spent + cost > limit:
-                raise CapError(
-                    f"the cap `{name}_usd` is {limit} USD: {spent:.2f} is spent or promised, and the next call can cost"
-                    f" {cost:.4f}. Nothing was sent for it"
-                )
-        if cost and self.unread:  # a line that cannot be read may be money
-            raise CapError(f"{self.unread} lines of {self.path.name} cannot be read, so what was spent is not known")
+    def spent(self) -> Decimal:
+        return sum((c.cost_usd for c in self.calls), Decimal(0))
 
 
 def json_of(text: str | bytes) -> Any:

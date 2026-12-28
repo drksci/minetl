@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -12,13 +12,13 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from minetl.contracts.metadata import META_CONTENT
-from minetl.engine.stamp import table_hash
+from minetl.engine.stamp import hashed
 from minetl.unify.calls import Call
 from minetl.unify.columns import Column, read_columns
 from minetl.unify.names import Basis, CallState, ChangeOp, Look, Meaning, QuestionKind, ValueType
 from minetl.unify.opening import About
 from minetl.unify.parts import Question
-from minetl.unify.profile import Stated, profile_table
+from minetl.unify.profile import profile_table
 from minetl.unify.settings import Settings
 
 CATALOG = Path(__file__).resolve().parents[4] / "catalog"
@@ -55,15 +55,15 @@ def pits() -> pa.Table:
 
 def write(table: pa.Table, path: Path) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
-    pq.write_table(table.replace_schema_metadata({META_CONTENT: table_hash(table)}), path)
+    pq.write_table(table.replace_schema_metadata({META_CONTENT: hashed(table)[1]}), path)
     return path
 
 
-def profiled(root: Path, stated: Mapping[str, Stated] | None = None) -> list[Column]:
+def profiled(root: Path) -> list[Column]:
     """The columns of both tables, by way of profile files."""
     files: list[Path] = []
     for source, table in ((SHAFTS, shafts()), (PITS, pits())):
-        rows = profile_table(source, "data", [write(table, root / f"{source}.parquet")], stated or {}, SETTINGS)
+        rows = profile_table(source, "data", [write(table, root / f"{source}.parquet")], SETTINGS)
         files.append(root / f"{source}-profile.parquet")
         pq.write_table(rows.append_column("source", pa.array([source] * rows.num_rows)), files[-1])
     return read_columns(files)

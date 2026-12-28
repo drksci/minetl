@@ -3,6 +3,7 @@ queued.
 
 `vocabulary` asks of every column but the empty ones and those that a join found to say again what another column says.
 Once each is answered, by both looks, `change` makes one vocabulary of the properties that different answers proposed.
+A property has one place in it when both looks at `change` put it there. Else it is disputed: counted, and not used.
 """
 
 from __future__ import annotations
@@ -17,12 +18,12 @@ from minetl.contracts.keys import params_hash
 from minetl.unify.calls import Call
 from minetl.unify.columns import Column
 from minetl.unify.names import CallState, ChangeOp, Look, Meaning, ProviderName, QuestionKind
-from minetl.unify.parts import Question
+from minetl.unify.parts import Json, Question
 from minetl.unify.questions import VERSIONS
 from minetl.unify.settings import Settings
 from minetl.unify.vocabulary import Vocabulary
 
-type Json = dict[str, Any]
+type Settled = tuple[str, Mapping[str, Any]]  # a property's id, and what is said of it
 _SAID = ("label", "definition", "type", "unit", "terms")  # what a property says of itself
 
 
@@ -288,24 +289,16 @@ class Opening:
         said = {"meaning": side.meaning, "properties": of, "decided_by": side.decided_by, "about": side.about}
         return {k: v for k, v in said.items() if v}
 
-    def _operation(self, key: str) -> tuple[Json, Call] | None:
-        """What the first `change` answer did with a candidate."""
-        found = self.record.answered.get((QuestionKind.CHANGE, Look.FIRST), {}).get(key)
+    def _place(self, given: Proposed, look: Look) -> tuple[list[Settled], Call] | None:
+        """Where the `change` answer of a look leaves a candidate, or None when it has no answer yet."""
+        found = self.record.answered.get((QuestionKind.CHANGE, look), {}).get(given.key)
         if found is None:
             return None
         call, n = found
-        rows = (call.answer or {})["operations"]
-        return next(r for r in rows if f"p{n + 1}" in r["candidates"]), call
-
-    def _settled(self, given: Proposed | str) -> list[tuple[str, Mapping[str, Any]]]:
-        """The properties, with what is said of each, that stand for one after the `change` answers."""
-        if isinstance(given, str):
-            return [(given, self._lists.properties.get(given, {}))]
-        found = self._operation(given.key)
-        if found is None or found[0]["op"] in (ChangeOp.KEEP, ChangeOp.NOT_UNDERSTOOD):
-            return [(given.name, given.said)]
-        operation, call = found
         shown, answer = call.shown or {}, call.answer or {}
+        operation = next(r for r in answer["operations"] if f"p{n + 1}" in r["candidates"])
+        if operation["op"] in (ChangeOp.KEEP, ChangeOp.NOT_UNDERSTOOD):
+            return [(given.name, given.said)], call
         # what a name can stand for, the nearest last: another candidate, one of these, one that is listed, a new one
         candidates = shown["evidence"]["candidates"]
         known: Json = {p["property"]: p for p in candidates.values()}
@@ -315,30 +308,70 @@ class Opening:
         return [
             (name, {k: v for k, v in known.get(name, given.said).items() if k in _SAID and v is not None})
             for name in operation["into"]
-        ]
+        ], call
+
+    def _is_left(self, name: str, given: Proposed, call: Call, look: Look) -> bool:
+        """Whether a candidate goes to the name of another that the same look, in another question, takes from there.
+        The two questions did not see each other, so the two may have changed places."""
+        for other, _ in self._candidates[0].values():
+            if other.name == name and other.key != given.key and (place := self._place(other, look)):
+                there, its_call = place
+                if its_call.id != call.id and name not in {n for n, _ in there}:
+                    return True
+        return False
+
+    def _settled(self, given: Proposed | str) -> list[Settled] | None:
+        """The properties, with what is said of each, that stand for one after the `change` answers. None when the looks
+        leave it in different places, or a look moves it to a place that it empties: a dispute, and nothing is used."""
+        if isinstance(given, str):
+            return [(given, self._lists.properties.get(given, {}))]
+        looks = self.record.looks(QuestionKind.CHANGE)
+        places = {look: place for look in looks if (place := self._place(given, look)) is not None}
+        if len(places) < len(looks):
+            return [(given.name, given.said)]
+        if len({tuple(sorted(n for n, _ in there)) for there, _ in places.values()}) > 1:
+            return None
+        if any(self._is_left(n, given, call, look) for look, (there, call) in places.items() for n, _ in there):
+            return None
+        return places[Look.FIRST][0]
+
+    @property
+    def disputed(self) -> int:
+        """The properties, and the columns, that the looks at their `change` question place differently."""
+        candidates, disputes = self._candidates
+        return sum(self._settled(p) is None for p, _ in candidates.values()) + sum(
+            self._chosen(d) is None for d in disputes
+        )
 
     def _settled_before(self) -> Json:
         """The new properties that earlier `change` answers settled: a later one is compared with them."""
-        kept = (p for p, _ in self._candidates[0].values() if self._operation(p.key) is not None)
-        return {name: dict(said) for p in kept for name, said in self._settled(p)}
+        looks = self.record.looks(QuestionKind.CHANGE)
+        kept = (p for p, _ in self._candidates[0].values() if all(self._place(p, look) for look in looks))
+        return {name: dict(said) for p in kept for name, said in self._settled(p) or ()}
 
-    def meant(self, column: Column) -> list[tuple[str, Mapping[str, Any]]]:
+    def meant(self, column: Column) -> list[Settled]:
         """The settled properties of a column, by the first look or by the side chosen in a dispute."""
-        side = self._side(column, Look.FIRST)
         if dispute := next((d for d in self._candidates[1] if d.column == column), None):
-            is_chosen, chosen = self._choice(dispute)
-            side = chosen if is_chosen else side
-        return [] if side is None else [s for p in side.of for s in self._settled(p)]
+            return self._chosen(dispute) or []
+        return self._of(self._side(column, Look.FIRST))
 
-    def _choice(self, dispute: Dispute) -> tuple[bool, Side | None]:
-        """Whether a dispute is answered, and the side that is right, if one is."""
-        found = self.record.answered.get((QuestionKind.CHANGE, Look.FIRST), {}).get(dispute.key)
-        if found is None:
-            return False, None
-        call, n = found
-        at = f"d{n + 1 - len((call.shown or {})['evidence']['candidates'])}"
-        chosen = next(c["side"] for c in (call.answer or {})["choices"] if c["dispute"] == at)
-        return True, None if chosen is None else dispute.sides[int(chosen.removeprefix("s")) - 1]
+    def _of(self, side: Side | None) -> list[Settled]:
+        return [] if side is None else [s for p in side.of for s in self._settled(p) or ()]
+
+    def _chosen(self, dispute: Dispute) -> list[Settled] | None:
+        """The properties of the side that is right, none if neither is. None when the looks choose differently, and
+        what they choose does not come to the same properties."""
+        found: list[list[Settled]] = []
+        for look in self.record.looks(QuestionKind.CHANGE):
+            answered = self.record.answered.get((QuestionKind.CHANGE, look), {}).get(dispute.key)
+            if answered is None:
+                return self._of(self._side(dispute.column, Look.FIRST))  # not answered yet
+            call, n = answered
+            at = f"d{n + 1 - len((call.shown or {})['evidence']['candidates'])}"
+            chosen = next(c["side"] for c in (call.answer or {})["choices"] if c["dispute"] == at)
+            found.append([] if chosen is None else self._of(dispute.sides[int(chosen.removeprefix("s")) - 1]))
+        names = {tuple(sorted(n for n, _ in one)) for one in found}
+        return found[0] if len(names) == 1 else None
 
     def _listed(self) -> Json:
         return {name: dict(said) for name, said in self._lists.properties.items()}

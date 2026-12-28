@@ -5,11 +5,14 @@ provider: session               # session: Claude in a Claude Code session answe
                                 # anthropic: the Claude API, through the official SDK
 anthropic:
   key_env: ANTHROPIC_API_KEY    # the name of the environment variable that holds the key; never the key
+  base_url: https://api.anthropic.com  # where the key is sent. Nothing of the environment changes it
   timeout_s: 600
 
 cap:                            # both hold, and are checked before each call at the most that the call can cost
   once_usd: 25                  # everything this layer spends, until the owner agrees to more (owner, 2026-12-28)
   month_usd: 5                  # in one calendar month: it only lowers the first. The first 5 dollars are the test
+  ledger: null                  # the folder that holds what this machine spent from every store, and the lock of a paid
+                                # run. null: minetl/unify in the user's state folder ($XDG_STATE_HOME, or ~/.local/state)
 
 tries: 2                        # attempts at one question through a paid provider; then it rests and `ask` says so
 max_input_tokens: 60000         # a question larger than this is not sent

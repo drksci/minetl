@@ -267,7 +267,126 @@ def test_a_name_is_not_kept_for_two_properties(tmp_path: Path) -> None:
     keep = {"op": ChangeOp.KEEP, "candidates": ["p1", "p2"], "into": [], "condition": None, "why": "", "confidence": 1}
     choice = {"dispute": "d1", "side": "s1", "why": "", "confidence": 1}
     said = {"operations": [keep], "choices": [choice], "new_properties": []}
-    assert "kept as two different properties" in read_answer(question, json.dumps(said))[1][0]
+    assert "two different properties would have this id" in read_answer(question, json.dumps(said))[1][0]
+
+
+def _doing(*operations: tuple[ChangeOp, list[str], list[str]], new: list[Json] | None = None) -> Json:
+    """An answer to a `change` question with one dispute, `d1`."""
+    rows = [
+        {"op": op, "candidates": of, "into": into, "condition": "c", "why": "w", "confidence": 1}
+        for op, of, into in operations
+    ]
+    choices = [{"dispute": "d1", "side": None, "why": "w", "confidence": 1}]
+    return {"operations": rows, "choices": choices, "new_properties": new or []}
+
+
+NEW = property_("working.extent", "Some extent")
+TARGETS: dict[ChangeOp, list[str]] = {
+    ChangeOp.KEEP: [],
+    ChangeOp.MERGE: ["working.a"],
+    ChangeOp.RENAME: ["working.a"],
+    ChangeOp.SPLIT: ["working.a", "working.extent"],
+    ChangeOp.RESTRUCTURE: ["working.a"],
+}
+
+
+@pytest.mark.parametrize("op", [ChangeOp.MERGE, ChangeOp.RENAME, ChangeOp.SPLIT, ChangeOp.RESTRUCTURE])
+@pytest.mark.parametrize("other", list(TARGETS))
+def test_no_two_operations_end_at_one_id(tmp_path: Path, op: ChangeOp, other: ChangeOp) -> None:
+    one, two = property_("working.a", "How deep it is"), property_("working.b", "How wide it is")
+    question = next(q for q in _answered(tmp_path, one, two)[0].questions() if q.kind == QuestionKind.CHANGE)
+    said = _doing((other, ["p1"], TARGETS[other]), (op, ["p2"], TARGETS[op]), new=[NEW])
+    assert any("two different properties would have this id" in f for f in read_answer(question, json.dumps(said))[1])
+    apart = _doing((ChangeOp.KEEP, ["p1"], []), (ChangeOp.RENAME, ["p2"], ["working.extent"]), new=[NEW])
+    assert read_answer(question, json.dumps(apart))[1] == []
+
+
+def test_only_a_merge_ends_at_a_listed_id(tmp_path: Path) -> None:
+    one, two = property_("working.a", "How deep it is"), property_("working.b", "How wide it is")
+    question = next(q for q in _answered(tmp_path, one, two)[0].questions() if q.kind == QuestionKind.CHANGE)
+    keep: tuple[ChangeOp, list[str], list[str]] = (ChangeOp.KEEP, ["p1"], [])
+    listed = ["site.width_m"]
+
+    def faults(op: ChangeOp, into: list[str]) -> list[str]:
+        return read_answer(question, json.dumps(_doing(keep, (op, ["p2"], into), new=[NEW])))[1]
+
+    for op, into in ((ChangeOp.RENAME, listed), (ChangeOp.RESTRUCTURE, listed), (ChangeOp.SPLIT, [*listed, NEW["id"]])):
+        assert any("only a merge can end there" in f for f in faults(op, into))
+    assert faults(ChangeOp.MERGE, listed) == []
+
+
+# ---- where a property ends when it is moved
+
+
+def _moved(root: Path, moves: dict[Look, dict[str, str]]) -> Opening:
+    """DEPTH is `working.ref` to one look and `site.ref` to the other, each asked about in a question of its kind. Then
+    each look at `change` moves the names that `moves` says, and keeps the others."""
+    one, two = property_("working.ref", "The report about it"), property_("site.ref", "A report that is cited")
+    opening, book = _answered(root, one, two)
+    for question in (q for q in opening.questions() if q.kind == QuestionKind.CHANGE):
+        evidence, moved = question.shown["evidence"], moves[question.look]
+        rows: list[Json] = []
+        new: list[Json] = []
+        for at, candidate in evidence["candidates"].items():
+            into = moved.get(candidate["property"])
+            op = ChangeOp.RESTRUCTURE if into else ChangeOp.KEEP
+            rows.append({"op": op, "candidates": [at], "into": [into] if into else [], "condition": "c"})
+            rows[-1] |= {"why": "w", "confidence": 1}
+            new += [property_(into, "The report about it")] if into else []
+        sides = {d: evidence["disputes"][d]["sides"] for d in evidence["disputes"]}
+        choices = [
+            {"dispute": d, "side": min(s) if question.look == Look.FIRST else max(s), "why": "w", "confidence": 1}
+            for d, s in sides.items()
+        ]
+        said = {"operations": rows, "choices": choices, "new_properties": new}
+        assert read_answer(question, json.dumps(said))[1] == []
+        call = Call(
+            id=f"change-{len(book.calls)}", key=question.key, kind=question.kind, version=question.version,
+            look=question.look, covers=question.covers, shown=question.shown, provider=SETTINGS.provider,
+            asked_at=datetime.now(UTC),
+        )  # fmt: skip
+        book.write([call, call.ended(CallState.ANSWERED, model="m", answer=said)])
+    return Opening(profiled(root), ABOUT, LISTS, SETTINGS, book.calls)
+
+
+def _depth(opening: Opening) -> list[str]:
+    return [name for name, _ in opening.meant(next(c for c in opening.columns if c.name == "DEPTH"))]
+
+
+def test_a_property_that_both_looks_move_to_one_place_ends_there(tmp_path: Path) -> None:
+    """Though the looks chose different sides of the column: both come to the one property."""
+    same = {"site.ref": "working.ref"}
+    opening = _moved(tmp_path, {Look.FIRST: same, Look.SECOND: same})
+    assert _depth(opening) == ["working.ref"] and opening.disputed == 0
+
+
+def test_a_property_that_the_looks_move_in_opposite_directions_is_disputed_and_in_neither_place(tmp_path: Path) -> None:
+    opening = _moved(tmp_path, {Look.FIRST: {"site.ref": "working.ref"}, Look.SECOND: {"working.ref": "site.ref"}})
+    assert _depth(opening) == [] and opening.disputed == 2  # both properties; the column comes to nothing either way
+
+
+def test_two_properties_that_change_places_in_two_questions_are_disputed(tmp_path: Path) -> None:
+    swapped = {"site.ref": "working.ref", "working.ref": "site.ref"}
+    opening = _moved(tmp_path, {Look.FIRST: swapped, Look.SECOND: swapped})
+    assert _depth(opening) == [] and opening.disputed == 2
+
+
+def test_other_names_and_report_references_have_a_place_of_their_own() -> None:
+    listed = LISTS.properties
+    assert (
+        "another name" in listed["site.name"]["definition"] and "alternative" in listed["site.alt_names"]["definition"]
+    )
+    reference = listed["document.report_reference"]
+    assert reference["type"] == "name" and "site cites it" in reference["definition"]
+    assert not [p for p in listed if p.endswith("report_reference") and not p.startswith("document.")]
+
+
+def test_a_reason_to_set_aside_is_not_that_nothing_is_understood(vocabulary: Question) -> None:
+    said = answer(vocabulary)
+    said["columns"][0].update(meaning="aside", properties=[], aside="not_understood")
+    assert read_answer(vocabulary, json.dumps(said))[0] is None
+    said["columns"][0].update(aside="constant")
+    assert read_answer(vocabulary, json.dumps(said))[1] == []
 
 
 def test_the_evidence_of_a_column_is_its_profile_and_its_table_and_nothing_else(vocabulary: Question) -> None:

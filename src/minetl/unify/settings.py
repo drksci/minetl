@@ -6,7 +6,7 @@ from decimal import Decimal
 from pathlib import Path
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from minetl.unify.names import Effort, Look, ProviderName, QuestionKind
 
@@ -19,12 +19,21 @@ class _Part(BaseModel):
 
 class Anthropic(_Part):
     key_env: str = Field(pattern=r"^[A-Z][A-Z0-9_]*$")  # a name: a key put here by mistake does not fit
+    base_url: str = Field(pattern=r"^https://")  # where the key is sent, so it is said here and not in the environment
     timeout_s: float = Field(gt=0)
 
 
 class Cap(_Part):
     once_usd: Decimal = Field(ge=0, le=25)  # what the owner agreed: more needs a new yes, and a change here
     month_usd: Decimal = Field(ge=0)
+    ledger: Path | None = None  # the folder of what this machine spent; none: minetl/unify in the user's state folder
+
+    @field_validator("ledger")
+    @classmethod
+    def _is_fixed(cls, ledger: Path | None) -> Path | None:
+        if ledger is not None and not ledger.expanduser().is_absolute():
+            raise ValueError("a folder that does not depend on where the command runs")
+        return ledger
 
 
 class Model(_Part):
@@ -56,7 +65,7 @@ class Settings(_Part):
     anthropic: Anthropic
     cap: Cap
     tries: int = Field(ge=1)
-    max_input_tokens: int = Field(ge=1000, le=100_000)  # above it Haiku 5.5 costs five times as much
+    max_input_tokens: int = Field(ge=1000, le=100_000)
     questions: dict[QuestionKind, Asking]
     size: Size
     profile: Profiling

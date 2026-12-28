@@ -14,6 +14,10 @@ class StopAskingError(RuntimeError):
     """Nothing more can be asked now, with the reason in plain words."""
 
 
+class RefusedQuestionError(RuntimeError):
+    """The provider will not take this one question: it is not sent, and the next can be."""
+
+
 class Provider(Protocol):
     @property
     def name(self) -> ProviderName: ...
@@ -31,7 +35,8 @@ class Provider(Protocol):
         ...
 
     def most(self, call: Call) -> Decimal:
-        """The most that the call can cost, in USD. Raises `ValueError` for one that must not be sent."""
+        """The most that the call can cost, in USD. Raises `ValueError` for one that must not be sent, and
+        `RefusedQuestionError` for one that the provider does not take."""
         ...
 
     def send(self, calls: Sequence[Call]) -> Iterable[Call]:

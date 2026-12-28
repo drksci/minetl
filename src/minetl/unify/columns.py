@@ -62,8 +62,11 @@ class Column:
         equals = [
             {
                 "column": f"{r['of_table']}.{r['of_column']}",
-                "equal_rows": r["equal"],
-                "filled_rows": r["filled"],
+                **(
+                    {"one_to_one": True}
+                    if r["equal"] is None
+                    else {"equal_rows": r["equal"], "filled_rows": r["filled"]}
+                ),
                 **({"most_apart": r["most_apart"]} if r["most_apart"] is not None else {}),
             }
             for r in self.relations

@@ -60,3 +60,9 @@ prices:
   - {meter: ai.cache_write_1h_tokens, model: claude-sonnet-5-6, per: 1000000, usd: 4, source: *anthropic, as_of: "2026-12-28"}
   - {meter: ai.cache_read_tokens, model: claude-sonnet-5-6, per: 1000000, usd: 0.1, source: *anthropic, as_of: "2026-12-28"}
   - {meter: ai.cache_write_1h_tokens, model: claude-haiku-5-5, per: 1000000, usd: 0.2, source: *anthropic, as_of: "2026-12-28"}
+  # Read 2026-12-29: a request of Haiku 5.5 whose whole prompt, cached parts included, is over 100,000 tokens.
+  - {meter: ai.input_tokens, model: claude-haiku-5-5, above_prompt_tokens: 100000, per: 1000000, usd: 0.5, source: *anthropic, as_of: "2026-12-29"}
+  - {meter: ai.output_tokens, model: claude-haiku-5-5, above_prompt_tokens: 100000, per: 1000000, usd: 2.5, source: *anthropic, as_of: "2026-12-29"}
+  - {meter: ai.cache_write_tokens, model: claude-haiku-5-5, above_prompt_tokens: 100000, per: 1000000, usd: 0.625, source: *anthropic, as_of: "2026-12-29"}
+  - {meter: ai.cache_write_1h_tokens, model: claude-haiku-5-5, above_prompt_tokens: 100000, per: 1000000, usd: 1, source: *anthropic, as_of: "2026-12-29"}
+  - {meter: ai.cache_read_tokens, model: claude-haiku-5-5, above_prompt_tokens: 100000, per: 1000000, usd: 0.05, source: *anthropic, as_of: "2026-12-29"}

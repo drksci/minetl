@@ -1,11 +1,13 @@
 # What each listed property means, in one line of our own words: what a question of the Unify layer shows of it.
-# A property is listed when it is here. Its type, unit and list of terms are those of catalog/model/attributes.yaml.
+# A property is listed when it is here. Its type, unit and list of terms are those of catalog/model/attributes.yaml. One
+# that is not there says its label and type here.
 #
 # Written from the names and lists of terms of catalog/ontology. Never from a mapping, a source's notes or
 # docs/minetl/ONTOLOGY.md, and never with the name of a publisher or of one of its columns: that would give away what a
 # question asks (tests/minetl/rebuild/unify/test_questions.py).
 
-site.name: The name of the mine, prospect or occurrence itself. Not the name of a deposit in it, a company, a place or a report.
+site.name: The name of the mine, prospect or occurrence itself. Not the name of a deposit in it, a company, a place or a report, and not another name that the site has beside this one.
+site.alt_names: Another name of the site beside its main one, such as a former, a local or an alternative name. One cell can hold several.
 site.site_kind: "What kind of thing the site is: an occurrence, a prospect, a deposit, a mine, a group of mines."
 site.status: Whether the site was being worked, had stopped or was never worked, when the publisher recorded it.
 site.exploration_status: How far exploration of the site has gone.
@@ -96,6 +98,10 @@ tenure.tenure_number: The number by which the title is known.
 tenure.tenure_type: What kind of title it is, such as a mining lease or an exploration permit.
 tenure.locality: Where the title is, in words.
 
+document.report_reference:
+  label: Report reference
+  definition: The number or code by which a report or other document is known. It is the document's, also where the row of a site cites it.
+  type: name
 document.title: The title of a report, map, article or other document.
 document.year: The year in which the document was published or finished.
 document.authors: Who wrote the document.

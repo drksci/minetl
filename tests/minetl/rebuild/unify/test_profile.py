@@ -5,10 +5,13 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pyarrow as pa
 import pytest
 
+from minetl.connectors.ports import FIELD_ALIAS, FIELD_CODES, FIELD_DESCRIPTION
+from minetl.core.arrow import added
 from minetl.engine.app import Engine
-from minetl.unify.profile import Stated, described, names_people, profile_step, shape, stated_columns
+from minetl.unify.profile import Stated, names_people, profile_step, profile_table, shape
 from rebuild.unify.fixtures import PERSON, SETTINGS, SHAFTS, profiled, shafts, write
 
 pytestmark = pytest.mark.fast
@@ -43,28 +46,40 @@ def test_a_column_that_names_people_is_known_by_a_word_of_its_name_or_alias(
 
 
 def test_a_profile_is_made_once_and_again_when_the_table_or_its_description_changes(tmp_path: Path) -> None:
-    path, engine = write(shafts(), tmp_path / "a.parquet"), Engine(tmp_path / "work", "profile")
+    path, engine = tmp_path / "a.parquet", Engine(tmp_path / "work", "profile")
 
-    def made(said: dict[str, Stated]) -> int:
-        counts = engine.update([profile_step(SHAFTS, "data", 0, [path], [said], SETTINGS, None)])
+    def made(table: pa.Table) -> int:
+        write(table, path)
+        counts = engine.update([profile_step(SHAFTS, "data", 0, [path], SETTINGS, None)])
         assert counts.error is None and not counts.failed
         return counts.total_calls
 
-    names = dict.fromkeys(shafts().column_names, Stated())
-    assert [made(names), made(names)] == [1, 0]
-    assert made({**names, "DEPTH": Stated(alias="Depth (feet)")}) == 1
-    write(shafts().slice(1), path)
-    assert made(names) == 1
+    assert [made(shafts()), made(shafts())] == [1, 0]
+    assert made(_saying(shafts(), "DEPTH", {FIELD_ALIAS: "Depth (feet)"})) == 1
+    assert made(shafts().slice(1)) == 1
 
 
-def test_a_layer_describes_the_table_whose_columns_it_names() -> None:
-    codes = {"codedValues": [{"code": 1, "name": "Open cut"}]}
-    layer = {"fields": [{"name": "KIND", "alias": "Kind of working", "domain": codes}, {"name": "ID", "alias": "ID"}]}
-    said = stated_columns(json.dumps(layer).encode())
-    assert said["KIND"] == Stated(alias="Kind of working", codes={"1": "Open cut"}) and said["ID"] == Stated()
-    assert described(["KIND", "ID"], [{}, said]) is said
-    assert not described(["A", "B", "ID"], [said])
-    assert stated_columns(b"<html>") == {} == stated_columns(b"[]")
+def _saying(table: pa.Table, column: str, said: dict[str, str]) -> pa.Table:
+    """The table, with what its publisher says of a column in its schema."""
+    at = table.schema.get_field_index(column)
+    return table.cast(table.schema.set(at, table.schema.field(at).with_metadata(said)))
+
+
+def test_a_profile_has_what_the_publisher_says_and_no_column_that_a_reader_added(tmp_path: Path) -> None:
+    codes = json.dumps([{"code": "Shaft", "name": "A vertical working"}, {"code": "Pit", "name": "An open one"}])
+    table = _saying(
+        shafts(), "KIND", {FIELD_ALIAS: "Kind of working", FIELD_DESCRIPTION: "As mapped", FIELD_CODES: codes}
+    )
+    table = table.append_column(added("feature_id", pa.string()), pa.array(["x"] * table.num_rows))
+    rows = profile_table(SHAFTS, "data", [write(table, tmp_path / "a.parquet")], SETTINGS).to_pylist()
+    kind = next(r for r in rows if r["column"] == "KIND" and r["value"] is None)
+    assert (kind["alias"], kind["description"]) == ("Kind of working", "As mapped")
+    assert {r["value"]: (r["label"], r["count"]) for r in rows if r["column"] == "KIND" and r["value"]} == {
+        "Shaft": ("A vertical working", 20),
+        "Adit": (None, 20),
+        "Pit": ("An open one", 0),
+    }
+    assert {r["column"] for r in rows} == set(shafts().column_names)
 
 
 def test_a_shape_keeps_digits_and_marks_and_no_letter() -> None:

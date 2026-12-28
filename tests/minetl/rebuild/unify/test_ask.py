@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import json
+import sys
 import threading
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -14,15 +15,18 @@ import anthropic
 import pytest
 import yaml
 
+from minetl.runner.fill import only_run
+from minetl.unify import questions
 from minetl.unify.ask import SPEND_LIMIT, Asked, ask, lines
 from minetl.unify.calls import CallBook
 from minetl.unify.names import CallState, Look, ProviderName, QuestionKind
 from minetl.unify.opening import Opening
 from minetl.unify.providers import provider_of
 from minetl.unify.providers.anthropic import Anthropic
-from minetl.unify.providers.port import Provider
+from minetl.unify.providers.port import Provider, StopAskingError
 from minetl.unify.providers.session import Session
 from minetl.unify.settings import FILE, Settings
+from minetl.unify.spending import Spending
 from minetl.unify.vocabulary import present
 from minetl.usage.pricebook import PriceBook
 from rebuild.unify.fixtures import ABOUT, CATALOG, SETTINGS, Answering, answer, profiled
@@ -157,6 +161,88 @@ def test_an_answer_that_cannot_be_read_is_refused_and_the_others_are_taken(tmp_p
     assert (done.taken, done.waiting) == (1, 1) and bad.with_suffix(".refused.txt").read_text().strip()
 
 
+def _put(path: tuple[str | int, ...], value: Any) -> Callable[[Any], Any]:
+    def spoil(good: Any) -> Any:
+        at = good
+        for step in path[:-1]:
+            at = at[step]
+        at[path[-1]] = value
+        return good
+
+    return spoil
+
+
+def _nested(depth: int) -> Any:
+    value: Any = 0
+    for _ in range(depth):
+        value = [value]
+    return value
+
+
+def as_json(said: Any) -> str:
+    """The text of an answer, however deep it is."""
+    limit = sys.getrecursionlimit()
+    sys.setrecursionlimit(20_000)
+    try:
+        return json.dumps(said)
+    finally:
+        sys.setrecursionlimit(limit)
+
+
+def _any(*values: Any) -> tuple[Any, ...]:
+    return values
+
+
+SURE = ("columns", 0, "confidence")
+SPOILT: list[Callable[[Any], Any]] = [
+    *(_put(SURE, v) for v in _any(10**400, -(10**400), float("nan"), float("inf"), "1", None, True, [1], {})),
+    *(_put(("columns", 0, "why"), _nested(n)) for n in (50, 200, 400, 700, 900, 2000)),
+    *(_put(("columns", 0), v) for v in _any(None, 1, [], {})),
+    *(_put(("columns", 0, "properties"), v) for v in (None, [None], [["a"]], ["x"] * 5000)),
+    *(_put(("columns", 0, "decided_by"), v) for v in (0, "", "\x00")),
+    lambda good: [good],
+    lambda good: 10**400,
+    lambda good: None,
+]
+
+
+def test_answers_spoilt_in_any_way_are_refused_with_a_reason_and_keep_no_other_out(tmp_path: Path) -> None:
+    for n, spoil in enumerate(SPOILT):
+        root = tmp_path / str(n)
+        provider = Session(root / "pack")
+        _ask(root, provider)
+        first, second = CallBook(root).calls
+        bad = _answers(root / "pack", Look.FIRST) / f"{first.id}.json"
+        bad.write_text(as_json({"model": "m", "answer": spoil(answer(first.question))}))
+        good = {"model": "m", "answer": answer(second.question)}
+        (_answers(root / "pack", Look.SECOND) / f"{second.id}.json").write_text(json.dumps(good))
+        done = _ask(root, provider)
+        assert (done.taken, done.waiting) == (1, 1), n
+        assert bad.with_suffix(".refused.txt").read_text().strip()
+
+
+def test_a_fault_of_the_checks_themselves_refuses_the_one_answer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    provider = Session(tmp_path / "pack")
+    _ask(tmp_path, provider)
+    calls = CallBook(tmp_path).calls
+    for call in calls:
+        said = {"model": "m", "answer": answer(call.question)}
+        (_answers(tmp_path / "pack", call.look) / f"{call.id}.json").write_text(json.dumps(said))
+    check, seen = questions.CHECKS[QuestionKind.VOCABULARY], list[Look]()
+
+    def fails_once(question: Any, said: Any) -> list[str]:
+        seen.append(question.look)
+        if len(seen) == 1:
+            raise KeyError("x")
+        return check(question, said)
+
+    monkeypatch.setitem(questions.CHECKS, QuestionKind.VOCABULARY, fails_once)
+    done = _ask(tmp_path, provider)
+    assert (done.taken, done.waiting) == (1, 1)
+
+
 # ---- by the SDK, against a fake of the API on this machine
 
 
@@ -168,6 +254,11 @@ class Fake:
 
     def __init__(self) -> None:
         self.stop, self.status, self.is_ended = "end_turn", 200, True
+        self.said = "m"  # the message of an error
+        self.refuses = 0  # how many calls are refused before the next is taken, when the status is not 200
+        self.counted = 5000  # tokens of every prompt
+        self.batch_status, self.has_results = 200, True
+        self.spoil: Callable[[str], str] = str  # what becomes of the text of a reply
         self.breaks: Breaks | None = None  # how a reply that began goes wrong
         self.requests: list[tuple[str, dict[str, Any]]] = []
         self.batch: list[dict[str, Any]] = []
@@ -182,7 +273,7 @@ class Fake:
         from minetl.unify.questions import blocks
 
         call = next(c for c in found if blocks(c.question)[1] == evidence)
-        text = json.dumps(answer(call.question)) if self.stop == "end_turn" else '{"columns": ['
+        text = self.spoil(json.dumps(answer(call.question))) if self.stop == "end_turn" else '{"columns": ['
         usage = {
             "input_tokens": 1000,
             "output_tokens": 2000,
@@ -214,7 +305,9 @@ def _events(message: dict[str, Any]) -> bytes:
 
 
 @pytest.fixture
-def fake(tmp_path: Path) -> Iterator[Fake]:
+def fake(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Fake]:
+    """With a ledger of its own: no test writes in that of the machine."""
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path.parent / f"{tmp_path.name}-state"))
     api = Fake()
     api.root = tmp_path
 
@@ -233,17 +326,26 @@ def fake(tmp_path: Path) -> Iterator[Fake]:
             at = "2026-12-28T00:00:00Z"
             said = {"id": "msgbatch_1", "type": "message_batch", "request_counts": counts, "created_at": at}
             said |= {"expires_at": at, "processing_status": "ended" if api.is_ended else "in_progress"}
-            return json.dumps({**said, "results_url": f"{api.url}/v1/messages/batches/msgbatch_1/results"}).encode()
+            results = f"{api.url}/v1/messages/batches/msgbatch_1/results" if api.has_results else None
+            return json.dumps({**said, "results_url": results}).encode()
+
+        def _error(self, status: int) -> None:
+            kind = "invalid_request_error" if status == 400 else "api_error"
+            error = {"type": "error", "error": {"type": kind, "message": api.said}}
+            self._give(json.dumps(error).encode(), status=status)
 
         def do_POST(self) -> None:
             body = json.loads(self.rfile.read(int(self.headers["content-length"])))
             path = self.path.split("?")[0]
             api.requests.append((path, body))
             if path.endswith("count_tokens"):
-                return self._give(b'{"input_tokens": 5000}')
+                return self._give(json.dumps({"input_tokens": api.counted}).encode())
+            if api.status != 200 and not api.refuses:
+                return self._error(api.status)
             if api.status != 200:
-                error = {"type": "error", "error": {"type": "api_error", "message": "m"}}
-                return self._give(json.dumps(error).encode(), status=api.status)
+                api.refuses -= 1
+                status, api.status = api.status, api.status if api.refuses else 200
+                return self._error(status)
             if path.endswith("batches"):
                 api.batch = body["requests"]
                 return self._give(self._batch())
@@ -267,6 +369,8 @@ def fake(tmp_path: Path) -> Iterator[Fake]:
             return None
 
         def do_GET(self) -> None:
+            if api.batch_status != 200:
+                return self._error(api.batch_status)
             if not self.path.split("?")[0].endswith("results"):
                 return self._give(self._batch())
             lines = [
@@ -305,11 +409,15 @@ def test_a_direct_call_is_typed_cached_and_recorded_at_its_real_cost(tmp_path: P
     assert call.reply and json.loads(call.reply) == call.answer
 
 
-def test_a_batch_is_sent_once_and_collected_when_it_has_ended_at_half_the_price(tmp_path: Path, fake: Fake) -> None:
+def _batched() -> Settings:
     raw = yaml.safe_load((CATALOG / FILE).read_text())["questions"]
     for look in raw["vocabulary"].values():
         look["batch"] = True
-    settings = _changed(provider="anthropic", questions=raw)
+    return _changed(provider="anthropic", questions=raw)
+
+
+def test_a_batch_is_sent_once_and_collected_when_it_has_ended_at_half_the_price(tmp_path: Path, fake: Fake) -> None:
+    settings = _batched()
     fake.is_ended = False
     assert _ask(tmp_path, _provider(fake, settings), settings).waiting == 2
     assert _ask(tmp_path, _provider(fake, settings), settings).waiting == 2
@@ -362,6 +470,67 @@ def test_errors_that_cost_nothing_do_not_shelve_a_question(tmp_path: Path, fake:
     assert _ask(tmp_path, _provider(fake), PAID).taken == 2
 
 
+MOST = (Decimal("5500") * Decimal("0.125") + 32000 * Decimal("0.5")) / 1_000_000  # of one call
+
+
+@pytest.mark.parametrize("status", [400, 401, 402, 403, 404, 409, 422, 429, 529, 500, 502, 503, 504])
+def test_only_what_was_turned_away_is_free(tmp_path: Path, fake: Fake, status: int) -> None:
+    fake.status = status
+    _ask(tmp_path, _provider(fake), PAID)
+    call, is_free = CallBook(tmp_path).calls[0], status < 500 or status == 529
+    assert call.cost_usd == (0 if is_free else MOST)
+    assert Spending(PAID.cap).spent() == CallBook(tmp_path).spent()
+
+
+def test_a_failure_that_may_have_cost_counts_as_a_try(tmp_path: Path, fake: Fake) -> None:
+    fake.status = 500
+    done = [_ask(tmp_path, _provider(fake), PAID) for _ in range(PAID.tries * 2 + 1)]
+    assert all(d.stopped and "500" in d.stopped for d in done[: PAID.tries])
+    assert done[-1].resting and not done[-1].open and done[-1].stopped is None
+    assert len(fake.posted("/v1/messages")) == PAID.tries and done[-1].spent == PAID.tries * MOST
+
+
+def test_a_question_that_is_refused_has_a_try_less_and_the_next_is_asked(tmp_path: Path, fake: Fake) -> None:
+    fake.status, fake.refuses = 400, 1
+    done = _ask(tmp_path, _provider(fake), PAID)
+    assert done.stopped is None and (done.taken, done.refused) == (1, 1)
+    assert {c.state for c in CallBook(tmp_path).calls} == {CallState.REFUSED, CallState.ANSWERED}
+    fake.status, fake.refuses = 400, 0
+    for _ in range(PAID.tries):
+        done = _ask(tmp_path, _provider(fake), PAID)
+    assert done.resting and done.stopped is None and done.spent == Decimal("0.0016")
+
+
+@pytest.mark.parametrize(
+    ("status", "said"),
+    [
+        (400, "You have reached your specified API usage limits. You will regain access on 2027-01-01."),
+        (400, "You have reached your specified workspace API usage limits."),
+        *[(status, "m") for status in (401, 402, 403, 429, 500, 529)],
+    ],
+)
+def test_what_every_question_would_meet_stops_the_run(tmp_path: Path, fake: Fake, status: int, said: str) -> None:
+    fake.status, fake.said = status, said
+    done = _ask(tmp_path, _provider(fake), PAID)
+    assert done.stopped and str(status) in done.stopped and len(fake.posted("/v1/messages")) == 1
+    assert said not in done.stopped or said == "m"
+
+
+@pytest.mark.parametrize("how", ["gone", "no results"])
+def test_a_batch_without_results_ends_its_calls_at_the_most_and_the_run_goes_on(
+    tmp_path: Path, fake: Fake, how: str
+) -> None:
+    fake.is_ended = False
+    _ask(tmp_path, _provider(fake, _batched()), _batched())
+    promised = CallBook(tmp_path).spent()
+    fake.is_ended, fake.has_results = True, False
+    fake.batch_status = 404 if how == "gone" else 200
+    done = _ask(tmp_path, _provider(fake, PAID), PAID)
+    states = [c.state for c in CallBook(tmp_path).calls]
+    assert states == [CallState.BROKEN] * 2 + [CallState.ANSWERED] * 2 and done.stopped is None
+    assert promised > 0 and done.spent == promised + 2 * Decimal("0.0016")
+
+
 @pytest.mark.parametrize("breaks", ["error", "end", "drop"])
 def test_a_reply_that_breaks_off_is_counted_at_the_most_it_can_have_cost(
     tmp_path: Path, fake: Fake, breaks: Breaks
@@ -370,7 +539,7 @@ def test_a_reply_that_breaks_off_is_counted_at_the_most_it_can_have_cost(
     _ask(tmp_path, _provider(fake), PAID)
     call = CallBook(tmp_path).calls[0]
     assert call.state == CallState.BROKEN and call.answer is None
-    assert call.cost_usd == (Decimal("5500") * Decimal("0.125") + 32000 * Decimal("0.5")) / 1_000_000
+    assert call.cost_usd == MOST
 
 
 def test_a_second_look_is_asked_only_of_a_first_that_is_answered_or_waits(tmp_path: Path, fake: Fake) -> None:
@@ -386,8 +555,8 @@ def test_a_second_look_is_asked_only_of_a_first_that_is_answered_or_waits(tmp_pa
 
 def test_a_run_by_the_api_says_where_the_spend_limit_is_set(tmp_path: Path, fake: Fake) -> None:
     done = _ask(tmp_path, _provider(fake), PAID)
-    assert SPEND_LIMIT in lines(done, PAID, CallBook(tmp_path)) and "Anthropic Console" in SPEND_LIMIT
-    assert SPEND_LIMIT not in lines(done, SETTINGS, CallBook(tmp_path))
+    assert SPEND_LIMIT in lines(done, PAID) and "Anthropic Console" in SPEND_LIMIT
+    assert SPEND_LIMIT not in lines(done, SETTINGS)
 
 
 def test_more_than_the_owner_agreed_cannot_be_set() -> None:
@@ -403,12 +572,159 @@ def test_a_call_that_could_pass_a_cap_is_not_sent(tmp_path: Path, fake: Fake, ca
     assert CallBook(tmp_path).spent() == Decimal("0.0016") and sum(done.open.values()) == 1
 
 
+def _capped(**said: Any) -> Settings:
+    return _changed(provider="anthropic", cap={"once_usd": "0.017", "month_usd": 5, **said})  # room for one call
+
+
+def test_the_cap_holds_for_every_store_of_the_machine(tmp_path: Path, fake: Fake) -> None:
+    for n in range(3):
+        fake.root = tmp_path / str(n)
+        fake.root.mkdir()
+        done = _ask(fake.root, _provider(fake, _capped()), _capped())
+        assert done.stopped and "once_usd" in done.stopped and done.spent == Decimal("0.0016")
+    assert len(fake.posted("/v1/messages")) == 1
+
+
+def test_a_store_without_its_record_does_not_free_the_cap(tmp_path: Path, fake: Fake) -> None:
+    for _ in range(3):
+        _ask(tmp_path, _provider(fake, _capped()), _capped())
+        CallBook(tmp_path).path.unlink(missing_ok=True)
+    assert len(fake.posted("/v1/messages")) == 1
+
+
+@pytest.mark.parametrize("is_emptied", [False, True])
+def test_without_its_ledger_a_store_that_paid_asks_nothing(tmp_path: Path, fake: Fake, is_emptied: bool) -> None:
+    fake.stop = "refusal"
+    _ask(tmp_path, _provider(fake), PAID)
+    ledger, before = Spending(PAID.cap).path, len(fake.requests)
+    ledger.unlink()
+    if is_emptied:
+        ledger.touch()
+    done = _ask(tmp_path, _provider(fake), PAID)
+    assert done.stopped and str(ledger) in done.stopped and len(fake.requests) == before
+
+
+def test_a_new_ledger_with_what_another_store_paid_does_not_vouch_for_this_one(tmp_path: Path, fake: Fake) -> None:
+    fake.stop = "refusal"
+    for name in ("one", "other"):
+        fake.root = tmp_path / name
+        fake.root.mkdir()
+        _ask(fake.root, _provider(fake), PAID)
+        ledger = Spending(PAID.cap).path
+        if name == "one":
+            ledger.unlink()
+    text = ledger.read_text().replace('"call":"', '"call":"x')  # of other questions
+    ledger.write_text(text)
+    before = len(fake.requests)
+    done = _ask(tmp_path / "one", _provider(fake), PAID)
+    assert done.stopped and "holds 0.0000 USD" in done.stopped and len(fake.requests) == before
+
+
+def test_a_ledger_with_a_line_that_cannot_be_read_stops_paid_calls(tmp_path: Path, fake: Fake) -> None:
+    Spending(PAID.cap).path.parent.mkdir(parents=True)
+    Spending(PAID.cap).path.write_text("{\n")
+    done = _ask(tmp_path, _provider(fake), PAID)
+    assert done.stopped and "cannot be read" in done.stopped and not fake.requests
+
+
+def test_one_paid_run_asks_at_a_time_whatever_the_store(tmp_path: Path, fake: Fake) -> None:
+    with only_run(Spending(PAID.cap).path.parent) as is_ours:
+        done = _ask(tmp_path, _provider(fake), PAID)
+    assert is_ours and done.stopped and "another paid run" in done.stopped and not fake.requests
+
+
+def test_a_call_is_in_the_ledger_before_it_is_sent(tmp_path: Path, fake: Fake) -> None:
+    seen: list[Decimal] = []
+    provider = _provider(fake)
+    send = provider.send
+
+    def sent(calls: Any) -> Any:
+        seen.append(Spending(PAID.cap).spent())
+        return send(calls)
+
+    provider.send = sent  # type: ignore[method-assign]
+    _ask(tmp_path, provider, PAID)
+    assert seen == [MOST, MOST + Decimal("0.0016")] and Spending(PAID.cap).spent() == 2 * Decimal("0.0016")
+
+
+def test_the_ledger_lies_where_the_settings_say_and_never_in_the_store(tmp_path: Path, fake: Fake) -> None:
+    root, elsewhere = tmp_path / "store", tmp_path / "ledger"
+    root.mkdir()
+    fake.root = root
+    inside = _capped(ledger=str(root / "ledger"))
+    done = _ask(root, _provider(fake, inside), inside)
+    assert done.stopped and "outside the store" in done.stopped and not fake.requests
+    named = _capped(ledger=str(elsewhere))
+    assert _ask(root, _provider(fake, named), named).taken == 1 and list(elsewhere.glob("*.jsonl"))
+    with pytest.raises(ValueError, match="ledger"):
+        _capped(ledger="somewhere")
+
+
+def test_a_session_costs_nothing_and_needs_no_ledger(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
+    _ask(tmp_path, Session(tmp_path / "pack"))
+    assert not (tmp_path / "state").exists()
+
+
+def test_a_long_prompt_of_haiku_is_priced_at_the_higher_rate(tmp_path: Path, fake: Fake) -> None:
+    """The count is an estimate: one of 95,000 can be a prompt above 100,000."""
+    call = CallBook(tmp_path).calls
+    _ask(tmp_path, _provider(fake), PAID)
+    call = CallBook(tmp_path).calls[0]
+    long = _changed(provider="anthropic", max_input_tokens=100_000)
+    fake.counted = 90_000
+    low = _provider(fake, long).most(call)
+    fake.counted = 95_000
+    high = _provider(fake, long).most(call)
+    assert low == (99_000 * Decimal("0.125") + 32000 * Decimal("0.5")) / 1_000_000
+    assert high == (104_500 * Decimal("0.625") + 32000 * Decimal("2.5")) / 1_000_000
+    usage = {"input_tokens": 1000, "cache_read_input_tokens": 60_000, "cache_creation_input_tokens": 40_000}
+    message = anthropic.types.Message.model_validate(
+        {
+            "id": "m", "type": "message", "role": "assistant", "model": "claude-haiku-5-5", "stop_reason": "end_turn",
+            "content": [], "usage": {**usage, "output_tokens": 10},
+        }
+    )  # fmt: skip
+    real = _provider(fake, long)._read(call, message)  # pyright: ignore[reportPrivateUsage]
+    assert real.cost_usd == Decimal("0.028525")  # 1,000 at 0.50, 60,000 at 0.05, 40,000 at 0.625, 10 at 2.50
+
+
+def test_a_paid_reply_however_spoilt_does_not_stop_the_next(tmp_path: Path, fake: Fake) -> None:
+    for n, spoil in enumerate(SPOILT):
+        fake.root = tmp_path / str(n)
+        fake.root.mkdir()
+
+        def text(good: str, spoil: Callable[[Any], Any] = spoil) -> str:
+            return as_json(spoil(json.loads(good)))
+
+        fake.spoil = text
+        done = _ask(fake.root, _provider(fake), PAID)
+        calls = CallBook(fake.root).calls
+        assert done.stopped is None and [c.state for c in calls] == [CallState.INVALID] * 2
+        assert all(c.reason and c.cost_usd == Decimal("0.0016") for c in calls)
+
+
+def test_the_client_has_its_address_and_its_key_from_the_settings_alone(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv(PAID.anthropic.key_env, "none")
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", "http://elsewhere.example")
+    monkeypatch.setenv("ANTHROPIC_AUTH_TOKEN", "token")
+    monkeypatch.setenv("ANTHROPIC_PROFILE", "other")
+    provider = Anthropic(PAID, PRICES)
+    provider.ready()
+    client = provider._api  # pyright: ignore[reportPrivateUsage]
+    assert str(client.base_url).rstrip("/") == PAID.anthropic.base_url == "https://api.anthropic.com"
+    assert client.auth_token is None and client.credentials is None and "Authorization" not in client.auth_headers
+    monkeypatch.setenv("ANTHROPIC_CUSTOM_HEADERS", "X-Api-Key: another")
+    with pytest.raises(StopAskingError, match="ANTHROPIC_CUSTOM_HEADERS"):
+        Anthropic(PAID, PRICES).ready()
+
+
 def test_a_call_whose_run_was_killed_is_counted_at_the_most_it_can_have_cost(tmp_path: Path, fake: Fake) -> None:
     provider = _provider(fake)
     provider.send = lambda calls: iter(())  # type: ignore[method-assign]
     _ask(tmp_path, provider, PAID)
     most = CallBook(tmp_path).spent()
-    assert most == 2 * (Decimal("5500") * Decimal("0.125") + 32000 * Decimal("0.5")) / 1_000_000
+    assert most == 2 * MOST
     _ask(tmp_path, _provider(fake), PAID)
     states = [c.state for c in CallBook(tmp_path).calls]
     assert states.count(CallState.BROKEN) == 2 and states.count(CallState.ANSWERED) == 2
@@ -434,4 +750,4 @@ def test_the_settings_ship_what_the_owner_agreed() -> None:
 
 def test_a_key_in_the_settings_is_refused() -> None:
     with pytest.raises(ValueError, match="key_env"):
-        _changed(anthropic={"key_env": "sk-ant-x", "timeout_s": 1})
+        _changed(anthropic={"key_env": "sk-ant-x", "base_url": "https://x.example", "timeout_s": 1})

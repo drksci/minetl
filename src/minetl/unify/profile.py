@@ -1,9 +1,10 @@
 """What each stored column holds, measured: the evidence of every question.
 
 The `profile` producer: one row a column, and one row for each value of it that may be shown. No row of data leaves a
-table. A value has a row when the column holds codes, when the publisher declares it, or when it is common in its
-column. Of a column that names people no value is kept, whatever it holds. The rest is described by its shapes
-(`9a9`, `Aa-999`), its range, and the commonest words of long text.
+table, and a column that a reader added has none: what it holds is known. A value has a row when the column holds codes,
+when the publisher declares it, or when it is common in its column. Of a column that names people no value is kept,
+whatever it holds. The rest is described by its shapes (`9a9`, `Aa-999`), its range, and the commonest words of long
+text.
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ import re
 import unicodedata
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import astuple, dataclass, field
 from pathlib import Path
 from typing import Any, cast
 
@@ -21,16 +22,18 @@ import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
+from minetl.connectors.ports import FIELD_ALIAS, FIELD_CODES, FIELD_DESCRIPTION
 from minetl.contracts import Origin, input_hash
 from minetl.contracts.keys import params_hash
 from minetl.contracts.metadata import META_CONTENT
+from minetl.core.arrow import is_added
 from minetl.engine.app import Step
 from minetl.producers.spec import Output, ProducerSpec
 from minetl.unify.settings import Settings
 
 FACET = "profile"
 PROFILE = ProducerSpec(
-    id="profile", version=1, outputs=(Output(FACET, id=("profile_id",), origin=Origin.DERIVED),)
+    id="profile", version=2, outputs=(Output(FACET, id=("profile_id",), origin=Origin.DERIVED),)
 )  # fmt: skip
 SCHEMA = pa.schema(
     [
@@ -91,31 +94,15 @@ def names_people(column: str, stated: Stated, people: Iterable[str]) -> bool:
     return bool({fold(p) for p in people} & (_tokens(column) | _tokens(stated.alias or "")))
 
 
-def stated_columns(body: bytes) -> dict[str, Stated]:
-    """The columns that an ArcGIS layer describes, or none when the answer is not such a description."""
-    try:
-        data: Any = json.loads(body)
-        fields = cast("list[dict[str, Any]]", data["fields"])
-        return {str(f["name"]): _stated(f) for f in fields}
-    except (ValueError, KeyError, TypeError, AttributeError):
-        return {}
-
-
-def _stated(said: Mapping[str, Any]) -> Stated:
-    codes = cast("list[dict[str, Any]]", (said.get("domain") or {}).get("codedValues") or [])
-    alias = said.get("alias")
+def stated(field: pa.Field) -> Stated:
+    """What a stored table carries of what its publisher says of a column."""
+    said = {k.decode(): v.decode() for k, v in (field.metadata or {}).items()}
+    codes = cast("list[dict[str, Any]]", json.loads(said.get(FIELD_CODES) or "[]"))
     return Stated(
-        alias=str(alias) if alias and alias != said["name"] else None,
-        description=str(said["description"]) if said.get("description") else None,
+        alias=said.get(FIELD_ALIAS) or None,
+        description=said.get(FIELD_DESCRIPTION) or None,
         codes={str(c["code"]): str(c["name"]) for c in codes},
     )
-
-
-def described(columns: Sequence[str], descriptions: Iterable[Mapping[str, Stated]]) -> Mapping[str, Stated]:
-    """The description that fits a table: the one that names most of its columns, and at least half of them."""
-    none: Mapping[str, Stated] = {}
-    best = max(descriptions, key=lambda d: len(d.keys() & set(columns)), default=none)
-    return best if len(best.keys() & set(columns)) * 2 >= len(columns) else none
 
 
 def shape(value: str) -> str:
@@ -209,12 +196,11 @@ def _column(
     column: pa.Field,
     paths: Sequence[Path],
     rows: int,
-    stated: Stated,
     asked: Settings,
 ) -> list[dict[str, Any]]:
-    limits, name = asked.profile, column.name
+    limits, name, said = asked.profile, column.name, stated(column)
     counts = _counted(paths, name, column.type)
-    held, private = counts.held, names_people(name, stated, asked.people)
+    held, private = counts.held, names_people(name, said, asked.people)
     is_text = pa.types.is_string(column.type) or pa.types.is_large_string(column.type)
     low, high = _range(held, column.type)
     separator, items = None, held
@@ -240,7 +226,7 @@ def _column(
         shown = may_show
     else:
         shown = {v: n for v, n in Counter(may_show).most_common(limits.commonest) if n >= limits.repeats}
-    shown = {} if private else {**dict.fromkeys(stated.codes, 0), **shown}
+    shown = {} if private else {**dict.fromkeys(said.codes, 0), **shown}
     shapes: Counter[str] = Counter()
     if is_text and not private and not is_coded:
         for value, n in held.items():
@@ -255,9 +241,9 @@ def _column(
         "rows": rows,
         "distinct": len(held) if counts.is_whole else None,
         "type": str(column.type),
-        "alias": stated.alias,
-        "description": stated.description,
-        "unit": stated.unit,
+        "alias": said.alias,
+        "description": said.description,
+        "unit": said.unit,
         "low": None if private else low,
         "high": None if private else high,
         "shapes": [s for s, _ in shapes.most_common(SHAPES)],
@@ -273,7 +259,7 @@ def _column(
             "column": name,
             "position": at,
             "value": v,
-            "label": stated.codes.get(v),
+            "label": said.codes.get(v),
             "count": n,
         }
         for v, n in sorted(shown.items(), key=lambda i: (-i[1], i[0]))
@@ -281,31 +267,24 @@ def _column(
     return [own, *values]
 
 
-def profile_table(
-    source: str, table: str, paths: Sequence[Path], stated: Mapping[str, Stated], asked: Settings
-) -> pa.Table:
+def profile_table(source: str, table: str, paths: Sequence[Path], asked: Settings) -> pa.Table:
     """The profile of one stored table, a column at a time."""
     schema = pa.unify_schemas([pq.read_schema(p) for p in paths], promote_options="permissive")
     rows = sum(pq.read_metadata(p).num_rows for p in paths)
     out: list[dict[str, Any]] = []
     for at, column in enumerate(schema):
-        out += _column(source, table, at, column, paths, rows, stated.get(column.name, Stated()), asked)
+        if not is_added(column):
+            out += _column(source, table, at, column, paths, rows, asked)
     return pa.Table.from_pylist(out, schema=SCHEMA)
 
 
 def profile_step(
-    source: str,
-    table: str,
-    part: int,
-    paths: Sequence[Path],
-    descriptions: Sequence[Mapping[str, Stated]],
-    asked: Settings,
-    licence: str | None,
+    source: str, table: str, part: int, paths: Sequence[Path], asked: Settings, licence: str | None
 ) -> Step:
-    """The step of one stored table. Its input is the table's content and what the publisher says of its columns."""
+    """The step of one stored table. Its input is the table's content and what the publisher says of its columns, which
+    is no part of the hash of the content."""
     footers = [pq.read_schema(p) for p in paths]
-    stated = described(list(dict.fromkeys(n for f in footers for n in f.names)), descriptions)
-    said = {name: [s.alias, s.description, s.unit, dict(s.codes)] for name, s in stated.items()}
+    said = [[f.name, is_added(f), *map(str, astuple(stated(f)))] for schema in footers for f in schema]
     contents = {f"{n:05d}": (f.metadata or {})[META_CONTENT.encode()].decode() for n, f in enumerate(footers)}
 
     async def load() -> None:
@@ -319,7 +298,7 @@ def profile_step(
             {"table": table, "profile": asked.profile.model_dump(), "people": sorted(asked.people)},
         ),
         load,
-        lambda _: {FACET: profile_table(source, table, paths, stated, asked)},
+        lambda _: {FACET: profile_table(source, table, paths, asked)},
         source=source,
         licence=licence,
         part=part,

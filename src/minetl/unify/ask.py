@@ -4,42 +4,35 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from decimal import Decimal
 from pathlib import Path
 
-from minetl.connectors.drive import AUX
 from minetl.contracts import tables_prefix
 from minetl.contracts.paths import table_resource
 from minetl.engine.app import Engine, Step
-from minetl.landing.raw import StoreRaw
 from minetl.runner.catalogue import Catalogue
 from minetl.store.files import Files
-from minetl.unify.calls import Call, CallBook, CapError
+from minetl.unify.calls import Call, CallBook
 from minetl.unify.columns import Column, read_columns
 from minetl.unify.names import CallState, Look, ProviderName, QuestionKind
 from minetl.unify.opening import About, Opening
 from minetl.unify.parts import Question
-from minetl.unify.profile import PROFILE, Stated, profile_step, stated_columns
-from minetl.unify.providers.port import Provider, StopAskingError
+from minetl.unify.profile import PROFILE, profile_step
+from minetl.unify.providers.port import Provider, RefusedQuestionError, StopAskingError
 from minetl.unify.relations import RELATIONS, relations_step
-from minetl.unify.settings import Settings
+from minetl.unify.settings import Cap, Settings
+from minetl.unify.spending import CapError, Spending
 from minetl.unify.vocabulary import Vocabulary
 
 Log = Callable[[str], None]
 ASKING = "asking"  # the folder in the store's root that holds the lock of `ask`
 SPEND_LIMIT = (
-    "the caps count what this store's calls.jsonl holds, and no other store or use of the key: set a spend limit in the"
-    " Anthropic Console before the first paid run"
+    "the caps count what this machine asked, from any store, and no other machine or use of the key: set a spend limit"
+    " in the Anthropic Console before the first paid run"
 )
-
-
-async def _descriptions(files: Files, source: str) -> list[Mapping[str, Stated]]:
-    """What the source's stored answers say of its columns."""
-    raw = StoreRaw(files)
-    units = (await raw.units(source, complete=False)).values()
-    found = [stated_columns(await raw.open(source, u)) for u in units if u.part == AUX]
-    return [f for f in found if f]
 
 
 async def _steps(files: Files, catalogue: Catalogue, source: str, settings: Settings) -> list[Step]:
@@ -51,12 +44,11 @@ async def _steps(files: Files, catalogue: Catalogue, source: str, settings: Sett
         tables.setdefault(table_resource(path), []).append(Path(local))
     if not tables:
         return []
-    said = await _descriptions(files, source)
     licence = catalogue.source(source).licence
     return [
         relations_step(source, tables, licence),
         *(
-            profile_step(source, table, part, paths, said, settings, licence)
+            profile_step(source, table, part, paths, settings, licence)
             for part, (table, paths) in enumerate(sorted(tables.items()))
         ),
     ]
@@ -123,9 +115,12 @@ class Asked:
     open: Counter[tuple[QuestionKind, Look]] = field(default_factory=lambda: Counter[tuple[QuestionKind, Look]]())
     waiting: int = 0
     resting: int = 0
+    disputed: int = 0  # properties and columns that the looks at a `change` question place differently
     understood: int = 0  # columns whose settled meaning has a property
     columns: int = 0  # that are asked about
     stopped: str | None = None
+    spent: Decimal = Decimal(0)  # by this machine, from any store: at most
+    spent_this_month: Decimal = Decimal(0)
 
 
 def _call(question: Question, provider: Provider, settings: Settings, book: CallBook, now: datetime) -> Call:
@@ -150,37 +145,55 @@ def _call(question: Question, provider: Provider, settings: Settings, book: Call
     )
 
 
-def _collect(provider: Provider, book: CallBook, done: Asked, log: Log) -> None:
-    waiting = [c for c in book.calls if c.state == CallState.ASKED and c.provider == provider.name]
+class _Keeper:
+    """Writes down what calls come to: a paid one in the ledger of the machine too, before it is sent."""
+
+    def __init__(self, book: CallBook, spending: Spending | None, done: Asked) -> None:
+        self.book, self._spending, self._done = book, spending, done
+
+    def ask(self, call: Call, cap: Cap) -> None:
+        """Write a call down, or raise when it could pass a cap."""
+        if self._spending is not None:
+            self._spending.promise(self.book, call, cap)
+        self.book.write([call])
+        self._done.sent[(call.kind, call.look)] += 1
+
+    def take(self, call: Call) -> None:
+        """Write what came of a call. The book is first: a run killed between the two counts too much, not less."""
+        before = self.book.cost(call)
+        self.book.write([call])
+        if self._spending is not None:
+            self._spending.settle(self.book, call, before)
+        self._done.taken += call.state == CallState.ANSWERED
+        self._done.refused += call.state not in (CallState.ANSWERED, CallState.ASKED)
+
+
+def _collect(provider: Provider, keeper: _Keeper, log: Log) -> None:
+    waiting = [c for c in keeper.book.calls if c.state == CallState.ASKED and c.provider == provider.name]
     for call in provider.collect(waiting, log) if waiting else ():
-        book.write([call])
-        done.taken += call.state == CallState.ANSWERED
-        done.refused += call.state != CallState.ANSWERED
+        keeper.take(call)
 
 
-def _send(questions: Sequence[Question], provider: Provider, settings: Settings, book: CallBook, done: Asked) -> None:
+def _send(questions: Sequence[Question], provider: Provider, settings: Settings, keeper: _Keeper, done: Asked) -> None:
     """Price, check against the caps, write down, send: in this order for every call."""
     together: list[Call] = []
 
     def go(calls: Sequence[Call]) -> None:
         for call in provider.send(calls):
-            book.write([call])
-            done.taken += call.state == CallState.ANSWERED
-            done.refused += call.state not in (CallState.ANSWERED, CallState.ASKED)
+            keeper.take(call)
 
     try:
         for question in questions:
-            now = datetime.now(UTC)
-            call = _call(question, provider, settings, book, now)
+            call = _call(question, provider, settings, keeper.book, datetime.now(UTC))
             try:
-                most = provider.most(call)
+                call = call.model_copy(update={"cost_usd": provider.most(call)})
             except ValueError as exc:
                 done.stopped = f"{question.kind}: a question is too large: {exc}"
                 continue
-            book.refuse_beyond(settings.cap, most, now)
-            call = call.model_copy(update={"cost_usd": most})
-            book.write([call])
-            done.sent[(call.kind, call.look)] += 1
+            except RefusedQuestionError as exc:
+                keeper.take(call.ended(CallState.REFUSED, reason=str(exc)))
+                continue
+            keeper.ask(call, settings.cap)
             if provider.goes_together(call):
                 together.append(call)
             else:
@@ -214,19 +227,24 @@ def ask(
     if not is_dry:
         try:
             provider.ready()
-            _collect(provider, book, done, log)
-            _send(opening().questions(), provider, settings, book, done)
-        except StopAskingError as exc:
+            with Spending.held(settings.cap, book) if provider.is_paid else nullcontext() as spending:
+                keeper = _Keeper(book, spending, done)
+                _collect(provider, keeper, log)
+                _send(opening().questions(), provider, settings, keeper, done)
+        except (CapError, StopAskingError) as exc:
             done.stopped = str(exc)
     left = opening()
     done.open.update((q.kind, q.look) for q in left.questions())
     done.waiting = sum(c.state == CallState.ASKED and c.provider == provider.name for c in book.calls)
-    done.resting = len(left.record.resting)
+    done.resting, done.disputed = len(left.record.resting), left.disputed
     done.columns, done.understood = len(left.columns), sum(bool(left.meant(c)) for c in left.columns)
+    if provider.is_paid:
+        spending = Spending(settings.cap)
+        done.spent, done.spent_this_month = spending.spent(), spending.spent(datetime.now(UTC))
     return done
 
 
-def lines(done: Asked, settings: Settings, book: CallBook) -> list[str]:
+def lines(done: Asked, settings: Settings) -> list[str]:
     """What a run says of itself: counts, never a row."""
 
     def said(counts: Counter[tuple[QuestionKind, Look]]) -> str:
@@ -243,7 +261,9 @@ def lines(done: Asked, settings: Settings, book: CallBook) -> list[str]:
         out.append(SPEND_LIMIT)
     if done.resting:
         out.append(f"resting after {settings.tries} tries: {done.resting} columns or properties")
-    if total := book.spent():
-        month = book.spent(datetime.now(UTC))
-        out.append(f"spent at most: {total:.4f} USD of {settings.cap.once_usd}, {month:.4f} this month")
+    if done.disputed:
+        out.append(f"disputed: {done.disputed} properties or columns that the looks place differently; none is used")
+    if done.spent:
+        month = done.spent_this_month
+        out.append(f"spent at most: {done.spent:.4f} USD of {settings.cap.once_usd}, {month:.4f} this month")
     return [*out, f"stopped: {done.stopped}"] if done.stopped else out
