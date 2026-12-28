@@ -1,6 +1,6 @@
 # Schema
 
-minetl publishes a dataset for each layer: `minetl-source` holds what publishers serve, and `minetl-facets` the harmonised tables made from it. A value in the second can always be followed back to the first.
+minetl publishes a dataset for each layer: `minetl-source` holds what publishers serve, and `minetl-facets` the unified tables made from it. A value in the second can always be followed back to the first.
 
 ```mermaid
 flowchart TB
@@ -60,7 +60,7 @@ erDiagram
 Source data is never altered (D176): no correction, no redaction, no filtering. Reading adds a few columns of its own, such as
 `geometry_wkb`, which holds the geometry in one form whatever the publisher's was.
 
-## Harmonised
+## Unified
 
 These are published as they are built today. **Their design is under review and will change**, so this section only names them.
 

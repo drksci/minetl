@@ -74,7 +74,7 @@ xx_example_report_files:
   licence: CC-BY-4.0
 ```
 
-It uses the harmonised layer to decide what the source layer fetches. When more mines have a depth, more reports are in reach, and the next
+It uses the unified layer to decide what the source layer fetches. When more mines have a depth, more reports are in reach, and the next
 run takes them.
 
 ## Order
@@ -108,7 +108,7 @@ flowchart LR
 - **A fill is safe to repeat.** The same inputs give the same result, which is kept once.
 - **A source's own limits come first.** A rule can ask for less than a publisher allows, and never for more.
 
-The rules are part of the design of the [harmonised layer](roadmap.md), because their scope is a query over its tables.
+The rules are part of the design of the [unified layer](roadmap.md), because their scope is a query over its tables.
 
 ## CLI
 

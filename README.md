@@ -29,14 +29,14 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="site/src/assets/flow-dark.svg">
-    <img src="site/src/assets/flow-light.svg" alt="Publishers are read into the source layer, one table each and unchanged; the harmonised layer joins them into one table in one vocabulary" width="900">
+    <img src="site/src/assets/flow-light.svg" alt="Publishers are read into the source layer, one table each and unchanged; the unified layer joins them into one table in one vocabulary" width="900">
   </picture>
 </p>
 
 minetl keeps two layers:
 
 - **Source** is what each publisher said, unchanged. It is built.
-- **Harmonised** is the same facts in one vocabulary, one record a site. It has a first version and is being redesigned.
+- **Unified** is the same facts in one vocabulary, one record a site. It has a first version and is being redesigned.
 
 Runs are started by hand, so the data is as fresh as the last one.
 
@@ -63,7 +63,7 @@ LIMIT 10;
 | Dataset | Holds |
 |---|---|
 | [`drksci/minetl-source`](https://huggingface.co/datasets/drksci/minetl-source) | the **source** layer: each source as served, and its tables in the publisher's own columns |
-| [`drksci/minetl-facets`](https://huggingface.co/datasets/drksci/minetl-facets) | the **harmonised** layer, made from it: sites, values, documents and the catalogue |
+| [`drksci/minetl-facets`](https://huggingface.co/datasets/drksci/minetl-facets) | the **unified** layer, made from it: sites, values, documents and the catalogue |
 
 Old mine workings are dangerous and recorded positions can be wrong. This data is not for navigation or safety decisions, and
 a record says nothing about whether a site may be entered.

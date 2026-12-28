@@ -4,10 +4,10 @@ Governments publish a great deal about mines, each agency in its own way. minetl
 
 ```mermaid
 flowchart LR
-    publishers["Publishers"] --> source["<b>Source</b><br/>what each one said"] --> harmonised["<b>Harmonised</b><br/>one vocabulary,<br/>one record a site"]
+    publishers["Publishers"] --> source["<b>Source</b><br/>what each one said"] --> unified["<b>Unified</b><br/>one vocabulary,<br/>one record a site"]
 ```
 
-| | Source | Harmonised |
+| | Source | Unified |
 |---|---|---|
 | Holds | what each publisher served, and it as tables | the same facts on one model |
 | Words and units | the publisher's own | shared by all |
@@ -16,7 +16,7 @@ flowchart LR
 | Dataset | [`minetl-source`](https://huggingface.co/datasets/drksci/minetl-source) | [`minetl-facets`](https://huggingface.co/datasets/drksci/minetl-facets) |
 | State | built | a first version, [being redesigned](roadmap.md) |
 
-Use the source layer for one publisher's data as it is, and the harmonised layer to ask one question of them all.
+Use the source layer for one publisher's data as it is, and the unified layer to ask one question of them all.
 
 ## Source
 
@@ -37,7 +37,7 @@ flowchart LR
     served["As served"] -->|kept for good| copy[("<b>Our copy</b>")] -->|made again<br/>at any time| table["Table"]
 ```
 
-## Harmonised
+## Unified
 
 A **mapping** says what each publisher's column means in the shared vocabulary: `DEPTH_FT` is a depth, in feet.
 
@@ -58,7 +58,7 @@ flowchart LR
 
 ## Trace
 
-Any harmonised value can be followed back to the publisher that said it, and to the very bytes they sent.
+Any unified value can be followed back to the publisher that said it, and to the very bytes they sent.
 
 ```mermaid
 flowchart LR
