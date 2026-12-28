@@ -48,6 +48,29 @@ Five rules hold for every connector, and [a test](../../tests/minetl/rebuild/tes
 4. It keeps nothing between calls.
 5. It knows nothing of CocoIndex, the store or what is kept.
 
+## From an entry to its connector
+
+```mermaid
+flowchart TB
+    subgraph known ["A source in the catalogue"]
+        direction LR
+        kind["<b>kind: wfs</b>"] --> registry["<b>Registry</b><br/>one class for each name"] --> connector["The connector,<br/>given its options"]
+    end
+    subgraph unknown ["A new address"]
+        direction LR
+        url["An address"] --> pattern["<b>1. Its form</b><br/>…/MapServer/12"] --> answer["<b>2. One answer</b><br/>if the form says nothing"]
+    end
+    answer -->|names the kind| kind
+```
+
+- **A source finds its code by the name in `kind`**, and by nothing else. A connector registers itself under that name, and the rest of
+  the program never names one.
+- **A new address finds its `kind`** when it is added: each connector states the form of the addresses it reads and how to know its own answer.
+- **What a connector can do is stated by it**: which [storage modes](source-layer.md#what-is-kept) it supports, how its server lists layers,
+  and whether an unchanged file can be skipped. Its options are checked before anything is asked.
+
+How a source is then loaded is in [fetching](fetching.md).
+
 ## The three shapes
 
 ### A table in pages

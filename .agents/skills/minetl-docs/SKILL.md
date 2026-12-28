@@ -13,7 +13,7 @@ the only copy: `site/` makes a page of every file in it whenever one changes on 
 | The fact | Goes in | Never in |
 |---|---|---|
 | how a part works, for a reader | its page in `docs/guide` | the README, beyond one line and a link |
-| a connector's options, the list of sources | the docstring, the option's `description`, `catalog/sources`; then run the generator | the generated part of a page |
+| a connector's options, a source, a setting, a limit, a command | the docstring, description, constant or help text that holds it, or the words in `runner/guide.py`; then run the generator | the generated part of a page |
 | what the software must do | a spec, through an OpenSpec change | the guide |
 | why it is built this way | an ADR in `docs/minetl/rebuild/adr` | the guide, beyond a link |
 | what is next, and how far | `docs/guide/roadmap.md` for the steps; the tasks are read from OpenSpec | a board or an issue list |

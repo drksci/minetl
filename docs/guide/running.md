@@ -16,7 +16,7 @@ flowchart TB
     any -->|no| say(["Say what needs a person"])
     subgraph pass ["One pass"]
         direction TB
-        fetch["Fetch from four hosts at once,<br/>one source at a time on each"] --> decode["Decode each as it arrives"]
+        fetch["Fetch from several hosts at once,<br/>one source at a time on each"] --> decode["Decode each as it arrives"]
         decode --> gather["Publish, many sources in a commit"]
         gather --> shared["Rebuild the shared tables<br/>that changed, and publish them"]
     end
@@ -28,7 +28,7 @@ flowchart TB
   less and less often.
 - **Nothing twice.** A source that is not due is not asked. A table whose source did not change is not decoded, and a file that
   is already published is not sent.
-- **Time limit.** One source may fetch for 45 minutes. What arrived is kept, and it goes on from there next time.
+- **Time limit.** One source may fetch only for [so long](settings.md#limits). What arrived is kept, and it goes on from there next time.
 
 ## The state of a source
 
@@ -69,17 +69,12 @@ Every state, in the order they are tried. The first that fits is the source's.
 | Hugging Face says slow down, or is away | publishing pauses and fetching goes on; what was not sent goes later |
 | the run is killed | the next one repairs what was half done and goes on |
 
-A commit carries as many sources as fit, because Hugging Face limits how often a dataset is committed to.
+What is checked, held and set aside is in [checks and holds](checks.md), and how a commit is made is in [publishing](publishing.md).
 
-## Commands
+## The record of a run
 
-| `python -m minetl.runner …` | Does |
-|---|---|
-| `status` | says how every source is, and what needs a person |
-| `run --dry-run` | says what a run would do; asks and writes nothing |
-| `run <source> --no-publish` | fetches, stores and decodes, and publishes nothing |
-| `run` | everything |
-| `check <source>` | one small test of whether a source still works |
-| `verify <source>` | reads a published source back and compares every byte |
+Each try of a source adds one line to the history, good or bad: when, how it ended, the class of failure, how many pages or files, rows and
+bytes, how many requests and retries, and what the publisher's change marker was. The order, the waits and the states above are worked out from
+that history each time. Nothing else is remembered between runs.
 
-All commands and their options are in the [rebuild's README](../minetl/rebuild/README.md#running-it).
+Every command is in the [command reference](commands.md).

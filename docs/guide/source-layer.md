@@ -23,8 +23,8 @@ flowchart TB
 1. **The catalogue says what to read.** Each source is one entry in [`catalog/sources`](../../catalog/sources): its address, its
    [connector](connectors.md), that connector's options, how often it changes, and its licence.
 2. **Ask whether it changed.** Where a publisher states an edit date or a content hash, an unchanged source costs one small
-   request. A marker that could miss a change, such as a row count, is never enough to skip a fetch. After 30 days a source is
-   fetched whatever its marker says.
+   request. A marker that could miss a change, such as a row count, is never enough to skip a fetch
+   ([how it is decided](fetching.md#whether-it-changed)).
 3. **Fetch it.** Pages or files, through one shared client.
 4. **Check that it is whole.** Where the publisher gives a count, a fetch that comes up short is refused. So is one far smaller
    than the last. The last good copy stays.
@@ -32,7 +32,7 @@ flowchart TB
 6. **Record the fetch.** A snapshot lists each page or file with its hash and size. It is written last, so a snapshot never names
    something that is not there.
 7. **Decode it.** The tables are made from the stored bodies with no request, so they can be made again at any time.
-8. **Publish it.** Raw files first, then tables, then snapshots.
+8. **Publish it.** Raw files first, then tables, then snapshots ([publishing](publishing.md)).
 
 ## The parts
 
@@ -79,6 +79,8 @@ flowchart TB
   supplies it for those hosts alone (D179).
 - It never solves a CAPTCHA, logs in, or uses credentials found in a site's code.
 - A block stands unless the owner decides otherwise for that source (D175).
+
+Every step of a refusal is in [fetching](fetching.md#when-we-are-refused), and the rules are in the [policies](policies.md#access).
 
 ## What is kept
 

@@ -36,6 +36,7 @@ export default defineConfig({
 			sidebar: [
 				{ label: 'Start', items: section('start') },
 				{ label: 'How it works', items: section('works') },
+				{ label: 'Reference', items: section('reference') },
 				{ label: 'Take part', items: [...section('part'), 'guide/contributing'] },
 				{ label: 'Requirements', collapsed: true, items: [{ autogenerate: { directory: 'requirements' } }] },
 				{ label: 'Design decisions', collapsed: true, items: [{ autogenerate: { directory: 'decisions' } }] },

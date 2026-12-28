@@ -11,8 +11,8 @@ on:
       - site/**
       - catalog/sources/**
       - catalog/countries.yaml
-      - src/minetl/connectors/**
-      - src/minetl/runner/**
+      - catalog/minetl/fetch.yaml
+      - src/minetl/**
       - tests/minetl/rebuild/test_guide.py
       - .github/workflows/docs.yml
   push:
