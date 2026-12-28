@@ -44,7 +44,7 @@ from minetl.core.sourceinfo import SourceInfo
 from minetl.landing.ports import Snapshot
 from minetl.landing.raw import StoreRaw
 from minetl.runner import card, card_page
-from minetl.runner.catalogue import Catalogue, is_on_demand
+from minetl.runner.catalogue import Catalogue, is_on_demand, is_withdrawn
 from minetl.runner.holds import hold_reason
 from minetl.sources.catalogue import load_source_infos
 from minetl.store.files import FsFiles
@@ -400,8 +400,10 @@ def publish(
     infos = load_source_infos(catalog) if infos is None else infos
     repo = repo if isinstance(repo, ReadOnce) else ReadOnce(repo)
     repo.ensure()
-    on_demand = _on_demand(catalog, infos)
-    pending = [s for s in sources or buffer.sources() if s not in on_demand]  # nothing of one is added
+    on_demand = on_demand_sources(catalog, infos)
+    catalogue = Catalogue(catalog)
+    stays = on_demand | {s for s in infos if is_withdrawn(catalogue.raw_entry(s))}
+    pending = [s for s in sources or buffer.sources() if s not in stays]  # nothing of one is added
     for attempt in (1, 2):
         done: set[str] = set()
         try:
@@ -419,7 +421,7 @@ def publish(
     return report
 
 
-def _on_demand(catalog: Path, infos: Mapping[str, SourceInfo]) -> frozenset[str]:
+def on_demand_sources(catalog: Path, infos: Mapping[str, SourceInfo]) -> frozenset[str]:
     """The sources whose entry says they are read on demand."""
     catalogue = Catalogue(catalog)
     return frozenset(s for s in infos if is_on_demand(catalogue.raw_entry(s)))
@@ -567,7 +569,7 @@ def card_and_clear(
     """Bring the cards up to what the dataset holds, and clear published raw files over the buffer's size."""
     report = Report()
     infos = load_source_infos(catalog) if infos is None else infos
-    _card_and_clear(Buffer(store), catalog, infos, _on_demand(catalog, infos), repo, report, buffer_bytes)
+    _card_and_clear(Buffer(store), catalog, infos, on_demand_sources(catalog, infos), repo, report, buffer_bytes)
     return report
 
 
@@ -655,6 +657,34 @@ def _card_row(
     )
 
 
+def card_rows(
+    buffer: Buffer,
+    catalog: Path,
+    infos: Mapping[str, SourceInfo],
+    on_demand: frozenset[str],
+    repo: Publisher,
+    tree: Mapping[str, RemoteFile],
+) -> list[card.Source]:
+    """What the cards say of each source of the store that `tree`, the files of the dataset, holds."""
+    catalogue = Catalogue(catalog)
+    is_published = _published(buffer, repo, tree)
+    return [
+        r
+        for s in buffer.sources()
+        if (
+            r := _card_row(
+                buffer,
+                s,
+                infos.get(s),
+                tree,
+                is_published,
+                is_kept=s not in on_demand,
+                said=catalogue.raw_entry(s) if s in infos else {},
+            )
+        )
+    ]
+
+
 def _write_cards(
     buffer: Buffer,
     catalog: Path,
@@ -666,25 +696,9 @@ def _write_cards(
     """Replace the cards whose text changed: one a source, then the dataset's own, which links them. They describe what
     the dataset holds, not what was asked for. The card of a source that this machine lacks is left as it is, and so is
     one whose tables here are not the dataset's, which are what it describes."""
-    catalogue = Catalogue(catalog)
     for attempt in (1, 2):
         head, tree = _remote(repo)
-        is_published = _published(buffer, repo, tree)
-        rows = [
-            r
-            for s in buffer.sources()
-            if (
-                r := _card_row(
-                    buffer,
-                    s,
-                    infos.get(s),
-                    tree,
-                    is_published,
-                    is_kept=s not in on_demand,
-                    said=catalogue.raw_entry(s) if s in infos else {},
-                )
-            )
-        ]
+        rows = card_rows(buffer, catalog, infos, on_demand, repo, tree)
         if not rows:
             return
         texts: dict[str, bytes] = {}

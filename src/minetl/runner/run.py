@@ -66,7 +66,7 @@ from minetl.producers.spec import Output
 from minetl.producers.statement import STATEMENT, statement_rows
 from minetl.runner import derived
 from minetl.runner import report_files as _report_files  # noqa: F401  # pyright: ignore[reportUnusedImport]  registers the kind
-from minetl.runner.catalogue import Catalogue, SourcePlan, is_on_demand
+from minetl.runner.catalogue import Catalogue, SourcePlan, is_on_demand, is_withdrawn
 from minetl.runner.compact import Compacted, compact, published_path
 from minetl.runner.derived.reader import Reader, Registered
 from minetl.runner.holds import columns
@@ -190,7 +190,7 @@ class StorePublished:
 
 
 class StoreReader:
-    """`derived.reader.Reader` over the store."""
+    """`derived.reader.Reader` over the store. Nothing of a source that is withdrawn is read."""
 
     def __init__(self, store: Files, catalogue: Catalogue) -> None:
         self.catalogue = catalogue
@@ -199,11 +199,13 @@ class StoreReader:
     async def facet(self, name: str) -> Mapping[str, Sequence[str]]:
         out: dict[str, list[str]] = {}
         for path in sorted(await self._store.list(facet_prefix(name))):
-            if path.endswith(".parquet"):
+            if path.endswith(".parquet") and not is_withdrawn(_entry_of(self.catalogue, path)):
                 out.setdefault(facet_partition(path), []).append(path)
         return out
 
     async def tables(self, source: str, table: str) -> Sequence[str]:
+        if is_withdrawn(self.catalogue.raw_entry(source)):
+            return []
         return await part_paths(self._store, source, table)
 
     async def content(self, path: str) -> str:
@@ -362,13 +364,18 @@ async def _previous(store: Files, base: str) -> dict[str, str]:
     return published
 
 
+def _entry_of(catalogue: Catalogue, path: str) -> Mapping[str, Any]:
+    """The entry whose rows a facet file holds; empty for a file of many."""
+    return catalogue.raw_entry(facet_partition(path))
+
+
 async def _site_step(catalogue: Catalogue, store: Files) -> Step | None:
     statement = STATEMENT.output("statement")
     found = await store.list(facet_prefix(statement.name))
     paths = {
         facet_partition(p): p
         for p in sorted(found)
-        if p.endswith(".parquet") and not is_on_demand(catalogue.raw_entry(facet_partition(p)))
+        if p.endswith(".parquet") and not (is_on_demand(entry := _entry_of(catalogue, p)) or is_withdrawn(entry))
     }
     if not paths:
         return None

@@ -41,7 +41,7 @@ from minetl.landing.land import land_collection
 from minetl.landing.ports import PLAIN
 from minetl.landing.raw import DAMAGED, FETCH, SOURCE_REPO, StoreRaw
 from minetl.producers.statement import STATEMENT
-from minetl.runner.catalogue import Catalogue, SourcePlan, document, is_on_demand, waits_for
+from minetl.runner.catalogue import Catalogue, SourcePlan, document, is_on_demand, is_withdrawn, waits_for
 from minetl.runner.fill import (
     CAPPED,
     DECODE,
@@ -54,7 +54,7 @@ from minetl.runner.fill import (
     listed,
     waiting_on,
 )
-from minetl.runner.holds import column_hold, columns
+from minetl.runner.holds import column_held, column_hold, columns
 from minetl.runner.publish import (
     MAX_BYTES,
     MAX_FILES,
@@ -245,6 +245,11 @@ class _Cycle:
         self.is_limited = False  # whether a 429 is why
         self.why_paused = ""
         self.owes_facets = False  # facets that a pause kept back
+        self.shown = {  # what the holds said, before this run, that a person now accepts
+            s: last.message
+            for s in options.accept
+            if (last := self._last_check(s)) is not None and last.status == RunStatus.HELD
+        }
 
     @cached_property
     def infos(self) -> dict[str, SourceInfo]:
@@ -261,6 +266,11 @@ class _Cycle:
 
     def _last_check(self, source: str) -> RunRow | None:
         return next((r for r in reversed(history(self.root)) if r.kind == RowKind.CHECK and r.source == source), None)
+
+    async def _column_hold(self, plan: SourcePlan) -> str | None:
+        """The column hold of a source, unless a person has seen just this one and accepts it."""
+        hold = await column_hold(self.store, plan)
+        return None if hold is not None and hold == self.shown.get(plan.entry.source_id) else hold
 
     def _is_unsent(self, source: str) -> bool:
         """Whether the last thing found of a source is that publishing it failed."""
@@ -298,7 +308,8 @@ class _Cycle:
     async def finish(self, source: str) -> bool:
         """Decode what is stored of a source. Whether it is now to be published: not when it failed, is held, or this
         run publishes nothing. Nothing is done twice."""
-        if is_on_demand(self.catalogue.raw_entry(source)):  # what was stored before stays, and goes nowhere
+        entry = self.catalogue.raw_entry(source)
+        if is_on_demand(entry) or is_withdrawn(entry):  # what was stored before stays, and goes nowhere
             return False
         try:
             plan = _plan_of(self.catalogue, source)
@@ -324,8 +335,8 @@ class _Cycle:
                     if report.lost:
                         self.lost[source] = _lost(source, report.lost)
                     # a missing column is accepted by building the facets without it, so not by a run that builds none
-                    if source not in self.options.accept or self.options.is_unpublished:
-                        hold = await column_hold(self.store, plan)
+                    is_seen = not self.options.is_unpublished
+                    hold = await (self._column_hold(plan) if is_seen else column_hold(self.store, plan))
             if hold:
                 self.note(source, RunStatus.HELD, hold)
             elif self.is_sending and self.broken is None:
@@ -478,12 +489,14 @@ class _Cycle:
         mapped: list[str] = []
         held: set[str] = set()
         for source in stored:
+            if is_withdrawn(self.catalogue.raw_entry(source)):
+                continue
             plan = _plan_of(self.catalogue, source)
             if plan is None or plan.mapping_file is None or not await self.store.list(tables_prefix(source)):
                 continue
             try:
                 await columns(self.store, plan)  # what the statement step reads of the mapping before it runs
-                is_held = source not in self.options.accept and await column_hold(self.store, plan) is not None
+                is_held = await self._column_hold(plan) is not None
             except Exception as exc:
                 problems.append(_build_failure(self.catalogue, source, exc))
                 is_held = True
@@ -758,11 +771,7 @@ def rehearse(
     catalogue = Catalogue(catalog)
     buffer = Buffer(url)
 
-    async def held_of(found: Sequence[str]) -> set[str]:
-        plans = [p for s in found if s not in accept and (p := _plan_of(catalogue, s)) is not None]
-        return {p.entry.source_id for p in plans if await column_hold(store, p)}
-
-    held = asyncio.run(held_of(buffer.sources()))
+    held = asyncio.run(column_held(store, catalogue, [s for s in buffer.sources() if s not in accept]))
     wanted = [s for s in sources or buffer.sources() if s not in held]
     infos = load_source_infos(catalog)
     repo = trial.publisher(SOURCE_REPO)
@@ -793,7 +802,7 @@ def rehearse(
                 facets,
                 infos=infos,
                 accept_gone=SITE_ROW in accept,
-                held=frozenset(held),
+                held=held,
                 log=log,
                 published=published_paths(repo),
             )

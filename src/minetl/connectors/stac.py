@@ -145,6 +145,13 @@ class StacConnector(Kind):
         bodies = b"".join(get(Ask(href, hold=True)).body for href in followed)
         return {DATA: Probe(fingerprint=sha256_hex(bodies), strong=False)}  # an item can change under its address
 
+    def licences(self, get: Get, page: Body | None) -> Iterable[str]:
+        """The `license` of each document followed, which the marker asked for."""
+        held = () if page else (get.held(Ask(href, hold=True)) for href in self._follow(get)[0])
+        for one in held:
+            if one:
+                yield str(json.loads(one.reply.body).get("license") or "")
+
     def units(self, get: Get) -> Iterable[Unit]:
         followed, items = self._follow(get)
         for href in followed:

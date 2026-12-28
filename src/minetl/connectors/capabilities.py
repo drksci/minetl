@@ -14,13 +14,16 @@ map and no tile is asked for.
 
 from __future__ import annotations
 
+import contextlib
+import xml.etree.ElementTree as ET
 from abc import abstractmethod
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, ClassVar
 
 import pyarrow as pa
 
+from minetl.connectors.gml import local_name
 from minetl.connectors.kind import Answer, Ask, Body, Get, Kind, PointsAt, Traits, Unit
 from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import LayeredOptions, Probe
@@ -32,6 +35,15 @@ from minetl.core.spatial import box_wkb
 LAYERS = "layers"  # the table of a service's layers
 XML = "application/xml"
 TEXTS = pa.list_(pa.string())
+
+
+def constraints(get: Get, ask: Ask) -> Iterator[str]:
+    """The `AccessConstraints` and `Fees` of the capabilities document that `get` holds, if it does."""
+    if held := get.held(ask):
+        with contextlib.suppress(ET.ParseError):  # no such document: for its reader to refuse
+            for element in ET.fromstring(held.reply.body).iter():
+                if local_name(element.tag) in ("AccessConstraints", "Fees"):
+                    yield "".join(element.itertext())
 
 
 def columns(*own: pa.Field[Any]) -> pa.Schema:
@@ -119,6 +131,9 @@ class CapabilitiesKind(Kind):
 
     def units(self, get: Get) -> Iterable[Unit]:
         yield Unit(LAYERS, "capabilities", self._ask(), XML)
+
+    def licences(self, get: Get, page: Body | None) -> Iterable[str]:
+        return () if page else constraints(get, self._ask())
 
     def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
         (body,) = [b.read() for b in bodies]

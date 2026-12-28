@@ -32,6 +32,7 @@ read by its id ([D174](../DECISIONS.md)).
 | | Because |
 |---|---|
 | a source marked `redistribute: no` | its publisher's terms forbid it; only the record of the fetch goes out |
+| a source marked `redistribute: no` and `not_filled: terms` | it is [withdrawn](#withdrawal): nothing of it goes out, and the shared tables are made without it |
 | a source read on demand | nothing of it is stored |
 | a sample | it is not the whole source, and never replaces it |
 | a source with what looks like a key or password in its record | the whole source waits for a person |
@@ -53,6 +54,29 @@ Each source has a card with the same parts: what it is, whose it is and on what 
 columns and how full each is, and how to read it. Cards are written from the catalogue and from the files
 themselves, so they are never edited by hand ([D180](../DECISIONS.md)).
 
+## Withdrawal
+
+When a publisher objects, or a licence requires it, everything of one source is taken out of both datasets.
+
+1. In its [catalogue entry](catalogue.md), set `redistribute: no` and `not_filled: terms`. Until then the command refuses, because the next
+   run would publish the source again. The entry itself stays, to say why nothing is read.
+2. See what would go. Nothing is changed:
+
+   ```sh
+   python -m minetl.runner withdraw au_act_minocc --reason "the publisher asked us to"
+   ```
+
+3. Run it again with `--confirm`. The reason is public: it is the commit message.
+
+The shared tables are made again without the source and go first, in one commit. Its raw files, tables, snapshots and card follow in another,
+so nothing public ever names a file that is gone. If it stops in between, run it again. When the shared tables cannot be made without the
+source, nothing is taken down. The same goes for a store that is not level with the datasets: one that is older, or lacks another source,
+would take more away than was asked. Do an ordinary `run` first.
+
+**Earlier commits on Hugging Face still hold all of it**, for anyone who has their id. Removing that history cannot be undone, and is a
+separate step that only the owner approves. The store on this machine keeps its copy, and the live site, which another pipeline feeds, is not
+changed.
+
 ## Rehearsal
 
 | Command | Does |
@@ -70,5 +94,5 @@ Publishing needs a Hugging Face token in `HF_TOKEN`; without one `run` stops bef
 Once the store here is over its limit, raw files that are public with the same hash are deleted here, oldest first. Snapshots and tables stay, and so
 does everything that is not public.
 
-The code is in [`runner/publish.py`](../../src/minetl/runner/publish.py) and
-[`runner/publish_facets.py`](../../src/minetl/runner/publish_facets.py).
+The code is in [`runner/publish.py`](../../src/minetl/runner/publish.py),
+[`runner/publish_facets.py`](../../src/minetl/runner/publish_facets.py) and [`runner/withdraw.py`](../../src/minetl/runner/withdraw.py).

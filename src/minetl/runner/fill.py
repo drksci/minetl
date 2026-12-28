@@ -46,7 +46,7 @@ from minetl.engine.fetch import driver, forget, is_recorded, last_received
 from minetl.landing.check import REASONS, classify
 from minetl.landing.collection import CollectionAdapter, collection_of
 from minetl.landing.connector import ConnectorAdapter, RowsRefusedError, adapter_of
-from minetl.landing.land import Collected, ShortFetchError, SuspiciousDropError, land, land_collection
+from minetl.landing.land import Collected, HeldError, LicenceChangedError, ShortFetchError, land, land_collection
 from minetl.landing.ports import DamagedStoreError, FetchMark, LastFetch, Raw, ScratchFullError, Snapshot
 from minetl.landing.quarantine import is_of_the_body, is_unreadable, quarantine, quarantined_count, why_unreadable
 from minetl.runner.catalogue import Catalogue, SourcePlan, is_on_demand, waits_for
@@ -59,7 +59,8 @@ LOCK = "fill.lock"
 PARALLEL = 4  # publishers asked at once
 DECODE = "decode"  # the folder of what decoding makes, in the work folder
 SOURCE_CAP = timedelta(minutes=45)  # one source's fetch, so a huge or hanging one gives up its place
-HELD = "held: the fetch was far smaller than the last one; the last snapshot stays until the drop is accepted"
+FAR_SMALLER = "the fetch was far smaller than the last one"
+HELD = f"{RunStatus.HELD}: {FAR_SMALLER}; the last snapshot stays until the drop is accepted"
 UNFILLED = (RunStatus.FAILED, RunStatus.HELD)  # an attempt that filled nothing: tried again, with backoff
 CAPPED = "fetch: stopped at the time cap; the pages received are kept for the next attempt"
 UNREAD = "the catalogue entry or the stored snapshot could not be read"
@@ -106,6 +107,20 @@ def last_fetch(rows: Sequence[RunRow], source: str) -> LastFetch | None:
         if mark.is_fetched and row.snapshot_id:
             return LastFetch(row.snapshot_id, row.started_at, mark)
     return None
+
+
+def last_licences(rows: Sequence[RunRow], source: str) -> tuple[str, ...]:
+    """The licence texts last heard of a source, and accepted. A row that says none changes nothing."""
+    for row in reversed(rows):
+        if row.source == source and row.kind == RowKind.RUN and (texts := (row.watermark or {}).get("licences")):
+            return tuple(str(text) for text in cast("Sequence[object]", texts))
+    return ()
+
+
+def last_hold(rows: Sequence[RunRow], source: str) -> str:
+    """What the hold said that a person who now accepts the source has seen; empty when its last fetch was not held."""
+    last = next((r for r in reversed(rows) if r.source == source and r.kind == RowKind.RUN), None)
+    return last.message or "" if last is not None and last.status == RunStatus.HELD else ""
 
 
 def counted(http: HttpClient | None) -> tuple[int, int]:
@@ -259,9 +274,13 @@ class _Attempt:
     missed: Exception | None = None  # why some files of a slice that got others were not got
 
     def message(self, kind: ErrorClass | None) -> str | None:
-        """What the row says in words: our own, never the publisher's."""
-        if isinstance(self.failure, SuspiciousDropError):
-            return HELD
+        """What the row says in words: our own, but for the licence texts that a hold on them quotes. No row's message
+        is published."""
+        if isinstance(self.failure, HeldError):
+            if not self.failure.licence:
+                return HELD
+            also = "" if isinstance(self.failure, LicenceChangedError) else f"; and {FAR_SMALLER}"
+            return f"{RunStatus.HELD}: {self.failure.licence}{also}; the last snapshot stays until this is accepted"
         if self.is_capped and (self.failure is None or self.slice_ is None):
             return CAPPED
         if isinstance(self.failure, ShortFetchError):  # two counts
@@ -283,7 +302,7 @@ class _Attempt:
         snapshot, previous = self.snapshot, self.previous
         kind = classify(error) if (error := self.failure or self.missed) else None
         unchanged = snapshot is not None and previous is not None and snapshot.snapshot_id == previous.snapshot_id
-        if isinstance(self.failure, SuspiciousDropError):
+        if isinstance(self.failure, HeldError):
             status = RunStatus.HELD
         elif self.failure:
             status = RunStatus.FAILED
@@ -388,14 +407,17 @@ class _Pass:
 
         one.stage = AttemptStage.FETCH
         before = last_received(raw, source)
+        shown = last_hold(self.rows, source) if source in self.accept else ""
         try:  # never cancelled: after the cap nothing more is asked, and the fetch ends by itself
             one.snapshot = await land(
                 adapter,
                 raw,
                 driver(raw, self.now),
-                accept_drop=source in self.accept,
+                accept_drop=FAR_SMALLER in shown,
                 now=self.now,
                 last=last_fetch(self.rows, source),
+                licences=last_licences(self.rows, source),
+                shown=shown,
                 on_mark=saw,
             )
         except TransientError:  # one that nothing came of in all that time is a failure like any other
@@ -447,8 +469,8 @@ async def fill(
 ) -> list[RunRow]:
     """One pass: fetch every due source and decode its tables. Returns the rows it recorded. The caller holds the
     store (`only_run`). `decoding` is the one user of the store's open pack and of the engine; `then` is told each
-    row once it is recorded, while other sources are still being fetched. A source named in `accept` is due, and a
-    far smaller fetch of it is taken."""
+    row once it is recorded, while other sources are still being fetched. A source named in `accept` is due, and
+    what its last hold said is released. Anything else that is found holds it again, so nothing is accepted unseen."""
     work.mkdir(parents=True, exist_ok=True)
     catalogue = Catalogue(catalog_dir)
     recorded: list[RunRow] = []

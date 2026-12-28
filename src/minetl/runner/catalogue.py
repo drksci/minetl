@@ -20,6 +20,7 @@ from pydantic import ValidationError
 from minetl.connectors import registry
 from minetl.contracts import Storage
 from minetl.contracts.columns import NOT_STATED_LICENCE
+from minetl.contracts.states import NotFilled
 from minetl.core.errors import ChangedShapeError
 from minetl.core.ids import source_id_to_path
 from minetl.sources.catalogue import SourceEntry, entry_hash
@@ -131,6 +132,12 @@ def is_on_demand(entry: Mapping[str, Any]) -> bool:
     """`storage: never`, which is no kind's default: the source is read when asked for, never fetched by `run`, stored
     or published."""
     return entry.get("storage") == Storage.NEVER
+
+
+def is_withdrawn(entry: Mapping[str, Any]) -> bool:
+    """`not_filled: terms` with `redistribute: no`: the source is neither fetched nor passed on, so no run publishes
+    anything of it or makes a shared table from what is stored of it. What `withdraw` asks for first."""
+    return entry.get("not_filled") == NotFilled.TERMS and entry.get("redistribute") is False
 
 
 def waits_for(entry: Mapping[str, Any]) -> str | None:

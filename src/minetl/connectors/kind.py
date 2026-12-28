@@ -12,7 +12,7 @@ from stored bodies, with no request). `mark`, the change marker, is optional. Fi
 5. a kind imports no engine, writes to no store and reads no `storage`.
 
 `walk` (`drive.py`) is the loop over a kind. The other methods here have defaults, for a protocol that has no such
-thing: `total`, `aux`, `key_column`, `left_out_of` and `remember`.
+thing: `total`, `aux`, `key_column`, `left_out_of`, `remember` and `licences`.
 """
 
 from __future__ import annotations
@@ -184,6 +184,11 @@ class Kind(Bridged, ABC):
     def remember(self, get: Get) -> Mapping[str, Any]:
         """What the next run is told as `known`, from what this one was told and the answers `get` holds."""
         return {}
+
+    def licences(self, get: Get, page: Body | None) -> Iterable[str]:
+        """The licence texts, as served, that the publisher's own answers state: those `get` holds or, given a page, the
+        page's. Nothing is asked for."""
+        return ()
 
 
 class Paged(Kind):

@@ -330,6 +330,7 @@ settings), `self.options` (its own, checked) and `self.context`.
 | `key_column(table, parsed, bodies)` | `str \| None` | optional | The column the publisher keeps unique, for the check on repeated rows |
 | `left_out_of(bodies)` | `Mapping[str, tuple[str, ...]]` | optional | The publisher's fields that the table will not have, so that they are reported |
 | `remember(get)` | `Mapping[str, Any]` | optional | What to be told at the next run, as `self.context.known` |
+| `licences(get, page)` | `Iterable[str]` | optional | The licence texts that the answers already received state, whose change holds the source |
 | `is_whole` | `bool` | optional | Whether every unit has to come before there is a snapshot |
 | `spools` | `bool` | optional | Whether an answer can be a file on disk, for one too large for memory |
 | `at_types` | `tuple[type, ...]` | optional | The classes that `Unit.at` is made of, so that a next page can be kept over a stop |
