@@ -89,7 +89,7 @@ flowchart LR
 
 ## Cards
 
-Every source and every shared table has a card on Hugging Face, all in one layout: what it is, whose it is and its licence,
+Every source and every shared table is getting a card on Hugging Face, all in one layout: what it is, whose it is and its licence,
 its columns with how full each is, a query to run where there is a table, and how to cite it. Numbers are measured, never
 typed.
 

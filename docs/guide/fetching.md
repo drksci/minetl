@@ -25,7 +25,7 @@ flowchart TB
 | In slices | files, in the order the entry chooses, until its time is up | a snapshot for each batch, each adding to the last | scanned reports, elevation and image files |
 | Listing only | what the publisher says it has, not the items themselves | one table, `listing`, or the publisher's own listing | imagery, map tiles, very large files |
 | On demand | nothing | nothing | what is only passed through |
-| Sample | the first pages, with `land --units` | a snapshot marked as a sample, never published | trying a source out |
+| Sample | the first pages, with `land --units` | a snapshot marked as a sample, never published. Files of a collection are kept as a run keeps them, and the next run publishes them | trying a source out |
 | Supplied copy | a file that the owner gave us, named in the entry by its SHA-256 | as whole | what cannot be fetched by a program |
 
 What `keep`, `reference` and `never` mean for the stored files is in the [source layer](source-layer.md#what-is-kept).
@@ -35,7 +35,8 @@ What `keep`, `reference` and `never` mean for the stored files is in the [source
 - An entry's `cadence` says how often it is worth asking. A source that is not due costs no request.
 - A source whose tries fail is asked at the next run. After a few failures in a row it is left alone for longer each time.
 - A source that is a set of files waits until the source that lists them is stored, and the table that orders them is built.
-- An entry that now asks for something else, such as another layer, is due whatever its `cadence`.
+- A `one-off` or `frozen` source is not asked again by the clock. It is due when its entry asks for something else, such as another layer, or
+  when a person runs `run --accept <source>`. Any other source waits for its `cadence`.
 
 ## Whether it changed
 
@@ -73,8 +74,8 @@ run asks only for the rest.
 | The server | Then |
 |---|---|
 | is busy, fails or drops the connection | the same request again, after a wait that doubles, or as long as the server asks |
-| fails on a large page | the same page at half the size, down to the entry's `min_page_size` (most paged connectors) |
-| gives fewer rows than asked for and says nothing (ArcGIS) | the page is asked for in halves until every row is there |
+| fails on a large page | the same page at half the size, down to a smallest size (`arcgis`, `arcgis_image` and `wfs`) |
+| gives fewer rows than asked for and says nothing (ArcGIS) | the page is asked for in halves, down to `min_page_size`; what is still missing shows in the count |
 | leaves out the geometry of some rows (ArcGIS) | the rows are kept, and `status` says how many have none, where the entry expects it |
 | gives fewer records than it counts | it is asked for the count once more; still short, the fetch is refused |
 | lists nothing, where there was something | nothing is removed, and the source is held |
@@ -87,14 +88,17 @@ The steps are always the same, in this order, and stop at the first that gives t
 flowchart TB
     plain["<b>1. A plain request</b><br/>that says it is minetl"] -->|refused| other["<b>2. Another official address</b><br/>where the publisher lists one"]
     other -->|refused, or none| chrome["<b>3. An ordinary headless browser</b><br/>the site's own check runs in it"]
-    chrome -->|refused| pinned["<b>4. A copy the owner supplied</b>"]
-    pinned -->|none| stop(["Refused:<br/>left for this run"])
+    chrome -->|refused| stop(["Refused:<br/>left for this run"])
 ```
 
+- A copy that the owner supplied is used only where the entry names it, and then the publisher is not asked.
+- A request for part of a file is asked plainly only.
+- The browser step needs Node, playwright-core and Chrome on the machine. Without them it counts as refused.
 - Once the browser has given a file from a host, that host's later files go straight to it, so its check runs once in a run.
 - Cookies stay inside the browser and are gone when the command ends. They are never stored or logged.
 - A few hosts need their own headers, a longer pause or a certificate that they leave out. Those rules are data, in
-  [`catalog/minetl/fetch.yaml`](../../catalog/minetl/fetch.yaml).
+  [`catalog/minetl/fetch.yaml`](../../catalog/minetl/fetch.yaml). An address there can also be tied to one machine, named to the program in
+  `MINETL_RUNTIME`; anywhere else it counts as refused.
 
 What minetl will not do to get past a refusal is in the [policies](policies.md#access).
 

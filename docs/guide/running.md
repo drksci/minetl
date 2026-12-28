@@ -3,7 +3,7 @@
 `python -m minetl.runner run` does the whole job: it works out what is due, fetches it, decodes it and publishes what changed.
 Nothing has to be remembered between runs beyond what is in the store.
 
-> **Today a run is started by hand, on the owner's iMac.** Nothing is scheduled.
+> **Today a run is started by hand, on one machine.** Nothing is scheduled.
 
 ## In order
 
@@ -75,6 +75,6 @@ What is checked, held and set aside is in [checks and holds](checks.md), and how
 
 Each try of a source adds one line to the history, good or bad: when, how it ended, the class of failure, how many pages or files, rows and
 bytes, how many requests and retries, and what the publisher's change marker was. The order, the waits and the states above are worked out from
-that history each time. Nothing else is remembered between runs.
+that history each time. Pages of an unfinished fetch wait in the work folder; losing them costs only requests.
 
 Every command is in the [command reference](commands.md).

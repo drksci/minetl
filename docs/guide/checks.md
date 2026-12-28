@@ -7,24 +7,19 @@ holds everywhere: **the last good copy stays until a better one has passed.**
 
 ```mermaid
 flowchart TB
-    answer["The publisher's answer"] --> whole{"All of it<br/>there?"}
-    whole -->|short| retry(["Refused:<br/>tried again later"])
-    whole -->|far smaller| held(["<b>Held</b><br/>until a person accepts"])
-    whole -->|yes| readable{"Can it<br/>be read?"}
-    readable -->|a page cannot| aside(["That page is set aside"])
-    readable -->|yes| columns{"Columns we use<br/>still there?"}
-    columns -->|no| held
-    columns -->|yes| send{"Safe<br/>to send?"}
-    send -->|no| kept(["Not sent,<br/>and it says why"])
-    send -->|yes| public[("Hugging Face")]
+    answer(["The publisher's answer"]) --> whole["<b>1. Is all of it there?</b><br/>short: refused, and tried again<br/>far smaller: held"]
+    whole --> readable["<b>2. Can it be read?</b><br/>a page that cannot is set aside"]
+    readable --> columns["<b>3. Are the columns we use there?</b><br/>gone, or another type: held"]
+    columns --> send["<b>4. Is it safe to send?</b><br/>if not, it stays here and says why"]
+    send --> public[("Hugging Face")]
 ```
 
 | Check | When it does not pass |
 |---|---|
-| The entry has only keys and options that exist | the source fails, and the message names the key that may have been meant |
+| The entry has only keys and options that exist | the source fails; `check` says which key or option it is, and suggests the key that may have been meant |
 | There is room on the disk | the run removes what it can make again; still too little, it does not start |
 | Every record that the publisher counts has come | the fetch is refused; for ArcGIS the message names the rows that are missing |
-| The fetch is not far smaller than the last one | held |
+| A whole fetch is not far smaller than the last one | held; a collection is not compared, because it only adds files |
 | Each body can be read | the unreadable one is quarantined, and its last readable body stays in use |
 | Each row has the shape that the entry states, where it states one | the body is refused whole, with the first faults named |
 | The columns that the shared tables use are there, with the same type | held |
@@ -40,7 +35,7 @@ says why it is held and how to release it.
 | Held because | `run --accept …` does |
 |---|---|
 | the fetch was far smaller, or listed nothing | fetches the source again and takes what comes |
-| a column that is used is gone, or has another type | builds the shared tables without it |
+| a column that is used is gone, or has another type | builds the shared tables without it. Mending the mapping releases it too |
 | many site ids would disappear (`site`) | publishes the shared tables without them |
 
 Accepting works once. If the same thing happens again, the source is held again.
@@ -50,6 +45,10 @@ Accepting works once. If the same thing happens again, the source is held again.
 A body that cannot be read is stored like any other, as served, and marked `quarantined`. The last readable body of the same page
 stays beside it and is the one that is used. When the reader is mended, the stored body is read again with no request.
 
+- When no page of a source can be read, the source fails.
+- A file of a collection that cannot be read becomes a row that says so, and is not quarantined.
+- A stored file of a collection that is damaged is left out of the tables, and `status` asks for a person.
+
 Every page or file in a snapshot has one of these:
 
 | Status | Means |
@@ -57,7 +56,7 @@ Every page or file in a snapshot has one of these:
 | `landed` | new, or different from last time |
 | `unchanged` | the same bytes as last time |
 | `quarantined` | stored, but cannot be read |
-| `gone` | the publisher no longer has it (reserved; a file that is gone is counted as a failure of the run today) |
+| `gone` | the publisher no longer has it (not used yet; a file that is gone is counted as a failed file) |
 
 ## Kinds of failure
 
@@ -86,11 +85,13 @@ answer both.
 | no answer | no answer | the server is down: try another day |
 | refused | refused | the source is blocked, and what happens is [a decision](policies.md#access) |
 
-A host that keeps failing is remembered, and is left alone for a day by every command that a person runs.
+A host that keeps failing is left alone for a day by `check`, `land`, `add`, `discover` and `probe`. `run` keeps its own count, for each
+source.
 
 ## Checked without a publisher
 
-A real answer of each connector is recorded once, with `check --record`. The tests read those recordings with no network, so a change in
+Where a connector's real answer is small enough, one is recorded with `check --record`; the other connectors run on answers that the tests
+write. The tests need no network, so a change in
 a connector that would read a publisher differently fails before it is merged
 ([contract suite](../../tests/minetl/rebuild/test_connector_contract.py)).
 

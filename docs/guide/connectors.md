@@ -65,7 +65,8 @@ flowchart TB
 
 - **A source finds its code by the name in `kind`**, and by nothing else. A connector registers itself under that name, and the rest of
   the program never names one.
-- **A new address finds its `kind`** when it is added: each connector states the form of the addresses it reads and how to know its own answer.
+- **A new address finds its `kind`** when it is added: a connector that `add` can recognise states the form of its addresses, or how to know
+  its own answer. For the others, a person writes the entry.
 - **What a connector can do is stated by it**: which [storage modes](source-layer.md#what-is-kept) it supports, how its server lists layers,
   and whether an unchanged file can be skipped. Its options are checked before anything is asked.
 
@@ -115,7 +116,7 @@ store, so listing costs no request.
 ```mermaid
 flowchart TB
     listing["<b>Listing source</b>, such as ckan"] --> tables[("Its stored tables")]
-    tables --> order["Choose and order: nearest a site first"]
+    tables --> order["Choose and order: as listed, or<br/>those nearest a site first"]
     order --> batch["Fetch a batch, and record it"]
     batch -->|time left| batch
     batch -->|time is up| later(["Goes on in the next slice"])

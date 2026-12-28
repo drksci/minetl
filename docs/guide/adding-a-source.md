@@ -40,7 +40,7 @@ au_qld_minocc:
   licence: CC-BY-4.0
 ```
 
-A misspelt key or option fails when the catalogue loads, and names the one that may have been meant.
+`check` names a misspelt key and the one that may have been meant, and names an option that the connector does not have.
 
 ## A new connector
 

@@ -30,7 +30,7 @@ flowchart TB
 
 | Rule | What makes it hold | Decision |
 |---|---|---|
-| Publishers' servers are slow and shared: one request at a time to each, with a pause | one [HTTP client](../../src/minetl/services/http.py) for every connector and command | D79 |
+| Publishers' servers are slow and shared: one request at a time to each, with a pause | one [HTTP client](../../src/minetl/services/http.py) for every connector and command | D83 |
 | Nothing is asked for twice | [change markers](fetching.md#whether-it-changed), and what has already arrived | D79 |
 | A plain request says that it is minetl, and links to this project; one server that answers only an ordinary browser's headers is sent those instead | `User-Agent`, and `fetch.yaml` | D83 |
 | A refusal is met with the [same steps](fetching.md#when-we-are-refused) each time | the client climbs them; no connector has its own | D83 |
@@ -45,7 +45,7 @@ flowchart TB
 |---|---|
 | Nothing in our own words says or implies that a mine is open, safe or accessible | review; a publisher's own words are kept as they are |
 | No key, password or token in code, logs, output or commits | errors are printed without local values, and a fetch record that looks like it has one is not sent |
-| Checks of data print counts, not rows | every command prints counts |
+| Checks of data print counts, not rows | commands print counts. Two show a value because it is what they are for: `probe` the start of an answer, `errata draft` the value to correct |
 
 ## Changing the data and the code
 

@@ -44,7 +44,8 @@ Hugging Face limits how often a dataset is committed to, so finished sources wai
 full, when the first has waited long enough, and at the end of a pass. A source is split only when it does not fit in one commit.
 
 When Hugging Face answers that it is too much, or does not answer, publishing pauses and fetching goes on. What waits is sent
-later in the same run, or by the next one. One source that cannot be sent does not hold up the others.
+later in the same run, or by the next one. A source that Hugging Face rejects does not hold up the others. When it gives an error or no
+answer, that commit waits, and a second one in a row stops sending for a while.
 
 ## Cards
 
@@ -61,6 +62,10 @@ themselves, so they are never edited by hand ([D180](../DECISIONS.md)).
 | `run --offline` | decodes and builds from what is stored; no request at all |
 | `run --rehearse` | publishes into a temporary folder, reads it back as a reader would, and removes it |
 | `verify <source>` | reads a published source back without an account, and compares it with what is here |
+
+The run history is public too, as the table `run`, without messages that are only for us.
+
+Publishing needs a Hugging Face token in `HF_TOKEN`; without one `run` stops before it does anything.
 
 Once the store here is over its limit, raw files that are public with the same hash are deleted here, oldest first. Snapshots and tables stay, and so
 does everything that is not public.

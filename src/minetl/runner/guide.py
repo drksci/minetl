@@ -237,7 +237,7 @@ def settings(catalog: Path) -> str:
             f"`{word}`"
         )
     words_of = [(", ".join(words), said) for said, words in periods.items()]
-    return "\n".join([*lines, *_table(("`cadence`", "Asked"), *words_of, ("anything else", "as `weekly`"))])
+    return "\n".join([*lines, *_table(("`cadence`", "Asked"), *words_of, ("any other first word", "as `weekly`"))])
 
 
 def limits(catalog: Path) -> str:
@@ -267,7 +267,7 @@ def limits(catalog: Path) -> str:
             ("Free on the disk before a run starts", _size(cycle.FLOOR_BYTES)),
             ("One file of a collection, unless its entry says otherwise", _size(file_cap)),
             ("Files of a collection stored together", f"{_size(land.BATCH_BYTES)} or {engine.BATCH_FILES} files"),
-            ("Raw files kept here once they are published", _size(publish.BUFFER_BYTES)),
+            ("The store here, above which raw files that are public are deleted", _size(publish.BUFFER_BYTES)),
         ),
         "Publishing": (
             ("One commit", f"{publish.MAX_FILES} files or {_size(publish.MAX_BYTES)}"),

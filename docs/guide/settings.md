@@ -15,7 +15,8 @@ An entry is a few lines of YAML ([an example](adding-a-source.md)). Most setting
 refused, and so is an option or a storage mode that the connector does not have. The options of each connector are on the
 [connectors page](connectors.md#every-connector).
 
-An entry can also have notes for a person, such as `summary`, `caveats` or `verified_on`. They change nothing in a run.
+An entry can also have notes for a person, such as `summary`, `caveats` or `verified_on`. They change nothing that is fetched; `summary` and
+`caveats` are shown on the source's public card.
 
 ## Settings of a source
 
@@ -94,7 +95,7 @@ An entry can also have notes for a person, such as `summary`, `caveats` or `veri
 | `semi-annual` | every 182 days |
 | `annual` | every 365 days |
 | `one-off`, `frozen` | once, and again when its entry asks for something else |
-| anything else | as `weekly` |
+| any other first word | as `weekly` |
 
 <!-- /generated: settings -->
 
@@ -132,7 +133,7 @@ An entry can also have notes for a person, such as `summary`, `caveats` or `veri
 | Free on the disk before a run starts | 16 GiB |
 | One file of a collection, unless its entry says otherwise | 256 MiB |
 | Files of a collection stored together | 256 MiB or 512 files |
-| Raw files kept here once they are published | 50 GB |
+| The store here, above which raw files that are public are deleted | 50 GB |
 
 ### Publishing
 

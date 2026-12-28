@@ -140,7 +140,7 @@ The reasons are written out in the [decision records](../minetl/rebuild/adr), an
 ```mermaid
 flowchart LR
     spec["<b>Requirement</b><br/>openspec/specs"] --> test["<b>Test</b><br/>on a publisher's<br/>recorded answers"]
-    test --> gate["<b>Gate</b><br/>every test, types, lint,<br/>on the exact merge"]
+    test --> gate["<b>Gate</b><br/>the fast tests, types, lint,<br/>on the exact merge"]
     gate --> check["<b>Live check</b><br/>one small request"]
     check --> verify["<b>Verify</b><br/>published bytes<br/>against ours"]
 ```
