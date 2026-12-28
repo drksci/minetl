@@ -8,6 +8,7 @@ is a fact lost with nobody told, and one that is missed costs a question, so eve
 from __future__ import annotations
 
 import tempfile
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import batched, combinations
@@ -38,7 +39,7 @@ SCHEMA = pa.schema(
         ("of_column", pa.string()),
         ("filled", pa.int64()),  # rows of the column that hold something
         ("equal", pa.int64()),  # those on which the other column says the same
-        ("most_apart", pa.float64()),  # of two measures: their greatest difference
+        ("most_apart", pa.float64()),  # of two measures: their greatest difference on the rows that have both
     ]
 )
 REPEATS = 20  # different values that have to agree: fewer agree under a false join too
@@ -118,9 +119,7 @@ class _Source:
                     self._measure(table, str(name), str(kind), text)
 
     def _one(self, sql: str) -> tuple[Any, ...]:
-        found = self._con.execute(sql).fetchone()
-        assert found is not None
-        return found
+        return self._con.execute(sql).fetchall()[0]  # all of it: an unfinished result blocks the next query
 
     def _measure(self, table: str, name: str, kind: str, text: str) -> None:
         view, at = self._views[table], len(self.columns)
@@ -173,9 +172,7 @@ class _Source:
     def _count(a: _Column, b: _Column) -> str:
         same, apart = f"FILTER (c{a.at} = c{b.at})", "NULL"
         if a.is_float and b.is_float:
-            # a row with no partner is no difference: `max` alone would pass over it
-            missing = f"count(*) FILTER (c{a.at} IS NOT NULL AND c{b.at} IS NULL) = 0"
-            apart = f"CASE WHEN {missing} THEN max(abs(CAST(c{a.at} AS DOUBLE) - CAST(c{b.at} AS DOUBLE))) END"
+            apart = f"max(abs(CAST(c{a.at} AS DOUBLE) - CAST(c{b.at} AS DOUBLE)))"
         return f"count(*) {same}, count(DISTINCT c{a.at}) {same}, {apart}"
 
     def is_one_to_one(self, a: _Column, b: _Column) -> bool:
@@ -259,9 +256,14 @@ def _is_repeat(pair: _Pair) -> bool:
     return a.table != b.table and pair.equal == a.filled and pair.values == a.distinct >= REPEATS
 
 
-def _set_aside(found: _Found) -> dict[_Column, _Column]:
+def _set_aside(found: _Found, columns: Sequence[_Column]) -> dict[_Column, _Column]:
     """Each column that another says already, with that one, which is never itself set aside. Of two that repeat each
-    other the first by table and name is kept, and a column that joins tables always is."""
+    other the one in the table with more columns is kept, and a column that joins tables always is."""
+    width = Counter(c.table for c in columns)
+
+    def last(column: _Column) -> tuple[int, _Column]:
+        return -width[column.table], column
+
     says: dict[_Column, list[_Column]] = {}
     for pair in found.pairs:
         if _is_repeat(pair):
@@ -275,8 +277,8 @@ def _set_aside(found: _Found) -> dict[_Column, _Column]:
             column = kept[column]
         return column
 
-    for column in sorted(says.keys() - found.links, reverse=True):
-        if others := sorted({r for o in says[column] if (r := root(o)) != column}):
+    for column in sorted(says.keys() - found.links, key=last, reverse=True):
+        if others := sorted({r for o in says[column] if (r := root(o)) != column}, key=last):
             kept[column] = others[0]
     return {column: root(column) for column in kept}
 
@@ -293,8 +295,9 @@ def relations_of(source: str, tables: Mapping[str, Sequence[Path]]) -> pa.Table:
     with tempfile.TemporaryDirectory() as spill, duckdb.connect() as con:
         con.execute("SET memory_limit = '1500MB'")
         con.execute("SET temp_directory = $1", [spill])
-        found = _measured(_Source(con, tables))
-    aside, labels = _set_aside(found), dict(found.codes)
+        stored = _Source(con, tables)
+        found = _measured(stored)
+    aside, labels = _set_aside(found, stored.columns), dict(found.codes)
     out: list[dict[str, Any]] = []
 
     def add(a: _Column, b: _Column, relation: Relation, equal: int | None, apart: float | None) -> None:

@@ -61,7 +61,7 @@ The kinds, properties, terms, groups of columns, matches to standards, table fac
 
 #### Scenario: What a listed property means
 - **WHEN** a question lists a property or a list of terms
-- **THEN** the property has a definition with its origin, and the list has its first terms and their number
+- **THEN** the property has a definition, and the list has its first terms and their number
 
 #### Scenario: A column whose meaning another column decides
 - **WHEN** what a value means depends on another column of its row
@@ -106,6 +106,10 @@ The columns of one source SHALL be compared before any is asked about. A column 
 - **WHEN** two columns hold the same position in two reference systems
 - **THEN** neither is `repeated`, unless the difference is measured as one constant, documented shift
 
+#### Scenario: The column that joins two tables
+- **WHEN** two tables can be joined on a number and on a name
+- **THEN** they are joined on one of them, and that column is not set aside
+
 #### Scenario: A repeat stops agreeing
 - **WHEN** a new fetch changes one of the two columns
 - **THEN** they are compared again, and a column that no longer agrees on every row is asked about
@@ -120,6 +124,14 @@ The provider, the model, effort and limits for each kind of question, and the sp
 #### Scenario: No cap left
 - **WHEN** the next call could pass the cap of the month or the cap over all time
 - **THEN** it is not sent, and the command says how many questions are left
+
+#### Scenario: A reply breaks off
+- **WHEN** a paid reply began and did not end
+- **THEN** it is counted at the most it can cost; and a call that the provider refused costs nothing and is no try
+
+#### Scenario: An answer that cannot be read
+- **WHEN** one answer is not text, is nested too deep or cannot be written down again
+- **THEN** it is refused with the reason, and the other answers are taken
 
 #### Scenario: The provider is changed
 - **WHEN** the settings name another provider or another model

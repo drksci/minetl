@@ -648,11 +648,12 @@ memoised on the content hashes of all the source's tables, and it keeps counts a
 | `relation` | Holds when | Then |
 |---|---|---|
 | `repeated` | two tables join on a key; **every filled row of the repeat joins, and agrees**; at least 20 different values agree | set aside, naming the column it repeats |
-| `code_of` | in one table, two columns are filled on the same rows and are one to one; at least 10 different pairs, and at least half of them on more than one row; neither column is a date or a measure | the label is asked about. The code is set aside, naming its label, and is used by the `code` question |
-| `near` | a pair misses one of those bounds, and most of its rows agree | both are asked about, with the count as evidence: "equals `x` of table `y` on 41 of 100 rows" |
+| `code_of` | in one table, two columns are filled on the same rows and are one to one; 10 to 400 different pairs, and at least half of them on more than one row; neither column is a date or a measure | the label is asked about. The code is set aside, naming its label, and is used by the `code` question |
+| `near` | a pair misses one of those bounds, and most of its rows agree; or two measures never differ by more than a hundredth of their range | both are asked about, with the count and the greatest difference as evidence |
 
 - **The key** of a join is a column that is filled and unique in one table, and whose values hold nearly all those of the
-  column joined to it. No answer is needed for it. Once `table-identity` is in `main` its key and row hash are used, as one
+  column joined to it. No answer is needed for it. Two tables are joined on one key, the one that shows the most repeats,
+  and **a column that joins tables is never set aside**: joined on the name, the number would seem to repeat. Once `table-identity` is in `main` its key and row hash are used, as one
   candidate among the unique columns: for an ArcGIS table the stated key is the object id, which numbers rows and
   joins nothing.
 - **Why so strict.** A column wrongly set aside is a fact lost with nobody told. One missed costs one more question. A
@@ -662,8 +663,8 @@ memoised on the content hashes of all the source's tables, and it keeps counts a
 - **Equal** means the same text, or the same number when both are numbers. There is no tolerance. A position in another datum
   is not a repeat, unless its difference is measured to be one constant, documented shift. It is asked about, with the
   greatest difference as evidence.
-- **Which of two is kept:** the one in the table where the key is unique; then the one filled on more rows; then the
-  first by table and name. A column is never set aside for one that is itself set aside.
+- **Which of two is kept:** the one in the table where the key is unique; where it is in both, the one in the table with more
+  columns, then the first by table and name. A column is never set aside for one that is itself set aside.
 - **Two equal columns of one table are not set aside.** They are shown as `near`: a record's date of creation equals its
   date of change until somebody edits it.
 - **It is worked out again when a table changes.** A repeat that stops agreeing is asked about on that run. Relations are not
@@ -673,7 +674,8 @@ This is the one case where a rule says what a column is, and it says only that a
 
 ### Questions and answers
 
-**Five kinds of question**, a closed set. Each has a version, typed evidence and a JSON schema for its answer.
+**Five kinds of question**, a closed set. Each has a version, typed evidence and a JSON schema for its answer. **Built:
+`vocabulary` and `change`.** The other three are built with the final form of a mapping (section 4).
 
 | Kind | Asks | Opens when | One question holds |
 |---|---|---|---|
@@ -692,12 +694,12 @@ This is the one case where a rule says what a column is, and it says only that a
   `record_updated`. In round one neither was in the lists, because the registry marks them as bookkeeping, and both looks set
   such columns aside. `system` is now only the server's own ids and bookkeeping, such as an object id or a shape's length.
 - **Every listed property has one line of definition, and every list shows its terms:** the first 12 and how many there are. The
-  lines are in `catalog/ontology/definitions.yaml`, each with where it comes from: a standard's element or our own words.
-  They are written from the files of terms in `catalog/ontology` and the standards, never from a mapping, and not from
+  lines are in `catalog/unify_definitions.yaml`, in our own words until the standards are landed (task 1.1). They are written from the files of terms in `catalog/ontology` and the standards, never from a mapping, and not from
   `docs/minetl/ONTOLOGY.md`, whose decisions name publishers and their columns.
 - **Areas and roles.** A map sheet, a municipality or a cadastral area is a `place` with a `place_kind`, and the column on
   a site's row says that the site is within it. A person or body is a `party`, and its role is a `party_role` on its
-  relation to the site, not a property of the party.
+  relation to the site, not a property of the party. An answer says either in `about`, the listed term that a column
+  speaks of (`place_kind.MAP_SHEET`, `party_role.OWNER`): the fact `of` of section 4.
 - **The second look is blind by construction:** it is the first question's stored evidence again, with the vocabulary as
   it stood before the first answer. In a session it goes to another agent, in a folder of its own.
 - **Two looks that agree prove nothing.** In round one both were wrong together about the date of change and about a deposit's
@@ -714,8 +716,6 @@ This is the one case where a rule says what a column is, and it says only that a
   of a crosswalk or of a source's notes is in a question. The registry's notes name publishers' columns, so a listed
   property is shown by its name, label, type, unit, list and definition, and never by its note; the names themselves came
   from the mapped sources, which flatters a score on those.
-- **The `table` question is held** until the form of a table's mapping is settled, and `code` with it. Its schema,
-  instructions and check are one file, `src/minetl/unify/table_question.py`.
 - **No personal data is shown.** No row is. Values of a column that names people (a list of words in the settings) are
   never profiled. Of long text only the commonest words are kept. E-mail addresses and telephone numbers are cut out.
 
@@ -756,7 +756,12 @@ sources, or `docs/minetl/ONTOLOGY.md`, which speaks of both; the lead scores. **
 `au_nt_modat` was read, so that column is left out of its score, and those who answer are not given this file. The listed
 names also came from all the mapped sources, these two among them.
 
-`relations` is scored against the 61 known columns: found, missed, and **set aside wrongly**, which is to be none.
+`relations` is scored against the curated mappings of the first sources: found, missed, and **set aside wrongly**, which is
+to be none. On 29 December, over the 59 columns that they set aside as repeats and codes: 38 found, 21 missed. Of the
+missed, 12 are codes or classes with too few values (5 classes of size), and 9 differ on some rows: `workings` has another
+latitude than `location`. It also set aside 24 columns that a person called projections, which repeat across tables, and two
+that a person mapped: a commodity's code, whose label it keeps, and `Deposit Name` of `minehist`, "the name the mine had in
+that period", which equals the site's name on all 8,916 rows.
 
 ### Cost, for the owner to approve (question 1). A session's answers cost nothing.
 

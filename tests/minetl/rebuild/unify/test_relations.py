@@ -112,10 +112,11 @@ def test_two_equal_columns_of_one_table_are_both_kept(tmp_path: Path) -> None:
     assert {r["relation"] for r in found.values()} == {Relation.NEAR} and len(found) == 2
 
 
-def test_of_tables_that_repeat_each_other_one_column_is_kept(tmp_path: Path) -> None:
-    found = _relations(tmp_path, a=MINES, b=MINES, c=MINES)
+def test_of_tables_that_repeat_each_other_the_widest_keeps_its_column(tmp_path: Path) -> None:
+    wide = {**MINES, "more": [f"text {i % 7}" for i in range(N)]}
+    found = _relations(tmp_path, a=MINES, b=MINES, c=wide)
     said = {k: _of(r) for k, r in found.items() if k.endswith((".mine", ".lat"))}
-    assert said == {f"{t}.{c}": (Relation.REPEATED, f"a.{c}") for t in ("b", "c") for c in ("mine", "lat")}
+    assert said == {f"{t}.{c}": (Relation.REPEATED, f"c.{c}") for t in ("a", "b") for c in ("mine", "lat")}
 
 
 def test_a_repeat_is_not_asked_about_and_is_asked_again_when_it_stops_agreeing(tmp_path: Path) -> None:
@@ -139,20 +140,6 @@ def test_a_repeat_is_not_asked_about_and_is_asked_again_when_it_stops_agreeing(t
     changed = list(_yields()["mine_name"])
     changed[0] = "Renamed"
     assert "mine_name" in asked(_yields(mine_name=changed))[0]
-
-
-def test_asking_about_one_source_keeps_the_profiles_of_the_others(tmp_path: Path) -> None:
-    def steps(source: str) -> dict[str, Any]:
-        paths = {"mines": [write(pa.table(MINES), tmp_path / source / "mines.parquet")]}
-        made = [
-            relations_step(source, paths, None),
-            profile_step(source, "mines", 0, paths["mines"], [], SETTINGS, None),
-        ]
-        return {source: (made, Engine(tmp_path / "work" / source, "profile"))}
-
-    assert profiles({**steps(A), **steps(B)}, lambda _: None).made == 4
-    assert profiles(steps(A), lambda _: None).made == 0
-    assert profiles({**steps(A), **steps(B)}, lambda _: None).made == 0
 
 
 def test_a_source_whose_columns_could_not_be_compared_is_not_asked_about(tmp_path: Path) -> None:

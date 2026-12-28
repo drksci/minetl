@@ -145,9 +145,11 @@ def test_no_question_shows_what_a_person_wrote_of_the_source_it_asks_about(tmp_p
     names = {c for m in mappings.values() for c in _columns_of(m) if re.search(r"[A-Z_ ]", c) and len(c) > 5}
     names -= {p.split(".")[1] for p in LISTS.properties} | set(LISTS.terms)  # ours: the lists that a mapping maps to
     assert len(names) > 200
-    names -= {label for terms in LISTS.terms.values() for said in terms.values() for label in said.split("; ")[:1]}
-    names -= {code for terms in LISTS.terms.values() for code in terms}
-    listed = json.dumps([LISTS.kinds, list(LISTS.properties.values()), LISTS.terms])
+    tables = {str(n) for m in mappings.values() for n in m.get("tables") or ()}
+    names |= {n for n in tables if re.search("[a-z][A-Z]|_", n)}  # and not a plain word, such as Location
+    # of a term, what is said after its label: a label is ours, and may well be a publisher's word too
+    described = [said.partition("; ")[2] for terms in LISTS.terms.values() for said in terms.values()]
+    listed = json.dumps([LISTS.kinds, list(LISTS.properties.values()), described])
     assert not [n for n in (*names, *mappings) if re.search(rf"\b{re.escape(n)}\b", listed)]
 
 

@@ -1,6 +1,7 @@
 # Unify
 
-> **Agreed on 28 December 2026, and not built yet.** This page describes how the unify layer will work. The design
+> **Agreed on 28 December 2026, and built in part.** What is built is the start of [Answers](#answers): the questions about
+> columns and properties, and who answers them. The rest of this page describes how the unify layer will work. The design
 > behind it, with every earlier request it answers and the review it has been through, is in the change
 > [`unify-layer`](../../openspec/changes/unify-layer/design.md). What is published today is in the
 > [schema](schema.md#unify).
@@ -212,12 +213,15 @@ A new column waits as *not understood* until a model has been asked.
 
 ## Answers
 
-A model works out the vocabulary and the mappings, by answering typed questions. This part is built.
+A model works out the vocabulary and the mappings, by answering typed questions. The questions about columns and
+properties are built. Those that make a mapping are not.
 
 ```mermaid
 flowchart LR
     stored["<b>Tables</b><br/>as stored"] --> profile["<b>Profile</b><br/>each column, measured"]
+    stored --> relations["<b>Relations</b><br/>columns that repeat another"]
     profile --> open["<b>Questions</b><br/>what is open"]
+    relations --> open
     open --> who["<b>Provider</b><br/>a session, or the API"]
     who --> checks["<b>Checks</b><br/>schema, then evidence"]
     checks --> kept["<b>calls.jsonl</b><br/>kept, never asked again"]
@@ -225,18 +229,25 @@ flowchart LR
 
 | Question | Asks | Opens when |
 |---|---|---|
-| `vocabulary` | which property each column means; new properties, defined | a column has no answer |
-| `change` | which new properties are one, and which are two | all of those are answered |
-| `standard` | how near a property is to an open standard | the standards are stored, which they are not yet |
-| `table` | what a row is, its key, and how each column is read | the names are settled. Held, while the form of a mapping is being settled |
-| `code` | the term that each coded value means | the table is answered |
+| `vocabulary` | which property each column means, or which column decides it; new properties, defined | a column has no answer |
+| `change` | which new properties are one, and which are two; which of two answers is right | all of those are answered |
+| `standard` | how near a property is to an open standard | not built |
+| `table` | what a row is, its key, and how each column is read | not built |
+| `code` | the term that each coded value means | not built |
 
-- Each is asked twice. The second look is shown the same evidence and not the first answer.
+**A column that only repeats another is not asked about.** The tables of a source are joined first. A column that says on
+every row what a column of another table says is set aside and named, and so is a code beside its label. One row that differs is enough to ask.
+
+- Each is asked twice. The second look is shown the same evidence and not the first answer. Two that agree are no proof: the
+  trial decides.
 - A publisher's text is shown as data, apart from the instructions. No row is shown, and no value of a column that names people.
 - An answer that breaks its schema, or rests on what it was not shown, is refused with the reason.
 
 Who answers is set in [`catalog/unify.yaml`](../../catalog/unify.yaml): the provider, the model and effort of each question and look, the
-caps on spending, and the name of the variable that holds the key. Changing them asks nothing again.
+caps on spending, and the name of the variable that holds the key. Changing the provider or a model asks no answered question again.
+
+**The caps count one store.** What was spent is the sum of the file `calls.jsonl` in the store's root. Another store, or another
+use of the key, is not in it. Set a spend limit in the Anthropic Console before the first paid run.
 
 | Provider | Answers come from | Costs |
 |---|---|---|

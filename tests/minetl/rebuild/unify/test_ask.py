@@ -137,20 +137,19 @@ def test_a_session_answers_through_files_and_a_faulty_answer_stays_open(tmp_path
     assert not (_answers(pack, Look.SECOND) / f"{second.id}.refused.txt").exists()
 
 
-@pytest.mark.parametrize(
-    "spoilt",
-    [
-        b"\xff\xfe{",
-        b"[" * 200_000,
-        b'{"model": "\\ud800", "answer": {}}',
-        b'{"model": "m", "answer": {"columns": "\\ud800"}}',
-    ],
-)
+@pytest.mark.parametrize("spoilt", [b"\xff\xfe{", b"[" * 200_000, b"in the model", b"in the answer"])
 def test_an_answer_that_cannot_be_read_is_refused_and_the_others_are_taken(tmp_path: Path, spoilt: bytes) -> None:
     provider = Session(tmp_path / "pack")
     _ask(tmp_path, provider)
     first, second = CallBook(tmp_path).calls
     bad = _answers(tmp_path / "pack", Look.FIRST) / f"{first.id}.json"
+    half = "\ud800"  # of a surrogate pair: JSON can say it, and no file can hold it
+    good = answer(first.question)
+    if spoilt == b"in the model":
+        spoilt = json.dumps({"model": half, "answer": good}).encode()
+    elif spoilt == b"in the answer":
+        good["columns"][0]["why"] = half
+        spoilt = json.dumps({"model": "m", "answer": good}).encode()
     bad.write_bytes(spoilt)
     said = {"model": "m", "answer": answer(second.question)}
     (_answers(tmp_path / "pack", Look.SECOND) / f"{second.id}.json").write_text(json.dumps(said))
