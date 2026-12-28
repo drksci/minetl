@@ -17,7 +17,7 @@ flowchart TB
         direction LR
         raw[("<b>Raw</b><br/>as served")] --> snapshot["<b>Snapshot</b><br/>record of this fetch"] --> tables["<b>Tables</b><br/>publisher's columns"]
     end
-    store --> hub[("Hugging Face: minetl-source")]
+    tables --> hub[("Hugging Face<br/>minetl-source")]
 ```
 
 1. **The catalogue says what to read.** Each source is one entry in [`catalog/sources`](../../catalog/sources): its address, its
