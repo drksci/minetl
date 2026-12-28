@@ -412,3 +412,153 @@ The reviewer's figures are used and marked as the reviewer's.
 | §6, "the question on rows should wait for E1" | **Not taken as written** | the question stays on the page, because a part of our own needs the owner's agreement before anything is built; it now carries the paper test's result, and E1 is the first task after approval. If E1 finds a table that neither rows nor a shape query hold, the design changes before the build |
 | §6, "the money question should cover `derive`" | Fixed | §5 cost and question 1: free, cheap and full |
 | §8, not checked by the review | Still not checked | EarthResourceML's own schema; matching across a border; E2, E4, E6; the quality of any proposal. Each is in §16 |
+
+## 10. Second look
+
+By the reviewer, on the second version (`ed9159ed`). This time the queries were run, on the iMac, on copies of the
+stored tables. Counts only.
+
+**Verdict.** The three aims are now met on paper, and the claim that the design rests on holds: rows, with a query
+where a table needs one, give what we publish today. Two rules of the loop contradict themselves and must be put right
+before it is built (R1, R2). Neither changes what the owner is asked. **Ready for the owner to read.**
+
+### 10.1 The paper test, run
+
+A throwaway writer of 24 lines turned rows in the design's format into SQL. Each result was compared with today's
+`statement` rows for the same table: by count, and then every value, not a sample.
+
+| Table of `au_qld_minocc_db` | Needs a query | New | Today | Values that differ (new, today) |
+|---|---|---|---|---|
+| `OreObs` | no | 81,691 | 81,678 | 25, 12: comments that are blank or end in a line break |
+| `OrebodyObs` | no | 48,456 | 48,451 | 21, 16: the same |
+| `OrebodyOrient` | tested with one | 24,048 | 24,048 | 0 |
+| `Total_Ores_Prod` | no | 8,076 | 8,076 | 0; units equal |
+| `Workings` | yes | 58,843 | 58,843 | 0 |
+| `Text` | yes | 35,790 | 35,790 | 0, when joined as today (see R4) |
+| `Host_Rock` | yes | 55,379 | 55,379 | 0 |
+| `Location`, commodities only | yes | 31,495 | 31,495 | 0 |
+
+| Other source | Result |
+|---|---|
+| `au_wa_minedex`: name, status, kind, working type, commodity | 239,174 values, all equal, rows alone |
+| `au_qld_minocc`: name, status, kind, main commodity | 85,513 values, all equal, rows alone |
+| `au_qld_minocc`: the commodity list | **0 of 31,770** with `split` and the code rows: a cell says `Au(vs)`, and no code row does (343 different tokens). It needs a short query, or 343 code rows |
+| `cz_cgs_dulni_dila` | today has no statements to compare with. `applies` gives 15,859 depths, 2,040 lengths and 2,613 neither, the same row by row as the stub's written rule. Every code has a code row |
+
+**`Production`** can be written, and was. Its reader did exist: `production_items_v1`, in commit `25e5a847`, deleted
+later. The query below gave all 8,396 items that the old reader gave, each with the same amount, unit, commodity, form,
+grade and grade unit, from 6,924 filled memos. Two memos are misprints; the old reader refused them whole, and the
+query gives 4 items from them, 2 of them wrong. A check for a commodity with no code row finds both. The ore amount
+matches on 4,756 of 4,756. It takes 0.07 s.
+
+```sql
+-- T is the stored table with _row, its row number; FORMS stands for the publisher's 23 words for a product form, longest first
+WITH s AS (SELECT * EXCLUDE PRODUCTION, upper(trim(regexp_replace(PRODUCTION, '\s+', ' ', 'g'))) p FROM T),
+m AS (SELECT * EXCLUDE p, list_filter(list_transform(string_split(
+        regexp_replace(regexp_replace(p, '(^| )(\d[\d.,]*) (KG|T|A\$|KL|CM|M\*3)( |$)', '|\2 \3 ', 'g'),
+          '(\d[\d.,]*) (G/T|%|G/M\*3)( |$)', '\1 \2|', 'g'), '|'), lambda x: trim(x)), lambda x: x <> '') items FROM s),
+i AS (SELECT * EXCLUDE items, unnest(items) it, generate_subscripts(items, 1) item FROM m),
+g AS (SELECT *, regexp_extract(it, '^(?:(\d[\d.,]*) (KG|T|A\$|KL|CM|M\*3)(?: |$))?(.*?)(?: ?(\d[\d.,]*) (G/T|%|G/M\*3))?$',
+        ['amount', 'unit', 'words', 'grade', 'grade_unit']) x FROM i)
+SELECT SITE_NO, _row, item, "Start Year", "End Year", "Ore Type", x.amount, x.unit, x.grade, x.grade_unit,
+       regexp_extract(x.words, '(?:^| )(FORMS)$', 1) AS form,
+       trim(regexp_replace(x.words, '(?:^| )(FORMS)$', '')) AS commodity, COMMENTS FROM g
+```
+
+**Not shown:** the other 10 tables of that source, `Resources` above all (47 and 109 different patterns in its two
+memos); relations and positions; the readers of free text; the other mappings. E1 still has to do them.
+
+### 10.2 Each finding
+
+| Finding | Now |
+|---|---|
+| N1, N3 | fixed |
+| N2 | fixed, but for R1 and R2 |
+| S1, S3, S6 | fixed |
+| S2 | partly: changes are tried one by one and applied together (R3) |
+| S4 | fixed, and shown by 10.1. The count of tables that need a query was too low (R5) |
+| S5 | partly: rows that come out of a shape query still collide (R4) |
+| S7 | fixed, and measured: over 11 key spaces, each added last in turn, no id ends (R6) |
+| S8 | fixed but for the publishing of a large build, which is open as E9 and said to be |
+| F1 to F14 | fixed. F10: P4, P6 and H2 are rightly the source layer's; somebody has to own them |
+| M1 to M9 | fixed. M7: `semapv:UnspecifiedMatching` exists |
+
+**The designer's rejections.** Two are right: `change` is a better name than mine, and `LADY JANE` kept as written is
+better than a declared change of case. "The question on rows need not wait for E1" was not safe when it was written; it
+is now, because of 10.1. Deciding my four questions instead of asking them is within the delegation, but the owner should
+see that they were decided (R8).
+
+### 10.3 What the second version got wrong
+
+**R1 (serious). The loop would refuse nearly every addition.** §5 applies a change only when "no golden measure falls".
+Among the measures of §3 are the *share* of properties matched to a standard, and "few" properties stated by one
+publisher only. A new property that one publisher states and no standard has makes both worse, so it is refused. That is the
+common case for a new source. The leave-a-tenth-out measure would also need `derive` run again for each change.
+*Smallest change:* a change is stopped only by the measures whose wanted value is "none" and by coverage. The others are
+published, once a run, and a fall is shown in the digest.
+
+**R2 (serious). Undo has no answer for what was built on a change.** Two properties are merged in March. In April forty
+columns are mapped to the merged one. In May the merge is undone. The forty rows name a property that no longer exists.
+*Smallest change:* `undo` finds the later applied changes that name what it takes away, tries them again on the new
+baseline, and those that fail wait, in the same commit.
+
+**R3 (should fix). Two changes that each pass can fail together.** `settle` applies all that passed alone. Two columns
+each mapped to `depth_m` pass one by one and contradict each other together. *Smallest change:* try all the changes to
+one table as one, then the run's whole set once before it is applied; if that fails, leave out the last and try again.
+It is also far fewer trials for the first `derive`, which proposes thousands of changes.
+
+**R4 (should fix). Shape queries need two rules.**
+(a) Several rows can come from one source row, so the id of §7 repeats: 3,157 of the 55,379 statements of `Host_Rock`.
+A shape query must give a number for each of its rows within the source row, and the id must hold it.
+(b) `Text.sql` joins the pieces with nothing between them; today's code puts a space. **Both are wrong.** The
+publisher cuts at 254 characters, in the middle of a word. Of 6,202 cuts between two letters in full rows, 5,118 make a
+known word only when joined with nothing; in shorter rows, 1,060 make words only with a space. So: nothing after a row
+of 254 characters or more, else a space. **The text we publish today has at least 5,118 words broken by a space, in up
+to 7,407 sites.** That is a fault of the present layer, for the lead.
+
+**R5 (should fix). More tables need a query than was said.** Read against their cells, 9 of the 19, not 5: also `Location`
+(the commodity list), and `Explorer`, `Gen_Model` and `Det_Model`, where one cell holds the numbering and the number
+(`EPM 123`, `ERMS 45` or `BR 6`). `au_qld_minocc`, called the easy one, needs one too. The design holds; the estimate
+of lines and the word "most" should follow. I corrected the counts in §4 and on the page.
+
+**R6 (should fix). One more step makes "adding a source changes nothing" true by construction.** As written, no id ended, but
+one record moved to another site when `au_nat_eno` came last: a new source's pair is taken before an older pair, and
+then blocks it. *Smallest change:* put the later of the two key spaces' numbers first in the order of pairs. Run that
+way, no id ended and no record moved, for the same 145,242 sites.
+
+**R7 (should fix). A column with several `is` has two readings.** §4 says the value goes "to each one that applies" in the
+table of facts, and "to the one that applies" in the Czech example. `extent_m` has no `applies`, so by the first reading
+all 17,899 depths and lengths are extents as well. *Smallest change:* the first in the list that applies.
+
+**R8 (should fix). The page does not say what was decided without the owner.** Four lines under Questions would do: the
+vocabulary is worked out afresh; the loop may merge, split and restructure by itself; ids change form once, at the
+cutover; a digest is written each week. On 22 December the owner was told that such changes go live only once approved.
+
+**R9 (minor).** On the page, `evidence` and `matches` in the `depth_m` example are not LinkML's shape, which the text
+below it says the file has. How a proposer is scored once `derive` has renamed the properties that people mapped to
+is not said: it should be by group, not by name.
+
+**Is it still one mechanism?** Yes. `derive`, a new source and a merge are one loop, and `change` replaced three things.
+Nine concepts is a fair count for a reader. I would take nothing out. The page is long, about 3,500 words, but its
+first screen and the example say what the owner gets.
+
+### 10.4 The local embedding model
+
+**Realistic, without PyTorch and without a container.** §3 and E8 look at the wrong obstacle. ONNX Runtime has builds for
+this machine (Intel, macOS 13, Python 3.13) up to 1.23, and `pyproject.toml` already bounds it to them for OCR. It
+is not installed in the environment I used; `tokenizers` is. No model was downloaded.
+
+| To download, if the lead agrees | Size | Licence |
+|---|---|---|
+| `onnxruntime` 1.23.2 from PyPI | 18 MB | MIT |
+| `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`, `onnx/model_quint8_avx2.onnx` and its tokenizer | 112 MB and 8 MB | Apache 2.0 |
+| or `intfloat/multilingual-e5-small`, `onnx/model.onnx` and its tokenizer | 448 MB and 16 MB | MIT |
+
+Measured: the arithmetic of a network of that shape (12 layers, 384 wide), with random weights, in plain numpy on 2
+threads while a gate ran: 8.4 texts a second at 64 tokens and 6.0 at 128, in under 300 MB. The 16,900 columns would
+take 33 to 47 minutes; ONNX Runtime should be quicker. This says that it runs, **not** how well it groups columns.
+
+### 10.5 Changed by the reviewer
+
+Plain mistakes only: §4 (the paper test's status and counts, `Production`, the claim that its reader was never
+written), §6 (the measured result on ids), §17 row 11 (nine concepts), and the paper-test lines on the page.

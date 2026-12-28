@@ -279,8 +279,8 @@ quoted. The mapping only says which readers a column allows.
 
 ### Paper test: the hardest tables
 
-Written from `catalog/mappings/au_qld_minocc_db.yaml` (454 lines, 19 tables) and the Czech stub. **Written, not
-run**: no machine was at hand that could run them.
+Written from `catalog/mappings/au_qld_minocc_db.yaml` (454 lines, 19 tables) and the Czech stub. Written here without
+a machine to run them; **run since by the review, on nine of the 19 tables** ([second look](review-design.md)).
 
 **`OreObs`** (76,293 rows; a table of type and value; today `route_by` with four routes). Rows alone.
 
@@ -370,12 +370,13 @@ worked site and an orebody's on an occurrence. A value stated where the vocabula
 kept and counted; many of them mean the `applies` is wrong, which is a gap for the loop.
 
 **`Production`** (7,408 rows; one row a period; a memo that holds one to six items of commodity, amount, form and
-grade; an amount and its unit in one cell). **It does not fit on paper, and today's code does not read it either**
-(`HARMONISE.md`: `Production` and `Resources` are deferred, their functions were never written).
+grade; an amount and its unit in one cell). It did not fit on paper. **The review wrote its query and ran it:** all 8,396
+items that our earlier reader gave (commit `25e5a847`, since deleted), the same in every part. Today's code does not
+read the table (`HARMONISE.md`: `Production` and `Resources` are deferred).
 
 ```yml
 Production:
-  shape: Production.sql                      # one row an item of the memo: cannot be written without counting the memo's patterns
+  shape: Production.sql                      # one row an item of the memo: the query is in review-design.md, 10.1
   record: {kind: event, key_space: au_qld_minocc_db.production, key: [row, item]}
   constant: {event_type: PRODUCTION}
   columns:
@@ -397,8 +398,8 @@ Production:
 
 | | |
 |---|---|
-| Rows alone hold | `OreObs`, the Czech table, and by the same reading 14 of the 19 tables of `au_qld_minocc_db` |
-| A shape query is needed for | 5 of the 19: `Workings`, `Text`, `Production`, `Resources`, `Host_Rock`. Across all 38 files, named functions that change a table's shape occur in 3 |
+| Rows alone hold | `OreObs`, the Czech table, and by the review's reading 10 of the 19 tables of `au_qld_minocc_db` |
+| A shape query is needed for | 9 of the 19: `Workings`, `Text`, `Production`, `Resources`, `Host_Rock`, `Location`, `Explorer`, `Gen_Model`, `Det_Model`; and `au_qld_minocc`, for its commodity list. Across all 38 files, named functions that change a table's shape occur in 3 |
 | Nothing is lost when | the rows hold `of`, `part`, `names`, `to` and `by`, and the vocabulary holds `applies` |
 | The rows would have grown into a language of our own if | they had kept `when` and `value`: each new hard table would have added one more keyword. They are gone; what needs an expression is SQL in a file, which DuckDB checks |
 | Lines | today 454 for this source; as rows and five queries about 330 (an estimate: a line a column, three a table, eight a query) |
@@ -696,7 +697,8 @@ keyed one.
 | a keyless table's row changes | its record is another record. It is never a first record while a keyed one is a member |
 
 Measured by the review on the first version's rule (highest confidence first): adding `au_nsw_mineview` last ended
-13,720 ids. With the order above it ends none. D73 ("a layer added never moves a published id") holds again.
+13,720 ids. With the order above it ends none, for any of 11 key spaces added last
+*(review, second look)*. D73 ("a layer added never moves a published id") holds again.
 
 `member` (`record_id`, `id`, `method`, `link_id`) says where every record is today. A reader who keeps any record id
 finds the thing after any join or split. Nothing reads the last build, and there is no alias table (D174; D118 is
@@ -1097,7 +1099,7 @@ the end of C are rewritten.
 | 8 | "mapping / protobuf libraries or CEL" | rows for meaning and a query for shape, run by DuckDB; compared with SQL alone on the hardest tables (section 4) | **departs** from the SQL view offered on 22 December, and has a part of our own; question 2 |
 | 9 | "mapping etc is meant to be automated" | sections 3 and 5: the vocabulary is worked out and the loop adds, renames, merges, splits and restructures by itself, inside bounds | same as promised on 21 December; the first version only added |
 | 10 | "done abstractly / reusably" | every table is made by a declared producer; one shape for three kinds of row | better |
-| 11 | "less-is-more smart way" | eight concepts; four moving parts for seven | better |
+| 11 | "less-is-more smart way" | nine concepts; four moving parts and a loop for seven | better |
 | 12 | "strings as constants" | names generated from the vocabulary into `contracts` | same |
 | 13 | "current ontology schema as the intermediate schema" | today's lists are an input and a yardstick; the vocabulary is derived from all sources and the standards (section 3) | **departs**: overtaken by the owner's words of 28 December ("golden") |
 | 14 | "all sorts of tables / facets / nodes" | seven kinds from the first milestone; workings, places and links are no longer dropped | same |

@@ -160,8 +160,9 @@ xx_egs_occurrences:
 - Codes are mapped in [SSSOM](https://mapping-commons.github.io/sssom/) tables, as today. The mapping of columns is
   published in the same form.
 
-Tried on paper against the hardest source we hold (19 tables): 14 fit rows alone and 5 need a query first. One of the
-five holds several facts in one cell, and nobody has written its query yet.
+Tried on the hardest source we hold (19 tables): 10 fit rows alone and 9 need a query first. Nine of the 19 were run.
+Eight gave the values we publish today, but for a few blank or untrimmed comments. The ninth holds several facts in
+one cell, and gave every item that an earlier reader of ours had found.
 
 ## Adaptation
 
