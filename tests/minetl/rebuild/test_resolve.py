@@ -19,7 +19,7 @@ from fakes import FakeArcgis
 from minetl.contracts import facet_card_path, facet_path, table_path
 from minetl.contracts.metadata import META_CONTENT
 from minetl.core.arrow import parquet_bytes
-from minetl.engine.stamp import stamp, table_hash
+from minetl.engine.stamp import hashed, stamp
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land
 from minetl.landing.ports import PLAIN
@@ -378,7 +378,7 @@ def _documents(store: Path, title: str, shape: Any) -> None:
     )
     path = store / table_path(REPORTS, "documents", 0)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(parquet_bytes(table, {META_CONTENT: table_hash(table)}))
+    path.write_bytes(parquet_bytes(table, {META_CONTENT: hashed(table)[1]}))
 
 
 def _run(tmp: Path, fake: Any) -> Any:

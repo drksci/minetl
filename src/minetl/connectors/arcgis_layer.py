@@ -4,12 +4,16 @@ the live and staged layers and the image service's catalogue)."""
 from __future__ import annotations
 
 import hashlib
+import json
 from collections.abc import Iterable, Iterator, Sequence
 from typing import Any, cast
 
 from pydantic import BaseModel, ConfigDict, ValidationError
+from pyproj import CRS
+from pyproj.exceptions import CRSError
 
 from minetl.connectors.drive import Ask, Get, json_answer
+from minetl.connectors.ports import FIELD_ALIAS, FIELD_CODES, FIELD_DESCRIPTION
 from minetl.core.errors import ChangedShapeError, HtmlAnswerError, RefusedError, TransientError
 
 ID_CHUNK = 100  # object ids a request names (200 seven-digit ids made a URL a host refused)
@@ -101,6 +105,35 @@ def arcgis_json(body: bytes) -> dict[str, Any]:
             raise RefusedError(text)
         raise ArcgisQueryError(text, code=code if isinstance(code, int) else None)
     return obj
+
+
+def stated_crs(body: bytes) -> str | None:
+    """The `spatialReference` of a query page, in a form pyproj reads; None where it states none. Esri's numbers are
+    EPSG's where EPSG has one, and its own otherwise."""
+    said = cast("dict[str, Any]", arcgis_json(body).get("spatialReference") or {})
+    if not (number := said.get("latestWkid") or said.get("wkid")):
+        return cast("str | None", said.get("wkt"))
+    try:
+        return CRS.from_epsg(number).to_string()
+    except CRSError:
+        return f"ESRI:{number}"
+
+
+def described(body: bytes) -> dict[str, dict[str, str]]:
+    """What a layer's description says of each field, as served: its alias where that is not its name, its description
+    and its coded values."""
+    out: dict[str, dict[str, str]] = {}
+    for said in cast("list[dict[str, Any]]", arcgis_json(body).get("fields") or []):
+        name, alias = str(said["name"]), said.get("alias")
+        codes = cast("dict[str, Any]", said.get("domain") or {}).get("codedValues")
+        found = {
+            FIELD_ALIAS: str(alias) if alias and alias != name else "",
+            FIELD_DESCRIPTION: str(said.get("description") or ""),
+            FIELD_CODES: json.dumps(codes, ensure_ascii=False) if codes else "",
+        }
+        if kept := {k: v for k, v in found.items() if v}:
+            out[name] = kept
+    return out
 
 
 def copyright_texts(get: Get, asks: Iterable[Ask]) -> Iterator[str]:

@@ -30,7 +30,7 @@ from minetl.contracts import (
     table_resource,
     tables_prefix,
 )
-from minetl.contracts.columns import NOT_STATED_LICENCE
+from minetl.contracts.columns import NOT_STATED_LICENCE, SOURCE_ROW_HASH
 from minetl.contracts.metadata import META_CONTENT, META_SOURCES
 from minetl.contracts.states import BuildStage
 from minetl.core.arrow import parquet_bytes
@@ -57,6 +57,7 @@ from minetl.sources.harmonise import harmonise
 from minetl.sources.statements import STATEMENT_SCHEMA
 from minetl.store.files import FsFiles
 from minetl.store.publisher import FilePublisher
+from minetl.store.tables import as_read
 
 SOURCE = "au_qld_minocc"
 CATALOG = Path(__file__).resolve().parents[3] / "catalog"
@@ -91,7 +92,8 @@ def test_a_run_gives_the_statements_of_the_old_path_and_a_second_run_does_nothin
     connector = registry.build(plan.entry.spec, ConnectorContext(http=cast("HttpClient", FakeArcgis()), staging=none))
     tables = connector.decode(list(connector.pages()))
     table = pq.read_table(tmp_path / "store" / table_path(SOURCE, "data", 0))
-    assert table.replace_schema_metadata(None).equals(tables["data"].replace_schema_metadata(None))
+    assert table.column_names[-1] == SOURCE_ROW_HASH  # ours; the rest is as the connector read it
+    assert as_read(table).replace_schema_metadata(None).equals(tables["data"].replace_schema_metadata(None))
 
     old = harmonise(
         mapping_tables({"data": tables["data"]}, plan.entry, plan.mapping),

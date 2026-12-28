@@ -12,7 +12,7 @@ from stored bodies, with no request). `mark`, the change marker, is optional. Fi
 5. a kind imports no engine, writes to no store and reads no `storage`.
 
 `walk` (`drive.py`) is the loop over a kind. The other methods here have defaults, for a protocol that has no such
-thing: `total`, `aux`, `key_column`, `left_out_of`, `remember` and `licences`.
+thing: `total`, `aux`, `key_column`, `crs`, `described`, `left_out_of`, `remember` and `licences`.
 """
 
 from __future__ import annotations
@@ -176,6 +176,15 @@ class Kind(Bridged, ABC):
     def key_column(self, table: str, parsed: pa.Table | None, bodies: Sequence[Body]) -> str | None:
         """The column the service guarantees unique, for the duplicate check; `bodies` are the `aux` ones."""
         return None
+
+    def crs(self, table: str, bodies: Iterable[Body]) -> str | None:
+        """The CRS of the table's geometry: the entry's, else the protocol's; None: not known, or not one for all rows.
+        A kind whose answers state it, and whose `parse` does not compare the two, refuses here one that differs."""
+        return self.spec.crs or self.traits.standard_crs or None
+
+    def described(self, table: str, bodies: Sequence[Body]) -> Mapping[str, Mapping[str, str]]:
+        """Column -> what the publisher says of it (`ports.FIELD_*`), from the `aux` bodies."""
+        return {}
 
     def left_out_of(self, bodies: Sequence[Body]) -> Mapping[str, tuple[str, ...]]:
         """Table -> the publisher's fields it will not have, from the `aux` bodies."""

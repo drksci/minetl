@@ -44,6 +44,8 @@ flowchart TB
 | **SHA-256** | a fingerprint of those bytes, and the name they are kept under | the same file twice in one source is kept once |
 | **Snapshot** | the record of one fetch: every unit, its fingerprint and size | what a source held on one day |
 | **Source table** | the bodies decoded, in the publisher's own columns | `tables/au_act_minocc/data` |
+| **Key** | the column that tells the rows of a source table apart: `stated` by the service, or `found` by minetl | `objectid` |
+| **Row hash** | a fingerprint of what one row says | `minetl_row_hash` |
 
 ## Joining
 

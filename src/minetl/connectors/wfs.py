@@ -61,19 +61,24 @@ from minetl.connectors.ports import (
     DATA,
     GEOJSON,
     JSON,
+    WGS84,
     ConnectorContext,
     ConnectorSpec,
     HalvingOptions,
     Probe,
     own_name,
+    require_crs,
 )
 from minetl.connectors.registry import connector
+from minetl.core.arrow import added
 from minetl.core.canon import sha256_hex
 from minetl.core.errors import ChangedShapeError, TransientError, UpstreamError
 from minetl.core.spatial import geojson_wkb
 
 FEATURE_ID = "feature_id"
 GEOMETRY_WKB = "geometry_wkb"
+# How GeoServer names the features of a layer that has no key: a number made up for the answer.
+_MADE_UP = re.compile(r"\.fid-+[0-9a-f]+_[0-9a-f]+_-?[0-9a-f]+$")
 _MATCHED = re.compile(rb'numberMatched="(\d+)"')
 
 
@@ -305,8 +310,20 @@ class WfsConnector(Paged):
     def key_column(self, table: str, parsed: pa.Table | None, bodies: Sequence[Body]) -> str | None:
         if parsed is None:
             return FEATURE_ID
+        first = next((v for v in parsed[parsed.column_names[0]].to_pylist() if v), "")
+        if _MADE_UP.search(first):
+            return None
         column = parsed.column_names[0]  # ours, as `parse` named it; null throughout when a GML service gives no id
         return None if parsed.num_rows and parsed[column].null_count == parsed.num_rows else column
+
+    def crs(self, table: str, bodies: Iterable[Body]) -> str | None:
+        """As the first page that states one has it: a page of features without geometry may not. GeoJSON of which no
+        page does is in WGS 84, as the format has it. `parse` compares what GML states."""
+        if self._gml:
+            return self.spec.crs
+        stated = next((s for b in bodies if (s := _stated_crs(b.read()))), WGS84)
+        require_crs(stated, self.spec.crs or stated, "the WFS answer")
+        return self.spec.crs or stated
 
     def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
         pages = (page for b in bodies if (page := b.read()).strip())  # an empty one ended the paging
@@ -316,6 +333,13 @@ class WfsConnector(Paged):
         for page in pages:
             features.extend(cast("list[dict[str, Any]]", feature_collection(page, "a WFS page").get("features") or []))
         return {DATA: build_table(features)}
+
+
+def _stated_crs(page: bytes) -> str | None:
+    if not page.strip():
+        return None
+    said = cast("dict[str, Any]", feature_collection(page, "a WFS page").get("crs") or {})
+    return cast("dict[str, Any]", said.get("properties") or {}).get("name")
 
 
 def _kind(values: Sequence[object]) -> str:
@@ -369,7 +393,7 @@ def build_table(features: list[dict[str, Any]], *, require_id: bool = True, uniq
             if name not in names:
                 names.append(name)
     arrays: list[pa.Array] = [pa.array([ids[i] for i in order], type=pa.string())]
-    fields: list[pa.Field[Any]] = [pa.field(own_name(FEATURE_ID, names), pa.string())]
+    fields: list[pa.Field[Any]] = [added(own_name(FEATURE_ID, names), pa.string())]
     for name in names:
         values = [cast("dict[str, Any]", features[i].get("properties") or {}).get(name) for i in order]
         kind = _kind(values)
@@ -383,7 +407,7 @@ def build_table(features: list[dict[str, Any]], *, require_id: bool = True, uniq
     geometries = [features[i].get("geometry") for i in order]
     if any(g is not None for g in geometries):
         arrays.append(pa.array([_wkb(g) for g in geometries], type=pa.binary()))
-        fields.append(pa.field(own_name(GEOMETRY_WKB, names), pa.binary()))
+        fields.append(added(own_name(GEOMETRY_WKB, names), pa.binary()))
     return pa.Table.from_arrays(arrays, schema=pa.schema(fields))
 
 

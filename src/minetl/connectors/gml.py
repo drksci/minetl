@@ -27,6 +27,7 @@ from typing import NamedTuple
 import pyarrow as pa
 
 from minetl.connectors.ports import own_name
+from minetl.core.arrow import with_added
 from minetl.core.errors import ChangedShapeError, TransientError
 
 GML_MEDIA = "application/gml+xml"
@@ -182,5 +183,6 @@ def gml_table(bodies: Iterable[bytes], crs: str | None) -> pa.Table:
         )
         if any(errors):
             columns[own_name("geometry_error", names)] = pa.array(errors, type=pa.string())
-    result = pa.Table.from_pydict(columns)
+    ours = (own_name(n, names) for n in ("feature_id", "geometry_wkb", "geometry_error"))
+    result = with_added(pa.Table.from_pydict(columns), *ours)
     return result.take(pa.array(sorted(range(len(ids)), key=lambda i: ids[i] or ""), type=pa.int64()))

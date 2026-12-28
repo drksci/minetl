@@ -55,9 +55,9 @@ from minetl.connectors.kind import (
     Unit,
 )
 from minetl.connectors.mirrored import Storage
-from minetl.connectors.ogr import require_crs
-from minetl.connectors.ports import DATA, EnvelopedOptions
+from minetl.connectors.ports import DATA, EnvelopedOptions, require_crs
 from minetl.connectors.registry import connector
+from minetl.core.arrow import added
 from minetl.core.errors import ChangedShapeError, MinetlError, OptionsError, UpstreamError
 from minetl.core.spatial import box_wkb
 
@@ -70,7 +70,7 @@ RASTER_SCHEMA = pa.schema(
         ("key", pa.string()),
         ("item_url", pa.string()),
         ("crs", pa.string()),
-        ("geometry_wkb", pa.binary()),  # the extent the file states, in `crs`
+        added("geometry_wkb", pa.binary()),  # the extent the file states, in `crs`
         ("width", pa.int32()),
         ("height", pa.int32()),
         ("band_count", pa.int32()),
@@ -107,6 +107,9 @@ class Rasters(Collection):
             raise OptionsError(f"{self.spec.source_id}: options.envelopes (or study_area) and crs say what to fetch")
         project = Transformer.from_crs(WGS84, self.spec.crs, always_xy=True).transform
         return tuple((*project(*box[:2]), *project(*box[2:])) for box in self.options.envelopes)
+
+    def crs(self, table: str, bodies: Iterable[Body]) -> str | None:
+        return None  # each row has its image's own, in `crs`
 
     def rows(self) -> pa.Table:
         """The listing's rows, with the columns of `inputs` that it has."""

@@ -18,7 +18,7 @@ import hashlib
 import json
 import sys
 import tempfile
-from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Mapping, Sequence
+from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -29,8 +29,18 @@ import pyarrow as pa
 from minetl.connectors import registry
 from minetl.connectors.drive import AUX, Body, Getter, Want, aux_bodies, combined, cut, sample_cap
 from minetl.connectors.kind import Kind
-from minetl.connectors.ports import GEOJSON, JSON, ConnectorContext, ConnectorSpec, Limits, Probe
+from minetl.connectors.ports import (
+    GEOJSON,
+    JSON,
+    ConnectorContext,
+    ConnectorSpec,
+    Limits,
+    Probe,
+    geometry_column,
+    require_shapes_in,
+)
 from minetl.contracts import Storage, UnitStatus, jcs, resource_name, sha256_hex, unit_id
+from minetl.contracts.records import About
 from minetl.contracts.rows import row_faults
 from minetl.core.errors import ChangedShapeError, UpstreamError
 from minetl.core.http import HttpClient
@@ -361,21 +371,44 @@ class ConnectorAdapter:
             rows = [r for _, body in bodies for r in json.loads(body.read_bytes() if isinstance(body, Path) else body)]
             return {LISTING: pa.Table.from_pylist(rows, schema=LISTING_SCHEMA)}
         kind = self._kind(Replay({}))  # `parse` makes no request
-
-        names = {request_key(ask.url, ask.params): name for name, ask in kind.aux().items()}
-
-        def stored() -> Iterable[Body]:
-            for unit, body in bodies:
-                if isinstance(body, Path) and (unit.part == AUX or not kind.spools):
-                    body = body.read_bytes()
-                table = names.get(unit.table, unit.table) if unit.part == AUX else unit.table
-                yield Body(table, body, unit.part, unit.media_type)
-
-        tables = kind.parse(stored())
+        tables = kind.parse(self._stored(kind, bodies))
         for table in tables.values() if self._row_schema else ():
             if faults := row_faults(str(self._row_schema), table.column_names, table.to_pylist()):
                 raise RowsRefusedError(faults)
         return cut(tables, self._limit) if self._limit else tables
+
+    def about(
+        self, tables: Mapping[str, pa.Table], bodies: Sequence[tuple[UnitRecord, bytes | Path]]
+    ) -> Mapping[str, About]:
+        """What the kind says of each table that `parse` gave from these bodies."""
+        if self._by_reference:
+            return {}
+        kind = self._kind(Replay({}))
+        beside = list(self._stored(kind, [(u, b) for u, b in bodies if u.part == AUX]))
+        out: dict[str, About] = {}
+        for name, table in tables.items():
+            geometry = geometry_column(table.schema)
+            crs = kind.crs(name, self._stored(kind, bodies)) if geometry else None
+            if geometry and crs:
+                require_shapes_in(table[geometry], crs, f"the table {name}")
+            out[name] = About(
+                geometry=geometry,
+                crs=crs,
+                key_column=kind.key_column(name, table, beside),
+                fields=kind.described(name, beside),
+            )
+        return out
+
+    @staticmethod
+    def _stored(kind: Kind, bodies: Iterable[tuple[UnitRecord, bytes | Path]]) -> Iterator[Body]:
+        """Stored bodies as the kind is given them: an answer beside the pages has the name `aux` gave its request."""
+        names = {request_key(ask.url, ask.params): name for name, ask in kind.aux().items()}
+
+        for unit, body in bodies:
+            if isinstance(body, Path) and (unit.part == AUX or not kind.spools):
+                body = body.read_bytes()
+            table = names.get(unit.table, unit.table) if unit.part == AUX else unit.table
+            yield Body(table, body, unit.part, unit.media_type)
 
 
 def adapter_of(

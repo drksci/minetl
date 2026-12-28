@@ -35,6 +35,7 @@ from shapely.geometry import LineString, MultiLineString, MultiPolygon, Point, P
 
 from minetl.connectors.arcgis_layer import LayerField, LayerInfo
 from minetl.connectors.ports import own_name
+from minetl.core.arrow import added
 from minetl.core.errors import ChangedShapeError
 
 GEOMETRY_WKB = "geometry_wkb"
@@ -85,7 +86,7 @@ def arrow_schema(layer: LayerInfo) -> pa.Schema:
         raise ChangedShapeError(f"geometry type {layer.geometry_type} is not supported yet by the arcgis table")
     columns: list[pa.Field] = [pa.field(f.name, _ARROW[f.type]) for f in attribute_fields(layer)]
     if layer.geometry_type is not None:
-        columns.append(pa.field(own_name(GEOMETRY_WKB, [f.name for f in columns]), pa.binary()))
+        columns.append(added(own_name(GEOMETRY_WKB, [f.name for f in columns]), pa.binary()))
     return pa.schema(columns)
 
 
@@ -233,7 +234,7 @@ def build_table(layer: LayerInfo, bodies: Iterable[bytes], geometry_bodies: Iter
         ):
             schema = schema.set(i, pa.field(field.name, pa.float64()))
     if any(errors):
-        schema = schema.append(pa.field(error_name, pa.string()))
+        schema = schema.append(added(error_name, pa.string()))
         columns[error_name] = list(errors)
     try:
         return pa.Table.from_arrays([pa.array(columns[f.name], type=f.type) for f in schema], schema=schema)
