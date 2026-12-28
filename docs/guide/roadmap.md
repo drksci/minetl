@@ -5,7 +5,7 @@ is specified, reviewed, built and proven before the next one starts.
 
 ```mermaid
 flowchart LR
-    one["<b>1. Source layer</b><br/>fetch, keep, decode"] --> two["<b>2. Intermediate layer</b><br/>one vocabulary, one site"]
+    one["<b>1. Source layer</b><br/>fetch, keep, decode"] --> two["<b>2. Harmonised layer</b><br/>one vocabulary, one site"]
     two --> three["<b>3. Documents</b><br/>and tables for the atlas"]
     three --> four["<b>4. Cutover</b><br/>the live site moves over"]
 ```
@@ -14,9 +14,12 @@ flowchart LR
 |---|---|---|
 | 1. Source layer | **built** (25 December 2026) | every catalogued source is read, or says why not |
 | Standard cards on both datasets | **under way** | each published source and table has a card in one layout |
-| 2. Intermediate layer | **in design**: compared word for word with what was asked for, then reviewed | every shared value is made by the new design, and can be followed back |
+| 2. Harmonised layer | **in design**: compared word for word with what was asked for, then reviewed | every shared value is made by the new design, and can be followed back |
 | 3. Documents and atlas tables | on hold until 2 is done | the rebuild gives all the live site shows, in the same detail |
 | 4. Cutover | not started | the live site reads the rebuild, and the current pipeline is deleted |
+
+Beside these steps, the lake is getting more places to be. Hugging Face, which the live minetl uses, becomes one
+option, beside a folder and S3 storage. That is in design.
 
 There are no dates: a step ends when its checks pass. Scheduled runs are not decided yet; until then a run is started by hand.
 

@@ -30,8 +30,8 @@ flowchart LR
 | **Project** | [Roadmap](roadmap.md) | What is built, and what comes next? |
 |  | [Glossary](glossary.md) | What does a word mean? |
 
-The **intermediate layer**, which turns source tables into shared ones, is being redesigned. Its page is written when the
-design has passed its review. What is published of it today is in the [schema](schema.md#facets).
+The **harmonised layer**, which turns source tables into shared ones, is being redesigned. Its page is written when the
+design has passed its review. What is published of it today is in the [schema](schema.md#harmonised).
 
 ## Maintenance
 

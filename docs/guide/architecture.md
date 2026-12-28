@@ -1,7 +1,8 @@
 # Architecture
 
 minetl is one Python program and two public datasets. The program reads publishers, keeps what they serve, works out tables
-from it and sends both to Hugging Face. No server has to stay up, and no database holds the truth: the published files do.
+from it and sends both to the **lake**: open files that anyone can read. Hugging Face is one
+place for a lake, and the one that the live minetl uses. A folder and S3 storage are [being added](roadmap.md). No server has to stay up, and no database holds the truth: the published files do.
 
 ## Context
 
@@ -10,13 +11,13 @@ flowchart TB
     publishers["<b>Publishers</b><br/>geological surveys, mining<br/>agencies, data portals"]
     maintainer(["<b>Maintainer</b><br/>catalogue, corrections"])
     minetl["<b>minetl</b><br/>fetches, keeps, decodes,<br/>links and publishes"]
-    hub[("<b>Hugging Face</b><br/>minetl-source<br/>minetl-facets")]
+    lake[("<b>Lake</b><br/>source tables,<br/>harmonised tables")]
     readers(["<b>Readers</b><br/>apps, SQL, notebooks"])
     maintainer -->|"entries, by pull request"| minetl
     publishers -->|"what they serve"| minetl
-    minetl -->|"files, in commits"| hub
-    maintainer -->|"corrections, as a list"| hub
-    hub -->|"read, without an account"| readers
+    minetl -->|"files, in commits"| lake
+    maintainer -->|"corrections, as a list"| lake
+    lake -->|"read, without an account"| readers
 ```
 
 Applications are not part of minetl. They read the datasets like anyone else, and live in repositories of their own.
@@ -29,7 +30,7 @@ flowchart TB
         direction LR
         fetch["Fetch"] --> keep["Keep as served"] --> decode["Decode into the<br/>publisher's columns"]
     end
-    subgraph l2 ["2. Intermediate layer: being redesigned"]
+    subgraph l2 ["2. Harmonised layer: being redesigned"]
         direction LR
         map["Express in<br/>one vocabulary"] --> match["Match records<br/>of one site"] --> best["Pick a value,<br/>keep the others"]
     end
@@ -48,7 +49,7 @@ the same.) Only the bodies a publisher served cannot be made again, so those are
 | Layer | Its rule | Read on |
 |---|---|---|
 | Source | changes nothing the publisher said | [Pipeline](pipeline.md) |
-| Intermediate | every value says which source it came from | [Schema](schema.md#facets) |
+| Harmonised | every value says which source it came from | [Schema](schema.md#harmonised) |
 | Above | made for a use; can be thrown away and made again | [Roadmap](roadmap.md) |
 
 ## Sequence
@@ -62,7 +63,7 @@ sequenceDiagram
     participant K as connector
     participant P as Publisher
     participant S as store
-    participant H as Hugging Face
+    participant H as lake
     R->>R: which sources are due?
     R->>L: land this source
     L->>K: has it changed?
@@ -100,16 +101,16 @@ flowchart TB
         state[("CocoIndex state:<br/>a cache, can be deleted")] <--> run["The runner"]
         run <--> disk[("Its store:<br/>bodies, snapshots, tables")]
     end
-    subgraph hf ["Hugging Face"]
+    subgraph lake ["Lake: Hugging Face, for the live minetl"]
         direction LR
         source[("minetl-source")]
         facets[("minetl-facets")]
     end
-    gh --> mac --> hf
+    gh --> mac --> lake
 ```
 
 The Mac's store is a working copy. When it passes 50 GB, raw files that are already published are deleted from it, and read back
-from Hugging Face when they are needed. What a publisher's terms keep from being published exists only on the Mac. The design
+from the lake when they are needed. What a publisher's terms keep from being published exists only on the Mac. The design
 allows other machines, but one is all it runs on today.
 
 ## Stack
@@ -118,7 +119,7 @@ allows other machines, but one is all it runs on today.
 |---|---|---|
 | Incremental fetching | [CocoIndex](https://cocoindex.io) | it remembers what was done, so a killed run goes on ([ADR 0009](../minetl/rebuild/adr/0009-fetching-inside-cocoindex.md)) |
 | Tables | Parquet, DuckDB | open, and readable over the web without a server |
-| Storage and versions | Hugging Face datasets | free to read, and a commit is a version ([ADR 0004](../minetl/rebuild/adr/0004-publish-check-and-versions.md)) |
+| The lake, and its versions | Hugging Face datasets | free to read, and a commit is a version ([ADR 0004](../minetl/rebuild/adr/0004-publish-check-and-versions.md)) |
 | Settings and checks on them | YAML, Pydantic | a misspelt option fails before a request is made |
 | Requirements | [OpenSpec](https://openspec.dev) | each change states what it promises before it is built |
 

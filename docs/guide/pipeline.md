@@ -1,6 +1,6 @@
 # Pipeline
 
-The source layer takes what a publisher serves, keeps it exactly as served, and decodes it into tables in the publisher's
+This page follows the [source layer](concepts.md#source), the first of two. It takes what a publisher serves, keeps it exactly as served, and decodes it into tables in the publisher's
 own columns. It changes nothing, corrects nothing and joins nothing.
 
 ## Flow

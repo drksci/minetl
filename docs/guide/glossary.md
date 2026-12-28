@@ -14,6 +14,15 @@ flowchart TB
     statement -->|are about| site["<b>Site</b>"]
 ```
 
+## Layers
+
+| Word | Means | For example |
+|---|---|---|
+| **Source layer** | what each publisher served, unchanged, and tables of it in their own columns | the dataset `minetl-source` |
+| **Harmonised layer** | the same facts in one vocabulary, one record a site | the dataset `minetl-facets` |
+| **Lake** | where both layers are published, as open files | the live minetl's, on Hugging Face |
+| **Mapping** | what a publisher's column means in the shared vocabulary | `DEPTH_FT` is `depth_m`, in feet |
+
 ## Fetching
 
 | Word | Means | For example |
