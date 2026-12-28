@@ -691,7 +691,8 @@ def _write_cards(
         for r in rows:
             path = source_card_path(r.source_id)
             is_unmeasured = r.has_tables and not r.tables and not r.is_record_only
-            if not (is_unmeasured and path in tree):
+            is_unlisted = r.source_id not in infos  # its card still credits the publisher, and we no longer can
+            if not ((is_unmeasured or is_unlisted) and path in tree):
                 texts[path] = card.render_source(repo.repo_id, r).encode()
         texts[README] = card.render(repo.repo_id, rows, list(tree)).encode()
         changed = [p for p, text in texts.items() if not same_content(tree.get(p), text)]

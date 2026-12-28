@@ -78,7 +78,7 @@ class Source:
             )
             return f"{said} Tables published before that are under {tables}." if self.has_tables else f"{said} {held}"
         if self.has_tables:
-            return f"Its tables are under {tables}. They are not described here: ours, which are measured, differ."
+            return f"Its tables are under {tables}. They are not measured here."
         return f"No table is published of it. {held}"
 
 

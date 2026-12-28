@@ -373,11 +373,14 @@ def test_each_source_has_a_card_measured_from_its_tables_and_sent_only_when_it_c
     assert world.publish().commits == 0
 
 
+@pytest.mark.parametrize("has_tables", [True, False])
 def test_a_source_no_longer_in_the_catalogue_keeps_its_card_and_is_not_put_down_to_its_publishers_terms(
-    world: World,
+    world: World, has_tables: bool
 ) -> None:
     """The card it has still credits the publisher; one written for want of any says only what is so."""
     world.fetch(OPEN, b"small")
+    if not has_tables:
+        shutil.rmtree(world.root / "tables")
     world.publish()
     path = source_card_path(OPEN)
     before = world.remote()[path]
