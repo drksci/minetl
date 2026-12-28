@@ -14,7 +14,11 @@ Every table decoded from a source SHALL have, as its last column, `minetl_row_ha
 - **THEN** the hashes of the other rows stay
 
 ### Requirement: What minetl adds to a source table stands apart
-A publisher's column SHALL keep its name, place, type and values when the row hash is added. A table in which the publisher has a column named `minetl_row_hash` SHALL be refused.
+A publisher's column SHALL keep its name, place, type and values when the row hash is added. A table in which the publisher has a column named `minetl_row_hash` SHALL be refused. Each column that a reader adds SHALL be marked `minetl.added` in the metadata of its field, by the reader that adds it.
+
+#### Scenario: A publisher's column with a name of ours
+- **WHEN** a publisher serves a column named `feature_id`
+- **THEN** it is not marked as added, the card shows it as the publisher's, and it can be the key
 
 #### Scenario: The publisher's columns alone
 - **WHEN** a source table is read without `minetl_row_hash`

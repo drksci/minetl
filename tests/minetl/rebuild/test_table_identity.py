@@ -19,10 +19,12 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 import shapely
-from fakes import FakeArcgis
-from test_minetl_wfs import FakeWfs
+from fakes import LAYER_URL, FakeArcgis
+from test_minetl_wfs import URL, FakeWfs
 
 import minetl
+from minetl.connectors import registry
+from minetl.connectors.ports import require_shapes_in
 from minetl.contracts import row_hash, table_path
 from minetl.contracts.columns import SOURCE_ROW_HASH
 from minetl.contracts.metadata import (
@@ -37,7 +39,7 @@ from minetl.contracts.metadata import (
 )
 from minetl.contracts.records import About
 from minetl.contracts.states import KeyFrom
-from minetl.core.arrow import parquet_bytes
+from minetl.core.arrow import is_added, parquet_bytes, with_added
 from minetl.core.errors import ChangedShapeError
 from minetl.engine import stamp
 from minetl.landing.land import land
@@ -54,6 +56,7 @@ from rebuild.serving import (
     Releases,
     Served,
     adapter,
+    connector,
     resuming,
     source_spec,
 )
@@ -188,6 +191,53 @@ def test_the_card_says_the_key_the_crs_and_the_labels_and_shows_our_columns_apar
     assert SOURCE_ROW_HASH not in theirs and "| `geometry_wkb`" not in theirs
 
 
+def _own_feature_id() -> Layer:
+    layer = Layer()
+    layer.layer["fields"].append({"name": "feature_id", "type": "esriFieldTypeInteger", "alias": "feature_id"})
+    for n, f in enumerate(layer.features):
+        f["attributes"]["feature_id"] = n
+    return layer
+
+
+def test_the_card_does_not_call_a_publishers_feature_id_ours(tmp_path: Path) -> None:
+    world, _ = _world(tmp_path)
+    world.publishers.layer = _own_feature_id()
+    world.run()
+    theirs, ours = world.source_repo.read(f"cards/sources/{GOOD}.md").decode().split("Added by minetl:")
+    assert "| `feature_id`" in theirs and "| `feature_id`" not in ours
+
+
+ADDED = {"feature_id", "folder", "geometry_wkb", "geometry_error", "decode_error", "file_error"}
+RASTERS = ("cog_grid_files", "arcgis_image_windows")
+
+
+@pytest.mark.parametrize("kind", [k for k, c in SERVED.items() if not registry.is_collection(c.spec.kind)])
+def test_a_reader_marks_the_columns_it_adds_and_the_frozen_pipeline_does_not_see_it(tmp_path: Path, kind: str) -> None:
+    case = SERVED[kind]
+    raw = StoreRaw(FsFiles(f"file://{tmp_path / 'store'}"), tmp_path / "scratch")
+
+    async def go() -> Mapping[str, pa.Table]:
+        one = adapter(case.spec, case.serve())
+        snapshot = await land(one, raw, resuming(raw))
+        return one.parse([(u, await raw.open(case.spec.source_id, u)) for u in snapshot.stored])
+
+    for table in asyncio.run(go()).values():
+        marked = {f.name for f in table.schema if is_added(f)}
+        assert ADDED & set(table.column_names) <= marked
+        assert marked <= ADDED | {"url", "cell_size", "max_px"}
+    frozen = connector(case.spec, case.serve())
+    for table in frozen.decode(list(frozen.pages())).values():
+        assert not any(is_added(f) for f in table.schema)
+
+
+@pytest.mark.parametrize("kind", RASTERS)
+def test_a_raster_table_says_no_crs_since_each_row_has_its_own(tmp_path: Path, kind: str) -> None:
+    case = SERVED[kind]
+    one = adapter(case.spec, case.serve(), tmp_path)
+    shape = pa.table({"crs": ["EPSG:3857"], "geometry_wkb": [shapely.to_wkb(shapely.Point(1, 2))]})
+    assert one.about({"raster": shape}, ())["raster"].crs is None
+
+
 # -- once, and not again -------------------------------------------------------------------------------------------
 
 
@@ -297,6 +347,8 @@ unit = 1 if sys.platform == "darwin" else 1024
 peak = lambda: resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * unit
 table = pq.read_table(sys.argv[1])
 before = peak()
+from minetl.producers.decode import _is_distinct
+assert _is_distinct(table["name"])
 out, content = hashed(table)
 assert out.num_rows == n and len(content) == 64
 print(before, peak())
@@ -344,15 +396,17 @@ def test_a_key_that_repeats_is_none_and_a_column_of_ours_is_never_found() -> Non
     few = pa.table({"id": [1, 1]})
     assert _said(_identified(few, key_column="id"))[META_KEY_FROM] == KeyFrom.NONE
     assert _said(_identified(pa.table({"id": [1, 2]}), key_column="id"))[META_KEY_FROM] == KeyFrom.STATED
-    ours = pa.table({"feature_id": [f"f{n}" for n in range(N)]})
-    assert _said(_identified(ours))[META_KEY_FROM] == KeyFrom.NONE
-    theirs = pa.table({"minetl_feature_id": ["-"] * N, "feature_id": [f"f{n}" for n in range(N)]})
-    assert _said(_identified(theirs))[META_KEY] == "feature_id", "the publisher's, since ours has the other name"
+    theirs = pa.table({"feature_id": [f"f{n}" for n in range(N)]})
+    assert _said(_identified(theirs))[META_KEY] == "feature_id", "a publisher's column, whatever its name"
+    assert _said(_identified(with_added(theirs, "feature_id")))[META_KEY_FROM] == KeyFrom.NONE
     assert _said(_identified(pa.table({"B": list(range(N))}), may_have_key=False))[META_KEY_FROM] == KeyFrom.NONE
 
 
+_WFS = source_spec("wfs", URL, "EPSG:4326", type_name="mines:all", min_page_size=1)
+
+
 def _wfs(fake: FakeWfs, tmp: Path) -> dict[str, str]:
-    return _said(_landed(tmp, SERVED["wfs"].spec, fake)["data"])
+    return _said(_landed(tmp, _WFS, fake)["data"])
 
 
 def test_a_feature_id_that_geoserver_made_up_is_no_key(tmp_path: Path) -> None:
@@ -372,8 +426,43 @@ def test_a_wfs_in_another_crs_is_refused(tmp_path: Path) -> None:
     fake.body_override = json.dumps(
         {"type": "FeatureCollection", "crs": crs, "features": fake.features, "numberMatched": 3}
     ).encode()
-    with pytest.raises(ChangedShapeError, match="not the entry's EPSG:4283"):
+    with pytest.raises(ChangedShapeError, match="not the entry's EPSG:4326"):
         _wfs(fake, tmp_path)
+
+
+def test_a_wfs_page_that_states_no_crs_is_wgs84_whatever_the_entry_says(tmp_path: Path) -> None:
+    assert _wfs(FakeWfs(3), tmp_path / "a")[META_CRS] == "EPSG:4326"
+    projected = source_spec("wfs", URL, "EPSG:25833", type_name="mines:all", min_page_size=1)
+    with pytest.raises(ChangedShapeError, match="not the entry's EPSG:25833"):
+        _landed(tmp_path / "b", projected, FakeWfs(3))
+
+
+def test_a_layer_that_states_no_crs_and_cannot_be_in_the_entrys_is_refused(tmp_path: Path) -> None:
+    """The check on the coordinates, where no answer states anything: degrees under an entry in metres."""
+    projected = source_spec("arcgis", LAYER_URL, "EPSG:28355", page_size=2, min_page_size=1)
+    with pytest.raises(ChangedShapeError, match="no coordinate that can be in EPSG:28355"):
+        _landed(tmp_path, projected, Layer(reference=None))
+
+
+@pytest.mark.parametrize(
+    ("points", "crs", "is_refused"),
+    [
+        ([(147, -19)], "EPSG:28355", True),
+        ([(147, -19), (500_000, 7_900_000)], "EPSG:28355", False),  # one can be
+        ([(500_000, 7_900_000)], "EPSG:4283", True),
+        ([(500_000, 7_900_000), (147, -19)], "EPSG:4283", False),
+        ([(185, -19)], "EPSG:4326", False),  # east of the date line, counted on
+        ([(0, 0), None], "EPSG:28355", False),  # nothing is told
+        ([(0, 0), (147, -19)], "EPSG:28355", True),
+        ([], "EPSG:28355", False),
+    ],
+)
+def test_shapes_that_cannot_be_in_a_crs_are_refused(points: list[Any], crs: str, is_refused: bool) -> None:
+    shapes = pa.chunked_array([[p and shapely.to_wkb(shapely.Point(p)) for p in points]], pa.binary())
+    if not is_refused:
+        return require_shapes_in(shapes, crs, "it")
+    with pytest.raises(ChangedShapeError, match=crs):
+        require_shapes_in(shapes, crs, "it")
 
 
 @pytest.mark.parametrize(

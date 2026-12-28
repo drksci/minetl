@@ -71,6 +71,7 @@ Each file of `minetl-source` carries, beside the publisher's columns:
 | `minetl.key_column` | file metadata | the column that tells one row from another |
 | `minetl.key_from` | file metadata | `stated` by the publisher's service, `found` by minetl to be filled and distinct on every row, or `none` |
 | `minetl_row_hash` | last column | a hash of the row's filled cells, the same for as long as the row says the same. Two equal rows have one hash |
+| `minetl.added` | metadata of a column | minetl added this column; every other is the publisher's |
 | `alias`, `description`, `codes` | metadata of a column | the publisher's own words for it, where its service gives them |
 
 A `found` key is what the rows show today. The publisher has promised nothing, and a later fetch can break it.

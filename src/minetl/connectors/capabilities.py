@@ -27,6 +27,7 @@ from minetl.connectors.gml import local_name
 from minetl.connectors.kind import Answer, Ask, Body, Get, Kind, PointsAt, Traits, Unit
 from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import WGS84, LayeredOptions, Probe
+from minetl.core.arrow import added
 from minetl.core.canon import sha256_hex
 from minetl.core.errors import ChangedShapeError, HtmlAnswerError
 from minetl.core.http import is_html
@@ -58,7 +59,7 @@ def columns(*own: pa.Field[Any]) -> pa.Schema:
             pa.field("formats", TEXTS),
             pa.field("addresses", TEXTS),
             *own,
-            pa.field("geometry_wkb", pa.binary()),
+            added("geometry_wkb", pa.binary()),
             pa.field("fees", text),
             pa.field("access_constraints", text),
         ]

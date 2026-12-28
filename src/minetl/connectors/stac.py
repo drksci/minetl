@@ -30,6 +30,7 @@ from minetl.connectors.kind import Answer, Ask, Body, Get, Kind, PointsAt, Trait
 from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import DATA, GEOJSON, JSON, WGS84, Options, Probe
 from minetl.connectors.registry import connector
+from minetl.core.arrow import added
 from minetl.core.canon import sha256_hex
 from minetl.core.errors import ChangedShapeError
 from minetl.core.spatial import geojson_wkb
@@ -50,7 +51,7 @@ ITEM_ROWS = pa.schema(
         ("end_datetime", pa.string()),
         ("properties", pa.string()),
         ("assets", pa.list_(ASSET)),
-        ("geometry_wkb", pa.binary()),
+        added("geometry_wkb", pa.binary()),
     ]
 )
 

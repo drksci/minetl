@@ -16,10 +16,10 @@ import shapely
 from pyproj import CRS
 
 from minetl.contracts import resource_name
-from minetl.contracts.columns import is_ours
 from minetl.contracts.metadata import META_CRS, META_GEO, META_KEY, META_KEY_FROM, META_TABLE, META_TABLES
 from minetl.contracts.records import About
 from minetl.contracts.states import Cost, KeyFrom
+from minetl.core.arrow import is_added
 from minetl.producers.spec import ProducerSpec
 
 DECODE = ProducerSpec(id="decode", version=2, outputs=(), cost=Cost.FREE)  # its outputs are the source's own tables
@@ -54,11 +54,14 @@ def identified(tables: Mapping[str, pa.Table], about: Mapping[str, About]) -> di
             table = _iso_wkb(table, said.geometry)
             name, projjson = _crs(said.crs) if said.crs else (None, None)
             more |= {META_GEO: _geo(said.geometry, projjson)} | ({META_CRS: name} if name else {})
-        fields = [f.with_metadata(dict(said.fields[f.name])) if f.name in said.fields else f for f in table.schema]
-        out[resource] = table.cast(
-            pa.schema(fields, metadata={**meta, **{k.encode(): v.encode() for k, v in more.items()}})
-        )
+        fields = [_told(f, said.fields[f.name]) if f.name in said.fields else f for f in table.schema]
+        told = {**meta, **{k.encode(): v.encode() for k, v in more.items()}}
+        out[resource] = table.cast(pa.schema(fields, metadata=told))
     return out
+
+
+def _told(field: pa.Field[Any], said: Mapping[str, str]) -> pa.Field[Any]:
+    return field.with_metadata((field.metadata or {}) | {k.encode(): v.encode() for k, v in said.items()})
 
 
 MIN_KEY_ROWS = 20  # with fewer, columns are distinct by chance
@@ -76,14 +79,21 @@ def _key(table: pa.Table, said: About) -> tuple[KeyFrom, str | None]:
         is_kept = _is_distinct(table[said.key_column])
         return (KeyFrom.STATED, said.key_column) if is_kept else (KeyFrom.NONE, None)
     if said.may_have_key and table.num_rows >= MIN_KEY_ROWS:
-        for name in names:
-            if not is_ours(name, names) and _is_like_an_id(table[name]) and _is_distinct(table[name]):
-                return KeyFrom.FOUND, name
+        for field in table.schema:
+            if not is_added(field) and _is_like_an_id(table[field.name]) and _is_distinct(table[field.name]):
+                return KeyFrom.FOUND, field.name
     return KeyFrom.NONE, None
 
 
 def _is_distinct(column: pa.ChunkedArray[Any]) -> bool:
-    return not column.null_count and pc.count_distinct(column).as_py() == len(column)
+    """Whether every row has a value and none repeats. The whole column is sorted, since a set of 13 million texts takes
+    2 GB; most columns are told by their first rows."""
+    first = column.slice(0, 10_000)
+    if column.null_count or pc.count_distinct(first).as_py() < len(first):
+        return False
+    held = column.combine_chunks()
+    held = held.take(pc.sort_indices(held))
+    return not pc.any(pc.equal(held[1:], held[:-1])).as_py()
 
 
 def _is_like_an_id(column: pa.ChunkedArray[Any]) -> bool:

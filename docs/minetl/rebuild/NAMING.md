@@ -167,7 +167,7 @@ value of either name is `extended_<name>`.
 Its last column is `minetl_row_hash`. A publisher's column of that name is refused. The names in the file's metadata are in
 `contracts.metadata`: `minetl.crs`, `geo` (GeoParquet, made from it), `minetl.key_column` and `minetl.key_from`
 (`contracts.states.KeyFrom`). The metadata of a field has the publisher's words for the column: `alias`, `description` and
-`codes`. Two files are the same table when their columns, types, content hash, CRS, key, words and decoder version are.
+`codes`; a column that a reader adds has `minetl.added` (`core.arrow.added`). Two files are the same table when their columns, types, content hash, CRS, key, words and decoder version are.
 
 ## 5. Types
 

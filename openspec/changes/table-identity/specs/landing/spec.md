@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: A table says its coordinate system
-A table file with a geometry column SHALL name the CRS of its geometry in its metadata as `minetl.crs`, and carry the GeoParquet entry `geo` that says the same. The CRS is the one the publisher's answer states, else the catalogue entry's, else the one the protocol fixes. Where none is known, or each row states its own, `minetl.crs` SHALL be absent and `geo` SHALL say that the CRS is unknown. Geometry SHALL be ISO WKB.
+A table file with a geometry column SHALL name the CRS of its geometry in its metadata as `minetl.crs`, and carry the GeoParquet entry `geo` that says the same. The CRS is the one the publisher's answer states, else the catalogue entry's, else the one the protocol fixes. A GeoJSON page that states none is in WGS 84. Where none is known, or each row states its own, `minetl.crs` SHALL be absent and `geo` SHALL say that the CRS is unknown. Geometry SHALL be ISO WKB.
 
 #### Scenario: A reader that knows GeoParquet
 - **WHEN** DuckDB reads a table of a source in EPSG:4283
@@ -13,9 +13,20 @@ A table file with a geometry column SHALL name the CRS of its geometry in its me
 - **WHEN** an ArcGIS or WFS page states another CRS than the catalogue entry
 - **THEN** the source fails as `changed_shape`, the message names both, and its last table stays
 
+#### Scenario: GeoJSON that states no CRS
+- **WHEN** a WFS serves GeoJSON without a `crs`, and the catalogue entry names a projected one
+- **THEN** the source fails as `changed_shape`
+
 #### Scenario: Shapes with a height
 - **WHEN** a publisher serves points with a height
 - **THEN** the geometry has the same coordinates, as ISO WKB
+
+### Requirement: A table's shapes can lie in the CRS it says
+A table SHALL be refused as `changed_shape` when not one of its shapes can lie in its CRS: every coordinate of a projected CRS is a number of degrees, or none of a geographic one is. A shape at 0, 0 tells nothing, and one shape that can lie there is enough.
+
+#### Scenario: Degrees under an entry in metres
+- **WHEN** a layer that states no CRS serves only longitudes and latitudes, and its entry names EPSG:28355
+- **THEN** the source fails, and its last table stays
 
 ### Requirement: A table names its key and how it is known
 Every table file SHALL say in `minetl.key_from` one of `stated`, `found` and `none`. Unless it is `none`, `minetl.key_column` SHALL name one column that has a value on every row and repeats none. `stated` means that the service or its protocol guarantees it. An id that a server makes up at each request MUST NOT be called stated.

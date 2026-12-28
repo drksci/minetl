@@ -61,6 +61,7 @@ from minetl.connectors.ports import (
     DATA,
     GEOJSON,
     JSON,
+    WGS84,
     ConnectorContext,
     ConnectorSpec,
     HalvingOptions,
@@ -69,6 +70,7 @@ from minetl.connectors.ports import (
     require_crs,
 )
 from minetl.connectors.registry import connector
+from minetl.core.arrow import added
 from minetl.core.canon import sha256_hex
 from minetl.core.errors import ChangedShapeError, TransientError, UpstreamError
 from minetl.core.spatial import geojson_wkb
@@ -315,12 +317,13 @@ class WfsConnector(Paged):
         return None if parsed.num_rows and parsed[column].null_count == parsed.num_rows else column
 
     def crs(self, table: str, bodies: Iterable[Body]) -> str | None:
-        """As the first page states it; `parse` compares what GML states."""
+        """As the first page states it, which is WGS 84 for one that states none, as GeoJSON has it; `parse` compares
+        what GML states."""
         if self._gml or (page := next((p for b in bodies if (p := b.read()).strip()), None)) is None:
             return self.spec.crs
         said = cast("dict[str, Any]", feature_collection(page, "a WFS page").get("crs") or {})
-        if stated := cast("dict[str, Any]", said.get("properties") or {}).get("name"):
-            require_crs(stated, self.spec.crs or str(stated), "the WFS answer")
+        stated = str(cast("dict[str, Any]", said.get("properties") or {}).get("name") or WGS84)
+        require_crs(stated, self.spec.crs or stated, "the WFS answer")
         return self.spec.crs or stated
 
     def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
@@ -384,7 +387,7 @@ def build_table(features: list[dict[str, Any]], *, require_id: bool = True, uniq
             if name not in names:
                 names.append(name)
     arrays: list[pa.Array] = [pa.array([ids[i] for i in order], type=pa.string())]
-    fields: list[pa.Field[Any]] = [pa.field(own_name(FEATURE_ID, names), pa.string())]
+    fields: list[pa.Field[Any]] = [added(own_name(FEATURE_ID, names), pa.string())]
     for name in names:
         values = [cast("dict[str, Any]", features[i].get("properties") or {}).get(name) for i in order]
         kind = _kind(values)
@@ -398,7 +401,7 @@ def build_table(features: list[dict[str, Any]], *, require_id: bool = True, uniq
     geometries = [features[i].get("geometry") for i in order]
     if any(g is not None for g in geometries):
         arrays.append(pa.array([_wkb(g) for g in geometries], type=pa.binary()))
-        fields.append(pa.field(own_name(GEOMETRY_WKB, names), pa.binary()))
+        fields.append(added(own_name(GEOMETRY_WKB, names), pa.binary()))
     return pa.Table.from_arrays(arrays, schema=pa.schema(fields))
 
 

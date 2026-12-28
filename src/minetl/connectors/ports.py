@@ -11,7 +11,9 @@ from pathlib import Path
 from typing import Annotated, Any, Protocol
 
 import certifi
+import numpy as np
 import pyarrow as pa
+import shapely
 from pydantic import BaseModel, ConfigDict, Field
 from pyproj import CRS
 from pyproj.exceptions import CRSError
@@ -102,6 +104,25 @@ def require_crs(stored: object, crs: str, what: str) -> None:
         raise ChangedShapeError(f"{what} is in {str(stored)[:80]!r}, a CRS that is not known") from None
     if not found.equals(CRS.from_user_input(crs), ignore_axis_order=True):
         raise ChangedShapeError(f"{what} is in {found.name}, not the entry's {crs}")
+
+
+def require_shapes_in(shapes: pa.ChunkedArray[Any], crs: str, what: str) -> None:
+    """Refuse `what` when not one of its shapes can lie in the CRS: every coordinate of a projected one is a number of
+    degrees, or none of a geographic one is. A shape at 0, 0 says nothing. It stops at the first shape that can."""
+    found = CRS.from_user_input(crs)
+    if not (found.is_projected or found.is_geographic):
+        return
+    east, is_told = 360 if found.is_geographic else 180, False
+    for start in range(0, len(shapes), 10_000):
+        some = shapes.slice(start, 10_000).drop_null().to_numpy()
+        bounds = shapely.bounds(shapely.from_wkb(some, on_invalid="ignore"))
+        bounds = np.abs(bounds[np.isfinite(bounds).all(axis=1) & bounds.any(axis=1)])
+        in_degrees = (bounds <= (east, 90, east, 90)).all(axis=1)
+        if (in_degrees if found.is_geographic else ~in_degrees).any():
+            return
+        is_told = is_told or len(bounds) > 0
+    if is_told:
+        raise ChangedShapeError(f"{what} has no coordinate that can be in {crs}, the CRS it is said to be in")
 
 
 _CSV_LIMIT = threading.Lock()

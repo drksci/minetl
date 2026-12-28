@@ -13,6 +13,7 @@ import pyarrow.compute as pc
 from minetl.contracts import COMMON_COLUMNS
 from minetl.contracts.columns import SOURCE_ROW_HASH
 from minetl.contracts.keys import _number, jcs, plain  # pyright: ignore[reportPrivateUsage]
+from minetl.core.arrow import added
 from minetl.core.errors import ChangedShapeError
 from minetl.producers.spec import Output
 
@@ -83,7 +84,7 @@ def hashed(table: pa.Table) -> tuple[pa.Table, str]:
         chunks.append(pa.array(found, pa.string()))
     columns = "\n".join(f"{f.name}:{f.type}" for f in table.schema)
     content = hashlib.sha256((columns + "\n\n" + rows.hexdigest()).encode()).hexdigest()
-    return table.append_column(SOURCE_ROW_HASH, pa.chunked_array(chunks, pa.string())), content
+    return table.append_column(added(SOURCE_ROW_HASH, pa.string()), pa.chunked_array(chunks, pa.string())), content
 
 
 def stamp(

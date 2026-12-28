@@ -29,7 +29,16 @@ import pyarrow as pa
 from minetl.connectors import registry
 from minetl.connectors.drive import AUX, Body, Getter, Want, aux_bodies, combined, cut, sample_cap
 from minetl.connectors.kind import Kind
-from minetl.connectors.ports import GEOJSON, JSON, ConnectorContext, ConnectorSpec, Limits, Probe, geometry_column
+from minetl.connectors.ports import (
+    GEOJSON,
+    JSON,
+    ConnectorContext,
+    ConnectorSpec,
+    Limits,
+    Probe,
+    geometry_column,
+    require_shapes_in,
+)
 from minetl.contracts import Storage, UnitStatus, jcs, resource_name, sha256_hex, unit_id
 from minetl.contracts.records import About
 from minetl.contracts.rows import row_faults
@@ -379,9 +388,12 @@ class ConnectorAdapter:
         out: dict[str, About] = {}
         for name, table in tables.items():
             geometry = geometry_column(table.schema)
+            crs = kind.crs(name, self._stored(kind, bodies)) if geometry else None
+            if geometry and crs:
+                require_shapes_in(table[geometry], crs, f"the table {name}")
             out[name] = About(
                 geometry=geometry,
-                crs=kind.crs(name, self._stored(kind, bodies)) if geometry else None,
+                crs=crs,
                 key_column=kind.key_column(name, table, beside),
                 fields=kind.described(name, beside),
             )

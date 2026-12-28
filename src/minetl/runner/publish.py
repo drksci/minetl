@@ -37,9 +37,9 @@ from minetl.contracts import (
     table_resource,
     tables_prefix,
 )
-from minetl.contracts.columns import is_ours
 from minetl.contracts.metadata import META_CRS, META_GEO, META_KEY, META_KEY_FROM, META_SNAPSHOT, META_TABLES
 from minetl.contracts.paths import CARDS, SNAPSHOTS
+from minetl.core.arrow import is_added
 from minetl.core.errors import TransientError
 from minetl.core.remote import RemoteFile, git_blob_id, same_content
 from minetl.core.sourceinfo import SourceInfo
@@ -577,6 +577,7 @@ def _table(resource: str, files: Sequence[Path]) -> card.Table:
     types: dict[str, str] = {}
     filled: dict[str, int | None] = {}
     labels: dict[str, str] = {}
+    ours: set[str] = set()
     meta: dict[bytes, bytes] = {}
     rows = 0
     for file in files:
@@ -584,6 +585,8 @@ def _table(resource: str, files: Sequence[Path]) -> card.Table:
         schema = _schema(file)
         meta |= schema.metadata or {}
         for arrow in schema:
+            if is_added(arrow):
+                ours.add(arrow.name)
             said = {k.decode(): v.decode() for k, v in (arrow.metadata or {}).items()}
             if label := ": ".join(filter(None, (said.get(FIELD_ALIAS), said.get(FIELD_DESCRIPTION)))):
                 labels[arrow.name] = label
@@ -607,8 +610,8 @@ def _table(resource: str, files: Sequence[Path]) -> card.Table:
         resource,
         rows,
         len(files),
-        columns=tuple(c for c in columns if not is_ours(c.name, types)),
-        ours=tuple(c for c in columns if is_ours(c.name, types)),
+        columns=tuple(c for c in columns if c.name not in ours),
+        ours=tuple(c for c in columns if c.name in ours),
         key_from=meta.get(META_KEY_FROM.encode(), b"").decode(),
         key_column=meta.get(META_KEY.encode(), b"").decode(),
         crs=meta.get(META_CRS.encode(), b"").decode(),

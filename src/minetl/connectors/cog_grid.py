@@ -29,13 +29,14 @@ from minetl.connectors.kind import Ask, Body, Get, Kind, Traits, Unit
 from minetl.connectors.mirrored import Storage
 from minetl.connectors.ports import DATA, ConnectorContext, ConnectorSpec, Probe, ViewedOptions
 from minetl.connectors.registry import connector
+from minetl.core.arrow import added
 from minetl.core.canon import sha256_hex
 from minetl.core.errors import ChangedShapeError, OptionsError, UpstreamError
 from minetl.core.http import HttpClient
 from minetl.core.spatial import box_wkb
 
 TEXT = "text/plain"
-LISTING = pa.schema([("name", pa.string()), ("url", pa.string()), ("geometry_wkb", pa.binary())])
+LISTING = pa.schema([("name", pa.string()), ("url", pa.string()), added("geometry_wkb", pa.binary())])
 _FIELDS = {"ns": "[NS]", "lat": r"\d+", "ew": "[EW]", "lon": r"\d+"}  # what a `tile` pattern names a cell by
 HEADER_BYTES = 65536  # a COG's directories lie at its start: the first request reads them all
 

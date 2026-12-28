@@ -22,6 +22,7 @@ import pyarrow as pa
 
 from minetl.connectors.access import slugs
 from minetl.connectors.ports import Format, own_name, require_crs
+from minetl.core.arrow import with_added
 from minetl.core.errors import ChangedShapeError
 
 
@@ -111,7 +112,8 @@ def _layer(path: str, layer: str | None, kind: str, crs: str | None, max_feature
             [f"not valid text: {', '.join(failed[i])}" if i in failed else None for i in range(table.num_rows)],
             type=pa.string(),
         )
-    return pa.table(columns)
+    ours = columns.keys() - set(table.column_names) - {fid}
+    return with_added(pa.table(columns), *ours)
 
 
 def _text(name: str, column: pa.ChunkedArray[Any], failed: dict[int, list[str]]) -> Any:

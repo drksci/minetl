@@ -20,7 +20,7 @@ import pyarrow as pa
 from minetl.connectors import registry
 from minetl.connectors.drive import Body, Getter, Unit
 from minetl.connectors.kind import LISTED, Collection
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec, geometry_column, period_of
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec, geometry_column, period_of, require_shapes_in
 from minetl.contracts import unit_id
 from minetl.contracts.metadata import META_SNAPSHOT
 from minetl.contracts.records import About
@@ -191,11 +191,14 @@ class CollectionAdapter:
 
     def about(self, tables: Mapping[str, pa.Table], bodies: object = None) -> Mapping[str, About]:
         """What the kind says of each table of one part. A file that changed is in two parts, so none names a key."""
-        found = {name: geometry_column(table.schema) for name, table in tables.items()}
-        return {
-            name: About(geometry=g, crs=self._kind.crs(name, ()) if g else None, may_have_key=False)
-            for name, g in found.items()
-        }
+        out: dict[str, About] = {}
+        for name, table in tables.items():
+            geometry = geometry_column(table.schema)
+            crs = self._kind.crs(name, ()) if geometry else None
+            if geometry and crs:
+                require_shapes_in(table[geometry], crs, f"the table {name}")
+            out[name] = About(geometry=geometry, crs=crs, may_have_key=False)
+        return out
 
 
 def collection_of(

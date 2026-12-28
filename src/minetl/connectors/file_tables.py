@@ -32,6 +32,7 @@ from minetl.connectors.access import slugs
 from minetl.connectors.gml import local_name
 from minetl.connectors.ports import allow_field_size, own_name, require_crs
 from minetl.connectors.wfs import build_table, typed_array
+from minetl.core.arrow import added, with_added
 from minetl.core.errors import ChangedShapeError
 
 _Path = tuple[str, ...]  # the element names that lead from an XML record to a value
@@ -331,7 +332,7 @@ def parquet_table(body: bytes, crs: str | None) -> pa.Table:
     if crs:
         require_crs(column.get("crs", "OGC:CRS84"), crs, "the GeoParquet geometry")
     renamed = own_name("geometry_wkb", [n for n in table.column_names if n != name])
-    return table.set_column(at, renamed, table[name].cast(pa.binary()))
+    return table.set_column(at, added(renamed, pa.binary()), table[name].cast(pa.binary()))
 
 
 _ENVELOPE = (0, 32, 48, 48, 64)  # bytes of a GeoPackage geometry header's envelope, by its indicator
@@ -402,13 +403,13 @@ def _gpkg_table(database: sqlite3.Connection, table: str, crs: str | None) -> pa
     for i, (name, kind) in enumerate(declared):
         values: list[Any] = [row[i] for row in rows]
         dtype = _SQLITE.get(kind.split("(")[0].strip().upper(), pa.string())  # TEXT, DATE and DATETIME are text
-        if name == geometry:
+        if is_shape := name == geometry:
             name = own_name("geometry_wkb", [n for n, _ in declared if n != geometry])
             dtype, values = pa.binary(), [_wkb_of(v) for v in values]
         elif pa.types.is_boolean(dtype):
             values = [None if v is None else bool(v) for v in values]
         arrays.append(typed_array(name, values, dtype))
-        fields.append(pa.field(name, dtype))
+        fields.append(added(name, dtype) if is_shape else pa.field(name, dtype))
     return pa.Table.from_arrays(arrays, schema=pa.schema(fields))
 
 
@@ -480,10 +481,13 @@ def kml_table(body: bytes, crs: str | None) -> pa.Table:
     columns: dict[str, list[Any]] = {
         n: [r.get(n, []) if n in repeated else (r[n][0] or None) if n in r else None for r in rows] for n in names
     }
-    table = _table(columns, repeated).append_column(own_name("geometry_wkb", taken), pa.array(wkb, type=pa.binary()))
+    table = with_added(_table(columns, repeated), id_name, folder_name)
+    table = table.append_column(added(own_name("geometry_wkb", taken), pa.binary()), pa.array(wkb, type=pa.binary()))
     if not any(errors):
         return table
-    return table.append_column(own_name("geometry_error", taken), pa.array(errors, type=pa.string()))
+    return table.append_column(
+        added(own_name("geometry_error", taken), pa.string()), pa.array(errors, type=pa.string())
+    )
 
 
 def _placemarks(element: ET.Element, folders: tuple[str, ...]) -> Iterator[tuple[tuple[str, ...], ET.Element]]:
