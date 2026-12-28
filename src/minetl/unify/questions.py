@@ -149,8 +149,7 @@ Give one entry in `columns` for every column id (`c1`, `c2`, ...), in order:
 A new property has an id `<kind>.<name>`, with a listed kind and a plain English name in lower case with underscores; a
 definition that would let another reader tell it from its neighbours; a `type`; a UCUM `unit` for a quantity, else null;
 and, for a `term`, the id of a listed list of terms in `terms`, or null if it needs a list of its own. Propose a new
-kind
-only for a thing that is none of the listed ones.""",
+kind only for a thing that is none of the listed ones.""",
     QuestionKind.CHANGE: """The candidates are properties of one kind that different answers proposed without seeing
 each
 other. Make them one vocabulary: one meaning has one property, and one property has one meaning.
