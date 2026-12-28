@@ -211,10 +211,10 @@ def render_readme(repo_id: str, tables: Mapping[str, pa.Table]) -> str:
 
 
 def render_source_card(
-    repo_id: str, tables: Mapping[str, pa.Table], source_id: str, *, is_in_source_data: bool = False
+    repo_id: str, tables: Mapping[str, pa.Table], source_id: str, *, has_source_card: bool = False
 ) -> str:
-    """What the shared tables hold of a source, and the state of every entry of the catalogue. `is_in_source_data`: the
-    source dataset holds it, and so has a card of it."""
+    """What the shared tables hold of a source, and the state of every entry of the catalogue. `has_source_card`: the
+    source dataset has a card of it to link to."""
     found = _Catalogue(tables)
     s = next(s for s in found.sources if s["id"] == source_id)
     records = found.total("record", source=source_id)
@@ -227,7 +227,7 @@ def render_source_card(
         ("Refreshed", cell(s["cadence"])),
         *([("Stored", KEPT[s["storage"]])] if s["storage"] in KEPT else []),
     ]
-    if is_in_source_data:
+    if has_source_card:
         path = f"{SOURCE_REPO}/blob/main/{source_card_path(source_id)}"
         facts.append(("Source data", f"[Its card in the source dataset]({path})"))
     front = card_page.front_matter(

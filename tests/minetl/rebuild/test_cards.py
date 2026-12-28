@@ -369,6 +369,7 @@ def test_every_card_of_both_datasets_has_the_one_layout(tmp_path: Path) -> None:
     raw = world.source_repo.read(source_card_path(GOOD)).decode()
     assert "drksci/minetl-facets" in raw
     there = {p for p in world.source_repo.tree() if p.startswith("cards/")}
+    assert there, "sent before the facets of the same run, whose cards link to them"
     for path in (p for p in world.facets_repo.tree() if p.startswith("cards/sources/")):
         is_linked = f"minetl-source/blob/main/{path}" in world.facets_repo.read(path).decode()
         assert is_linked == (path in there), f"{path}: a link to a card leads to one, and one that is there is linked"

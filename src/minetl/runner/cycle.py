@@ -547,6 +547,10 @@ class _Cycle:
             return
         try:
             async with self.sending:
+                # the sources' cards first: the facets' cards link to them
+                await asyncio.to_thread(
+                    card_and_clear, self.url, self.catalog, self.source_repo, None, infos=self.infos
+                )
                 published = await asyncio.to_thread(published_paths, self.source_repo)
                 await asyncio.to_thread(
                     publish_facets,

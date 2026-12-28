@@ -37,7 +37,7 @@ from minetl.contracts import (
 )
 from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.contracts.metadata import META_CONTENT, META_SNAPSHOT, META_SOURCES
-from minetl.contracts.paths import ALL, CARDS, FACETS, MANIFEST, SCHEMAS, SNAPSHOTS
+from minetl.contracts.paths import ALL, CARDS, FACETS, MANIFEST, SCHEMAS
 from minetl.contracts.records import SCHEMA_FOLDER, RunRow
 from minetl.core.remote import RemoteFile, same_content
 from minetl.core.sourceinfo import SourceInfo
@@ -242,10 +242,9 @@ def _publish_once(
             path = facet_path(name, ALL, 0)
             files[path] = written(path, catalog_bytes(table))
         texts = {README: facet_card.render_readme(repo.repo_id, tables)}
-        in_source_data = {p.split("/")[1] for p in published or () if p.startswith(SNAPSHOTS)}
         for source in sorted(infos):
             texts[source_card_path(source)] = facet_card.render_source_card(
-                repo.repo_id, tables, source, is_in_source_data=source in in_source_data
+                repo.repo_id, tables, source, has_source_card=source_card_path(source) in (published or ())
             )
         for facet in sorted({path.split("/")[1] for path in files} - set(tables)):
             texts[facet_card_path(facet)] = facet_card.render_facet_card(repo.repo_id, tables, facet)

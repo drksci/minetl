@@ -373,6 +373,23 @@ def test_each_source_has_a_card_measured_from_its_tables_and_sent_only_when_it_c
     assert world.publish().commits == 0
 
 
+def test_a_source_no_longer_in_the_catalogue_keeps_its_card_and_is_not_put_down_to_its_publishers_terms(
+    world: World,
+) -> None:
+    """The card it has still credits the publisher; one written for want of any says only what is so."""
+    world.fetch(OPEN, b"small")
+    world.publish()
+    path = source_card_path(OPEN)
+    before = world.remote()[path]
+    (world.catalog / "sources" / "au.yaml").write_text("{}\n")
+    pub.card_and_clear(world.url, world.catalog, world.repo)
+    assert world.remote()[path] == before and "not in the catalogue" in world.remote()["README.md"].decode()
+    FilePublisher.commit(world.hub, world.hub.head(), {}, [path], "another hand")
+    pub.card_and_clear(world.url, world.catalog, world.repo)
+    text = world.remote()[path].decode()
+    assert "not in the catalogue" in text and "terms rule out" not in text
+
+
 def test_a_card_is_left_while_its_tables_are_newer_here_and_says_so_when_there_was_none(world: World) -> None:
     """The card describes what the dataset holds, and only the stored tables can be measured."""
     world.fetch(OPEN, b"small")

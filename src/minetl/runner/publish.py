@@ -627,7 +627,8 @@ def _card_row(
         state = "read on demand: nothing more is stored or published"
     if reason is None:
         tables = [p for p in buffer.files(tables_prefix(source)) if p.endswith(".parquet")]
-        if tables and all(p in tree and is_published(p) for p in tables):  # else the published rows are not measured
+        there = {p for p in tree if p.startswith(tables_prefix(source)) and p.endswith(".parquet")}
+        if tables and there == set(tables) and all(is_published(p) for p in tables):  # else the rows are not measured
             found = _tables(buffer, tables)
     url = info.url if info and info.url and not has_secret(info.url) else None
     return card.Source(
@@ -648,7 +649,7 @@ def _card_row(
         summary=said.get("summary"),
         caveats=said.get("caveats"),
         tables=found,
-        is_record_only=reason is not None,
+        is_record_only=info is not None and reason is not None,
         has_raw=any(p.startswith(raw_prefix(source)) for p in tree),
         has_tables=any(p.startswith(tables_prefix(source)) for p in tree),
     )
@@ -664,7 +665,7 @@ def _write_cards(
 ) -> None:
     """Replace the cards whose text changed: one a source, then the dataset's own, which links them. They describe what
     the dataset holds, not what was asked for. The card of a source that this machine lacks is left as it is, and so is
-    one whose tables here are newer than the dataset's, which is what it describes."""
+    one whose tables here are not the dataset's, which are what it describes."""
     catalogue = Catalogue(catalog)
     for attempt in (1, 2):
         head, tree = _remote(repo)
@@ -689,8 +690,8 @@ def _write_cards(
         texts: dict[str, bytes] = {}
         for r in rows:
             path = source_card_path(r.source_id)
-            is_newer_here = r.has_tables and not r.tables and not r.is_record_only
-            if not (is_newer_here and path in tree):
+            is_unmeasured = r.has_tables and not r.tables and not r.is_record_only
+            if not (is_unmeasured and path in tree):
                 texts[path] = card.render_source(repo.repo_id, r).encode()
         texts[README] = card.render(repo.repo_id, rows, list(tree)).encode()
         changed = [p for p, text in texts.items() if not same_content(tree.get(p), text)]

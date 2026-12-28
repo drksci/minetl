@@ -528,15 +528,24 @@ def test_one_source_that_the_hub_never_takes_keeps_no_other_back(
         sleeps.at += timedelta(hours=1)
 
 
-def test_a_card_that_could_not_be_written_is_said(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    def away(*_: object, **__: object) -> Any:
-        raise TransientError("the Hub did not answer: ConnectError")
+@pytest.mark.parametrize(("answered", "left"), [(0, "the facets stay in the store"), (1, "the card is left")])
+def test_a_card_that_could_not_be_written_is_said(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, answered: int, left: str
+) -> None:
+    """The cards of the sources go before the facets, whose cards link to them, and once more at the end."""
+    write, asked = cycle_module.card_and_clear, list[object]()
+
+    def away(*args: Any, **kwargs: Any) -> Any:
+        asked.append(args)
+        if len(asked) > answered:
+            raise TransientError("the Hub did not answer: ConnectError")
+        return write(*args, **kwargs)
 
     world = World(tmp_path)
     with monkeypatch.context() as patch:
         patch.setattr(cycle_module, "card_and_clear", away)
         assert world.run() == 0
-    said = "publish: the Hub cannot be reached: the card is left for the next run"
+    said = f"publish: the Hub cannot be reached: {left} for the next run"
     assert world.states(GOOD, PUBLISH_ROW)[PUBLISH_ROW].reason == said
     assert world.run(AT + timedelta(hours=1)) == 0 and PUBLISH_ROW not in world.states(GOOD)
 

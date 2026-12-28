@@ -24,8 +24,12 @@ The source dataset SHALL hold `cards/sources/<source>.md` for each source it has
 - **WHEN** 998 of 999 rows hold a value
 - **THEN** the share is shown as `>99%`, and 100% is shown only when every row does
 
-#### Scenario: Newer tables here
-- **WHEN** the tables of a source in the store are newer than those the dataset holds
+#### Scenario: An entry that left the catalogue
+- **WHEN** a published source is no longer in the catalogue
+- **THEN** its card stays, and none says that the publisher's terms rule anything out
+
+#### Scenario: Other tables here
+- **WHEN** the tables of a source in the store are not those the dataset holds
 - **THEN** its card stays as it is until they are published
 
 #### Scenario: Only the record is published
@@ -34,7 +38,7 @@ The source dataset SHALL hold `cards/sources/<source>.md` for each source it has
 
 #### Scenario: From the shared tables to the source
 - **WHEN** the facets dataset has a card of a catalogue entry
-- **THEN** it links to that source's card in the source dataset only when the dataset holds the source
+- **THEN** it links to that source's card in the source dataset only when that card is already there
 
 #### Scenario: Nothing changed
 - **WHEN** a run finds nothing new

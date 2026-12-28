@@ -78,7 +78,7 @@ class Source:
             )
             return f"{said} Tables published before that are under {tables}." if self.has_tables else f"{said} {held}"
         if self.has_tables:
-            return f"Its tables are under {tables}. They are not described here: newer ones are about to replace them."
+            return f"Its tables are under {tables}. They are not described here: ours, which are measured, differ."
         return f"No table is published of it. {held}"
 
 
@@ -154,8 +154,8 @@ def render_source(repo_id: str, s: Source) -> str:
         columns = [
             "## Columns",
             "",
-            "In the publisher's own names, beside those that reading adds, such as `geometry_wkb`. `Filled` is the share",
-            "of the rows that hold a value, an empty text included.",
+            "In the publisher's own names, beside those that reading adds, such as `geometry_wkb`. `Filled` is the",
+            "share of the rows that hold a value, an empty text included.",
             "",
         ]
         for t in s.tables:
@@ -200,8 +200,8 @@ def render(repo_id: str, sources: Sequence[Source], paths: Sequence[str]) -> str
         "## Sources",
         "",
         "Each source has a card, which lists its tables, their columns and how full each is. Rows are those of the",
-        "published tables; bytes are those of the last fetch as served. `record only` means the publisher's terms rule",
-        "out redistribution: only the record of the fetch is here.",
+        "published tables; bytes are those of the last fetch as served. `record only` says why no more than the",
+        "record of a fetch is published now.",
         "",
         "| Source | Publisher | Licence | Attribution | Last fetched | Rows | Bytes | State |",
         "|---|---|---|---|---|---|---|---|",
