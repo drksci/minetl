@@ -12,7 +12,7 @@ only those meeting a subquery criteria". What was agreed then: reading and filli
 scope that is a query, fields, a mode and a limit; a run compares what is wanted with what is there, and keeps no queue.
 
 What became of it: the level of the source is built (`cadence`, `storage`, `select`, order, limits). The level of the record is an
-outline in `later-shared-work`, under "Spending", and was absent from the comparison made for the harmonised layer.
+outline in `later-shared-work`, under "Spending", and was absent from the comparison made for the unify layer.
 
 **Approved** by the architect, 2026-12-28, under the owner's request above.
 
@@ -20,4 +20,4 @@ outline in `later-shared-work`, under "Spending", and was absent from the compar
 
 - **Policies** says what decides loading, at both levels, and marks the second as not built.
 - The rules of conduct move to a page of their own, **Principles**.
-- The rules for records join the design of the harmonised layer, whose tables they query. Nothing of them is built by this change.
+- The rules for records join the design of the unify layer, whose tables they query. Nothing of them is built by this change.

@@ -11,7 +11,7 @@ flowchart TB
     publishers["<b>Publishers</b><br/>geological surveys, mining<br/>agencies, data portals"]
     maintainer(["<b>Maintainer</b><br/>catalogue, corrections"])
     minetl["<b>minetl</b><br/>fetches, keeps, decodes,<br/>links and publishes"]
-    lake[("<b>Lake</b><br/>source tables,<br/>harmonised tables")]
+    lake[("<b>Lake</b><br/>source tables,<br/>unified tables")]
     readers(["<b>Readers</b><br/>apps, SQL, notebooks"])
     maintainer -->|"entries, by pull request"| minetl
     publishers -->|"what they serve"| minetl
@@ -30,7 +30,7 @@ flowchart TB
         direction LR
         fetch["Fetch"] --> keep["Keep as served"] --> decode["Decode into the<br/>publisher's columns"]
     end
-    subgraph l2 ["2. Harmonised layer: being redesigned"]
+    subgraph l2 ["2. Unify layer: being redesigned"]
         direction LR
         map["Express in<br/>one vocabulary"] --> match["Match records<br/>of one site"] --> best["Pick a value,<br/>keep the others"]
     end
@@ -49,7 +49,7 @@ the same.) Only the bodies a publisher served cannot be made again, so those are
 | Layer | Its rule | Read on |
 |---|---|---|
 | Source | changes nothing the publisher said | [Pipeline](pipeline.md) |
-| Harmonised | every value says which source it came from | [Schema](schema.md#harmonised) |
+| Unify | every value says which source it came from | [Schema](schema.md#unify) |
 | Above | made for a use; can be thrown away and made again | [Roadmap](roadmap.md) |
 
 ## Sequence
