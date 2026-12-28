@@ -782,13 +782,12 @@ every artefact is produced once, and nothing downstream re-reads a source file.
   layer in 7 of 8 PDFs, and that Word section numbers are not reliably the scan's pages. The contents
   of `Report_Main_<id>.json` are unknown. The files answer 403 to a plain request; the D83 route applies.
   These are thin samples; S3 part A measures about 10 reports before S4 starts.
-- **Places come from OpenStreetMap** (owner decision): one source for names, localities, boundaries, roads
-  and points of interest, through the existing `osm_pbf` connector on regional extracts, filtered while
-  reading. State gazetteers and Wikidata places are not ported. A specialist source (mining districts,
-  goldfields, historic names) is added only if the measured miss rate on the pinned reports shows the need.
-  OSM is ODbL: `place`, `mention_place` and `document_place` are written to their own files stamped with
-  it. Whether a link facet holding only ids and distances is a derived database under ODbL is a legal
-  question for the owner; the design keeps it separable either way.
+- **Place names come from OpenStreetMap** (owner decision): names, localities, boundaries, roads and points of
+  interest, through the existing `osm_pbf` connector on regional extracts, filtered while reading. State gazetteers
+  are not ported. A place a publisher states in its own table is mapped as a `place` like any record, and Wikidata is an
+  ordinary source for what OpenStreetMap does not hold. A specialist source (mining districts, goldfields, historic
+  names) is added only if the measured miss rate on the pinned reports shows the need. OSM is ODbL: its rows are in
+  files of their own and take no part in the choice of an area's files (`unify-layer` design section 10).
 
 | Element | Producer | Output facet | Consumers |
 |---|---|---|---|
@@ -1086,7 +1085,8 @@ These are **named later extensions**, not work of S1 to S8. Checked against the 
 | Names: one clean pass, worked example, rules enforced | GLOSSARY.md, NAMING.md §1, EXAMPLE.md |
 | No licence namespaces; another way | §15 row 8; ADR 0005 |
 | Python daemon; TypeScript consumers with generated types | §2 (the runner: started by hand, exits when done), §13 |
-| Current ontology is the facet schema; side by side | §1; S1 comparison |
+| The ontology is derived from every source and the standards; today's lists are one input (2026-12-28, which overtakes "the current ontology is the facet schema") | `unify-layer` design §3 |
+| Mapping, matching and execution of the layer above the sources | `unify-layer` design §4, §6, §10; they stand where §9 and this plan differ |
 | Documents and report repositories are sources | §9; S4 |
 | Mainstream libraries | §10 L rows; ADR 0003, 0006 |
 | Lean tests; harness in the base adapter; pinned sample in seconds | §7 Harness; S1 |
@@ -1116,7 +1116,7 @@ These are **named later extensions**, not work of S1 to S8. Checked against the 
 | Source, facet and property cards from one definition; catalogue tables published | §2a; S2 |
 | Parser and embedder behind ports; torch-free first, by measurement | §9; S3, S6 |
 | Publisher's text first (D102); cheap path split from the slow one; companion resources | §9; S3 part A, S4 |
-| Places from OpenStreetMap only; ODbL contained | §9; S5 |
+| Place names from OpenStreetMap; ODbL contained | §9; S5; `unify-layer` design §10 |
 | Steps cut smaller, each something to look at | §4 |
 | Container runtime on the iMac (Colima) | §4 |
 | Model routing (D154) | §4; `openspec/config.yaml` |

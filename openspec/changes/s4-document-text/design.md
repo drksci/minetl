@@ -1,5 +1,7 @@
 # Design
 
+> Re-based 2026-12-29: see `proposal.md`. Where this design differs from it, the proposal holds.
+
 Words are those of `docs/minetl/rebuild/GLOSSARY.md`. Rewritten on 2026-12-23 for what S7 built.
 
 ## Context

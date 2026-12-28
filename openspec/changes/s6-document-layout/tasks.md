@@ -5,15 +5,15 @@ from this change, and its measurement wants the iMac to itself.
 
 ## 1. Selection and OCR
 
-- [ ] 1.1 Add the layout selection rule to the catalogue and a test. Verify: the rule selects the expected pinned pages and no others.
-- [ ] 1.2 Implement `ocr_pages` behind the OCR port for pages that failed the usability check. Verify: those `page` rows gain text with `text_origin = ocr`; no other page changes.
-- [ ] 1.3 Verify downstream reuse. Verify: after OCR, `chunk_blocks`, `embed_chunks` and the mention producers run for the new text only, with no code change.
+- [ ] 1.1 Add the layout selection rule to `catalog/rules.yaml` (the file and its reconciler are `unify-layer` 6.1) and a test. Verify: the rule selects the expected pinned pages and no others.
+- [ ] 1.2 Implement `ocr_pages` behind the OCR port for pages that failed the usability check. Verify: those pieces of kind `page` gain text with `text_origin = ocr`; no other page changes.
+- [ ] 1.3 Verify downstream reuse. Verify: after OCR, the passages and the readers over them run for the new text only, with no code change.
 
 ## 2. Layout
 
 - [ ] 2.1 Add `Parser`, `Element`, `Parsed`; implement the chosen backend under `producers/backends/`. Verify: pyright strict; no parser import outside that directory.
 - [ ] 2.2 Write `test_parser_contract.py`. Verify: passes for the chosen backend.
-- [ ] 2.3 Implement `parse_layout` and the `block`, `table`, `figure` facets with ids per NAMING.md section 3. Verify: pinned expectations.
+- [ ] 2.3 Implement `parse_layout`, writing pieces with ids per design section 8. Verify: pinned expectations.
 - [ ] 2.4 Figure classes and table classes at parse time. Verify: pinned plans are classed as drawings or maps; no model call beyond the parser's own.
 
 ## 3. Measurement and close

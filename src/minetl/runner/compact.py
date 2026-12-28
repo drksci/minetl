@@ -31,6 +31,7 @@ from minetl.engine.app import ROW_GROUP, Step
 from minetl.producers.decode import DECODE
 from minetl.producers.spec import Output
 from minetl.store.files import Files
+from minetl.store.tables import is_same_table
 
 
 @dataclass(frozen=True)
@@ -56,19 +57,23 @@ def _merge(blobs: Sequence[bytes]) -> bytes:
 
 
 def _same(published: bytes, data: bytes, kind: str) -> bool:
-    """Whether what is published already says what `data` says. A table is the same when its content is: the first
-    file to hold these rows, with its fetch time, stands. A facet must also come from the same producer, version
-    and input, so a changed input that happens to give the same rows still updates the provenance it is found by."""
+    """Whether what is published already says what `data` says. A table is the same when its rows and all it says of
+    itself are: the first file to hold them, with its fetch time, stands. A facet must also come from the same
+    producer, version and input, so a changed input that happens to give the same rows still updates the
+    provenance it is found by."""
     if published == data:
         return True
+    now = pq.read_schema(io.BytesIO(data))
     try:
-        old = pq.read_schema(io.BytesIO(published)).metadata or {}
+        before = pq.read_schema(io.BytesIO(published))
     except Exception as exc:
         if not is_spoiled(exc):
             raise
         return False  # it says nothing any more: `data` takes its place
-    new = pq.read_schema(io.BytesIO(data)).metadata or {}
-    keys = (META_CONTENT,) if kind == OutputKind.TABLE else (META_CONTENT, META_PRODUCER, META_VERSION, META_INPUT)
+    if kind == OutputKind.TABLE:
+        return is_same_table(before, now)
+    old, new = before.metadata or {}, now.metadata or {}
+    keys = (META_CONTENT, META_PRODUCER, META_VERSION, META_INPUT)
     return all(old.get(k.encode()) is not None and old.get(k.encode()) == new.get(k.encode()) for k in keys)
 
 

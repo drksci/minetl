@@ -28,7 +28,7 @@ from minetl.contracts.sizes import ROW_GROUP_ROWS
 from minetl.contracts.states import Cost, OutputKind
 from minetl.core.arrow import parquet_bytes
 from minetl.engine.readable import is_readable
-from minetl.engine.stamp import stamp, table_hash
+from minetl.engine.stamp import hashed, stamp
 from minetl.producers.spec import Output, ProducerSpec
 
 ROW_GROUP = ROW_GROUP_ROWS
@@ -135,7 +135,7 @@ def _produce(step: Step, inputs: Any) -> tuple[dict[str, bytes], int]:
         table = tables[output.name]
         rows += table.num_rows
         if output.kind == OutputKind.TABLE:
-            content = table_hash(table)
+            table, content = hashed(table)
         else:
             table, content = stamp(
                 table,

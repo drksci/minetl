@@ -1,5 +1,7 @@
 # Proposal
 
+**Closed into `unify-layer` by the architect, 2026-12-28, and archived without its specs.** The owner approved the layer on 2026-12-28 as designed in `unify-layer`, which answers task 2.1 and replaces what is built here. None of this change's seven requirements was true as written (`unify-layer/findings.md`, section 1), and "Cell state" contradicts `unify-layer` design section 7, so its specs are **not** put in force.
+
 ## Why
 
 The mapping of source tables to the shared model (`statement`, `site`) was specified and built inside `s1-first-table`.

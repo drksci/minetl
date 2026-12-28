@@ -23,7 +23,11 @@ in the same pull request as any merge that changes it. The design is [PLAN.md](P
 
 ## Scope, and the circuit breaker
 
-**The owner's scope (2026-12-24) is the first layer only:** sources and their connectors, fetched as served, stored,
+**The owner approved the second layer, Unify, on 2026-12-28** ("go"), as designed in `openspec/changes/unify-layer`, and
+asked that AI do the mapping and the vocabulary in all of it, first in a session of our own. It is built milestone by
+milestone. Documents, app tables and inference above it wait for it; deploys, the cutover and spending stay the owner's.
+
+**The owner's scope (2026-12-24) was the first layer only:** sources and their connectors, fetched as served, stored,
 and decoded by the engine into each source's own tables, running unattended. Nothing above it was planned or
 approved by the owner. The changes S2 to S9 in `openspec/changes/` were written by the architect and built by agents
 without that approval; their code is on `main` and their data is public, and none of it is to be built on.
@@ -42,7 +46,7 @@ and its date in the change's `proposal.md`, and reports it. A passing test or a 
 | Layer | Change | Owner approved | State, 2026-12-24 |
 |---|---|---|---|
 | 1. Sources into tables | S1 (landing, adapter seam, `check`, decode; archived, its specs in force), with the fetch half of S7 and the guardrails of S2 | yes, 2026-12-24 | **closed 2026-12-25**: M1 to M8, M10 and M11 below, and the statement under them |
-| 2. Mapping to the shared model | `mapping-as-built` (`statement` and `site`, moved out of S1) | **no** | on hold, built without approval: the old interpreter wrapped as one step; 38 of 323 stored sources mapped; none of its seven requirements is true as written |
+| 2. Mapping to the shared model | `unify-layer` (approved 2026-12-28, above); `mapping-as-built` is closed into it and archived without its specs | **yes, as designed there** | what stands today was built without approval: the old interpreter wrapped as one step; 38 of 323 stored sources mapped; none of its seven requirements is true as written |
 | 3. Everything above | S2 cards and facets, S4, S5, S7's facets stage, S8, S9 | **no** | built in part, unapproved; on hold |
 | later | S3, S6 | **no** | specified only |
 
@@ -102,7 +106,7 @@ written here in the same merge. Until then it is **OPEN**. M1's tasks are in
 | M12 | Both datasets are published, with one standard card for each source and each shared table | `standard-cards` 1.1 to 1.7 | `openspec/specs/cards` | **OPEN** | what is left is in `openspec/changes/standard-cards/tasks.md` |
 | M13 | How the source layer works can be read, with drawings, and cannot fall behind the code | `living-docs` 1.1 to 1.4 | `openspec/specs/documentation` | **DONE 2026-12-28**, archived | `test_guide.py`; [the guide](../../guide/README.md) |
 | M14 | Anyone can read how minetl works and look a source up, on a website that checks and publishes itself | `docs-site` 1.1 to 1.7 | `openspec/specs/documentation` | **DONE 2026-12-28**, archived | `npm run look`; https://drksci.github.io/minetl/ |
-| M15 | `run` can be started every day by a timer with nobody watching, and explains itself afterwards | `unattended-runs` 1.1 to 7.2 | `openspec/specs/landing` | **BUILT 2026-12-29**, waiting for its review: P1 to P3, U1 to U6, U8, U10 and U11 of the source review (`openspec/changes/archive/2026-12-29-source-review/review.md`), and CocoIndex's usage data off whichever module is loaded first. The timer itself is not loaded | `test_unattended.py`: each finding failed there first |
+| M15 | `run` can be started every day by a timer with nobody watching, and explains itself afterwards | `unattended-runs` 1.1 to 7.3 | `openspec/specs/landing` | **BUILT 2026-12-29**, waiting for its review: P1 to P3, U1 to U6, U8, U10 and U11 of the source review (`openspec/changes/archive/2026-12-29-source-review/review.md`), and CocoIndex's usage data off whichever module is loaded first. The timer itself is not loaded | `test_unattended.py`: each finding failed there first |
 
 **Layer 1 is closed: the architect's statement, 2026-12-25.** Every task of it is ticked by a check that was run. The
 gate passed on `98217d28`, 2,042 tests. What was run on the real store with that code is in
@@ -158,6 +162,7 @@ is not passed.
 | Commits hold whole snapshots, after 10 minutes, 99 files or 3 GB; PLAN.md 2b has a commit every 64 units, 256 MB or 5 minutes, of unfinished snapshots too. A killed run loses no body: those of an unfinished fetch wait in the work folder, the others in the store | 2026-12-25 | open: accepted by the architect for one machine, as the row above |
 | Scratch is capped at 2 GB for each fetch, four at once, and not at one figure for the machine or by the free disk. The work folder is trimmed when a run starts, not when it ends | 2026-12-25 | put right in part (`closing-run`): a run starts only with twice what the four may hold free, about 17 GB |
 | A changed licence text does not hold a source; `minetl withdraw` does not exist | 2026-12-25 | put right (`source-upkeep`): a hold where the publisher's own answers state a licence, and `withdraw <source> --reason … --confirm`. A licence stated only on a web page is not watched |
+| A source table did not say its CRS, its key, a hash of each row or the publisher's words for its columns | 2026-12-28 | put right in the code (`table-identity`). The published tables get it at the next `run`, which decodes every source once from the stored bodies, asks no publisher for it and uploads each table once |
 | The run history is not cut to 90 days | 2026-12-25 | open: nothing is due yet. Its oldest row is of 2026-12-22, so the first is too old on 2027-03-22 |
 | Files of a partition are joined by pyarrow, not DuckDB | 2026-12-25 | accepted by the architect: one library fewer, and the plan names pyarrow as the way back |
 | `au_qld_gsq_reports` (1.9 GB) is fetched whole whenever one record changed. CKAN can be asked for the records with a newer `metadata_modified`, with its count to notice deletions | 2026-12-23 | open: works, and costs the publisher more than it has to |
@@ -195,8 +200,6 @@ What a publisher's server did that our side cannot mend. Nothing is changed for 
 
 | What | Why | Asked |
 |---|---|---|
-| Layer 2, the unify layer (called the intermediate layer until 2026-12-28): its design. The owner, 2026-12-28: "inferene layer was typo of intermediate layer sorry", so the gate of 2026-12-25 is on this layer: a word-for-word comparison and an adversarial review, then the design, and only then code. The change is `intermediate-layer` | what is built (`mapping-as-built`) stays published as it is, and every card of it says that its design is under review | 2026-12-28 |
-| Fill rules: which records get which costly work, by a scope that is a query (agreed with the owner on 2026-12-22; `docs/guide/policies.md`, "Rules") | designed with the unify layer, whose comparison left them out; nothing is built | 2026-12-28 |
 | Source parameters worked out by SQL (PLAN.md section 8) and a storage mode for each resource of one source | designed in PLAN.md, never built; no source needs either today. A mode for each source is built (`source-coverage`) | 2026-12-24 |
 | Rename the `wfs` options `sort_by` to `order_by`, `output_format` to `format` and `cql_filter` to `where` | the current pipeline's live edition reads 10 `wfs` sources through the same model: a rename would change their entry hash and ask their publishers again, and no alias is kept (D174). To do when its fetches stop; `test_option_names.py` names the three | at the cutover |
 | Delete `src/minetl/connectors/mirrored.py` and import those names from `contracts` | the current pipeline imports `connectors`, and its tests forbid live code from naming `contracts` (`openspec/changes/archive/2026-12-24-source-coverage/design.md`, section 1). Until then a test holds the repeated enums equal to those of `contracts` | at the cutover |

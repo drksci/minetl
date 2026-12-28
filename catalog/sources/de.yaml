@@ -179,7 +179,7 @@ de_bb_mine_operating_sites:
   admin1: DE-BB
   url: https://inspire.brandenburg.de/services/bergbau_wfs
   kind: wfs
-  crs: EPSG:25833
+  crs: EPSG:4326  # the GeoJSON states none and is in degrees, though EPSG:25833 was asked for
   options: {type_name: 'app:bgbetriebsst', output_format: 'application/geo+json'}
   cadence: irregular
   language: de
@@ -206,7 +206,7 @@ de_bb_mining_rights:
   url: https://inspire.brandenburg.de/services/bergbau_wfs
   kind: wfs
   native_id: "berechtsamsnummer"
-  crs: EPSG:25833
+  crs: EPSG:4326  # the GeoJSON states none and is in degrees, though EPSG:25833 was asked for
   options: {type_name: 'app:bgberechtig', output_format: 'application/geo+json'}
   cadence: irregular
   language: de
@@ -232,7 +232,7 @@ de_bb_old_mining_areas:
   admin1: DE-BB
   url: https://inspire.brandenburg.de/services/bergbau_wfs
   kind: wfs
-  crs: EPSG:25833
+  crs: EPSG:4326  # the GeoJSON states none and is in degrees, though EPSG:25833 was asked for
   options: {type_name: 'app:altbergbaugebiete', output_format: 'application/geo+json'}
   cadence: irregular
   language: de
@@ -258,7 +258,7 @@ de_bb_mining_supervision_areas:
   admin1: DE-BB
   url: https://inspire.brandenburg.de/services/bergbau_wfs
   kind: wfs
-  crs: EPSG:25833
+  crs: EPSG:4326  # the GeoJSON states none and is in degrees, though EPSG:25833 was asked for
   options: {type_name: 'app:fl_bergaufsicht', output_format: 'application/geo+json'}
   cadence: irregular
   language: de

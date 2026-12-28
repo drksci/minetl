@@ -1,51 +1,32 @@
 # Proposal
 
-**On hold.** This change belongs to a layer that is not approved ([OPERATING.md](../../../docs/minetl/rebuild/OPERATING.md),
-"Scope, and the circuit breaker"). No task of it is to be started, built on or archived until the architect approves the
-layer and writes the approval and its date here.
+**On hold.** No task of it is to be started until the architect writes the approval and its date here.
+
+**Re-based 2026-12-29** on `unify-layer` (design sections 8 and 11): what it still promises stays; what `unify-layer`
+now does is dropped. `design.md` is as first written; where it differs, this file and the specs hold.
 
 ## Why
 
-S4 gives text, chunks, embeddings and links for every report from the cheapest text available. What it
-cannot give is structure: tables with cells, figures with captions and classes, and text for pages that
-have none. This step adds a layout parse and OCR, run only where they are needed: pages without usable
-text, and documents picked by a rule. Design: `docs/minetl/rebuild/PLAN.md` section 9.
-
-**Sprint 4** (`docs/minetl/rebuild/SPRINTS.md`). It takes over from S4 the PDF text layer, `page`, `files` resources
-and `text_of`, which need the PDFs this step fetches. This proposal and its tasks are rewritten at sprint 3's review,
-from S3's numbers.
-
-**Step S6, document layout.** Agent time about 2.5 hours (13 tasks). Gating machine time on the iMac:
-as measured in S3 (image, models, seconds per page); one pass over the pages that need it in the pin.
-Depends on S3's decision and S4's facets.
-**Implementer:** Sonnet. **Reviewer:** Opus, for the element model (it is frozen once published) and to
-run and sign the measurement. 
+The publisher's text does not give tables with cells, figures with captions and classes, or text for pages that have
+none. A layout parse and OCR give them, run only where needed. `SPRINTS.md` sprint 4; planned after the cutover.
 
 ## What Changes
 
-- Uses the layout backend chosen in S3.
-- A rule in the catalogue says which documents get a layout parse (default: pages with no usable text; documents whose text mentions tables of assays or whose type is a plan).
-- Port `Parser` (layout) in `producers/ports.py`, returning our own element model and plain vectors,
-  with one contract test that any backend must pass.
-- Producers: `parse_layout` (blocks, tables, figures, crops for selected pages) and `ocr_pages` (text for pages that failed the usability check, written to `page` with `text_origin = ocr`).
-- Facets: `block`, `table`, `figure`. `page` rows gain text where OCR ran; chunks, embeddings and mentions for those pages then follow from S4's and S5's producers with no new code.
-- Expectations for the three new facets on the existing pin.
-- `docs/minetl/rebuild/MEASUREMENTS.md`: the numbers, the machine, the commands.
+- A rule of `catalog/rules.yaml` says which documents get a layout parse; the file is opened once.
+- OCR for pages that failed the usability check; `text_origin` says `ocr`.
+- A `Parser` port with one contract test; figures and tables are given a class with no paid model.
 
-**Files touched:** `src/minetl/producers/**`, `src/minetl/landing/**` (files resources),
-`src/minetl/engine/**` (batched producers), `catalog/minetl/facets/documents/**`, `catalog/sources/au.yaml`
-(the rebuild keys of `au_qld_gsq_reports` only), `Dockerfile`, `tests/minetl/rebuild/**`,
-`tests/pins/au_qld_gsq_reports/**`, `pyproject.toml` (a `doc` dependency group), `docs/minetl/rebuild/**`,
-`docs/COSTS.md` only if the Hugging Face Job fallback is used.
+| Changed | Why |
+|---|---|
+| the facets `block`, `table`, `figure` are rows of `piece` (kind `page`, `table`, `figure`; running text is `passage`) | design section 8 |
+| an element's id is by the file's SHA-256, page and ordinal, not by the document | one file in two reports is read once |
+| embeddings are dropped | `piece_vector` is not in the first milestones (design section 8) |
+| the rule and the reconciler are `unify-layer`'s (tasks 6.1) | one place for rules |
 
-**Success criteria** (in the `doc` image on the iMac):
+## How it is shown, and who builds
 
-| Command | Expected | Limit |
-|---|---|---|
-| `minetl run --pin tests/pins/au_qld_gsq_reports` | `block`, `table`, `figure` written for the selected pages only; pages that had no text now have OCR text and chunks; per-stage timings printed | one hour; target under 30 min |
-| the same command again | zero producer calls; zero PDFs opened (counter) | 30 s |
-| count of PDF opens | each selected PDF opened once for layout; no PDF opened that the rule did not select | |
-| `pytest tests/minetl/rebuild/test_parser_contract.py` | passes for the chosen backend and for the fallback | 2 min |
+On pinned pages in the `doc` image: pieces for the selected pages only; a second run opens no PDF;
+`test_parser_contract.py` (2 min). **Implementer:** Sonnet. **Reviewer:** Opus.
 
 ## Capabilities
 
@@ -55,11 +36,9 @@ None.
 
 ### Modified Capabilities
 
-- `documents`: adds layout elements and OCR for the pages that need them.
+- `documents`: adds layout pieces and OCR for the pages that need them.
 
 ## Impact
 
-- New dependencies in a `doc` group only: the chosen layout backend with its OCR. None is imported
-  outside `producers/backends/`.
-- Runs in the container runtime set up in S3, started for the job and stopped after.
-- Model weights are downloaded once into a named volume; they are transient.
+The chosen layout backend with its OCR, in the `doc` group only, imported only under `producers/backends/`.
+`src/minetl/producers/**`, `src/minetl/landing/**`, `src/minetl/engine/**`, `catalog/rules.yaml`, `Dockerfile`, tests.

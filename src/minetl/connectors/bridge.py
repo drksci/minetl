@@ -16,6 +16,7 @@ import pyarrow as pa
 
 from minetl.connectors.drive import Body, Getter, Want, aux_bodies, combined, cut, sample_cap, walk
 from minetl.connectors.ports import Page, PageCache, Probe
+from minetl.core.arrow import without_marks
 from minetl.core.errors import ChangedShapeError
 
 if TYPE_CHECKING:
@@ -69,4 +70,6 @@ class Bridged:
             Body(table=p.table, data=p.path or p.body, part=p.part, media_type=p.media_type) for p in pages
         )  # one at a time: the pages are consumed as the kind reads them, and only then what goes beside them
         self._parsed = self.kind.parse(itertools.chain(bodies, aux_bodies(self.kind, self.get)))
-        return cut(self._parsed, self.row_limit) if self.row_limit else self._parsed
+        # the marks are the source tables' (`core.arrow.added`): what the frozen pipeline writes stays as it was
+        plain = {name: without_marks(table) for name, table in self._parsed.items()}
+        return cut(plain, self.row_limit) if self.row_limit else plain

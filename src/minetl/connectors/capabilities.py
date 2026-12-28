@@ -26,7 +26,8 @@ import pyarrow as pa
 from minetl.connectors.gml import local_name
 from minetl.connectors.kind import Answer, Ask, Body, Get, Kind, PointsAt, Traits, Unit
 from minetl.connectors.mirrored import Storage
-from minetl.connectors.ports import LayeredOptions, Probe
+from minetl.connectors.ports import WGS84, LayeredOptions, Probe
+from minetl.core.arrow import added
 from minetl.core.canon import sha256_hex
 from minetl.core.errors import ChangedShapeError, HtmlAnswerError
 from minetl.core.http import is_html
@@ -58,7 +59,7 @@ def columns(*own: pa.Field[Any]) -> pa.Schema:
             pa.field("formats", TEXTS),
             pa.field("addresses", TEXTS),
             *own,
-            pa.field("geometry_wkb", pa.binary()),
+            added("geometry_wkb", pa.binary()),
             pa.field("fees", text),
             pa.field("access_constraints", text),
         ]
@@ -134,6 +135,9 @@ class CapabilitiesKind(Kind):
 
     def licences(self, get: Get, page: Body | None) -> Iterable[str]:
         return () if page else constraints(get, self._ask())
+
+    def crs(self, table: str, bodies: Iterable[Body]) -> str | None:
+        return WGS84  # of a layer's `WGS84BoundingBox`, whatever the entry's
 
     def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
         (body,) = [b.read() for b in bodies]

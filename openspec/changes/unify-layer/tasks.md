@@ -1,20 +1,31 @@
 # Tasks
 
-**Nothing here starts before the proposal is approved.** The order is the review's: what could prove the design wrong
+Approved 2026-12-28. The order is the review's: what could prove the design wrong
 comes first. Each group can be built, shown and stopped on its own. Each task names its check.
 
 ## 0. Paper and measures
 
-- [ ] 0.1 The owner has read `docs/guide/unify.md` and answered the three questions. Check: recorded in proposal.md.
-- [ ] 0.2 E1: convert the 36 real mappings to rows and shape queries by script; write the queries of `Resources`, `Explorer`, `Gen_Model` and `Det_Model`, which the review did not run. Check: the list of what does not fit is in design section 16, and is empty or each item is a shape query; no fact is added to the closed list without a change to the design.
-- [ ] 0.3 E4, first: LinkML at run time. Check: design section 3 says which reader loads the file, with the measured time.
-- [ ] 0.4 E3, E2: the ordered join with refusals at 10 million records; mapping by part; choosing one dense area. Check: figures in design section 10.
+- [x] 0.1 The owner has read `docs/guide/unify.md` and answered the three questions. Check: recorded in proposal.md.
+- [x] 0.2 E1: convert the 36 real mappings to rows and shape queries by script; write the queries of `Resources`, `Explorer`, `Gen_Model` and `Det_Model`, which the review did not run. Check: the list of what does not fit is in design section 16, and is empty or each item is a shape query; no fact is added to the closed list without a change to the design.
+  - Run 28 December: the closed list did not hold every mapping, and the design changed (section 4).
+  - Run again 29 December with the settled form and the architect's rulings (design section 16): all accounted for.
+    397 columns wait for the AI step as `not_understood`: open, not failed.
+- [x] 0.3 E4, first: LinkML at run time. Check: design section 3 says which reader loads the file, with the measured time.
+  - Our own loader, plain YAML and pydantic: 0.17 s and 28 MB. LinkML is not run.
+- [x] 0.4 E3, E2: the ordered join with refusals at 10 million records; mapping by part; choosing one dense area. Check: figures in design section 10.
+  - 28 December: figures in design section 16, a line in section 10. Choosing by area does not hold: change `choose-in-slices`.
 - [ ] 0.5 E8: the free form's embedding model, as the review measured it (10.4): `onnxruntime` 1.23.2 and `paraphrase-multilingual-MiniLM-L12-v2`, quantised, about 140 MB together. **Downloaded only after the owner's yes.** Check: its score at grouping the stored columns is in design section 3; `docs/COSTS.md` says it costs nothing.
 - [ ] 0.6 E9: the Hub adapter sends files first (`preupload_lfs_files`) and commits once. Check: a commit of 500 files on a private scratch dataset is whole; killed between the sending and the commit, a reader sees the earlier commit, and the next run sends nothing twice.
-- [ ] 0.7 ADRs: our own matching rules; the trial and its bounds; mapping rows and their query writer (if question 2 is yes); the correction of ADR 0003. Check: `openspec validate --all --strict`.
-- [ ] 0.8 Close `mapping-as-built` and `errata-application` into this change; re-base `s4-document-text`, `s5-links`, `s6-document-layout` and `s9-app-tables` on design sections 8 and 11. Check: `openspec list` shows no change that contradicts this one.
-- [ ] 0.9 Ask the source layer for the eight things of design section 14, the catalogue for the order of key spaces, and tell the lead that P4, P6 and H2 are in no change. Check: a change's proposal lists each.
-- [ ] 0.10 Named only, not part of this change: `joined-text-words`, a small change of its own for the words broken by a space in the text published today (review R4: at least 5,118, in up to 7,407 sites). Check: the lead has opened it or ruled on it.
+- [x] 0.7 ADRs: our own matching rules (0011); the trial and its bounds (0012); mapping blocks and their query writer (0013, with its measured size, which is the owner's to agree again); the correction of ADR 0003 (0014). Check: `openspec validate --all --strict`.
+- [x] 0.8 Close `mapping-as-built` and `errata-application` into this change; re-base `s4-document-text`, `s5-links`, `s6-document-layout` and `s9-app-tables` on design sections 8 and 11. Check: `openspec list` shows no change that contradicts this one.
+  - 28 December: `mapping-as-built` and `errata-application` archived without their specs; three requirements are in
+    this change's `errata` delta and the 11 decisions are task 3.9.
+  - 29 December: the four re-based; each proposal says what changed. Two requirements came here from `s5-links`.
+- [x] 0.9 Ask the source layer for the eight things of design section 14, the catalogue for the order of key spaces, and tell the lead that P4, P6 and H2 are in no change. Check: a change's proposal lists each.
+  - `unify-inputs` (what is left of the eight, and key spaces); `fetch-checks` (P4, P6, H2), a proposal only.
+- [x] 0.10 Named only, not part of this change: `joined-text-words`, a small change of its own for the words broken by a space in the text published today (review R4: at least 5,118, in up to 7,407 sites). Check: the lead has opened it or ruled on it.
+  - Ruled 29 December: no change of its own, and the frozen pipeline's rule stays (a space in a word is a fault, not
+    live breakage, D172). The `Text` query of task 2.1 joins it right and replaces what is published.
 
 ## 1. `derive`, free
 
@@ -35,14 +46,22 @@ comes first. Each group can be built, shown and stopped on its own. Each task na
 
 ## 2. One loop, end to end, on four sources
 
-- [ ] 2.1 `select_of` and `map_table`; shape queries with their `item` number; `applies`, the first that holds. Check: golden facts for `au_qld_minocc`, `au_qld_minocc_db` and `cz_cgs_dulni_dila`; the counts of design section 4; `OreObs` gives a statement for every value.
-- [ ] 2.2 Every column has a row or is read by its query, or the load fails; an unknown key fails. Check: a test for each.
+- [ ] 2.1 `select_of` and `map_table`, a block at a time; queries with `_row` and their `item` number; the part `label`; what the writer always does (design section 4); `applies`, the first that holds. Check: golden facts for `au_qld_minocc`, `au_qld_minocc_db` and `cz_cgs_dulni_dila`; the counts of design section 4; `OreObs` gives a statement for every value.
+  - `Text` of `au_qld_minocc_db` is cut at 254 characters in the middle of a word, and today's rule (`text_join_v1`)
+    puts a space there. Measured (review R4): of 6,202 cuts between two letters in full rows, 5,118 make a known word
+    only when joined with nothing, in up to 7,407 sites; in shorter rows 1,060 need the space. The query joins with
+    nothing after a piece of 254 characters or more, else a space. Check: a word cut at 254 characters is whole and a
+    short piece keeps its space; over the stored table, a cut word counts as broken when the joined word stands whole
+    elsewhere and a half does not, and as glued the other way round: broken falls, and glued rises by less. Counts only.
+- [ ] 2.2 Every stored column is set aside, has a row in a block with no query, or is read by a query; every column a query gives has a row; an unknown key fails. Check: a test for each, and one for a table of two blocks that says no column twice.
 - [ ] 2.3 A table gap: kind, key, key space, language, country, distance, with the bounds of design section 5. Check: the unseen source is mapped by the run, or its `change` rows say why not.
 - [ ] 2.4 `trial` and `settle` for `map` and `add`; the baseline is the file and the applied changes. Changes to one table are tried as one, then the run's set once. Check: a rebuild from nothing, with the engine's state deleted, gives the same tables and decides no change again; two columns that each pass and contradict each other are not both applied.
 - [ ] 2.5 A change that fails on a later build is undone by an `undo` row. Later changes that name what an undo takes away are tried again in the same run. Check: a test changes a column from feet to metres under a person's row and under a proposed one; a merge undone after columns were mapped to it leaves no row naming a property that is gone.
 - [ ] 2.6 `link` rows, `join` with the key spaces' numbers and distance in the order, `member`; ids by the order key spaces joined. Check: golden pairs; the result does not depend on the order of pairs; adding a source to a built fixture ends no id; a correction joins two records of one key space.
 - [ ] 2.7 The choice as one generated query; the kinds' tables with qualifiers and accuracy; `cell` with tolerance; the seven reasons. Check: the Lady Jane example of the guide as a test; a test for each reason.
 - [ ] 2.8 `statement` and the area files are written whole, memoised on what each step reads. Check: a changed code row redoes one table and its areas (run row counts); a second run does nothing.
+- 2.9 moved to `unify-inputs` (`catalog/key_spaces.yaml`), which task 2.6 needs.
+- [ ] 2.10 A column whose type changed is a gap again, and its table keeps its last statements until the row is tried. Check: a fixture changes a column from a number to text.
 
 ## 3. Every mapped source, and parity
 
@@ -53,6 +72,8 @@ comes first. Each group can be built, shown and stopped on its own. Each task na
 - [ ] 3.5 Compare with the frozen edition. Check: `unexplained differences: 0`, and the list of wanted ones is in the repository.
 - [ ] 3.6 Precision and recall of each matching method and each proposer in `check`. Check: the figures are on the cards.
 - [ ] 3.7 Delete `compact.py`, the alias and conflict tables, and the old producers' wiring. Check: no import of them remains.
+- [ ] 3.8 A source under a licence that binds what is made from it (OpenStreetMap) has files of its own and takes no part in the choice of an area's files. Check: a fixture with such a source; no row of `cell` or of a kind's table names a statement of it; ADR 0005's check passes on the files.
+- [ ] 3.9 At the cutover: the 11 decisions on documents and grouped sites become rows of the errata list, and their YAML and its reader are deleted in the same step (from `errata-application` 1.5). Check: `errata` reports them `applied`, and nothing in `src/` reads `documents` or `members` from `catalog/dossier/sites/`.
 
 ## 4. The whole change path
 

@@ -3,12 +3,23 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 SCHEMA_FOLDER = Path(__file__).parent / "schemas"  # `<record>.json`, the JSON Schema of each record that has one
 ERRATUM = "erratum"  # the record `Erratum`, as its schema and an entry's `row_schema` name it
+
+
+@dataclass(frozen=True)
+class About:
+    """What a connector can say of one table it parsed, beside its rows."""
+
+    geometry: str | None = None  # the column of its geometry
+    crs: str | None = None  # of that geometry, in any form pyproj reads; None: not known, or not one for all rows
+    key_column: str | None = None  # the column the service keeps unique
+    may_have_key: bool = True  # False: the table is a part of one, and says nothing of the whole
+    fields: Mapping[str, Mapping[str, str]] = field(default_factory=lambda: {})  # column -> what is said of it
 
 
 @dataclass(frozen=True)

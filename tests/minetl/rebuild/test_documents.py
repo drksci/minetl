@@ -20,7 +20,7 @@ from minetl.connectors.ckan import DOCUMENT_SCHEMA, FILE_SCHEMA
 from minetl.contracts import facet_card_path, facet_path, source_card_path, table_path
 from minetl.contracts.metadata import META_CONTENT, META_FETCHED
 from minetl.core.arrow import parquet_bytes
-from minetl.engine.stamp import table_hash
+from minetl.engine.stamp import hashed
 from minetl.landing.raw import StoreRaw
 from minetl.producers.chunk import bert_tokenizer, chunk_text
 from minetl.producers.text import FILE_COLUMNS, RECORD_COLUMNS
@@ -47,7 +47,7 @@ GARBAGE = "~~ ## @@ )( ;; :: ^^ || " * 20
 def _table(path: Path, rows: list[dict[str, Any]], schema: pa.Schema) -> None:
     table = pa.Table.from_pylist(rows, schema=schema)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(parquet_bytes(table, {META_CONTENT: table_hash(table), META_FETCHED: FETCHED}))
+    path.write_bytes(parquet_bytes(table, {META_CONTENT: hashed(table)[1], META_FETCHED: FETCHED}))
 
 
 def _listing(store: Path, listing: str, names: dict[str, list[tuple[str, str]]]) -> None:

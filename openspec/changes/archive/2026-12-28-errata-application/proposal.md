@@ -1,5 +1,7 @@
 # Proposal
 
+**Closed into `unify-layer` by the architect, 2026-12-28, and archived without its specs.** Its requirements and its task 1.5 are in `unify-layer` (the `errata` delta; tasks 3.2 and 3.9), with one difference ruled on: two errata on one cell hold the table, not the source. Nothing of it was built, so its specs are **not** put in force from here.
+
 ## Why
 
 `errata` keeps a public list of corrections to single records and says what would become of each. Nothing yet uses them:
