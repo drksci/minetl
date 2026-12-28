@@ -127,7 +127,8 @@ class Anthropic:
         cost += self._usd(CACHE_WRITE, written - long, model) + self._usd(CACHE_WRITE_1H, long, model)
         cost += self._usd(CACHE_READ, read, model)
         text = "".join(block.text for block in message.content if isinstance(block, TextBlock))
-        text = text.encode(errors="backslashreplace").decode()  # what cannot be written down would lose the record of its cost
+        # what cannot be written down would lose the record of its cost
+        text = text.encode(errors="backslashreplace").decode()
         found: dict[str, Any] = {
             "model": message.model,
             "input_tokens": usage.input_tokens,
