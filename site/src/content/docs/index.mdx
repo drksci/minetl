@@ -25,16 +25,31 @@ import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 import dark from '../../assets/flow-dark.svg';
 import light from '../../assets/flow-light.svg';
 
-<div class="flow not-content" tabindex="0" role="region" aria-label="Many publishers, each in its own format, become open data through minetl">
-	<img class="dark:sl-hidden" src={light.src} width="1200" height="360" alt="Many publishers, each in its own format, become open data through minetl" />
-	<img class="light:sl-hidden" src={dark.src} width="1200" height="360" alt="Many publishers, each in its own format, become open data through minetl" />
+<div class="flow not-content" tabindex="0" role="region" aria-label="From publishers to the two layers">
+	<img class="dark:sl-hidden" src={light.src} width="1200" height="400" alt="Publishers are read into the source layer, one table each and unchanged; the unify layer joins them into one table in one vocabulary" />
+	<img class="light:sl-hidden" src={dark.src} width="1200" height="400" alt="Publishers are read into the source layer, one table each and unchanged; the unify layer joins them into one table in one vocabulary" />
 </div>
 
-<div class="steps not-content">
-	<div><b>Collect</b><p>Read what governments publish about mines, whatever its format.</p></div>
-	<div><b>Keep</b><p>Store it exactly as it was served, and never change it.</p></div>
-	<div><b>Share</b><p>Publish it as open tables that anyone can query.</p></div>
+## Layers
+
+minetl keeps two layers. **Source** is what each publisher said. **Unify** is the same facts in one vocabulary, joined into one record a
+site. Here is one made-up mine in both:
+
+<div class="layers not-content">
+	<section>
+		<h3>Source</h3>
+		<p>Two agencies, each in its own words. Never changed.</p>
+		<table><tbody><tr><th>SITE_NAME</th><td>Mt Example</td></tr><tr><th>COMMOD</th><td>Au</td></tr><tr><th>DEPTH_FT</th><td>138</td></tr></tbody></table>
+		<table><tbody><tr><th>mine</th><td>MOUNT EXAMPLE</td></tr><tr><th>minerals</th><td>gold</td></tr><tr><th>depth</th><td>45 m</td></tr></tbody></table>
+	</section>
+	<section>
+		<h3>Unify</h3>
+		<p>One record, one vocabulary. Each value names its source.</p>
+		<table><tbody><tr><th>name</th><td>Mount Example</td></tr><tr><th>commodity</th><td>gold</td></tr><tr><th>depth_m</th><td>42, and 45 from the other agency</td></tr><tr><th>sources</th><td>both</td></tr></tbody></table>
+	</section>
 </div>
+
+The source layer is built. The unify layer has a first version and is [being redesigned](/minetl/guide/roadmap/).
 
 ## Explore
 

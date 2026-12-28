@@ -1,6 +1,6 @@
 # Pipeline
 
-The source layer takes what a publisher serves, keeps it exactly as served, and decodes it into tables in the publisher's
+This page follows the [source layer](concepts.md#source), the first of two. It takes what a publisher serves, keeps it exactly as served, and decodes it into tables in the publisher's
 own columns. It changes nothing, corrects nothing and joins nothing.
 
 ## Flow
@@ -80,7 +80,7 @@ flowchart TB
 - It never solves a CAPTCHA, logs in, or uses credentials found in a site's code.
 - A block stands unless the owner decides otherwise for that source (D175).
 
-Every step of a refusal is in [fetching](fetching.md#refusals), and the rules are in the [policies](policies.md#access).
+Every step of a refusal is in [fetching](fetching.md#refusals), and the rules are in the [principles](principles.md#access).
 
 ## Storage
 

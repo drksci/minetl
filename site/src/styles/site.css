@@ -67,7 +67,12 @@ h1, h2, h3 { letter-spacing: -0.025em; }
 /* On a phone the figure keeps a size that can be read, and scrolls. */
 .flow { overflow-x: auto; }
 .flow img { min-width: 36rem; width: 100%; height: auto; }
-.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1.5rem; margin-block: 1.5rem 3rem; text-align: center; }
-.steps b { font-size: var(--sl-text-lg); color: var(--sl-color-white); }
-.steps p { margin: 0.25rem 0 0; color: var(--sl-color-gray-2); }
 td:first-child code { white-space: nowrap; }
+.layers { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; margin-block: 1.5rem; }
+.layers section { padding: 1.25rem; border: 1px solid var(--sl-color-gray-5); border-radius: 0.5rem; }
+.layers h3 { margin: 0; font-size: var(--sl-text-lg); color: var(--sl-color-white); }
+.layers p { margin: 0.25rem 0 1rem; color: var(--sl-color-gray-2); }
+.layers table { width: 100%; border-collapse: collapse; font-size: var(--sl-text-sm); }
+.layers table + table { margin-top: 1rem; }
+.layers th, .layers td { padding: 0.4rem 0; border-top: 1px solid var(--sl-color-gray-5); text-align: start; vertical-align: top; }
+.layers th { width: 8rem; font-family: var(--sl-font-mono); font-weight: 400; color: var(--sl-color-gray-3); }

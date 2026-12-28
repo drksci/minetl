@@ -1058,6 +1058,25 @@ def test_land_without_units_is_refused_before_anything_is_asked(
     assert code == 2 and "--units" in output and not world.root.exists(), output
 
 
+@pytest.mark.parametrize(("size", "limit"), [({"page_size": 50}, 150), ({}, 6000)])  # 2000: the connector's own
+def test_land_counts_pages_by_the_connectors_own_size(
+    size: dict[str, int], limit: int, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asked: list[int] = []
+
+    def seen(*_: Any, limit: int, **__: Any) -> Any:
+        asked.append(limit)
+        raise UpstreamError("enough is known")
+
+    world = World(tmp_path)
+    options = {k: v for k, v in ENTRIES[GOOD]["options"].items() if k != "page_size"} | size
+    catalogue(world.catalog, GOOD, extra={GOOD: {**ENTRIES[GOOD], "options": options}})
+    _asks(monkeypatch, world.publishers)
+    monkeypatch.setattr("minetl.runner.__main__.adapter_of", seen)
+    code, _ = _cli(world, "land", GOOD, "--units", "3", "--work", str(world.work))
+    assert code == 1 and asked == [limit]
+
+
 def test_land_fetches_the_first_files_of_a_collection_and_a_run_asks_for_none_again(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

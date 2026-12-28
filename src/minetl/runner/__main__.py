@@ -37,6 +37,7 @@ from typing import Annotated
 import typer
 import yaml
 
+from minetl.connectors import registry
 from minetl.connectors.ports import Backoff, ConnectorSpec, HttpClient
 from minetl.contracts.types import ErrorClass
 from minetl.core.errors import ChangedShapeError, MinetlError
@@ -192,7 +193,8 @@ def land(
         if not is_ours:
             typer.echo("another run is working; nothing done")
             return
-        per_page = int(entry.options.get("page_size") or 1)
+        default = registry.options_model(entry.kind).model_fields.get("page_size")
+        per_page = int(entry.options.get("page_size") or getattr(default, "default", None) or 1)
         files = FsFiles(store)
         raw = StoreRaw(files, work / FETCH if work else None)
         error_class: str | None = None

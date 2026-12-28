@@ -88,7 +88,7 @@ answer both.
 | served | | it works |
 | not served | served | our client is at fault, and is mended |
 | no answer | no answer | the server is down: try another day |
-| refused | refused | the source is blocked, and what happens is [a decision](policies.md#access) |
+| refused | refused | the source is blocked, and what happens is [a decision](principles.md#access) |
 
 A host that keeps failing is left alone for a day by `check`, `land`, `add`, `discover` and `probe`. `run` keeps its own count, for each
 source.

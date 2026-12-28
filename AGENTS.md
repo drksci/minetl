@@ -108,6 +108,11 @@ The job that starts a live edition of the current pipeline after a merge is not 
 nothing until the owner loads it again. Heavy work runs on the iMac, and waits while an edition or atlas build is
 running.
 
+**This repository is public, so no self-hosted runner is ever registered on it**: a pull request from anyone could run code on
+the machine (owner, 2026-12-28). GitHub runs the documentation workflow on its own machines and holds no publishing
+token. Work on a schedule is our command line started by launchd on the iMac, from merged `main` only, with the token in a
+file there that only its user can read.
+
 Cloudflare changes run only through `wrangler` on the iMac (`ssh home-imac-01`), from a clean checkout of `main`, after
 `wrangler whoami` shows the account `drksci` (`c6e610a42f1f261bb8e487c8ff6036e4`). Never use another account or a
 Cloudflare connector.

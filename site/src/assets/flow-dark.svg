@@ -1,42 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="t">
-<title id="t">Many publishers, each in its own format, become open data through minetl</title>
-<style>text{font-family:Inter,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#f3f3f0;text-anchor:middle}.b{font-weight:650;font-size:26px;letter-spacing:-.4px}.m{fill:#a3a29e;font-size:20px}.c{fill:#1a1a19;stroke:#55544f;stroke-width:2}.l{fill:none;stroke:#55544f;stroke-width:2.5}.s{stroke:#55544f;stroke-width:5;stroke-linecap:round}.p{fill:none;stroke:#58efd9;stroke-width:3}.d{fill:#58efd9}</style>
-<rect class="c" x="70" y="60" width="86" height="112" rx="9"/>
-<path class="s" d="M88 88H136"/>
-<path class="s" d="M88 110H124"/>
-<path class="s" d="M88 132H138"/>
-<path class="s" d="M88 154H114"/>
-<rect class="c" x="170" y="30" width="86" height="112" rx="9"/>
-<path class="l" d="M184 110C200 70 220 130 242 64"/>
-<circle class="d" cx="213" cy="96" r="7"/>
-<rect class="c" x="270" y="60" width="86" height="112" rx="9"/>
-<path class="l" d="M284 84H342M284 84V152"/>
-<path class="l" d="M284 107H342M313 84V152"/>
-<path class="l" d="M284 130H342M342 84V152"/>
-<path class="l" d="M284 152H342"/>
-<path class="l" d="M385 116H505"/><path class="p" d="M695 116H812M800 105L813 116L800 127"/>
-<circle class="c" cx="600" cy="116" r="86"/><svg x="545" y="61" width="110" height="110" viewBox="0 0 32 32" fill="none" stroke="#f3f3f0" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
-  <circle cx="16" cy="7" r="3.5"/>
-  <path d="M14 10 8.5 20M18 10l5.5 10M11 16h10"/>
-  <path d="M3 20h26"/>
-  <path d="M16 20v9" stroke="#58efd9"/>
-  <path d="M5 25h7M20 25h7" stroke="#58efd9"/>
-</svg>
-<rect class="c" x="850" y="36" width="270" height="160" rx="12"/><path class="p" d="M870 76H1100"/>
-<circle class="d" cx="878" cy="102" r="6"/>
-<path class="s" d="M900 102H960"/>
-<path class="s" d="M980 102H1024"/>
-<path class="s" d="M1052 102H1092"/>
-<circle class="d" cx="878" cy="134" r="6"/>
-<path class="s" d="M900 134H952"/>
-<path class="s" d="M980 134H1030"/>
-<path class="s" d="M1052 134H1086"/>
-<circle class="d" cx="878" cy="166" r="6"/>
-<path class="s" d="M900 166H944"/>
-<path class="s" d="M980 166H1036"/>
-<path class="s" d="M1052 166H1080"/>
-<path class="s" d="M872 56H920M980 56H1020M1052 56H1090"/>
-<text class="b" x="213" y="262">Many publishers</text><text class="m" x="213" y="296">each in its own format</text>
-<text class="b" x="600" y="262">minetl</text><text class="m" x="600" y="296">collects and keeps</text>
-<text class="b" x="985" y="262">Open data</text><text class="m" x="985" y="296">every value traced</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" role="img" aria-labelledby="t">
+<title id="t">Many publishers are read into the source layer, one table each as published, and the unify layer joins them into one table</title>
+<style>text{font-family:Inter,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#f3f3f0;text-anchor:middle}.b{font-weight:650;font-size:26px;letter-spacing:-.4px}.m{fill:#a3a29e;font-size:19px}.h{fill:#a3a29e;font-size:18px;text-anchor:start}.g{fill:#121211;stroke:#55544f;stroke-width:1.5}.c{fill:#1a1a19;stroke:#55544f;stroke-width:2}.l{fill:none;stroke:#55544f;stroke-width:2.5}.s{stroke:#55544f;stroke-width:5;stroke-linecap:round}.p{fill:none;stroke:#58efd9;stroke-width:3}.d{fill:#58efd9}</style>
+<rect class="g" x="400" y="10" width="790" height="380" rx="18"/><text class="h" x="424" y="42">minetl</text>
+<rect class="c" x="30" y="92" width="84" height="112" rx="9"/>
+<path class="s" d="M47 118H97"/>
+<path class="s" d="M47 140H81"/>
+<path class="s" d="M47 162H95"/>
+<path class="s" d="M47 184H73"/>
+<rect class="c" x="125" y="66" width="84" height="112" rx="9"/>
+<path class="l" d="M139 146C155 106 175 166 195 100"/>
+<circle class="d" cx="167" cy="132" r="7"/>
+<rect class="c" x="220" y="92" width="84" height="112" rx="9"/>
+<path class="l" d="M233 116H291V184H233ZM233 139H291M233 162H291M262 116V184"/>
+<path class="p" d="M326 146H384M373 135L385 146L373 157"/>
+<rect class="c" x="470" y="66" width="236" height="46" rx="8"/>
+<path class="s" d="M488 81H518"/>
+<path class="s" d="M536 81H586"/>
+<path class="s" d="M604 81H628"/>
+<path class="s" d="M646 81H686"/>
+<path class="s" d="M488 98H518"/>
+<path class="s" d="M536 98H586"/>
+<path class="s" d="M604 98H628"/>
+<path class="s" d="M646 98H686"/>
+<rect class="c" x="470" y="122" width="236" height="46" rx="8"/>
+<path class="s" d="M488 137H558"/>
+<path class="s" d="M576 137H616"/>
+<path class="s" d="M488 154H558"/>
+<path class="s" d="M576 154H616"/>
+<rect class="c" x="470" y="178" width="236" height="46" rx="8"/>
+<path class="s" d="M488 193H512"/>
+<path class="s" d="M530 193H554"/>
+<path class="s" d="M572 193H632"/>
+<path class="s" d="M650 193H680"/>
+<path class="s" d="M488 210H512"/>
+<path class="s" d="M530 210H554"/>
+<path class="s" d="M572 210H632"/>
+<path class="s" d="M650 210H680"/>
+<path class="p" d="M722 146H834M823 135L835 146L823 157"/>
+<rect class="c" x="850" y="66" width="284" height="158" rx="12"/><path class="p" d="M870 102H1114"/>
+<path class="s" d="M872 86H922"/>
+<path class="s" d="M962 86H1006"/>
+<path class="s" d="M1050 86H1104"/>
+<circle class="d" cx="877" cy="128" r="6"/>
+<path class="s" d="M896 128H940"/>
+<path class="s" d="M962 128H1018"/>
+<path class="s" d="M1050 128H1088"/>
+<circle class="d" cx="877" cy="160" r="6"/>
+<path class="s" d="M896 160H934"/>
+<path class="s" d="M962 160H1013"/>
+<path class="s" d="M1050 160H1094"/>
+<circle class="d" cx="877" cy="192" r="6"/>
+<path class="s" d="M896 192H928"/>
+<path class="s" d="M962 192H1008"/>
+<path class="s" d="M1050 192H1100"/>
+<text class="b" x="167" y="282">Publishers</text><text class="m" x="167" y="314">each in its own</text><text class="m" x="167" y="340">format and words</text>
+<text class="b" x="588" y="282">Source</text><text class="m" x="588" y="314">what each one said,</text><text class="m" x="588" y="340">unchanged</text>
+<text class="b" x="992" y="282">Unify</text><text class="m" x="992" y="314">the same facts in one vocabulary,</text><text class="m" x="992" y="340">one record a site</text>
 </svg>

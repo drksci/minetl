@@ -29,12 +29,16 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="site/src/assets/flow-dark.svg">
-    <img src="site/src/assets/flow-light.svg" alt="Many publishers, each in its own format, become open data through minetl" width="900">
+    <img src="site/src/assets/flow-light.svg" alt="Publishers are read into the source layer, one table each and unchanged; the unify layer joins them into one table in one vocabulary" width="900">
   </picture>
 </p>
 
-> **Status.** Reading, keeping and publishing sources is built. The step that joins them into one record a site has a first
-> version and is being redesigned. Runs are started by hand, so the data is as fresh as the last one.
+minetl keeps two layers:
+
+- **Source** is what each publisher said, unchanged. It is built.
+- **Unify** is the same facts in one vocabulary, one record a site. It has a first version and is being redesigned.
+
+Runs are started by hand, so the data is as fresh as the last one.
 
 ## Query
 
@@ -58,8 +62,8 @@ LIMIT 10;
 
 | Dataset | Holds |
 |---|---|
-| [`drksci/minetl-source`](https://huggingface.co/datasets/drksci/minetl-source) | each source as served, and its tables in the publisher's own columns |
-| [`drksci/minetl-facets`](https://huggingface.co/datasets/drksci/minetl-facets) | what minetl makes from them: sites, values, documents and the catalogue |
+| [`drksci/minetl-source`](https://huggingface.co/datasets/drksci/minetl-source) | the **source** layer: each source as served, and its tables in the publisher's own columns |
+| [`drksci/minetl-facets`](https://huggingface.co/datasets/drksci/minetl-facets) | the **unify** layer, made from it: sites, values, documents and the catalogue |
 
 Old mine workings are dangerous and recorded positions can be wrong. This data is not for navigation or safety decisions, and
 a record says nothing about whether a site may be entered.

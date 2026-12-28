@@ -60,7 +60,7 @@ duckdb -c "SELECT count(*) FROM 'out/store/tables/au_act_minocc/data/part-*.parq
 | list what a server has | `discover <url>` | [Catalogue](catalogue.md) |
 | try a source, or a connector you wrote | `check <source>` | [Plugins](plugins.md#steps) |
 | record its answers for the tests | `check <source> --record <folder>` | [Plugins](plugins.md#testing) |
-| read a few pages of a large source, whose entry sets `page_size` | `land <source> --units 3` | [Fetching](fetching.md#modes) |
+| read a few pages of a large source | `land <source> --units 3` | [Policies](policies.md#modes) |
 | learn whether a server blocks us | `probe --compare <source>` | [Checks](checks.md#diagnosis) |
 | compare what is public with what is here | `verify <source>` | [Publishing](publishing.md#rehearsal) |
 | report a wrong record | `errata draft …` | [Corrections](corrections.md) |
