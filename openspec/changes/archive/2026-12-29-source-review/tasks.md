@@ -17,4 +17,4 @@
 
 ## 3. Left for the lead
 
-- [ ] 3.1 Decide which recommendations of `review.md` become changes, and in what order (its last section lists them).
+- [x] 3.1 Decide which recommendations of `review.md` become changes, and in what order (its last section lists them).
