@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Callable, Collection, Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -17,15 +17,21 @@ from minetl.runner.catalogue import Catalogue
 from minetl.store.files import Files
 from minetl.unify.calls import Call, CallBook, CapError
 from minetl.unify.columns import Column, read_columns
-from minetl.unify.names import CallState, Look, QuestionKind
-from minetl.unify.opening import HELD, About, Opening
+from minetl.unify.names import CallState, Look, ProviderName, QuestionKind
+from minetl.unify.opening import About, Opening
 from minetl.unify.parts import Question
 from minetl.unify.profile import PROFILE, Stated, profile_step, stated_columns
 from minetl.unify.providers.port import Provider, StopAskingError
+from minetl.unify.relations import RELATIONS, relations_step
 from minetl.unify.settings import Settings
 from minetl.unify.vocabulary import Vocabulary
 
 Log = Callable[[str], None]
+ASKING = "asking"  # the folder in the store's root that holds the lock of `ask`
+SPEND_LIMIT = (
+    "the caps count what this store's calls.jsonl holds, and no other store or use of the key: set a spend limit in the"
+    " Anthropic Console before the first paid run"
+)
 
 
 async def _descriptions(files: Files, source: str) -> list[Mapping[str, Stated]]:
@@ -48,8 +54,11 @@ async def _steps(files: Files, catalogue: Catalogue, source: str, settings: Sett
     said = await _descriptions(files, source)
     licence = catalogue.source(source).licence
     return [
-        profile_step(source, table, part, paths, said, settings, licence)
-        for part, (table, paths) in enumerate(sorted(tables.items()))
+        relations_step(source, tables, licence),
+        *(
+            profile_step(source, table, part, paths, said, settings, licence)
+            for part, (table, paths) in enumerate(sorted(tables.items()))
+        ),
     ]
 
 
@@ -57,29 +66,41 @@ async def _steps(files: Files, catalogue: Catalogue, source: str, settings: Sett
 class Measured:
     columns: list[Column]
     made: int
-    failed: Mapping[str, str]  # source -> why
+    failed: dict[str, str]  # a table, or a source's relations -> why
 
 
 async def measure(
     files: Files, catalogue: Catalogue, sources: Sequence[str], settings: Settings, work: Path, log: Log
-) -> tuple[list[Step], Engine]:
-    """The steps that profile every stored table of the sources, and the engine that remembers them."""
-    steps: list[Step] = []
+) -> dict[str, tuple[list[Step], Engine]]:
+    """By source, the steps that profile its stored tables and compare their columns, and the engine that remembers
+    them. Each source has its own: an engine forgets what it is not asked for."""
+    out: dict[str, tuple[list[Step], Engine]] = {}
     for source in sources:
-        steps += await _steps(files, catalogue, source, settings)
-    log(f"tables={len(steps)} sources={len({s.partition for s in steps})}")
-    return steps, Engine(work / "unify", PROFILE.id)
+        if steps := await _steps(files, catalogue, source, settings):
+            out[source] = steps, Engine(work / "unify" / source, PROFILE.id)
+    tables = sum(s.producer.id == PROFILE.id for steps, _ in out.values() for s in steps)
+    log(f"tables={tables} sources={len(out)}")
+    return out
 
 
-def profiles(steps: Sequence[Step], engine: Engine, log: Log) -> Measured:
-    """Run the steps, one table in memory at a time. Not to be called from inside an event loop."""
-    counts = engine.update(steps, log=log, one_at_a_time=True)
-    if counts.error is not None:
-        raise counts.error
-    failed = {f"{source}#{part}": type(e).__name__ for (_, source, part), e in counts.failed.items()}
-    done = [s for s in steps if (s.producer.id, s.partition, s.part) not in counts.failed]
-    written = [path for step in done for _, path in step.staged_files(engine.files)]
-    return Measured(read_columns(written), counts.total_calls, failed)
+def profiles(measured: Mapping[str, tuple[Sequence[Step], Engine]], log: Log) -> Measured:
+    """Run the steps, one table in memory at a time. Not to be called from inside an event loop. A source whose columns
+    could not be compared gives none: its repeats would be asked about."""
+    out = Measured([], 0, {})
+    for steps, engine in measured.values():
+        counts = engine.update(steps, log=log, one_at_a_time=True)
+        if counts.error is not None:
+            raise counts.error
+        out.made += counts.total_calls
+        out.failed |= {f"{p} {source}#{part}": type(e).__name__ for (p, source, part), e in counts.failed.items()}
+        done = [s for s in steps if (s.producer.id, s.partition, s.part) not in counts.failed]
+        written = {
+            producer: [p for s in done if s.producer.id == producer for _, p in s.staged_files(engine.files)]
+            for producer in (PROFILE.id, RELATIONS.id)
+        }
+        if written[RELATIONS.id]:
+            out.columns += read_columns(written[PROFILE.id], written[RELATIONS.id])
+    return out
 
 
 def about(catalogue: Catalogue, sources: Sequence[str]) -> dict[str, About]:
@@ -102,6 +123,8 @@ class Asked:
     open: Counter[tuple[QuestionKind, Look]] = field(default_factory=lambda: Counter[tuple[QuestionKind, Look]]())
     waiting: int = 0
     resting: int = 0
+    understood: int = 0  # columns whose settled meaning has a property
+    columns: int = 0  # that are asked about
     stopped: str | None = None
 
 
@@ -181,13 +204,12 @@ def ask(
     log: Log,
     *,
     is_dry: bool = False,
-    held: Collection[QuestionKind] = HELD,
 ) -> Asked:
     """Take in what is answered, then ask what is open. With `is_dry` nothing is asked, taken in or written."""
     done = Asked()
 
     def opening() -> Opening:
-        return Opening(columns, described, lists, settings, book.calls, held=held)
+        return Opening(columns, described, lists, settings, book.calls)
 
     if not is_dry:
         try:
@@ -200,6 +222,7 @@ def ask(
     done.open.update((q.kind, q.look) for q in left.questions())
     done.waiting = sum(c.state == CallState.ASKED and c.provider == provider.name for c in book.calls)
     done.resting = len(left.record.resting)
+    done.columns, done.understood = len(left.columns), sum(bool(left.meant(c)) for c in left.columns)
     return done
 
 
@@ -214,9 +237,12 @@ def lines(done: Asked, settings: Settings, book: CallBook) -> list[str]:
         f"provider={settings.provider} taken={done.taken} refused={done.refused}",
         f"asked: {said(done.sent)}",
         f"open: {sum(done.open.values())} not asked ({said(done.open)}), {done.waiting} waiting for an answer",
+        f"columns: {done.columns} to ask about, {done.understood} with a property",
     ]
+    if settings.provider == ProviderName.ANTHROPIC:
+        out.append(SPEND_LIMIT)
     if done.resting:
-        out.append(f"resting after {settings.tries} tries: {done.resting} columns, tables or values")
+        out.append(f"resting after {settings.tries} tries: {done.resting} columns or properties")
     if total := book.spent():
         month = book.spent(datetime.now(UTC))
         out.append(f"spent at most: {total:.4f} USD of {settings.cap.once_usd}, {month:.4f} this month")

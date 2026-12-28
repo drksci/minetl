@@ -5,7 +5,6 @@ provider: session               # session: Claude in a Claude Code session answe
                                 # anthropic: the Claude API, through the official SDK
 anthropic:
   key_env: ANTHROPIC_API_KEY    # the name of the environment variable that holds the key; never the key
-  max_retries: 0                # the SDK's own retries. D180: off; a call with no answer is left for the next run
   timeout_s: 600
 
 cap:                            # both hold, and are checked before each call at the most that the call can cost
@@ -30,20 +29,9 @@ questions:
   change:                       # whether two properties are one, or one is two: merge, rename, split, restructure
     first: {model: claude-haiku-5-5, effort: high, max_tokens: 32000, batch: false}
     second: {model: claude-haiku-5-5, effort: xhigh, max_tokens: 32000, batch: false}
-  standard:                     # a property against the definitions of the open standards
-    first: {model: claude-haiku-5-5, effort: medium, max_tokens: 16000, batch: false}
-    second: {model: claude-haiku-5-5, effort: high, max_tokens: 16000, batch: false}
-  table:                        # what a row is, its key and language, and the row of each column
-    first: {model: claude-haiku-5-5, effort: high, max_tokens: 32000, batch: false}
-    second: {model: claude-haiku-5-5, effort: xhigh, max_tokens: 32000, batch: false}
-  code:                         # the term each coded value means
-    first: {model: claude-haiku-5-5, effort: medium, max_tokens: 16000, batch: false}
-    second: {model: claude-haiku-5-5, effort: high, max_tokens: 16000, batch: false}
 
 size:                           # how much one question holds
   columns: 45                   # of a vocabulary question
-  codes: 120                    # of a code question
-  properties: 20                # of a standard question
   candidates: 60                # properties of one kind that a change question compares
 
 profile:                        # what is kept of a stored column, and so what a model can be shown
@@ -58,6 +46,3 @@ people: [author, autor, auteur, geologist, geologo, geologue, owner, propietario
          holder, titular, titulaire, contact, contacto, contato, custodian, spravce, person, persona, pessoa, applicant,
          company, licensee, permittee, observer, collector, inspector, compiler, compiled, recorder, user, email, phone, rut,
          empresa, empreendedor, explorer]
-
-# Terms that judge access or safety. No model gives one: a person writes the row.
-for_a_person: [ACCESSIBLE, INACCESSIBLE, REHABILITATED, REMEDIATED, PARTLY_REMEDIATED]

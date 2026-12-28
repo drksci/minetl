@@ -16,7 +16,7 @@ def provider_of(settings: Settings, catalog: Path, pack: Path) -> Provider:
         case ProviderName.SESSION:
             from minetl.unify.providers.session import Session
 
-            return Session(settings, pack)
+            return Session(pack)
         case ProviderName.ANTHROPIC:
             from minetl.unify.providers.anthropic import Anthropic
 

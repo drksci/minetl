@@ -6,19 +6,21 @@ import json
 import re
 import shutil
 from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
 
 import pytest
 import yaml
 
-from minetl.unify.calls import CallBook
-from minetl.unify.names import Basis, Look, QuestionKind
+from minetl.unify.ask import ask
+from minetl.unify.calls import Call, CallBook
+from minetl.unify.names import Basis, CallState, ChangeOp, Look, Meaning, QuestionKind
 from minetl.unify.opening import Opening
 from minetl.unify.parts import Question
 from minetl.unify.questions import SCHEMAS, blocks, instructions, read_answer
-from minetl.unify.vocabulary import present
-from rebuild.unify.fixtures import ABOUT, CATALOG, SETTINGS, answer, profiled, table_row
+from minetl.unify.vocabulary import DEFINITIONS, FIRST_TERMS, FOLDED, KINDS, present
+from rebuild.unify.fixtures import ABOUT, CATALOG, SETTINGS, SHAFTS, Answering, answer, profiled, property_
 
 pytestmark = pytest.mark.fast
 type Json = dict[str, Any]
@@ -46,7 +48,7 @@ def _twice(a: Json) -> None:
 
 
 def _unlisted(a: Json) -> None:
-    a["columns"][0].update(meaning="property", property="site.no_such")
+    a["columns"][0].update(meaning="property", properties=["site.no_such"])
 
 
 def _unshown(a: Json) -> None:
@@ -59,6 +61,26 @@ def _unit(a: Json) -> None:
 
 def _sure(a: Json) -> None:
     a["columns"][0]["confidence"] = 90
+
+
+def _list(a: Json) -> None:
+    a["new_properties"][0]["terms"] = "no_such_list"
+
+
+def _alone(a: Json) -> None:
+    a["columns"][0].update(meaning="depends_on", properties=[], decided_by=None)
+
+
+def _elsewhere(a: Json) -> None:
+    a["columns"][0].update(meaning="depends_on", properties=[], decided_by="NO SUCH")
+
+
+def _single(a: Json) -> None:
+    a["columns"][0].update(meaning="several", properties=["site.name"])
+
+
+def _term(a: Json) -> None:
+    a["columns"][0]["about"] = "party_role.KING"
 
 
 def _extra(a: Json) -> None:
@@ -75,6 +97,11 @@ def _extra(a: Json) -> None:
         (_unit, "without a unit"),
         (_sure, "outside 0 to 1"),
         (_extra, "note"),
+        (_list, "not a list of terms"),
+        (_alone, "`decided_by` goes with"),
+        (_elsewhere, "not another column of its table"),
+        (_single, "several names 1"),
+        (_term, "not a term that was shown"),
     ],
 )
 def test_an_answer_with_a_fault_is_refused_with_the_reason(
@@ -92,7 +119,7 @@ def test_a_text_of_a_publisher_cannot_leave_its_block() -> None:
     lists, evidence = blocks(Question(QuestionKind.VOCABULARY, Look.FIRST, ("k",), shown))
     assert (lists + evidence).count("<") == 4 and evidence.endswith("\n</evidence>") and evidence.count("\n") == 2
     assert json.loads(evidence.split("\n")[1])["columns"]["c1"]["name"] == attack
-    assert all(attack not in instructions(k, SETTINGS.for_a_person) for k in QuestionKind)
+    assert all(attack not in instructions(k) for k in QuestionKind)
 
 
 def _columns_of(mapping: Any) -> set[str]:
@@ -111,14 +138,134 @@ def test_no_question_shows_what_a_person_wrote_of_the_source_it_asks_about(tmp_p
     bare = tmp_path / "catalog"
     for part in ("model", "ontology"):
         shutil.copytree(CATALOG / part, bare / part)
+    shutil.copy(CATALOG / DEFINITIONS, bare)
     assert present(bare) == LISTS  # no mapping, crosswalk or source entry is behind what is listed
 
     mappings = {f.stem: yaml.safe_load(f.read_text()) for f in (CATALOG / "mappings").glob("*.yaml")}
     names = {c for m in mappings.values() for c in _columns_of(m) if re.search(r"[A-Z_ ]", c) and len(c) > 5}
     names -= {p.split(".")[1] for p in LISTS.properties} | set(LISTS.terms)  # ours: the lists that a mapping maps to
     assert len(names) > 200
-    listed = json.dumps([LISTS.kinds, list(LISTS.properties.values())])
+    names -= {label for terms in LISTS.terms.values() for said in terms.values() for label in said.split("; ")[:1]}
+    names -= {code for terms in LISTS.terms.values() for code in terms}
+    listed = json.dumps([LISTS.kinds, list(LISTS.properties.values()), LISTS.terms])
     assert not [n for n in (*names, *mappings) if re.search(rf"\b{re.escape(n)}\b", listed)]
+
+
+def test_what_a_publisher_states_is_listed_with_a_definition_and_each_list_with_its_terms(vocabulary: Question) -> None:
+    lists = vocabulary.shown["lists"]
+    assert all(p["definition"].strip() for p in lists["properties"].values())
+    assert {"site.record_updated", "site.record_created"} <= lists["properties"].keys()
+    assert lists["terms"]["working_type"]["count"] > len(lists["terms"]["working_type"]["first"]) == FIRST_TERMS
+    assert "MAP_SHEET" in lists["terms"]["place_kind"]["first"] and "OWNER" in lists["terms"]["party_role"]["first"]
+    registry = yaml.safe_load((CATALOG / "model" / "attributes.yaml").read_text())["attributes"]
+    ours = {"record", "view"}  # what no publisher states: storage of raw text, and what is computed
+    stated = {
+        f"{kind}.{a['id']}"
+        for a in registry
+        if a.get("storage") not in ours and a.get("role") not in ("key", "meta", "raw")
+        if (kind := FOLDED.get(a["entity"], a["entity"])) in KINDS
+    }
+    assert stated <= LISTS.properties.keys()
+
+
+def test_a_column_can_depend_on_another_or_hold_several(vocabulary: Question) -> None:
+    said = answer(vocabulary)
+    rows = {vocabulary.shown["evidence"]["columns"][r["column"]]["name"]: r for r in said["columns"]}
+    rows["SIZE"].update(meaning="depends_on", decided_by="KIND", properties=[])
+    rows["METALS"].update(meaning="several", properties=["site.commodity", "event.category"], about="party_role.OWNER")
+    assert read_answer(vocabulary, json.dumps(said))[1] == []
+
+
+# ---- what the looks do not agree on
+
+
+def _answered(root: Path, *looks: Json) -> tuple[Opening, CallBook]:
+    """The two tables after `vocabulary`, each look with its own answer about DEPTH."""
+    book, columns = CallBook(root), profiled(root)
+    provider = Answering()
+    ask(columns, ABOUT, LISTS, SETTINGS, provider, CallBook(root / "other"), lambda _: None)
+    for call, given in zip(provider.sent, looks, strict=True):
+        said = answer(call.question)
+        at = next(k for k, c in call.question.shown["evidence"]["columns"].items() if c["name"] == "DEPTH")
+        row = next(r for r in said["columns"] if r["column"] == at)
+        for other in said["columns"]:
+            if other["meaning"] == Meaning.NEW_PROPERTY:
+                other.update(meaning=Meaning.NOT_UNDERSTOOD, properties=[])
+        row.update(meaning=Meaning.NEW_PROPERTY, properties=[given["id"]])
+        said["new_properties"] = [given]
+        assert read_answer(call.question, json.dumps(said))[1] == []
+        book.write([call, call.ended(CallState.ANSWERED, model="m", answer=said)])
+    return Opening(columns, ABOUT, LISTS, SETTINGS, book.calls), book
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        (property_("working.width", "How wide"), property_("site.width", "How wide the site is")),  # two kinds
+        (property_("working.size", "How deep it is"), property_("working.size", "How wide it is")),  # one name
+    ],
+)
+@pytest.mark.parametrize("side", ["s1", "s2", None])
+def test_a_dispute_is_settled_for_either_side_or_for_neither(
+    tmp_path: Path, first: Json, second: Json, side: str | None
+) -> None:
+    opening, book = _answered(tmp_path, first, second)
+    right: Json | None = None
+    for question in opening.questions():
+        evidence = question.shown["evidence"]
+        for dispute in evidence["disputes"].values():
+            right = dispute["sides"][side]["properties"][0] if side else None
+        said: Json = {
+            "operations": [
+                {"op": ChangeOp.NOT_UNDERSTOOD, "candidates": [p], "into": [], "condition": None}
+                | {"why": "w", "confidence": 1}
+                for p in evidence["candidates"]
+            ],
+            "choices": [{"dispute": d, "side": side, "why": "w", "confidence": 1} for d in evidence["disputes"]],
+            "new_properties": [],
+        }
+        assert read_answer(question, json.dumps(said))[1] == []
+        call = Call(
+            id=f"change-{len(book.calls)}", key=question.key, kind=question.kind, version=question.version,
+            look=question.look, covers=question.covers, shown=question.shown, provider=SETTINGS.provider,
+            asked_at=datetime.now(UTC),
+        )  # fmt: skip
+        book.write([call, call.ended(CallState.ANSWERED, model="m", answer=said)])
+    settled = Opening(profiled(tmp_path), ABOUT, LISTS, SETTINGS, book.calls)
+    depth = next(c for c in settled.columns if c.name == "DEPTH")
+    meant = [{"property": name, "definition": s["definition"]} for name, s in settled.meant(depth)]
+    assert meant == ([right] if right else [])
+
+
+def test_a_new_property_is_compared_with_those_that_were_settled_before(tmp_path: Path) -> None:
+    provider, every = Answering(), profiled(tmp_path)
+    shafts_only = [c for c in every if c.source == SHAFTS]
+    for columns in (shafts_only, shafts_only, every, every):
+        ask(columns, ABOUT, LISTS, SETTINGS, provider, CallBook(tmp_path), lambda _: None)
+    book = CallBook(tmp_path)
+    settled = Opening(shafts_only, ABOUT, LISTS, SETTINGS, book.calls)
+    name = next(n for c in settled.columns if c.name == "DEPTH" for n, _ in settled.meant(c))
+    assert name not in LISTS.properties
+    new = {**property_("working.reach", "How far down it goes")}
+    pits = [c for c in book.calls if c.kind == QuestionKind.VOCABULARY and "profondeur" in json.dumps(c.shown)]
+    for call in pits:
+        said = json.loads(json.dumps(call.answer).replace(call.answer["new_properties"][0]["id"], new["id"]))  # type: ignore[index]
+        said["new_properties"] = [new]
+        book.write([call.model_copy(update={"answer": said})])
+    change = next(
+        q for q in Opening(every, ABOUT, LISTS, SETTINGS, book.calls).questions() if q.kind == QuestionKind.CHANGE
+    )
+    assert name in change.shown["lists"]["properties"]
+    assert [c["property"] for c in change.shown["evidence"]["candidates"].values()] == [new["id"]]
+
+
+def test_a_name_is_not_kept_for_two_properties(tmp_path: Path) -> None:
+    one, other = property_("working.size", "How deep it is"), property_("working.size", "How wide it is")
+    question = next(q for q in _answered(tmp_path, one, other)[0].questions() if q.kind == QuestionKind.CHANGE)
+    keep = {"op": ChangeOp.KEEP, "candidates": ["p1", "p2"], "into": [], "condition": None, "why": "", "confidence": 1}
+    choice = {"dispute": "d1", "side": "s1", "why": "", "confidence": 1}
+    said = {"operations": [keep], "choices": [choice], "new_properties": []}
+    assert "kept as two different properties" in read_answer(question, json.dumps(said))[1][0]
 
 
 def test_the_evidence_of_a_column_is_its_profile_and_its_table_and_nothing_else(vocabulary: Question) -> None:
@@ -127,63 +274,6 @@ def test_the_evidence_of_a_column_is_its_profile_and_its_table_and_nothing_else(
     assert all(c.keys() <= profile for c in evidence["columns"].values())
     about = {"title", "publisher", "country", "language", "rows", "columns"}
     assert all(t.keys() == about for t in evidence["tables"].values())
-
-
-def _table_question(columns: list[str]) -> Question:
-    shown: Json = {
-        "lists": {"kinds": {"working": "w"}, "properties": {"working.name": {}, "working.n": {}}, "terms": {}},
-        "evidence": {"table": "T", "source": "s", "columns": {c: {"name": c} for c in columns}},
-    }
-    return Question(QuestionKind.TABLE, Look.FIRST, ("k",), shown)
-
-
-def _table(shape: str | None, rows: list[Json]) -> str:
-    facts = dict.fromkeys(("key_space", "lang", "country", "point_is"))
-    table = {"record": "working", "key": ["ID"], **facts, "constants": [], "shape": shape, "why": "", "confidence": 1}
-    return json.dumps({"table": table, "columns": rows})
-
-
-def test_a_shape_query_is_bound_to_the_table_and_its_columns_are_answered() -> None:
-    question = _table_question(["ID", "A", "B"])
-    shape = "-- one row a kind\nSELECT ID, kind, n FROM (UNPIVOT T ON A, B INTO NAME kind VALUE n)"
-    rows = [table_row("ID"), table_row("kind", **{"is": ["working.name"]}), table_row("n", **{"is": ["working.n"]})]
-    assert read_answer(question, _table(shape, rows))[1] == []
-    assert "given by the query and not answered" in read_answer(question, _table(shape, rows[:2]))[1][0]
-
-
-@pytest.mark.parametrize(
-    "shape",
-    ["SELECT nothing FROM T", "DROP TABLE T", "SELECT 1; SELECT 2", "SELECT * FROM read_csv('/etc/hosts')"],
-)
-def test_a_shape_query_that_is_no_select_over_the_table_is_refused(shape: str) -> None:
-    taken, faults = read_answer(_table_question(["ID"]), _table(shape, [table_row("ID")]))
-    assert taken is None and "does not run" in faults[0]
-
-
-@pytest.mark.parametrize("term", ["ACCESSIBLE", "REHABILITATED"])
-def test_a_term_that_judges_access_or_safety_is_never_taken_from_a_model(term: str) -> None:
-    shown = {
-        "lists": {"terms": {"working_status": {term: "listed"}}, "for_a_person": list(SETTINGS.for_a_person)},
-        "evidence": {"columns": {"c1": {"terms": "working_status"}}, "values": {"v1": {"column": "c1", "value": "x"}}},
-    }
-    row = {"value": "v1", "meaning": "term", "term": term, "match": "exact", "gloss": "", "confidence": 1}
-    question = Question(QuestionKind.CODE, Look.FIRST, ("k",), shown)
-    assert read_answer(question, json.dumps({"values": [row], "new_terms": []}))[0] is None
-    left = {**row, "meaning": "for_a_person", "term": None, "match": None}
-    assert read_answer(question, json.dumps({"values": [left], "new_terms": []}))[1] == []
-
-
-def test_a_match_to_a_standard_quotes_the_standard() -> None:
-    elements = {"Mine.status": {"definition": "The operational status\n of the mine."}}
-    shown = {"lists": {"elements": elements}, "evidence": {"properties": {"p1": {"property": "site.status"}}}}
-    question = Question(QuestionKind.STANDARD, Look.FIRST, ("k",), shown)
-    row = {"property": "p1", "element": "Mine.status", "match": "close", "why": "", "confidence": 1}
-
-    def faults(quote: str) -> list[str]:
-        return read_answer(question, json.dumps({"matches": [{**row, "definition": quote}]}))[1]
-
-    assert faults("The operational status of the mine.") == []
-    assert "is not in Mine.status" in faults("The state of the mine.")[0]
 
 
 def _nodes(schema: Any) -> list[Json]:

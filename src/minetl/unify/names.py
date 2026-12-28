@@ -17,9 +17,6 @@ class QuestionKind(Named):
 
     VOCABULARY = "vocabulary"
     CHANGE = "change"
-    STANDARD = "standard"
-    TABLE = "table"
-    CODE = "code"
 
 
 class Look(Named):
@@ -62,6 +59,7 @@ class Basis(Named):
     WORDS = "words"
     RANGE = "range"
     CODES = "codes"
+    EQUALS = "equals"  # the columns whose values its values nearly equal
     TABLE = "table"  # what the table is, and the columns beside it
     LISTS = "lists"  # the definitions already there
 
@@ -71,9 +69,19 @@ class Meaning(Named):
 
     PROPERTY = "property"  # one that is listed
     NEW_PROPERTY = "new_property"  # one that the answer defines
-    KEY = "key"  # it identifies a record, of this table or another; the `table` question says which
+    DEPENDS_ON = "depends_on"  # another column of the row decides it
+    SEVERAL = "several"  # one cell states several properties
+    KEY = "key"  # it identifies a record, of this table or another
     ASIDE = "aside"
     NOT_UNDERSTOOD = "not_understood"
+
+
+class Relation(Named):
+    """What a join says of two columns of one source."""
+
+    REPEATED = "repeated"  # it says what a column of another table says, on every row
+    CODE_OF = "code_of"  # it is one to one with a label beside it
+    NEAR = "near"  # most of it is the same: evidence, and no more
 
 
 class Aside(Named):
@@ -81,6 +89,7 @@ class Aside(Named):
 
     SYSTEM = "system"
     REPEATED = "repeated"
+    CONSTANT = "constant"
     PROJECTION = "projection"
     CODE_OF = "code_of"
     EMPTY = "empty"
@@ -99,46 +108,6 @@ class ValueType(Named):
     TIME = "time"
     GEOMETRY = "geometry"
     RELATION = "relation"
-
-
-class ColumnPart(Named):
-    """The part of another column's value that a column holds."""
-
-    LAT = "lat"
-    LON = "lon"
-    ZONE = "zone"
-    FROM = "from"
-    TO = "to"
-    UNIT = "unit"
-    QUALIFIER = "qualifier"
-    ACCURACY = "accuracy"
-    NOTE = "note"
-
-
-class FoundBy(Named):
-    """How the publisher writes a term."""
-
-    CODE = "code"
-    LABEL = "label"
-
-
-class CodeMeaning(Named):
-    """What a `code` answer says of a value."""
-
-    TERM = "term"
-    NEW_TERM = "new_term"
-    NOTHING = "nothing"  # the publisher's way to write that there is no value
-    NOT_UNDERSTOOD = "not_understood"
-    FOR_A_PERSON = "for_a_person"
-
-
-class Match(Named):
-    """How near two meanings are."""
-
-    EXACT = "exact"
-    CLOSE = "close"
-    BROAD = "broad"
-    NONE = "none"
 
 
 class ChangeOp(Named):

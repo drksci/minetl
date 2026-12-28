@@ -324,20 +324,22 @@ def ask(
     if unknown := set(sources or ()) - set(known):
         raise typer.BadParameter(f"not in the catalogue: {', '.join(sorted(unknown))}")
     settings, entries, root = Settings.load(catalog), Catalogue(catalog), _root(store)
-    with nullcontext(True) if dry_run else only_run(root) as is_ours:
-        if not is_ours:
-            typer.echo("another run is working; nothing done")
-            return
-        files, wanted = FsFiles(store), sources or list(known)
-        steps, engine = asyncio.run(unify_ask.measure(files, entries, wanted, settings, work, typer.echo))
-        measured = unify_ask.profiles(steps, engine, typer.echo)
+    # two locks: the store is held while it is read, and not while a provider takes its time to answer
+    with nullcontext(True) if dry_run else only_run(root / unify_ask.ASKING) as is_alone:
+        with nullcontext(is_alone) if dry_run or not is_alone else only_run(root) as is_ours:
+            if not is_ours:
+                typer.echo("another run is working; nothing done")
+                return
+            files, wanted = FsFiles(store), sources or list(known)
+            steps = asyncio.run(unify_ask.measure(files, entries, wanted, settings, work, typer.echo))
+            measured = unify_ask.profiles(steps, typer.echo)
         typer.echo(f"profiles made={measured.made} columns={len(measured.columns)} failed={len(measured.failed)}")
         for table, why in measured.failed.items():
             typer.echo(f"  {table}: {why}", err=True)
         book = CallBook(root)
         done = unify_ask.ask(
             measured.columns,
-            unify_ask.about(entries, sorted({s.partition for s in steps})),
+            unify_ask.about(entries, sorted(steps)),
             present(catalog),
             settings,
             provider_of(settings, catalog, pack),

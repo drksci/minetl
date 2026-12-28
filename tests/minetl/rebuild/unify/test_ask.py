@@ -8,13 +8,13 @@ from collections.abc import Iterator, Mapping
 from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import anthropic
 import pytest
 import yaml
 
-from minetl.unify.ask import Asked, ask
+from minetl.unify.ask import SPEND_LIMIT, Asked, ask, lines
 from minetl.unify.calls import CallBook
 from minetl.unify.names import CallState, Look, ProviderName, QuestionKind
 from minetl.unify.opening import Opening
@@ -33,7 +33,7 @@ PRICES = PriceBook.load(CATALOG / "minetl" / "prices.yaml")
 
 
 def _ask(root: Path, provider: Provider, settings: Settings = SETTINGS, *, is_dry: bool = False) -> Asked:
-    return ask(profiled(root), ABOUT, LISTS, settings, provider, CallBook(root), lambda _: None, is_dry=is_dry, held=())
+    return ask(profiled(root), ABOUT, LISTS, settings, provider, CallBook(root), lambda _: None, is_dry=is_dry)
 
 
 def _changed(**said: Any) -> Settings:
@@ -53,7 +53,7 @@ def test_the_kinds_open_one_after_another_and_a_last_run_asks_nothing(tmp_path: 
         if len(provider.sent) == before:
             break
         kinds.append({c.kind for c in provider.sent[before:]})
-    assert kinds == [{QuestionKind.VOCABULARY}, {QuestionKind.CHANGE}, {QuestionKind.TABLE}, {QuestionKind.CODE}]
+    assert kinds == [{QuestionKind.VOCABULARY}, {QuestionKind.CHANGE}]
     assert all(c.state == CallState.ANSWERED for c in CallBook(tmp_path).calls)
 
 
@@ -65,17 +65,18 @@ def test_the_second_look_is_shown_what_the_first_was_and_nothing_of_its_answer(t
     assert first.shown == second.shown and first.covers == second.covers and first.id != second.id
 
 
-def test_two_names_for_one_property_are_compared_before_a_table_is_asked_about(tmp_path: Path) -> None:
+def test_two_names_for_one_property_are_compared_and_become_one(tmp_path: Path) -> None:
     provider = Answering()
-    for _ in range(3):
-        _ask(tmp_path, provider)
+    _ask(tmp_path, provider)
+    done = _ask(tmp_path, provider)
     change = next(c for c in provider.sent if c.kind == QuestionKind.CHANGE)
     evidence = (change.shown or {})["evidence"]
     assert {p["property"] for p in evidence["candidates"].values()} == {"working.depth_a", "working.depth_b"}
     assert len(evidence["disputes"]) == 2
-    tables = [c for c in provider.sent if c.kind == QuestionKind.TABLE]
-    found = [c["found"]["properties"] for t in tables for c in (t.shown or {})["evidence"]["columns"].values()]
-    assert ["working.depth_a"] in found and ["working.depth_b"] not in found
+    settled = Opening(profiled(tmp_path), ABOUT, LISTS, SETTINGS, CallBook(tmp_path).calls)
+    found = [name for c in settled.columns for name, _ in settled.meant(c)]
+    assert found.count("working.depth_a") == 2 and "working.depth_b" not in found
+    assert done.understood == len(found) == 3
 
 
 def test_other_models_another_provider_or_more_rows_ask_nothing_again(tmp_path: Path) -> None:
@@ -88,7 +89,7 @@ def test_other_models_another_provider_or_more_rows_ask_nothing_again(tmp_path: 
 
 
 def test_a_dry_run_counts_and_writes_nothing(tmp_path: Path) -> None:
-    done = _ask(tmp_path, Session(SETTINGS, tmp_path / "pack"), is_dry=True)
+    done = _ask(tmp_path, Session(tmp_path / "pack"), is_dry=True)
     assert sum(done.open.values()) == 2 and not done.sent
     assert not (tmp_path / "pack").exists() and not CallBook(tmp_path).path.exists()
 
@@ -103,13 +104,6 @@ def test_a_line_cut_short_is_left_out_and_the_next_is_not_lost(tmp_path: Path) -
     assert len(again.calls) == 2 and again.unread == 1
 
 
-def test_the_question_whose_form_is_not_settled_is_held(tmp_path: Path) -> None:
-    provider, columns = Answering(), profiled(tmp_path)
-    for _ in range(4):
-        ask(columns, ABOUT, LISTS, SETTINGS, provider, CallBook(tmp_path), lambda _: None)
-    assert {c.kind for c in provider.sent} == {QuestionKind.VOCABULARY, QuestionKind.CHANGE}
-
-
 # ---- by files, in a session
 
 
@@ -119,7 +113,7 @@ def _answers(pack: Path, look: Look) -> Path:
 
 def test_a_session_answers_through_files_and_a_faulty_answer_stays_open(tmp_path: Path) -> None:
     pack = tmp_path / "pack"
-    provider = Session(SETTINGS, pack)
+    provider = Session(pack)
     asked = _ask(tmp_path, provider)
     assert asked.waiting == 2 and asked.open == {}
     first, second = CallBook(tmp_path).calls
@@ -143,7 +137,31 @@ def test_a_session_answers_through_files_and_a_faulty_answer_stays_open(tmp_path
     assert not (_answers(pack, Look.SECOND) / f"{second.id}.refused.txt").exists()
 
 
+@pytest.mark.parametrize(
+    "spoilt",
+    [
+        b"\xff\xfe{",
+        b"[" * 200_000,
+        b'{"model": "\\ud800", "answer": {}}',
+        b'{"model": "m", "answer": {"columns": "\\ud800"}}',
+    ],
+)
+def test_an_answer_that_cannot_be_read_is_refused_and_the_others_are_taken(tmp_path: Path, spoilt: bytes) -> None:
+    provider = Session(tmp_path / "pack")
+    _ask(tmp_path, provider)
+    first, second = CallBook(tmp_path).calls
+    bad = _answers(tmp_path / "pack", Look.FIRST) / f"{first.id}.json"
+    bad.write_bytes(spoilt)
+    said = {"model": "m", "answer": answer(second.question)}
+    (_answers(tmp_path / "pack", Look.SECOND) / f"{second.id}.json").write_text(json.dumps(said))
+    done = _ask(tmp_path, provider)
+    assert (done.taken, done.waiting) == (1, 1) and bad.with_suffix(".refused.txt").read_text().strip()
+
+
 # ---- by the SDK, against a fake of the API on this machine
+
+
+type Breaks = Literal["error", "end", "drop"]
 
 
 class Fake:
@@ -151,6 +169,7 @@ class Fake:
 
     def __init__(self) -> None:
         self.stop, self.status, self.is_ended = "end_turn", 200, True
+        self.breaks: Breaks | None = None  # how a reply that began goes wrong
         self.requests: list[tuple[str, dict[str, Any]]] = []
         self.batch: list[dict[str, Any]] = []
         self.url = ""
@@ -229,7 +248,24 @@ def fake(tmp_path: Path) -> Iterator[Fake]:
             if path.endswith("batches"):
                 api.batch = body["requests"]
                 return self._give(self._batch())
-            return self._give(_events(api.message(body)), "text/event-stream")
+            events = _events(api.message(body))
+            if api.breaks == "error":
+                error = {"type": "error", "error": {"type": "overloaded_error", "message": "m"}}
+                events = (
+                    events.partition(b"event: message_delta")[0]
+                    + f"event: error\ndata: {json.dumps(error)}\n\n".encode()
+                )
+            elif api.breaks == "end":
+                events = events.partition(b"event: message_delta")[0]
+            if api.breaks != "drop":
+                return self._give(events, "text/event-stream")
+            self.send_response(200)
+            self.send_header("content-type", "text/event-stream")
+            self.send_header("content-length", str(len(events)))
+            self.end_headers()
+            self.wfile.write(events[:300])
+            self.close_connection = True
+            return None
 
         def do_GET(self) -> None:
             if not self.path.split("?")[0].endswith("results"):
@@ -252,7 +288,7 @@ PAID = _changed(provider="anthropic")
 
 
 def _provider(fake: Fake, settings: Settings = PAID) -> Anthropic:
-    client = anthropic.Anthropic(api_key="none", base_url=fake.url, max_retries=settings.anthropic.max_retries)
+    client = anthropic.Anthropic(api_key="none", base_url=fake.url, max_retries=0)
     return Anthropic(settings, PRICES, client)
 
 
@@ -318,6 +354,48 @@ def test_an_error_of_the_provider_costs_nothing_is_not_retried_and_stops_the_run
     assert book.calls[0].state == CallState.BROKEN and book.spent() == 0
 
 
+def test_errors_that_cost_nothing_do_not_shelve_a_question(tmp_path: Path, fake: Fake) -> None:
+    fake.status = 529
+    for _ in range(PAID.tries + 1):
+        done = _ask(tmp_path, _provider(fake), PAID)
+        assert not done.resting
+    fake.status = 200
+    assert _ask(tmp_path, _provider(fake), PAID).taken == 2
+
+
+@pytest.mark.parametrize("breaks", ["error", "end", "drop"])
+def test_a_reply_that_breaks_off_is_counted_at_the_most_it_can_have_cost(
+    tmp_path: Path, fake: Fake, breaks: Breaks
+) -> None:
+    fake.breaks = breaks
+    _ask(tmp_path, _provider(fake), PAID)
+    call = CallBook(tmp_path).calls[0]
+    assert call.state == CallState.BROKEN and call.answer is None
+    assert call.cost_usd == (Decimal("5500") * Decimal("0.125") + 32000 * Decimal("0.5")) / 1_000_000
+
+
+def test_a_second_look_is_asked_only_of_a_first_that_is_answered_or_waits(tmp_path: Path, fake: Fake) -> None:
+    raw = yaml.safe_load((CATALOG / FILE).read_text())["questions"]
+    one = {**raw, "vocabulary": {**raw["vocabulary"], "second": None}}
+    alone = _changed(provider="anthropic", questions=one, tries=1)
+    fake.stop = "refusal"
+    _ask(tmp_path, _provider(fake, alone), alone)
+    both = _changed(provider="anthropic", tries=1)
+    done = _ask(tmp_path, _provider(fake, both), both)
+    assert not done.sent and not done.open and len(CallBook(tmp_path).calls) == 1
+
+
+def test_a_run_by_the_api_says_where_the_spend_limit_is_set(tmp_path: Path, fake: Fake) -> None:
+    done = _ask(tmp_path, _provider(fake), PAID)
+    assert SPEND_LIMIT in lines(done, PAID, CallBook(tmp_path)) and "Anthropic Console" in SPEND_LIMIT
+    assert SPEND_LIMIT not in lines(done, SETTINGS, CallBook(tmp_path))
+
+
+def test_more_than_the_owner_agreed_cannot_be_set() -> None:
+    with pytest.raises(ValueError, match="once_usd"):
+        _changed(cap={"once_usd": 26, "month_usd": 5})
+
+
 @pytest.mark.parametrize("cap", ["once_usd", "month_usd"])
 def test_a_call_that_could_pass_a_cap_is_not_sent(tmp_path: Path, fake: Fake, cap: str) -> None:
     settings = _changed(provider="anthropic", cap={"once_usd": 25, "month_usd": 5, cap: "0.017"})
@@ -352,9 +430,9 @@ def test_the_settings_ship_what_the_owner_agreed() -> None:
     assert SETTINGS.provider == ProviderName.SESSION
     models = [m for a in SETTINGS.questions.values() for m in (a.first, a.second) if m]
     assert {m.model for m in models} == {"claude-haiku-5-5"} and not any(m.batch for m in models)
-    assert (SETTINGS.cap.once_usd, SETTINGS.anthropic.max_retries) == (25, 0)
+    assert SETTINGS.cap.once_usd == 25
 
 
 def test_a_key_in_the_settings_is_refused() -> None:
     with pytest.raises(ValueError, match="key_env"):
-        _changed(anthropic={"key_env": "sk-ant-x", "max_retries": 0, "timeout_s": 1})
+        _changed(anthropic={"key_env": "sk-ant-x", "timeout_s": 1})

@@ -3,8 +3,10 @@ to what the model works out, not a result of it."""
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from itertools import islice
 from pathlib import Path
 from typing import Any, cast
 
@@ -20,9 +22,10 @@ KINDS = {
     "tenure": "A title to mine or explore.",
     "event": "Something dated that happened or was measured at a site: production, a resource estimate, exploration.",
 }
-_FOLDED = {"activity": "event", "measure": "event"}
-_NOT_STATED = ("record", "view")  # storage of what no publisher states: bookkeeping, and what is computed
-_BOOKKEEPING = ("key", "meta", "raw")
+FOLDED = {"activity": "event", "measure": "event"}
+DEFINITIONS = "unify_definitions.yaml"
+FIRST_TERMS = 12  # terms shown of a list, with the number of them all
+_ORIGIN = re.compile(r"\s*\([^)]*\)")  # a note of where a term came from: it can name a publisher's column
 
 
 @dataclass(frozen=True)
@@ -33,31 +36,42 @@ class Vocabulary:
     properties: Mapping[str, Mapping[str, Any]] = field(default_factory=lambda: {})
     terms: Mapping[str, Mapping[str, str]] = field(default_factory=lambda: {})
 
+    def first_terms(self) -> dict[str, Any]:
+        return {
+            name: {"count": len(terms), "first": dict(islice(terms.items(), FIRST_TERMS))}
+            for name, terms in self.terms.items()
+        }
+
 
 def present(catalog: Path) -> Vocabulary:
-    """The lists of the catalogue. A property has its name, label, type, unit and list, and no definition: the notes
-    that the registry keeps instead name the columns of publishers, and would give away what a question asks."""
+    """The lists of the catalogue. A property is listed when `unify_definitions.yaml` defines it; its label, type, unit
+    and list are the registry's. The registry's notes are left out: they name the columns of publishers, and would give
+    away what a question asks."""
     terms: dict[str, dict[str, str]] = {}
     for file in sorted((catalog / "ontology").glob("*.yaml")):
         data = cast("dict[str, Any]", yaml.safe_load(file.read_text()))
         if isinstance(data.get("terms"), dict) and data.get("name"):
             terms[str(data["name"])] = {
-                str(code): "; ".join(str(t[w]) for w in ("label", "description") if t.get(w))
+                str(code): "; ".join(_ORIGIN.sub("", str(t[w])) for w in ("label", "description") if t.get(w))
                 for code, t in cast("dict[str, dict[str, Any]]", data["terms"]).items()
             }
     registry = cast("dict[str, Any]", yaml.safe_load((catalog / "model" / "attributes.yaml").read_text()))
-    properties: dict[str, dict[str, Any]] = {}
+    rows: dict[str, dict[str, Any]] = {}
     for row in cast("list[dict[str, Any]]", registry["attributes"]):
-        if row.get("storage") in _NOT_STATED or row.get("role") in _BOOKKEEPING:
-            continue
         entity = str(row["entity"])
-        if (kind := _FOLDED.get(entity, entity)) not in KINDS:
-            continue
+        rows.setdefault(f"{FOLDED.get(entity, entity)}.{row['id']}", row)
+    defined = cast("dict[str, str]", yaml.safe_load((catalog / DEFINITIONS).read_text()))
+    if unknown := defined.keys() - rows.keys():
+        raise ValueError(f"{DEFINITIONS}: not in the registry: {', '.join(sorted(unknown))}")
+    properties: dict[str, dict[str, Any]] = {}
+    for name, definition in defined.items():
+        row = rows[name]
         said: dict[str, Any] = {
             "label": cast("dict[str, Any]", row.get("gold") or {}).get("label"),
+            "definition": definition,
             "type": row.get("value_type"),
             "unit": row.get("unit"),
             "terms": row.get("vocabulary") if row.get("vocabulary") in terms else None,
         }
-        properties.setdefault(f"{kind}.{row['id']}", {k: v for k, v in said.items() if v})
+        properties[name] = {k: v for k, v in said.items() if v}
     return Vocabulary(KINDS, properties, terms)

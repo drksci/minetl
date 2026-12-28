@@ -19,12 +19,11 @@ class _Part(BaseModel):
 
 class Anthropic(_Part):
     key_env: str = Field(pattern=r"^[A-Z][A-Z0-9_]*$")  # a name: a key put here by mistake does not fit
-    max_retries: int = Field(ge=0)
     timeout_s: float = Field(gt=0)
 
 
 class Cap(_Part):
-    once_usd: Decimal = Field(ge=0)
+    once_usd: Decimal = Field(ge=0, le=25)  # what the owner agreed: more needs a new yes, and a change here
     month_usd: Decimal = Field(ge=0)
 
 
@@ -42,8 +41,6 @@ class Asking(_Part):
 
 class Size(_Part):
     columns: int = Field(ge=1)
-    codes: int = Field(ge=1)
-    properties: int = Field(ge=1)
     candidates: int = Field(ge=2)
 
 
@@ -64,7 +61,6 @@ class Settings(_Part):
     size: Size
     profile: Profiling
     people: tuple[str, ...]
-    for_a_person: tuple[str, ...]
 
     @model_validator(mode="after")
     def _every_kind(self) -> Settings:

@@ -1,0 +1,110 @@
+# What each listed property means, in one line of our own words: what a question of the Unify layer shows of it.
+# A property is listed when it is here. Its type, unit and list of terms are those of catalog/model/attributes.yaml.
+#
+# Written from the names and lists of terms of catalog/ontology. Never from a mapping, a source's notes or
+# docs/minetl/ONTOLOGY.md, and never with the name of a publisher or of one of its columns: that would give away what a
+# question asks (tests/minetl/rebuild/unify/test_questions.py).
+
+site.name: The name of the mine, prospect or occurrence itself. Not the name of a deposit in it, a company, a place or a report.
+site.site_kind: "What kind of thing the site is: an occurrence, a prospect, a deposit, a mine, a group of mines."
+site.status: Whether the site was being worked, had stopped or was never worked, when the publisher recorded it.
+site.exploration_status: How far exploration of the site has gone.
+site.position: Where the site is, as a point. A latitude, a longitude, an easting, a northing or a zone is a part of it.
+site.location_method: How the position was found, such as by survey, by satellite or from a map.
+site.field_checked: Whether somebody visited the site to check the record.
+site.locality: Where the site is, in words, such as a distance and direction from a town.
+site.country: The country that the site is in.
+site.admin1: The first-level region of the country that the site is in, such as a state or province.
+site.commodity: A mineral, metal or material that the site holds or gave, whatever its importance.
+site.commodity_codes: The commodities of the site, together in one cell as the publisher's codes.
+site.primary_commodity: The commodity that matters most at the site.
+site.primary_commodity_code: The publisher's code of the commodity that matters most at the site.
+site.size_class: How large the deposit is, in classes such as small, medium and large.
+site.size_basis: What the class of size was graded by, such as production or resources.
+site.commodity_size_class: How large the deposit is for one of its commodities, in classes.
+site.main_commodity_size: The amount of the main commodity contained in the deposit.
+site.has_production: Whether anything was ever produced at the site.
+site.has_resource: Whether a mineral resource or reserve was ever estimated for the site.
+site.discovery_year: The year in which the deposit was found.
+site.depth_m: The depth of the site's workings, for the site as a whole.
+site.length_m: The length of the site's workings, for the site as a whole.
+site.width_m: The width of the site's workings, for the site as a whole.
+site.working_type: What workings the site has, in the publisher's words.
+site.working_presence: Whether the site has workings of a stated type.
+site.working_count: How many workings of a stated type the site has.
+site.exposure_type: How the mineralisation is seen, such as at the surface, in a drill hole or underground.
+site.site_group: The group to which the publisher assigns the site.
+site.host_unit: The named rock unit or formation that holds the mineralisation.
+site.host_age: The geological age of the rock that holds the mineralisation.
+site.host_lithology: The type of rock that holds the mineralisation.
+site.deposit_model: The general genetic type of the deposit, such as porphyry or vein.
+site.deposit_model_detail: The detailed genetic type of the deposit, under a general one.
+site.deposit_form: The shape of the orebody, such as a vein, a lens or a pipe.
+site.deposit_expression: What shows the deposit at the surface or in surveys, such as a gossan or an anomaly.
+site.mineralisation_age: The geological age of the mineralisation itself, not of its host.
+site.ore_mineral: A mineral of the ore.
+site.ore_observation: A thing observed of the ore, such as its texture, structure or grain.
+site.alteration: A change of the rock around the ore, by its type or mineral.
+site.orientation: A direction or an angle of the orebody or its structure, such as its strike, dip or plunge.
+site.narrative: Free text about the site, of a stated kind such as geology, history or workings.
+site.description: One general description of the site, in free text of no stated kind.
+site.web_link: The address of a page about the site.
+site.historic_tenure_ref: The number or name of a former title that the site was worked under.
+site.record_updated: The date on which the publisher last changed the record, or to which its data are current. Kept, and not bookkeeping.
+site.record_created: The date on which the publisher made the record. Kept, and not bookkeeping.
+
+working.working_name: The name of one working, such as a named shaft.
+working.working_ref: The publisher's own number or label of one working, that other texts cite.
+working.working_type: What the working is, such as a shaft, an adit, a pit or a dump.
+working.feature_type: The general class of the working, over its type.
+working.position: Where the working is, as a point. A coordinate or a zone is a part of it.
+working.depth_m: How deep the working is.
+working.working_direction: The direction in which the working runs.
+working.mine_seam: The seam or mine whose working it is, by name.
+working.commodity: What was mined through the working.
+working.site_link: The site that the working belongs to.
+working.remediation_status: Whether the working was treated, and how far.
+working.rehabilitation_year: The year in which the working was treated.
+working.rehabilitation_method: How the working was treated, such as filled, capped or fenced.
+working.remediation_area: The outline of the ground that was treated.
+working.tailings_containment: How the tailings are held.
+working.vent_position: Where a ventilation opening of the working is.
+working.vent_construction: How a ventilation opening of the working is built.
+
+event.activity_type: What was done, such as production, exploration or processing.
+event.activity_name: The name given to the activity.
+event.activity_note: Free text about the activity.
+event.period: When it happened. A start, an end or a year is a part of it.
+event.sequence: The number of the activity in the order of those of one site.
+event.mine_life_flag: Whether the figure is of the whole life of the mine and not of one period.
+event.ore_type: What kind of ore or material was won, such as from a lode or alluvial.
+event.ore_amount: How much ore was won or treated in the period.
+event.commodity_amount: How much of a commodity was produced, or is contained in a resource. Its unit is a part of it.
+event.product_form: The form in which the product was sold or counted, such as bullion or concentrate.
+event.recovered_grade: The grade worked out from what was recovered, not measured in the ground.
+event.category: The category of a resource or reserve, such as measured, indicated, inferred or proved.
+event.reporting_code: The code by which a resource or reserve was reported.
+event.as_at_year: The year for which a resource or reserve was stated.
+event.ore_tonnage: The tonnage of a resource or reserve in the ground.
+event.grade: The grade of a resource or reserve in the ground.
+event.size_class: The class of size of the amount stated.
+
+party.party_name: "The name of a person or body with a role: owner, operator, holder, author. The role is said in `about`."
+party.party_kind: Whether the party is a person, a company or a public body.
+
+tenure.tenure_number: The number by which the title is known.
+tenure.tenure_type: What kind of title it is, such as a mining lease or an exploration permit.
+tenure.locality: Where the title is, in words.
+
+document.title: The title of a report, map, article or other document.
+document.year: The year in which the document was published or finished.
+document.authors: Who wrote the document.
+document.citation_source: The journal, series or body that the document appeared in or was filed with.
+document.document_type: What kind of document it is, such as a report, a map or an article.
+
+place.place_name: "The name or number of an area or point that is not a mine: a mining field, a map sheet, a municipality, a cadastral area. The kind is said in `about`."
+place.place_kind: What kind of place it is.
+place.place_geometry: The outline or point of the place.
+place.commodity: What is or was mined in the place.
+place.program_class: The class that a public programme gives the place.
+place.program_status: How far a public programme has gone in the place.

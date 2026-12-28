@@ -15,7 +15,7 @@ from minetl.contracts.metadata import META_CONTENT
 from minetl.engine.stamp import table_hash
 from minetl.unify.calls import Call
 from minetl.unify.columns import Column, read_columns
-from minetl.unify.names import Basis, CallState, ChangeOp, CodeMeaning, Look, Match, Meaning, QuestionKind, ValueType
+from minetl.unify.names import Basis, CallState, ChangeOp, Look, Meaning, QuestionKind, ValueType
 from minetl.unify.opening import About
 from minetl.unify.parts import Question
 from minetl.unify.profile import Stated, profile_table
@@ -82,15 +82,16 @@ def _vocabulary(question: Question, depth: str) -> dict[str, Any]:
     new: dict[str, Any] = {}
     for at, column in question.shown["evidence"]["columns"].items():
         name = column["name"]
-        said: dict[str, Any] = {"meaning": Meaning.NOT_UNDERSTOOD, "property": None}
+        said: dict[str, Any] = {"meaning": Meaning.NOT_UNDERSTOOD, "properties": []}
         if name in ("ID", "numero"):
-            said = {"meaning": Meaning.KEY, "property": None}
+            said = {"meaning": Meaning.KEY, "properties": []}
         elif name == "KIND":
-            said = {"meaning": Meaning.PROPERTY, "property": "working.working_type"}
+            said = {"meaning": Meaning.PROPERTY, "properties": ["working.working_type"]}
         elif name in ("DEPTH", "profondeur"):
-            said = {"meaning": Meaning.NEW_PROPERTY, "property": depth}
+            said = {"meaning": Meaning.NEW_PROPERTY, "properties": [depth]}
             new[depth] = property_(depth, f"How deep it is ({depth})", ValueType.QUANTITY, "m")
-        rows.append({"column": at, **said, "aside": None, "why": "w", "rests_on": [Basis.NAME], "confidence": 0.9})
+        rest = {"decided_by": None, "about": None, "aside": None, "why": "w", "rests_on": [Basis.NAME]}
+        rows.append({"column": at, **said, **rest, "confidence": 0.9})
     return {"columns": rows, "new_properties": list(new.values()), "new_kinds": []}
 
 
@@ -101,55 +102,14 @@ def _change(question: Question) -> dict[str, Any]:
     merge = {"op": ChangeOp.MERGE, "candidates": list(candidates), "into": into, "condition": None}
     return {
         "operations": [{**merge, "why": "w", "confidence": 0.9}] if candidates else [],
-        "choices": [
-            {"dispute": d, "candidate": next(iter(candidates), None), "why": "w", "confidence": 0.9}
-            for d in evidence["disputes"]
-        ],
+        "choices": [{"dispute": d, "side": "s1", "why": "w", "confidence": 0.9} for d in evidence["disputes"]],
         "new_properties": [],
     }
 
 
-def table_row(name: str, **said: Any) -> dict[str, Any]:
-    empty = dict.fromkeys(("of", "part", "with", "names", "to", "by", "unit", "split", "aside"))
-    row = {"column": name, "is": [], **empty, "nothing": [], "why": "w", "rests_on": [Basis.NAME], "confidence": 0.9}
-    return {**row, **said}
-
-
-def _table(question: Question) -> dict[str, Any]:
-    columns = question.shown["evidence"]["columns"]
-    key = next(n for n in columns if n in ("ID", "numero"))
-    facts = dict.fromkeys(("key_space", "lang", "country", "point_is", "shape"))
-    return {
-        "table": {"record": "working", "key": [key], **facts, "constants": [], "why": "w", "confidence": 0.9},
-        "columns": [
-            table_row(n, **({"is": found} if (found := c["found"]["properties"]) else {"aside": "not_understood"}))
-            if n != key
-            else table_row(n)
-            for n, c in columns.items()
-        ],
-    }
-
-
-def _code(question: Question) -> dict[str, Any]:
-    terms = {"Shaft": "SHAFT", "Adit": "ADIT"}
-    rows = [
-        {"value": at, "meaning": CodeMeaning.TERM, "term": terms[v["value"]], "match": Match.EXACT}
-        for at, v in question.shown["evidence"]["values"].items()
-    ]
-    return {"values": [{**r, "gloss": "g", "confidence": 0.9} for r in rows], "new_terms": []}
-
-
 def answer(question: Question, depth: str = "working.depth_a") -> dict[str, Any]:
     """An answer that passes, to any question that the two tables open."""
-    match question.kind:
-        case QuestionKind.VOCABULARY:
-            said = _vocabulary(question, depth)
-        case QuestionKind.CHANGE:
-            said = _change(question)
-        case QuestionKind.TABLE:
-            said = _table(question)
-        case _:
-            said = _code(question)
+    said = _vocabulary(question, depth) if question.kind == QuestionKind.VOCABULARY else _change(question)
     return json.loads(json.dumps(said))
 
 

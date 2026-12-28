@@ -21,7 +21,6 @@ from pathlib import Path
 from minetl.unify.calls import Call, is_json_object
 from minetl.unify.names import CallState, ProviderName
 from minetl.unify.questions import SCHEMAS, blocks, instructions, read_answer
-from minetl.unify.settings import Settings
 
 README = """How to answer these questions
 
@@ -42,7 +41,7 @@ properties one name. Do not agree on names between you, and do not edit another'
 When every `vocabulary` question of both looks is answered, `ask` writes `change` questions. Each holds all the new
 properties of one kind, from all agents and both looks, with their definitions and columns, beside the listed ones, and
 asks which are one (`merge`), which are two (`split`) and which stand. One agent answers one such question, and so sees
-the whole kind. The questions about tables and codes come after that, with the names that were settled.
+the whole kind.
 """
 
 
@@ -50,8 +49,8 @@ class Session:
     name = ProviderName.SESSION
     is_paid = False
 
-    def __init__(self, settings: Settings, pack: Path) -> None:
-        self._settings, self._pack = settings, pack
+    def __init__(self, pack: Path) -> None:
+        self._pack = pack
 
     def ready(self) -> None:
         return None
@@ -72,7 +71,7 @@ class Session:
         for name in ("questions", "answers"):
             (folder / name).mkdir(parents=True, exist_ok=True)
         (folder / "README.txt").write_text(README)
-        (folder / f"{call.kind}.system.txt").write_text(instructions(call.kind, self._settings.for_a_person))
+        (folder / f"{call.kind}.system.txt").write_text(instructions(call.kind))
         (folder / f"{call.kind}.schema.json").write_text(json.dumps(SCHEMAS[call.kind], indent=1) + "\n")
         (folder / "questions" / f"{call.id}.txt").write_text("\n\n".join(blocks(call.question)) + "\n")
 
@@ -84,7 +83,7 @@ class Session:
                 if not (folder / "questions" / f"{call.id}.txt").is_file():
                     self._write(call)  # the pack was removed, or this is another folder
                 continue
-            said, refused = is_json_object(file.read_text()) or {}, file.with_suffix(".refused.txt")
+            said, refused = is_json_object(file.read_bytes()) or {}, file.with_suffix(".refused.txt")
             model, answer = said.get("model"), said.get("answer")
             if not isinstance(model, str) or not model or not isinstance(answer, dict):
                 faults = ['not of the form {"model": "...", "answer": {...}}']

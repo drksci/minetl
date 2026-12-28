@@ -10,7 +10,7 @@ from typing import Any
 import pyarrow.parquet as pq
 
 from minetl.contracts.keys import params_hash
-from minetl.unify.names import Basis
+from minetl.unify.names import Basis, Relation
 
 
 @dataclass(frozen=True)
@@ -27,6 +27,7 @@ class Column:
     name: str
     facts: Mapping[str, Any]  # the column's own row of the profile
     values: tuple[Value, ...] = field(default=())
+    relations: tuple[Mapping[str, Any], ...] = field(default=())  # its rows of `relations`
 
     @property
     def key(self) -> str:
@@ -36,12 +37,14 @@ class Column:
         said = [self.facts[f] for f in ("type", "alias", "description", "unit")]
         return params_hash([self.source, self.table, self.name, said, declared])
 
-    def value_key(self, value: Value) -> str:
-        return params_hash([self.key, value.value, value.label])
-
     @property
     def is_empty(self) -> bool:
         return not self.facts["count"]
+
+    @property
+    def is_said_elsewhere(self) -> bool:
+        """Whether a join found that another column says it already, on every row."""
+        return any(r["relation"] != Relation.NEAR for r in self.relations)
 
     @property
     def sort(self) -> tuple[int, str, str, str]:
@@ -56,6 +59,16 @@ class Column:
         rows, filled = int(f["rows"]), int(f["count"])
         values = [[v.value, v.count] for v in self.values if v.count][:commonest]
         declared = [[v.value, v.label] for v in self.values if v.label is not None][:commonest]
+        equals = [
+            {
+                "column": f"{r['of_table']}.{r['of_column']}",
+                "equal_rows": r["equal"],
+                "filled_rows": r["filled"],
+                **({"most_apart": r["most_apart"]} if r["most_apart"] is not None else {}),
+            }
+            for r in self.relations
+            if r["relation"] == Relation.NEAR
+        ]
         found = {
             Basis.NAME: self.name,
             Basis.ALIAS: f["alias"],
@@ -68,6 +81,7 @@ class Column:
             Basis.RANGE: [f["low"], f["high"]] if f["low"] is not None else None,
             Basis.SHAPES: f["shapes"],
             Basis.WORDS: f["words"],
+            Basis.EQUALS: equals,
         }
         out: dict[str, Any] = {str(k): v for k, v in found.items() if v}
         if f["separator"]:
@@ -77,8 +91,12 @@ class Column:
         return out
 
 
-def read_columns(files: Iterable[Path]) -> list[Column]:
-    """Every column of the profiles, in the order of their tables."""
+def read_columns(files: Iterable[Path], relations: Iterable[Path] = ()) -> list[Column]:
+    """Every column of the profiles, in the order of their tables, with what joins say of it."""
+    said: dict[tuple[str, str, str], list[Mapping[str, Any]]] = {}
+    for file in relations:
+        for row in pq.ParquetFile(file).read().to_pylist():
+            said.setdefault((str(row["source"]), str(row["table"]), str(row["column"])), []).append(row)
     own: dict[tuple[str, str, str], dict[str, Any]] = {}
     values: dict[tuple[str, str, str], list[Value]] = {}
     for file in files:
@@ -88,4 +106,7 @@ def read_columns(files: Iterable[Path]) -> list[Column]:
                 own[at] = row
             else:
                 values.setdefault(at, []).append(Value(row["value"], row["count"], row["label"]))
-    return [Column(*at, facts=facts, values=tuple(values.get(at, ()))) for at, facts in own.items()]
+    return [
+        Column(*at, facts=facts, values=tuple(values.get(at, ())), relations=tuple(said.get(at, ())))
+        for at, facts in own.items()
+    ]

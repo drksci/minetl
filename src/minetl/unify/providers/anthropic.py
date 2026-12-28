@@ -10,9 +10,11 @@ from __future__ import annotations
 import os
 from collections.abc import Callable, Iterator, Sequence
 from decimal import Decimal
+from http import HTTPStatus
 from typing import Any, cast
 
 import anthropic
+import httpx2
 from anthropic.types import Message, MessageParam, OutputConfigParam, TextBlock, TextBlockParam
 from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
 from anthropic.types.messages.batch_create_params import Request
@@ -29,7 +31,12 @@ CACHE_READ, CACHE_WRITE, CACHE_WRITE_1H = "ai.cache_read_tokens", "ai.cache_writ
 BATCH_SHARE = Decimal("0.5")  # of each price (pricing page, 2026-12-28)
 COUNT_MARGIN = Decimal("1.1")  # the free count is an estimate
 _STATES = {"refusal": CallState.DECLINED, "max_tokens": CallState.CUT_SHORT}
-_UNPAID = (anthropic.APIStatusError,)  # the provider answered with an error, which costs nothing
+# words of the API
+END_TURN = "end_turn"  # a reply that is whole
+SUCCEEDED = "succeeded"  # a request of a batch
+ENDED = "ended"  # a batch
+# What a call that gives no reply can raise. The SDK lets a connection that drops within a stream through as it is.
+_NO_REPLY = (anthropic.APIError, httpx2.HTTPError)
 
 
 class Anthropic:
@@ -46,7 +53,7 @@ class Anthropic:
         key = os.environ.get(said.key_env)
         if not key:
             raise StopAskingError(f"{said.key_env} is not set: nothing was sent and nothing was spent")
-        self._client = anthropic.Anthropic(api_key=key, max_retries=said.max_retries, timeout=said.timeout_s)
+        self._client = anthropic.Anthropic(api_key=key, max_retries=0, timeout=said.timeout_s)  # D180: none
 
     @property
     def _api(self) -> anthropic.Anthropic:
@@ -64,7 +71,7 @@ class Anthropic:
             raise ValueError(f"{call.id}: no model is set")
         ttl = "1h" if self.goes_together(call) else "5m"
         system: list[TextBlockParam] = [
-            {"type": "text", "text": instructions(call.kind, self._settings.for_a_person)},
+            {"type": "text", "text": instructions(call.kind)},
         ]
         lists, evidence = blocks(call.question)
         shared: TextBlockParam = {"type": "text", "text": lists, "cache_control": {"type": "ephemeral", "ttl": ttl}}
@@ -98,7 +105,7 @@ class Anthropic:
                 messages=params["messages"],
                 output_config=params.get("output_config", {}),
             ).input_tokens
-        except anthropic.APIError as exc:
+        except _NO_REPLY as exc:
             raise _stop(exc) from None
         if counted > self._settings.max_input_tokens:
             raise ValueError(f"{counted} tokens to read, and {self._settings.max_input_tokens} are allowed")
@@ -110,6 +117,8 @@ class Anthropic:
 
     def _read(self, call: Call, message: Message) -> Call:
         """A reply with its real cost, and its answer if it is one."""
+        if message.stop_reason is None:  # it broke off, and what it says of its cost is not the whole
+            return call.ended(CallState.BROKEN, reason="the reply broke off")
         usage, model = message.usage, call.model or message.model
         written = usage.cache_creation_input_tokens or 0
         long = usage.cache_creation.ephemeral_1h_input_tokens if usage.cache_creation else 0
@@ -118,6 +127,7 @@ class Anthropic:
         cost += self._usd(CACHE_WRITE, written - long, model) + self._usd(CACHE_WRITE_1H, long, model)
         cost += self._usd(CACHE_READ, read, model)
         text = "".join(block.text for block in message.content if isinstance(block, TextBlock))
+        text = text.encode(errors="replace").decode()  # what cannot be written down would lose the record of its cost
         found: dict[str, Any] = {
             "model": message.model,
             "input_tokens": usage.input_tokens,
@@ -128,7 +138,7 @@ class Anthropic:
             "reply": text,
         }
         stopped = str(message.stop_reason)
-        if stopped != "end_turn":
+        if stopped != END_TURN:
             details = getattr(message, "stop_details", None)
             why = ": ".join(str(w) for w in (stopped, getattr(details, "category", None)) if w)
             return call.ended(_STATES.get(stopped, CallState.INVALID), reason=why, **found)
@@ -146,7 +156,7 @@ class Anthropic:
         requests = [Request(custom_id=c.id, params=self._params(c)) for c in calls]
         try:
             batch = self._api.messages.batches.create(requests=requests)
-        except anthropic.APIError as exc:
+        except _NO_REPLY as exc:
             yield from (_broken(c, exc) for c in calls)
             raise _stop(exc) from None
         yield from (c.model_copy(update={"batch_id": batch.id}) for c in calls)
@@ -157,7 +167,7 @@ class Anthropic:
                 **cast("Any", self._params(call))
             ) as stream:  # a long reply outlives a plain request
                 message = stream.get_final_message()
-        except anthropic.APIError as exc:
+        except _NO_REPLY as exc:
             yield _broken(call, exc)
             raise _stop(exc) from None
         yield self._read(call, message)
@@ -170,30 +180,32 @@ class Anthropic:
             yield call.ended(CallState.BROKEN, reason="no reply is on record: counted at the most it can have cost")
         for batch_id, calls in batches.items():
             try:
-                if self._api.messages.batches.retrieve(cast("str", batch_id)).processing_status != "ended":
+                if self._api.messages.batches.retrieve(cast("str", batch_id)).processing_status != ENDED:
                     log(f"batch {batch_id}: {len(calls)} questions are still being answered")
                     continue
                 for line in self._api.messages.batches.results(cast("str", batch_id)):
                     call = calls.pop(line.custom_id, None)
                     if call is None:
                         continue
-                    if line.result.type == "succeeded":
+                    if line.result.type == SUCCEEDED:
                         yield self._read(call, line.result.message)
                     else:  # errored, expired and canceled requests are not billed
                         yield call.ended(CallState.BROKEN, reason=line.result.type, cost_usd=Decimal(0))
-            except anthropic.APIError as exc:
+            except _NO_REPLY as exc:
                 raise _stop(exc) from None
             for call in calls.values():
                 yield call.ended(CallState.BROKEN, reason="the batch ended without it")
 
 
-def _broken(call: Call, exc: anthropic.APIError) -> Call:
-    """A call that got no reply. An error that the provider sent costs nothing; silence is counted at the most."""
-    free = {"cost_usd": Decimal(0)} if isinstance(exc, _UNPAID) else {}
+def _broken(call: Call, exc: Exception) -> Call:
+    """A call that got no reply. One that was refused costs nothing. One that was taken, and then broke off or fell
+    silent, is counted at the most: an error within a stream comes after a 200."""
+    is_refused = isinstance(exc, anthropic.APIStatusError) and exc.status_code >= HTTPStatus.BAD_REQUEST
+    free = {"cost_usd": Decimal(0)} if is_refused else {}
     return call.ended(CallState.BROKEN, reason=type(exc).__name__, **free)
 
 
-def _stop(exc: anthropic.APIError) -> StopAskingError:
+def _stop(exc: Exception) -> StopAskingError:
     """Why asking stops, without the provider's text: an error can repeat what was sent."""
     status = f" ({exc.status_code})" if isinstance(exc, anthropic.APIStatusError) else ""
     return StopAskingError(

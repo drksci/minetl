@@ -124,9 +124,20 @@ class CallBook:
             raise CapError(f"{self.unread} lines of {self.path.name} cannot be read, so what was spent is not known")
 
 
-def is_json_object(text: str) -> dict[str, Any] | None:
+def json_of(text: str | bytes) -> Any:
+    """What a reply says, or a `ValueError` for one that is not JSON, is nested too deep to read, or holds text that
+    cannot be written down again (half of a surrogate pair)."""
     try:
-        found: Any = json.loads(text)
+        found = json.loads(text)
+        json.dumps(found, ensure_ascii=False).encode()
+    except RecursionError:
+        raise ValueError("nested too deep") from None
+    return found
+
+
+def is_json_object(text: str | bytes) -> dict[str, Any] | None:
+    try:
+        found = json_of(text)
     except ValueError:
         return None
     return cast("dict[str, Any]", found) if isinstance(found, dict) else None
