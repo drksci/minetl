@@ -19,6 +19,7 @@ Read these when the task needs them, not before.
 | Need | Where |
 |---|---|
 | What the rebuild must do, as requirements and scenarios | `openspec/specs/<capability>/spec.md`: the specs in force, each checked against the code before it was archived |
+| How each part works, with drawings: source layer, connectors, sources, runs, data model | `docs/guide/README.md` |
 | Work proposed or under way | `openspec/changes/<change>/`: `proposal.md` (why and what), `design.md` (how), `tasks.md` (the checklist), `specs/` (the requirements it adds or changes) |
 | Finished changes | `openspec/changes/archive/` |
 | The standing brief and the owner's decisions | `openspec/config.yaml` |
@@ -54,6 +55,8 @@ Never add tasks to another change. Use the skills in `.claude/skills/`: `openspe
   originals and replace it. No migrations, aliases, deprecated fields or compatibility layers (D174).
 - **Stay within the task.** If the design is silent or looks wrong, say so in the pull request instead of guessing.
   Report unrelated problems; don't fix them in passing.
+- **A part and its page change together.** A pull request that changes how a part works updates its page in `docs/guide`.
+  After changing a connector or the catalogue, run `python -m minetl.runner.guide`; a test fails when a page is behind.
 - **Tests state what the design promises.** Never change one to make it pass. Change it only when the design changes,
   and say so in the pull request.
 - **Done means it is proven to work, not how much data has landed.** Build what makes a source work unattended, prove it

@@ -99,6 +99,7 @@ written here in the same merge. Until then it is **OPEN**. M1's tasks are in
 | M9 | A correction to one record, committed to a Hugging Face dataset, is checked and reported by the next run, with no merge | `errata` 1.1 to 3.11 | `openspec/specs/{errata,landing}` | **DONE 2026-12-24**, archived and audited; the audit's findings are group 3 | `test_errata.py`. ADR 0010. Applying errata is `errata-application`, on hold with the mapping layer. For the owner to try, since it needs an account: editing the list in Data Studio |
 | M10 | Every catalogue entry has a kind that reads it, or says why it is not read | `source-coverage` 1.1 to 5.1 | `openspec/specs/{cards,harness,landing}` | **PASSED** 2026-12-24: independent audits at `dadafaf7`, `57b6a917` and `79796e50`, their findings put right, then the architect's drift check | `test_catalogue_reasons.py`: an entry says the day it was read, or that it never was and what the last try got, or what it waits for, or why it is never fetched. It proves what each entry says, not that a service answers today: that is `check`, one source at a time |
 | M11 | A fetch can be left to run unattended: damage on disk, a full scratch, a kill or a cancel at a bad moment costs its own unit or source | `fetch-integrity` 1.1 to 6.5 | `openspec/specs/landing` | **DONE 2026-12-24**, archived | `test_fetch_integrity.py`: each defect of the audit at `3796278d` failed there first. The architect's rulings on what was left open are built (group 6): a damaged stored body is fetched again and put back, and a state that ends two runs with nothing finished is discarded |
+| M13 | How the source layer works can be read, with drawings, and cannot fall behind the code | `living-docs` 1.1 to 1.4 | `openspec/specs/documentation` | **DONE 2026-12-28**, archived | `test_guide.py`; [the guide](../../guide/README.md) |
 
 **Layer 1 is closed: the architect's statement, 2026-12-25.** Every task of it is ticked by a check that was run. The
 gate passed on `98217d28`, 2,042 tests. What was run on the real store with that code is in
@@ -169,7 +170,7 @@ Built and passing but **not** a milestone of this layer, because the owner has n
 
 **Whether a kind of source works is said by the tests.** `tests/minetl/rebuild/test_adapter_kinds.py` runs the adapter
 contract suite on a recorded body for each registered kind, and fails when a kind has neither that nor a written
-reason; the table by kind is in [README.md](README.md#kinds-of-source). `status` says why a single source cannot work. How much has been fetched is the run's
+reason; the table by kind is in [the guide](../../guide/connectors.md#how-each-is-proven). `status` says why a single source cannot work. How much has been fetched is the run's
 business and is not a measure of anything here.
 
 ## Publisher breakage seen
