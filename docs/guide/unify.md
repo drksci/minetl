@@ -24,7 +24,7 @@ flowchart LR
 | [Links](#matching) | are these two records the same thing, or related? | `link` |
 | [Choice](#values) | which value is shown, and why? | `site` and the other kinds, `cell` |
 
-The same three things hold at every step. An answer can come from the publisher, a person, a rule or analysis, and says
+The same three things hold at every step. An answer can come from the publisher, a person, a rule or a model, and says
 which. Answers that disagree are all kept. One stated rule picks the one that is used.
 
 ## Example
@@ -153,7 +153,7 @@ gap like any other gap, and the same loop closes it.
 
 ```mermaid
 flowchart LR
-    notice["<b>Notice</b><br/>a column or word<br/>with no meaning"] --> propose["<b>Propose</b><br/>rules, then analysis"]
+    notice["<b>Notice</b><br/>a column or word<br/>with no meaning"] --> propose["<b>Propose</b><br/>rules, then a model"]
     propose --> trial["<b>Trial</b><br/>build it aside,<br/>run the checks"]
     trial -->|passes| apply["<b>Apply</b><br/>a row like any other"]
     trial -->|fails| listed["<b>Listed</b><br/>not understood"]
@@ -163,14 +163,14 @@ flowchart LR
 | Step | What happens |
 |---|---|
 | Notice | every run counts the columns and words with no meaning. There is no queue |
-| Propose | rules first: the publisher's own description, a standard schema, the same column elsewhere, the values themselves. Then analysis, which is shown the column's description and a sample and names a property, with its reason |
+| Propose | rules first: the publisher's own description, a standard schema, the same column elsewhere, the values themselves. Then an AI model, which is shown the column's description and a sample and names a property, with its reason |
 | Trial | the proposal is built to one side. It passes when types, units and ranges fit, the examples kept as tests still pass, no site id moves, no shown value changes, and a second, separate look agrees |
-| Apply | the row is used from the next run. It is marked `inferred`, with the method, its version and the recorded answer it rests on |
+| Apply | the row is used from the next run. It is marked `inferred`, and names the model and the recorded answer it rests on |
 
-- Analysis may **add**: a meaning for a column, a term, another label for a term. It never changes or removes what is there.
-- An answer from analysis is stored once, with what was asked. A rebuild reads the stored answer and asks nothing, so nothing
+- A model may **add**: a meaning for a column, a term, another label for a term. It never changes or removes what is there.
+- A model's answer is stored once, with what was asked. A rebuild reads the stored answer and asks nothing, so nothing
   is paid twice and the result can be repeated.
-- When analysis is not to be had, everything already learned still works, and new columns wait as *not understood*.
+- With no model at hand, everything already learned still works, and new columns wait as *not understood*.
 - A wrong row is put right by a [correction](corrections.md) that names the column. The correction becomes a test, and
   an example for later proposals.
 
@@ -205,7 +205,7 @@ How good the matching is gets measured on pairs that people have checked, and is
 A site row shows one value for each property. Which one is decided by one order, the same for every kind:
 
 1. a person's correction;
-2. what a publisher states, then what a rule reads from a publisher's text, then what analysis infers;
+2. what a publisher states, then what a rule reads from a publisher's text, then what a model infers;
 3. the property's own rule, where it has one: the largest depth, the earliest year, or every value for a list;
 4. the higher confidence, then the newer source.
 
@@ -297,8 +297,9 @@ These are the owner's. Each has a recommendation.
 1. **May the mapping keep a small part of our own?** The rows above are turned into queries by about 200 lines of ours.
    The other way is a hand-written SQL query for each table, which needs none. *Recommended: the rows.* Only rows can
    be proposed one at a time, carry a confidence each, and be shown on a card.
-2. **May analysis that costs money propose mappings?** It runs under a rule with a limit, like any other paid work. The
-   figures are in the design. *Recommended: yes, with a cap, and only when the free rules have been measured.*
+2. **May a model be paid to propose mappings?** For all 589 sources, once: about 6,700 calls and 115 to 160 US dollars
+   at today's prices, on the assumptions in the design. *Recommended: yes, capped at 200 dollars once and 5 a month
+   after, and only when the free rules have been measured.*
 3. **May a rule lose its `trigger`?** A run looks at every rule every time, so a trigger decides nothing. *Recommended:
    four parts: scope, fields, mode, limit.*
 4. **Where do report files live?** All of one portal's files are about 2.4 TB, more than a dataset on Hugging Face

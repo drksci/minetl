@@ -87,7 +87,7 @@ run takes them.
 
 ## Rules
 
-**Designed, not built.** Some work is too large or too dear to do for every record: reading scanned plans, or analysis that costs money. A rule will say
+**Designed, not built.** Some work is too large or too dear to do for every record: reading scanned plans, or asking a model. A rule will say
 which records get it.
 
 ```mermaid

@@ -60,9 +60,6 @@ compaction, base and derived stage.
 **Words.** New to `GLOSSARY.md`, to be added with the build: *record* (one publisher's row about one thing), *key
 space*, *term*, *piece*, *choice*. *Rule* was reserved there and is now used. Every other word is the glossary's.
 
-**In what the public reads**, the guide and the cards, the work of a model is called *analysis*; the data stays exact:
-such a value is `inferred`, with its method and version.
-
 ## 2. Universe of discourse
 
 Seven kinds. Each is a class of the vocabulary and a published table.

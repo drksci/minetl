@@ -42,9 +42,6 @@ A new page of the guide also needs a line in `site/scripts/pages.mjs` (its place
 A block marked `yaml` in the guide is a catalogue entry or run settings, and the tests load it as one. Mark any other YAML
 `yml`, such as a mapping or a rule that is only proposed.
 
-What a model does is called *analysis* on these pages, and a data model a *schema* or *vocabulary*. A value it gave is
-still said to be `inferred`, with its method and version.
-
 ## A drawing
 
 Mermaid text, so that it is reviewed with the page. `site/scripts/draw.mjs` draws it as SVG with `beautiful-mermaid` when the site
