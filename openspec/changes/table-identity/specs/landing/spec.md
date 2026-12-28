@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: A table says its coordinate system
-A table file with a geometry column SHALL name the CRS of its geometry in its metadata as `minetl.crs`, and carry the GeoParquet entry `geo` that says the same. The CRS is the one the publisher's answer states, else the catalogue entry's, else the one the protocol fixes. A GeoJSON page that states none is in WGS 84. Where none is known, or each row states its own, `minetl.crs` SHALL be absent and `geo` SHALL say that the CRS is unknown. Geometry SHALL be ISO WKB.
+A table file with a geometry column SHALL name the CRS of its geometry in its metadata as `minetl.crs`, and carry the GeoParquet entry `geo` that says the same. The CRS is the one the publisher's answer states, else the catalogue entry's, else the one the protocol fixes. GeoJSON of which no page states one is in WGS 84. Where none is known, or each row states its own, `minetl.crs` SHALL be absent and `geo` SHALL say that the CRS is unknown. Geometry SHALL be ISO WKB.
 
 #### Scenario: A reader that knows GeoParquet
 - **WHEN** DuckDB reads a table of a source in EPSG:4283

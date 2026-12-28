@@ -317,12 +317,11 @@ class WfsConnector(Paged):
         return None if parsed.num_rows and parsed[column].null_count == parsed.num_rows else column
 
     def crs(self, table: str, bodies: Iterable[Body]) -> str | None:
-        """As the first page states it, which is WGS 84 for one that states none, as GeoJSON has it; `parse` compares
-        what GML states."""
-        if self._gml or (page := next((p for b in bodies if (p := b.read()).strip()), None)) is None:
+        """As the first page that states one has it: a page of features without geometry may not. GeoJSON of which no
+        page does is in WGS 84, as the format has it. `parse` compares what GML states."""
+        if self._gml:
             return self.spec.crs
-        said = cast("dict[str, Any]", feature_collection(page, "a WFS page").get("crs") or {})
-        stated = str(cast("dict[str, Any]", said.get("properties") or {}).get("name") or WGS84)
+        stated = next((s for b in bodies if (s := _stated_crs(b.read()))), WGS84)
         require_crs(stated, self.spec.crs or stated, "the WFS answer")
         return self.spec.crs or stated
 
@@ -334,6 +333,13 @@ class WfsConnector(Paged):
         for page in pages:
             features.extend(cast("list[dict[str, Any]]", feature_collection(page, "a WFS page").get("features") or []))
         return {DATA: build_table(features)}
+
+
+def _stated_crs(page: bytes) -> str | None:
+    if not page.strip():
+        return None
+    said = cast("dict[str, Any]", feature_collection(page, "a WFS page").get("crs") or {})
+    return cast("dict[str, Any]", said.get("properties") or {}).get("name")
 
 
 def _kind(values: Sequence[object]) -> str:

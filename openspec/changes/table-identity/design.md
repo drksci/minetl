@@ -58,7 +58,7 @@ another**, so the refusal stops nothing today. 33 tables with geometry have no `
 **WKB (C7).** GeoParquet asks for ISO WKB. shapely 2.2 writes 3D shapes in the extended form by default. `decode_tables`
 (`identified`) rewrites those values alone (told by the flag bits of the type) with `shapely.to_wkb(flavor="iso")`: same coordinates.
 
-**After the review of 2026-12-28.** WFS GeoJSON without a `crs` is WGS 84, as the format has it: of the 33 stored WFS sources that
+**After the review of 2026-12-28.** WFS GeoJSON of which no page has a `crs` is WGS 84, as the format has it: of the 33 stored WFS sources that
 serve GeoJSON, 7 state none; three have EPSG:4326 in their entry, and four (`de_bb_*`) had EPSG:25833 over degrees, now corrected.
 `connectors.ports.require_shapes_in` refuses any table whose shapes cannot lie in its CRS. Over the 592 stored files it
 refuses none. A raster table (`cog_grid_files`, `arcgis_image_windows`) says no CRS: each row has its image's own.

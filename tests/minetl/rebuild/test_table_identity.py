@@ -430,11 +430,24 @@ def test_a_wfs_in_another_crs_is_refused(tmp_path: Path) -> None:
         _wfs(fake, tmp_path)
 
 
-def test_a_wfs_page_that_states_no_crs_is_wgs84_whatever_the_entry_says(tmp_path: Path) -> None:
-    assert _wfs(FakeWfs(3), tmp_path / "a")[META_CRS] == "EPSG:4326"
+def test_a_wfs_that_states_no_crs_is_wgs84_whatever_the_entry_says(tmp_path: Path) -> None:
+    silent = FakeWfs(3)
+    silent.states_crs = False
+    assert _wfs(silent, tmp_path / "a")[META_CRS] == "EPSG:4326"
     projected = source_spec("wfs", URL, "EPSG:25833", type_name="mines:all", min_page_size=1)
     with pytest.raises(ChangedShapeError, match="not the entry's EPSG:25833"):
-        _landed(tmp_path / "b", projected, FakeWfs(3))
+        _landed(tmp_path / "b", projected, silent)
+
+
+def test_a_wfs_page_without_geometry_that_states_no_crs_does_not_speak_for_the_rest(tmp_path: Path) -> None:
+    class Partly(FakeWfs):
+        def get(self, *args: Any, **kw: Any) -> Any:
+            self.states_crs = len(self.requests) > 2
+            return super().get(*args, **kw)
+
+    spec = source_spec("wfs", URL, "EPSG:4283", type_name="mines:all", page_size=2, min_page_size=1, sort_by="no")
+    fake = Partly(7)
+    assert _said(_landed(tmp_path, spec, fake)["data"])[META_CRS] == "EPSG:4283"
 
 
 def test_a_layer_that_states_no_crs_and_cannot_be_in_the_entrys_is_refused(tmp_path: Path) -> None:
