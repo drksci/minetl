@@ -1,0 +1,12 @@
+name: I am the publisher
+description: Ask for a change of credit or licence, or for data to be taken down.
+labels: [publisher]
+body:
+  - type: input
+    id: source
+    attributes: { label: Which source }
+    validations: { required: true }
+  - type: textarea
+    id: ask
+    attributes: { label: What should change, description: "This page is public. Leave out anything that should not be." }
+    validations: { required: true }

@@ -39,11 +39,6 @@ def _table(*rows: tuple[object, ...]) -> list[str]:
     return [lines[0], "|---" * len(rows[0]) + "|", *lines[1:]]
 
 
-def _pie(title: str, counts: Mapping[str, int]) -> list[str]:
-    slices = [f'    "{name}" : {n}' for name, n in sorted(counts.items(), key=lambda c: (-c[1], c[0])) if n]
-    return ["```mermaid", "pie showData", f"    title {title}", *slices, "```"]
-
-
 def _shape(cls: type[Kind]) -> str:
     if issubclass(cls, Paged):
         return "[pages](#a-table-in-pages)"
@@ -113,9 +108,8 @@ def sources(catalog: Path) -> str:
     lines = [f"**{len(entries)} sources** are catalogued in {len({i.country for i in infos.values()})} countries and"
              f" regions: **{read}** have a connector that reads them, and **{reasons.total()}** are not read, each with"
              " its reason.", ""]  # fmt: skip
-    lines += _pie("Catalogued sources", {"read": read, **{f"not read: {w}": n for w, n in reasons.items()}})
     said = [(f"`{word}`", REASONS[word], n) for word, n in sorted(reasons.items(), key=lambda r: (-r[1], r[0]))]
-    lines += ["", *_table(("Reason", "Meaning", "Sources"), *said), ""]
+    lines += [*_table(("Reason", "Meaning", "Sources"), *said), ""]
     places: dict[str, list[str]] = {}
     for source, info in infos.items():
         places.setdefault(info.country_name, []).append(source)

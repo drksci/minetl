@@ -18,7 +18,8 @@ They apply to people and to coding agents.
 
 1. `uv sync` sets up the environment (Python 3.12 or later).
 2. Branch from `main`: one piece of work, one branch, one pull request.
-3. Run the checks below. CI does not run on pull requests, so write the results in the pull request.
+3. Run the checks below and write the results in the pull request. GitHub checks the documentation only
+   (`.github/workflows/docs.yml`).
 4. Rebase on `main` and run `scripts/premerge.sh` right before merging. A squash merge of a stale branch puts old
    versions of other people's files back (#155 did).
 

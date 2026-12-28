@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" class="ink" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+  <style>.ink{stroke:#0c0c0b}@media(prefers-color-scheme:dark){.ink{stroke:#f3f3f0}}</style>
+  <circle cx="16" cy="7" r="3.5"/>
+  <path d="M14 10 8.5 20M18 10l5.5 10M11 16h10"/>
+  <path d="M3 20h26"/>
+  <path d="M16 20v9" stroke="#009488"/>
+  <path d="M5 25h7M20 25h7" stroke="#009488"/>
+</svg>

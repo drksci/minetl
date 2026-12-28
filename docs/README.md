@@ -5,8 +5,9 @@ Start with the [README](../README.md) of the repository, which explains the two 
 
 ## The guide
 
-[guide/](guide/README.md) explains how minetl works, a page and a drawing for each part: the source layer, the connectors,
-every source, a run, the data model, adding a source and corrections. Start there.
+[guide/](guide/README.md) explains how minetl works, a page and a drawing for each part. It is published, with search, at
+[drksci.github.io/minetl](https://drksci.github.io/minetl/). Start there. How to write a page of it is in the
+[docs skill](../.agents/skills/minetl-docs/SKILL.md).
 
 ## Rebuild
 

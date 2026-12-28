@@ -101,6 +101,7 @@ written here in the same merge. Until then it is **OPEN**. M1's tasks are in
 | M11 | A fetch can be left to run unattended: damage on disk, a full scratch, a kill or a cancel at a bad moment costs its own unit or source | `fetch-integrity` 1.1 to 6.5 | `openspec/specs/landing` | **DONE 2026-12-24**, archived | `test_fetch_integrity.py`: each defect of the audit at `3796278d` failed there first. The architect's rulings on what was left open are built (group 6): a damaged stored body is fetched again and put back, and a state that ends two runs with nothing finished is discarded |
 | M12 | Both datasets are published, with one standard card for each source and each shared table | `standard-cards` 1.1 to 1.7 | `openspec/specs/cards` | **OPEN** | what is left is in `openspec/changes/standard-cards/tasks.md` |
 | M13 | How the source layer works can be read, with drawings, and cannot fall behind the code | `living-docs` 1.1 to 1.4 | `openspec/specs/documentation` | **DONE 2026-12-28**, archived | `test_guide.py`; [the guide](../../guide/README.md) |
+| M14 | Anyone can read how minetl works and look a source up, on a website that checks and publishes itself | `docs-site` 1.1 to 1.6 | `openspec/specs/documentation` | **OPEN** | `npm run look`; https://drksci.github.io/minetl/ |
 
 **Layer 1 is closed: the architect's statement, 2026-12-25.** Every task of it is ticked by a check that was run. The
 gate passed on `98217d28`, 2,042 tests. What was run on the real store with that code is in

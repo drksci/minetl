@@ -56,7 +56,8 @@ Never add tasks to another change. Use the skills in `.claude/skills/`: `openspe
 - **Stay within the task.** If the design is silent or looks wrong, say so in the pull request instead of guessing.
   Report unrelated problems; don't fix them in passing.
 - **A part and its page change together.** A pull request that changes how a part works updates its page in `docs/guide`.
-  After changing a connector or the catalogue, run `python -m minetl.runner.guide`; a test fails when a page is behind.
+  How to write and check a page is in the `minetl-docs` skill. After changing a connector or the catalogue, run
+  `python -m minetl.runner.guide`; a test fails when a page is behind.
 - **Tests state what the design promises.** Never change one to make it pass. Change it only when the design changes,
   and say so in the pull request.
 - **Done means it is proven to work, not how much data has landed.** Build what makes a source work unattended, prove it

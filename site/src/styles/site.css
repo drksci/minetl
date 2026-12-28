@@ -1,0 +1,72 @@
+/* drksci's paper, ink and one pen (apps/minetl/src/tokens.css), on Starlight's names. */
+:root {
+	--sl-font: 'Inter Variable';
+	--sl-font-mono: 'JetBrains Mono Variable';
+	--sl-content-width: 54rem;
+	--sl-text-h1: 2.25rem;
+	--sl-color-white: #f3f3f0;
+	--sl-color-gray-1: #e4e3df;
+	--sl-color-gray-2: #c6c5c0;
+	--sl-color-gray-3: #a3a29e;
+	--sl-color-gray-4: #5c5b57;
+	--sl-color-gray-5: #3a3a37;
+	--sl-color-gray-6: #1a1a19;
+	--sl-color-black: #0c0c0b;
+	--sl-color-accent-low: #15332f;
+	--sl-color-accent: #009488;
+	--sl-color-accent-high: #58efd9;
+}
+:root[data-theme='light'] {
+	--sl-color-white: #0c0c0b;
+	--sl-color-gray-1: #1a1a19;
+	--sl-color-gray-2: #2f2e2c;
+	--sl-color-gray-3: #474643;
+	--sl-color-gray-4: #86857f;
+	--sl-color-gray-5: #d2d1cc;
+	--sl-color-gray-6: #ecece8;
+	--sl-color-gray-7: #f6f6f3;
+	--sl-color-black: #ffffff;
+	--sl-color-accent-low: #d5efeb;
+	--sl-color-accent: #007a70;
+	--sl-color-accent-high: #004f49;
+}
+h1, h2, h3 { letter-spacing: -0.025em; }
+.site-title { color: var(--sl-color-white); font-weight: 650; letter-spacing: -0.03em; }
+.site-title img { height: 1.75rem; width: auto; }
+
+/* Drawings: the page's own ink on its own paper, whichever theme. Mermaid's colours are set in the drawing itself, so what
+   replaces them has to be !important. */
+pre.mermaid {
+	--line: var(--sl-color-gray-4);
+	display: flex; padding: 1.5rem 1rem; overflow-x: auto; background: transparent;
+	border: 1px solid var(--sl-color-gray-5); border-radius: 0.5rem;
+}
+pre.mermaid svg { flex: none; height: auto; margin-inline: auto; background: transparent !important; }
+@media (min-width: 50rem) { pre.mermaid svg { max-width: 100% !important; } }
+pre.mermaid svg :is(.node, .classGroup, .actor, .entityBox) { filter: none !important; }
+pre.mermaid svg :is(.node, .stateGroup) > :is(rect, circle, ellipse, polygon, path),
+pre.mermaid svg .node :is(.basic, .label-container, .outer-path) :is(rect, path),
+pre.mermaid svg :is(rect.actor, .entityBox, .node .basic) {
+	fill: var(--sl-color-gray-6) !important; stroke: var(--line) !important; stroke-width: 1px; filter: none !important;
+}
+pre.mermaid svg .cluster :is(rect, path) { fill: transparent !important; stroke: var(--sl-color-gray-5) !important; filter: none !important; }
+pre.mermaid svg .cluster-label :is(span, p, text) { color: var(--sl-color-gray-3) !important; fill: var(--sl-color-gray-3) !important; }
+pre.mermaid svg :is(.nodeLabel, .edgeLabel, .label, .state-title, .noteText, .messageText, .loopText, .labelText, .actor, .classTitle) :is(span, p, tspan, div),
+pre.mermaid svg :is(text, tspan, .nodeLabel, .messageText) { color: var(--sl-color-white) !important; fill: var(--sl-color-white) !important; stroke: none !important; }
+pre.mermaid svg :is(.edgeLabel, .edgeLabel p, .labelBkg, .edgeLabel .label rect) { background: var(--sl-color-bg) !important; fill: var(--sl-color-bg) !important; opacity: 1 !important; }
+pre.mermaid svg :is(.flowchart-link, .edge-pattern-solid, .transition, .relation, .relationshipLine, .messageLine0, .messageLine1, .actor-line, .loopLine, .divider) { stroke: var(--line) !important; }
+pre.mermaid svg marker :is(path, polygon, circle) { fill: var(--line) !important; stroke: var(--line) !important; }
+pre.mermaid svg :is(.note, .labelBox) { fill: var(--sl-color-gray-6) !important; stroke: var(--sl-color-gray-5) !important; }
+pre.mermaid svg .sequenceNumber { fill: var(--sl-color-black) !important; }
+pre.mermaid svg #sequencenumber circle { fill: var(--sl-color-accent) !important; }
+
+/* The front page */
+.hero { padding-block: clamp(2rem, 6vh, 5rem) 2rem; }
+.hero h1 { font-size: clamp(2.5rem, 7vw, 4.25rem); letter-spacing: -0.045em; }
+.hero .tagline { max-width: 36rem; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); margin: 0; border-block: 1px solid var(--sl-color-gray-5); }
+.facts div { margin: 0; padding: 1.25rem 0.5rem 1.25rem 0; }
+.facts dt { font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+.facts dd { margin: 0; font-size: 2rem; font-weight: 650; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--sl-color-white); }
+.hero > img { width: min(60%, 15rem); }
+.facts + * { margin-top: 3rem; }

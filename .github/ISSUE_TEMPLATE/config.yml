@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://drksci.github.io/minetl/
+    about: How minetl works, every source, and how to read the data.
