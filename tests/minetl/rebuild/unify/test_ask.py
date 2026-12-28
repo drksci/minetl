@@ -704,6 +704,19 @@ def test_a_paid_reply_however_spoilt_does_not_stop_the_next(tmp_path: Path, fake
         assert all(c.reason and c.cost_usd == Decimal("0.0016") for c in calls)
 
 
+def test_a_paid_reply_that_the_checks_fail_on_keeps_its_real_cost(
+    tmp_path: Path, fake: Fake, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fails(question: Any, said: Any) -> list[str]:
+        raise KeyError("x")
+
+    monkeypatch.setitem(questions.CHECKS, QuestionKind.VOCABULARY, fails)
+    done = _ask(tmp_path, _provider(fake), PAID)
+    calls = CallBook(tmp_path).calls
+    assert done.stopped is None and [c.state for c in calls] == [CallState.INVALID] * 2
+    assert all(c.cost_usd == Decimal("0.0016") and c.reason == "cannot be checked: KeyError" for c in calls)
+
+
 def test_the_client_has_its_address_and_its_key_from_the_settings_alone(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv(PAID.anthropic.key_env, "none")
     monkeypatch.setenv("ANTHROPIC_BASE_URL", "http://elsewhere.example")

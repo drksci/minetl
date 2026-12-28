@@ -182,6 +182,23 @@ def test_numbers_that_only_count_rows_join_nothing_and_repeat_nothing(tmp_path: 
     assert {r["relation"] for r in found.values()} <= {Relation.NEAR}
 
 
+@pytest.mark.parametrize(
+    ("numbers", "keys"),
+    [
+        (list(range(100, 100 + N)), [*range(100, 100 + N), *range(5000, 5000 + 9 * N, 9)]),  # the first is a run
+        ([7 * i for i in range(1, N + 1)], list(range(1, 7 * N + 1))),  # the second is
+    ],
+)
+def test_no_table_is_joined_on_a_run_though_another_column_would_agree(
+    tmp_path: Path, numbers: list[int], keys: list[int]
+) -> None:
+    """Both tables name the sheet of a row, and the numbers of their rows have nothing to do with each other."""
+    sheet = {k: f"Sheet {k % 30}" for k in keys}
+    papers = {"paper": keys, "sheet": [sheet[k] for k in keys]}
+    found = _relations(tmp_path, mines={"no": numbers, "map": [sheet[n] for n in numbers]}, papers=papers)
+    assert "mines.map" not in found
+
+
 def test_a_run_is_no_repeat_under_a_true_join(tmp_path: Path) -> None:
     years = [1900 + i for i in range(N)]
     found = _relations(tmp_path, mines={**MINES, "opened": years}, yields=_yields(from_year=[*years, *years]))
