@@ -243,9 +243,13 @@ def _publish_once(
             files[path] = written(path, catalog_bytes(table))
         texts = {README: facet_card.render_readme(repo.repo_id, tables)}
         for source in sorted(infos):
-            texts[source_card_path(source)] = facet_card.render_source_card(repo.repo_id, tables, source)
+            texts[source_card_path(source)] = facet_card.render_source_card(
+                repo.repo_id, tables, source, has_source_card=source_card_path(source) in (published or ())
+            )
         for facet in sorted({path.split("/")[1] for path in files} - set(tables)):
             texts[facet_card_path(facet)] = facet_card.render_facet_card(repo.repo_id, tables, facet)
+        for name, table in tables.items():
+            texts[facet_card_path(name)] = facet_card.render_catalog_card(repo.repo_id, name, table)
         texts |= docs_json.documents(repo.repo_id, tables)
         small = {name: written(name, text.encode()) for name, text in texts.items()}
 

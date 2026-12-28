@@ -19,6 +19,7 @@ import tempfile
 from collections import deque
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
+from itertools import batched
 from pathlib import Path
 from typing import Any, BinaryIO, cast
 from urllib.parse import parse_qsl, urlsplit
@@ -26,14 +27,23 @@ from urllib.parse import parse_qsl, urlsplit
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from minetl.contracts import raw_path, raw_prefix, snapshot_path, snapshot_prefix, table_resource, tables_prefix
+from minetl.contracts import (
+    raw_path,
+    raw_prefix,
+    snapshot_path,
+    snapshot_prefix,
+    source_card_path,
+    table_resource,
+    tables_prefix,
+)
 from minetl.contracts.metadata import META_CONTENT, META_SNAPSHOT, META_TABLES
+from minetl.contracts.paths import CARDS, SNAPSHOTS
 from minetl.core.errors import TransientError
 from minetl.core.remote import RemoteFile, git_blob_id, same_content
 from minetl.core.sourceinfo import SourceInfo
 from minetl.landing.ports import Snapshot
 from minetl.landing.raw import StoreRaw
-from minetl.runner import card
+from minetl.runner import card, card_page
 from minetl.runner.catalogue import Catalogue, is_on_demand
 from minetl.runner.holds import hold_reason
 from minetl.sources.catalogue import load_source_infos
@@ -41,6 +51,7 @@ from minetl.store.files import FsFiles
 from minetl.store.ports import Publisher, Stale
 
 README = "README.md"
+CARDS_MESSAGE = "cards"
 MAX_FILES = 99  # a commit holds fewer than a hundred files
 MAX_BYTES = 3 * 10**9
 BUFFER_BYTES = 50 * 10**9
@@ -404,7 +415,7 @@ def publish(
                 for source in pending:
                     on_error(source, exc)
     if is_carded:
-        _card_and_clear(buffer, infos, on_demand, repo, report, buffer_bytes)
+        _card_and_clear(buffer, catalog, infos, on_demand, repo, report, buffer_bytes)
     return report
 
 
@@ -533,13 +544,14 @@ def _send(
 
 def _card_and_clear(
     buffer: Buffer,
+    catalog: Path,
     infos: dict[str, SourceInfo],
     on_demand: frozenset[str],
     repo: Publisher,
     report: Report,
     buffer_bytes: int | None,
 ) -> None:
-    _write_card(buffer, infos, on_demand, repo, report)
+    _write_cards(buffer, catalog, infos, on_demand, repo, report)
     if buffer_bytes is not None:
         report.cleared = clear(buffer, infos, _remote(repo)[1], buffer_bytes)
 
@@ -552,11 +564,45 @@ def card_and_clear(
     *,
     infos: dict[str, SourceInfo] | None = None,
 ) -> Report:
-    """Bring the dataset card up to what the dataset holds, and clear published raw files over the buffer's size."""
+    """Bring the cards up to what the dataset holds, and clear published raw files over the buffer's size."""
     report = Report()
     infos = load_source_infos(catalog) if infos is None else infos
-    _card_and_clear(Buffer(store), infos, _on_demand(catalog, infos), repo, report, buffer_bytes)
+    _card_and_clear(Buffer(store), catalog, infos, _on_demand(catalog, infos), repo, report, buffer_bytes)
     return report
+
+
+def _table(resource: str, files: Sequence[Path]) -> card.Table:
+    """A table as the footers of its parts describe it; no row is read. A part without a column holds none of it, and a
+    nested column, or one whose file counted no nulls, is not measured."""
+    types: dict[str, str] = {}
+    filled: dict[str, int | None] = {}
+    rows = 0
+    for file in files:
+        footer: Any = cast("Any", pq).read_metadata(file)
+        rows += footer.num_rows
+        flat = {footer.schema.column(n).path: n for n in range(footer.num_columns)}
+        groups = [footer.row_group(n) for n in range(footer.num_row_groups)]
+        for column in footer.schema.to_arrow_schema():
+            types.setdefault(column.name, str(column.type))
+            before = filled.setdefault(column.name, 0)
+            found = [g.column(flat[column.name]).statistics if column.name in flat else None for g in groups]
+            stats = [s for s in found if s is not None and s.has_null_count]
+            if before is None or len(stats) < len(groups):
+                filled[column.name] = None
+            else:
+                filled[column.name] = before + footer.num_rows - sum(s.null_count for s in stats)
+    columns = tuple(
+        card_page.Column(name, types[name], "-" if n is None else card_page.share(n, rows))
+        for name, n in filled.items()
+    )
+    return card.Table(resource, rows, len(files), columns)
+
+
+def _tables(buffer: Buffer, paths: Sequence[str]) -> tuple[card.Table, ...]:
+    parts: dict[str, list[Path]] = {}
+    for path in sorted(paths):
+        parts.setdefault(table_resource(path), []).append(buffer.root / path)
+    return tuple(_table(resource, files) for resource, files in sorted(parts.items()))
 
 
 def _card_row(
@@ -567,6 +613,7 @@ def _card_row(
     is_published: Callable[[str], bool],
     *,
     is_kept: bool,
+    said: Mapping[str, Any],
 ) -> card.Source | None:
     public = [s for s in buffer.snapshots(source) if s.is_complete and snapshot_path(source, s.snapshot_id) in tree]
     if not public:
@@ -574,15 +621,15 @@ def _card_row(
     last, reason = public[-1], hold_reason(info)
     ids = {s.snapshot_id for s in public}
     held = {u.unit_id: u for s in buffer.chain(source) if s.snapshot_id in ids for u in s.units}
-    rows: int | None = None
+    found: tuple[card.Table, ...] = ()
     state = f"record only: {reason}" if reason else "published"
     if not is_kept:
         state = "read on demand: nothing more is stored or published"
     if reason is None:
         tables = [p for p in buffer.files(tables_prefix(source)) if p.endswith(".parquet")]
-        if tables and all(p in tree and is_published(p) for p in tables):  # else the published rows are not measured
-            metadata = cast("Any", pq).read_metadata
-            rows = sum(int(metadata(buffer.root / p).num_rows) for p in tables)
+        there = {p for p in tree if p.startswith(tables_prefix(source)) and p.endswith(".parquet")}
+        if tables and there == set(tables) and all(is_published(p) for p in tables):  # else the rows are not measured
+            found = _tables(buffer, tables)
     url = info.url if info and info.url and not has_secret(info.url) else None
     return card.Source(
         source_id=source,
@@ -593,36 +640,75 @@ def _card_row(
         attribution=info.attribution if info else None,
         url=url,
         fetched_on=last.fetched_at[:10],
-        row_count=rows,
+        row_count=sum(t.row_count for t in found) if found else None,
         byte_count=sum(u.byte_count for u in held.values()),
         state=state,
         is_delta=last.is_delta,
+        covers=", ".join(p for p in (info.admin1_name, info.country_name) if p) if info else "",
+        kind=info.kind if info else "",
+        summary=said.get("summary"),
+        caveats=said.get("caveats"),
+        tables=found,
+        is_record_only=info is not None and reason is not None,
+        has_raw=any(p.startswith(raw_prefix(source)) for p in tree),
+        has_tables=any(p.startswith(tables_prefix(source)) for p in tree),
     )
 
 
-def _write_card(
-    buffer: Buffer, infos: dict[str, SourceInfo], on_demand: frozenset[str], repo: Publisher, report: Report
+def _write_cards(
+    buffer: Buffer,
+    catalog: Path,
+    infos: dict[str, SourceInfo],
+    on_demand: frozenset[str],
+    repo: Publisher,
+    report: Report,
 ) -> None:
-    """Replace the dataset card when its text changed. It describes what the dataset holds, not what was asked for."""
+    """Replace the cards whose text changed: one a source, then the dataset's own, which links them. They describe what
+    the dataset holds, not what was asked for. The card of a source that this machine lacks is left as it is, and so is
+    one whose tables here are not the dataset's, which are what it describes."""
+    catalogue = Catalogue(catalog)
     for attempt in (1, 2):
         head, tree = _remote(repo)
         is_published = _published(buffer, repo, tree)
         rows = [
             r
             for s in buffer.sources()
-            if (r := _card_row(buffer, s, infos.get(s), tree, is_published, is_kept=s not in on_demand))
+            if (
+                r := _card_row(
+                    buffer,
+                    s,
+                    infos.get(s),
+                    tree,
+                    is_published,
+                    is_kept=s not in on_demand,
+                    said=catalogue.raw_entry(s) if s in infos else {},
+                )
+            )
         ]
         if not rows:
             return
-        text = card.render(repo.repo_id, rows, list(tree)).encode()
-        if same_content(tree.get(README), text):
-            return
+        texts: dict[str, bytes] = {}
+        for r in rows:
+            path = source_card_path(r.source_id)
+            is_unmeasured = r.has_tables and not r.tables and not r.is_record_only
+            is_unlisted = r.source_id not in infos  # its card still credits the publisher, and we no longer can
+            if not ((is_unmeasured or is_unlisted) and path in tree):
+                texts[path] = card.render_source(repo.repo_id, r).encode()
+        texts[README] = card.render(repo.repo_id, rows, list(tree)).encode()
+        changed = [p for p, text in texts.items() if not same_content(tree.get(p), text)]
+        there = {p.split("/")[1] for p in tree if p.startswith(SNAPSHOTS)}
+        stale = [p for p in tree if p.startswith(CARDS) and p not in texts and Path(p).stem not in there]
         try:
-            with tempfile.TemporaryDirectory(prefix="minetl-card-") as tmp:
-                file = Path(tmp) / README
-                file.write_bytes(text)
-                repo.commit(add={README: file}, delete=(), message="dataset card", parent=head)
-            report.commits += 1
+            with tempfile.TemporaryDirectory(prefix="minetl-cards-") as tmp:
+                for path in changed:
+                    (Path(tmp) / path).parent.mkdir(parents=True, exist_ok=True)
+                    (Path(tmp) / path).write_bytes(texts[path])
+                todo = [*((p, True) for p in stale), *((p, False) for p in changed)]
+                for batch in batched(todo, MAX_FILES):
+                    add = {p: Path(tmp) / p for p, is_gone in batch if not is_gone}
+                    gone = [p for p, is_gone in batch if is_gone]
+                    head = repo.commit(add=add, delete=gone, message=CARDS_MESSAGE, parent=head)
+                    report.commits += 1
             return
         except Stale:
             if attempt == 2:

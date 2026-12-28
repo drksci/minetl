@@ -1,4 +1,5 @@
-"""The source dataset's card. Pure text: the same sources and paths always give the same card."""
+"""The source dataset's cards: its `README.md` and one card a source. Pure text: the same sources and paths always
+give the same cards."""
 
 from __future__ import annotations
 
@@ -7,20 +8,19 @@ from dataclasses import dataclass
 
 import yaml
 
-from minetl.contracts import table_resource, tables_prefix
-from minetl.contracts.paths import TABLES
+from minetl.contracts import raw_prefix, source_card_path, table_resource, tables_prefix
+from minetl.contracts.paths import SNAPSHOTS, TABLES
+from minetl.runner import card_page
 from minetl.runner.catalogue import licence_label, names_licence
 
-MAX_CONFIGS = 20  # the viewer shows a few tables; a list of hundreds would help nobody
+LAYER = "source-data"
+FACETS_REPO = "https://huggingface.co/datasets/drksci/minetl-facets"
 
 INTRO = """\
 Open government data about mines and mining, kept as each publisher serves it, with the tables decoded from it in
 the publisher's own columns. It is collected by minetl. Nothing here is
 harmonised or corrected. Each source has its own licence, listed below; keep the publisher's attribution when you
 reuse its data.
-
-**Historic mine data is not a statement that a site is safe, open or enterable.** Records can be old, incomplete or
-wrong about position. Old workings are dangerous, and access to land is a matter for its owner and the law.
 """
 
 LAYOUT = """\
@@ -29,7 +29,18 @@ LAYOUT = """\
 | `raw/<source>/` | what the publisher served: large bodies as files, small ones packed in Parquet (`body` column) |
 | `tables/<source>/<resource>/` | the decoded tables, in the publisher's columns, geometry as WKB |
 | `snapshots/<source>/<snapshot_id>.json` | the record of one fetch: each unit's SHA-256, size and place |
+| `cards/sources/<source>.md` | the card of each source: its tables, their columns and how full each is |
 """
+
+
+@dataclass(frozen=True)
+class Table:
+    """One decoded table, as the footers of its files describe it."""
+
+    resource: str
+    row_count: int
+    file_count: int
+    columns: tuple[card_page.Column, ...]
 
 
 @dataclass(frozen=True)
@@ -46,6 +57,29 @@ class Source:
     byte_count: int
     state: str
     is_delta: bool = False  # a collection: its tables are in parts, one a batch of files
+    covers: str = ""
+    kind: str = ""
+    summary: str | None = None
+    caveats: str | None = None
+    tables: tuple[Table, ...] = ()  # none: not measured, or no tables published
+    is_record_only: bool = False  # the publisher's terms rule out passing the data on
+    has_raw: bool = False  # what the dataset holds of it, whether or not it was measured
+    has_tables: bool = False
+
+    @property
+    def absence(self) -> str:
+        """Why no table is described, and where what is published of it is."""
+        held = f"What is published of it is under {'`' + raw_prefix(self.source_id) + '` and ' if self.has_raw else ''}"
+        held += f"`{SNAPSHOTS}{self.source_id}/`."
+        tables = f"`{tables_prefix(self.source_id)}`"
+        if self.is_record_only:
+            said = (
+                "The publisher's terms rule out passing the data on, so only the record of each fetch is published now."
+            )
+            return f"{said} Tables published before that are under {tables}." if self.has_tables else f"{said} {held}"
+        if self.has_tables:
+            return f"Its tables are under {tables}. They are not measured here."
+        return f"No table is published of it. {held}"
 
 
 PARTS = (
@@ -70,22 +104,67 @@ The message of the commit that added a snapshot holds its `snapshot_id`: search 
 """
 
 
-def _cell(text: str | None) -> str:
-    return " ".join((text or "-").split()).replace("|", "\\|")
-
-
-def _link(text: str, url: str | None) -> str:
-    return f"[{text}]({url})" if url and url.startswith(("http://", "https://")) else text
-
-
 def configs(paths: Sequence[str]) -> list[dict[str, str]]:
-    """One viewer config per published table resource, at most `MAX_CONFIGS`."""
+    """One named table for each published table, so that the viewer shows it and `load_dataset` finds it."""
     tables = [p for p in paths if p.split("/")[0] == TABLES and p.endswith(".parquet")]
     found = {(p.split("/")[1], table_resource(p)) for p in tables}
     return [
         {"config_name": f"{source}.{resource}", "data_files": f"{tables_prefix(source)}{resource}/part-*.parquet"}
-        for source, resource in sorted(found)[:MAX_CONFIGS]
+        for source, resource in sorted(found)
     ]
+
+
+def _licence(s: Source) -> str:
+    return card_page.link(card_page.cell(licence_label(s.licence)), s.licence_url if names_licence(s.licence) else None)
+
+
+def render_source(repo_id: str, s: Source) -> str:
+    """The card of one source: what its publisher serves, table by table, in the publisher's own columns."""
+    config = [f"{s.source_id}.{t.resource}" for t in s.tables]
+    files = [f"{tables_prefix(s.source_id)}{t.resource}/part-*.parquet" for t in s.tables]
+    front = card_page.front_matter(
+        s.title,
+        LAYER,
+        licence=licence_label(s.licence),
+        licence_url=s.licence_url if names_licence(s.licence) else None,
+        row_count=s.row_count,
+        configs=[{"config_name": c, "data_files": f} for c, f in zip(config, files, strict=True)],
+    )
+    facts = [
+        ("Layer", "Source data: as the publisher serves it, not corrected or harmonised"),
+        ("Publisher", card_page.link(card_page.cell(s.publisher), s.url)),
+        ("Licence", _licence(s)),
+        ("Attribution", card_page.credit(s.attribution, s.publisher)),
+        ("Covers", card_page.cell(s.covers)),
+        ("Read by", card_page.cell(f"`{s.kind}`" if s.kind else None)),
+        ("Last fetched", s.fetched_on),
+        ("Tables", str(len(s.tables)) if s.tables else "-"),
+        ("Rows", "-" if s.row_count is None else f"{s.row_count:,}"),
+        ("Bytes as served", f"{s.byte_count:,}"),
+        ("State", card_page.cell(s.state)),
+        ("Shared tables", f"What minetl makes from its sources is in [drksci/minetl-facets]({FACETS_REPO})"),
+    ]
+    said = [text for text in (s.summary, f"Caveats: {s.caveats}" if s.caveats else None) if text]
+    if s.is_delta and s.tables:
+        said.append(PARTS.format(source=s.source_id))
+    if not s.tables:
+        said.append(s.absence)
+    columns: list[str] = []
+    if s.tables:
+        columns = [
+            "## Columns",
+            "",
+            "In the publisher's own names, beside those that reading adds, such as `geometry_wkb`. `Filled` is the",
+            "share of the rows that hold a value, an empty text included.",
+            "",
+        ]
+        for t in s.tables:
+            parts = "1 file" if t.file_count == 1 else f"{t.file_count:,} files"
+            columns += [f"### `{t.resource}`", "", f"{t.row_count:,} rows in {parts}.", "",
+                        *card_page.columns(t.columns), ""]  # fmt: skip
+    reading = card_page.reading(repo_id, files[0], config[0]) if s.tables else []
+    cited = card_page.citation(repo_id, f"source:{s.source_id}")
+    return card_page.page(front, s.title, s.source_id, said, facts, columns, reading, cited)
 
 
 def render(repo_id: str, sources: Sequence[Source], paths: Sequence[str]) -> str:
@@ -94,7 +173,8 @@ def render(repo_id: str, sources: Sequence[Source], paths: Sequence[str]) -> str
         "license": "other",
         "license_name": "per-source",
         "license_link": f"https://huggingface.co/datasets/{repo_id}#sources",
-        "tags": ["mining", "geology", "geospatial", "open-government-data"],
+        "tags": [*card_page.TAGS, LAYER],
+        "size_categories": [card_page.size_category(sum(s.row_count or 0 for s in sources))],
     }
     if found := configs(paths):
         front["configs"] = found
@@ -106,38 +186,36 @@ def render(repo_id: str, sources: Sequence[Source], paths: Sequence[str]) -> str
         "# minetl source data",
         "",
         INTRO,
+        card_page.WARNING,
         "## Layout",
         "",
         LAYOUT,
         "## Loading a table at a given commit",
         "",
         VERSIONS.format(repo=repo_id),
-        "## Citation",
+        *card_page.citation(repo_id, f"dataset:{repo_id}"),
         "",
-        f"`urn:minetl:dataset:{repo_id}@<commit>`",
-        "",
-        "`<commit>` is the commit of this dataset that you read; they are listed in its",
-        f"[commit history](https://huggingface.co/datasets/{repo_id}/commits/main). A source in it is cited as",
-        "`urn:minetl:source:<source>@<commit>`.",
+        "A source in it is cited as `urn:minetl:source:<source>@<commit>`.",
         "",
         "## Sources",
         "",
-        "Rows are those of the published tables; bytes are those of the last fetch as served. `record only` means",
-        "the publisher's terms rule out redistribution: only the record of the fetch is here.",
+        "Each source has a card, which lists its tables, their columns and how full each is. Rows are those of the",
+        "published tables; bytes are those of the last fetch as served. `record only` says why no more than the",
+        "record of a fetch is published now.",
         "",
         "| Source | Publisher | Licence | Attribution | Last fetched | Rows | Bytes | State |",
         "|---|---|---|---|---|---|---|---|",
     ]
     for s in sorted(sources, key=lambda s: s.source_id):
         cells = [
-            f"{_link(_cell(s.title), s.url)}<br>`{s.source_id}`",
-            _cell(s.publisher),
-            _link(_cell(licence_label(s.licence)), s.licence_url if names_licence(s.licence) else None),
-            _cell(s.attribution),
+            f"[{card_page.cell(s.title)}]({source_card_path(s.source_id)})<br>`{s.source_id}`",
+            card_page.link(card_page.cell(s.publisher), s.url),
+            _licence(s),
+            card_page.cell(s.attribution),
             s.fetched_on,
             "-" if s.row_count is None else str(s.row_count),
             str(s.byte_count),
-            _cell(s.state),
+            card_page.cell(s.state),
         ]
         lines.append(f"| {' | '.join(cells)} |")
     for s in sorted(sources, key=lambda s: s.source_id):

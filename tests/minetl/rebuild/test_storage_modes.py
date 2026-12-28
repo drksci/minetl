@@ -196,7 +196,13 @@ def test_a_source_read_on_demand_checks_ok_and_stores_nothing(tmp_path: Path) ->
 def test_a_stored_source_that_is_no_longer_kept_is_not_fetched_and_nothing_of_it_is_published(tmp_path: Path) -> None:
     world = World(tmp_path, GOOD, BAD)
     assert world.run() == 0 or world.states(GOOD)[GOOD].state == "live", world.lines
-    of_the_source = {p: h for p, h in world.published.items() if "minetl-source/" in p and GOOD in p}
+
+    def data() -> dict[str, str]:
+        """What the source dataset holds of the source, but for its card, which says how the source is kept."""
+        found = {p: h for p, h in world.published.items() if "minetl-source/" in p and GOOD in p}
+        return {p: h for p, h in found.items() if not p.endswith(source_card_path(GOOD))}
+
+    of_the_source = data()
     assert of_the_source
     catalogue(world.catalog, GOOD, BAD, extra={GOOD: {**ENTRIES[GOOD], "storage": "never"}})
     layer = world.publishers.layer
@@ -205,14 +211,15 @@ def test_a_stored_source_that_is_no_longer_kept_is_not_fetched_and_nothing_of_it
     layer.calls.clear()
     world.run(AT + timedelta(days=60))
     assert not layer.calls
-    assert {p: h for p, h in world.published.items() if "minetl-source/" in p and GOOD in p} == of_the_source
+    assert data() == of_the_source
     said = world.states(GOOD)[GOOD]
     assert (said.state, said.public_reason) == ("on demand", "read when asked for: not stored or published")
     assert not said.needs_person
     card = world.facets_repo.read(source_card_path(GOOD)).decode()
     assert "| Source state | on demand |" in card
     assert "| Stored | Not stored or published: read from the publisher when asked for |" in card
-    assert "read on demand: nothing more is stored or published" in world.source_repo.read("README.md").decode()
+    for path in ("README.md", source_card_path(GOOD)):
+        assert "read on demand: nothing more is stored or published" in world.source_repo.read(path).decode()
 
 
 def _raw_sources(world: World) -> set[str]:

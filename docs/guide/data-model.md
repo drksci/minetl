@@ -90,6 +90,18 @@ erDiagram
 | `run` | one attempt on a source |
 | `catalog_*` | the sources, tables, columns, mappings and connectors, described as data |
 
+## Cards
+
+Every source and every shared table has a card on Hugging Face, all in one layout: what it is, whose it is and its licence,
+its columns with how full each is, a query to run where there is a table, and how to cite it. Numbers are measured, never
+typed.
+
+| Card | Of |
+|---|---|
+| `minetl-source/cards/sources/<source>.md` | a source as published: its tables and their columns |
+| `minetl-facets/cards/sources/<source>.md` | what the shared tables hold of it, and its state |
+| `minetl-facets/cards/facets/<table>.md` | a shared table, or one of the catalogue |
+
 ## Reading it
 
 No account is needed.

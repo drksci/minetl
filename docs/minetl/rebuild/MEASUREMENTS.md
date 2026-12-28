@@ -380,3 +380,10 @@ text is a mine name or several separated by `;` (144 rows), never a key.
 The first draw of `name` had 6 map sheets written `1:100000`, which the area rule missed; fixed with a test, and `name`
 drawn again. Rules tuned on a sample are not measured by it: the other counts above are one draw of the final rules.
 `extent` is 71% of all links and the weakest.
+
+## The cards of the source dataset, rendered from the real store (2026-12-28)
+
+On the iMac, from the footers alone, with every stored table taken as published: 4.2 s for 352 sources, 340 of them with
+tables, 489 tables and 9,982 columns, of which 62 are not measured (nested columns, or no count of nulls in the file).
+The cards are 1.1 MB in all, the largest 39 kB; the README is 202 kB and names 497 tables. Of the 352, 8 publish only their
+record, and 227 have no attribution wording in the catalogue: their cards name the publisher instead.

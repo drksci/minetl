@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import shutil
 import types
 from collections.abc import AsyncIterator, Callable, Mapping, Sequence
 from datetime import UTC, datetime
@@ -13,9 +14,19 @@ from typing import Any
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
+import yaml
 from typer.testing import CliRunner
 
-from minetl.contracts import UnitStatus, raw_path, raw_prefix, sizes, snapshot_id, snapshot_path, table_path
+from minetl.contracts import (
+    UnitStatus,
+    raw_path,
+    raw_prefix,
+    sizes,
+    snapshot_id,
+    snapshot_path,
+    source_card_path,
+    table_path,
+)
 from minetl.core.errors import StoreConflictError
 from minetl.landing import raw as raw_module
 from minetl.landing.ports import Snapshot, UnitRecord, Watermark
@@ -178,7 +189,7 @@ def test_order_and_add_only_raw_files_while_a_table_folder_is_replaced_whole(
     snapshot = world.fetch(OPEN, b"small", _big(b"x"))
     report = world.publish()
     order = [p.split("/")[0] for batch in world.hub.sent for p in batch]
-    assert order == ["raw", "raw", "tables", "snapshots", "README.md"]
+    assert order == ["raw", "raw", "tables", "snapshots", "cards", "README.md"]
     assert all(len(batch) == 1 for batch in world.hub.sent) and report.uploaded == 4 and not report.failed
     assert snapshot_path(OPEN, snapshot.snapshot_id) in world.remote()
     assert [m for m in world.hub.messages if snapshot.snapshot_id in m] == [world.hub.messages[3]]
@@ -195,7 +206,7 @@ def test_order_and_add_only_raw_files_while_a_table_folder_is_replaced_whole(
     (world.root / second).unlink()  # the table shrank: its stale part goes in the commit that replaces it
     world.table(OPEN, 3)
     report = world.publish()
-    assert report.removed == 1 and {first, second} in [set(batch) for batch in world.hub.sent[-2:]]
+    assert report.removed == 1 and {first, second} in [set(batch) for batch in world.hub.sent[-3:]]
     assert second not in world.remote() and "| 3 |" in world.remote()["README.md"].decode()
 
     world.table(OPEN, 1, of="a" * 26)  # decoded from a sample: the whole table stays as published
@@ -256,9 +267,12 @@ def test_a_source_that_may_not_be_redistributed_publishes_only_its_record_and_ke
     world.fetch(CLOSED, b"secretive")
     report = world.publish(buffer_bytes=0)
     assert list(report.held) == [CLOSED] and report.cleared == 0 and world.raw_files(CLOSED)
-    assert {p.split("/")[0] for p in world.remote()} == {"snapshots", "README.md"}
+    assert {p.split("/")[0] for p in world.remote()} == {"snapshots", "cards", "README.md"}
     text = world.remote()["README.md"].decode()
     assert "record only" in text and "| not stated |" in text and "https://example.org/closed" in text
+    of_source = world.remote()[source_card_path(CLOSED)].decode()
+    assert "record only" in of_source and "only the record of each fetch is published" in of_source
+    assert "raw/" not in of_source, "it points to nothing that is not there"
     for redistribute in (True, None):  # stated open, or nothing stated: neither holds, whatever the licence says
         info = types.SimpleNamespace(redistribute=redistribute, licence=None, licence_evidence=None)
         assert hold_reason(info) is None  # type: ignore[arg-type]
@@ -321,14 +335,104 @@ def test_the_card_is_deterministic_and_public_and_publishing_needs_a_token(
     assert "PRIVATE NOTE" not in text and "(c) A Survey" in text and "| 7 |" in text
     assert f"config_name: {OPEN}.data" in text and "safe, open or enterable" in text
     assert f"https://huggingface.co/datasets/{REPO}/resolve/<sha>/<path>" in text and 'revision="<sha>"' in text
-    row = card.Source("b", "B|b", "p", None, None, None, None, "2026-12-01", None, 1, "published")
-    other = card.Source("a", "A", "p", "CC0-1.0", None, None, None, "2026-12-01", 2, 1, "published")
+    row = card.Source("au_qld_b", "B|b", "p", None, None, None, None, "2026-12-01", None, 1, "published")
+    other = card.Source("au_qld_a", "A", "p", "CC0-1.0", None, None, None, "2026-12-01", 2, 1, "published")
     assert card.render(REPO, [row, other], []) == card.render(REPO, [other, row], [])
     many = [table_path(f"au_qld_s{n:03d}", "r", 0) for n in range(60)]
-    assert len(card.configs(many)) == card.MAX_CONFIGS
+    assert len(card.configs(many)) == 60, "a table that is not named is not in the viewer and cannot be loaded by name"
     monkeypatch.delenv("HF_TOKEN", raising=False)
     result = CliRunner().invoke(app, ["run"])
     assert result.exit_code == 2 and "HF_TOKEN is not set" in result.output
+
+
+def test_each_source_has_a_card_measured_from_its_tables_and_sent_only_when_it_changed(world: World) -> None:
+    """The columns, their types and how full each is come from the footers; a part without a column holds none of it."""
+    world.fetch(OPEN, b"small")
+    snapshot = next((world.root / "snapshots" / OPEN).glob("*.json")).stem
+    meta = {"minetl.content_hash": "1", "minetl.snapshot": snapshot}
+    parts = [
+        pa.table({"Name|1": ["a", None], "depth": [1.5, None], "tags": [["x"], []]}),
+        pa.table({"Name|1": ["b", ""], "depth": pa.nulls(2, pa.float64())}),
+    ]
+    for n, part in enumerate(parts):
+        pq.write_table(part.replace_schema_metadata(meta), world.root / table_path(OPEN, "data", n))
+    world.publish()
+    path = source_card_path(OPEN)
+    text = world.remote()[path].decode()
+    front = yaml.safe_load(text.split("---\n")[1])
+    assert front["configs"] == [{"config_name": f"{OPEN}.data", "data_files": f"tables/{OPEN}/data/part-*.parquet"}]
+    assert front["size_categories"] == ["n<1K"] and "source-data" in front["tags"]
+    assert "4 rows in 2 files." in text and "| Rows | 4 |" in text
+    assert "| `Name\\|1` | string | 75% |" in text and "| `depth` | double | 25% |" in text
+    nested = next(line for line in text.splitlines() if line.startswith("| `tags` |"))
+    assert nested.endswith("| - |"), "a nested column is not measured, and says so"
+    assert f"`urn:minetl:source:{OPEN}@<commit>`" in text and "safe, open or enterable" in text
+    assert f'load_dataset("{REPO}", "{OPEN}.data")' in text and f"]({path})" in world.remote()["README.md"].decode()
+    headings = [line for line in text.splitlines() if line.startswith("## ")]
+    assert headings == ["## At a glance", "## Columns", "## Reading it", "## Citation"]
+    assert world.publish().commits == 0
+
+
+@pytest.mark.parametrize("has_tables", [True, False])
+def test_a_source_no_longer_in_the_catalogue_keeps_its_card_and_is_not_put_down_to_its_publishers_terms(
+    world: World, has_tables: bool
+) -> None:
+    """The card it has still credits the publisher; one written for want of any says only what is so."""
+    world.fetch(OPEN, b"small")
+    if not has_tables:
+        shutil.rmtree(world.root / "tables")
+    world.publish()
+    path = source_card_path(OPEN)
+    before = world.remote()[path]
+    (world.catalog / "sources" / "au.yaml").write_text("{}\n")
+    pub.card_and_clear(world.url, world.catalog, world.repo)
+    assert world.remote()[path] == before and "not in the catalogue" in world.remote()["README.md"].decode()
+    FilePublisher.commit(world.hub, world.hub.head(), {}, [path], "another hand")
+    pub.card_and_clear(world.url, world.catalog, world.repo)
+    text = world.remote()[path].decode()
+    assert "not in the catalogue" in text and "terms rule out" not in text
+
+
+def test_a_card_is_left_while_its_tables_are_newer_here_and_says_so_when_there_was_none(world: World) -> None:
+    """The card describes what the dataset holds, and only the stored tables can be measured."""
+    world.fetch(OPEN, b"small")
+    snapshot = next((world.root / "snapshots" / OPEN).glob("*.json")).stem
+
+    def write(content: str, rows: int) -> None:
+        meta = {"minetl.content_hash": content, "minetl.snapshot": snapshot}
+        table = pa.table({"a": list(range(rows))}).replace_schema_metadata(meta)
+        pq.write_table(table, world.root / table_path(OPEN, "data", 0))
+
+    write("1", 2)
+    world.publish()
+    path = source_card_path(OPEN)
+    before = world.remote()[path]
+    write("2", 3)
+    pub.card_and_clear(world.url, world.catalog, world.repo)
+    assert world.remote()[path] == before
+    FilePublisher.commit(world.hub, world.hub.head(), {}, [path], "another hand")
+    pub.card_and_clear(world.url, world.catalog, world.repo)
+    text = world.remote()[path].decode()
+    assert f"Its tables are under `tables/{OPEN}/`" in text and "No table is published" not in text
+    world.publish()
+    assert "3 rows in 1 file." in world.remote()[path].decode()
+
+
+def test_the_card_of_a_source_this_machine_lacks_stays_and_one_of_no_source_goes(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(pub, "MAX_FILES", 1)  # cards are sent in commits of this many files, the dataset's own last
+    for source in (OPEN, CLOSED):
+        world.fetch(source, source.encode())
+    world.publish()
+    assert world.hub.sent[-1] == ["README.md"]
+    shutil.rmtree(world.root / "snapshots" / CLOSED)
+    orphan = world.root / "orphan.md"
+    orphan.write_text("no source")
+    FilePublisher.commit(world.hub, world.hub.head(), {source_card_path("au_qld_nobody"): orphan}, [], "other writer")
+    orphan.unlink()
+    world.publish()
+    assert source_card_path(CLOSED) in world.remote() and source_card_path("au_qld_nobody") not in world.remote()
 
 
 def _sources(world: World, count: int) -> list[str]:
@@ -343,9 +447,10 @@ def _sources(world: World, count: int) -> list[str]:
 def test_many_small_sources_share_few_commits(world: World) -> None:
     names = _sources(world, 170)
     report = world.publish()
-    data = [m for m in world.hub.messages if m != "dataset card"]
+    data = [m for m in world.hub.messages if m != pub.CARDS_MESSAGE]
     assert report.uploaded == 510 and len(data) == 6, "170 sources of three files, 99 files a commit"
-    assert [len(batch) for batch in world.hub.sent[:-1]] == [99] * 5 + [15], "no source is split"
+    assert [len(batch) for batch in world.hub.sent[:6]] == [99] * 5 + [15], "no source is split"
+    assert [len(batch) for batch in world.hub.sent[6:]] == [99, 72], "the cards of 170 sources and the dataset's own"
     sent, buffer = world.hub.tree(), pub.Buffer(world.url)
     assert all(snapshot_path(n, buffer.snapshots(n)[0].snapshot_id) in sent for n in names)
 
