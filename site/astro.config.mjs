@@ -22,7 +22,7 @@ export default defineConfig({
 				fontFamily: "'Inter Variable', system-ui, sans-serif",
 				// drawn at its own size: the page scales it to a desk, and lets a phone scroll it (site.css)
 				flowchart: { useMaxWidth: false, padding: 14, nodeSpacing: 36, rankSpacing: 44, wrappingWidth: 260 },
-				sequence: { useMaxWidth: false, actorMargin: 24, width: 120, messageFontSize: 14 },
+				sequence: { useMaxWidth: false, actorMargin: 12, width: 96, height: 48, messageFontSize: 14 },
 				state: { useMaxWidth: false },
 				er: { useMaxWidth: false },
 				class: { useMaxWidth: false },

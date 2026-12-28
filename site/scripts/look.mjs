@@ -57,7 +57,10 @@ await Promise.all(
 		const context = await browser.newContext(view);
 		const queue = [...urls];
 		const worker = async () => {
-			for (let url = queue.shift(); url; url = queue.shift()) drawings += await look(context, view, url);
+			for (let url = queue.shift(); url; url = queue.shift()) {
+				const n = await look(context, view, url);
+				drawings += n; // after the wait: the others add to it meanwhile
+			}
 		};
 		await Promise.all([worker(), worker(), worker()]);
 	}),

@@ -43,12 +43,15 @@ pre.mermaid {
 }
 pre.mermaid svg { flex: none; height: auto; margin-inline: auto; background: transparent !important; }
 @media (min-width: 50rem) { pre.mermaid svg { max-width: 100% !important; } }
+@media not (min-width: 50rem) { pre.mermaid svg { max-width: none !important; } }
 pre.mermaid svg :is(.node, .classGroup, .actor, .entityBox) { filter: none !important; }
 pre.mermaid svg :is(.node, .stateGroup) > :is(rect, circle, ellipse, polygon, path),
 pre.mermaid svg .node :is(.basic, .label-container, .outer-path) :is(rect, path),
 pre.mermaid svg :is(rect.actor, .entityBox, .node .basic) {
 	fill: var(--sl-color-gray-6) !important; stroke: var(--line) !important; stroke-width: 1px; filter: none !important;
 }
+pre.mermaid svg :is(.row-rect-odd, .row-rect-even) path { fill: var(--sl-color-bg) !important; stroke: var(--line) !important; }
+pre.mermaid svg .node .divider path { stroke: var(--line) !important; }
 pre.mermaid svg .cluster :is(rect, path) { fill: transparent !important; stroke: var(--sl-color-gray-5) !important; filter: none !important; }
 pre.mermaid svg .cluster-label :is(span, p, text) { color: var(--sl-color-gray-3) !important; fill: var(--sl-color-gray-3) !important; }
 pre.mermaid svg :is(.nodeLabel, .edgeLabel, .label, .state-title, .noteText, .messageText, .loopText, .labelText, .actor, .classTitle) :is(span, p, tspan, div),

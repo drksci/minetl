@@ -4,22 +4,19 @@ minetl publishes two datasets. One holds what publishers serve; the other holds 
 can always be followed back to the first.
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph s ["drksci/minetl-source: as published"]
-        raw[("raw<br/>bodies as served")]
-        snap["snapshots<br/>the record of each fetch"]
-        tab["tables<br/>the publisher's columns"]
-        raw --> tab
-        snap -.->|names| raw
+        direction LR
+        snap["<b>snapshots</b><br/>the record of each fetch"] -.->|names| raw[("<b>raw</b><br/>bodies as served")]
+        raw --> tab["<b>tables</b><br/>the publisher's columns"]
     end
     subgraph f ["drksci/minetl-facets: made by minetl"]
-        st["statement<br/>one value, from one source"]
-        si["site<br/>one mine, best values"]
-        cat["catalog_*<br/>what everything is"]
-        er["errata<br/>corrections"]
-        st --> si
+        direction LR
+        st["<b>statement</b><br/>one value, from one source"] --> si["<b>site</b><br/>one mine, best values"]
+        cat["<b>catalog_*</b><br/>what everything is"]
+        er["<b>errata</b><br/>corrections"]
     end
-    tab --> st
+    s --> f
 ```
 
 ## The source tables

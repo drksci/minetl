@@ -6,7 +6,7 @@ from it and sends both to Hugging Face. No server has to stay up, and no databas
 ## In its surroundings
 
 ```mermaid
-flowchart LR
+flowchart TB
     publishers["<b>Publishers</b><br/>geological surveys, mining<br/>agencies, data portals"]
     maintainer(["<b>Maintainer</b><br/>catalogue, corrections"])
     minetl["<b>minetl</b><br/>fetches, keeps, decodes,<br/>links and publishes"]
@@ -88,23 +88,24 @@ only after them too, so nobody can read a record of something that is not there.
 ## Where things live
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph gh ["GitHub"]
+        direction LR
         code["Code, catalogue,<br/>requirements, docs"]
         site["This documentation"]
         code -->|"built when they change"| site
     end
     subgraph mac ["One Mac"]
-        run["The runner"] <--> disk[("Its store:<br/>bodies, snapshots, tables")]
-        run <--> state[("CocoIndex state:<br/>a cache, can be deleted")]
+        direction LR
+        state[("CocoIndex state:<br/>a cache, can be deleted")] <--> run["The runner"]
+        run <--> disk[("Its store:<br/>bodies, snapshots, tables")]
     end
     subgraph hf ["Hugging Face"]
+        direction LR
         source[("minetl-source")]
         facets[("minetl-facets")]
     end
-    code --> run
-    run --> source
-    run --> facets
+    gh --> mac --> hf
 ```
 
 The Mac's store is a working copy. When it passes 50 GB, raw files that are already published are deleted from it, and read back
