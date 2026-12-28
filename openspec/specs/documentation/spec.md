@@ -129,3 +129,17 @@ The guide SHALL have a page on the command line that covers installing it, a fir
 #### Scenario: A reader has a task
 - **WHEN** a reader wants to release a hold
 - **THEN** the command line page names the command and links to the page on holds
+
+### Requirement: The documentation begins with the two layers
+The start page, the README and Concepts SHALL say, before any other part of the design, what the source layer and the unify layer are, how they differ, and which of them is built.
+
+#### Scenario: A first visit
+- **WHEN** a reader opens the start page
+- **THEN** they see what each layer holds, and one record shown in both, before any link to a detailed page
+
+### Requirement: The guide says what decides loading
+The guide SHALL have one page on what decides which data is loaded, when, how much and in what order, at the level of a source and of a record. It SHALL say of each level whether it is built.
+
+#### Scenario: A part that is only designed
+- **WHEN** a reader looks for how to fill a value for some sites only
+- **THEN** the page says how a rule will express it, and that it is not built
