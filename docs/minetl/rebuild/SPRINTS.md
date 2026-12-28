@@ -26,7 +26,7 @@ never how much data has landed. Nobody watches a run: a run that needs a hand is
   task 4.0) held unmerged.
 - A worker owns the files in its row and touches no others. If it needs one, it says so and stops.
 - At most three workers at once (four cores). While working, a worker runs its own test files only. The fast tier
-  runs once a pull request, one run at a time, on the RAM disk of [NOTES.md](NOTES.md) (108 s becomes 11 s).
+  runs once a pull request, one run at a time, on the RAM disk of [OPERATING.md](OPERATING.md#the-imac-ssh-home-imac-01) (108 s becomes 11 s).
 - Merges that touch `catalog/`, `connectors`, `core`, `services`, `sources` or `jobs` start a live build of about
   100 minutes. They wait for the sprint's one batch and go in back to back. Everything else merges when reviewed.
 - Opus reviews each pull request against its spec and runs the milestone. Fable reviews the sprint: the seams, the

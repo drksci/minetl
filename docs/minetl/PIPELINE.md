@@ -23,7 +23,7 @@ The owner answered the open questions on 2026-12-21, in two rounds; the answers 
 are folded in below (section 17 lists them). None is open. An independent review of the pull
 request was answered the same day (D116 to D122); section 20 lists each finding and what changed.
 Decisions are D91 to D163 in [DECISIONS.md](../DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
-[DELEGATION.md](../DELEGATION.md).
+[DELEGATION.md](https://github.com/drksci/minetl/blob/a84ac6d7/docs/DELEGATION.md).
 
 Facts are marked: **[T]** tested (in this session, or in the session named), **[R]** read in current
 documentation on 2026-12-21, **[I]** inferred, **[U]** unverified. Section 18 collects them.
@@ -81,7 +81,7 @@ files with no stated licence published; and the Job deploying the site itself. N
 disallows the browser route, and the API with a key is the route adopted (D108).
 
 **Added on 2026-12-21, after the first summary.** Delivery is one source at a time (15.1), and the
-order of everything is in [BACKLOG.md](../BACKLOG.md). Enrichment is three layers, discover, triage and
+order of everything is in [BACKLOG.md](https://github.com/drksci/minetl/blob/a84ac6d7/docs/BACKLOG.md). Enrichment is three layers, discover, triage and
 streams, with bulk harvesting upfront, a research ladder R0 to R3 chosen per site by a published
 score and a staged funnel, developed on Queensland exemplars with procedural code before any model
 (11.10 to 11.15). 3D models, terrain, hydrology, water and prospecting are modelling products
@@ -2412,10 +2412,10 @@ changes, not by the Job.
 ## 15. Migration
 
 Each step is one pull request, reversible, with its verification. Briefs are in
-[DELEGATION.md](../DELEGATION.md) under "Pipeline, estate and enrichment". Steps on one line of the
+[DELEGATION.md](https://github.com/drksci/minetl/blob/a84ac6d7/docs/DELEGATION.md) under "Pipeline, estate and enrichment". Steps on one line of the
 "After" column can run in parallel.
 
-The prioritised order of every task, with what each delivers, is [BACKLOG.md](../BACKLOG.md) (D144).
+The prioritised order of every task, with what each delivers, is [BACKLOG.md](https://github.com/drksci/minetl/blob/a84ac6d7/docs/BACKLOG.md) (D144).
 
 ### 15.1 Delivery in slices, one source at a time (D122)
 

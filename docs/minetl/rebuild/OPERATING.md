@@ -158,6 +158,7 @@ is not passed.
 | Scratch is capped at 2 GB for each fetch, four at once, and not at one figure for the machine or by the free disk. The work folder is trimmed when a run starts, not when it ends | 2026-12-25 | put right in part (`closing-run`): a run starts only with twice what the four may hold free, about 17 GB |
 | A changed licence text does not hold a source; `minetl withdraw` does not exist; the run history is not cut to 90 days | 2026-12-25 | open: small changes of their own, before anything runs by schedule. A source is taken down by hand until then |
 | Files of a partition are joined by pyarrow, not DuckDB | 2026-12-25 | accepted by the architect: one library fewer, and the plan names pyarrow as the way back |
+| `au_qld_gsq_reports` (1.9 GB) is fetched whole whenever one record changed. CKAN can be asked for the records with a newer `metadata_modified`, with its count to notice deletions | 2026-12-23 | open: works, and costs the publisher more than it has to |
 | No container image. The owner's decision is that one OCI image runs everywhere | 2026-12-25 | open: nothing runs outside the iMac yet. To build before anything does |
 | Designed and not built: source parameters from SQL (section 8), storage mode for each resource, `setup`, `plan`, alerts, leases, spans | 2026-12-24 | held for the owner; none is needed by layer 1 today |
 
@@ -234,7 +235,7 @@ What a publisher's server did that our side cannot mend. Nothing is changed for 
   files changed; `openspec validate --all --strict` clean. Tick only what a test proves.
 - If a ruling is wrong or cannot be built as written, stop on that point, go on with the rest, and report at once.
 - End with a short report: pull request, each task with the test that proves it, counts, and anything that failed
-  or took too long with its cause and smallest fix ([NOTES.md](NOTES.md)).
+  or took too long with its cause and smallest fix.
 
 ## The iMac (`ssh home-imac-01`)
 
@@ -242,6 +243,7 @@ What a publisher's server did that our side cannot mend. Nothing is changed for 
 |---|---|
 | One heavy command at a time | `~/bin/imac-build <command>` for every pytest, pyright and store build; a network wait never holds it |
 | The shared environment | `~/minetl-runs/rebuild/.venv` with `PYTHONPATH=src`; not changed by a worker |
+| The test disk | `/Volumes/minetl-test`, a RAM disk for `TMPDIR`: the machine waits on its disk, and with it the fast tier takes 11 s in place of 108 s. It is gone after a restart; make it again with `diskutil partitionDisk $(hdiutil attach -nomount ram://6291456 \| tr -d ' \t') GPT APFS minetl-test 0`. It has to be APFS (HFS+ keeps file times to the second, so a quick second change goes unseen) and 3 GB (a rehearsal refuses a disk with under 1 GB free) |
 | A worker's checkout | a git worktree `~/minetl-runs/w-<task>` from `origin/main`; `TMPDIR` under `/Volumes/minetl-test` |
 | The gate | `~/bin/imac-build bash ~/minetl-runs/tools/gate-apfs.sh <pr>…`: the fast tier on `main` merged with those pull requests, in four parts, about 3 minutes; `main` in place of a number gates `main` alone. It exits 0 only when every part ran to its end and passed, and its last line is `GATE PASSED` or `GATE FAILED`: merge on nothing else. A part still running after 15 minutes is stopped and fails. The tests of the real browser are skipped unless it is started with `PATH=$HOME/.local/node/bin:$PATH NODE_PATH=$HOME/minetl-runs/tools/browser/node_modules` |
 | OpenSpec | `PATH=$HOME/.local/node/bin:$HOME/minetl-runs/tools/openspec-cli/node_modules/.bin:$PATH openspec validate --all --strict` |

@@ -4,3 +4,4 @@ dist/
 wrangler.log
 .tanstack/
 test-results/
+docs/screenshots/

@@ -7,7 +7,7 @@ reference for the parts this document names. **How minetl is extended (the ports
 formats, the layer ranks, the only steps for adding anything) is [PLATFORM.md](PLATFORM.md), which
 governs for those.** Delivery to consumers is [DELIVERY.md](DELIVERY.md). Names and permalinks are in
 [IDENTIFIERS.md](IDENTIFIERS.md). Decisions are in [DECISIONS.md](../DECISIONS.md); the
-order of work is [BACKLOG.md](../BACKLOG.md). Marks: [T] tested or read from the source on the date
+order of work is [BACKLOG.md](https://github.com/drksci/minetl/blob/a84ac6d7/docs/BACKLOG.md). Marks: [T] tested or read from the source on the date
 given, [R] read in documentation, [U] not verified.
 
 ## 1. Purpose and scope
