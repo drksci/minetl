@@ -17,8 +17,8 @@ from minetl.unify.calls import Call
 from minetl.unify.columns import Column, read_columns
 from minetl.unify.names import Basis, CallState, ChangeOp, CodeMeaning, Look, Match, Meaning, QuestionKind, ValueType
 from minetl.unify.opening import About
+from minetl.unify.parts import Question
 from minetl.unify.profile import Stated, profile_table
-from minetl.unify.questions import Question
 from minetl.unify.settings import Settings
 
 CATALOG = Path(__file__).resolve().parents[4] / "catalog"

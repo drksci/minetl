@@ -55,6 +55,10 @@ The kinds, properties, terms, groups of columns, matches to standards, table fac
 - **WHEN** answers that did not see each other define properties of one kind
 - **THEN** one question compares them all before any table is asked about, and each is kept, merged, renamed, split or moved
 
+#### Scenario: What a person wrote of the source is not shown
+- **WHEN** a question is asked about a source that has a curated mapping
+- **THEN** nothing of the mapping, its crosswalks or its notes is in the question
+
 #### Scenario: A blind second look
 - **WHEN** a question is asked a second time
 - **THEN** it shows the same evidence and neither the first answer nor what the first answer added to the vocabulary

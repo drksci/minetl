@@ -228,7 +228,7 @@ flowchart LR
 | `vocabulary` | which property each column means; new properties, defined | a column has no answer |
 | `change` | which new properties are one, and which are two | all of those are answered |
 | `standard` | how near a property is to an open standard | the standards are stored, which they are not yet |
-| `table` | what a row is, its key, and how each column is read | the names are settled |
+| `table` | what a row is, its key, and how each column is read | the names are settled. Held, while the form of a mapping is being settled |
 | `code` | the term that each coded value means | the table is answered |
 
 - Each is asked twice. The second look is shown the same evidence and not the first answer.

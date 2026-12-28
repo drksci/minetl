@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict
 
 from minetl.core.lines import read_lines
 from minetl.unify.names import CallState, Effort, Look, ProviderName, QuestionKind
-from minetl.unify.questions import Question
+from minetl.unify.parts import Question
 from minetl.unify.settings import Cap
 
 FILE = "calls.jsonl"

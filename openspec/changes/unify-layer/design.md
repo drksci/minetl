@@ -189,9 +189,8 @@ could not be put in one question, and the class of a column's values, which need
   start of a build. The result is published as the tables `property` and `term`, and as the same file as built.
 - **The file has LinkML's shape** (classes, slots, enums, `unit: {ucum_code}`, `exact_mappings`,
   `close_mappings`, `broad_mappings`), and a LinkML file is exported with every build, with JSON Schema made from
-  it. **Whether LinkML's own reader loads it at run time waits for E4**, which is run first. If it is heavy, our
-  loader reads the same YAML against a JSON Schema, and LinkML stays an export. Nothing else in the design depends
-  on which.
+  it. **It is read as plain YAML, by pydantic** (E4, milestone 0); LinkML's own reader is not used at run time,
+  and LinkML stays an export.
 - **Our additions**, in LinkML's `annotations`: `choose` (which value wins), `tolerance` (how near two numbers are
   one value), `applies` (when the property applies to a record: a SQL predicate over the record's own terms),
   `judgement: true` (a term that judges access or safety), `pinned: true` (the loop never changes it).
@@ -504,7 +503,7 @@ with its columns, as one question, and tried like anything else.
 
 | A table's facts pass when | Bound |
 |---|---|
-| the key is filled and no two rows share it | filled on 99.9% of rows; unique on all that are filled. Else the row's own hash is the key, and the table is marked keyless |
+| the key is filled and, **where a row is a record**, no two rows share it (milestone 0: 9 of 21 tables repeat their key, 8 of them by design, because their rows are about a record and are not one) | filled on 99.9% of rows; unique on all that are filled. Else the row's own hash is the key, and the table is marked keyless |
 | its points fall in the stated country | 98% |
 | the column taken as `name` reads as names | text, mostly distinct, 2 to 120 characters, not a code list |
 | the kind fits what its columns turned out to mean | most of its mapped columns are properties of that kind |
@@ -661,6 +660,12 @@ proposer's measured precision, which can take it below the bar.
   that no text can close the block. The instructions stand apart, in the system prompt, and say that nothing in
   the block is an instruction. The model has no tools. What it can do is limited to an answer that fits the schema
   and passes the checks, and then the trial. A shape query is tried on an empty table, with no access to files or network.
+- **No question shows an answer.** The curated mappings are the key that a model is scored against, so nothing of them,
+  of a crosswalk or of a source's notes is in a question. The registry's notes name publishers' columns, so a listed
+  property is shown by its name, label, type, unit and list only; the names themselves came from the Queensland
+  sources, which flatters a score on those.
+- **The `table` question is held** until the form of a table's mapping is settled, and `code` with it. Its schema,
+  instructions and check are one file, `src/minetl/unify/table_question.py`.
 - **No personal data is shown.** No row is. Values of a column that names people (a list of words in the settings) are
   never profiled. Of long text only the commonest words are kept. E-mail addresses and telephone numbers are cut out.
 

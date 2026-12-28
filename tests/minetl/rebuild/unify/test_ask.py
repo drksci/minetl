@@ -33,7 +33,7 @@ PRICES = PriceBook.load(CATALOG / "minetl" / "prices.yaml")
 
 
 def _ask(root: Path, provider: Provider, settings: Settings = SETTINGS, *, is_dry: bool = False) -> Asked:
-    return ask(profiled(root), ABOUT, LISTS, settings, provider, CallBook(root), lambda _: None, is_dry=is_dry)
+    return ask(profiled(root), ABOUT, LISTS, settings, provider, CallBook(root), lambda _: None, is_dry=is_dry, held=())
 
 
 def _changed(**said: Any) -> Settings:
@@ -103,6 +103,13 @@ def test_a_line_cut_short_is_left_out_and_the_next_is_not_lost(tmp_path: Path) -
     assert len(again.calls) == 2 and again.unread == 1
 
 
+def test_the_question_whose_form_is_not_settled_is_held(tmp_path: Path) -> None:
+    provider, columns = Answering(), profiled(tmp_path)
+    for _ in range(4):
+        ask(columns, ABOUT, LISTS, SETTINGS, provider, CallBook(tmp_path), lambda _: None)
+    assert {c.kind for c in provider.sent} == {QuestionKind.VOCABULARY, QuestionKind.CHANGE}
+
+
 # ---- by files, in a session
 
 
@@ -120,8 +127,8 @@ def test_a_session_answers_through_files_and_a_faulty_answer_stays_open(tmp_path
     assert not list((pack / "second").rglob(f"*{first.id}*"))
 
     passes = answer(first.question)
+    spoilt: dict[str, Any] = {"model": "m", "answer": {**passes, "columns": []}}
     said = {"model": "claude-opus-5-6", "answer": passes}
-    spoilt = {**said, "answer": {**passes, "columns": []}}
     (_answers(pack, Look.FIRST) / f"{first.id}.json").write_text(json.dumps(said))
     (_answers(pack, Look.SECOND) / f"{second.id}.json").write_text(json.dumps(spoilt))
     done = _ask(tmp_path, provider)

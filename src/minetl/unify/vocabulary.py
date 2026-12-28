@@ -34,13 +34,17 @@ class Vocabulary:
     terms: Mapping[str, Mapping[str, str]] = field(default_factory=lambda: {})
 
 
-def _definition(row: Mapping[str, Any]) -> str:
-    label = cast("Mapping[str, Any]", row.get("gold") or {}).get("label")
-    return "; ".join(str(w) for w in (label, row.get("note")) if w)
-
-
 def present(catalog: Path) -> Vocabulary:
-    """The lists of the catalogue."""
+    """The lists of the catalogue. A property has its name, label, type, unit and list, and no definition: the notes
+    that the registry keeps instead name the columns of publishers, and would give away what a question asks."""
+    terms: dict[str, dict[str, str]] = {}
+    for file in sorted((catalog / "ontology").glob("*.yaml")):
+        data = cast("dict[str, Any]", yaml.safe_load(file.read_text()))
+        if isinstance(data.get("terms"), dict) and data.get("name"):
+            terms[str(data["name"])] = {
+                str(code): "; ".join(str(t[w]) for w in ("label", "description") if t.get(w))
+                for code, t in cast("dict[str, dict[str, Any]]", data["terms"]).items()
+            }
     registry = cast("dict[str, Any]", yaml.safe_load((catalog / "model" / "attributes.yaml").read_text()))
     properties: dict[str, dict[str, Any]] = {}
     for row in cast("list[dict[str, Any]]", registry["attributes"]):
@@ -50,18 +54,10 @@ def present(catalog: Path) -> Vocabulary:
         if (kind := _FOLDED.get(entity, entity)) not in KINDS:
             continue
         said = {
-            "definition": _definition(row),
+            "label": (row.get("gold") or {}).get("label"),
             "type": row.get("value_type"),
             "unit": row.get("unit"),
-            "terms": row.get("vocabulary"),
+            "terms": row.get("vocabulary") if row.get("vocabulary") in terms else None,
         }
         properties.setdefault(f"{kind}.{row['id']}", {k: v for k, v in said.items() if v})
-    terms: dict[str, dict[str, str]] = {}
-    for file in sorted((catalog / "ontology").glob("*.yaml")):
-        data = cast("dict[str, Any]", yaml.safe_load(file.read_text()))
-        if isinstance(data.get("terms"), dict) and data.get("name"):
-            terms[str(data["name"])] = {
-                str(code): "; ".join(str(t[w]) for w in ("label", "description") if t.get(w))
-                for code, t in cast("dict[str, dict[str, Any]]", data["terms"]).items()
-            }
     return Vocabulary(KINDS, properties, terms)

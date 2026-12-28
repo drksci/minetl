@@ -3,16 +3,20 @@
 from __future__ import annotations
 
 import json
+import re
+import shutil
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, cast
 
 import pytest
+import yaml
 
 from minetl.unify.calls import CallBook
-from minetl.unify.names import Look, QuestionKind
+from minetl.unify.names import Basis, Look, QuestionKind
 from minetl.unify.opening import Opening
-from minetl.unify.questions import SCHEMAS, Question, blocks, instructions, read_answer
+from minetl.unify.parts import Question
+from minetl.unify.questions import SCHEMAS, blocks, instructions, read_answer
 from minetl.unify.vocabulary import present
 from rebuild.unify.fixtures import ABOUT, CATALOG, SETTINGS, answer, profiled, table_row
 
@@ -89,6 +93,40 @@ def test_a_text_of_a_publisher_cannot_leave_its_block() -> None:
     assert (lists + evidence).count("<") == 4 and evidence.endswith("\n</evidence>") and evidence.count("\n") == 2
     assert json.loads(evidence.split("\n")[1])["columns"]["c1"]["name"] == attack
     assert all(attack not in instructions(k, SETTINGS.for_a_person) for k in QuestionKind)
+
+
+def _columns_of(mapping: Any) -> set[str]:
+    """The names of the publisher's columns that a curated mapping speaks of."""
+    if isinstance(mapping, list):
+        return set[str]().union(*(_columns_of(v) for v in cast("list[Any]", mapping)))
+    if not isinstance(mapping, dict):
+        return set()
+    said = cast("Json", mapping)
+    names = {str(n) for k in ("fields", "columns", "map", "exclude") for n in said.get(k) or ()}
+    return names.union(*(_columns_of(v) for v in said.values()))
+
+
+def test_no_question_shows_what_a_person_wrote_of_the_source_it_asks_about(tmp_path: Path) -> None:
+    """The curated mappings are the answers that a model is scored against."""
+    bare = tmp_path / "catalog"
+    for part in ("model", "ontology"):
+        shutil.copytree(CATALOG / part, bare / part)
+    assert present(bare) == LISTS  # no mapping, crosswalk or source entry is behind what is listed
+
+    mappings = {f.stem: yaml.safe_load(f.read_text()) for f in (CATALOG / "mappings").glob("*.yaml")}
+    names = {c for m in mappings.values() for c in _columns_of(m) if re.search(r"[A-Z_ ]", c) and len(c) > 5}
+    names -= {p.split(".")[1] for p in LISTS.properties} | set(LISTS.terms)  # ours: the lists that a mapping maps to
+    assert len(names) > 200
+    listed = json.dumps([LISTS.kinds, list(LISTS.properties.values())])
+    assert not [n for n in (*names, *mappings) if re.search(rf"\b{re.escape(n)}\b", listed)]
+
+
+def test_the_evidence_of_a_column_is_its_profile_and_its_table_and_nothing_else(vocabulary: Question) -> None:
+    evidence = vocabulary.shown["evidence"]
+    profile = {*map(str, Basis), "of", "separator", "withheld"}
+    assert all(c.keys() <= profile for c in evidence["columns"].values())
+    about = {"title", "publisher", "country", "language", "rows", "columns"}
+    assert all(t.keys() == about for t in evidence["tables"].values())
 
 
 def _table_question(columns: list[str]) -> Question:

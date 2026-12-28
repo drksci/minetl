@@ -144,7 +144,7 @@ def bare(path: str, tree: ast.Module, values: Mapping[str, set[str]], named: fro
 def test_no_bare_string_stands_for_a_declared_value_and_runner_names_no_kind() -> None:
     modules = list(_modules())
     values = declared(tree for path, tree in modules if not path.startswith(UNIFY))
-    # what `unify` names is said of a publisher's column (`name`, `text`, `from`): elsewhere those words mean other things
+    # `unify` names what is said of a publisher's column (`name`, `text`, `from`): elsewhere those words mean others
     of_unify = declared(tree for _, tree in modules)
     found: dict[tuple[str, str, str], str] = {}
     for path, tree in modules:

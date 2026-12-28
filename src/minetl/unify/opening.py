@@ -9,7 +9,7 @@ columns that hold terms.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from functools import cached_property
 from itertools import batched
@@ -19,11 +19,15 @@ from minetl.contracts.keys import params_hash
 from minetl.unify.calls import Call
 from minetl.unify.columns import Column, Value
 from minetl.unify.names import Basis, CallState, ChangeOp, Look, Meaning, ProviderName, QuestionKind, ValueType
-from minetl.unify.questions import VERSIONS, Question
+from minetl.unify.parts import Question
+from minetl.unify.questions import VERSIONS
 from minetl.unify.settings import Settings
 from minetl.unify.vocabulary import Vocabulary
 
 type Json = dict[str, Any]
+
+# Kinds that are not asked yet: the form of a table's mapping is being settled, and `code` reads the table's answer.
+HELD = frozenset({QuestionKind.TABLE})
 
 
 @dataclass(frozen=True)
@@ -125,12 +129,14 @@ class Opening:
         settings: Settings,
         calls: Sequence[Call],
         standards: Mapping[str, Mapping[str, str]] | None = None,
+        held: Collection[QuestionKind] = HELD,
     ) -> None:
         self.columns = [c for c in columns if not c.is_empty]  # an empty one is set aside by rule
         self._beside: dict[tuple[str, str], list[Column]] = {}
         for column in columns:
             self._beside.setdefault((column.source, column.table), []).append(column)
         self._about, self._lists, self._settings, self._standards = about, lists, settings, standards or {}
+        self._held = held
         self.record = Record(calls, settings)
 
     def questions(self) -> list[Question]:
@@ -373,7 +379,7 @@ class Opening:
 
     def _table(self) -> Iterator[Question]:
         kind = QuestionKind.TABLE
-        if not self._is_settled():
+        if kind in self._held or not self._is_settled():
             return
         waiting = {t: cs for t, cs in self._by_table().items() if self._open(kind, self._table_key(cs))}
         if not waiting:
@@ -428,7 +434,8 @@ class Opening:
                 at = ids.setdefault((column.source, column.table, column.name), f"c{len(ids) + 1}")
                 said = {"of": f"{column.source}:{column.table}", "property": name, "terms": terms}
                 shown = {k: v for k, v in column.shown(0).items() if k != Basis.CODES}
-                columns.setdefault(at, {**said, "definition": properties[name].get("definition"), **shown})
+                about = {k: v for k, v in properties[name].items() if k in ("label", "definition")}
+                columns.setdefault(at, {**said, **about, **shown})
                 row = {"column": at, "value": value.value, "label": value.label, "rows": value.count}
                 values[f"v{n}"] = {k: v for k, v in row.items() if v is not None}
             judged = set(self._settings.for_a_person)

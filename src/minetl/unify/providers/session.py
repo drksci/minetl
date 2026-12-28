@@ -42,7 +42,7 @@ properties one name. Do not agree on names between you, and do not edit another'
 When every `vocabulary` question of both looks is answered, `ask` writes `change` questions. Each holds all the new
 properties of one kind, from all agents and both looks, with their definitions and columns, beside the listed ones, and
 asks which are one (`merge`), which are two (`split`) and which stand. One agent answers one such question, and so sees
-the whole kind. Only then are the `table` questions written, with the names that were settled.
+the whole kind. The questions about tables and codes come after that, with the names that were settled.
 """
 
 

@@ -12,26 +12,34 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass
-from enum import StrEnum
 from typing import Any, cast
 
-import duckdb
 import jsonschema
 
-from minetl.contracts.keys import params_hash
+from minetl.unify import table_question
 from minetl.unify.names import (
     Aside,
-    Basis,
     ChangeOp,
     CodeMeaning,
-    ColumnPart,
-    FoundBy,
-    Look,
     Match,
     Meaning,
     QuestionKind,
     ValueType,
+)
+from minetl.unify.parts import (
+    MAYBE,
+    RESTS_ON,
+    SURE,
+    TEXT,
+    Json,
+    Question,
+    each_once,
+    list_of,
+    object_of,
+    one_of,
+    or_null,
+    repeated,
+    rests,
 )
 
 # Raise one when its question changes so much that the old answers no longer answer it: all are then asked again.
@@ -39,135 +47,64 @@ VERSIONS = dict.fromkeys(QuestionKind, 1)
 PROPERTY_ID = re.compile(r"[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*")
 NAME = re.compile(r"[a-z][a-z0-9_]*")
 CODE = re.compile(r"[A-Z][A-Z0-9_]*")
-_TERM_OF, _COLUMN_OF = "term:", "column:"
-
-type Json = dict[str, Any]
 
 
-@dataclass(frozen=True)
-class Question:
-    """`covers` are the keys of what is asked about, in the order in which `shown` numbers them. They, with the kind,
-    the version and the look, are what the question is known by: not the rows, the lists or the model."""
-
-    kind: QuestionKind
-    look: Look
-    covers: tuple[str, ...]
-    shown: Json  # {"lists": ..., "evidence": ...}
-    version: int = 1
-
-    @property
-    def key(self) -> str:
-        return params_hash([self.kind, self.version, self.look, sorted(self.covers)])
+# ---- the schemas
 
 
-# ---- the schemas: what the API's structured outputs accept, so no bounds; the checks below hold those
-
-
-def _object(**properties: Any) -> Json:
-    return {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False}
-
-
-def _list(items: Json) -> Json:
-    return {"type": "array", "items": items}
-
-
-def _one_of(names: Iterable[StrEnum | str]) -> Json:
-    return {"type": "string", "enum": [str(n) for n in names]}
-
-
-def _or_null(schema: Json) -> Json:
-    return {"anyOf": [schema, {"type": "null"}]}
-
-
-TEXT: Json = {"type": "string"}
-MAYBE = _or_null(TEXT)
-SURE: Json = {"type": "number", "description": "0 to 1: how likely this is right"}
-RESTS_ON = _list(_one_of(Basis))
-_NEW_PROPERTY = _object(
-    id=TEXT, label=TEXT, definition=TEXT, type=_one_of(ValueType), unit=MAYBE, terms=MAYBE, why=TEXT, confidence=SURE
+_NEW_PROPERTY = object_of(
+    id=TEXT, label=TEXT, definition=TEXT, type=one_of(ValueType), unit=MAYBE, terms=MAYBE, why=TEXT, confidence=SURE
 )
 
 SCHEMAS: dict[QuestionKind, Json] = {
-    QuestionKind.VOCABULARY: _object(
-        columns=_list(
-            _object(
+    QuestionKind.TABLE: table_question.SCHEMA,
+    QuestionKind.VOCABULARY: object_of(
+        columns=list_of(
+            object_of(
                 column=TEXT,
-                meaning=_one_of(Meaning),
+                meaning=one_of(Meaning),
                 property=MAYBE,
-                aside=_or_null(_one_of(Aside)),
+                aside=or_null(one_of(Aside)),
                 why=TEXT,
                 rests_on=RESTS_ON,
                 confidence=SURE,
             )
         ),
-        new_properties=_list(_NEW_PROPERTY),
-        new_kinds=_list(_object(id=TEXT, definition=TEXT, why=TEXT, confidence=SURE)),
+        new_properties=list_of(_NEW_PROPERTY),
+        new_kinds=list_of(object_of(id=TEXT, definition=TEXT, why=TEXT, confidence=SURE)),
     ),
-    QuestionKind.CHANGE: _object(
-        operations=_list(
-            _object(
-                op=_one_of(ChangeOp),
-                candidates=_list(TEXT),
-                into=_list(TEXT),
+    QuestionKind.CHANGE: object_of(
+        operations=list_of(
+            object_of(
+                op=one_of(ChangeOp),
+                candidates=list_of(TEXT),
+                into=list_of(TEXT),
                 condition=MAYBE,
                 why=TEXT,
                 confidence=SURE,
             )
         ),
-        choices=_list(_object(dispute=TEXT, candidate=MAYBE, why=TEXT, confidence=SURE)),
-        new_properties=_list(_NEW_PROPERTY),
+        choices=list_of(object_of(dispute=TEXT, candidate=MAYBE, why=TEXT, confidence=SURE)),
+        new_properties=list_of(_NEW_PROPERTY),
     ),
-    QuestionKind.STANDARD: _object(
-        matches=_list(
-            _object(property=TEXT, element=MAYBE, match=_one_of(Match), definition=MAYBE, why=TEXT, confidence=SURE)
+    QuestionKind.STANDARD: object_of(
+        matches=list_of(
+            object_of(property=TEXT, element=MAYBE, match=one_of(Match), definition=MAYBE, why=TEXT, confidence=SURE)
         )
     ),
-    QuestionKind.TABLE: _object(
-        table=_object(
-            record=TEXT,
-            key=_list(TEXT),
-            key_space=MAYBE,
-            lang=MAYBE,
-            country=MAYBE,
-            point_is=MAYBE,
-            constants=_list(_object(property=TEXT, value=TEXT)),
-            shape=MAYBE,
-            why=TEXT,
-            confidence=SURE,
-        ),
-        columns=_list(
-            _object(
-                column=TEXT,
-                **{"is": _list(TEXT)},
-                of=MAYBE,
-                part=_or_null(_one_of(ColumnPart)),
-                **{"with": MAYBE},
-                names=MAYBE,
-                to=_or_null(_object(kind=TEXT, key_space=TEXT)),
-                by=_or_null(_one_of(FoundBy)),
-                unit=MAYBE,
-                nothing=_list(TEXT),
-                split=MAYBE,
-                aside=_or_null(_one_of(Aside)),
-                why=TEXT,
-                rests_on=RESTS_ON,
-                confidence=SURE,
-            )
-        ),
-    ),
-    QuestionKind.CODE: _object(
-        values=_list(
-            _object(
+    QuestionKind.CODE: object_of(
+        values=list_of(
+            object_of(
                 value=TEXT,
-                meaning=_one_of(CodeMeaning),
+                meaning=one_of(CodeMeaning),
                 term=MAYBE,
-                match=_or_null(_one_of(Match)),
+                match=or_null(one_of(Match)),
                 gloss=TEXT,
                 confidence=SURE,
             )
         ),
-        new_terms=_list(
-            _object(list=TEXT, code=TEXT, label=TEXT, definition=TEXT, broader=MAYBE, why=TEXT, confidence=SURE)
+        new_terms=list_of(
+            object_of(list=TEXT, code=TEXT, label=TEXT, definition=TEXT, broader=MAYBE, why=TEXT, confidence=SURE)
         ),
     ),
 }
@@ -192,12 +129,14 @@ any other and go on.
 """
 
 _INSTRUCTIONS: dict[QuestionKind, str] = {
+    QuestionKind.TABLE: table_question.INSTRUCTIONS,
     QuestionKind.VOCABULARY: """Say what each column of the evidence means.
 
 Give one entry in `columns` for every column id (`c1`, `c2`, ...), in order:
-- `property`: a listed property has this meaning. Give its id. The meaning must be the same, not near: the depth of a
-  shaft is not the depth of an orebody. A column that is one part of a value, such as a latitude, a unit or a start
-  date, means the property that it is a part of.
+- `property`: a listed property has this meaning. Give its id. A listed property is known by its id, type, unit and
+  list of terms, and by a definition if it has one. The meaning must be the same, not near: the depth of a shaft is not
+  the depth of an orebody. If the list does not settle which is meant, lower your confidence. A column that is
+  one part of a value, such as a latitude, a unit or a start date, means the property that it is a part of.
 - `new_property`: no listed property has it. Define it in `new_properties` and give its id. Columns with one meaning
   share one property, across publishers and languages. Define what a publisher states, not what could be worked out.
 - `key`: its value identifies a record, of this table or another, and says nothing else.
@@ -238,31 +177,6 @@ Give one entry in `matches` for every property id (`p1`, ...): the nearest eleme
 that each value of one is a value of the other. `close` means nearly so. `broad` means that the element is wider. `none`
 means that nothing fits, and `element` and `definition` are then null. Copy the element's definition into `definition`
 word for word: an answer whose quote is not in the list is refused.""",
-    QuestionKind.TABLE: """Say how one table is read. The evidence has its columns, and the property that each was found
-to mean.
-
-`table`: `record` is the kind of thing a row speaks of. `key` holds the columns that identify it, and `key_space` names
-the publisher's numbering, so that two tables of one register share it. `lang` is the language of the text (ISO 639-1),
-`country` where its points lie (ISO 3166-1), `point_is` what a position stands for. `constants` are properties with one
-value for the whole table. Use null where the evidence does not say.
-
-`shape` is null when the rows are already one fact each. Only if one cell holds several facts, or several rows hold one,
-write one DuckDB SELECT over the table, by its name in the evidence, whose rows are one fact each. It may unpivot,
-split,
-join and cast. It names no property. With a shape, `columns` describes the columns that the query gives, and the stored
-columns that it does not read.
-
-`columns`: one entry a column, by its name. `is` holds the properties it means, the usual one last where several can
-apply to different records; it is empty when another fact says what the column is:
-- `of`: what the value is about: `term:<list>.<CODE>` or `column:<name>` (a count of shafts).
-- `part` and `with`: it is a part of the value of the column in `with`, or of the property in `is`.
-- `names`: its value names the property that the column named here holds.
-- `to`: its value is a key of another record: the kind and the key space.
-- `by`: a term is written as the publisher's `code` or as its `label`.
-- `unit`: the UCUM unit of its numbers. `nothing`: the values that mean that there is none. `split`: the mark between
-  the items of a list in one cell.
-- `aside`: why it says nothing, in one of the words of the schema.
-A column of the key needs no `is`.""",
     QuestionKind.CODE: """Say what each value of a coded column means, as a term of the list its property uses.
 
 Give one entry in `values` for every value id (`v1`, `v2`, ...):
@@ -296,19 +210,8 @@ def blocks(question: Question) -> tuple[str, str]:
 # ---- the checks
 
 
-def _repeated(ids: Sequence[str]) -> list[str]:
-    return sorted({i for i in ids if ids.count(i) > 1})
-
-
-def _each_once(said: Sequence[str], asked: Iterable[str]) -> list[str]:
-    wanted = set(asked)
-    out = [f"{i}: answered twice" for i in _repeated(said)]
-    out += [f"{i}: no answer" for i in sorted(wanted - set(said))]
-    return out + [f"{i}: was not asked" for i in sorted(set(said) - wanted)]
-
-
 def _new_properties(rows: Sequence[Json], listed: Mapping[str, Any], kinds: Iterable[str]) -> list[str]:
-    known, out = set(kinds), [f"{i}: defined twice" for i in _repeated([r["id"] for r in rows])]
+    known, out = set(kinds), [f"{i}: defined twice" for i in repeated([r["id"] for r in rows])]
     for row in rows:
         name = str(row["id"])
         if not PROPERTY_ID.fullmatch(name):
@@ -324,18 +227,12 @@ def _new_properties(rows: Sequence[Json], listed: Mapping[str, Any], kinds: Iter
     return out
 
 
-def _rests(row: Json, shown: Mapping[str, Any]) -> list[str]:
-    always = {Basis.TABLE, Basis.LISTS}
-    absent = [b for b in row["rests_on"] if b not in always and b not in shown]
-    return [f"{row['column']}: rests on {', '.join(absent)}, which it was not shown"] if absent else []
-
-
 def _check_vocabulary(question: Question, answer: Json) -> list[str]:
     lists, shown = question.shown["lists"], question.shown["evidence"]["columns"]
     listed = cast("Json", lists["properties"])
     kinds = [str(k["id"]) for k in answer["new_kinds"]]
     out = [f"{k}: not the id of a new kind" for k in kinds if not NAME.fullmatch(k) or k in lists["kinds"]]
-    out += _each_once([r["column"] for r in answer["columns"]], shown)
+    out += each_once([r["column"] for r in answer["columns"]], shown)
     out += _new_properties(answer["new_properties"], listed, [*lists["kinds"], *kinds])
     new = {str(p["id"]) for p in answer["new_properties"]}
     used: set[str] = set()
@@ -352,7 +249,7 @@ def _check_vocabulary(question: Question, answer: Json) -> list[str]:
             out.append(f"{at}: `aside` goes with the meaning aside, and with no other")
         if meaning != Meaning.NOT_UNDERSTOOD and not row["rests_on"]:
             out.append(f"{at}: rests on nothing")
-        out += _rests(row, shown[at])
+        out += rests(row, shown[at])
         used.add(str(named))
     return out + [f"{i}: defined, and no column means it" for i in sorted(new - used)]
 
@@ -360,8 +257,8 @@ def _check_vocabulary(question: Question, answer: Json) -> list[str]:
 def _check_change(question: Question, answer: Json) -> list[str]:
     lists, evidence = question.shown["lists"], question.shown["evidence"]
     candidates, listed = cast("Json", evidence["candidates"]), cast("Json", lists["properties"])
-    out = _each_once([c for o in answer["operations"] for c in o["candidates"]], candidates)
-    out += _each_once([c["dispute"] for c in answer["choices"]], evidence["disputes"])
+    out = each_once([c for o in answer["operations"] for c in o["candidates"]], candidates)
+    out += each_once([c["dispute"] for c in answer["choices"]], evidence["disputes"])
     out += _new_properties(answer["new_properties"], listed, lists["kinds"])
     known = {*listed, *(c["property"] for c in candidates.values()), *(p["id"] for p in answer["new_properties"])}
     sizes = {ChangeOp.KEEP: 0, ChangeOp.NOT_UNDERSTOOD: 0, ChangeOp.SPLIT: 2}
@@ -388,7 +285,7 @@ def _plain(text: str) -> str:
 
 def _check_standard(question: Question, answer: Json) -> list[str]:
     elements = cast("Json", question.shown["lists"]["elements"])
-    out = _each_once([m["property"] for m in answer["matches"]], question.shown["evidence"]["properties"])
+    out = each_once([m["property"] for m in answer["matches"]], question.shown["evidence"]["properties"])
     for row in answer["matches"]:
         at, element, quote = row["property"], row["element"], row["definition"]
         if row["match"] == Match.NONE:
@@ -400,74 +297,11 @@ def _check_standard(question: Question, answer: Json) -> list[str]:
     return out
 
 
-def _outputs(shape: str, table: str, columns: Iterable[str]) -> list[str]:
-    """The columns that a shape query gives. DuckDB binds it to the table with no rows and nothing else in reach; it is
-    not run."""
-    if len(duckdb.extract_statements(shape)) != 1:
-        raise ValueError("not one statement")
-    with duckdb.connect(config={"enable_external_access": "false", "lock_configuration": "true"}) as con:
-        names = ", ".join('"' + c.replace('"', '""') + '" VARCHAR' for c in columns)
-        con.execute(f'CREATE TABLE "{table}" ({names})')  # the names are the table's own, quoted
-        if duckdb.extract_statements(shape)[0].type != duckdb.StatementType.SELECT:
-            raise ValueError("not a SELECT")
-        return [str(row[0]) for row in con.execute(f"DESCRIBE {shape}").fetchall()]
-
-
-def _check_table(question: Question, answer: Json) -> list[str]:
-    lists, evidence = question.shown["lists"], question.shown["evidence"]
-    stored, table, rows = cast("Json", evidence["columns"]), answer["table"], answer["columns"]
-    out: list[str] = []
-    names, said = set(stored), [str(r["column"]) for r in rows]
-    if shape := table["shape"]:
-        try:
-            given = _outputs(shape, evidence["table"], stored)
-        except (duckdb.Error, ValueError) as exc:
-            return [f"the shape query does not run: {str(exc).splitlines()[0][:200]}"]
-        unread = {c for c in stored if c not in given and c.lower() not in shape.lower()}
-        out += [f"{c}: neither read by the query nor answered" for c in sorted(unread - set(said))]
-        out += [f"{c}: given by the query and not answered" for c in given if c not in said]
-        names |= set(given)
-    else:
-        out += _each_once(said, stored)
-    out += [f"{r}: answered twice" for r in _repeated(said) if shape]
-    out += [f"{c}: is no column of the table" for c in {*said, *table["key"]} - names]
-    if table["record"] not in lists["kinds"]:
-        out.append(f"{table['record']}: is not a kind")
-    properties = cast("Json", lists["properties"])
-    out += [f"{c['property']}: is not listed" for c in table["constants"] if c["property"] not in properties]
-    for row in rows:
-        at = row["column"]
-        out += [f"{at}: {p} is not listed" for p in row["is"] if p not in properties]
-        facts = (row["is"], row["part"], row["names"], row["to"], row["aside"])
-        if not any(facts) and at not in table["key"]:
-            out.append(f"{at}: nothing says what it is")
-        if row["aside"] and any(facts[:-1]):
-            out.append(f"{at}: set aside, and yet it means something")
-        for other in (row["with"], row["names"]):
-            if other is not None and other not in names:
-                out.append(f"{at}: {other} is no column of the table")
-        out += _of(at, row["of"], names, lists["terms"])
-        if row["to"] and row["to"]["kind"] not in lists["kinds"]:
-            out.append(f"{at}: {row['to']['kind']} is not a kind")
-        if at in stored:
-            out += _rests(row, stored[at])
-    return out
-
-
-def _of(at: str, of: str | None, columns: Iterable[str], terms: Mapping[str, Mapping[str, str]]) -> list[str]:
-    if of is None or (of.startswith(_COLUMN_OF) and of.removeprefix(_COLUMN_OF) in columns):
-        return []
-    listed, _, code = of.removeprefix(_TERM_OF).rpartition(".")
-    if of.startswith(_TERM_OF) and code in terms.get(listed, {}):
-        return []
-    return [f"{at}: `of` is neither a column of the table nor a listed term"]
-
-
 def _check_code(question: Question, answer: Json) -> list[str]:
     lists, evidence = question.shown["lists"], question.shown["evidence"]
     judged = set(lists["for_a_person"])
     values = cast("Json", evidence["values"])
-    out = _each_once([v["value"] for v in answer["values"]], values)
+    out = each_once([v["value"] for v in answer["values"]], values)
     new: dict[str, set[str]] = {}
     for term in answer["new_terms"]:
         listed = lists["terms"].get(term["list"])
@@ -497,7 +331,7 @@ CHECKS: dict[QuestionKind, Callable[[Question, Json], list[str]]] = {
     QuestionKind.VOCABULARY: _check_vocabulary,
     QuestionKind.CHANGE: _check_change,
     QuestionKind.STANDARD: _check_standard,
-    QuestionKind.TABLE: _check_table,
+    QuestionKind.TABLE: table_question.check,
     QuestionKind.CODE: _check_code,
 }
 

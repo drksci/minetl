@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -18,10 +18,10 @@ from minetl.store.files import Files
 from minetl.unify.calls import Call, CallBook, CapError
 from minetl.unify.columns import Column, read_columns
 from minetl.unify.names import CallState, Look, QuestionKind
-from minetl.unify.opening import About, Opening
+from minetl.unify.opening import HELD, About, Opening
+from minetl.unify.parts import Question
 from minetl.unify.profile import PROFILE, Stated, profile_step, stated_columns
 from minetl.unify.providers.port import Provider, StopAskingError
-from minetl.unify.questions import Question
 from minetl.unify.settings import Settings
 from minetl.unify.vocabulary import Vocabulary
 
@@ -181,12 +181,13 @@ def ask(
     log: Log,
     *,
     is_dry: bool = False,
+    held: Collection[QuestionKind] = HELD,
 ) -> Asked:
     """Take in what is answered, then ask what is open. With `is_dry` nothing is asked, taken in or written."""
     done = Asked()
 
     def opening() -> Opening:
-        return Opening(columns, described, lists, settings, book.calls)
+        return Opening(columns, described, lists, settings, book.calls, held=held)
 
     if not is_dry:
         try:
