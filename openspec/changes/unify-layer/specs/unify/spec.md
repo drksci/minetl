@@ -1,0 +1,206 @@
+# Spec Delta
+
+## ADDED Requirements
+
+### Requirement: One vocabulary
+The kinds, properties, relations and terms of the unify layer SHALL be one vocabulary: one file, with the applied changes laid over it. Every column name, type, unit, range and enumeration the layer uses SHALL be built from it.
+
+#### Scenario: A property is added
+- **WHEN** a property is added to the vocabulary, in the file or by an applied change
+- **THEN** its column, its check and its card entry exist after the next build, with no other file edited
+
+#### Scenario: The vocabulary of a commit
+- **WHEN** a consumer pins a published commit
+- **THEN** that commit holds the vocabulary it was built with, as a file and as tables
+
+### Requirement: The vocabulary is worked out
+The vocabulary SHALL be derived from the columns, codes and descriptions of every stored source and from the named standards, before any mapping; the lists that exist today SHALL be one input. Every property and term SHALL state the evidence it rests on, and every match to a standard SHALL be one of `exact`, `close`, `broad` and `none` with the standard's definition quoted. The measures of the vocabulary's quality SHALL be published with every build.
+
+#### Scenario: Without a model
+- **WHEN** the vocabulary is derived with no model and no network
+- **THEN** it is derived from names, descriptions, units, values and a local embedding, no match is called `exact`, and the measures say what was reached
+
+#### Scenario: Two columns that mean one thing
+- **WHEN** two publishers state the same property under different names
+- **THEN** both columns are mapped to one property, and the property counts both as its evidence
+
+#### Scenario: One column that means two things
+- **WHEN** a golden fact says two uses of a column are different things
+- **THEN** a build in which they share a property fails that measure
+
+#### Scenario: A tenth left out
+- **WHEN** the vocabulary is derived with a tenth of the sources left out
+- **THEN** the share of columns that land in the same group, and the share of the left-out columns that find a property, are published
+
+### Requirement: Every column has a mapping row
+For every column of every stored table of a mapped source there SHALL be a mapping row that gives it a meaning, sets it aside with a reason, or says that it is not understood; or the column SHALL be read by the table's shape query. A mapping row SHALL state only facts of a closed list, and SHALL hold no expression.
+
+#### Scenario: A column nobody mapped
+- **WHEN** a table gains a column and no row names it
+- **THEN** a row says it is not understood, the coverage of the source counts it, and no value of it is published as a statement
+
+#### Scenario: An unknown key
+- **WHEN** a mapping file has a key the loader does not read
+- **THEN** loading fails and names the file and the key
+
+### Requirement: A statement leads back
+Every statement SHALL name its record, its property, the mapping row or question that made it, its origin, its confidence, and the publisher's own text or the file, page and place it was read from.
+
+#### Scenario: From a shown value to the source
+- **WHEN** a reader takes a value of a site's row
+- **THEN** `cell` names one statement, and that statement names the source table, key and column, or the file and page
+
+#### Scenario: A unit is converted
+- **WHEN** a column in feet is mapped to a property in metres
+- **THEN** the statement holds the value in metres and the publisher's number as it was served
+
+### Requirement: Proposals are tried before they are used
+A change of the vocabulary or of a mapping that a rule or a model proposes SHALL be applied only when the tables it touches, built to one side, pass the bounds stated for its operation, no golden measure falls and every golden fact holds. The operations SHALL be `map`, `add`, `rename`, `merge`, `split`, `restructure`, `choose` and `undo`. A change SHALL NOT be applied by itself when it gives a term marked as a judgement, touches what is pinned, or spends beyond a rule's limit.
+
+#### Scenario: A proposal that would change a shown value
+- **WHEN** a proposed row would change shown values beyond the stated bound
+- **THEN** it is not used, and the column is listed as not understood with the reason
+
+#### Scenario: A merge
+- **WHEN** two properties are proposed as one and a record states different values for the two
+- **THEN** the merge is not applied, and its row waits with the count
+
+#### Scenario: A pin
+- **WHEN** a proposal would change a property marked pinned
+- **THEN** nothing changes, and the proposal is recorded as blocked by the pin
+
+#### Scenario: A new source
+- **WHEN** a source with no mapping is stored
+- **THEN** the next run proposes and tries what kind of thing its rows are, its key and its columns, with no file written by a person
+
+#### Scenario: A later check fails
+- **WHEN** an applied change no longer passes its trial on a later build
+- **THEN** a row undoes it with the reason, and the next build is made without it
+
+#### Scenario: Built on an undone change
+- **WHEN** a change is undone and later changes name what it takes away
+- **THEN** they are tried again on the new baseline in the same run, and those that fail wait
+
+#### Scenario: A property only one publisher states
+- **WHEN** a new property lowers the share of properties matched to a standard
+- **THEN** it is still applied, and the fall is published
+
+#### Scenario: A rebuild with no model
+- **WHEN** the layer is rebuilt with no network
+- **THEN** every row accepted before is used again from its recorded answer, and nothing is asked
+
+#### Scenario: A judgement term
+- **WHEN** a model proposes a term marked as a judgement of access or safety
+- **THEN** the row is refused
+
+#### Scenario: A correction
+- **WHEN** an erratum names a column whose row was proposed
+- **THEN** the erratum's meaning is used on the next run, with no release
+
+### Requirement: What was accepted is kept
+An applied change SHALL be stored and read by every later build as an input. A recorded answer SHALL be keyed by the question's version and the column's profile, and by neither the rows shown nor the vocabulary.
+
+#### Scenario: A rebuild from nothing
+- **WHEN** the layer is rebuilt from the stored tables, the file and the applied changes, with the engine's state lost
+- **THEN** the same tables result, and no change is decided again
+
+#### Scenario: A term is added
+- **WHEN** a term or a property is added
+- **THEN** no column that has a meaning is asked about again
+
+#### Scenario: A column changes
+- **WHEN** the publisher changes a column's description, type, unit or codes
+- **THEN** its row is tried again, whoever wrote it
+
+### Requirement: Every change says why
+Every change of the vocabulary or of a mapping SHALL be a published row with its operation, what it was before and after, a reason, the evidence, the figures of its trial, who or what made it, and the change it reverses if any. The changelog and the digest SHALL be made from these rows. No old name SHALL be kept in any table.
+
+#### Scenario: Two versions
+- **WHEN** a reader compares two published commits
+- **THEN** the rows between them say what changed, why, on what evidence and with what effect on the data
+
+#### Scenario: A rename
+- **WHEN** a property is renamed
+- **THEN** the next build has the new name everywhere and the old name nowhere but in the change's row
+
+### Requirement: One record a thing, by stated rules
+Records SHALL be joined into things by declared rules applied in a total order; every pair considered SHALL be kept with its method, confidence, evidence and whether it was used.
+
+#### Scenario: The order of work
+- **WHEN** the same pairs are joined in two different orders
+- **THEN** the members of every thing are the same
+
+#### Scenario: Two records of one publisher
+- **WHEN** place and name would join two records of one key space
+- **THEN** they are not joined, and the pair is kept with the reason
+
+#### Scenario: A correction joins them
+- **WHEN** an erratum says two records of one key space are the same
+- **THEN** they are joined
+
+#### Scenario: A source is added
+- **WHEN** a source is added to a built layer
+- **THEN** no id that existed changes, unless a record of the new source is stated to be the same as records of two sites
+
+#### Scenario: An id after a merge
+- **WHEN** two sites become one
+- **THEN** `member` leads from every record of both to the one site, and no table of old ids exists
+
+### Requirement: One order chooses
+The value shown for a property SHALL be chosen from all statements by one order generated from the vocabulary; statements not chosen SHALL be kept.
+
+#### Scenario: Two depths
+- **WHEN** two sources state different depths for a site and the property takes the largest
+- **THEN** the larger is shown, and `cell` counts two statements and two values
+
+#### Scenario: Two rows of one record
+- **WHEN** two rows of a source table state two values of one property for one record
+- **THEN** there are two statements with different ids
+
+#### Scenario: A model read the column
+- **WHEN** a publisher's value is mapped by a row that a model proposed
+- **THEN** its origin is `source`, its mapping origin is `inferred`, and it is ordered after a value under a person's row
+
+#### Scenario: A gap
+- **WHEN** a property has no statement
+- **THEN** its `_missing` column holds one reason of the enumeration
+
+### Requirement: Documents are in the same tables
+A document SHALL be a thing mapped from its publisher's record; a file SHALL be named by its SHA-256; what is read from a file SHALL be a statement or a link with the file, page and place.
+
+#### Scenario: One file in two reports
+- **WHEN** two documents hold the same bytes
+- **THEN** the file's pieces exist once
+
+#### Scenario: A depth read from a page
+- **WHEN** a depth is read from page 12 of a report about a site that a register also describes
+- **THEN** both are statements of the site, and the order chooses between them
+
+### Requirement: Reading never starts work
+Nothing that reads the published tables SHALL be able to start a fill; work SHALL be the difference between what the rules want and what is published, worked out on every run.
+
+#### Scenario: A killed run
+- **WHEN** a run is killed while filling
+- **THEN** the next run does what is left, and nothing is done twice for the same inputs
+
+#### Scenario: A limit
+- **WHEN** a rule's limit is reached
+- **THEN** the remaining cells stay `pending`, and the run row says how many
+
+### Requirement: A run publishes whole or not at all
+A run of the layer SHALL publish its changed files so that a reader sees all of them or none, in one commit where they fit, and work whose inputs have not changed SHALL not be done again.
+
+#### Scenario: Nothing changed
+- **WHEN** the layer is run twice on the same stored tables and catalogue
+- **THEN** the second run maps no table, chooses no area and makes no commit
+
+#### Scenario: One table fails
+- **WHEN** one table's mapping fails
+- **THEN** its last statements stay, the other tables are published, and the run row names the table
+
+### Requirement: No judgement of access or safety
+Nothing the layer writes in its own words SHALL say or imply that a mine is open, safe or accessible.
+
+#### Scenario: A status on a card
+- **WHEN** a card shows a status
+- **THEN** it is the vocabulary's term for the publisher's word, and no sentence about access is generated
