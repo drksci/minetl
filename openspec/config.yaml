@@ -12,7 +12,8 @@ context: |
   - Two datasets: drksci/minetl-source (as published, source blobs, snapshots) and
     drksci/minetl-facets (everything in the ontology layer). No dataset or namespace per licence;
     licence is a property of each file (ADR 0005).
-  - The current ontology (catalog/ontology, catalog/model) is the facet schema.
+  - The vocabulary of the Unify layer is derived from every source and the standards; today's lists (catalog/ontology,
+    catalog/model) are one input to it, and are the facet schema until it replaces them (owner approved Unify, 2026-12-28).
   - Documents and report repositories are sources like any other.
   - The runner (the owner's "daemon": a Python program started by hand that exits when its run is done) is
     Python. TypeScript is for consumers, with generated types. The runner never runs in

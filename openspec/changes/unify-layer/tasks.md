@@ -24,7 +24,8 @@ comes first. Each group can be built, shown and stopped on its own. Each task na
 - [x] 0.9 Ask the source layer for the eight things of design section 14, the catalogue for the order of key spaces, and tell the lead that P4, P6 and H2 are in no change. Check: a change's proposal lists each.
   - `unify-inputs` (what is left of the eight, and key spaces); `fetch-checks` (P4, P6, H2), a proposal only.
 - [x] 0.10 Named only, not part of this change: `joined-text-words`, a small change of its own for the words broken by a space in the text published today (review R4: at least 5,118, in up to 7,407 sites). Check: the lead has opened it or ruled on it.
-  - Proposed 29 December; whether it may touch the frozen pipeline is the architect's.
+  - Ruled 29 December: no change of its own, and the frozen pipeline's rule stays (a space in a word is a fault, not
+    live breakage, D172). The `Text` query of task 2.1 joins it right and replaces what is published.
 
 ## 1. `derive`, free
 
@@ -46,6 +47,12 @@ comes first. Each group can be built, shown and stopped on its own. Each task na
 ## 2. One loop, end to end, on four sources
 
 - [ ] 2.1 `select_of` and `map_table`, a block at a time; queries with `_row` and their `item` number; the part `label`; what the writer always does (design section 4); `applies`, the first that holds. Check: golden facts for `au_qld_minocc`, `au_qld_minocc_db` and `cz_cgs_dulni_dila`; the counts of design section 4; `OreObs` gives a statement for every value.
+  - `Text` of `au_qld_minocc_db` is cut at 254 characters in the middle of a word, and today's rule (`text_join_v1`)
+    puts a space there. Measured (review R4): of 6,202 cuts between two letters in full rows, 5,118 make a known word
+    only when joined with nothing, in up to 7,407 sites; in shorter rows 1,060 need the space. The query joins with
+    nothing after a piece of 254 characters or more, else a space. Check: a word cut at 254 characters is whole and a
+    short piece keeps its space; over the stored table, a cut word counts as broken when the joined word stands whole
+    elsewhere and a half does not, and as glued the other way round: broken falls, and glued rises by less. Counts only.
 - [ ] 2.2 Every stored column is set aside, has a row in a block with no query, or is read by a query; every column a query gives has a row; an unknown key fails. Check: a test for each, and one for a table of two blocks that says no column twice.
 - [ ] 2.3 A table gap: kind, key, key space, language, country, distance, with the bounds of design section 5. Check: the unseen source is mapped by the run, or its `change` rows say why not.
 - [ ] 2.4 `trial` and `settle` for `map` and `add`; the baseline is the file and the applied changes. Changes to one table are tried as one, then the run's set once. Check: a rebuild from nothing, with the engine's state deleted, gives the same tables and decides no change again; two columns that each pass and contradict each other are not both applied.

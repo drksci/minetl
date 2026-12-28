@@ -17,6 +17,7 @@ by the current pipeline (`docs/minetl/rebuild/CUTOVER.md`).
   `site_neighbours`, `heritage_links`, `site_land`, `site_access`; the nearest tables (`site_places`, `place_places`,
   `site_public_places`, `nearest_cities`, `nearest_state_watercourse`); `site_terrain`, `site_ground`, `site_scene`;
   `registry/sources`.
+- **The views in the old shape are transient.** The cutover removes them, when the app reads the new tables.
 - Built after `unify-layer` milestone 3, when its tables exist.
 
 | Changed | Why |
@@ -24,8 +25,11 @@ by the current pipeline (`docs/minetl/rebuild/CUTOVER.md`).
 | `site_profile` (group 1, the pathfinder), `vocabulary`, `site_geography` and `places` are dropped | `unify-layer` section 11: its properties, `term` and `property`, the kind `place` and the relation `within` |
 | "calls the rule unchanged over `site`, `site_member`, `statement`" now reads views | those tables' columns and names change |
 
-**Not built by any change:** the views in the old names that the app reads for the four dropped tables; design section
-11 says a consumer may make them.
+## To answer before this is approved
+
+The app reads `site_profile`, `vocabulary`, `site_geography` and `places`, and no change builds a table of those names.
+Who builds each, or how the app does without it? Each is an open row of `PARITY.md` (O10, O11, O12, O17) that blocks
+the cutover.
 
 ## How it is shown, and who builds
 

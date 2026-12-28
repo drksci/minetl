@@ -189,7 +189,7 @@ is downloaded before the owner's yes.
   pinned, and what has been adopted (below). The `change` rows in the lake that are `applied` are laid over it at the
   start of a build. The result is published as the tables `property` and `term`, and as the same file as built.
 - **The file has LinkML's shape** (classes, slots, enums, `unit: {ucum_code}`, `exact_mappings`,
-  `close_mappings`, `broad_mappings`), so LinkML's tools can read it. **We do not run LinkML:** our loader reads the
+  `close_mappings`, `broad_mappings`). **We do not run LinkML:** our loader reads the
   file as plain YAML and checks it with our own pydantic model. Measured on a vocabulary of today's size (E4,
   28 December): 0.17 s and 28 MB, nothing new to install; LinkML's reader takes 0.52 s and 51 MB with 29 packages, and
   loads a range that names no enum without a word, which our check refuses.
@@ -1235,7 +1235,7 @@ entries, under their own licences, recorded as stated.
 | six kinds of provenance; five or more cell states; an availability axis | the inference design's C2; `NAMING.md` | four origins, three mapping origins, seven reasons |
 | a custom Parquet target; an H3 layout for the base tables | ADR 0003, review F1; 22 Dec 17:42 | whole files; base tables by source |
 | acceptance profiles as a named thing; a capability manifest for each provider | 22 Dec 16:01 | a reader's filter on `cell.origin`; a producer declares what it gives and costs |
-| GraphQL SDL with directives as the schema's form | the catalogue work of 23 December | LinkML's shape, from which GraphQL can be generated |
+| GraphQL SDL with directives as the schema's form | the catalogue work of 23 December | LinkML's shape, read by our own loader |
 | "DuckDB SQL: one view per source mapping", Splink for matching registers (22 Dec 16:55) | this design, sections 4 and 6, with the reasons | rows with a shape query (question 2); our own rules, by ADR |
 | impossible values written empty and counted | D176 | kept as stated, marked `invalid` |
 | the words node, field, edge, derivation, profile, wave | `GLOSSARY.md` | row, property, link, origin, runner, run |
@@ -1508,7 +1508,7 @@ the end of C are rewritten.
 | 22 15:40 | "avoid hammering on demand soures" | the layer reads stored tables only | same |
 | 22 15:42 | "what do we need duckdb for" | to run a mapping row and the choice; no service | same |
 | 22 15:50 | "upfront, latent, or ..." | `mode` | same |
-| 22 15:55, 16:08 | "graphql keywrds … interfaces" | LinkML generates a GraphQL schema for readers; not the source of truth | departs in form |
+| 22 15:55, 16:08 | "graphql keywrds … interfaces" | no GraphQL schema is made; the source of truth is the vocabulary file | departs in form |
 | 22 15:59 | "rules engine on the actual data side" | rules are data in the catalogue, worked out over the tables | same |
 | 22 16:01 | "only those meeting a subquery criteria" | `scope` | same |
 | 22 16:01 | "deduplcating multiple dependencies … schema versioning" | one key for one fill; the commit is the version, and `change` says what each version changed and why | same |

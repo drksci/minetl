@@ -1,6 +1,6 @@
 # Proposal: unify-inputs
 
-**Proposed**, not approved.
+**Approved by the architect, 2026-12-29**, to build after #408 (`unify-layer` milestone 0) is merged.
 
 ## Why
 

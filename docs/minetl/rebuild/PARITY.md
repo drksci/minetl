@@ -153,8 +153,8 @@ partly built from other repositories, which were not read.
 |---|---|
 | BUILT AND PROVEN | 39 |
 | BUILT, UNPROVEN | 1 |
-| SPECIFIED NOT BUILT | 22 |
-| NOT SPECIFIED | 44 |
+| SPECIFIED NOT BUILT | 18 |
+| NOT SPECIFIED | 48 |
 | NOT NEEDED | 3 |
 | All | 109 |
 
@@ -168,17 +168,17 @@ partly built from other repositories, which were not read.
 | O4 | Table `registry/aliases` | BUILT AND PROVEN | `test_the_new_path_gives_the_rows_of_the_frozen_edition` (needs the frozen edition on disk; recorded as equal in `CUTOVER.md`). `CUTOVER.md` drops the old table at cutover (D174) |
 | O5 | Table `registry/sources` | SPECIFIED NOT BUILT | `s9-app-tables` 1.6. `catalog_source` is built and carries the facts; the equal table is not |
 | O6 | Source tables as served | BUILT AND PROVEN | `test_publish_and_verify_cover_the_whole_chain`, `test_stored_bodies_decode_to_what_the_connector_decodes` |
-| O7 | Harmonised statements of the 22 sources | BUILT AND PROVEN | `test_the_new_path_gives_the_rows_of_the_frozen_edition` (needs the frozen edition on disk; recorded as equal in `CUTOVER.md`); `test_a_run_gives_the_statements_of_the_old_path_and_a_second_run_does_nothing` |
+| O7 | Harmonised statements of the 22 sources | BUILT AND PROVEN | `test_the_new_path_gives_the_rows_of_the_frozen_edition` (needs the frozen edition on disk; recorded as equal in `CUTOVER.md`); `test_a_run_gives_the_statements_of_the_old_path_and_a_second_run_does_nothing`. Text the publisher cuts at 254 characters: the rebuild puts the words together whole, which is better than today (`unify-layer` 2.1) |
 | O8 | Harmonised features | NOT SPECIFIED | `producers/statement.py:95` calls the same interpreter and returns only the statements. The features are dropped, and no change says so |
 | O9 | Harmonised links | NOT SPECIFIED | Dropped in the same place |
-| O10 | Facet `site_profile` | SPECIFIED NOT BUILT | `unify-layer`: properties, readers and links; a table of this name is a view a consumer may make (design section 11) |
-| O11 | Facet `vocabulary` | SPECIFIED NOT BUILT | `unify-layer`: `term` and `property` |
-| O12 | Facet `site_geography` | SPECIFIED NOT BUILT | `unify-layer`: the kind `place` and the relation `within` |
+| O10 | Facet `site_profile` | NOT SPECIFIED | **Open: blocks the cutover.** The app reads this table and no change builds it; `unify-layer` publishes its properties. `s9-app-tables` must say who builds it before it is approved. |
+| O11 | Facet `vocabulary` | NOT SPECIFIED | **Open: blocks the cutover.** The app reads this table and no change builds it; `unify-layer` publishes `term` and `property`. `s9-app-tables` must say who builds it before it is approved. |
+| O12 | Facet `site_geography` | NOT SPECIFIED | **Open: blocks the cutover.** The app reads this table and no change builds it; `unify-layer` publishes the kind `place` and the relation `within`. `s9-app-tables` must say who builds it before it is approved. |
 | O13 | Facet `site_neighbours` | SPECIFIED NOT BUILT | `s9-app-tables` 1.2 |
 | O14 | Facet `heritage_links` | SPECIFIED NOT BUILT | `s9-app-tables` 1.2 |
 | O15 | Facet `site_land` | SPECIFIED NOT BUILT | `s9-app-tables` 1.2 |
 | O16 | Facet `site_access` | SPECIFIED NOT BUILT | `s9-app-tables` 1.2 |
-| O17 | Facet `places` | SPECIFIED NOT BUILT | `unify-layer`: the kind `place`. The old rule also reads Wikidata for population: an ordinary source |
+| O17 | Facet `places` | NOT SPECIFIED | **Open: blocks the cutover.** The app reads this table and no change builds it; `unify-layer` publishes the kind `place`. `s9-app-tables` must say who builds it before it is approved. The old rule also reads Wikidata for population. |
 | O18 | Facet `site_places` | SPECIFIED NOT BUILT | `s9-app-tables` 1.3 |
 | O19 | Facet `place_places` | SPECIFIED NOT BUILT | `s9-app-tables` 1.3 |
 | O20 | Facet `site_public_places` | SPECIFIED NOT BUILT | `s9-app-tables` 1.3 |
@@ -310,9 +310,9 @@ Lowest layer first. S is one task, M a change of fewer than ten tasks, L more th
 | 10 | Documents and text | Document classes | P17 | needs a new change | S |
 | 11 | Documents and text | Renditions | P18 | needs a new change, or a ruling that nobody uses them | M |
 | 12 | Links | Tenements, leases, accidents, Wikidata, bibliography, company reports | O31, O32, O33, O34, O35, O36 | needs a new change; the adaptor is `s9-app-tables` 1.1 | M |
-| 13 | Application tables | `site_profile` | O10 | `unify-layer` | S |
-| 14 | Application tables | The vocabulary, geography, land and rule tables, and heritage links | O11, O12, O13, O14, O15, O16, H7 | `unify-layer` (O11, O12); `s9-app-tables` 1.1, 1.2 | M |
-| 15 | Application tables | The OpenStreetMap tables, their licence test, and the ruling on Wikidata | O17, O18, O19, O20, O21, O41 | `unify-layer` (O17); `s9-app-tables` 1.3 | M |
+| 13 | Application tables | `site_profile` | O10 | open: `s9-app-tables` must say who builds it | S |
+| 14 | Application tables | The vocabulary, geography, land and rule tables, and heritage links | O11, O12, O13, O14, O15, O16, H7 | open (O11, O12); `s9-app-tables` 1.1, 1.2 | M |
+| 15 | Application tables | The OpenStreetMap tables, their licence test, and the ruling on Wikidata | O17, O18, O19, O20, O21, O41 | open (O17); `s9-app-tables` 1.3 | M |
 | 16 | Application tables | Watercourse, terrain, ground and scene, with the scene checks | O22, O23, O24, O25, P7 | `s9-app-tables` 1.5; the scene checks need adding | M |
 | 17 | Application tables | `registry/sources` | O5 | `s9-app-tables` 1.6 | S |
 | 18 | Application tables | Towns, map areas, waypoints, Geofabric stream, work extent | O26, O27, O28, O29, O30 | needs a new change, or a ruling that they are dropped | M |
