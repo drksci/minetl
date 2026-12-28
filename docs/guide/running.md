@@ -36,7 +36,7 @@ flowchart TB
 
 ```mermaid
 stateDiagram-v2
-    direction LR
+    direction TB
     waiting --> due: what it needs is there
     due --> live: fetched and published
     due --> failing: the try failed

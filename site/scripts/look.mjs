@@ -37,10 +37,14 @@ async function look(context, view, url) {
 		raster: [...document.querySelectorAll('main img')].filter(
 			(i) => /\.(png|jpe?g|webp|gif|avif)(\?|$)/i.test(i.src) && !i.alt.startsWith('Screenshot'),
 		).length,
+		cut: [...document.querySelectorAll('pre.mermaid svg')].filter(
+			(d) => d.getBoundingClientRect().left < d.parentElement.getBoundingClientRect().left - 1,
+		).length,
 		failed: [...document.querySelectorAll('pre.mermaid')].filter((d) => /Syntax error|mermaid version/i.test(d.textContent ?? '')).length,
 	}));
 	if (found.failed) wrong.push(`${url} (${view.name}): ${found.failed} drawings have a mistake`);
 	if (found.raster) wrong.push(`${url} (${view.name}): ${found.raster} raster images that are not screenshots`);
+	if (found.cut) wrong.push(`${url} (${view.name}): ${found.cut} drawings begin off the screen`);
 	if (found.wide > 1) wrong.push(`${url} (${view.name}): ${found.wide}px wider than the screen`);
 	if (shots) {
 		// Chrome cannot take a picture of a page of any height

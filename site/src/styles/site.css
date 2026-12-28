@@ -38,7 +38,7 @@ h1, h2, h3 { letter-spacing: -0.025em; }
    replaces them has to be !important. */
 pre.mermaid {
 	--line: var(--sl-color-gray-4);
-	display: flex; padding: 1.5rem 1rem; overflow-x: auto; background: transparent;
+	display: flex !important; justify-content: flex-start !important; padding: 1.5rem 1rem; overflow-x: auto; background: transparent;
 	border: 1px solid var(--sl-color-gray-5); border-radius: 0.5rem;
 }
 pre.mermaid svg { flex: none; height: auto; margin-inline: auto; background: transparent !important; }
