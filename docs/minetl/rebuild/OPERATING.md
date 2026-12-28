@@ -46,7 +46,7 @@ and its date in the change's `proposal.md`, and reports it. A passing test or a 
 | Layer | Change | Owner approved | State, 2026-12-24 |
 |---|---|---|---|
 | 1. Sources into tables | S1 (landing, adapter seam, `check`, decode; archived, its specs in force), with the fetch half of S7 and the guardrails of S2 | yes, 2026-12-24 | **closed 2026-12-25**: M1 to M8, M10 and M11 below, and the statement under them |
-| 2. Mapping to the shared model | `mapping-as-built` (`statement` and `site`, moved out of S1) | **no** | on hold, built without approval: the old interpreter wrapped as one step; 38 of 323 stored sources mapped; none of its seven requirements is true as written |
+| 2. Mapping to the shared model | `unify-layer` (approved 2026-12-28, above); `mapping-as-built` is closed into it and archived without its specs | **yes, as designed there** | what stands today was built without approval: the old interpreter wrapped as one step; 38 of 323 stored sources mapped; none of its seven requirements is true as written |
 | 3. Everything above | S2 cards and facets, S4, S5, S7's facets stage, S8, S9 | **no** | built in part, unapproved; on hold |
 | later | S3, S6 | **no** | specified only |
 

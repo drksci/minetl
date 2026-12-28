@@ -302,7 +302,7 @@ Lowest layer first. S is one task, M a change of fewer than ten tasks, L more th
 | 2 | Sources | The pause between two sources of one host | R5 | done: `source-layer-defects` 2.1 | S |
 | 3 | Sources | Raster windows as a source: the source half is built and proven. Left: the products made from the pixels | S9, P10 | a new change | M |
 | 4 | Sources | Hosts that need one named machine: a test, and a word on `run-on` | R7 | done: `reader-proofs` | S |
-| 5 | Mapping to the shared model | The decision on the mapping layer, which all below rests on | P1 | `mapping-as-built` 2.1 | S |
+| 5 | Mapping to the shared model | The decision on the mapping layer, which all below rests on | P1 | decided: `unify-layer`, approved 2026-12-28 (`mapping-as-built` is closed into it) | S |
 | 6 | Mapping to the shared model | Workings, places and their links as facets | O8, O9 | needs a new change, before `s9-app-tables` 2.4 | M |
 | 7 | Mapping to the shared model | Checks on a fetch and after mapping, limits by source, row loss by table, the coverage report | P3, P4, P5, P6, H2 | needs a new change | M |
 | 8 | Facets and cards | Card data for the pages: what `docs.json` and `catalog_*` lack | O43 | needs a new change | M |

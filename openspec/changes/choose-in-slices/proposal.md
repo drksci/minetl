@@ -1,6 +1,8 @@
 # Proposal: choose-in-slices
 
-**Status: proposed, for the architect. Not approved. Nothing of it is built.**
+**Status: approved by the architect, 2026-12-28**, as proposed: slices by thing inside an area, the area still the
+unit of files (`unify-layer` design section 10). Nothing of it is built. **Milestone:** 2 of `unify-layer`. **Shows:** an
+area of any size is chosen under 3 GB. **Time:** with milestone 2. **Implementer:** Sonnet. **Reviewer:** Opus.
 
 ## Why
 

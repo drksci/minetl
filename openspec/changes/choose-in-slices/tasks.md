@@ -1,6 +1,6 @@
 # Tasks
 
-Not to be started before the architect approves the proposal. Built with milestone 2 of `unify-layer`.
+Approved by the architect on 2026-12-28. Built with milestone 2 of `unify-layer`.
 
 ## 1. Slices
 

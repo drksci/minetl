@@ -245,35 +245,54 @@ row) and `read` (a named function). The review measured today's 38 mappings and 
 hold. The coordinator asked for a paper test on the hardest tables, and for a fair look at the other way: SQL that a
 model writes and the same trial judges. Both are below. **The recommendation changes.**
 
-**A mapping is rows that say what each column means, and, for a table whose rows are not yet one fact each, one
-query that reshapes it first.** The rows lose all three escapes. What a row may say is a closed list.
+**A table's mapping is one or more blocks. A block is an optional query, the record its rows are about, and a row
+for each column.** A plain table is one block with no query. A table that also holds a list in a cell, or a report
+beside the site, has a block for each: the plain columns are said once, in the block with no query, and each query
+gives only what it reshapes. Milestone 0 measured why: 17 tables need a query's result beside their plain rows, and
+one query over the whole table said the plain columns' statements twice (section 16). The rows hold no expression;
+the three escapes are gone. What a mapping may say is a closed list, **as it stands after milestone 0**:
 
-| Fact | On | Says | Shape of today's mappings it holds *(counts: review)* |
-|---|---|---|---|
-| `record` | table | the record a row speaks of, or is: kind, key space, key columns | the key space, in prose today |
-| `lang`, `country`, `distance_m`, `point_is` | table | language; where its points must fall; how near two records must be to be one; what a point stands for | in prose today |
-| `constant` | table | a property with one value for the whole table | |
-| `shape` | table | a query that runs first (below) | |
-| `is` | column | the property. Several: the value goes to the first in the list that applies to the record (the vocabulary's `applies`); one with no `applies` always does, so it stands last | |
-| `of` | column | the term the value is about, a fixed term or another column: a count *of shafts* | the value of a term: 32 uses in 2 files |
-| `part`, `with` | column | the column is one part of another column's value: `lat`, `lon`, `zone`, `from`, `to`, `unit`, `qualifier`, `accuracy`, `note` | several columns to one value: 29 in 3; a unit in another column: 10 in 1; start and end to a period: 7 in 2 |
-| `names` | column | its value names the property of another column (a table of type and value) | |
-| `to` | column | a relation: the kind and key space the column's value is a key in | a relation's key from several columns: 15 in 5; a link to another table or source: 51 in 3 |
-| `by` | column | terms are found by the publisher's `code` or by its `label` | a term from the publisher's name: 18 in 12 |
-| `unit`, `nothing`, `split` | column | the unit (UCUM); values that mean no value; a list in one cell | |
-| `readers` | column | the readers of free text allowed on it (the owner's "polyfills": the source says) | |
-| `aside` | column | set aside, with one of: `system`, `repeated`, `projection`, `code_of`, `empty`, `not_understood` | |
+| Fact | On | Says |
+|---|---|---|
+| `lang`, `country`, `distance_m` | table | the language; where its points must fall; how near another record must lie to be matched to one of its own (section 6) |
+| `aside` | table | each stored column that no block reads, with one reason: `system`, `repeated`, `constant`, `projection`, `code_of`, `empty`, `not_understood` |
+| `record` | block | the record a row speaks of, or is: kind, key space, key columns; `compiles` (section 6) |
+| `query` | block | the file of a query that runs first (below) |
+| `point_is`, `constant` | block | what a point stands for; a property with one value for every row of the block |
+| `is` | column | the property. Several: the value goes to the first in the list that applies to the record (the vocabulary's `applies`); one with no `applies` always does, so it stands last |
+| `of` | column | the term the value is about, a fixed term or another column: a count *of shafts*, a report that is the reference *for the genetic model* |
+| `part`, `with` | column | the column is one part of another column's value: `lat`, `lon`, `zone`, `from`, `to`, `unit`, `qualifier`, `accuracy`, `note`, `label` (the publisher's own name for the term, or for the record, that the other column holds) |
+| `names` | column | its value names the property of another column (a table of type and value) |
+| `to` | column | a relation: the kind and key space the column's value is a key in |
+| `by` | column | terms are found by the publisher's `code` or by its `label`. A value with no code row is a term of the publisher's own list, kept under the source's name until `derive` groups it |
+| `unit`, `nothing`, `split` | column | the unit (UCUM); values that mean no value; a list in one cell, by a pattern DuckDB reads |
+| `readers` | column | the readers of free text allowed on it (the owner's "polyfills": the source says) |
+
+That is 4 keys on a table, 4 on a block and 11 on a column, with 10 parts and 7 reasons. Against the list the owner
+read: `shape` is `query` and stands on a block; `aside` stands on the table; one part (`label`) and one reason
+(`constant`) are added. Nothing else is, and each misfit of milestone 0 is taken below.
+
+**What the writer always does, and no row says** (found by milestone 0; today's mappings ask for each by a flag):
+text is trimmed, and empty text is no value; a key that is a whole number served as a decimal is the whole number;
+codes and labels are matched trimmed and without regard to case, and exactly only in a column where two code rows
+differ by case alone; a number written with its unit ("999 metres") is read as the number and the unit, which must be
+one UCUM knows or the value is `invalid`; the publisher's own text of every value is kept in the statement's `said`.
 
 Codes are rows too, in the 49 crosswalk files as they are (SSSOM): this value of this column is that term, or, for a
 column that `names`, that property.
 
-**A shape query** is one DuckDB `SELECT` over the stored table, kept beside the rows
-(`catalog/mappings/<source>/<table>.sql`). It gives a table whose rows are one fact each; the rows then say what its
-columns mean. It may unpivot, split a cell, join rows and cast. It may not name a property or a term: meaning stays
-in rows. Where it gives several rows for one source row it numbers them (`item`), and the statement's id holds the
-number: without it 3,157 of the 55,379 statements of `Host_Rock` shared an id *(review, R4)*. DuckDB's own parser lists the columns a query reads (`json_serialize_sql`, tried in the first version: 4 of
-31 found), so "every column is read or set aside" still holds by construction, and each output column knows the
-source columns it came from.
+**A query** is one DuckDB `SELECT` over the stored table, kept beside the rows
+(`catalog/mappings/<source>/<table>.<name>.sql`) and named by its block. Its result is a table whose rows are one
+fact each; the block's rows say what its columns mean. It may unpivot, split a cell, join rows, cast, and cut or
+build a key out of the publisher's own words and codes. It may not name a property or a term of ours: meaning stays
+in rows. Its result holds the key columns of the block's record, the stored row it came from (`_row`; the first,
+where it joins several), and, where one stored row gives several, their number (`item`), which the statement's id
+holds: without it 3,157 of the 55,379 statements of `Host_Rock` shared an id *(review, R4)*.
+
+**Every column is accounted for, by construction.** A stored column is in the table's `aside`, or has a row in a
+block with no query, or is read by a block's query: DuckDB's own parser lists the columns a query reads
+(`json_serialize_sql`, tried in the first version: 4 of 31 found). Every column a query gives, but for the key,
+`_row` and `item`, has a row in its block. Otherwise the load fails and names the column.
 
 **What is not mapping at all.** Reading a depth out of a sentence is not what a column means; it is a value worked
 out from text. The 7 uses of `depth_phrase_v1`, and `dimensions_v1`, `mining_field_v1`, `location_note_v1` and the
@@ -411,9 +430,79 @@ Production:
 | Still to prove | that a script converts all 36 real mappings with nothing left over (E1, first milestone). This test read three files by eye |
 | Found on the way | the source layer must keep the order of rows as served; statement ids need the row (section 7) |
 
-**Run in milestone 0 (E1, section 16): disproved in part.** Rows and queries give today's values, but the closed list does
-not hold all 36 mappings, 13 of the 19 tables need a query (not 9), and 17 tables need a query's result beside their
-plain rows.
+**Run in milestone 0 (E1, section 16): disproved in part, and settled in the next part.** Rows and queries give
+today's values, but the list as first written did not hold all 36 mappings, 13 of the 19 tables need a query (not 9),
+and 17 tables need a query's result beside their plain rows. The paper test above is kept as it was written, in the
+first form: one `shape` a table.
+
+### After milestone 0: two blocks, and each misfit
+
+**A table that needs two blocks:** `Location` of `au_qld_minocc_db`. Its other columns are plain; one holds a list of
+commodities with marks on its items (`Au(vs) Cu Ag`).
+
+```yml
+Location:
+  lang: en
+  country: au-qld
+  aside: {MGA_ZONE: projection, EASTING94: projection, NORTHING94: projection}
+  blocks:
+    - record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
+      point_is: SITE_CENTRE
+      columns:
+        Mine Name: name
+        LAT94: {is: position, part: lat}
+        long94: {part: lon, with: LAT94}
+        # … seventeen more, a line each
+    - query: Location.commodities.sql
+      record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
+      columns:
+        code: {is: commodity, by: code}
+```
+
+```sql
+-- Location.commodities.sql: one row for each item of the list; the letters before a mark are the publisher's code
+SELECT SITE_NO, _row, i AS item, regexp_extract(x, '^[A-Za-z]+') AS code
+FROM (SELECT SITE_NO, _row, unnest(regexp_split_to_array(trim("All Commodities"), '\s+')) AS x,
+             generate_subscripts(regexp_split_to_array(trim("All Commodities"), '\s+'), 1) AS i FROM T)
+WHERE regexp_extract(x, '^[A-Za-z]+') <> ''
+```
+
+The form is the one milestone 0 ran (`Location.1.sql`, which carried the writer's trimming inside it); this shorter
+text is **not run**. `Biblio` is the other kind of two blocks: one about the site (the link to the report), one
+whose record is the document (its authors, year, title and source).
+
+**Each misfit of milestone 0** (uses / tables), settled in the order of the ruling: first what today's mappings do
+without need, then a query, and a fact only where many tables need it and a query would be worse.
+
+| What today's mappings do | Uses / tables | Settled | On paper |
+|---|---|---|---|
+| a second row for the publisher's own word (`_raw`) | 31 / 16 | **dropped**: a statement keeps what was said, in `said` | `feature_type: {is: working_type, by: label}`, one row |
+| the publisher's values are themselves the terms | 21 / 20 | **no fact**: it is what `by` means where no code row fits | `vent_const: {is: vent_construction, by: label}` |
+| a link's level | 19 / 11 | **dropped**: the level is the kind of what the link leads to, a site or a place of a kind (section 6) | `program_site_id: {is: working_place, to: {kind: place, key_space: au_qld_am_program}}` |
+| codes matched without regard to case | 16 / 16 | **dropped**: the writer always does | |
+| the label of a term, as a value | 14 / 7 | **the one part added: `label`.** It is meaning, so no query can say it, and set aside it would lose the publisher's names of its own terms | `group_name: {part: label, with: group_code}` |
+| the name of the thing linked to | 7 / 7 | the same part | `sheet_100_name: {part: label, with: sheet_100_no}` |
+| a column set aside for a reason not in the list | 12 / 10 | a constant: **the one reason added, `constant`** (its profile says one value; when that changes the row is a gap again). A geometry's measure: `system`. Another register's key: not set aside, a row with `to`, or a plain property where the register is not known | `site_type: constant` |
+| a rule not built today | 8 / 8 | the size band is a computed property (section 9); a prefix is cut by a query | |
+| a property of another record | 4 / 1 | **a second block**, whose record is the document | `Biblio`, above |
+| one column with a second meaning | 4 / 3 | **a second block** with no query over the same record, for the second row. Where the second is the first item of a list, a query that keeps `item` 1 | status and kind of site: two blocks, a row each |
+| one cell, two properties | 2 / 1 | the same | `ftr_sub`: `working_type` in one block, `tailings_containment` in the next |
+| a link to the nearest site | 3 / 3 | **not a mapping's**: matching by place, with the table's `distance_m` (section 6) | `distance_m: 250` |
+| a role on a relation | 2 / 2 | **`of`** | `REFERENCE: {is: site_document, of: MODEL_REFERENCE, to: {kind: document, key_space: minocc-br}}` |
+| a second constant on a value (tin, as concentrate) | 2 / 2 | **a query** that turns the amount columns into rows and gives the column's name twice; code rows say which commodity and which form each name is | `what: {names: amount}`, `form: {is: product_form, by: code}`, `amount`, `unit` |
+| a constant accuracy of position | 1 / 1 | **a query** adds the number as a column | `_accuracy: {part: accuracy, with: geometry_wkb}` |
+| a key that holds a term (a permit's type and number) | 1 / 1 | **a query** builds the key from the publisher's own code and the number | `Tenure`, as run in milestone 0 |
+| the label a link goes to (an age as two names and two numbers) | 1 / 1 | **a query** gives two rows, the older and the younger bound | `age: {is: mineralisation_age, by: label, of: bound}`, `ma: {part: from, with: age}` |
+| a split pattern DuckDB refuses (look-ahead) | 3 / 3 | the pattern written without it, as milestone 0 ran it | |
+| queries written by hand (`Production`, `Resources`) | 6 / 2 | they are blocks: two of `Production`, three of `Resources` | run in milestone 0, equal as cut |
+
+**Used by today's mappings, run by nothing, and where each now stands:** `attach_only` and `exclude_keys_in` (which
+records make a site): section 6, the key space's own source. A priority by namespace, precedence by release,
+`newer_release_wins`: the order of section 7, not a mapping's. A former name: a property. A key space that depends
+on a rule: a block for each key space, each with a query that keeps its rows.
+
+**Converted again, on paper: nothing is left over.** That is a reading of the 19 lines above against the converted
+files, not a run. Task 0.2 runs the script again with this list, and its check is an empty list.
 
 ### Rows with a query, or SQL alone
 
@@ -431,7 +520,7 @@ and the same trial judges it.
 | what was left out | every column has a row or is read by the query | the parser lists what a query reads; the rest are listed as left out, with no reason |
 | shown on a card, with unmapped columns greyed and their reason | the rows | the query's text; the reasons have nowhere to be |
 | one column undone, pinned or corrected alone | a row | the query is rewritten; a pin on one output column has to be checked against every rewrite |
-| our own code | a writer of the query text from rows, about 200 lines | `term()` and the reader of output columns, about 100 lines |
+| our own code | a writer of the query text from rows: about 260 lines, and 180 around it (below) | `term()` and the reader of output columns, about 100 lines |
 | goes wrong when | a fact is missing from the closed list: then it is a shape query, never a new keyword | a model's rewrite of a long query changes a column nobody asked it to; the trial catches a changed value, not a changed intent |
 
 **Recommended: rows, with a shape query where a table needs one.** SQL alone works, and is what was offered on
@@ -447,20 +536,34 @@ for value. What changes is the expectation: shape queries are not rare. In an ol
 half the tables need one; in a flat register (`au_wa_minedex`: 239,174 values equal from rows alone) none does, or
 one for a list in a cell (`au_qld_minocc`). The loop's model therefore has to write SQL well, which E7 must test.
 
-**This is our own part, and the owner's to agree (question 2):** about 200 lines that write a query from rows. The
-framework's way is a plain function a source. linkml-map, LinkML's own mapping language, was looked at and set
-aside: its model is not stable and its SQL backend handles renames only.
+**This is our own part, and its honest size is more than the owner agreed to.** The owner agreed to "about 200
+lines" that write a query from rows (question 2). Milestone 0's runner wrote the queries in 225 lines (the selects,
+the table of codes, five helpers), with no blocks, no check of the file and no errata. With the list above:
+
+| Part | Lines, about | Basis |
+|---|---|---|
+| `select_of`: the query of a block | 260 | the runner's 225, less what was dropped (the `_raw` row, the level, the case flag), plus `label`, the block's key and `item` |
+| the pydantic model of the closed list, and the loader that refuses an unknown key | 90 | 19 keys, 10 parts, 7 reasons |
+| the check that every column is read | 40 | the parser's list against the rows |
+| `map_table`: errata laid over, codes joined, units, `applies` | 50 | the calls; the work is DuckDB's and the unit library's |
+| **all** | **about 440** | an estimate, from code that ran |
+
+**It passes 300, and is put to the owner again by the lead.** What would make it smaller is a shorter list, and
+each fact left is used by many tables. The framework's way is a plain function a source: 36 of them today, more
+lines in all and no rows to show. linkml-map, LinkML's own mapping language, was looked at and set aside: its model
+is not stable and its SQL backend handles renames only.
 
 ```python
-def select_of(rows: Sequence[MappingRow], table: TableInfo, shape: str | None) -> str:
-    """The query of one table: over the shape query's result if there is one, one SELECT a row that has `is`, joined
-    with UNION ALL BY NAME. Each gives record id, row, property, of, the value in its type, the publisher's text, the row's id."""
+def select_of(block: Block, table: TableInfo) -> str:
+    """The query of one block: over its query's result if it has one, one SELECT a row that has `is`, joined with
+    UNION ALL BY NAME. Each gives record id, row, item, property, of, the value in its type, the publisher's text,
+    the row's id."""
 
-def map_table(table: StoredTable, rows: Sequence[MappingRow], codes: Sequence[CodeRow],
+def map_table(table: StoredTable, mapping: TableMapping, codes: Sequence[CodeRow],
               errata: Sequence[Erratum], properties: Mapping[str, Property]) -> Statements:
     # 1. overlay = table with each fitting erratum applied (ADR 0010); a stale one is reported, not used
-    # 2. statements = duckdb(select_of(rows, table, shape)) joined to codes; units converted; `applies` decides among several `is`
-    # 3. every column of the stored table has a row or is read by the shape query, or the load fails naming it
+    # 2. statements = for each block, duckdb(select_of(block, table)) joined to codes; units converted; `applies` decides among several `is`
+    # 3. every stored column is set aside, has a row in a block with no query, or is read by a query; or the load fails naming it
 ```
 
 **Tried in the first version** on the real table of `au_qld_minocc` (21,380 records): five rows gave `name` 21,380,
@@ -738,6 +841,20 @@ superseded and is marked so).
   A method's confidence is its measured precision, not a figure written by hand.
 - **Other relations** are resolved the same way: a working's `site`, a document's `about`. A reference that finds no
   record stays a link with an empty `to_id` and a reason, never dropped (row 21). Required relations are checked.
+- **A link has no level of its own** (settled after milestone 0). Today's mappings write one on 19 links: `site`,
+  `group`, `field`, `region`. It is the kind of what the link leads to: a site, or a place whose kind its own table
+  states. A reader takes it from there.
+- **A working with no stated site** is linked to the nearest site within its table's `distance_m`, by method `place`,
+  with the distance on the link; today's three mappings that ask for "the nearest site" say no more than that. The
+  golden pairs measure it like any other method.
+- **Which records make a thing.** Each key space has one source of its own, said where its number is (below). A
+  block of another source that names the key space speaks of its records and makes none (the 19 tables of
+  `au_qld_minocc_db` speak of the sites of `au_qld_minocc`). A key that the key space's own source does not hold
+  makes no thing: its statements are kept, and `check` counts them. That is what `attach_only` and `exclude_keys_in`
+  were for; neither is read by any code today.
+- **The number of a key space** is its line in `catalog/key_spaces.yaml`: one line a key space, with its own source,
+  in the order they joined. A new one is added at the end, by the change that maps its source. No line moves or
+  goes. This change owns the file (task 2.9); it was asked of the catalogue before, and was in no change.
 
 ## 7. Values
 
@@ -917,7 +1034,7 @@ CocoIndex runs every step. What is claimed of it is marked.
 | pairs | one for each area (country, then a coarse H3 cell with a margin) | record positions and name keys | `link` rows of that area |
 | join | one, over all pairs (`use_mount`: its result is awaited) | every `link` of relation `same`; the key spaces' order | `member` |
 | bucket | one for each source | its statements, and **the members of its own records only** | staging: its statements by the area of each thing |
-| choose | one for each area | that area's staged statements | `cell`, the kinds' tables |
+| choose | one for each area, or each slice of a large one | that area's staged statements, or the slice's | `cell`, the kinds' tables |
 | check | one | all of it | `check` |
 
 - **Grain.** A table or a bounded part, never a row (review B3, F2, F3: measured, about 3 minutes and 3 GB for 2.5
@@ -962,20 +1079,36 @@ CocoIndex runs every step. What is claimed of it is marked.
   sending and the commit.
 - **Isolation.** A table that fails keeps its last statements, and the run says so. An area that fails keeps its last
   rows. Only the join is shared; it works on ids alone.
+- **Choosing is by slice inside an area** (settled after milestone 0; the change `choose-in-slices`, approved by the
+  architect). Memory follows the number of things chosen at once, and nothing bounds the things of an area: 450,000
+  took 4.05 GB, and 1,000,000 starved the iMac. A slice is the things of one area whose id hashes to it, at most
+  about 250,000. An area under that is one slice, which is every area of today (the densest holds 6,394 sites). A
+  larger one is chosen slice by slice, each in a process of its own, and its rows are then put together, sorted and
+  written as the area's files. **The area stays the unit of files and of what a change redoes;** a slice is a work
+  file that no reader sees. Slices over the whole layer in place of areas were weighed and set aside: ids spread
+  evenly, so any change would touch nearly every slice, and every published file would cover the world.
+  `memory_limit` and a spill folder are set on every DuckDB step.
+- **Rows of a licence that binds what is made from them stay in files of their own** (ADR 0005; today that is
+  OpenStreetMap's ODbL, and the rule was `s5-links`'s with no place here). Such a source is mapped and matched like
+  any other. Its statements and links are files of its own, named by source as all statements are. Its statements
+  take no part in the choice that fills an area's files, so `cell` and the kinds' tables stay under the open
+  licences of the rest. Whether a second set of an area's files, chosen with them and under their licence, is worth
+  publishing is left open until someone needs it (section 16).
 - **Scale**, for 589 sources, 10 million sites, a billion statements:
 
 | Step | At that size | Basis |
 |---|---|---|
 | map | DuckDB, a part at a time; a billion statements are about 1,000 parts | 21,380 records in 0.23 s, measured; parts of a million rows are an assumption (E2) |
 | join | about a minute for 10 million records | the ordered join with refusals took 6.8 s for 1 million records and 600,000 pairs, in plain Python *(review)*; ten times that is an assumption (E3). The first version's "three seconds" was SciPy's connected components with no order and no refusal, which is not this join. On real data: 163,682 records in 14 key spaces gave 145,234 sites in 1.7 s under 400 MB *(review)* |
-| choose | one area in memory; an area is bounded by its cell | not measured (E2) |
+| choose | a slice at a time: at most about 250,000 things, under 2.2 GB | measured (E2, section 16): 1,000,000 things in 4 slices, 86 s and 15 s to put together |
 | files | `statement` by source and part; `cell` and the kinds by area, sorted by a fine H3 cell with a box column (row 38) | as `PLAN.md` promised and never built |
 
 No file is written for a source that says nothing (row 39). Everything is stored; `site_conflict` and a few joins are
 views published as SQL, each with its reason (rows 39, 53).
 
 **Run in milestone 0 (figures in section 16):** map by part **verified**; join at 10 million **replaced** (19 s, not
-about a minute); choose "one area in memory" **disproved** for the densest area expected at that size (proposed: `choose-in-slices`).
+about a minute); choose "one area in memory" **disproved** for the densest area expected at that size, and
+**replaced** by slices inside an area (above).
 
 ## 11. Quality, and parity
 
@@ -1065,15 +1198,28 @@ From `table-identity` (the source layer):
 3. **The order of rows as served**, as a column of ours, for a table the publisher cuts a text across (found by the
    paper test; the first version said it was not needed).
 4. **The CRS**, in the metadata, refused when it does not fit the data. A mapping then never states a CRS.
-5. **Types that do not drift:** a held table when a column's type changes, as for a missing column.
+5. **Types that drift: not asked of the source layer** (`table-identity` hands it here). A column's type is in its
+   profile, so a changed type makes the column's row a gap again (section 4), and the table keeps its last
+   statements until the row is tried on the new type (task 2.10).
 6. **The publisher's description of each column** as rows: name, type, alias, description, unit, and the coded values
    with their labels. It is the first evidence of `derive`, and it is thrown away today.
 7. **`blob` and `blob_origin`** (section 8).
 8. Not needed: which page a row came from; when a row was first seen. A table is taken as of its `fetched_at`.
 
-From the catalogue: **a number on each key space that is given when it joins and only grows** (section 6). From the
-store: its Hub adapter sends files before the one commit (section 10, E9). From the standards' publishers: nothing
-asked; their schemas are landed as sources by catalogue entries, under their own licences, recorded as stated.
+From the catalogue: nothing now. **The number of each key space** is a file of this change
+(`catalog/key_spaces.yaml`, section 6, task 2.9). From the store: its Hub adapter sends files before the one commit
+(section 10, E9). From the standards' publishers: nothing asked; their schemas are landed as sources by catalogue
+entries, under their own licences, recorded as stated.
+
+**Three rows of `PARITY.md` that were in no change**, and where each belongs:
+
+| Row | Is | Belongs in |
+|---|---|---|
+| P4 | 10 checks on a fetch, with limits by source | a change of the source layer, to be opened by the lead (named here only: `fetch-checks`): they judge a fetch before anything is mapped. Two of the ten are already this change's as bounds on a table: a repeated id (the key bound) and positions outside the country (section 5) |
+| P6 | a hold when a table loses more than a tenth of its rows | the same change: it compares a fetch with the last. What follows from it here is in section 6: a set share of a source's records gone holds that source (task 3.4) |
+| H2 | rules of identity, precedence and limits in the source entries | split. Identity and precedence: this change (a block's `record`, section 6's order, section 7's `choose`; tasks 2.6, 2.7, 3.1). The `admission` limits of 12 entries: with P4 |
+
+`blob` and `blob_origin` (7 above) are to be a change of the source layer that is not opened; milestone 5 needs it.
 
 ## 15. Answers of 21 to 23 December that were overtaken, and are not revived
 
@@ -1177,6 +1323,25 @@ file-name template is filled and then split, so only the first of several plan n
 
 **Not compared:** confidence, the publisher's text, evidence, geometry passed through, links to the nearest site, and
 the dates of `production_date_v1`, which need a query.
+
+### Settled after milestone 0 (architect, 28 December)
+
+| Measured | Settled | Where |
+|---|---|---|
+| the closed list does not hold all 36 mappings | blocks; one part (`label`) and one reason (`constant`) added; the rest dropped, or a query | section 4, "After milestone 0" |
+| 17 tables need a query's result beside their plain rows | a table's mapping is one or more blocks | section 4 |
+| the size of our own part | about 440 lines, not about 200: put to the owner again | section 4; ADR 0013 |
+| choosing an area in memory does not fit above about 250,000 things | slices by thing inside an area; the area stays the unit of files | section 10; `choose-in-slices` |
+| LinkML at run time: 0.52 s and 51 MB, 29 packages, and it loads a range that names no enum without a word | the file keeps LinkML's shape and is read as plain YAML with our own pydantic check (0.17 s, 28 MB, nothing new). LinkML is something we can export to, not something we run. Section 3 is amended on another branch | section 3 (there); the guide |
+| the key bound calls 9 of 21 tables keyless | it holds only where a block's rows are its records; the sentence is given to the lead for section 5 | section 5 (there) |
+| types that drift; OpenStreetMap's rows; the number of a key space | a gap by the profile; files of their own, out of the open choice; a file of this change | sections 14, 10, 6; tasks 2.10, 3.8, 2.9 |
+| P4, P6, H2 in no change | P4 and P6: a change of the source layer. H2: split | section 14 |
+| `mapping-as-built`, `errata-application` | archived without their specs; three requirements and one task moved here. A conflict of two errata holds the table, as section 7 has it, not the source | the `errata` delta; task 3.9 |
+
+**Still open after this:** the script run again with the final list (task 0.2: the check is an empty list); the
+re-converted misfits are a reading, not a run. Whether a second set of an area's files under a binding licence is
+wanted. The owner's answer on the size of our own part. How many stored tables have no key (53 were not counted).
+Sorting by H3 in the putting together of slices, a real area, and more than 1,000,000 things (`choose-in-slices`).
 
 ## 17. Every statement of the owner, and what this design does
 

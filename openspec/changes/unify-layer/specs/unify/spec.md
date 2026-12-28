@@ -33,11 +33,19 @@ The vocabulary SHALL be derived from the columns, codes and descriptions of ever
 - **THEN** the share of columns that land in the same group, and the share of the left-out columns that find a property, are published
 
 ### Requirement: Every column has a mapping row
-For every column of every stored table of a mapped source there SHALL be a mapping row that gives it a meaning, sets it aside with a reason, or says that it is not understood; or the column SHALL be read by the table's shape query. A mapping row SHALL state only facts of a closed list, and SHALL hold no expression.
+A table's mapping SHALL be one or more blocks, each an optional query, the record its rows are about, and rows for columns. For every column of every stored table of a mapped source there SHALL be a mapping row that gives it a meaning, sets it aside with a reason, or says that it is not understood; or the column SHALL be read by a block's query. A mapping row SHALL state only facts of a closed list, and SHALL hold no expression.
 
 #### Scenario: A column nobody mapped
 - **WHEN** a table gains a column and no row names it
 - **THEN** a row says it is not understood, the coverage of the source counts it, and no value of it is published as a statement
+
+#### Scenario: A table that needs two blocks
+- **WHEN** a table has plain columns and one column that holds a list
+- **THEN** one block maps the plain columns, a second maps the result of a query over the list, and no column's value is stated twice
+
+#### Scenario: A record of another kind
+- **WHEN** a table of sites also gives the author and year of a report
+- **THEN** a block whose record is the document states them of the document
 
 #### Scenario: An unknown key
 - **WHEN** a mapping file has a key the loader does not read

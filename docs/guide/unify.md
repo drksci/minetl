@@ -132,39 +132,42 @@ depth_m:
 how many properties have a checked match to a standard; that no two properties mean the same thing and none mixes
 two; and how nearly the same vocabulary comes out when a tenth of the sources are left out.
 
-The file is in the shape of [LinkML](https://linkml.io), an open way to describe a schema, so the columns, the checks,
-the cards and this guide's schema page are made from it.
+The file keeps the shape of [LinkML](https://linkml.io), an open way to describe a schema. We read it as plain YAML
+with a check of our own, and can export it to LinkML's tools. The columns, the checks, the cards and this guide's
+schema page are made from the file by our own code, not by LinkML.
 
 ## Mapping
 
-A mapping is a list of rows. Each says that one column of one table means one property, and the few facts needed to
+A table's mapping is one or more blocks of rows. Each row says that one column means one property, and the few facts needed to
 read it: its unit, the text that means "nothing", the term a count is about. A second kind of row says that one code
 means one term. A row holds no formula.
 
 ```yml
 xx_egs_occurrences:
   data:
-    record: {kind: site, key: OCC_ID}
-    columns:
-      OCC_NAME: name
-      STATUS: status
-      DEPTH_FT: {is: depth_m, unit: "[ft_i]"}
-      SHAFTS: {is: working_count, of: SHAFT}
-      OBJECTID: {aside: system}
+    aside: {OBJECTID: system}
+    blocks:
+      - record: {kind: site, key: OCC_ID}
+        columns:
+          OCC_NAME: name
+          STATUS: status
+          DEPTH_FT: {is: depth_m, unit: "[ft_i]"}
+          SHAFTS: {is: working_count, of: SHAFT}
 ```
 
 - Every column of every table has a row: a meaning, set aside with a reason, or **not understood**. Nothing is dropped
   in silence, and a card shows the count of each.
-- Where a table has to be reshaped first (one text cut across many rows, or thirteen columns that are one list), a
-  short SQL query does that, and the rows then say what its columns mean.
+- A block is the record its rows are about, the rows, and sometimes a short SQL query that reshapes the table first
+  (one text cut across many rows, or a list in one cell). The block's rows then say what the query's columns mean.
+  Most tables have one block. A table with plain columns and a list in a cell has two.
 - A statement names the row that made it, and who wrote that row.
 - Codes are mapped in [SSSOM](https://mapping-commons.github.io/sssom/) tables, as today. The mapping of columns is
   published in the same form.
 
-Tried on the hardest source we hold (19 tables): 10 fit rows alone and 9 need a query first. Nine of the 19 were run.
-So queries are not rare: about half the tables of an old database with notes in its cells, few or none of a flat register.
-Eight gave the values we publish today, but for a few blank or untrimmed comments. The ninth holds several facts in
-one cell, and gave every item that an earlier reader of ours had found.
+Tried on all 36 mappings we have (71 tables): 31 tables need a query, 13 of them among the 19 tables of the hardest
+source. So queries are not rare: most tables of an old database with notes in its cells, few or none of a flat
+register. Rows and queries together gave the values we publish today: of 2,425,309 statements, 788 came only from
+the rows and 387 only from today's code, and each difference was traced to a fault in today's code.
 
 ## Adaptation
 
@@ -312,8 +315,9 @@ flowchart TB
 - A change to one mapping row redoes its own table and the areas its records are in. A change to a name or a position
   also redoes the matching there, which for a national source is the country.
 - A run publishes all of its files or none of them.
-- The join was timed by the review at 6.8 seconds for 1 million made-up records and 600,000 pairs. Ten million has not
-  been tried.
+- The join was timed at 19 seconds for 10 million made-up records and 5.1 million pairs.
+- A very dense area is chosen in slices of about 250,000 things, so memory stays under a set limit. Its files are the
+  same as if it had been chosen at once.
 
 ## Proof
 
