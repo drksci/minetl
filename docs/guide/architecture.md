@@ -30,7 +30,7 @@ flowchart TB
         direction LR
         fetch["Fetch"] --> keep["Keep as served"] --> decode["Decode into the<br/>publisher's columns"]
     end
-    subgraph l2 ["2. Unified layer: being redesigned"]
+    subgraph l2 ["2. Unify layer: being redesigned"]
         direction LR
         map["Express in<br/>one vocabulary"] --> match["Match records<br/>of one site"] --> best["Pick a value,<br/>keep the others"]
     end
@@ -49,7 +49,7 @@ the same.) Only the bodies a publisher served cannot be made again, so those are
 | Layer | Its rule | Read on |
 |---|---|---|
 | Source | changes nothing the publisher said | [Pipeline](pipeline.md) |
-| Unified | every value says which source it came from | [Schema](schema.md#unified) |
+| Unify | every value says which source it came from | [Schema](schema.md#unify) |
 | Above | made for a use; can be thrown away and made again | [Roadmap](roadmap.md) |
 
 ## Sequence

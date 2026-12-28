@@ -60,7 +60,7 @@ erDiagram
 Source data is never altered (D176): no correction, no redaction, no filtering. Reading adds a few columns of its own, such as
 `geometry_wkb`, which holds the geometry in one form whatever the publisher's was.
 
-## Unified
+## Unify
 
 These are published as they are built today. **Their design is under review and will change**, so this section only names them.
 

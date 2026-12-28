@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" role="img" aria-labelledby="t">
-<title id="t">Many publishers are read into the source layer, one table each as published, and the unified layer joins them into one table</title>
+<title id="t">Many publishers are read into the source layer, one table each as published, and the unify layer joins them into one table</title>
 <style>text{font-family:Inter,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#f3f3f0;text-anchor:middle}.b{font-weight:650;font-size:26px;letter-spacing:-.4px}.m{fill:#a3a29e;font-size:19px}.h{fill:#a3a29e;font-size:18px;text-anchor:start}.g{fill:#121211;stroke:#55544f;stroke-width:1.5}.c{fill:#1a1a19;stroke:#55544f;stroke-width:2}.l{fill:none;stroke:#55544f;stroke-width:2.5}.s{stroke:#55544f;stroke-width:5;stroke-linecap:round}.p{fill:none;stroke:#58efd9;stroke-width:3}.d{fill:#58efd9}</style>
 <rect class="g" x="400" y="10" width="790" height="380" rx="18"/><text class="h" x="424" y="42">minetl</text>
 <rect class="c" x="30" y="92" width="84" height="112" rx="9"/>
@@ -55,5 +55,5 @@
 <path class="s" d="M1050 192H1100"/>
 <text class="b" x="167" y="282">Publishers</text><text class="m" x="167" y="314">each in its own</text><text class="m" x="167" y="340">format and words</text>
 <text class="b" x="588" y="282">Source</text><text class="m" x="588" y="314">what each one said,</text><text class="m" x="588" y="340">unchanged</text>
-<text class="b" x="992" y="282">Unified</text><text class="m" x="992" y="314">the same facts in one vocabulary,</text><text class="m" x="992" y="340">one record a site</text>
+<text class="b" x="992" y="282">Unify</text><text class="m" x="992" y="314">the same facts in one vocabulary,</text><text class="m" x="992" y="340">one record a site</text>
 </svg>
