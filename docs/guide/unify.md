@@ -1,9 +1,9 @@
 # Unify
 
-> **A proposal for review. Nothing on this page is built.** It describes how the unify layer is meant to work, so that
-> it can be corrected before any code is written. The design behind it, with every earlier request it answers and the
-> review it has been through, is in the change [`unify-layer`](../../openspec/changes/unify-layer/design.md). What is
-> published today is in the [schema](schema.md#unify).
+> **Agreed on 28 December 2026, and not built yet.** This page describes how the unify layer will work. The design
+> behind it, with every earlier request it answers and the review it has been through, is in the change
+> [`unify-layer`](../../openspec/changes/unify-layer/design.md). What is published today is in the
+> [schema](schema.md#unify).
 
 The unify layer turns each publisher's tables into one vocabulary and one record a site.
 
@@ -173,7 +173,7 @@ two properties that turn out to be one, is a gap, and one loop closes it.
 
 ```mermaid
 flowchart LR
-    notice["<b>Notice</b><br/>something with<br/>no meaning"] --> propose["<b>Propose</b><br/>rules, then a model"]
+    notice["<b>Notice</b><br/>something with<br/>no meaning"] --> propose["<b>Propose</b><br/>an AI model,<br/>shown the evidence"]
     propose --> trial["<b>Trial</b><br/>build it aside,<br/>count what differs"]
     trial -->|passes| apply["<b>Apply</b><br/>and write down why"]
     trial -->|fails| waits["<b>Waits</b><br/>with its figures"]
@@ -183,7 +183,7 @@ flowchart LR
 | Step | What happens |
 |---|---|
 | Notice | every run counts what has no meaning. For a new source that starts with the table itself: what kind of thing a row is, and which column is its key. There is no queue |
-| Propose | free ways first: the publisher's own description, a standard, the same column elsewhere, the values, and likeness worked out on our own machine. Then, where the owner allows the cost, an AI model |
+| Propose | an AI model does, with the evidence laid before it: the publisher's own description, a standard, the same column elsewhere, and the values |
 | Trial | the tables the change touches are built to one side and compared: statements lost, values shown that differ, sites joined or split, and the measures of the vocabulary |
 | Apply | all changes of a run go live together with their tables, or none does. Each is a row of `change`: what, before and after, the reason, the evidence, the figures of its trial, and who or which model made it |
 | Undo | a change that fails the same trial on a later build is taken back, with the reason. Changes built on it are tried again at once, and those that fail wait |
@@ -207,10 +207,10 @@ flowchart LR
   nothing. A question is asked again only when its column changes.
 - No old name is kept. A renamed property is renamed everywhere in the next build, and `change` says so.
 
-**Without a model** the loop can group columns with like names, codes, units and ranges, use a publisher's
+**With no model at hand** what has been learned still works, and the loop can still group columns with like names, codes, units and ranges, use a publisher's
 description, and find a standard's nearest label. It cannot tell two meanings that look alike (the depth of a shaft,
 the depth of an orebody), read a cryptic name, or say that a match to a standard is exact. How far the free form gets
-has not been measured beyond names. It is measured first, before any money is asked for.
+has not been measured beyond names.
 
 ## Matching
 
@@ -325,24 +325,16 @@ flowchart TB
 | measures, published | how much of each source is mapped, how good the vocabulary is, how often proposals were right, how often sources disagree |
 | the current edition | the same sites and values, with a list of every difference that is wanted |
 
-## Questions
+## Decisions
 
-These are the owner's. Each has a recommendation.
+Agreed with the owner on 28 December 2026.
 
-1. **How much may be spent on a model?** For all 589 sources (833 tables, about 7,100 calls, on the assumptions in the
-   design): nothing for the free form; 12 to 21 US dollars once with the cheapest model; 120 to 220 once with a
-   stronger one. After that, under 1 to a few dollars a month. None of the three has been measured for quality.
-   *Recommended: run the free form first and publish what it reaches; then 25 dollars once for the cheap run; the
-   stronger one only if a test of about 5 dollars shows that it finds what the cheap one misses.*
-2. **May the mapping keep a small part of our own?** The rows are turned into queries by about 200 lines of ours. The
-   other way is one SQL query a table and no rows, which needs less of ours but cannot say who gave a column its
-   meaning, or why a column was left out. *Recommended: the rows.*
-3. **May a rule lose its `trigger`?** It was agreed on 22 December with five parts. A run looks at every rule every
-   time, so a trigger decides nothing. *Recommended: four parts: scope, fields, mode, limit.*
-
-Decided without the owner, under the delegation of 23 December, and open to a word against:
-
-- The vocabulary is worked out afresh. The lists of today are an input, where on 22 December they were to be the schema.
-- The loop may merge, split and restructure by itself, inside the bounds above. On 22 December such changes were to go live only once approved.
-- Every site id changes form once, at the cutover, with no table of old ids.
-- A digest is written each week. It informs, and nothing waits for it.
+| Decision | |
+|---|---|
+| AI | an AI model works out the vocabulary and the mappings, in all of the layer. Rules give it evidence and check what it says. Its first answers are made by Claude in a working session; the same questions can go to a provider's API, by settings |
+| Money for a model | nothing for the session. Through an API: a small test and one cheap run, up to 25 US dollars. Anything more is asked for again, with the figures |
+| A small part of our own | the rows of a mapping are turned into queries by about 200 lines of ours, so that every column says who gave it its meaning |
+| Rules | four parts: scope, fields, mode, limit |
+| The vocabulary | worked out afresh. The lists of today are one input |
+| Changes | the loop may merge, split and restructure by itself, inside the bounds above. A weekly digest informs, and nothing waits for it |
+| Ids | every site id changes form once, at the cutover, with no table of old ids |

@@ -23,7 +23,11 @@ in the same pull request as any merge that changes it. The design is [PLAN.md](P
 
 ## Scope, and the circuit breaker
 
-**The owner's scope (2026-12-24) is the first layer only:** sources and their connectors, fetched as served, stored,
+**The owner approved the second layer, Unify, on 2026-12-28** ("go"), as designed in `openspec/changes/unify-layer`, and
+asked that AI do the mapping and the vocabulary in all of it, first in a session of our own. It is built milestone by
+milestone. Documents, app tables and inference above it wait for it; deploys, the cutover and spending stay the owner's.
+
+**The owner's scope (2026-12-24) was the first layer only:** sources and their connectors, fetched as served, stored,
 and decoded by the engine into each source's own tables, running unattended. Nothing above it was planned or
 approved by the owner. The changes S2 to S9 in `openspec/changes/` were written by the architect and built by agents
 without that approval; their code is on `main` and their data is public, and none of it is to be built on.
@@ -193,8 +197,6 @@ What a publisher's server did that our side cannot mend. Nothing is changed for 
 
 | What | Why | Asked |
 |---|---|---|
-| Layer 2, the unify layer (called the intermediate layer until 2026-12-28): its design. The owner, 2026-12-28: "inferene layer was typo of intermediate layer sorry", so the gate of 2026-12-25 is on this layer: a word-for-word comparison and an adversarial review, then the design, and only then code. The change is `intermediate-layer` | what is built (`mapping-as-built`) stays published as it is, and every card of it says that its design is under review | 2026-12-28 |
-| Fill rules: which records get which costly work, by a scope that is a query (agreed with the owner on 2026-12-22; `docs/guide/policies.md`, "Rules") | designed with the unify layer, whose comparison left them out; nothing is built | 2026-12-28 |
 | Source parameters worked out by SQL (PLAN.md section 8) and a storage mode for each resource of one source | designed in PLAN.md, never built; no source needs either today. A mode for each source is built (`source-coverage`) | 2026-12-24 |
 | Rename the `wfs` options `sort_by` to `order_by`, `output_format` to `format` and `cql_filter` to `where` | the current pipeline's live edition reads 10 `wfs` sources through the same model: a rename would change their entry hash and ask their publishers again, and no alias is kept (D174). To do when its fetches stop; `test_option_names.py` names the three | at the cutover |
 | Delete `src/minetl/connectors/mirrored.py` and import those names from `contracts` | the current pipeline imports `connectors`, and its tests forbid live code from naming `contracts` (`openspec/changes/archive/2026-12-24-source-coverage/design.md`, section 1). Until then a test holds the repeated enums equal to those of `contracts` | at the cutover |

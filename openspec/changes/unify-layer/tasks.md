@@ -1,11 +1,11 @@
 # Tasks
 
-**Nothing here starts before the proposal is approved.** The order is the review's: what could prove the design wrong
+Approved 2026-12-28. The order is the review's: what could prove the design wrong
 comes first. Each group can be built, shown and stopped on its own. Each task names its check.
 
 ## 0. Paper and measures
 
-- [ ] 0.1 The owner has read `docs/guide/unify.md` and answered the three questions. Check: recorded in proposal.md.
+- [x] 0.1 The owner has read `docs/guide/unify.md` and answered the three questions. Check: recorded in proposal.md.
 - [ ] 0.2 E1: convert the 36 real mappings to rows and shape queries by script; write the queries of `Resources`, `Explorer`, `Gen_Model` and `Det_Model`, which the review did not run. Check: the list of what does not fit is in design section 16, and is empty or each item is a shape query; no fact is added to the closed list without a change to the design.
 - [ ] 0.3 E4, first: LinkML at run time. Check: design section 3 says which reader loads the file, with the measured time.
 - [ ] 0.4 E3, E2: the ordered join with refusals at 10 million records; mapping by part; choosing one dense area. Check: figures in design section 10.

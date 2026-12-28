@@ -1,9 +1,16 @@
 # Proposal
 
-**Status: proposed, second version. Not approved. Nothing here may be built.** The first version was reviewed
-adversarially ([review-design.md](review-design.md)) and found not ready; this one answers every finding (the table
-at the end of that file). The owner reads it on its public page, [`docs/guide/unify.md`](../../../docs/guide/unify.md).
-Approval is recorded here.
+**Status: approved by the owner on 2026-12-28** ("go"), after reading `docs/guide/unify.md`. Built milestone by
+milestone, in the order below; the deploy and the cutover stay the owner's.
+
+| Asked | Answer |
+|---|---|
+| Who works out the vocabulary and the mappings | An AI model, for all of the layer. The owner, the same day: "ai has to be used for mappings / ontolgoy etc -- all of that layer -- do it yourself first but include relevant provider / anthropic sdk settings". So the model is the proposer from the first milestone, and rules only give it evidence and check it. The first answers are made by Claude in a Claude Code session, at no API cost, and recorded like any other. The same questions can be sent through the Anthropic SDK, by settings |
+| Money for a model | Nothing for the session. Through the API: a test of about 5 US dollars and one cheap run, up to 25 dollars once. The stronger model needs a new yes, with the test's figures |
+| Rows with about 200 lines of our own query writer | Yes |
+| A rule without `trigger` | Yes: scope, fields, mode, limit |
+| Changes by the loop go live without approval, inside the bounds | Accepted |
+| Every site id changes form once, at the cutover, with no table of old ids | Accepted |
 
 ## Why
 

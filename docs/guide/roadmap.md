@@ -14,11 +14,11 @@ flowchart LR
 |---|---|---|
 | 1. Source layer | **built** (25 December 2026) | every catalogued source is read, or says why not |
 | Standard cards on both datasets | **under way** | each published source and table has a card in one layout |
-| 2. Unify layer | **in design**: compared word for word with what was asked for, then reviewed | every shared value is made by the new design, and can be followed back |
+| 2. Unify layer | **agreed** (28 December 2026), being built | every shared value is made by the new design, and can be followed back |
 | 3. Documents and atlas tables | on hold until 2 is done | the rebuild gives all the live site shows, in the same detail |
 | 4. Cutover | not started | the live site reads the rebuild, and the current pipeline is deleted |
 
-The design of step 2 is proposed in [Unify](unify.md), for review. It takes in the [rules](policies.md#rules) that decide
+The design of step 2 is in [Unify](unify.md). It takes in the [rules](policies.md#rules) that decide
 what is filled for which records.
 
 Beside these steps, the lake is getting more places to be. Hugging Face, which the live minetl uses, becomes one
