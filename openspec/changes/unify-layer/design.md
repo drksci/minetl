@@ -758,7 +758,7 @@ names also came from all the mapped sources, these two among them.
 
 `relations` is scored against the curated mappings of the first sources: found, missed, and **set aside wrongly**, which is
 to be none. On 29 December, over the 59 columns that they set aside as repeats and codes: 38 found, 21 missed. Of the
-missed, 12 are codes or classes with too few values (5 classes of size), and 9 differ on some rows: `workings` has another
+missed, 11 are codes or classes with too few values (5 classes of size), and 10 differ on some rows: `workings` has another
 latitude than `location`. It also set aside 24 columns that a person called projections, which repeat across tables, and two
 that a person mapped: a commodity's code, whose label it keeps, and `Deposit Name` of `minehist`, "the name the mine had in
 that period", which equals the site's name on all 8,916 rows.
