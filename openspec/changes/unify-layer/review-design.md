@@ -362,3 +362,53 @@ Question 1 on the page (rows) should wait for E1. Question 2 (money) should cove
 the inference design, `SPEC-PIPELINE` (section 12), `registry/sites.py`. **Not read:** `NAMING.md`, `GLOSSARY.md` and
 `OPERATING.md` as a whole, `FACETS.md`, `EXAMPLE.md`, `ARCHITECTURE.md`, `SPEC-MODEL`, `SPEC-INGEST`, `SPEC-IDS`,
 `COCOINDEX-REVIEW`.
+
+## 9. The architect's answer, finding by finding
+
+Added by the architect with the second version of the design (28 December). "§" is a section of
+[design.md](design.md); "page" is `docs/guide/unify.md`. Nothing was run for this version: the iMac did not answer.
+The reviewer's figures are used and marked as the reviewer's.
+
+| Finding | Answer | Where, or why not |
+|---|---|---|
+| N1 vocabulary carried over | **Fixed** | §3: `derive` (profile, group, align, name and define, measure) before any mapping; today's lists and `proposed/global-sources.yaml` are inputs; a group is the mapping; a free form and what a model adds, with what the free form cannot do; the golden measures as rows of `check`; golden facts with no property name. §2 asserts no match to a standard; the wrong INSPIRE matches are gone from §2, §3 and the page. Spec: "The vocabulary is worked out" |
+| N2 the model may only add | **Fixed** | §5: one path for `map`, `add`, `rename`, `merge`, `split`, `restructure`, `choose`, `undo`, each with the reviewer's condition; tried aside, applied whole, undone by itself; `pinned`; the weekly digest; a person asked for money, access and safety terms, and pins only. "A term is never renamed" is deleted |
+| N3 nothing says why | **Fixed, under a shorter name** | §5, table `change` (not `vocabulary_change`: it holds mapping changes too, and the owner asked for single words). The schema page's history, the cards' changelog and the digest are views of it; it is also the stored list of what was accepted (S2) |
+| S1 cannot start on a new source | **Fixed** | §5 "It starts by itself": a gap of kind table, asked with its columns; the bounds of its trial; the bar (0.95); "no id moves" replaced by a rule on joining. Milestone 2 has an unseen source |
+| S2 acceptance depends on timing | **Fixed** | §5 "Repeatable": accepted once, stored as a `change` row, read as an input; the baseline is the file and the applied rows; tried again only to undo |
+| S3 the key of an answer | **Fixed** | §5: question version and column profile; when a property is added only *not understood* columns that fit are asked. §4: every row stores its profile (also F5) |
+| S4 rows do not hold the mappings | **Fixed by changing the recommendation** | §4: rows lose `when`, `value` and `read`; a closed list of facts (`of`, `part`, `names`, `to`, `by`, `record`, …) holds the seven measured shapes; a table that must be reshaped has a shape query ("a mapping may be rows or a query", as proposed); readers of free text are producers, not mapping. Paper test on `OreObs`, `Workings`, `Text`, the Czech table and `Production`, written and not run. **Not shown lossless:** `Production`'s memo, whose query cannot be written without counting its patterns, and which today's code does not read either. Compared with SQL alone in a table. E1 is still to run (task 0.2) |
+| S5 statement ids collide | **Fixed; the better way taken in part** | §7: the id has the row and `of`; the partition and `cell` have `of`. `Production` rows are records of their own (events). `OreObs` and the working counts stay statements of the site: a count of shafts is a fact about the site, and the id no longer hides it |
+| S6 `inferred` or `source` | **Fixed** | §7: `origin` and `mapping_origin`; the order of five ranks; the trial does not count `choose` working as written (§5, `map`). Spec delta of `naming-and-contracts` |
+| S7 ids move when a source is added | **Fixed** | §6 "Ids": ordered by when a key space joined the catalogue; a table of what ends an id; keyless tables last; a withdrawn first record moves the id and is counted (unsure whether that is right: §16). Needs a number on each key space from the catalogue (§14) |
+| S8 one change rebuilds more than said | **Fixed but for one point** | §10: `bucket` reads its own records' members; a table of what each change redoes; a thing's area is its first record's, `none` for no position; the join's timing corrected. **Open:** how a build of more than 99 files is published whole (E9, task 0.6); milestone 2 keeps to builds that fit one commit |
+| F1 distance not in the order | Fixed | §6, `join` |
+| F2 a correction refused | Fixed | §6: the refusal holds for methods 3 to 5 only; spec scenario "A correction joins them" |
+| F3 a compiled record bridges | Fixed | §6: joins one site, `compiles` links to the rest; task 3.3 |
+| F4 generated at build time | Fixed | §3: tables built at run time from the file and the applied changes; code generated only for names code uses |
+| F5 a person's rows never tried again | Fixed | §4, last paragraph; §5 gaps; task 2.5 |
+| F6 a file with no SHA-256 | Fixed | §8: `blob` and `blob_origin` |
+| F7 a metre apart is a disagreement | Fixed | §3 `tolerance`; §7 `cell` |
+| F8 qualifier and accuracy lost | Fixed | §7, the kinds' tables |
+| F9 not applicable | Fixed | §3 `applies`; §7; it also carries the Czech depth-or-length column (§4) |
+| F10 parity items not named | Fixed, with one thing reported | §11, the table. P4, P6 and H2 are the source layer's and in no change: told to the lead (task 0.9), not solved here |
+| F11 the order of milestones | Fixed | proposal and tasks, in the reviewer's order |
+| F12 LinkML before E4 | Fixed | §3: LinkML's shape and export are kept; its reader at run time waits for E4, which is first (task 0.3) |
+| F13 "one publisher" | Fixed | page, Matching: "in one list (one numbering)" |
+| F14 "no shown value changes" | Fixed | page, Adaptation: the bound is given |
+| M1 dates in the example | Fixed | page, Example |
+| M2 `LADY JANE` | Fixed another way | a name is kept as written; no mapping changes case; the key for matching folds it |
+| M3 "first record" | Fixed | page, Example and Matching |
+| M4 "gold mine" | Fixed | §6 and page: words for a kind of place only; a commodity never; commodities that share nothing lower the pair |
+| M5 cached read | Fixed | §5 cost: a twentieth |
+| M6 thinking billed as output | Fixed as a range | §5 cost: each sum is given with the written tokens as guessed and at twice that; E7 measures ten tables |
+| M7 `semapv` for a model | Changed, still unsure | §5: `semapv:UnspecifiedMatching` with the model in `mapping_tool`; to be checked at the build |
+| M8 `ucumvert` | Taken | §12, §16: on the reviewer's word, not tried |
+| M9 where the vocabulary comes from | Fixed | page, top and Vocabulary |
+| §6, question 1 (merge, split, rename, restructure) | Decided, not asked | the architect's decision of 28 December, from the owner's "automated fully"; §18 lists it as decided |
+| §6, question 2 (work the vocabulary out afresh) | Decided, not asked | the same; it overtakes "the current ontology schema", which §15 and §17 row 13 now say |
+| §6, question 3 (ids) | Decided, not asked | §6 |
+| §6, question 4 (the digest) | Decided, not asked | §5 |
+| §6, "the question on rows should wait for E1" | **Not taken as written** | the question stays on the page, because a part of our own needs the owner's agreement before anything is built; it now carries the paper test's result, and E1 is the first task after approval. If E1 finds a table that neither rows nor a shape query hold, the design changes before the build |
+| §6, "the money question should cover `derive`" | Fixed | §5 cost and question 1: free, cheap and full |
+| §8, not checked by the review | Still not checked | EarthResourceML's own schema; matching across a border; E2, E4, E6; the quality of any proposal. Each is in §16 |

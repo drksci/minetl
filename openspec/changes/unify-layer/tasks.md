@@ -1,70 +1,75 @@
 # Tasks
 
-**Nothing here starts before the proposal is approved.** Each milestone can be built, shown and stopped on its own.
-Each task names its check.
+**Nothing here starts before the proposal is approved.** The order is the review's: what could prove the design wrong
+comes first. Each group can be built, shown and stopped on its own. Each task names its check.
 
-## 0. Before building
+## 0. Paper and measures
 
-- [ ] 0.1 The adversarial review of design.md is answered in the design. Check: the review's file lists no open point.
-- [ ] 0.2 The owner has read `docs/guide/unify.md` and answered the four questions. Check: recorded in proposal.md.
-- [ ] 0.3 E1: convert the 38 mappings to rows by script; list what does not fit. Check: the list is in design section 16, and is empty or each item has a row fact.
-- [ ] 0.4 E2, E3: time mapping by part, choosing one dense area, and the ordered join at 10 million records. Check: figures in design section 10.
-- [ ] 0.5 E4, E5, E6: LinkML at run time, a UCUM unit library, DuckDB full-text search. Check: each claim in design is marked verified or replaced.
-- [ ] 0.6 ADRs: our own matching rules; mapping rows and their query writer (if question 1 is yes); the correction of ADR 0003. Check: `openspec validate --all --strict`.
-- [ ] 0.7 Close `mapping-as-built` and `errata-application` into this change; re-base `s4-document-text`, `s5-links`, `s6-document-layout` on design section 8. Check: `openspec list` shows no change that contradicts this one.
-- [ ] 0.8 Ask `table-identity` for the seven things of design section 14. Check: that change's proposal lists them.
+- [ ] 0.1 The owner has read `docs/guide/unify.md` and answered the three questions. Check: recorded in proposal.md.
+- [ ] 0.2 E1: convert the 36 real mappings to rows and shape queries by script; run the five queries of `au_qld_minocc_db`. Check: the list of what does not fit is in design section 16, and is empty or each item is a shape query; no fact is added to the closed list without a change to the design.
+- [ ] 0.3 E4, first: LinkML at run time. Check: design section 3 says which reader loads the file, with the measured time.
+- [ ] 0.4 E3, E2: the ordered join with refusals at 10 million records; mapping by part; choosing one dense area. Check: figures in design section 10.
+- [ ] 0.5 E8: a multilingual embedding model on the iMac, and its score at grouping the stored columns. Check: figures in design section 3; the claim marked verified or the container named.
+- [ ] 0.6 E9: how a build of more than 99 files is published whole. Check: design section 10 states the way, verified on a scratch dataset.
+- [ ] 0.7 ADRs: our own matching rules; the trial and its bounds; mapping rows and their query writer (if question 2 is yes); the correction of ADR 0003. Check: `openspec validate --all --strict`.
+- [ ] 0.8 Close `mapping-as-built` and `errata-application` into this change; re-base `s4-document-text`, `s5-links`, `s6-document-layout` and `s9-app-tables` on design sections 8 and 11. Check: `openspec list` shows no change that contradicts this one.
+- [ ] 0.9 Ask the source layer for the eight things of design section 14, the catalogue for the order of key spaces, and tell the lead that P4, P6 and H2 are in no change. Check: a change's proposal lists each.
 
-## 1. Vocabulary
+## 1. `derive`, free
 
-- [ ] 1.1 `catalog/ontology/minetl.yaml` holds every kind, property, relation and term of today's files. Check: a test compares names and terms with the old files, then the old files are deleted.
-- [ ] 1.2 `contracts` gets property and term names from the generated module. Check: the architecture test finds no bare attribute string.
-- [ ] 1.3 `catalog_property` and `term` tables and `ontology_hash` are published. Check: a test reads them back from a folder lake.
-- [ ] 1.4 The schema page's unify part is generated. Check: `test_guide.py`.
+- [ ] 1.1 Entries for the standards as sources (INSPIRE Mineral Resources, EarthResourceML, GeoSciML, the CGI vocabularies), landed as rows of element, label, definition, parent. Check: a test reads each from a pinned copy; the licence of each is recorded as stated.
+- [ ] 1.2 `profile` for every stored column and coded value, memoised on the table's content hash. Check: a second run makes none; no row of data is in the table.
+- [ ] 1.3 `group`, with today's lists, crosswalks, mappings and `proposed/global-sources.yaml` as groups a person made. Check: scored against the curated mappings with one source left out; the figures are printed for each kind of evidence.
+- [ ] 1.4 `align`: a match is `exact`, `close`, `broad` or `none` with the definition quoted; the free form never says `exact`. Check: a test; the depth of a working is not matched to the deposit's.
+- [ ] 1.5 `property`, `term`, `mapping` and `change` are published from the file and the applied changes; code is generated only for the names code uses. Check: a property added by a change has its column after the next build with no file edited.
+- [ ] 1.6 The golden measures as rows of `check`, and on the schema page. Check: a failing fixture for each measure.
+- [ ] 1.7 The comparison with today's list: found again, not found, new. Check: the table is in the repository, and every property of today's list that was not found has a sentence.
+- [ ] 1.8 The vocabulary worked out with a tenth of the sources left out. Check: the two shares are printed.
 
-## 2. Mapping
+## 1b. `derive` with a model (needs the owner's yes to question 1)
 
-- [ ] 2.1 `select_of` and `map_table` for `au_qld_minocc` and `cz_cgs_dulni_dila`. Check: golden records; counts equal design section 4.
-- [ ] 2.2 Every column has a row or the load fails; an unknown key fails. Check: a test for each.
-- [ ] 2.3 `mapping` is published in SSSOM's columns. Check: a test loads it with the SSSOM schema's required columns.
-- [ ] 2.4 `statement` is written by table, as whole files, memoised on what the table reads. Check: a changed code row redoes one table (run row counts).
+- [ ] 1b.1 E7: both models on the curated mappings, one left out; the tokens of ten tables, thinking included. Check: figures in `docs/COSTS.md`; under the agreed amount.
+- [ ] 1b.2 The model as one more proposer, under a cap that is checked before each call; each call recorded in `inference_call`, keyed by the question's version and the column's profile. Check: a rebuild with the network off gives the same `mapping`; adding a term asks nothing again.
+- [ ] 1b.3 The blind second look; judgement terms refused. Check: a test for each.
 
-## 3. Matching
+## 2. One loop, end to end, on four sources
 
-- [ ] 3.1 `link` rows by key space, stated link, place and name; the name key for any script. Check: golden pairs; the Czech names keep a key.
-- [ ] 3.2 `join` and `member`; refusals as rows. Check: a property test that the result does not depend on the order of pairs.
-- [ ] 3.3 Precision and recall of each method in `check`. Check: the figures are on the card.
+- [ ] 2.1 `select_of` and `map_table`; shape queries; `applies`. Check: golden facts for `au_qld_minocc`, `au_qld_minocc_db` and `cz_cgs_dulni_dila`; the counts of design section 4; `OreObs` gives a statement for every value.
+- [ ] 2.2 Every column has a row or is read by its query, or the load fails; an unknown key fails. Check: a test for each.
+- [ ] 2.3 A table gap: kind, key, key space, language, country, distance, with the bounds of design section 5. Check: the unseen source is mapped by the run, or its `change` rows say why not.
+- [ ] 2.4 `trial` and `settle` for `map` and `add`; the baseline is the file and the applied changes. Check: a rebuild from nothing, with the engine's state deleted, gives the same tables and decides no change again.
+- [ ] 2.5 A change that fails on a later build is undone by an `undo` row. Check: a test changes a column from feet to metres under a person's row and under a proposed one.
+- [ ] 2.6 `link` rows, `join` with distance in the order, `member`; ids by the order key spaces joined. Check: golden pairs; the result does not depend on the order of pairs; adding a source to a built fixture ends no id; a correction joins two records of one key space.
+- [ ] 2.7 The choice as one generated query; the kinds' tables with qualifiers and accuracy; `cell` with tolerance; the seven reasons. Check: the Lady Jane example of the guide as a test; a test for each reason.
+- [ ] 2.8 `statement` and the area files are written whole, memoised on what each step reads. Check: a changed code row redoes one table and its areas (run row counts); a second run does nothing.
 
-## 4. Values, and parity
+## 3. Every mapped source, and parity
 
-- [ ] 4.1 The choice as one generated query; the kinds' tables and `cell`. Check: the Lady Jane example of the guide as a test.
-- [ ] 4.2 Computed properties; `missing` reasons. Check: a test for each reason.
-- [ ] 4.3 Errata applied in `map_table`; column errata; `erratum_use`. Check: the scenarios of the `errata` delta.
-- [ ] 4.4 The other 36 mappings as rows. Check: a golden record each.
-- [ ] 4.5 The checks of design section 11 as rows of `check`. Check: each has a failing fixture.
-- [ ] 4.6 Compare with the frozen edition. Check: `unexplained differences: 0`, and the list of wanted ones is in the repository.
-- [ ] 4.7 Delete `compact.py`, the alias and conflict tables, and the old producers' wiring. Check: no import of them remains.
+- [ ] 3.1 The other mappings as rows and queries. Check: a golden fact each.
+- [ ] 3.2 Errata applied in `map_table`; column errata; `erratum_use`. Check: the scenarios of the `errata` delta.
+- [ ] 3.3 Workings, places and their links are kept (O8, O9); a compiled source joins one site and links to the rest. Check: counts against the frozen edition; a fixture with a national list.
+- [ ] 3.4 The checks of design section 11 as rows of `check`. Check: each has a failing fixture.
+- [ ] 3.5 Compare with the frozen edition. Check: `unexplained differences: 0`, and the list of wanted ones is in the repository.
+- [ ] 3.6 Precision and recall of each matching method and each proposer in `check`. Check: the figures are on the cards.
+- [ ] 3.7 Delete `compact.py`, the alias and conflict tables, and the old producers' wiring. Check: no import of them remains.
 
-## 5. Adaptation, free
+## 4. The whole change path
 
-- [ ] 5.1 `gaps`, the four free proposers, `trial`. Check: on the curated mappings with one left out, precision and recall are printed for each proposer.
-- [ ] 5.2 A row that fails its trial on a later build drops out. Check: a test changes the table's column.
-- [ ] 5.3 A column erratum outranks a proposed row; the correction becomes a golden record. Check: a test.
+- [ ] 4.1 `rename`, `merge`, `split`, `restructure`, `choose`, each with its bound. Check: a fixture that passes and one that fails for each; a failed one is `waiting` with its figures.
+- [ ] 4.2 `pinned`. Check: a proposal against a pinned property is recorded as blocked and changes nothing.
+- [ ] 4.3 Changes of a run go live in one commit with their tables, or none does. Check: a run killed after the trial leaves the vocabulary and the tables as they were.
+- [ ] 4.4 The weekly digest, the changelog of each card and the schema page's history, generated from `change`. Check: `test_guide.py`; the wording check for access and safety runs on the digest.
+- [ ] 4.5 `ontology adopt`. Check: after it, a build from the file alone gives the same tables.
 
-## 6. Adaptation, by a model (needs the owner's yes to question 2)
+## 5. Documents
 
-- [ ] 6.1 E7: both models on the 38 mappings, one left out. Check: figures in `docs/COSTS.md`; under the agreed amount.
-- [ ] 6.2 The question `of: column`, recorded in `inference_call`; a rebuild calls nothing. Check: a test with the network off gives the same `mapping`.
-- [ ] 6.3 The second look; the caps on terms and properties a run; judgement terms refused. Check: a test for each.
+- [ ] 5.1 `document` mapped by rows from the listing; `file` points to a `blob_origin`. Check: a golden fact; an unfetched file has an origin and no SHA-256.
+- [ ] 5.2 `piece` from the publisher's text, keyed by content; `chunk` becomes its `passage` kind. Check: one file in two reports is read once.
+- [ ] 5.3 `site_document` and `document_extent` become `link` rows and a property. Check: the same counts by method.
+- [ ] 5.4 A statement read from a document carries file, page, box and quote, and takes part in the choice. Check: a fixture report gives a depth that a register outranks.
 
-## 7. Documents
+## 6. Rules
 
-- [ ] 7.1 `document` mapped by rows from the listing; `file` as SHA-256. Check: a golden record.
-- [ ] 7.2 `piece` from the publisher's text, keyed by file; `chunk` becomes its `passage` kind. Check: one file in two reports is read once.
-- [ ] 7.3 `site_document` and `document_extent` become `link` rows and a property. Check: the same counts by method.
-- [ ] 7.4 A statement read from a document carries file, page, box and quote, and takes part in the choice. Check: a fixture report gives a depth that a register outranks.
-
-## 8. Rules
-
-- [ ] 8.1 `catalog/rules.yaml` and the reconciler; `attempt`. Check: a killed run is made good by the next; a second run does nothing.
-- [ ] 8.2 Nothing on the reading side can write. Check: an architecture test.
-- [ ] 8.3 The guide's Unify page loses its proposal banner, part by part, as each milestone is proven. Check: `test_guide.py`, and the drawings.
+- [ ] 6.1 `catalog/rules.yaml` and the reconciler; `attempt`. Check: a killed run is made good by the next; a second run does nothing; a limit is kept.
+- [ ] 6.2 Nothing on the reading side can write. Check: an architecture test.
+- [ ] 6.3 The guide's Unify page loses its proposal banner, part by part, as each group is proven. Check: `test_guide.py`, and the drawings.

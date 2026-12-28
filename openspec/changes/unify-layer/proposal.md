@@ -1,7 +1,9 @@
 # Proposal
 
-**Status: proposed. Not approved. Nothing here may be built.** The design is to be attacked by a review, then read by
-the owner on its public page, [`docs/guide/unify.md`](../../../docs/guide/unify.md). Approval is recorded here.
+**Status: proposed, second version. Not approved. Nothing here may be built.** The first version was reviewed
+adversarially ([review-design.md](review-design.md)) and found not ready; this one answers every finding (the table
+at the end of that file). The owner reads it on its public page, [`docs/guide/unify.md`](../../../docs/guide/unify.md).
+Approval is recorded here.
 
 ## Why
 
@@ -13,6 +15,9 @@ verbati, / comprehensive side by side review is done, adversarially reviewed". T
 vocabulary and mappings should adapt by themselves ("'just works' via ai"), and asked "what about blob sources /
 stores too i.e. documents etc".
 
+After the review the owner named what the layer is measured against: "true north i.e. automated adaptive / 'golden'
+(i.e. ai inferred best use of standards / commonality) for ontology / mappings".
+
 The comparison ([comparison.md](comparison.md), [review.md](review.md)) found that what is built departs from what was
 asked in 25 places. [design.md](design.md) answers every one, and every other statement of the owner that bears on
 the layer (its section 17).
@@ -21,65 +26,75 @@ the layer (its section 17).
 
 - **One shape.** A mapping, a statement and a link are each a row that says one thing, who says it and how sure. One
   written order chooses what is shown. Corrections, proposals, documents and disagreements are cases of it.
-- **One vocabulary file** in LinkML replaces three attribute lists and 32 vocabulary files.
-- **Mappings are rows**, run as DuckDB queries. Every column of every table has a row.
-- **Mappings and vocabulary grow by themselves:** rules and a model propose, a trial decides, additions only.
-- **Ids are record ids.** `member` replaces aliases and the carrying forward of old ids.
+- **The vocabulary is worked out** (`derive`) from every source's columns, codes and descriptions and from the
+  standards, with evidence and published measures of how good it is. Today's lists are one input.
+- **It keeps itself up to date.** One loop finds what has no meaning, proposes, tries the proposal to one side, applies
+  it whole, and undoes it when a later check fails. It may add, rename, merge, split and restructure, inside bounds.
+  A person is asked only for money, for terms of access and safety, and for what is pinned.
+- **It explains each change.** Every change is a row of `change`, with its reason, evidence, trial figures and author.
+  The changelog and a weekly digest are views of it.
+- **Mappings are rows** that say what each column means, with a DuckDB query where a table has to be reshaped first.
+  Every column of every table has a row or is read by the query.
+- **A new source starts by itself:** what kind of thing its rows are, its key and its language are gaps like any other.
+- **Ids are record ids**, in the order sources joined. Adding a source ends no id. `member` replaces aliases.
 - **Documents** are things; their files are bytes by SHA-256; what is read out of them is statements with page and box.
 - **Rules** decide what is filled; a reconciler with no queue does it.
-- **Execution** by table and by area in CocoIndex, whole files, one commit a run.
-- This change takes over `mapping-as-built` and `errata-application`, and gives `s4-document-text`, `s5-links` and
-  `s6-document-layout` their shape. They are closed or re-based when this one is approved (tasks, milestone 0).
+- **Execution** by table and by area in CocoIndex, whole files.
+- This change takes over `mapping-as-built` and `errata-application`, and gives `s4-document-text`, `s5-links`,
+  `s6-document-layout` and `s9-app-tables` their shape. They are closed or re-based when this one is approved.
 
 **Out of scope:** any deploy or cutover; paid storage; the inference layer's own questions (D180); consumers.
 
 ## Milestones
 
-Each stands on its own and is shown by commands on pinned data. Nothing starts before approval.
+In the order the review asked for: what could prove the design wrong comes first. Each stands on its own, is shown by
+commands on pinned data, and can be the last one built. Nothing starts before approval.
 
-| | Shows | Time target | Implementer | Reviewer |
-|---|---|---|---|---|
-| 0 | the experiments E1 to E6 settle what is unsure; ADRs written | 2 days | Sonnet | Opus |
-| 1 | the vocabulary in one file; names generated; schema page from it | 2 days | Sonnet | Opus |
-| 2 | two sources (`au_qld_minocc`, `cz_cgs_dulni_dila`) mapped by rows; golden records; coverage total | 3 days | Sonnet | Opus |
-| 3 | records joined into sites; `member`, `link`; golden pairs measured | 3 days | Sonnet | Opus |
-| 4 | the choice; kinds' tables and `cell`; errata applied; all 38 mappings; parity with the frozen edition | 4 days | Sonnet | Opus |
-| 5 | adaptation with the free proposers; the trial; measured precision | 3 days | Sonnet | Opus |
-| 6 | adaptation by a model, under a rule and a cap (needs question 2) | 2 days | Sonnet | Opus |
-| 7 | documents: `blob`, `document`, `piece`, links, statements with page and box | 4 days | Sonnet | Opus |
-| 8 | rules and the reconciler for unify's own fills | 2 days | Sonnet | Opus |
+| | Shows | Proved by | Time target | Implementer | Reviewer |
+|---|---|---|---|---|---|
+| 0 | **Paper and measures.** The 36 real mappings convert to rows and shape queries with nothing left over; LinkML's weight; the ordered join at 10 million; a local embedding model on the iMac; how a large build is published whole | the counts in design section 16; each claim marked verified or replaced; ADRs written | 2 days | Sonnet | Opus |
+| 1 | **`derive`, free.** Profiles of every stored column; groups; matches to the standards; the golden measures; the comparison with today's list. Publishes `profile`, `property`, `term`, `mapping`, `change`, `check`. No statement yet | the measures are printed and on the schema page; the vocabulary worked out with a tenth of the sources left out is compared; a second run does nothing | 4 days | Sonnet | Opus, then Fable for the vocabulary it gives |
+| 1b | **`derive` with a model** (needs question 1). The same, with a model as one more proposer, under a cap | the same measures, beside the free ones; `docs/COSTS.md` | 2 days | Sonnet | Opus |
+| 2 | **One loop, end to end, on four sources that differ:** `au_qld_minocc` (easy), `au_qld_minocc_db` (hard), `cz_cgs_dulni_dila` (Czech), and one stored source with no mapping that no proposer has seen, named before the run. Table facts, rows, trial, `change`, map, pairs, join, choose, check, undo | golden facts and pairs; the unseen source is mapped or says why not; a column changed on purpose is undone by the next run; a rebuild with the network off gives the same tables | 5 days | Sonnet | Opus |
+| 3 | **Every mapped source, and parity** with the frozen edition; errata applied; workings, places and links kept | `unexplained differences: 0`, with the written list of wanted ones | 4 days | Sonnet | Opus |
+| 4 | **The whole change path:** rename, merge, split, restructure, `choose`; pins; the weekly digest | a fixture for each operation, passing and failing its bound; a pinned property that a proposal cannot touch; the digest generated from `change` | 3 days | Sonnet | Opus |
+| 5 | **Documents:** `blob`, `blob_origin`, `document`, `piece`, links, statements with page and box | one file in two reports is read once; a depth read from a page takes part in the choice | 4 days | Sonnet | Opus |
+| 6 | **Rules** and the reconciler for the layer's own metered fills | a killed run is made good by the next; a limit is kept | 2 days | Sonnet | Opus |
 
 **Success criteria** (each a command with a time limit, on the pinned store of the iMac):
 
-- `python -m minetl.runner unify --only au_qld_minocc,cz_cgs_dulni_dila` ends in under 2 minutes and prints `not understood: 0 columns without a row`; a second run prints `0 tables mapped, 0 areas chosen` in under 20 seconds.
-- `pytest tests/minetl/rebuild/unify -q` passes in under 60 seconds with no network: a golden record for each mapping, the golden pairs.
+- `python -m minetl.runner derive --free` ends in under 30 minutes and prints each golden measure with its bound; a second run prints `0 profiles made, 0 changes proposed` in under 60 seconds.
+- `python -m minetl.runner derive --free --leave-out 10%` prints the share of columns that land in the same group, and the share of the left-out sources' columns that find a property.
+- `python -m minetl.runner unify --only au_qld_minocc,au_qld_minocc_db,cz_cgs_dulni_dila,<unseen>` ends in under 5 minutes and prints `0 columns without a row`; a second run prints `0 tables mapped, 0 areas chosen` in under 20 seconds.
+- `pytest tests/minetl/rebuild/unify -q` passes in under 60 seconds with no network: the golden facts, the golden pairs, a fixture for each operation of a change.
 - `python -m minetl.runner unify --compare-edition 13` prints `unexplained differences: 0`.
+- Adding one source to a built layer prints `0 ids ended`.
 - A killed run (`kill -9` in the choose step), then a run: the published commit is whole, and the second run finishes the work.
-- Changing one code row redoes only the tables whose mapping names that column (shown by the run row's counts).
 
 ## Capabilities
 
 ### New Capabilities
 
-- `unify`: vocabulary, mapping, adaptation, matching, values, documents, rules, execution and checks of the layer.
+- `unify`: the derived vocabulary, mapping, the change loop, matching, values, documents, rules, execution and checks of the layer.
 
 ### Modified Capabilities
 
 - `errata`: an erratum may be about a column; errata are applied.
-- `naming-and-contracts`: `origin` gains `curated`; `missing` gains `unknown`.
+- `naming-and-contracts`: `origin` gains `curated`; `mapping_origin` is new; `missing` gains `unknown` and `not_applicable`.
 
 ## Impact
 
 - **Files this change may touch when built:** `catalog/ontology/**`, `catalog/mappings/**`, `catalog/crosswalks/**`,
-  `catalog/model/**` (deleted), `catalog/rules.yaml`, `src/minetl/unify/**` (new), `src/minetl/contracts/**`,
+  `catalog/model/**` (deleted), `catalog/sources/**` (entries for the standards, as sources), `catalog/rules.yaml`, `src/minetl/unify/**` (new), `src/minetl/contracts/**`,
   `src/minetl/producers/**`, `src/minetl/runner/{run,compact,errata,publish_facets,cards}.py`,
   `src/minetl/sources/{harmonise,statements,features,crosswalk}.py` and `src/minetl/registry/**` (deleted at the
   cutover), `tests/minetl/rebuild/unify/**`, `docs/guide/**`, `docs/minetl/rebuild/{GLOSSARY,NAMING,OPERATING}.md`,
   `docs/minetl/rebuild/adr/**`, `docs/COSTS.md`. **Now, as a proposal:** this folder, `docs/guide/{unify,README,roadmap,policies}.md`,
   `site/scripts/pages.mjs`, `.agents/skills/minetl-docs/SKILL.md`.
-- **Owner decisions touched:** "the current ontology is the facet schema" (kept in content); the scope of 2026-12-24
-  and D180 (this is the gate); D118 (superseded by D174, to be marked); D163, D174, D176, D177 (kept); the rules of
-  2026-12-22 (one part dropped: question 3); the inference design's C4 and C6 (used).
+- **Owner decisions touched:** "the current ontology is the facet schema" (overtaken by the owner's words of
+  2026-12-28: it becomes an input); the scope of 2026-12-24 and D180 (this is the gate); D73 (kept: adding a source
+  ends no id); D118 (superseded by D174, to be marked); D163, D174, D176, D177 (kept); the rules of 2026-12-22 (one
+  part dropped: question 3); the inference design's C4 and C6 (used).
 - **PLAN.md section 17:** the rows on the mapping layer, the Parquet target and entity resolution are answered by
   design sections 4, 10 and 6; they are edited when this change is approved.
-- **Questions for the owner:** four, in design section 18. Money is one of them: nothing is spent before the answer.
+- **Questions for the owner:** three, in design section 18. Money is one of them: nothing is spent before the answer.

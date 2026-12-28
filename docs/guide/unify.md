@@ -1,13 +1,15 @@
 # Unify
 
 > **A proposal for review. Nothing on this page is built.** It describes how the unify layer is meant to work, so that
-> it can be corrected before any code is written. The design behind it, with every earlier request it answers, is in
-> the change [`unify-layer`](../../openspec/changes/unify-layer/design.md). What is published today is in the
-> [schema](schema.md#unify).
+> it can be corrected before any code is written. The design behind it, with every earlier request it answers and the
+> review it has been through, is in the change [`unify-layer`](../../openspec/changes/unify-layer/design.md). What is
+> published today is in the [schema](schema.md#unify).
 
-The unify layer turns each publisher's tables into one vocabulary and one record a site. Everything it knows is a row
-that says one thing, who says it and how sure they are. The tables people read are chosen from those rows by rules that
-are written down once.
+The unify layer turns each publisher's tables into one vocabulary and one record a site.
+
+**What makes it worth having:** the vocabulary is not a list somebody wrote. It is worked out from all the sources
+and the open standards together, it keeps itself up to date as sources are added and changed, and it explains every
+change it makes.
 
 ```mermaid
 flowchart LR
@@ -19,46 +21,50 @@ flowchart LR
 
 | Step | Answers | Kept as |
 |---|---|---|
+| [Vocabulary](#vocabulary) | which properties and terms exist, and on what evidence? | `property`, `term` |
 | [Mapping](#mapping) | what does this column, or this code, mean? | `mapping` |
 | Statements | what does this record say? | `statement` |
 | [Links](#matching) | are these two records the same thing, or related? | `link` |
 | [Choice](#values) | which value is shown, and why? | `site` and the other kinds, `cell` |
+| [Change](#adaptation) | what changed, and why? | `change` |
 
-The same three things hold at every step. An answer can come from the publisher, a person, a rule or a model, and says
-which. Answers that disagree are all kept. One stated rule picks the one that is used.
+Everything the layer knows is a row that says one thing, who says it and how sure they are. An answer can come from
+the publisher, a person, a rule or an AI model, and says which. Answers that disagree are all kept. One stated order
+picks the one that is shown.
 
 ## Example
 
 A made-up mine, Lady Jane, is recorded by two made-up publishers.
 
-| Publisher | Their row |
-|---|---|
-| Example Geological Survey | `OCC_ID 4417`, `OCC_NAME LADY JANE`, `STATUS ABANDONED MINE`, `DEPTH_FT 120`, a point |
-| Example Mines Register | `mine_no M-0093`, `title Lady Jane Gold Mine`, `state closed`, `max_depth_m 45`, a point 40 m away |
+| Publisher | Fetched | Their row |
+|---|---|---|
+| Example Geological Survey | 2 November | `OCC_ID 4417`, `OCC_NAME LADY JANE`, `STATUS ABANDONED MINE`, `DEPTH_FT 120`, a point |
+| Example Mines Register | 10 December | `mine_no M-0093`, `title Lady Jane Mine`, `state closed`, `max_depth_m 45`, a point 40 m away |
 
 **1. Mapping.** Each column gets a meaning. `DEPTH_FT` means the property `depth_m`, given in feet. `STATUS` means
 `status`, and its code `ABANDONED MINE` means the term `ABANDONED`.
 
-**2. Statements.** Each record now says things in the shared words.
+**2. Statements.** Each record now says things in the shared words. A name is kept as the publisher wrote it.
 
 | Record | Property | Value | As the publisher wrote it |
 |---|---|---|---|
-| survey 4417 | `name` | Lady Jane | LADY JANE |
+| survey 4417 | `name` | LADY JANE | LADY JANE |
 | survey 4417 | `status` | `ABANDONED` | ABANDONED MINE |
 | survey 4417 | `depth_m` | 36.6 | 120, in feet |
-| register M-0093 | `name` | Lady Jane Gold Mine | Lady Jane Gold Mine |
+| register M-0093 | `name` | Lady Jane Mine | Lady Jane Mine |
 | register M-0093 | `status` | `CLOSED` | closed |
 | register M-0093 | `depth_m` | 45 | 45 |
 
-**3. Links.** The two records share no number. They are 40 m apart, and their names are the same once the words every
-mine has ("gold mine") are left out. That makes one link: *same site*, by place and name, confidence 0.9.
+**3. Links.** The two records share no number. They are 40 m apart, and their names are the same once capitals and
+the word "mine" are set aside. That makes one link: *same site*, by place and name, confidence 0.9. Had the register
+written "Lady Jane Gold Mine", the names would differ: a commodity is part of a name.
 
-**4. Choice.** One site, with the id of its first record.
+**4. Choice.** One site. Its id is the survey's record, because the survey joined the catalogue first.
 
 | Property | Shown | Why | Also said |
 |---|---|---|---|
-| `name` | Lady Jane | first in the [order](#values) | Lady Jane Gold Mine |
-| `status` | `ABANDONED` | first in the order | `CLOSED` |
+| `name` | Lady Jane Mine | both publishers state one; the newer is shown | LADY JANE |
+| `status` | `CLOSED` | the same | `ABANDONED` |
 | `depth_m` | 45 | `depth_m` takes the largest | 36.6 |
 | `year_opened` | | a gap: no source says, and no rule asks for it | |
 
@@ -67,7 +73,7 @@ column.
 
 ## Kinds
 
-The layer is about seven kinds of thing. Everything else is a value, or a consumer's business.
+The layer starts from seven kinds of thing. Everything else is a value, or a consumer's business.
 
 ```mermaid
 erDiagram
@@ -97,88 +103,111 @@ judgement about access or safety, and what a page or a map looks like.
 
 ## Vocabulary
 
-One file says which kinds, properties and terms exist. It is written in [LinkML](https://linkml.io), an open way to
-describe a schema in YAML. The columns, types, checks, cards and the schema page are generated from it, so there is
-no second list to fall out of step.
+**Where it comes from.** Before anything is mapped, a step called `derive` reads a profile of every column of every
+source (its name, the publisher's own description, its unit, how full it is, its commonest values) and the open
+standards for this field: INSPIRE, EarthResourceML, GeoSciML and the CGI vocabularies. It puts columns that mean the
+same thing in one group, whatever the publisher called them and in whatever language, and each group becomes a
+property. The lists that exist today are one input, not the answer.
+
+| For each property and term | Held |
+|---|---|
+| its evidence | how many columns, sources and countries state it, and how full they are |
+| the same idea in a standard | `exact`, `close`, `broad` or `none`, with the standard's own definition quoted beside it |
+| a unit | a [UCUM](https://ucum.org) code; values are converted on the way in, and the publisher's own number is kept |
+| which value wins, and when it applies | `choose` and `applies`, on the property |
 
 ```yml
 depth_m:
-  description: The greatest depth of the workings below the surface
+  description: The greatest depth of a working below the surface
   range: decimal
   unit: {ucum_code: m}
-  minimum_value: 0
-  maximum_value: 4000
-  exact_mappings: [erml:EarthResourceDimension.depth]
-  annotations: {choose: largest}
+  annotations: {choose: largest, tolerance: 0.5}
+  evidence: {columns: 41, sources: 17, countries: 4}     # made-up figures, to show the form
+  matches:
+    - {to: "INSPIRE EarthResourceDimension.depth", match: none, why: "that is the depth of the deposit, not of a working"}
 ```
 
-| Held | How |
-|---|---|
-| a unit | a [UCUM](https://ucum.org) code; values are converted on the way in, and the publisher's own number is kept |
-| a list of terms | an enumeration, each term with labels in the languages we meet |
-| the same idea elsewhere | a link to the term of INSPIRE, EarthResourceML or the CGI vocabularies |
-| which value wins | `choose`, on the property |
+**How good it is** is measured with every build and shown on the schema page: how much of each source has a meaning;
+how many properties have a checked match to a standard; that no two properties mean the same thing and none mixes
+two; and how nearly the same vocabulary comes out when a tenth of the sources are left out.
 
-A change to the vocabulary changes no stored data by hand. The tables are built again from the stored originals, and
-the commit is the version. The vocabulary of a commit is published with it, as tables and as the file.
+The file is in the shape of [LinkML](https://linkml.io), an open way to describe a schema, so the columns, the checks,
+the cards and this guide's schema page are made from it.
 
 ## Mapping
 
-A mapping is a list of rows. Each says that one column of one table means one property, and anything needed to read
-it: its unit, the text that means "nothing", a condition. A second kind of row says that one code means one term.
+A mapping is a list of rows. Each says that one column of one table means one property, and the few facts needed to
+read it: its unit, the text that means "nothing", the term a count is about. A second kind of row says that one code
+means one term. A row holds no formula.
 
 ```yml
 xx_egs_occurrences:
   data:
-    is: site
-    key: OCC_ID
+    record: {kind: site, key: OCC_ID}
     columns:
       OCC_NAME: name
       STATUS: status
       DEPTH_FT: {is: depth_m, unit: "[ft_i]"}
-      LENGTH_OR_DEPTH: {is: depth_m, when: "KIND = 'SHAFT'"}
-      OBJECTID: {aside: the server's own row number}
+      SHAFTS: {is: working_count, of: SHAFT}
+      OBJECTID: {aside: system}
 ```
 
 - Every column of every table has a row: a meaning, set aside with a reason, or **not understood**. Nothing is dropped
   in silence, and a card shows the count of each.
-- Each row becomes one query that the database runs. A statement names the row that made it.
+- Where a table has to be reshaped first (one text cut across many rows, or thirteen columns that are one list), a
+  short SQL query does that, and the rows then say what its columns mean.
+- A statement names the row that made it, and who wrote that row.
 - Codes are mapped in [SSSOM](https://mapping-commons.github.io/sssom/) tables, as today. The mapping of columns is
   published in the same form.
 
+Tried on paper against the hardest source we hold (19 tables): 14 fit rows alone and 5 need a query first. One of the
+five holds several facts in one cell, and nobody has written its query yet.
+
 ## Adaptation
 
-Mappings and vocabulary are meant to grow by themselves. A new source, a new column or a word nobody has mapped is a
-gap like any other gap, and the same loop closes it.
+The vocabulary and the mappings keep themselves up to date. A new source, a new column, a word nobody has mapped, or
+two properties that turn out to be one, is a gap, and one loop closes it.
 
 ```mermaid
 flowchart LR
-    notice["<b>Notice</b><br/>a column or word<br/>with no meaning"] --> propose["<b>Propose</b><br/>rules, then a model"]
-    propose --> trial["<b>Trial</b><br/>build it aside,<br/>run the checks"]
-    trial -->|passes| apply["<b>Apply</b><br/>a row like any other"]
-    trial -->|fails| listed["<b>Listed</b><br/>not understood"]
-    apply -->|a later check fails| listed
+    notice["<b>Notice</b><br/>something with<br/>no meaning"] --> propose["<b>Propose</b><br/>rules, then a model"]
+    propose --> trial["<b>Trial</b><br/>build it aside,<br/>count what differs"]
+    trial -->|passes| apply["<b>Apply</b><br/>and write down why"]
+    trial -->|fails| waits["<b>Waits</b><br/>with its figures"]
+    apply -->|a later check fails| undo["<b>Undo</b><br/>by itself"]
 ```
 
 | Step | What happens |
 |---|---|
-| Notice | every run counts the columns and words with no meaning. There is no queue |
-| Propose | rules first: the publisher's own description, a standard schema, the same column elsewhere, the values themselves. Then an AI model, which is shown the column's description and a sample and names a property, with its reason |
-| Trial | the proposal is built to one side. It passes when types, units and ranges fit, the examples kept as tests still pass, no site id moves, no shown value changes, and a second, separate look agrees |
-| Apply | the row is used from the next run. It is marked `inferred`, and names the model and the recorded answer it rests on |
+| Notice | every run counts what has no meaning. For a new source that starts with the table itself: what kind of thing a row is, and which column is its key. There is no queue |
+| Propose | free ways first: the publisher's own description, a standard, the same column elsewhere, the values, and likeness worked out on our own machine. Then, where the owner allows the cost, an AI model |
+| Trial | the tables the change touches are built to one side and compared: statements lost, values shown that differ, sites joined or split, and the measures of the vocabulary |
+| Apply | all changes of a run go live together with their tables, or none does. Each is a row of `change`: what, before and after, the reason, the evidence, the figures of its trial, and who or which model made it |
+| Undo | a change that fails the same trial on a later build is taken back, with the reason, and the next build is made without it |
 
-- A model may **add**: a meaning for a column, a term, another label for a term. It never changes or removes what is there.
-- A model's answer is stored once, with what was asked. A rebuild reads the stored answer and asks nothing, so nothing
-  is paid twice and the result can be repeated.
-- With no model at hand, everything already learned still works, and new columns wait as *not understood*.
-- A wrong row is put right by a [correction](corrections.md) that names the column. The correction becomes a test, and
-  an example for later proposals.
+| The loop may | By itself when |
+|---|---|
+| give a column a meaning, or a code a term | 98% of values fit the property's type and range, and shown values change on at most 1 site in 1,000 of that source |
+| add a property or a term | only values that had no meaning are touched |
+| rename | the rebuilt tables are equal but for the name |
+| merge two into one | units agree, no record states different values for the two, and a second, blind look agrees |
+| split one into two, or move a property | a written condition puts every statement on one side, and none is lost |
 
-A person is asked in three cases only: money beyond the limit, a change to what an existing term or property means, and
-a term that would say something about access or safety.
+- A proposer's changes are applied only while it is right 95 times in 100 on mappings that people wrote and it was not
+  shown. The only one measured so far, a rule that compares column names, was right for 98 of the 168 it proposed out
+  of 358. So names alone are never applied.
+- **A person is asked for three things only:** money beyond a limit; a term that says something about access or safety;
+  a change to anything a person has marked `pinned`.
+- Each week a digest is written from `change`: what changed and why, what was undone, what waits. It informs. Nothing
+  waits for it.
+- A model's answer is stored once, with what was asked. A rebuild reads the stored answer, asks nothing and pays
+  nothing. A question is asked again only when its column changes.
+- No old name is kept. A renamed property is renamed everywhere in the next build, and `change` says so.
 
-Tried on what exists: a rule that only compares column names proposed a meaning for 168 of 358 mapped columns and was
-right for 98. That is why names alone are never applied, and why every proposal has to pass the trial.
+**Without a model** the loop can group columns with like names, codes, units and ranges, use a publisher's
+description, and find a standard's nearest label. It cannot tell two meanings that look alike (the depth of a shaft,
+the depth of an orebody), read a cryptic name, or say that a match to a standard is exact. How far the free form gets
+has not been measured beyond names. It is measured first, before any money is asked for.
 
 ## Matching
 
@@ -189,32 +218,39 @@ Records are joined into one site by rules that give the same answer every time a
 | a correction | a person says they are, or are not, the same | decides |
 | one key | two tables of a publisher use the same numbering | 1.0 |
 | a stated link | a publisher's column names the other record | as mapped |
-| place and name | they are within a set distance and their names agree | lower, and measured |
+| place and name | they are within a set distance and their names agree; the nearest first | lower, and measured |
 
 - Each join is a row of `link`, with its method, confidence and evidence. A join that was considered and not used is
   kept too, with the reason.
-- Two records that one publisher lists apart are never joined by place and name.
-- Names are compared in their own script. The words every mine has are a list for each language, not code.
-- **A site's id is the id of one of its records.** `member` says which site each record belongs to today. So a link to
-  any record still finds its site after a merge or a split, with no table of old ids.
+- Two records in one list (one numbering) are never joined by place and name. A correction can join them.
+- Names are compared in their own script. The words set aside are words for a kind of place ("mine", "shaft"), a list
+  for each language. A commodity is never one of them.
+- **A site's id is the id of its first record:** the record from the list that joined the catalogue earliest. Adding a
+  source ends no id. An id ends only when two sites are truly joined, or the publisher withdraws the record.
+- `member` says which site each record belongs to today. So a link to any record still finds its site after a join or
+  a split, with no table of old ids.
 
-How good the matching is gets measured on pairs that people have checked, and is published with each build.
+Tried by the review on 163,682 real records from 14 lists: 145,234 sites, the largest of 3 records, none wider than
+1 km. How good the matching is gets measured on pairs that people have checked, and is published with each build.
 
 ## Values
 
 A site row shows one value for each property. Which one is decided by one order, the same for every kind:
 
 1. a person's correction;
-2. what a publisher states, then what a rule reads from a publisher's text, then what a model infers;
+2. what a publisher states in a column a person mapped, then in a column the loop mapped; then what a rule reads from
+   a publisher's text; then what a model infers;
 3. the property's own rule, where it has one: the largest depth, the earliest year, or every value for a list;
 4. the higher confidence, then the newer source.
 
 `cell` holds, for each shown value, the statement it came from, how many sources spoke and how many values they gave.
-A property with no value says why:
+Numbers within the property's tolerance are one value. "At least 5 m" keeps its "at least". A property with no value
+says why:
 
 | Reason | Means |
 |---|---|
 | `unknown` | the publisher says that it is not known |
+| `not_applicable` | the property does not apply to this record |
 | `not_asked` | it could be filled, and no rule asks for it |
 | `pending`, `error` | a rule asks for it: not done yet, or it failed |
 | `invalid` | it was stated and failed a check; the statement is kept |
@@ -234,8 +270,8 @@ flowchart LR
 
 | Part | Layer | What it is |
 |---|---|---|
-| the bytes, and the publisher's record of them | source | stored once by SHA-256, or only pointed to; the record is a table like any other |
-| the document | unify | a thing of kind `document`, mapped from that record: title, author, date, type, licence |
+| the bytes, and each place a publisher offers them | source | stored once by SHA-256, or only pointed to |
+| the document | unify | a thing of kind `document`, mapped from the publisher's record: title, author, date, type, licence |
 | pieces | unify | what is cut out of a file: a page, a passage of text, a table, a figure. Each names its file, page and box |
 | what is read out | unify | statements. "Shaft, 45 m deep" on page 12 is a statement like any other, with the page, the box and the words quoted |
 
@@ -243,21 +279,16 @@ flowchart LR
   [matching](#matching) decides which site or working each one is.
 - A file is read once, however many reports hold it, and the cheapest reader goes first: the publisher's own text, then
   the text inside a PDF, then OCR for the pages that need it.
-- Reading costs time or money, so [rules](#rules) choose what is read.
-- Search works over the passages: by place first, then by words. Search by meaning needs vectors, which are one more
-  piece that a rule can ask for.
+- Reading costs time or money, so [rules](#rules) choose what is read. Report files stay with their publisher and are
+  fetched where a rule selects them.
+- Search works over the passages: by place first, then by words.
 
 ## Rules
 
 A rule says which records get work that is too dear for all of them. This is the [record level of the policies](policies.md#rules).
 
-```yml
-deep_site_reports:
-  scope: "site_id IN (SELECT id FROM site ORDER BY depth_m DESC LIMIT 25)"
-  fields: [document.text, working.depth_m]
-  mode: background
-  limit: {usd: 5, by: month}
-```
+It has a scope (a query over our own tables), the fields to fill, a mode and a limit: for example, the text of the
+reports about the 25 deepest sites, in the background, for at most 5 dollars a month.
 
 Each run works out what the rules want, takes away what is there, and does the difference within the limits. There is
 no queue, so nothing can be lost and a killed run is made good by the next. Reading never starts work: a reader gets
@@ -271,37 +302,37 @@ flowchart TB
     map --> links["<b>Match</b><br/>by key, then by area"]
     links --> join["<b>Join</b><br/>all pairs, once"]
     join --> choose["<b>Choose</b><br/>one area at a time"]
-    choose --> lake["<b>Publish</b><br/>one commit"]
+    choose --> lake["<b>Publish</b><br/>all or nothing"]
 ```
 
-- CocoIndex runs each box and skips what has not changed: an unchanged table is not mapped again, and a part whose
-  result is the same stops the work below it.
-- A change to one mapping row redoes the tables that use it, and no others.
-- Each part writes whole files. A run publishes them in one commit, or publishes nothing.
-- Tried at 10 million records and 6 million pairs: the join takes about three seconds on one machine.
+- CocoIndex runs each box and skips what has not changed.
+- A change to one mapping row redoes its own table and the areas its records are in. A change to a name or a position
+  also redoes the matching there, which for a national source is the country.
+- A run publishes all of its files or none of them.
+- The join was timed by the review at 6.8 seconds for 1 million made-up records and 600,000 pairs. Ten million has not
+  been tried.
 
 ## Proof
 
 | Shown by | What |
 |---|---|
-| a kept example for every mapping | one real record and the statements it has to give, checked in seconds |
-| checked pairs | records that are, and are not, the same site |
+| facts kept as tests | "this column of this record says a shaft 36.6 m deep", written by a person with no property name in it, so it holds through any rename |
+| checked pairs | records that are, and are not, the same site; columns that do, and do not, mean the same thing |
 | checks on every build | each term is in its vocabulary, each link has both ends, no statement is without a record |
-| measures, published | how much of each source is mapped, how often proposals were right, how often sources disagree |
+| measures, published | how much of each source is mapped, how good the vocabulary is, how often proposals were right, how often sources disagree |
 | the current edition | the same sites and values, with a list of every difference that is wanted |
 
 ## Questions
 
 These are the owner's. Each has a recommendation.
 
-1. **May the mapping keep a small part of our own?** The rows above are turned into queries by about 200 lines of ours.
-   The other way is a hand-written SQL query for each table, which needs none. *Recommended: the rows.* Only rows can
-   be proposed one at a time, carry a confidence each, and be shown on a card.
-2. **May a model be paid to propose mappings?** For all 589 sources, once: about 6,700 calls and 115 to 160 US dollars
-   at today's prices, on the assumptions in the design. *Recommended: yes, capped at 200 dollars once and 5 a month
-   after, and only when the free rules have been measured.*
-3. **May a rule lose its `trigger`?** A run looks at every rule every time, so a trigger decides nothing. *Recommended:
-   four parts: scope, fields, mode, limit.*
-4. **Where do report files live?** All of one portal's files are about 2.4 TB, more than a dataset on Hugging Face
-   takes as single files. *Recommended: point to the publisher's copy, keep only what a rule selects, and decide on
-   paid storage when that is not enough.*
+1. **How much may be spent on a model?** For all 589 sources (833 tables, about 7,100 calls, on the assumptions in the
+   design): nothing for the free form; 12 to 21 US dollars once with the cheapest model; 120 to 220 once with a
+   stronger one. After that, under 1 to a few dollars a month. None of the three has been measured for quality.
+   *Recommended: run the free form first and publish what it reaches; then 25 dollars once for the cheap run; the
+   stronger one only if a test of about 5 dollars shows that it finds what the cheap one misses.*
+2. **May the mapping keep a small part of our own?** The rows are turned into queries by about 200 lines of ours. The
+   other way is one SQL query a table and no rows, which needs less of ours but cannot say who gave a column its
+   meaning, or why a column was left out. *Recommended: the rows.*
+3. **May a rule lose its `trigger`?** It was agreed on 22 December with five parts. A run looks at every rule every
+   time, so a trigger decides nothing. *Recommended: four parts: scope, fields, mode, limit.*

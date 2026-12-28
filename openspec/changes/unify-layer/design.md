@@ -1,87 +1,112 @@
 # Design: the unify layer
 
-**Status: proposed. Not approved. Nothing here may be built.** It is written to be attacked: an adversarial review
-comes first, then the owner. The public page of it is [`docs/guide/unify.md`](../../../docs/guide/unify.md).
+**Status: proposed, second version. Not approved. Nothing here may be built.** The first version was reviewed
+adversarially ([review-design.md](review-design.md)) and found not ready: its shape held, its vocabulary was copied
+and not worked out, its loop could not start on a new source, and its rows did not hold the harder mappings. This
+version answers every finding; the table at the end of the review says where. The public page is
+[`docs/guide/unify.md`](../../../docs/guide/unify.md).
 
-Input: [comparison.md](comparison.md), [findings.md](findings.md) and [review.md](review.md) (where they differ, the
-review wins), the rules agreed on 22 December (`docs/guide/policies.md`, "Rules"), and three additions of the owner on
-28 December: the vocabulary and the mappings adapt by themselves through a model; documents and other files are first
-class; and every earlier discussion is taken stock of (section 17).
+The owner, 28 December, on what the layer is for: "true north i.e. automated adaptive / 'golden' (i.e. ai inferred
+best use of standards / commonality) for ontology / mappings". So three things rule this version:
+
+- **Golden.** The vocabulary is worked out from all the sources and the standards together, and is measured.
+- **Adaptive.** It changes by itself, inside bounds, and undoes its own change when a later check fails.
+- **Versioned.** Every change is a row that says why, on what evidence, and what it did to the data.
+
+Input: [comparison.md](comparison.md), [findings.md](findings.md), [review.md](review.md) and
+[review-design.md](review-design.md); the rules agreed on 22 December (`docs/guide/policies.md`, "Rules"); the
+owner's messages of 21 to 28 December and the answers given to them (section 17).
 
 ## 0. What was read
 
 | Read | How |
 |---|---|
 | `AGENTS.md`, `openspec/config.yaml`, `OPERATING.md` (roles, scope, held, iMac, design check) | in full |
-| `comparison.md`, `findings.md`, `review.md` of this change | in full |
+| `comparison.md`, `findings.md`, `review.md`, `review-design.md` of this change | in full |
 | `later-shared-work`, `mapping-as-built`, `errata-application`, `layer-names` proposals; ADR 0010 | in full |
 | `docs/guide`: policies, corrections, glossary, roadmap, README, schema (the unify part) | in full |
 | `NAMING.md` sections 2 to 8, `GLOSSARY.md` | in full |
-| `catalog/ontology/attributes.yaml`, `catalog/model/{attributes,kinds}.yaml`, the mappings of `au_qld_minocc`, `cz_cgs_dulni_dila`, the head of `au_qld_minocc_db`, one vocabulary, one crosswalk | in full or as said |
-| `source-review/review.md` sections 7 and 10 (another working copy) | in full |
-| CocoIndex: the project skill; the documentation's full text for entity resolution, change detection, granularity, mounting, the two knowledge-graph examples | the parts named |
-| The lead's answers of 22 December on cells, polyfills, acceptance, rules and the reconciler (a private log, 200 KB) | seven sections in full, the rest by its headings |
-| The owner's 711 messages of 21 to 28 December, and the 47 that the comparison did not quote (private notes) | the 47 in full by the architect; all 711 in full by a reading agent, which listed 60 more that bear on this layer |
-| The long answers of 21 to 28 December (private notes, 480 KB, 6,012 lines) | in full, in two halves, by two reading agents that reported every idea and whether a later answer or decision overtook it; the architect read their digests, not the text |
-| `HARMONISE.md`, `ONTOLOGY.md`, `IDENTIFIERS.md`, `FACETS.md`, `EXAMPLE.md`; history: `SPEC-UOD`, `SPEC-MODEL`, `SPEC-INGEST`, `SPEC-IDS`, `COCOINDEX-REVIEW` | by a reading agent, 8 to 12 lines each; not by the architect |
-| What is built for documents (`ckan_files`, `document`, `chunk`, `document_extent`, `site_document`, packs), PLAN.md sections 1b, 2a and 9, ADR 0006, `s4` to `s6`, `storage-destinations`, the inference design on branch `inference-layer` | by a reading agent, with paths and lines; the inference design's first five sections also by the architect |
+| The owner's 711 messages of 21 to 28 December (private notes, 1,603 lines) | **in full, by the architect, for this version** |
+| The 47 messages that the comparison did not quote (private notes) | in full, by the architect |
+| The answers of 21 to 28 December (private notes, 6,012 lines) | **by the architect, for this version:** lines 1 to 5,480 in full, in pieces; the last 530 lines (24 to 28 December: run reports, milestone tables, the inference design's rounds) by their headings and by every line that names the vocabulary, a mapping, matching, a version or a standard |
+| `catalog/mappings/au_qld_minocc_db.yaml` (454 lines), `cz_cgs_dulni_dila.yaml`, `au_qld_minocc.yaml`; `catalog/ontology/proposed/global-sources.yaml`; `catalog/ontology/attributes.yaml`, `catalog/model/{attributes,kinds}.yaml`; one vocabulary, one crosswalk; `core/rules.py` by its signatures | in full or as said |
+| `PARITY.md`: the lists O1 to O48, P1 to P24, R1 to R17, H1 to H10 and their states | the tables in full; the prose not |
+| `source-review/review.md` sections 7 and 10 (another working copy) | in full, for the first version |
+| CocoIndex: the project skill; the documentation's text for entity resolution, change detection, granularity, mounting, the two knowledge-graph examples | the parts named, for the first version |
+| `HARMONISE.md`, `ONTOLOGY.md`, `IDENTIFIERS.md`, `FACETS.md`, `EXAMPLE.md`; history: `SPEC-UOD`, `SPEC-MODEL`, `SPEC-INGEST`, `SPEC-IDS`, `COCOINDEX-REVIEW` | by a reading agent, 8 to 12 lines each; not by the architect. `ONTOLOGY.md` J12 and J20 and `HARMONISE.md` Identity 3 as the review quotes them |
+| What is built for documents, `PLAN.md` sections 1b, 2a and 9, ADR 0006, `s4` to `s6`, `storage-destinations`, the inference design on branch `inference-layer` | by a reading agent, with paths and lines; the inference design's first five sections also by the architect |
 | `DECISIONS.md` D67, D77, D79, D86, D103, D112, D116, D118, D154, D163 to D181 | the rows, in full |
-| **Not read:** `PIPELINE.md` (3,141 lines), `ARCHITECTURE.md` and `PLATFORM.md` beyond a summary, PLAN.md outside the sections named, `PARITY.md` beyond its headings and the items the comparison cites, the code of `sources/harmonise.py`, `features.py`, `registry/sites.py` beyond their heads, the specs in history beyond the summaries | |
+| **Not read:** `PIPELINE.md` (3,141 lines), `ARCHITECTURE.md` and `PLATFORM.md` beyond a summary, `PLAN.md` outside the sections named, the code of `sources/harmonise.py`, `features.py`, `registry/sites.py` beyond their heads, the specs in history beyond the summaries, the text of INSPIRE's and EarthResourceML's schemas (the review read INSPIRE's; this design asserts no match of its own, see section 3) | |
 
-Standards were checked on 28 December in their own documents: SSSOM's schema (`sssom:NoTermFound`, `extension_definitions`,
-`mapping_justification`, `confidence`, `author_id`, `reviewer_id`, `mapping_tool`, `curation_rule`, `subject_source`),
-LinkML's list of generators (JSON Schema, Pydantic, TypeScript, GraphQL, SQL DDL, SHACL, documentation, SSSOM), and
-linkml-map's own statement that its model "is not yet fully stable" and that its SQL backend handles renames only.
+**Checked, and by whom.** In their own documents on 28 December, by the architect: SSSOM's columns, LinkML's
+generators and `unit.ucum_code`, linkml-map's statement that its model "is not yet fully stable". By the reviewer,
+on the stored tables and in the standards: every measured figure marked *(review)* below. **Not run for this
+version:** anything. The iMac did not answer, so this version is writing only; what it says of SQL is written and not
+run, and is marked.
 
 ## 1. The idea
 
-**A row that says one thing, who says it and how sure; and one written rule that chooses.** The layer asks three
-questions, and answers all three in that one shape.
+**A row that says one thing, who says it and how sure; one written order that chooses; and one loop that changes the
+rows and writes down why.**
 
 | Question | A row of | Says | Who may say it |
 |---|---|---|---|
-| What does this column, or this code, mean? | `mapping` | this column is that property; this code is that term | a person, the publisher's own description, a rule, a model |
+| What does this column, this code, or this property mean? | `mapping` | this column is that property; this code is that term; this property is that concept of a standard | a person, the publisher's own description, a rule, a model |
 | What does this record say? | `statement` | this record has this value for that property | the publisher, a person (an erratum), a rule that reads text, a model |
 | How are these two records related? | `link` | they are the same thing, or one is part of, or about, the other | a person, the publisher, a rule, a model |
+| What changed, and why? | `change` | this property, term, mapping row or order was added, renamed, merged, split or undone, for this reason, with these figures | the loop, or a person |
 
 Every row carries `origin`, `confidence` and what it rests on. Rows that disagree are all kept. What a reader sees is
 chosen from them: `member` (which thing a record belongs to), one table for each kind (`site`, `working`, …) and `cell`
 (which statement a shown value came from).
 
-**What this deletes.** There is no separate machinery for automatic mapping (a proposal is a `mapping` row of another
-origin), for corrections (an erratum is a row said by a person, which comes first), for documents (a document is a
-source whose records are found by reading), for conflicts (they are the rows not chosen), for old ids (`member` leads
-from any record to its site), or for a queue (what is missing is worked out each run).
+**One loop.** It finds what has no meaning (a table, a column, a code), proposes, tries the proposal on the real
+tables to one side, applies it whole when the trial passes, writes a `change` row, and takes its own change back when
+a later build fails the same trial. Working out the vocabulary for the first time (`derive`, section 3), mapping a
+source nobody has seen (section 5), and merging two properties a year from now are the same loop with a different
+size of input.
 
-Concepts a reader has to hold: **kind, property, term, mapping, statement, link, choice, rule.** Eight. The layer as
-built has those and also: interpreter, crosswalk, namespace, registry, anchor, priority, alias, conflict table, staging,
-compaction, base and derived stage.
+**What this deletes.** There is no separate machinery for automatic mapping (a proposal is a `mapping` row of another
+origin), for the vocabulary's history (it is the `change` rows), for corrections (an erratum is a row said by a
+person, which comes first), for documents (a document is a source whose records are found by reading), for conflicts
+(they are the rows not chosen), for old ids (`member` leads from any record to its site), or for a queue (what is
+missing is worked out each run).
+
+Concepts a reader has to hold: **kind, property, term, mapping, statement, link, choice, rule, change.** Nine. The
+layer as built has the first eight in other words and also: interpreter, crosswalk, namespace, registry, anchor,
+priority, alias, conflict table, staging, compaction, base and derived stage.
 
 **Words.** New to `GLOSSARY.md`, to be added with the build: *record* (one publisher's row about one thing), *key
-space*, *term*, *piece*, *choice*. *Rule* was reserved there and is now used. Every other word is the glossary's.
+space*, *term*, *piece*, *choice*, *change*, *golden* (a fact or a measure that the vocabulary must keep true).
+*Rule* was reserved there and is now used. Every other word is the glossary's.
 
 ## 2. Universe of discourse
 
-Seven kinds. Each is a class of the vocabulary and a published table.
+Seven kinds to start from. They are today's, and they are an input to `derive`, not a result of it: `derive` may
+propose another kind or fold two, as a change of the kind *restructure* (section 5).
 
-| Kind | Is | Standard it follows | Today |
+| Kind | Is | Nearest in a standard | Today |
 |---|---|---|---|
-| `site` | a mine, prospect or mineral occurrence; a group of mines is a site of kind group | INSPIRE MineralOccurrence, Mine; EarthResourceML | `site` |
-| `working` | one physical feature of mining: shaft, adit, pit, dump, opening | INSPIRE MiningFeatureOccurrence | made and dropped (finding 1) |
-| `document` | a report, plan, map, article or image set, with its files | INSPIRE DocumentCitation; CSL-JSON for the citation | `document`, built by a producer of its own |
+| `site` | a mine, prospect or mineral occurrence; a group of mines is a site of kind group | INSPIRE `Mine`, `MineralOccurrence`; EarthResourceML | `site` |
+| `working` | one physical feature of mining: shaft, adit, pit, dump, opening | none that is the same. INSPIRE's `MiningFeatureOccurrence` is "a spatial representation of a MiningFeature" (a mine or an activity), not a shaft *(review)* | made and dropped (finding 1) |
+| `document` | a report, plan, map, article or image set, with its files | INSPIRE `DocumentCitation`; CSL-JSON for the citation | `document`, built by a producer of its own |
 | `place` | a named area or point that is not a mine: town, region, country, mining field, map sheet, basin | none; `place_kind` terms | made and dropped |
-| `party` | a person or body with a role | INSPIRE RelatedParty | in `catalog/model/kinds.yaml`, not built |
+| `party` | a person or body with a role | INSPIRE `RelatedParty` | in `catalog/model/kinds.yaml`, not built |
 | `tenure` | a title to mine or explore | referenced by INSPIRE | as above |
-| `event` | something dated that happened or was measured at a site: production, a resource estimate, exploration, a find | INSPIRE MiningActivity, OreMeasure | `activity` and `measure`, not built |
+| `event` | something dated that happened or was measured at a site: production, a resource estimate, exploration, a find | INSPIRE `MiningActivity`, `OreMeasure` | `activity` and `measure`, not built |
 
-- **Folded:** `activity` and `measure` become `event`, told apart by `event_type`. Both are "at a site, at a time, an
-  amount of a commodity". Unsure: section 16.
-- **Not kinds:** a *term* (commodity, status, type: a value from a vocabulary); a *file* (bytes, known by SHA-256: a
-  value of type `blob`); a *piece* of a file (a page, a passage, a figure: section 8).
+**No match to a standard is asserted in this design.** The first version copied "exact" matches from
+`catalog/model/attributes.yaml`, and the review found two of them wrong (the depth of a working is not INSPIRE's
+`EarthResourceDimension.depth`, which is the deposit's). The column above says *nearest*. Each match is made by
+`derive`, with the standard's definition quoted beside it, and is one of `exact`, `close`, `broad`, `none`.
+
+- **Folded:** `activity` and `measure` become `event`, told apart by `event_type`. Unsure: section 16.
+- **Not kinds:** a *term* (a value from a vocabulary); a *file* (bytes, known by SHA-256); a *piece* of a file
+  (section 8).
 - **Identity.** A thing is known by its records. A **record** is one publisher's row about one thing:
   `urn:minetl:<kind>:<key space>/<key>`, the URN of `IDENTIFIERS.md` without an edition. The *key space* is the
-  publisher's numbering, declared in the mapping; two tables that share a numbering (the two MINOCC distributions)
-  give the same record id, so their statements meet with no matching at all (D163).
+  publisher's numbering; two tables that share a numbering (the two MINOCC distributions) give the same record id, so
+  their statements meet with no matching at all (D163).
 - **Relations** are properties whose value is another record: `site` of a working, `about` of a document, `within` of a
   place, `holder` of a tenure, `same` between two records. Each is declared with its target kind, whether it is many
   and whether it is required. A stored relation is a `link` row.
@@ -89,295 +114,527 @@ Seven kinds. Each is a class of the vocabulary and a published table.
   access or safety (private, never in these tables); scenes, posters, pages and slugs (consumers); who may spend
   (rules, section 9, and the inference change).
 
-## 3. Vocabulary
+## 3. Vocabulary: worked out, not carried over
 
-**One file, `catalog/ontology/minetl.yaml`, in LinkML**, with one included file for each large enumeration. It
-replaces `catalog/ontology/attributes.yaml`, `catalog/model/attributes.yaml`, `catalog/model/kinds.yaml`, the 32
-vocabulary files in their own format, and the lists in `registry/sites.py`.
+The first version moved today's lists into one file. Today's lists were written for Queensland and grew source by
+source. They are **one input**. The vocabulary is the result of a step that runs before any mapping, and again
+whenever sources are added.
 
-| Need | LinkML's own way (verified in its documentation unless marked) |
-|---|---|
-| kinds, properties, relations | classes, slots, slots whose `range` is a class |
-| type, required, many | `range`, `required`, `multivalued` |
-| unit | `unit: {ucum_code: m}` |
-| range of values | `minimum_value`, `maximum_value`, `pattern` |
-| terms | `enums` with `permissible_values`, each with `description`, `title`, `aliases` (other labels, any language), `is_a` (a broader term), `meaning` (an outside concept) |
-| the same idea elsewhere | `exact_mappings`, `close_mappings`, `broad_mappings` to INSPIRE, EarthResourceML, CGI, QUDT |
-| which value wins; a computed property; a term that judges | `annotations`: `choose`, `from` with `sql`, `judgement: true`. Our three additions, in the standard's own place for additions |
-| columns, JSON Schema, types for consumers | its generators: JSON Schema, Pydantic, TypeScript, GraphQL, documentation |
-
-- **Read at run time** by `linkml-runtime`'s `SchemaView` (unconfirmed: its weight and speed on our file; experiment E4).
-  Generators run in the build, not in a run.
-- **Names in code.** `contracts` gets its enums and column names from the generated module, so an attribute name is
-  never a bare string (row 12).
-- **How it changes.** A commit to the file, or an accepted addition (section 5). No migration: the tables are rebuilt
-  from stored tables and replaced (D174). A term is never renamed; a new term is added and the old one mapped to it.
-- **How a version is read.** Each published commit holds `ontology/minetl.yaml` as built, `schemas/*.json`, and the
-  tables `catalog_property` and `term`. `manifest.json` gains `ontology_hash`. A consumer pins a commit and has the
-  vocabulary of exactly that data; two commits are compared with one `EXCEPT` query over `term` and `mapping`. There is
-  no version number to keep in step (owner, 22 December 16:53: "dead simple versionng system").
-
-`origin` gains one value, **`curated`**: said by a named person, with a reason. Errata need it today (a replaced value
-is none of `source`, `derived`, `inferred`), and hand-written mapping rows use it. `missing` gains **`unknown`**: the
-publisher says that it is not known (D77).
-
-## 4. Mapping
-
-A mapping is rows. A row says: this column of this table is that property (or part of it), with the facts needed to
-read it. A code row says: this value of this column is that term.
-
-| Fact on a row | For | Example |
-|---|---|---|
-| `is` | the property, or `position.lat`, or a relation | `depth_m` |
-| `unit` | the column's unit, UCUM | `[ft_i]` |
-| `nothing` | values that mean no value | `["", "0", "Neuveden"]` |
-| `split` | a list in one cell | `";"` |
-| `when` | a condition, a DuckDB SQL predicate over the row | `druh_dila IN ('Jáma','Vrt')` |
-| `value` | a DuckDB SQL expression in place of the bare column | `-y_sour` |
-| `read` | a named reader in code, for free text | `dimensions` |
-| `aside` | set aside, with the reason | `the server's own row number` |
-| `confidence` | how sure, default 1.0 for a person's row | `0.8` |
-
-**A row is a query.** Each row becomes one `SELECT` of a fixed shape over the stored table, with the errata of that
-table laid over it; the rows of a table are joined with `UNION ALL BY NAME`. DuckDB runs it. Codes are joined as data.
-Our code only writes the query text. Tried on the real table of `au_qld_minocc` (21,380 records): five rows gave
-`name` 21,380, `status` 21,378 (all with a term), `position` 21,380, `commodity` 31,770, `description` 1,206, the
-counts of today's `statement` file but one description; 0.23 s.
+### `derive`
 
 ```python
-def select_of(row: MappingRow, table: TableInfo) -> str:
-    """The query of one mapping row: record key, property, the value in its type, the publisher's own text, the row's id."""
+def profile(table: StoredTable, described: PublisherDescription) -> list[ColumnProfile]:
+    """One row a column: name, the publisher's alias, description and unit, type, fill, distinct count, the commonest
+    values with counts, the labels of coded values, a number's range, the language. No row of data leaves the table."""
+
+def group(profiles: Sequence[ColumnProfile], prior: Vocabulary) -> list[Group]:
+    """Columns that mean one thing, across publishers and languages. The same for the labels of coded values."""
+
+def align(groups: Sequence[Group], standards: Sequence[StandardElement]) -> list[Match]:
+    """Each group against each standard: exact, close, broad or none, with the standard's definition quoted."""
+
+def derive(profiles, prior, standards, asker: Asker | None) -> list[Change]:
+    """Groups become properties, terms and mapping rows, each a proposed change with its evidence. The loop of
+    section 5 tries and applies them. `asker` is a model under a rule; with None, derive is free."""
+```
+
+| Step | What it reads | What it gives |
+|---|---|---|
+| 1. profile | every stored table, and the publisher's own description of its columns (asked of the source layer: section 14) | `profile`: about 16,900 rows for 589 sources, and one row for each coded value |
+| 2. group | profiles; today's lists, crosswalks and mappings as groups already made by a person; the proposals of 21 December for the United States and the Czech Republic (`catalog/ontology/proposed/global-sources.yaml`: a name, an elevation, an azimuth and a length for a working, `within_area`, twelve working types) | groups of columns; groups of labels |
+| 3. align | the groups; INSPIRE Mineral Resources, EarthResourceML, GeoSciML and the CGI vocabularies, each landed as a source like any other and read as rows of element, label, definition, parent | `mapping` rows from a property or term to a standard's concept, with the definition quoted |
+| 4. name and define | a group, its evidence, its matches | a property or term: name, definition, type, unit, kind, range, and when it applies |
+| 5. measure | the result | the golden measures below, and a comparison with today's list: which of its properties and terms were found again, which were not, which are new |
+
+**A group is the mapping.** Putting a column in a group *is* its mapping row: the column means the group's property.
+So there are not two mechanisms, one that builds the vocabulary and one that maps columns to it. A new source's
+column is a profile that joins a group or starts one (section 5).
+
+**Evidence on every property and term:** how many columns, tables, sources, publishers and countries state it; how
+full they are; the standard matches. A property that only one publisher states is kept, and says so. This replaces
+`ONTOLOGY.md` J12, which let a term in only above a stated count, and it re-opens J20, which left the Northern
+Territory's `DEPTH` unmapped because 266 of its 752 rows are occurrences never worked, where it is the depth of the
+orebody *(review)*: two meanings in one column are a case for section 4, not a reason to leave the column out.
+
+### What is free, and what a model adds
+
+`derive` has a form that costs nothing, and gets better with a paid model. The same code runs both; the model is one
+more proposer.
+
+| | Free: names, descriptions, units, values, and an embedding model on our own machine | With a paid model |
+|---|---|---|
+| group columns with like names, or with the same code list, unit and range | yes | the same |
+| group across languages | by shared codes, units, numbers and symbols, and by a multilingual embedding of name, description and commonest values. Unmeasured | reads both languages |
+| use a publisher's description that says more than the name | by its words and its embedding | reads it |
+| a cryptic name with no description (`F12`) | no: the column waits as *not understood* | from the values, sometimes |
+| tell two meanings that look alike (the depth of a shaft, the depth of an orebody) | no. It can flag a group whose values fall in two clusters; it cannot say what the two are | yes, and says which rows are which |
+| name a group and write its definition | the standard's name and definition where a match is found, else the commonest publisher's words, quoted. Else the group stays unnamed and unused | writes both, and translates |
+| say that a match to a standard is exact, and not just near | never says `exact`: it ranks candidates by likeness and stops at `close` | reads the definition and says which, with the quote |
+| merge, split, restructure | proposes a merge when two groups' columns and values coincide; nothing else | proposes all, with the written condition a split needs |
+| a second, blind look | two kinds of evidence that do not share an input (name and description; values and units) must agree | a second model, not shown the first answer |
+
+**What is known of the free form's quality:** one figure. Names alone, scored against the curated mappings with one
+source left out, proposed 168 of 358 columns and were right for 98: precision 0.58, recall 0.27. That is far below
+the bar of section 5 (0.95). Descriptions, values and embeddings should lift it; **by how much is not measured**, and
+milestone 1 measures it before any money is asked for. My own guess, given as a guess: the free form reaches the bar
+for a third to a half of the columns by fill (the ones with a shared name, code list or unit), sets aside the
+system's own columns, and leaves the rest as candidates that are shown and not used. The embedding model is
+unconfirmed on the iMac, where PyTorch does not install natively (E8).
+
+### The form of the vocabulary
+
+- **The truth is a file plus the changes.** `catalog/ontology/minetl.yaml` holds what a person has written or
+  pinned, and what has been adopted (below). The `change` rows in the lake that are `applied` are laid over it at the
+  start of a build. The result is published as the tables `property` and `term`, and as the same file as built.
+- **The file has LinkML's shape** (classes, slots, enums, `unit: {ucum_code}`, `exact_mappings`,
+  `close_mappings`, `broad_mappings`), and a LinkML file is exported with every build, with JSON Schema made from
+  it. **Whether LinkML's own reader loads it at run time waits for E4**, which is run first. If it is heavy, our
+  loader reads the same YAML against a JSON Schema, and LinkML stays an export. Nothing else in the design depends
+  on which.
+- **Our additions**, in LinkML's `annotations`: `choose` (which value wins), `tolerance` (how near two numbers are
+  one value), `applies` (when the property applies to a record: a SQL predicate over the record's own terms),
+  `judgement: true` (a term that judges access or safety), `pinned: true` (the loop never changes it).
+- **Names in code.** Tables and their columns are built at run time from the vocabulary as it stands. Code is
+  generated only for the names that code itself uses: the kinds, the common columns, `origin`, `missing`, the
+  operations of a change. A property that the loop adds needs no release.
+- **Adopted.** `ontology adopt` writes the applied changes into the file from time to time, so the file does not
+  drift far from what is live. Nothing depends on it; errata have the same state.
+
+`origin` gains **`curated`**: said by a named person, with a reason. `missing` gains **`unknown`** (the publisher
+says that it is not known, D77) and **`not_applicable`** (the property does not apply to this record, by its
+`applies`: an adit has no depth to be missing).
+
+### Golden
+
+The vocabulary is good when these hold. Each is a row of `check` in every build, with its figure and its bound, and
+each is shown on the schema page. A change that makes one fall is not applied (section 5).
+
+| Measure | Wanted |
+|---|---|
+| columns with a meaning, by source, weighted by how full they are | rises; never falls through a change |
+| properties and terms with a match to a standard that a second look has checked, the definition quoted | rises |
+| pairs of properties that a blind second look calls the same thing | none |
+| properties under which two meanings are mixed (a group whose golden facts are marked different, or whose values fall in two clusters that a look calls two things) | none |
+| properties stated by no source; properties stated by one publisher only | none; few, each with its reason |
+| the vocabulary worked out again with a tenth of the sources left out | nearly the same: the share of columns that land in the same group is published |
+| columns of the left-out sources that still find a property | the share is published; it is the best single figure for "will the next source just work" |
+| precision and recall of each proposer against what a person has written, one source left out | published; a proposer below the bar applies nothing by itself |
+
+**Golden facts** are the fixed points. Each is a fact about the source, written by a person, with no property name
+in it, so it stays true through a rename, a merge or a split:
+
+```yml
+# the form; the values and the second and third table names are invented
+- record: au_qld_minocc/36271
+  column: work_extent
+  says: "a shaft 36.6 m deep"            # in plain words
+  value: {number: 36.6, unit: m}
+- same: [au_qld_minocc.work_extent, a_shaft_register.DEPTH]          # these two columns mean one thing
+- different: [an_occurrence_table.DEPTH, au_qld_minocc.work_extent]   # the depth of an orebody is not a shaft's
+```
+
+A build passes when each fact gives exactly one statement with that value and unit, each `same` pair lands in one
+property, and each `different` pair in two.
+
+## 4. Mapping: rows for meaning, a query for shape
+
+The first version said a mapping is rows, and gave rows three escapes: `when` and `value` (pieces of SQL inside a
+row) and `read` (a named function). The review measured today's 38 mappings and found seven shapes the rows did not
+hold. The coordinator asked for a paper test on the hardest tables, and for a fair look at the other way: SQL that a
+model writes and the same trial judges. Both are below. **The recommendation changes.**
+
+**A mapping is rows that say what each column means, and, for a table whose rows are not yet one fact each, one
+query that reshapes it first.** The rows lose all three escapes. What a row may say is a closed list.
+
+| Fact | On | Says | Shape of today's mappings it holds *(counts: review)* |
+|---|---|---|---|
+| `record` | table | the record a row speaks of, or is: kind, key space, key columns | the key space, in prose today |
+| `lang`, `country`, `distance_m`, `point_is` | table | language; where its points must fall; how near two records must be to be one; what a point stands for | in prose today |
+| `constant` | table | a property with one value for the whole table | |
+| `shape` | table | a query that runs first (below) | |
+| `is` | column | the property. Several: the value goes to each one that applies to the record (the vocabulary's `applies`) | |
+| `of` | column | the term the value is about, a fixed term or another column: a count *of shafts* | the value of a term: 32 uses in 2 files |
+| `part`, `with` | column | the column is one part of another column's value: `lat`, `lon`, `zone`, `from`, `to`, `unit`, `qualifier`, `accuracy`, `note` | several columns to one value: 29 in 3; a unit in another column: 10 in 1; start and end to a period: 7 in 2 |
+| `names` | column | its value names the property of another column (a table of type and value) | |
+| `to` | column | a relation: the kind and key space the column's value is a key in | a relation's key from several columns: 15 in 5; a link to another table or source: 51 in 3 |
+| `by` | column | terms are found by the publisher's `code` or by its `label` | a term from the publisher's name: 18 in 12 |
+| `unit`, `nothing`, `split` | column | the unit (UCUM); values that mean no value; a list in one cell | |
+| `readers` | column | the readers of free text allowed on it (the owner's "polyfills": the source says) | |
+| `aside` | column | set aside, with one of: `system`, `repeated`, `projection`, `code_of`, `empty`, `not_understood` | |
+
+Codes are rows too, in the 49 crosswalk files as they are (SSSOM): this value of this column is that term, or, for a
+column that `names`, that property.
+
+**A shape query** is one DuckDB `SELECT` over the stored table, kept beside the rows
+(`catalog/mappings/<source>/<table>.sql`). It gives a table whose rows are one fact each; the rows then say what its
+columns mean. It may unpivot, split a cell, join rows and cast. It may not name a property or a term: meaning stays
+in rows. DuckDB's own parser lists the columns a query reads (`json_serialize_sql`, tried in the first version: 4 of
+31 found), so "every column is read or set aside" still holds by construction, and each output column knows the
+source columns it came from.
+
+**What is not mapping at all.** Reading a depth out of a sentence is not what a column means; it is a value worked
+out from text. The 7 uses of `depth_phrase_v1`, and `dimensions_v1`, `mining_field_v1`, `location_note_v1` and the
+like, are *readers*: free producers (section 9) that read a mapped text and say `derived` statements with the words
+quoted. The mapping only says which readers a column allows.
+
+### Paper test: the hardest tables
+
+Written from `catalog/mappings/au_qld_minocc_db.yaml` (454 lines, 19 tables) and the Czech stub. **Written, not
+run**: no machine was at hand that could run them.
+
+**`OreObs`** (76,293 rows; a table of type and value; today `route_by` with four routes). Rows alone.
+
+```yml
+OreObs:
+  record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
+  columns:
+    Observation Type: {names: VALUE}        # code rows: MINERALS is ore_mineral; MINERAL DEPOSIT FORM is deposit_form; …
+    VALUE: {by: label}                       # 612 distinct words: terms of the publisher's own list until derive groups them
+    QUALIFIER: {part: note, with: VALUE}
+    Ore Rock Name: {part: note, with: VALUE}
+    COMMENTS: note
+    Mine Name: {aside: empty}
+    LAT94: {aside: repeated}                 # and long94; of Location
+    MGA_ZONE: {aside: projection}            # and EASTING94, NORTHING94
+```
+
+**`Workings`** (21,251 rows; 13 columns, one a type of working, each `Y`, `0` or a count; today a named function,
+`working_flag_v1`, 13 times). A shape query, then three rows.
+
+```sql
+-- Workings.sql: one row a site and a type of working
+SELECT SITE_NO, type,
+       v = 'Y' OR try_cast(v AS INTEGER) > 0 AS present,     -- Y: present; 0: stated absent; n: present, n of them
+       try_cast(v AS INTEGER) AS count
+FROM (UNPIVOT (SELECT SITE_NO, CAST(COLUMNS('^(OPEN_CUT|UNDERGROUND_WORKINGS|SHAFTS|ADIT|STOPES|INCLINED|DECLINE|PITS|TRENCHES|INSITU|SURFACE_WORKINGS|DREDGING|GULLY_RAKING)$') AS VARCHAR) FROM Workings)
+      ON COLUMNS(* EXCLUDE SITE_NO) INTO NAME type VALUE v)
+```
+
+```yml
+Workings:
+  shape: Workings.sql
+  record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
+  columns:
+    type: {by: label}                        # code rows: SHAFTS is the working type SHAFT; …
+    present: {is: working_presence, of: type}
+    count: {is: working_count, of: type}
+    # the 14 columns the query does not read: each `aside: repeated` or `aside: code_of`, as today
+```
+
+**`Text`** (51,978 rows; 34 kinds; a long text is cut across rows of 255 characters; today `text_join_v1`).
+
+```sql
+-- Text.sql: one row a site and a kind of text
+SELECT SITE_NO, "Type of Text" AS kind, string_agg(TEXT, '' ORDER BY _ord) AS text
+FROM Text GROUP BY ALL
+```
+
+```yml
+Text:
+  shape: Text.sql
+  record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
+  columns:
+    kind: {by: label}                        # the 34 kinds: terms of text_kind
+    text: {is: narrative, of: kind, readers: [depth_phrase, old_tenure, location_note, mining_field, url]}
+    MAIN_OCCUR_NAME: {aside: repeated}
+```
+
+The query needs the order in which the publisher served the rows (`_ord`). The first version told the source layer
+that this was not needed. It is (section 14).
+
+**`cz_cgs_dulni_dila`** (30,966 workings, Czech; one column that is a depth or a length by the kind of working).
+Rows alone, and no condition in them: the vocabulary says when a property applies, in terms and not in Czech.
+
+```yml
+data:
+  record: {kind: working, key_space: cz_cgs_dulni_dila, key: id_dd}
+  lang: cs
+  country: CZ
+  columns:
+    nazev_dila: name
+    druh_dila: {is: working_type, by: label}
+    kategorie_dila: {is: [legal_category, working_status], by: label}
+    hloubka_delka_dila: {is: [depth_m, length_m, extent_m]}   # to the one that applies to this working's type
+    profil_dila: {is: opening_profile, by: label}
+    surovina: {is: commodity, by: label}
+    z_sour: {is: elevation_m, nothing: [0]}
+    cis_podd_uzemi: {is: within, to: {kind: place, key_space: cz_cgs_poddolovana_uzemi}}
+    shape: position
+    x_sour: {aside: projection}              # and y_sour
+```
+
+with, in the vocabulary, `depth_m: {applies: "working_type IN ('SHAFT','SHALLOW_SHAFT','RAISE','DRILLHOLE')"}` and
+`length_m: {applies: "working_type IN ('ADIT','INCLINE')"}`. Measured in the first version: 15,859 depths, 2,040
+lengths, 2,613 neither. The same fact answers the Northern Territory's `DEPTH`, which is a working's depth on a
+worked site and an orebody's on an occurrence. A value stated where the vocabulary says a property does not apply is
+kept and counted; many of them mean the `applies` is wrong, which is a gap for the loop.
+
+**`Production`** (7,408 rows; one row a period; a memo that holds one to six items of commodity, amount, form and
+grade; an amount and its unit in one cell). **It does not fit on paper, and today's code does not read it either**
+(`HARMONISE.md`: `Production` and `Resources` are deferred, their functions were never written).
+
+```yml
+Production:
+  shape: Production.sql                      # one row an item of the memo: cannot be written without counting the memo's patterns
+  record: {kind: event, key_space: au_qld_minocc_db.production, key: [row, item]}
+  constant: {event_type: PRODUCTION}
+  columns:
+    SITE_NO: {is: site, to: {kind: site, key_space: au_qld_minocc}}
+    Start Year: {is: period, part: from}
+    End Year: {is: period, part: to}
+    Ore Type: {is: ore_type, by: label}
+    ore_amount: ore_amount
+    ore_unit: {part: unit, with: ore_amount}
+    commodity: {is: commodity, by: label}
+    amount: {is: commodity_amount, of: commodity}
+    unit: {part: unit, with: amount}
+    form: {is: product_form, by: label}
+    grade: recovered_grade
+    COMMENTS: note
+```
+
+### What the paper test shows
+
+| | |
+|---|---|
+| Rows alone hold | `OreObs`, the Czech table, and by the same reading 14 of the 19 tables of `au_qld_minocc_db` |
+| A shape query is needed for | 5 of the 19: `Workings`, `Text`, `Production`, `Resources`, `Host_Rock`. Across all 38 files, named functions that change a table's shape occur in 3 |
+| Nothing is lost when | the rows hold `of`, `part`, `names`, `to` and `by`, and the vocabulary holds `applies` |
+| The rows would have grown into a language of our own if | they had kept `when` and `value`: each new hard table would have added one more keyword. They are gone; what needs an expression is SQL in a file, which DuckDB checks |
+| Lines | today 454 for this source; as rows and five queries about 330 (an estimate: a line a column, three a table, eight a query) |
+| Still to prove | that a script converts all 36 real mappings with nothing left over (E1, first milestone). This test read three files by eye |
+| Found on the way | the source layer must keep the order of rows as served; statement ids need the row (section 7) |
+
+### Rows with a query, or SQL alone
+
+The other way, compared fairly: no rows; a model writes one `SELECT` a table that gives a column for each property,
+and the same trial judges it.
+
+| | Rows, and a shape query where needed | SQL alone, written by a model |
+|---|---|---|
+| holds every table | yes: what rows cannot say goes in the query | yes |
+| what a model writes for a simple table (most are) | a row a column | a query whose lines are `column AS property`: the same facts, as text |
+| what a model writes for a hard table | a query, and rows | a longer query |
+| the trial | the same | the same; it can score each output column apart, so a column can be judged alone |
+| `derive`'s groups | are the rows: a column in a group *is* its row | have to be written into each query, and read back out of it to know what a column means |
+| who said a column's meaning, how sure, on what evidence | on the row | in a second table beside the query, keyed by output column: rows again |
+| what was left out | every column has a row or is read by the query | the parser lists what a query reads; the rest are listed as left out, with no reason |
+| shown on a card, with unmapped columns greyed and their reason | the rows | the query's text; the reasons have nowhere to be |
+| one column undone, pinned or corrected alone | a row | the query is rewritten; a pin on one output column has to be checked against every rewrite |
+| our own code | a writer of the query text from rows, about 200 lines | `term()` and the reader of output columns, about 100 lines |
+| goes wrong when | a fact is missing from the closed list: then it is a shape query, never a new keyword | a model's rewrite of a long query changes a column nobody asked it to; the trial catches a changed value, not a changed intent |
+
+**Recommended: rows, with a shape query where a table needs one.** SQL alone works, and is what was offered on
+22 December ("one view per source mapping"). But it needs a table of rows beside it to carry who said what and why,
+and its simple nine tenths repeat what those rows say. So the rows are the mapping, and SQL does the one thing rows
+are bad at.
+
+**This is our own part, and the owner's to agree (question 2):** about 200 lines that write a query from rows. The
+framework's way is a plain function a source. linkml-map, LinkML's own mapping language, was looked at and set
+aside: its model is not stable and its SQL backend handles renames only.
+
+```python
+def select_of(rows: Sequence[MappingRow], table: TableInfo, shape: str | None) -> str:
+    """The query of one table: over the shape query's result if there is one, one SELECT a row that has `is`, joined
+    with UNION ALL BY NAME. Each gives record id, row, property, of, the value in its type, the publisher's text, the row's id."""
 
 def map_table(table: StoredTable, rows: Sequence[MappingRow], codes: Sequence[CodeRow],
               errata: Sequence[Erratum], properties: Mapping[str, Property]) -> Statements:
     # 1. overlay = table with each fitting erratum applied (ADR 0010); a stale one is reported, not used
-    # 2. sql = " UNION ALL BY NAME ".join(select_of(r, table) for r in rows if r.is_)
-    # 3. statements = duckdb(sql) joined to codes on (column, said); convert units; hold to the property's range
-    # 4. every column of the table has a row, or the load fails naming it (coverage is total by construction)
+    # 2. statements = duckdb(select_of(rows, table, shape)) joined to codes; units converted; `applies` decides among several `is`
+    # 3. every column of the stored table has a row or is read by the shape query, or the load fails naming it
 ```
 
-### Three forms, on two real sources
+**Tried in the first version** on the real table of `au_qld_minocc` (21,380 records): five rows gave `name` 21,380,
+`status` 21,378, `position` 21,380, `commodity` 31,770, `description` 1,206, the counts of today's `statement` file
+but one description; 0.23 s.
 
-`au_qld_minocc` (Queensland, English, sites, 31 columns) and `cz_cgs_dulni_dila` (Czech, workings, 27 columns, one
-column that is a depth or a length by the kind of working).
+**Where the rows live.** A person's rows and queries are in `catalog/mappings/<source>/`, merged like a catalogue
+entry. The loop's rows are `change` rows in the lake (section 5). Both are published as one table, `mapping`, in
+SSSOM's columns: `subject_id` (`<source>:<table>.<column>`, with `=<code>` for a code row, or a property or term of
+ours for a match to a standard), `predicate_id`, `object_id` (or `sssom:NoTermFound`), `mapping_justification`,
+`confidence`, `author_id`, `mapping_tool`, `comment`, and our facts as declared extension columns.
 
-**Rows** (proposed).
+**Every row remembers the column it was written for:** the hash of the column's profile (the publisher's
+description, type, unit, set of codes). When the profile changes, the row is a gap again, whoever wrote it. A
+publisher who changes a column from feet to metres is then caught for a person's row as for a model's.
 
-```yaml
-au_qld_minocc:
-  data:
-    is: site
-    key: site_no
-    columns:
-      occur_name: name
-      mine_status: [status, site_kind]
-      exposure_type: working_type
-      all_commodities: {is: commodity, split: ";"}
-      main_commodity_code: primary_commodity
-      geometry_wkb: position
-      loc_accuracy: position.accuracy_m
-      work_extent_comments: description
-      work_extent: {read: dimensions}
-      objectid: {aside: the server's own row number}
-cz_cgs_dulni_dila:
-  data:
-    is: working
-    key: id_dd
-    lang: cs
-    columns:
-      nazev_dila: name
-      druh_dila: working_type
-      kategorie_dila: [legal_category, working_status]
-      hloubka_delka_dila:
-        - {is: depth_m, when: "druh_dila IN ('Jáma','Šachtice','Komín','Vrt')"}
-        - {is: length_m, when: "druh_dila IN ('Štola','Úpadnice')"}
-      surovina: commodity
-      z_sour: {is: elevation_m, nothing: [0]}
-      geometry_wkb: position
-```
+## 5. Change: one loop, inside bounds
 
-**SQL**, one file a table.
-
-```sql
--- au_qld_minocc/data.sql
-SELECT site_no AS key,
-       occur_name AS name,
-       term('site_status', 'mine_status', mine_status) AS status,
-       term('site_kind', 'mine_status', mine_status) AS site_kind,
-       exposure_type AS working_type,
-       terms('commodity', 'commodity_code', string_split(all_commodities, ';')) AS commodity,
-       term('commodity', 'commodity_code', main_commodity_code) AS primary_commodity,
-       geometry_wkb AS position, loc_accuracy AS position_accuracy_m,
-       work_extent_comments AS description,
-       dimensions(work_extent) AS dimensions
-FROM data;
--- cz_cgs_dulni_dila/data.sql
-SELECT id_dd AS key, nazev_dila AS name,
-       term('working_type', 'druh_dila', druh_dila) AS working_type,
-       term('legal_category', 'kategorie_dila', kategorie_dila) AS legal_category,
-       term('working_status', 'kategorie_dila', kategorie_dila) AS working_status,
-       CASE WHEN druh_dila IN ('Jáma','Šachtice','Komín','Vrt') THEN hloubka_delka_dila END AS depth_m,
-       CASE WHEN druh_dila IN ('Štola','Úpadnice') THEN hloubka_delka_dila END AS length_m,
-       terms('commodity', 'surovina', [surovina]) AS commodity,
-       nullif(z_sour, 0) AS elevation_m, geometry_wkb AS position
-FROM data;
-```
-
-**Python**, a function in a CocoIndex component.
+Promised on 21 December, when the owner wrote "automated fully" and "the ontolgoy evolution and mapping etc is meant
+to be automated remember": changes are applied when the checks pass, what is pinned is never touched, and a person
+reviews after the fact through a weekly digest. The first version let the loop only add. This one lets it do
+everything a person could, inside bounds that are measured.
 
 ```python
-@mapping("au_qld_minocc", "data", kind=SITE, key="site_no")
-def minocc(row: Row, say: Say) -> None:
-    say(NAME, row["occur_name"], column="occur_name")
-    say(STATUS, term(SITE_STATUS, MINE_STATUS, row["mine_status"]), column="mine_status")
-    say(SITE_KIND, term(SITE_KIND_VOCAB, MINE_STATUS, row["mine_status"]), column="mine_status")
-    say(WORKING_TYPE, row["exposure_type"], column="exposure_type")
-    for code in (row["all_commodities"] or "").split(";"):
-        say(COMMODITY, term(COMMODITY_VOCAB, COMMODITY_CODE, code), column="all_commodities")
-    say(POSITION, point(row["geometry_wkb"], accuracy_m=row["loc_accuracy"]), column="geometry_wkb")
-    say(DESCRIPTION, row["work_extent_comments"], column="work_extent_comments")
-    for prop, value in dimensions(row["work_extent"]).items():
-        say(prop, value, column="work_extent", origin=DERIVED)
+def gaps(profiles: Sequence[ColumnProfile], mapping: Mapping, checks: Sequence[Check]) -> list[Gap]:
+    """A table with no facts; a column with no row; a code with no term; a row whose column's profile changed;
+    a golden measure out of bounds (two properties a look calls the same; one that mixes two meanings)."""
 
-@mapping("cz_cgs_dulni_dila", "data", kind=WORKING, key="id_dd", lang="cs")
-def dulni_dila(row: Row, say: Say) -> None:
-    say(NAME, row["nazev_dila"], column="nazev_dila")
-    say(WORKING_TYPE, term(WORKING_TYPE_VOCAB, DRUH_DILA, row["druh_dila"]), column="druh_dila")
-    if row["druh_dila"] in VERTICAL:
-        say(DEPTH_M, row["hloubka_delka_dila"], column="hloubka_delka_dila")
-    elif row["druh_dila"] in HORIZONTAL:
-        say(LENGTH_M, row["hloubka_delka_dila"], column="hloubka_delka_dila")
-    ...
+def propose(gap: Gap, profiles, vocabulary: Vocabulary, accepted: Sequence[Change], asker: Asker | None) -> list[Change]:
+    """Each proposer gives changes with its justification and confidence. None is used yet."""
+
+def trial(change: Change, baseline: Layer, golden: Golden) -> Trial:
+    """Build the tables the change touches, to one side, from the stored tables and the changes already accepted.
+    Count what differs from the baseline."""
+
+def settle(trials: Sequence[Trial]) -> list[Change]:
+    """applied, waiting or refused, each with its figures. Applied changes go live together, in the run's one commit."""
 ```
 
-| Measured on the text above | Rows | SQL | Python |
-|---|---|---|---|
-| lines for the two sources | 27 | 22 | about 30 |
-| who executes | DuckDB, from generated text | DuckDB | Python, a row at a time |
-| checked before it runs | the row's shape; column exists; property exists; unit known; `when` and `value` parse and bind | parses and binds; nothing about properties or units | types, if written with care |
-| what it says it left out | every column has a row or the load fails | the columns the query names, from DuckDB's parser (`json_serialize_sql`; tried: 4 of 31 found, 27 listed as left out). So the review's point holds: SQL *can* say it | only by watching which keys a function reads, at run time |
-| which column a value came from | the row | lineage worked out from the query; lost through a function such as `dimensions` | whatever the author passes |
-| the publisher's own text beside the value | always | a second column for each, by hand | by hand |
-| a confidence and a reason for each line | yes | a comment | a comment |
-| one line proposed, accepted or corrected alone | yes: a row | no: the file is the unit | no |
-| a change without a release | a rule's or a model's row: yes. A person's row: a merge, like a catalogue entry | a merge | a merge and a deploy of code |
-| shown on a card | the rows | the text | the code |
-| our own code | the writer of the query, about 200 lines, and readers such as `dimensions` | `term`, `terms`, the readers | `say`, `term`, the readers, the wiring |
-| replaces | `sources/harmonise.py`, `statements.py`, `crosswalk.py`: about 1,100 of the 1,630 lines | the same | the same |
+### It starts by itself on a new source
 
-**Recommended: rows.** The owner asked for mapping that is proposed and applied by itself, and for cards that show the
-mapping. Only a row can be proposed, trusted, corrected and shown one at a time. SQL stays where it is strongest: as the
-language of `when`, `value`, a rule's `scope` and a computed property, and as what runs.
+A new source has no mapping at all, so its first gap is the **table**: what kind of thing a row is, its key, its key
+space, its language, its country, how near two records must be, what its points stand for. These are asked together
+with its columns, as one question, and tried like anything else.
 
-**This is our own part, and the owner's to agree (question 1).** The framework's way is a plain function (the Python
-form); the way we proposed on 22 December was a SQL view a source. linkml-map, LinkML's own mapping language, was
-looked at and set aside: its model is not stable and its SQL backend is a stub.
+| A table's facts pass when | Bound |
+|---|---|
+| the key is filled and no two rows share it | filled on 99.9% of rows; unique on all that are filled. Else the row's own hash is the key, and the table is marked keyless |
+| its points fall in the stated country | 98% |
+| the column taken as `name` reads as names | text, mostly distinct, 2 to 120 characters, not a code list |
+| the kind fits what its columns turned out to mean | most of its mapped columns are properties of that kind |
+| a key space said to be an existing one really is | 90% of its keys are there, and their names or positions agree at the bar of matching (section 6) |
+| joining the layer does no harm | it may join its records to sites that exist. It may not be the only reason two sites that exist become one: such a pair is kept and not used (section 6) |
 
-**Where a person's rows live.** In `catalog/mappings/<source>.yaml`, as today, merged like a catalogue entry: a
-column's meaning changes seldom and deserves a second pair of eyes. What must not wait for a merge does not: a rule's or
-a model's rows are data (section 5), and a single record is an erratum. This answers the review's B1 on "every rule
-kept in YAML". The loader refuses a key it does not know (row 31).
+The first version's "no site id moves" is gone: a new source that joined nothing would be useless. The rule is the
+last row, and section 6's rule on ids.
 
-**Published** as the table `mapping`, in SSSOM's columns: `subject_id` (`<source>:<table>.<column>`, with `=<code>`
-for a code row), `predicate_id`, `object_id` (the property or term, or `sssom:NoTermFound`), `mapping_justification`,
-`confidence`, `author_id`, `mapping_tool`, `comment`, and our facts as declared extension columns. The 49 crosswalk
-files are already SSSOM and stay.
-
-## 5. Adaptation: mappings and vocabulary that grow by themselves
-
-The owner, 28 December: the automated versioning and adaptation should "just work" through a model. So a model is the
-normal way, not a last resort, and no list waits for a person.
-
-**It is the same loop as every other gap.** A column with no meaning is a missing cell of `mapping`. A rule
-(section 9) says which producers may fill it and for how much. Nothing new is built for it.
-
-```python
-def gaps(tables: Sequence[TableInfo], mapping: Mapping) -> list[Gap]:
-    """Columns with no row, codes with no term, a column whose type or values changed. Worked out each run."""
-
-def propose(gap: Gap, profile: ColumnProfile, vocabulary: SchemaView, known: Mapping) -> list[MappingRow]:
-    """Each proposer gives rows with its justification and confidence; none is used yet."""
-
-def trial(candidate: MappingRow, table: StoredTable, built: Published, golden: Golden) -> Verdict:
-    """Build the table's statements with the candidate, to one side, and compare."""
-```
+### Proposers
 
 | Proposer, in order | Uses | SSSOM justification | Costs |
 |---|---|---|---|
-| publisher's description | the alias, domain and unit that the service states (asked of `table-identity`) | `semapv:LexicalMatching` | nothing |
-| standard schema | a column named as a property's `exact_mappings` says (an INSPIRE or EarthResourceML service) | `semapv:LogicalReasoning` | nothing |
-| same column elsewhere | the mapping of other tables of the same publisher and connector | `semapv:BackgroundKnowledgeBasedMatching` | nothing |
+| publisher's description | the alias, domain and unit that the service states | `semapv:LexicalMatching` | nothing |
+| standard schema | a column named as a standard's element that a property is matched to | `semapv:LogicalReasoning` | nothing |
+| same column elsewhere | the group the column's name, type and unit put it in (`derive`) | `semapv:BackgroundKnowledgeBasedMatching` | nothing |
 | values | the share of a column's values that are terms or known codes; a number's range and unit words | `semapv:InstanceBasedMatching` | nothing |
-| a model | the column's description, type, fill, a sample of values, the candidates of the rules, the vocabulary | `semapv:SemanticSimilarityThresholdMatching`, with the call's id | money, under a rule's limit |
+| likeness | the embedding of name, description and commonest values, by a model on our own machine | `semapv:SemanticSimilarityThresholdMatching` | nothing |
+| a model | the table's profile, the candidates of the others, the vocabulary; writes rows, a shape query, or a change of the vocabulary | `semapv:UnspecifiedMatching`, with the model in `mapping_tool` and the call's id (semapv has no word of its own for a model's judgement that I know of; to be checked at the build) | money, under a rule's limit |
 
-(The `semapv` names are from memory of its vocabulary and are to be checked when the proposers are built.)
+**The bar.** Each run, every proposer is scored against what a person has written, with one source left out. A
+proposer's change is applied by itself only while its measured precision is 0.95 or more, the trial passes, and a
+second look agrees. Below the bar its changes are kept as candidates: shown, not used, and counted as *not
+understood* in coverage. Names alone score 0.58, so the loop cannot rest on them.
 
-**The trial decides, not the proposer.** A candidate is applied when all of these hold:
+### What may change, and when it goes live
 
-1. its type fits the property; its unit is known; at least 98% of the filled values parse and lie in the property's range;
-2. for a code row, the term exists and is not marked `judgement`;
-3. every golden record (section 11) still gives its expected statements;
-4. **no site id moves and no shown value changes.** A new row may fill gaps and add to what is said; if it would change
-   a value that is shown today for more than 1 site in 1,000 of the source, or contradict a `source` value on more than
-   1 in 20 of the sites where both speak, it fails. `name`, `position` and keys feed matching, so for them a model's
-   row is never applied without the next point as well as a rule's agreement;
-5. **a second look agrees:** another proposer, or the model asked again with another sample and no sight of the first
-   answer, names the same property;
-6. the proposer's measured precision is above the bar. Each run, every proposer is scored against the curated mappings
-   with one source left out. **Measured today:** the name rule alone proposed 168 of 358 curated columns and was right
-   for 98 (precision 0.58, recall 0.27; a crude score, by exact meaning); and of 9,497 columns of sources with no
-   mapping, 1,560 carry a name some mapping knows. So names alone are far below any bar, and the loop cannot rest on them.
+Every change is tried the same way: the tables it touches are built to one side, and the difference is counted.
+`lost` is statements that exist before and not after. `moved` is statements under another property or term.
+`shown` is values in the kinds' tables that differ.
 
-| What a model may do | Applied by itself | A person |
+| Operation | What it does | Goes live by itself when |
 |---|---|---|
-| give a column a meaning; give a code a term | yes, after the trial | may correct it after |
-| add a term, or another label for a term | yes: only values that had no term are touched | may correct it after |
-| add a property | yes, for a kind that exists, with a type, unit and range that the trial holds the column to | may correct it after |
-| change or remove a term or property; change `choose`; add a kind | **no** | writes it; the trial shows what it would change |
-| a term marked `judgement` (rehabilitated, remediated, accessible) | **no** | writes the code row |
-| spend beyond a rule's limit | **no** | the owner |
+| `map` | gives a table its facts, a column its row or a code its term; or replaces one | types and units fit; 98% of filled values parse and lie in the property's range; `shown` changes on at most 1 site in 1,000 of the source; it contradicts a publisher's value under a person's mapping on at most 1 in 20 of the records where both speak (a difference that is only `choose` working as written is not counted) |
+| `add` | a property or a term | only values that had no meaning are touched: `moved` 0, `shown` changes only from empty |
+| `rename` | another name, another definition of the same thing | the rebuilt tables are equal but for the name |
+| `merge` | two properties, or two terms, become one | kinds and units agree; no record states different values for the two beyond the tolerance; a blind second look calls them the same; `lost` 0 |
+| `split` | one becomes two | a written condition puts every statement on exactly one side; `lost` 0 |
+| `restructure` | a property moves to another kind; rows that were statements become records of their own; a kind is added or folded | as `split`, and the sites' membership is unchanged |
+| `choose` | which value wins for a property | `shown` changes on at most 1 site in 1,000 |
+| `undo` | takes back one applied change | always |
 
-**Where the rows live, and how nothing is paid twice.** A model's call is recorded as the inference design records
-every call: what was shown, the whole reply, the model, the cost, in `inference_call`; its key is the hash of the
-question and of exactly what was shown. A `mapping` row of origin `inferred` names that call. A rebuild reads the
-records and calls nothing. So the applied mapping is a pure function of four things: the person's rows in the
-repository, the rules, the recorded answers in the lake, and the trial. It is repeatable, and it survives the loss of
-the engine's state. The question is `of: column`, one more kind of evidence in that design (its departure C6 named
-model-made mapping rules as a change of their own; this is it).
+And for every one of them: **no golden measure falls, every golden fact and pair holds, and the tables that feed
+matching (`name`, `position`, keys) change no membership beyond the bound of `map`.** A change that fails is not
+lost: it is a `change` row in state `waiting`, with its figures, in the digest.
 
-**How a bad change is limited.**
+**Never by itself:**
 
-- Additions only, and the trial's point 4: a wrong row can only fill a gap wrongly; it cannot change what was right.
-- The trial is run again on every build. A row that no longer passes (the publisher changed the column) drops out by
-  itself, and the column is listed as not understood.
-- Every statement names its mapping row, so the reach of one row is one query, and its statements are marked `inferred`.
-- At most 50 new terms and 5 new properties a run; beyond that the rest wait for the next run, and the run row says so.
-- **Rollback is a row.** A correction that names the column (an erratum with no `key`: section 7) outranks the model's
-  row on the next run, with no release. Rolling everything back is reading the previous commit.
+- a term marked `judgement` (rehabilitated, remediated, accessible): a person writes the code row;
+- anything marked `pinned`: the proposal is recorded as blocked by the pin;
+- money beyond a rule's limit: the owner.
 
-**How it learns.** A corrected row becomes (1) a golden record, so the same mistake fails the trial; (2) an example
-shown with later questions about the same publisher or a like column (the inference design's *lessons*); and (3) a
-miss in that proposer's measured precision, which lowers what it may apply. Periodically `ontology adopt` writes the
-accepted additions into the repository's files; nothing depends on it (errata have the same state, `adopted`).
+**Applied whole.** All the changes a run applies go live in that run's one commit, with the tables rebuilt under
+them, or none does. There is no state in which the vocabulary has moved and the tables have not.
 
-**With no model at hand** the recorded answers still apply, the rules still propose, and new columns wait as not
-understood. No money is spent without a rule that the owner has approved.
+**Undone by itself.** Every build runs the trial of every applied change again that the build's inputs touch: a
+publisher changed the column, a new source states values that contradict a merge, a golden fact was added. A change
+that no longer passes is taken back by an `undo` row with the reason and the figures, and the next build is made
+without it. Because the tables are rebuilt from the stored ones, taking back is simply not applying. An undone
+change is not proposed again until the column's profile changes.
 
-**Estimate, for the owner to approve (question 2). Nothing is spent now.**
+**Pinned.** A person marks a property, a term, a mapping row or a `choose` as `pinned` in the repository's file.
+That is the whole of the control a person needs; everything else is the loop's.
+
+**The digest.** Each week one page is written from the `change` table: what was applied and why, with the figures;
+what was undone and why; what waits and what it would take; what a pin blocked; what was spent. It informs. Nothing
+waits for it to be read.
+
+**A person is asked for three things only:** money beyond a limit; a term that judges access or safety; a change to
+something pinned.
+
+### Repeatable
+
+The first version tried a proposal against the layer as it stood, so what was accepted depended on the order of
+runs; and it keyed a recorded answer by the sample and the vocabulary, so adding one term asked every question again.
+
+- **Accepted once.** An applied change is a `change` row in the lake. A build reads the applied rows as an input,
+  like errata, and does not decide them again. It tries them again (above) only to take one back.
+- **The baseline of a trial** is the layer built from the person's rows and the changes already applied, in their
+  order. So a trial's result is a function of the stored tables, the file and the applied rows, and of nothing else.
+- **The key of a recorded answer** is the question's version and the column's profile: the publisher's description,
+  type, unit and set of codes. Not the sample of rows shown, and not the vocabulary. A question is asked again only
+  when its column changed, or an erratum names it.
+- **When a property or term is added**, the only columns asked again are those still *not understood* whose type and
+  unit fit the new one. Columns that have a meaning keep it.
+- A model's call is recorded as the inference design records every call (`inference_call`: what was shown, the
+  whole reply, the model, the cost). A rebuild reads the records and calls nothing, and survives the loss of the
+  engine's state.
+
+### `change`: the version, the history and the digest are one table
+
+| Column | Holds |
+|---|---|
+| `id`, `at`, `run`, `commit` | which change, when, in which run, live from which commit |
+| `operation` | `map`, `add`, `rename`, `merge`, `split`, `restructure`, `choose`, `undo` |
+| `subject` | the table, column, code, property, term or order it is about |
+| `before`, `after` | the row or the definition, as text |
+| `reason` | one sentence, in plain words |
+| `evidence` | the counts it rests on (columns, sources, publishers, records), the standard's definition quoted, the ids of the calls |
+| `trial` | `lost`, `moved`, `shown`, sites joined and split, each golden measure before and after |
+| `origin`, `author` | `curated` and the person; or `derived` and the proposers; or `inferred` and the model with its version |
+| `profile` | the hash of the column's profile it was written for |
+| `state` | `applied`, `waiting`, `refused`, `undone`, `adopted` |
+| `reverses` | the change an `undo` takes back |
+
+- **Two versions are compared** by reading the rows between their two commits: what changed, why, on what evidence,
+  with what effect, by whom. The first version could show *that* two commits differed (one `EXCEPT` query); it could
+  not say why.
+- **The schema page, the changelog on each dataset card and the weekly digest are views of this table.** None is
+  written by hand, and there is no other record to keep in step.
+- **D174 stands.** A renamed property is renamed everywhere in the next build. No old name is kept in any table, no
+  alias, no deprecated column. The `change` row is a history, not a way back in: a reader who pins a commit has the
+  vocabulary of that commit, published with it.
+- The commit is still the version (owner, 22 December: "dead simple versionng system"). `manifest.json` gains
+  `vocabulary_hash`.
+
+### How it learns
+
+A corrected row becomes (1) a golden fact, so the same mistake fails the trial; (2) an example shown with later
+questions about the same publisher or a like column (the inference design's *lessons*); and (3) a miss in that
+proposer's measured precision, which can take it below the bar.
+
+### Cost, for the owner to approve (question 1). Nothing is spent now.
 
 | Assumption | Value | From |
 |---|---|---|
 | tables, columns | 833 tables, 16,900 columns for 589 sources | measured: 522 tables and 10,568 columns in 369 stored sources |
-| columns that hold codes and need terms | 3 a table | a guess from the 38 mappings (49 crosswalks) |
-| one question | a table's columns together; or one coded column's values | |
-| tokens | 12,000 in (8,000 of it the vocabulary, the same each time) and 4,000 out for a table; 10,000 and 2,000 for codes | a guess; to be measured on 10 tables first |
-| looks | two: the first by `claude-sonnet-5-6`, the second by `claude-haiku-5-5` | the model routing in `openspec/config.yaml` |
-| prices, US dollars a million tokens | Sonnet 5.6: 2 in, 10 out; Haiku 5.5: 0.10 in, 0.50 out; a cached read about a tenth | the `claude-api` skill's table, cached 10 December 2026 |
+| columns that hold codes | 3 a table: 2,499 | a guess from the 38 mappings (49 crosswalks) |
+| questions | one a table (its facts and its columns together); one a coded column, as an upper bound (`derive` asks once a *group* of like labels, so fewer); one for every 20 groups, to name, define, match to the standards and look for two meanings: about 200 | |
+| tokens shown | 12,000 a table and 10,000 a coded column, of which 8,000 are the vocabulary, the same each time and read from the cache; 15,000 a batch of groups | a guess |
+| tokens written | 4,000 a table, 2,000 a coded column, 4,000 a batch, **or twice that**: both models always think, and thinking is billed as written | the review's M6; to be measured on ten tables |
+| looks | two, the second blind | |
+| prices, US dollars a million tokens | `claude-sonnet-5-6`: 2 shown, 10 written, 0.10 read from the cache (a twentieth). `claude-haiku-5-5`: 0.10 and 0.50 | the `claude-api` skill's table, cached 10 December 2026; the review's M5 |
 
-About **6,700 calls** and **115 to 160 US dollars** once (the lower figure if the vocabulary is read from the cache
-each time). With Haiku 5.5 for both looks: about 15 dollars. Which model is needed is itself measured first, on the 38
-curated mappings with one left out, for about 3 dollars. Direct calls, as the inference design chose (C4); the batch
-interface would halve it. After the first pass, only new and changed columns are asked: a few dollars a month.
+| Run | Calls | Once | Then | Gives |
+|---|---|---|---|---|
+| **Free** | none | 0. About an hour of the iMac for profiles and embeddings (a guess) | 0 | what the free column of section 3 says; names alone are measured at 0.58 and 0.27, the rest is unmeasured |
+| **Cheap:** Haiku 5.5 for both looks | about 7,100 | 12 to 21 US dollars | under 1 a month | unmeasured. E7 measures it on the curated mappings, one left out, before the run |
+| **Full:** Sonnet 5.6 first, Haiku 5.5 as the blind second | about 7,100 | 120 to 220 US dollars; half by the batch interface, which the inference design did not choose (C4) | a few a month | unmeasured; the same test |
+
+The lower figure of each range is with the tokens written as guessed, the higher with twice that. E7 itself costs
+about 3 to 5 dollars. **Recommended:** run free first (milestone 1) and publish what it reaches; then approve 25
+dollars once for the cheap run and stay inside the 10 dollars a month already set for inference (D180); approve the
+full run only if E7 shows that Sonnet finds what Haiku does not.
 
 ## 6. Matching
 
@@ -385,8 +642,8 @@ interface would halve it. After the first pass, only new and changed columns are
 `resolve_entities` takes names only (verified in its documentation and source: review F4). Splink gives probabilities;
 it may be tried as one more proposer of pairs and never decides.
 
-Every candidate is a `link` row: `from_id`, `relation`, `to_id`, `method`, `confidence`, `origin`, `evidence`, `used`,
-`unused_reason`. For `same`:
+Every candidate is a `link` row: `from_id`, `relation`, `to_id`, `method`, `confidence`, `distance_m`, `origin`,
+`evidence`, `used`, `unused_reason`. For `same`:
 
 | Order | Method | A pair when | Origin |
 |---|---|---|---|
@@ -399,19 +656,52 @@ Every candidate is a `link` row: `from_id`, `relation`, `to_id`, `method`, `conf
 
 ```python
 def join(pairs: Iterable[Link]) -> Members:
-    """Pairs in the order (method, confidence descending, ids). A pair is used unless it would put two records of one
-    key space into one thing, or an `unlink` forbids it; then it is kept with the reason. Union-find over the used pairs."""
+    """Pairs in the order (method, confidence descending, distance ascending, ids). A pair of method 3 to 5 is not
+    used when it would put two records of one key space into one thing, or be the only tie between two things that
+    each have a record of an earlier source, or when an `unlink` forbids it; it is kept with the reason.
+    Union-find over the used pairs."""
 ```
 
+- **Nearest first.** Distance is in the order, before the ids. In the review's run, 446 of the 1,253 records that
+  had two or more candidates in one key space were joined to one that was not the nearest; with distance in the
+  order they are not.
+- **The refusal is for rules, not for people or publishers.** A correction that says two records of one key space
+  are the same mine is used; so is a publisher's own statement that one record duplicates another. Only methods 3 to
+  5 are held to "one key space, one record a thing".
+- **A compiled record joins one site and links to the rest.** A national list whose record covers what three state
+  records describe joins the one its best pair names, and its pairs with the others are kept as links of relation
+  `compiles`, not as `same`. So a compilation never welds registers together (`HARMONISE.md`, Identity 3). The
+  mapping says a source compiles (`record: {compiles: true}`).
 - The order is total, so the result does not depend on the order of work. Each refusal is a row. Disagreement is data.
-- **Names.** The name key is the name in Unicode NFKC, case-folded, letters and digits of any script kept, the words in
-  `name_noise` for the mapping's language left out. Tried on the Czech table: all 30,966 names keep a key (the fault of
-  finding 3 was in our own 26 letters, not in the idea). Names are compared in their own script; no transliteration
-  until a source needs it.
-- **Ids.** A thing's `id` is the id of its **first record**: the member whose mapping has the highest default
-  confidence, then the least record id. `member` (`record_id`, `id`, `method`, `link_id`) says where every record is
-  today. A reader who keeps any record id finds the thing after any merge or split. Nothing reads the last build, and
-  there is no alias table (D174; D118 is superseded and is marked so).
+- **Names.** The name key is the name in Unicode NFKC, case-folded, letters and digits of any script kept, without
+  the words of `name_noise` for the mapping's language. `name_noise` holds words for a kind of place only ("mine",
+  "shaft", "prospect", "workings", "No.", and their like in each language). **A commodity is not such a word:**
+  "Lady Jane Gold" and "Lady Jane Copper" keep different keys, and two records whose commodities share nothing lose
+  the pair to any other candidate (their confidence is lowered, and it is in the order). Tried on the Czech table: all
+  30,966 names keep a key.
+
+### Ids
+
+**A thing's `id` is the id of its first record.** Records are ordered by when their key space joined the catalogue,
+a number in the source's entry that is given once and only grows, then by key. A keyless table comes after every
+keyed one.
+
+| What happens | The id |
+|---|---|
+| a source is added | no id that exists changes. The new source's key spaces come last; its records join sites or make new ones |
+| a mapping, a confidence, the vocabulary or `choose` changes | no id changes: none of them is in the order |
+| two sites are truly joined (a correction, a publisher's statement, or a rule's pair between records that were apart) | the thing keeps the id of the earlier first record; the other id ends. This is the one way an id ends through matching |
+| a site is split by `unlink` | the part with the first record keeps the id; the other takes its own first record's |
+| the publisher withdraws the first record | the id moves to the next member, or the site ends with its last record. It is the publisher's change, and it is counted in `check`; more than a set share of a source's records gone holds that source |
+| a keyless table's row changes | its record is another record. It is never a first record while a keyed one is a member |
+
+Measured by the review on the first version's rule (highest confidence first): adding `au_nsw_mineview` last ended
+13,720 ids. With the order above it ends none. D73 ("a layer added never moves a published id") holds again.
+
+`member` (`record_id`, `id`, `method`, `link_id`) says where every record is today. A reader who keeps any record id
+finds the thing after any join or split. Nothing reads the last build, and there is no alias table (D174; D118 is
+superseded and is marked so).
+
 - **At the cutover** every site id changes form, from `AMA-…` to a record's URN: 142,061 today. No table leads from the
   old to the new. `member` leads from each record to its site, and the old `site_uid` is the record's key space and key.
 - **Measured** on golden pairs (same, and not the same), with precision and recall for each method published in `check`.
@@ -421,21 +711,34 @@ def join(pairs: Iterable[Link]) -> Members:
 
 ## 7. Values
 
-`statement` (partition: the source): `id`, `record_id`, `kind`, `property`, `of_term`, the value in the column of its
+`statement` (partition: the source): `id`, `record_id`, `kind`, `property`, `of`, the value in the column of its
 type (`text`, `number` with `unit` and `qualifier`, `term`, `geometry_wkb`, `ref_id`, `starts`, `ends`), `said` (the
-publisher's own text), `confidence`, `mapping_id`, `evidence` (table, key and column; or file, page, box and quote),
-`erratum_id`, and the common columns. The statement's id is the hash of record, property, column and the value's place
-in a list; not of a position in a file (row 19: `source_row` goes).
+publisher's own text), `origin`, `mapping_origin`, `confidence`, `mapping_id`, `row`, `evidence` (table, key and
+column; or file, page, box and quote), `erratum_id`, and the common columns.
 
-**Confidence** is the product of the mapping row's, the code row's and the reader's. **Origin** is `source` for a
-mapped column, `derived` for a reader's or a computed value, `inferred` for a model's, `curated` for an erratum's.
+**A statement's id** is the hash of record, property, `of`, mapping row, the source row (its key, or its hash where
+it has none) and the value's place in a list. The first version left out the row and `of`, and the review counted
+the cost on `au_qld_minocc_db`: 76,264 values of `OreObs` fell on at most 26,047 ids, and of the 37,467 working flags
+at 15,578 sites, 21,889 were hidden by the choice. Now two rows that say two things are two statements, and a count
+of shafts and a count of pits are two cells.
+
+**Who said it has two parts**, which the first version ran together:
+
+| | Says | Values |
+|---|---|---|
+| `origin` | who said the value | `source` (the publisher's cell), `curated` (an erratum), `derived` (a reader or a computed property), `inferred` (a model read it out of text or a picture) |
+| `mapping_origin` | who said what the column means | `curated` (a person's row), `derived` (the free proposers), `inferred` (a model) |
+
+A publisher's value under a mapping that a model proposed is `source`, with `mapping_origin: inferred`. It is the
+publisher's value; what is in doubt is our reading of the column, and the row says so.
 
 **The choice is one `ORDER BY`**, generated from the vocabulary:
 
 ```sql
 SELECT * FROM said                       -- statements joined to member
-QUALIFY row_number() OVER (PARTITION BY id, property ORDER BY
-    origin_rank,                          -- curated, source, derived, inferred
+QUALIFY row_number() OVER (PARTITION BY id, property, of ORDER BY
+    rank,                                 -- 1 curated value; 2 source under a person's mapping; 3 source under an
+                                          -- accepted proposal; 4 derived; 5 inferred
     choose_key,                           -- largest: -number; smallest: number; else 0
     confidence DESC, as_at DESC, statement_id) = 1
 ```
@@ -445,16 +748,21 @@ QUALIFY row_number() OVER (PARTITION BY id, property ORDER BY
   default confidence in its mapping, which is what the old priority meant.
 - **A computed property** names its inputs and a SQL expression (`from: [length_m, width_m]`). It is worked out after
   the choice, in the same step, so it is made again whenever an input changes (row 49).
-- `cell` (partition: the area): `id`, `property`, `statement_id`, `origin`, `confidence`, `said_count`, `value_count`.
-  More than one value is a disagreement; `site_conflict` is the view `value_count > 1`. Provenance no longer crowds the
-  table of sites (row 42).
-- **Each kind's table** has `id`, one column for each property, `<property>_missing` where it can be missing, `country`,
-  `region`, and the common columns. Every property of the vocabulary has a column in its kind's table or is a relation
-  with a link; none exists only in `statement` (row 15).
+- `cell` (partition: the area): `id`, `property`, `of`, `statement_id`, `origin`, `mapping_origin`, `confidence`,
+  `said_count`, `value_count`. **Two numbers within the property's `tolerance` are one value**, and two positions
+  within the larger of their stated accuracies: 36.6 m and 36.58 m do not disagree (today's rule allows 10 m and six
+  digits; the tolerances start from those). More than one value is a disagreement; `site_conflict` is the view
+  `value_count > 1`.
+- **Each kind's table** has `id`, one column for each property, `<property>_missing` where it can be missing,
+  `<property>_qualifier` where the property can be "at least" or "about" (a site that says 5 m when the source said
+  "at least 5 m" would mislead), `position_accuracy_m`, `country`, `region`, and the common columns. A property with
+  `of` is a list of term and value. Every property of the vocabulary has a column in its kind's table or is a
+  relation with a link; none exists only in `statement` (row 15).
 
 | `missing` | Means |
 |---|---|
-| `unknown` | the publisher says that it is not known (new) |
+| `unknown` | the publisher says that it is not known |
+| `not_applicable` | the property does not apply to this record (the vocabulary's `applies`) |
 | `not_asked` | a producer could fill it and no rule asks |
 | `pending`, `error` | a rule asks: not done yet, or the attempt failed |
 | `invalid` | it was stated and failed a check; the statement is kept and marked |
@@ -462,10 +770,10 @@ QUALIFY row_number() OVER (PARTITION BY id, property ORDER BY
 
 **Errata** (ADR 0010 stands). `replace` and `clear` are laid over the table before it is mapped, so the corrected
 statement has origin `curated`, the erratum's id, and the publisher's value in `said`. `exclude` keeps the record's
-statements and leaves it out of `member`, with the reason. `link` and `unlink` are `link` rows. **New: an erratum with
-no `key` is about the column**: `replace` gives its meaning, `clear` sets it aside. That is how a wrong mapping row is
-corrected without a release (section 5). `erratum_use` reports each use. Two errata on one cell hold that table's
-partition, not all sites.
+statements and leaves it out of `member`, with the reason. `link` and `unlink` are `link` rows. **An erratum with
+no `key` is about the column**: `replace` gives its meaning, `clear` sets it aside. It is a `change` of origin
+`curated`, made without a release, and it outranks the loop's row. `erratum_use` reports each use. Two errata on one
+cell hold that table's partition, not all sites.
 
 ## 8. Documents and files
 
@@ -478,18 +786,19 @@ The owner, 28 December: blob sources and stores, "i.e. documents etc", are to be
 | **Pieces** | | what a producer cuts from a file: `piece` |
 | **What is read out** | | `statement` and `link` rows, with file, page and box |
 
-- **`blob`** (source layer, new as a table; asked of the source layer): one row for each file known: `sha256`,
-  `media_type`, `byte_count`, `source`, `url`, `storage`, and for a file not kept, the marker the listing gave. It is
-  what `PLAN.md` 2a calls the blob table and the owner asked for on 22 December ("a table with <source, content
-  address>"). A raster or an elevation file is a row here and nothing more in this layer.
-- **`document`** is a thing. Its record is mapped like a site's. Its `file` property has the type `blob`; a document
-  may have several. Two portals that hold the same file give two records and one SHA-256.
+- **`blob` and `blob_origin`** (source layer, new as tables; asked of it), as agreed on 22 December. `blob`: one row
+  for each content: `sha256`, `media_type`, `byte_count`, `storage`. `blob_origin`: one row for each place a file is
+  offered: `id`, `source`, `url`, the marker the listing gave, and `sha256` once the file has been fetched. The same
+  PDF under two listings is one `blob` and two origins. **A file that has not been fetched has an origin and no
+  SHA-256**, which the first version could not say: most report files are of that kind.
+- **`document`** is a thing. Its record is mapped like a site's. Its `file` property points to a `blob_origin`; a
+  document may have several.
 - **`piece`** (partition: the collection): `id` (`<sha256>/p<page>/<kind><ordinal>`), `sha256`, `page`, `box`, `span`,
   `kind` (`page`, `passage`, `table`, `figure`), `text` or `content_sha256` (a crop, held as a row with a bytes
   column, not as a file), `content_type` (`text/markdown` for a passage), `token_count`, and the common columns with the
-  producer and its version. A piece belongs to the **file**, so a file held by two reports is read once. `chunk` as
-  built is `piece` of kind `passage`; `document.text` becomes the passages in order; the planned `page`, `block`,
-  `table` and `figure` of `s6-document-layout` are kinds of it.
+  producer and its version. A piece belongs to the **content**, so a file held by two reports is read once. Only a
+  fetched file has pieces. `chunk` as built is `piece` of kind `passage`; `document.text` becomes the passages in
+  order; the planned `page`, `block`, `table` and `figure` of `s6-document-layout` are kinds of it.
 - **Readers, cheapest first** (ADR 0006 stands): the publisher's own text; the text inside a PDF; OCR for the pages
   that fail the usability test; a layout parser for the pages a rule selects. Each is a producer behind the one port,
   and each writes pieces of the same shape.
@@ -498,8 +807,8 @@ The owner, 28 December: blob sources and stores, "i.e. documents etc", are to be
   `evidence: {sha256, page, box, quote}` (a W3C Web Annotation selector). Matching (section 6) joins that record to a
   known working or site by the document's links, the name and any position; if it cannot, the record stays, attached
   to its document only. **So a depth read on page 12 is a statement like any other**, and `site.depth_m` chooses among
-  it and the register's by the same order, where a publisher's table comes first. The inference design's `answer` is
-  what a call said; each answer that passes its checks is one such statement.
+  it and the register's by the same order, where a publisher's table comes first. A document's key space joins the
+  catalogue when the document does, so what is read out of a report never takes over a site's id.
 - **Links to sites**: `site_document` as built (`stated`, `tenement_name`, name inside the stated extent, `tenement`,
   `name`) becomes `link` rows of relation `about`, with the same methods, scores and evidence, and `link_level`
   (D160). `document_extent` becomes the property `extent` of a document.
@@ -508,8 +817,8 @@ The owner, 28 December: blob sources and stores, "i.e. documents etc", are to be
   deepest sites, is one rule.
 - **Search.** A reader narrows by place first (`extent`, the `about` links), then by words: `piece` holds `text` and
   `token_count`, and DuckDB's full-text search builds its index from the table (unconfirmed at our size: E6). Search by
-  meaning needs a vector for each passage: `piece_vector` (`piece_id`, `model`, `vector`), filled under a rule by a
-  local model at no cost in money. It is not in the first milestones (the inference design's C1).
+  meaning needs a vector for each passage: `piece_vector` (`piece_id`, `model`, `vector`), filled under a rule by the
+  same local model `derive` uses. It is not in the first milestones (the inference design's C1).
 
 **Layout in the lake.** Hugging Face advises under 100,000 files a dataset and at most 10,000 entries a folder
 (`PLAN.md`, lines 225 to 240), and a commit of ours is under 100 files and 3 GB.
@@ -518,13 +827,13 @@ The owner, 28 December: blob sources and stores, "i.e. documents etc", are to be
 |---|---|---|
 | a file of 8 MiB or more that is kept | `raw/<source>/<aa>/<sha256>.<ext>`, as built | 256 folders of at most 10,000 |
 | a smaller file that is kept | a row of a pack, `raw/<source>/<snapshot>-<n>.parquet`, as built | a million small files are a few hundred packs |
-| a file not kept | a row of `blob` with its `url` | the publisher's copy is the copy |
+| a file not kept | a row of `blob_origin` with its `url` | the publisher's copy is the copy |
 | pieces, crops, vectors | rows of tables, bytes in a column | no file for each |
 | a rendered file a page links to | `blobs/<aa>/<sha256>.<ext>` in the facets dataset, add only | few, and chosen by a rule |
 
 A folder and S3 use the same paths under `storage-destinations`' `objects/<sha256>`; nothing here is particular to a
 destination. **What does not fit:** all the files of one report portal are about 2.4 TB in 107,791 reports. They are
-not kept whole. They are pointed to, and a rule selects what is fetched; paid storage is the owner's (question 4).
+not kept whole. They are pointed to, and a rule selects what is fetched. No paid storage is asked for.
 
 ## 9. Rules
 
@@ -541,9 +850,10 @@ deep_site_reports:
 
 - **`fields`** are properties, or pieces, or a question of the inference design. Each is made by a **producer** that
   declares what it gives, what it reads and what it costs (`cpu`, `net`, `metered`). A mapping names, for a column of
-  free text, the readers allowed (the owner's "polyfills", declared by the source: row 23).
+  free text, the readers allowed (`readers`, section 4).
 - **Free producers need no rule.** Whatever costs only our CPU (a reader of text, a computed property, a region from a
-  boundary) runs for every record, upfront: "procedural for every record first". A rule is for what is metered or slow.
+  boundary, the free proposers of section 5) runs for every record, upfront: "procedural for every record first". A
+  rule is for what is metered or slow.
 - **`mode`**: `upfront`, the build is not published without it; `background`, a slice each run, the gap shown as
   `pending`; `request`, only for records in the list of requests, which is data that a rule's scope names.
 - **The reconciler.** `wanted = rules × scope × fields`, as one query; `have` = the cells that are filled, or tried
@@ -558,7 +868,8 @@ def work(rules: Sequence[Rule], lake: Published) -> Iterator[Fill]:
 
 - **Reading never starts a fill.** A reader reads files. Nothing on the reading side can write; a request is a row in
   a list, and only a rule that names the list, with a limit, acts on it.
-- **Mapping and vocabulary gaps are filled by this loop** (section 5), with `mapping` as the table.
+- **The loop of section 5 is this loop**, with `mapping` as the table and a column's meaning as the field. A model
+  proposes only under a rule with a limit.
 - **One grammar.** The inference design's rule (`question`, `where`, `priority`, `limit`, `refresh`) is this rule, with
   `fields` a question and `where` the scope. One file, `catalog/rules.yaml`.
 - **Departure, the owner's to agree (question 3): no `trigger`.** A reconciler looks at every rule on every run, so a
@@ -570,25 +881,44 @@ CocoIndex runs every step. What is claimed of it is marked.
 
 | Step | Component | Reads | Writes |
 |---|---|---|---|
-| map | one for each source table, or each bounded part of a large one (by key hash) | the table's content hash, its mapping and code rows, the properties they name, its errata | `statement/<source>`, the table's stated links |
-| bucket | one for each source | its statements, `member` | staging: its statements by area |
+| derive | one for the profiles of each source; one that groups (awaited) | the tables' content hashes; the standards; the applied changes | `profile`; proposed changes |
+| trial | one for each proposed change | the tables it touches, the baseline | its figures; the `change` row |
+| map | one for each source table, or each bounded part of a large one (by key hash) | the table's content hash, its rows and query, its code rows, the properties they name, its errata | `statement/<source>`, the table's stated links |
 | pairs | one for each area (country, then a coarse H3 cell with a margin) | record positions and name keys | `link` rows of that area |
-| join | one, over all pairs (`use_mount`: its result is awaited) | every `link` of relation `same` | `member` |
+| join | one, over all pairs (`use_mount`: its result is awaited) | every `link` of relation `same`; the key spaces' order | `member` |
+| bucket | one for each source | its statements, and **the members of its own records only** | staging: its statements by the area of each thing |
 | choose | one for each area | that area's staged statements | `cell`, the kinds' tables |
 | check | one | all of it | `check` |
 
 - **Grain.** A table or a bounded part, never a row (review B3, F2, F3: measured, about 3 minutes and 3 GB for 2.5
-  million rows by part, against about an hour and 16 GB by row). Rows are compared inside a part; a part whose file is
-  unchanged has the same content hash, so everything below it is a memo hit and stops.
+  million rows by part, against about an hour and 16 GB by row). A part whose file is unchanged has the same content
+  hash, so everything below it is a memo hit and stops.
 - **What a step depends on is its arguments** (verified: CocoIndex memoises on arguments, the function's code, and
-  context values marked `detect_change`). The map step is given only the rows and terms it reads, so one changed
-  crosswalk redoes the tables that use it (finding 5), and one changed mapping row its own table.
+  context values marked `detect_change`). The map step is given only the rows and terms it reads. `bucket` is given
+  only the member rows of its own source's records, so one join elsewhere does not redo every source (the first
+  version gave it all of `member`).
+- **A thing's area** is the area of its first record's position, so it does not move when a member is added. A
+  thing whose first record has no position (157 sites today) is in the area `none` of its country. A thing whose
+  members lie in two areas is whole in the first record's.
+- **What one change costs**, said plainly:
+
+| A change to | Redoes |
+|---|---|
+| a row or a code of a property that does not feed matching | that table's map; the choose of the areas its records are in |
+| a row of `name`, `position` or a key | also the pairs of those areas, the join, and the choose of every area where membership changed. For a national source that is the country |
+| a property's `choose`, `tolerance` or `applies` | the choose of every area that has the property |
+| a rename | the map of every table that names it, and every kind's table that holds it: a rebuild of that kind |
+| the order of key spaces | never changes |
+
 - **The pattern is the framework's own** (verified in its two knowledge-graph examples): per-item work, then one step
   that resolves across items and is awaited, then the writing of what depends on it.
-- **Targets** are whole files through the built-in file target (review F1). `runner/compact.py` is deleted: with one
-  component a file it has nothing to merge. Publishing, and skipping what is unchanged, stay the store's.
-- **Atomic.** A run publishes all changed files of the layer in one commit, or none (ADR 0004). A killed run leaves the
-  lake as it was; the engine's state is a cache, and without it everything is rebuilt from the stored tables.
+- **Targets** are whole files through the built-in file target (review F1). `runner/compact.py` is deleted. Publishing,
+  and skipping what is unchanged, stay the store's.
+- **Whole or not at all.** A run that changes fewer than 100 files and 3 GB publishes them in one commit, as ADR 0004
+  says. A rebuild after a rename, or a first build, is larger: the area files alone pass 99. **How a large build
+  stays whole is not settled** (E9): either the files go up first under names that carry their content hash and the
+  last commit moves `manifest.json`, which readers go by; or the store's commit is made larger than the limit we set
+  ourselves, if Hugging Face allows. Until E9, milestone 2 keeps to builds that fit one commit.
 - **Isolation.** A table that fails keeps its last statements, and the run says so. An area that fails keeps its last
   rows. Only the join is shared; it works on ids alone.
 - **Scale**, for 589 sources, 10 million sites, a billion statements:
@@ -596,7 +926,7 @@ CocoIndex runs every step. What is claimed of it is marked.
 | Step | At that size | Basis |
 |---|---|---|
 | map | DuckDB, a part at a time; a billion statements are about 1,000 parts | 21,380 records in 0.23 s, measured; parts of a million rows are an assumption (E2) |
-| join | 10 million records and 6 million pairs: 2.9 s, 430 MB | measured, synthetic, with SciPy; the ordered form with refusals is slower (E3) |
+| join | about a minute for 10 million records | the ordered join with refusals took 6.8 s for 1 million records and 600,000 pairs, in plain Python *(review)*; ten times that is an assumption (E3). The first version's "three seconds" was SciPy's connected components with no order and no refusal, which is not this join. On real data: 163,682 records in 14 key spaces gave 145,234 sites in 1.7 s under 400 MB *(review)* |
 | choose | one area in memory; an area is bounded by its cell | not measured (E2) |
 | files | `statement` by source and part; `cell` and the kinds by area, sorted by a fine H3 cell with a box column (row 38) | as `PLAN.md` promised and never built |
 
@@ -605,52 +935,71 @@ views published as SQL, each with its reason (rows 39, 53).
 
 ## 11. Quality, and parity
 
-- **Golden records.** For every mapping, one pinned real record and the statements it must give; run in seconds with no
-  network (row 46). A proposal that breaks one fails its trial.
+- **Golden facts and measures** (section 3) for the vocabulary and the mappings: every curated mapping has a pinned
+  real record and the facts it must give; run in seconds with no network (row 46).
 - **Golden pairs.** Records that are, and are not, one site, from the frozen edition's members and from errata.
-- **Checks on every build**, each a row of `check`: every term is in its vocabulary; provenance is complete; statement
-  ids are unique; no statement lacks a record; every join is recorded; disagreements are kept; required relations have
-  a target; every column of every table has a mapping row. Ported from the 12 of `checks/harmonise.py`, without
-  `retirement-aliased` and `no-legacy-flag`. The guard on lost ids becomes a guard on lost *records*: more than a set
-  share of a source's records gone holds that source.
-- **Measures, published:** coverage of each source (columns with a meaning, set aside, not understood); the share of
-  each origin for each property (the fill rates of D125); precision and recall of each proposer and each matching
-  method; the rate of disagreement.
-- **Parity** (`PARITY.md`). The frozen edition is compared once more, as the test of the new layer: the same sites by
-  membership, the same shown values, and a written list of every wanted difference (ids' form; `choose` where the
-  vocabulary and the old priority differ; names outside a to z). Workings, places and links (O8, O9, O27), the checks
-  (P3 to P6) and the vocabularies (H1) are covered by milestones 2 to 4. Nothing is deployed and nothing is cut over
-  by this change.
-- **Abroad.** `cz_cgs_dulni_dila` is one of the first two sources mapped (milestone 2), so the design is proven on a
-  source that is not Australian and not in English before it is called done (row 16).
-- **Safety.** Terms that judge access or safety are marked in the vocabulary and no rule or model may give one; cards
-  and the guide state a recorded status in the publisher's word, and never that a mine is open, safe or accessible.
+- **Checks on every build**, each a row of `check` with its figure and its bound: every term is in its vocabulary;
+  provenance is complete; statement ids are unique; no statement lacks a record; every join is recorded;
+  disagreements are kept; required relations have a target; every column of every table has a row or is read by its
+  query; the golden measures. Ported from the 12 of `checks/harmonise.py`, without `retirement-aliased` and
+  `no-legacy-flag`. The guard on lost ids becomes a guard on lost *records*: more than a set share of a source's
+  records gone holds that source.
+- **Measures, published:** coverage of each source; the share of each origin and mapping origin for each property (the
+  fill rates of D125); precision and recall of each proposer and each matching method; the rate of disagreement.
+- **Abroad.** The first full loop (milestone 2) runs on a Czech source and on one source that no mapping and no
+  proposer has seen, so the design is proven on what is not Australian and not in English before it is called done.
+- **Safety.** Terms that judge access or safety are marked in the vocabulary and no rule or model may give one; cards,
+  the digest and the guide state a recorded status in the publisher's word, and never that a mine is open, safe or
+  accessible. The digest is our own generated text, so the wording check of P22 runs on it.
+
+**Parity** (`PARITY.md`). The frozen edition is compared once more, as the test of the new layer: the same sites by
+membership, the same shown values, and a written list of every wanted difference (ids' form; `choose` where the
+vocabulary and the old priority differ; names outside a to z; properties that `derive` renamed or regrouped, each
+with its `change` row). Nothing is deployed and nothing is cut over by this change. Every item of `PARITY.md` that
+touches this layer, and where it goes:
+
+| Item | Where |
+|---|---|
+| O1 to O4 (sites, members, conflicts, aliases), O7 (statements), P1, P2 | here: milestone 3. O4 is dropped by D174 (`member` instead) |
+| O8, O9 (workings, places and their links), P3 (coverage) | here: milestones 2 and 3 |
+| P5 (12 checks after mapping) | here: `check`, milestone 3 |
+| P4 (10 checks on a fetch), P6 (hold on 10% of rows lost), H2 (limits in the source entries) | the source layer's, not this one's. No spec in force and no open change holds them (searched for "admission"): reported to the lead, to be a change of its own. Here: the guard on lost records, and the trial's bound that a table's points fall in its country |
+| O10 `site_profile`, O30 `work_extent`, O35 `biblio_links`, O36 `company_report_links` | here: properties, readers and links of milestones 3 and 5; the tables of those names are views a consumer may make |
+| O11 `vocabulary` | here: `term` and `property` |
+| O12, O17 to O21, O26 to O28 (geography, places, nearest towns, map areas, waypoints) | here for the kind `place` and the relation `within`; the "nearest" tables are computed properties under `s9-app-tables`, which must be re-based on these tables when this change is approved (tasks, group 0) |
+| O13 to O16, O22 to O25, O29, O31 to O34 (neighbours, heritage, land, access, water, terrain, ground, scene, tenements, leases, accidents, Wikidata) | `s9-app-tables`, re-based. `site_access` stays private in what it judges |
+| H3, H4 (decisions in the dossier site files) | `errata`, 3.5, for those that are corrections; the rest stay with the dossier, which no change carries. Reported, not solved here |
+| R12 (going back to an earlier build) | not this layer's: any commit can be read; a command for it is the store's. The loop's own going back is `undo` |
+| O44 (changelog) | here, where `PARITY.md` has "not needed": the `change` table gives one |
 
 ## 12. The framework's way, and what is ours
 
 | Part | Framework or standard way | Ours | Owner |
 |---|---|---|---|
-| vocabulary | LinkML, with SKOS-style labels and mappings, UCUM units | three annotations | no: it is the standard's extension point |
-| code mappings | SSSOM | none | no |
-| column mappings | SSSOM's columns for publishing; a plain function in CocoIndex | rows and the writer of their query | **question 1** |
-| running a mapping | DuckDB SQL | readers of free text, as plain functions | no |
-| units | UCUM codes; conversion by a library (`pint` with a UCUM registry: unconfirmed, E5) | none intended; today `core/measure.py`, 91 lines | no |
+| vocabulary | LinkML's shape, SKOS-style labels and mappings, UCUM units; LinkML and JSON Schema exported | five annotations; a loader, if E4 finds LinkML's too heavy | no: the standard's own place for additions |
+| code mappings; matches to standards | SSSOM | none | no |
+| column mappings | SSSOM's columns for publishing; a plain function in CocoIndex | rows, and the writer of their query | **question 2** |
+| reshaping a table; running a mapping | DuckDB SQL | none | no |
+| grouping columns | embeddings by `sentence-transformers` through CocoIndex's embedder (unconfirmed on the iMac: E8); clustering by SciPy | the features and the threshold | no |
+| units | UCUM codes; `pint` reads them through `ucumvert` *(review; not tried here)* | none intended; today `core/measure.py`, 91 lines | no |
 | provenance | PROV-O terms behind short column names; W3C Web Annotation selectors for page and box | none | no |
 | incremental work, memo, deletion, isolation | CocoIndex | none | no |
 | matching | none fits (`resolve_entities`: names only; Splink: probabilities) | the rules and the ordered join | architect, by ADR (findings, decision 3) |
 | the choice of a value | SQL `ORDER BY` | the order itself | no |
 | errata | ADR 0010 | as accepted there | accepted |
+| the loop: trial, bounds, undo, digest | none: CocoIndex converges declared outputs and knows nothing of a trial | `trial` and `settle`: a build to one side with CocoIndex itself, and counting by SQL | architect, by ADR; it is the owner's "automated fully" made safe |
 | the reconciler | CocoIndex converges declared outputs; a rule's limit has no counterpart | one query and one loop, as the inference design's accepted bespoke part | accepted (D180) for inference; the same code |
-| model calls | the inference design: a recorded call, a quote checked by code | one more evidence kind, `column` | accepted there; **question 2** for the money |
+| model calls | the inference design: a recorded call, a quote checked by code | one more evidence kind, `column` | accepted there; **question 1** for the money |
 | publishing | the store's commit; DCAT and Croissant on the cards | none | no |
 
 ## 13. Kept, replaced, deleted
 
 | Today | Becomes |
 |---|---|
-| 38 mappings in format 2, 1,996 lines | the same facts as rows, converted once by a script and checked by the golden records |
+| 38 mappings in format 2, 1,996 lines (2 are stubs) | the same facts as rows and shape queries, converted once by a script (E1) and checked by the golden facts; then an input that the loop may improve |
 | 49 SSSOM crosswalks | kept as they are |
-| 32 vocabulary files, two attribute lists, `kinds.yaml`, the lists in `registry/sites.py` | one LinkML file with includes |
+| 32 vocabulary files, two attribute lists, `kinds.yaml`, the lists in `registry/sites.py`, `proposed/global-sources.yaml` | inputs to `derive`; then one file in LinkML's shape, with includes |
+| `core/rules.py` (97 lines) | `working_flag` and `text_join` become shape queries; the rest are readers |
 | `sources/{harmonise,statements,features,crosswalk}.py`, about 1,630 lines | the query writer and the readers; the old files are deleted at the cutover, and the new layer imports none of them (row 45) |
 | `registry/sites.py`, 687 lines | pairs, join, choose: SQL and one function |
 | `producers/{statement,site}.py`, the hand wiring in `runner/run.py` | declared producers, base ones included (row 10); each names what it reads, and the order follows (row 34) |
@@ -660,33 +1009,43 @@ views published as SQL, each with its reason (rows 39, 53).
 | `runner/errata.py` | kept; applied in `map_table` |
 
 Moving parts between a stored table and a published site, before: interpreter, statements file, staging, compaction,
-registry, two memo systems, alias carry-forward. After: map, pairs, join, choose.
+registry, two memo systems, alias carry-forward. After: map, pairs, join, choose, and the loop around them.
 
-## 14. Needed from `table-identity`
+## 14. Needed from other changes
+
+From `table-identity` (the source layer):
 
 1. **The key column** of each table, in the file's metadata (`minetl.key_column`), and for a table with none, a column
-   holding the hash of the row, so that a record's id is the same until the row changes. The mapping's `key` may name
-   another column; without either, the load fails.
-2. **A row hash for each row**, as a column of ours, so that a part's hash is read from one column.
-3. **The CRS**, in the metadata, refused when it does not fit the data. A mapping then never states a CRS.
-4. **Types that do not drift:** a held table when a column's type changes, as for a missing column.
-5. **The publisher's description of each column** as rows: name, type, alias, description, unit, and the coded values
-   with their labels. It is the first evidence of the proposers, and it is thrown away today.
-6. **The `blob` table** (section 8).
-7. Not needed: which page a row came from; when a row was first seen. A table is taken as of its `fetched_at`.
+   holding the hash of the row. The mapping's `record` may name another column; without either, the load fails.
+2. **A row hash for each row**, as a column of ours: a part's hash is read from one column, and a statement names its row.
+3. **The order of rows as served**, as a column of ours, for a table the publisher cuts a text across (found by the
+   paper test; the first version said it was not needed).
+4. **The CRS**, in the metadata, refused when it does not fit the data. A mapping then never states a CRS.
+5. **Types that do not drift:** a held table when a column's type changes, as for a missing column.
+6. **The publisher's description of each column** as rows: name, type, alias, description, unit, and the coded values
+   with their labels. It is the first evidence of `derive`, and it is thrown away today.
+7. **`blob` and `blob_origin`** (section 8).
+8. Not needed: which page a row came from; when a row was first seen. A table is taken as of its `fetched_at`.
+
+From the catalogue: **a number on each key space that is given when it joins and only grows** (section 6). From the
+store: **an answer to E9**, how a build of more than 99 files stays whole. From the standards' publishers: nothing
+asked; their schemas are landed as sources by catalogue entries, under their own licences, recorded as stated.
 
 ## 15. Answers of 21 to 23 December that were overtaken, and are not revived
 
 | Then | Overtaken by | Here |
 |---|---|---|
-| numbered migrations, version folders, tombstones with `superseded_by`, an old-id table, aliases | D174 | none |
+| "the current ontology as the intermediate schema, built side by side" (recorded 22 December 17:09) | the owner, 28 December: the vocabulary is to be "'golden' (i.e. ai inferred best use of standards / commonality)" | today's lists are an input and a yardstick; the vocabulary is derived |
+| a model's proposals and lessons "only go live once approved"; "someone only checks that the meaning is right" (22 December 17:27, 17:40) | the owner, 21 December, "automated fully", and 28 December, "'just works' via ai"; the architect's decision of today | applied inside bounds; a person is asked for money, access and safety terms, and pins |
+| fields with ids apart from their names; numbered migrations with rollout modes; a feed of renamed, added, deprecated and retired entries; version folders; tombstones with `superseded_by`; an old-id table; aliases | the owner, 22 December 16:03, "too complicated … only one valid live config"; D174 | one live vocabulary; a rename is a rebuild; `change` is a history, not a way back in |
 | a read that starts a fill; `inline`; a page view that sends a claim; polling a cell | 22 Dec 16:01 and 17:22; the policies page | a reader reads; a request is a row |
-| a queue of fills, leases for each cell, a service holding claims (D1, Turso, a Worker) | 22 Dec 16:03; `openspec/config.yaml` | a reconciler; attempts as a table |
+| a queue of fills, leases for each cell, a service holding claims (D1, Turso, a Worker); claims merged by priority | 22 Dec 16:19; `openspec/config.yaml` | a reconciler; attempts as a table |
 | a component for each record | review B3 | a table or a part |
-| six kinds of provenance; five or more cell states; an availability axis | the inference design's C2; `NAMING.md` | four origins, six reasons |
+| six kinds of provenance; five or more cell states; an availability axis | the inference design's C2; `NAMING.md` | four origins, three mapping origins, seven reasons |
 | a custom Parquet target; an H3 layout for the base tables | ADR 0003, review F1; 22 Dec 17:42 | whole files; base tables by source |
-| acceptance profiles as a named thing | 22 Dec 16:01 | a reader's filter on `cell.origin` |
-| GraphQL SDL with directives as the schema's form | the catalogue work of 23 December | LinkML, which generates GraphQL |
+| acceptance profiles as a named thing; a capability manifest for each provider | 22 Dec 16:01 | a reader's filter on `cell.origin`; a producer declares what it gives and costs |
+| GraphQL SDL with directives as the schema's form | the catalogue work of 23 December | LinkML's shape, from which GraphQL can be generated |
+| "DuckDB SQL: one view per source mapping", Splink for matching registers (22 Dec 16:55) | this design, sections 4 and 6, with the reasons | rows with a shape query (question 2); our own rules, by ADR |
 | impossible values written empty and counted | D176 | kept as stated, marked `invalid` |
 | the words node, field, edge, derivation, profile, wave | `GLOSSARY.md` | row, property, link, origin, runner, run |
 
@@ -694,25 +1053,35 @@ registry, two memo systems, alias carry-forward. After: map, pairs, join, choose
 
 | | Unsure of | Experiment | Cost |
 |---|---|---|---|
-| E1 | whether rows cover all 38 mappings without a new fact, above all the 19 tables of `au_qld_minocc_db` | convert them by script; count what does not fit | a day, no build |
+| E1 | whether rows and shape queries hold all 36 real mappings with no new fact | convert them by script; count what does not fit; run the five queries of `au_qld_minocc_db` | a day, no build |
 | E2 | parts of a million rows, and choosing by area, in time and memory | map a synthetic table of 20 million rows by part; choose one dense area | an hour on the iMac |
-| E3 | the ordered join with refusals at 10 million records | the same test with the refusal rule | an hour |
-| E4 | LinkML's weight at run time, and whether its generators give what `contracts` needs | write `site` and three enums; generate; time `SchemaView` | half a day |
-| E5 | a unit library that takes UCUM codes | try `pint` on the 20 units of `au_qld_minocc_db` | an hour |
+| E3 | the ordered join with refusals at 10 million records | the review's test at ten times the size | an hour |
+| E4 | LinkML's weight at run time, and whether its generators give what `contracts` needs | write `site` and three enums; generate; time `SchemaView`. **Run first** | half a day |
 | E6 | DuckDB full-text search over a million passages | index the passages we have | an hour |
-| E7 | which model is enough for a column's meaning, and the real tokens | 38 mappings, one left out, both models | about 3 US dollars: the owner's yes |
-| | whether `event` is one kind or two | map `Production` and `Resources` of `au_qld_minocc_db` on paper | with E1 |
-| | the trial's thresholds (98%, 1 in 1,000, 1 in 20) | set from E7's errors | with E7 |
-| | whether the first record is the right anchor: a new source with a higher confidence moves ids | count moves when each source is added in turn | with milestone 3 |
+| E7 | which model is enough for a column's meaning and a table's facts, and the real tokens, thinking included | the curated mappings, one left out, both models; ten tables for the tokens | 3 to 5 US dollars: the owner's yes |
+| E8 | whether a multilingual embedding model runs on the iMac without a container, and how well it groups across languages | embed the 10,568 stored columns' profiles; score against the curated mappings | half a day, no money |
+| E9 | how a build of more than 99 files is published whole | read Hugging Face's documentation on commits and branches; try on a private scratch dataset, as on 23 December | half a day; a scratch dataset the owner allowed once before |
+| | the free form's quality beyond names | milestone 1 is that measurement | with milestone 1 |
+| | the bounds (0.95, 98%, 1 in 1,000, 1 in 20, 90%) | set from E7's and milestone 1's errors: a bound is right when the changes it passes are right on the left-out sources | with E7 |
+| | whether `event` is one kind or two, and whether a row of `Production` is an event or statements of the site | `derive` proposes; the paper test of section 4 wrote it as an event | with milestone 1 |
+| | whether a first record withdrawn by its publisher should end the id | count how often it has happened between two stored snapshots | with milestone 3 |
+| | how many stored tables have no key | count | with E1 |
+| | matching across a border, and with documents as records | golden pairs from two neighbouring countries | with milestone 3 |
 
-Done already, read-only, counts only (28 December, the iMac, the store's own tables): the name rule's score; the known
-names among unmapped columns; a row as a query against the built statements; the parser's list of columns; the Czech
-name keys and the split of depth and length (15,859 depths, 2,040 lengths, 2,613 neither); the join at 10 million.
+E5 (a unit library that reads UCUM) has the review's answer: `ucumvert` with `pint`. Done in the first version,
+read-only, counts only (28 December, the store's own tables): the name rule's score; the known names among unmapped
+columns; a row as a query against the built statements; the parser's list of columns; the Czech name keys and the
+split of depth and length; SciPy's components at 10 million.
 
 ## 17. Every statement of the owner, and what this design does
 
 **Better** than what was discussed, **same**, or **departs**. Words in quotation marks are the owner's, a few at a
 time. Numbers are the rows of [comparison.md](comparison.md), as corrected by [review.md](review.md).
+
+**Corrected in this version.** The first version called row 13 "same in content" when it carried the vocabulary over
+unexamined, and it marked as "same" a rule ("a term is never renamed") that departed from the owner's "automated
+fully". Rows 8, 9, 13, 16 to 19, 31, 40, 41 and 55, the rows on versions, and the owner's words of 28 December at
+the end of C are rewritten.
 
 ### A. The comparison and the review
 
@@ -725,18 +1094,18 @@ time. Numbers are the rows of [comparison.md](comparison.md), as corrected by [r
 | 5 | "leverage that as much as possible" | CocoIndex runs every step, on its own grain and its own pattern (section 10) | same |
 | 6 | "custom hf or generic parquet target fine" | the built-in file target; `compact.py` deleted; ADR 0003's reason corrected | departs from a custom target, for the reason measured in review F1 |
 | 7 | "ensure you'r enot doing tthat" | section 12 names each part of ours; two go to the owner | same |
-| 8 | "mapping / protobuf libraries or CEL" | rows, run as SQL; three forms compared on two sources | departs from the SQL view we proposed; question 1 |
-| 9 | "mapping etc is meant to be automated" | section 5: a loop that closes by itself | better: no list waits for a person |
+| 8 | "mapping / protobuf libraries or CEL" | rows for meaning and a query for shape, run by DuckDB; compared with SQL alone on the hardest tables (section 4) | **departs** from the SQL view offered on 22 December, and has a part of our own; question 2 |
+| 9 | "mapping etc is meant to be automated" | sections 3 and 5: the vocabulary is worked out and the loop adds, renames, merges, splits and restructures by itself, inside bounds | same as promised on 21 December; the first version only added |
 | 10 | "done abstractly / reusably" | every table is made by a declared producer; one shape for three kinds of row | better |
 | 11 | "less-is-more smart way" | eight concepts; four moving parts for seven | better |
 | 12 | "strings as constants" | names generated from the vocabulary into `contracts` | same |
-| 13 | "current ontology schema as the intermediate schema" | the same content, in one file; three lists become one | same in content, departs in form (LinkML) |
+| 13 | "current ontology schema as the intermediate schema" | today's lists are an input and a yardstick; the vocabulary is derived from all sources and the standards (section 3) | **departs**: overtaken by the owner's words of 28 December ("golden") |
 | 14 | "all sorts of tables / facets / nodes" | seven kinds from the first milestone; workings, places and links are no longer dropped | same |
 | 15 | "confirmed / expressed / materialsied through our ontology" | every property has a column or a link; a gap says why | same |
-| 16 | "ensure our schemas and onto etc work well with other regional data" | the Czech source is one of the first two; names in any script | same |
-| 17 | "supprot both and harmonise" | one key space, one record; declared rules for the rest; Splink only as a proposer | same; the departure from Splink is recorded |
-| 18 | "mutability without baggage" | an id is a record's id; `member` in place of aliases; D118 superseded | better: no id is lost while its record lives, with no table of old ids |
-| 19 | "stanard confidence / provenance scheme" | PROV terms; a statement names its mapping row and its evidence; no row position | better |
+| 16 | "ensure our schemas and onto etc work well with other regional data" | `derive` reads every source at once, with the proposals made for the United States and the Czech Republic; the first full loop has a Czech source and an unseen one; a measure says how the left-out sources fare | better |
+| 17 | "supprot both and harmonise" | one key space, one record; declared rules for the rest; Splink only as a proposer | same in aim; **departs** from Splink, offered on 22 December, by ADR |
+| 18 | "mutability without baggage" | an id is its first record's, in the order key spaces joined; `member` in place of aliases; D118 superseded | better: adding a source ends no id, with no table of old ids |
+| 19 | "stanard confidence / provenance scheme" | PROV terms; who said the value and who said what the column means, apart; a statement names its mapping row, its row and its evidence | better |
 | 20 | "what provenance … it would accept" (of a caller) | all values kept; one order; `choose` on the property | same; the order now follows the vocabulary |
 | 21 | "deep linking / graphing documents" | one `link` shape with method, confidence, evidence; required relations checked | same |
 | 22 | "optional required" | on the relation, in the vocabulary | same |
@@ -748,7 +1117,7 @@ time. Numbers are the rows of [comparison.md](comparison.md), as corrected by [r
 | 28 | "do not contamiante the source data" | the layer writes its own tables only; every column has a row | same |
 | 29 | "slow and cumbersome … whole cicd round" | errata as accepted; and a column's correction is an erratum too | better |
 | 30 | "rules / filters idk based on all the fixups" | a whole column: a mapping row; one record: an erratum; an unread key fails | same |
-| 31 | "reject invalid configs only one valid live config" | the loader refuses unknown keys; the migration half is overridden by D174 | same |
+| 31 | "reject invalid configs only one valid live config" | the loader refuses unknown keys; one vocabulary is live; a commit holds its own; nothing is migrated (D174) | same |
 | 32 | "integrity and completion" | checks as rows of `check`, on every build | same |
 | 33 | "won't cause cacscade udpates ietc if unchanged" | a part is the unit; each step is given only what it reads | same |
 | 34 | "cascade updates in the uopd materialisation layer" | a producer names what it reads; the order follows | same |
@@ -757,8 +1126,8 @@ time. Numbers are the rows of [comparison.md](comparison.md), as corrected by [r
 | 37 | "foreseeable data / scaling" | by part and by area; the join measured at 10 million | same |
 | 38 | "h3 layout or whatever" | base tables by source; chosen tables by area, sorted by H3, with a box | same |
 | 39 | "views (virtual, material, cache)" | stored by default; a view gives its reason; no empty file | same |
-| 40 | "structured / useful / stanadrdised cards for each" | cards generated from the vocabulary and the mapping table | same |
-| 41 | "visualise how it maps" | a card shows the golden record before and after, and the rows | same |
+| 40 | "structured / useful / stanadrdised cards for each" | cards generated from `property`, `term`, `mapping` and `change` | same |
+| 41 | "visualise how it maps" | a card shows a record before and after, the rows, the query where there is one, who said each row, and the columns not used with their reasons | same |
 | 42 | "useful as a dataset for professionals" | one column a property; provenance in `cell` | better |
 | 43 | "intutiively and succinctly / cleanly named" | `number`, `term`, `said`; no `v_num`, no `ama` | same |
 | 44 | "not lose progress, then cutover" | the frozen edition as the test, with a list of wanted differences | same |
@@ -771,7 +1140,7 @@ time. Numbers are the rows of [comparison.md](comparison.md), as corrected by [r
 | 51 | "row level versioning" | `row_hash` is a row's version, the commit a table's | same |
 | 52, 53 | "only truly transient artifacts should be expunged" | stored by default | same |
 | 54 | "field is a bad name … relation?" | a property is a value, a relation or content, and says which | same |
-| 55 | "just works / autoconfiures runs itself recovers" | a new source needs no setting beyond its entry: rules and a model propose its mapping | better |
+| 55 | "just works / autoconfiures runs itself recovers" | a new source needs its entry only: the loop gives its table facts, rows and terms, tries them, and takes back what fails later | same; the first version could not start on a new source |
 | 56 | "extend ontop existin specificaitons" | the specs in force are added to, not restated | same |
 | 57 | "even more egant and buaetifully designed" | section 1; the rows marked better | to be judged |
 
@@ -785,7 +1154,7 @@ time. Numbers are the rows of [comparison.md](comparison.md), as corrected by [r
 | `mode`: upfront, in the background, on request | the same three | same |
 | `limit`: money, time or requests | the same, charged before a fill starts | same |
 | reading never starts a fill | the reading side cannot write | same |
-| every gap says why | six reasons | same, with `unknown` added |
+| every gap says why | seven reasons | same, with `unknown` and `not_applicable` added |
 | a fill is safe to repeat | the same inputs give the same key | same |
 | a source's own limits come first | a rule can only narrow | same |
 | no queue; a killed run is made good by the next | the reconciler | same |
@@ -819,7 +1188,7 @@ time. Numbers are the rows of [comparison.md](comparison.md), as corrected by [r
 | 22 15:55, 16:08 | "graphql keywrds … interfaces" | LinkML generates a GraphQL schema for readers; not the source of truth | departs in form |
 | 22 15:59 | "rules engine on the actual data side" | rules are data in the catalogue, worked out over the tables | same |
 | 22 16:01 | "only those meeting a subquery criteria" | `scope` | same |
-| 22 16:01 | "deduplcating multiple dependencies … schema versioning" | one key for one fill; the commit is the version | same |
+| 22 16:01 | "deduplcating multiple dependencies … schema versioning" | one key for one fill; the commit is the version, and `change` says what each version changed and why | same |
 | 22 16:03 | "of the netire source and uod" | the vocabulary of a commit is published with it | same |
 | 22 16:07 | "materialied tables/faets (parquests) <- duckdb" | the same stack, without the service in the middle | same |
 | 22 16:17 | "defautls to lazy" | free work is upfront; metered work waits for a rule | same |
@@ -834,8 +1203,11 @@ time. Numbers are the rows of [comparison.md](comparison.md), as corrected by [r
 | 28 09:13 | "publish the docs for it first for me to review" | the guide page, marked as a proposal | same |
 | 28 09:15 | "shorter and mor euntiitive" | Unify | same |
 | 28 10:09 | "take stock of all existing docs / discussions" | section 0 | same |
-| 28 10:10 | "'just works' via ai" | section 5 | same |
+| 28 10:10 | "'just works' via ai" | sections 3 and 5 | same |
 | 28 | "blob sources / stores too i.e. documents" | section 8 | same |
+| 28, after the review | "true north i.e. automated adaptive" | the three rules at the head of this design; sections 3 and 5 | the measure of this version |
+| 28, after the review | "'golden' (i.e. ai inferred best use of standards / commonality) for ontology / mappings" | `derive`; the golden measures and facts; matches to standards with the definition quoted | same |
+| 28, after the review | "let me know once done and we'll execute" | nothing is built before that | same |
 
 ### D. Further messages that bear on the layer (found by reading all 711)
 
@@ -846,7 +1218,7 @@ time. Numbers are the rows of [comparison.md](comparison.md), as corrected by [r
 | 21 12:14; 22 13:29 | "adits portals declines"; "industry standard markers" | `working`, with `working_type` terms; symbols are a consumer's |
 | 21 12:20, 12:21, 12:22, 16:58, 18:56 | "standardised streams"; "acquired upfront"; "procedural code to offloat"; "no inference … by default" | free producers for all, first; a model only under a rule |
 | 21 12:36, 17:07 | "claude harness / sdk"; "only do relevant docs" | the inference design; a question's `only`, and a rule's scope |
-| 21 12:51 | "version / updated and changelog" | the commit is the version; two commits are compared by a query; the run row counts what changed |
+| 21 12:51 | "version / updated and changelog" | the commit is the version; the changelog on each card is a view of `change`, with the reason of each entry |
 | 21 14:04, 14:48, 18:04 | "stays generic"; "supporting data belongs in the … data layer" | no consumer's name in the layer |
 | 21 14:37; 22 18:00 | "retreive and persist in rlevant blob"; "build our dataset corpus" | a file is kept once by SHA-256 when a rule selects it |
 | 21 14:42 | "annotation / metadata for these too" | each attempt and call is a row with its cost |
@@ -861,7 +1233,13 @@ time. Numbers are the rows of [comparison.md](comparison.md), as corrected by [r
 | 22 15:40, 15:47 | "just parquets or blobs"; "query directly out of hte parquets" | Parquet and files; no service |
 | 22 16:07, 16:40 | "a table with <source, content address>"; "typed 'tables' for each blob tpe" | `blob`; `piece` by kind |
 | 22 16:11 | "fill / dependency / precedence" | a rule's order; one key for one fill |
-| 22 16:53 | "dead simple versionng system" | the commit |
+| 22 16:53 | "dead simple versionng system" | the commit; nothing to migrate; `change` beside it as the history |
+| 21 11:40 | "automated fully"; "ontolgoy evolution and mapping etc is meant to be automated" | section 5: applied inside bounds, pinned things untouched, a weekly digest after the fact |
+| 21 12:11 | "inference generated pattern mapping / backfill of missing fields" | the proposers; a model writes rows and shape queries under a rule |
+| 21 13:11, 13:14 | "source cards should show their mappings … generated mappings"; "enum values / ranges / validations" | `mapping` with who said each row; the schema page from `property` and `term` |
+| 21 14:24 | "do not maintain and old mappings … all living surfaces only" | a rename rebuilds; no old name stays (D174) |
+| 22 14:57 | "data shapes may expand evolve" | `add` and `restructure` |
+| 22 16:03 | "too complicated … only one valid live config" | no feed of deprecated and retired entries; one live vocabulary |
 | 22 17:26 | "inherit using stemming … document type" | lessons by type path (the inference design) |
 | 22 17:36, 17:47 | "a different backend"; "already provide ocr" | one port; the publisher's text first |
 | 22 17:59 | "optimal modalities" | storage modes, as built |
@@ -871,15 +1249,23 @@ time. Numbers are the rows of [comparison.md](comparison.md), as corrected by [r
 
 ## 18. Questions for the owner
 
-1. **Rows for mappings**, with about 200 lines of ours that write their queries, in place of the framework's plain
-   function or a hand-written SQL file. *Recommended: yes.* Section 4.
-2. **Money for a model to propose mappings and vocabulary:** about 115 to 160 US dollars once for 589 sources, a few a
-   month after. *Recommended: a cap of 200 once and 5 a month, released only when E7 has named the model and the free
-   proposers have been measured.* Section 5.
-3. **A rule without `trigger`.** *Recommended: yes.* Section 9.
-4. **Report files stay with their publisher**, pointed to, and are fetched where a rule selects them; no paid storage
-   now. *Recommended: yes; decide on a bucket when a rule's selection no longer fits.* Section 8.
+Three. Each is money, or departs from the owner's own words or from the rule that nothing of our own is built
+without the owner's agreement.
 
-Decided by the architect under the delegation of 23 December, and reported: a new layer and not a wrap; the unit of
-work; our own matching rules, by ADR; LinkML as the vocabulary's form; `event` as one kind; `curated` and `unknown`;
-ids that change at the cutover with no table of old ids (D174).
+1. **Money for a model to work out and keep up the vocabulary and the mappings.** Free: nothing. Cheap: 12 to 21 US
+   dollars once. Full: 120 to 220 once. Then under 1 to a few dollars a month (section 5). *Recommended: nothing
+   until the free run is measured (milestone 1); then 25 dollars once for the cheap run, inside the 10 dollars a
+   month already set; the full run only if a 5-dollar test shows that it finds what the cheap one does not.*
+2. **Rows for mappings, with about 200 lines of ours that write their query**, and a hand- or model-written query
+   where a table needs reshaping; in place of a plain function a source (the framework's way) or SQL alone (offered
+   on 22 December). *Recommended: yes.* Section 4.
+3. **A rule without `trigger`**, which was agreed on 22 December. *Recommended: yes, drop it.* Section 9.
+
+Decided by the architect under the delegation of 23 December, and reported: the vocabulary is derived, with today's
+lists as an input; the loop may add, rename, merge, split and restructure inside bounds, and undoes itself; a person
+is asked only for money, for terms of access and safety, and for what is pinned; a weekly digest informs; every
+change is a row of `change`; a site's id is its first record's and ends only when two sites are truly joined or the
+publisher withdraws the record; a new layer and not a wrap; the unit of work; our own matching rules and our own
+trial, each by ADR; LinkML's shape for the vocabulary, its reader subject to E4; `event` as one kind until `derive`
+says otherwise; `curated`, `unknown`, `not_applicable` and `mapping_origin`; report files stay with their publisher
+and no paid storage is asked for; ids change form at the cutover with no table of old ids (D174).
