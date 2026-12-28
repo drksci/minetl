@@ -12,6 +12,7 @@ from collections.abc import Callable, Collection, Mapping, Sequence
 from contextlib import aclosing
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
+from functools import partial
 
 from minetl.contracts import UnitStatus, snapshot_id
 from minetl.contracts.states import Part
@@ -20,7 +21,7 @@ from minetl.core.errors import ChangedShapeError, RefusedError, TransientError, 
 from minetl.landing.check import classify
 from minetl.landing.collection import CollectionAdapter
 from minetl.landing.connector import AUX, ConnectorAdapter, ext_of, record_of
-from minetl.landing.licence import change, heard
+from minetl.landing.licence import change, heard, unlike
 from minetl.landing.ports import (
     Adapter,
     Before,
@@ -49,11 +50,12 @@ ABSENT_SAID = 3  # of the records that did not come, in the message of the run
 
 class HeldError(ChangedShapeError):
     """What came may be right and is for a person to accept (`run --accept <source>`). The last snapshot stays.
-    `licence` quotes a changed licence text, whether or not it is the only reason."""
+    `licence` quotes changed licence texts, whether or not they are the only reason, and `licences` has them whole."""
 
-    def __init__(self, message: str, licence: str | None = None) -> None:
+    def __init__(self, message: str, licence: str | None = None, licences: Sequence[str] = ()) -> None:
         super().__init__(message)
         self.licence = licence
+        self.licences = tuple(licences)
 
 
 class LicenceChangedError(HeldError):
@@ -90,7 +92,7 @@ async def land(
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
     last: LastFetch | None = None,
     licences: Sequence[str] = (),
-    shown: str = "",
+    accepted: Sequence[str] = (),
     on_mark: Callable[[FetchMark], None] = lambda _: None,
 ) -> Snapshot:
     """Store every unit of the source and record them as one snapshot.
@@ -102,19 +104,20 @@ async def land(
     gone through once more, and one that resumes asks for the damaged ones only.
 
     `licences` are the licence texts last heard of the source. A whole fetch that hears another is held, before any page
-    where the text comes with the change marker; its pages wait for the person who accepts it. `shown` is what the
-    hold that a person now accepts said: a changed text is taken only when it was quoted there.
+    where the text comes with the change marker; its pages wait for the person who accepts it. `accepted` are the
+    texts a person has accepted since: a changed text is taken only when it is one of them.
     """
     source, is_spent = adapter.source, not drive.is_resumable
     await raw.discard(source)
     if is_spent:
         await raw.clear(source)  # what a run that was killed left behind
     adapter.download_into(raw.passing(source), raw.max_scratch_bytes)
+    attempt = partial(_land, adapter, raw, drive, is_complete, accept_drop, now, last, licences, accepted, on_mark)
     try:
         try:
-            snapshot = await _land(adapter, raw, drive, is_complete, accept_drop, now, last, licences, shown, on_mark)
+            snapshot = await attempt()
         except DamagedBodyError:
-            snapshot = await _land(adapter, raw, drive, is_complete, accept_drop, now, last, licences, shown, on_mark)
+            snapshot = await attempt()
         is_spent = True
         return snapshot
     except NothingListedError:
@@ -187,7 +190,7 @@ async def _land(
     now: Callable[[], datetime],
     last: LastFetch | None,
     licences: Sequence[str],
-    shown: str,
+    accepted: Sequence[str],
     on_mark: Callable[[FetchMark], None],
 ) -> Snapshot:
     previous = await raw.snapshot(adapter.source, complete=False)
@@ -200,20 +203,22 @@ async def _land(
     watermark = await adapter.probe()
     stated = set[str]()
 
-    def hear(texts: Collection[str]) -> str | None:
-        """Take note of licence texts. What they say that is new, if anything."""
+    def hear(texts: Collection[str]) -> tuple[str, ...]:
+        """Take note of licence texts. Those that say something new, when any was known."""
         stated.update(texts)
-        new = change(licences, heard(stated)) if is_complete else None
-        return f"the publisher's licence text has changed: {new}" if new else None
+        return unlike(heard(stated), licences) if is_complete and licences else ()
 
-    def require_shown(new: str | None) -> None:
-        if new and new not in shown:
-            raise LicenceChangedError(f"{adapter.source}: {new}", licence=new)
+    def quoted(new: Sequence[str]) -> str | None:
+        return f"the publisher's licence text has changed: {change(licences, heard(stated))}" if new else None
 
-    new = None
+    def require_accepted(new: Sequence[str]) -> None:
+        if unlike(new, accepted):
+            raise LicenceChangedError(f"{adapter.source}: {quoted(new)}", quoted(new), new)
+
+    new: tuple[str, ...] = ()
     if isinstance(adapter, ConnectorAdapter):  # before a matching watermark is believed: it does not cover the licence
         new = hear(adapter.licences())
-        require_shown(new)  # before any page is asked for
+        require_accepted(new)  # before any page is asked for
 
     def mark(snapshot: Snapshot, *, is_fetched: bool) -> Snapshot:
         if is_complete and adapter.request:
@@ -254,7 +259,7 @@ async def _land(
         and same
         and all((a.unit_id, a.sha256) == (b.unit_id, b.sha256) for a, b in zip(previous.units, records, strict=True))
     ):
-        require_shown(new)
+        require_accepted(new)
         await raw.restore(adapter.source)
         if raw.is_whole(adapter.source, previous.units):  # else a snapshot of the same bodies gives them a new place
             return mark(previous, is_fetched=True)
@@ -262,8 +267,8 @@ async def _land(
         before, after = _row_bytes(whole.units), _row_bytes(records)
         if after < before * (1 - MAX_DROP):
             dropped = f"{adapter.source}: {after} bytes where the last whole fetch had {before}"
-            raise SuspiciousDropError(dropped, licence=new)  # a person sees both before either is accepted
-    require_shown(new)
+            raise SuspiciousDropError(dropped, quoted(new), new)  # a person sees both before either is accepted
+    require_accepted(new)
     parent = previous.snapshot_id if previous else None
     snapshot = Snapshot(
         snapshot_id=snapshot_id(adapter.source, [(u.unit_id, u.sha256) for u in records], params, parent),

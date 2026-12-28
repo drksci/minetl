@@ -27,7 +27,7 @@ from minetl.landing.connector import adapter_of
 from minetl.landing.licence import restricts
 from minetl.landing.ports import Raw
 from minetl.landing.quarantine import quarantined_count, why_unreadable
-from minetl.runner.catalogue import Catalogue, is_on_demand, waits_for
+from minetl.runner.catalogue import Catalogue, is_on_demand, is_withdrawn, waits_for
 from minetl.runner.derived.history import HELD
 from minetl.runner.errata import ErrataError, check, count_line, stored_list, why_undecoded
 from minetl.runner.fill import (
@@ -44,6 +44,7 @@ from minetl.runner.fill import (
 )
 from minetl.runner.run import NoNetwork
 from minetl.runner.runlog import history, read_history, store_root
+from minetl.runner.withdraw import files_of
 from minetl.store.files import Files
 from minetl.store.tables import open_parts
 
@@ -152,7 +153,12 @@ async def _state(
 ) -> State:
     entry: dict[str, Any] = catalogue.raw_entry(source)
     if word := entry.get("not_filled"):
-        return State(source, SourceState.NOT_FILLED, str(word))
+        left = files_of(source, published or ()) if is_withdrawn(entry) else ()
+        if not left:
+            return State(source, SourceState.NOT_FILLED, str(word))
+        reason = f"withdrawal not finished: {counted_of(len(left), 'file')} still public"
+        command = f"withdraw {source} --reason … --confirm"
+        return State(source, SourceState.NOT_FILLED, reason, command, True, True, public=str(word))
     if is_on_demand(entry):
         return State(source, SourceState.ON_DEMAND, "read when asked for: not stored or published")
     if why := waits_for(entry):
@@ -244,7 +250,8 @@ async def states(
     published: Collection[str] | None,
     now: datetime,
 ) -> list[State]:
-    """`published` is the paths the source dataset holds, or None when it was not asked."""
+    """`published` is the paths the source dataset holds, with the facet files while a source is withdrawn, or None
+    when it was not asked."""
     catalogue = Catalogue(catalog_dir)
     runs: dict[str, list[RunRow]] = {}
     checks: dict[str, list[RunRow]] = {}

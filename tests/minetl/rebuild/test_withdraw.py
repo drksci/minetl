@@ -1,54 +1,64 @@
-"""`withdraw`: one source leaves both datasets, which are folders here, in one commit each."""
+"""`withdraw`: the files of one source leave both datasets, which are folders here, and nothing else changes. The next
+`run` makes the shared tables without it."""
 
 from __future__ import annotations
 
 import io
+import re
 import shutil
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
-import yaml
 from typer.testing import CliRunner
 
-from minetl.contracts import facet_card_path, facet_path, raw_prefix, snapshot_prefix, source_card_path, tables_prefix
+from minetl.contracts import facet_path, raw_prefix, snapshot_prefix, source_card_path, table_path, tables_prefix
 from minetl.core.errors import TransientError
 from minetl.landing.raw import SOURCE_REPO
 from minetl.runner import __main__ as cli
-from minetl.runner.fill import only_run
 from minetl.runner.publish_facets import FACETS_REPO
 from minetl.store.publisher import FilePublisher
-from rebuild.test_cycle import AT, ENTRIES, FILES, GOOD, LISTING, WEEK, World, catalogue
+from rebuild.test_cycle import AT, COLLECTION, ENTRIES, FILES, GOOD, LISTING, WEEK, World, catalogue
 
 OTHER = "au_qld_third"
 GONE = "au_qld_second"  # the minocc layer again under another name: every site is both's
 REASON = "the publisher asked us to"
 MARKED = {"redistribute": False, "not_filled": "terms"}
+UNFINISHED = "withdrawal not finished"
+SITES = facet_path("site", "all", 0)
 
 
 def command(world: World, *args: str) -> tuple[int, str]:
-    out = CliRunner().invoke(cli.app, [*args, "--store", world.url, "--catalog", str(world.catalog)])
+    out = CliRunner().invoke(cli.app, [*args, "--catalog", str(world.catalog)])
     return out.exit_code, out.output
 
 
 class Told(FilePublisher):
-    """Remembers its commits and, when told to, is away for the next one."""
+    """Remembers its commits, does what it is told just before the next one, and can be away for it."""
 
     def __init__(self, folder: Path, repo_id: str) -> None:
         super().__init__(folder, repo_id)
-        self.made: list[tuple[str, int]] = []
+        self.made: list[tuple[str, list[str]]] = []
         self.is_away = False
+        self.first: Callable[[], None] | None = None
 
-    def commit(self, parent: str | None, add: Mapping[str, Path], delete: Any, message: str) -> str:
+    def commit(self, parent: str | None, add: Mapping[str, Path], delete: Sequence[str], message: str) -> str:
         if self.is_away:
             self.is_away = False
             raise TransientError("away")
+        if first := self.first:
+            self.first = None
+            first()
         out = super().commit(parent, add, delete, message)
-        self.made.append((message, len(list(delete))))
+        self.made.append((message, list(delete)))
         return out
+
+    def put(self, path: str, source: Path) -> None:
+        """What another writer commits."""
+        super().commit(self.head(), {path: source}, (), "another writer")
 
 
 class Pair(World):
@@ -60,33 +70,43 @@ class Pair(World):
     def __init__(self, tmp: Path, monkeypatch: pytest.MonkeyPatch, *others: str) -> None:
         super().__init__(tmp)
         self.source_repo, self.facets_repo = Told(tmp / "s", SOURCE_REPO), Told(tmp / "f", FACETS_REPO)
-        self.others = others
-        self.mark({})
-        for name in (GONE, *others):
+        self.names = (GOOD, GONE, *others)
+        self.mark()
+        for name in self.names[1:]:
             shutil.copy(self.catalog / "mappings" / f"{GOOD}.yaml", self.catalog / "mappings" / f"{name}.yaml")
         assert self.run() == 0, self.lines
-        assert self.of(GONE) and self.of(GOOD)
-        self.source_repo.made.clear()
-        self.facets_repo.made.clear()
+        assert all(self.of(name) for name in self.names)
+        self.forget()
         repos = {SOURCE_REPO: self.source_repo, FACETS_REPO: self.facets_repo}
         monkeypatch.setattr(cli, "_hub", lambda repo_id, token: repos[repo_id])  # type: ignore[arg-type]
         monkeypatch.setenv("HF_TOKEN", "a-token")
 
-    def mark(self, fields: Mapping[str, Any]) -> None:
-        others = {name: ENTRIES[GOOD] for name in self.others}
-        catalogue(self.catalog, GOOD, extra={GONE: {**ENTRIES[GOOD], **fields}, **others})
+    def forget(self) -> None:
+        self.source_repo.made.clear()
+        self.facets_repo.made.clear()
+
+    def mark(self, *sources: str, fields: Mapping[str, Any] = MARKED) -> None:
+        marked = {name: {**ENTRIES[GOOD], **(fields if name in sources else {})} for name in self.names}
+        catalogue(self.catalog, extra=marked)
 
     def of(self, source: str) -> set[str]:
         """The published files that are this source's alone, but for its card among the facets."""
         found = {p for p in self.source_repo.tree() if f"/{source}/" in p or p == source_card_path(source)}
         return found | {p for p in self.facets_repo.tree() if f"/{source}/" in p}
 
-    def ask(self, *more: str) -> tuple[int, str]:
-        return command(self, "withdraw", GONE, "--reason", REASON, "--work", str(self.work), *more)
+    def ask(self, *more: str, source: str = GONE) -> tuple[int, str]:
+        return command(self, "withdraw", source, "--reason", REASON, *more)
 
     @property
     def heads(self) -> tuple[str | None, str | None]:
         return self.source_repo.head(), self.facets_repo.head()
+
+    @property
+    def unowned(self) -> dict[str, str]:
+        """What is published and has not `GONE` for its owner: path -> hash."""
+        own = {p: FACETS_REPO if p.startswith("facets/") else SOURCE_REPO for p in self.of(GONE)}
+        names = {f"{repo_id}/{p}" for p, repo_id in own.items()}
+        return {p: h for p, h in self.published.items() if p not in names}
 
 
 @pytest.fixture
@@ -94,151 +114,238 @@ def world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Pair:
     return Pair(tmp_path, monkeypatch)
 
 
+@pytest.fixture
+def a_file(tmp_path: Path) -> Path:
+    (tmp_path / "a-file").write_text("x")
+    return tmp_path / "a-file"
+
+
+# -- what it refuses
+
+
 @pytest.mark.parametrize("fields", [{}, {"redistribute": False}, {"not_filled": "terms"}])
-def test_it_is_refused_while_the_next_run_would_publish_the_source_again(world: Pair, fields: dict[str, Any]) -> None:
-    world.mark(fields)
+def test_a_source_that_is_not_marked_is_refused(world: Pair, fields: dict[str, Any]) -> None:
+    world.mark(GONE, fields=fields)
     before = world.heads
+    for source in (GONE, "au_qld_nothing"):
+        for more in ((), ("--confirm",)):
+            code, said = world.ask(*more, source=source)
+            assert code == 1 and "redistribute: no" in said and "not_filled: terms" in said, said
+    assert world.heads == before
+
+
+def test_it_needs_a_reason_and_a_token(world: Pair, monkeypatch: pytest.MonkeyPatch) -> None:
+    world.mark(GONE)
+    before = world.heads
+    assert command(world, "withdraw", GONE)[0] == 2
+    assert command(world, "withdraw", GONE, "--reason", " ", "--confirm")[0] == 2
+    monkeypatch.delenv("HF_TOKEN")
+    assert world.ask("--confirm")[0] == 2
+    assert world.heads == before
+
+
+def test_a_listing_goes_with_its_files_once_both_are_marked(world: Pair, a_file: Path) -> None:
+    for source in (LISTING, FILES):
+        world.source_repo.put(table_path(source, "data", 0), a_file)
+        world.facets_repo.put(facet_path("document", source, 0), a_file)
+    before = world.heads
+    catalogue(world.catalog, GOOD, FILES, extra={LISTING: {**ENTRIES[LISTING], **MARKED}})
+    code, said = world.ask("--confirm", source=LISTING)
+    assert code == 1 and FILES in said and world.heads == before
+    catalogue(world.catalog, GOOD, extra={LISTING: {**ENTRIES[LISTING], **MARKED}, FILES: {**COLLECTION, **MARKED}})
+    code, said = world.ask("--confirm", source=LISTING)
+    assert code == 0 and world.of(LISTING) == world.of(FILES) == set(), said
+    assert len(world.source_repo.made) == len(world.facets_repo.made) == 1
+    assert world.of(GOOD)
+
+
+# -- what it removes
+
+
+def test_it_deletes_the_sources_files_and_changes_no_other_file(world: Pair) -> None:
+    world.mark(GONE)
+    rest, own = world.unowned, world.of(GONE)
+    for prefix in (raw_prefix(GONE), tables_prefix(GONE), snapshot_prefix(GONE), "facets/statement/"):
+        assert any(p.startswith(prefix) for p in own)
     code, said = world.ask("--confirm")
-    assert code == 1 and "redistribute: no" in said and "not_filled: terms" in said
-    assert world.heads == before
+    assert code == 0 and "until the next `run`" in said and "Earlier commits" in said, said
+    assert world.published == rest, "nothing else went, came or changed"
+    message = f"withdraw {GONE}: {REASON}"
+    made = world.source_repo.made + world.facets_repo.made
+    assert [m for m, _ in made] == [message, message] and {p for _, gone in made for p in gone} == own
+
+    heads = world.heads
+    code, said = world.ask("--confirm")
+    assert code == 0 and "nothing of it is public" in said and world.heads == heads
 
 
-def test_without_confirmation_it_says_what_would_go_and_does_nothing(world: Pair) -> None:
-    world.mark(MARKED)
+def test_a_source_whose_name_begins_the_same_is_left(world: Pair, a_file: Path) -> None:
+    longer = f"{GONE}_more"
+    for path in (f"{raw_prefix(longer)}aa/x.json", table_path(longer, "data", 0), source_card_path(longer)):
+        world.source_repo.put(path, a_file)
+    world.facets_repo.put(facet_path("statement", longer, 0), a_file)
+    world.mark(GONE)
+    kept = world.of(longer)
+    assert world.ask("--confirm")[0] == 0
+    assert world.of(GONE) == set() and world.of(longer) == kept and len(kept) == 4
+
+
+@pytest.mark.parametrize("store", ["older", "absent"])
+def test_the_store_is_never_read(store: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A store that is behind the datasets, or not there: no old row is written over a new one."""
+    world = Pair(tmp_path, monkeypatch, OTHER)
+    if store == "absent":
+        shutil.rmtree(world.root)
+    else:
+        for path in (table_path(OTHER, "data", 0), facet_path("statement", OTHER, 0), SITES):
+            table = pq.read_table(world.root / path)
+            pq.write_table(table.slice(0, 1), world.root / path)
+    world.mark(GONE)
+    rest = world.unowned
+    code, said = world.ask("--confirm")
+    assert code == 0 and world.published == rest, said
+
+
+@pytest.mark.parametrize("when", ["before the facets", "between the two", "before the source files"])
+def test_what_another_writer_commits_meanwhile_stays(world: Pair, a_file: Path, when: str) -> None:
+    """Another machine's newer rows are left as they are, and a file of the source that it brought goes too."""
+    world.mark(GONE)
+    newer, brought = table_path(GOOD, "data", 0), table_path(GONE, "more", 0)
+    sites = {SITES, facet_path("statement", GOOD, 0)}
+
+    def other() -> None:
+        world.source_repo.put(newer, a_file)
+        world.source_repo.put(brought, a_file)
+
+    def other_facets() -> None:
+        for path in sites:
+            world.facets_repo.put(path, a_file)
+        if when == "between the two":
+            other()
+
+    if when == "before the source files":
+        world.source_repo.first = other
+    else:
+        world.facets_repo.first = other_facets
+    code, said = world.ask("--confirm")
+    assert code == 0 and world.of(GONE) == set(), said
+    if when == "before the facets":
+        assert {world.facets_repo.read(p) for p in sites} == {b"x"}
+    else:
+        assert world.source_repo.read(newer) == b"x"
+
+
+def test_a_source_that_was_never_published_makes_no_commit(world: Pair) -> None:
+    never = "au_qld_never"
+    catalogue(world.catalog, GOOD, extra={never: {**ENTRIES[GOOD], **MARKED}})
+    before = world.heads
+    code, said = world.ask("--confirm", source=never)
+    assert code == 0 and "nothing of it is public" in said and world.heads == before
+
+
+def test_the_preview_counts_just_what_is_removed(world: Pair) -> None:
+    world.mark(GONE)
     before, stored = world.heads, {p: p.stat().st_mtime_ns for p in world.root.rglob("*") if p.is_file()}
-    code, said = world.ask()
-    assert code == 0 and "nothing was done" in said
-    for prefix in (raw_prefix(GONE), tables_prefix(GONE), snapshot_prefix(GONE), source_card_path(GONE)):
-        found = sum(p.startswith(prefix) for p in world.source_repo.tree())
-        assert f"{prefix}  files={found}" in said, said
-    assert f"facets/statement/{GONE}/  files=1" in said
-    assert "Earlier commits" in said
-    assert world.heads == before
+    trees = {repo.repo_id: repo.tree() for repo in (world.source_repo, world.facets_repo)}
+    code, preview = world.ask()
+    assert code == 0 and "nothing was done" in preview and world.heads == before
     assert {p: p.stat().st_mtime_ns for p in world.root.rglob("*") if p.is_file()} == stored
+    assert world.ask("--confirm")[0] == 0
+    for repo in (world.source_repo, world.facets_repo):
+        ((_, gone),) = repo.made
+        assert f"{repo.repo_id}: files={len(gone)} bytes={sum(trees[repo.repo_id][p].size for p in gone)}" in preview
+    folders = dict(re.findall(r"^  (\S+)  files=(\d+)$", preview, re.M))
+    removed = [p for repo in (world.source_repo, world.facets_repo) for _, gone in repo.made for p in gone]
+    assert sum(map(int, folders.values())) == len(removed)
+    assert all(int(n) == sum(p.startswith(folder) for p in removed) for folder, n in folders.items())
 
 
-def _drawn_on(repo: FilePublisher, ids: set[str]) -> list[str]:
-    """The published shared tables with a cell that holds one of these statement ids, or that say they read `GONE`."""
+def test_stopped_between_the_two_status_and_run_say_so_and_it_is_finished_by_running_it_again(world: Pair) -> None:
+    world.mark(GONE)
+    world.source_repo.is_away = True
+    code, said = world.ask("--confirm")
+    assert code == 2 and "run it again" in said
+    left = world.of(GONE)
+    assert left and not any(p.startswith("facets/") for p in left), "the facets went first"
+
+    code, said = command(world, "status", "--store", world.url)
+    assert code == 1 and f"{UNFINISHED}: {len(left)} files" in said and f"withdraw {GONE}" in said
+    world.lines.clear()
+    assert world.run(AT + WEEK) == 1 and any(UNFINISHED in line for line in world.lines)
+    assert world.of(GONE), "a run deletes none of them"
+
+    assert world.ask("--confirm")[0] == 0 and world.of(GONE) == set()
+    world.lines.clear()
+    assert world.run(AT + 2 * WEEK) == 0 and not any(UNFINISHED in line for line in world.lines), world.lines
+    code, said = command(world, "status", "--store", world.url)
+    assert code == 0 and UNFINISHED not in said
+
+
+# -- the next run
+
+
+def _statements(world: Pair, source: str) -> set[str]:
+    table = pq.read_table(world.root / facet_path("statement", source, 0), columns=["id"])
+    return {str(one) for one in table["id"].to_pylist()}
+
+
+def _drawn_on(repo: FilePublisher, source: str, ids: set[str]) -> list[str]:
+    """The published shared tables with a cell that holds one of these statement ids, or that name `source`."""
     out: list[str] = []
     for path in sorted(p for p in repo.tree() if p.endswith(".parquet") and "/all/" in p):
         name = path.split("/")[1]
         if name != "run" and not name.startswith("catalog_"):
             table = pq.read_table(io.BytesIO(repo.read(path)))
             text = str(table.to_pylist()) + str(table.schema.metadata)
-            out += [name] if GONE in text or any(one in text for one in ids) else []
+            out += [name] if source in text or any(one in text for one in ids) else []
     return out
 
 
-def _statements(world: Pair) -> set[str]:
-    table = pq.read_table(world.root / facet_path("statement", GONE, 0), columns=["id"])
-    return {str(one) for one in table["id"].to_pylist()}
-
-
-def test_it_takes_one_commit_a_dataset_and_no_later_run_brings_it_back(world: Pair) -> None:
-    ids = _statements(world)
-    assert "site" in _drawn_on(world.facets_repo, ids), "the shared tables are made from it before"
-    kept, stored = world.of(GOOD), {p for p in world.root.rglob("*") if f"/{GONE}/" in p.as_posix()}
-    files = sum(p.startswith((raw_prefix(GONE), tables_prefix(GONE), snapshot_prefix(GONE))) for p in world.of(GONE))
-    world.mark(MARKED)
-    code, said = world.ask("--confirm")
-    assert code == 0, said
-    message = f"withdraw {GONE}: {REASON}"
-    assert world.source_repo.made == [(message, files + 1)]  # with its card
-    assert [m for m, _ in world.facets_repo.made] == [message]
-    assert world.of(GONE) == set() and world.of(GOOD) == kept
-    assert _drawn_on(world.facets_repo, ids) == []
-    assert GONE not in world.source_repo.read("README.md").decode()
-    assert {p for p in world.root.rglob("*") if f"/{GONE}/" in p.as_posix()} == stored, "the store keeps what it has"
-
-    assert world.run(AT + WEEK) == 0, world.lines
-    assert world.of(GONE) == set() and world.of(GOOD) == kept
-    heads = world.heads
-    assert world.ask("--confirm")[0] == 0 and world.heads == heads, "nothing was left to take down"
-
-
-def test_stopped_between_the_two_it_names_no_missing_file_and_goes_on(world: Pair) -> None:
-    world.mark(MARKED)
-    before = world.source_repo.head()
-    world.source_repo.is_away = True
-    code, said = world.ask("--confirm")
-    assert code == 2 and "run it again" in said
-    assert world.source_repo.head() == before
-    assert _drawn_on(world.facets_repo, _statements(world)) == [], "the shared tables went first"
-    assert world.ask("--confirm")[0] == 0 and world.of(GONE) == set()
-
-
-@pytest.mark.parametrize("missing", ["all of it", "its statements", "its last snapshot", "its last statements"])
-def test_a_store_that_is_not_level_with_another_source_takes_nothing_down(
-    missing: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("by", [(GONE,), (OTHER,), (GONE, OTHER), (GOOD,), (GONE, GOOD)])
+def test_the_next_run_makes_the_shared_tables_without_two_sources(
+    by: tuple[str, ...], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Published sites that go hold the run, but for those that only the two had named."""
     world = Pair(tmp_path, monkeypatch, OTHER)
-    world.mark(MARKED)
-    statements = world.root / facet_path("statement", OTHER, 0)
-    if missing == "its last statements":
-        shutil.copy(world.root / facet_path("statement", GOOD, 0), statements)
-    elif missing != "its last snapshot":
-        statements.unlink()
-    if missing in ("all of it", "its last snapshot"):
-        shutil.rmtree(world.root / snapshot_prefix(OTHER))
-    before, kept = world.heads, world.of(OTHER)
-    for more in ((), ("--confirm",)):
-        code, said = world.ask(*more)
-        assert code == 1 and "refused" in said and OTHER in said, said
-    assert world.heads == before and world.of(OTHER) == kept
+    ids = {name: _statements(world, name) for name in (GONE, OTHER)}
+    assert all("site" in _drawn_on(world.facets_repo, name, found) for name, found in ids.items())
+    table = pq.read_table(io.BytesIO(world.facets_repo.read(SITES)))
+    first = table.to_pylist()[0]
+    more = [{**first, "id": f"s{n}", "site_id": f"s{n}", "sources": list(by)} for n in range(table.num_rows)]
+    pq.write_table(pa.Table.from_pylist([*table.to_pylist(), *more], schema=table.schema), tmp_path / "sites.parquet")
+    world.facets_repo.put(SITES, tmp_path / "sites.parquet")
+
+    world.mark(GONE, OTHER)
+    for source in (GONE, OTHER):
+        assert world.ask("--confirm", source=source)[0] == 0
+    code = world.run(AT + WEEK)
+    if GOOD in by:
+        assert code == 1 and world.states(GOOD, at=AT + WEEK)["site"].state == "held", world.lines
+        return
+    assert code == 0, world.lines
+    assert world.of(GONE) == world.of(OTHER) == set() and world.of(GOOD)
+    assert not any(_drawn_on(world.facets_repo, name, found) for name, found in ids.items())
+    assert GONE not in world.source_repo.read("README.md").decode()
+    heads = world.heads
+    assert world.run(AT + WEEK) == 0 and world.heads == heads
 
 
-@pytest.mark.parametrize("source", [GOOD, GONE])
-def test_only_a_site_that_the_source_named_goes_with_it(world: Pair, tmp_path: Path, source: str) -> None:
-    path, repo = facet_path("site", "all", 0), world.facets_repo
-    sites = pq.read_table(io.BytesIO(repo.read(path)))
-    rows = sites.to_pylist()
-    extra = {**rows[0], "id": "a-site-of-its-own", "site_id": "a-site-of-its-own", "sources": [source]}
-    pq.write_table(pa.Table.from_pylist([*rows, extra], schema=sites.schema), tmp_path / "sites.parquet")
-    repo.commit(repo.head(), {path: tmp_path / "sites.parquet"}, (), "a site this store does not know")
-    world.mark(MARKED)
-    before = world.source_repo.head()
-    assert f"{int(source == GONE)} of {len(rows) + 1} sites" in world.ask()[1]
-    code, said = world.ask("--confirm")
-    if source == GONE:
-        assert code == 0 and world.of(GONE) == set(), said
-    else:
-        assert code == 1 and "1 site" in said and world.source_repo.head() == before
+def test_a_run_before_the_withdrawal_leaves_the_files_to_it(world: Pair) -> None:
+    ids, own = _statements(world, GONE), world.of(GONE)
+    world.mark(GONE)
+    assert world.run(AT + WEEK) == 1 and world.of(GONE) == own, world.lines
+    assert _drawn_on(world.facets_repo, GONE, ids) == []
+    assert world.ask("--confirm")[0] == 0 and world.of(GONE) == set()
+    assert world.run(AT + 2 * WEEK) == 0, world.lines
 
 
-def test_the_card_of_a_facet_that_only_the_source_had_is_named_and_goes(world: Pair, tmp_path: Path) -> None:
-    (tmp_path / "a-file").write_text("x")
-    alone = {f"facets/of_one/{GONE}/part-00000.parquet", facet_card_path("of_one")}
-    world.facets_repo.commit(world.facets_repo.head(), dict.fromkeys(alone, tmp_path / "a-file"), (), "a facet of one")
-    world.mark(MARKED)
-    said = world.ask()[1]
-    assert f"facets/of_one/{GONE}/  files=1" in said and f"{facet_card_path('of_one')}  files=1" in said
-    code, said = world.ask("--confirm")
-    assert code == 0 and not alone & world.facets_repo.tree().keys(), said
-
-
-def test_when_the_shared_tables_cannot_be_made_without_it_nothing_goes(world: Pair) -> None:
-    world.mark(MARKED)
-    entries = {name: {**ENTRIES[GOOD], **MARKED} for name in (GOOD, GONE)}  # no source is left to make a site from
-    (world.catalog / "sources" / "au.yaml").write_text(yaml.safe_dump(entries))
-    before = world.heads
-    code, said = world.ask("--confirm")
-    assert code == 1 and "refused" in said and world.heads == before
-
-
-def test_a_listing_is_not_withdrawn_before_the_files_it_lists(world: Pair) -> None:
-    catalogue(world.catalog, GOOD, FILES, extra={LISTING: {**ENTRIES[LISTING], **MARKED}})
-    code, said = command(world, "withdraw", LISTING, "--reason", REASON)
-    assert code == 1 and FILES in said
-
-
-def test_it_needs_a_reason_a_token_and_the_store_to_itself(world: Pair, monkeypatch: pytest.MonkeyPatch) -> None:
-    world.mark(MARKED)
-    before = world.heads
-    assert command(world, "withdraw", GONE)[0] == 2
-    assert command(world, "withdraw", GONE, "--reason", " ", "--confirm", "--work", str(world.work))[0] == 1
-    assert command(world, "withdraw", "au_qld_nothing", "--reason", REASON)[0] == 2
-    with only_run(world.root) as is_ours:
-        assert is_ours and world.ask("--confirm")[0] == 1
-    monkeypatch.delenv("HF_TOKEN")
-    assert world.ask("--confirm")[0] == 2
-    assert world.heads == before
+def test_the_last_source_with_a_mapping_goes_too(world: Pair) -> None:
+    ids = {name: _statements(world, name) for name in (GOOD, GONE)}
+    world.mark(GOOD, GONE)
+    for source in (GONE, GOOD):
+        assert world.ask("--confirm", source=source)[0] == 0
+    assert world.run(AT + WEEK) == 0, world.lines
+    assert pq.read_table(io.BytesIO(world.facets_repo.read(SITES))).num_rows == 0
+    assert not any(_drawn_on(world.facets_repo, name, found) for name, found in ids.items())
+    assert world.of(GOOD) == world.of(GONE) == set()
+    assert GOOD not in world.source_repo.read("README.md").decode()
