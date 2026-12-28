@@ -11,6 +11,9 @@ comes first. Each group can be built, shown and stopped on its own. Each task na
     is a shape query, so it needs a change to the design.
   - **Design changed 28 December** (section 4, "After milestone 0"): blocks, one part and one reason added, each misfit
     settled. Converted again on paper only. **To tick:** run the script with the final list; the list is empty.
+  - Run again 29 December with the settled form (design section 16). **Not ticked:** four things are left over: 397
+    columns today's mapping never names, 6 staged tables with no true reason, 1 other register's key, and words whose
+    code row names no term.
 - [ ] 0.3 E4, first: LinkML at run time. Check: design section 3 says which reader loads the file, with the measured time.
   - Measured 28 December; figures in design section 16. Section 3 is amended on another branch.
 - [x] 0.4 E3, E2: the ordered join with refusals at 10 million records; mapping by part; choosing one dense area. Check: figures in design section 10.

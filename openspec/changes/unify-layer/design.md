@@ -1155,7 +1155,7 @@ touches this layer, and where it goes:
 |---|---|---|---|
 | vocabulary | LinkML's shape, SKOS-style labels and mappings, UCUM units; LinkML and JSON Schema exported | five annotations; a loader, if E4 finds LinkML's too heavy | no: the standard's own place for additions |
 | code mappings; matches to standards | SSSOM | none | no |
-| column mappings | SSSOM's columns for publishing; a plain function in CocoIndex | rows, and the writer of their query | **question 2** |
+| column mappings | SSSOM's columns for publishing; a plain function in CocoIndex | rows, and the writer of their query | about 440 lines, agreed 2026-12-29; 389 measured (section 16) |
 | reshaping a table; running a mapping | DuckDB SQL | none | no |
 | grouping columns | a small multilingual embedding model run by ONNX Runtime (it runs on the iMac: review 10.4; its quality: E8); clustering by SciPy | the features and the threshold | no |
 | units | UCUM codes; `pint` reads them through `ucumvert` *(review; not tried here)* | none intended; today `core/measure.py`, 91 lines | no |
@@ -1338,10 +1338,54 @@ the dates of `production_date_v1`, which need a query.
 | P4, P6, H2 in no change | P4 and P6: a change of the source layer. H2: split | section 14 |
 | `mapping-as-built`, `errata-application` | archived without their specs; three requirements and one task moved here. A conflict of two errata holds the table, as section 7 has it, not the source | the `errata` delta; task 3.9 |
 
-**Still open after this:** the script run again with the final list (task 0.2: the check is an empty list); the
-re-converted misfits are a reading, not a run. Whether a second set of an area's files under a binding licence is
-wanted. The owner's answer on the size of our own part. How many stored tables have no key (53 were not counted).
+**Still open after this:** the four things left over from the second run of task 0.2 (below). Whether a second set of an
+area's files under a binding licence is wanted. How many stored tables have no key (53 were not counted).
 Sorting by H3 in the putting together of slices, a real area, and more than 1,000,000 things (`choose-in-slices`).
+
+### Task 0.2 run again with the settled form (29 December)
+
+The 36 mappings converted to exactly the form of section 4 (blocks, 19 keys, ten parts, seven reasons), 65 queries and
+10,427 code rows, run over the stored copies by a runner written cleanly, and compared with today's output value by
+value. **The check does not pass: four things are left over, so 0.2 is not ticked.** No key, part or reason was added.
+
+| Left over | Count |
+|---|---|
+| a stored column that today's mapping never names: set aside `not_understood`, though nobody has judged it | 397 columns, 26 tables |
+| a whole table today only stages (petroleum, Kidston and other planning tables): no reason says "out of scope" | 6 tables |
+| another register's key (`OTHER_ID`): there is no property for it | 1 column |
+| a word whose code row names no term: no statement carries it, so the publisher's text is gone | 23,838 statement rows (`working_type`), 14 feature rows (two columns each), 1 product form |
+
+| Compared | Result |
+|---|---|
+| statements (today's, without derived ones, `_raw` and the deferred tables) | 1,733,527 today, 1,754,019 from the blocks; 28,319 only new and 7,827 only today, all but 1 each explained below (the one is a position differing in the 7th decimal) |
+| publisher's text, 1,608,567 values | none of today's is missing |
+| positions 191,689; feature geometry 512,574; document properties 27,857 distinct | equal |
+| dimensions read from text | 59,663, no difference |
+| feature rows | 2,575,577 today, 2,577,626: 2,010 a second cell of one row, where today keeps the last; 39 own terms |
+| links | 21,533 today; 6 only today, each with no key |
+| `Production`, `Resources` against the deleted readers | dates 4,672, ore amounts 4,756, grades 1,734 and 2,045, ore tonnage 1,329 equal; 2 commodity amounts more, from memos that reader refused; 2 more where it read carats (`CM`) as centimetres |
+| confidence | 2,022 differ: today drops the crosswalk's confidence for the working flags of `Workings` |
+
+| Difference from today, by design or a fault of today's | Only new | Only today |
+|---|---|---|
+| two cells of a row say the same, today says it once | 7,762 | |
+| a word with no code row is a term of the publisher's own list (387 of them the coal size class's commodity) | 7,469 | 387 |
+| a unit as UCUM has it (`KG` becomes `kg`) | 4,937 | 4,937 |
+| the product form of tin is a statement | 3,972 | |
+| the role of a report is in `of` | 1,790 | 1,790 |
+| the size word cut by a query (today says nothing) | 1,275 | |
+| a record's date as a period | 712 | 712 |
+| a period with only an end | 401 | |
+
+**The writer does these, and section 4 does not say them** (no new key): a statement is no surer than its least sure
+code row; `nothing` is said of the number in "0 metres"; a query keeps the publisher's text of what it builds in a
+`label` column; a column that only an `of` names needs no row; a column is never its own `of` (`LOCALITY: {is: locality,
+of: LOCALITY}`: the fixed term and the column have one name); a table with a built record key is all queries.
+
+**The size: 389 lines**, formatted, without blank lines, comments and docstrings (468 with them): the closed list and
+its loader 88, SQL helpers 20, the column check 47, the query writer 141, errata 23, `map_table` and the choice among
+several `is` 60, imports 10. No converter or comparison code is counted. Not exercised by any real mapping: errata and
+`applies`. The 3 format-1 mappings are converted and not run: no producer reads them, so there is nothing to compare.
 
 ## 17. Every statement of the owner, and what this design does
 
