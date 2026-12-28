@@ -261,7 +261,7 @@ query that reshapes it first.** The rows lose all three escapes. What a row may 
 | `by` | column | terms are found by the publisher's `code` or by its `label` | a term from the publisher's name: 18 in 12 |
 | `unit`, `nothing`, `split` | column | the unit (UCUM); values that mean no value; a list in one cell | |
 | `readers` | column | the readers of free text allowed on it (the owner's "polyfills": the source says) | |
-| `aside` | column | set aside, with one of: `system`, `repeated`, `projection`, `code_of`, `empty`, `not_understood` | |
+| `aside` | column | set aside, with one of: `system`, `repeated`, `constant`, `projection`, `code_of`, `empty`, `not_understood`. The last is no reason that a model gives: `not_understood` is one of its meanings | |
 
 Codes are rows too, in the 49 crosswalk files as they are (SSSOM): this value of this column is that term, or, for a
 column that `names`, that property.
@@ -647,15 +647,24 @@ memoised on the content hashes of all the source's tables, and it keeps counts a
 
 | `relation` | Holds when | Then |
 |---|---|---|
-| `repeated` | two tables join on a key; **every filled row of the repeat joins, and agrees**; at least 20 different values agree | set aside, naming the column it repeats |
-| `code_of` | in one table, two columns are filled on the same rows and are one to one; 10 to 400 different pairs, and at least half of them on more than one row; neither column is a date or a measure | the label is asked about. The code is set aside, naming its label, and is used by the `code` question |
-| `near` | a pair misses one of those bounds, and most of its rows agree; or two measures never differ by more than a hundredth of their range | both are asked about, with the count and the greatest difference as evidence |
+| `repeated` | two tables join on a key; **every filled row of the repeat joins, and agrees, and where one is blank the other is**; at least 20 different values agree; the column is no run of whole numbers | set aside, naming the column it repeats |
+| `code_of` | the publisher declares the codes, and the label beside each is the declared one on every row; **or** the two are one to one, over 10 to 400 different pairs of which at least half are on more than one row, neither is a date or a measure, **and the one is named as the code of the other** | the label is asked about. The code is set aside, naming its label, and is used by the `code` question |
+| `near` | a pair misses one of those bounds, and most of its rows agree; two measures never differ by more than a hundredth of their range; or two columns are one to one and nothing says that one is a code | both are asked about, with the count, the greatest difference or `one_to_one` as evidence |
+
+- **Named as a code** means: the name has a word for code (`code`, `cod`, `codigo`, `kod`, `cd`), the label's has none, and
+  without those words and the words for a label (`name`, `desc`, `text` and the like) both names have the same words, one at
+  least: `STATUS_CODE` of `STATUS` or of `StatusDesc`. One to one alone proves nothing: in ten years of twelve mines the
+  owner, the year of opening and the depth all go one to one with the mine's name, and each is a fact of its own.
+- **A run** is a column of whole numbers that holds at least half of all those between its ends, the outer twentieth of its
+  values at each end left out: an object id, a year, a count. Two runs hold each other's values by chance, so nothing is
+  joined on one, and none is a repeat. A number of sites with wide gaps is none.
+- **Columns that a reader added** (`minetl.added`) are neither compared nor asked about: what they hold is known.
 
 - **The key** of a join is a column that is filled and unique in one table, and whose values hold nearly all those of the
   column joined to it. No answer is needed for it. Two tables are joined on one key, the one that shows the most repeats,
-  and **a column that joins tables is never set aside**: joined on the name, the number would seem to repeat. Once `table-identity` is in `main` its key and row hash are used, as one
-  candidate among the unique columns: for an ArcGIS table the stated key is the object id, which numbers rows and
-  joins nothing.
+  and **a column that joins tables is never set aside**: joined on the name, the number would seem to repeat. The key that a source table
+  names (`minetl.key_column`) is not used for it: for an ArcGIS table that is the object id, which numbers rows and joins
+  nothing.
 - **Why so strict.** A column wrongly set aside is a fact lost with nobody told. One missed costs one more question. A
   row that joins nothing holds a value found nowhere else, so one is enough to keep the column. Columns with few values
   (one state, a flag) agree under any join, true or false: hence the 20. A commodity and its unit can be one to one
@@ -686,7 +695,9 @@ This is the one case where a rule says what a column is, and it says only that a
 | `change` | which new properties are one, and which are two; which of two answers is right about a column | every column asked about has its answers | up to 60 properties of one kind |
 
 - An answer to each part has a reason, a confidence, and the ids of the evidence it rests on. `not_understood` is an
-  answer, and is recorded like one. So is `for_a_person`, the only answer allowed for a term that judges access or safety.
+  answer, and is recorded like one.
+- **One value on every row is an answer like any other.** If it means something of the records, such as one accuracy for all,
+  the column is that property, and it holds for the whole table. `constant` is only for one that says nothing of them.
 - **A column can have more than one meaning.** `property` names one. `depends_on` names the column that decides (a VALUE
   beside "Observation type") and the properties that are evident. `several` names each property that one cell holds (a
   category and a tonnage). Neither maps the column by itself: each tells the `table` question that a query is needed.
@@ -708,10 +719,19 @@ This is the one case where a rule says what a column is, and it says only that a
 - **Two answers cannot name one property twice for long.** Each vocabulary answer names new properties without seeing
   the others. When all are in, a `change` question holds every new property of one kind, from every answer and both
   looks, beside the listed ones, and one answer merges, splits or keeps them. Tables are asked about only after that.
+- **A property has one place.** No two operations of an answer may end at one id, and only a merge may end at a listed one.
+  The questions of two kinds do not see each other, and each has two looks. So a property is settled only when both looks
+  leave it at the same id, and none moves it to a name that the same look empties elsewhere. Otherwise it is **disputed**:
+  `ask` counts it, and no column has it. A choice between two answers about a column is settled likewise, or when both
+  choices come to the same property. In round two the looks moved a report's reference in opposite directions, and the
+  program followed the first look and said nothing of the second.
+- **A report's reference is the document's,** also in the row of a site, which then relates the two. It is listed as
+  `document.report_reference`, and the other names of a site as `site.alt_names`, so that neither is worked out again.
 - **A publisher's text is data.** It is shown only as JSON strings inside one marked block, with `<` and `>` escaped so
   that no text can close the block. The instructions stand apart, in the system prompt, and say that nothing in
-  the block is an instruction. The model has no tools. What it can do is limited to an answer that fits the schema
-  and passes the checks, and then the trial. A shape query is tried on an empty table, with no access to files or network.
+  the block is an instruction. Through the API the model has no tools, and can only give an answer. An agent in a session
+  has tools, and nothing but the words of the pack's README keeps it to the files it was given. Either answer has to fit the
+  schema and pass the checks, and then the trial. A shape query is tried on an empty table, with no access to files or network.
 - **No question shows an answer.** The curated mappings are the key that a model is scored against, so nothing of them,
   of a crosswalk or of a source's notes is in a question. The registry's notes name publishers' columns, so a listed
   property is shown by its name, label, type, unit, list and definition, and never by its note; the names themselves came
@@ -732,7 +752,20 @@ store's root, as the run history is, and published as a table. `derive` reads it
 
 **Settings** are one file, `catalog/unify.yaml`: the provider; model, effort, tokens and batch for each kind and look;
 the caps; the name of the variable that holds the key. A call is written down at the most it can cost before it is
-sent, so a killed run is counted. With no key or no cap left the command says so, sends nothing and spends nothing.
+sent, so a killed run is counted. With no key or no cap left the command says so, sends nothing and spends nothing. The
+address and the key come from the settings alone: what the environment says of another address or credential is not used.
+
+**The caps are the owner's, not a store's.** What was spent is in one ledger, with one lock, at a fixed place outside any
+store (`cap.ledger`; by default the user's state folder). A store that has paid and finds the ledger missing, or holding less,
+asks nothing. The spend limit of the Console is the second guard: the ledger does not know another machine.
+
+| What comes of a paid call | Costs | A try | Then |
+|---|---|---|---|
+| 400, 413, 422: the question is refused | nothing | yes | the next is asked |
+| 400 of a spend limit, any other 4xx, 529 | nothing | no | the run stops |
+| any other failure: 5xx, a dropped connection, an error within the reply | the most it can cost | yes | the run stops |
+| a reply that cannot be read, or fails its checks | what it cost, or the most where that is not said | yes | the next is asked |
+| a batch that is gone or has no results | the most, for each call | yes | the run goes on |
 
 **D180 stands:** direct calls, and the SDK's own retries off. For this layer batches would halve the price of the same
 answers, because a vocabulary can wait a day; retries would save no money, only a second run after a dropped
@@ -761,7 +794,9 @@ to be none. On 29 December, over the 59 columns that they set aside as repeats a
 missed, 11 are codes or classes with too few values (5 classes of size), and 10 differ on some rows: `workings` has another
 latitude than `location`. It also set aside 24 columns that a person called projections, which repeat across tables, and two
 that a person mapped: a commodity's code, whose label it keeps, and `Deposit Name` of `minehist`, "the name the mine had in
-that period", which equals the site's name on all 8,916 rows.
+that period", which equals the site's name on all 8,916 rows. After the second review tightened the rules, the same 38 are
+found, and one column more is asked about: the number of a map sheet beside its name, which is one to one with it and is not
+named as its code.
 
 ### Cost, for the owner to approve (question 1). A session's answers cost nothing.
 

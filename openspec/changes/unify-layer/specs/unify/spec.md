@@ -83,20 +83,44 @@ The kinds, properties, terms, groups of columns, matches to standards, table fac
 - **WHEN** a question is asked a second time
 - **THEN** it shows the same evidence and neither the first answer nor what the first answer added to the vocabulary
 
+#### Scenario: Two looks place a property differently
+- **WHEN** the looks at a `change` question leave a new property at different ids, or a look moves two properties of different questions to each other's names
+- **THEN** it is counted as disputed, and no column has it until that is settled
+
+#### Scenario: Two operations end at one id
+- **WHEN** a `change` answer keeps, merges, renames, splits or moves two properties to one id, or moves one to a listed id other than by a merge
+- **THEN** the answer is refused
+
+#### Scenario: One value on every row
+- **WHEN** a column has one value, and it says something of the records
+- **THEN** it is that property for the whole table, and is not set aside as `constant`
+
 ### Requirement: Repeats are measured before anything is asked
-The columns of one source SHALL be compared before any is asked about. A column SHALL be set aside as `repeated` only when every filled row of it joins another table on a key and holds the same value, and as `code_of` only when it is one to one with a label of its own table; both only over enough different values that chance does not explain it. The column it repeats SHALL be named, and no question SHALL ask about a column so set aside.
+The columns of one source SHALL be compared before any is asked about. A column SHALL be set aside only as `repeated`, when it is filled on the same rows as a column of a table joined to it on a key and equals it there, or as `code_of`, when the publisher declares or names it as the code of a label beside it. The other column SHALL be named, and no question SHALL ask about a column so set aside.
 
 #### Scenario: A repeat
-- **WHEN** a column holds, on every filled row, the value that a column of another table holds for the same key
+- **WHEN** a column holds, on every row, the value that a column of another table holds for the same key, and is blank where that is blank
 - **THEN** it is set aside as `repeated`, naming that column, and only the other is asked about
 
 #### Scenario: One row differs, or joins nothing
-- **WHEN** one filled row of a column differs from the other column, or has no row to join
+- **WHEN** one filled row of a column differs from the other column, or has no row to join, or is blank where the other is filled
 - **THEN** the column is asked about, with the count of rows that agree as evidence
 
 #### Scenario: A code beside its label
-- **WHEN** two columns of a table are one to one over values that recur
+- **WHEN** the publisher declares what the values of a column mean and another column says just that; or two columns are one to one over values that recur, and the name of one is the name of the other with a word for code
 - **THEN** the label is asked about, and the code is set aside as `code_of`, naming the label
+
+#### Scenario: One to one, and no code
+- **WHEN** two columns are one to one, and neither a declaration nor a name says that one is the code of the other
+- **THEN** both are asked about, each shown that it goes one to one with the other
+
+#### Scenario: Numbers that count
+- **WHEN** a column holds most of the whole numbers between its least and its greatest, a few at the ends aside
+- **THEN** no table is joined on it, and it is not set aside as a repeat
+
+#### Scenario: A column that a reader added
+- **WHEN** a stored table marks a column as added by its reader
+- **THEN** it is not asked about, and no column is set aside for it
 
 #### Scenario: Too few values to tell
 - **WHEN** two columns agree on every row and hold only a few different values
@@ -115,7 +139,7 @@ The columns of one source SHALL be compared before any is asked about. A column 
 - **THEN** they are compared again, and a column that no longer agrees on every row is asked about
 
 ### Requirement: Who answers is a setting
-The provider, the model, effort and limits for each kind of question, and the spending caps SHALL be read from one file. The same question SHALL be answerable by a working session through files or by the provider's API, and SHALL be recorded in one form whoever answered. A paid call SHALL be recorded at the most it can cost before it is sent, and SHALL NOT be sent beyond a cap.
+The provider, the model, effort and limits for each kind of question, and the spending caps SHALL be read from one file. The same question SHALL be answerable by a working session through files or by the provider's API, and SHALL be recorded in one form whoever answered. A paid call SHALL be recorded at the most it can cost before it is sent, in one ledger for every store of the machine, and SHALL NOT be sent beyond a cap.
 
 #### Scenario: No key
 - **WHEN** the provider is an API and the variable that holds its key is not set
@@ -125,12 +149,28 @@ The provider, the model, effort and limits for each kind of question, and the sp
 - **WHEN** the next call could pass the cap of the month or the cap over all time
 - **THEN** it is not sent, and the command says how many questions are left
 
+#### Scenario: Another store
+- **WHEN** a paid run asks from a new store, or from one whose record was removed
+- **THEN** what every store of the machine spent before counts against the caps
+
+#### Scenario: The ledger is missing
+- **WHEN** a store holds paid calls and the ledger is missing or holds less than they cost
+- **THEN** no paid call is sent, and the command says why
+
 #### Scenario: A reply breaks off
 - **WHEN** a paid reply began and did not end
-- **THEN** it is counted at the most it can cost; and a call that the provider refused costs nothing and is no try
+- **THEN** it is counted at the most it can cost, and as a try; and so is any failure but a 4xx or an overloaded provider, which cost nothing
+
+#### Scenario: One question is refused
+- **WHEN** the provider refuses one question as invalid
+- **THEN** that is a try of it and the next is asked; and a refusal that every question would meet, such as a spend limit, stops the run
+
+#### Scenario: A batch is gone
+- **WHEN** a batch that was sent no longer exists, or gives no results
+- **THEN** its calls end at the most they can cost, and the run goes on
 
 #### Scenario: An answer that cannot be read
-- **WHEN** one answer is not text, is nested too deep or cannot be written down again
+- **WHEN** anything goes wrong while one answer is read or checked, whatever it is
 - **THEN** it is refused with the reason, and the other answers are taken
 
 #### Scenario: The provider is changed

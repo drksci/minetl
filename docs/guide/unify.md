@@ -236,18 +236,22 @@ flowchart LR
 | `code` | the term that each coded value means | not built |
 
 **A column that only repeats another is not asked about.** The tables of a source are joined first. A column that says on
-every row what a column of another table says is set aside and named, and so is a code beside its label. One row that differs is enough to ask.
+every row what a column of another table says is set aside and named. So is a code beside its label, where the publisher
+declares the codes or names the column as the code of the other (`STATUS_CODE` of `STATUS`). One row that differs, or a
+blank where the other is filled, is enough to ask. Numbers that only count rows join nothing.
 
 - Each is asked twice. The second look is shown the same evidence and not the first answer. Two that agree are no proof: the
   trial decides.
 - A publisher's text is shown as data, apart from the instructions. No row is shown, and no value of a column that names people.
+- Where a new property belongs is settled when both looks put it in one place. Else it is counted as disputed, and is not used.
 - An answer that breaks its schema, or rests on what it was not shown, is refused with the reason.
 
 Who answers is set in [`catalog/unify.yaml`](../../catalog/unify.yaml): the provider, the model and effort of each question and look, the
 caps on spending, and the name of the variable that holds the key. Changing the provider or a model asks no answered question again.
 
-**The caps count one store.** What was spent is the sum of the file `calls.jsonl` in the store's root. Another store, or another
-use of the key, is not in it. Set a spend limit in the Anthropic Console before the first paid run.
+**The caps hold for the machine, whatever the store.** What was spent is in a ledger outside every store, by default in the
+user's state folder, and is written before a call is sent. Without it a store that has paid asks nothing more. Another
+machine, or another use of the key, is not in it: set a spend limit in the Anthropic Console before the first paid run.
 
 | Provider | Answers come from | Costs |
 |---|---|---|
