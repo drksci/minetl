@@ -3,12 +3,11 @@
 The rebuild of minetl's data layer, from source to facets, on CocoIndex v1. It is built beside the
 current pipeline, which is frozen (D172) and deleted at cutover.
 
-**Status, 2026-12-24:** the source layer is built and being closed; what it does is specified in
-`openspec/specs/`, and what is left is in [OPERATING.md](OPERATING.md), "Milestones of layer 1". S7 is built. Both datasets are public:
-[`drksci/minetl-source`](https://huggingface.co/datasets/drksci/minetl-source) and
-[`drksci/minetl-facets`](https://huggingface.co/datasets/drksci/minetl-facets) (`statement` for 22 sources, and the
-sites built from them). `run` published its first source on 2026-12-23 ([MEASUREMENTS.md](MEASUREMENTS.md), S7).
-Nothing in the live app has changed.
+How it works, with drawings, is in [the guide](../../guide/README.md): the source layer, every connector and source, a run and
+the data model. This page is for those who build and run it.
+
+The state of the work is in [OPERATING.md](OPERATING.md), and what the software must do is in `openspec/specs/`. Nothing in the
+live app has changed.
 
 The documentation of the datasets, as data, is generated with each publish of the facets and read with no token at
 <https://huggingface.co/datasets/drksci/minetl-facets/resolve/main/docs.json>.
@@ -31,31 +30,6 @@ The documentation of the datasets, as data, is generated with each publish of th
 ## Steps
 
 The state of each step is the ladder in [OPERATING.md](OPERATING.md), and nowhere else.
-
-## Kinds of source
-
-Whether a kind of source works is said by `tests/minetl/rebuild/test_adapter_kinds.py`, which fails when a registered
-kind is neither run by the adapter contract suite nor listed with a reason, or when this table differs from its data.
-
-<!-- kinds: from test_adapter_kinds.py -->
-| Kind | Run by the adapter contract suite |
-|---|---|
-| `arcgis` | yes, on a pin of `au_qld_gauges_closed` |
-| `arcgis_image` | yes, on a pin of `au_qld_dem_latest` |
-| `arcgis_image_windows` | yes, on a GeoTIFF drawn by the test for an item of a stored listing it writes; no pin: its listing is another source's stored tables, which a pin does not hold |
-| `ckan` | yes, on a pin of `au_qld_data_portal_mines` |
-| `ckan_files` | yes, on a Word file named by a stored listing the test writes; no pin: its listing is another source's stored tables, which a pin does not hold |
-| `cog_grid` | yes, on a list of cells written by the test; no pin: the list of the one grid catalogued makes a pin over 1 MB, and its entry waits for `tile_list` |
-| `cog_grid_files` | yes, on a GeoTIFF named by a stored listing the test writes; no pin: its listing is another source's stored tables, which a pin does not hold |
-| `file` | yes, on a pin of `ca_qc_orphaned_mines` |
-| `kml_link_files` | yes, on a KMZ named by a stored listing the test writes; no pin: its listing is another source's stored tables, which a pin does not hold |
-| `kml_links` | yes, on a document written by the test; no pin: the documents of the one source of this kind make a pin of about 1 MB |
-| `ogc_api` | yes, on a pin of `se_sgu_oppnadata` |
-| `stac` | yes, on a pin of `xx_overture_places` |
-| `wfs` | yes, on a pin of `lv_lvgmc_website` |
-| `wms` | yes, on a pin of `ca_bc_mineral_tenures_wms` |
-| `wmts` | yes, on a pin of `gb_mra_coal_mine_entry` |
-<!-- /kinds -->
 
 ## Running it
 

@@ -2,7 +2,7 @@
 
 Every kind the registry holds is in `CASES`, which the contract test below runs, or in `NOT_RUN` with its reason.
 A case names its kind only in the spec its connector is built from, so what counts as covered is what really runs.
-The table by kind in `docs/minetl/rebuild/README.md` is `table()`.
+The table by kind in `docs/guide/connectors.md` is `table()`.
 """
 
 from __future__ import annotations
@@ -47,7 +47,7 @@ from rebuild.serving import (
 from rebuild.serving import CASES as SOURCES
 from rebuild.test_pins import recorded
 
-README = Path(__file__).resolve().parents[3] / "docs" / "minetl" / "rebuild" / "README.md"
+GUIDE = Path(__file__).resolve().parents[3] / "docs" / "guide" / "connectors.md"
 PINS = Path(__file__).resolve().parents[2] / "pins"
 START, END = "<!-- kinds: from test_adapter_kinds.py -->\n", "<!-- /kinds -->"
 
@@ -211,6 +211,6 @@ def table() -> str:
     return "\n".join(lines + [f"| `{kind}` | {rows[kind]} |" for kind in sorted(rows)]) + "\n"
 
 
-def test_the_readme_table_is_this_data() -> None:
-    written = README.read_text().partition(START)[2].partition(END)[0]
-    assert written == table(), f"put this between the `kinds` marks of {README.name}:\n{table()}"
+def test_the_table_in_the_guide_is_this_data() -> None:
+    written = GUIDE.read_text().partition(START)[2].partition(END)[0]
+    assert written == table(), f"put this between the `kinds` marks of {GUIDE.name}:\n{table()}"

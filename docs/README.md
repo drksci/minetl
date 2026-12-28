@@ -3,6 +3,11 @@
 Start with the [README](../README.md) of the repository, which explains the two pipelines. A `D` followed by a number
 (D172) is a row of [DECISIONS.md](DECISIONS.md).
 
+## The guide
+
+[guide/](guide/README.md) explains how minetl works, a page and a drawing for each part: the source layer, the connectors,
+every source, a run, the data model, adding a source and corrections. Start there.
+
 ## Rebuild
 
 Where new data-layer work is designed. [minetl/rebuild/README.md](minetl/rebuild/README.md) is the way in, with the
@@ -13,7 +18,7 @@ state of each step and how to run it.
 | [PLAN.md](minetl/rebuild/PLAN.md) | the design |
 | [EXAMPLE.md](minetl/rebuild/EXAMPLE.md) | one record followed from source to published facet |
 | [GLOSSARY.md](minetl/rebuild/GLOSSARY.md), [NAMING.md](minetl/rebuild/NAMING.md) | the vocabulary; names, paths and keys |
-| [adr/](minetl/rebuild/adr/) | the eight accepted design records |
+| [adr/](minetl/rebuild/adr/) | the design records |
 | [CUTOVER.md](minetl/rebuild/CUTOVER.md) | how the atlas moves over, and what is deleted then |
 | [NOTES.md](minetl/rebuild/NOTES.md) | friction met while building |
 | [openspec/changes/](../openspec/changes/) | the steps, each with its proposal, design, specs and tasks |
