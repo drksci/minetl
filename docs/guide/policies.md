@@ -108,7 +108,7 @@ flowchart LR
 - **A fill is safe to repeat.** The same inputs give the same result, which is kept once.
 - **A source's own limits come first.** A rule can ask for less than a publisher allows, and never for more.
 
-The rules are part of the design of the [unify layer](roadmap.md), because their scope is a query over its tables.
+The rules are part of the design of the [unify layer](unify.md#rules), because their scope is a query over its tables.
 
 ## CLI
 
