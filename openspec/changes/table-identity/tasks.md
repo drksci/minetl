@@ -32,4 +32,4 @@ Each test is seen to fail on the code before it.
 
 - [x] 4.1 The card: CRS, key and how it is known, labels; our columns apart from the publisher's. Verify: `test_cards.py`
 - [x] 4.2 The guide (`data.md`, `connectors.md`, `glossary.md`), NAMING.md sections 3 and 4, OPERATING.md. Verify: `test_guide.py`
-- [ ] 4.3 `openspec validate --all --strict`, ruff and pyright on the files changed
+- [x] 4.3 `openspec validate --all --strict`, ruff and pyright on the files changed
