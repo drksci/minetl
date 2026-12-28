@@ -46,7 +46,7 @@ function linked(from, target) {
 /** The text outside code, changed; code stays as it is. */
 const outsideCode = (text, change) =>
 	text.split(/(^[ \t]*```[\s\S]*?^[ \t]*```[ \t]*$)/m).map((block, i) =>
-		i % 2 ? block : block.split(/(`+[^`]+`+)/).map((part, k) => (k % 2 ? part : change(part))).join(''),
+		i % 2 ? block : block.split(/((?<!`)(?:`(?!`)(?:[^`\n]|\n(?!\s*\n))+`|``(?:[^\n])+?``)(?!`))/).map((part, k) => (k % 2 ? part : change(part))).join(''),
 	).join('');
 
 const TAGS = 'a|b|i|em|strong|br|details|summary|sub|sup|kbd|p|div|span|img|table|tr|td|th|h[1-6]|Finder';
