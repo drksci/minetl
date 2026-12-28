@@ -11,7 +11,7 @@ Each test is seen to fail on the code before it.
 
 ## 2. What a table says
 
-- [ ] 2.1 `stated_crs`, `described`, `about`; the refusal for ArcGIS and WFS. Verify: a page in another CRS keeps the last table;
+- [ ] 2.1 `crs`, `described`, `about`; the refusal for ArcGIS and WFS. Verify: a page in another CRS keeps the last table;
   `test_connector_contract.py` and `test_live_entries.py` unchanged
 - [ ] 2.2 `minetl.crs` and `geo`. Verify: DuckDB gives the geometry with its CRS; a table with a CRS a row, and one with none known
 - [ ] 2.3 ISO WKB. Verify: a 3D shape has the same coordinates; a 2D one the same bytes
@@ -21,7 +21,7 @@ Each test is seen to fail on the code before it.
 
 ## 3. Once, and not again
 
-- [ ] 3.1 `says` in `compact` and `publish`. Verify: a new fetch with the same rows uploads nothing; a changed key, CRS or label
+- [ ] 3.1 `is_same_table` in `compact` and `publish`. Verify: a new fetch with the same rows uploads nothing; a changed key, CRS or label
   uploads that table once; another PROJ text uploads nothing
 - [ ] 3.2 Statements and the column hold read the publisher's columns only. Verify: `test_run.py`, `test_cycle.py`, `test_mappings.py`
 - [ ] 3.3 Two runs over the pinned sample with a publisher that only records. Verify: the second run uploads 0 files

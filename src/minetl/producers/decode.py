@@ -64,15 +64,17 @@ def identified(tables: Mapping[str, pa.Table], about: Mapping[str, About]) -> di
 MIN_KEY_ROWS = 20  # with fewer, columns are distinct by chance
 _ONE_WORD = r"^\S{1,64}$"  # what an id looks like, and a name or a description does not
 _NUMBER = r"^[-+]?(\d+([.,]\d*)?|[.,]\d+)([eE][-+]?\d+)?$"
-_DATE = r"^\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}([T ].*)?$"
+# with four digits for the year, or two after slashes: `4.2.10` is a number of a section, not a date
+_DATE = r"^(\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4}|\d{1,2}/\d{1,2}/\d{2})([T ].*)?$"
 
 
 def _key(table: pa.Table, said: About) -> tuple[KeyFrom, str | None]:
     """The column that names a row: the one the service states, else the first of the publisher's that could. One that
     is not filled and distinct on every row is none, whoever states it."""
     names = table.column_names
-    if said.key_column in names and _is_distinct(table[said.key_column]):
-        return KeyFrom.STATED, said.key_column
+    if said.key_column in names:
+        is_kept = _is_distinct(table[said.key_column])
+        return (KeyFrom.STATED, said.key_column) if is_kept else (KeyFrom.NONE, None)
     if said.may_have_key and table.num_rows >= MIN_KEY_ROWS:
         for name in names:
             if not is_ours(name, names) and _is_like_an_id(table[name]) and _is_distinct(table[name]):

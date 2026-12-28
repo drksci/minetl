@@ -6,6 +6,7 @@ from __future__ import annotations
 import asyncio
 import io
 import json
+import os
 import re
 import subprocess
 import sys
@@ -21,6 +22,7 @@ import shapely
 from fakes import FakeArcgis
 from test_minetl_wfs import FakeWfs
 
+import minetl
 from minetl.contracts import row_hash, table_path
 from minetl.contracts.columns import SOURCE_ROW_HASH
 from minetl.contracts.metadata import (
@@ -69,8 +71,10 @@ class Layer(FakeArcgis):
         self.reference = reference
         self.layer["editingInfo"] = {"lastEditDate": 1_750_000_000_000}
         for f in self.layer["fields"]:
-            if f["name"] == "deposit_size":
-                f["alias"] = "Size of the deposit"
+            if f["name"] == "occur_name":
+                f["alias"] = f["name"]
+            if f["name"] == "loc_accuracy":
+                f["alias"] = "How well placed"
                 f["domain"] = {"type": "codedValue", "codedValues": [{"name": "Large", "code": "L"}]}
 
     def _reply(self, payload: object, headers: dict[str, str] | None = None) -> Any:
@@ -109,7 +113,7 @@ def _landed(tmp: Path, spec: Any, fake: object) -> dict[str, pa.Table]:
     async def go() -> dict[str, pa.Table]:
         one = adapter(spec, fake)
         snapshot = await land(one, raw, resuming(raw))
-        bodies = [(u, b"".join([c async for c in raw.open(u.sha256)])) for u in snapshot.units]
+        bodies = [(u, await raw.open(spec.source_id, u)) for u in snapshot.stored]
         tables = one.parse(bodies)
         return identified(decode_tables(tables), one.about(tables, bodies))
 
@@ -134,9 +138,9 @@ def test_a_published_table_says_its_crs_its_key_and_the_publishers_words(tmp_pat
     assert geo["version"] == "1.1.0" and geo["primary_column"] == "geometry_wkb"
     column = geo["columns"]["geometry_wkb"]
     assert column["encoding"] == "WKB" and column["crs"]["id"] == {"authority": "EPSG", "code": 4283}
-    words = {k.decode(): v.decode() for k, v in table.schema.field("deposit_size").metadata.items()}
-    assert words["alias"] == "Size of the deposit" and json.loads(words["codes"]) == [{"name": "Large", "code": "L"}]
-    assert "alias" not in {k.decode() for k in table.schema.field("deposit_name").metadata or {}}, "it is the name"
+    words = {k.decode(): v.decode() for k, v in table.schema.field("loc_accuracy").metadata.items()}
+    assert words["alias"] == "How well placed" and json.loads(words["codes"]) == [{"name": "Large", "code": "L"}]
+    assert "alias" not in {k.decode() for k in table.schema.field("occur_name").metadata or {}}, "it is the name"
     assert table.column_names[-1] == SOURCE_ROW_HASH
     cells = [{k: v for k, v in r.items() if v is not None} for r in table.drop_columns([SOURCE_ROW_HASH]).to_pylist()]
     assert table[SOURCE_ROW_HASH].to_pylist() == [row_hash(c) for c in cells]
@@ -145,8 +149,8 @@ def test_a_published_table_says_its_crs_its_key_and_the_publishers_words(tmp_pat
 def test_duckdb_reads_the_geometry_with_its_crs(tmp_path: Path) -> None:
     world, _ = _world(tmp_path)
     world.run()
-    path = tmp_path / "source-repo" / DATA
-    assert path.exists()
+    path = tmp_path / "t.parquet"
+    path.write_bytes(world.source_repo.read(DATA))
     kind = duckdb.sql(f"SELECT typeof(geometry_wkb) FROM '{path}' LIMIT 1").fetchall()[0][0]
     assert kind.startswith("GEOMETRY") and "4283" in kind
 
@@ -158,8 +162,10 @@ def test_a_layer_in_another_crs_keeps_the_last_table(tmp_path: Path) -> None:
     layer.reference = {"wkid": 102100, "latestWkid": 3857}
     layer.features.pop()
     layer.edited()
-    assert world.run(AT + WEEK) == 1
+    world.run(AT + WEEK)
     assert world.source_repo.tree()[DATA] == before
+    state = world.states(GOOD, at=AT + WEEK)[GOOD]
+    assert state.state == "failing" and state.reason.startswith("changed_shape")
 
 
 def test_the_card_says_the_key_the_crs_and_the_labels_and_shows_our_columns_apart(tmp_path: Path) -> None:
@@ -167,7 +173,7 @@ def test_the_card_says_the_key_the_crs_and_the_labels_and_shows_our_columns_apar
     world.run()
     card = world.source_repo.read(f"cards/sources/{GOOD}.md").decode()
     assert "Key: `objectid`, stated by the publisher's service." in card and "CRS: `EPSG:4283`." in card
-    assert re.search(r"\| `deposit_size` \| \w+ \| Size of the deposit \|", card)
+    assert re.search(r"\| `loc_accuracy` \| \w+ \| How well placed \|", card)
     theirs, ours = card.split("Added by minetl:")
     assert SOURCE_ROW_HASH in ours and "geometry_wkb" in ours
     assert SOURCE_ROW_HASH not in theirs and "| `geometry_wkb`" not in theirs
@@ -189,11 +195,11 @@ def test_a_new_fetch_of_the_same_rows_is_not_sent_and_a_new_label_is_sent_once(t
 
     layer.edited()
     for f in layer.layer["fields"]:
-        if f["name"] == "deposit_size":
-            f["alias"] = "Deposit size"
+        if f["name"] == "loc_accuracy":
+            f["alias"] = "Accuracy"
     assert world.run(AT + 2 * WEEK) == 0
     after = world.source_repo.tree()[DATA]
-    assert after != before and _published(world).schema.field("deposit_size").metadata[b"alias"] == b"Deposit size"
+    assert after != before and _published(world).schema.field("loc_accuracy").metadata[b"alias"] == b"Accuracy"
 
     layer.edited()
     assert world.run(AT + 3 * WEEK) == 0 and world.source_repo.tree()[DATA] == after
@@ -242,7 +248,7 @@ def test_merged_parts_keep_what_the_table_says() -> None:
         key_column="id",
         fields={"id": {"alias": "Number"}},
     )
-    one = parquet_bytes(table, {META_CONTENT: "x", META_INPUT: "y"})
+    one = parquet_bytes(table, _said(table) | {META_CONTENT: "x", META_INPUT: "y"})
     read = pq.read_table(io.BytesIO(compact._merge([one, one])))
     assert _said(read)[META_CRS] == "EPSG:4283" and read.schema.field("id").metadata[b"alias"] == b"Number"
 
@@ -269,27 +275,33 @@ def test_a_publishers_column_of_our_name_is_refused() -> None:
 
 _LARGE = """
 import resource, sys
-import pyarrow as pa, pyarrow.compute as pc
+import pyarrow as pa, pyarrow.compute as pc, pyarrow.parquet as pq
 from minetl.engine.stamp import hashed
-n = 14_000_000
-ids = pa.array(range(n), pa.int64())
-names = pc.binary_join_element_wise("place ", ids.cast(pa.string()), "")
-lat = pc.divide(ids.cast(pa.float64()), 1e6)
-table = pa.table({"id": ids, "name": names, "lat": lat, "note": pa.nulls(n, pa.string())})
-before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+n, part = 14_000_000, 1_000_000
+with pq.ParquetWriter(sys.argv[1], pa.schema({"id": pa.int64(), "name": pa.string(), "lat": pa.float64()})) as out:
+    for start in range(0, n, part):
+        ids = pa.array(range(start, start + part), pa.int64())
+        names = pc.binary_join_element_wise("place ", ids.cast(pa.string()), "")
+        lat = pc.divide(ids.cast(pa.float64()), 1e6)
+        out.write_table(pa.table({"id": ids, "name": names, "lat": lat}))
+unit = 1 if sys.platform == "darwin" else 1024
+peak = lambda: resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * unit
+table = pq.read_table(sys.argv[1])
+before = peak()
 out, content = hashed(table)
 assert out.num_rows == n and len(content) == 64
-unit = 1 if sys.platform == "darwin" else 1024
-print(before * unit, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * unit)
+print(before, peak())
 """
 
 
 @pytest.mark.slow
-def test_a_table_of_14_million_rows_is_hashed_in_under_5_gb() -> None:
-    done = subprocess.run([sys.executable, "-c", _LARGE], capture_output=True, text=True, check=True)
+def test_a_table_of_14_million_rows_is_hashed_in_under_3_gb(tmp_path: Path) -> None:
+    path = str(tmp_path / "large.parquet")
+    env = os.environ | {"PYTHONPATH": str(Path(minetl.__file__).parents[1])}  # this checkout, not the one installed
+    done = subprocess.run([sys.executable, "-c", _LARGE, path], capture_output=True, text=True, check=True, env=env)
     before, peak = (int(v) for v in done.stdout.split())
-    print(f"before {before / 1e9:.2f} GB, peak {peak / 1e9:.2f} GB")
-    assert peak < 5e9
+    print(f"table read {before / 1e9:.2f} GB, peak {peak / 1e9:.2f} GB")
+    assert peak < 3e9
 
 
 # -- the key -------------------------------------------------------------------------------------------------------
@@ -358,7 +370,7 @@ def test_a_wfs_in_another_crs_is_refused(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("spec", "fake", "crs", "key"),
     [
-        (source_spec("ogc_api", API_ROOT, collections=["points"]), FakeApi, "OGC:CRS84", KeyFrom.STATED),
+        (source_spec("ogc_api", API_ROOT, collections=["points"]), FakeApi, "EPSG:4326", KeyFrom.STATED),
         (
             source_spec("stac", STAC_ROOT, "EPSG:4326", children=["latest", "places", "place"]),
             Releases,

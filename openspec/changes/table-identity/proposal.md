@@ -32,7 +32,7 @@ rebuild on the real store about 2 hours of the iMac, once, not part of the build
 | 2 | a hash for each row | yes | it is computed here already |
 | 3 | rows in the order served | yes, as a promise; no column | the file has that order, and DuckDB numbers its rows |
 | 4 | the CRS, refused on a mismatch | yes | only the answer can contradict the entry |
-| 5 | types that do not drift | **Unify** | see design, section 6 |
+| 5 | types that do not drift | **Unify**, by the architect's ruling | see design, section 6 |
 | 6 | the publisher's description of a column | yes, where it is stored already | the raw answer is this layer's to read; making rows of it is Unify's `profile` |
 | 7 | `blob` and `blob_origin` | **a change of its own**, in this layer | new tables made from the snapshots, not something a table says of itself; Unify needs them with documents, not first |
 | 8 | which page a row came from; first seen | no | Unify says it is not needed |
@@ -73,4 +73,13 @@ no migrations (D174: every table is decoded again from the stored bodies); nothi
 
 ## Approval
 
-_For the architect._
+Approved by the architect, 2026-12-28, with these rulings:
+
+- C8, types that drift, moves to Unify; the architect passes it to that design.
+- A key is `found` only in a table of 20 rows or more, in a column that is distinct and never empty, and not in one that
+  reads as a decimal number, a date or a text (design, section 4). A key that no longer qualifies gives way to `none` and
+  stops nothing.
+- An id that a server may make up at each request stays in the row hash until two fetches show that it changes.
+- GeoNames: the hash is proved on a made-up table of 14 million rows. The limit was 5 GB at the approval and is 3 GB since
+  the iMac froze the same day.
+- A source is rebuilt and published as it is today, so that a reader never sees a table half in the old form.

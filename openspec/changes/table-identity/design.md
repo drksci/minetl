@@ -14,10 +14,13 @@ META_KEY_FROM = "minetl.key_from"
 class KeyFrom(Named): STATED = "stated"; FOUND = "found"; NONE = "none"
 # contracts/columns.py
 SOURCE_ROW_HASH = "minetl_row_hash"
+# connectors/ports.py, since a connector names nothing of `contracts`
 FIELD_ALIAS, FIELD_DESCRIPTION, FIELD_CODES = "alias", "description", "codes"   # Arrow field metadata
 # contracts/records.py
 @dataclass(frozen=True)
-class About:                       # what a kind can say of one table
+class About:                       # what a connector can say of one table
+    geometry: str | None = None        # the column
+    may_have_key: bool = True          # False: a part of a collection's table
     crs: str | None = None
     key_column: str | None = None
     fields: Mapping[str, Mapping[str, str]] = {}
@@ -28,15 +31,15 @@ class About:                       # what a kind can say of one table
 ```python
 class Kind:
     def key_column(self, table, parsed, bodies) -> str | None        # exists; the rebuild now asks it
-    def stated_crs(self, table, bodies) -> str | None: return None   # what the answers themselves name
+    def crs(self, table, bodies) -> str | None                        # the entry's, else the protocol's; refuses another
     def described(self, table, bodies) -> Mapping[str, Mapping[str, str]]: return {}
 
 class ConnectorAdapter:
     def about(self, tables, bodies) -> Mapping[str, About]           # and the same on CollectionAdapter
 ```
 
-`parse` stays as it is, because the frozen pipeline calls it (D172). `decode_tables(parsed, about)` puts the answers in the
-footer; the engine adds the row hash where it already computes it. `DECODE.version` becomes 2.
+`parse` stays as it is, because the frozen pipeline calls it (D172). `identified(decode_tables(parsed), about)` puts the
+answers in the footer; the engine adds the row hash where it already computes it. `DECODE.version` becomes 2.
 
 ## 3. CRS
 
@@ -53,14 +56,16 @@ another**, so the refusal stops nothing today. 33 tables with geometry have no `
 2.0.1 then gives the column as `GEOMETRY` with its CRS, with no extension loaded. It gives BLOB today: said in the guide.
 
 **WKB (C7).** GeoParquet asks for ISO WKB. shapely 2.2 writes 3D shapes in the extended form by default. `decode_tables`
-rewrites those values alone (told by the flag bits of the type) with `shapely.to_wkb(flavor="iso")`: same coordinates.
+(`identified`) rewrites those values alone (told by the flag bits of the type) with `shapely.to_wkb(flavor="iso")`: same coordinates.
 
 ## 4. Key
 
 - **stated**: what `Kind.key_column` names (an ArcGIS object id, a feature id, CKAN's `urn`; new: STAC's `id`), if every
-  row has a value and none repeats. One that fails this is not named.
+  row has a value and none repeats. One that fails this gives `none`: a table whose stated id repeats has no key to look for.
 - **found**: else, in a table of 20 rows or more in one file, the first of the publisher's columns, whole numbers or text, that is
-  filled and distinct on every row.
+  filled and distinct on every row. A text column counts only when every value is one word of at most 64 characters, and
+  not when all are numbers and one has a decimal part, or all are dates. That leaves out names, descriptions, addresses and
+  measures. It is looked for afresh at each decode: when the column stops qualifying, the next that does is named, or none.
 - **none**: else. The row hash then stands in.
 
 | | Tables | Rows |
@@ -105,10 +110,9 @@ order. The Access tables that Unify's `Text` query needs are of the first sort.
 ## 8. When a table is the same
 
 ```python
-def says(schema: pa.Schema) -> pa.Schema:      # store/tables.py
-    """The schema without what only tells which fetch it came from: input, fetched_at, snapshot, tables, and `geo`, which
-    is `minetl.crs` again in words that change with PROJ's version."""
-is_same = says(a).equals(says(b), check_metadata=True)
+def is_same_table(a: pa.Schema, b: pa.Schema) -> bool:      # store/tables.py
+    """Columns, types and what the footers say, but for which fetch it came from (input, fetched_at, snapshot, tables) and
+    `geo`, which is `minetl.crs` again in words that change with PROJ's version."""
 ```
 
 Both `compact` (the store) and `publish` (the Hub, whose footer it reads by range already) use it in place of the content

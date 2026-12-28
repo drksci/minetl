@@ -29,11 +29,19 @@ Every table file SHALL say in `minetl.key_from` one of `stated`, `found` and `no
 - **THEN** the table does not name that column as its key
 
 ### Requirement: A key that nobody states is looked for
-Where no key is stated, a table of 20 rows or more in one file SHALL name as `found` the first of the publisher's columns, of text or whole numbers, that is filled and distinct on every row.
+Where no key is stated, a table of 20 rows or more in one file SHALL name as `found` the first of the publisher's columns, of text or whole numbers, that is filled and distinct on every row. A text column MUST NOT be named when a value has a space or more than 64 characters, when all are numbers and one has a decimal part, or when all are dates. A key that no longer qualifies MUST NOT stop the source.
 
 #### Scenario: A register served as a file
 - **WHEN** a CSV of 50 rows has a column `SITE_CODE` that is filled and distinct on every row, and none before it is
 - **THEN** its table names `SITE_CODE`, `found`
+
+#### Scenario: A measure, a date or a name
+- **WHEN** the only columns distinct on every row hold decimal numbers, dates or names of several words
+- **THEN** `minetl.key_from` is `none`
+
+#### Scenario: A found key stops being distinct
+- **WHEN** a later fetch repeats a value of the only column that qualified
+- **THEN** `minetl.key_from` is `none`, and the table is published
 
 #### Scenario: No column is distinct
 - **WHEN** a CSV of 50 rows has no column that is filled and distinct on every row
