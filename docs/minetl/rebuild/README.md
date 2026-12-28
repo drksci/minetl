@@ -22,7 +22,6 @@ The documentation of the datasets, as data, is generated with each publish of th
 | [adr/](adr/) | One record per significant choice. 0001 to 0008 are accepted as D173; 0009 (which supersedes 0001) and 0010 by the architect. |
 | [CUTOVER.md](CUTOVER.md) | One page: what the app reads, what replaces each table, the proof, the switch, the way back. |
 | [PARITY.md](PARITY.md) | What the rebuild must match before cutover: everything the current pipeline does, where the rebuild stands on each, and the gaps in build order. |
-| [NOTES.md](NOTES.md) | Friction notes from the build: one line each, deleted when resolved. |
 | `openspec/` (repository root) | The work, as OpenSpec changes, one for each piece of work: `openspec list` names them. |
 | [SPRINTS.md](SPRINTS.md) | The earlier sprint plan. On hold: see its first lines. |
 | [MEASUREMENTS.md](MEASUREMENTS.md) | Every measured number, with the machine and the command. |
@@ -80,7 +79,8 @@ HF_TOKEN=$(cat ~/.config/minetl/hf_token) HF_HUB_DISABLE_XET=1 "$python" -m mine
 "$python" -m minetl.runner status
 ```
 
-`HF_HUB_DISABLE_XET=1` works around a hang described in [NOTES.md](NOTES.md).
+`HF_HUB_DISABLE_XET=1` is there because uploads through `hf_xet` hung on the iMac twice on 2026-12-23, with no byte sent.
+Try again without it when `hf_xet` has a newer release: it would send only the changed parts of large tables.
 
 ## Writing an erratum
 

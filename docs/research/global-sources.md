@@ -8,7 +8,7 @@ before the Australian design sets hard. Marks: [T] counted or read from the sour
 
 Delivered with this note (D165): catalogue entries in `catalog/sources/us.yaml` and `cz.yaml`; mapping
 stubs in `catalog/mappings/`; the `legal_category` vocabulary, approved and live; other proposed terms and
-attributes in `catalog/ontology/proposed/global-sources.yaml`; slices S3 and S4 in [BACKLOG.md](../BACKLOG.md).
+attributes in `catalog/ontology/proposed/global-sources.yaml`; slices S3 and S4 in [BACKLOG.md](https://github.com/drksci/minetl/blob/a84ac6d7/docs/BACKLOG.md).
 
 ## Recommendation
 

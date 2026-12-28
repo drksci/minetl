@@ -23,7 +23,6 @@ state of each step and how to run it.
 | [GLOSSARY.md](minetl/rebuild/GLOSSARY.md), [NAMING.md](minetl/rebuild/NAMING.md) | the vocabulary; names, paths and keys |
 | [adr/](minetl/rebuild/adr/) | the design records |
 | [CUTOVER.md](minetl/rebuild/CUTOVER.md) | how the atlas moves over, and what is deleted then |
-| [NOTES.md](minetl/rebuild/NOTES.md) | friction met while building |
 | [openspec/changes/](../openspec/changes/) | the steps, each with its proposal, design, specs and tasks |
 
 ## Current pipeline
@@ -50,8 +49,9 @@ Live and frozen (D172). These describe what runs until the cutover.
 |---|---|
 | [DECISIONS.md](DECISIONS.md) | every decision, why it was made and how to reverse it; rows are added, not rewritten |
 | [COSTS.md](COSTS.md) | metered services, their limits and the caching in place |
-| [BACKLOG.md](BACKLOG.md) | the current pipeline's list of work, kept from before the freeze |
-| [DELEGATION.md](DELEGATION.md) | task briefs from before the freeze |
+
+The plans and task briefs from before the freeze are in the history:
+[BACKLOG.md](https://github.com/drksci/minetl/blob/a84ac6d7/docs/BACKLOG.md) and [DELEGATION.md](https://github.com/drksci/minetl/blob/a84ac6d7/docs/DELEGATION.md).
 
 ## Studies
 
@@ -60,9 +60,6 @@ Live and frozen (D172). These describe what runs until the cutover.
 | Document | Question |
 |---|---|
 | [global-sources.md](research/global-sources.md) | which US and Czech sources test the schemas (2026-12-21) |
-| [architecture-audit.md](research/architecture-audit.md) | where minetl and prospect departed from their design (2026-12-22) |
-| [cocoindex-review.md](research/cocoindex-review.md) | how the current pipeline uses CocoIndex v1 (2026-12-22) |
-| [source-health.md](research/source-health.md) | which catalogued sources answered (2026-12-22) |
 
 [ontology-proposed/](ontology-proposed/) and [attributes-proposed/](attributes-proposed/) are proposals of
 December 2026 for the vocabularies and mappings of `catalog/`. The minetl page shows them beside each source

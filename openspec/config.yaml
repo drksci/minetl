@@ -39,7 +39,7 @@ context: |
     source (D175). No CAPTCHA solving, no login, no credentials from a site's code.
   - Public data is published as the publisher served it, never redacted or filtered (D176).
 
-  Model routing (extends D154 in docs/DELEGATION.md; the model is always set explicitly):
+  Model routing (extends D154 in docs/DECISIONS.md; the model is always set explicitly):
   Haiku for mechanical bulk work; Sonnet for coding to a clear spec, tests and lookups; Opus for
   orchestration, review, live publishing and cross-cutting work; Fable for architecture and planning
   only, one agent at a time.

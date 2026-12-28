@@ -243,7 +243,7 @@ documented). Each collection folder gets a small generated README and an index t
 **No region order.** A source goes in when its adapter works and it passes the checks, wherever it is.
 Mapping, vocabularies, languages, units, coordinate systems and ids are region-neutral from the start, and
 publishing goes source by source. Adapter work is ordered by how many sources a type unlocks and how rich
-they are in underground detail. From the health snapshot of 2026-12-22 (589 entries; `docs/research/source-health.md`):
+they are in underground detail. From the health snapshot of 2026-12-22 (589 entries; [source-health.md](https://github.com/drksci/minetl/blob/a84ac6d7/docs/research/source-health.md)):
 
 | Adapter type | Entries | Answering | State | Unlocks |
 |---|---|---|---|---|
