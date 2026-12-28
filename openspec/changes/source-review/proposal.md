@@ -9,7 +9,7 @@ built, and the fixes that are clearly right. The second layer, the unify layer, 
 The review is `review.md`, beside this file: a verdict for each area, every finding with its place in the code and what
 goes wrong, how far CocoIndex is used, and what the unify layer needs from the source tables and does not get.
 
-**Not yet approved.** The lead reads `review.md` and decides which of its recommendations become changes.
+**Approved** by the architect, 2026-12-28: the two fixes, and the decisions in section 10 of `review.md`.
 
 ## What Changes
 
