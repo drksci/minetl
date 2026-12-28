@@ -8,8 +8,6 @@ flowchart LR
     one["<b>1. Source layer</b><br/>fetch, keep, decode"] --> two["<b>2. Intermediate layer</b><br/>one vocabulary, one site"]
     two --> three["<b>3. Documents</b><br/>and tables for the atlas"]
     three --> four["<b>4. Cutover</b><br/>the live site moves over"]
-    classDef done stroke-width:3px
-    class one done
 ```
 
 | Step | State | Done when |
@@ -25,7 +23,7 @@ There are no dates: a step ends when its checks pass. Scheduled runs are not dec
 ## How a change gets in
 
 ```mermaid
-flowchart LR
+flowchart TB
     idea["Proposal<br/><i>why, and what</i>"] --> spec["Requirements<br/><i>with scenarios</i>"] --> review{"Approved?"}
     review -->|yes| build["Built, with tests"] --> audit["Checked by someone<br/>who did not build it"] --> archive["Requirements<br/>come into force"]
     review -->|no| idea

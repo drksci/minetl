@@ -12,11 +12,11 @@ flowchart TB
     ask -->|yes, or cannot tell| get["<b>Fetch</b> each page or file"]
     get --> check{"All of it<br/>arrived?"}
     check -->|no| keep(["Last good copy stays;<br/>tried again later"])
-    check -->|yes| raw
     subgraph store ["Our store"]
         direction LR
         raw[("<b>Raw</b><br/>as served")] --> snapshot["<b>Snapshot</b><br/>record of this fetch"] --> tables["<b>Tables</b><br/>publisher's columns"]
     end
+    check -->|yes| raw
     tables --> hub[("Hugging Face<br/>minetl-source")]
 ```
 
@@ -44,7 +44,7 @@ flowchart TB
         landing["<b>landing</b><br/>fetch, store as served, check"]
         connectors["<b>connectors</b><br/>one class for each protocol"]
         store["<b>store</b><br/>files here and on Hugging Face"]
-        contracts["<b>contracts</b><br/>names, paths, keys, states"]
+        contracts["<b>contracts</b><br/>names, paths, keys, states:<br/>all of them use it"]
     end
     runner --> engine
     runner --> landing
@@ -52,8 +52,6 @@ flowchart TB
     landing --> connectors
     landing --> store
     runner --> store
-    landing --> contracts
-    store --> contracts
 ```
 
 [CocoIndex](https://cocoindex.io) runs the fetch. Each page or file is one of its components, remembered by what was asked and by

@@ -37,8 +37,8 @@ A new page of the guide also needs a line in `site/scripts/pages.mjs` (its place
 
 ## A drawing
 
-Mermaid, so that it is text, is reviewed with the page, and is drawn in the page's own colours, light or dark, on GitHub and on
-the site. What Mermaid cannot draw is an SVG with a light and a dark form. A raster image (PNG, JPEG, WebP) is for a screenshot
+Mermaid text, so that it is reviewed with the page. `site/scripts/draw.mjs` draws it as SVG with `beautiful-mermaid` when the site
+is built, in the page's own colours, light or dark. What that cannot draw is an SVG with a light and a dark form. A raster image (PNG, JPEG, WebP) is for a screenshot
 and nothing else (owner, 2026-12-28); its alt text begins with "Screenshot". `npm run look` fails on any other.
 
 | To show | Use |
@@ -46,14 +46,15 @@ and nothing else (owner, 2026-12-28); its alt text begins with "Screenshot". `np
 | parts, and what flows between them | `flowchart` |
 | who asks whom, in order | `sequenceDiagram` |
 | the life of one thing | `stateDiagram-v2` |
-| tables and their keys | `erDiagram` |
-| classes and what each gives | `classDiagram` |
+| tables, their columns and keys | `erDiagram`, the one side first: `A \|\|--o{ B` |
 
 - One idea in each, and at most about 12 boxes. Two small drawings are better than one large one.
 - It has to be readable at 390 pixels as well as on a desk: `LR` for up to five steps, `TB` for more.
 - Name the part in `<b>bold</b>`, then say what it does in at most two short lines, broken with `<br/>`.
 - No colours in the text: the site gives both themes theirs (`site/src/styles/site.css`). Say a state in words, such as *being redesigned*.
-- A label on an arrow says what goes along it.
+- A label on an arrow says what goes along it: one to four words.
+- Define a box before an arrow in another group names it, or only its id is drawn. The build fails when a label or an arrow of the
+  text is not in the drawing, and says which.
 
 ## Checks
 
@@ -66,7 +67,7 @@ cd site && npm ci && npm run build                # the pages and every link bet
 npm run look -- --shots                           # opens every page in Chrome; pictures in site/shots
 ```
 
-`look` opens each page light and wide, then dark and narrow, and fails on a drawing that does not draw, a page wider than the
+`look` opens each page light and wide, then dark and narrow, and fails on a drawing shown as text or cut off, a page wider than the
 screen, or a script error. **Look at the pictures of each page you changed.** A drawing can be valid and still unreadable.
 
 The same checks run on the pull request (`.github/workflows/docs.yml`), which keeps the pictures as the artifact `pages`:

@@ -3,7 +3,7 @@
 The words this guide uses, from the outside in. Each means one thing.
 
 ```mermaid
-flowchart LR
+flowchart TB
     entry["<b>Entry</b><br/>in the catalogue"] -->|describes| source["<b>Source</b>"]
     entry -->|names| connector["<b>Connector</b>"]
     connector -->|lists| unit["<b>Units</b><br/>pages or files"]

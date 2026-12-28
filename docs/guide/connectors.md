@@ -15,7 +15,7 @@ flowchart LR
         e2["ca_on_…<br/>kind: arcgis"]
         e3["se_sgu_…<br/>kind: ogc_api"]
     end
-    subgraph code ["Code: one class for each protocol"]
+    subgraph code ["Code: by protocol"]
         arcgis["<b>arcgis</b>"]
         ogc["<b>ogc_api</b>"]
     end
@@ -30,43 +30,14 @@ flowchart LR
 A connector answers three questions, and can answer a fourth. Everything else is shared.
 
 ```mermaid
-classDiagram
-    class Kind {
-        <<one protocol>>
-        Options : its settings, checked on load
-        traits : what other code may know of it
-        units() what is there to fetch
-        fetch(unit) one page or file, and the next
-        parse(bodies) tables, with no request
-        mark() has it changed? (optional)
-    }
-    class Paged {
-        <<a table in pages>>
-        after(page) which page is next
-        smaller(page) a smaller page after a failure
-    }
-    class Collection {
-        <<many files>>
-        from : the source that lists them
-        select : which files come first
-    }
-    Kind <|-- Paged
-    Kind <|-- Collection
-    Paged <|-- arcgis
-    Paged <|-- arcgis_image
-    Paged <|-- wfs
-    Paged <|-- ogc_api
-    Paged <|-- ckan
-    Collection <|-- ckan_files
-    Collection <|-- kml_link_files
-    Collection <|-- cog_grid_files
-    Collection <|-- arcgis_image_windows
-    Kind <|-- file
-    Kind <|-- stac
-    Kind <|-- wms
-    Kind <|-- wmts
-    Kind <|-- cog_grid
-    Kind <|-- kml_links
+flowchart TB
+    kind["<b>Kind</b><br/>its settings, checked on load<br/>what is there, fetch one, read it, has it changed?"]
+    kind --> paged["<b>Paged</b><br/>which page is next, and a<br/>smaller one after a failure"]
+    kind --> one["<b>One document</b><br/>nothing to add"]
+    kind --> collection["<b>Collection</b><br/>the source that lists the files,<br/>and which come first"]
+    paged --> pages["arcgis, arcgis_image,<br/>wfs, ogc_api, ckan"]
+    one --> documents["file, stac, wms, wmts,<br/>cog_grid, kml_links"]
+    collection --> files["ckan_files, kml_link_files,<br/>cog_grid_files,<br/>arcgis_image_windows"]
 ```
 
 Five rules hold for every connector, and [a test](../../tests/minetl/rebuild/test_connector_contract.py) checks each:

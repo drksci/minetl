@@ -14,13 +14,13 @@ flowchart TB
     ready -->|yes| repair["Finish what an earlier run left:<br/>decode, publish, shared tables"]
     repair --> any{"Anything due<br/>to fetch?"}
     any -->|no| say(["Say what needs a person"])
-    any -->|yes| fetch
     subgraph pass ["One pass"]
         direction TB
         fetch["Fetch from four hosts at once,<br/>one source at a time on each"] --> decode["Decode each as it arrives"]
         decode --> gather["Publish, many sources in a commit"]
         gather --> shared["Rebuild the shared tables<br/>that changed, and publish them"]
     end
+    any -->|yes| fetch
     shared --> any
 ```
 

@@ -23,8 +23,8 @@ The documentation website SHALL have a page for every document under `docs/`, fo
 A pull request that touches the documentation SHALL be checked, and the website SHALL be published only when the generated parts agree with the code, every link between pages leads somewhere, and every drawing draws.
 
 #### Scenario: A drawing has a mistake
-- **WHEN** the text of a drawing cannot be drawn
-- **THEN** the check fails and names the page
+- **WHEN** a label or an arrow in the text of a drawing is not in what is drawn
+- **THEN** the check fails, and names the section and what is missing
 
 #### Scenario: A page is too wide for a phone
 - **WHEN** a page is wider than a screen of 390 pixels

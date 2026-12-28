@@ -27,22 +27,18 @@ async function look(context, view, url) {
 	const page = await context.newPage();
 	page.on('pageerror', (error) => wrong.push(`${url} (${view.name}): ${error.message}`));
 	await page.goto(`http://localhost:4399${url}`, { waitUntil: 'load' });
-	const drawings = page.locator('pre.mermaid');
-	const n = await drawings.count();
-	await page
-		.waitForFunction(() => [...document.querySelectorAll('pre.mermaid')].every((d) => d.querySelector('svg')), null, { timeout: 20_000 })
-		.catch(() => wrong.push(`${url} (${view.name}): a drawing did not draw`));
 	const found = await page.evaluate(() => ({
+		drawings: document.querySelectorAll('.drawing svg').length,
 		wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
 		raster: [...document.querySelectorAll('main img')].filter(
 			(i) => /\.(png|jpe?g|webp|gif|avif)(\?|$)/i.test(i.src) && !i.alt.startsWith('Screenshot'),
 		).length,
-		cut: [...document.querySelectorAll('pre.mermaid svg')].filter(
+		cut: [...document.querySelectorAll('.drawing svg')].filter(
 			(d) => d.getBoundingClientRect().left < d.parentElement.getBoundingClientRect().left - 1,
 		).length,
-		failed: [...document.querySelectorAll('pre.mermaid')].filter((d) => /Syntax error|mermaid version/i.test(d.textContent ?? '')).length,
+		undrawn: document.querySelectorAll('pre[data-language="mermaid"]').length,
 	}));
-	if (found.failed) wrong.push(`${url} (${view.name}): ${found.failed} drawings have a mistake`);
+	if (found.undrawn) wrong.push(`${url} (${view.name}): ${found.undrawn} drawings are shown as text`);
 	if (found.raster) wrong.push(`${url} (${view.name}): ${found.raster} raster images that are not screenshots`);
 	if (found.cut) wrong.push(`${url} (${view.name}): ${found.cut} drawings begin off the screen`);
 	if (found.wide > 1) wrong.push(`${url} (${view.name}): ${found.wide}px wider than the screen`);
@@ -52,7 +48,7 @@ async function look(context, view, url) {
 		await page.screenshot({ path: join(root, 'shots', `${url.replaceAll('/', '_')}${view.name}.png`), fullPage: true, clip: { x: 0, y: 0, width: view.viewport.width, height } });
 	}
 	await page.close();
-	return n;
+	return found.drawings;
 }
 
 let drawings = 0;

@@ -3,6 +3,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { draw } from './draw.mjs';
 import { BASE, GUIDE, PARTS, REPO, SITE } from './pages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -80,9 +81,11 @@ function page(from, { title, append = '', change = (text) => text, ...more } = {
 			gone.push(`${from}: ${target}`);
 			return `](${REPO}/commits/main/${posix.normalize(posix.join(posix.dirname(from), target))})`; // its history
 		});
+	const drawn = (md) =>
+		md.replace(/^```mermaid\n([\s\S]*?)^```$/gm, (_, drawing, at) => draw(drawing, plain(md.slice(0, at).match(/^#+ .+$/gm)?.at(-1)?.replace(/^#+ /, '') ?? front.title)));
 	const yaml = Object.entries(front).map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join('\n');
 	mkdirSync(dirname(out), { recursive: true });
-	writeFileSync(out, `---\n${yaml}\n---\n${outsideCode(body, (part) => links(words(part)))}`);
+	writeFileSync(out, `---\n${yaml}\n---\n${drawn(outsideCode(body, (part) => links(words(part))))}`);
 }
 
 /** The rows of the list of sources that `minetl.runner.guide` wrote, for the page that searches them. */
