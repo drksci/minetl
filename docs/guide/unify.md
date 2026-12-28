@@ -133,7 +133,7 @@ how many properties have a checked match to a standard; that no two properties m
 two; and how nearly the same vocabulary comes out when a tenth of the sources are left out.
 
 The file keeps the shape of [LinkML](https://linkml.io), an open way to describe a schema. We read it as plain YAML
-with a check of our own, and can export it to LinkML's tools. The columns, the checks, the cards and this guide's
+with a check of our own. The columns, the checks, the cards and this guide's
 schema page are made from the file by our own code, not by LinkML.
 
 ## Mapping

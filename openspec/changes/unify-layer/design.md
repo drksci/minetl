@@ -189,10 +189,10 @@ is downloaded before the owner's yes.
   pinned, and what has been adopted (below). The `change` rows in the lake that are `applied` are laid over it at the
   start of a build. The result is published as the tables `property` and `term`, and as the same file as built.
 - **The file has LinkML's shape** (classes, slots, enums, `unit: {ucum_code}`, `exact_mappings`,
-  `close_mappings`, `broad_mappings`), and a LinkML file is exported with every build, with JSON Schema made from
-  it. **Whether LinkML's own reader loads it at run time waits for E4**, which is run first. If it is heavy, our
-  loader reads the same YAML against a JSON Schema, and LinkML stays an export. Nothing else in the design depends
-  on which.
+  `close_mappings`, `broad_mappings`). **We do not run LinkML:** our loader reads the
+  file as plain YAML and checks it with our own pydantic model. Measured on a vocabulary of today's size (E4,
+  28 December): 0.17 s and 28 MB, nothing new to install; LinkML's reader takes 0.52 s and 51 MB with 29 packages, and
+  loads a range that names no enum without a word, which our check refuses.
 - **Our additions**, in LinkML's `annotations`: `choose` (which value wins), `tolerance` (how near two numbers are
   one value), `applies` (when the property applies to a record: a SQL predicate over the record's own terms),
   `judgement: true` (a term that judges access or safety), `pinned: true` (the loop never changes it).
@@ -855,7 +855,7 @@ superseded and is marked so).
   were for; neither is read by any code today.
 - **The number of a key space** is its line in `catalog/key_spaces.yaml`: one line a key space, with its own source,
   in the order they joined. A new one is added at the end, by the change that maps its source. No line moves or
-  goes. This change owns the file (task 2.9); it was asked of the catalogue before, and was in no change.
+  goes. The file is the change `unify-inputs`'.
 
 ## 7. Values
 
@@ -1154,7 +1154,7 @@ touches this layer, and where it goes:
 
 | Part | Framework or standard way | Ours | Owner |
 |---|---|---|---|
-| vocabulary | LinkML's shape, SKOS-style labels and mappings, UCUM units; LinkML and JSON Schema exported | five annotations; a loader, if E4 finds LinkML's too heavy | no: the standard's own place for additions |
+| vocabulary | LinkML's shape, SKOS-style labels and mappings, UCUM units | five annotations; our loader and its check | no: the standard's own place for additions |
 | code mappings; matches to standards | SSSOM | none | no |
 | column mappings | SSSOM's columns for publishing; a plain function in CocoIndex | rows, and the writer of their query | about 440 lines, agreed 2026-12-29; 444 measured (section 16) |
 | reshaping a table; running a mapping | DuckDB SQL | none | no |
@@ -1207,8 +1207,8 @@ From `table-identity` (the source layer):
 7. **`blob` and `blob_origin`** (section 8).
 8. Not needed: which page a row came from; when a row was first seen. A table is taken as of its `fetched_at`.
 
-From the catalogue: nothing now. **The number of each key space** is a file of this change
-(`catalog/key_spaces.yaml`, section 6, task 2.9). From the store: its Hub adapter sends files before the one commit
+What is left of these eight after `table-identity`, and **the number of each key space**
+(`catalog/key_spaces.yaml`, section 6), is the change `unify-inputs`. From the store: its Hub adapter sends files before the one commit
 (section 10, E9). From the standards' publishers: nothing asked; their schemas are landed as sources by catalogue
 entries, under their own licences, recorded as stated.
 
@@ -1216,11 +1216,11 @@ entries, under their own licences, recorded as stated.
 
 | Row | Is | Belongs in |
 |---|---|---|
-| P4 | 10 checks on a fetch, with limits by source | a change of the source layer, to be opened by the lead (named here only: `fetch-checks`): they judge a fetch before anything is mapped. Two of the ten are already this change's as bounds on a table: a repeated id (the key bound) and positions outside the country (section 5) |
+| P4 | 10 checks on a fetch, with limits by source | the change `fetch-checks`, a change of the source layer: they judge a fetch before anything is mapped. Two of the ten are already this change's as bounds on a table: a repeated id (the key bound) and positions outside the country (section 5) |
 | P6 | a hold when a table loses more than a tenth of its rows | the same change: it compares a fetch with the last. What follows from it here is in section 6: a set share of a source's records gone holds that source (task 3.4) |
 | H2 | rules of identity, precedence and limits in the source entries | split. Identity and precedence: this change (a block's `record`, section 6's order, section 7's `choose`; tasks 2.6, 2.7, 3.1). The `admission` limits of 12 entries: with P4 |
 
-`blob` and `blob_origin` (7 above) are to be a change of the source layer that is not opened; milestone 5 needs it.
+`blob` and `blob_origin` (7 above) are in `unify-inputs`; milestone 5 needs them.
 
 ## 15. Answers of 21 to 23 December that were overtaken, and are not revived
 
@@ -1235,7 +1235,7 @@ entries, under their own licences, recorded as stated.
 | six kinds of provenance; five or more cell states; an availability axis | the inference design's C2; `NAMING.md` | four origins, three mapping origins, seven reasons |
 | a custom Parquet target; an H3 layout for the base tables | ADR 0003, review F1; 22 Dec 17:42 | whole files; base tables by source |
 | acceptance profiles as a named thing; a capability manifest for each provider | 22 Dec 16:01 | a reader's filter on `cell.origin`; a producer declares what it gives and costs |
-| GraphQL SDL with directives as the schema's form | the catalogue work of 23 December | LinkML's shape, from which GraphQL can be generated |
+| GraphQL SDL with directives as the schema's form | the catalogue work of 23 December | LinkML's shape, read by our own loader |
 | "DuckDB SQL: one view per source mapping", Splink for matching registers (22 Dec 16:55) | this design, sections 4 and 6, with the reasons | rows with a shape query (question 2); our own rules, by ADR |
 | impossible values written empty and counted | D176 | kept as stated, marked `invalid` |
 | the words node, field, edge, derivation, profile, wave | `GLOSSARY.md` | row, property, link, origin, runner, run |
@@ -1282,7 +1282,7 @@ On the iMac (i5-7500, 4 cores, 16 GB). Real tables: copies of the stored ones, c
 | E2 | choosing one dense area in memory (section 10) | **disproved** above about 250,000 things | 100,000 things: 4.0 s, 1.23 GB. 450,000: 36 s, 4.05 GB. 1,000,000 with DuckDB limited to 4 GB: the iMac starved and restarted (4 threads in these three) |
 | E2 | the same, in slices by hash of the thing id (change `choose-in-slices`) | **verified** | DuckDB 2 GB, 2 threads. 100,000: 5.2 s, 1.20 GB. 250,000: 15.2 s, 2.15 GB. 450,000 in 2 slices: 32 s and 6 s to put together. 1,000,000 in 4: 86 s and 15 s. Never over 2.15 GB. Two slices gave the same rows as one at 250,000 |
 | E3 | the ordered join at 10 million takes about a minute | **replaced** | 10 million records, 5.1 million pairs, 589 key spaces, synthetic, integer ids: 19.4 s (order 0.9, union-find 9.2, `member` written 9.3), 1.38 GB. Turning pairs named by URN into numbers first: 5.2 s, 2.67 GB |
-| E4 | LinkML's weight at run time | measured; section 3 is amended elsewhere | a vocabulary of today's size: 0.52 s and 51 MB with `linkml-runtime` 1.12.2 (29 packages), 0.17 s and 28 MB with YAML and pydantic (nothing new). Ten times: 1.17 s and 78 MB, against 0.21 s and 32 MB. LinkML loads a range that names no enum without a word; the small check refuses it. Its generators give pydantic with the annotations, JSON Schema without them, and no column-name constants |
+| E4 | LinkML's weight at run time | measured; section 3 | a vocabulary of today's size: 0.52 s and 51 MB with `linkml-runtime` 1.12.2 (29 packages), 0.17 s and 28 MB with YAML and pydantic (nothing new). Ten times: 1.17 s and 78 MB, against 0.21 s and 32 MB. LinkML loads a range that names no enum without a word; the small check refuses it. Its generators give pydantic with the annotations, JSON Schema without them, and no column-name constants |
 
 **What does not fit the closed list** (uses / tables):
 
@@ -1333,7 +1333,7 @@ the dates of `production_date_v1`, which need a query.
 | 17 tables need a query's result beside their plain rows | a table's mapping is one or more blocks | section 4 |
 | the size of our own part | about 440 lines, not about 200: agreed by the owner, 2026-12-29 | section 4; ADR 0013 |
 | choosing an area in memory does not fit above about 250,000 things | slices by thing inside an area; the area stays the unit of files | section 10; `choose-in-slices` |
-| LinkML at run time: 0.52 s and 51 MB, 29 packages, and it loads a range that names no enum without a word | the file keeps LinkML's shape and is read as plain YAML with our own pydantic check (0.17 s, 28 MB, nothing new). LinkML is something we can export to, not something we run. Section 3 is amended on another branch | section 3 (there); the guide |
+| LinkML at run time: 0.52 s and 51 MB, 29 packages, and it loads a range that names no enum without a word | the file keeps LinkML's shape and is read as plain YAML with our own pydantic check (0.17 s, 28 MB, nothing new). LinkML is something we can export to, not something we run. Section 3 says so | section 3; the guide |
 | the key bound calls 9 of 21 tables keyless | it holds only where a block's rows are its records; the sentence is given to the lead for section 5 | section 5 (there) |
 | types that drift; OpenStreetMap's rows; the number of a key space | a gap by the profile; files of their own, out of the open choice; a file of this change | sections 14, 10, 6; tasks 2.10, 3.8, 2.9 |
 | P4, P6, H2 in no change | P4 and P6: a change of the source layer. H2: split | section 14 |
@@ -1508,7 +1508,7 @@ the end of C are rewritten.
 | 22 15:40 | "avoid hammering on demand soures" | the layer reads stored tables only | same |
 | 22 15:42 | "what do we need duckdb for" | to run a mapping row and the choice; no service | same |
 | 22 15:50 | "upfront, latent, or ..." | `mode` | same |
-| 22 15:55, 16:08 | "graphql keywrds … interfaces" | LinkML generates a GraphQL schema for readers; not the source of truth | departs in form |
+| 22 15:55, 16:08 | "graphql keywrds … interfaces" | no GraphQL schema is made; the source of truth is the vocabulary file | departs in form |
 | 22 15:59 | "rules engine on the actual data side" | rules are data in the catalogue, worked out over the tables | same |
 | 22 16:01 | "only those meeting a subquery criteria" | `scope` | same |
 | 22 16:01 | "deduplcating multiple dependencies … schema versioning" | one key for one fill; the commit is the version, and `change` says what each version changed and why | same |
@@ -1589,6 +1589,6 @@ lists as an input; the loop may add, rename, merge, split and restructure inside
 is asked only for money, for terms of access and safety, and for what is pinned; a weekly digest informs; every
 change is a row of `change`; a site's id is its first record's and ends only when two sites are truly joined or the
 publisher withdraws the record; a new layer and not a wrap; the unit of work; our own matching rules and our own
-trial, each by ADR; LinkML's shape for the vocabulary, its reader subject to E4; `event` as one kind until `derive`
+trial, each by ADR; LinkML's shape for the vocabulary, read by our own loader; `event` as one kind until `derive`
 says otherwise; `curated`, `unknown`, `not_applicable` and `mapping_origin`; report files stay with their publisher
 and no paid storage is asked for; ids change form at the cutover with no table of old ids (D174).

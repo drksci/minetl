@@ -153,8 +153,8 @@ partly built from other repositories, which were not read.
 |---|---|
 | BUILT AND PROVEN | 39 |
 | BUILT, UNPROVEN | 1 |
-| SPECIFIED NOT BUILT | 22 |
-| NOT SPECIFIED | 44 |
+| SPECIFIED NOT BUILT | 18 |
+| NOT SPECIFIED | 48 |
 | NOT NEEDED | 3 |
 | All | 109 |
 
@@ -166,27 +166,27 @@ partly built from other repositories, which were not read.
 | O2 | Table `registry/site-members` | BUILT AND PROVEN | `test_the_new_path_gives_the_rows_of_the_frozen_edition` (needs the frozen edition on disk; recorded as equal in `CUTOVER.md`) |
 | O3 | Table `registry/conflicts` | BUILT AND PROVEN | `test_the_new_path_gives_the_rows_of_the_frozen_edition` (needs the frozen edition on disk; recorded as equal in `CUTOVER.md`) |
 | O4 | Table `registry/aliases` | BUILT AND PROVEN | `test_the_new_path_gives_the_rows_of_the_frozen_edition` (needs the frozen edition on disk; recorded as equal in `CUTOVER.md`). `CUTOVER.md` drops the old table at cutover (D174) |
-| O5 | Table `registry/sources` | SPECIFIED NOT BUILT | `s9-app-tables` 2.5. `catalog_source` is built and carries the facts; the equal table is not |
+| O5 | Table `registry/sources` | SPECIFIED NOT BUILT | `s9-app-tables` 1.6. `catalog_source` is built and carries the facts; the equal table is not |
 | O6 | Source tables as served | BUILT AND PROVEN | `test_publish_and_verify_cover_the_whole_chain`, `test_stored_bodies_decode_to_what_the_connector_decodes` |
-| O7 | Harmonised statements of the 22 sources | BUILT AND PROVEN | `test_the_new_path_gives_the_rows_of_the_frozen_edition` (needs the frozen edition on disk; recorded as equal in `CUTOVER.md`); `test_a_run_gives_the_statements_of_the_old_path_and_a_second_run_does_nothing` |
+| O7 | Harmonised statements of the 22 sources | BUILT AND PROVEN | `test_the_new_path_gives_the_rows_of_the_frozen_edition` (needs the frozen edition on disk; recorded as equal in `CUTOVER.md`); `test_a_run_gives_the_statements_of_the_old_path_and_a_second_run_does_nothing`. Text the publisher cuts at 254 characters: the rebuild puts the words together whole, which is better than today (`unify-layer` 2.1) |
 | O8 | Harmonised features | NOT SPECIFIED | `producers/statement.py:95` calls the same interpreter and returns only the statements. The features are dropped, and no change says so |
 | O9 | Harmonised links | NOT SPECIFIED | Dropped in the same place |
-| O10 | Facet `site_profile` | SPECIFIED NOT BUILT | `s9-app-tables` 1.1 to 1.4; pull requests #255 (draft) and #292 are open, not merged |
-| O11 | Facet `vocabulary` | SPECIFIED NOT BUILT | `s9-app-tables` 2.1 |
-| O12 | Facet `site_geography` | SPECIFIED NOT BUILT | `s9-app-tables` 2.1 |
-| O13 | Facet `site_neighbours` | SPECIFIED NOT BUILT | `s9-app-tables` 2.1 |
-| O14 | Facet `heritage_links` | SPECIFIED NOT BUILT | `s9-app-tables` 2.1 |
-| O15 | Facet `site_land` | SPECIFIED NOT BUILT | `s9-app-tables` 2.1 |
-| O16 | Facet `site_access` | SPECIFIED NOT BUILT | `s9-app-tables` 2.1 |
-| O17 | Facet `places` | SPECIFIED NOT BUILT | `s9-app-tables` 2.2. The old rule also reads Wikidata for population; `PLAN.md` section 9 does not port Wikidata places, so equal rows need a ruling |
-| O18 | Facet `site_places` | SPECIFIED NOT BUILT | `s9-app-tables` 2.2 |
-| O19 | Facet `place_places` | SPECIFIED NOT BUILT | `s9-app-tables` 2.2 |
-| O20 | Facet `site_public_places` | SPECIFIED NOT BUILT | `s9-app-tables` 2.2 |
-| O21 | Facet `nearest_cities` | SPECIFIED NOT BUILT | `s9-app-tables` 2.2 |
-| O22 | Facet `nearest_state_watercourse` | SPECIFIED NOT BUILT | `s9-app-tables` 2.4 |
-| O23 | Facet `site_terrain` | SPECIFIED NOT BUILT | `s9-app-tables` 2.4; waits for the rasters |
-| O24 | Facet `site_ground` | SPECIFIED NOT BUILT | `s9-app-tables` 2.4; waits for `site_terrain` |
-| O25 | Facet `site_scene` | SPECIFIED NOT BUILT | `s9-app-tables` 2.4. Cannot be equal until features, links and rasters exist, which its tasks do not say |
+| O10 | Facet `site_profile` | NOT SPECIFIED | **Open: blocks the cutover.** The app reads this table and no change builds it; `unify-layer` publishes its properties. `s9-app-tables` must say who builds it before it is approved. |
+| O11 | Facet `vocabulary` | NOT SPECIFIED | **Open: blocks the cutover.** The app reads this table and no change builds it; `unify-layer` publishes `term` and `property`. `s9-app-tables` must say who builds it before it is approved. |
+| O12 | Facet `site_geography` | NOT SPECIFIED | **Open: blocks the cutover.** The app reads this table and no change builds it; `unify-layer` publishes the kind `place` and the relation `within`. `s9-app-tables` must say who builds it before it is approved. |
+| O13 | Facet `site_neighbours` | SPECIFIED NOT BUILT | `s9-app-tables` 1.2 |
+| O14 | Facet `heritage_links` | SPECIFIED NOT BUILT | `s9-app-tables` 1.2 |
+| O15 | Facet `site_land` | SPECIFIED NOT BUILT | `s9-app-tables` 1.2 |
+| O16 | Facet `site_access` | SPECIFIED NOT BUILT | `s9-app-tables` 1.2 |
+| O17 | Facet `places` | NOT SPECIFIED | **Open: blocks the cutover.** The app reads this table and no change builds it; `unify-layer` publishes the kind `place`. `s9-app-tables` must say who builds it before it is approved. The old rule also reads Wikidata for population. |
+| O18 | Facet `site_places` | SPECIFIED NOT BUILT | `s9-app-tables` 1.3 |
+| O19 | Facet `place_places` | SPECIFIED NOT BUILT | `s9-app-tables` 1.3 |
+| O20 | Facet `site_public_places` | SPECIFIED NOT BUILT | `s9-app-tables` 1.3 |
+| O21 | Facet `nearest_cities` | SPECIFIED NOT BUILT | `s9-app-tables` 1.3 |
+| O22 | Facet `nearest_state_watercourse` | SPECIFIED NOT BUILT | `s9-app-tables` 1.5 |
+| O23 | Facet `site_terrain` | SPECIFIED NOT BUILT | `s9-app-tables` 1.5; waits for the rasters |
+| O24 | Facet `site_ground` | SPECIFIED NOT BUILT | `s9-app-tables` 1.5; waits for `site_terrain` |
+| O25 | Facet `site_scene` | SPECIFIED NOT BUILT | `s9-app-tables` 1.5. Cannot be equal until features, links and rasters exist, which its tasks do not say |
 | O26 | Facet `nearest_towns` | NOT SPECIFIED | `SPRINTS.md` lists it as not needed because no app table names it; the parity condition is later and wider |
 | O27 | Facet `site_map_areas` | NOT SPECIFIED | As `nearest_towns` |
 | O28 | Facet `area_waypoints` | NOT SPECIFIED | As `nearest_towns` |
@@ -202,7 +202,7 @@ partly built from other repositories, which were not read.
 | O38 | Table `dossier/site-dossier` | NOT SPECIFIED | `CUTOVER.md` keeps it as it is, "not rebuilt". No change says where it lives once the old datasets stop |
 | O39 | Table `dossier/dossier-prints` | NOT SPECIFIED | No mention in the rebuild |
 | O40 | Document store `drksci/minetl-documents` | NOT SPECIFIED | No change says whether it stays or moves |
-| O41 | Own dataset for OpenStreetMap rows | SPECIFIED NOT BUILT | `s9-app-tables` 2.2. ADR 0005 replaces the dataset with a licence on each file; the test that only these files carry ODbL is not written |
+| O41 | Own dataset for OpenStreetMap rows | SPECIFIED NOT BUILT | `s9-app-tables` 1.3; `unify-layer` 3.8. ADR 0005 replaces the dataset with a licence on each file; the test that only these files carry ODbL is not written |
 | O42 | Dataset cards | BUILT AND PROVEN | `test_the_card_is_deterministic_and_public_and_publishing_needs_a_token`, `test_each_dataset_and_source_card_gives_its_citation` |
 | O43 | Card data for the site | NOT SPECIFIED | `docs.json` and `catalog_*` hold much of it (`test_docs_json.py`) in another shape; no change maps one to the other for the pages |
 | O44 | Changelog | NOT NEEDED | The commit is the version (D174). The lineage drawing has no replacement; nothing outside the cards uses it as far as this repository shows |
@@ -233,13 +233,13 @@ partly built from other repositories, which were not read.
 | P1 | Mapping interpreter | BUILT AND PROVEN | `test_the_new_path_gives_the_rows_of_the_frozen_edition` (needs the frozen edition on disk; recorded as equal in `CUTOVER.md`). Wrapped as it is; the layer waits for a decision (`mapping-as-built` 2.1) |
 | P2 | Site merging | BUILT AND PROVEN | `test_the_new_path_gives_the_rows_of_the_frozen_edition` (needs the frozen edition on disk; recorded as equal in `CUTOVER.md`); `test_many_site_ids_gone_with_no_alias_stop_the_publish` |
 | P3 | Coverage report | NOT SPECIFIED | `producers/statement.py:95` drops it |
-| P4 | 10 admission checks on a fetch | NOT SPECIFIED | Two narrower holds are proven: a fetch under half the last (`test_a_fetch_far_smaller_than_the_last_is_held_until_it_is_accepted`) and a column a facet reads that has gone (`test_a_column_a_facet_reads_that_is_gone_holds_the_source_until_it_is_accepted`). The rest is absent |
+| P4 | 10 admission checks on a fetch | NOT SPECIFIED | Two narrower holds are proven: a fetch under half the last (`test_a_fetch_far_smaller_than_the_last_is_held_until_it_is_accepted`) and a column a facet reads that has gone (`test_a_column_a_facet_reads_that_is_gone_holds_the_source_until_it_is_accepted`). The rest is proposed in `fetch-checks` |
 | P5 | 12 checks after harmonising | NOT SPECIFIED | None is called in `runner/` or `engine/`. One has a counterpart: a repeated id fails the table (`engine/stamp.py:101`) |
-| P6 | Hold when a table loses more than 10% of its rows | NOT SPECIFIED | Only lost site ids are guarded (`runner/publish_facets.py:61`) |
-| P7 | Scene checks | NOT SPECIFIED | `s9-app-tables` 2.4 does not name them |
+| P6 | Hold when a table loses more than 10% of its rows | NOT SPECIFIED | Only lost site ids are guarded (`runner/publish_facets.py:61`). Proposed in `fetch-checks` |
+| P7 | Scene checks | NOT SPECIFIED | `s9-app-tables` 1.5 does not name them |
 | P8 | Licence gate | BUILT AND PROVEN | `test_a_source_that_may_not_be_redistributed_stops_the_publish`. The rule is wider by decision (D177) |
 | P9 | Credit line and licence of each source on what is published | BUILT AND PROVEN | `test_rows_stamp_as_a_derived_facet_and_carry_both_licences`, `test_a_card_says_a_licence_is_not_stated` |
-| P10 | Raster capture | NOT SPECIFIED | The windows are fetched and stored by `raster-windows` (S9). What is made from their pixels, terrain products and elevation tiles, is in no task: `s9-app-tables` 2.3 measures and recommends |
+| P10 | Raster capture | NOT SPECIFIED | The windows are fetched and stored by `raster-windows` (S9). What is made from their pixels, terrain products and elevation tiles, is in no task: `s9-app-tables` 1.4 measures and recommends |
 | P11 | Links from reports to sites | BUILT AND PROVEN | `site_document`: `test_a_mine_record_that_names_a_report_is_a_stated_link_even_when_no_site_holds_the_record`. The old Job never publishes its own version |
 | P12 | Joining all links in one table | NOT NEEDED | Written, and never run by the Job, so not something it does (parity as set in `OPERATING.md`) |
 | P13 | Fetching documents and single addresses on request | BUILT AND PROVEN | As collections, without a request: `test_a_collection_waits_for_its_listing_and_is_fetched_after_it_in_the_same_pass` |
@@ -282,12 +282,12 @@ partly built from other repositories, which were not read.
 | | What | Status | Test, task or reason |
 |---|---|---|---|
 | H1 | 49 crosswalks | BUILT AND PROVEN | Read by the rebuild where they lie: `test_a_run_gives_the_statements_of_the_old_path_and_a_second_run_does_nothing`; `test_mappings.py` |
-| H2 | Rules of identity | BUILT, UNPROVEN | Identity and precedence are used (equal `site`). The `admission` limits of 12 entries are read by nothing in the rebuild |
+| H2 | Rules of identity | BUILT, UNPROVEN | Identity and precedence are used (equal `site`). The `admission` limits of 12 entries are proposed in `fetch-checks` |
 | H3 | Decisions on documents and grouped sites | SPECIFIED NOT BUILT | `errata` 3.5 |
 | H4 | The other decisions in the 16 dossier site files | NOT SPECIFIED | The `errata` design calls them "settings of the dossier" that stay; the dossier is not carried |
 | H5 | The list of 28 dossier sites | NOT SPECIFIED | With the dossier |
 | H6 | Models' answers | NOT SPECIFIED | In the private store and the document store. No change copies or keeps them |
-| H7 | Rules of the Fossicking Act and the ground advice | SPECIFIED NOT BUILT | With `site_access` and `site_ground`: `s9-app-tables` 2.1, 2.4 |
+| H7 | Rules of the Fossicking Act and the ground advice | SPECIFIED NOT BUILT | With `site_access` and `site_ground`: `s9-app-tables` 1.2, 1.5 |
 | H8 | Study areas | BUILT AND PROVEN | For the raster windows: `test_the_written_envelopes_are_those_of_the_frozen_capture`. `area_waypoints` is O28 |
 | H9 | Poster styles | NOT SPECIFIED | With the posters |
 | H10 | Pinned copies | BUILT AND PROVEN | S2, and `au_qld_minocc_db` for the database: on 2026-12-25 the store holds a finished fetch of each of the six |
@@ -303,18 +303,18 @@ Lowest layer first. S is one task, M a change of fewer than ten tasks, L more th
 | 3 | Sources | Raster windows as a source: the source half is built and proven. Left: the products made from the pixels | S9, P10 | a new change | M |
 | 4 | Sources | Hosts that need one named machine: a test, and a word on `run-on` | R7 | done: `reader-proofs` | S |
 | 5 | Mapping to the shared model | The decision on the mapping layer, which all below rests on | P1 | decided: `unify-layer`, approved 2026-12-28 (`mapping-as-built` is closed into it) | S |
-| 6 | Mapping to the shared model | Workings, places and their links as facets | O8, O9 | needs a new change, before `s9-app-tables` 2.4 | M |
-| 7 | Mapping to the shared model | Checks on a fetch and after mapping, limits by source, row loss by table, the coverage report | P3, P4, P5, P6, H2 | needs a new change | M |
+| 6 | Mapping to the shared model | Workings, places and their links as facets | O8, O9 | needs a new change, before `s9-app-tables` 1.5 | M |
+| 7 | Mapping to the shared model | Checks on a fetch and after mapping, limits by source, row loss by table, the coverage report | P3, P4, P5, P6, H2 | `fetch-checks` (P4, P6, H2); P3 and P5 are `unify-layer`'s | M |
 | 8 | Facets and cards | Card data for the pages: what `docs.json` and `catalog_*` lack | O43 | needs a new change | M |
 | 9 | Documents and text | OCR of PDFs, figures and their classes | P15, P16 | `s6-document-layout`; planned after the cutover, which parity does not allow without a ruling | L |
 | 10 | Documents and text | Document classes | P17 | needs a new change | S |
 | 11 | Documents and text | Renditions | P18 | needs a new change, or a ruling that nobody uses them | M |
-| 12 | Links | Tenements, leases, accidents, Wikidata, bibliography, company reports | O31, O32, O33, O34, O35, O36 | needs a new change; the adaptor is `s9-app-tables` 2.0 | M |
-| 13 | Application tables | `site_profile` | O10 | `s9-app-tables` 1.1 to 1.4 | S |
-| 14 | Application tables | The vocabulary, geography, land and rule tables, and heritage links | O11, O12, O13, O14, O15, O16, H7 | `s9-app-tables` 2.0, 2.1 | M |
-| 15 | Application tables | The OpenStreetMap tables, their licence test, and the ruling on Wikidata | O17, O18, O19, O20, O21, O41 | `s9-app-tables` 2.2 | M |
-| 16 | Application tables | Watercourse, terrain, ground and scene, with the scene checks | O22, O23, O24, O25, P7 | `s9-app-tables` 2.4; the scene checks need adding | M |
-| 17 | Application tables | `registry/sources` | O5 | `s9-app-tables` 2.5 | S |
+| 12 | Links | Tenements, leases, accidents, Wikidata, bibliography, company reports | O31, O32, O33, O34, O35, O36 | needs a new change; the adaptor is `s9-app-tables` 1.1 | M |
+| 13 | Application tables | `site_profile` | O10 | open: `s9-app-tables` must say who builds it | S |
+| 14 | Application tables | The vocabulary, geography, land and rule tables, and heritage links | O11, O12, O13, O14, O15, O16, H7 | open (O11, O12); `s9-app-tables` 1.1, 1.2 | M |
+| 15 | Application tables | The OpenStreetMap tables, their licence test, and the ruling on Wikidata | O17, O18, O19, O20, O21, O41 | open (O17); `s9-app-tables` 1.3 | M |
+| 16 | Application tables | Watercourse, terrain, ground and scene, with the scene checks | O22, O23, O24, O25, P7 | `s9-app-tables` 1.5; the scene checks need adding | M |
+| 17 | Application tables | `registry/sources` | O5 | `s9-app-tables` 1.6 | S |
 | 18 | Application tables | Towns, map areas, waypoints, Geofabric stream, work extent | O26, O27, O28, O29, O30 | needs a new change, or a ruling that they are dropped | M |
 | 19 | Application tables | The 28 dossiers, posters, document store, paid answers and private rows kept and readable | O38, O39, O40, P23, H6 | needs a new change | M |
 | 20 | Application tables | Making a dossier: stages, plans to 3D, wording checks, posters, hand-made decisions | P19, P20, P21, P22, H3, H4, H5, H9 | needs a new change; 11 decisions are `errata` 3.5 | L |
@@ -330,7 +330,7 @@ Lowest layer first. S is one task, M a change of fewer than ten tasks, L more th
 
 - `SPRINTS.md` leaves four facets and every dossier rule out of the cutover because no app table names them. The parity
   condition of 2026-12-24 is later and wider. Rows O26 to O29 and the dossier rows count as gaps until someone rules.
-- `PLAN.md` section 9 does not port Wikidata places, and `s9-app-tables` 2.2 asks for a table equal to one that reads
-  them (O17).
+- The old `places` table reads Wikidata for population. In `unify-layer` Wikidata is an ordinary source (`PLAN.md`
+  section 9); whether the rows must be equal is settled by its comparison (task 3.5).
 - `s6-document-layout` is planned for after the cutover, and the dossier's page text and figures come from the same work
   (P15, P16).

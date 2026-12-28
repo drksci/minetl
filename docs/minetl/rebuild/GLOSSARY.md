@@ -1,7 +1,8 @@
 # Rebuild glossary
 
 One word per concept and one concept per word, the same in YAML, Python, SQL, paths, cards and prose.
-The frozen pipeline keeps its own words; these apply to the rebuild. Rules for forming names are in
+The frozen pipeline keeps its own words; these apply to the rebuild. Words marked **Unify** are those of the layer
+being built (`openspec/changes/unify-layer`); where the code still has the older one, both are said. Rules for forming names are in
 [NAMING.md](NAMING.md); a worked example is in [EXAMPLE.md](EXAMPLE.md).
 
 ## The twenty words
@@ -20,7 +21,7 @@ The frozen pipeline keeps its own words; these apply to the rebuild. Rules for f
 | **facet** | A published table in the ontology. A *base* facet has one row per thing of a kind; a *derived* facet is computed from other facets; a *view* is a derived facet published as SQL instead of files. |
 | **property** | One named, typed thing a facet row says. It has a value type and, where the value is content, a content type. A *column* is the physical Parquet or publisher's column; a mapping goes from column to property. |
 | **relation** | A property whose value points to a row of another facet. Declared with a target, whether it is many, and whether it is required. |
-| **link** | A stored row of a relation that carries confidence and evidence (document, page, box, span). Links live in a link facet named after the relation. |
+| **link** | A stored row of a relation that carries confidence and evidence (document, page, box, span). Built today: a facet named after the relation. Unify: rows of one `link` table, kept even when the target is not found. |
 | **cell** | One property of one row: `<facet>/<id>/<property>`. Has a value and an `origin`, or a `missing` reason. |
 | **producer** | A plain function, with an id and an integer version, that makes rows from one input. The only unit of transformation. |
 | **partition** | The unit of ownership and of files: a source for base facets, an H3 cell for derived spatial facets. |
@@ -35,9 +36,15 @@ The frozen pipeline keeps its own words; these apply to the rebuild. Rules for f
 | Word | Meaning |
 |---|---|
 | **kind** | A type of thing in the ontology (site, working, document, page, chunk). Existing term. |
-| **mapping** | The catalogue file that expresses a source's columns as properties. Existing term. |
-| **origin** | Where a value came from: `source`, `derived`, `inferred`. Existing column and values, unchanged. |
-| **missing** | Why a cell has no value: `not_asked`, `pending`, `error`, `invalid`, `not_fillable`. |
+| **mapping** | What says what a source's columns mean. Unify: rows, one a column, in blocks, each about one record; a block may have a query that reshapes the table first. Built today: one catalogue file a source. |
+| **origin** | Where a value came from: `source`, `derived`, `inferred`; Unify adds `curated`, said by a named person. |
+| **missing** | Why a cell has no value: `not_asked`, `pending`, `error`, `invalid`, `not_fillable`; Unify adds `unknown` (the publisher says so) and `not_applicable`. |
+| **record** | Unify: one thing as one key space names it. |
+| **key space** | Unify: one publisher's numbering of its records. Each has one own source and a place in one order. |
+| **thing** | Unify: the records joined as one, under the id of the first. |
+| **statement** | Unify: one value of one property said of one record, with what made it. |
+| **piece** | Unify: a part cut from a file's content: `page`, `passage`, `table`, `figure`. A `chunk` as built is a passage. |
+| **member** | Unify: the row that says which thing a record is in. There is no alias table (D174). |
 | **input hash** | SHA-256 over a producer's named inputs' content hashes and its parameters. With producer and version it identifies a piece of work; published rows carry all three and are reused when they match. |
 | **storage** | What is kept of a resource's raw bytes: `keep`, `reference`, `never`. |
 | **completion** | How much a backfill fetches: `all`, `metadata`, `sample`. |

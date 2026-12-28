@@ -24,13 +24,13 @@ One pull request each, with its tests, this change's ticks and the documents und
 
 ## 4. Proof and close (worker 2.1, then the lead)
 
-- [ ] 4.1 Update `README.md`, `NAMING.md` (the two facets' ids) and the specs. Verify: `openspec validate --all --strict`. Run the fast tier once and write the result in the pull request.
+- [ ] 4.1 Update `README.md` and the specs. Verify: `openspec validate --all --strict`. Run the fast tier once and write the result in the pull request.
 - [ ] 4.2 (lead) The three real-store commands of the proposal; the numbers into `MEASUREMENTS.md`.
 
 ## 5. From the review of sprint 2 (`docs/minetl/rebuild/SPRINTS.md`)
 
 5.1 and 5.2 are task 2.7, merged before `document` and `chunk` are first published. 5.3 to 5.6 are task 3.1, one pull
-request that changes no published byte. 5.7 and 5.8 are task 3.2.
+request that changes no published byte (5.6 was dropped on 2026-12-29: `unify-layer` replaces `site`). 5.7 and 5.8 are task 3.2.
 
 - [x] 5.1 An id is one row: a part of `document` leaves out the files a later part of the collection holds, and that list is in its input hash. Verify: a Word file fetched again in part 3 leaves one `document` row and one set of chunks over all parts; `read_text` is called for part 3 and for the part that had the file, and for no other.
   Proven by `tests/minetl/rebuild/test_documents.py::test_a_file_fetched_again_is_one_row_and_rebuilds_only_the_part_that_had_it`.
@@ -42,7 +42,6 @@ request that changes no published byte. 5.7 and 5.8 are task 3.2.
   Proven by `tests/minetl/test_minetl_architecture.py`: `test_a_file_metadata_key_is_written_in_contracts_alone` and `test_a_declared_producer_does_not_import_what_runs_it` (the rebuild packages; the frozen pipeline keeps its own keys).
 - [x] 5.5 `links.py` reads `redistribute` from the catalogue it is given and no longer calls `load_source_infos`. Verify: a test counts no read of a source file by `extent_steps` or `link_steps` beyond the catalogue's own.
   Proven by `tests/minetl/rebuild/test_run.py::test_the_links_read_no_source_file_the_catalogue_has_not`.
-- [ ] 5.6 `site` is built in `work/derived/site` under its own name. Verify: the fixtures' published tree is byte for byte what it was before this pull request, the manifest's `code` aside; a run after it reuses the published sites and calls nothing.
 - [x] 5.7 A part of `document` is keyed by its own files and the listing's rows of its reports. Verify: a changed listing row of a report in part 2 calls `read_text` for part 2 only; no other `document` file is written.
   Proven by `tests/minetl/rebuild/test_documents.py::test_a_new_listing_builds_only_the_parts_whose_reports_changed`.
 - [x] 5.8 The catalogue tables count nulls a file at a time. Verify: `publish_facets` over ten times the parts peaks under 20% higher; the counts are the same.
