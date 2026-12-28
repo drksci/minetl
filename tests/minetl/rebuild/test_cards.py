@@ -35,7 +35,7 @@ from minetl.engine.stamp import stamp
 from minetl.producers.site import SITE
 from minetl.producers.statement import STATEMENT
 from minetl.producers.text import DOCUMENT_SCHEMA, READ_TEXT
-from minetl.runner import derived
+from minetl.runner import card_page, derived
 from minetl.runner.catalog_tables import CatalogueError, definitions
 from minetl.runner.derived import history
 from minetl.runner.publish_facets import RefusedError, publish_facets
@@ -341,6 +341,14 @@ def test_run_rows_alone_make_no_commit_and_go_out_with_the_next_change(tmp_path:
     assert "Rows of the source `site` are the facets stage" in card
 
 
+@pytest.mark.parametrize(
+    ("filled", "total", "said"),
+    [(0, 0, "0%"), (0, 999, "0%"), (1, 999, "<1%"), (500, 1000, "50%"), (998, 999, ">99%"), (999, 999, "100%")],
+)
+def test_a_share_is_all_or_none_only_when_it_is_so(filled: int, total: int, said: str) -> None:
+    assert card_page.share(filled, total) == said
+
+
 def test_every_card_of_both_datasets_has_the_one_layout(tmp_path: Path) -> None:
     world = World(tmp_path)
     assert world.run() == 0
@@ -359,8 +367,11 @@ def test_every_card_of_both_datasets_has_the_one_layout(tmp_path: Path) -> None:
     for facet in {p.split("/")[1] for p in world.facets_repo.tree() if p.startswith("facets/")}:
         assert "## Columns" in world.facets_repo.read(facet_card_path(facet)).decode(), facet
     raw = world.source_repo.read(source_card_path(GOOD)).decode()
-    assert "in the publisher's own columns" in world.facets_repo.read(source_card_path(GOOD)).decode()
     assert "drksci/minetl-facets" in raw
+    there = {p for p in world.source_repo.tree() if p.startswith("cards/")}
+    for path in (p for p in world.facets_repo.tree() if p.startswith("cards/sources/")):
+        is_linked = f"minetl-source/blob/main/{path}" in world.facets_repo.read(path).decode()
+        assert is_linked == (path in there), f"{path}: a link to a card leads to one, and one that is there is linked"
 
 
 def _row(source: str, days_ago: int, status: str = "ok", **more: Any) -> RunRow:

@@ -271,7 +271,8 @@ def test_a_source_that_may_not_be_redistributed_publishes_only_its_record_and_ke
     text = world.remote()["README.md"].decode()
     assert "record only" in text and "| not stated |" in text and "https://example.org/closed" in text
     of_source = world.remote()[source_card_path(CLOSED)].decode()
-    assert "record only" in of_source and "There is no table to describe here" in of_source
+    assert "record only" in of_source and "only the record of each fetch is published" in of_source
+    assert "raw/" not in of_source, "it points to nothing that is not there"
     for redistribute in (True, None):  # stated open, or nothing stated: neither holds, whatever the licence says
         info = types.SimpleNamespace(redistribute=redistribute, licence=None, licence_evidence=None)
         assert hold_reason(info) is None  # type: ignore[arg-type]
@@ -370,6 +371,31 @@ def test_each_source_has_a_card_measured_from_its_tables_and_sent_only_when_it_c
     headings = [line for line in text.splitlines() if line.startswith("## ")]
     assert headings == ["## At a glance", "## Columns", "## Reading it", "## Citation"]
     assert world.publish().commits == 0
+
+
+def test_a_card_is_left_while_its_tables_are_newer_here_and_says_so_when_there_was_none(world: World) -> None:
+    """The card describes what the dataset holds, and only the stored tables can be measured."""
+    world.fetch(OPEN, b"small")
+    snapshot = next((world.root / "snapshots" / OPEN).glob("*.json")).stem
+
+    def write(content: str, rows: int) -> None:
+        meta = {"minetl.content_hash": content, "minetl.snapshot": snapshot}
+        table = pa.table({"a": list(range(rows))}).replace_schema_metadata(meta)
+        pq.write_table(table, world.root / table_path(OPEN, "data", 0))
+
+    write("1", 2)
+    world.publish()
+    path = source_card_path(OPEN)
+    before = world.remote()[path]
+    write("2", 3)
+    pub.card_and_clear(world.url, world.catalog, world.repo)
+    assert world.remote()[path] == before
+    FilePublisher.commit(world.hub, world.hub.head(), {}, [path], "another hand")
+    pub.card_and_clear(world.url, world.catalog, world.repo)
+    text = world.remote()[path].decode()
+    assert f"Its tables are under `tables/{OPEN}/`" in text and "No table is published" not in text
+    world.publish()
+    assert "3 rows in 1 file." in world.remote()[path].decode()
 
 
 def test_the_card_of_a_source_this_machine_lacks_stays_and_one_of_no_source_goes(

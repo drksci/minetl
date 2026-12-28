@@ -14,15 +14,27 @@ Every card of a source, facet or catalogue table, in either dataset, SHALL have 
 - **THEN** it has a card with its columns, as any facet has
 
 ### Requirement: Each published source has a card beside its data
-The source dataset SHALL hold `cards/sources/<source>.md` for each source it has a snapshot of, with publisher, licence, attribution, last fetch, state, and for each table its rows and every column in the publisher's name with its type and the share of rows that hold a value. These SHALL be measured from the published files' footers, and a share that they do not give MUST be shown as not measured.
+The source dataset SHALL hold `cards/sources/<source>.md` for each source it has a snapshot of, with publisher, licence, attribution, last fetch, state, and for each table its rows and every column, the publisher's and those that reading adds, with its type and the share of rows that hold a value. These SHALL be measured from the published files' footers, and a share that they do not give MUST be shown as not measured.
 
 #### Scenario: A table in two parts
 - **WHEN** a column is empty in one part of a table and half full in the other, of equal length
 - **THEN** its share on the card is 25%
 
+#### Scenario: Almost every row
+- **WHEN** 998 of 999 rows hold a value
+- **THEN** the share is shown as `>99%`, and 100% is shown only when every row does
+
+#### Scenario: Newer tables here
+- **WHEN** the tables of a source in the store are newer than those the dataset holds
+- **THEN** its card stays as it is until they are published
+
 #### Scenario: Only the record is published
 - **WHEN** a publisher's terms rule out redistribution
 - **THEN** the source's card says so and describes no table
+
+#### Scenario: From the shared tables to the source
+- **WHEN** the facets dataset has a card of a catalogue entry
+- **THEN** it links to that source's card in the source dataset only when the dataset holds the source
 
 #### Scenario: Nothing changed
 - **WHEN** a run finds nothing new

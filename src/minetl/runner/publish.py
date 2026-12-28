@@ -648,6 +648,9 @@ def _card_row(
         summary=said.get("summary"),
         caveats=said.get("caveats"),
         tables=found,
+        is_record_only=reason is not None,
+        has_raw=any(p.startswith(raw_prefix(source)) for p in tree),
+        has_tables=any(p.startswith(tables_prefix(source)) for p in tree),
     )
 
 
@@ -660,7 +663,8 @@ def _write_cards(
     report: Report,
 ) -> None:
     """Replace the cards whose text changed: one a source, then the dataset's own, which links them. They describe what
-    the dataset holds, not what was asked for. The card of a source that this machine only lacks is left as it is."""
+    the dataset holds, not what was asked for. The card of a source that this machine lacks is left as it is, and so is
+    one whose tables here are newer than the dataset's, which is what it describes."""
     catalogue = Catalogue(catalog)
     for attempt in (1, 2):
         head, tree = _remote(repo)
@@ -682,7 +686,12 @@ def _write_cards(
         ]
         if not rows:
             return
-        texts = {source_card_path(r.source_id): card.render_source(repo.repo_id, r).encode() for r in rows}
+        texts: dict[str, bytes] = {}
+        for r in rows:
+            path = source_card_path(r.source_id)
+            is_newer_here = r.has_tables and not r.tables and not r.is_record_only
+            if not (is_newer_here and path in tree):
+                texts[path] = card.render_source(repo.repo_id, r).encode()
         texts[README] = card.render(repo.repo_id, rows, list(tree)).encode()
         changed = [p for p, text in texts.items() if not same_content(tree.get(p), text)]
         there = {p.split("/")[1] for p in tree if p.startswith(SNAPSHOTS)}

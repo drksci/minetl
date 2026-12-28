@@ -12,18 +12,20 @@ import yaml
 from minetl.contracts import Storage, facet_card_path, facet_path, facet_prefix, source_card_path
 from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.contracts.paths import ERRATA
-from minetl.contracts.states import SourceState, StatSubject
+from minetl.contracts.states import StatSubject
 from minetl.runner import card_page
 from minetl.runner.card_page import WARNING, Column, cell, citation, link, table
 from minetl.runner.catalogue import licence_label
 
 INTRO = """\
 Records of mines, prospects and mineral occurrences from government registers, expressed through one set of names and
-joined into one list of sites. Collected by minetl. The design of these tables is under review, so they may change. The data as each publisher serves it is in
+joined into one list of sites. Collected by minetl. The design of these tables is under review, so they may change. The
+data as each publisher serves it is in
 [drksci/minetl-source](https://huggingface.co/datasets/drksci/minetl-source).
 """
 
 LAYER = "shared-tables"
+OF_CATALOGUE = "Catalogue: what minetl says of its sources, tables and connectors"
 MADE = "Shared table: made by minetl from the source data. The design of this layer is under review and may change"
 SOURCE_REPO = "https://huggingface.co/datasets/drksci/minetl-source"
 
@@ -33,7 +35,7 @@ CATALOG_ABOUT = {
     "catalog_facet": "What each facet is and what builds it",
     "catalog_property": "Every column of every facet",
     "catalog_mapping": "Which column of a source becomes which attribute",
-    "catalog_connector": "The connector kinds: what each reads, whether it is fetched and tested, and its options",
+    "catalog_connector": "The connector kinds: what each reads, how it may be stored, and its options",
     "catalog_stat": "Counts measured from the facet files of the same commit",
 }
 
@@ -66,10 +68,8 @@ class _Catalogue:
         return 0 if found is None else int(found["total_count"])
 
     def share(self, subject: str, *, of: str, source: str | None = None) -> str:
-        found: dict[str, Any] | None = self._counts.get((subject, of, source))
-        if found is None or not found["total_count"]:
-            return "0%"
-        return f"{found['filled_count'] / found['total_count']:.0%}"
+        found: dict[str, Any] = self._counts.get((subject, of, source)) or {"filled_count": 0, "total_count": 0}
+        return card_page.share(found["filled_count"], found["total_count"])
 
 
 def _history(found: _Catalogue, source: str) -> list[str]:
@@ -210,16 +210,11 @@ def render_readme(repo_id: str, tables: Mapping[str, pa.Table]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _source_data(source: Mapping[str, Any]) -> list[tuple[str, str]]:
-    """Where the card of the source itself is; an entry that was never filled has none."""
-    if source["state"] in (SourceState.NOT_FILLED, SourceState.NO_READER):
-        return []
-    path = f"{SOURCE_REPO}/blob/main/{source_card_path(source['id'])}"
-    return [("Source data", f"[Its tables, in the publisher's own columns]({path})")]
-
-
-def render_source_card(repo_id: str, tables: Mapping[str, pa.Table], source_id: str) -> str:
-    """What the shared tables hold of a source, and the state of every entry of the catalogue."""
+def render_source_card(
+    repo_id: str, tables: Mapping[str, pa.Table], source_id: str, *, is_in_source_data: bool = False
+) -> str:
+    """What the shared tables hold of a source, and the state of every entry of the catalogue. `is_in_source_data`: the
+    source dataset holds it, and so has a card of it."""
     found = _Catalogue(tables)
     s = next(s for s in found.sources if s["id"] == source_id)
     records = found.total("record", source=source_id)
@@ -231,8 +226,10 @@ def render_source_card(repo_id: str, tables: Mapping[str, pa.Table], source_id: 
         ("Covers", cell(", ".join(p for p in (s["region"], s["country"]) if p))),
         ("Refreshed", cell(s["cadence"])),
         *([("Stored", KEPT[s["storage"]])] if s["storage"] in KEPT else []),
-        *_source_data(s),
     ]
+    if is_in_source_data:
+        path = f"{SOURCE_REPO}/blob/main/{source_card_path(source_id)}"
+        facts.append(("Source data", f"[Its card in the source dataset]({path})"))
     front = card_page.front_matter(
         s["title"],
         LAYER,
@@ -277,6 +274,9 @@ def _facet_page(
     row_count: int,
     columns: Sequence[Column],
     sources: Sequence[str] = (),
+    *,
+    made: str = MADE,
+    licence: str = "Each row carries the licence of every source it draws on",
 ) -> str:
     files = f"{facet_prefix(name)}*/part-*.parquet"
     front = card_page.front_matter(
@@ -288,11 +288,11 @@ def _facet_page(
         configs=[{"config_name": name, "data_files": files}],
     )
     facts = [
-        ("Layer", MADE),
+        ("Layer", made),
         ("Rows", f"{row_count:,}"),
         ("Key", "`id`"),
         ("Built by", built_by),
-        ("Licence", "Each row carries the licence of every source it draws on"),
+        ("Licence", licence),
     ]
     described = ["## Columns", "", *card_page.columns(columns), ""]
     reading = card_page.reading(repo_id, files, name)
@@ -336,4 +336,15 @@ def render_catalog_card(repo_id: str, name: str, rows: pa.Table) -> str:
     ]
     title = f"Catalogue: {name.removeprefix('catalog_')}"
     built_by = "minetl, from its catalogue and what it measured"
-    return _facet_page(repo_id, name, title, [CATALOG_ABOUT[name]], built_by, rows.num_rows, columns)
+    licence = "A row about one source carries that source's licence; the others state none"
+    return _facet_page(
+        repo_id,
+        name,
+        title,
+        [CATALOG_ABOUT[name]],
+        built_by,
+        rows.num_rows,
+        columns,
+        made=OF_CATALOGUE,
+        licence=licence,
+    )

@@ -47,6 +47,9 @@ def table(head: Sequence[str], rows: Sequence[Sequence[str]]) -> list[str]:
 
 
 def share(filled: int, total: int) -> str:
+    """A share is 0% or 100% only when it is so: the few in between are said to be there."""
+    if 0 < filled < total and (rounded := round(100 * filled / total)) in (0, 100):
+        return ">99%" if rounded else "<1%"
     return f"{filled / total:.0%}" if total else "0%"
 
 

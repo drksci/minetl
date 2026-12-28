@@ -9,7 +9,7 @@ from dataclasses import dataclass
 import yaml
 
 from minetl.contracts import raw_prefix, source_card_path, table_resource, tables_prefix
-from minetl.contracts.paths import TABLES
+from minetl.contracts.paths import SNAPSHOTS, TABLES
 from minetl.runner import card_page
 from minetl.runner.catalogue import licence_label, names_licence
 
@@ -62,6 +62,24 @@ class Source:
     summary: str | None = None
     caveats: str | None = None
     tables: tuple[Table, ...] = ()  # none: not measured, or no tables published
+    is_record_only: bool = False  # the publisher's terms rule out passing the data on
+    has_raw: bool = False  # what the dataset holds of it, whether or not it was measured
+    has_tables: bool = False
+
+    @property
+    def absence(self) -> str:
+        """Why no table is described, and where what is published of it is."""
+        held = f"What is published of it is under {'`' + raw_prefix(self.source_id) + '` and ' if self.has_raw else ''}"
+        held += f"`{SNAPSHOTS}{self.source_id}/`."
+        tables = f"`{tables_prefix(self.source_id)}`"
+        if self.is_record_only:
+            said = (
+                "The publisher's terms rule out passing the data on, so only the record of each fetch is published now."
+            )
+            return f"{said} Tables published before that are under {tables}." if self.has_tables else f"{said} {held}"
+        if self.has_tables:
+            return f"Its tables are under {tables}. They are not described here: newer ones are about to replace them."
+        return f"No table is published of it. {held}"
 
 
 PARTS = (
@@ -130,16 +148,16 @@ def render_source(repo_id: str, s: Source) -> str:
     if s.is_delta and s.tables:
         said.append(PARTS.format(source=s.source_id))
     if not s.tables:
-        said.append(f"There is no table to describe here. What is published of it is under `{raw_prefix(s.source_id)}`"
-                    " and `snapshots/`.")  # fmt: skip
+        said.append(s.absence)
     columns: list[str] = []
     if s.tables:
         columns = [
             "## Columns",
             "",
-            "In the publisher's own names. `Filled` is the share of the rows that hold a value,",
+            "In the publisher's own names, beside those that reading adds, such as `geometry_wkb`. `Filled` is the share",
+            "of the rows that hold a value, an empty text included.",
+            "",
         ]
-        columns += ["an empty text included.", ""]
         for t in s.tables:
             parts = "1 file" if t.file_count == 1 else f"{t.file_count:,} files"
             columns += [f"### `{t.resource}`", "", f"{t.row_count:,} rows in {parts}.", "",
