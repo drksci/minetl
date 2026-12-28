@@ -18,7 +18,8 @@ flowchart LR
 | 3. Documents and atlas tables | on hold until 2 is done | the rebuild gives all the live site shows, in the same detail |
 | 4. Cutover | not started | the live site reads the rebuild, and the current pipeline is deleted |
 
-The design of step 2 takes in the [rules](policies.md#rules) that decide what is filled for which records.
+The design of step 2 is proposed in [Unify](unify.md), for review. It takes in the [rules](policies.md#rules) that decide
+what is filled for which records.
 
 Beside these steps, the lake is getting more places to be. Hugging Face, which the live minetl uses, becomes one
 option, beside a folder and S3 storage. That is in design.
