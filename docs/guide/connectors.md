@@ -15,7 +15,7 @@ flowchart LR
         e2["ca_on_…<br/>kind: arcgis"]
         e3["se_sgu_…<br/>kind: ogc_api"]
     end
-    subgraph code ["Code: one class for each protocol"]
+    subgraph code ["Code: by protocol"]
         arcgis["<b>arcgis</b>"]
         ogc["<b>ogc_api</b>"]
     end
@@ -30,43 +30,14 @@ flowchart LR
 A connector answers three questions, and can answer a fourth. Everything else is shared.
 
 ```mermaid
-classDiagram
-    class Kind {
-        <<one protocol>>
-        Options : its settings, checked on load
-        traits : what other code may know of it
-        units() what is there to fetch
-        fetch(unit) one page or file, and the next
-        parse(bodies) tables, with no request
-        mark() has it changed? (optional)
-    }
-    class Paged {
-        <<a table in pages>>
-        after(page) which page is next
-        smaller(page) a smaller page after a failure
-    }
-    class Collection {
-        <<many files>>
-        from : the source that lists them
-        select : which files come first
-    }
-    Kind <|-- Paged
-    Kind <|-- Collection
-    Paged <|-- arcgis
-    Paged <|-- arcgis_image
-    Paged <|-- wfs
-    Paged <|-- ogc_api
-    Paged <|-- ckan
-    Collection <|-- ckan_files
-    Collection <|-- kml_link_files
-    Collection <|-- cog_grid_files
-    Collection <|-- arcgis_image_windows
-    Kind <|-- file
-    Kind <|-- stac
-    Kind <|-- wms
-    Kind <|-- wmts
-    Kind <|-- cog_grid
-    Kind <|-- kml_links
+flowchart TB
+    kind["<b>Kind</b><br/>its settings, checked on load<br/>what is there, fetch one, read it, has it changed?"]
+    kind --> paged["<b>Paged</b><br/>which page is next, and a<br/>smaller one after a failure"]
+    kind --> one["<b>One document</b><br/>nothing to add"]
+    kind --> collection["<b>Collection</b><br/>the source that lists the files,<br/>and which come first"]
+    paged --> pages["arcgis, arcgis_image,<br/>wfs, ogc_api, ckan"]
+    one --> documents["file, stac, wms, wmts,<br/>cog_grid, kml_links"]
+    collection --> files["ckan_files, kml_link_files,<br/>cog_grid_files,<br/>arcgis_image_windows"]
 ```
 
 Five rules hold for every connector, and [a test](../../tests/minetl/rebuild/test_connector_contract.py) checks each:
@@ -76,6 +47,30 @@ Five rules hold for every connector, and [a test](../../tests/minetl/rebuild/tes
 3. It has no loop: `fetch` returns the body and names what comes next.
 4. It keeps nothing between calls.
 5. It knows nothing of CocoIndex, the store or what is kept.
+
+## From an entry to its connector
+
+```mermaid
+flowchart TB
+    subgraph known ["A source in the catalogue"]
+        direction LR
+        kind["<b>kind: wfs</b>"] --> registry["<b>Registry</b><br/>one class for each name"] --> connector["The connector,<br/>given its options"]
+    end
+    subgraph unknown ["A new address"]
+        direction LR
+        url["An address"] --> pattern["<b>1. Its form</b><br/>…/MapServer/12"] --> answer["<b>2. One answer</b><br/>if the form says nothing"]
+    end
+    answer -->|names the kind| kind
+```
+
+- **A source finds its code by the name in `kind`**, and by nothing else. A connector registers itself under that name, and the rest of
+  the program never names one.
+- **A new address finds its `kind`** when it is added: a connector that `add` can recognise states the form of its addresses, or how to know
+  its own answer. For the others, a person writes the entry.
+- **What a connector can do is stated by it**: which [storage modes](source-layer.md#what-is-kept) it supports, how its server lists layers,
+  and whether an unchanged file can be skipped. Its options are checked before anything is asked.
+
+How a source is then loaded is in [fetching](fetching.md).
 
 ## The three shapes
 
@@ -121,7 +116,7 @@ store, so listing costs no request.
 ```mermaid
 flowchart TB
     listing["<b>Listing source</b>, such as ckan"] --> tables[("Its stored tables")]
-    tables --> order["Choose and order: nearest a site first"]
+    tables --> order["Choose and order: as listed, or<br/>those nearest a site first"]
     order --> batch["Fetch a batch, and record it"]
     batch -->|time left| batch
     batch -->|time is up| later(["Goes on in the next slice"])

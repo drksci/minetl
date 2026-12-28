@@ -1,0 +1,15 @@
+name: A source to add
+description: Open government data about mine sites that minetl does not read yet.
+labels: [source]
+body:
+  - type: input
+    id: url
+    attributes: { label: Address, description: "The service, file or data portal page" }
+    validations: { required: true }
+  - type: input
+    id: publisher
+    attributes: { label: Publisher and country }
+    validations: { required: true }
+  - type: input
+    id: licence
+    attributes: { label: Licence, description: "Where the publisher states it, or that none is stated" }

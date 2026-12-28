@@ -1,0 +1,88 @@
+name: Docs
+
+# Checks the documentation on every pull request that could change it, and publishes https://drksci.github.io/minetl/ from
+# main. The site is made from docs/ and openspec/ (site/scripts/pages.mjs); nothing it makes is committed.
+on:
+  pull_request:
+    paths: &paths
+      - README.md
+      - docs/**
+      - openspec/**
+      - site/**
+      - catalog/sources/**
+      - catalog/countries.yaml
+      - catalog/minetl/fetch.yaml
+      - src/minetl/**
+      - tests/minetl/rebuild/test_guide.py
+      - .github/workflows/docs.yml
+  push:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  guide:
+    name: The guide says what the code says
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - run: uv run --frozen pytest -q tests/minetl/rebuild/test_guide.py
+
+  site:
+    name: Every page builds, links and draws
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: site/.node-version
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm run look -- --shots
+      - name: Keep a picture of every page, for whoever reviews
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pages
+          path: site/shots
+          retention-days: 7
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: site/dist
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: [guide, site]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

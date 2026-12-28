@@ -10,18 +10,6 @@ This page says what the catalogue says. Whether a source is up to date today is 
 
 **533 sources** are catalogued in 79 countries and regions: **375** have a connector that reads them, and **158** are not read, each with its reason.
 
-```mermaid
-pie showData
-    title Catalogued sources
-    "read" : 375
-    "not read: no dataset" : 82
-    "not read: down" : 40
-    "not read: blocked" : 13
-    "not read: covered" : 13
-    "not read: login" : 5
-    "not read: terms" : 5
-```
-
 | Reason | Meaning | Sources |
 |---|---|---|
 | `no dataset` | nothing at the address is data | 82 |

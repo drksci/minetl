@@ -1,0 +1,74 @@
+---
+title: minetl
+description: 'Open government data about mine sites: kept exactly as each publisher served it, and joined into one record a site.'
+template: splash
+editUrl: https://github.com/drksci/minetl/edit/main/site/src/content/docs/index.mdx
+hero:
+  image:
+    light: ../../assets/mark-light.svg
+    dark: ../../assets/mark-dark.svg
+    alt: ''
+  tagline: Open government data about mine sites, kept exactly as each publisher served it, with the source of every value.
+  actions:
+    - text: Use the data
+      link: /minetl/guide/using-the-data/
+      icon: right-arrow
+    - text: How it works
+      link: /minetl/guide/architecture/
+      variant: secondary
+    - text: Find a source
+      link: /minetl/guide/sources/
+      variant: minimal
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import dark from '../../assets/flow-dark.svg';
+import light from '../../assets/flow-light.svg';
+import sources from '../../generated/sources.json';
+
+export const read = sources.filter((s) => !s.state.startsWith('not read'));
+export const connectors = new Set(read.map((s) => s.connector)).size;
+
+<dl class="facts not-content">
+	<div><dt>Sources catalogued</dt><dd>{sources.length}</dd></div>
+	<div><dt>With a connector</dt><dd>{read.length}</dd></div>
+	<div><dt>Countries and regions</dt><dd>{new Set(sources.map((s) => s.country)).size}</dd></div>
+	<div><dt>Connectors in use</dt><dd>{connectors}</dd></div>
+</dl>
+
+## From publisher to public dataset
+
+Mines are recorded by hundreds of agencies, each in its own format and words. minetl reads them, keeps what they serve, and
+publishes it where anyone can query it.
+
+<div class="flow not-content" tabindex="0" role="region" aria-label="From publisher to dataset">
+	<img class="dark:sl-hidden" src={light.src} width="1200" height="380" alt="Publishers in many formats are read by minetl, which publishes what they served, and one record a site, on Hugging Face" />
+	<img class="light:sl-hidden" src={dark.src} width="1200" height="380" alt="Publishers in many formats are read by minetl, which publishes what they served, and one record a site, on Hugging Face" />
+</div>
+
+The step that joins sources into one record a site has a first version, and is [being redesigned](/minetl/guide/roadmap/).
+
+## Ask it something
+
+No account and nothing to install but [DuckDB](https://duckdb.org):
+
+```sql
+SELECT "OCCURRENCE_NAME", "COMMODITY_NAMES", "ACCURACY_M"
+FROM 'hf://datasets/drksci/minetl-source/tables/au_act_minocc/data/part-*.parquet'
+LIMIT 10;
+```
+
+## Read on
+
+<CardGrid>
+	<LinkCard title="Concepts" href="/minetl/guide/concepts/" description="The words, and four promises about the data." />
+	<LinkCard title="Architecture" href="/minetl/guide/architecture/" description="The parts, where they run, and why it is built so." />
+	<LinkCard title="Connectors" href="/minetl/guide/connectors/" description="How each kind of publisher is read, with every option." />
+	<LinkCard title="Data model" href="/minetl/guide/data-model/" description="What is in the datasets, and how the tables fit." />
+	<LinkCard title="Add a source" href="/minetl/guide/adding-a-source/" description="Most need settings and no code." />
+	<LinkCard title="Roadmap" href="/minetl/guide/roadmap/" description="What is built, what is next and what is on hold." />
+</CardGrid>
+
+:::caution[Not for navigation or safety]
+Old mine workings are dangerous and recorded positions can be wrong. A record says nothing about whether a site may be entered.
+:::

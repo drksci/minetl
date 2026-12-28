@@ -1,0 +1,19 @@
+name: A record is wrong
+description: A value in the data is not right, or two records are one site.
+labels: [data]
+body:
+  - type: markdown
+    attributes:
+      value: minetl never changes what a publisher said. It keeps a public list of corrections beside it, each with its evidence.
+  - type: input
+    id: record
+    attributes: { label: Which record, description: "The source and its id for the record, or a site id", placeholder: "au_act_minocc, ENO 12345" }
+    validations: { required: true }
+  - type: textarea
+    id: wrong
+    attributes: { label: What is wrong, and what is right }
+    validations: { required: true }
+  - type: textarea
+    id: evidence
+    attributes: { label: How do you know, description: "A report, a map, a link. Please do not enter old workings to check." }
+    validations: { required: true }

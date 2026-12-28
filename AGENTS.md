@@ -3,7 +3,7 @@
 minetl collects open government data about mine sites, keeps it as each publisher served it, and publishes it on
 Hugging Face as tables that share one ontology. Applications that use the data live in their own repositories.
 
-Two pipelines share this repository ([README](README.md)):
+Two pipelines share this repository ([CONTRIBUTING.md](CONTRIBUTING.md)):
 
 - **The rebuild** is where new data-layer work goes. Start at `docs/minetl/rebuild/README.md`. To lead or review it, read
   `docs/minetl/rebuild/OPERATING.md` first: the method, the state of each step and what is held for the owner.
@@ -56,7 +56,8 @@ Never add tasks to another change. Use the skills in `.claude/skills/`: `openspe
 - **Stay within the task.** If the design is silent or looks wrong, say so in the pull request instead of guessing.
   Report unrelated problems; don't fix them in passing.
 - **A part and its page change together.** A pull request that changes how a part works updates its page in `docs/guide`.
-  After changing a connector or the catalogue, run `python -m minetl.runner.guide`; a test fails when a page is behind.
+  How to write and check a page is in the `minetl-docs` skill. After changing a connector or the catalogue, run
+  `python -m minetl.runner.guide`; a test fails when a page is behind.
 - **Tests state what the design promises.** Never change one to make it pass. Change it only when the design changes,
   and say so in the pull request.
 - **Done means it is proven to work, not how much data has landed.** Build what makes a source work unattended, prove it

@@ -1,0 +1,12 @@
+# One pull request a month for each, so that the site and its workflow do not fall behind. The Python packages are not here:
+# they are the pipeline's, and are changed with a full gate.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /site
+    schedule: { interval: monthly }
+    groups: { site: { patterns: ["*"] } }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups: { actions: { patterns: ["*"] } }
