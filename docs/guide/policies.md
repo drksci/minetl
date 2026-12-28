@@ -68,7 +68,7 @@ xx_example_report_files:
   url: https://data.example
   kind: ckan_files
   options:
-    from: xx_example_reports                                # the source that lists the files
+    from: xx_example_reports  # the source that lists the files
     select: {near: site, has: depth_m, within_km: 5}
   cadence: weekly
   licence: CC-BY-4.0
@@ -92,9 +92,7 @@ which records get it.
 
 ```mermaid
 flowchart LR
-    rule["<b>Rule</b><br/>which, when,<br/>how much"] --> fill["Fill"] --> value["Value"]
-    reader["Reader"] -->|sees| value
-    reader -.->|never starts| fill
+    rule["<b>Rule</b><br/>which, when,<br/>how much"] -->|starts| fill["Fill"] --> value["Value"] -->|is read by| reader["Reader"]
 ```
 
 | Part | Says | For example |
@@ -110,12 +108,12 @@ flowchart LR
 - **A fill is safe to repeat.** The same inputs give the same result, which is kept once.
 - **A source's own limits come first.** A rule can ask for less than a publisher allows, and never for more.
 
-The rules are part of the design of the [harmonised layer](roadmap.md), whose tables their scope is a query over.
+The rules are part of the design of the [harmonised layer](roadmap.md), because their scope is a query over its tables.
 
 ## CLI
 
 ```sh
-python -m minetl.runner run --dry-run        # what the policies make due now; asks and writes nothing
-python -m minetl.runner status --all         # the state each source is in, and why
-python -m minetl.runner run <source>         # one source, if it is due
+python -m minetl.runner run --dry-run  # what is due now; fetches nothing
+python -m minetl.runner status --all   # the state of each source
+python -m minetl.runner run <source>   # one source, if it is due
 ```
