@@ -9,7 +9,7 @@ An erratum SHALL state its id, the source and table, the operation, a reason, ev
 - **WHEN** a row has an operation that is not in the enumeration
 - **THEN** the list is refused, and the message names the row's id and the column
 
-#### Scenario: No record and no column
+#### Scenario: No record
 - **WHEN** a row names no key and no column
 - **THEN** the list is refused, and the message names the row's id
 
