@@ -1,39 +1,36 @@
 # Proposal
 
-**On hold.** This change belongs to a layer that is not approved ([OPERATING.md](../../../docs/minetl/rebuild/OPERATING.md),
-"Scope, and the circuit breaker"). No task of it is to be started, built on or archived until the architect approves the
-layer and writes the approval and its date here.
+**On hold.** No task of it is to be started until the architect writes the approval and its date here.
+
+**Re-based 2026-12-29** on `unify-layer` (design sections 8 and 11): what it still promises stays; what `unify-layer`
+now does is dropped. `design.md` is as first written; where it differs, this file and the specs hold.
 
 ## Why
 
-The cutover waits for the tables the app reads, not for anything else the rebuild can do. `site` and its three
-companions are proven equal to the frozen edition; ten more tables are still built only by the old pipeline
-(`docs/minetl/rebuild/CUTOVER.md`). Until each has a producer in the rebuild, the old edition keeps running and
-the app keeps reading it. Proposed by the review of sprint 2 (`docs/minetl/rebuild/SPRINTS.md`, ruling 8), which
-moved this work ahead of the mentions, the layout parser and the PDFs.
-
-**Step S9, the app's tables. Sprints 3 and 4.** Group 1 is sprint 3's task 3.4, the pathfinder. The other groups
-are written at sprint 3's review, from what group 1 showed.
-**Demonstrates:** `run` builds `site_profile` through the registry, with no edit to `run.py` or `publish_facets.py`,
-and its rows equal edition 2026-12-22.13.
-**Implementer:** Sonnet. **Reviewer:** Opus runs the slow comparison. Architect: Fable.
+The cutover waits for the tables the app reads. Some are now what `unify-layer` publishes; the rest are still built only
+by the current pipeline (`docs/minetl/rebuild/CUTOVER.md`).
 
 ## What Changes
 
-- Each table of CUTOVER.md marked "old pipeline" becomes a declared producer: the existing executor called
-  unchanged as a pure function in `producers/`, a module in `runner/derived/` with its steps, one line of the list,
-  and its text in `facets.yaml`. Nothing of the old executor is rewritten before the cutover.
-- Each is compared with the frozen edition, row for row, by a slow test of its own, as `site` was.
-- Group 1: `site_profile` (#255 has the producer; its comparison has never been run and it is not wired).
-- Later groups, in outline: `site_geography`, `vocabulary` and `site_neighbours`; `site_land` and `site_access`;
-  `site_ground` and `site_scene` (rasters by reference, sized before they are tasked); the five place tables
-  (OpenStreetMap, ODbL on their files only); `registry/sources` read from `catalog_source`.
-- Not in this change: the reader change in the app and the switch, which are the owner's; the dossier, which is
-  kept as it is.
+- Each remaining table is a declared producer that calls the existing rule unchanged, **over views that give
+  `unify-layer`'s tables in the old shape**, and is compared row for row with the frozen edition:
+  `site_neighbours`, `heritage_links`, `site_land`, `site_access`; the nearest tables (`site_places`, `place_places`,
+  `site_public_places`, `nearest_cities`, `nearest_state_watercourse`); `site_terrain`, `site_ground`, `site_scene`;
+  `registry/sources`.
+- Built after `unify-layer` milestone 3, when its tables exist.
 
-**May touch:** `src/minetl/producers/`, `src/minetl/runner/derived/`, `catalog/minetl/rebuild/facets.yaml`,
-`tests/minetl/rebuild/`, `docs/minetl/rebuild/**`, this change. Not `src/minetl/facets/**`, `registry/` or `jobs/`:
-the old code is called, not changed (D172).
+| Changed | Why |
+|---|---|
+| `site_profile` (group 1, the pathfinder), `vocabulary`, `site_geography` and `places` are dropped | `unify-layer` section 11: its properties, `term` and `property`, the kind `place` and the relation `within` |
+| "calls the rule unchanged over `site`, `site_member`, `statement`" now reads views | those tables' columns and names change |
+
+**Not built by any change:** the views in the old names that the app reads for the four dropped tables; design section
+11 says a consumer may make them.
+
+## How it is shown, and who builds
+
+A slow test a table against edition 2026-12-22.13: zero differences by key, or each written in `CUTOVER.md`.
+**Implementer:** Sonnet. **Reviewer:** Opus.
 
 ## Capabilities
 
@@ -44,3 +41,8 @@ the old code is called, not changed (D172).
 ### Modified Capabilities
 
 None.
+
+## Impact
+
+`src/minetl/producers/`, `src/minetl/runner/derived/`, `catalog/minetl/rebuild/facets.yaml`, tests,
+`docs/minetl/rebuild/**`. The old code is called, not changed (D172).

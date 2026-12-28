@@ -1,5 +1,7 @@
 # Design
 
+> Re-based 2026-12-29: see `proposal.md`. Where this design differs from it, the proposal holds.
+
 ## Context
 
 S4 publishes `document` and `chunk` (text, a character span into the document's text, the Word file's own page number;

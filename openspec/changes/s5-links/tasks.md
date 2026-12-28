@@ -15,12 +15,10 @@ files; B.4 follows them.
   Proven by `tests/minetl/rebuild/test_resolve.py::test_a_site_that_only_lies_in_the_stated_extent_has_no_row`,
   `::test_a_pair_found_by_tenement_and_extent_is_a_tenement_link`, `::test_a_shared_name_is_settled_by_the_stated_extent` and
   `::test_run_publishes_both_facets_calls_nothing_again_and_a_new_site_reruns_only_the_join`.
-- [ ] A.5 Summaries for both facets; `README.md`. Verify: cards render; `openspec validate --all --strict`; the fast tier once, with the result in the pull request.
+## B. Readers over passages (after the cutover, and after `unify-layer` 5.2)
 
-## B. Mentions read from text (after the cutover)
-
-- [ ] B.1 `coordinates_from_text`: write `coordinates.tsv` with at least twenty real formats from stored reports, then the producer and its entry. Verify: every line passes; the text at `evidence.span` equals `as_written`; a value outside the source's bbox is rejected.
-- [ ] B.2 `mapsheets_from_text`, with the 1:100k and 1:250k index as a source in the catalogue. Verify: fixture expectations; the index is fetched by `run` like any source.
-- [ ] B.3 `places_from_text`, with an OpenStreetMap extract as a source (filtered while reading, through `osm_pbf`; never the public API in bulk). Verify: "Mt Morgan" and "Mount Morgan" give one place; `place`, `mention_place` and `document_place` files carry `ODbL-1.0` and no other facet file does; the share of hand-listed place names OSM lacks is in `MEASUREMENTS.md`, grouped by kind.
-- [ ] B.4 `resolve_mentions` adds its methods to `site_document` and writes `document_place`, scores from the catalogue; required relations are checked at compaction. Verify: changing `near_m` changes the result with no code change; the new-site test; the version-bump test; a link to a site id that is gone is left out and counted.
-- [ ] B.5 Summaries for the five facets; `EXAMPLE.md` if a name changed. Verify: cards render; `openspec validate --all --strict`; the fast tier once, with the result in the pull request.
+- [ ] B.1 Coordinates: write `coordinates.tsv` with at least twenty real formats from stored reports, then the reader. Check: every line passes; the text at the span equals what was written; a value outside the source's bbox is rejected.
+- [ ] B.2 Map sheets, with the 1:100k and 1:250k index as a source in the catalogue. Check: fixture expectations; the index is fetched by `run` like any source.
+- [ ] B.3 Place names, with an OpenStreetMap extract as a source (filtered while reading, through `osm_pbf`; never the public API in bulk). Check: "Mt Morgan" and "Mount Morgan" give one place; the share of hand-listed place names OSM lacks is in `MEASUREMENTS.md`, by kind.
+- [ ] B.4 The tying producer adds its methods to the `about` links, scores from the catalogue. Check: changing `near_m` changes the result with no code change; a new site near a coordinate gives a link with only the join run; a new version of a reader runs it and the join and nothing else.
+- [ ] B.5 Check: `openspec validate --all --strict`; the fast tier once, with the result in the pull request.

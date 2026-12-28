@@ -212,3 +212,17 @@ Nothing the layer writes in its own words SHALL say or imply that a mine is open
 #### Scenario: A status on a card
 - **WHEN** a card shows a status
 - **THEN** it is the vocabulary's term for the publisher's word, and no sentence about access is generated
+
+### Requirement: A reference that finds nothing is kept
+A relation whose value names no published record SHALL be kept as a link with an empty target and the reason, and SHALL be counted.
+
+#### Scenario: A record that is gone
+- **WHEN** a link names a record that no source holds
+- **THEN** the link is published with no target, says why, and `check` counts it
+
+### Requirement: A binding licence stays in its own files
+Rows of a source whose licence binds what is made from them SHALL be written only to files stamped with that licence, and SHALL take no part in the choice that fills an area's files.
+
+#### Scenario: An OpenStreetMap source
+- **WHEN** a build has a source under ODbL
+- **THEN** its statements and links are in files of their own, and no row of `cell` or of a kind's table names one

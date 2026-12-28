@@ -1,5 +1,7 @@
 # Design
 
+> Re-based 2026-12-29: see `proposal.md`. Where this design differs from it, the proposal holds.
+
 ## Context
 
 S4 publishes `document`, `page` (with `text_origin`), `chunk` and `chunk_embedding` from publisher text and text layers. S6 adds what needs a model. Library facts cited here were checked on 2026-12-23 and are in PLAN.md
