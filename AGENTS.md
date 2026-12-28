@@ -74,8 +74,9 @@ They are slow, shared, and not ours.
   fix our client or use the browser. Both are refused: it is blocked.
 - A block stands by default. The owner can decide otherwise for one source, given the test result, licence, terms and
   options such as asking the publisher (D175). Record the answer in the source's catalogue entry.
-- Never solve a CAPTCHA, log in, or use credentials found in a site's code. Never turn off TLS verification; D70 is the
-  one exception.
+- Never solve a CAPTCHA, log in, or use credentials found in a site's code. Never turn off TLS
+  verification. D179 allows a public intermediate certificate for the hosts it lists; another host is a question for the
+  owner.
 
 ## What may be published
 

@@ -30,7 +30,7 @@ from minetl.landing.raw import SOURCE_REPO
 from minetl.producers.site import SITE
 from minetl.producers.spec import ProducerSpec
 from minetl.producers.statement import STATEMENT
-from minetl.runner import card, derived, facet_card
+from minetl.runner import card, card_page, derived, facet_card
 from minetl.runner.catalog_tables import CATALOG, CatalogueError
 from minetl.runner.catalogue import licence_label
 
@@ -137,7 +137,7 @@ def _dataset(repo_id: str, summary: str) -> Row:
 
 
 def _datasets(repo_id: str) -> list[Row]:
-    warning = " ".join(facet_card.WARNING.replace("**", "").split())
+    warning = " ".join(card_page.WARNING.replace("**", "").split())
     found = [
         _dataset(repo_id, _first_sentence(facet_card.INTRO)) | {"caveats": warning, "manifest": MANIFEST},
         _dataset(SOURCE_REPO, _first_sentence(card.INTRO)),
@@ -147,7 +147,7 @@ def _datasets(repo_id: str) -> list[Row]:
 
 def _facets(tables: Mapping[str, pa.Table]) -> list[Row]:
     """Every facet of the commit, the `catalog_*` tables among them. The catalogue does not describe those: they have
-    the card's words, no card of their own, and no words for their columns."""
+    the card's words, and none for their columns."""
     outputs = {
         o.name: (spec, o)
         for spec in (STATEMENT, SITE, CATALOG, *(e.spec for e in derived.REGISTRY))
@@ -158,7 +158,7 @@ def _facets(tables: Mapping[str, pa.Table]) -> list[Row]:
     properties = tables["catalog_property"].to_pylist()
     rows: list[Row] = []
 
-    def facet(name: str, about: Mapping[str, Any], row_count: int, found: list[Row], card_path: str | None) -> Row:
+    def facet(name: str, about: Mapping[str, Any], row_count: int, found: list[Row]) -> Row:
         spec, output = outputs[name]
         published = {p["name"] for p in found}
         return {
@@ -174,7 +174,7 @@ def _facets(tables: Mapping[str, pa.Table]) -> list[Row]:
             "identity": list(output.id) if set(output.id) <= published else ["id"],
             "row_count": row_count,
             "path": facet_prefix(name).rstrip("/"),
-            "card": card_path,
+            "card": facet_card_path(name),
             "properties": sorted(found, key=lambda p: p["name"]),
         }
 
@@ -186,7 +186,7 @@ def _facets(tables: Mapping[str, pa.Table]) -> list[Row]:
             for p in properties
             if p["facet"] == name
         ]
-        rows.append(facet(name, about, counts[name, None]["total_count"], found, facet_card_path(name)))
+        rows.append(facet(name, about, counts[name, None]["total_count"], found))
     for name, table in tables.items():
         found = [
             {
@@ -203,7 +203,7 @@ def _facets(tables: Mapping[str, pa.Table]) -> list[Row]:
             "caveats": None,
             "partitioned_by": "all",
         }
-        rows.append(facet(name, about, table.num_rows, found, None))
+        rows.append(facet(name, about, table.num_rows, found))
     return sorted(rows, key=lambda f: f["name"])
 
 

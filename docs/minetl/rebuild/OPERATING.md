@@ -99,6 +99,7 @@ written here in the same merge. Until then it is **OPEN**. M1's tasks are in
 | M9 | A correction to one record, committed to a Hugging Face dataset, is checked and reported by the next run, with no merge | `errata` 1.1 to 3.11 | `openspec/specs/{errata,landing}` | **DONE 2026-12-24**, archived and audited; the audit's findings are group 3 | `test_errata.py`. ADR 0010. Applying errata is `errata-application`, on hold with the mapping layer. For the owner to try, since it needs an account: editing the list in Data Studio |
 | M10 | Every catalogue entry has a kind that reads it, or says why it is not read | `source-coverage` 1.1 to 5.1 | `openspec/specs/{cards,harness,landing}` | **PASSED** 2026-12-24: independent audits at `dadafaf7`, `57b6a917` and `79796e50`, their findings put right, then the architect's drift check | `test_catalogue_reasons.py`: an entry says the day it was read, or that it never was and what the last try got, or what it waits for, or why it is never fetched. It proves what each entry says, not that a service answers today: that is `check`, one source at a time |
 | M11 | A fetch can be left to run unattended: damage on disk, a full scratch, a kill or a cancel at a bad moment costs its own unit or source | `fetch-integrity` 1.1 to 6.5 | `openspec/specs/landing` | **DONE 2026-12-24**, archived | `test_fetch_integrity.py`: each defect of the audit at `3796278d` failed there first. The architect's rulings on what was left open are built (group 6): a damaged stored body is fetched again and put back, and a state that ends two runs with nothing finished is discarded |
+| M12 | Both datasets are published, with one standard card for each source and each shared table | `standard-cards` 1.1 to 1.7 | `openspec/specs/cards` | **OPEN** | what is left is in `openspec/changes/standard-cards/tasks.md` |
 
 **Layer 1 is closed: the architect's statement, 2026-12-25.** Every task of it is ticked by a check that was run. The
 gate passed on `98217d28`, 2,042 tests. What was run on the real store with that code is in
@@ -110,8 +111,8 @@ Closed does not mean that all is loaded or published, nor that a run is schedule
 
 - 343 sources are stored and 158 entries are not filled, each with its reason. Four sources of raster windows are stored
   in part, and a run goes on with them. A fetch of three sources last failed at the publisher, and is tried again.
-- The public datasets are behind the store. An ordinary `run` would publish facets of the layers on hold too, so what
-  to publish is with the owner. `ca_on_aggregate_inactive` is public with 1,281 of its 2,802 rows until then.
+- The public datasets are behind the store until M12: the owner wants both layers published (D180), so an ordinary `run`
+  does it. `ca_on_aggregate_inactive` is public with 1,281 of its 2,802 rows until then.
 - `status` says `failing` of `site` and of `au_qld_gsq_report_files`, and `waiting` of `publish`: rows that a publishing run
   of 2026-12-23 (UTC) left, which the next one clears or repeats.
 - A source that the Hub never takes holds back those of its own commit, and two such commits in a row hold back what
@@ -189,7 +190,7 @@ What a publisher's server did that our side cannot mend. Nothing is changed for 
 
 | What | Why | Asked |
 |---|---|---|
-| Layer 2 (`mapping-as-built`): is wrapping the old mapping interpreter what is wanted, or a new mapping layer | PLAN.md says wrap it; the owner had not planned beyond layer 1 | 2026-12-24 |
+| Layer 2, the intermediate layer: its design. The owner, 2026-12-28: "inferene layer was typo of intermediate layer sorry", so the gate of 2026-12-25 is on this layer: a word-for-word comparison and an adversarial review, then the design, and only then code. The change is `intermediate-layer` | what is built (`mapping-as-built`) stays published as it is, and every card of it says that its design is under review | 2026-12-28 |
 | Source parameters worked out by SQL (PLAN.md section 8) and a storage mode for each resource of one source | designed in PLAN.md, never built; no source needs either today. A mode for each source is built (`source-coverage`) | 2026-12-24 |
 | Rename the `wfs` options `sort_by` to `order_by`, `output_format` to `format` and `cql_filter` to `where` | the current pipeline's live edition reads 10 `wfs` sources through the same model: a rename would change their entry hash and ask their publishers again, and no alias is kept (D174). To do when its fetches stop; `test_option_names.py` names the three | at the cutover |
 | Delete `src/minetl/connectors/mirrored.py` and import those names from `contracts` | the current pipeline imports `connectors`, and its tests forbid live code from naming `contracts` (`openspec/changes/archive/2026-12-24-source-coverage/design.md`, section 1). Until then a test holds the repeated enums equal to those of `contracts` | at the cutover |
@@ -207,8 +208,7 @@ What a publisher's server did that our side cannot mend. Nothing is changed for 
 | Build an entry in one place. `runner/catalogue.py` (`_with_envelopes`, `_entry`) repeats `sources/catalogue.py` (`_with_envelopes`, `load_entry`), which reads every country's file again for each entry and gives a study area's boxes to the kind `arcgis` alone | `sources/` is frozen (D172), so the shared part cannot be taken out of it. `test_catalogue_load.py::test_an_entry_is_what_load_entry_returns` holds the two equal, faults and study areas included | at the cutover |
 | Move `LocalObjectStore` out of `publish/stores.py`, which `runner/__main__.py` imports | `publish/` belongs to the current pipeline, which imports it from there. `test_connector_shared.py::test_the_rebuild_takes_one_module_of_the_frozen_publisher` holds that it is the only one | at the cutover |
 | Split `runner/cycle.py`: it runs layer 1 (fetch, decode, publish the sources) and also the facets and column holds of the layers above | their design is not approved, so where to cut is not known. `test_connector_shared.py::test_the_run_reaches_above_layer_1_by_these_modules_alone` holds what it reaches | when those layers are approved |
-| What comes after layer 1, and in what order | nothing above it is approved | when layer 1 is closed |
-| AGENTS.md on certificates: "Never turn off TLS verification. D179 allows a public intermediate certificate for the hosts it lists; another host is a question for the owner." in place of "D70 is the one exception" | the owner makes or approves the edit | 2026-12-24 |
+| What comes after layer 1 | the intermediate layer, then what stands on it. The owner accepted the inference design (C1 to C12, and its one bespoke part) on 2026-12-28; it waits for the layers below it | 2026-12-28 |
 | A scheduled `run` | `AGENTS.md` and PLAN.md section 2: no schedule without the owner's decision | when layer 1 is closed |
 | `mx_sgm_geoinfomex` and the other refused sources | a block stands unless the owner decides (D175) | at the cutover |
 

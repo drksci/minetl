@@ -42,7 +42,7 @@ from minetl.runner import run as run_module
 from minetl.runner.__main__ import app
 from minetl.runner.cycle import FLOOR_BYTES, Options, cycle, plan, rehearse, trim
 from minetl.runner.fill import CAPPED, fill, only_run
-from minetl.runner.publish import RateLimited
+from minetl.runner.publish import CARDS_MESSAGE, RateLimited
 from minetl.runner.publish_facets import FACETS_REPO
 from minetl.runner.rehearse import rehearsal
 from minetl.runner.runlog import history, record
@@ -1222,7 +1222,7 @@ class Sleeps:
 
 
 def _data_commits(repo: FilePublisher, messages: list[str]) -> list[str]:
-    return [m for m in messages if m != "dataset card"]
+    return [m for m in messages if m != CARDS_MESSAGE]
 
 
 class Recording(FilePublisher):

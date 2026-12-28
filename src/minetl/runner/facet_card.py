@@ -12,19 +12,20 @@ import yaml
 from minetl.contracts import Storage, facet_card_path, facet_path, facet_prefix, source_card_path
 from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.contracts.paths import ERRATA
-from minetl.contracts.states import StatSubject
+from minetl.contracts.states import SourceState, StatSubject
+from minetl.runner import card_page
+from minetl.runner.card_page import WARNING, Column, cell, citation, link, table
 from minetl.runner.catalogue import licence_label
 
 INTRO = """\
 Records of mines, prospects and mineral occurrences from government registers, expressed through one set of names and
-joined into one list of sites. Collected by minetl. The data as each publisher serves it is in
+joined into one list of sites. Collected by minetl. The design of these tables is under review, so they may change. The data as each publisher serves it is in
 [drksci/minetl-source](https://huggingface.co/datasets/drksci/minetl-source).
 """
 
-WARNING = """\
-**A record here is not a statement that a site is safe, open or enterable.** Records can be old, incomplete or wrong
-about position. Old workings are dangerous, and access to land is a matter for its owner and the law.
-"""
+LAYER = "shared-tables"
+MADE = "Shared table: made by minetl from the source data. The design of this layer is under review and may change"
+SOURCE_REPO = "https://huggingface.co/datasets/drksci/minetl-source"
 
 CATALOG_ABOUT = {
     "catalog_source": "Every source of the catalogue: publisher, licence, attribution, state and health",
@@ -43,8 +44,6 @@ ERRATA_ABOUT = f"""\
 reads it and never writes it. The publishers' own tables are not changed by it. It is about what a record says, and is
 no place for a judgement about access to a site.
 """
-
-CITE = "`<commit>` is the commit of this dataset that you read; they are listed in its [commit history]({url})."
 
 CHANGED = "Names, codes and positions have been brought to one form, so these rows are changed from what was published."
 
@@ -73,32 +72,6 @@ class _Catalogue:
         return f"{found['filled_count'] / found['total_count']:.0%}"
 
 
-def _cell(text: object) -> str:
-    return " ".join(str(text or "-").split()).replace("|", "\\|")
-
-
-def _link(text: str, url: str | None) -> str:
-    return f"[{text}]({url})" if url and url.startswith(("http://", "https://")) else text
-
-
-def _row(cells: Sequence[str]) -> str:
-    return f"| {' | '.join(cells)} |"
-
-
-def _table(head: Sequence[str], rows: Sequence[Sequence[str]]) -> list[str]:
-    return [_row(head), "|---" * len(head) + "|", *(_row(r) for r in rows)]
-
-
-def _query(sql: str) -> list[str]:
-    return ["## Query (DuckDB)", "", "```sql", sql, "```"]
-
-
-def _citation(repo_id: str, what: str) -> list[str]:
-    """A card cannot name the commit it is part of, so it says where the reader finds it."""
-    url = f"https://huggingface.co/datasets/{repo_id}/commits/main"
-    return ["## Citation", "", f"`urn:minetl:{what}@<commit>`", "", CITE.format(url=url)]
-
-
 def _history(found: _Catalogue, source: str) -> list[str]:
     """The fetch history, dated: it is as old as the last commit that changed something else."""
     said = found.fetch(source)
@@ -106,7 +79,7 @@ def _history(found: _Catalogue, source: str) -> list[str]:
         return []
 
     def value(of: str) -> str:
-        return _cell(said[of]["value"]) if of in said else "none recorded"
+        return cell(said[of]["value"]) if of in said else "none recorded"
 
     error = f"{value('error')} ({value('error_on')})" if "error" in said else "none recorded"
     recent, as_of = said["recent"], value("as_of")
@@ -118,27 +91,27 @@ def _history(found: _Catalogue, source: str) -> list[str]:
         (f"Succeeded in the 30 days to {as_of}", f"{recent['filled_count']} of {recent['total_count']}"),
     ]
     return [f"## Fetch history, as of {as_of}", "", "What happened after that date is not shown here.", "",
-            *_table(("", ""), rows), ""]  # fmt: skip
+            *table(("", ""), rows), ""]  # fmt: skip
 
 
 def _state(source: Mapping[str, Any]) -> list[str]:
     """What `status` says of the source and what the run history measured of it (`catalog_source`)."""
 
     def at(name: str) -> str:
-        return _cell(f"{source[name]:%Y-%m-%d %H:%M}Z" if source[name] else None)
+        return cell(f"{source[name]:%Y-%m-%d %H:%M}Z" if source[name] else None)
 
     rate = source["success_rate_30d"]
     rows = [
-        ("Source state", _cell(source["state"])),
-        ("Reason", _cell(source["state_reason"])),
+        ("Source state", cell(source["state"])),
+        ("Reason", cell(source["state_reason"])),
         ("Checked at", at("last_checked_at")),
         ("Succeeded at", at("last_ok_at")),
         ("Failing since", at("failing_since")),
-        ("Error class", _cell(source["last_error_class"])),
-        ("Error", _cell(source["last_error"])),
+        ("Error class", cell(source["last_error_class"])),
+        ("Error", cell(source["last_error"])),
         ("Success rate, 30 days", "-" if rate is None else f"{rate:.0%}"),
     ]
-    return ["## State", "", *_table(("", ""), rows), ""]
+    return ["## State", "", *table(("", ""), rows), ""]
 
 
 # what a source's page says when its bytes are not kept
@@ -150,13 +123,13 @@ KEPT = {
 
 def _licence(source: Mapping[str, Any]) -> str:
     licence = None if source["licence"] == NOT_STATED_LICENCE else source["licence"]
-    return _link(_cell(licence_label(licence)), source["licence_url"])
+    return link(cell(licence_label(licence)), source["licence_url"])
 
 
 def _said(row: Mapping[str, Any]) -> list[str]:
     """What the catalogue authored about a source or facet, each as a paragraph."""
     caveats = f"Caveats: {row['caveats']}" if row["caveats"] else None
-    return [line for text in (row["summary"], caveats) if text for line in (str(text), "")]
+    return [str(text) for text in (row["summary"], caveats) if text]
 
 
 def render_readme(repo_id: str, tables: Mapping[str, pa.Table]) -> str:
@@ -166,7 +139,8 @@ def render_readme(repo_id: str, tables: Mapping[str, pa.Table]) -> str:
         "license": "other",
         "license_name": "per-source",
         "license_link": f"https://huggingface.co/datasets/{repo_id}#sources-and-licences",
-        "tags": ["mining", "geology", "geospatial", "open-government-data"],
+        "tags": [*card_page.TAGS, LAYER],
+        "size_categories": [card_page.size_category(sum(found.total(f["id"]) for f in found.facets))],
         "configs": [
             {"config_name": name, "data_files": f"{facet_prefix(name)}*/part-*.parquet"}
             for name in [*(f["id"] for f in found.facets), *CATALOG_ABOUT]
@@ -174,15 +148,15 @@ def render_readme(repo_id: str, tables: Mapping[str, pa.Table]) -> str:
         + [{"config_name": ERRATA.split("/")[0], "data_files": ERRATA}],
     }
     facets = [
-        (f"[`{f['id']}`]({facet_card_path(f['id'])})", f"{found.total(f['id']):,}", "`id`", _cell(f["summary"]))
+        (f"[`{f['id']}`]({facet_card_path(f['id'])})", f"{found.total(f['id']):,}", "`id`", cell(f["summary"]))
         for f in found.facets
     ]
     sources = [
         (
-            f"{_link(_cell(s['title']), s['url'])}<br>[`{s['id']}`]({source_card_path(s['id'])})",
-            _cell(s["publisher"]),
+            f"{link(cell(s['title']), s['url'])}<br>[`{s['id']}`]({source_card_path(s['id'])})",
+            cell(s["publisher"]),
             _licence(s),
-            _cell(s["attribution"]),
+            cell(s["attribution"]),
         )
         for s in found.sources
         # an entry with no row here has no data to credit
@@ -199,11 +173,14 @@ def render_readme(repo_id: str, tables: Mapping[str, pa.Table]) -> str:
         WARNING,
         "## Tables",
         "",
-        *_table(("Table", "Rows", "Key", "What a row is"), facets),
+        *table(("Table", "Rows", "Key", "What a row is"), facets),
         "",
         "The catalogue is published as tables too:",
         "",
-        *_table(("Table", "What it holds"), [(f"`{n}`", about) for n, about in CATALOG_ABOUT.items()]),
+        *table(
+            ("Table", "What it holds"),
+            [(f"[`{n}`]({facet_card_path(n)})", about) for n, about in CATALOG_ABOUT.items()],
+        ),
         "",
         "Every row also has `row_hash`, `source`, `licence`, `origin`, `producer`, `producer_version` and",
         "`input_hash`. In `site`, each attribute has columns that say where its value came from:",
@@ -226,84 +203,108 @@ def render_readme(repo_id: str, tables: Mapping[str, pa.Table]) -> str:
         "",
         CHANGED,
         "",
-        *_table(("Source", "Publisher", "Licence", "Attribution"), sources),
+        *table(("Source", "Publisher", "Licence", "Attribution"), sources),
         "",
-        *_citation(repo_id, f"dataset:{repo_id}"),
+        *citation(repo_id, f"dataset:{repo_id}"),
     ]
     return "\n".join(lines) + "\n"
+
+
+def _source_data(source: Mapping[str, Any]) -> list[tuple[str, str]]:
+    """Where the card of the source itself is; an entry that was never filled has none."""
+    if source["state"] in (SourceState.NOT_FILLED, SourceState.NO_READER):
+        return []
+    path = f"{SOURCE_REPO}/blob/main/{source_card_path(source['id'])}"
+    return [("Source data", f"[Its tables, in the publisher's own columns]({path})")]
 
 
 def render_source_card(repo_id: str, tables: Mapping[str, pa.Table], source_id: str) -> str:
+    """What the shared tables hold of a source, and the state of every entry of the catalogue."""
     found = _Catalogue(tables)
     s = next(s for s in found.sources if s["id"] == source_id)
-    stated = sorted(
-        (
-            r
-            for r in found.stats
-            if r["subject"] == StatSubject.RECORD and r["source_id"] == source_id and r["property"]
-        ),
-        key=lambda r: r["property"],
-    )
+    records = found.total("record", source=source_id)
     facts = [
-        ("Publisher", _link(_cell(s["publisher"]), s["url"])),
+        ("Layer", MADE),
+        ("Publisher", link(cell(s["publisher"]), s["url"])),
         ("Licence", _licence(s)),
-        ("Attribution", _cell(s["attribution"])),
-        ("Covers", _cell(", ".join(p for p in (s["region"], s["country"]) if p))),
-        ("Refreshed", _cell(s["cadence"])),
+        ("Attribution", card_page.credit(s["attribution"], s["publisher"])),
+        ("Covers", cell(", ".join(p for p in (s["region"], s["country"]) if p))),
+        ("Refreshed", cell(s["cadence"])),
         *([("Stored", KEPT[s["storage"]])] if s["storage"] in KEPT else []),
+        *_source_data(s),
     ]
-    head = [f"# {_cell(s['title'])}", "", f"`{source_id}`", "", *_said(s), WARNING]
-    if not found.total("statement", source=source_id):  # a source of documents or files: it states no records
-        lines = [*head, *_table(("", ""), facts), "", *_state(s), *_history(found, source_id)]
-        return "\n".join([*lines, *_citation(repo_id, f"source:{source_id}")]) + "\n"
+    front = card_page.front_matter(
+        s["title"],
+        LAYER,
+        licence=licence_label(None if s["licence"] == NOT_STATED_LICENCE else s["licence"]),
+        licence_url=s["licence_url"],
+        row_count=None,
+        configs=[],
+    )
+    state = [*_state(s), *_history(found, source_id)]
+    cited = citation(repo_id, f"source:{source_id}")
+    if not found.total("statement", source=source_id):  # it states no records, or is not in this commit
+        return card_page.page(front, s["title"], source_id, _said(s), facts, state, cited)
     facts += [
-        ("Records", f"{found.total('record', source=source_id):,}"),
+        ("Records", f"{records:,}"),
         ("Statements", f"{found.total('statement', source=source_id):,}"),
         ("Sites it is in", f"{found.total('site', source=source_id):,}"),
     ]
+    stated = [r for r in found.stats if r["subject"] == StatSubject.RECORD and r["source_id"] == source_id]
+    filled = [
+        (r["property"], f"{r['filled_count']:,}", found.share("record", of=r["property"], source=source_id))
+        for r in sorted((r for r in stated if r["property"]), key=lambda r: r["property"])
+    ]
     columns = [
-        (_cell(m["table_name"]), _cell(m["column_name"]), _cell(m["attribute"]))
+        (cell(m["table_name"]), cell(m["column_name"]), cell(m["attribute"]))
         for m in found.mappings
         if m["source_id"] == source_id
     ]
-    filled = [
-        (r["property"], f"{r['filled_count']:,}", found.share("record", of=r["property"], source=source_id))
-        for r in stated
+    mapped = ["## Columns mapped", "", *table(("Table", "Column", "Attribute"), columns), "", CHANGED, ""]
+    fills = ["## Filled", "", "The share of this source's records that state each attribute.", "",
+             *table(("Attribute", "Records", "Filled"), filled), ""]  # fmt: skip
+    counts = "SELECT attribute, count(*) AS statements\nFROM {path}\nGROUP BY attribute ORDER BY statements DESC;"
+    reading = card_page.reading(repo_id, facet_path("statement", source_id, 0), "statement", sql=counts)
+    return card_page.page(front, s["title"], source_id, _said(s), facts, mapped, fills, state, reading, cited)
+
+
+def _facet_page(
+    repo_id: str,
+    name: str,
+    title: str,
+    said: Sequence[str],
+    built_by: str,
+    row_count: int,
+    columns: Sequence[Column],
+    sources: Sequence[str] = (),
+) -> str:
+    files = f"{facet_prefix(name)}*/part-*.parquet"
+    front = card_page.front_matter(
+        title,
+        LAYER,
+        licence="per-source",
+        licence_url=f"https://huggingface.co/datasets/{repo_id}#sources-and-licences",
+        row_count=row_count,
+        configs=[{"config_name": name, "data_files": files}],
+    )
+    facts = [
+        ("Layer", MADE),
+        ("Rows", f"{row_count:,}"),
+        ("Key", "`id`"),
+        ("Built by", built_by),
+        ("Licence", "Each row carries the licence of every source it draws on"),
     ]
-    lines = [
-        *head,
-        *_table(("", ""), facts),
-        "",
-        *_state(s),
-        *_history(found, source_id),
-        "## Columns mapped",
-        "",
-        *_table(("Table", "Column", "Attribute"), columns),
-        "",
-        "## Filled",
-        "",
-        "The share of this source's records that state each attribute.",
-        "",
-        *_table(("Attribute", "Records", "Filled"), filled),
-        "",
-        *_query(
-            "SELECT attribute, count(*) AS statements\n"
-            f"FROM 'hf://datasets/{repo_id}/{facet_path('statement', source_id, 0)}'\n"
-            "GROUP BY attribute ORDER BY statements DESC;"
-        ),
-        "",
-        CHANGED,
-        "",
-        *_citation(repo_id, f"source:{source_id}"),
-    ]
-    return "\n".join(lines) + "\n"
+    described = ["## Columns", "", *card_page.columns(columns), ""]
+    reading = card_page.reading(repo_id, files, name)
+    cited = citation(repo_id, f"dataset:{repo_id}")
+    return card_page.page(front, title, name, said, facts, described, sources, reading, cited)
 
 
 def render_facet_card(repo_id: str, tables: Mapping[str, pa.Table], facet: str) -> str:
     found = _Catalogue(tables)
     f = next(f for f in found.facets if f["id"] == facet)
-    properties = [
-        (f"`{p['name']}`", p["type"], _cell(p["unit"]), _cell(p["summary"]), found.share(facet, of=p["name"]))
+    columns = [
+        Column(p["name"], p["type"], found.share(facet, of=p["name"]), p["summary"], p["unit"])
         for p in found.properties
         if p["facet"] == facet
     ]
@@ -312,29 +313,27 @@ def render_facet_card(repo_id: str, tables: Mapping[str, pa.Table], facet: str) 
         for s in found.sources
         if found.total(facet, source=s["id"])
     ]
-    lines = [
-        f"# {_cell(f['title'] or facet)}",
-        "",
-        f"`{facet}`",
-        "",
-        *_said(f),
-        WARNING,
-        f"Rows: {found.total(facet):,}. Key: `id`. Built by `{f['built_by']}` version {f['built_by_version']}.",
-        "",
-        "## Properties",
-        "",
-        *_table(("Column", "Type", "Unit", "Meaning", "Filled"), properties),
-        "",
-    ]
     licences = [
-        (_cell(licence_label(None if s["value"] == NOT_STATED_LICENCE else s["value"])), f"{s['total_count']:,}")
+        (cell(licence_label(None if s["value"] == NOT_STATED_LICENCE else s["value"])), f"{s['total_count']:,}")
         for s in found.stats
         if s["subject"] == facet and s["property"] == "licence" and s["value"] is not None
     ]
+    sources: list[str] = []
     if fed:
-        lines += ["## Sources", "", *_table(("Source", "Licence", "Rows from it"), fed), ""]
+        sources = ["## Sources", "", *table(("Source", "Licence", "Rows from it"), fed), ""]
     elif licences:
-        lines += ["## Sources", "", "The rows name no one source. The licences they carry:", ""]
-        lines += [*_table(("Licence", "Rows"), licences), ""]
-    lines += _query(f"SELECT * FROM 'hf://datasets/{repo_id}/{facet_prefix(facet)}*/part-*.parquet' LIMIT 10;")
-    return "\n".join(lines) + "\n"
+        sources = ["## Sources", "", "The rows name no one source. The licences they carry:", ""]
+        sources += [*table(("Licence", "Rows"), licences), ""]
+    built_by = f"`{f['built_by']}` version {f['built_by_version']}"
+    return _facet_page(repo_id, facet, f["title"] or facet, _said(f), built_by, found.total(facet), columns, sources)
+
+
+def render_catalog_card(repo_id: str, name: str, rows: pa.Table) -> str:
+    """The card of a table of the catalogue, whose columns are measured from the table itself."""
+    columns = [
+        Column(c, str(rows.schema.field(c).type), card_page.share(rows.num_rows - rows[c].null_count, rows.num_rows))
+        for c in rows.column_names
+    ]
+    title = f"Catalogue: {name.removeprefix('catalog_')}"
+    built_by = "minetl, from its catalogue and what it measured"
+    return _facet_page(repo_id, name, title, [CATALOG_ABOUT[name]], built_by, rows.num_rows, columns)

@@ -103,7 +103,7 @@ def test_the_cards_say_what_was_measured_from_the_facets(tmp_path: Path) -> None
     assert f"| name | {len(named):,} | {len(named) / len(records):.0%} |" in source
     assert f"| Sites it is in | {sites.num_rows:,} |" in source
 
-    assert f"Rows: {sites.num_rows:,}." in site and "CC-BY-4.0" in site
+    assert f"| Rows | {sites.num_rows:,} |" in site and "CC-BY-4.0" in site
     for column in ("name", "status", "depth_m"):
         line = next(line for line in site.splitlines() if line.startswith(f"| `{column}` |"))
         assert line.endswith(f"| {_share(sites, column)} |"), line
@@ -149,7 +149,7 @@ def test_a_changed_count_reaches_the_cards_with_no_catalogue_edit(tmp_path: Path
     publish_facets(tmp_path / "store", CATALOG, repo, accept_gone=True)
     after = repo.read(facet_card_path("statement")).decode()
     rows = _rows(_fetched(repo, tmp_path / "out"), "statement", SOURCE)
-    assert after != before and f"Rows: {rows:,}." in after
+    assert after != before and f"| Rows | {rows:,} |" in after
 
 
 def test_a_card_says_a_licence_is_not_stated(tmp_path: Path) -> None:
@@ -177,6 +177,7 @@ LAYOUT = {  # NAMING.md section 2
         LARGE_BODY,
         rf"tables/{SOURCE_NAME}/{NAME}/{PART}",
         rf"snapshots/{SOURCE_NAME}/{ID}\.json",
+        rf"cards/sources/{SOURCE_NAME}\.md",
         r"README\.md",
     ),
     "drksci/minetl-facets": (
@@ -340,6 +341,28 @@ def test_run_rows_alone_make_no_commit_and_go_out_with_the_next_change(tmp_path:
     assert "Rows of the source `site` are the facets stage" in card
 
 
+def test_every_card_of_both_datasets_has_the_one_layout(tmp_path: Path) -> None:
+    world = World(tmp_path)
+    assert world.run() == 0
+    order = ["At a glance", "Columns", "Reading it", "Citation"]
+    for repo in (world.source_repo, world.facets_repo):
+        cards = [p for p in repo.tree() if p.startswith("cards/")]
+        assert cards
+        for path in cards:
+            text = repo.read(path).decode()
+            front = yaml.safe_load(text.split("---\n")[1])
+            assert {"pretty_name", "license", "license_name", "tags"} <= set(front), path
+            headings = [line[3:] for line in text.splitlines() if line.startswith("## ")]
+            assert [h for h in headings if h in order] == [h for h in order if h in headings], path
+            assert headings[0] == "At a glance" and headings[-1] == "Citation", path
+            assert "safe, open or enterable" in text and "| Layer | " in text, path
+    for facet in {p.split("/")[1] for p in world.facets_repo.tree() if p.startswith("facets/")}:
+        assert "## Columns" in world.facets_repo.read(facet_card_path(facet)).decode(), facet
+    raw = world.source_repo.read(source_card_path(GOOD)).decode()
+    assert "in the publisher's own columns" in world.facets_repo.read(source_card_path(GOOD)).decode()
+    assert "drksci/minetl-facets" in raw
+
+
 def _row(source: str, days_ago: int, status: str = "ok", **more: Any) -> RunRow:
     at = (AT - timedelta(days=days_ago)).isoformat()
     return RunRow(source, "urn:minetl:run:run/test", more.pop("kind", "run"), at, at, status, **more)
@@ -432,6 +455,7 @@ def test_each_dataset_and_source_card_gives_its_citation(tmp_path: Path) -> None
         (world.facets_repo, "README.md", "dataset:drksci/minetl-facets"),
         (world.source_repo, "README.md", "dataset:drksci/minetl-source"),
         (world.facets_repo, source_card_path(GOOD), f"source:{GOOD}"),
+        (world.source_repo, source_card_path(GOOD), f"source:{GOOD}"),
     ):
         card = repo.read(path).decode()
         assert f"`urn:minetl:{what}@<commit>`" in card

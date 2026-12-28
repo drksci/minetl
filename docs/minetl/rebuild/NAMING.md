@@ -43,6 +43,7 @@ ontology's names keeps the S1 comparison a plain equality with no mapping table.
 | `blobs/<aa>/<sha256>.<ext>` | source files: report PDFs, scans | add only |
 | `tables/<source>/<resource>/part-<n>.parquet` | table resources, decoded, in the publisher's own columns | replaced by commit |
 | `snapshots/<source>/<snapshot_id>.json` | snapshots | add only |
+| `cards/sources/<source>.md` | the card of each source: its tables, their columns and how full each is | per commit |
 
 ### `drksci/minetl-facets`: the same data through the ontology
 

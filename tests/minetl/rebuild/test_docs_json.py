@@ -141,10 +141,8 @@ def test_every_facet_of_the_manifest_is_named_with_its_properties_rows_and_card(
     for name, facet in facets.items():
         assert facet["row_count"] == rows[name]
         assert facet["properties"] and all(p["filled_count"] <= facet["row_count"] for p in facet["properties"])
-        if name.startswith("catalog_"):
-            assert facet["card"] is None
-        else:
-            assert facet["card"] == facet_card_path(name) and facet["card"] in repo.tree()
+        assert facet["card"] == facet_card_path(name) and facet["card"] in repo.tree()
+        if not name.startswith("catalog_"):
             assert all(p["summary"] for p in facet["properties"])
     [source] = [s for s in docs["sources"] if s["row_counts"]]  # the one with rows; every entry is listed
     assert source["licence"] == "CC-BY-4.0" and source["card"] in repo.tree()
