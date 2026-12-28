@@ -66,6 +66,7 @@ from minetl.connectors.ports import (
     HalvingOptions,
     Probe,
     own_name,
+    require_crs,
 )
 from minetl.connectors.registry import connector
 from minetl.core.canon import sha256_hex
@@ -74,6 +75,8 @@ from minetl.core.spatial import geojson_wkb
 
 FEATURE_ID = "feature_id"
 GEOMETRY_WKB = "geometry_wkb"
+# How GeoServer names the features of a layer that has no key: a number made up for the answer.
+_MADE_UP = re.compile(r"\.fid-+[0-9a-f]+_[0-9a-f]+_-?[0-9a-f]+$")
 _MATCHED = re.compile(rb'numberMatched="(\d+)"')
 
 
@@ -305,8 +308,20 @@ class WfsConnector(Paged):
     def key_column(self, table: str, parsed: pa.Table | None, bodies: Sequence[Body]) -> str | None:
         if parsed is None:
             return FEATURE_ID
+        first = next((v for v in parsed[parsed.column_names[0]].to_pylist() if v), "")
+        if _MADE_UP.search(first):
+            return None
         column = parsed.column_names[0]  # ours, as `parse` named it; null throughout when a GML service gives no id
         return None if parsed.num_rows and parsed[column].null_count == parsed.num_rows else column
+
+    def crs(self, table: str, bodies: Iterable[Body]) -> str | None:
+        """As the first page states it; `parse` compares what GML states."""
+        if self._gml or (page := next((p for b in bodies if (p := b.read()).strip()), None)) is None:
+            return self.spec.crs
+        said = cast("dict[str, Any]", feature_collection(page, "a WFS page").get("crs") or {})
+        if stated := cast("dict[str, Any]", said.get("properties") or {}).get("name"):
+            require_crs(stated, self.spec.crs or str(stated), "the WFS answer")
+        return self.spec.crs or stated
 
     def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
         pages = (page for b in bodies if (page := b.read()).strip())  # an empty one ended the paging

@@ -60,7 +60,7 @@ from minetl.landing.collection import collection_of
 from minetl.landing.connector import adapter_of
 from minetl.landing.ports import DamagedStoreError, Raw, Snapshot, UnitRecord
 from minetl.landing.quarantine import quarantined_count
-from minetl.producers.decode import DECODE, decode_tables
+from minetl.producers.decode import DECODE, decode_tables, identified
 from minetl.producers.site import SITE, register_source, site_rows
 from minetl.producers.spec import Output
 from minetl.producers.statement import STATEMENT, statement_rows
@@ -72,7 +72,7 @@ from minetl.runner.derived.reader import Reader, Registered
 from minetl.runner.holds import columns
 from minetl.runner.runlog import history, store_root
 from minetl.store.files import Files
-from minetl.store.tables import part_paths
+from minetl.store.tables import as_read, part_paths
 
 STAGES = tuple(BuildStage)
 # What `site` holds for each statement it joins: 4.20 GB at 2,484,972 statements (MEASUREMENTS.md, S7)
@@ -256,7 +256,8 @@ async def _decode_step(
     def compute(bodies: list[tuple[UnitRecord, bytes | Path]]) -> Mapping[str, pa.Table]:
         if collection is None and not any(u.part == Part.ROWS for u in units):
             raise ChangedShapeError(f"{source}: no readable body to decode")
-        return decode_tables(adapter.parse(bodies))
+        tables = adapter.parse(bodies)
+        return identified(decode_tables(tables), adapter.about(tables, bodies))
 
     return Step(
         producer=DECODE,
@@ -309,7 +310,7 @@ async def _statement_step(plan: SourcePlan, catalogue: Catalogue, store: Files) 
     retrieved = min(datetime.fromisoformat(m[META_FETCHED]) for m in metas.values())
 
     async def load() -> dict[str, pa.Table]:
-        return {table_resource(p): await _table(store, p) for p in paths}
+        return {table_resource(p): as_read(await _table(store, p)) for p in paths}
 
     def compute(tables: dict[str, pa.Table]) -> Mapping[str, pa.Table]:
         return statement_rows(tables, plan.entry, plan.mapping, retrieved_at=retrieved, vocabs=catalogue.vocabs)

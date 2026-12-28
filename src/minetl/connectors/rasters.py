@@ -55,8 +55,7 @@ from minetl.connectors.kind import (
     Unit,
 )
 from minetl.connectors.mirrored import Storage
-from minetl.connectors.ogr import require_crs
-from minetl.connectors.ports import DATA, EnvelopedOptions
+from minetl.connectors.ports import DATA, EnvelopedOptions, require_crs
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, MinetlError, OptionsError, UpstreamError
 from minetl.core.spatial import box_wkb

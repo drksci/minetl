@@ -13,8 +13,11 @@ from typing import Annotated, Any, Protocol
 import certifi
 import pyarrow as pa
 from pydantic import BaseModel, ConfigDict, Field
+from pyproj import CRS
+from pyproj.exceptions import CRSError
 
 from minetl.connectors.mirrored import Part, Storage
+from minetl.core.errors import ChangedShapeError
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
 
@@ -37,6 +40,11 @@ class Probe(BaseModel):
 DATA = "data"  # the one table of a source whose publisher names none
 JSON = "application/json"
 GEOJSON = "application/geo+json"
+# What the publisher says of a column, as metadata of the Arrow field.
+FIELD_ALIAS = "alias"
+FIELD_DESCRIPTION = "description"
+FIELD_CODES = "codes"  # a JSON list of `{code, name}`
+WGS84 = "EPSG:4326"  # of what a protocol fixes to longitude and latitude
 
 
 # beside `FormatOptions`, not in `file.py`: the readers that `file.py` imports name them too
@@ -82,6 +90,18 @@ def geometry_column(schema: pa.Schema) -> str | None:
     """The geometry column a reader added (see `own_name`): the binary `geometry_wkb` with the most prefixes."""
     ours = (f.name for f in schema if re.fullmatch("(minetl_)*geometry_wkb", f.name) and pa.types.is_binary(f.type))
     return max(ours, key=len, default=None)
+
+
+def require_crs(stored: object, crs: str, what: str) -> None:
+    """Refuse `what` when the CRS it states is not the entry's, or it states none: nothing is reprojected."""
+    if not stored:
+        raise ChangedShapeError(f"{what} has no stated CRS, not the entry's {crs}")
+    try:
+        found = CRS.from_user_input(stored)
+    except CRSError:
+        raise ChangedShapeError(f"{what} is in {str(stored)[:80]!r}, a CRS that is not known") from None
+    if not found.equals(CRS.from_user_input(crs), ignore_axis_order=True):
+        raise ChangedShapeError(f"{what} is in {found.name}, not the entry's {crs}")
 
 
 _CSV_LIMIT = threading.Lock()

@@ -1,0 +1,412 @@
+"""What a source's published tables say about themselves: the CRS of the geometry, the column that names a row, a hash
+of each row and the publisher's own words for the columns; and that a table which says the same is not sent again."""
+
+from __future__ import annotations
+
+import asyncio
+import io
+import json
+import re
+import subprocess
+import sys
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any, cast
+
+import duckdb
+import pyarrow as pa
+import pyarrow.parquet as pq
+import pytest
+import shapely
+from fakes import FakeArcgis
+from test_minetl_wfs import FakeWfs
+
+from minetl.contracts import row_hash, table_path
+from minetl.contracts.columns import SOURCE_ROW_HASH
+from minetl.contracts.metadata import (
+    META_CONTENT,
+    META_CRS,
+    META_GEO,
+    META_INPUT,
+    META_KEY,
+    META_KEY_FROM,
+    META_TABLE,
+    META_TABLES,
+)
+from minetl.contracts.records import About
+from minetl.contracts.states import KeyFrom
+from minetl.core.arrow import parquet_bytes
+from minetl.core.errors import ChangedShapeError
+from minetl.engine import stamp
+from minetl.landing.land import land
+from minetl.landing.raw import StoreRaw
+from minetl.producers.decode import MIN_KEY_ROWS, decode_tables, identified
+from minetl.runner import compact
+from minetl.store.files import FsFiles
+from rebuild import test_cycle, test_publish
+from rebuild.serving import (
+    API_ROOT,
+    STAC_ROOT,
+    FakeApi,
+    Images,
+    Releases,
+    Served,
+    adapter,
+    resuming,
+    source_spec,
+)
+from rebuild.serving import CASES as SERVED
+from rebuild.test_cycle import AT, GOOD, WEEK
+
+WKID = {"wkid": 4283, "latestWkid": 4283}
+
+
+class Layer(FakeArcgis):
+    """The recorded layer, whose pages state their CRS and whose description says something of two columns."""
+
+    def __init__(self, reference: Mapping[str, Any] | None = WKID) -> None:
+        super().__init__()
+        self.reference = reference
+        self.layer["editingInfo"] = {"lastEditDate": 1_750_000_000_000}
+        for f in self.layer["fields"]:
+            if f["name"] == "deposit_size":
+                f["alias"] = "Size of the deposit"
+                f["domain"] = {"type": "codedValue", "codedValues": [{"name": "Large", "code": "L"}]}
+
+    def _reply(self, payload: object, headers: dict[str, str] | None = None) -> Any:
+        if self.reference and isinstance(payload, dict) and "features" in payload:
+            payload = {"spatialReference": self.reference, **cast("dict[str, Any]", payload)}
+        return super()._reply(payload, headers)
+
+    def edited(self) -> None:
+        self.etag = f'"{len(self.calls)}"'
+        self.layer["editingInfo"] = {"lastEditDate": self.layer["editingInfo"]["lastEditDate"] + 1}
+
+
+def _world(tmp: Path) -> tuple[test_cycle.World, Layer]:
+    world = test_cycle.World(tmp)
+    layer = Layer()
+    world.publishers.layer = layer
+    return world, layer
+
+
+DATA = table_path(GOOD, "data", 0)
+
+
+def _published(world: test_cycle.World) -> pa.Table:
+    with world.source_repo.open(DATA) as f:
+        return pq.read_table(io.BytesIO(f.read()))
+
+
+def _said(table: pa.Table) -> dict[str, str]:
+    return {k.decode(): v.decode() for k, v in (table.schema.metadata or {}).items()}
+
+
+def _landed(tmp: Path, spec: Any, fake: object) -> dict[str, pa.Table]:
+    """The source landed and decoded, as a run does it."""
+    raw = StoreRaw(FsFiles(f"file://{tmp / 'store'}"), tmp / "scratch")
+
+    async def go() -> dict[str, pa.Table]:
+        one = adapter(spec, fake)
+        snapshot = await land(one, raw, resuming(raw))
+        bodies = [(u, b"".join([c async for c in raw.open(u.sha256)])) for u in snapshot.units]
+        tables = one.parse(bodies)
+        return identified(decode_tables(tables), one.about(tables, bodies))
+
+    return asyncio.run(go())
+
+
+def _identified(table: pa.Table, **about: Any) -> pa.Table:
+    (out,) = identified(decode_tables({"data": table}), {"data": About(**about)}).values()
+    return out
+
+
+# -- what a published table says -----------------------------------------------------------------------------------
+
+
+def test_a_published_table_says_its_crs_its_key_and_the_publishers_words(tmp_path: Path) -> None:
+    world, _ = _world(tmp_path)
+    assert world.run() == 0
+    table = _published(world)
+    said = _said(table)
+    assert (said[META_CRS], said[META_KEY], said[META_KEY_FROM]) == ("EPSG:4283", "objectid", KeyFrom.STATED)
+    geo = json.loads(said[META_GEO])
+    assert geo["version"] == "1.1.0" and geo["primary_column"] == "geometry_wkb"
+    column = geo["columns"]["geometry_wkb"]
+    assert column["encoding"] == "WKB" and column["crs"]["id"] == {"authority": "EPSG", "code": 4283}
+    words = {k.decode(): v.decode() for k, v in table.schema.field("deposit_size").metadata.items()}
+    assert words["alias"] == "Size of the deposit" and json.loads(words["codes"]) == [{"name": "Large", "code": "L"}]
+    assert "alias" not in {k.decode() for k in table.schema.field("deposit_name").metadata or {}}, "it is the name"
+    assert table.column_names[-1] == SOURCE_ROW_HASH
+    cells = [{k: v for k, v in r.items() if v is not None} for r in table.drop_columns([SOURCE_ROW_HASH]).to_pylist()]
+    assert table[SOURCE_ROW_HASH].to_pylist() == [row_hash(c) for c in cells]
+
+
+def test_duckdb_reads_the_geometry_with_its_crs(tmp_path: Path) -> None:
+    world, _ = _world(tmp_path)
+    world.run()
+    path = tmp_path / "source-repo" / DATA
+    assert path.exists()
+    kind = duckdb.sql(f"SELECT typeof(geometry_wkb) FROM '{path}' LIMIT 1").fetchall()[0][0]
+    assert kind.startswith("GEOMETRY") and "4283" in kind
+
+
+def test_a_layer_in_another_crs_keeps_the_last_table(tmp_path: Path) -> None:
+    world, layer = _world(tmp_path)
+    world.run()
+    before = world.source_repo.tree()[DATA]
+    layer.reference = {"wkid": 102100, "latestWkid": 3857}
+    layer.features.pop()
+    layer.edited()
+    assert world.run(AT + WEEK) == 1
+    assert world.source_repo.tree()[DATA] == before
+
+
+def test_the_card_says_the_key_the_crs_and_the_labels_and_shows_our_columns_apart(tmp_path: Path) -> None:
+    world, _ = _world(tmp_path)
+    world.run()
+    card = world.source_repo.read(f"cards/sources/{GOOD}.md").decode()
+    assert "Key: `objectid`, stated by the publisher's service." in card and "CRS: `EPSG:4283`." in card
+    assert re.search(r"\| `deposit_size` \| \w+ \| Size of the deposit \|", card)
+    theirs, ours = card.split("Added by minetl:")
+    assert SOURCE_ROW_HASH in ours and "geometry_wkb" in ours
+    assert SOURCE_ROW_HASH not in theirs and "| `geometry_wkb`" not in theirs
+
+
+# -- once, and not again -------------------------------------------------------------------------------------------
+
+
+def test_a_new_fetch_of_the_same_rows_is_not_sent_and_a_new_label_is_sent_once(tmp_path: Path) -> None:
+    world, layer = _world(tmp_path)
+    world.run()
+    before = world.source_repo.tree()[DATA]
+
+    layer.edited()
+    layer.reference = {"latestWkid": 4283, "wkid": 4283, "vcsWkid": 5111}  # other bytes, and the same table
+    pages = len(layer.page_calls)
+    assert world.run(AT + WEEK) == 0 and len(layer.page_calls) > pages, "it was fetched"
+    assert world.source_repo.tree()[DATA] == before
+
+    layer.edited()
+    for f in layer.layer["fields"]:
+        if f["name"] == "deposit_size":
+            f["alias"] = "Deposit size"
+    assert world.run(AT + 2 * WEEK) == 0
+    after = world.source_repo.tree()[DATA]
+    assert after != before and _published(world).schema.field("deposit_size").metadata[b"alias"] == b"Deposit size"
+
+    layer.edited()
+    assert world.run(AT + 3 * WEEK) == 0 and world.source_repo.tree()[DATA] == after
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "is_sent"), [(META_KEY, "x", True), (META_CRS, "x", True), (META_GEO, "{}", False)]
+)
+def test_a_table_is_sent_for_what_it_says_and_not_for_the_words_of_proj(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, key: str, value: str, is_sent: bool
+) -> None:
+    for module in (test_publish.sizes, test_publish.raw_module):
+        monkeypatch.setattr(module, "TARGET_UNIT_BYTES", test_publish.SMALL, raising=False)
+    world = test_publish.World(tmp_path)
+    world.fetch(test_publish.OPEN, b"small")
+    world.publish()
+    path = world.root / world.table(test_publish.OPEN, 2)
+    table = pq.read_table(path)
+    pq.write_table(table.replace_schema_metadata({**(table.schema.metadata or {}), key: value}), path)
+    assert (world.publish().uploaded > 0) is is_sent
+    assert world.publish().commits == 0
+
+
+def test_the_parts_of_a_table_change_form_in_one_commit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A reader between the two forms sees one or the other, whatever the limit of files to a commit."""
+    monkeypatch.setattr(test_publish.pub, "MAX_FILES", 1)
+    world = test_publish.World(tmp_path)
+    world.fetch(test_publish.OPEN, b"small")
+    paths = [world.table(test_publish.OPEN, 3, part=n) for n in range(3)]
+    world.publish()
+    sent = len(world.hub.sent)
+    for path in paths:
+        old = pq.read_table(world.root / path)
+        new, content = stamp.hashed(old)
+        meta = {**(old.schema.metadata or {}), META_CONTENT: content, META_KEY_FROM: str(KeyFrom.NONE)}
+        pq.write_table(new.replace_schema_metadata(meta), world.root / path)
+    world.publish()
+    assert [set(b) for b in world.hub.sent[sent:] if set(b) & set(paths)] == [set(paths)]
+
+
+def test_merged_parts_keep_what_the_table_says() -> None:
+    table = _identified(
+        pa.table({"id": [1, 2], "geometry_wkb": [shapely.to_wkb(shapely.Point(1, 2))] * 2}),
+        geometry="geometry_wkb",
+        crs="EPSG:4283",
+        key_column="id",
+        fields={"id": {"alias": "Number"}},
+    )
+    one = parquet_bytes(table, {META_CONTENT: "x", META_INPUT: "y"})
+    read = pq.read_table(io.BytesIO(compact._merge([one, one])))
+    assert _said(read)[META_CRS] == "EPSG:4283" and read.schema.field("id").metadata[b"alias"] == b"Number"
+
+
+# -- the hash of a row ---------------------------------------------------------------------------------------------
+
+
+def test_a_row_keeps_its_hash_when_a_column_empty_for_it_comes(monkeypatch: pytest.MonkeyPatch) -> None:
+    rows = pa.table({"b": ["x", None, "z"], "a": [1, 2, None]})
+    table, content = stamp.hashed(rows)
+    wider, other = stamp.hashed(rows.append_column("geometry_error", pa.array([None, "bad", None], pa.string())))
+    was, now = table[SOURCE_ROW_HASH].to_pylist(), wider[SOURCE_ROW_HASH].to_pylist()
+    assert (was[0], was[2]) == (now[0], now[2]) and was[1] != now[1] and content != other
+    assert was == [row_hash({"b": "x", "a": 1}), row_hash({"a": 2}), row_hash({"b": "z"})]
+    monkeypatch.setattr(stamp, "SLICE_ROWS", 2)
+    sliced, same = stamp.hashed(rows)
+    assert sliced[SOURCE_ROW_HASH].to_pylist() == was and same == content
+
+
+def test_a_publishers_column_of_our_name_is_refused() -> None:
+    with pytest.raises(ChangedShapeError, match=SOURCE_ROW_HASH):
+        stamp.hashed(pa.table({SOURCE_ROW_HASH: ["x"]}))
+
+
+_LARGE = """
+import resource, sys
+import pyarrow as pa, pyarrow.compute as pc
+from minetl.engine.stamp import hashed
+n = 14_000_000
+ids = pa.array(range(n), pa.int64())
+names = pc.binary_join_element_wise("place ", ids.cast(pa.string()), "")
+lat = pc.divide(ids.cast(pa.float64()), 1e6)
+table = pa.table({"id": ids, "name": names, "lat": lat, "note": pa.nulls(n, pa.string())})
+before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+out, content = hashed(table)
+assert out.num_rows == n and len(content) == 64
+unit = 1 if sys.platform == "darwin" else 1024
+print(before * unit, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * unit)
+"""
+
+
+@pytest.mark.slow
+def test_a_table_of_14_million_rows_is_hashed_in_under_5_gb() -> None:
+    done = subprocess.run([sys.executable, "-c", _LARGE], capture_output=True, text=True, check=True)
+    before, peak = (int(v) for v in done.stdout.split())
+    print(f"before {before / 1e9:.2f} GB, peak {peak / 1e9:.2f} GB")
+    assert peak < 5e9
+
+
+# -- the key -------------------------------------------------------------------------------------------------------
+
+N = MIN_KEY_ROWS
+
+
+@pytest.mark.parametrize(
+    ("values", "is_found"),
+    [
+        (list(range(N)), True),
+        ([f"MR{n}" for n in range(N)], True),
+        ([str(n) for n in range(N)], True),
+        ([f"4.2.{n}" for n in range(N)], True),
+        ([*range(N - 1), 0], False),  # one repeats
+        ([*range(N - 1), None], False),  # one is empty
+        ([n / 2 for n in range(N)], False),
+        ([f"{n}.5" for n in range(N)], False),  # a measure, as text
+        ([f"2026-01-{n + 1:02d}" for n in range(N)], False),
+        ([f"Mine {n}" for n in range(N)], False),  # a name
+        (["x" * 64 + str(n) for n in range(N)], False),
+        (list(range(N - 1)), False),  # too few rows
+    ],
+)
+def test_a_key_is_found_only_in_what_can_be_an_id(values: list[Any], is_found: bool) -> None:
+    said = _said(_identified(pa.table({"A": ["same"] * len(values), "B": values})))
+    assert (said[META_KEY_FROM], said.get(META_KEY)) == ((KeyFrom.FOUND, "B") if is_found else (KeyFrom.NONE, None))
+
+
+def test_a_key_that_repeats_is_none_and_a_column_of_ours_is_never_found() -> None:
+    few = pa.table({"id": [1, 1]})
+    assert _said(_identified(few, key_column="id"))[META_KEY_FROM] == KeyFrom.NONE
+    assert _said(_identified(pa.table({"id": [1, 2]}), key_column="id"))[META_KEY_FROM] == KeyFrom.STATED
+    ours = pa.table({"feature_id": [f"f{n}" for n in range(N)]})
+    assert _said(_identified(ours))[META_KEY_FROM] == KeyFrom.NONE
+    theirs = pa.table({"minetl_feature_id": ["-"] * N, "feature_id": [f"f{n}" for n in range(N)]})
+    assert _said(_identified(theirs))[META_KEY] == "feature_id", "the publisher's, since ours has the other name"
+    assert _said(_identified(pa.table({"B": list(range(N))}), may_have_key=False))[META_KEY_FROM] == KeyFrom.NONE
+
+
+def _wfs(fake: FakeWfs, tmp: Path) -> dict[str, str]:
+    return _said(_landed(tmp, SERVED["wfs"].spec, fake)["data"])
+
+
+def test_a_feature_id_that_geoserver_made_up_is_no_key(tmp_path: Path) -> None:
+    stated, made_up = FakeWfs(3), FakeWfs(3)
+    for n, f in enumerate(made_up.features):
+        f["id"] = f"all.fid--{n}a5c1b2_19a3f_-7e{n}"
+    assert _wfs(stated, tmp_path / "a")[META_KEY_FROM] == KeyFrom.STATED
+    assert _wfs(made_up, tmp_path / "b")[META_KEY_FROM] == KeyFrom.NONE
+
+
+# -- the CRS -------------------------------------------------------------------------------------------------------
+
+
+def test_a_wfs_in_another_crs_is_refused(tmp_path: Path) -> None:
+    fake = FakeWfs(3)
+    crs = {"type": "name", "properties": {"name": "urn:ogc:def:crs:EPSG::3857"}}
+    fake.body_override = json.dumps(
+        {"type": "FeatureCollection", "crs": crs, "features": fake.features, "numberMatched": 3}
+    ).encode()
+    with pytest.raises(ChangedShapeError, match="not the entry's EPSG:4283"):
+        _wfs(fake, tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("spec", "fake", "crs", "key"),
+    [
+        (source_spec("ogc_api", API_ROOT, collections=["points"]), FakeApi, "OGC:CRS84", KeyFrom.STATED),
+        (
+            source_spec("stac", STAC_ROOT, "EPSG:4326", children=["latest", "places", "place"]),
+            Releases,
+            "EPSG:4326",
+            KeyFrom.STATED,
+        ),
+        (source_spec("arcgis_image", "https://x.test/Elevation/ImageServer"), Images, None, None),
+    ],
+)
+def test_each_kind_says_the_crs_it_knows(
+    tmp_path: Path, spec: Any, fake: Any, crs: str | None, key: str | None
+) -> None:
+    (table,) = _landed(tmp_path, spec, fake()).values()
+    said = _said(table)
+    assert said.get(META_CRS) == crs and META_GEO in said
+    if crs is None:
+        assert json.loads(said[META_GEO])["columns"]["geometry_wkb"]["crs"] is None, "null: it is not known"
+    if key:
+        assert said[META_KEY_FROM] == key
+
+
+def test_a_table_without_geometry_says_nothing_of_a_crs() -> None:
+    said = _said(_identified(pa.table({"id": [1]})))
+    assert META_CRS not in said and META_GEO not in said
+    assert said[META_TABLE] == "data" and said[META_TABLES] == "data"
+
+
+# -- the shapes ----------------------------------------------------------------------------------------------------
+
+
+def test_a_shape_with_a_height_is_written_as_iso_and_the_rest_keep_their_bytes() -> None:
+    flat, high = shapely.Point(1, 2), shapely.LineString([(1, 2, 3), (4, 5, 6)])
+    given = [shapely.to_wkb(flat), shapely.to_wkb(high), None]
+    table = _identified(pa.table({"geometry_wkb": pa.array(given, pa.binary())}), geometry="geometry_wkb")
+    got = table["geometry_wkb"].to_pylist()
+    assert got[0] == given[0] and got[2] is None
+    assert got[1] == shapely.to_wkb(high, flavor="iso") != given[1]
+    assert shapely.get_coordinates(shapely.from_wkb(got[1]), include_z=True).tolist() == [[1, 2, 3], [4, 5, 6]]
+
+
+def test_the_rows_of_a_file_keep_the_order_served(tmp_path: Path) -> None:
+    ids = [7, 3, 9, 1, 5]
+    body = "ID,Name\n" + "".join(f"{n},x\n" for n in ids)
+    case = SERVED["file"]
+    (table,) = _landed(tmp_path, case.spec, Served(body.encode())).values()
+    path = tmp_path / "t.parquet"
+    path.write_bytes(parquet_bytes(stamp.hashed(table)[0], {}))
+    found = duckdb.sql(
+        f"SELECT ID FROM read_parquet('{path}', file_row_number=true) ORDER BY file_row_number"
+    ).fetchall()
+    assert [int(n) for (n,) in found] == ids

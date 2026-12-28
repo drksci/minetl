@@ -10,6 +10,7 @@ import yaml
 
 from minetl.contracts import raw_prefix, source_card_path, table_resource, tables_prefix
 from minetl.contracts.paths import SNAPSHOTS, TABLES
+from minetl.contracts.states import KeyFrom
 from minetl.runner import card_page
 from minetl.runner.catalogue import licence_label, names_licence
 
@@ -41,6 +42,28 @@ class Table:
     row_count: int
     file_count: int
     columns: tuple[card_page.Column, ...]
+    ours: tuple[card_page.Column, ...] = ()  # the columns minetl added
+    key_from: str = ""  # `KeyFrom`; empty: decoded before tables said it
+    key_column: str = ""
+    crs: str = ""  # empty: not known
+    has_geometry: bool = False
+
+    @property
+    def said(self) -> list[str]:
+        """How to tell one row from another, and where its shapes are."""
+        out: list[str] = []
+        if self.key_from == KeyFrom.STATED:
+            out.append(f"Key: `{card_page.cell(self.key_column)}`, stated by the publisher's service.")
+        elif self.key_from == KeyFrom.FOUND:
+            out.append(
+                f"Key: `{card_page.cell(self.key_column)}`. The publisher does not state one; minetl found this column "
+                "filled and distinct on every row."
+            )
+        elif self.key_from == KeyFrom.NONE:
+            out.append("Key: none is known.")
+        if self.key_from and self.has_geometry:
+            out.append(f"CRS: `{self.crs}`." if self.crs else "CRS: not known.")
+        return out
 
 
 @dataclass(frozen=True)
@@ -161,7 +184,10 @@ def render_source(repo_id: str, s: Source) -> str:
         for t in s.tables:
             parts = "1 file" if t.file_count == 1 else f"{t.file_count:,} files"
             columns += [f"### `{t.resource}`", "", f"{t.row_count:,} rows in {parts}.", "",
+                        *(line for said in t.said for line in (said, "")),
                         *card_page.columns(t.columns), ""]  # fmt: skip
+            if t.ours:
+                columns += ["Added by minetl:", "", *card_page.columns(t.ours), ""]
     reading = card_page.reading(repo_id, files[0], config[0]) if s.tables else []
     cited = card_page.citation(repo_id, f"source:{s.source_id}")
     return card_page.page(front, s.title, s.source_id, said, facts, columns, reading, cited)

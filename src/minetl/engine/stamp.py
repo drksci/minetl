@@ -11,7 +11,9 @@ import pyarrow as pa
 import pyarrow.compute as pc
 
 from minetl.contracts import COMMON_COLUMNS
+from minetl.contracts.columns import SOURCE_ROW_HASH
 from minetl.contracts.keys import _number, jcs, plain  # pyright: ignore[reportPrivateUsage]
+from minetl.core.errors import ChangedShapeError
 from minetl.producers.spec import Output
 
 _dumps: Callable[[str], str] = json.JSONEncoder(ensure_ascii=False).encode
@@ -28,9 +30,10 @@ def _fragment(value: Any) -> str:
     return jcs(plain(value)).decode()
 
 
-def row_hashes(table: pa.Table) -> list[str]:
+def row_hashes(table: pa.Table, *, filled_only: bool = False) -> list[str]:
     """`contracts.row_hash` of every row, column by column: the same bytes as hashing each row's canonical JSON,
-    without building a dict per row. Keys are ordered as RFC 8785 orders them."""
+    without building a dict per row. Keys are ordered as RFC 8785 orders them. With `filled_only` a cell with no value
+    is left out of its row."""
     names = sorted(table.schema.names, key=lambda s: s.encode("utf-16-be"))
     columns: list[list[str]] = []
     for name in names:
@@ -38,6 +41,9 @@ def row_hashes(table: pa.Table) -> list[str]:
         memo: dict[Any, str] = {}
         out: list[str] = []
         for value in table[name].to_pylist():
+            if filled_only and value is None:
+                out.append("")
+                continue
             try:
                 text = memo.get(value)
             except TypeError:  # a list: not hashable, never repeated enough to matter
@@ -48,7 +54,10 @@ def row_hashes(table: pa.Table) -> list[str]:
             out.append(text)
         columns.append(out)
     sha = hashlib.sha256
-    return [sha(("{" + ",".join(cells) + "}").encode()).hexdigest() for cells in zip(*columns, strict=True)]
+    return [
+        sha(("{" + ",".join(filter(None, cells) if filled_only else cells) + "}").encode()).hexdigest()
+        for cells in zip(*columns, strict=True)
+    ]
 
 
 def content_hash(hashes: list[str]) -> str:
@@ -56,11 +65,25 @@ def content_hash(hashes: list[str]) -> str:
     return hashlib.sha256("\n".join(hashes).encode()).hexdigest()
 
 
-def table_hash(table: pa.Table) -> str:
-    """The content hash of a table resource: its columns, types and rows, whatever the bytes they arrived in. A
-    publisher that stamps the time on every response (GeoServer's `timeStamp`) gives new bodies and the same table."""
+SLICE_ROWS = 100_000  # rows whose cells are held as Python values at a time
+
+
+def hashed(table: pa.Table) -> tuple[pa.Table, str]:
+    """A table resource with the hash of each row's filled cells as its last column, and its content hash.
+
+    A row's hash does not move when a column that is empty for it comes or goes. The content hash is of the columns,
+    their types and the rows' hashes in order, whatever the bytes they arrived in: a publisher that stamps the time on
+    every response (GeoServer's `timeStamp`) gives new bodies and the same table."""
+    if SOURCE_ROW_HASH in table.column_names:
+        raise ChangedShapeError(f"the publisher has a column named {SOURCE_ROW_HASH}, which is minetl's")
+    rows, chunks = hashlib.sha256(), list[pa.Array]()
+    for start in range(0, table.num_rows, SLICE_ROWS):
+        found = row_hashes(table.slice(start, SLICE_ROWS), filled_only=True)
+        rows.update((("\n" if start else "") + "\n".join(found)).encode())
+        chunks.append(pa.array(found, pa.string()))
     columns = "\n".join(f"{f.name}:{f.type}" for f in table.schema)
-    return hashlib.sha256((columns + "\n\n" + content_hash(row_hashes(table))).encode()).hexdigest()
+    content = hashlib.sha256((columns + "\n\n" + rows.hexdigest()).encode()).hexdigest()
+    return table.append_column(SOURCE_ROW_HASH, pa.chunked_array(chunks, pa.string())), content
 
 
 def stamp(

@@ -19,10 +19,9 @@ from pathlib import Path, PurePosixPath
 from typing import Any, Literal
 
 import pyarrow as pa
-from pyproj import CRS
 
 from minetl.connectors.access import slugs
-from minetl.connectors.ports import Format, own_name
+from minetl.connectors.ports import Format, own_name, require_crs
 from minetl.core.errors import ChangedShapeError
 
 
@@ -36,15 +35,6 @@ def _datasets(archive: Path, kind: str) -> list[str]:
         return sorted(n for n in names if n.lower().endswith(".shp"))
     folders = (PurePosixPath(n).parts for n in names)
     return sorted({"/".join(p[: i + 1]) for p in folders for i, part in enumerate(p) if part.lower().endswith(".gdb")})
-
-
-def require_crs(stored: object, crs: str, what: str) -> None:
-    """Refuse `what` when the CRS it states is not the entry's, or it states none: nothing is reprojected."""
-    if not stored:
-        raise ChangedShapeError(f"{what} has no stated CRS, not the entry's {crs}")
-    found = CRS.from_user_input(stored)
-    if not found.equals(CRS.from_user_input(crs), ignore_axis_order=True):
-        raise ChangedShapeError(f"{what} is in {found.name}, not the entry's {crs}")
 
 
 def vector_tables(

@@ -20,9 +20,10 @@ import pyarrow as pa
 from minetl.connectors import registry
 from minetl.connectors.drive import Body, Getter, Unit
 from minetl.connectors.kind import LISTED, Collection
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec, period_of
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec, geometry_column, period_of
 from minetl.contracts import unit_id
 from minetl.contracts.metadata import META_SNAPSHOT
+from minetl.contracts.records import About
 from minetl.core.http import HttpClient, Validators
 from minetl.core.objects import ObjectStore
 from minetl.landing.ports import NOTHING_BEFORE, Before, Drive, FetchUnit, Kept, Patience, UnitRecord, Watermark
@@ -187,6 +188,14 @@ class CollectionAdapter:
             Body(unit.resource, body, key=unit.unit_id.partition("/id:")[2], sha256=unit.sha256)
             for unit, body in sorted(bodies, key=lambda f: f[0].unit_id)
         )
+
+    def about(self, tables: Mapping[str, pa.Table], bodies: object = None) -> Mapping[str, About]:
+        """What the kind says of each table of one part. A file that changed is in two parts, so none names a key."""
+        found = {name: geometry_column(table.schema) for name, table in tables.items()}
+        return {
+            name: About(geometry=g, crs=self._kind.crs(name, ()) if g else None, may_have_key=False)
+            for name, g in found.items()
+        }
 
 
 def collection_of(

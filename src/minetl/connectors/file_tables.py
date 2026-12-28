@@ -30,8 +30,7 @@ from pyproj import Transformer
 
 from minetl.connectors.access import slugs
 from minetl.connectors.gml import local_name
-from minetl.connectors.ogr import require_crs
-from minetl.connectors.ports import allow_field_size, own_name
+from minetl.connectors.ports import allow_field_size, own_name, require_crs
 from minetl.connectors.wfs import build_table, typed_array
 from minetl.core.errors import ChangedShapeError
 

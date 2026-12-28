@@ -53,10 +53,12 @@ from minetl.connectors.arcgis_layer import (
     LayerInfo,
     arcgis_json,
     copyright_texts,
+    described,
     features_of,
     object_ids,
     query_params,
     require_rows,
+    stated_crs,
 )
 from minetl.connectors.arcgis_staged import StagedLayer, StagedOptions
 from minetl.connectors.arcgis_table import build_table, left_out
@@ -71,6 +73,7 @@ from minetl.connectors.ports import (
     LayeredOptions,
     OrderedOptions,
     Probe,
+    require_crs,
 )
 from minetl.connectors.registry import connector
 from minetl.core.canon import sha256_hex
@@ -478,6 +481,21 @@ class ArcgisConnector(Paged):
 
     def key_column(self, table: str, parsed: pa.Table | None, bodies: Sequence[Body]) -> str | None:
         return self._stored_layer(table, bodies).object_id_field
+
+    def crs(self, table: str, bodies: Iterable[Body]) -> str | None:
+        """As the first page of rows, or of geometry, states it: the pages of a layer are asked for in one CRS."""
+        seen: set[str] = set()
+        for body in bodies:
+            if body.table != table or body.part == AUX or body.part in seen:
+                continue
+            seen.add(body.part)
+            if stated := stated_crs(body.read()):
+                require_crs(stated, self.spec.crs or stated, "the ArcGIS answer")
+                return self.spec.crs or stated
+        return self.spec.crs
+
+    def described(self, table: str, bodies: Sequence[Body]) -> Mapping[str, Mapping[str, str]]:
+        return described(beside(bodies, table))
 
     def left_out_of(self, bodies: Sequence[Body]) -> Mapping[str, tuple[str, ...]]:
         """Table -> the fields it will not have (a raster, say); layers with none are not named."""

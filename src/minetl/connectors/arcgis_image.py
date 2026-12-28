@@ -269,6 +269,11 @@ class ArcgisImageConnector(Paged):
     def licences(self, get: Get, page: Body | None) -> Iterable[str]:
         return () if page else copyright_texts(get, self.aux().values())
 
+    def crs(self, table: str, bodies: Iterable[Body]) -> str | None:
+        """Of the items; the row of a service that lists none has its own `wkid`."""
+        page = next((b for b in bodies if b.part != AUX), None)
+        return self.spec.crs if page and "features" in _json(page.read()) else None
+
     def parse(self, bodies: Iterable[Body]) -> Mapping[str, pa.Table]:
         held = list(bodies)
         description = beside(held, SERVICE)
