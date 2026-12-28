@@ -337,7 +337,7 @@ Agreed with the owner on 28 December 2026.
 |---|---|
 | AI | an AI model works out the vocabulary and the mappings, in all of the layer. Rules give it evidence and check what it says. Its first answers are made by Claude in a working session; the same questions can go to a provider's API, by settings |
 | Money for a model | nothing for the session. Through an API: a small test and one cheap run, up to 25 US dollars. Anything more is asked for again, with the figures |
-| A small part of our own | the rows of a mapping are turned into queries by about 200 lines of ours, so that every column says who gave it its meaning |
+| A small part of our own | the rows of a mapping are checked and turned into queries by about 440 lines of ours, so that every column says who gave it its meaning |
 | Rules | four parts: scope, fields, mode, limit |
 | The vocabulary | worked out afresh. The lists of today are one input |
 | Changes | the loop may merge, split and restructure by itself, inside the bounds above. A weekly digest informs, and nothing waits for it |

@@ -1,7 +1,7 @@
 # ADR 0013: A mapping is blocks of rows, and our own code writes their queries
 
-**Status:** accepted by the architect, 2026-12-28, in the change `unify-layer` (design section 4). **The size is the
-owner's to agree again:** the owner agreed to "about 200 lines" of our own; the estimate after milestone 0 is about 440.
+**Status:** accepted by the architect, 2026-12-28, in the change `unify-layer` (design section 4). The owner agreed to about 440
+lines of our own on 2026-12-29, after milestone 0 measured it (the first figure was "about 200").
 
 **Context.** A mapping has to say, for every column, what it means, who said so and why a column was left out, and
 some tables must be reshaped first. The framework's way is a plain function a source. Milestone 0 converted the 36

@@ -536,8 +536,8 @@ for value. What changes is the expectation: shape queries are not rare. In an ol
 half the tables need one; in a flat register (`au_wa_minedex`: 239,174 values equal from rows alone) none does, or
 one for a list in a cell (`au_qld_minocc`). The loop's model therefore has to write SQL well, which E7 must test.
 
-**This is our own part, and its honest size is more than the owner agreed to.** The owner agreed to "about 200
-lines" that write a query from rows (question 2). Milestone 0's runner wrote the queries in 225 lines (the selects,
+**This is our own part, and its honest size is more than was first said.** Question 2 asked for "about 200 lines"
+that write a query from rows. Milestone 0's runner wrote the queries in 225 lines (the selects,
 the table of codes, five helpers), with no blocks, no check of the file and no errata. With the list above:
 
 | Part | Lines, about | Basis |
@@ -548,7 +548,7 @@ the table of codes, five helpers), with no blocks, no check of the file and no e
 | `map_table`: errata laid over, codes joined, units, `applies` | 50 | the calls; the work is DuckDB's and the unit library's |
 | **all** | **about 440** | an estimate, from code that ran |
 
-**It passes 300, and is put to the owner again by the lead.** What would make it smaller is a shorter list, and
+**The owner agreed to about 440 lines on 2026-12-29.** What would make it smaller is a shorter list, and
 each fact left is used by many tables. The framework's way is a plain function a source: 36 of them today, more
 lines in all and no rows to show. linkml-map, LinkML's own mapping language, was looked at and set aside: its model
 is not stable and its SQL backend handles renames only.
@@ -1330,7 +1330,7 @@ the dates of `production_date_v1`, which need a query.
 |---|---|---|
 | the closed list does not hold all 36 mappings | blocks; one part (`label`) and one reason (`constant`) added; the rest dropped, or a query | section 4, "After milestone 0" |
 | 17 tables need a query's result beside their plain rows | a table's mapping is one or more blocks | section 4 |
-| the size of our own part | about 440 lines, not about 200: put to the owner again | section 4; ADR 0013 |
+| the size of our own part | about 440 lines, not about 200: agreed by the owner, 2026-12-29 | section 4; ADR 0013 |
 | choosing an area in memory does not fit above about 250,000 things | slices by thing inside an area; the area stays the unit of files | section 10; `choose-in-slices` |
 | LinkML at run time: 0.52 s and 51 MB, 29 packages, and it loads a range that names no enum without a word | the file keeps LinkML's shape and is read as plain YAML with our own pydantic check (0.17 s, 28 MB, nothing new). LinkML is something we can export to, not something we run. Section 3 is amended on another branch | section 3 (there); the guide |
 | the key bound calls 9 of 21 tables keyless | it holds only where a block's rows are its records; the sentence is given to the lead for section 5 | section 5 (there) |
@@ -1526,7 +1526,7 @@ without the owner's agreement.
    dollars once. Full: 120 to 220 once. Then under 1 to a few dollars a month (section 5). *Recommended: nothing
    until the free run is measured (milestone 1); then 25 dollars once for the cheap run, inside the 10 dollars a
    month already set; the full run only if a 5-dollar test shows that it finds what the cheap one does not.*
-2. **Rows for mappings, with about 200 lines of ours that write their query**, and a hand- or model-written query
+2. **Rows for mappings, with about 440 lines of ours that check them and write their query** (asked at about 200; agreed at 440 on 2026-12-29), and a hand- or model-written query
    where a table needs reshaping; in place of a plain function a source (the framework's way) or SQL alone (offered
    on 22 December). *Recommended: yes.* Section 4.
 3. **A rule without `trigger`**, which was agreed on 22 December. *Recommended: yes, drop it.* Section 9.
