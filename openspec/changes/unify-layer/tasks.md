@@ -7,13 +7,45 @@ comes first. Each group can be built, shown and stopped on its own. Each task na
 
 - [x] 0.1 The owner has read `docs/guide/unify.md` and answered the three questions. Check: recorded in proposal.md.
 - [ ] 0.2 E1: convert the 36 real mappings to rows and shape queries by script; write the queries of `Resources`, `Explorer`, `Gen_Model` and `Det_Model`, which the review did not run. Check: the list of what does not fit is in design section 16, and is empty or each item is a shape query; no fact is added to the closed list without a change to the design.
+  - Run 28 December; figures in design section 16. **Not ticked: the check fails.** The list is not empty and not every item
+    is a shape query, so it needs a change to the design.
 - [ ] 0.3 E4, first: LinkML at run time. Check: design section 3 says which reader loads the file, with the measured time.
+  - Measured 28 December; figures in design section 16. Section 3 is amended on another branch.
 - [ ] 0.4 E3, E2: the ordered join with refusals at 10 million records; mapping by part; choosing one dense area. Check: figures in design section 10.
 - [ ] 0.5 E8: the free form's embedding model, as the review measured it (10.4): `onnxruntime` 1.23.2 and `paraphrase-multilingual-MiniLM-L12-v2`, quantised, about 140 MB together. **Downloaded only after the owner's yes.** Check: its score at grouping the stored columns is in design section 3; `docs/COSTS.md` says it costs nothing.
 - [ ] 0.6 E9: the Hub adapter sends files first (`preupload_lfs_files`) and commits once. Check: a commit of 500 files on a private scratch dataset is whole; killed between the sending and the commit, a reader sees the earlier commit, and the next run sends nothing twice.
 - [ ] 0.7 ADRs: our own matching rules; the trial and its bounds; mapping rows and their query writer (if question 2 is yes); the correction of ADR 0003. Check: `openspec validate --all --strict`.
 - [ ] 0.8 Close `mapping-as-built` and `errata-application` into this change; re-base `s4-document-text`, `s5-links`, `s6-document-layout` and `s9-app-tables` on design sections 8 and 11. Check: `openspec list` shows no change that contradicts this one.
+  - **Read 28 December, for the architect to decide. Nothing closed or edited.**
+  - `mapping-as-built` (7 of 8): 2.1 is answered by the approval. None of its seven requirements was true as written,
+    and "Cell state" (a cell has a value or a missing reason) contradicts design section 7, where `cell` holds values
+    and a kind's table holds the reasons. Needs: archive **without** syncing its specs. One of its known faults is in no
+    design section: `exclude_keys_in`, which says which records become sites, is read by no code.
+  - `errata-application` (0 of 5): `unify-layer`'s `errata` delta has only "one shape" and "applied when a table is
+    mapped". Needs: move over "every use is published", "only what an erratum touches is rebuilt", "nothing is published
+    half corrected", and its task 1.5 (the 11 decisions on documents and grouped sites), which no task here has; then
+    archive without syncing. One difference to rule on: it holds a source's facets on a conflict, design section 7 a
+    table's partition.
+  - `s4-document-text` (17 of 20; 4.1, 4.2, 5.6 open): what is built stays until milestone 5. Its two other deltas
+    (batches and bodies in `landing`; producers by declaration in `facets`) are not Unify's and can be archived as built.
+    Needs re-basing: `chunk` becomes `piece` of kind passage, keyed by content and not by document; `document` is mapped
+    by rows, so its removal of authors and issued date (5.2) is reversed by design section 8.
+  - `s5-links` (6 of 12): group A is built; `site_document` becomes `link` rows and `document_extent` a property
+    (unify 5.3). Contradiction: it leaves out a row whose required relation points nowhere; design section 6 keeps the
+    link with an empty `to_id`. Group B writes three mention tables that the design has not: rewrite as readers over
+    `piece`. Its rule that OpenStreetMap rows stay in files of their own licence has no counterpart in the design, whose
+    kinds' tables are by area: **a gap**.
+  - `s6-document-layout` (0 of 12): its elements are kinds of `piece`, whose id is by content, page and ordinal, not by
+    document. Needs: that change of id and of tables, and its selection rule in `catalog/rules.yaml`. Keep on hold.
+  - `s9-app-tables` (0 of 10): it calls today's rules unchanged over `site`, `site_member` and `statement`, whose
+    columns and names this design changes, so "unchanged" cannot hold. Needs: hold until milestone 3, or a view of the
+    new tables in the old shape. The architect's choice; it decides what the cutover waits for.
 - [ ] 0.9 Ask the source layer for the eight things of design section 14, the catalogue for the order of key spaces, and tell the lead that P4, P6 and H2 are in no change. Check: a change's proposal lists each.
+  - **Read 28 December.** `table-identity` lists the eight: 1 to 4 and 6 it does; 8 is not needed; **5 (types that do
+    not drift) it hands to Unify, and no task here has it**; 7 (`blob`, `blob_origin`) is to be a change of its own,
+    which is not opened and which milestone 5 needs.
+  - **In no change:** the number of a key space (catalogue), which milestone 2 needs; P4, P6 and H2 (the checks on a
+    fetch, the hold on rows lost, the limits in the source entries).
 - [ ] 0.10 Named only, not part of this change: `joined-text-words`, a small change of its own for the words broken by a space in the text published today (review R4: at least 5,118, in up to 7,407 sites). Check: the lead has opened it or ruled on it.
 
 ## 1. `derive`, free

@@ -411,6 +411,10 @@ Production:
 | Still to prove | that a script converts all 36 real mappings with nothing left over (E1, first milestone). This test read three files by eye |
 | Found on the way | the source layer must keep the order of rows as served; statement ids need the row (section 7) |
 
+**Run in milestone 0 (E1, section 16): disproved in part.** Rows and queries give today's values, but the closed list does
+not hold all 36 mappings, 13 of the 19 tables need a query (not 9), and 17 tables need a query's result beside their
+plain rows.
+
 ### Rows with a query, or SQL alone
 
 The other way, compared fairly: no rows; a model writes one `SELECT` a table that gives a column for each property,
@@ -970,6 +974,9 @@ CocoIndex runs every step. What is claimed of it is marked.
 No file is written for a source that says nothing (row 39). Everything is stored; `site_conflict` and a few joins are
 views published as SQL, each with its reason (rows 39, 53).
 
+**Run in milestone 0 (figures in section 16):** map by part **verified**; join at 10 million **replaced** (19 s, not
+about a minute); choose "one area in memory" **disproved** for the densest area expected at that size.
+
 ## 11. Quality, and parity
 
 - **Golden facts and measures** (section 3) for the vocabulary and the mappings: every curated mapping has a pinned
@@ -1109,6 +1116,61 @@ E5 (a unit library that reads UCUM) has the review's answer: `ucumvert` with `pi
 read-only, counts only (28 December, the store's own tables): the name rule's score; the known names among unmapped
 columns; a row as a query against the built statements; the parser's list of columns; the Czech name keys and the
 split of depth and length; SciPy's components at 10 million.
+
+### Milestone 0: what was measured (28 December)
+
+On the iMac (i5-7500, 4 cores, 16 GB). Real tables: copies of the stored ones, counts only.
+
+| | Claim | Result | Figures |
+|---|---|---|---|
+| E1 | rows and shape queries give today's values | **verified**, with the differences below | statements today 2,425,309, only from rows 788, only today 387; feature rows 3,221,315 and 14 only from rows; links 21,533 and 6 only today; dimensions read from text 59,663, no difference |
+| E1 | the closed list holds all 36 mappings (section 4) | **disproved** | the list below |
+| E1 | a shape query is needed for 9 of the 19 tables of `au_qld_minocc_db` | **replaced:** 13 | across the 36: 31 of 71 tables, in 13 mappings |
+| E1 | one query a table, then rows say what its columns mean | **disproved** | 17 tables need a query's result beside their plain rows; one query over the whole table would say the plain columns' statements twice |
+| E1 | `Production`'s query gives the deleted reader's items | **verified** | 8,396 and 8,396; 2 memos that reader refused give 4 items. `Resources`: 1,467 ore items, 2,240 tonnage and 2,229 grade items, all equal as cut |
+| E1 | `OreObs` gives a statement for every value | **verified** | 77,377 and 77,377 |
+| E1 | 38 mappings in format 2 (section 13) | **disproved** | 36 and 2 stubs; 3 of the 36 are format 1 and read by no producer |
+| E1 | about 360 lines for this source against 454 (section 4) | **not verified** | the converted rows note where each fact came from, so their length is not comparable |
+| E2 | parts of a million rows (section 10) | **verified** | 20 parts, 20 million rows to 189 million statements (9.1 GB) in 373 s, 11 to 30 s a part, 1.75 GB; splitting 20 million rows by key hash 49 s at 3.1 GB |
+| E2 | choosing one dense area in memory | see below | 100,000 things, 1.47 million statements: 4.0 s, 1.23 GB. 450,000 things, 7.8 million: 36 s, 4.05 GB. 1,000,000 things, 17.5 million, DuckDB limited to 4 GB: the iMac starved and restarted |
+| E3 | the ordered join at 10 million takes about a minute | **replaced** | 10 million records, 5.1 million pairs, 589 key spaces, synthetic, integer ids: 19.4 s (order 0.9, union-find 9.2, `member` written 9.3), 1.38 GB. Turning pairs named by URN into numbers first: 5.2 s, 2.67 GB |
+| E4 | LinkML's weight at run time | measured; section 3 is amended elsewhere | a vocabulary of today's size: 0.52 s and 51 MB with `linkml-runtime` 1.12.2 (29 packages), 0.17 s and 28 MB with YAML and pydantic (nothing new). Ten times: 1.17 s and 78 MB, against 0.21 s and 32 MB. LinkML loads a range that names no enum without a word; the small check refuses it. Its generators give pydantic with the annotations, JSON Schema without them, and no column-name constants |
+
+**What does not fit the closed list** (uses / tables):
+
+| What today's mappings do | Uses / tables | What it needs |
+|---|---|---|
+| a second column for the publisher's own word (`_raw`) | 31 / 16 | nothing, if `said` on the statement is enough; else a fact |
+| the publisher's values are themselves the terms, with no code rows | 21 / 20 | a fact |
+| a link's level | 19 / 11 | a fact |
+| codes matched without regard to case | 16 / 16 | a fact |
+| the label of a term, as a value | 14 / 7 | a fact |
+| a column set aside for a reason not in the list (constant, another key, a geometry's measure) | 12 / 10 | three more reasons |
+| a rule not built today (`size_band_v2`, strips a prefix) | 8 / 8 | a reader or a query |
+| the name of the thing linked to (a map sheet's name) | 7 / 7 | a fact |
+| a property of another record (a report's author, year, title, source) | 4 / 1 | `to` with a record, or a second record in the block |
+| one column with a second meaning (status and kind of site; commodity and the first one) | 4 / 3 | two rows a column |
+| a link to the nearest site | 3 / 3 | section 6's, not a mapping's |
+| one cell, two properties; a role on a relation; a second constant on a value | 2 each | a query, or a fact each |
+| a constant accuracy of position; a key that holds a term; the label a link goes to | 1 each | a fact or a query |
+
+Also needed and not said in the design: a number written with its unit as text ("999 metres"), codes in upper case,
+whole numbers as keys, and a default null value, all done by the query writer. Today's mappings also use `attach_only`,
+a priority by namespace, precedence by release, `newer_release_wins`, a former name, and a key space that depends on a
+rule: none is run by the interpreter compared here, and none is in the list.
+
+**Why the queries** (tables): a reference cut or built 12; a list with marks 9; a key cut from a longer value 4; the word
+says what is there ("present") 4; a number and its numbering in one cell 4; a key made from a name 2; one each: a wide
+table, an age as two names and two numbers, one cell of three values, a reference from two columns and a code, text cut
+across rows, a relation that only some rows state.
+
+**Today's own faults, found by the comparison** (the rows are right in each): the size class of coal drops the commodity
+(387); a period with only an end year is dropped (401); a list of commodities in a program's sites is not split (14); a
+file-name template is filled and then split, so only the first of several plan numbers gets its prefix
+(`au_qld_am_ugo`, 270 links).
+
+**Not compared:** confidence, the publisher's text, evidence, geometry passed through, links to the nearest site, and
+the dates of `production_date_v1`, which need a query.
 
 ## 17. Every statement of the owner, and what this design does
 
