@@ -59,9 +59,56 @@ The kinds, properties, terms, groups of columns, matches to standards, table fac
 - **WHEN** a question is asked about a source that has a curated mapping
 - **THEN** nothing of the mapping, its crosswalks or its notes is in the question
 
+#### Scenario: What a listed property means
+- **WHEN** a question lists a property or a list of terms
+- **THEN** the property has a definition with its origin, and the list has its first terms and their number
+
+#### Scenario: A column whose meaning another column decides
+- **WHEN** what a value means depends on another column of its row
+- **THEN** the answer can name that column, and no single property is taken for the column's meaning
+
+#### Scenario: A column that holds several facts
+- **WHEN** one cell states more than one property
+- **THEN** the answer can name each, and the column is not mapped without a query
+
+#### Scenario: The publisher's date of a record
+- **WHEN** a column holds the date on which the publisher made or changed the record
+- **THEN** a listed property for it is in the question, and it is not bookkeeping of the server
+
+#### Scenario: Two looks agree
+- **WHEN** both looks give a column the same meaning
+- **THEN** it still passes its trial before it is used, as any other proposal
+
 #### Scenario: A blind second look
 - **WHEN** a question is asked a second time
 - **THEN** it shows the same evidence and neither the first answer nor what the first answer added to the vocabulary
+
+### Requirement: Repeats are measured before anything is asked
+The columns of one source SHALL be compared before any is asked about. A column SHALL be set aside as `repeated` only when every filled row of it joins another table on a key and holds the same value, and as `code_of` only when it is one to one with a label of its own table; both only over enough different values that chance does not explain it. The column it repeats SHALL be named, and no question SHALL ask about a column so set aside.
+
+#### Scenario: A repeat
+- **WHEN** a column holds, on every filled row, the value that a column of another table holds for the same key
+- **THEN** it is set aside as `repeated`, naming that column, and only the other is asked about
+
+#### Scenario: One row differs, or joins nothing
+- **WHEN** one filled row of a column differs from the other column, or has no row to join
+- **THEN** the column is asked about, with the count of rows that agree as evidence
+
+#### Scenario: A code beside its label
+- **WHEN** two columns of a table are one to one over values that recur
+- **THEN** the label is asked about, and the code is set aside as `code_of`, naming the label
+
+#### Scenario: Too few values to tell
+- **WHEN** two columns agree on every row and hold only a few different values
+- **THEN** neither is set aside
+
+#### Scenario: Another datum
+- **WHEN** two columns hold the same position in two reference systems
+- **THEN** neither is `repeated`, unless the difference is measured as one constant, documented shift
+
+#### Scenario: A repeat stops agreeing
+- **WHEN** a new fetch changes one of the two columns
+- **THEN** they are compared again, and a column that no longer agrees on every row is asked about
 
 ### Requirement: Who answers is a setting
 The provider, the model, effort and limits for each kind of question, and the spending caps SHALL be read from one file. The same question SHALL be answerable by a working session through files or by the provider's API, and SHALL be recorded in one form whoever answered. A paid call SHALL be recorded at the most it can cost before it is sent, and SHALL NOT be sent beyond a cap.
@@ -87,7 +134,7 @@ For every column of every stored table of a mapped source there SHALL be a mappi
 
 #### Scenario: A column nobody mapped
 - **WHEN** a table gains a column and no row names it
-- **THEN** a row says it is not understood, the coverage of the source counts it, and no value of it is published as a statement
+- **THEN** a row says it is not understood, or that it repeats a column it was measured against, the coverage of the source counts it, and no value of it is published as a statement
 
 #### Scenario: An unknown key
 - **WHEN** a mapping file has a key the loader does not read

@@ -170,12 +170,13 @@ orebody *(review)*: two meanings in one column are a case for section 4, not a r
 | a match to a standard | says `exact`, `close`, `broad` or `none` | find the quoted definition in the standard's own text, or refuse the answer |
 | a table's kind, key and language | proposes | test the key, the country and the names (the bounds of section 5) |
 | what a column or a code means | proposes, with what it rests on and how sure it is | check that every column is answered, every name exists, every citation is in the evidence and a shape query runs |
+| a column that repeats another, or is the code of a label | is not asked | measure it by a join, and set it aside |
 | merge, split, restructure, rename | proposes, with the written condition a split needs | find the pairs to ask about: one column given two properties, one name given two meanings |
 | the blind second look | another model, or another agent of a session, shown the same evidence and not the first answer | compare the two |
 | whether a proposal is used | nothing | the trial and its bounds, as approved |
 
 **With no model** what was answered before still holds, because answers are recorded inputs. New columns wait as *not
-understood*, except the empty ones, which a rule sets aside. That is all the free form is now: names alone scored
+understood*, except the empty ones and the measured repeats, which rules set aside (section 5). That is all the free form is now: names alone scored
 precision 0.58 and recall 0.27 on the curated mappings, far below the bar, and nothing is built to raise it.
 
 **The local embedding model is dropped** (it was E8 and task 0.5). It was there to group across languages without a
@@ -637,13 +638,46 @@ A corrected row becomes (1) a golden fact, so the same mistake fails the trial; 
 questions about the same publisher or a like column (the inference design's *lessons*); and (3) a miss in that
 proposer's measured precision, which can take it below the bar.
 
+### Repeats are measured, not asked
+
+Round one asked about 61 columns that only repeat another table's column or are the code beside a label. Both looks gave
+them a property, and agreed on every one. A profile of one column cannot show a repeat. A join can. So `relations`, a
+step beside `profile`, compares the columns of one source before any question opens. It is DuckDB over the stored tables,
+memoised on the content hashes of all the source's tables, and it keeps counts and names, never a value.
+
+| `relation` | Holds when | Then |
+|---|---|---|
+| `repeated` | two tables join on a key; **every filled row of the repeat joins, and agrees**; at least 20 different values agree | set aside, naming the column it repeats |
+| `code_of` | in one table, two columns are filled on the same rows and are one to one; at least 10 different pairs, and at least half of them on more than one row; neither column is a date or a measure | the label is asked about. The code is set aside, naming its label, and is used by the `code` question |
+| `near` | a pair misses one of those bounds, and most of its rows agree | both are asked about, with the count as evidence: "equals `x` of table `y` on 41 of 100 rows" |
+
+- **The key** of a join is a column that is filled and unique in one table, and whose values hold nearly all those of the
+  column joined to it. No answer is needed for it. Once `table-identity` is in `main` its key and row hash are used, as one
+  candidate among the unique columns: for an ArcGIS table the stated key is the object id, which numbers rows and
+  joins nothing.
+- **Why so strict.** A column wrongly set aside is a fact lost with nobody told. One missed costs one more question. A
+  row that joins nothing holds a value found nowhere else, so one is enough to keep the column. Columns with few values
+  (one state, a flag) agree under any join, true or false: hence the 20. A commodity and its unit can be one to one
+  in a small table: hence the 10. Both numbers are starting points, to be set by the count of columns set aside wrongly.
+- **Equal** means the same text, or the same number when both are numbers. There is no tolerance. A position in another datum
+  is not a repeat, unless its difference is measured to be one constant, documented shift. It is asked about, with the
+  greatest difference as evidence.
+- **Which of two is kept:** the one in the table where the key is unique; then the one filled on more rows; then the
+  first by table and name. A column is never set aside for one that is itself set aside.
+- **Two equal columns of one table are not set aside.** They are shown as `near`: a record's date of creation equals its
+  date of change until somebody edits it.
+- **It is worked out again when a table changes.** A repeat that stops agreeing is asked about on that run. Relations are not
+  part of an answer's key, so new rows ask no answered column again.
+
+This is the one case where a rule says what a column is, and it says only that another column says it already.
+
 ### Questions and answers
 
 **Five kinds of question**, a closed set. Each has a version, typed evidence and a JSON schema for its answer.
 
 | Kind | Asks | Opens when | One question holds |
 |---|---|---|---|
-| `vocabulary` | which property each column is; new kinds and properties, named and defined | a column has no answer | up to 45 columns of any sources, put together by the class of their values, which needs no language |
+| `vocabulary` | which property each column is; new kinds and properties, named and defined | a column has no answer, and `relations` has not set it aside | up to 45 columns of any sources, put together by the class of their values, which needs no language |
 | `standard` | the match of a property to the landed standards, with the definition quoted | a property has no match, and a standard is landed (task 1.1) | 20 properties |
 | `table` | what a row is, its key, key space, language, country; each column's row; a shape query | all the table's columns have a property proposed | one table |
 | `code` | the term each value means; new terms | the table's answer says a column holds terms | 120 values |
@@ -651,8 +685,24 @@ proposer's measured precision, which can take it below the bar.
 
 - An answer to each part has a reason, a confidence, and the ids of the evidence it rests on. `not_understood` is an
   answer, and is recorded like one. So is `for_a_person`, the only answer allowed for a term that judges access or safety.
+- **A column can have more than one meaning.** `property` names one. `depends_on` names the column that decides (a VALUE
+  beside "Observation type") and the properties that are evident. `several` names each property that one cell holds (a
+  category and a tonnage). Neither maps the column by itself: each tells the `table` question that a query is needed.
+- **Dates of the record are kept.** The publisher's date of making or changing a record is `record_created` or
+  `record_updated`. In round one neither was in the lists, because the registry marks them as bookkeeping, and both looks set
+  such columns aside. `system` is now only the server's own ids and bookkeeping, such as an object id or a shape's length.
+- **Every listed property has one line of definition, and every list shows its terms:** the first 12 and how many there are. The
+  lines are in `catalog/ontology/definitions.yaml`, each with where it comes from: a standard's element or our own words.
+  They are written from the files of terms in `catalog/ontology` and the standards, never from a mapping, and not from
+  `docs/minetl/ONTOLOGY.md`, whose decisions name publishers and their columns.
+- **Areas and roles.** A map sheet, a municipality or a cadastral area is a `place` with a `place_kind`, and the column on
+  a site's row says that the site is within it. A person or body is a `party`, and its role is a `party_role` on its
+  relation to the site, not a property of the party.
 - **The second look is blind by construction:** it is the first question's stored evidence again, with the vocabulary as
   it stood before the first answer. In a session it goes to another agent, in a folder of its own.
+- **Two looks that agree prove nothing.** In round one both were wrong together about the date of change and about a deposit's
+  name taken for the site's. Agreement orders what a person reads first. Whether an answer is used is decided by the trial and
+  by its proposer's measured precision, never by agreement alone.
 - **Two answers cannot name one property twice for long.** Each vocabulary answer names new properties without seeing
   the others. When all are in, a `change` question holds every new property of one kind, from every answer and both
   looks, beside the listed ones, and one answer merges, splits or keeps them. Tables are asked about only after that.
@@ -662,8 +712,8 @@ proposer's measured precision, which can take it below the bar.
   and passes the checks, and then the trial. A shape query is tried on an empty table, with no access to files or network.
 - **No question shows an answer.** The curated mappings are the key that a model is scored against, so nothing of them,
   of a crosswalk or of a source's notes is in a question. The registry's notes name publishers' columns, so a listed
-  property is shown by its name, label, type, unit and list only; the names themselves came from the Queensland
-  sources, which flatters a score on those.
+  property is shown by its name, label, type, unit, list and definition, and never by its note; the names themselves came
+  from the mapped sources, which flatters a score on those.
 - **The `table` question is held** until the form of a table's mapping is settled, and `code` with it. Its schema,
   instructions and check are one file, `src/minetl/unify/table_question.py`.
 - **No personal data is shown.** No row is. Values of a column that names people (a list of words in the settings) are
@@ -692,6 +742,21 @@ to change, and each is one line of the settings.
 **The models set are those of the cheap run,** Haiku 5.5 for both looks. The second look then differs from the first by
 its effort and by not being shown the first answer, and an error that the model itself makes can pass both. That is
 weaker than two models, and is one of the things the test has to show.
+
+### How the questions are scored
+
+| Round | Sources | Says |
+|---|---|---|
+| one | the four of the first pack, answers of 28 December | the baseline |
+| two, **held out** | `au_nt_modat`, `au_tas_minocc` | how good the questions are |
+| two, the same four | reported apart | whether the faults were mended; no proof, since the changes were made from them |
+
+Until round two is scored, nobody who writes or answers the questions opens the mappings, notes or conversions of the held-out
+sources, or `docs/minetl/ONTOLOGY.md`, which speaks of both; the lead scores. **Not wholly unseen:** this design (`derive`) already says how the depth column of
+`au_nt_modat` was read, so that column is left out of its score, and those who answer are not given this file. The listed
+names also came from all the mapped sources, these two among them.
+
+`relations` is scored against the 61 known columns: found, missed, and **set aside wrongly**, which is to be none.
 
 ### Cost, for the owner to approve (question 1). A session's answers cost nothing.
 
