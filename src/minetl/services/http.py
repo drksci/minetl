@@ -513,7 +513,7 @@ class Client:
                             body = _first(reply, length if max_bytes is None else min(length, max_bytes + 1))
                             size = len(body)
                         elif to is None:
-                            body = reply.read() if max_bytes is None else reply.read(max_bytes + 1)
+                            body = reply.read() if max_bytes is None else _first(reply, max_bytes + 1)
                             size = len(body)
                         else:
                             body, size = b"", _receive(reply, to, max_bytes)
