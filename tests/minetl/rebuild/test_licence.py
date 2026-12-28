@@ -230,7 +230,7 @@ def test_a_changed_licence_holds_the_source_in_a_run_and_status_says_what_change
     assert world.run(later) == 1 and _tables(world) == before
     found: State = world.states(GOOD, at=later)[GOOD]
     assert (found.state, found.command, found.needs_person) == ("held", f"run --accept {GOOD}", True)
-    assert OPEN in found.line and CLOSED in found.line
+    assert OPEN in found.line and CLOSED in found.line and "runs.jsonl" in found.line
     repo = world.facets_repo
     public = [repo.read(p) for p in repo.tree() if not p.endswith(".parquet")]
     public += [str(pq.read_table(io.BytesIO(repo.read(p))).to_pylist()).encode() for p in repo.tree() if ".parq" in p]

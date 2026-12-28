@@ -68,12 +68,16 @@ sign is not seen to change, and a date in words of another language holds.
 `catalogue.is_withdrawn(entry)`: `not_filled: terms` and `redistribute: no`.
 
 The command works from the two datasets alone. For each, the facets first: read the head and the tree, pick the files whose path is of the source
-(`files_of`, the whole id between slashes), delete them in one commit on that head. On `Stale`, read and pick again. It adds no file, so it cannot put
-old data over new, and there is nothing for the store to be level with. The preview is the same function without the commit. At the end both
+(`files_of`, the whole id between slashes), delete them in one commit on that head. On `Stale`, read and pick again. The one thing it writes is
+the published README without the `configs` that have no file left (`datasets` takes its reader from the first), and the published manifest without the
+source, both read from that head and sent in the same commit. It sends no row, so it cannot put old data over new, and there is nothing for the store to be level with. The preview is the same function without the commit. At the end both
 trees are read again and what is left is counted.
 
 `run` does the rest, from the marks: it publishes nothing of a marked source and builds the shared tables without it. For that
 - a site that only marked sources named does not count towards `MAX_GONE`, in the lost or in the whole;
+- a site whose id came from a record that is gone is given a surviving record of it, from the earlier `native` aliases, before the registry runs, which
+  then writes the redirect (`producers/site.py`; the registry is the frozen pipeline's too and is as it was);
+- the marked sources are read from the catalogue again on every try, after the head, so a run that is sending does not bring one back;
 - the public partitions of a marked source are no leftovers for `run` to delete: `withdraw` takes them;
 - with no other source to make sites from, the site tables are built with no row; another shared table that can no longer be made is removed;
 - `states` is given the paths of both datasets while any source is marked, and says "withdrawal not finished" for one that has files there.
@@ -85,7 +89,6 @@ trees are read again and what is left is counted.
 | Deleting the Hub's history too | cannot be undone; the owner approves it each time |
 | A field `withdrawn` in the entry | two fields that exist already say it |
 
-**Limits.** Between the command and the next `run`, the shared tables, lists and cards still hold the source's facts, and the manifest names its deleted
-partitions; the command says so. The card among the facets is the catalogue's entry, which every entry has, so it stays and `run` renews it. A site
+**Limits.** Between the command and the next `run`, the shared tables, lists and cards still hold the source's facts; the command says so. The card among the facets is the catalogue's entry, which every entry has, so it stays and `run` renews it. A site
 id that came from the source stays as a redirect where another source has the site. The frozen pipeline and the live site are not
 touched. Copies that others made are out of reach.

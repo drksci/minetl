@@ -4,22 +4,26 @@
 from __future__ import annotations
 
 import io
+import json
 import re
 import shutil
 from collections.abc import Callable, Mapping, Sequence
+from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
+import yaml
 from typer.testing import CliRunner
 
 from minetl.contracts import facet_path, raw_prefix, snapshot_prefix, source_card_path, table_path, tables_prefix
 from minetl.core.errors import TransientError
 from minetl.landing.raw import SOURCE_REPO
 from minetl.runner import __main__ as cli
-from minetl.runner.publish_facets import FACETS_REPO
+from minetl.runner.publish import publish
+from minetl.runner.publish_facets import FACETS_REPO, publish_facets
 from minetl.store.publisher import FilePublisher
 from rebuild.test_cycle import AT, COLLECTION, ENTRIES, FILES, GOOD, LISTING, WEEK, World, catalogue
 
@@ -29,6 +33,7 @@ REASON = "the publisher asked us to"
 MARKED = {"redistribute": False, "not_filled": "terms"}
 UNFINISHED = "withdrawal not finished"
 SITES = facet_path("site", "all", 0)
+WRITTEN = {f"{SOURCE_REPO}/README.md", f"{FACETS_REPO}/manifest.json"}  # what `withdraw` takes the source out of
 
 
 def command(world: World, *args: str) -> tuple[int, str]:
@@ -44,6 +49,13 @@ class Told(FilePublisher):
         self.made: list[tuple[str, list[str]]] = []
         self.is_away = False
         self.first: Callable[[], None] | None = None
+        self.asked: Callable[[], None] | None = None
+
+    def head(self) -> str | None:
+        if asked := self.asked:
+            self.asked = None
+            asked()
+        return super().head()
 
     def commit(self, parent: str | None, add: Mapping[str, Path], delete: Sequence[str], message: str) -> str:
         if self.is_away:
@@ -105,7 +117,7 @@ class Pair(World):
     def unowned(self) -> dict[str, str]:
         """What is published and has not `GONE` for its owner: path -> hash."""
         own = {p: FACETS_REPO if p.startswith("facets/") else SOURCE_REPO for p in self.of(GONE)}
-        names = {f"{repo_id}/{p}" for p, repo_id in own.items()}
+        names = {f"{repo_id}/{p}" for p, repo_id in own.items()} | WRITTEN
         return {p: h for p, h in self.published.items() if p not in names}
 
 
@@ -169,7 +181,8 @@ def test_it_deletes_the_sources_files_and_changes_no_other_file(world: Pair) -> 
         assert any(p.startswith(prefix) for p in own)
     code, said = world.ask("--confirm")
     assert code == 0 and "until the next `run`" in said and "Earlier commits" in said, said
-    assert world.published == rest, "nothing else went, came or changed"
+    assert world.unowned == rest and world.of(GONE) == set(), "nothing else went, came or changed"
+    assert world.published.keys() == rest.keys() | WRITTEN
     message = f"withdraw {GONE}: {REASON}"
     made = world.source_repo.made + world.facets_repo.made
     assert [m for m, _ in made] == [message, message] and {p for _, gone in made for p in gone} == own
@@ -203,7 +216,7 @@ def test_the_store_is_never_read(store: str, tmp_path: Path, monkeypatch: pytest
     world.mark(GONE)
     rest = world.unowned
     code, said = world.ask("--confirm")
-    assert code == 0 and world.published == rest, said
+    assert code == 0 and world.of(GONE) == set() and world.unowned == rest, said
 
 
 @pytest.mark.parametrize("when", ["before the facets", "between the two", "before the source files"])
@@ -281,6 +294,69 @@ def test_stopped_between_the_two_status_and_run_say_so_and_it_is_finished_by_run
     assert code == 0 and UNFINISHED not in said
 
 
+def _front(text: str) -> tuple[dict[str, Any], str]:
+    front, _, body = text.removeprefix("---\n").partition("\n---\n")
+    return yaml.safe_load(front), body
+
+
+def test_the_other_sources_still_load_and_verify_reads_the_facets_back(world: Pair, tmp_path: Path) -> None:
+    """The first source of the list goes. `datasets` takes its reader from the first table a README names."""
+    before, body = _front(world.source_repo.read("README.md").decode())
+    manifest = json.loads(world.facets_repo.read("manifest.json"))
+    world.mark(GOOD)
+    assert world.ask("--confirm", source=GOOD)[0] == 0
+    after, still = _front(world.source_repo.read("README.md").decode())
+    kept = [c for c in before["configs"] if not c["config_name"].startswith(f"{GOOD}.")]
+    assert before["configs"][0] not in kept and after == {**before, "configs": kept} and still == body
+    for repo in (world.source_repo, world.facets_repo):
+        for config in _front(repo.read("README.md").decode())[0]["configs"]:
+            if not config["data_files"].startswith("errata/"):
+                assert any(fnmatch(p, config["data_files"]) for p in repo.tree()), config
+    listed = json.loads(world.facets_repo.read("manifest.json"))
+    files = [f for f in manifest["files"] if f["partition"] != GOOD]
+    assert listed == {**manifest, "files": files, "snapshots": {GONE: manifest["snapshots"][GONE]}}
+    code, said = command(world, "verify", "--store", world.url)
+    assert code == 0 and "every file is as listed" in said, said
+    code, said = command(world, "verify", GOOD, "--store", world.url)
+    assert code == 0 and said.strip() == f"{GOOD}: withdrawn"
+
+    datasets = pytest.importorskip("datasets")
+    for path in world.source_repo.tree():
+        world.source_repo.fetch(path, tmp_path / "read")
+    read = datasets.load_dataset(str(tmp_path / "read"), kept[0]["config_name"], cache_dir=str(tmp_path / "cache"))
+    assert read["train"].num_rows == 6
+
+
+@pytest.mark.parametrize("when", ["it reads the dataset", "it commits"])
+def test_a_run_that_is_sending_does_not_bring_a_source_back(world: Pair, tmp_path: Path, when: str) -> None:
+    """The source is marked and withdrawn after `publish` began."""
+    (tmp_path / "x").write_text("x")
+
+    def to(repo_id: str) -> Told:
+        repo = Told(tmp_path / when / repo_id, repo_id)
+        repo.ensure()
+        repo.put("x", tmp_path / "x")
+
+        def meanwhile() -> None:
+            world.mark(GONE)
+            repo.put("y", tmp_path / "x")
+
+        if when == "it commits":
+            repo.first = meanwhile
+        else:
+            repo.asked = meanwhile
+        return repo
+
+    source_repo, facets_repo = to("s"), to("f")
+    publish(world.url, world.catalog, source_repo, [GOOD, GONE], buffer_bytes=None)
+    paths = set(source_repo.tree())
+    assert any(f"/{GOOD}/" in p for p in paths) and not any(GONE in p for p in paths)
+    world.mark()
+    with pytest.raises(ValueError, match="run the sources first"):  # the next run makes the sites without it
+        publish_facets(world.root, world.catalog, facets_repo)
+    assert not any(f"/{GONE}/" in p for p in facets_repo.tree())
+
+
 # -- the next run
 
 
@@ -349,3 +425,21 @@ def test_the_last_source_with_a_mapping_goes_too(world: Pair) -> None:
     assert not any(_drawn_on(world.facets_repo, name, found) for name, found in ids.items())
     assert world.of(GOOD) == world.of(GONE) == set()
     assert GOOD not in world.source_repo.read("README.md").decode()
+
+
+def test_sites_that_others_name_keep_a_redirect_when_the_source_that_gave_their_ids_goes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = Pair(tmp_path, monkeypatch, OTHER)
+    sites = pq.read_table(io.BytesIO(world.facets_repo.read(SITES))).to_pylist()
+    assert all(s["anchor_uid"].startswith(f"{GOOD}:") and len(s["sources"]) == 3 for s in sites)
+    world.mark(GOOD)
+    assert world.ask("--confirm", source=GOOD)[0] == 0
+    assert world.run(AT + WEEK) == 0, world.lines
+    now = pq.read_table(io.BytesIO(world.facets_repo.read(SITES))).to_pylist()
+    assert len(now) == len(sites) and all(set(s["sources"]) == {GONE, OTHER} for s in now)
+    aliases = pq.read_table(io.BytesIO(world.facets_repo.read(facet_path("site_alias", "all", 0)))).to_pylist()
+    to = {a["id"]: a["site_id"] for a in aliases if a["alias_kind"] == "retired"}
+    assert to.keys() == {s["id"] for s in sites} and set(to.values()) == {s["id"] for s in now}
+    names = {s["id"]: s["name"] for s in now}
+    assert all(names[to[s["id"]]] == s["name"] for s in sites), "each leads to the same site"

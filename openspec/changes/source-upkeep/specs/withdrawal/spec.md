@@ -1,11 +1,15 @@
 ## ADDED Requirements
 
 ### Requirement: A source can be taken down
-`withdraw <source> --reason <text> --confirm` SHALL delete from both public datasets every file whose path is of that source: raw files, packs, tables, snapshots, its card in the source dataset and its partitions of the shared tables. It SHALL make at most one commit to each dataset, with the reason as its message, and SHALL add or change no file. It SHALL read only the datasets and the catalogue, never the local store.
+`withdraw <source> --reason <text> --confirm` SHALL delete from both public datasets every file whose path is of that source: raw files, packs, tables, snapshots, its card in the source dataset and its partitions of the shared tables. It SHALL make at most one commit to each, with the reason as its message, and read only the datasets and the catalogue. That commit SHALL also take the source out of the published README's `configs` and the manifest, and SHALL write nothing else.
 
 #### Scenario: A publisher objects
 - **WHEN** a source that is marked is withdrawn
-- **THEN** each dataset has one new commit with the reason, no file of the source is in either, and every other file is as it was
+- **THEN** each dataset has one new commit with the reason, no file of the source is in either, and every other file but the README and the manifest is as it was
+
+#### Scenario: The first source of the list
+- **WHEN** the source whose tables the README names first is withdrawn
+- **THEN** every table that the README still names has its files, the others load with `datasets`, and `verify` passes
 
 #### Scenario: A source whose name begins the same
 - **WHEN** `au_qld_a` is withdrawn and `au_qld_a_more` is published
@@ -45,11 +49,19 @@ The command SHALL end by reading both datasets again and saying how many files a
 - **THEN** the command fails and says to run it again, `status` and `run` say the withdrawal is not finished, and running it again removes the rest
 
 ### Requirement: The next run makes the shared tables without it
-`run` SHALL publish nothing of a marked source and SHALL make the shared tables without it, also when no other source has a mapping. Sites that only marked sources named SHALL NOT count towards the hold on lost sites. `run` SHALL leave the public files of a marked source where they are. The command SHALL say that the shared tables hold the source's facts until then.
+`run` SHALL publish nothing of a marked source and SHALL make the shared tables without it, also when no other source has a mapping. Sites that only marked sources named SHALL NOT count towards the hold on lost sites, and a site that others name SHALL keep a redirect from its old id. `run` SHALL leave the public files of a marked source where they are. The command SHALL say that the shared tables hold the source's facts until then.
 
 #### Scenario: The next run
 - **WHEN** two sources were marked and `run` is run with their files still in the store
 - **THEN** the shared tables no longer draw on either and nothing is held
+
+#### Scenario: The source that gave the ids
+- **WHEN** the source whose records gave sites their ids is withdrawn, and two others name those sites
+- **THEN** the next run publishes the sites, each old id leads to the new one, and nothing is held
+
+#### Scenario: Marked while a run is sending
+- **WHEN** a source is marked and withdrawn while a run is publishing
+- **THEN** that run does not publish it again
 
 #### Scenario: Run before the withdrawal
 - **WHEN** `run` is run after a source was marked and before it was withdrawn

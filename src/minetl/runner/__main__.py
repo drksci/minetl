@@ -485,6 +485,9 @@ def verify_command(
         commit, rows = verify_facets(_hub(FACETS_REPO, None))
         typer.echo(f"commit {commit}: every file is as listed; rows={rows}")
         return
+    if source in Catalogue(catalog).withdrawn:
+        typer.echo(f"{source}: withdrawn")
+        return
     found = verify(store, catalog, _hub(SOURCE_REPO, None), source)
     typer.echo(f"{source}: {_found(found)}")
     raise typer.Exit(0 if found.is_ok else 1)

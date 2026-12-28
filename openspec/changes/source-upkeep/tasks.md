@@ -41,6 +41,11 @@ Tests are in `tests/minetl/rebuild/`. A box is ticked when its check passed on t
 - [x] 2.6 `run` makes the shared tables without what is marked. Verify: `test_the_next_run_makes_the_shared_tables_without_two_sources`,
   `test_a_run_before_the_withdrawal_leaves_the_files_to_it`, `test_the_last_source_with_a_mapping_goes_too`
 
+- [x] 2.7 The third review: redirects when the source that gave the ids goes, a README and a manifest that name no missing file, and a run that is
+  sending. Verify: `test_sites_that_others_name_keep_a_redirect_when_the_source_that_gave_their_ids_goes`,
+  `test_the_other_sources_still_load_and_verify_reads_the_facets_back` (with `datasets` 5.2.0 where it is installed),
+  `test_a_run_that_is_sending_does_not_bring_a_source_back`
+
 ## 3. Documents
 
 - [x] 3.1 `docs/guide/{checks,publishing,principles,runs,cli,plugins}.md`, `docs/minetl/rebuild/README.md`. Verify: `test_guide.py`

@@ -59,7 +59,7 @@ from minetl.landing.ports import DamagedStoreError, FetchMark, LastFetch, Raw, S
 from minetl.landing.quarantine import is_of_the_body, is_unreadable, quarantine, quarantined_count, why_unreadable
 from minetl.runner.catalogue import Catalogue, SourcePlan, is_on_demand, waits_for
 from minetl.runner.run import NoNetwork, run
-from minetl.runner.runlog import history, record, store_root
+from minetl.runner.runlog import HISTORY, history, record, store_root
 from minetl.runner.selection import selection
 from minetl.store.files import Files
 
@@ -306,7 +306,8 @@ class _Attempt:
             if not self.failure.licence:
                 return HELD
             also = "" if isinstance(self.failure, LicenceChangedError) else f"; and {FAR_SMALLER}"
-            return f"{RunStatus.HELD}: {self.failure.licence}{also}; the last snapshot stays until this is accepted"
+            stays = f"the last snapshot stays until this is accepted; the whole text is in {HISTORY}"
+            return f"{RunStatus.HELD}: {self.failure.licence}{also}; {stays}"
         if self.is_capped and (self.failure is None or self.slice_ is None):
             return CAPPED
         if isinstance(self.failure, ShortFetchError):  # two counts

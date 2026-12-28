@@ -401,11 +401,13 @@ def publish(
     repo = repo if isinstance(repo, ReadOnce) else ReadOnce(repo)
     repo.ensure()
     on_demand = _on_demand(catalog, infos)
-    stays = on_demand | Catalogue(catalog).withdrawn
-    pending = [s for s in sources or buffer.sources() if s not in stays]  # nothing of one is added
+    pending = [s for s in sources or buffer.sources() if s not in on_demand]  # nothing of one is added
     for attempt in (1, 2):
         done: set[str] = set()
         try:
+            repo.head()  # before the catalogue: a source that is withdrawn after this moves the head
+            withdrawn = Catalogue(catalog).withdrawn
+            pending = [s for s in pending if s not in withdrawn]
             _send(buffer, infos, repo, pending, report, done, on_error, log)
             break
         except Stale as exc:  # another writer: read the head again and plan what is left

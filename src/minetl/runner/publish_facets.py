@@ -231,6 +231,8 @@ def _publish_once(
     report = FacetReport()
     repo.ensure()
     head = repo.head()
+    if Catalogue(catalog).withdrawn != withdrawn:
+        raise Stale("a source was withdrawn meanwhile")
     tree: Mapping[str, RemoteFile] = repo.tree() if head else {}
     with tempfile.TemporaryDirectory(prefix="minetl-facets-") as tmp:
         folder = Path(tmp)

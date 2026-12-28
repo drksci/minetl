@@ -70,7 +70,8 @@ When a publisher objects, or a licence requires it, everything of one source is 
 
 4. Do a `run`. The tables made from several sources, the lists and the cards still hold the source's facts until it has made them without it.
 
-The command deletes the files whose path is the source's, in one commit to each dataset, and writes nothing else. It reads the datasets and never the
+The command deletes the files whose path is the source's, in one commit to each dataset, which also
+takes it out of the list of tables in the README and out of the manifest. It writes nothing else. It reads the datasets and never the
 store here, so it can be run from any machine. It ends by counting what is gone and what is left. If it stops in between, run it again: until it is
 finished, `status` and `run` say "withdrawal not finished". A source that lists the files of another is taken down together with it, once both
 are marked.
