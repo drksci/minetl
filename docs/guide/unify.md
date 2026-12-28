@@ -207,10 +207,51 @@ flowchart LR
   nothing. A question is asked again only when its column changes.
 - No old name is kept. A renamed property is renamed everywhere in the next build, and `change` says so.
 
-**With no model at hand** what has been learned still works, and the loop can still group columns with like names, codes, units and ranges, use a publisher's
-description, and find a standard's nearest label. It cannot tell two meanings that look alike (the depth of a shaft,
-the depth of an orebody), read a cryptic name, or say that a match to a standard is exact. How far the free form gets
-has not been measured beyond names.
+**With no model at hand** what was answered before still holds, because the answers are kept and a build only reads them.
+A new column waits as *not understood* until a model has been asked.
+
+## Answers
+
+A model works out the vocabulary and the mappings, by answering typed questions. This part is built.
+
+```mermaid
+flowchart LR
+    stored["<b>Tables</b><br/>as stored"] --> profile["<b>Profile</b><br/>each column, measured"]
+    profile --> open["<b>Questions</b><br/>what is open"]
+    open --> who["<b>Provider</b><br/>a session, or the API"]
+    who --> checks["<b>Checks</b><br/>schema, then evidence"]
+    checks --> kept["<b>calls.jsonl</b><br/>kept, never asked again"]
+```
+
+| Question | Asks | Opens when |
+|---|---|---|
+| `vocabulary` | which property each column means; new properties, defined | a column has no answer |
+| `change` | which new properties are one, and which are two | all of those are answered |
+| `standard` | how near a property is to an open standard | the standards are stored, which they are not yet |
+| `table` | what a row is, its key, and how each column is read | the names are settled |
+| `code` | the term that each coded value means | the table is answered |
+
+- Each is asked twice. The second look is shown the same evidence and not the first answer.
+- A publisher's text is shown as data, apart from the instructions. No row is shown, and no value of a column that names people.
+- An answer that breaks its schema, or rests on what it was not shown, is refused with the reason.
+
+Who answers is set in [`catalog/unify.yaml`](../../catalog/unify.yaml): the provider, the model and effort of each question and look, the
+caps on spending, and the name of the variable that holds the key. Changing them asks nothing again.
+
+| Provider | Answers come from | Costs |
+|---|---|---|
+| `session` | Claude in a Claude Code session, through a folder of files | nothing on the API |
+| `anthropic` | the Claude API | each call is checked against the caps, at the most it can cost, before it is sent |
+
+### CLI
+
+```sh
+python -m minetl.runner ask --dry-run              # what is open, in counts
+python -m minetl.runner ask <source> --pack <dir>  # write the open questions, or take their answers in
+```
+
+Run it again after each round: it takes in what was answered and writes what that opens. With the provider `session`, `README.txt` in
+the folder tells an agent what to do.
 
 ## Matching
 

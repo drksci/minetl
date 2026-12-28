@@ -56,7 +56,7 @@ profile:                        # what is kept of a stored column, and so what a
 # whole word of the column's name or of the publisher's alias, in any case and without accents.
 people: [author, autor, auteur, geologist, geologo, geologue, owner, propietario, proprietario, operator, operador,
          holder, titular, titulaire, contact, contacto, contato, custodian, spravce, person, persona, pessoa, applicant,
-         licensee, permittee, observer, collector, inspector, compiler, compiled, recorder, user, email, phone, rut,
+         company, licensee, permittee, observer, collector, inspector, compiler, compiled, recorder, user, email, phone, rut,
          empresa, empreendedor, explorer]
 
 # Terms that judge access or safety. No model gives one: a person writes the row.

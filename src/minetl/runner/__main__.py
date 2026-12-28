@@ -319,7 +319,7 @@ def ask(
 ) -> None:
     """Ask what the stored columns mean, and take in the answers that have come.
 
-    Without a source it asks about every stored one. The answers are kept in the store's root and are not asked again."""
+    Without a source it asks about every stored one. Answers are kept in the store's root and are not asked again."""
     known = all_sources(catalog)
     if unknown := set(sources or ()) - set(known):
         raise typer.BadParameter(f"not in the catalogue: {', '.join(sorted(unknown))}")

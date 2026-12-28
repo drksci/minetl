@@ -1,8 +1,8 @@
 """Answers through the Claude API, by the official SDK: structured output, and the shared start of a prompt cached.
 
-Checked on platform.claude.com on 28 December 2026. `output_config` holds the schema and the effort. Thinking is left as each model has it: it cannot be turned off on every model set here. A reply is read only
-when it stopped at `end_turn`; one that ended by `refusal`, `max_tokens` or `schema_enforcement_failed` is billed, and
-recorded so.
+Checked on platform.claude.com on 28 December 2026. `output_config` holds the schema and the effort. Thinking is left as
+each model has it, because it cannot be turned off on every one. A reply is read only when it stopped at `end_turn`. One
+that ended by `refusal`, `max_tokens` or `schema_enforcement_failed` is billed, and recorded so.
 """
 
 from __future__ import annotations

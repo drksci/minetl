@@ -20,7 +20,7 @@ def test_a_column_is_described_by_its_values_range_shapes_and_words(tmp_path: Pa
     assert kind.facts["is_coded"] and {v.value: v.count for v in kind.values} == {"Shaft": 20, "Adit": 20}
     assert not depth.facts["is_coded"] and (depth.facts["low"], depth.facts["high"]) == ("0.0", "39.0")
     assert "9a9.99" in size.facts["shapes"] and not size.values
-    assert metals.facts["separator"] is None and metals.facts["is_coded"]  # few enough to be codes as they stand
+    assert metals.facts["separator"] == ";" and {v.value for v in metals.values} == {"Au", "Cu", "Pb", "Sn"}
     assert "timbered" in columns["REMARKS"].facts["words"]
     assert columns["BLANK"].is_empty
 
