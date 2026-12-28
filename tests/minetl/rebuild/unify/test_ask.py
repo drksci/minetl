@@ -119,8 +119,9 @@ def test_a_session_answers_through_files_and_a_faulty_answer_stays_open(tmp_path
     assert (pack / "first" / "questions" / f"{first.id}.txt").is_file()
     assert not list((pack / "second").rglob(f"*{first.id}*"))
 
-    said = {"model": "claude-opus-5-6", "answer": answer(first.question)}
-    spoilt = {**said, "answer": {**said["answer"], "columns": []}}
+    passes = answer(first.question)
+    said = {"model": "claude-opus-5-6", "answer": passes}
+    spoilt = {**said, "answer": {**passes, "columns": []}}
     (_answers(pack, Look.FIRST) / f"{first.id}.json").write_text(json.dumps(said))
     (_answers(pack, Look.SECOND) / f"{second.id}.json").write_text(json.dumps(spoilt))
     done = _ask(tmp_path, provider)
@@ -291,8 +292,9 @@ def test_a_reply_that_did_not_end_is_paid_for_not_used_and_rests_after_its_tries
     tmp_path: Path, fake: Fake, stop: str, state: CallState
 ) -> None:
     fake.stop = stop
-    for _ in range(PAID.tries + 1):
-        done = _ask(tmp_path, _provider(fake), PAID)
+    for _ in range(PAID.tries):
+        _ask(tmp_path, _provider(fake), PAID)
+    done = _ask(tmp_path, _provider(fake), PAID)
     calls = CallBook(tmp_path).calls
     assert len(calls) == 2 * PAID.tries and {c.state for c in calls} == {state}
     assert all(c.cost_usd > 0 and c.answer is None and c.reason == stop for c in calls)

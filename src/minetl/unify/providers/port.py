@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from decimal import Decimal
 from typing import Protocol
 
@@ -34,10 +34,10 @@ class Provider(Protocol):
         """The most that the call can cost, in USD. Raises `ValueError` for one that must not be sent."""
         ...
 
-    def send(self, calls: Sequence[Call]) -> Iterator[Call]:
+    def send(self, calls: Sequence[Call]) -> Iterable[Call]:
         """Hand over calls that are on record. Gives each back that ended, or that has news to record."""
         ...
 
-    def collect(self, waiting: Sequence[Call], log: Callable[[str], None]) -> Iterator[Call]:
+    def collect(self, waiting: Sequence[Call], log: Callable[[str], None]) -> Iterable[Call]:
         """The calls that ended since. One that is still open is not given."""
         ...

@@ -13,7 +13,7 @@ from decimal import Decimal
 from typing import Any, cast
 
 import anthropic
-from anthropic.types import Message, MessageParam, OutputConfigParam, TextBlockParam
+from anthropic.types import Message, MessageParam, OutputConfigParam, TextBlock, TextBlockParam
 from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
 from anthropic.types.messages.batch_create_params import Request
 
@@ -117,7 +117,7 @@ class Anthropic:
         cost = self._usd(INPUT, usage.input_tokens, model) + self._usd(OUTPUT, usage.output_tokens, model)
         cost += self._usd(CACHE_WRITE, written - long, model) + self._usd(CACHE_WRITE_1H, long, model)
         cost += self._usd(CACHE_READ, read, model)
-        text = "".join(block.text for block in message.content if block.type == "text")
+        text = "".join(block.text for block in message.content if isinstance(block, TextBlock))
         found: dict[str, Any] = {
             "model": message.model,
             "input_tokens": usage.input_tokens,

@@ -61,7 +61,7 @@ def test_everything_the_code_says_of_itself_is_a_whole_sentence_for_a_stranger()
 @pytest.mark.fast
 def test_every_command_and_enumeration_is_named() -> None:
     commands = {c["name"]: c for c in docs_json.commands(app)}
-    assert set(commands) == {"check", "land", "run", "probe", "discover", "add", "status", "errata", "verify"}
+    assert set(commands) == {"check", "land", "run", "probe", "discover", "add", "status", "errata", "verify", "ask"}
     assert "--offline" in {o["name"] for o in commands["run"]["options"]}
     enums = {e["name"]: e["values"] for e in docs_json.enums()}
     assert enums["origin"] == ["source", "derived", "inferred"]

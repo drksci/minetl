@@ -18,7 +18,7 @@ from typing import Any
 from minetl.contracts.keys import params_hash
 from minetl.unify.calls import Call
 from minetl.unify.columns import Column, Value
-from minetl.unify.names import CallState, ChangeOp, Look, Meaning, ProviderName, QuestionKind, ValueType
+from minetl.unify.names import Basis, CallState, ChangeOp, Look, Meaning, ProviderName, QuestionKind, ValueType
 from minetl.unify.questions import VERSIONS, Question
 from minetl.unify.settings import Settings
 from minetl.unify.vocabulary import Vocabulary
@@ -427,7 +427,7 @@ class Opening:
             for n, (column, name, terms, value) in enumerate(some, 1):
                 at = ids.setdefault((column.source, column.table, column.name), f"c{len(ids) + 1}")
                 said = {"of": f"{column.source}:{column.table}", "property": name, "terms": terms}
-                shown = {k: v for k, v in column.shown(0).items() if k != "codes"}
+                shown = {k: v for k, v in column.shown(0).items() if k != Basis.CODES}
                 columns.setdefault(at, {**said, "definition": properties[name].get("definition"), **shown})
                 row = {"column": at, "value": value.value, "label": value.label, "rows": value.count}
                 values[f"v{n}"] = {k: v for k, v in row.items() if v is not None}

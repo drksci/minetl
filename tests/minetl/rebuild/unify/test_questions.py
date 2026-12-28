@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -92,7 +92,7 @@ def test_a_text_of_a_publisher_cannot_leave_its_block() -> None:
 
 
 def _table_question(columns: list[str]) -> Question:
-    shown = {
+    shown: Json = {
         "lists": {"kinds": {"working": "w"}, "properties": {"working.name": {}, "working.n": {}}, "terms": {}},
         "evidence": {"table": "T", "source": "s", "columns": {c: {"name": c} for c in columns}},
     }
@@ -150,8 +150,9 @@ def test_a_match_to_a_standard_quotes_the_standard() -> None:
 
 def _nodes(schema: Any) -> list[Json]:
     if isinstance(schema, dict):
-        return [schema, *(n for v in schema.values() for n in _nodes(v))]
-    return [n for v in schema for n in _nodes(v)] if isinstance(schema, list) else []
+        node = cast("Json", schema)
+        return [node, *(n for v in node.values() for n in _nodes(v))]
+    return [n for v in cast("list[Any]", schema) for n in _nodes(v)] if isinstance(schema, list) else []
 
 
 @pytest.mark.parametrize("kind", QuestionKind)
