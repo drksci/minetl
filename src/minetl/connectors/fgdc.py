@@ -4,6 +4,7 @@ table: its label where it has one, its definition and its coded values, as serve
 from __future__ import annotations
 
 import json
+import re
 import xml.etree.ElementTree as ET
 from collections.abc import Sequence
 
@@ -40,10 +41,15 @@ def entities(xml: bytes) -> list[tuple[str, Columns]]:
     return out
 
 
+def _plain(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", name.lower())
+
+
 def of_table(found: Sequence[tuple[str, Columns]], table: str) -> Columns:
     """What is said of the columns of the table of this name: by the entity of that label, which may follow a prefix
-    (`<product>_<label>`), else by the only entity there is."""
-    named = [columns for label, columns in found if label and (table == label or table.endswith(f"_{label}"))]
+    (`<product>_<label>`), however either is punctuated, else by the only entity there is."""
+    name = _plain(table)
+    named = [columns for label, columns in found if label and f"_{name}".endswith(f"_{_plain(label)}")]
     if not named and len(found) == 1:
         named = [found[0][1]]
     return named[0] if named else {}

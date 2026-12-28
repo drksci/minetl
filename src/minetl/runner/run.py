@@ -22,7 +22,7 @@ import contextlib
 import io
 import json
 import os
-from collections.abc import Callable, Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
@@ -220,12 +220,12 @@ class StoreReader:
             raise ValueError("this reader was given no `Raw` to read snapshots from")
         return [u for snapshot in await self._raw.chain(source) for u in snapshot.stored]
 
-    async def offered(self, source: str) -> Sequence[Offer]:
+    async def offered(self, source: str) -> Iterable[Offer]:
         none: Any = NoNetwork()
         collection = collection_of(self.catalogue.source(source).entry.spec, none, none, self._store)
         if collection is None:
             return ()
-        return [Offer(unit_id, urls, marker) for unit_id, urls, marker in await collection.offered()]
+        return (Offer(unit_id, urls, marker) for unit_id, urls, marker in await collection.offered())
 
     async def history(self) -> Sequence[RunRow]:
         return history(store_root(self._store))

@@ -6,7 +6,6 @@ from __future__ import annotations
 # pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false, reportMissingTypeStubs=false
 # pyright: reportUnknownLambdaType=false, reportUnknownParameterType=false, reportMissingParameterType=false
 # (shapely, pyarrow and pyogrio ship partial types)
-
 import io
 import json
 import shutil
@@ -23,7 +22,7 @@ import yaml
 from test_access_connector import CSV, SCHEMA
 from test_minetl_documents import Web, package
 
-from minetl.connectors import mdbtools, registry
+from minetl.connectors import fgdc, mdbtools, registry
 from minetl.connectors.arcgis_image import SERVICE
 from minetl.connectors.drive import Body
 from minetl.connectors.ports import ConnectorContext, ConnectorSpec
@@ -194,6 +193,32 @@ def test_an_image_service_says_what_its_fields_are() -> None:
     description = {"fields": [{"name": "Year", "alias": "Year taken"}]}
     body = Body(SERVICE, json.dumps(description).encode(), "aux")
     assert kind.described("data", [body]) == {"Year": {"alias": "Year taken"}}  # pyright: ignore[reportAttributeAccessIssue]
+
+
+@pytest.mark.parametrize("catalogue", [True, False])
+def test_an_image_service_with_no_catalogue_is_not_decoded_again(catalogue: bool) -> None:
+    """Its one row is ours, of no field that the service describes."""
+    spec = source_spec("arcgis_image", "https://x.test/rest/services/a/ImageServer")
+    kind = registry.build(spec, ConnectorContext(http=None, staging=None))  # pyright: ignore[reportArgumentType]
+    description = {
+        "pixelType": "F32",
+        "pixelSizeX": 1,
+        "maxImageWidth": 10,
+        "maxImageHeight": 10,
+        "extent": {"spatialReference": {"wkid": 4326}},
+        "capabilities": "Image,Catalog" if catalogue else "Image",
+        "fields": [{"name": "Year", "alias": "Year taken"}],
+    }
+    body = Body(SERVICE, json.dumps(description).encode(), "aux")
+    said = kind.late_descriptions([body])  # pyright: ignore[reportAttributeAccessIssue]
+    assert said == ({"data": {"Year": {"alias": "Year taken"}}} if catalogue else {})
+
+
+def test_a_table_is_matched_to_its_entity_however_the_publisher_punctuates_it() -> None:
+    columns = {"code": {"alias": "Code"}}
+    found = [("DIG 2025-0009 tblOccurrence", {}), ("DIG 2025-0009 tblSummary", columns)]
+    assert fgdc.of_table(found, "DIG_2025-0009_tblSummary") == columns
+    assert fgdc.of_table(found, "DIG_2025-0009_tblOther") == {}
 
 
 # -- key spaces ------------------------------------------------------------------------------------------------------

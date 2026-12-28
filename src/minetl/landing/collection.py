@@ -8,7 +8,7 @@ adapter reads the store for it.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Mapping, Sequence
+from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from itertools import islice
@@ -26,7 +26,7 @@ from minetl.contracts.metadata import META_SNAPSHOT
 from minetl.contracts.records import About
 from minetl.core.http import HttpClient, Validators
 from minetl.core.objects import ObjectStore
-from minetl.landing.ports import NOTHING_BEFORE, PLAIN, Before, Drive, FetchUnit, Kept, Patience, UnitRecord, Watermark
+from minetl.landing.ports import NOTHING_BEFORE, Before, Drive, FetchUnit, Kept, Patience, UnitRecord, Watermark
 from minetl.landing.transport import Recording, to_its_end
 from minetl.services.http import with_query
 from minetl.store.files import Files
@@ -119,19 +119,22 @@ class CollectionAdapter:
                 record=unit.at,
             )
 
-    async def offered(self) -> list[tuple[str, tuple[str, ...], str | None]]:
-        """Each file listed as (unit id, the addresses it is asked at, its marker); none when the listing source's
-        tables are not decoded. Nothing is asked of the publisher."""
+    async def offered(self) -> Iterator[tuple[str, tuple[str, ...], str | None]]:
+        """Each file listed as (unit id, the addresses it is asked at, its marker), one at a time and none of them kept:
+        a listing has a million. None when the listing source's tables are not decoded. Nothing is asked of anyone."""
         columns = self._kind.inputs
         parts = [await open_parts(self._files, self.options.from_source, n) for n in columns] if self._files else []
         if not parts or not all(parts):
-            return []
-        out: list[tuple[str, tuple[str, ...], str | None]] = []
-        async for unit in self.units(PLAIN):
-            ask = self._units[unit.unit_id].ask
-            urls = (with_query(ask.url, ask.params), *ask.alternates)
-            out.append((unit.unit_id, urls, unit.marker))
-        return out
+            return iter(())
+        self._known[LISTED] = await self.tables(columns)
+        return (
+            (
+                unit_id(self.source, unit.table, "id", unit.key),
+                (with_query(unit.ask.url, unit.ask.params), *unit.ask.alternates),
+                unit.version,
+            )
+            for unit in islice(self._kind.units(self._get), self._limit)
+        )
 
     async def fetch(self, unit: FetchUnit) -> AsyncIterator[bytes]:
         """One file as served."""

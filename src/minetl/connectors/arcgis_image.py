@@ -279,6 +279,11 @@ class ArcgisImageConnector(Paged):
         return True
 
     def late_descriptions(self, bodies: Sequence[Body]) -> Mapping[str, Mapping[str, Mapping[str, str]]]:
+        try:
+            if not info_of(beside(bodies, SERVICE)).catalogue:
+                return {}  # its one row is ours (`SERVICE_ROW`), of no field the service describes
+        except ChangedShapeError:
+            return {}  # its decode says why
         said = self.described(DATA, bodies)
         return {DATA: said} if said else {}
 

@@ -6,7 +6,7 @@ of the catalogue files that hold its parameters, and the licences it stamps. Not
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable, Mapping, Sequence
+from collections.abc import Awaitable, Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -54,7 +54,7 @@ class Reader(Protocol):
         """The units a source's snapshots have stored, oldest snapshot first. No body is read."""
         ...
 
-    async def offered(self, source: str) -> Sequence[Offer]:
+    async def offered(self, source: str) -> Iterable[Offer]:
         """The files a collection lists from the stored tables; nothing is asked of a publisher."""
         ...
 

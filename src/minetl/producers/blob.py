@@ -25,6 +25,7 @@ BLOB_ORIGIN = ProducerSpec(
     id="blob_origin", version=1, outputs=(Output("blob_origin", id=("origin_id",)),), cost=Cost.CPU
 )
 _TEXT = pa.string()
+_SLICE = 100_000
 BLOB_SCHEMA = pa.schema(
     [("blob_id", _TEXT), ("sha256", _TEXT), ("media_type", _TEXT), ("byte_count", pa.int64()),
      ("storage", _TEXT), ("licence", _TEXT)]
@@ -62,13 +63,17 @@ def origin_rows(offers: Sequence[pa.Table], fetched: Mapping[str, str], *, sourc
     keys = pa.array(list(fetched), _TEXT)
     hashes = pa.array([fetched[k] for k in fetched], _TEXT)
     n = listed.num_rows
+    ids = [  # a slice at a time, so that a million addresses are not all strings of Python at once
+        pa.array([sha256_hex(f"{source}\n{u}".encode()) for u in urls.slice(i, _SLICE).to_pylist()], _TEXT)
+        for i in range(0, n, _SLICE)
+    ]
     return pa.table(
         {
-            "origin_id": pa.array([sha256_hex(f"{source}\n{u}".encode()) for u in urls.to_pylist()], _TEXT),
-            "source": pa.array([source] * n, _TEXT),
+            "origin_id": pa.chunked_array(ids, _TEXT),
+            "source": pa.repeat(pa.scalar(source, _TEXT), n),
             "url": urls,
             "marker": listed["marker"],
             "sha256": hashes.take(pc.index_in(urls, value_set=keys)),
-            "licence": pa.array([licence] * n, _TEXT),
+            "licence": pa.repeat(pa.scalar(licence, _TEXT), n),
         }
     )

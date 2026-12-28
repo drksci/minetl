@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from itertools import batched
 from typing import Any, cast
 
 import pyarrow as pa
@@ -23,10 +24,12 @@ from minetl.landing.connector import LISTING, storage_of
 from minetl.landing.ports import UnitRecord
 from minetl.producers.blob import BLOB, BLOB_ORIGIN, blob_rows, origin_rows
 from minetl.runner.catalogue import is_on_demand
-from minetl.runner.derived.reader import Offer, Reader
+from minetl.runner.derived.reader import Reader
 
 _URL, _MARKER = "url", "marker"
 _LISTING_VERSION = "version"  # the column of a listing by reference that says when a file changed
+_OFFERS = pa.schema([(_URL, pa.string()), (_MARKER, pa.string())])
+_BATCH = 100_000  # offers turned into Arrow at a time
 
 
 @dataclass(frozen=True)
@@ -128,15 +131,13 @@ async def _origin_step(
             for path in paths
         ]
         fetched: dict[str, str] = {}
-        collected: list[Offer] = []
         for collection, units in held.items():
             now = {u.unit_id: u.sha256 for u in units}  # the later of two fetches of one file stands
-            for offer in await reader.offered(collection):
-                collected.append(offer)
-                if sha := now.get(offer.unit_id):
-                    fetched |= dict.fromkeys(offer.urls, sha)
-        rows = [{_URL: url, _MARKER: o.marker} for o in collected for url in o.urls]
-        offers.append(pa.Table.from_pylist(rows, schema=pa.schema([(_URL, pa.string()), (_MARKER, pa.string())])))
+            for batch in batched(await reader.offered(collection), _BATCH):
+                pairs = [(url, o.marker) for o in batch for url in o.urls]
+                columns = [pa.array([u for u, _ in pairs], pa.string()), pa.array([m for _, m in pairs], pa.string())]
+                offers.append(pa.table(columns, schema=_OFFERS))
+                fetched |= {url: now[o.unit_id] for o in batch if o.unit_id in now for url in o.urls}
         return offers, fetched
 
     def compute(read: tuple[list[pa.Table], dict[str, str]]) -> dict[str, pa.Table]:
