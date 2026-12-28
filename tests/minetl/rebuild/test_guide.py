@@ -37,12 +37,12 @@ def test_every_connector_and_every_source_is_in_the_guide() -> None:
 
 
 def test_every_state_is_explained() -> None:
-    page = (ROOT / guide.GUIDE / "running.md").read_text()
+    page = (ROOT / guide.GUIDE / "runs.md").read_text()
     assert not [s for s in SourceState if f"| `{s}` |" not in page]
 
 
 def test_every_error_class_storage_mode_and_unit_status_is_explained() -> None:
-    checks, layer = ((ROOT / guide.GUIDE / f).read_text() for f in ("checks.md", "source-layer.md"))
+    checks, layer = ((ROOT / guide.GUIDE / f).read_text() for f in ("checks.md", "pipeline.md"))
     assert not [e for e in ErrorClass if f"| `{e}` |" not in checks]
     assert not [u for u in UnitStatus if f"| `{u}` |" not in checks]
     assert not [s for s in Storage if f"| `{s}` |" not in layer]
@@ -70,3 +70,12 @@ def test_a_link_within_the_repository_leads_somewhere(page: Path) -> None:
         to = (page.parent / path).resolve() if path else page
         assert to.exists(), f"{page.name}: {target}"
         assert not anchor or anchor in _anchors(to), f"{page.name}: {target}"
+
+
+def test_the_name_of_a_page_or_heading_is_one_word() -> None:
+    """Names from the code, in backticks, are kept as they are."""
+    pages = sorted((ROOT / guide.GUIDE).glob("*.md"))
+    prose = {p.name: re.sub(r"```.*?```", "", p.read_text(), flags=re.S) for p in pages}
+    heads = [(name, h) for name, text in prose.items() for h in re.findall(r"^#+ (.+)$", text, re.M)]
+    assert not [(name, h) for name, h in heads if not re.fullmatch(r"\w+|`[^`]+`", h)]
+    assert not [p.name for p in pages if "-" in p.stem]

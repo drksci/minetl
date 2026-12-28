@@ -1,4 +1,4 @@
-# Data model
+# Schema
 
 minetl publishes two datasets. One holds what publishers serve; the other holds what minetl makes from it. A value in the second
 can always be followed back to the first.
@@ -19,7 +19,7 @@ flowchart TB
     s --> f
 ```
 
-## The source tables
+## Source
 
 | Path in `minetl-source` | Holds | Changes |
 |---|---|---|
@@ -61,7 +61,7 @@ erDiagram
 Source data is never altered (D176): no correction, no redaction, no filtering. Reading adds a few columns of its own, such as
 `geometry_wkb`, which holds the geometry in one form whatever the publisher's was.
 
-## The shared tables
+## Facets
 
 These are published as they are built today. **Their design is under review and will change**, so this section only names them.
 
@@ -99,7 +99,7 @@ typed.
 | `minetl-facets/cards/sources/<source>.md` | what the shared tables hold of it, and its state |
 | `minetl-facets/cards/facets/<table>.md` | a shared table, or one of the catalogue |
 
-## Reading it
+## Reading
 
 No account is needed.
 

@@ -20,7 +20,7 @@ flowchart LR
 
 There are no dates: a step ends when its checks pass. Scheduled runs are not decided yet; until then a run is started by hand.
 
-## How a change gets in
+## Process
 
 ```mermaid
 flowchart TB

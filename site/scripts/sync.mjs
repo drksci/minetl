@@ -144,7 +144,7 @@ for (const file of documents) {
 	if (!to || to.startsWith('guide/')) continue;
 	const adr = /^# ADR (\d+): (.+)$/m.exec(read(file));
 	if (adr) page(file, { title: plain(adr[2]), sidebar: { label: `${Number(adr[1])}. ${plain(adr[2])}`, order: Number(adr[1]) } });
-	else if (to.startsWith('current-pipeline/')) page(file, { change: (text) => `\n${FROZEN}\n${text}` });
+	else if (to.startsWith('legacy/')) page(file, { change: (text) => `\n${FROZEN}\n${text}` });
 	else page(file, to.endsWith('/overview') ? { sidebar: { order: 0 } } : {});
 }
 

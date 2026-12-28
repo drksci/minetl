@@ -23,12 +23,16 @@ Read the code before writing about it. A page says what is true on `main` today;
 
 ## A page
 
+Pages, menu groups and headings are single plain words, with no hyphen or compound: `Fetching`, not `How a source is fetched` (owner,
+2026-12-28). A page opens with the whole idea in one simple picture; detail comes further down or on a page of its own. A page about
+something that can be run has a `CLI` section with the commands.
+
 1. A title, then one or two sentences that answer the page's question. They become its description in search.
 2. A drawing within the first screen.
 3. Sections that each answer one question, the common one first. Tables for things that are compared or looked up.
 4. Links to the code, spec or ADR behind it, relative to the file (`../../src/…`). The site turns them into pages or GitHub links.
 
-Write plain, short sentences in the present tense. One word for one thing: the words are in `docs/guide/concepts.md`. No
+Write plain, short sentences in the present tense. One word for one thing: the words are in `docs/guide/glossary.md`. No
 sales words. Numbers come from a generated part or are left out, because a number typed by hand goes stale. Never say or
 imply that a mine is open, safe or accessible.
 

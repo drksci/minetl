@@ -1,11 +1,11 @@
-# Using the data
+# Data
 
 Every table is Parquet on Hugging Face. It can be read without an account and without installing minetl.
 
 > Old mine workings are dangerous and recorded positions can be wrong. This data is not for navigation or safety decisions,
 > and a record says nothing about whether a site may be entered.
 
-## Which dataset
+## Datasets
 
 ```mermaid
 flowchart TB
@@ -30,7 +30,7 @@ The pipeline that feeds the live site publishes these, until the [cutover](roadm
 | [`drksci/minetl-derived`](https://huggingface.co/datasets/drksci/minetl-derived) | tables worked out from the sources and the registry, one folder a facet |
 | [`drksci/minetl-osm`](https://huggingface.co/datasets/drksci/minetl-osm) | places from OpenStreetMap and what rests on them, under the ODbL |
 
-## With DuckDB
+## DuckDB
 
 Find a source:
 
@@ -60,7 +60,7 @@ LIMIT 10;
 
 `site` and `statement` are large: a query over the web can take a minute. Download the files to ask many questions.
 
-## With Python
+## Python
 
 ```python
 import duckdb
@@ -71,7 +71,7 @@ sites = duckdb.sql(f"SELECT id, name, lon, lat, coord_accuracy_m FROM '{SITES}' 
 
 pandas and Polars read the same `hf://` paths once `huggingface_hub` is installed.
 
-## Following a value back
+## Lineage
 
 In `site`, each attribute has companions that say where its value came from:
 
@@ -90,7 +90,7 @@ flowchart LR
     table -->|snapshot| raw["<b>raw</b><br/>the bytes served"]
 ```
 
-## A fixed version
+## Versions
 
 The datasets change in place. For work that has to be repeatable, name a commit from the dataset's history in place of the
 moving `main`:
@@ -100,7 +100,7 @@ SELECT count(*)
 FROM 'hf://datasets/drksci/minetl-source@<commit>/tables/au_act_minocc/data/part-*.parquet';
 ```
 
-## Credit and licences
+## Licences
 
 Each source keeps its publisher's licence, named in `licence` and `attribution`. Credit the publisher first, then minetl
 ([CITATION.cff](../../CITATION.cff)). Where no licence is stated, minetl says so and does not guess: ask the publisher before

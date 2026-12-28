@@ -3,7 +3,7 @@
 minetl is one Python program and two public datasets. The program reads publishers, keeps what they serve, works out tables
 from it and sends both to Hugging Face. No server has to stay up, and no database holds the truth: the published files do.
 
-## In its surroundings
+## Context
 
 ```mermaid
 flowchart TB
@@ -21,7 +21,7 @@ flowchart TB
 
 Applications are not part of minetl. They read the datasets like anyone else, and live in repositories of their own.
 
-## Three layers
+## Layers
 
 ```mermaid
 flowchart TB
@@ -47,11 +47,11 @@ the same.) Only the bodies a publisher served cannot be made again, so those are
 
 | Layer | Its rule | Read on |
 |---|---|---|
-| Source | changes nothing the publisher said | [Source layer](source-layer.md) |
-| Intermediate | every value says which source it came from | [Data model](data-model.md#the-shared-tables) |
+| Source | changes nothing the publisher said | [Pipeline](pipeline.md) |
+| Intermediate | every value says which source it came from | [Schema](schema.md#facets) |
 | Above | made for a use; can be thrown away and made again | [Roadmap](roadmap.md) |
 
-## One source through the program
+## Sequence
 
 ```mermaid
 sequenceDiagram
@@ -85,7 +85,7 @@ sequenceDiagram
 Every request goes through landing's one client, which holds the pauses and limits. The order is what makes it safe to kill at any moment. A snapshot is written only after every body it names, and published
 only after them too, so nobody can read a record of something that is not there.
 
-## Where things live
+## Deployment
 
 ```mermaid
 flowchart TB
@@ -112,7 +112,7 @@ The Mac's store is a working copy. When it passes 50 GB, raw files that are alre
 from Hugging Face when they are needed. What a publisher's terms keep from being published exists only on the Mac. The design
 allows other machines, but one is all it runs on today.
 
-## What it is made of
+## Stack
 
 | Part | Uses | Because |
 |---|---|---|
@@ -122,7 +122,7 @@ allows other machines, but one is all it runs on today.
 | Settings and checks on them | YAML, Pydantic | a misspelt option fails before a request is made |
 | Requirements | [OpenSpec](https://openspec.dev) | each change states what it promises before it is built |
 
-## Choices that shape the rest
+## Tradeoffs
 
 | Choice | Gives | Costs |
 |---|---|---|
@@ -135,7 +135,7 @@ allows other machines, but one is all it runs on today.
 The reasons are written out in the [decision records](../minetl/rebuild/adr), and the whole design is in
 [PLAN.md](../minetl/rebuild/PLAN.md).
 
-## How it is kept right
+## Quality
 
 ```mermaid
 flowchart LR

@@ -1,9 +1,9 @@
-# Source layer
+# Pipeline
 
 The source layer takes what a publisher serves, keeps it exactly as served, and decodes it into tables in the publisher's
 own columns. It changes nothing, corrects nothing and joins nothing.
 
-## One source, end to end
+## Flow
 
 ```mermaid
 flowchart TB
@@ -24,7 +24,7 @@ flowchart TB
    [connector](connectors.md), that connector's options, how often it changes, and its licence.
 2. **Ask whether it changed.** Where a publisher states an edit date or a content hash, an unchanged source costs one small
    request. A marker that could miss a change, such as a row count, is never enough to skip a fetch
-   ([how it is decided](fetching.md#whether-it-changed)).
+   ([how it is decided](fetching.md#changes)).
 3. **Fetch it.** Pages or files, through one shared client.
 4. **Check that it is whole.** Where the publisher gives a count, a fetch that comes up short is refused. So is one far smaller
    than the last. The last good copy stays.
@@ -34,7 +34,7 @@ flowchart TB
 7. **Decode it.** The tables are made from the stored bodies with no request, so they can be made again at any time.
 8. **Publish it.** Raw files first, then tables, then snapshots ([publishing](publishing.md)).
 
-## The parts
+## Packages
 
 ```mermaid
 flowchart TB
@@ -58,7 +58,7 @@ flowchart TB
 the publisher's change marker. That is what lets a fetch that was killed go on from where it stopped. CocoIndex never
 decides what is kept: `landing` alone writes to the store ([ADR 0009](../minetl/rebuild/adr/0009-fetching-inside-cocoindex.md)).
 
-## Asking politely
+## Politeness
 
 Publishers' servers are slow, shared and not ours. Every request goes through one client, so every connector behaves alike.
 
@@ -80,9 +80,9 @@ flowchart TB
 - It never solves a CAPTCHA, logs in, or uses credentials found in a site's code.
 - A block stands unless the owner decides otherwise for that source (D175).
 
-Every step of a refusal is in [fetching](fetching.md#when-we-are-refused), and the rules are in the [policies](policies.md#access).
+Every step of a refusal is in [fetching](fetching.md#refusals), and the rules are in the [policies](policies.md#access).
 
-## What is kept
+## Storage
 
 | `storage` | Kept | For |
 |---|---|---|
@@ -93,7 +93,7 @@ Every step of a refusal is in [fetching](fetching.md#when-we-are-refused), and t
 An entry can choose among the modes its connector supports. A source whose terms rule out passing it on stays on our
 machine, and only the record of the fetch is published.
 
-## What it protects against
+## Resilience
 
 | If | Then |
 |---|---|

@@ -1,55 +1,39 @@
-# The minetl guide
+# Guide
 
-How minetl works, one part at a time, with a drawing of each. It is published, with search, at
-**[drksci.github.io/minetl](https://drksci.github.io/minetl/)**.
+How minetl works, one part at a time. It is published, with search, at **[drksci.github.io/minetl](https://drksci.github.io/minetl/)**.
 
 ```mermaid
 flowchart LR
-    subgraph start ["Start"]
-        concepts["Concepts"]
-        using["Using the data"]
-    end
-    subgraph works ["How it works"]
-        architecture["Architecture"] --> layer["Source layer"]
-        layer --> connectors["Connectors"]
-        layer --> fetching["Fetching"] --> checks["Checks and holds"] --> publishing["Publishing"]
-        layer --> running["A run"]
-        architecture --> model["Data model"]
-    end
-    subgraph part ["Take part"]
-        adding["Adding a source"]
-        corrections["Corrections"]
-        roadmap["Roadmap"]
-    end
-    concepts --> architecture
-    connectors --> adding
-    model --> corrections
+    start["<b>Start</b><br/>the idea, the data"] --> design["<b>Design</b><br/>how it works"]
+    design --> use["<b>Use</b><br/>running it"] --> extend["<b>Extend</b><br/>sources, connectors"]
 ```
 
-| Page | Answers |
-|---|---|
-| [Concepts](concepts.md) | What do the words mean? |
-| [Using the data](using-the-data.md) | How do I read it, and follow a value back? |
-| [Architecture](architecture.md) | What are the parts, where do they run, and why is it built so? |
-| [Source layer](source-layer.md) | What happens to one source, from the publisher to Hugging Face? |
-| [Connectors](connectors.md) | How is each kind of publisher read, and with which options? |
-| [Fetching](fetching.md) | How is a source loaded, and what happens when it is unchanged, short or refused? |
-| [Checks and holds](checks.md) | What has to pass before data is public, and who decides when it does not? |
-| [Publishing](publishing.md) | How does it reach Hugging Face, and what is not sent? |
-| [Policies](policies.md) | Which rules hold for access, licences, changes and safety? |
-| [Sources](sources.md) | Which sources are there, which are read, and why are the others not? |
-| [A run](running.md) | What does a run do, in what order, and what happens when something fails? |
-| [Data model](data-model.md) | What is in the datasets, and how do the tables fit together? |
-| [Adding a source](adding-a-source.md) | How does a new source get in? |
-| [Corrections](corrections.md) | What happens when a publisher's record is wrong? |
-| [Settings and limits](settings.md) | What can an entry say, and which numbers does a run keep to? |
-| [Commands](commands.md) | What can be run, with which options? |
-| [Roadmap](roadmap.md) | What is built, and what comes next? |
+| | Page | Answers |
+|---|---|---|
+| **Start** | [Concepts](concepts.md) | What is the idea? |
+|  | [Data](data.md) | How do I read it, and follow a value back? |
+|  | [Sources](sources.md) | Which sources are there, and which are read? |
+| **Design** | [Architecture](architecture.md) | What are the parts, and why is it built so? |
+|  | [Pipeline](pipeline.md) | What happens to one source, from end to end? |
+|  | [Fetching](fetching.md) | How is a source loaded, and when is it skipped? |
+|  | [Checks](checks.md) | What has to pass before data is public? |
+|  | [Publishing](publishing.md) | How does it reach Hugging Face? |
+|  | [Schema](schema.md) | What is in the datasets? |
+|  | [Policies](policies.md) | Which rules hold for access, licences and safety? |
+| **Use** | [CLI](cli.md) | How do I run it? |
+|  | [Runs](runs.md) | What does a run do, and what do the states mean? |
+|  | [Settings](settings.md) | What can be set, and which limits hold? |
+|  | [Corrections](corrections.md) | What if a publisher's record is wrong? |
+| **Extend** | [Catalogue](catalogue.md) | How does a new source get in? |
+|  | [Connectors](connectors.md) | Which protocols are read, with which options? |
+|  | [Plugins](plugins.md) | How do I write a connector? |
+| **Project** | [Roadmap](roadmap.md) | What is built, and what comes next? |
+|  | [Glossary](glossary.md) | What does a word mean? |
 
 The **intermediate layer**, which turns source tables into shared ones, is being redesigned. Its page is written when the
-design has passed its review. What is published of it today is in the [data model](data-model.md#the-shared-tables).
+design has passed its review. What is published of it today is in the [schema](schema.md#facets).
 
-## Keeping it true
+## Maintenance
 
 These files are the only copy: the website is built from them whenever they change on `main`. The references (connectors, sources,
 settings, limits and commands) are written by the code and the catalogue:

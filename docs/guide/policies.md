@@ -31,15 +31,15 @@ flowchart TB
 | Rule | What makes it hold | Decision |
 |---|---|---|
 | Publishers' servers are slow and shared: one request at a time to each, with a pause | one [HTTP client](../../src/minetl/services/http.py) for every connector and command | D83 |
-| Nothing is asked for twice | [change markers](fetching.md#whether-it-changed), and what has already arrived | D79 |
+| Nothing is asked for twice | [change markers](fetching.md#changes), and what has already arrived | D79 |
 | A plain request says that it is minetl, and links to this project; one server that answers only an ordinary browser's headers is sent those instead | `User-Agent`, and `fetch.yaml` | D83 |
-| A refusal is met with the [same steps](fetching.md#when-we-are-refused) each time | the client climbs them; no connector has its own | D83 |
+| A refusal is met with the [same steps](fetching.md#refusals) each time | the client climbs them; no connector has its own | D83 |
 | It never solves a CAPTCHA, logs in, or uses credentials found in a site's code | there is no code for it, and a challenge page counts as a refusal | D83, D175 |
-| A source is called blocked only after a [test beside a browser](checks.md#is-it-them-or-us) | a test reads the note of every blocked entry | D175 |
+| A source is called blocked only after a [test beside a browser](checks.md#diagnosis) | a test reads the note of every blocked entry | D175 |
 | A block stands, unless the owner decides otherwise for that source | `not_filled: blocked`, with the date of the test | D175 |
 | Certificates are always verified. Where a listed server leaves out a public intermediate certificate, minetl supplies it, for that host alone | `host_ca` in `fetch.yaml` | D70, D179 |
 
-## Safety and secrets
+## Safety
 
 | Rule | What makes it hold |
 |---|---|
@@ -47,7 +47,7 @@ flowchart TB
 | No key, password or token in code, logs, output or commits | errors are printed without local values, and a fetch record that looks like it has one is not sent |
 | Checks of data print counts, not rows | commands print counts. Two show a value because it is what they are for: `probe` the start of an answer, `errata draft` the value to correct |
 
-## Changing the data and the code
+## Changes
 
 | Rule | What makes it hold | Decision |
 |---|---|---|

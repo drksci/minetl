@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="https://drksci.github.io/minetl/"><strong>Documentation</strong></a> ·
-  <a href="https://drksci.github.io/minetl/guide/using-the-data/">Use the data</a> ·
+  <a href="https://drksci.github.io/minetl/guide/data/">Data</a> ·
   <a href="https://drksci.github.io/minetl/guide/sources/">Sources</a> ·
   <a href="https://drksci.github.io/minetl/guide/architecture/">Architecture</a> ·
   <a href="https://drksci.github.io/minetl/guide/roadmap/">Roadmap</a>
@@ -29,14 +29,14 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="site/src/assets/flow-dark.svg">
-    <img src="site/src/assets/flow-light.svg" alt="Publishers in many formats are read by minetl, which publishes what they served, and one record a site, on Hugging Face" width="900">
+    <img src="site/src/assets/flow-light.svg" alt="Many publishers, each in its own format, become one open dataset through minetl" width="900">
   </picture>
 </p>
 
 > **Status.** Reading, keeping and publishing sources is built. The step that joins them into one record a site has a first
 > version and is being redesigned. Runs are started by hand, so the data is as fresh as the last one.
 
-## Try it
+## Query
 
 No account, and nothing to install but [DuckDB](https://duckdb.org):
 
@@ -46,17 +46,15 @@ FROM 'hf://datasets/drksci/minetl-source/tables/au_act_minocc/data/part-*.parque
 LIMIT 10;
 ```
 
-## What it does
+## Features
 
-| | |
-|---|---|
-| **Reads many kinds of publisher** | One [connector](https://drksci.github.io/minetl/guide/connectors/) for each protocol. A new source is an entry of settings, not code. |
-| **Changes nothing** | Every answer is kept byte for byte. What minetl adds is in tables of its own. |
-| **Shows its sources** | Any value can be followed back to the record, and the bytes, that said it. |
-| **Asks politely** | One request at a time to a host, with pauses, and never past a login or a CAPTCHA. |
-| **Admits its gaps** | A source it cannot read is [listed](https://drksci.github.io/minetl/guide/sources/), with the reason. |
+- **Reads many kinds of publisher.** One [connector](https://drksci.github.io/minetl/guide/connectors/) for each protocol. A new source is an entry of settings, not code.
+- **Changes nothing.** Every answer is kept byte for byte. What minetl adds is in tables of its own.
+- **Shows its sources.** Any value can be followed back to the record, and the bytes, that said it.
+- **Asks politely.** One request at a time to a host, with pauses, and never past a login or a CAPTCHA.
+- **Admits its gaps.** A source it cannot read is [listed](https://drksci.github.io/minetl/guide/sources/), with the reason.
 
-## The data
+## Data
 
 | Dataset | Holds |
 |---|---|
@@ -66,7 +64,7 @@ LIMIT 10;
 Old mine workings are dangerous and recorded positions can be wrong. This data is not for navigation or safety decisions, and
 a record says nothing about whether a site may be entered.
 
-## Take part
+## Contribute
 
 [Suggest a source](https://github.com/drksci/minetl/issues/new?template=source.yml), [report a wrong
 record](https://github.com/drksci/minetl/issues/new?template=record.yml), or, if the data is yours, [tell us what should
