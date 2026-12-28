@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import json
 import math
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Any, Literal, cast
@@ -37,6 +37,7 @@ from minetl.connectors.arcgis_layer import (
     ID_CHUNK,
     LayerInfo,
     copyright_texts,
+    described,
     object_ids,
     query_params,
     require_rows,
@@ -269,6 +270,18 @@ class ArcgisImageConnector(Paged):
 
     def licences(self, get: Get, page: Body | None) -> Iterable[str]:
         return () if page else copyright_texts(get, self.aux().values())
+
+    def described(self, table: str, bodies: Sequence[Body]) -> Mapping[str, Mapping[str, str]]:
+        """Of the catalogue's fields, from the service's description."""
+        return described(beside(bodies, SERVICE))
+
+    @property
+    def describes_late(self) -> bool:
+        return True
+
+    def late_descriptions(self, bodies: Sequence[Body]) -> Mapping[str, Mapping[str, Mapping[str, str]]]:
+        said = self.described(DATA, bodies)
+        return {DATA: said} if said else {}
 
     def crs(self, table: str, bodies: Iterable[Body]) -> str | None:
         """Of the items; the row of a service that lists none has its own `wkid`."""
