@@ -210,7 +210,9 @@ SETTINGS: dict[str, dict[str, str]] = {
         "priority": "Which source is believed first when two state the same site; the lower number wins",
         "identity": "How its records find the site that they are another record of",
     },
-    "Checks": {"admission": "Limits for a sudden loss of rows or a point out of place, read by the earlier pipeline only"},
+    "Checks": {
+        "admission": "Limits for a sudden loss of rows or a point out of place, read by the earlier pipeline only"
+    },
 }
 TRYING: dict[str, str] = {
     "backoff.attempts": "The most times one request is sent",
