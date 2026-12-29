@@ -55,6 +55,5 @@ Tourist Board: Raven Hall (Haunted!), 13 ghosts, best seen at midnight
 
 ## Try
 
-The first three stages are built. [Run them](acme.md), then change the name or the position of Raven Hall in one of the lists.
-
-Read more: [map](../map.md), [match](../match.md), and the [order](../match.md#values) that picks the answer.
+The first three stages are built. [Run them](acme.md), then change the name or the position of Raven Hall in one of the lists. How the records become one is explained in [map](../map.md) and [match](../match.md), with the
+[order](../match.md#values) that picks the answer.

@@ -2,7 +2,8 @@
 
 > **Draft.** A first version is published. This is the design that replaces it, and it is being built. Today's mappings were written by hand.
 
-A mapping says what each column means, and what has to be done to read it (schema mapping).
+A mapping says what each column means, and what has to be done to read it (schema mapping). An AI proposes each one, a
+trial decides whether it is used, and a person can change any.
 
 <!-- figure: at_map -->
 

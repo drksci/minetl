@@ -55,9 +55,7 @@ xx_acme_houses:
 ```
 
 Every setting, its type and its default are in [settings](settings.md). The options of each connector are on
-[its part of the connectors page](connectors.md#reference), each with an entry to copy.
-
-Three more, for what comes up most:
+[its part of the connectors page](connectors.md#reference), each with an entry to copy. These three cover what comes up most:
 
 ```yaml
 xx_letters_1987:                   # one table of a zip that is downloaded whole
@@ -120,7 +118,7 @@ flowchart TB
 | `catalog/minetl/study_areas.yaml` | named places, for a source that is read only around them |
 | `catalog/mappings/` | what a source's columns mean, for the unified tables |
 
-What a whole host needs is said once for all of its sources, in `fetch.yaml`, and not in each entry:
+What a whole host needs is said once for all of its sources, in `fetch.yaml`, and not in each entry. A login, a password or a key is never put in any of these files.
 
 ```yaml
 default_interval_s: 1.0            # the pause between two requests to one host
@@ -133,11 +131,10 @@ host_ca:
   old.acme.example: example-intermediate.pem   # a file in catalog/certs
 ```
 
-A login, a password or a key is never put in any of them.
-
 ## Connectors
 
-Write one only for a protocol that no connector reads: [writing a connector](plugins.md) has a whole one of each shape to copy.
+Most new sources need no new connector, because their server speaks a protocol that one already reads. Write one only when none does: [writing a
+connector](plugins.md) has a whole one of each shape to copy.
 
 ## Reasons
 

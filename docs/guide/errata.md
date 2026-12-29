@@ -34,6 +34,8 @@ A bad row is refused when it is added, with the reason. When two corrections dis
 
 ## CLI
 
+One command drafts a correction, and one says what would become of each. Both only read.
+
 ```sh
 # a header and one row, with the publisher's value of today
 python -m minetl.runner errata draft <source> <table> <key_column> <key> <column> \
@@ -41,8 +43,6 @@ python -m minetl.runner errata draft <source> <table> <key_column> <key> <column
 # what would become of each correction
 python -m minetl.runner errata --file errata.csv
 ```
-
-Both commands only read.
 
 ## State
 

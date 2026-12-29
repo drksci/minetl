@@ -271,7 +271,5 @@ HF_TOKEN=$(cat ~/.config/minetl/hf_token) python -m minetl.runner run
 | 1 | done, and something needs a person; or a rehearsal failed | it is not, or something needs a person |
 | 2 | it could not work | the command was not understood |
 
-`discover`, `probe --compare` and `run --dry-run` end with 0 once they have answered, whatever they found: read the lines.
-
-Commands print counts and not rows of data, but for `probe`, which shows the start of an answer, and `errata draft`, which shows the value to
+`discover`, `probe --compare` and `run --dry-run` end with 0 once they have answered, whatever they found: read the lines. All commands print counts and not rows of data, but for `probe`, which shows the start of an answer, and `errata draft`, which shows the value to
 correct.

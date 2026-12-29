@@ -4,21 +4,17 @@
 > [data](data.md#unify).
 
 The model is the shared words, and how they grow. **It is a result, not a starting point.** A warehouse asks everybody to agree on the columns first, and that
-agreement is where such projects stall. Here an AI reads each source as an analyst would, works out what its columns and codes mean, and the model is what they
-have in common.
+agreement is where such projects stall. Here an AI reads each source as an analyst would, works out what its columns and codes mean, and the model is what they have in common. Every change to it is tested, explained and versioned, and a
+publisher's own data is never altered.
 
 <!-- figure: vocabulary -->
 
-Every change to the model is tested, explained and versioned. A publisher's own data is never altered.
-
 ## Kinds
 
-The model has **kinds** of thing, **properties** that describe them, and **terms**: the allowed values of a property such as a status.
+The model has **kinds** of thing, **properties** that describe them, and **terms**: the allowed values of a property such as a status. For mine sites the kinds are site, working, event, party, tenure, place and document,
+and the tables that use the model today are under [data](data.md#unify).
 
 <!-- figure: kinds -->
-
-For mine sites the kinds are site, working, event, party, tenure, place and document. The tables that
-use the model today are under [data](data.md#unify).
 
 ## Vocabulary
 
@@ -65,27 +61,22 @@ measured yet.
 
 ## Adaptation
 
-A new source, a renamed column or an unknown code is a gap, and one loop closes it.
+A new source, a renamed column or an unknown code is a gap, and one loop closes it. Each kind of change has its own test, and a change that fails it waits, with the figures that show why.
 
 <!-- figure: adaptation -->
 
-Each kind of change has its own test:
-
 <!-- figure: bounds -->
 
-A change that fails its test waits, with the figures that show why. The AI applies changes by itself only while it is right 95 times in 100 on
-mappings that people wrote and it was not shown.
-
-**A person decides three things only:** spending beyond a limit, any term about access or safety, and changes to anything a person has pinned.
+The AI applies changes by itself only while it is right 95 times in 100 on mappings that people wrote and it was not shown. **A person decides three
+things only:** spending beyond a limit, any term about access or safety, and changes to anything a person has pinned.
 
 ## Versions
 
-Every published version of the data carries the model it was built with.
+Every published version of the data carries the model it was built with. A table called `change` says what is different between two versions, on what
+evidence, and which person or AI made it. A renamed property is renamed everywhere at the next build, because every table can be made again from the
+source data.
 
 <!-- figure: versions -->
-
-A table called `change` says what is different between two versions, on what evidence, and which person or AI made it. A renamed property is renamed
-everywhere at the next build, because every table can be made again from the source data.
 
 ## Building
 

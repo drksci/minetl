@@ -35,9 +35,9 @@ import { BASE, SECTIONS } from '../../../scripts/pages.mjs';
 <Fragment set:html={figure('flood')} />
 
 minetl fetched the four sources, kept them as they were served, and worked out the answer for the two houses that a rule picked. The county is made up, and the
-calculation is real. [See how it works, and run it](/minetl/guide/examples/flood/).
+calculation is real: [see how it works, and run it](/minetl/guide/examples/flood/).
 
-Before that, records have to fit together. Many offices list the same places, each in its own words. minetl joins them into one record that names the source of
+Before a question like that can be asked, the records have to fit together. Many offices list the same places, each in its own words. minetl joins them into one record that names the source of
 each value:
 
 <Fragment set:html={figure('unify')} />
@@ -64,13 +64,12 @@ publisher's own licence.
 
 ## Try
 
-The county runs on your own computer, with no account and no key:
+The county runs on your own computer, with no account and no key. Change a number in one list, run it again, and only that list is read. The
+[quickstart](/minetl/guide/quickstart/) takes five minutes.
 
 <Code lang="sh" mark="examples/acme.py" code={`git clone --depth 1 https://github.com/drksci/minetl
 cd minetl
 uv run examples/acme.py`} />
-
-Change a number in one list, run it again, and only that list is read. The [quickstart](/minetl/guide/quickstart/) takes five minutes.
 
 ## Stories
 

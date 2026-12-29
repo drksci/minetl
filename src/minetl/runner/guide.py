@@ -103,8 +103,8 @@ def kinds(catalog: Path) -> str:
         options = cls.Options.model_json_schema().get("properties", {})
         file = Path(inspect.getfile(cls)).name
         folder = cls.__module__.rsplit(".", 1)[0].replace(".", "/")
-        lines += [f"### `{kind}`", "", " ".join((inspect.getdoc(cls) or "").split("\n\n")[0].split()), ""]
-        lines += [f"Code: [`src/{folder}/{file}`](../../src/{folder}/{file})", ""]
+        about = " ".join((inspect.getdoc(cls) or "").split("\n\n")[0].split())
+        lines += [f"### `{kind}`", "", f"{about} The code is in [`{file}`](../../src/{folder}/{file}).", ""]
         listed: list[tuple[object, ...]] = [("Option", "Type", "Default", "Meaning")]
         for name, option in options.items():
             default = option.get("default")

@@ -8,36 +8,30 @@ when, how much and in what order. All of it is decided by data in the
 
 ## Ways
 
-Taking everything would mostly fetch what nobody needs. Taking nothing until someone asks would make each reader wait on a slow public server. So
-each kind of data is taken in the way that suits it.
+Taking everything would mostly fetch what nobody needs. Taking nothing until someone asks would make each reader wait on a slow public server. So each kind of data is taken in the way that suits it. (A value that no source states is a different problem, and has [its own page](polyfill.md).)
 
 - **Sync** asks when a source is due, and takes only what changed. It suits registers and map layers.
 - **Backfill** works through a long list, a slice each run. It suits report files, elevation and images.
 - **Listing** keeps the address and size of each item, not the item. It suits map tiles and very large files.
 - **On demand** keeps nothing: the data is read from the publisher when it is asked for. It is built, and no source uses it yet.
 
-A value that no source states is a different problem, and has [its own page](polyfill.md).
-
 ## Modes
 
-Two settings of a source's entry choose among them.
+Two settings of a source's entry choose among them. Two more ways are for people: a **sample** is the first few pages, for trying a source out, and is
+never published. A **supplied** file was obtained by hand, and its entry names it by its SHA-256.
 
 <!-- figure: modes -->
 
-Two more ways are for people. A **sample** is the first few pages, for trying a source out, and is never published. A **supplied**
-file was obtained by hand, and its entry names it by its SHA-256.
-
 ### Storage
 
-The setting `storage` says what is kept. An entry can choose among the modes its connector supports.
+The setting `storage` says what is kept, and an entry can choose among the modes its connector supports. A source whose terms rule out passing it on
+stays on the machine that fetched it, and only the record of the fetch is published.
 
 | `storage` | Kept | For |
 |---|---|---|
 | `keep` | every body, and the tables made from it | most sources |
 | `reference` | the publisher's listing: address, size and version of each item, not the items | imagery, map tiles, very large files |
 | `never` | nothing; it is read when asked for | what is only passed through |
-
-A source whose terms rule out passing it on stays on the machine that fetched it, and only the record of the fetch is published.
 
 ## Sync
 
@@ -61,12 +55,10 @@ another house joins the list, the letters near it are in the next difference.
 
 ## Dependencies
 
-Each step names what it reads, so a change flows up only as far as it matters.
+Each step names what it reads, so a change flows up only as far as it matters. It works the other way too: a source that needs another one first is `waiting` until it is there. The
+backfill above needs two, the list of letters and the houses.
 
 <!-- figure: upward -->
-
-It works the other way too. A source that needs another one first is `waiting` until it is there. The backfill above needs two: the
-list of letters, and the houses.
 
 ## Order
 
@@ -125,5 +117,3 @@ question or takes everything.
 
 During the run, each source has a time limit, each file a size limit, and the disk a reserve. Afterwards the requests, retries,
 bytes and time of each source are in the public table `run`.
-
-Next: how a source is [read](read.md).

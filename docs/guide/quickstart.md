@@ -19,15 +19,13 @@ Three offices, three tables. Each table keeps its office's own words: nothing is
 
 ## Repeat
 
-Run it again. Every office is asked, and none has anything new, so nothing is downloaded:
+Run it again. Every office is asked, and none has anything new, so nothing is downloaded. Below each line it prints that office's table again, left out here:
 
 ```text title="Output" "not changed"
 town_hall: not changed, 1 kept
 tourist_board: not changed, 1 kept
 ghost_society: not changed, 1 kept
 ```
-
-Below each line it prints that office's table again. They are left out here.
 
 ## Change
 
@@ -60,9 +58,7 @@ run the program again. This time the message has:
 held: the fetch was far smaller than the last one; the last snapshot stays
 ```
 
-The bad answer was not taken. Both good versions are still there, and the other two offices were read as usual.
-
-To put everything back, delete the folder `examples/acme/out` and run `git checkout examples/acme`.
+The bad answer was not taken. Both good versions are still there, and the other two offices were read as usual. To put everything back, delete the folder `examples/acme/out` and run `git checkout examples/acme`.
 
 ## Next
 

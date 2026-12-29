@@ -1,20 +1,17 @@
 # Why
 
-The public records of one place are spread over many offices, and they do not fit together. minetl turns them into one dataset, and keeps the evidence
-for every value.
-
-For ten sources it costs **about $200 a year to operate**. The usual tools cost [$2,300 to $7,300](#comparison), and more people.
+The public records of one place are spread over many offices, and they do not fit together. minetl turns them into one dataset, and keeps the evidence for every value. For ten sources it costs **about $200 a year to operate**. The usual tools cost [$2,300 to $7,300](#comparison), and more people.
 
 ## Problem
 
-How many ghosts live in each house? Three offices of a made-up county each know a part of it:
+How many ghosts live in each house? Three offices of a made-up county each know a part of it. Real records have the same problems as these: different names for the same column, a number hidden in a sentence, a fact found
+only in a scan, and answers that disagree.
 
 <!-- figure: problem -->
 
-Real records have the same problems: different names for the same column, a number hidden in a sentence, a fact found only in a scan, and answers
-that disagree.
-
 ## Answer
+
+minetl joins the records into one. Each value names the office it came from, and an answer that was not chosen is kept beside the one that was.
 
 <!-- figure: unify -->
 
@@ -54,8 +51,6 @@ run on the same data.
 
 ## Choice
 
-minetl gives up reach for portability and simplicity. It runs anywhere and leaves open files, and it reads far fewer kinds of system:
+minetl gives up reach for portability and simplicity. It runs anywhere and leaves open files, and it reads far fewer kinds of system. Choose one of the others for private databases, live data, or support and access control that you can buy.
 
 <!-- figure: choose -->
-
-Choose one of the others for private databases, live data, or support and access control that you can buy.

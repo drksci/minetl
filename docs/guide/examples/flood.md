@@ -1,10 +1,9 @@
 # Flood
 
-Ghosts cannot cross running water. When Cold Creek rises, which of them can no longer leave home?
+Ghosts cannot cross running water. When Cold Creek rises, which of them can no longer leave home? Drag the rain to find out, or choose a house to see the land whose rain comes past it. The county is made up.
+The calculation is real, and runs on your computer.
 
 <!-- figure: flood -->
-
-Drag the rain, or choose a house to see the land whose rain comes past it. The county is made up. The calculation is real, and runs on your computer.
 
 ## Lesson
 

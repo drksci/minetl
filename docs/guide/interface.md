@@ -154,7 +154,8 @@ connector honours, so that it accepts no key that does nothing.
 
 ## Errors
 
-The program decides what happens next from the kind of error. Never catch one to carry on with less data.
+The program decides what happens next from the kind of error. Never catch one to carry on with less data. Refusals, time-outs and a missing file are raised by the client, and how each class is treated is in
+[checks](runs.md#failures).
 
 | Raise | When | Then |
 |---|---|---|
@@ -162,6 +163,3 @@ The program decides what happens next from the kind of error. Never catch one to
 | `ChangedShapeError` | the answer is not what the protocol promises | the last good data stays, and a person looks |
 | `HtmlAnswerError` | a web page came in place of data | as a changed shape |
 | `OptionsError` | the entry's options contradict each other | the entry has to be mended |
-
-Refusals, time-outs and a missing file are raised by the client. How each class is treated is in
-[checks](runs.md#failures).

@@ -70,7 +70,8 @@ The same works from Python with `duckdb.sql(…).df()`. A source's own table is 
 
 ## Lineage
 
-Each attribute of `site` has companion columns that say where its value came from. Take one called `depth_m`:
+Each attribute of `site` has companion columns that say where its value came from, so any value can be traced back to the bytes a publisher served.
+Take one called `depth_m`:
 
 | Column | Type | Says |
 |---|---|---|
@@ -81,13 +82,12 @@ Each attribute of `site` has companion columns that say where its value came fro
 | `depth_m__n_values` | integer | how many statements gave a value |
 | `depth_m__statement_id` | string | the row of `statement` it was read from |
 
-So any value can be traced back to the bytes it came from:
-
 <!-- figure: trace -->
 
 ## Metadata
 
-A source table has the publisher's columns, and a little that minetl adds so that the file explains itself.
+A source table has the publisher's columns, and a little that minetl adds so that the file explains itself. A table published before this was added
+gains it when its source is next decoded.
 
 | Name | Where | Says |
 |---|---|---|
@@ -99,8 +99,6 @@ A source table has the publisher's columns, and a little that minetl adds so tha
 | `minetl.key_from` | file metadata | `stated` by the publisher, `found` by minetl, or `none` |
 | `minetl.added` | metadata of a column | minetl added this column; every other is the publisher's |
 | `alias`, `description`, `codes` | metadata of a column | the publisher's own words for it, where its service gives them |
-
-A table published before this was added gains it when its source is next decoded.
 
 ## Versions
 

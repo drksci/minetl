@@ -89,7 +89,7 @@ flowchart LR
 ### Files
 
 Too many files to take in one go, such as scanned letters. Another source lists them, and that list is already in the
-store, so listing costs no request.
+store, so listing costs no request. A file that fails is recorded and asked for last, and the others go on.
 
 ```mermaid
 flowchart TB
@@ -99,8 +99,6 @@ flowchart TB
     batch -->|time left| batch
     batch -->|time is up| later(["Goes on in the next slice"])
 ```
-
-A file that fails is recorded and asked for last. The others go on.
 
 ## Routing
 
@@ -112,8 +110,6 @@ A file that fails is recorded and asked for last. The others go on.
   its own answer. For the others, a person writes the entry.
 - **What a connector can do is stated by it**: which [storage modes](pull.md#storage) it supports, how its server lists layers,
   and whether an unchanged file can be skipped. Its options are checked before anything is asked.
-
-How a source is then loaded is in [fetching](read.md).
 
 ## Reference
 
@@ -141,9 +137,7 @@ Open a connector for its options. Under them is an entry to copy, made up for [A
 
 ### `arcgis`
 
-One or more layers of an ArcGIS service, live or staged.
-
-Code: [`src/minetl/connectors/arcgis.py`](../../src/minetl/connectors/arcgis.py)
+One or more layers of an ArcGIS service, live or staged. The code is in [`arcgis.py`](../../src/minetl/connectors/arcgis.py).
 
 <details><summary>Options</summary>
 
@@ -177,9 +171,7 @@ xx_acme_houses:
 
 ### `arcgis_image`
 
-An image service, listed by its catalogue of items or else its description; its pixels are not fetched.
-
-Code: [`src/minetl/connectors/arcgis_image.py`](../../src/minetl/connectors/arcgis_image.py)
+An image service, listed by its catalogue of items or else its description; its pixels are not fetched. The code is in [`arcgis_image.py`](../../src/minetl/connectors/arcgis_image.py).
 
 <details><summary>Options</summary>
 
@@ -211,9 +203,7 @@ xx_aerial_photos:
 
 ### `arcgis_image_windows`
 
-The images an ArcGIS image service draws of the envelopes, one for each item that `arcgis_image` lists there.
-
-Code: [`src/minetl/connectors/rasters.py`](../../src/minetl/connectors/rasters.py)
+The images an ArcGIS image service draws of the envelopes, one for each item that `arcgis_image` lists there. The code is in [`rasters.py`](../../src/minetl/connectors/rasters.py).
 
 <details><summary>Options</summary>
 
@@ -245,9 +235,7 @@ xx_aerial_photo_windows:
 
 ### `ckan`
 
-One query of one portal, paged by the id of the last package read.
-
-Code: [`src/minetl/connectors/ckan.py`](../../src/minetl/connectors/ckan.py)
+One query of one portal, paged by the id of the last package read. The code is in [`ckan.py`](../../src/minetl/connectors/ckan.py).
 
 <details><summary>Options</summary>
 
@@ -295,9 +283,7 @@ xx_acme_letters:
 
 ### `ckan_files`
 
-A collection: the files a `ckan` source lists.
-
-Code: [`src/minetl/runner/report_files.py`](../../src/minetl/runner/report_files.py)
+A collection: the files a `ckan` source lists. The code is in [`report_files.py`](../../src/minetl/runner/report_files.py).
 
 <details><summary>Options</summary>
 
@@ -322,9 +308,7 @@ xx_letter_files:
 
 ### `cog_grid`
 
-A grid of Cloud-Optimised GeoTIFFs, listed by the publisher's list of files; its pixels are not fetched.
-
-Code: [`src/minetl/connectors/cog_grid.py`](../../src/minetl/connectors/cog_grid.py)
+A grid of Cloud-Optimised GeoTIFFs, listed by the publisher's list of files; its pixels are not fetched. The code is in [`cog_grid.py`](../../src/minetl/connectors/cog_grid.py).
 
 <details><summary>Options</summary>
 
@@ -352,9 +336,7 @@ xx_acme_elevation:
 
 ### `cog_grid_files`
 
-Whole files of a grid that `cog_grid` lists: those whose footprint touches an envelope.
-
-Code: [`src/minetl/connectors/rasters.py`](../../src/minetl/connectors/rasters.py)
+Whole files of a grid that `cog_grid` lists: those whose footprint touches an envelope. The code is in [`rasters.py`](../../src/minetl/connectors/rasters.py).
 
 <details><summary>Options</summary>
 
@@ -381,9 +363,7 @@ xx_elevation_files:
 
 ### `file`
 
-One document, read by the decoder its options name.
-
-Code: [`src/minetl/connectors/file.py`](../../src/minetl/connectors/file.py)
+One document, read by the decoder its options name. The code is in [`file.py`](../../src/minetl/connectors/file.py).
 
 <details><summary>Options</summary>
 
@@ -420,9 +400,7 @@ xx_town_hall:
 
 ### `kml_link_files`
 
-The files that `kml_links` lists, KMZ or KML, and the placemarks of all of them.
-
-Code: [`src/minetl/connectors/kml_links.py`](../../src/minetl/connectors/kml_links.py)
+The files that `kml_links` lists, KMZ or KML, and the placemarks of all of them. The code is in [`kml_links.py`](../../src/minetl/connectors/kml_links.py).
 
 <details><summary>Options</summary>
 
@@ -448,9 +426,7 @@ xx_ghost_walk_files:
 
 ### `kml_links`
 
-The files a KML document links to, through the documents it links to.
-
-Code: [`src/minetl/connectors/kml_links.py`](../../src/minetl/connectors/kml_links.py)
+The files a KML document links to, through the documents it links to. The code is in [`kml_links.py`](../../src/minetl/connectors/kml_links.py).
 
 <details><summary>Options</summary>
 
@@ -474,9 +450,7 @@ xx_ghost_walks:
 
 ### `ogc_api`
 
-The collections of one OGC API, each followed by the `next` link its pages serve.
-
-Code: [`src/minetl/connectors/ogc_api.py`](../../src/minetl/connectors/ogc_api.py)
+The collections of one OGC API, each followed by the `next` link its pages serve. The code is in [`ogc_api.py`](../../src/minetl/connectors/ogc_api.py).
 
 <details><summary>Options</summary>
 
@@ -502,9 +476,7 @@ xx_acme_sightings:
 
 ### `stac`
 
-The items of a static STAC catalogue, each with the addresses of its assets.
-
-Code: [`src/minetl/connectors/stac.py`](../../src/minetl/connectors/stac.py)
+The items of a static STAC catalogue, each with the addresses of its assets. The code is in [`stac.py`](../../src/minetl/connectors/stac.py).
 
 <details><summary>Options</summary>
 
@@ -527,9 +499,7 @@ xx_night_images:
 
 ### `wfs`
 
-One feature type, paged by `startIndex`.
-
-Code: [`src/minetl/connectors/wfs.py`](../../src/minetl/connectors/wfs.py)
+One feature type, paged by `startIndex`. The code is in [`wfs.py`](../../src/minetl/connectors/wfs.py).
 
 <details><summary>Options</summary>
 
@@ -560,9 +530,7 @@ xx_acme_graveyards:
 
 ### `wms`
 
-The layers of a Web Map Service, from its capabilities.
-
-Code: [`src/minetl/connectors/wms.py`](../../src/minetl/connectors/wms.py)
+The layers of a Web Map Service, from its capabilities. The code is in [`wms.py`](../../src/minetl/connectors/wms.py).
 
 <details><summary>Options</summary>
 
@@ -584,9 +552,7 @@ xx_old_map:
 
 ### `wmts`
 
-The layers and tile matrix sets of a Web Map Tile Service, from its capabilities.
-
-Code: [`src/minetl/connectors/wmts.py`](../../src/minetl/connectors/wmts.py)
+The layers and tile matrix sets of a Web Map Tile Service, from its capabilities. The code is in [`wmts.py`](../../src/minetl/connectors/wmts.py).
 
 <details><summary>Options</summary>
 

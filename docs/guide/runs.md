@@ -17,7 +17,7 @@ Nothing has to be remembered between runs beyond what is in the store.
 
 ## States
 
-`status` puts each source in exactly one state. This is the life of a source that is read and published:
+`status` puts each source in exactly one state. The drawing is the life of a source that is read and published, and the table has every state.
 
 ```mermaid
 stateDiagram-v2
@@ -30,8 +30,6 @@ stateDiagram-v2
     failing --> live: a later try works
     held --> live: a person accepts
 ```
-
-Every state. A source is in one at a time.
 
 | State | Means | What moves it on |
 |---|---|---|
@@ -89,9 +87,7 @@ python -m minetl.runner probe --compare <source>
 ```
 
 `check <source>` reads one record and says whether the source still works: the publisher answers, a page arrives, it can be read, a
-row comes out, and the key column is there. It stores nothing.
-
-`probe --compare <source>` asks the same address with our client and with an ordinary headless browser, after a control site that must
+row comes out, and the key column is there. It stores nothing. `probe --compare <source>` asks the same address with our client and with an ordinary headless browser, after a control site that must
 answer both.
 
 | Our client | The browser | Then |
@@ -122,6 +118,8 @@ that history each time. It is public too, as the table `run`, without messages t
 
 ## CLI
 
+These commands do most of the work, and every option is in the [CLI](cli.md#reference).
+
 ```sh
 python -m minetl.runner run --dry-run     # say what is due; asks and writes nothing
 python -m minetl.runner run               # do it
@@ -129,5 +127,3 @@ python -m minetl.runner status            # count the sources by state, and list
 python -m minetl.runner status --all      # a line for every source
 python -m minetl.runner run <source> --accept <source>   # release a hold
 ```
-
-Every option is in the [CLI](cli.md#reference).

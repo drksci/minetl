@@ -2,28 +2,24 @@
 
 > **Draft.** Designed, not built.
 
-Some answers are in no list, only in a scanned letter. A **polyfill** finds the missing value when somebody needs it, and puts it where the
-application already looks.
+Some answers are in no list, only in a scanned letter. A **polyfill** finds the missing value when somebody needs it, and puts it where the application already looks. The name comes from web development, where a polyfill is code that supplies what a browser lacks,
+behind the same name.
 
 <!-- figure: fill -->
 
-The name comes from web development: code that supplies what a browser lacks, behind the same name.
-
 ## Evidence
 
-The place with the smallest budget is tried first, and the first that answers is used:
+The place with the smallest budget is tried first, and the first that answers is used. What is found never replaces what a publisher states: if a list
+gives the number one day, the list's is shown and this one is kept.
 
 <!-- figure: at_polyfill -->
 
-What is found never replaces what a publisher states. If a list gives the number one day, the list's is shown and this one is kept.
-
 ## Provenance
 
-Every value says how it was made, by whom, from what, and how certain it is. What a polyfill fills in is marked as read, or as AI.
+Every value says how it was made, by whom, from what, and how certain it is. What a polyfill fills in is marked as read, or as AI. An application gets these as fields beside the value, and can [refuse what it does not
+trust](api/read.md#provenance). Where there is no value, it gets the reason instead, such as “not asked” ([all seven](match.md#values)).
 
 <!-- figure: provenance -->
-
-An application gets these as fields beside the value, and can [refuse what it does not trust](api/read.md#provenance).
 
 Where two values disagree, the order of trust is fixed. The published [tables](data.md#lineage) use a broader word, the origin:
 
@@ -34,14 +30,11 @@ Where two values disagree, the order of trust is fixed. The published [tables](d
 | 3 | formula, read | `derived` | a rule, from what a publisher stated or wrote |
 | 4 | AI (`model`) | `inferred` | an AI model |
 
-## Gaps
-
-Where there is no value, there is a reason, such as “not asked” ([all seven](match.md#values)).
-
 ## Loading
 
 A polyfill can also make a whole table out of documents. Here an AI model reads a visitors' book into rows. The query is the same each time. Its `budget` and two
-keywords of [GraphQL](https://graphql.org) decide when the work is done:
+keywords of [GraphQL](https://graphql.org) decide when the work is done. If the caller disconnects, the work still finishes, and the next caller gets
+the result.
 
 <!-- figure: book -->
 
@@ -50,8 +43,6 @@ keywords of [GraphQL](https://graphql.org) decide when the work is done:
 | **Lazy** | as it is | none | at once, with the gaps and what could fill them |
 | **Sync** | with a `budget` | now | when all is done |
 | **Async** | with a `budget`, and `@defer` or `@stream` | now | at once, and the rest as it is found |
-
-If the caller disconnects, the work still finishes, and the next caller gets the result.
 
 ## Budget
 
