@@ -32,7 +32,7 @@ depth_of_known_mines:
     ORDER BY len(sources) DESC LIMIT 25
   fields: [site.depth_m]
   mode: background
-  budget: {requests: 2000, minutes: 600, usd: 5, per: month}
+  budget: {most: 500, per: month}
 ```
 
 The scope is a query, so it moves by itself: when a depth is found, or cannot be, that mine leaves it and the next one enters. The mode says when:
@@ -72,8 +72,8 @@ Three limits keep this safe on a public website:
 
 - **Only a rule can allow it.** A read of a field that no such rule covers leaves nothing.
 - **Repeats are one request.** A thousand people who open the same page ask for one piece of work.
-- **A reader without an account never draws on a budget.** Their request can start free work only. Metered work needs a
-  [grant](api/write.md#grants): a signed token with a budget.
+- **A reader without an account never draws on a budget.** Their request can start only work whose budget is 0. The rest needs a
+  [grant](api/write.md#grants): a signed token with a budget of its own.
 
 ## Gaps
 
@@ -110,22 +110,28 @@ a statement like any other, with the page, the box on it and the words quoted.
 
 ## Budget
 
-Money is the smallest part of what a fill can use up. A publisher's server is slow and shared, OCR takes hours, and a model reads by the
-token. So a budget has several parts, and the first one to run out stops the rule:
+A **budget** is one number: how much a piece of work may use. Each polyfill works out its own, from whatever it uses up. Nothing outside the
+polyfill sees those parts, so a service underneath can change its prices, or be replaced, and no rule or application has to. For
+example, for one file:
 
-| Part | Counts |
-|---|---|
-| `requests` | what is asked of publishers |
-| `minutes` | computer time |
-| `tokens` | what a model reads and writes |
-| `usd` | money, where a service charges it |
+| Polyfill | Works it out from | Budget |
+|---|---|---|
+| text already held | nothing used | 0 |
+| fetch the report and read its text | requests to the publisher | 1 |
+| OCR of a scan | pages | 3 |
+| a model reads the unclear pages | tokens | 6 |
 
-A dry run gives the **estimate** before anything is used: the gaps, times what one fill has needed before. With made-up figures:
+For a model, what goes in can be [counted beforehand](https://platform.claude.com/docs/en/build-with-claude/token-counting), text and page
+images alike. How much it will answer cannot, so the most it is allowed to answer is counted instead. A file that has not been fetched yet counts as the
+largest that the polyfill accepts.
 
-<!-- figure: cost -->
+A budget is worked out before the work starts, and from the same inputs it is always the same number. So a rule's budget is a sum:
 
-Had one part come to more than its budget, the run would stop there with the rest still `pending`. Each call is set aside against the budget
-*before* it is made, and what was really used is recorded with the value, which makes the next estimate better.
+<!-- figure: budget -->
+
+A rule has a budget, a [grant](api/write.md#grants) has one, and a gap has one. They are the same number, so they can be compared. If the
+work needed more than was left, the run would take what fits, in the order of the rule, and leave the rest `pending`. A step that turns out not
+to be needed is given back.
 
 ## Repeats
 

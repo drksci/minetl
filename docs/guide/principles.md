@@ -1,7 +1,7 @@
 # Principles
 
 The promises minetl keeps to publishers and to readers: what is published, how publishers' servers are treated, and what is never
-said. Each comes with what makes it hold.
+said. Where something in the code makes it hold, it is named.
 
 ## Publication
 
@@ -28,7 +28,8 @@ Publishers' servers are slow, shared and not ours. The rules are built into the 
 [HTTP client](../../src/minetl/services/http.py) that every request goes through.
 
 - **One request at a time** to each host, with a pause between.
-- **Nothing is asked for twice.** [Change markers](read.md#changes) show what is new, and what has arrived is kept.
+- **No more is asked for than needed.** [Change markers](read.md#changes) show what is new, and what has arrived is kept. A server that gives no
+  marker to trust is asked for the whole again: of 273 sources, 191 are like that.
 - **It says who it is.** A request names minetl and links to this project. One server answers only an ordinary browser's
   headers, and is sent those.
 - **It takes no for an answer.** It never solves a CAPTCHA, logs in, or uses credentials found in a site's code. A refusal is
@@ -42,7 +43,7 @@ Publishers' servers are slow, shared and not ours. The rules are built into the 
 
 Old mine workings are dangerous. The data describes records, not places as they are today.
 
-- **minetl never says or implies that a mine is open, safe or accessible.** A publisher's own words are kept as they are.
+- **minetl never says or implies that a mine is open, safe or accessible.** This is a rule for writers and reviewers; no program checks it. A publisher's own words are kept as they are.
 - **A model never adds a term about access or safety by itself.** A person [decides](ontology.md#adaptation) *(draft)*.
 - **No secrets in code, logs, output or commits.** Errors are printed without local values, and a fetch record that looks like
   it holds a key is not sent.

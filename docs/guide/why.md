@@ -28,7 +28,8 @@ minetl has none of these. It starts, works and exits.
 
 What it leaves is Parquet files, which DuckDB, pandas, Spark or a browser can read. That is also what makes it portable:
 
-- **No state to protect.** What it knows is in the published files. If the computer is lost, another one carries on from them. *Built.*
+- **Little state to protect.** What matters is in the published files. If the computer is lost, another one reads them back and makes the tables
+  again; only the detailed run history is gone. *Built.*
 - **Addressed by content.** Each response is stored once under the hash of its bytes, so the same file from two portals is one file.
   *Built.*
 - **Divided by source.** Each source's tables are files of their own, so a change to one rewrites nothing else. *Built.* Division by

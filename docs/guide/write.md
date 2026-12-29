@@ -23,7 +23,7 @@ split, and its path says it.
 - **Raw files are packed.** A body under 8 MiB shares a pack of up to 64 MiB, because a dataset of one file for each page would soon hold
   hundreds of thousands. A larger body is a file of its own.
 - **A table that is fetched whole is one file**, whatever its size, and is replaced as one.
-- **A backfill grows by parts.** Each batch of up to 256 MiB or 512 files adds a part, and a published part never changes. A file that
+- **A backfill grows by parts.** Each batch of up to 256 MiB or 512 files adds a part, and a published part stays as it is until the entry or its reader changes. A file that
   changed is in a later part too, and the highest part has its newest rows.
 - **Inside a file, rows are in groups** of 100,000 at most, so a query over the web reads only the groups and columns it needs.
 - **The unified table of statements has one file for each source**, so a change to one register sends one file. Report text is split like
@@ -72,7 +72,7 @@ A finished source waits for others, to share a commit. Then its files go out in 
 
 <!-- figure: order -->
 
-A snapshot is never public before the files it names. If a run stops anywhere in between, the next one compares what is here with what is
+A snapshot is never public before the files it names. (Where a source's terms keep its files private, the snapshot is public and the files stay here.) If a run stops anywhere in between, the next one compares what is here with what is
 public, by hash, and sends the rest.
 
 ## Commits

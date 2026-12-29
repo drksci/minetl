@@ -52,7 +52,7 @@ A thing that did not change keeps its `ETag` from one commit to the next, so a c
 - **The list of requests fails:** the answer is the same, and a later read asks again.
 - **The service fails:** nothing is lost, and the files are read directly.
 
-## Budget
+## Limits
 
 The design is sized for a free hosting plan, where the number of requests in a day (100,000 on Cloudflare's, for the whole account) is the limit that binds, not storage or
 computing time. So bytes that the repository can serve itself (tables, documents, map tiles) never pass through the service, an answer

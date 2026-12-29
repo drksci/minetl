@@ -33,12 +33,13 @@ This is the source layer, followed for one source. It changes nothing, corrects 
 
 Three properties come from the order of these steps:
 
-- **Incremental.** Where a publisher states an edit date or a content hash, an unchanged source costs one small request. A marker
+- **Incremental.** Where a publisher states an edit date or a content hash, an unchanged source costs a small request or two for each table, and nothing is downloaded. A marker
   that could miss a change, such as a row count, is never enough to skip a fetch ([how it is decided](read.md#changes)).
 - **Content-addressed.** Every response body is stored under its SHA-256, a fingerprint of its bytes. The same bytes are stored
-  once, and a damaged file is found by its name.
+  once, and a damaged file is found by hashing it again.
 - **Safe to stop.** A snapshot is written only after every body it names, and published only after them too. A run can be killed at
-  any moment, and nobody can read a record of something that is not there.
+  any moment, and no record points to a file that is still to come. For a source whose terms keep its files from being passed on, the record is
+  public and says so.
 
 ## Sequence
 
@@ -76,20 +77,21 @@ sequenceDiagram
 
 ## Packages
 
-The code is in `src/minetl`, in six packages with one job each. A package uses only those below it in this table.
+The code of this pipeline is in these packages of `src/minetl`, with one job each. The others there belong to the pipeline it replaces.
 
 | Package | Does | Knows about |
 |---|---|---|
 | `runner` | the commands, the order of work, publishing | everything below |
-| `engine` | runs each step, and skips what has not changed | [CocoIndex](https://cocoindex.io): the only package that does |
+| `engine` | runs each step, and skips what has not changed | [CocoIndex](https://cocoindex.io) |
 | `landing` | fetches, stores as served, checks | connectors and the store |
 | `connectors` | one class for each protocol | the protocol, and nothing else |
+| `producers` | turns stored bytes into tables | the shapes of the data |
 | `store` | files here and in the repository | the file system and Hugging Face |
 | `contracts` | names, paths, keys and states | nothing: every package uses it |
 
 CocoIndex runs the fetch. Each page or file is one of its components, remembered by what was asked and by the publisher's change
-marker, which is what lets a killed fetch go on from where it stopped. CocoIndex never decides what is kept: `landing` alone writes to
-the store.
+marker, which is what lets a killed fetch go on from where it stopped. CocoIndex never decides what is kept: `landing` alone writes raw
+files and snapshots.
 
 ## Deployment
 
@@ -98,19 +100,19 @@ What happens when something fails is in [runs](runs.md#failures). There is littl
 | Where | Holds | If it is lost |
 |---|---|---|
 | GitHub | the code, the catalogue of sources, and this documentation, which is built from it | it is cloned again |
-| The machine that runs it | a working store of bodies, snapshots and tables, and CocoIndex's state | the state is a cache; the store is read back from the repository |
+| The machine that runs it | a working store of bodies, snapshots and tables, and CocoIndex's state | the state is a cache. Raw files are read back from the repository; tables are made again. The full run history is lost, and with it when a source may be tried again |
 | The repository | both datasets, with their history | this is the copy that matters |
 
 The working store is trimmed when it passes its [limit](settings.md#resources): raw files that are already public are deleted from
-it, and read back from the repository when they are needed. One thing exists only on the machine: what a publisher's terms keep from being
-published.
+it, and read back from the repository when they are needed. Two things exist only on the machine: what a publisher's terms keep from being
+published, and the full run history, of which the table `run` is a part.
 
 ## Stack
 
 | Part | Uses | Because |
 |---|---|---|
 | Incremental processing | [CocoIndex](https://cocoindex.io) | it remembers what was done, so only what changed is redone, and a killed run goes on |
-| Tables | Parquet, GeoParquet, DuckDB | open, and readable over the web without a server |
+| Tables | Parquet, DuckDB | open, and readable over the web without a server |
 | The repository, and its versions | Hugging Face datasets | free to read, and a commit is a version |
 | Settings, and checks on them | YAML, Pydantic | a misspelt option fails before a request is made |
 | AI | Claude, behind one small interface | the model is a setting, and every answer is stored, so none is paid for twice *(being built)* |
@@ -123,7 +125,7 @@ Each choice was made for what it gives, and each has a cost that is accepted.
 | Choice | Gives | Costs |
 |---|---|---|
 | Keep what was served, byte for byte | anything can be made again, and checked against the original | storage |
-| The published files are the only memory | no separate database to keep, back up or migrate | what may not be published exists on one machine only |
+| Files, and no database | nothing to keep running, back up or migrate | what is not published exists on one machine only |
 | A source is settings, not code | a new source needs no new code path | a connector has to foresee a protocol's variations |
 | A program that exits, not a service | nothing to keep alive, patch or guard | data is as fresh as the last run |
 | Rebuild and replace, never migrate | no old formats to support | a reader who needs a fixed version names its commit |

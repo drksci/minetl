@@ -1,6 +1,7 @@
 # Catalogue
 
-The catalogue is the list of every source, as files of settings. Most new sources need an entry in it and no code.
+The catalogue is the list of every source, as files of settings. A new source that speaks a [known protocol](connectors.md) needs an entry in it and no code: 375 sources are
+read by 14 connectors.
 
 ```mermaid
 flowchart TB

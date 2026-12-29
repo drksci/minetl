@@ -13,7 +13,7 @@ and its own gaps. Oak Hill, the mine in the examples, is made up, and so are its
 | [Gaps](#gaps) | enrichment, structured extraction, OCR | designed |
 | [Trust](#trust) | evaluation, guardrails, human in the loop | designed, being built |
 | [Change](#change) | incremental processing, memoisation | built |
-| [Budget](#budget) | metering, quotas, model cascade | designed |
+| [Budget](#budget) | quotas, model cascade | designed |
 | [Silence](#silence) | completeness checks, silent data loss | built |
 | [Lineage](#lineage) | data lineage, provenance, reproducibility | built for sources; designed for unified values |
 
@@ -39,7 +39,8 @@ same thing. Open standards are laid beside it. The vocabulary is worked out from
 Distance and name are weighed by rules that give the same answer every time and can be read. A pair that was considered and rejected is
 kept with its reason, so nobody has to wonder why two points were not joined.
 
-*Measured:* 163,682 real records from 14 lists became 145,234 sites, none wider than 1 km. [How it works](match.md)
+*Measured* in a trial of the new design: 163,682 records of 14 Australian lists became 145,234 sites, none wider than 1 km. The version published
+today has 142,061. [How it works](match.md)
 
 ## Conflict
 
@@ -79,19 +80,18 @@ was not shown.
 
 <!-- figure: sync -->
 
-Each step is remembered by a hash of what went into it, and runs again only when that differs. The publisher is polled with one small
-request; nothing is pushed to us, so this is incremental processing and not change data capture. A run that is killed goes on from where it was,
+Each step is remembered by a hash of what went into it, and runs again only when that differs. The publisher is polled with a small request or two; nothing is pushed to us, so this is incremental processing and not change data capture. A run that is killed goes on from where it was,
 because what is left to do is always worked out from what is there. [CocoIndex](https://cocoindex.io) does the remembering.
 [How it works](pull.md#deduplication)
 
 ## Budget
 
-**"Read the reports" can mean ten requests and a minute, or a week of a public server's time.** It should be known which before it starts.
+**"Read the reports" can mean a minute's work or a month's.** It should be known which before it starts.
 
-<!-- figure: cost -->
+<!-- figure: budget -->
 
-Most of a bill goes on work that was already done, or that something cheaper could do. Both are taken off first. What is left is priced, and each
-metered call is set aside against the budget before it is made. [How it works](polyfill.md#budget)
+Most of the work was already done, or is the same file twice. Both are taken off first. Each file that is left has a
+budget, so the whole is a sum and not a guess. [How it works](polyfill.md#budget)
 
 ## Silence
 
@@ -100,12 +100,13 @@ metered call is set aside against the budget before it is made. [How it works](p
 <!-- figure: silence -->
 
 The count is compared with what was asked for, and a short page is asked for in halves until the rows that do not come are cornered. A fetch that
-is still short, or far smaller than the last, never replaces good data. This was built after a live server did it.
+is still short does not replace good data. This was built after a live server did it: 1,281 rows came of the 2,802 it counted. A plain file
+has no count to compare with, so there only a loss of more than half its bytes is noticed.
 [How it works](read.md#recovery)
 
 ## Lineage
 
-**"Where does this number come from?" should take seconds, for any number on the map.**
+**"Where does this number come from?" should have an answer, for any number on the map.**
 
 <!-- figure: trace -->
 

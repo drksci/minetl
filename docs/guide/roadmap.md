@@ -37,6 +37,7 @@ is built.
 | Tables split by area | a map or a query reads only the files for the place it asks about | [Write](write.md#partitions) (draft) |
 | An API over the unified tables | an application asks for one site, or the sites in a box, and gets the source of each value | [Read](api/read.md) (draft) |
 | Tracing | [OpenTelemetry](https://opentelemetry.io) spans over a whole run, from a request to the commit, so time and cost can be read for each step; today only requests are marked, and nothing collects them | [Runs](runs.md) |
+| Streaming | one page at a time from the server to the table; today a response goes to disk as it arrives, and each page or file is then read whole into memory, one at a time | [Read](read.md) |
 | Scheduled runs | a run starts by itself; today a person starts it | [Runs](runs.md) |
 
 How a part gets from an idea to "built" is in [contributing](../../CONTRIBUTING.md).

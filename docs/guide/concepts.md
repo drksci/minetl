@@ -12,9 +12,10 @@ minetl keeps what was said apart from what it means.
 | Holds | what each publisher served, byte for byte, and tables of it | the same facts in one vocabulary, one record for each site |
 | [Mary Kathleen](why.md#problem), a real mine | five rows, in five tables | one site that names its five records |
 | Changes a value | never | converts it in a table of its own, and names the source |
-| State | built | a first version is published; the [full design](ontology.md) is being built |
+| State | built: 361 sources have tables | a first version joins 14 Australian sources; the [full design](ontology.md) is being built |
 
-Because the lower layer is never changed, any value in the upper one can be followed down to the response it came from. This is a real
+Because the lower layer is never changed, any value in the upper one can be followed down to the publisher's own row, and
+the fetch that brought it. This is a real
 one. The publisher never gave a depth as a number; a rule read it out of a sentence:
 
 <!-- figure: origin -->

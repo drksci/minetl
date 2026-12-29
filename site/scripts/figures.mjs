@@ -206,35 +206,32 @@ export const FIGURES = {
 	polyfill: {
 		label: 'A missing depth, looked for in the cheapest place first',
 		html: `<p class="ask">${shared('depth_m')} <span>is missing for Oak Hill</span></p><ol class="stairs">${[
-			['A remark we already hold', 'free', '“old workings, flooded”', quiet('nothing'), ''],
-			['A report’s own text', 'a request', 'the PDF is a scan: no text in it', quiet('nothing'), ''],
-			['OCR of the scan', 'computer time', '“sunk to a depth of 45 m”', good('found'), 'win'],
-			['An AI model', 'money', 'shown only the pages still unclear', quiet('not needed'), 'off'],
+			['A remark we already hold', 'budget 0', '“old workings, flooded”', quiet('nothing'), ''],
+			['A report’s own text', 'budget 1', 'the PDF is a scan: no text in it', quiet('nothing'), ''],
+			['OCR of the scan', 'budget 3', '“sunk to a depth of 45 m”', good('found'), 'win'],
+			['An AI model', 'budget 6', 'shown only the pages still unclear', quiet('not needed'), 'off'],
 		].map(([what, cost, saw, end, kind]) => `<li class="card ${kind}">${head(what)}<span class="cost">${cost}</span><p>${saw}</p>${end}</li>`).join('')}</ol><p class="verdict">${shared('depth_m')} <b>45</b><span>origin: derived · evidence: the report, page 12</span></p>`,
 	},
 
 	sync: {
 		label: 'A table of 40 pages, in a week when one row changed',
 		html: `<div class="counts">${[
-			[40, 'pages asked for', 1], [1, 'page stored', 1], [1, 'table made again', 1], [1, 'file sent', 1],
-		].map(([n, what]) => `<div><span class="dots">${Array.from({ length: n }, (_, i) => `<i${n === 1 || i === 16 ? ' class="on"' : ''}></i>`).join('')}</span><b>${n}</b><small>${what}</small></div>`).join(wire())}</div><p class="apart">${good('no change')}<span>In a week when nothing changed: <b>one small request</b>, and nothing after it.</span></p>`,
+			[40, 'pages asked for', 1], [1, 'page stored', 1], [1, 'table made again', 1], [3, 'files sent', 1],
+		].map(([n, what]) => `<div><span class="dots">${Array.from({ length: n }, (_, i) => `<i${n === 1 || i === 16 ? ' class="on"' : ''}></i>`).join('')}</span><b>${n}</b><small>${what}</small></div>`).join(wire())}</div><p class="apart">${good('no change')}<span>In a week when nothing changed: <b>two small requests</b>, and nothing after it.</span></p>`,
 	},
 
-	cost: {
-		label: 'What a rule would use, estimated before it starts',
+	budget: {
+		label: 'The budget of a rule, added up before it starts',
 		html: `<div class="bars">${[
 			['Reports about 25 mines', 100, '140', ''],
 			['less those already read', 36, '50 left', ''],
-			['less the same file listed twice', 30, '42 left: 42 requests', ''],
-			['text inside: read directly', 21, '30', 'good'],
-			['scans: OCR, 40 minutes', 9, '12', 'good'],
-			['still unclear: a model reads 60 pages', 5, '90,000 tokens', 'model'],
-		].map(([what, share, label, kind]) => `<span>${what}</span>${bar(share, label, kind)}`).join('')}</div><p class="verdict">${good('within budget')}<span>42 requests, 40 minutes and 90,000 tokens, so it runs</span></p>`,
+			['less the same file listed twice', 30, '42 left', 'good'],
+		].map(([what, share, label, kind]) => `<span>${what}</span>${bar(share, label, kind)}`).join('')}</div><p class="verdict">${good('420 of 500')}<span>42 files, each with a budget of 10 (1 to fetch, 3 for OCR, 6 for a model), so it runs</span></p>`,
 	},
 
 	silence: {
-		label: 'A server that leaves rows out and says nothing',
-		html: `<div class="split"><div>${bar(87, 'asked for 1,000 rows, got 870, and no error', 'warn')}</div><div>${bar(100, '500 of 500', 'good')}${bar(74, '370 of 500', 'warn')}</div><div>${bar(100, '250', 'good')}${bar(100, '250', 'good')}${bar(100, '250', 'good')}${bar(48, '120 of 250', 'warn')}</div></div><p class="verdict">${good('found')}<span>the rows that do not come are counted and named, and the last good table stays</span></p>`,
+		label: 'A server that leaves rows out and says nothing, with made-up figures',
+		html: `<div class="split"><div>${bar(87, 'asked for 1,000 rows, got 870, and no error', 'warn')}</div><div>${bar(100, '500 of 500', 'good')}${bar(74, '370 of 500', 'warn')}</div><div>${bar(100, '250', 'good')}${bar(100, '250', 'good')}${bar(100, '250', 'good')}${bar(48, '120 of 250', 'warn')}</div></div><p class="verdict">${good('found')}<span>halves are asked for until the rows that do not come are named, and the last good table stays</span></p>`,
 	},
 
 	trace: {
@@ -296,8 +293,8 @@ export const FIGURES = {
 		html: `${flow(5, [
 			['Ask', 'An application names the values it needs, and which origins it accepts.'],
 			['Have', 'What is published comes back at once. Each gap says why it is empty.'],
-			['Estimate', 'A dry run counts the gaps, and how much work filling them would be.', 'dashed'],
-			['Grant', 'Metered work needs a signed token with a budget and an end date.', 'dashed'],
+			['Budget', 'A dry run counts the gaps, and adds up the budget that filling them takes.', 'dashed'],
+			['Grant', 'Anything above 0 needs a signed token with a budget and an end date.', 'dashed'],
 			['Fill', 'The next run takes the cheapest evidence that answers, and publishes it for everyone.', 'dashed'],
 		])}<p class="verdict">${quiet('designed')}<span>The dashed steps are not built yet.</span></p>`,
 	},
@@ -307,7 +304,7 @@ export const FIGURES = {
 		html: pairs(['Usually', 'In minetl'], [
 			pair(say('A script for each source', 'it breaks when the server changes', 'was'), '', `${say('A connector for each protocol', 'a new source is a few lines of settings')}${good('built')}`),
 			pair(say('A cleaned copy', 'what the publisher sent is gone', 'was'), '', `${say('The bytes, exactly as served', 'every table can be made again, and checked')}${good('built')}`),
-			pair(say('Load everything, or nothing', 'slow servers are asked again and again', 'was'), '', `${say('Only what changed', 'one small request, where the publisher dates its data')}${good('built')}`),
+			pair(say('Load everything, or nothing', 'slow servers are asked again and again', 'was'), '', `${say('Only what changed', 'a small request or two, where the publisher dates its data')}${good('built')}`),
 			pair(say('A schema written first', 'each source is forced into it', 'was'), '', `${say('A vocabulary worked out from the data', 'a model proposes, and a trial decides')}${quiet('designed')}`),
 			pair(say('One merged value', 'the other answers are lost', 'was'), '', `${say('Every answer, and one stated order', 'each value names who said it')}${quiet('designed')}`),
 		]),
@@ -335,7 +332,7 @@ export const FIGURES = {
 		label: 'One source, from its catalogue entry to the public dataset',
 		html: flow(4, [
 			['Catalogue', 'An entry names the address, the connector, its options and the licence.'],
-			['Ask', 'One small request: has it changed? If reliably not, the run stops here.'],
+			['Ask', 'A small request: has it changed? If reliably not, the run stops here.'],
 			['Fetch', 'Each page or file, through one client that waits its turn.'],
 			['Check', 'Short, or far smaller than last time? The last good copy stays.'],
 			['Store', 'Each body as served, under its SHA-256. Added, never rewritten.', 'to'],
@@ -513,8 +510,8 @@ export const FIGURES = {
 		html: `${flow(5, [
 			['Read', 'The answer comes at once: <code>not_asked</code>.'],
 			['Request', 'Where a rule allows it, the read leaves one row. The same value again adds none.'],
-			['Rule', 'At the next run, the rule decides, inside its limit.', 'dashed'],
-			['Fill', 'Metered work only for a request that carries a grant, inside its budget.'],
+			['Rule', 'At the next run, the rule decides, inside its budget.', 'dashed'],
+			['Fill', 'Anything above 0 only for a request that carries a grant, inside its budget.'],
 			['Read', 'The same address now has the value, or says why not.', 'to'],
 		])}<p class="verdict">${good('never')}<span>No read waits, and no read does work. Only a rule spends.</span></p>`,
 	},

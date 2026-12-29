@@ -2,7 +2,7 @@
 
 > **Draft.** Designed, not built, and it comes after [Read](read.md): the first version of the API only reads.
 
-A caller cannot write data. What it can do is ask for work: see what could fill a gap, learn how much work that is, and request it.
+A caller cannot write data. What it can do is ask for work: see what could fill a gap and the budget it takes, and request it.
 
 ## Requests
 
@@ -18,7 +18,7 @@ value, or `error`, or `not_fillable`.
 ## Options
 
 `OPTIONS` is HTTP's way to ask what can be done with a resource. For a site it lists each gap, the [polyfills](../polyfill.md) that could
-fill it, cheapest first, and what each needs. The figures here are made up:
+fill it, lightest first, each with its [budget](../polyfill.md#budget). The figures here are made up:
 
 ```http
 OPTIONS /collections/site/items/urn:minetl:site:xx_survey%2F4417 HTTP/1.1
@@ -28,8 +28,18 @@ Host: minetl.example
 ```json
 {
   "ore_tonnes": [
-    { "rule": "tonnage-in-text", "from": "report text already held", "origin": "derived", "estimate": { "minutes": 0.1 }, "needs": null },
-    { "rule": "tonnage-of-deep-sites", "from": "scanned report", "origin": "inferred", "estimate": { "requests": 2, "tokens": [9000, 30000] }, "needs": "grant" }
+    {
+      "rule": "tonnage-in-text",
+      "from": "report text already held",
+      "origin": "derived",
+      "budget": 0
+    },
+    {
+      "rule": "tonnage-of-deep-sites",
+      "from": "scanned report",
+      "origin": "inferred",
+      "budget": 10
+    }
   ]
 }
 ```
@@ -37,17 +47,20 @@ Host: minetl.example
 The list comes from the rules and from what each source allows, so a gap that nothing can fill has an empty list. With a grant in the request,
 it shows only what that grant covers.
 
-## Estimate
+## Budget
 
-For many sites at once, an application asks for an estimate. `dry_run` changes nothing and starts nothing. It says how complete the
-answer is already, and how much work filling the rest would be. The figures here are made up:
+For many sites at once, `dry_run` gives the same answer as one sum. It changes nothing and starts nothing. It says how complete the
+answer is already, and the budget that filling the rest takes. The figures here are made up:
 
 ```http
 POST /requests?dry_run=true HTTP/1.1
 Host: minetl.example
 Content-Type: application/json
 
-{ "ids": ["urn:minetl:site:xx_survey/4417"], "properties": ["name", "depth_m", "ore_tonnes", "operator"] }
+{
+  "ids": ["urn:minetl:site:xx_survey/4417"],
+  "properties": ["name", "depth_m", "ore_tonnes", "operator"]
+}
 ```
 
 ```json
@@ -56,17 +69,24 @@ Content-Type: application/json
   "have": { "source": 2, "derived": 0, "inferred": 1 },
   "missing": { "not_asked": 1 },
   "fill": [
-    { "rule": "tonnage-of-deep-sites", "cells": 1, "estimate": { "requests": 2, "tokens": [9000, 30000] }, "needs": "grant" }
+    { "rule": "tonnage-of-deep-sites", "cells": 1, "budget": 10 }
   ]
 }
 ```
 
-The estimate is a range, from what the same rule has really used before. How many pages a report has is not known until it is
-opened, so it is never a promise. The budget of the grant is what holds.
+The same question of the same published version always gives the same number. So a caller can shape its question before it asks for any work. One
+with 500 to use, whose first question comes to 4,200, can:
+
+- ask about a smaller area, or fewer sites;
+- ask for fewer fields;
+- keep to the lighter rules, and leave the other gaps as they are.
+
+Which of these is the caller's to decide, by its own rules. The caller may be a map, a script, or an AI agent that reaches the API through a tool
+([MCP](https://modelcontextprotocol.io)). minetl states the number and holds to it, and chooses nothing for them.
 
 ## Grants
 
-Free work, such as reading text already held, can be asked for by anyone. Metered work, which uses up a publisher's patience, hours of a computer or a model's tokens, needs a **grant**: a signed token
+Work with a budget of 0, such as reading text already held, can be asked for by anyone. Anything more needs a **grant**: a signed token
 ([JWT](https://www.rfc-editor.org/rfc/rfc7519)) that the owner of the data issues to an application. It says:
 
 | Claim | Example | Means |
@@ -74,11 +94,11 @@ Free work, such as reading text already held, can be asked for by anyone. Metere
 | `sub` | `map-app` | who may use it |
 | `exp` | 31 January | when it ends |
 | `rules` | `tonnage-of-deep-sites` | which work it may ask for |
-| `budget` | `{requests: 500, tokens: 2000000}` | the most it may use, in all, in the same parts as a rule's [budget](../polyfill.md#budget) |
+| `budget` | 500 | the most it may use, in all |
 
 A grant never widens a rule. The smallest of three limits holds: the grant's, the rule's and the publisher's. The service can check a
 grant but not issue one, and it uses nothing itself: the run does, and adds up what each grant has used. What was filled is published for
-everyone, so nobody pays for the same value twice.
+everyone, so the same work is not done twice.
 
 ## Batches
 
@@ -90,12 +110,23 @@ Host: minetl.example
 Authorization: Bearer <the grant>
 Content-Type: application/json
 
-{ "cells": [{ "id": "urn:minetl:site:xx_survey/4417", "property": "ore_tonnes" }] }
+{
+  "cells": [
+    { "id": "urn:minetl:site:xx_survey/4417", "property": "ore_tonnes" }
+  ]
+}
 ```
 
 ```json
 {
-  "cells": [{ "id": "urn:minetl:site:xx_survey/4417", "property": "ore_tonnes", "answer": "listed", "rule": "tonnage-of-deep-sites" }]
+  "cells": [
+    {
+      "id": "urn:minetl:site:xx_survey/4417",
+      "property": "ore_tonnes",
+      "answer": "listed",
+      "rule": "tonnage-of-deep-sites"
+    }
+  ]
 }
 ```
 

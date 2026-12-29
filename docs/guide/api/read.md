@@ -140,10 +140,38 @@ Host: minetl.example
 HTTP/1.1 200 OK
 ETag: "6794ba34"
 Minetl-Cells: source=3, derived=0, inferred=0, missing=1
+Minetl-Budget: 10
 Allow: GET, HEAD, OPTIONS
 ```
 
-What could be done about the gap is a question for [`OPTIONS`](write.md#options).
+`Minetl-Budget` is the [budget](../polyfill.md#budget) that filling the gaps would take, by the lightest rule for each. In GraphQL every record
+can give its own, for the fields the query names and no others:
+
+```graphql
+query DepthsInBox($bbox: [Float!]!) {
+  sites(bbox: $bbox) {
+    budget
+    items { id budget depth_m ore_tonnes }
+  }
+}
+```
+
+```json
+{
+  "sites": {
+    "budget": 20,
+    "items": [
+      { "id": "urn:minetl:site:xx_survey/4417", "budget": 10, "depth_m": 45, "ore_tonnes": null },
+      { "id": "urn:minetl:site:xx_survey/4502", "budget": 10, "depth_m": null, "ore_tonnes": 1200 },
+      { "id": "urn:minetl:site:xx_survey/4519", "budget": 0, "depth_m": 12, "ore_tonnes": 300 }
+    ]
+  }
+}
+```
+
+The figures are made up. The first site lacks a tonnage and the second a depth, so each has a budget of 10; the third lacks nothing that was
+asked for. The page's budget is their sum. A gap that nothing can fill adds 0, and says so in its `missing`. What each gap could be filled with is a
+question for [`OPTIONS`](write.md#options).
 
 ## Limits
 

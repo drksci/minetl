@@ -56,11 +56,12 @@ ORDER BY km
 LIMIT 5;
 ```
 
-The source tables with shapes are GeoParquet, which GDAL, QGIS and DuckDB's spatial extension open. Files divided by map area, so that such a
+Files divided by map area, so that such a
 question reads only its own region, are [designed](write.md#partitions), as is a box query in the [API](api/read.md#faces). There is no SPARQL
 endpoint: relations are plain tables, joined in SQL.
 
-In Python, pandas and Polars read the same `hf://` paths once `huggingface_hub` is installed, and DuckDB gives a data frame:
+In Python, DuckDB takes the same paths and gives a data frame. pandas reads `hf://` too, once `huggingface_hub` is installed, but one named
+file at a time and not a pattern:
 
 ```python
 import duckdb
@@ -116,6 +117,9 @@ erDiagram
 
 A source table has the publisher's columns, and a little that minetl adds so that the file explains itself.
 
+`geometry_wkb` is in the published tables. The rest is written by the code since 29 December 2026, and a published table gains it when its
+source is next decoded.
+
 | Name | Where | Says |
 |---|---|---|
 | `geometry_wkb` | a column | the geometry as WKB (well-known binary), whatever form the publisher used |
@@ -137,9 +141,9 @@ FROM parquet_kv_metadata('hf://datasets/drksci/minetl-source/tables/au_act_minoc
 WHERE decode(key) LIKE 'minetl.%';
 ```
 
-DuckDB gives `geometry_wkb` as a `GEOMETRY` with its coordinate reference system. For the bytes, write `ST_AsWKB(geometry_wkb)`.
+DuckDB gives `geometry_wkb` as bytes; `ST_GeomFromWKB(geometry_wkb)`, of its spatial extension, makes it a geometry.
 The rows are in the order the publisher served, or by the id of its service; `file_row_number` numbers them. DuckDB does not show
-the metadata of a column: read it with `pyarrow.parquet.read_schema`. A table gains this metadata when its source is next decoded.
+the metadata of a column: read it with `pyarrow.parquet.read_schema`.
 
 ## Unify
 
@@ -172,7 +176,7 @@ In `site`, each attribute has companion columns that say where its value came fr
 
 ## Cards
 
-Every source and every unified table has, or is getting, a dataset card on Hugging Face, all in one layout: what it is, whose it is
+Every source and every unified table has a dataset card on Hugging Face, all in one layout: what it is, whose it is
 and its licence, its columns with how full each is, a query to run, and how to cite it. Cards are written from the catalogue and the
 files themselves, so a number on a card is measured, never typed.
 

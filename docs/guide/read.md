@@ -10,7 +10,8 @@ Publishers' servers are slow, shared and not ours. Every request goes through on
 none can forget a rule.
 
 - **One request at a time to each host**, with a pause between them.
-- **It says who it is.** Each request names minetl and links to the project, so a publisher can see who is asking, and object.
+- **It says who it is.** Each request names minetl and links to the project, so a publisher can see who is asking, and object. One server
+  answers only an ordinary browser's name, and is sent one.
 - **It waits longer after each failure** (exponential backoff), or as long as the server asks.
 - **It always verifies TLS certificates.** A few servers leave out a public intermediate certificate. minetl supplies it for those
   hosts alone, and verification stays on.
@@ -18,7 +19,7 @@ none can forget a rule.
 
 ## Changes
 
-A source that has not changed should cost one small request. Whether that request can be believed depends on what the publisher
+A source that has not changed should cost a small request or two, and no download. Whether that request can be believed depends on what the publisher
 gives.
 
 <!-- figure: changes -->

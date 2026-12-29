@@ -84,12 +84,12 @@ Reading any address of the service SHALL be answered from what is published, wit
 - **WHEN** a claim cannot be written
 - **THEN** the answer is the same, and a later read makes the claim
 
-### Requirement: A caller can get an estimate before asking
-A request for fills SHALL accept a dry run, which writes nothing and starts nothing. It SHALL say how many of the cells have a value, by origin; how many are missing, by reason; and for each rule that could fill some, how many cells and an estimate: a range for each part of a budget, taken from what that rule has used before.
+### Requirement: A caller can learn the budget before asking
+A request for fills SHALL accept a dry run, which writes nothing and starts nothing. It SHALL say how many of the cells have a value, by origin; how many are missing, by reason; and for each rule that could fill some, how many cells and their budget. A budget SHALL be one whole number, worked out by the producer of the value before it starts, and the same inputs SHALL give the same number. What it is worked out from SHALL NOT be part of the answer.
 
 #### Scenario: A dry run
-- **WHEN** a caller asks for four properties of a site as a dry run, and one is missing and covered by a paid rule
-- **THEN** the answer counts three present by origin and one missing by reason, gives the rule and its estimate, and no claim exists afterwards
+- **WHEN** a caller asks for four properties of a site as a dry run, and one is missing and covered by a rule
+- **THEN** the answer counts three present by origin and one missing by reason, gives the rule and the budget, and no claim exists afterwards
 
 #### Scenario: Completeness without a body
 - **WHEN** a thing is asked for with `HEAD`
@@ -97,18 +97,22 @@ A request for fills SHALL accept a dry run, which writes nothing and starts noth
 
 #### Scenario: What could fill a gap
 - **WHEN** a thing with one missing property is asked for with `OPTIONS`
-- **THEN** the answer lists the rules that could fill it, cheapest first, with the origin, the estimate and whether a grant is needed, and starts nothing
+- **THEN** the answer lists the rules that could fill it, lowest budget first, with the origin and the budget, and starts nothing
 
-#### Scenario: A rule that has never run
-- **WHEN** no fill of the rule has been made yet
-- **THEN** its estimate is given as unknown, and not as nothing
+#### Scenario: A budget for each record
+- **WHEN** an operation asks for two properties of three sites, and one site lacks one of them and a rule could fill it
+- **THEN** that site's budget is the rule's, the others' are 0, the page's is the sum, and a missing property that was not asked for adds nothing
 
-### Requirement: Metered work needs a grant
-Work that draws on a budget (requests to publishers, computer time, tokens or money) SHALL start only for a claim that came with a grant: a token signed by the owner that names the application, the rules it may use, the most it may use in all, and when it ends. The service SHALL be able to check a grant and not to issue one. A run SHALL stop at the smallest of the limits of the grant, the rule and the source, and SHALL record what each grant has used.
+#### Scenario: The same question twice
+- **WHEN** the same dry run is made twice of one published version
+- **THEN** the budget is the same number
+
+### Requirement: Work with a budget needs a grant
+A fill with a budget above 0 SHALL start only for a claim that came with a grant: a token signed by the owner that names the application, the rules it may use, the most it may use in all, and when it ends. The service SHALL be able to check a grant and not to issue one. A run SHALL stop at the smaller of what is left of the grant's budget and the rule's, SHALL keep to the limits of the source, and SHALL record what each grant has used.
 
 #### Scenario: A grant runs out
-- **WHEN** the next metered call would pass the grant's budget
-- **THEN** the call is not made, the cell stays missing, and the run's report names the grant
+- **WHEN** the next fill would pass the grant's budget
+- **THEN** the fill is not made, the cell stays missing, and the run's report names the grant
 
 #### Scenario: A grant for another rule
 - **WHEN** a grant is used to ask for work of a rule it does not name
@@ -119,7 +123,7 @@ Work that draws on a budget (requests to publishers, computer time, tokens or mo
 - **THEN** the service refuses it, and an ordinary read still answers
 
 ### Requirement: A read may claim a fill, where a rule allows it
-A read of one thing SHALL leave a claim for a missing cell only if the run marked that cell as covered by a rule whose mode is `request`. A claim SHALL be keyed by the thing and the property, so that repeated requests for one cell are one claim. Only a rule, with a limit, at a run, SHALL act on a claim. A claim without a valid grant MUST NOT start work that costs money.
+A read of one thing SHALL leave a claim for a missing cell only if the run marked that cell as covered by a rule whose mode is `request`. A claim SHALL be keyed by the thing and the property, so that repeated requests for one cell are one claim. Only a rule, with a limit, at a run, SHALL act on a claim. A claim without a valid grant MUST NOT start a fill with a budget above 0.
 
 #### Scenario: A missing value a rule covers
 - **WHEN** a thing is read whose cell is `not_asked` and carries a rule

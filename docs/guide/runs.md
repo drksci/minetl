@@ -9,7 +9,7 @@ Nothing has to be remembered between runs beyond what is in the store.
 
 <!-- figure: run -->
 
-- **Fair order.** Sources that were never fetched come first, then those fetched longest ago. One that keeps failing is tried
+- **Fair order.** Sources that were never fetched come first, then those tried longest ago. One that keeps failing is tried
   less and less often.
 - **Nothing twice.** A source that is not due is not asked. A table whose source did not change is not decoded, and a file that
   is already published is not sent.
@@ -31,7 +31,7 @@ stateDiagram-v2
     held --> live: a person accepts
 ```
 
-Every state, in the order they are tried. The first that fits is the source's.
+Every state. A source is in one at a time.
 
 | State | Means | What moves it on |
 |---|---|---|
@@ -77,7 +77,7 @@ What a failure never does is lose published data:
 
 - **One source fails alone.** The others go on, and it is asked less and less often.
 - **A killed run** is made good by the next, which asks only for what had not arrived.
-- **A damaged file** in the store is found by its name, which is its hash, and the next fetch puts it back.
+- **A damaged file** in the store is found by hashing it again and comparing with its record. The next fetch puts it back, if the publisher still serves the same.
 - **A full disk** stops a run before it starts.
 - **Hugging Face is busy or away:** publishing pauses, fetching goes on, and what was not sent goes later.
 

@@ -6,7 +6,7 @@ when, how much and in what order. All of it is decided by data in the
 
 ## Ways
 
-Taking everything would mostly fetch what nobody needs: one report portal alone lists 107,791 files, about 2.4 TB. Taking nothing
+Taking everything would mostly fetch what nobody needs: one portal alone lists 107,812 reports with 886,196 files, about 2.4 TB by our estimate. Taking nothing
 until someone asks would make each reader wait on a slow public server. So each kind of data is taken in the way that suits it.
 
 - **Sync** asks on a schedule and takes only what changed. It suits registers and map layers.
@@ -39,8 +39,8 @@ A source whose terms rule out passing it on stays on the machine that fetched it
 
 ## Sync
 
-A state's register is asked once a week. It has 40,000 rows in 40 pages. One small request asks when it was last edited, and
-only a newer date starts the fetch. (The figures are made up.)
+A state's register is asked once a week. It has 40,000 rows in 40 pages. Two small requests ask when it was last edited and how many rows it has,
+and only a newer date starts the fetch. (The figures are made up.)
 
 <!-- figure: sync -->
 
@@ -62,7 +62,8 @@ another mine gains a depth, its reports are in the next difference.
 A policy is a few keys of the source's entry: how often to ask, what to keep, which files to take and in what order. Every one has a
 default, so most entries set two or three. All of them are in [settings](settings.md#sources).
 
-This entry backfills the report files of a portal, nearest first to mines whose depth is known, and leaves out those over 5 km away:
+This entry backfills the report files of a portal, nearest first to mines whose depth is known, and leaves out those over 5 km away. A report covers an area, so
+its distance is taken to its nearest point, plus half the diagonal of that area. That puts a report on one mine before one on a whole region:
 
 ```yaml
 xx_example_report_files:
@@ -82,8 +83,8 @@ xx_example_report_files:
 
 A run takes the work in an order that is fair to sources and gentle on publishers.
 
-1. Sources that were never fetched, then those fetched longest ago.
-2. One source at a time from each publisher, and four publishers side by side.
+1. Sources that were never fetched, then those tried longest ago.
+2. One source at a time from each server, and four servers side by side.
 3. A backfill stops when its turn is up, and goes on at the next. A file that failed goes to the end.
 4. A source that keeps failing is asked less and less often.
 5. A source that is not due costs no request. `one-off` and `frozen` are due again only when their entry asks for something else, or
