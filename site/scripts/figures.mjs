@@ -26,6 +26,20 @@ const mapped = (column, value, does, means, result) =>
 
 const step = (n, title, kind, body) => `<li class="card ${kind}">${head(title, n)}${body}</li>`;
 
+/** Two lines of words: what it is, and a note under it. */
+const say = (title, note = '', kind = '') => `<span class="say ${kind}"><b>${title}</b>${note ? `<small>${note}</small>` : ''}</span>`;
+/** One row of a comparison: this, a wire, that. */
+const pair = (left, does, right, kind = '') => `<div class="row ${kind}"><span>${left}</span>${wire(does)}<span>${right}</span></div>`;
+const pairs = (top, rows) => `<div class="rows"><div class="row top"><span>${top[0]}</span><span></span><span>${top[1]}</span></div>${rows.join('')}</div>`;
+const set = (text) => `<span><code>${text}</code></span>`;
+/** Numbered steps, so many to a row. */
+const flow = (n, items) => `<ol class="steps n${n}">${items.map(([title, body, kind = ''], i) => step(String(i + 1), title, kind, `<p>${body}</p>`)).join('')}</ol>`;
+/** Cards joined by arrows, so many to a row. */
+const chain = (n, items) => `<ol class="chain n${n}">${items.map(([what, a, b = '']) => `<li class="card">${head(what)}<p>${a}</p>${b ? `<small>${b}</small>` : ''}</li>`).join('')}</ol>`;
+const seq = (items) => `<p class="seq">${items.map((i) => `<span>${i}</span>`).join('')}</p>`;
+const list = (items) => `<ul class="list">${items.map((i) => `<li>${i}</li>`).join('')}</ul>`;
+const cols = (n, cards) => `<div class="cols n${n}">${cards.join('')}</div>`;
+
 export const FIGURES = {
 	unify: {
 		label: 'Two records of one mine become one site',
@@ -147,6 +161,185 @@ export const FIGURES = {
 			['Bytes', '<code>sha256 9f2c…</code>', 'as served, 10 December'],
 			['Publisher', 'Mines register', 'and its licence'],
 		].map(([what, a, b]) => `<li class="card">${head(what)}<p>${a}</p><small>${b}</small></li>`).join('')}</ol>`,
+	},
+
+	difference: {
+		label: 'Five choices that are usually made the other way',
+		html: pairs(['Usually', 'In minetl'], [
+			pair(say('A script for each source', 'it breaks when the server changes', 'was'), '', `${say('A connector for each protocol', 'a new source is a few lines of settings')}${good('built')}`),
+			pair(say('A cleaned copy', 'what the publisher sent is gone', 'was'), '', `${say('The bytes, exactly as served', 'every table can be made again, and checked')}${good('built')}`),
+			pair(say('Load everything, or nothing', 'slow servers are asked again and again', 'was'), '', `${say('Only what changed', 'one small request in a week when nothing did')}${good('built')}`),
+			pair(say('A schema written first', 'each source is forced into it', 'was'), '', `${say('A vocabulary worked out from the data', 'a model proposes, and a trial decides')}${quiet('designed')}`),
+			pair(say('One merged value', 'the other answers are lost', 'was'), '', `${say('Every answer, and one stated order', 'each value names who said it')}${quiet('designed')}`),
+		]),
+	},
+
+	context: {
+		label: 'What minetl stands between',
+		html: chain(4, [
+			['Publishers', 'Geological surveys, mining agencies, data portals', 'each serves its own way'],
+			['minetl', 'One Python program that runs and exits', 'fetches, keeps, decodes, unifies, publishes'],
+			['Lake', 'Open files: source tables and unified tables', 'the only memory'],
+			['Readers', 'Applications, SQL, notebooks', 'no account, no server of ours'],
+		]),
+	},
+
+	layers: {
+		label: 'Two layers, each made from the one below',
+		html: `<div class="stack">${card('to', 'Unify', 'designed, being built', `${seq(['Map to one vocabulary', 'Match records of one site', 'Choose a value, keep the others'])}<small>Its rule: every value says which source it came from.</small>`)}<p class="up">made from, and can be made again</p>${card(
+			'from', 'Source', 'built',
+			`${seq(['Fetch', 'Keep as served', 'Decode into the publisher’s columns'])}<small>Its rule: nothing the publisher said is changed.</small>`,
+		)}<p class="up">fetched from</p>${card('dashed', 'Publishers', 'not ours', `<p class="cloud">${[own('ArcGIS REST'), own('WFS'), own('OGC API Features'), own('CKAN'), own('STAC'), own('files')].join('')}</p>`)}</div>${KEY}`,
+	},
+
+	pipeline: {
+		label: 'One source, from its catalogue entry to the public dataset',
+		html: flow(4, [
+			['Catalogue', 'An entry names the address, the connector, its options and the licence.'],
+			['Ask', 'One small request: has it changed? If reliably not, the run stops here.'],
+			['Fetch', 'Each page or file, through one client that waits its turn.'],
+			['Check', 'Short, or far smaller than last time? The last good copy stays.'],
+			['Store', 'Each body as served, under its SHA-256. Added, never rewritten.', 'to'],
+			['Record', 'A snapshot lists every page or file. It is written last.'],
+			['Decode', 'Tables in the publisher’s columns, from the stored bytes, with no request.'],
+			['Publish', 'Raw files, then tables, then snapshots.', 'to'],
+		]),
+	},
+
+	quality: {
+		label: 'What a change passes before it is trusted',
+		html: flow(5, [
+			['Requirement', 'A scenario says when the promise is kept.'],
+			['Test', 'The production path, on a publisher’s recorded answers.'],
+			['Gate', 'Fast tests, types and lint, on the exact merge.'],
+			['Check', 'One small live request to a real publisher.'],
+			['Verify', 'The published bytes, compared with ours.', 'to'],
+		]),
+	},
+
+	path: {
+		label: 'Filling and reading meet only in the lake',
+		html: `<div class="stack">${card('', 'Filling', 'when a run is due', seq(['Publisher', 'Source', 'Unify', shared('lake')]))}${card('', 'Reading', 'whenever someone asks', seq(['Application', 'its own cache', shared('lake')]))}</div><p class="verdict">${good('never')}<span>Reading does not start a fill. A crawler that opens every page sends no request to a publisher.</span></p>`,
+	},
+
+	modes: {
+		label: 'What an entry says, and how its source is loaded',
+		html: pairs(['The entry says', 'The source is'], [
+			pair(set('not_filled: …'), '', say('Not read', 'listed, with the reason'), 'off'),
+			pair(set('storage: never'), '', say('Read on demand', 'nothing is stored')),
+			pair(set('storage: reference'), '', say('Listed', 'the address, size and version of each item')),
+			pair(`<span><code>storage: keep</code><small>one table</small></span>`, '', say('Taken whole', 'all of it, or nothing')),
+			pair(`<span><code>storage: keep</code><small>many files</small></span>`, '', say('Backfilled', 'a slice each run, until none is left')),
+		]),
+	},
+
+	backfill: {
+		label: 'A backfill has no queue: each run works out what is left',
+		html: flow(4, [
+			['Wanted', 'What the policy asks for: report files within 5 km of a site with a depth.'],
+			['Held', 'The files already in the store.'],
+			['Left', 'The difference, nearest first.', 'to'],
+			['Slice', 'Up to 45 minutes of it. The next run starts again at step 1.', 'dashed'],
+		]),
+	},
+
+	ripple: {
+		label: 'A change travels only as far as it matters',
+		html: chain(5, [['Bytes', 'one page changed'], ['Table', 'its table'], ['Statements', 'what its records say'], ['Sites', 'those in its areas'], ['Files', 'theirs, in the lake']]),
+	},
+
+	changes: {
+		label: 'Is a small answer enough to skip a fetch?',
+		html: `${pairs(['The publisher gives', 'Then'], [
+			pair(say('A strong marker, unchanged', 'the date a layer was edited, the hash of a listing'), '', `${say('Nothing is fetched', 'while the entry still asks for the same thing')}${good('skip')}`),
+			pair(say('A weak marker', 'a count of rows, a list of addresses'), '', say('Fetched', 'a row can change and the count stay the same')),
+			pair(say('A validator for one file', 'an <code>ETag</code>'), '', `${say('The server is asked', 'and answers that nothing changed')}${good('skip')}`),
+			pair(say('Nothing'), '', say('Fetched', 'each time it is due')),
+		])}<p class="verdict">${good('same bytes')}<span>A fetch that brings the bytes it brought before makes no new snapshot.</span></p>`,
+	},
+
+	refusals: {
+		label: 'A refusal is met with the same steps, in the same order',
+		html: flow(4, [
+			['Plain', 'A plain request that says it is minetl.'],
+			['Official', 'Another official address, where the publisher lists one.'],
+			['Browser', 'An ordinary headless browser, in which the site’s own check runs.'],
+			['Refused', 'Left for this run, and tried less and less often.', 'dashed'],
+		]),
+	},
+
+	publication: {
+		label: 'What decides whether a source is published',
+		html: pairs(['The publisher’s terms', 'The source is'], [
+			pair(say('State a licence'), '', `${say('Published', 'with credit and the licence')}${good('open')}`),
+			pair(say('State none'), '', `${say('Published', 'with credit, and marked “not stated”')}${good('open')}`),
+			pair(say('Forbid passing it on'), '', say('Kept on our machine', 'only the record of the fetch is public')),
+			pair(say('Change, or the publisher objects'), '', say('Held, or taken down', 'by one command')),
+		]),
+	},
+
+	order: {
+		label: 'What is sent, in an order that is safe to stop at any point',
+		html: flow(5, [
+			['Raw', 'The bodies as served. Added, never replaced.'],
+			['Tables', 'A changed table is replaced whole.'],
+			['Snapshots', 'They name what is now there, so they go after it.'],
+			['Cards', 'One for each source, written from the files.'],
+			['Unified', 'The unified tables, in one commit.', 'to'],
+		]),
+	},
+
+	datasets: {
+		label: 'Two datasets, one for each layer',
+		html: cols(2, [
+			card('from', 'minetl-source', 'what one publisher says', list(['<code>raw/</code> the very bytes served', '<code>snapshots/</code> the record of each fetch', '<code>tables/</code> rows in the publisher’s columns, ready to query'])),
+			card('to', 'minetl-facets', 'one record a site', list(['<code>site</code> the chosen value of each attribute', '<code>statement</code> what every source says', '<code>catalog_*</code> sources, tables and columns, as data', '<code>run</code> the history of every fetch'])),
+		]),
+	},
+
+	erratum: {
+		label: 'A correction is a row in a public list, not an edit',
+		html: flow(5, [
+			['Find', 'A person finds a record that is wrong.'],
+			['Draft', '<code>errata draft</code> fills in a row, with the publisher’s value of today.'],
+			['Check', '<code>errata --file</code> says what would become of each row.'],
+			['Publish', 'The list is committed to the dataset. The next run reads and reports it.', 'to'],
+			['Apply', 'Draft: used where the unified tables are made. The source table never changes.', 'dashed'],
+		]),
+	},
+
+	plugin: {
+		label: 'What a connector’s author writes, and what comes with it',
+		html: `<div class="join">${card('from', 'You write', 'one class', facts([['<code>Options</code>', 'its settings'], ['<code>units</code>', 'what there is to fetch'], ['<code>parse</code>', 'answers into tables']]))}${wire('runs inside')}${card('to', 'You are given', 'for every connector', list(['Requests, pauses, retries, refusals', 'Storing, resuming, checks and holds', 'Publishing, cards and status']))}</div>`,
+	},
+
+	shapes: {
+		label: 'Three shapes of connector, chosen by how the server answers',
+		html: pairs(['The server answers', 'Build on'], [
+			pair(say('A page at a time'), '', `<span><code>Paged</code><small>units, after, parse</small></span>`),
+			pair(say('All in one'), '', `<span><code>Kind</code><small>units, parse</small></span>`),
+			pair(say('With many files'), '', `<span><code>Collection</code><small>inputs, units, parse</small></span>`),
+		]),
+	},
+
+	building: {
+		label: 'How the unify layer is built, and what a change redoes',
+		html: flow(5, [
+			['Map', 'One source table at a time, into statements.'],
+			['Match', 'By key, then by place and name, area by area.'],
+			['Join', 'All pairs, once, into sites.'],
+			['Choose', 'One value for each property, one area at a time.'],
+			['Publish', 'All of a run’s files, or none.', 'to'],
+		]),
+	},
+
+	roadmap: {
+		label: 'Where minetl stands',
+		html: cols(3, [
+			card('to', 'Works today', 'built', list(['The source layer: fetch, keep as served, decode', 'A connector for each protocol, and a catalogue of settings', 'Runs that resume, check and publish', 'Two public datasets, with a card for each source'])),
+			card('model', 'Being built', 'designed', list(['The unify layer: vocabulary, mapping, matching, choice', 'The loop that keeps mappings up to date', 'A lake in a folder or an S3 bucket'])),
+			card('dashed', 'Next', 'not started', list(['Documents: text and values read from reports', 'Rules that fill gaps inside a budget', 'Scheduled runs'])),
+		]),
 	},
 };
 

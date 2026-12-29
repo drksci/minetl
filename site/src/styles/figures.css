@@ -71,7 +71,7 @@
 .fig .apart { display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; align-items: center; margin-top: 1rem; padding: 0.75rem 0.9rem; border: 1px dashed var(--sl-color-gray-5); border-radius: 0.6rem; }
 .fig .apart > :last-child { flex: 1 1 14rem; }
 
-.fig .steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.6rem; }
+.fig .steps { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 0.6rem; }
 .fig .steps .card, .fig .chain .card { position: relative; }
 .fig .steps .card header { flex-direction: row-reverse; justify-content: flex-end; }
 .fig .steps .card header small { display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border: 1px solid var(--sl-color-gray-5); border-radius: 50%; }
@@ -132,7 +132,7 @@
 .fig .dots i { width: 0.7rem; height: 0.7rem; border-radius: 0.15rem; background: var(--sl-color-gray-5); }
 .fig .dots i.on { background: var(--pen); }
 
-.fig .chain { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.9rem; }
+.fig .chain { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 0.9rem; }
 .fig .chain .card { padding: 0.7rem 0.6rem; }
 .fig .chain .chip { padding-inline: 0.3rem; font-size: 0.6875rem; }
 .fig .kinds { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.6fr); gap: 0.6rem; align-items: center; }
@@ -141,7 +141,26 @@
 .fig .kinds .card small { display: block; }
 .fig .chain .card:not(:last-child)::after { content: '→'; position: absolute; right: -0.85rem; top: 50%; translate: 0 -50%; color: var(--sl-color-gray-3); }
 
+
+/* parts shared by the later figures: so many to a row, a list, a sequence, two lines of words */
+.fig .n2 { --n: 2; } .fig .n3 { --n: 3; } .fig .n4 { --n: 4; } .fig .n5 { --n: 5; }
+.fig .cols { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 0.6rem; align-items: start; }
+.fig .list { display: grid; gap: 0.4rem; }
+.fig .list li { padding-top: 0.4rem; border-top: 1px solid var(--sl-color-gray-6); font-size: 0.8125rem; }
+.fig .seq { display: flex; flex-wrap: wrap; gap: 0.35rem 0.5rem; align-items: center; color: var(--sl-color-white); }
+.fig .seq span + span::before { content: '→'; margin-inline-end: 0.5rem; color: var(--sl-color-gray-3); }
+.fig .seq + small { display: block; margin-top: 0.55rem; }
+.fig .up { text-align: center; font-size: 0.75rem; color: var(--sl-color-gray-3); }
+.fig .up::before { content: '↑ '; }
+.fig .say { display: grid; gap: 0.1rem; }
+.fig .row > span > span:not(.say, .chip) { display: flex; flex-wrap: wrap; gap: 0.3rem 0.6rem; align-items: center; }
+.fig .row > span:has(> .say + .chip) { justify-content: space-between; flex-wrap: nowrap; }
+.fig .cloud { gap: 0.4rem; }
+.fig .say.was b { font-weight: 500; color: var(--sl-color-gray-2); }
+.fig .rows + .verdict { margin-top: 0.6rem; }
+
 @container (max-width: 40rem) {
+	.fig .cols { grid-template-columns: minmax(0, 1fr); }
 	.fig .steps, .fig .stairs, .fig .chain { grid-template-columns: minmax(0, 1fr); }
 	.fig .stairs .card:nth-child(n) { margin-top: 0; }
 	.fig .stairs .card p { min-height: 0; }
@@ -159,6 +178,8 @@
 	.fig .row .wire::before, .fig .row .wire::after { content: none; }
 	.fig .row .wire em { padding: 0; }
 	.fig .row .wire em::before { content: '↓ '; }
+	.fig .row .wire:empty::before { content: '↓'; position: static; border: 0; color: var(--sl-color-gray-3); }
+	.fig .row > span:has(> .say + .chip) { flex-wrap: wrap; }
 	.fig .bars { grid-template-columns: minmax(0, 1fr); }
 	.fig .bars .bar { margin-bottom: 0.4rem; }
 	.fig .ranks li { grid-template-columns: 1.6rem minmax(0, 1fr); }
