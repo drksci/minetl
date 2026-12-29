@@ -10,6 +10,7 @@ something to go back to. It is built.
 | [Pull](pull.md) | What is taken, when, and how much of it? |
 | [Read](read.md) | How is a public server asked politely, and what if it answers badly? |
 | [Write](write.md) | How is it stored, split into files, checked and made public? |
+| [Repository](repository.md) | Where is it published, and could it be somewhere else? *Draft* |
 | [Errata](errata.md) | What if a publisher's record is wrong? *Draft* |
 
 What the tables look like is under [data](data.md#source). To add a publisher, see [extend](extend.md).

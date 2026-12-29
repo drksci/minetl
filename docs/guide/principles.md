@@ -20,7 +20,7 @@ public [list of errata](errata.md), not changed.
 from one source carries that licence.
 
 **Terms can change, and publishers can object.** Where a publisher's answers state its terms, new wording
-[holds the source](read.md#licences) until a person has read it. Taking a source down is [one command](write.md#withdrawal).
+[holds the source](read.md#licences) until a person has read it. Taking a source down is [one command](withdrawal.md).
 
 ## Access
 

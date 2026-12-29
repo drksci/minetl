@@ -16,6 +16,7 @@ A page marked *draft* describes a part that is designed and not yet built.
 | **[Source](source.md)** | [Pull](pull.md) | What is taken, when, and how much of it? |
 |  | [Read](read.md) | How is a public server asked politely, and what if it answers badly? |
 |  | [Write](write.md) | How is it stored, split into files, checked and made public? |
+|  | [Repository](repository.md) | Where is it published, and could it be somewhere else? (draft) |
 |  | [Errata](errata.md) | What if a publisher's record is wrong? (draft) |
 | **[Unify](unify.md)** | [Read](unify/read.md) | What does it take from the source layer? (draft) |
 |  | [Ontology](ontology.md) | What are the shared words, and how do they grow? (draft) |
@@ -28,28 +29,31 @@ A page marked *draft* describes a part that is designed and not yet built.
 |  | [Write](api/write.md) | How does it ask for what is missing, and how much work would that be? (draft) |
 |  | [Cache](cache.md) | How is an answer found, and how long is it kept? (draft) |
 | **[Operate](operate.md)** | [Runs](runs.md) | What does a run do, and what if something fails? |
+|  | [Withdrawal](withdrawal.md) | How is a source taken down, if its publisher objects? |
 |  | [Settings](settings.md) | What can be set, and which limits hold? |
 |  | [CLI](cli.md) | How is it installed, and which command does what? |
 | **[Extend](extend.md)** | [Catalogue](catalogue.md) | How does a new source get in? |
 |  | [Connectors](connectors.md) | Which protocols are read, with which options? |
 |  | [Plugins](plugins.md) | How do I write a connector? |
+|  | [Interface](interface.md) | Which methods, types, options and errors does a connector have? |
 | **[Reference](reference.md)** | [Data](data.md) | What is published for mine sites, and how is it read? |
 |  | [Principles](principles.md) | What does minetl promise on access, licences and safety? |
 |  | [Roadmap](roadmap.md) | What is built, and what comes next? |
 |  | [Glossary](glossary.md) | What does a word mean? |
 |  | [Contributing](../../CONTRIBUTING.md) | How is the code set up, checked and changed? |
 
-This guide explains how minetl works. What is in the data today is on the [live page](https://drksci.com/dossier/minetl), which is written
-from the data itself.
+This guide explains how minetl works. What is in the data today is on the cards of the datasets, linked from [data](data.md).
 
 ## Maintenance
 
 These files are the only copy: the website is built from them whenever they change on `main`. The references (connectors, reasons,
-settings, limits, commands, and the examples and base class of Plugins) are written by the code and the catalogue:
+settings, limits, commands, the examples of Plugins, and the base class in Interface) are written by the code and the catalogue:
 
 ```sh
 python -m minetl.runner.guide
 ```
 
-A check fails when they differ, when a connector, source state or setting is missing, when a link leads nowhere, or when a figure
-does not draw. A pull request that changes how a part works changes its page too.
+Figures and pages are flat, as ink on paper: lines and plain fills, with no shadow, glow or gradient.
+
+A check fails when they differ, when a connector, source state or setting is missing, when a link leads nowhere, when a figure
+does not draw, or when something is not flat. A pull request that changes how a part works changes its page too.

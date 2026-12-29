@@ -482,6 +482,8 @@ PARTS: dict[str, dict[str, Make]] = {
         "example pages": example("pages"),
         "example document": example("document"),
         "example files": example("files"),
+    },
+    "interface.md": {
         "base": base,
         "data": data,
         "groups": groups,

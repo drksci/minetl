@@ -2,7 +2,7 @@
 // (stories.mjs); what they are made of is in parts.mjs.
 
 import { own, shared, ai, good, bad, quiet, wire, card, facts, bar, KEY, keyed, said, step, say, pair, pairs, set, flow, chain, seq, list, cols, to, count, level, tick, glance, tabs, ripple, line, STATED } from './parts.mjs';
-import { book, scene } from './scene.mjs';
+import { book, scene, twins } from './scene.mjs';
 import { PROVENANCE, ACCEPT, stage, stories, story } from './stories.mjs';
 
 export const FIGURES = {
@@ -18,11 +18,8 @@ export const FIGURES = {
 		return { label: 'A table read out of a visitors’ book', html: book() };
 	},
 	accept: { label: 'One question, and three answers by what the caller accepts', html: tabs('accept', ACCEPT) },
-	unify: {
-		label: 'Two lists in, one house out',
-		html: `<div class="join"><div class="stack">${card('from', 'Town Hall', '', facts([[own('HOUSE_NM'), 'RAVEN HALL'], [own('GHOST_CT'), '3'], [own('HT_FT'), '30']]))}${card('from', 'Tourist Board', '', facts([[own('title'), 'Raven Hall (Haunted!)'], [own('about'), '13 ghosts, best seen…']]))}</div>${wire('map, match, choose')}${card(
-			'to', 'Raven Hall', 'one house', facts([[shared('name'), `RAVEN HALL${said('Town Hall', 'Raven Hall (Haunted!)')}`], [shared('ghosts'), `3${said('Town Hall', '13')}`], [shared('height_m'), `9.1${said('Town Hall, from feet')}`]]),
-		)}</div>${KEY}`,
+	get unify() {
+		return { label: 'Two lists in, one house out', html: twins() };
 	},
 	problem: {
 		label: 'The haunted houses of Acme County, by three offices',
@@ -121,7 +118,7 @@ export const FIGURES = {
 	bounds: {
 		label: 'What each change has to pass before it goes live by itself',
 		html: cols(3, [
-			card('', 'Map', 'a column or a code', '<p>98% of its values fit, and at most 1 site in 1,000 shows something else.</p>'),
+			card('', 'Map', 'a column or a code', '<p>98% of its values fit, and at most 1 house in 1,000 shows something else.</p>'),
 			card('', 'Add', 'a property or a term', '<p>It touches only values that had no meaning.</p>'),
 			card('', 'Rename', '', '<p>The tables are the same but for the name.</p>'),
 			card('', 'Merge', 'two into one', '<p>No record gives the two different values, and a blind second look agrees.</p>'),
@@ -192,16 +189,6 @@ export const FIGURES = {
 		html: `<div class="split"><div>${bar(87, 'asked for 1,000 rows, got 870, and no error', 'warn')}</div><div>${bar(100, '500 of 500', 'good')}${bar(74, '370 of 500', 'warn')}</div><div>${bar(100, '250', 'good')}${bar(100, '250', 'good')}${bar(100, '250', 'good')}${bar(48, '120 of 250', 'warn')}</div></div><p class="verdict">${good('found')}<span>halves are asked for until the rows that do not come are named, and the last good table stays</span></p>`,
 	},
 
-	demand: {
-		label: 'What a reader wants decides what is worked out',
-		html: `${flow(5, [
-			['Ask', 'An application names the values it needs, and which origins it accepts.', 'dashed'],
-			['Have', 'What is published comes back at once. Each gap says why it is empty.', 'dashed'],
-			['Budget', 'A dry run counts the gaps, and adds up the budget that filling them takes.', 'dashed'],
-			['Grant', 'Anything above 0 needs a signed token with a budget and an end date.', 'dashed'],
-			['Fill', 'The next run takes the cheapest evidence that answers, and publishes it for everyone.', 'dashed'],
-		])}<p class="verdict">${quiet('designed')}<span>None of this is built yet. Today the tables are read as files.</span></p>`,
-	},
 
 	context: {
 		label: 'What minetl stands between',
@@ -309,7 +296,7 @@ export const FIGURES = {
 			pair(say('A register', 'fetched whole'), '', say('One file for each table', 'replaced when it changes')),
 			pair(say('A backfill', 'taken in slices'), '', say('A part for each batch', 'added, never replaced')),
 			pair(say('Unified statements'), '', say('One file for each source', 'one register changes, one file is sent')),
-			pair(say('Unified sites'), '', say('One file for each area', 'draft: today it is one file'), 'off'),
+			pair(say('The joined table'), '', say('One file for each area', 'draft: today it is one file'), 'off'),
 		]),
 	},
 
@@ -351,7 +338,7 @@ export const FIGURES = {
 		html: flow(5, [
 			['Map', 'One source table at a time, into statements.'],
 			['Match', 'By key, then by place and name, area by area.'],
-			['Join', 'All pairs, once, into sites.'],
+			['Join', 'All pairs, once, into houses.'],
 			['Choose', 'One value for each property, one area at a time.'],
 			['Publish', 'All of a run’s files, or none.', 'to'],
 		]),
@@ -360,11 +347,11 @@ export const FIGURES = {
 	serving: {
 		label: 'One request, from the cache down to the repository',
 		html: flow(5, [
-			['Ask', 'An application asks for one site by its id.'],
+			['Ask', 'An application asks for one house by its id.'],
 			['Cache', 'Asked before, at this commit? The answer is given at once.'],
 			['Commit', 'Which commit is the newest? Asked at most every five minutes.'],
 			['Shard', 'One small file, named by a hash of the id. Read from the repository, then kept.'],
-			['Answer', 'The site’s line, with what the caller accepts, its publishers and its commit.', 'to'],
+			['Answer', 'The house’s line, with what the caller accepts, its publishers and its commit.', 'to'],
 		]),
 	},
 
@@ -396,10 +383,10 @@ export const FIGURES = {
 	ripple: {
 		label: 'How far one change travels',
 		html: tabs('ripple', [
-			['A depth is corrected', ripple([['1 of 12 pages', 'on'], ['1 table', 'on'], ['1 source', 'on'], ['not needed', ''], ['1 map area', 'on'], ['1 commit', 'on']]), 'No name, position or key changed, so matching is skipped. Only sites in that map area (a country, or a cell of a grid in one) are chosen again.'],
+			['A number is corrected', ripple([['1 of 12 pages', 'on'], ['1 table', 'on'], ['1 source', 'on'], ['not needed', ''], ['1 map area', 'on'], ['1 commit', 'on']]), 'No name, position or key changed, so matching is skipped. Only houses in that map area (a country, or a cell of a grid in one) are chosen again.'],
 			['Rows are reordered', ripple([['12 of 12 pages', 'on'], ['1 table', 'on'], ['the same', 'stop'], ['not needed', ''], ['not needed', ''], ['source only', 'on']]), 'Every page differs, and what they say does not. The change stops at the statements.'],
 			['A column is understood', ripple([['none', ''], ['none', ''], ['1 source', 'on'], ['not needed', ''], ['areas it covers', 'on'], ['1 commit', 'on']]), 'The bytes are the same and their meaning is new. No publisher is asked again.'],
-			['Nothing changed', ripple([['same bytes', 'stop'], ['not needed', ''], ['not needed', ''], ['not needed', ''], ['not needed', ''], ['none', '']]), 'This register gives no date that can be trusted, so its pages are fetched and found to be the same. Where there is such a date, a small request or two is enough.'],
+			['Nothing changed', ripple([['same bytes', 'stop'], ['not needed', ''], ['not needed', ''], ['not needed', ''], ['not needed', ''], ['none', '']]), 'This office gives no date that can be trusted, so its pages are fetched and found to be the same. Where there is such a date, a small request or two is enough.'],
 		]),
 	},
 

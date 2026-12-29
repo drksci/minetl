@@ -27,14 +27,17 @@ An AI model proposes what a column means, and a test decides whether the proposa
 Most of this data is never looked at, and some answers take work to find. So minetl takes what is cheap, notes where the rest is, and does the heavy work for what
 somebody asks for (lazy evaluation).
 
-<!-- figure: demand -->
+<!-- figure: fill -->
 
-Every value says how it came to be. An application that must not show a model's guess says so, and is told what it is missing.
-[Polyfill](polyfill.md), [API](api.md)
+Every value says how it came to be, so an application can refuse a model's guess, and is told what it is missing. *Designed; today the tables are read as
+files.* [Polyfill](polyfill.md), [API](api.md)
 
 ## Ripple
 
-When an office corrects one row, only its table and the map areas it is in are made again. The same holds when the meaning of a column changes, or a correction is
-added. *Built for the source layer; coarser than this in the unify layer today.* [Ripple](ripple.md)
+A change travels only as far as it matters. When an office corrects one row, its table and the map areas it is in are made again, and nothing else:
+
+<!-- figure: at_ripple -->
+
+The same holds when the meaning of a column changes, or a correction is added. *Built for the source layer; coarser than this in the unify layer today.* [Ripple](ripple.md)
 
 Next: the [architecture](architecture.md), or the [examples](examples.md).

@@ -33,7 +33,7 @@ for.
 | an answer at the newest commit | five minutes, then served while a fresh one is fetched |
 | an error | not kept |
 
-A day, not longer, because a source that is [withdrawn](write.md#withdrawal) has to leave the caches too. The earlier commits of the dataset still
+A day, not longer, because a source that is [withdrawn](withdrawal.md) has to leave the caches too. The earlier commits of the dataset still
 hold it until its history is deleted, so the service has to refuse those; how is not designed yet.
 
 ## Freshness
