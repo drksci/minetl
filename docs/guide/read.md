@@ -1,7 +1,5 @@
 # Read
 
-<!-- figure: at_read -->
-
 How minetl reads a source: how it treats publishers' servers, what it skips, how it continues after a stop, and what it does when an answer is slow,
 incomplete or refused. [Pull](pull.md) decides what is due, and every limit is in [settings](settings.md#limits).
 
@@ -90,3 +88,7 @@ something new holds the source: the message in `status` quotes the old words and
 - For `ckan`, a record under a licence that the source has not had before holds it.
 
 The code is in [`landing`](../../src/minetl/landing) and [`engine/fetch.py`](../../src/minetl/engine/fetch.py).
+
+## Examples
+
+<!-- figure: at_read -->

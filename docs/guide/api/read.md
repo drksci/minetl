@@ -6,7 +6,7 @@
 An application asks about one house or one area over HTTP. Each answer gives the source of every value, how certain it is, and the reason where a value
 is missing.
 
-<!-- figure: at_api -->
+<!-- figure: answer -->
 
 ## Request
 
@@ -145,3 +145,7 @@ query GhostsInBox($bbox: [Float!]!) {
 
 The service is one small program on the web's standard `fetch` interface. It is designed for Cloudflare's free plan, and for any other host or a laptop by
 changing two settings: where the files are, and where the cache is.
+
+## Examples
+
+<!-- figure: at_api -->

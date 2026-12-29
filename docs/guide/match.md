@@ -5,7 +5,7 @@
 When do two records describe the same thing? Rules decide, so the answer is the same every time and can be checked. This is known as entity
 resolution, or conflation for things on a map.
 
-<!-- figure: at_match -->
+<!-- figure: pair -->
 
 ## Evidence
 
@@ -60,3 +60,7 @@ Every build has to pass the same checks before it is published:
 - **Nothing left over:** each term is in its vocabulary, each link has both ends, and each statement has its record.
 
 How often the matching is right is measured on those pairs, and published with each build.
+
+## Examples
+
+<!-- figure: at_match -->

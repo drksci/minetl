@@ -5,7 +5,7 @@
 Sometimes an office's list is wrong. minetl never changes the list. It keeps a note beside it that says what is wrong and why, called an
 **erratum**.
 
-<!-- figure: at_errata -->
+<!-- figure: correction -->
 
 ## Shadows
 
@@ -47,3 +47,7 @@ python -m minetl.runner errata --file errata.csv
 ## State
 
 Today all corrections are in one list, the source `xx_minetl_errata`. It is checked and reported, and changes no value yet.
+
+## Examples
+
+<!-- figure: at_errata -->

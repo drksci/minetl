@@ -23,3 +23,9 @@ or the new one, never a mix.
 - What a folder or a bucket does not give: a viewer, a history of commits, and paths that can be globbed. Only the newest commit
   can be read there.
 - A run never deletes an object from a bucket.
+
+## Examples
+
+On Hugging Face, as it works today:
+
+<!-- figure: at_store -->

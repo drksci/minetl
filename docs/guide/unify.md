@@ -19,3 +19,7 @@ the others, each with its source. A wrong choice can then be seen, and undone.
 
 These pages use the [haunted houses](examples.md) of Acme County. minetl itself is used for mine sites, where the main kind of thing is a `site`
 instead of a `house`.
+
+## Examples
+
+<!-- figure: in_unify -->

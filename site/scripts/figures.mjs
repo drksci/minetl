@@ -1,12 +1,13 @@
 // The guide's own figures. A page shows one with a line `<!-- figure: name -->`. The example of all of them is Acme County
 // (stories.mjs); what they are made of is in parts.mjs.
 
+import { BASE } from './pages.mjs';
 import { own, shared, ai, good, bad, quiet, wire, card, facts, bar, KEY, keyed, said, step, say, pair, pairs, set, flow, chain, seq, list, cols, to, count, sum, tick, glance, tabs, ripple, line, STATED } from './parts.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { flood } from './flood.mjs';
 import { book, scene, twins } from './scene.mjs';
-import { PROVENANCE, ACCEPT, stage, stories, story } from './stories.mjs';
+import { PROVENANCE, ACCEPT, stage, grid, drawing, stories, story } from './stories.mjs';
 
 const PRODUCTS = ['minetl', 'Airflow + dbt', 'Airbyte', 'Fivetran + Snowflake'];
 /** Machines and people of one total, in thousands of dollars, on one scale for all. */
@@ -26,7 +27,15 @@ export const FIGURES = {
 		]),
 	},
 	stories: { label: 'Three stories, from the list to the answer', html: stories() },
-	...Object.fromEntries(['pull', 'read', 'write', 'errata', 'map', 'match', 'polyfill', 'ripple', 'api'].map((key) => [`at_${key}`, stage(key)])),
+	in_source: grid('What each story does here', ['pull', 'read', 'write', 'store', 'errata']),
+	in_unify: grid('What each story does here', ['map', 'match', 'polyfill', 'ripple']),
+	correction: drawing('A note beside the list', 'typo', 'errata'),
+	mapping: drawing('Their words, and ours', 'twins', 'map'),
+	pair: drawing('Two records, one house', 'twins', 'match'),
+	change: drawing('One number changes', 'typo', 'ripple'),
+	stairs: drawing('Three places to look', 'gap', 'polyfill'),
+	answer: drawing('Raven Hall, as it is answered', 'twins', 'api'),
+	...Object.fromEntries(['pull', 'read', 'write', 'store', 'errata', 'map', 'match', 'polyfill', 'ripple', 'api'].map((key) => [`at_${key}`, stage(key)])),
 	get fill() {
 		return { label: 'How a gap is filled', html: scene() };
 	},
@@ -391,7 +400,7 @@ export const FIGURES = {
 			['People', 'full-time, estimated', '0.1 to 0.2', '0.5 to 1', '0.3 to 0.5', '0.1 to 0.3'],
 			['Total to operate', 'a year, estimated', sum('$200', 'a machine, 2 hours a day'), sum('$6,100', 'Airflow, a warehouse'), sum('$2,300', 'a server, a warehouse'), sum('$7,300', 'rows, a warehouse')],
 			['Total cost to own', 'a year with people, estimated', sum('$14k–27k', '', split(0.2, 20.4)), sum('$74k–142k', '', split(6.1, 102)), sum('$43k–70k', '', split(2.3, 54.4)), sum('$21k–48k', '', split(7.3, 27.2))],
-		], 2) + '<p class="legend"><span><i class="key machines"></i>machines and services</span><span><i class="key people"></i>people</span></p>',
+		], 2) + '<p class="legend"><span><i class="key machines"></i>machines and services</span><span><i class="key people"></i>people</span><span>each bar is the middle of its range</span></p>',
 	},
 	choose: {
 		label: 'What you get for it',
@@ -399,7 +408,7 @@ export const FIGURES = {
 			['Portability', 'where it runs, what you keep', 'any computer with Python; open files', 'your servers or a managed one; tables in your warehouse', 'Kubernetes, on your server or theirs; tables in your warehouse', 'their cloud; tables in Snowflake'],
 			['Simplicity', 'to the first table', 'one command', 'two tools, a database, and code for each source', 'an installer, then forms', 'two accounts, then forms'],
 			['Flexibility', 'a new source', 'a few lines for 11 kinds of service, or a Python class', 'anything you can write in Python', to('https://docs.airbyte.com/integrations', 'hundreds of connectors') + ', or build one', to('https://www.fivetran.com/connectors', 'hundreds of connectors') + ', or write one'],
-			['Many computers', 'at once', tick(false, 'not yet'), tick(true, to('https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html', 'yes')), tick(true, to('https://docs.airbyte.com/platform/operator-guides/scaling-airbyte', 'yes')), tick(true, 'yes')],
+			['Many computers', 'at once', tick(false, `one today; sharing is <a href="${BASE}/guide/roadmap/#next">planned</a>`), tick(true, to('https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html', 'yes')), tick(true, to('https://docs.airbyte.com/platform/operator-guides/scaling-airbyte', 'yes')), tick(true, 'yes')],
 		]),
 	},
 	ripple: {
@@ -418,5 +427,5 @@ export const FIGURES = {
 export function figure(name) {
 	const found = FIGURES[name];
 	if (!found) throw new Error(`no figure is called "${name}": see site/scripts/figures.mjs`);
-	return `<figure class="fig fig-${name} not-content" aria-label="${found.label}"><figcaption>${found.label}</figcaption>${keyed(found.html).replace(/\s*\n\s*/g, '')}</figure>`;
+	return `<figure class="fig fig-${name}${found.top ? ' staged' : ''} not-content" aria-label="${found.label}">${found.top ?? `<figcaption>${found.label}</figcaption>`}${keyed(found.html).replace(/\s*\n\s*/g, '')}</figure>`;
 }

@@ -3,13 +3,15 @@
 // that stage of each story it is in. The offices' files are in `examples/acme`, and `examples/acme.py` runs the built stages.
 
 import { BASE } from './pages.mjs';
-import { bone, card, chip, facts, good, bad, line, mapped, mark, own, quiet, shared, squares, stagebar, sure, tabs, tree, value, wire } from './parts.mjs';
+import { WORK } from './work.mjs';
+import { bone, card, chip, facts, good, bad, line, mapped, mark, named, own, quiet, shared, stagebar, sure, tabs, tree, value, wire } from './parts.mjs';
 
 /** The stages in their order: the page that explains it, and whether it is built. */
 const STAGES = {
 	pull: ['Pull', 'pull', true],
 	read: ['Read', 'read', true],
 	write: ['Write', 'write', true],
+	store: ['Store', 'store', true],
 	errata: ['Errata', 'errata', false],
 	map: ['Map', 'map', false],
 	match: ['Match', 'match', false],
@@ -18,7 +20,6 @@ const STAGES = {
 	api: ['API', 'api/read', false],
 };
 
-const code = (...lines) => `<div class="mini code">${lines.map((l) => `<code>${l}</code>`).join('')}</div>`;
 const io = (from, does, to) => `<div class="join">${from}${wire(does)}${to}</div>`;
 const stack = (...cards) => `<div class="stack">${cards.join('')}</div>`;
 const fixed = mark('corrected');
@@ -41,12 +42,9 @@ export const STORIES = {
 		asks: 'Two lists, one house',
 		about: 'Two offices list Raven Hall. One says 3 ghosts, the other 13.',
 		stages: {
-			pull: [io(card('from', 'Two offices', '', facts([['Town Hall', '<code>town_hall.csv</code>'], ['Tourist Board', '<code>tourist_board.geojson</code>']])), 'anything new?', card('to', 'Both are fetched', '', facts([['Town Hall', good('first time')], ['Tourist Board', good('first time')]]))),
-				'<b>Look before taking.</b> From now on a short question is enough to learn that a list has not changed.'],
-			read: [io(card('', 'One polite request', 'to each office', code('GET /tourist_board.geojson')), 'answer', card('from', 'What came back', 'as it came', code('"title": "Raven Hall (Haunted!)"', '"about": "13 ghosts, best seen', '&nbsp; at midnight"'))),
-				'<b>One connector for each format, not for each office.</b> A new office is a few lines of settings.'],
-			write: [io(card('from', 'The answer', '', code('1,RAVEN HALL,3,30,HAUNTED')), 'keep, then decode', stack(card('', 'The bytes', 'never changed', '<code>sha256 4cef3028…</code>'), card('to', 'A table', 'in the office’s own words', facts([[own('HOUSE_NM'), 'RAVEN HALL'], [own('GHOST_CT'), '3']])))),
-				'<b>What was said is kept as it was said.</b> Any table can be made again from the bytes.'],
+			pull: ['', '<b>Look before taking.</b> From now on a short question is enough to learn that a list has not changed.'],
+			read: ['', '<b>One connector for each format, not for each office.</b> A new office is a few lines of settings.'],
+			write: ['', '<b>What was said is kept as it was said.</b> Any table can be made again from the bytes.'],
 			map: [`<div class="rows"><div class="row top"><span>Their words</span><span></span><span>Shared words</span></div>${[
 				mapped('GHOST_CT', '3', 'as written', shared('ghosts'), '3'),
 				mapped('HT_FT', '30', 'feet to metres', shared('height_m'), '9.1'),
@@ -63,10 +61,8 @@ export const STORIES = {
 		asks: 'A number that nobody typed',
 		about: 'No list says how many ghosts the Old Mill has. A letter of 1987 does.',
 		stages: {
-			pull: [io(card('from', 'Two offices', '', facts([['Town Hall', 'a list of houses'], ['Ghost Society', 'a list of letters']])), 'what to take?', card('to', 'The lists, not the letters', '', facts([['Lists', good('fetched')], ['Letters', quiet('address only')]]))),
-				'<b>Take what is cheap, and note where the rest is.</b> A letter is fetched when somebody needs what is in it.'],
-			write: [io(card('from', 'The answer', '', code('3,OLD MILL,,41,HAUNTED')), 'decode', card('to', 'A table', 'in the office’s own words', facts([[own('HOUSE_NM'), 'OLD MILL'], [own('GHOST_CT'), quiet('empty')], [own('HT_FT'), '41']]))),
-				'<b>An empty cell stays empty.</b> Nothing is guessed here.'],
+			pull: ['', '<b>Take what is cheap, and note where the rest is.</b> A letter is fetched when somebody needs what is in it.'],
+			write: ['', '<b>An empty cell stays empty.</b> Nothing is guessed here.'],
 			map: [`<div class="rows"><div class="row top"><span>Their words</span><span></span><span>Shared words</span></div>${mapped('HT_FT', '41', 'feet to metres', shared('height_m'), '12.5')}<div class="row"><span>${own('GHOST_CT')}<small>empty</small></span>${wire('nothing there')}<span>${shared('ghosts')}${gap()}</span></div></div>`,
 				'<b>A gap has a reason.</b> “Not asked” means that it could be filled, and nobody has asked yet.'],
 			polyfill: [`<ol class="stairs n3">${[
@@ -84,10 +80,8 @@ export const STORIES = {
 		asks: 'Two zeros too many',
 		about: 'On Tuesday the Town Hall’s list gives Gloom Cottage 1,300 ghosts. On Monday it was 13.',
 		stages: {
-			pull: [`<div class="cols n3">${[['Town Hall', 1, good('changed')], ['Tourist Board', 0, quiet('the same')], ['Ghost Society', 0, quiet('the same')]].map(([who, on, says]) => card(on ? 'to' : '', who, '', `<div class="runs">${squares(1, on)}</div><p>${says}</p>`)).join('')}</div>`,
-				'<b>One list of three is fetched.</b> The other two offices say that nothing changed.'],
-			write: [io(card('', 'Monday', 'kept', facts([[own('GHOST_CT'), '13'], ['bytes', '<code>4cef3028…</code>']])), 'a new version', card('to', 'Tuesday', 'kept beside it', facts([[own('GHOST_CT'), '<b>1300</b>'], ['bytes', '<code>4d45b2be…</code>']]))),
-				'<b>Nothing is overwritten.</b> Both versions can be opened, and compared.'],
+			pull: ['', '<b>One list of three is fetched.</b> The other two offices say that nothing changed.'],
+			write: ['', '<b>Nothing is overwritten.</b> Both versions can be opened, and compared.'],
 			errata: [io(stack(card('from', 'town_hall', 'theirs, never changed', facts([[own('GHOST_CT'), '1300']])), card('dashed', 'town_hall_errata', 'ours, beside it', facts([['says', '<code>replace</code> with 13'], ['because', 'two zeros too many'], ['holds while', 'the list says 1300'], ['by', 'a named person']]))), 'laid over a copy', card('to', shared('ghosts'), '', facts([['shown', '<b>13</b>'], ['origin', fixed], ['also said', '1300, by the Town Hall']]))),
 				'<b>We say what we think is wrong, and never touch their list.</b> If the Town Hall fixes its list, our note is dropped automatically.'],
 			ripple: [`<ol class="lanes n4">${[['List', '1 of 3', 'on'], ['Match', 'not needed', ''], ['Houses', '1 map area', 'on'], ['Publish', '1 time', 'on']].map(([what, says, state]) => `<li class="${state || 'idle'}"><b>${what}</b><i></i><small>${says}</small></li>`).join('')}</ol>`,
@@ -98,32 +92,38 @@ export const STORIES = {
 	},
 };
 
-/** Where in minetl we are: all the stages, with those that count here. */
-const track = (lit) => `<nav class="track" aria-label="Stages">${Object.entries(STAGES).map(([key, [name, page, built]], i) => `<a class="${lit.includes(key) ? 'lit' : ''}${built ? '' : ' plan'}"${lit.includes(key) ? ' aria-current="step"' : ''} href="${BASE}/guide/${page}/" title="${name}"><i>${i + 1}</i><b>${name}</b></a>`).join('')}</nav>`;
-const and = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]);
-/** Which stages of a story work today, and which are drawn from their design. */
-const status = (keys) => {
-	const names = (built) => and(keys.filter((key) => !!STAGES[key][2] === built).map((key) => STAGES[key][0]));
-	return `<p class="legend"><span><b>${names(true)}</b> work today. <b>${names(false)}</b> are drafts: this is how they will work.</span></p>`;
+const ORDER = Object.keys(STAGES);
+/** Where in minetl we are, in one small line: a tick for each stage, filled up to this one, which is named. */
+const track = (key) => {
+	const at = ORDER.indexOf(key);
+	const ticks = ORDER.map((one, i) => `<a class="${i <= at ? 'done' : ''}"${i === at ? ' aria-current="step"' : ''} href="${BASE}/guide/${STAGES[one][1]}/" title="${STAGES[one][0]}" aria-label="${STAGES[one][0]}"></a>`);
+	return `<figcaption class="at"><nav class="ticks" aria-label="Stages">${ticks.join('')}</nav>${named(STAGES[key][0], at + 1, ORDER.length, STAGES[key][2])}</figcaption>`;
 };
 
-/** One story, stage by stage. */
+/** The steps of a stage in one story: what is done, on what, and what comes of it. */
+const work = (key, story) => `<ol class="work">${WORK[key][story].steps.map(([does, on, gives]) => `<li><b>${does}</b><span>${on}</span><em>${gives}</em></li>`).join('')}</ol>`;
+/** One story, stage by stage: the drawing of a stage that has one, or else its steps. */
 export const story = (key) => {
 	const { asks, stages } = STORIES[key];
-	return { label: asks, html: `${stagebar(key, Object.entries(stages).map(([stage, [html, note]]) => [STAGES[stage][0], html, note, STAGES[stage][2] ? '' : 'plan', STAGES[stage][1]]))}${status(Object.keys(stages))}` };
+	return { label: asks, top: '', html: stagebar(key, ORDER.map((stage) => {
+		const [html = '', note = ''] = stages[stage] ?? [];
+		return [STAGES[stage][0], html || work(stage, key), note, STAGES[stage][2], STAGES[stage][1]];
+	})) };
 };
-/** One stage, in each story that it is in. */
-export const stage = (key) => {
-	const [name] = STAGES[key];
-	const shown = Object.entries(STORIES).filter(([, { stages }]) => stages[key]);
-	const views = shown.map(([, { title, stages }]) => [title, ...stages[key]]);
-	return { label: views.length > 1 ? `${name}, in ${views.length} of the stories` : `${name}, in the story “${views[0][0]}”`, html: `${track([key])}${views.length > 1 ? tabs(`at_${key}`, views) : `${views[0][1]}<p class="verdict"><span>${views[0][2]}</span></p>`}` };
-};
+/** One stage, in each story. */
+export const stage = (key) => ({ label: `${STAGES[key][0]}, in each story`, top: track(key), html: tabs(`at_${key}`, Object.entries(STORIES).map(([name, { title }]) => [title, work(key, name), ''])) });
+/** The stories against some stages, in a few words each. */
+export const grid = (label, keys) => ({
+	label,
+	html: `<table class="glance grid"><thead><tr><td></td>${Object.entries(STORIES).map(([key, { title }]) => `<th scope="col"><a href="${BASE}/guide/examples/${key}/">${title}</a></th>`).join('')}</tr></thead><tbody>${keys.map((key) => `<tr><th scope="row"><a href="${BASE}/guide/${STAGES[key][1]}/#examples">${STAGES[key][0]}</a></th>${Object.entries(STORIES).map(([name, { title }]) => `<td data-name="${title}"><span>${WORK[key][name].short}</span></td>`).join('')}</tr>`).join('')}</tbody></table>`,
+});
+/** The drawing of one stage of a story, by itself. */
+export const drawing = (label, name, key) => ({ label, html: `${STORIES[name].stages[key][0]}<p class="verdict"><span>${STORIES[name].stages[key][1]}</span></p>` });
 /** The stories, as cards that lead to their pages. */
 export const stories = () =>
 	`<div class="cards n3">${Object.entries(STORIES).map(([key, { title, asks, about, stages }]) => {
 		const names = Object.keys(stages);
-		return `<a class="tile" href="${BASE}/guide/examples/${key}/"><span class="shot">${PICTURES[key]}</span><span class="path">${[names[0], names.at(-2), names.at(-1)].map((s) => `<em>${STAGES[s][0]}</em>`).join('')}</span><b>${title}</b><p>${asks}. ${about}</p><small>${names.length} stages</small></a>`;
+		return `<a class="tile" href="${BASE}/guide/examples/${key}/"><span class="shot">${PICTURES[key]}</span><span class="path">${[names[0], names.at(-2), names.at(-1)].map((s) => `<em>${STAGES[s][0]}</em>`).join('')}</span><b>${title}</b><p>${asks}. ${about}</p><small>${ORDER.length} stages</small></a>`;
 	}).join('')}</div>`;
 const PICTURES = {
 	twins: `<div class="mini"><span>${own('RAVEN HALL')} 3</span><span>${own('Raven Hall (Haunted!)')} 13</span><i>↓</i><span>${shared('one house')}</span></div>`,

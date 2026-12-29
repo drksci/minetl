@@ -4,7 +4,7 @@
 
 When something changes, only what was made from it is made again, in the right order, and published all at once.
 
-<!-- figure: at_ripple -->
+<!-- figure: change -->
 
 ## Reach
 
@@ -58,3 +58,7 @@ tested too. The tables are made again from the source data without it, and the r
 - **Source layer:** built. Only changed answers are stored, and only changed tables are made again and sent.
 - **Statements:** built, one source at a time.
 - **The joined table:** coarser. Any changed statement makes all of it again. Division by map area is designed.
+
+## Examples
+
+<!-- figure: at_ripple -->

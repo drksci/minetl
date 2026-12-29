@@ -183,7 +183,7 @@
 .fig .glance thead :is(th, td) { border: 0; font-weight: 600; color: var(--sl-color-white); }
 .fig .glance tbody th { padding-inline-start: 0; font-size: 1rem; font-weight: 600; color: var(--sl-color-white); }
 .fig .glance small { display: block; font-size: 0.75rem; font-weight: 400; color: var(--sl-color-gray-3); }
-.fig .glance :is(th, td):nth-child(2) { background: var(--card); font-weight: 600; color: var(--sl-color-white); }
+.fig .glance:not(.grid) :is(th, td):nth-child(2) { background: var(--card); font-weight: 600; color: var(--sl-color-white); }
 .fig .glance thead tr > :nth-child(2) { border-radius: 0.6rem 0.6rem 0 0; }
 .fig .glance a { color: inherit; text-decoration: underline; text-decoration-color: var(--sl-color-gray-4); text-underline-offset: 3px; }
 .fig .glance tbody tr:last-child > :nth-child(2) { border-radius: 0 0 0.6rem 0.6rem; }
@@ -263,8 +263,6 @@
 .fig .mini { display: grid; gap: 0.35rem; justify-items: center; font-size: 0.8125rem; text-align: center; }
 .fig .mini i:not(u i, .squares i) { font-style: normal; line-height: 1; color: var(--sl-color-gray-4); }
 .fig .mini.wide { width: 100%; }
-.fig .mini.code { justify-items: start; gap: 0.2rem; }
-.fig .mini.code code { font-size: 0.75rem; color: var(--sl-color-gray-3); white-space: nowrap; }
 .fig mark { padding: 0 0.15rem; border-radius: 0.2rem; background: var(--mark); color: var(--sl-color-white); }
 .fig .box { display: inline-block; padding: 0.4rem 0.8rem; border-radius: 0.55rem; background: var(--card); color: var(--sl-color-white); }
 .fig .gauges, .fig .gauge { display: grid; gap: 0.55rem; }
@@ -329,18 +327,11 @@
 }
 
 /* the stages: one slim bar over the full width, of links or of views */
-.fig .track { display: flex; gap: 0.15rem; margin-bottom: 1.5rem; }
-.fig .track a, .fig .tabs.stages > label { flex: 1 1 0; min-width: 0; padding: 0.35rem 0.2rem; border-radius: 0.55rem; font-size: 0.75rem; line-height: 1.35; text-align: center; text-decoration: none; color: var(--sl-color-gray-3); }
-.fig .track a:hover, .fig .tabs.stages > label:hover { color: var(--sl-color-white); }
-.fig .track a.lit, .fig .tabs.stages > input:checked + label { background: var(--card); color: var(--sl-color-white); font-weight: 600; }
-.fig .track b { font-weight: inherit; color: inherit; }
-.fig .track i { display: none; font-style: normal; }
 .fig .tabs label.next { flex: none; margin-inline-start: auto; padding: 0; border: 0; background: none; font-weight: 400; font-size: inherit; color: var(--own); white-space: nowrap; }
 .fig .tabs label.next:hover { text-decoration: underline; }
 .fig .onward { display: flex; margin-top: 0.7rem; font-size: 0.8125rem; }
 .fig .onward a { color: var(--own); text-decoration: none; }
 .fig .onward a:hover { text-decoration: underline; }
-@container (max-width: 40rem) { .fig .track a:not(.lit) b { display: none; } .fig .track a:not(.lit) i { display: inline; } .fig .track .lit { flex-grow: 2.5; } }
 .fig .tabs input:nth-of-type(6):checked ~ .view:nth-of-type(6) { display: block; }
 .fig .stairs.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .fig .lanes.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -580,3 +571,53 @@
 .flood .why dd { margin: 0; text-align: start; color: var(--sl-color-white); }
 .flood .soiled { font-size: 0.875rem; color: var(--sl-color-gray-2); cursor: pointer; }
 @container (max-width: 38rem) { .flood { grid-template: 'map' 'side' 'whys' / minmax(0, 1fr); } }
+
+/* where a figure stands among the stages: one small line, ticks and a name */
+.staged .at { display: flex; align-items: center; gap: 0.75rem; min-height: 1.5rem; margin-bottom: 1.25rem; letter-spacing: 0; }
+.fig .ticks { display: flex; }
+.fig .ticks a, .fig .staging > label { flex: none; box-sizing: content-box; width: 1.1rem; height: 0.25rem; padding: 0.625rem 0.1rem; border-radius: 0; background: var(--sl-color-gray-5) content-box; }
+.fig .ticks a.done, .fig .staging > input:checked + label, .fig .staging > label:has(~ input:checked) { background: var(--pen) content-box; }
+.fig .ticks a:hover, .fig .staging > label:hover { background: var(--sl-color-gray-3) content-box; }
+.fig .now { font-size: 0.8125rem; font-weight: 400; line-height: 1.5rem; color: var(--sl-color-gray-3); }
+.fig .now b { margin-inline-end: 0.5rem; font-size: 0.9375rem; font-weight: 600; color: var(--sl-color-white); }
+.fig .staging { position: relative; gap: 0; }
+.fig .staging .view { margin-top: 1.25rem; }
+.fig .staging .now { position: absolute; top: 0; left: calc(var(--n) * 1.3rem + 0.75rem); }
+/* the stories that a stage is in: words at the other end of that line */
+.staged .at + .tabs { justify-content: flex-end; gap: 1.25rem; margin-top: -2.75rem; }
+.staged .at + .tabs > label { padding: 0; border-radius: 0; line-height: 1.5rem; color: var(--sl-color-gray-3); }
+.staged .at + .tabs > input:checked + label { background: none; color: var(--sl-color-white); }
+.staged .at + .tabs > .view { margin-top: 1.25rem; }
+@container (max-width: 40rem) { .staged .at { margin-bottom: 0.5rem; } .staged .at + .tabs { justify-content: flex-start; margin-top: 0; } }
+.fig .tabs input:nth-of-type(1):checked ~ .view:nth-of-type(1),
+.fig .tabs input:nth-of-type(2):checked ~ .view:nth-of-type(2),
+.fig .tabs input:nth-of-type(3):checked ~ .view:nth-of-type(3),
+.fig .tabs input:nth-of-type(4):checked ~ .view:nth-of-type(4),
+.fig .tabs input:nth-of-type(5):checked ~ .view:nth-of-type(5),
+.fig .tabs input:nth-of-type(6):checked ~ .view:nth-of-type(6),
+.fig .tabs input:nth-of-type(7):checked ~ .view:nth-of-type(7),
+.fig .tabs input:nth-of-type(8):checked ~ .view:nth-of-type(8),
+.fig .tabs input:nth-of-type(9):checked ~ .view:nth-of-type(9),
+.fig .tabs input:nth-of-type(10):checked ~ .view:nth-of-type(10) { display: block; }
+
+/* the steps of a stage: what is done, on what, and what comes of it */
+.fig .work { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; margin: 0; padding: 0; list-style: none; counter-reset: step; font-size: 0.8125rem; line-height: 1.45; }
+.fig .work li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: 1.5rem; align-items: baseline; margin: 0; padding: 0.5rem 0; border-top: 1px solid var(--sl-color-gray-5); counter-increment: step; }
+.fig .work li:first-child { border-top: 0; }
+.fig .work li > b { font-weight: 600; color: var(--sl-color-white); }
+.fig .work li > b::before { content: counter(step); display: inline-block; width: 1.25rem; font-weight: 400; color: var(--sl-color-gray-3); }
+.fig .work span { min-width: 0; color: var(--sl-color-gray-2); overflow-wrap: anywhere; }
+.fig .work em b { font-weight: 600; }
+.fig .work em { font-style: normal; text-align: end; color: var(--sl-color-white); }
+@container (max-width: 40rem) {
+	.fig .work { grid-template-columns: minmax(0, 1fr) auto; }
+	.fig .work li { column-gap: 1rem; }
+	.fig .work span { grid-row: 2; grid-column: 1 / -1; padding-inline-start: 1.25rem; }
+}
+
+/* the stories against the stages */
+.fig .glance.grid { table-layout: auto; }
+.fig .glance.grid :is(th, td) { padding-block: 0.55rem; font-size: 0.8125rem; }
+.fig .glance.grid tbody th { font-size: 0.875rem; }
+.fig .glance.grid a { text-decoration: none; }
+.fig .glance.grid a:hover { text-decoration: underline; }
