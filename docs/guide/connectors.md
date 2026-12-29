@@ -50,19 +50,6 @@ Five rules hold for every connector, and [a test](../../tests/minetl/rebuild/tes
 
 [Writing a connector](plugins.md) has every part of the base class, and a whole connector of each shape to copy.
 
-## Routing
-
-<!-- figure: routing -->
-
-- **A source finds its code by the name in `kind`**, and by nothing else. A connector registers itself under that name, and the rest of
-  the program never names one.
-- **A new address finds its `kind`** when it is added: a connector that `add` can recognise states the form of its addresses, or how to know
-  its own answer. For the others, a person writes the entry.
-- **What a connector can do is stated by it**: which [storage modes](pull.md#storage) it supports, how its server lists layers,
-  and whether an unchanged file can be skipped. Its options are checked before anything is asked.
-
-How a source is then loaded is in [fetching](read.md).
-
 ## Shapes
 
 ### Pages
@@ -114,6 +101,19 @@ flowchart TB
 ```
 
 A file that fails is recorded and asked for last. The others go on.
+
+## Routing
+
+<!-- figure: routing -->
+
+- **A source finds its code by the name in `kind`**, and by nothing else. A connector registers itself under that name, and the rest of
+  the program never names one.
+- **A new address finds its `kind`** when it is added: a connector that `add` can recognise states the form of its addresses, or how to know
+  its own answer. For the others, a person writes the entry.
+- **What a connector can do is stated by it**: which [storage modes](pull.md#storage) it supports, how its server lists layers,
+  and whether an unchanged file can be skipped. Its options are checked before anything is asked.
+
+How a source is then loaded is in [fetching](read.md).
 
 ## Reference
 

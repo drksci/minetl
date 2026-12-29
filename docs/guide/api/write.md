@@ -4,24 +4,13 @@
 
 A caller cannot write data. What it can do is ask for work: see what could fill a gap and the budget it takes, and request it.
 
-## Requests
-
-A read is answered at once, and no work is done while a caller waits. Where a [rule](../polyfill.md#rules) allows it, a read of a
-missing value also leaves a request, which the next run takes. What keeps that safe is in [polyfill](../polyfill.md#requests).
-
-<!-- figure: asking -->
-
-In the example, `ore_tonnes` is `not_asked` and names a rule, so reading Oak Hill leaves one request for that cell. The caller reads
-the site again later, with the `ETag` it has. While nothing has changed the answer is `304`. When a run has looked, the cell holds a
-value, or `error`, or `not_fillable`.
-
 ## Options
 
 `OPTIONS` is HTTP's way to ask what can be done with a resource. For a site it lists each gap, the [polyfills](../polyfill.md) that could
 fill it, lightest first, each with its [budget](../polyfill.md#budget). The figures here are made up:
 
 ```http
-OPTIONS /collections/site/items/urn:minetl:site:xx_survey%2F4417 HTTP/1.1
+OPTIONS /collections/site/items/urn:minetl:site:au_qld_minocc%2F493659 HTTP/1.1
 Host: minetl.example
 ```
 
@@ -58,15 +47,15 @@ Host: minetl.example
 Content-Type: application/json
 
 {
-  "ids": ["urn:minetl:site:xx_survey/4417"],
-  "properties": ["name", "depth_m", "ore_tonnes", "operator"]
+  "ids": ["urn:minetl:site:au_qld_minocc/493659"],
+  "properties": ["name", "status", "depth_m", "ore_tonnes"]
 }
 ```
 
 ```json
 {
   "asked": 4,
-  "have": { "source": 2, "derived": 0, "inferred": 1 },
+  "have": { "source": 2, "derived": 1, "inferred": 0 },
   "missing": { "not_asked": 1 },
   "fill": [
     { "rule": "tonnage-of-deep-sites", "cells": 1, "budget": 10 }
@@ -83,6 +72,17 @@ with 500 to use, whose first question comes to 4,200, can:
 
 Which of these is the caller's to decide, by its own rules. The caller may be a map, a script, or an AI agent that reaches the API through a tool
 ([MCP](https://modelcontextprotocol.io)). minetl states the number and holds to it, and chooses nothing for them.
+
+## Requests
+
+A read is answered at once, and no work is done while a caller waits. Where a [rule](../polyfill.md#rules) allows it, a read of a
+missing value also leaves a request, which the next run takes. What keeps that safe is in [polyfill](../polyfill.md#requests).
+
+<!-- figure: asking -->
+
+In the example, `ore_tonnes` is `not_asked` and names a rule, so reading Mary Kathleen leaves one request for that cell. The caller reads
+the site again later, with the `ETag` it has. While nothing has changed the answer is `304`. When a run has looked, the cell holds a
+value, or `error`, or `not_fillable`.
 
 ## Grants
 
@@ -112,7 +112,7 @@ Content-Type: application/json
 
 {
   "cells": [
-    { "id": "urn:minetl:site:xx_survey/4417", "property": "ore_tonnes" }
+    { "id": "urn:minetl:site:au_qld_minocc/493659", "property": "ore_tonnes" }
   ]
 }
 ```
@@ -121,7 +121,7 @@ Content-Type: application/json
 {
   "cells": [
     {
-      "id": "urn:minetl:site:xx_survey/4417",
+      "id": "urn:minetl:site:au_qld_minocc/493659",
       "property": "ore_tonnes",
       "answer": "listed",
       "rule": "tonnage-of-deep-sites"

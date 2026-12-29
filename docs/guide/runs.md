@@ -45,22 +45,6 @@ Every state. A source is in one at a time.
 | `live` | stored, published and not yet due again | time |
 | `stored` | on our machine: its terms keep it here, or publication was not checked | a run, or nothing where its terms keep it |
 
-## Holds
-
-A hold is for a change that may be right, but that a program should not decide. The source keeps its last good data, and `status`
-says why it is held and how to release it.
-
-| Held because | `run <source> --accept <source>` does |
-|---|---|
-| the fetch was far smaller, or listed nothing | fetches the source again and takes what comes |
-| the publisher's licence text says something new | fetches the source again and takes the new text as the one to compare with |
-| a column that is used is gone, or has another type | builds the unified tables without it. Mending the mapping releases it too |
-| many site ids would disappear (`site`) | publishes the unified tables without them. Those that only a [withdrawn](write.md#withdrawal) source named are not counted |
-
-Without the first name, everything else that is due runs too. Accepting works once. If the same thing happens again, the source is held again. Accepting
-releases only what the last hold found: a second reason that is found on the way holds the source again, and `status` then names both. What was
-accepted stays accepted when the publisher then does not answer.
-
 ## Failures
 
 Each failure has one of five classes, which are what `status` and the public [state of each source](data.md) show.
@@ -80,6 +64,22 @@ What a failure never does is lose published data:
 - **A damaged file** in the store is found by hashing it again and comparing with its record. The next fetch puts it back, if the publisher still serves the same.
 - **A full disk** stops a run before it starts.
 - **Hugging Face is busy or away:** publishing pauses, fetching goes on, and what was not sent goes later.
+
+## Holds
+
+A hold is for a change that may be right, but that a program should not decide. The source keeps its last good data, and `status`
+says why it is held and how to release it.
+
+| Held because | `run <source> --accept <source>` does |
+|---|---|
+| the fetch was far smaller, or listed nothing | fetches the source again and takes what comes |
+| the publisher's licence text says something new | fetches the source again and takes the new text as the one to compare with |
+| a column that is used is gone, or has another type | builds the unified tables without it. Mending the mapping releases it too |
+| many site ids would disappear (`site`) | publishes the unified tables without them. Those that only a [withdrawn](write.md#withdrawal) source named are not counted |
+
+Without the first name, everything else that is due runs too. Accepting works once. If the same thing happens again, the source is held again. Accepting
+releases only what the last hold found: a second reason that is found on the way holds the source again, and `status` then names both. What was
+accepted stays accepted when the publisher then does not answer.
 
 ## Diagnosis
 

@@ -19,29 +19,29 @@ The files stay the truth. Whoever has DuckDB reads them as before, and if the se
 
 ## Example
 
-Oak Hill is made up, and so are its publishers. A survey and a register both record it; the [unify layer](../match.md) made them one
-site. An application asks for it by its id:
+Queensland and Geoscience Australia both record the Mary Kathleen mine, and the [unify layer](../match.md) makes their records one site. The
+values below are real. An application asks for the site by its id:
 
 ```http
-GET /collections/site/items/urn:minetl:site:xx_survey%2F4417 HTTP/1.1
+GET /collections/site/items/urn:minetl:site:au_qld_minocc%2F493659 HTTP/1.1
 Host: minetl.example
 ```
 
 ```json
 {
   "type": "Feature",
-  "id": "urn:minetl:site:xx_survey/4417",
-  "geometry": { "type": "Point", "coordinates": [146.031, -17.262] },
-  "properties": { "name": "Oak Hill Mine", "status": "CLOSED", "depth_m": 45, "ore_tonnes": null },
+  "id": "urn:minetl:site:au_qld_minocc/493659",
+  "geometry": { "type": "Point", "coordinates": [140.0118, -20.7454] },
+  "properties": { "name": "MARY KATHLEEN", "status": "ABANDONED", "depth_m": 230, "ore_tonnes": null },
   "cells": {
-    "name": { "value": "Oak Hill Mine", "origin": "source", "source": "xx_register", "confidence": 1, "said": 2 },
-    "status": { "value": "CLOSED", "origin": "source", "source": "xx_register", "confidence": 1, "said": 2 },
-    "depth_m": { "value": 45, "origin": "source", "source": "xx_register", "confidence": 1, "said": 2 },
+    "name": { "value": "MARY KATHLEEN", "origin": "source", "source": "au_qld_minocc", "confidence": 1, "said": 5 },
+    "status": { "value": "ABANDONED", "origin": "source", "source": "au_qld_minocc", "confidence": 1, "said": 4 },
+    "depth_m": { "value": 230, "origin": "derived", "source": "au_qld_minocc", "confidence": 1, "said": 2 },
     "ore_tonnes": { "value": null, "missing": "not_asked", "rule": "tonnage-of-deep-sites" }
   },
   "attribution": [
-    { "source": "xx_register", "publisher": "Mines register", "licence": "CC-BY-4.0" },
-    { "source": "xx_survey", "publisher": "Geological survey", "licence": "not stated" }
+    { "source": "au_qld_minocc", "publisher": "State of Queensland", "licence": "CC-BY-4.0" },
+    { "source": "au_nat_mineview", "publisher": "Geoscience Australia", "licence": "CC-BY-4.0" }
   ],
   "commit": "9f2c41d",
   "notice": "Not for navigation or safety. A record says nothing about whether a site may be entered."
@@ -51,7 +51,8 @@ Host: minetl.example
 The id is minetl's own form. It looks like a URN, and `minetl` is not a registered namespace.
 
 `properties` holds plain values, so a GIS program shows them as columns. `cells` says of each one where it came from. `said` counts
-the records that gave a value: the survey's 36.6 m is kept, and the [order of choice](../match.md#values) put the register's 45 first.
+the records that gave a value. Geoscience Australia calls the mine closed: that is kept, and the [order of choice](../match.md#values) put
+Queensland's word first. The depth is `derived` because a rule read it out of a sentence.
 
 ## Faces
 
@@ -91,7 +92,7 @@ query SiteWithDocuments($id: ID!, $accept: Accept) {
 ```
 
 ```http
-GET /graphql?id=SiteWithDocuments&variables=%7B%22id%22%3A%22urn%3Aminetl%3Asite%3Axx_survey%2F4417%22%7D HTTP/1.1
+GET /graphql?id=SiteWithDocuments&variables=%7B%22id%22%3A%22urn%3Aminetl%3Asite%3Aau_qld_minocc%2F493659%22%7D HTTP/1.1
 Host: minetl.example
 ```
 
@@ -108,11 +109,11 @@ published value that passes. It never reorders and never works anything out.
 - `origin=source,curated` accepts only values of these origins. Left out, it accepts all.
 - `confidence=0.8` accepts only values at least this sure. Left out, it accepts any.
 
-Suppose Oak Hill's operator was never stated by a publisher, and an AI model inferred it from a report. A caller that accepts only
+Suppose no publisher stated the operator, and an AI model inferred it from a report. A caller that accepts only
 what publishers and people said gets no operator, and is told that one exists:
 
 ```http
-GET /collections/site/items/urn:minetl:site:xx_survey%2F4417?origin=source,curated HTTP/1.1
+GET /collections/site/items/urn:minetl:site:au_qld_minocc%2F493659?origin=source,curated HTTP/1.1
 Host: minetl.example
 ```
 
@@ -134,12 +135,12 @@ origin, and how many missing for each reason.
 `HEAD` gives what `GET` would, without the body. That is enough to see how complete a site is, and it costs almost nothing:
 
 ```http
-HEAD /collections/site/items/urn:minetl:site:xx_survey%2F4417 HTTP/1.1
+HEAD /collections/site/items/urn:minetl:site:au_qld_minocc%2F493659 HTTP/1.1
 Host: minetl.example
 
 HTTP/1.1 200 OK
 ETag: "6794ba34"
-Minetl-Cells: source=3, derived=0, inferred=0, missing=1
+Minetl-Cells: source=2, derived=1, inferred=0, missing=1
 Minetl-Budget: 10
 Allow: GET, HEAD, OPTIONS
 ```
@@ -161,7 +162,7 @@ query DepthsInBox($bbox: [Float!]!) {
   "sites": {
     "budget": 20,
     "items": [
-      { "id": "urn:minetl:site:xx_survey/4417", "budget": 10, "depth_m": 45, "ore_tonnes": null },
+      { "id": "urn:minetl:site:au_qld_minocc/493659", "budget": 10, "depth_m": 230, "ore_tonnes": null },
       { "id": "urn:minetl:site:xx_survey/4502", "budget": 10, "depth_m": null, "ore_tonnes": 1200 },
       { "id": "urn:minetl:site:xx_survey/4519", "budget": 0, "depth_m": 12, "ore_tonnes": 300 }
     ]
@@ -169,20 +170,20 @@ query DepthsInBox($bbox: [Float!]!) {
 }
 ```
 
-The figures are made up. The first site lacks a tonnage and the second a depth, so each has a budget of 10; the third lacks nothing that was
+All but the first depth is made up. The first site lacks a tonnage and the second a depth, so each has a budget of 10; the third lacks nothing that was
 asked for. The page's budget is their sum. A gap that nothing can fill adds 0, and says so in its `missing`. What each gap could be filled with is a
 question for [`OPTIONS`](write.md#options).
+
+## Safety
+
+Old mine workings are dangerous and recorded positions can be wrong. Every answer carries the same notice, and the service has no
+field, filter or sort about access. A record says nothing about whether a site may be entered.
 
 ## Limits
 
 A page holds at most 100 things, and one request reads at most 20 files. A box can be any size, and is read a page at a time.
 
 Reading needs no account and no token: every byte is public in the repository already.
-
-## Safety
-
-Old mine workings are dangerous and recorded positions can be wrong. Every answer carries the same notice, and the service has no
-field, filter or sort about access. A record says nothing about whether a site may be entered.
 
 ## Portability
 

@@ -1,0 +1,9 @@
+  km  site                                 mined  sources
+ 0.0  MARY KATHLEEN                        REE    5
+ 0.1  Mary Kathleen-Remnant ore (uranium)  -      1
+ 0.3  Mary Kathleen -Tailings Dump         -      1
+ 0.3  Mary Kathleen-Unmined/Stockpile      -      1
+ 1.7  LORD PETER                           CU     2
+ 2.1  KOPPANY                              CU     2
+ 2.7  KOPANNY NORTH                        CU     2
+ 3.0  RITA                                 U      2

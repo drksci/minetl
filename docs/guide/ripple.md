@@ -1,4 +1,4 @@
-# Cascade
+# Ripple
 
 > **Draft.** Designed. What works today is under [Today](#today).
 
@@ -7,9 +7,9 @@ order, and publish it all at once.
 
 ## Example
 
-Suppose Queensland corrects the depth of one mine, in a table of 21,380 rows:
+Four things that can happen to one table of Queensland's register, 21,380 rows in 12 pages. Choose one:
 
-<!-- figure: cascade -->
+<!-- figure: ripple -->
 
 ## Order
 
@@ -56,6 +56,12 @@ How far a change travels depends on what it is:
 A map area is a country, or a cell of the [H3](https://h3geo.org) grid in one. It is what keeps a change in Queensland from redoing
 Sweden.
 
+## Dependents
+
+A value worked out from others names them, so it is worked out again when they change. For a sum or a ratio that is free. For one that a
+model worked out, it is not: its [budget](polyfill.md#budget) is added up first, and it waits if that is more than is left. Until then the
+old value stays, and says which version made it.
+
 ## Whole
 
 Everything a run changed goes live in **one commit**. A reader sees the old tables or the new ones, and never a new depth beside an old site.
@@ -67,15 +73,9 @@ A change of meaning is tested again whenever the data under it changes. One that
 built on it is tested too. Nothing has to be reversed by hand: the tables are made again from the source data without that change.
 The reason stays in a public list of changes.
 
-## Dependents
-
-A value worked out from others names them, so it is worked out again when they change. For a sum or a ratio that is free. For one that a
-model worked out, it is not: its [budget](polyfill.md#budget) is added up first, and it waits if that is more than is left. Until then the
-old value stays, and says which version made it.
-
 ## Today
 
 - **Source layer:** built. Only changed responses are stored, and only changed tables are made again and sent.
 - **Statements:** built, one source at a time.
 - **Sites:** coarser. Any changed statement makes all the site tables again, because they are one step. Division by map area is designed.
-- **Undo, and the budget of a cascade:** designed.
+- **Undo, and the budget of a ripple:** designed.

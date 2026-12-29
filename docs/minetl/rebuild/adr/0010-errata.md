@@ -27,3 +27,8 @@ Hub's revisions and pull requests: used for history and proposals; they apply no
 on the Hub blocks a commit, so the checks run when the list is read. A changed erratum redoes its whole source, then
 `site`. Two errata on one cell hold that source at its last good facets until a person settles it. An operation is added
 when a second real case needs it.
+
+**Revised, 2026-12-29 (D188).** One list for every source is replaced by a child source for each, `<source>_errata`. The
+operations, the guard and the reasons above stand. What changes is the place: a correction touches only its own source, a
+source is withdrawn together with its corrections, and nobody edits a file. Until the change `errata-sources` is built, the
+one list stays in use.

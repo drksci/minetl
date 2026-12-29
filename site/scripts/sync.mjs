@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wri
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { draw } from './draw.mjs';
+import { example } from './examples.mjs';
 import { figure } from './figures.mjs';
 import { BASE, GUIDE, REPO, SITE } from './pages.mjs';
 
@@ -63,7 +64,7 @@ function page(from, { title, change = (text) => text, ...more } = {}) {
 			return `](${target})`;
 		});
 	const drawn = (md) =>
-		md.replace(/^<!-- figure: (\w+) -->$/gm, (_, name) => figure(name)).replace(/^```mermaid\n([\s\S]*?)^```$/gm, (_, drawing, at) => draw(drawing, plain(md.slice(0, at).match(/^#+ .+$/gm)?.at(-1)?.replace(/^#+ /, '') ?? front.title)));
+		md.replace(/^<!-- example: (\w+) -->$/gm, (_, name) => example(name, read)).replace(/^<!-- figure: (\w+) -->$/gm, (_, name) => figure(name)).replace(/^```mermaid\n([\s\S]*?)^```$/gm, (_, drawing, at) => draw(drawing, plain(md.slice(0, at).match(/^#+ .+$/gm)?.at(-1)?.replace(/^#+ /, '') ?? front.title)));
 	const yaml = Object.entries(front).map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join('\n');
 	mkdirSync(dirname(out), { recursive: true });
 	writeFileSync(out, `---\n${yaml}\n---\n${drawn(outsideCode(body, (part) => links(words(part))))}`);
@@ -75,7 +76,7 @@ for (const { file, draft: isDraft } of GUIDE) {
 	const from = `docs/guide/${file}.md`;
 	// the first lines of a draft say what it waits for
 	const marked = (text) => text.replace(/^\s*((?:> .*\n)+)/, (_, said) => `\n:::caution[Draft]\n${said.replace(/^> /gm, '').replace(/^\*\*Draft\.\*\* /, '')}:::\n`);
-	const change = (text) => (isDraft ? marked(text) : text).replace(/<!--(?! figure: )[\s\S]*?-->/g, '');
+	const change = (text) => (isDraft ? marked(text) : text).replace(/<!--(?! (?:figure|example): )[\s\S]*?-->/g, '');
 	page(from, { change });
 }
 page('CONTRIBUTING.md');

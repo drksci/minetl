@@ -11,7 +11,8 @@ extended where they have no word for something. No match to a standard has been 
 
 <!-- figure: unify -->
 
-Oak Hill is made up, and so are its publishers. The same mine is used on all the pages of Unify.
+[Mary Kathleen](why.md#problem) is a real mine and these are its real records. It is used on all the pages of Unify. Figures for a part
+that is not built yet are illustrations.
 
 A publisher's own data is never altered. Everything on this page is kept beside it, and says whether it came from the
 publisher, a person, a rule or a model. Answers that disagree are all kept, and one stated order picks the one that is shown.
@@ -21,28 +22,6 @@ publisher, a person, a rule or a model. Answers that disagree are all kept, and 
 A value on a map can be followed back, one step at a time, to the agency that said it.
 
 <!-- figure: trace -->
-
-## Inference
-
-A column name is a poor guide. `DEPTH` can be the depth of a shaft or of an orebody, and `TIEFE_M` says nothing to a rule
-written in English. So a model is shown the evidence, and has to reason from it.
-
-<!-- figure: inference -->
-
-It works from a **profile** of each column: its name, the publisher's own description, its unit, how full it is and its
-commonest values. It also sees how like columns were read elsewhere, and what the standards say. Then:
-
-- **A second look is taken without seeing the first answer.** If the two disagree, nothing is applied. In the cheapest setting both
-  looks are the same model, so an error it makes twice can pass; the trial on known columns is what catches that.
-- **"Not understood" is an answer.** The column is counted and shown as a gap, not guessed at.
-- **Rules check the model.** Types, units, ranges and the values themselves have to fit.
-- **Each answer is stored** with the evidence and the model's name and version. A rebuild reads it back, and asks again only
-  when the column changes.
-
-The same inference reads [documents](polyfill.md#documents), where the evidence is a sentence on a page.
-
-*Measured so far:* of 358 columns whose meaning people had written, matching by name alone proposed one for 168 and was right for 98
-(precision 0.58, recall 0.27). That is why names are never enough. How well the models do is not yet measured.
 
 ## Model
 
@@ -98,6 +77,28 @@ What a source says then meets the model in one of three ways.
 <!-- figure: evolution -->
 
 Converting never replaces: the publisher's own value stays beside the converted one.
+
+## Inference
+
+A column name is a poor guide. `DEPTH` can be the depth of a shaft or of an orebody, and `TIEFE_M` says nothing to a rule
+written in English. So a model is shown the evidence, and has to reason from it.
+
+<!-- figure: inference -->
+
+It works from a **profile** of each column: its name, the publisher's own description, its unit, how full it is and its
+commonest values. It also sees how like columns were read elsewhere, and what the standards say. Then:
+
+- **A second look is taken without seeing the first answer.** If the two disagree, nothing is applied. In the cheapest setting both
+  looks are the same model, so an error it makes twice can pass; the trial on known columns is what catches that.
+- **"Not understood" is an answer.** The column is counted and shown as a gap, not guessed at.
+- **Rules check the model.** Types, units, ranges and the values themselves have to fit.
+- **Each answer is stored** with the evidence and the model's name and version. A rebuild reads it back, and asks again only
+  when the column changes.
+
+The same inference reads [documents](polyfill.md#documents), where the evidence is a sentence on a page.
+
+*Measured so far:* of 358 columns whose meaning people had written, matching by name alone proposed one for 168 and was right for 98
+(precision 0.58, recall 0.27). That is why names are never enough. How well the models do is not yet measured.
 
 ## Adaptation
 

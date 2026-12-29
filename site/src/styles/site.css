@@ -4,6 +4,8 @@
 	--sl-font-mono: 'JetBrains Mono Variable';
 	--sl-content-width: 54rem;
 	--sl-text-h1: 2.25rem;
+	--sl-text-h2: 1.5rem;
+	--sl-text-h3: 1.1875rem;
 	--sl-color-white: #f3f3f0;
 	--sl-color-gray-1: #e4e3df;
 	--sl-color-gray-2: #c6c5c0;
@@ -77,3 +79,9 @@ nav.sidebar a[aria-current='page'], nav.sidebar a[aria-current='page']:is(:hover
 .flow { overflow-x: auto; }
 .flow img { min-width: 36rem; width: 100%; height: auto; }
 td:first-child code { white-space: nowrap; }
+
+/* Tables are read across, not down: small, close, and no wider than they need. */
+.sl-markdown-content table:not(:where(.not-content *)) { font-size: 0.875rem; line-height: 1.45; }
+.sl-markdown-content table:not(:where(.not-content *)) :is(th, td) { padding: 0.4rem 0.9rem 0.4rem 0; }
+/* Code is shown as it is typed: no two characters drawn as one. */
+code, pre, kbd { font-variant-ligatures: none; }
