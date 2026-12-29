@@ -27,9 +27,12 @@ Three commands read one small source, the mineral occurrences of the Australian 
 `run` needs 16 GiB free on the disk.
 
 ```sh
-python -m minetl.runner check au_act_minocc              # does it answer? stores nothing
-python -m minetl.runner run au_act_minocc --no-publish   # fetch it, and make its tables
-python -m minetl.runner status au_act_minocc             # what is stored now
+# does it answer? stores nothing
+python -m minetl.runner check au_act_minocc
+# fetch it, and make its tables
+python -m minetl.runner run au_act_minocc --no-publish
+# what is stored now
+python -m minetl.runner status au_act_minocc
 ```
 
 `check` answers in one line: the source, `ok` or the [kind of failure](runs.md#failures), how many rows came, and why.

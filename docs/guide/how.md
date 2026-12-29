@@ -3,7 +3,7 @@
 Nine problems that turn up wherever data from many publishers meets maps and AI, and how minetl answers each.
 
 The subject here is old mines. It could be tree cover, land parcels, bridges or air quality: many agencies, each with its own words, its own map
-and its own gaps. Mary Kathleen and Daintree, the mines in the examples, are real, and so are their records. Results are marked as
+and its own gaps. Mary Kathleen and Coolum Reef, the mines in the examples, are real, and so are their records. Results are marked as
 *measured*; other figures are illustrations.
 
 | Case | Also known as | State |
@@ -12,11 +12,12 @@ and its own gaps. Mary Kathleen and Daintree, the mines in the examples, are rea
 | [Identity](#identity) | entity resolution, record linkage, conflation | a first version; the new one is designed |
 | [Conflict](#conflict) | data fusion, survivorship | a first version; the new one is designed |
 | [Gaps](#gaps) | enrichment, structured extraction, OCR | designed |
-| [Trust](#trust) | evaluation, guardrails, human in the loop | designed, being built |
+| [Trust](#trust) | evaluation, guardrails, human in the loop | designed |
+
 | [Budget](#budget) | quotas, model cascade | designed |
 | [Change](#change) | incremental processing, memoisation | built |
 | [Silence](#silence) | completeness checks, silent data loss | built |
-| [Lineage](#lineage) | data lineage, provenance, reproducibility | built for sources; designed for unified values |
+| [Lineage](#lineage) | data lineage, provenance, reproducibility | built |
 
 ## Vocabulary
 
@@ -40,7 +41,7 @@ same thing. Open standards are laid beside it. The vocabulary is worked out from
 Distance and name are weighed by rules that give the same answer every time and can be read. A pair that was considered and rejected is
 kept with its reason, so nobody has to wonder why two points were not joined.
 
-*Measured* in a trial of the new design: 163,682 records of 14 Australian lists became 145,234 sites, none wider than 1 km. The version published
+*Measured* in a trial of the new design: 163,682 records from 14 Australian sources became 145,234 sites, none wider than 1 km. The version published
 today has 142,061. [How it works](match.md)
 
 ## Conflict
@@ -50,11 +51,12 @@ today has 142,061. [How it works](match.md)
 <!-- figure: choice -->
 
 One stated order decides, the same for every kind of thing. What a publisher states comes before what a model reads, however sure the model is.
-Nothing is averaged and nothing is thrown away: the other answers stay beside the one that is shown. [How it works](match.md#values)
+Nothing is averaged and nothing is thrown away: the other answers stay beside the one that is shown.
+The version published today goes by a fixed order of sources instead, and shows rare earths. [How it works](match.md#values)
 
 ## Gaps
 
-**No register gives the depth of the Daintree mine. A report from 1996 does.** Reading every report to find such a line would cost far more than
+**No register gives the depth of Coolum Reef, a gold mine. A report of 2003 does, in a table on page 5.** Reading every report to find such a line would cost far more than
 it is worth.
 
 <!-- figure: polyfill -->
@@ -68,8 +70,8 @@ A rule says which records are worth the effort. Each step is tried only when the
 
 <!-- figure: adaptation -->
 
-Two looks have to agree, and the second is not shown the first. The change is then built to one side and measured against what is live. Inside
-the bounds it is applied without a person; outside them it waits. A person is asked about three things only: money, safety, and anything
+Two looks have to agree, and the second is not shown the first. The change is then built to one side and measured against what is live. If it stays inside set
+bounds (nothing lost, and few shown values changed) it is applied without a person. Otherwise it waits. A person is asked about three things only: money, safety, and anything
 someone has pinned.
 
 A proposer's changes are used only while it is right 95 times in 100 on a held-out evaluation set: mappings that people wrote and it
@@ -91,8 +93,10 @@ budget, so the whole is a sum and not a guess. [How it works](polyfill.md#budget
 
 <!-- figure: pages -->
 
-Each step is remembered by a hash of what went into it, and runs again only when that differs. The publisher is polled with a small request or two; nothing is pushed to us, so this is incremental processing and not change data capture. A run that is killed goes on from where it was,
-because what is left to do is always worked out from what is there. [CocoIndex](https://cocoindex.io) does the remembering.
+Each step is remembered by a hash of what went into it, and runs again only when that differs. Where a publisher gives a date or a
+marker that can be trusted, a small request or two is enough to know that nothing changed. A run that is killed goes on from where it was,
+because what is left to do is always worked out from what is there. [CocoIndex](https://cocoindex.io) remembers the steps
+after the download; minetl keeps the publishers' markers.
 [How it works](pull.md#deduplication)
 
 ## Silence
@@ -101,7 +105,8 @@ because what is left to do is always worked out from what is there. [CocoIndex](
 
 <!-- figure: silence -->
 
-The count is compared with what was asked for, and a short page is asked for in halves until the rows that do not come are cornered. A fetch that
+The count is compared with what was asked for, and a short page of an ArcGIS server
+is asked for in halves until the rows that do not come are cornered. A fetch that
 is still short does not replace good data. This was built after a live server did it: 1,281 rows came of the 2,802 it counted. A plain file
 has no count to compare with, so there only a loss of more than half its bytes is noticed.
 [How it works](read.md#recovery)

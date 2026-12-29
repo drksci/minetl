@@ -13,7 +13,7 @@ Here is one real mine, Mary Kathleen in Queensland, Australia, in three official
 Nothing here is broken. Each register is reasonable by itself. Together they are **heterogeneous**: other names for the same column,
 other words for the same state, numbers inside text, no shared identifier, and answers that differ.
 
-It does not get better with more sources. In 522 source tables that minetl holds, there are 4,991 different column names, and **78% of
+It does not get better with more sources. In 522 source tables that minetl holds, there are about 5,000 different column names (capitals aside), and **78% of
 them occur in one source only**. No schema written beforehand would have fitted them, and mapping them by hand does not keep up.
 
 So a simple question ("how deep is this mine, and who says so?") turns into research, and the same question across a country is rarely
@@ -37,11 +37,10 @@ Three common ways to do this job, beside minetl:
 
 <!-- figure: versus -->
 
-FTE (full-time equivalent) is staff time, with 1 as one person. Those figures are our estimates for about ten sources in steady use, not measurements. The
-rest is from each product's own documentation, linked in the grid, and from [runs](runs.md) of minetl. *Planned* means designed and not built.
+FTE (full-time equivalent) is staff time, with 1 as one person. Those figures are our estimates for about ten sources in steady use, not measurements. The rest is from each product's own documentation, with links for the numbers and the terms, and for minetl from its runs in December 2026. *Planned* means designed and not built.
 
 The others are far more mature, handle far more data, and come with support and access control. For a company's own databases, use them. minetl
 is for many small public sources that nobody controls. It has not been run against them on the same data, so this compares designs, not results.
 
-Next: [how](how.md) nine of these problems are answered, each with a worked example; the
-[examples](examples/gallery.md), to run yourself; or the [concepts](concepts.md).
+Next: [how](how.md) nine such problems are answered, each with a worked example; the
+[examples](examples.md), to run yourself; or the [concepts](concepts.md).

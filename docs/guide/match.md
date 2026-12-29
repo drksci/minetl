@@ -19,8 +19,8 @@ The strongest evidence is used first:
 5. **place alone**, when they are almost on the same spot;
 6. **a mention**, when a report names the site.
 
-In the version published today, "near enough" is the same name within 1,000 m, and "almost" is within 10 m. The confidence of each
-method was set by hand. It will be measured on pairs that people have checked; there are none yet.
+In the version published today, "near enough" is the same name within 1,000 m, and "almost" is within 10 m. A link to a report has a confidence, set by hand for
+each method; a join of two records has none yet. Both will be measured on pairs that people have checked.
 
 - Each join is a row of `link`, with its method, confidence and evidence. A join that was considered and not used is
   kept too, with the reason.
@@ -62,15 +62,21 @@ says why:
 |---|---|
 | `unknown` | the publisher says that it is not known |
 | `not_applicable` | the property does not apply to this record |
-| `not_asked` | it could be filled, and no rule asks for it |
-| `pending`, `error` | a rule asks for it: not done yet, or it failed |
+| `not_asked` | it could be filled, and nobody has asked yet; a rule may allow it |
+
+| `pending`, `error` | it was asked for: not done yet, or it failed |
+
 | `invalid` | it was stated and failed a check; the statement is kept |
 | `not_fillable` | nothing we have could give it |
 
 ## Trial
 
-Tried on 163,682 real records from 14 Australian lists: 145,234 sites, the largest of 3 records, none wider than
-1 km. How good the matching is gets measured on pairs that people have checked, and is published with each build.
+Tried on 163,682 real records from 14 Australian sources: 145,234 sites, none wider than 1 km. A record that several sources serve under one
+number counts once, so the largest site has 3. How good the matching is gets measured on pairs that people have checked, and is published with each build.
+
+**A join it misses.** The national register has a copper mine called Daintree. Queensland has Maitland, 334 m away, and says in its notes that this is
+the Daintree deposit. The names differ, so today they are two sites, and only one has the depth of 35 m. Position and name cannot settle this.
+Reading the notes can, and so can a person's [link](errata.md#rows).
 
 ## Proof
 

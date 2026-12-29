@@ -43,36 +43,27 @@ Three properties come from the order of these steps:
 
 ## Sequence
 
-The same steps, as calls between the parts of the program. Every request goes through one HTTP client, which holds the pauses and
+The same steps, as calls between minetl and what is around it. Every request goes through one HTTP client, which holds the pauses and
 limits for each host.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant R as runner
-    participant L as landing
-    participant E as engine (CocoIndex)
-    participant K as connector
+    participant R as minetl
     participant P as Publisher
-    participant S as store
-    participant H as repository
-    R->>R: which sources are due?
-    R->>L: land this source
-    L->>K: has it changed?
-    K->>P: a small request
-    Note over L: Reliably the same? Stop here.
-    L->>E: go through its units
+    participant S as Store
+    participant H as Repository
+    R->>P: has it changed?
+    P-->>R: a date, a marker or a count
+    Note over R: Reliably the same? Stop here.
     loop each page or file not yet finished
-        E->>K: fetch it
-        K->>P: polite requests
-        P-->>K: the body
-        E->>L: hold it, under its SHA-256
+        R->>P: a polite request
+        P-->>R: the body
+        R->>S: hold it, under its SHA-256
     end
-    L->>L: did all of it arrive?
-    L->>S: the bodies, then the snapshot
-    R->>E: decode the stored bodies
-    E->>S: tables
-    R->>H: raw, then tables, then snapshots
+    R->>R: did all of it arrive?
+    R->>S: the snapshot, then the tables
+    R->>H: raw files, tables, snapshots
 ```
 
 ## Deployment

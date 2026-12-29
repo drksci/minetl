@@ -1,0 +1,7 @@
+country    column             word     records      of
+Brazil     SUBSTANCIAS        cobre      1,009  36,484
+Chile      RECURSO            cobre        593     839
+Greenland  main_commodity     copper       254   1,276
+Norway     ressursUndertype   kobber     1,210   4,544
+Spain      Sustancia          cobre      1,906  11,732
+Australia  commodity          copper     2,367  17,493

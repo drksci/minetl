@@ -18,16 +18,16 @@ Host: minetl.example
 {
   "ore_tonnes": [
     {
-      "rule": "tonnage-in-text",
-      "from": "report text already held",
-      "origin": "derived",
-      "budget": 0
-    },
-    {
       "rule": "tonnage-of-deep-sites",
       "from": "scanned report",
       "origin": "inferred",
       "budget": 10
+    },
+    {
+      "rule": "tonnage-from-plans",
+      "from": "mine plan",
+      "origin": "inferred",
+      "budget": 25
     }
   ]
 }

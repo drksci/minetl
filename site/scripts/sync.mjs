@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { draw } from './draw.mjs';
 import { example } from './examples.mjs';
 import { figure } from './figures.mjs';
-import { BASE, GUIDE, REPO, SITE } from './pages.mjs';
+import { BASE, GUIDE, REPO, SECTIONS, SITE } from './pages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const CONTENT = join(ROOT, 'site', 'src', 'content', 'docs');
@@ -55,7 +55,10 @@ function page(from, { title, change = (text) => text, ...more } = {}) {
 		editUrl: `${REPO}/edit/main/${from}`,
 		...more,
 	};
-	const out = join(CONTENT, `${pages.get(from)}.md`);
+	const isExample = /^<!-- example: /m.test(own);
+	const out = join(CONTENT, `${pages.get(from)}.${isExample ? 'mdx' : 'md'}`);
+	// a figure is HTML, which MDX would read as components
+	const html = (name) => (isExample ? `<Fragment set:html={${JSON.stringify(figure(name))}} />` : figure(name));
 	const links = (part) =>
 		part.replace(/\]\(([^)\s]+)\)/g, (_, target) => {
 			const to = linked(from, target);
@@ -64,22 +67,32 @@ function page(from, { title, change = (text) => text, ...more } = {}) {
 			return `](${target})`;
 		});
 	const drawn = (md) =>
-		md.replace(/^<!-- example: (\w+) -->$/gm, (_, name) => example(name, read)).replace(/^<!-- figure: (\w+) -->$/gm, (_, name) => figure(name)).replace(/^```mermaid\n([\s\S]*?)^```$/gm, (_, drawing, at) => draw(drawing, plain(md.slice(0, at).match(/^#+ .+$/gm)?.at(-1)?.replace(/^#+ /, '') ?? front.title)));
+		md.replace(/^<!-- example: (\w+) -->$/gm, (_, name) => example(name, read, (path) => existsSync(join(ROOT, path)))).replace(/^<!-- figure: (\w+) -->$/gm, (_, name) => html(name)).replace(/^```mermaid\n([\s\S]*?)^```$/gm, (_, drawing, at) => draw(drawing, plain(md.slice(0, at).match(/^#+ .+$/gm)?.at(-1)?.replace(/^#+ /, '') ?? front.title)));
 	const yaml = Object.entries(front).map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join('\n');
 	mkdirSync(dirname(out), { recursive: true });
-	writeFileSync(out, `---\n${yaml}\n---\n${drawn(outsideCode(body, (part) => links(words(part))))}`);
+	const tabs = isExample ? "import { TabItem, Tabs } from '@astrojs/starlight/components';\n" : '';
+	writeFileSync(out, `---\n${yaml}\n---\n${tabs}${drawn(outsideCode(body, (part) => links(words(part))))}`);
 }
 
 for (const { name } of readdirSync(CONTENT, { withFileTypes: true }).filter((d) => d.isDirectory())) rmSync(join(CONTENT, name), { recursive: true });
 
-for (const { file, draft: isDraft } of GUIDE) {
+for (const { file, section, isOverview, draft: isDraft } of GUIDE) {
 	const from = `docs/guide/${file}.md`;
 	// the first lines of a draft say what it waits for
 	const marked = (text) => text.replace(/^\s*((?:> .*\n)+)/, (_, said) => `\n:::caution[Draft]\n${said.replace(/^> /gm, '').replace(/^\*\*Draft\.\*\* /, '')}:::\n`);
 	const change = (text) => (isDraft ? marked(text) : text).replace(/<!--(?! (?:figure|example): )[\s\S]*?-->/g, '');
-	page(from, { change });
+	const { title } = /^# (?<title>.+)$/m.exec(read(from)).groups;
+	const name = isOverview ? title : `${title} · ${section}`;
+	page(from, { change, head: [{ tag: 'title', content: `${name} | minetl` }] });
 }
 page('CONTRIBUTING.md');
+// an overview leads to every page of its section; that of the examples draws them
+for (const { label, overview, pages: listed } of SECTIONS) {
+	if (!overview || overview === 'examples') continue;
+	const text = read(`docs/guide/${overview}.md`);
+	const lost = listed.filter((file) => !text.includes(file === 'contributing' ? '(../../CONTRIBUTING.md)' : `(${file}.md)`));
+	if (lost.length) throw new Error(`docs/guide/${overview}.md does not lead to these pages of ${label}: ${lost.join(', ')}`);
+}
 // the front page on GitHub leads here, so what it leads to has to be here
 const slugs = new Set([...pages.values(), 'llms.txt']);
 for (const [link, slug] of read('README.md').matchAll(new RegExp(`${SITE}${BASE}/([^)"\\s#]*)`, 'g')))

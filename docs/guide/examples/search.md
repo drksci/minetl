@@ -1,6 +1,6 @@
 # Search
 
-Decades of exploration reports are scanned PDFs that no search engine reads. Their text is a table here, so a phrase leads to a report and a page.
+Exploration reports hold what registers leave out. The text of 1,289 of them is a table here, so a phrase leads to a report and a page.
 
 <!-- figure: search -->
 
@@ -8,10 +8,9 @@ Decades of exploration reports are scanned PDFs that no search engine reads. The
 
 <!-- example: search -->
 
-## Method
+## Result
 
-`document` has one row for each report, and `chunk` one for each passage, with the page it is on. The query reads every passage, which takes
-most of the time. The text comes from the publisher or from OCR, and keeps its mistakes: "lOOOcps" in the second result was 1000 on paper.
+The text is the publisher's own, some of it from old scans, and it keeps its mistakes: "lOOOcps" in the second result was 1000 on paper.
 
 ## Next
 

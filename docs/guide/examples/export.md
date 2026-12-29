@@ -1,6 +1,7 @@
 # Export
 
-One commodity as GeoJSON, ready for QGIS, [geojson.io](https://geojson.io) or a web map.
+Every site where one commodity is recorded, as GeoJSON: ready for QGIS, [geojson.io](https://geojson.io) or a web map. It is shown here with uranium,
+from Olympic Dam in South Australia to Mary Kathleen in Queensland.
 
 <!-- figure: export -->
 
@@ -8,14 +9,9 @@ One commodity as GeoJSON, ready for QGIS, [geojson.io](https://geojson.io) or a 
 
 <!-- example: export -->
 
-## Method
-
-Each site becomes a point that says which source its position came from. The file is plain GeoJSON in longitude and latitude, so nothing has to be
-set when it is opened. Only sites whose *main* commodity is uranium are taken; 18% of the sites have one recorded.
-
 ## Next
 
-- Pass another code: `export.py AU` for gold, `export.py CU` for copper.
+- Pass another code: `export.py AU` for gold, `export.py CU` for copper. All the [codes](../columns.md#commodities).
 - For a million rows, write GeoParquet instead: `COPY … TO 'sites.parquet'`, with DuckDB's `spatial` extension.
 
 A recorded position can be wrong, and old workings are dangerous. This is not for navigation.

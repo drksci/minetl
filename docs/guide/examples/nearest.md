@@ -8,12 +8,9 @@ Which mines are near this point? One question to a public file, with no spatial 
 
 <!-- example: nearest -->
 
-## Method
+## Result
 
-The file is on Hugging Face, and DuckDB reads only the parts it needs. The box in `WHERE` removes nearly every row by comparing two numbers. The
-distance then only has to sort the few that are left. It treats the ground as flat, which is right to well under 1% over 25 km.
-
-Mary Kathleen stands first, joined from five source records. Three more sites within 300 m are parts of the same mine, which a national list
+Mary Kathleen stands first, joined from five source records. Three more sites within 350 m are parts of the same mine, which a national list
 keeps apart. Whether such records are one site is a question for [Match](../match.md).
 
 ## Next

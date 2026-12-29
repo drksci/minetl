@@ -3,7 +3,7 @@ import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 import linksValidator from 'starlight-links-validator';
 import llmsTxt from 'starlight-llms-txt';
-import { BASE, SITE, section } from './scripts/pages.mjs';
+import { BASE, MENU, SITE } from './scripts/pages.mjs';
 
 const description =
 	'Open government data about mine sites: kept exactly as each publisher served it, and joined into one record a site.';
@@ -30,19 +30,11 @@ export default defineConfig({
 				{ tag: 'meta', attrs: { property: 'og:image:alt', content: 'minetl: open mine-site data, kept as published' } },
 				{ tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
 			],
+			components: { Sidebar: './src/components/Sidebar.astro', PageTitle: './src/components/PageTitle.astro' },
 			customCss: ['@fontsource-variable/inter', '@fontsource-variable/jetbrains-mono', './src/styles/site.css', './src/styles/figures.css'],
 			plugins: [linksValidator(), llmsTxt({ projectName: 'minetl', description })],
 			lastUpdated: false,
-			sidebar: [
-				{ label: 'Start', items: section('start') },
-				{ label: 'Examples', items: section('examples') },
-				{ label: 'Source', items: section('source') },
-				{ label: 'Unify', items: section('unify') },
-				{ label: 'API', items: section('api') },
-				{ label: 'Operate', items: section('operate') },
-				{ label: 'Extend', items: section('extend') },
-				{ label: 'Reference', items: [...section('reference'), 'guide/contributing'] },
-			],
+			sidebar: MENU,
 		}),
 	],
 });

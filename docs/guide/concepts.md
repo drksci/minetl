@@ -32,7 +32,7 @@ how sure the model says it is. *Designed, being built.* Today's mappings are wri
 
 ## Demand
 
-Most of this data is never looked at. In the unified site table, 30% of the cells have a value. Many of the others could be filled, from a
+Most of this data is never looked at. In the unified site table, positions aside, 30% of the cells have a value. Many of the others could be filled, from a
 scanned report or by a model, but doing that for every site would be slow and dear, and mostly wasted.
 
 So the data stays **cold**, as files that need nothing to be left alone, and the heavy work is done only for what someone needs. This is
@@ -40,7 +40,8 @@ lazy evaluation, from the application back to the publisher:
 
 <!-- figure: demand -->
 
-Every value says how it came to be: `source` where a publisher stated it, `derived` where a rule worked it out, `inferred` where a model
+Every value says how it came to be: `source` where a publisher stated it, `curated` where a person corrected it, `derived` where a rule
+worked it out, `inferred` where a model
 did, with its confidence. An application that must not show a model's guess says so, and is told what it is missing.
 [Polyfill](polyfill.md), [API](api/read.md)
 
@@ -50,4 +51,4 @@ Everything in the upper layer is made from something below it. When a publisher 
 again, and it is published together. The same holds when the meaning of a column changes, or a correction is
 added. *Built for the source layer; coarser than this in the unify layer today.* [Ripple](ripple.md)
 
-Next: [how](how.md) it works on nine problems, the [architecture](architecture.md), or [read the data](data.md).
+Next: the [architecture](architecture.md), the [examples](examples.md), or [read the data](data.md).

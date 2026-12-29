@@ -15,8 +15,8 @@ counts what the server was asked for.
 - **Nothing changed.** Each server is still asked, with the marker (`ETag`) it gave last time. It answers `304`, and no byte of data moves.
 - **One row changed.** One register has a new marker. It is downloaded, and its table is made again. The other two are left alone.
 
-Nobody wrote "skip this if unchanged". Each step is remembered by a hash of what goes into it, and runs only when that differs.
-[CocoIndex](https://cocoindex.io) does the remembering.
+Two memories do this. minetl keeps each publisher's marker, and asks with it before it downloads. After that, [CocoIndex](https://cocoindex.io)
+remembers each step by a hash of what goes into it, and runs it only when that differs.
 
 ## Next
 

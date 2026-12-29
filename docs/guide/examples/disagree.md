@@ -8,13 +8,11 @@ One government department, two of its own datasets, and two answers to "what was
 
 <!-- example: disagree -->
 
-## Method
-
-minetl does not settle the matter in silence. `site` shows one value, chosen by a [rule that anyone can repeat](../match.md#values), and
-`site_conflict` keeps every other answer with its source.
+## Result
 
 Nearly all of these are between a map service and a database of the same department. Many are not errors: a deposit can hold both zinc and
-tin, and each dataset names one first.
+tin, and each dataset names one first. The value that is shown is chosen by a [rule that anyone can repeat](../match.md#values). The codes are under
+[commodities](../columns.md#commodities).
 
 ## Next
 

@@ -10,7 +10,7 @@ not answer.
 The service keeps no facts of its own; at most a list of [requests](api/write.md), which can be lost without harm. Everything it gives is read from files of one commit of the dataset, and kept only in the
 caches of the platform it runs on. If all of that is deleted, the next request reads the files again.
 
-## Finding
+## Shards
 
 The service never opens Parquet. The run writes **shards** beside the unified tables, in the same commit: files of plain
 JSON, one thing a line, about 4,096 of them for each kind and at most 256 KB each.
@@ -56,7 +56,7 @@ A thing that did not change keeps its `ETag` from one commit to the next, so a c
 
 The design is sized for a free hosting plan, where the number of requests in a day (100,000 on Cloudflare's, for the whole account) is the limit that binds, not storage or
 computing time. So bytes that the repository can serve itself (tables, documents, map tiles) never pass through the service, an answer
-that was given before is given from the cache, and one named [GraphQL operation](api/read.md#faces) fetches in one request what would
+that was given before is given from the cache, and one named [GraphQL operation](api/read.md#interfaces) fetches in one request what would
 take several.
 
 Next: [API](api/read.md) for the answers themselves.

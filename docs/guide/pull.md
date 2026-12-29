@@ -6,10 +6,10 @@ when, how much and in what order. All of it is decided by data in the
 
 ## Ways
 
-Taking everything would mostly fetch what nobody needs: one portal alone lists 107,812 reports with 886,196 files, about 2.4 TB by our estimate. Taking nothing
+Taking everything would mostly fetch what nobody needs: one portal alone lists 107,812 reports with 886,196 files, 3.2 TB by the sizes it gives. Taking nothing
 until someone asks would make each reader wait on a slow public server. So each kind of data is taken in the way that suits it.
 
-- **Sync** asks on a schedule and takes only what changed. It suits registers and map layers.
+- **Sync** asks when a source is due, and takes only what changed. It suits registers and map layers.
 - **Backfill** works through a long list, a slice each run. It suits report files, elevation and images.
 - **Listing** keeps the address and size of each item, not the item. It suits map tiles and very large files.
 - **On demand** keeps nothing: the data is read from the publisher when it is asked for. It is built, and no source uses it yet.
@@ -39,7 +39,7 @@ A source whose terms rule out passing it on stays on the machine that fetched it
 
 ## Sync
 
-A state's register is asked once a week. It has 40,000 rows in 40 pages. Two small requests ask when it was last edited and how many rows it has,
+A state's register is due once a week. (A person starts the run today; a schedule is [planned](roadmap.md).) It has 40,000 rows in 40 pages. Two small requests ask when it was last edited and how many rows it has,
 and only a newer date starts the fetch. (The figures are made up.)
 
 <!-- figure: pages -->
@@ -50,7 +50,7 @@ snapshot ([changes](read.md#changes)).
 ## Backfill
 
 Queensland's report portal lists far more files than are worth taking at once. The question worth answering first is "what
-do the reports near known underground mines say?", so its entry says `select: {near: site, has: depth_m, within_km: 5}`.
+do the reports near mines of known depth say?", so its entry says `select: {near: site, has: depth_m, within_km: 5}`.
 
 <!-- figure: backfill -->
 

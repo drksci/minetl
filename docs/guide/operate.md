@@ -1,0 +1,12 @@
+# Operate
+
+minetl is one program that starts, works and exits. There is no service to keep up and no database to look after. If a run is killed, the next one goes
+on from there.
+
+| Page | Answers |
+|---|---|
+| [Runs](runs.md) | What does a run do, and what if something fails? |
+| [Settings](settings.md) | What can be set, and which limits hold? |
+| [CLI](cli.md) | How is it installed, and which command does what? |
+
+A first run of one small source takes [three commands](cli.md#start), needs no account and publishes nothing.

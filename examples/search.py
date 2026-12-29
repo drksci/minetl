@@ -10,8 +10,13 @@ import sys
 import duckdb
 
 FACETS = "hf://datasets/drksci/minetl-facets/facets"
+# %% Choose
+# A few words, as they would stand in a report.
 words = sys.argv[1] if len(sys.argv) > 1 else "Mary Kathleen open cut"
 
+# %% Ask
+# `document` has one row for each report, and `chunk` one for each passage, with the
+# page it is on. Every passage is read, which takes most of the time.
 rows = duckdb.execute(
     f"""
     SELECT d.report_number, c.word_page, d.title, c.text
@@ -24,6 +29,8 @@ rows = duckdb.execute(
     [words],
 ).fetchall()
 
+# %% Print
+# The words around the match, and the page to open.
 for report, page, title, text in rows:
     text = " ".join(text.split())
     at = re.search(re.escape(words), text, re.IGNORECASE)
