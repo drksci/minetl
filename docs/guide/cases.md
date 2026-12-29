@@ -57,7 +57,7 @@ Nothing is averaged and nothing is thrown away: the other answers stay beside th
 <!-- figure: polyfill -->
 
 A rule says which records are worth the effort. Each step is tried only when the cheaper one before it found nothing, and the value says how it was found.
-[How it works](filling.md#polyfill)
+[How it works](fill.md#polyfill)
 
 ## Trust
 

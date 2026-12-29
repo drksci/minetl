@@ -1,9 +1,9 @@
-# Filling
+# Fill
 
 > **Draft.** Designed, not built.
 
 Mine data has holes. One register has positions and no depths. Another has depths for a tenth of its sites. The rest is in scanned
-reports. Filling is how a gap gets a value: from the next best evidence, for the records that are worth it, inside a stated budget.
+reports. A **fill** gives a gap its value: from the next best evidence, for the records that are worth it, inside a stated budget.
 
 ## Polyfill
 
@@ -43,7 +43,7 @@ come first: a rule can ask for less than a publisher allows, and never for more.
 
 ## Requests
 
-Filling and reading meet only in the published files.
+Writing and reading meet only in the published files.
 
 <!-- figure: path -->
 

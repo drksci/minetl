@@ -304,8 +304,8 @@ export const FIGURES = {
 	},
 
 	path: {
-		label: 'Filling and reading meet only in the lake',
-		html: `<div class="stack">${card('', 'Filling', 'when a run is due', seq(['Publisher', 'Source', 'Unify', shared('lake')]))}${card('', 'Reading', 'whenever someone asks', seq(['Application', 'its own cache', shared('lake')]))}</div><p class="verdict">${good('no wait')}<span>A read answers at once. Where a rule allows it, it leaves one request for the next run.</span></p>`,
+		label: 'Writing and reading meet only in the lake',
+		html: `<div class="stack">${card('', 'Writing', 'when a run is due', seq(['Publisher', 'Source', 'Unify', shared('lake')]))}${card('', 'Reading', 'whenever someone asks', seq(['Application', 'its own cache', shared('lake')]))}</div><p class="verdict">${good('no wait')}<span>A read answers at once. Where a rule allows it, it leaves one request for the next run.</span></p>`,
 	},
 
 	modes: {

@@ -99,7 +99,7 @@ The service does not hand out files, blobs or map tiles. An answer links to them
 
 ## Provenance
 
-Every value has an [origin](filling.md#gaps) and a confidence. A caller says what it accepts, and the service gives the first
+Every value has an [origin](fill.md#gaps) and a confidence. A caller says what it accepts, and the service gives the first
 published value that passes. It never reorders and never works anything out.
 
 - `origin=source,curated` accepts only values of these origins. Left out, it accepts all.
@@ -128,8 +128,8 @@ origin, and how many missing for each reason.
 
 ## Requests
 
-A read is answered at once, and no work is done while a caller waits. Where a [rule](filling.md#rules) allows it, a read of a
-missing value also leaves a request, which the next run takes. What keeps that safe is in [filling](filling.md#requests).
+A read is answered at once, and no work is done while a caller waits. Where a [rule](fill.md#rules) allows it, a read of a
+missing value also leaves a request, which the next run takes. What keeps that safe is in [fill](fill.md#requests).
 
 <!-- figure: asking -->
 
@@ -179,4 +179,4 @@ requests with the answers they must get; an implementation that passes them is t
 Not in the first version: search by name, map tiles as one file in the lake, and requests kept online. Until search is built, Hugging
 Face's own viewer searches and filters the published tables.
 
-Next: [caching](caching.md) for how an answer is found and kept, or [filling](filling.md) for rules and requests.
+Next: [caching](caching.md) for how an answer is found and kept, or [fill](fill.md) for rules and requests.

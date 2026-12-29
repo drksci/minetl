@@ -38,7 +38,7 @@ commonest values. It also sees how like columns were read elsewhere, and what th
 - **Each answer is stored** with the evidence and the model's name and version. A rebuild reads it back, and asks again only
   when the column changes.
 
-The same inference reads [documents](filling.md#documents), where the evidence is a sentence on a page.
+The same inference reads [documents](fill.md#documents), where the evidence is a sentence on a page.
 
 *Measured so far:* matching by column name alone was right for 98 of the 168 columns it proposed. That is why names are never
 enough. How well the models do is not yet measured.
