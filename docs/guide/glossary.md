@@ -22,7 +22,7 @@ flowchart TB
 | **Unify layer** | the same facts in one vocabulary, one record a site | the dataset `minetl-facets` |
 | **Policy** | what decides which data is loaded, when and in what order | `cadence: weekly` |
 | **Rule** | a policy for single records (draft) | the reports of the 25 deepest sites |
-| **Lake** | where both layers are published, as open files | two datasets on Hugging Face |
+| **Repository** | where both layers are published, as open files | two datasets on Hugging Face |
 | **Mapping** | what a publisher's column means in the shared vocabulary | `DEPTH_FT` is `depth_m`, in feet |
 
 ## Fetching
@@ -79,7 +79,7 @@ Where a field has its own word for something this guide describes, this is it.
 | vocabulary | controlled vocabulary | the properties and terms of the [ontology](ontology.md#model) |
 | matching records into a site | entity resolution, record linkage | for map features: conflation |
 | choosing the value shown | data fusion | the rule is a survivorship rule |
-| fill | data enrichment | giving a gap its value from other evidence |
+| polyfill | data enrichment | giving a gap its value from other evidence |
 | following a value back | data lineage, provenance | |
 | reading a value out of a report | structured extraction | after OCR (optical character recognition), where the report is a scan |
 | mappings a proposer was not shown | held-out evaluation set | |

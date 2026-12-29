@@ -25,14 +25,14 @@ is built.
 |---|---|---|
 | The unify layer | every unified value is made by the new design, and can be followed back to its publisher | [Ontology](ontology.md) (draft) |
 | Dataset cards in one layout | each published source and table has a card written from its files | [Data](data.md#cards) |
-| A lake that is not only Hugging Face | the same run publishes to a folder or an S3 bucket by changing one setting | [Write](write.md#lake) (draft) |
+| A repository that is not only Hugging Face | the same run publishes to a folder or an S3 bucket by changing one setting | [Write](write.md#repository) (draft) |
 
 ## Next
 
 | Part | What it adds | Read on |
 |---|---|---|
-| Documents | the text of reports, and values read from them with the page and the quote | [Fill](fill.md#documents) (draft) |
-| Rules | gaps filled for chosen records, inside a stated budget | [Fill](fill.md#rules) (draft) |
+| Documents | the text of reports, and values read from them with the page and the quote | [Polyfill](polyfill.md#documents) (draft) |
+| Rules | gaps filled for chosen records, inside a stated budget | [Polyfill](polyfill.md#rules) (draft) |
 | Corrections applied | a person's correction takes effect where the unified tables are made | [Corrections](corrections.md) |
 | Tables split by area | a map or a query reads only the files for the place it asks about | [Write](write.md#partitions) (draft) |
 | An API over the unified tables | an application asks for one site, or the sites in a box, and gets the source of each value | [API](api.md) (draft) |

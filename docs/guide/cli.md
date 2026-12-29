@@ -79,7 +79,7 @@ does all that is due, with `--accept` too.
 | `MINETL_RUNTIME` | the name of this machine, for the few hosts that answer only one | those sources are refused |
 | `HF_TOKEN` | the Hugging Face token, needed only to publish | `run` that would publish stops at once |
 
-An option on the command wins over its variable. Keep the token in a file that only you can read, and never in the repository:
+An option on the command wins over its variable. Keep the token in a file that only you can read, and never with the code:
 
 ```sh
 export MINETL_STORE=file:///data/minetl

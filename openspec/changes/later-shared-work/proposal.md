@@ -18,7 +18,7 @@ again by the review of sprint 2: they are S9 (`s9-app-tables`), sprints 3 and 4.
   disjoint work without coordination; saved engine state per partition to spare a rebuild; the one image
   launched on Hugging Face Jobs or Cloud Run. The publish check from S2 already makes this safe.
 
-**Spending** (since 2026-12-28 designed with the unify layer; `docs/guide/fill.md`, "Rules")
+**Spending** (since 2026-12-28 designed with the unify layer; `docs/guide/polyfill.md`, "Rules")
 - Rules as data (trigger, scope in SQL, properties, limits) as the only thing that spends; claims
   deduplicated by cell, taken in through a Worker writing D1; lanes with budgets.
 

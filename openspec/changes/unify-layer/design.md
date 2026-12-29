@@ -186,7 +186,7 @@ is downloaded before the owner's yes.
 ### The form of the vocabulary
 
 - **The truth is a file plus the changes.** `catalog/ontology/minetl.yaml` holds what a person has written or
-  pinned, and what has been adopted (below). The `change` rows in the lake that are `applied` are laid over it at the
+  pinned, and what has been adopted (below). The `change` rows in the repository that are `applied` are laid over it at the
   start of a build. The result is published as the tables `property` and `term`, and as the same file as built.
 - **The file has LinkML's shape** (classes, slots, enums, `unit: {ucum_code}`, `exact_mappings`,
   `close_mappings`, `broad_mappings`). **We do not run LinkML:** our loader reads the
@@ -572,7 +572,7 @@ def map_table(table: StoredTable, mapping: TableMapping, codes: Sequence[CodeRow
 but one description; 0.23 s.
 
 **Where the rows live.** A person's rows and queries are in `catalog/mappings/<source>/`, merged like a catalogue
-entry. The loop's rows are `change` rows in the lake (section 5). Both are published as one table, `mapping`, in
+entry. The loop's rows are `change` rows in the repository (section 5). Both are published as one table, `mapping`, in
 SSSOM's columns: `subject_id` (`<source>:<table>.<column>`, with `=<code>` for a code row, or a property or term of
 ours for a match to a standard), `predicate_id`, `object_id` (or `sssom:NoTermFound`), `mapping_justification`,
 `confidence`, `author_id`, `mapping_tool`, `comment`, and our facts as declared extension columns.
@@ -697,7 +697,7 @@ something pinned.
 The first version tried a proposal against the layer as it stood, so what was accepted depended on the order of
 runs; and it keyed a recorded answer by the sample and the vocabulary, so adding one term asked every question again.
 
-- **Accepted once.** An applied change is a `change` row in the lake. A build reads the applied rows as an input,
+- **Accepted once.** An applied change is a `change` row in the repository. A build reads the applied rows as an input,
   like errata, and does not decide them again. It tries them again (above) only to take one back.
 - **The baseline of a trial** is the layer built from the person's rows and the changes already applied, in their
   order. So a trial's result is a function of the stored tables, the file and the applied rows, and of nothing else.
@@ -968,7 +968,7 @@ The owner, 28 December: blob sources and stores, "i.e. documents etc", are to be
   meaning needs a vector for each passage: `piece_vector` (`piece_id`, `model`, `vector`), filled under a rule by the
   same local model `derive` uses. It is not in the first milestones (the inference design's C1).
 
-**Layout in the lake.** Hugging Face advises under 100,000 files a dataset and at most 10,000 entries a folder
+**Layout in the repository.** Hugging Face advises under 100,000 files a dataset and at most 10,000 entries a folder
 (`PLAN.md`, lines 225 to 240), and a commit of ours is under 100 files and 3 GB.
 
 | What | Where | Why |

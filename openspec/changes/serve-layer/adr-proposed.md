@@ -27,7 +27,7 @@ merge.
    `GET`. It is a second print of the same shards, not a second source of answers.
 4. **Kept of the running service:** one module a route with OpenAPI generated from the modules (D168), the cache
    keyed by commit and path with nothing purged, the Hub client with a read-only token.
-   **Not kept:** the proxy of files (links to the lake instead), editions, the KV pointer, the webhook and `/jobs`
+   **Not kept:** the proxy of files (links to the repository instead), editions, the KV pointer, the webhook and `/jobs`
    (D174: a commit is the version). Nothing is kept as an alias.
 5. **A shard is a table for D171:** credit and licence travel in every answer, and a shard that rests on an ODbL
    source is written where its table is.
@@ -40,7 +40,7 @@ persisted operations, Hono, the platform's two caches.
 
 **Alternatives.** REST only (the owner asked for GraphQL, and one operation a view is a quarter of the requests).
 GraphQL only (GIS programs read OGC with no code). An arbitrary GraphQL or SQL endpoint (D159; uncacheable; CPU).
-Keeping the file proxy (spends the request allowance on bytes the lake serves). Packs with a byte index in place of
+Keeping the file proxy (spends the request allowance on bytes the repository serves). Packs with a byte index in place of
 shards (a format of ours; named for kinds past a million things).
 
 **Consequences.** Two faces to keep in step, held by one set of contract vectors. An application's ad hoc question

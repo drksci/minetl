@@ -2,7 +2,7 @@
 
 > **Draft.** This page describes a design that is not built.
 
-How the [API](api.md) finds an answer without scanning a table, how long an answer is kept, and what happens when the lake does
+How the [API](api.md) finds an answer without scanning a table, how long an answer is kept, and what happens when the repository does
 not answer.
 
 <!-- figure: serving -->
@@ -45,15 +45,15 @@ A thing that did not change keeps its `ETag` from one commit to the next, so a c
 
 ## Failure
 
-- **The lake fails and the answer is cached:** the caller gets the cached answer.
-- **The lake fails and nothing is cached:** the caller gets `503`, with the time to try again and the address of the files.
+- **The repository fails and the answer is cached:** the caller gets the cached answer.
+- **The repository fails and nothing is cached:** the caller gets `503`, with the time to try again and the address of the files.
 - **The list of requests fails:** the answer is the same, and a later read asks again.
 - **The service fails:** nothing is lost, and the files are read directly.
 
 ## Budget
 
 The design is sized for a free hosting plan, where the number of requests in a day is the limit that binds, not storage or
-computing time. So bytes that the lake can serve itself (tables, documents, map tiles) never pass through the service, an answer
+computing time. So bytes that the repository can serve itself (tables, documents, map tiles) never pass through the service, an answer
 that was given before is given from the cache, and one named [GraphQL operation](api.md#faces) fetches in one request what would
 take several.
 

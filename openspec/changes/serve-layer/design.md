@@ -9,7 +9,7 @@ A claim about a library or a service is marked **verified** (with where, on 2026
 ## 1. What it is
 
 minetl has two layers. **Source** keeps what each publisher served. **Unify** makes one vocabulary and one record a
-site. Both end as open files in the lake, and a reader with DuckDB needs nothing else.
+site. Both end as open files in the repository, and a reader with DuckDB needs nothing else.
 
 An application that shows one site, or the sites on a screen of a map, cannot scan Parquet for each view. It needs
 one small answer, soon, from an address that is cached. The third layer gives that:
@@ -44,9 +44,9 @@ The files stay the truth, and stay readable by anyone without us. The service is
 
 | The service never | Because |
 |---|---|
-| holds a fact that is not in the lake | the lake is the only memory; a lost service loses nothing |
+| holds a fact that is not in the repository | the repository is the only memory; a lost service loses nothing |
 | computes a value, a match or a choice | that is the unify layer's, and would be a second implementation |
-| proxies Parquet, blobs or tiles | the lake serves them with range reads and CORS; each proxied byte would spend our request allowance (agreed 22 December 15:42) |
+| proxies Parquet, blobs or tiles | the repository serves them with range reads and CORS; each proxied byte would spend our request allowance (agreed 22 December 15:42) |
 | fetches or fills on a read | a read answers at once; work is the run's (ADR 0007). At most a read leaves a claim, where a rule allows it |
 | knows an application | D167; one generic service, any consumer |
 
@@ -59,8 +59,8 @@ Bulk reads and ad hoc questions across tables stay with DuckDB over the files (`
 |---|---|---|
 | REST | **OGC API Features, Part 1 Core**, described by OpenAPI 3.1 | D159 named it for the day a consumer needs a service, over shards the run makes, after a spike on CPU (milestone 0). It is the open standard for exactly this (collections of things, one by id, many by `bbox`, paged), QGIS, GDAL and ArcGIS read it with no code of ours, and it saves inventing a REST shape. Verified: paths, `bbox`, `limit`, `next` links, GeoJSON recommended, CRS84 by default (docs.ogc.org/is/17-069r4) |
 | GraphQL | **the schema is generated and published with every commit; the service answers named operations sent with `GET`** | the owner's direction of 22 December, in the form then agreed (section 5) |
-| Files | **links to the lake at the answer's commit**, never a proxy | Hugging Face already serves them: range reads, CORS `*`, ETag (verified 2026-12-22, `later-shared-work` H8) |
-| Tiles and GIS files | **not in the service.** FlatGeobuf beside the GeoParquet (D159, first) and one PMTiles file a kind in the lake, made by `tippecanoe` in the run, read by the map client with range requests | a tile is bytes that the lake serves; verified that PMTiles needs only range requests and CORS (docs.protomaps.com/pmtiles/cloud-storage). Later milestone |
+| Files | **links to the repository at the answer's commit**, never a proxy | Hugging Face already serves them: range reads, CORS `*`, ETag (verified 2026-12-22, `later-shared-work` H8) |
+| Tiles and GIS files | **not in the service.** FlatGeobuf beside the GeoParquet (D159, first) and one PMTiles file a kind in the repository, made by `tippecanoe` in the run, read by the map client with range requests | a tile is bytes that the repository serves; verified that PMTiles needs only range requests and CORS (docs.protomaps.com/pmtiles/cloud-storage). Later milestone |
 | Search | **not first.** Hugging Face's dataset viewer already answers `/search` and `/filter` over a Parquet dataset; the guide points to it | verified that it exists, takes `where` and `orderby`, returns at most 100 rows, and that it cannot pin a commit (huggingface.co/docs/dataset-viewer/filter). Unconfirmed that it indexes our tables as laid out: one request settles it. Our own name shards are a later milestone |
 | Dropped | a SQL endpoint; aggregates; `/jobs`; edition and `current` paths; the Hub webhook and the KV pointer; content negotiation beyond JSON; MCP | DuckDB on the client; the `run` table; D174 (a commit is the version); a pointer that expires needs no state; first ask; D167 |
 
@@ -125,7 +125,7 @@ unchanged shard is the same bytes, so it is not uploaded again.
 
 **Rejected:** reading Parquet at the edge with a JavaScript reader (CPU unmeasured, and D157); one file a thing
 (file limits); the shards as Static Assets of the Worker (20,000 files a version would fit, but every run would be a
-deploy); D1 or KV as the index (state to keep in step with the lake; 100,000 rows written a day and 1,000 KV writes
+deploy); D1 or KV as the index (state to keep in step with the repository; 100,000 rows written a day and 1,000 KV writes
 a day are below one rebuild).
 
 ### One line of a shard
@@ -200,7 +200,7 @@ Honestly weighed, for this service:
 in milestone 3. **For the owner** (section 15): arbitrary GraphQL at the edge is not offered, as agreed ("only if an
 outside consumer asks"); and milestone 3 is built only if milestone 0 measures the schema's start and one operation
 under the CPU limit. If it does not, the schema and the operations stay as the contract, and the run prints each
-operation's answer into the lake, which is the form of 16:08. Dropping GraphQL altogether is not recommended and
+operation's answer into the repository, which is the form of 16:08. Dropping GraphQL altogether is not recommended and
 would be the owner's decision.
 
 ## 6. What the caller accepts, and why a value is missing
@@ -271,9 +271,9 @@ or `no_rule`. The same rows, the same key.
 | Form | Kept in | Needs |
 |---|---|---|
 | first, with no service | `catalog/requests.yaml`, rows added by pull request | nothing |
-| online | a D1 table whose key is the cell; each run reads it into the lake's `request` table and removes the rows it has answered | the owner's yes: a change to the Cloudflare account |
+| online | a D1 table whose key is the cell; each run reads it into the repository's `request` table and removes the rows it has answered | the owner's yes: a change to the Cloudflare account |
 
-D1 is state, and optional by design: if it is lost, the next reads claim again and the lake has lost nothing
+D1 is state, and optional by design: if it is lost, the next reads claim again and the repository has lost nothing
 (`later-shared-work`, section 11). Until it exists the service answers exactly the same and claims nothing.
 
 Grouping of fills that share an input, their order and their dependencies are the reconciler's (unify design,
@@ -323,13 +323,13 @@ commit that has the tables has their shards.
 | per client | one Cloudflare rate limiting rule by IP | unconfirmed what the Free plan's one rule allows; read its page before the deploy |
 | per day, for the whole account | 100,000 requests | section 14 |
 
-Reads need no token. There is nothing to protect: every byte is public in the lake.
+Reads need no token. There is nothing to protect: every byte is public in the repository.
 
 ## 11. Failure, credit, safety
 
 **Hugging Face fails.** A cached shard answers. The pointer is the last one known. With nothing cached: `503`,
-`Retry-After`, an RFC 9457 problem document that names the lake's address. A `429` of the Hub is passed on as `503`
-with its wait. A mirror of `serve/` on a second host (`MINETL_LAKE` already allows a folder or S3) is named and not
+`Retry-After`, an RFC 9457 problem document that names the repository's address. A `429` of the Hub is passed on as `503`
+with its wait. A mirror of `serve/` on a second host (`MINETL_REPOSITORY` already allows a folder or S3) is named and not
 built.
 
 **Credit.** Every answer carries `attribution`: for each source whose value is in it, the publisher, the licence
@@ -339,10 +339,10 @@ layer's, byte for byte.
 
 **Safety.** Every answer carries one fixed `notice`: the data is not for navigation or safety, and a record says
 nothing about whether a site may be entered. The service has no field, parameter, sort or filter about access. A
-term the vocabulary marks `judgement` is not in the public lake, so it cannot be served. The words of the notice are
+term the vocabulary marks `judgement` is not in the public repository, so it cannot be served. The words of the notice are
 one constant.
 
-**Withdrawal.** A source taken down leaves the lake by the existing `withdrawal` capability; the edge follows within
+**Withdrawal.** A source taken down leaves the repository by the existing `withdrawal` capability; the edge follows within
 a day by the lifetimes of section 8.
 
 ## 12. Contracts, generated once
@@ -396,7 +396,7 @@ def serve_step(staged: Path, vocabulary: Vocabulary) -> Manifest: ...   # the fi
 ```
 
 ```ts
-interface Lake  { head(): Promise<string>; read(commit: string, path: string): Promise<Response> }
+interface Repository  { head(): Promise<string>; read(commit: string, path: string): Promise<Response> }
 interface Store { get(key: string): Promise<Response | undefined>; put(key: string, r: Response, seconds: number): Promise<void> }
 type Accept = { origin: readonly Origin[]; confidence: number }
 function shown(cell: Cell, accept: Accept): Shown        // the first value the caller accepts, or missing, or excluded
@@ -404,8 +404,8 @@ function shown(cell: Cell, accept: Accept): Shown        // the first value the 
 
 ```
 item(kind, id, accept, commit?):
-    commit  = commit ?? pointer()                         # memory, then Store, then Lake.head()
-    text    = shard(commit, kind, shard_of(id, width))    # Store, then Lake.read()
+    commit  = commit ?? pointer()                         # memory, then Store, then Repository.head()
+    text    = shard(commit, kind, shard_of(id, width))    # Store, then Repository.read()
     line    = the line of text whose id is id             # none: 404; a member line: 308 to its site
     answer  = feature(line, each cell through shown(), attribution from source.json, notice, commit)
     etag    = line.hash + "." + key(accept)
@@ -419,17 +419,17 @@ items(kind, bbox, limit, cursor, accept):
 ## 13. Portability and tests
 
 - **No lock-in.** The service is one Hono application (verified: `@hono/zod-openapi` makes the OpenAPI document from
-  the route definitions and runs on Workers) that uses only the Fetch API. `Lake` and `Store` are its two seams.
+  the route definitions and runs on Workers) that uses only the Fetch API. `Repository` and `Store` are its two seams.
   On Cloudflare: the Hub and the Cache API. Locally: `node` with a folder and a map in memory. On another host
   (Deno, Bun, a container): the same file with that host's adapter. Nothing of Cloudflare's is in an address, a
   key or a file.
-- **Local run.** `MINETL_LAKE=file:///…` and one command serve a built lake from a laptop with no account.
+- **Local run.** `MINETL_REPOSITORY=file:///…` and one command serve a built repository from a laptop with no account.
 - **Contract vectors.** `contracts/vectors/serve/*.json`: a request, and the status, headers and body it must get,
-  over a small lake kept in the repository (Oak Hill and its neighbours). The Python side is tested to print that
-  lake's shards from its tables; the TypeScript side to give each vector's answer from those shards, with no
+  over a small repository kept in the repository (Oak Hill and its neighbours). The Python side is tested to print that
+  repository's shards from its tables; the TypeScript side to give each vector's answer from those shards, with no
   network. A second implementation of the service has to pass the same vectors and nothing else.
 - The vectors cover: each of the three forms of a cell; every missing reason; a member id; a box across two parts;
-  the cursor; `304`; attribution and the notice on every answer; a failing lake; a refused operation.
+  the cursor; `304`; attribution and the notice on every answer; a failing repository; a refused operation.
 
 ## 14. Cost on the free plan
 
@@ -484,8 +484,8 @@ read in full. Times are of the owner's message. "Agrees" means the design does w
 |---|---|---|---|---|
 | 21 14:01 | cached, efficient delivery through Cloudflare, on the free tier | one data service, files pinned by commit, a KV pointer, a webhook | the edge cache keyed by commit; the pointer is asked for every 5 minutes | differs: no KV or webhook, because an expiring pointer needs no state; and D174 removed editions |
 | 21 14:11 | analysis for an application is a backfill of the data layer, cached for all | a generic request, deduplicated, with a cost preview and a budget; results published | section 7 | agrees |
-| 21 14:37 | fetch and keep linked documents on demand | `GET /documents/<urn>`, `POST /requests` | documents are a collection; their bytes are links to the lake; requests in section 7 | agrees |
-| 21 14:41 | one way to show work that is not done yet, by callback or poll | `202`, a status address, states | `202` with the thing's own address; its cell is the state | differs: no status store and no callback; the state is already in the lake |
+| 21 14:37 | fetch and keep linked documents on demand | `GET /documents/<urn>`, `POST /requests` | documents are a collection; their bytes are links to the repository; requests in section 7 | agrees |
+| 21 14:41 | one way to show work that is not done yet, by callback or poll | `202`, a status address, states | `202` with the thing's own address; its cell is the state | differs: no status store and no callback; the state is already in the repository |
 | 21 14:42 | several formats | content negotiation | JSON and GeoJSON only | differs: first ask; another format is one more print of the same line |
 | 21 14:42 | cost traced and rolled up | traces, a private ledger, cost headers | `Server-Timing`; spending is in the run's own tables | out of this layer: the service spends nothing |
 | 21 14:55 | the MCP is for the application only and uses data-layer services | D167 | plain HTTP, no MCP | agrees |
@@ -499,7 +499,7 @@ read in full. Times are of the owner's message. "Agrees" means the design does w
 | 22 15:31 | fields that share an input filled in one pass | grouped fills | the reconciler | agrees; in the unify layer |
 | 22 15:38 | one recipe for cache keys and lifetimes | no timestamps in keys; pointers short, the rest a year | section 8 | differs: a day, so that a withdrawal reaches every cache |
 | 22 15:39 | cache at the edge everything a page reads, by several keys or ETags | a key that is a hash of all that was read; never purge | ETag of a page or operation is a hash of the hashes it read; nothing is purged | agrees |
-| 22 15:42 | what DuckDB is for; ad hoc queries, not from the site; light and free | DuckDB wherever the question is asked, never in the Worker; bulk straight from the lake | section 2 | agrees |
+| 22 15:42 | what DuckDB is for; ad hoc queries, not from the site; light and free | DuckDB wherever the question is asked, never in the Worker; bulk straight from the repository | section 2 | agrees |
 | 22 15:47 | clients that read Parquet directly; a query across several views | many clients; generated `views.sql`; no fill inside a query | DuckDB and `views.sql`; no SQL endpoint | agrees |
 | 22 15:50 | a fill may be upfront, latent, or on request | modes, later moved from the reader to the rule | `mode: upfront`, `background`, `request` on the rule | agrees with the later form |
 | 22 15:52 | rules and cost published, well known | the catalogue as data; a well-known address; schemas | landing page, `/collections`, `/schema`, `/coverage`, `rules.json`, OpenAPI | agrees; the landing page is the well-known address |
@@ -516,9 +516,9 @@ read in full. Times are of the owner's message. "Agrees" means the design does w
 | 22 16:17 | serverless options; lazy by default | Cloudflare serves, and does no data work (16:19) | the Worker reads and prints | agrees |
 | 22 16:21, 16:36 | the working envelope of the free tiers | 100,000 requests, 10 ms; bytes bypass the Worker; packs, not a file a site | section 14 | agrees; shards in place of packs (section 4) |
 | 22 16:23 | a queue of requests, for dedupe | a table keyed by the cell; no queue | the same | agrees |
-| 22 16:40 | blobs are a source like any other | typed blob tables; the final address in the JSON | links to the lake | agrees |
+| 22 16:40 | blobs are a source like any other | typed blob tables; the final address in the JSON | links to the repository | agrees |
 | 22 16:42 | move to the GraphQL transport first, the rest gradually | named operations first, semantics one at a time, each step deletes what it replaces | milestones 1 to 3; the frozen service is deleted at the cutover | agrees |
-| 22 16:44 | fast local tests, set and forget | a sample, recorded answers | the lake in the repository and the vectors | agrees |
+| 22 16:44 | fast local tests, set and forget | a sample, recorded answers | the repository in the repository and the vectors | agrees |
 | 22 17:07 | it can target TypeScript or WASM | portable contracts with vectors, not a portable daemon | section 13 | agrees |
 | 22 17:22 | where materialisation runs | nowhere on a read; a claim is the only online write, and optional | the same | agrees |
 | 22 18:08 | never say open or safe | public pages say nothing of access | the notice; no field of access | agrees |
@@ -579,7 +579,7 @@ list only.
 | one module a route, and OpenAPI generated from the modules | yes, as the form of the new service (D168: a data service endpoint is one plug-in) | |
 | the cache keyed by repository, commit and path, nothing purged; errors `no-store` | yes | |
 | one client for the Hub, with a read-only token | yes | |
-| files by commit, with range reads, through the Worker | | a link to the lake at the commit: D159, and the request allowance |
+| files by commit, with range reads, through the Worker | | a link to the repository at the commit: D159, and the request allowance |
 | `current`, editions, the KV pointer, the webhook, the cron backstop | | D174: a commit is the version; a pointer that expires needs no state |
 | `/jobs` | | the `run` table |
 
@@ -588,7 +588,7 @@ list only.
 | D159 | no service is needed to query: the Hub's Parquet is the API; GIS files first; OGC API Features on the Worker only on evidence, over shards the run makes, after a CPU spike | all of it. The files stay the API for questions. The service is the case D159 foresaw, in the form it named |
 | D167 | plain HTTP services described by OpenAPI; no MCP | all of it. Of its list: site detail, nearby and documents are items and `bbox`; requests are claims; files are links; query and aggregate are DuckDB on the client; search is later |
 | D168 | everything is a catalogue file or one plug-in behind a fixed extension point | an endpoint is one route module; an operation is one catalogue file. Its "editions" invariant was overtaken by D174 |
-| D171 | what rests on an ODbL source is published in its own dataset, with its credit | a shard is a table for this purpose: one whose values rest on such a source is written in that dataset, and every answer carries the credit. Unconfirmed how the rebuild's lake lays this out today |
+| D171 | what rests on an ODbL source is published in its own dataset, with its credit | a shard is a table for this purpose: one whose values rest on such a source is written in that dataset, and every answer carries the credit. Unconfirmed how the rebuild's repository lays this out today |
 
 **GraphQL beside "the files are the API".** They answer different questions and neither replaces the other: the
 files answer any question, by anyone, with no service; the service answers the few named questions an application
@@ -597,8 +597,8 @@ engine over the data, which D159 rules out and this design does not build. The p
 
 | PARITY row | Today | Replaced by |
 |---|---|---|
-| O46, files by `current`, edition or commit, with range reads | the running Worker proxies files | links to the lake at a commit; `commit=` on every address. Editions are not needed (O45, D174) |
-| O46, jobs | `/jobs` | the `run` table in the lake |
+| O46, files by `current`, edition or commit, with range reads | the running Worker proxies files | links to the repository at a commit; `commit=` on every address. Editions are not needed (O45, D174) |
+| O46, jobs | `/jobs` | the `run` table in the repository |
 | O46, the Hub webhook | moves a KV pointer | not needed: the pointer expires |
 | O47, pages at `/dossier/minetl` | pages inside minetl's Worker, from cards and a bundled snapshot | not minetl's: pages are a consumer. What they read (one site, sites in a box, documents of a site) is answered by sections 3 and 5 |
 | row 22 | "needs a new change" | this change, when approved; the two rows are edited then |
