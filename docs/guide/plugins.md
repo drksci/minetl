@@ -1,6 +1,24 @@
 # Plugins
 
-A connector is one Python class for one protocol. It says what there is to fetch and how to read it; the program does the rest. **Write one only for a protocol that no
+A connector is one Python class for one protocol. It says what there is to fetch and how to read it; the program does the rest. The smallest has two methods:
+
+```python title="src/minetl/connectors/<name>.py" "units" "parse"
+@connector("example_document")
+class ExampleDocument(Kind):
+    """The records of a register that is one JSON document."""
+
+    traits = Traits(storage=(Storage.KEEP, Storage.NEVER))
+    Options = Options
+
+    def units(self, get):  # what there is to fetch: one document
+        yield Unit(DATA, "document", Ask(self.spec.url), JSON)
+
+    def parse(self, bodies):  # what came, as a table
+        (body,) = bodies
+        return {DATA: pa.Table.from_pylist(json.loads(body.read()))}
+```
+
+**Write one only for a protocol that no
 [connector](connectors.md#reference) reads:** a new publisher of a known protocol is [an entry in the catalogue](catalogue.md), with no code. This
 page has a whole connector of each shape to copy, and the [interface](interface.md) lists every method.
 

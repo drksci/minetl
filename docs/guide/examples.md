@@ -1,23 +1,39 @@
 # Examples
 
-Acme County has a few haunted houses, and three offices that keep records of them, each in its own way. Three short stories follow those records
-through minetl, from the list an office publishes to the answer an application gets. A fourth, [Flood](examples/flood.md), is a map that you can rain on.
+Twelve examples, each short enough to finish in one sitting. The first group runs on your own computer, in the made-up county of Acme, where three offices keep records of a few haunted houses. The second asks questions of the real, published records of mine sites.
+
+```sh "examples/twins.py"
+git clone --depth 1 https://github.com/drksci/minetl
+cd minetl
+uv run examples/twins.py
+```
+
+## Acme
+
+You need [Git](https://git-scm.com), [uv](https://docs.astral.sh/uv/) and 16 GB of free disk. No account, and no key.
+
+| Example | You will | Minutes | Level |
+|---|---|---:|---|
+| [Twins](examples/twins.md) | join two lists into one table, in which every number says who said it | 2 | first |
+| [Versions](examples/versions.md) | find out what an office changed in its list | 1 | first |
+| [Newcomer](examples/newcomer.md) | add an office, and ask a question that takes two of them | 5 | first |
+| [Flood](examples/flood.md) | work out which house the creek cuts off when it rains | 5 | further |
+| [Acme](examples/acme.md) | read the program that runs the county | 5 | further |
+
+## Mines
+
+Most of these need only [DuckDB](https://duckdb.org), which reads the files over the web.
+
+| Example | You will | Minutes | Level |
+|---|---|---:|---|
+| [Mine](examples/mine.md) | follow one real mine through five lists that disagree | 5 | first |
+| [Slip](examples/slip.md) | trace a depth that cannot be right to the words it came from | 5 | first |
+| [Reports](examples/reports.md) | search the text of 1,289 old reports | 5 | first |
+| [Basins](examples/basins.md) | join 15,317 mines to the rivers they drain to | 1 | further |
+| [Publisher](examples/publisher.md) | read a real public server into a table of your own | 5 | further |
+
+## Drafts
+
+Two stories show parts that are designed and not built yet: [Gap](examples/gap.md), a number that is found in a scanned letter, and [Typo](examples/typo.md), a correction that is laid over a list without changing it. Every stage of the guide follows the same houses:
 
 <!-- figure: stories -->
-
-| Example | Shows | Takes |
-|---|---|---|
-| [Twins](examples/twins.md) | two records of one house become one, with the program that does it | 2 minutes to do |
-| [Mine](examples/mine.md) | one real mine on five public lists that disagree | 5 minutes to do |
-| [Slip](examples/slip.md) | a depth that cannot be right, traced to the words it came from | 5 minutes to do |
-| [Reports](examples/reports.md) | a search in the text of 1,289 old reports | 5 minutes to do |
-| [Gap](examples/gap.md) | a missing number is found in a letter | 3 minutes to read |
-| [Typo](examples/typo.md) | a wrong number is corrected, and nobody's list is changed | 2 minutes to read |
-| [Flood](examples/flood.md) | ground, creek, rain and houses answer a question together | 5 minutes, or 1 to run |
-| [Newcomer](examples/newcomer.md) | an office is added, and two tables are joined | 5 minutes to do |
-| [Acme](examples/acme.md) | the program that runs the county | 5 minutes to read |
-
-Each stage has a page that uses the same stories, so you can also start there: [pull](pull.md), [read](read.md), [write](write.md),
-[map](map.md), [match](match.md), [polyfill](polyfill.md).
-
-The county is made up. [Mine](examples/mine.md), [Slip](examples/slip.md) and [Reports](examples/reports.md) use the published records. [Data](data.md#queries) has more queries to run on those.

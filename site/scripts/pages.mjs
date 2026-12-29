@@ -11,7 +11,7 @@ export const SECTIONS = [
 	{
 		label: 'Examples',
 		overview: 'examples',
-		pages: ['twins', 'mine', 'slip', 'reports', 'gap', 'typo', 'flood', 'newcomer', 'acme'].map((p) => `examples/${p}`),
+		pages: ['twins', 'versions', 'newcomer', 'flood', 'acme', 'mine', 'slip', 'reports', 'basins', 'publisher', 'gap', 'typo'].map((p) => `examples/${p}`),
 	},
 	{ label: 'Source', overview: 'source', pages: ['pull', 'read', 'write', 'store', 'errata'] },
 	{ label: 'Unify', overview: 'unify', draft: true, pages: ['unify/read', 'unify/write', 'model', 'map', 'match', 'polyfill', 'ripple'] },

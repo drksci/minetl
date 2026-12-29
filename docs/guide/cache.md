@@ -2,8 +2,18 @@
 
 > **Draft.** This page describes a design that is not built.
 
-How the [API](api/read.md) finds an answer without scanning a table, how long an answer is kept, and what happens when the public store does
-not answer.
+An answer is kept close to the caller, and given again until the data behind it changes. A caller sends back the `ETag` of the answer it has, and gets a line instead of the whole answer when nothing is new:
+
+```http "If-None-Match" "304 Not Modified"
+GET /collections/house/items/1 HTTP/1.1
+Host: acme.example
+If-None-Match: "9f2c41d"
+
+HTTP/1.1 304 Not Modified
+ETag: "9f2c41d"
+```
+
+When it is new, the [API](api/read.md) finds it by reading one small file, without scanning a table:
 
 <!-- figure: serving -->
 

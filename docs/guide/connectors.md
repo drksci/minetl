@@ -1,7 +1,15 @@
 # Connectors
 
 A connector reads one protocol: every ArcGIS service, for example, or every WFS. It is written once. A source is then an
-entry in the catalogue that names a connector and sets its options, with no code of its own.
+entry in the catalogue that names a connector and sets its options, with no code of its own. `kind` names it:
+
+```yaml "kind: arcgis"
+xx_acme_houses:
+  country: XX
+  url: https://maps.acme.example/arcgis/rest/services/Houses/MapServer/0
+  kind: arcgis
+  options: {page_size: 1000}
+```
 
 ```mermaid
 flowchart LR

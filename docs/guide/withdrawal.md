@@ -1,19 +1,17 @@
 # Withdrawal
 
-When a publisher objects, or a licence requires it, everything of one source is taken out of both datasets.
+When a publisher objects, or a licence requires it, everything of one source is taken out of both datasets with one command. Without `--confirm` it only says what would go:
+
+```sh "withdraw"
+python -m minetl.runner withdraw <source> --reason "the publisher asked us to"
+```
 
 ## Steps
 
 1. In its [catalogue entry](catalogue.md), set `redistribute: no` and `not_filled: terms`. Until then the command refuses, because the next
    run would publish the source again. The entry itself stays, to say why nothing is read.
-2. See what would go. Nothing is changed:
-
-   ```sh
-   python -m minetl.runner withdraw <source> --reason "the publisher asked us to"
-   ```
-
+2. Run the command above, and read what would go.
 3. Run it again with `--confirm`. The reason is public: it is the commit message.
-
 4. Do a `run`. The tables made from several sources, the lists and the cards still hold the source's facts until it has made them without it.
 
 ## Effect
