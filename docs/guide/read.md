@@ -11,8 +11,7 @@ Publishers' servers are slow, shared and not ours. Every request goes through on
 none can forget a rule.
 
 - **One request at a time to each host**, with a pause between them.
-- **It says who it is.** Each request names minetl and links to the project, so a publisher can see who is asking, and object. One server
-  answers only an ordinary browser's name, and is sent one.
+- **It says who it is.** Each request names minetl and links to the project, so a publisher can see who is asking, and object. One server answers only an ordinary browser's name, and is sent one. A request that is [refused](#refusals) may be tried again in an ordinary browser, under a browser's name.
 - **It waits longer after each failure** (exponential backoff), or as long as the server asks.
 - **It always verifies TLS certificates.** A few servers leave out a public intermediate certificate. minetl supplies it for those
   hosts alone, and verification stays on.

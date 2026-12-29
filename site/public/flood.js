@@ -13,14 +13,14 @@ for (const figure of document.querySelectorAll('[data-flood]')) {
 		figure.querySelector('[data-rain]').textContent = rain[step];
 		figure.querySelector('[data-runoff]').textContent = runoff[step];
 		for (const path of all('wet')) path.classList.toggle('on', Number(path.dataset.wet) <= step);
-		houses.forEach(({ flow, water, free }, i) => {
+		houses.forEach(({ flow, why, free }, i) => {
 			one('house', i).classList.toggle('cut', !free[step]);
 			const state = one('state', i);
 			if (!state) return;
 			state.textContent = free[step] ? 'free to go' : 'cut off';
 			state.classList.toggle('cut', !free[step]);
 			one('flow', i).textContent = flow[step].toFixed(1);
-			one('water', i).textContent = water[step].toFixed(2);
+			one('reason', i).textContent = why[step];
 		});
 	};
 	const pick = (i) => {

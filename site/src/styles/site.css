@@ -124,8 +124,12 @@ td:first-child code { white-space: nowrap; }
 code, pre, kbd { font-variant-ligatures: none; }
 .sl-markdown-content details:not(:where(.not-content *)) { margin-block: 0.35rem; font-size: 0.9375rem; }
 
-/* on a touch screen the copy button is always there: the code keeps clear of it */
-@media (hover: none) { .sl-markdown-content .expressive-code pre > code { padding-inline-end: 3.5rem; } }
+/* on a touch screen the copy button is always there, so it stands above the code */
+@media (hover: none) { .sl-markdown-content .expressive-code .copy { inset-block-start: -1.75rem; } }
+
+/* under a drawing or a table that is wider than the screen */
+.swipe { margin: -1.5rem 0 2rem !important; font-size: 0.8125rem; color: var(--sl-color-gray-3); }
+table + .swipe { margin-top: 0.5rem !important; }
 
 /* The few numbers that matter, large. */
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 2rem; margin: 2.5rem 0 1rem; }

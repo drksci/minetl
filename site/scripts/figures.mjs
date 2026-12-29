@@ -10,7 +10,7 @@ import { PROVENANCE, ACCEPT, stage, stories, story } from './stories.mjs';
 
 const PRODUCTS = ['minetl', 'Airflow + dbt', 'Airbyte', 'Fivetran + Snowflake'];
 /** Machines and people of one total, in thousands of dollars, on one scale for all. */
-const split = (machines, people) => `<span class="split" aria-hidden="true"><i style="width:${(machines / 1.09).toFixed(1)}%"></i><i style="width:${(people / 1.09).toFixed(1)}%"></i></span>`;
+const split = (machines, people) => `<span class="made" aria-hidden="true"><i style="width:${(machines / 1.09).toFixed(1)}%"></i><i style="width:${(people / 1.09).toFixed(1)}%"></i></span>`;
 const FLOOD = JSON.parse(readFileSync(join(process.cwd(), 'scripts/flood.json'), 'utf8'));
 export const FIGURES = {
 	twins: story('twins'),
@@ -211,7 +211,7 @@ export const FIGURES = {
 		html: chain(4, [
 			['Publishers', 'Offices, agencies, data portals', 'each serves its own way'],
 			['minetl', 'One Python program that runs and exits', 'fetches, keeps, decodes, unifies, publishes'],
-			['Public store', 'Open files: source tables and unified tables', 'the only memory'],
+			['Public store', 'Open files: source tables and unified tables', 'the copy that lasts'],
 			['Readers', 'Applications, SQL, notebooks', 'no account, no server of ours'],
 		]),
 	},
@@ -398,7 +398,7 @@ export const FIGURES = {
 		html: glance(PRODUCTS, [
 			['Portability', 'where it runs, what you keep', 'any computer with Python; open files', 'your servers or a managed one; tables in your warehouse', 'Kubernetes, on your server or theirs; tables in your warehouse', 'their cloud; tables in Snowflake'],
 			['Simplicity', 'to the first table', 'one command', 'two tools, a database, and code for each source', 'an installer, then forms', 'two accounts, then forms'],
-			['Flexibility', 'a new source', 'a few lines for 15 kinds of service, or a Python class', 'anything you can write in Python', to('https://docs.airbyte.com/integrations', 'hundreds of connectors') + ', or build one', to('https://www.fivetran.com/connectors', 'hundreds of connectors') + ', or write one'],
+			['Flexibility', 'a new source', 'a few lines for 11 kinds of service, or a Python class', 'anything you can write in Python', to('https://docs.airbyte.com/integrations', 'hundreds of connectors') + ', or build one', to('https://www.fivetran.com/connectors', 'hundreds of connectors') + ', or write one'],
 			['Many computers', 'at once', tick(false, 'not yet'), tick(true, to('https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html', 'yes')), tick(true, to('https://docs.airbyte.com/platform/operator-guides/scaling-airbyte', 'yes')), tick(true, 'yes')],
 		]),
 	},

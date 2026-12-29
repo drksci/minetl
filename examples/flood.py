@@ -16,9 +16,11 @@ from shapely import from_wkb, get_coordinates, segmentize
 CELL = 15  # metres between two points of the survey
 DEGREE = 111_320  # metres, at the equator, where Acme County lies
 CURVE = 78  # the curve number: how much of the rain runs off a meadow
-STORM = 3  # hours in which the rain of a day falls
+STORM = 3  # hours in which the rain of a day falls, evenly
+STEP = 0.05  # hours in one burst of that rain
 ROUGH = 0.05  # Manning's n: how much grassy banks slow the water
 FORD = 0.15  # metres of water that close the ford
+WET = 0.05  # metres: less water than this is more than the survey can tell
 
 
 # %% Sources
@@ -55,10 +57,12 @@ class Ground:
         self.order = np.argsort(full, kind="stable")
         self.to = np.array([self.steepest(full, here) for here in range(size)])
         self.above, self.length = np.ones(size), np.zeros(size)
+        self.top = self.height.ravel().copy()
         for here in self.order[::-1]:
             if (down := self.to[here]) >= 0:
                 self.above[down] += self.above[here]
                 self.length[down] = max(self.length[down], self.length[here] + CELL)
+                self.top[down] = max(self.top[down], self.top[here])
 
     def steepest(self, full: np.ndarray, here: int) -> int:
         """The neighbour that water runs to, or -1 at the edge where it leaves."""
@@ -120,18 +124,26 @@ class Creek:
 
 
 # %% Storm
-# Rain to runoff by the curve number, runoff to flow by the unit hydrograph (both of the
-# US Soil Conservation Service), and flow to depth by Manning's formula on the shape of
-# this very valley.
+# Rain to runoff by the curve number, and runoff to flow by the unit hydrograph (both of
+# the US Soil Conservation Service): each burst of rain makes a small wave, as late as the
+# water has far to come (Kirpich), and the waves add up. Then flow to depth by Manning's
+# formula, on the shape of this very valley.
 class Storm:
     def __init__(self, ground: Ground, creek: Creek, rain: float) -> None:
         flat, keeps = ground.height.ravel(), 25400 / CURVE - 254
-        self.runoff = max(rain - 0.2 * keeps, 0) ** 2 / (rain + 0.8 * keeps)
-        km2 = ground.above * CELL**2 / 1e6
-        length = np.maximum(ground.length, CELL)
-        fall = np.maximum(flat.max() - flat, 1) / length
+        hours = np.linspace(0, STORM, round(STORM / STEP) + 1)
+        fallen = rain * hours / STORM
+        ran = np.maximum(fallen - 0.2 * keeps, 0) ** 2 / (fallen + 0.8 * keeps)
+        self.runoff = ran[-1]
+        km2 = ground.above[creek.points] * CELL**2 / 1e6
+        length = np.maximum(ground.length[creek.points], CELL)
+        fall = np.maximum(ground.top - flat, 1)[creek.points] / length
         travel = 0.0195 * length**0.77 * fall**-0.385 / 60
-        self.flow = 0.208 * km2 * self.runoff / (STORM / 2 + 0.6 * travel)
+        peak = STEP / 2 + 0.6 * travel
+        since = np.arange(0, 2 * STORM, STEP)[:, None] - hours[:-1]
+        wave = np.interp(since / peak[:, None, None], [0, 1, 2.67], [0, 1, 0])
+        self.flow = np.zeros(flat.size)
+        self.flow[creek.points] = 0.208 * km2 / peak * (wave @ np.diff(ran)).max(axis=1)
         reach = len(creek.line) * CELL / 3
         slope = (flat[creek.points].max() - flat[creek.points].min()) / reach
         stages, carried = np.arange(0, 6, 0.05), []
@@ -144,12 +156,20 @@ class Storm:
         self.stage = np.where(creek.near < 0, 0, depth[creek.near])
         self.water = np.maximum(self.stage - creek.rise, 0)
         # A ghost walks on dry ground only, and over the ford while the creek is low.
-        dry = self.water == 0
+        dry = self.water < WET
         dry[creek.points] = False
         dry[ground.around(creek.ford)] |= self.water[creek.ford] < FORD
         lands = label(dry.reshape(ground.shape))[0].ravel()
         town = creek.ford // ground.shape[1] * ground.shape[1]
         self.free = (lands == lands[town]) & dry
+        self.closed = self.water[creek.ford] >= FORD
+
+    def why(self, here: int) -> str:
+        if self.free[here]:
+            return "a dry way to town"
+        if self.water[here] >= WET:
+            return "water at the door"
+        return "the ford is closed" if self.closed else "water all round"
 
 
 # %% Answer
@@ -172,13 +192,12 @@ if __name__ == "__main__":
     storm = Storm(ground, creek, rain)
     soil = sediment(ground)
     print(f"{day}: {rain:g} mm of rain, and {storm.runoff:.0f} mm of it runs off")
-    print("house | creek_m | flow_m3s | water_m | sediment | ghosts")
+    print("house | creek_m | flow_m3s | water_m | sediment | ghosts | why")
     for name, lon, lat, away in houses(creek, within=400):
         here = ground.at(lon, lat)
         beside = creek.near[here]
         flow, water = storm.flow[beside], storm.water[here]
         washed = soil[ground.feeds(beside)].mean()
         ghosts = "free to go" if storm.free[here] else "cut off"
-        print(
-            f"{name} | {away:.0f} | {flow:.1f} | {water:.2f} | {washed:.1f} | {ghosts}"
-        )
+        row = [f"{away:.0f}", f"{flow:.1f}", f"{water:.1f}", f"{washed:.1f}"]
+        print(" | ".join([name, *row, ghosts, storm.why(here)]))

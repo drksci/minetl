@@ -21,10 +21,9 @@ SCALE = 5  # units of the drawing for one point of the survey
 def numbers(ground: flood.Ground, creek: flood.Creek) -> dict:
     """Every house, for every rain: what the program says."""
     soil, near = flood.sediment(ground), {row[0] for row in flood.houses(creek, 400)}
-    out: dict = {"rain": list(RAIN), "runoff": [], "ford": [], "houses": []}
+    out: dict = {"rain": list(RAIN), "runoff": [], "points": int(ground.height.size), "houses": []}
     storms = [flood.Storm(ground, creek, rain) for rain in RAIN]
     out["runoff"] = [round(float(s.runoff)) for s in storms]
-    out["ford"] = [round(float(s.water[creek.ford]), 2) for s in storms]
     for name, lon, lat, away in flood.houses(creek, 10_000):
         here = ground.at(lon, lat)
         beside = creek.near[here]
@@ -38,10 +37,26 @@ def numbers(ground: flood.Ground, creek: flood.Creek) -> dict:
                 "points": int(land.sum()),
                 "sediment": round(float(soil[land].mean()), 1),
                 "flow": [round(float(s.flow[beside]), 1) for s in storms],
-                "water": [round(float(s.water[here]), 2) for s in storms],
+                "why": [reason(s, here) for s in storms],
                 "free": [bool(s.free[here]) for s in storms],
             }
         )
+    return out
+
+
+def reason(storm: flood.Storm, here: int) -> str:
+    """Why a ghost can or cannot leave, with the depth where it is wet."""
+    deep = f"{storm.water[here]:.1f} m of " if storm.water[here] >= flood.WET else ""
+    return deep + storm.why(here)
+
+
+def arrows(line: np.ndarray, size: list[int]) -> list[list[float]]:
+    """Which way the creek runs: a place and a turn, at three places."""
+    out = []
+    for part in (0.2, 0.5, 0.7):
+        i = int(len(line) * part)
+        (x0, y0), (x, y), (x1, y1) = line[i - 6], line[i], line[i + 6]
+        out.append([round(x, 1), round(size[1] - y, 1), round(float(np.degrees(np.arctan2(x1 - x0, y1 - y0))), 1)])
     return out
 
 
@@ -110,6 +125,7 @@ def drawing(ground: flood.Ground, creek: flood.Creek) -> dict:
         "soil": [paper.area(soil, np.log(level), 2) for level in (6, 14)],
         "rills": rills(ground, creek, paper),
         "creek": "M" + "L".join(f"{x:.1f} {paper.size[1] - y:.1f}" for x, y in approximate_polygon(line, 0.3)),
+        "arrows": arrows(line, paper.size),
         "ford": paper.spot(creek.ford),
         "wet": wet,
         "spots": [paper.spot(ground.at(lon, lat)) for _, lon, lat, _ in flood.houses(creek, 10_000)],
