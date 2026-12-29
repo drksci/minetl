@@ -7,7 +7,7 @@ publisher's data. It keeps a public list of what it believes is wrong, with the 
 <!-- figure: erratum -->
 
 Keeping corrections apart from the data means the publisher's record stays checkable, every correction has an author and a reason,
-and a correction that turns out to be wrong is removed without a trace in the source tables. No release is needed either: the list is
+and a correction that turns out to be wrong can be removed without the source tables ever having changed. No release is needed either: the list is
 data, read as a source like any other.
 
 ## Rows

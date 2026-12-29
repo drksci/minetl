@@ -112,7 +112,8 @@ A source table has the publisher's columns, and a little that minetl adds so tha
 | `minetl.added` | metadata of a column | minetl added this column; every other is the publisher's |
 | `alias`, `description`, `codes` | metadata of a column | the publisher's own words for it, where its service gives them |
 
-Coordinates are kept in the reference system the entry asks the publisher for, and are not reprojected. A `found` key is what the
+The geometry is in the reference system that the entry names. Where a service offers several, that one is asked for; a file that states
+another is refused. Only points built from a file's coordinate columns may be reprojected to it, and those columns stay as served. A `found` key is what the
 rows show today: the publisher has promised nothing, and a later fetch can break it.
 
 ```sql

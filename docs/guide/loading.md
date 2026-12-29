@@ -1,7 +1,7 @@
 # Loading
 
 What is loaded, when, how much and in what order, and why most requests for a value never reach a publisher. All of it is decided by
-data in the catalogue: no code names a source, and nobody starts a load by hand.
+data in the catalogue: no code names a source, and nobody picks by hand what a run loads.
 
 ## Ways
 

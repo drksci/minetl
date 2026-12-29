@@ -42,8 +42,8 @@ minetl stores every response unchanged, named by its hash (content addressing), 
 or a changed schema means making the tables again, not asking the publisher again. Nothing is migrated.
 
 **Only what changed.** Publishers' servers are slow and shared. Each step is remembered by a hash of its inputs and runs again only
-when they differ (incremental processing), so a week in which nothing changed costs one small request for each source, and a run that
-is killed goes on where it stopped.
+when they differ (incremental processing), so where a publisher
+says when its data last changed, a quiet week costs one small request. A run that is killed goes on where it stopped.
 
 **A vocabulary worked out from the data.** A schema written first reflects what its author expected, and every source that does not
 fit loses something. Here the shared vocabulary is derived from the columns that exist, laid beside the open standards. An AI model

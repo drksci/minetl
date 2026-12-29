@@ -5,14 +5,7 @@ holds everywhere: **the last good copy stays until a better one has passed.**
 
 ## Order
 
-```mermaid
-flowchart TB
-    answer(["The publisher's answer"]) --> whole["<b>1. Is all of it there?</b><br/>short: refused, and tried again<br/>far smaller: held"]
-    whole --> readable["<b>2. Can it be read?</b><br/>a page that cannot is set aside"]
-    readable --> columns["<b>3. Are the columns we use there?</b><br/>gone, or another type: held"]
-    columns --> send["<b>4. Is it safe to send?</b><br/>if not, it stays here and says why"]
-    send --> public[("Hugging Face")]
-```
+<!-- figure: checks -->
 
 | Check | When it does not pass |
 |---|---|

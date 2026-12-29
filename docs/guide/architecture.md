@@ -15,7 +15,8 @@ The lake is on Hugging Face today, as two datasets. A folder or an S3 bucket in 
 ## Layers
 
 Each layer is made only from the one below it, so each can be thrown away and made again. Only the bytes a publisher served cannot
-be made again. Those are never rewritten, and never deleted from the dataset.
+be made again. Those are never rewritten, and leave
+the dataset only when a source is withdrawn.
 
 <!-- figure: layers -->
 

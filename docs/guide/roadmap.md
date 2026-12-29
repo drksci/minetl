@@ -14,7 +14,7 @@ is built.
 |---|---|---|
 | The source layer: every catalogued source is read, or says why not | the [list of sources](sources.md), with the state of each | [Architecture](architecture.md#pipeline) |
 | Connectors for the protocols that publishers use | one contract suite that every connector passes, with no network | [Connectors](connectors.md) |
-| Incremental, resumable runs | a killed run goes on; an unchanged source costs one small request | [Fetching](fetching.md) |
+| Incremental, resumable runs | a killed run goes on where it stopped; bytes that did not change make nothing again | [Fetching](fetching.md) |
 | Checks, holds and quarantine | the last good copy stays until a better one has passed | [Checks](checks.md) |
 | Two public datasets, with a card for each source | `verify` reads the published bytes back and compares them | [Data](data.md) |
 | A first version of the unified tables | published in `minetl-facets` | [Data](data.md#unify) |

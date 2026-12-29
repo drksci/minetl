@@ -69,7 +69,7 @@ An entry can also have notes for a person, such as `summary`, `caveats` or `veri
 
 | Setting | Type | Default | Meaning |
 |---|---|---|---|
-| `admission` | Admission | - | Its limits for a sudden loss of rows or a point out of place |
+| `admission` | Admission | - | Limits for a sudden loss of rows or a point out of place, read by the earlier pipeline only |
 
 ### Retries
 

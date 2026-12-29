@@ -52,18 +52,7 @@ Five rules hold for every connector, and [a test](../../tests/minetl/rebuild/tes
 
 ## Routing
 
-```mermaid
-flowchart TB
-    subgraph known ["A source in the catalogue"]
-        direction LR
-        kind["<b>kind: wfs</b>"] --> registry["<b>Registry</b><br/>one class for each name"] --> connector["The connector,<br/>given its options"]
-    end
-    subgraph unknown ["A new address"]
-        direction LR
-        url["An address"] --> pattern["<b>1. Its form</b><br/>…/MapServer/12"] --> answer["<b>2. One answer</b><br/>if the form says nothing"]
-    end
-    answer -->|names the kind| kind
-```
+<!-- figure: routing -->
 
 - **A source finds its code by the name in `kind`**, and by nothing else. A connector registers itself under that name, and the rest of
   the program never names one.

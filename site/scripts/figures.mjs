@@ -14,7 +14,12 @@ const head = (title, note = '') => `<header><b>${title}</b>${note ? `<small>${no
 const card = (kind, title, note, body) => `<section class="card ${kind}">${head(title, note)}${body}</section>`;
 const facts = (rows) => `<dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 const bar = (share, label, kind = '') => `<span class="bar ${kind}"><i style="width:${share}%"></i><b>${label}</b></span>`;
-const KEY = `<p class="key">${own('publisher’s word')}${shared('shared vocabulary')}${ai('AI model')}</p>`;
+const KEY = '<p class="key"></p>';
+/** The key, with the colours that the figure uses and no other. */
+const keyed = (html) => {
+	const used = [['own', own('publisher’s word')], ['shared', shared('shared vocabulary')], ['ai', ai('AI model')]].filter(([kind]) => html.includes(`"chip ${kind}"`));
+	return html.replace(KEY, used.length > 1 ? `<p class="key">${used.map(([, chip]) => chip).join('')}</p>` : '');
+};
 
 const SURVEY = [[own('OCC_NAME'), 'OAK HILL'], [own('STATUS'), 'ABANDONED MINE'], [own('DEPTH_FT'), '120']];
 const REGISTER = [[own('title'), 'Oak Hill Mine'], [own('state'), 'closed'], [own('max_depth_m'), '45']];
@@ -41,6 +46,39 @@ const list = (items) => `<ul class="list">${items.map((i) => `<li>${i}</li>`).jo
 const cols = (n, cards) => `<div class="cols n${n}">${cards.join('')}</div>`;
 
 export const FIGURES = {
+	routing: {
+		label: 'From an address to the connector that reads it',
+		html: `<ol class="steps">${[
+			step('1', 'Address', '', '<p>A new source starts as an address.</p><p><code>…/MapServer/12</code></p>'),
+			step('2', 'Form', '', '<p>The form of the address often names the protocol.</p>'),
+			step('3', 'Answer', '', '<p>If it does not, one answer of the server is looked at.</p>'),
+			step('4', 'Entry', 'to', '<p>The catalogue keeps the name.</p><p><code>kind: arcgis</code></p>'),
+			step('5', 'Connector', '', '<p>Every run finds the class by that name.</p>'),
+		].join('')}</ol>`,
+	},
+
+	run: {
+		label: 'What a run does, from start to finish',
+		html: `<ol class="steps">${[
+			step('1', 'Start', '', '<p>Is it alone, and is there room on the disk?</p><p><small>If not, it stops and says so.</small></p>'),
+			step('2', 'Finish', '', '<p>What an earlier run left is decoded and published first.</p>'),
+			step('3', 'Fetch', '', '<p>What is due, from several hosts at once and one source at a time on each.</p>'),
+			step('4', 'Publish', 'to', '<p>Each source is decoded as it arrives. Many share a commit, and the unified tables follow.</p>'),
+			step('5', 'Report', 'dashed', '<p>What needs a person, and why.</p>'),
+		].join('')}</ol><p class="verdict"><b>3 and 4 repeat</b><span>until nothing is due</span></p>`,
+	},
+
+	checks: {
+		label: 'Four questions between a publisher’s answer and the public dataset',
+		html: `<ol class="steps">${[
+			step('1', 'Whole?', '', `<p>Every row the publisher counts has come.</p><p>${bad('short')} refused, and tried again</p><p>${bad('far smaller')} held</p>`),
+			step('2', 'Readable?', '', `<p>Each page and file can be decoded.</p><p>${bad('no')} quarantined</p>`),
+			step('3', 'Familiar?', '', `<p>The columns in use are there, with the same type.</p><p>${bad('no')} held</p>`),
+			step('4', 'Allowed?', '', `<p>Its terms let it be passed on, and it holds no secret.</p><p>${bad('no')} it stays here, and says why</p>`),
+			step('5', 'Public', 'to', `<p>${good('passed')} it takes the place of the last good copy.</p>`),
+		].join('')}</ol>`,
+	},
+
 	unify: {
 		label: 'Two records of one mine become one site',
 		html: `<div class="join"><div class="stack">${card('from', 'Geological survey', 'record 4417', facts(SURVEY))}${card('from', 'Mines register', 'record M-0093', facts(REGISTER))}</div>${wire('map, match, choose')}${card(
@@ -168,7 +206,7 @@ export const FIGURES = {
 		html: pairs(['Usually', 'In minetl'], [
 			pair(say('A script for each source', 'it breaks when the server changes', 'was'), '', `${say('A connector for each protocol', 'a new source is a few lines of settings')}${good('built')}`),
 			pair(say('A cleaned copy', 'what the publisher sent is gone', 'was'), '', `${say('The bytes, exactly as served', 'every table can be made again, and checked')}${good('built')}`),
-			pair(say('Load everything, or nothing', 'slow servers are asked again and again', 'was'), '', `${say('Only what changed', 'one small request in a week when nothing did')}${good('built')}`),
+			pair(say('Load everything, or nothing', 'slow servers are asked again and again', 'was'), '', `${say('Only what changed', 'one small request, where the publisher dates its data')}${good('built')}`),
 			pair(say('A schema written first', 'each source is forced into it', 'was'), '', `${say('A vocabulary worked out from the data', 'a model proposes, and a trial decides')}${quiet('designed')}`),
 			pair(say('One merged value', 'the other answers are lost', 'was'), '', `${say('Every answer, and one stated order', 'each value names who said it')}${quiet('designed')}`),
 		]),
@@ -347,5 +385,5 @@ export const FIGURES = {
 export function figure(name) {
 	const found = FIGURES[name];
 	if (!found) throw new Error(`no figure is called "${name}": see site/scripts/figures.mjs`);
-	return `<figure class="fig fig-${name} not-content" aria-label="${found.label}"><figcaption>${found.label}</figcaption>${found.html.replace(/\s*\n\s*/g, '')}</figure>`;
+	return `<figure class="fig fig-${name} not-content" aria-label="${found.label}"><figcaption>${found.label}</figcaption>${keyed(found.html).replace(/\s*\n\s*/g, '')}</figure>`;
 }
