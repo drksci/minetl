@@ -97,10 +97,14 @@ def run(port: int) -> None:
 # %% Result
 # One table for each office, in that office's own words, and how many versions of it are
 # kept. Nothing is renamed, corrected or joined yet.
-server = ThreadingHTTPServer(("127.0.0.1", 8765), Office)
-threading.Thread(target=server.serve_forever, daemon=True).start()
-run(server.server_port)
-for office in OFFICES:
+def collect() -> None:
+    server = ThreadingHTTPServer(("127.0.0.1", 8765), Office)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    run(server.server_port)
+    server.shutdown()
+
+
+def show(office: str) -> None:
     versions = len(list(WORK.glob(f"store/snapshots/xx_{office}/*.json")))
     print(f"{office}: {Office.answers[office]}, {versions} kept")
     for part in sorted(WORK.glob(f"store/tables/xx_{office}/**/*.parquet")):
@@ -110,3 +114,9 @@ for office in OFFICES:
         print("   ", " | ".join(words))
         for row in table.select(words).to_pylist():
             print("   ", " | ".join(str(v or "-") for v in row.values()))
+
+
+if __name__ == "__main__":
+    collect()
+    for office in OFFICES:
+        show(office)

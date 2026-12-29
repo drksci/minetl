@@ -31,6 +31,7 @@ export default defineConfig({
 				{ icon: 'seti:db', label: 'Datasets on Hugging Face', href: 'https://huggingface.co/drksci' },
 			],
 			head: [
+				{ tag: 'script', attrs: { src: `${BASE}/flood.js`, type: 'module' } },
 				{ tag: 'meta', attrs: { property: 'og:image', content: image } },
 				{ tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
 				{ tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },

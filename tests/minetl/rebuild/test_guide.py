@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import os
 import re
 import shutil
 import subprocess
@@ -172,3 +174,21 @@ def test_the_haunted_houses_print_what_the_guide_shows(tmp_path: Path) -> None:
     said = re.search(r"held: .*? stays", broken.stdout + broken.stderr)
     assert said and said[0] in quickstart
     assert len(list(county.glob("out/store/snapshots/xx_town_hall/*.json"))) == 2
+
+
+def test_the_map_of_the_flood_shows_what_its_program_says(tmp_path: Path) -> None:
+    """The program prints what the page says, and the map has the numbers that the program works out."""
+    county = tmp_path / "acme"
+    shutil.copytree(ROOT / "examples/acme", county, ignore=shutil.ignore_patterns("out"))
+    ran = subprocess.run(
+        [sys.executable, ROOT / "examples/flood.py", county], capture_output=True, text=True, timeout=120, check=True
+    )
+    assert ran.stdout == (ROOT / "examples/flood.txt").read_text(encoding="utf-8")
+    path = os.pathsep.join([str(ROOT / "src"), str(ROOT / "examples"), str(ROOT / "site/scripts")])
+    code = "import json, flood, flood_map; g = flood.Ground(); print(json.dumps(flood_map.numbers(g, flood.Creek(g))))"
+    again = subprocess.run(
+        [sys.executable, "-c", code, county], capture_output=True, text=True, timeout=120, check=True,
+        env={**os.environ, "PYTHONPATH": path},
+    )  # fmt: skip
+    drawn = json.loads((ROOT / "site/scripts/flood.json").read_text(encoding="utf-8"))
+    assert json.loads(again.stdout) == drawn["numbers"]
