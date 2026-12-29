@@ -254,12 +254,12 @@ next run
 |---|---|
 | only where a rule allows | the run writes the rule's name on each missing cell the rule's scope covers; a cell without one never makes a claim |
 | repeat requests merge | the claim's key is the cell (`id`, `property`): `INSERT OR IGNORE`. A thousand readers are one row |
-| an anonymous reader never starts paid work | a claim records `who`: `anonymous`, or a consumer by its token. A rule whose fill costs money takes only claims of a consumer; a free fill (a file already held, text already read) may take both |
+| an anonymous reader never draws on a budget | a claim records `who`: `anonymous`, or the `jti` of the grant it came with. A fill with a budget above 0 takes only claims that carry a grant with enough left; a fill of 0 (a file already held, text already read) takes both |
 | the read is not slowed | the claim is written after the answer is sent (`waitUntil`); if it fails, the answer stands and the claim is made by a later read |
 | a claim spends nothing | only the rule does, inside its limit, at the run |
 | a crawler cannot flood the list | only a read of one thing claims, never a page of many; a cached answer makes no claim; one key a cell; the list stops taking rows at a daily count below the platform's |
 
-A consumer with a token may also claim many cells at once, without reading each: `POST /requests`, at most 100
+A consumer with a grant may also claim many cells at once, without reading each: `POST /requests`, at most 100
 cells, answered `202` with, for each cell, `listed`, `already_listed`, `not_needed` (it has a value or is pending)
 or `no_rule`. The same rows, the same key.
 
@@ -277,8 +277,42 @@ D1 is state, and optional by design: if it is lost, the next reads claim again a
 (`later-shared-work`, section 11). Until it exists the service answers exactly the same and claims nothing.
 
 Grouping of fills that share an input, their order and their dependencies are the reconciler's (unify design,
-section 9). The cost of a rule is worked out by the run's `--plan` before it starts; the service publishes each
-rule's limit in `serve/rules.json` and prices nothing.
+section 9). The cost of a rule is worked out by the run's `--plan` before it starts.
+
+**The budget before asking (agreed on 22 December at 14:58 and 15:02, left out of the first draft of this design, and put back on 29
+December 2026).** `POST /requests?dry_run=true` takes the same body as a request. It answers how many of the cells have a value, by
+origin; how many are missing, by reason; and, for each rule that could fill some, the number of cells and their budget.
+
+A budget is one whole number, and the only word and figure that rules, grants and the API have for the size of work (owner, 29 December
+2026: "it's all just budget", "deterministic", "not directly linked" to the services below; it "might be calculated using those
+other things", at the level of the polyfill). Each producer works out the budget of a fill from what it uses: requests, pages, tokens or
+money. Those parts stay with the producer and in the run's own record. The same inputs and version of a producer give the same number. The run
+writes the budget of each fillable cell's rules beside the cell, and the service adds them up. The totals of a kind are in `/coverage`.
+
+**`HEAD` and `OPTIONS` (owner, 29 December 2026).** `GET` and `HEAD` of a thing carry `Minetl-Cells`, the number of its cells by origin
+and missing, so completeness costs no body and is cached as the answer is. `OPTIONS` of a thing lists, for each gap, the rules that could fill it,
+lowest budget first, with the origin their value would have and the budget. It reads the thing's line and
+`serve/rules.json`. Answers to `OPTIONS` are not cacheable (RFC 9110, 9.3.7), which suits an answer that depends on the caller's
+grant; a browser's CORS preflight is told apart by `Access-Control-Request-Method`. `dry_run` stays for many things at once.
+
+**A budget for each record (owner, 29 December 2026).** Every type of the GraphQL schema has a field `budget`: the sum, over the fields the
+operation selects on that record, of the lowest budget among the rules that could fill each missing one. A page has the sum of its records. Operations are
+named and kept, so the fields are known when one is registered. `GET` and `HEAD` of a thing give the same for all its properties in
+`Minetl-Budget`. It is read from the published cells, starts nothing and is cached as the answer is. A caller, such as
+an agent behind an MCP tool of its own, narrows its question until the budget fits. That choice is the caller's: the service offers no
+"fit to my budget".
+
+**Grants.** A grant is a JWT (RFC 7519), signed with EdDSA by the owner's private key, which is never in the service. The Worker holds
+the public key and checks the signature with Web Crypto. Its claims: `sub` (the application), `exp`, `jti`, `rules` (names of rules)
+and `budget` (the most it may use in all). The Worker refuses a grant that is false or has expired (`401`), and a rule outside it (`403`).
+
+The budget is kept by the run and not by the Worker, which has no ledger. Before each fill the run adds up what was used
+under the `jti`, reserves the fill's budget, and stops where the grant's or the rule's budget would be passed. A source's limits on requests hold as well. What does not
+fit stays `not_asked`, with the reason in the run's report. A grant is ended early by listing its `jti` in the catalogue, which the
+next run obeys. Several claims for one cell are one fill, charged to the first grant that has room.
+
+A grant can commit money, so issuing one is the owner's act. Not taken from what was said on 22 December: a grant bound to the hash
+of one plan (a budget and a list of rules is simpler, and safe when the plan changes), and a webhook (the cell is the state).
 
 ## 8. Caching
 
@@ -483,7 +517,8 @@ read in full. Times are of the owner's message. "Agrees" means the design does w
 | When | Asked | Agreed then | This design | |
 |---|---|---|---|---|
 | 21 14:01 | cached, efficient delivery through Cloudflare, on the free tier | one data service, files pinned by commit, a KV pointer, a webhook | the edge cache keyed by commit; the pointer is asked for every 5 minutes | differs: no KV or webhook, because an expiring pointer needs no state; and D174 removed editions |
-| 21 14:11 | analysis for an application is a backfill of the data layer, cached for all | a generic request, deduplicated, with a cost preview and a budget; results published | section 7 | agrees |
+| 21 14:11 | analysis for an application is a backfill of the data layer, cached for all | a generic request, deduplicated, with its budget known first; results published | section 7: `dry_run` and grants | agrees |
+| 22 15:02 | where a costly fill is authorised | a plan, then a grant with a cap, an expiry and a principal | section 7: grants | agrees; bound to rules and a budget, not to one plan |
 | 21 14:37 | fetch and keep linked documents on demand | `GET /documents/<urn>`, `POST /requests` | documents are a collection; their bytes are links to the repository; requests in section 7 | agrees |
 | 21 14:41 | one way to show work that is not done yet, by callback or poll | `202`, a status address, states | `202` with the thing's own address; its cell is the state | differs: no status store and no callback; the state is already in the repository |
 | 21 14:42 | several formats | content negotiation | JSON and GeoJSON only | differs: first ask; another format is one more print of the same line |

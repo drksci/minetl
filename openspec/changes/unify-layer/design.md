@@ -993,11 +993,13 @@ deep_site_reports:
   scope: "site_id IN (SELECT id FROM site ORDER BY depth_m DESC LIMIT 25)"
   fields: [document.text, working.depth_m]
   mode: background          # upfront | background | request
-  limit: {usd: 5, by: month, requests: 2000}
+  budget: {most: 500, per: month}   # was `limit` (owner, 2026-12-29)
 ```
 
 - **`fields`** are properties, or pieces, or a question of the inference design. Each is made by a **producer** that
-  declares what it gives, what it reads and what it costs (`cpu`, `net`, `metered`). A mapping names, for a column of
+  declares what it gives and what it reads, and works out the **budget** of a fill before it starts: one whole number, from the
+  requests, pages, tokens or money it uses. Rules, grants and readers see the number alone. A limit in money stays in the settings of the
+  service that charges it, and is the owner's. A mapping names, for a column of
   free text, the readers allowed (`readers`, section 4).
 - **Free producers need no rule.** Whatever costs only our CPU (a reader of text, a computed property, a region from a
   boundary, the free proposers of section 5) runs for every record, upfront: "procedural for every record first". A

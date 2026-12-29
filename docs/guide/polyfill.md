@@ -1,12 +1,14 @@
 # Polyfill
 
-> **Draft.** Designed, not built.
+> **Draft.** Rules and requests are designed, not built. The text of one publisher's reports is already read and published; values are not yet
+> taken from it.
 
-Mine data has holes. One register has positions and no depths. Another has depths for a tenth of its sites. The rest is in scanned
-reports. A **polyfill** gives a gap its value: from the next best evidence, for the records that are worth it, inside a stated budget.
+Mine data has holes. Of the 142,061 sites published today, 13,125 have a depth, and most of those were read out of one publisher's free
+text. Others may be in scanned reports. A **polyfill** gives a gap its value: from the next best evidence, for the records that are worth it, inside a budget.
 
 The word comes from web development, where a polyfill supplies a feature that a browser lacks, behind the same name. Here an
-application reads `depth_m` for every mine. Whether a register stated it or a report was read for it is recorded beside the value.
+application asks any mine for `depth_m`, and gets a value or the reason there is none. Whether a register stated it or a report was read for
+it is recorded beside the value.
 Data teams call this enrichment.
 
 ## Evidence
@@ -16,7 +18,7 @@ No register gives a depth for the made-up mine Oak Hill. The cheapest evidence i
 <!-- figure: polyfill -->
 
 It stops at the first step that answers. What is found never replaces what a publisher states: that comes first in the
-[order of values](matching.md#values), so when a register does add a depth, the register's is shown and the other is kept.
+[order of values](match.md#values), so when a register does add a depth, the register's is shown and the other is kept.
 
 ## Rules
 
@@ -26,14 +28,14 @@ rule says which records get such work. It has four parts:
 ```yml
 depth_of_known_mines:
   scope: >-
-    SELECT id FROM site WHERE depth_m IS NULL
+    SELECT id FROM site WHERE depth_m_missing IN ('not_asked', 'pending')
     ORDER BY len(sources) DESC LIMIT 25
   fields: [site.depth_m]
   mode: background
-  limit: {usd: 5, by: month, requests: 2000}
+  budget: {most: 500, per: month}
 ```
 
-The scope is a query, so it moves by itself: when a depth is found, that mine leaves it and the next one enters. The mode says when:
+The scope is a query, so it moves by itself: when a depth is found, or cannot be, that mine leaves it and the next one enters. The mode says when:
 
 - `upfront`: before the build is published, for what every page needs;
 - `background`: some runs later, for a long tail. Until then the gap says `pending`;
@@ -70,12 +72,12 @@ Three limits keep this safe on a public website:
 
 - **Only a rule can allow it.** A read of a field that no such rule covers leaves nothing.
 - **Repeats are one request.** A thousand people who open the same page ask for one piece of work.
-- **A reader without an account never spends money.** Their request can start free work only. Paid work needs a known
-  application, and the rule's limit.
+- **A reader without an account never draws on a budget.** Their request can start only work whose budget is 0. The rest needs a
+  [grant](api/write.md#grants): a signed token with a budget of its own.
 
 ## Gaps
 
-A gap says why it is one: not asked for, pending, failed, not valid, or cannot be filled ([all seven](matching.md#values)). A value
+A gap says why it is one: not asked for, pending, failed, not valid, or cannot be filled ([all seven](match.md#values)). A value
 says how it came to be, so the reader decides how strong the evidence must be. This works on the tables published today:
 
 ```sql
@@ -94,29 +96,46 @@ A report, a plan or a map is handled in the same way, in three parts.
 
 <!-- figure: document -->
 
-The file stays in the source layer, known by its SHA-256. The unify layer holds the document as a thing of its own, with its
+A file that has been fetched stays in the source layer, known by its SHA-256; one that has not is an address. The unify layer holds the document as a thing of its own, with its
 title, author, date and licence, and the pieces cut from it: a page, a passage, a table, a figure. What is read from a piece is
 a statement like any other, with the page, the box on it and the words quoted.
 
 - A document says things about the things it names. Those are records too, found by reading instead of by a column, and
-  [matching](matching.md) decides which site or working each one is.
+  [matching](match.md) decides which site or working each one is.
 - A file is read once, however many reports hold it, and the cheapest reader goes first: the publisher's own text, then
   the text inside a PDF, then OCR for the pages that need it.
 - Reading costs time or money, so [rules](#rules) choose what is read. Report files stay with their publisher and are
   fetched where a rule selects them.
 - Search works over the passages: by place first, then by words.
 
-## Cost
+## Budget
 
-A dry run gives a rule's cost before anything is spent: the gaps, times the price of the step that fills them. With made-up figures:
+A **budget** is one number: how much a piece of work may use. Each polyfill works out its own, from whatever it uses up. Nothing outside the
+polyfill sees those parts, so a service underneath can change its prices, or be replaced, and no rule or application has to. For
+example, for one file:
 
-<!-- figure: cost -->
+| Polyfill | Works it out from | Budget |
+|---|---|---|
+| text already held | nothing used | 0 |
+| fetch the report and read its text | requests to the publisher | 1 |
+| OCR of a scan | pages | 3 |
+| a model reads the unclear pages | tokens | 6 |
 
-Had it come to 9 dollars, the run would stop at 5 with the rest still `pending`. Money and requests are set aside for each rule
-*before* each paid call, and what was really used is recorded with the value, which makes the next estimate better.
+For a model, what goes in can be [counted beforehand](https://platform.claude.com/docs/en/build-with-claude/token-counting), text and page
+images alike. How much it will answer cannot, so the most it is allowed to answer is counted instead. A file that has not been fetched yet counts as the
+largest that the polyfill accepts.
+
+A budget is worked out before the work starts, and from the same inputs it is always the same number. So a rule's budget is a sum:
+
+<!-- figure: budget -->
+
+A rule has a budget, a [grant](api/write.md#grants) has one, and a gap has one. They are the same number, so they can be compared. If the
+work needed more than was left, the run would take what fits, in the order of the rule, and leave the rest `pending`. A step that turns out not
+to be needed is given back.
 
 ## Repeats
 
-The same inputs give the same result, which is kept once (it is idempotent). So one mine in three registers is one question, one report
+A question is asked once, and the recorded answer is used from then on (memoisation). A model might answer differently the second time, so
+it is not asked a second time. So one mine in three registers is one question, one report
 in two portals is read once, and a run that was killed is made good by the next. There is no queue to lose: what is left to do is always
 worked out again from what is there.

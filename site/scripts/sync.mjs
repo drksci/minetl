@@ -12,7 +12,7 @@ const read = (path) => readFileSync(join(ROOT, path), 'utf8');
 /** Repository file -> page of the site. The two indexes are the front page and its menu. */
 const pages = new Map([['README.md', ''], ['docs/README.md', ''], ['docs/guide/README.md', ''], ['CONTRIBUTING.md', 'guide/contributing']]);
 for (const { file } of GUIDE) pages.set(`docs/guide/${file}.md`, `guide/${file}`);
-for (const file of readdirSync(join(ROOT, 'docs/guide')).filter((f) => f.endsWith('.md')))
+for (const file of readdirSync(join(ROOT, 'docs/guide'), { recursive: true }).filter((f) => f.endsWith('.md')))
 	if (!pages.has(`docs/guide/${file}`)) throw new Error(`docs/guide/${file} is not in the menu: add it to GUIDE in site/scripts/pages.mjs`);
 
 /** A link of a repository file, as the site has it: a page here, or the file on GitHub. Nothing for one that leads nowhere. */

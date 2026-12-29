@@ -1,7 +1,7 @@
-# API
+# Read
 
 > **Draft.** This page describes a design that is not built, and the address in the examples is made up. Today the published
-> [files](data.md) are the way to read the data. An earlier, smaller service of files runs behind the
+> [files](../data.md) are the way to read the data. An earlier, smaller service of files runs behind the
 > [live page](https://drksci.com/dossier/minetl), and this one is to replace it.
 
 The API answers a question about one thing or one area over HTTP. An answer says who said each value, how sure they are, and why
@@ -9,8 +9,8 @@ a value is not there. It adds nothing to the data.
 
 <!-- figure: answer -->
 
-It reads the [unified](ontology.md) tables. How an answer is found and kept is on the
-[Caching](caching.md) page.
+It reads the [unified](../ontology.md) tables. How an answer is found and kept is on the
+[Cache](../cache.md) page.
 
 It gives one thing by its id, or the things in a box, with credit and licence in every answer. It never works out a value, and never
 fetches or fills one while a caller waits.
@@ -19,7 +19,7 @@ The files stay the truth. Whoever has DuckDB reads them as before, and if the se
 
 ## Example
 
-Oak Hill is made up, and so are its publishers. A survey and a register both record it; the [unify layer](matching.md) made them one
+Oak Hill is made up, and so are its publishers. A survey and a register both record it; the [unify layer](../match.md) made them one
 site. An application asks for it by its id:
 
 ```http
@@ -48,12 +48,14 @@ Host: minetl.example
 }
 ```
 
+The id is minetl's own form. It looks like a URN, and `minetl` is not a registered namespace.
+
 `properties` holds plain values, so a GIS program shows them as columns. `cells` says of each one where it came from. `said` counts
-the records that gave a value: the survey's 36.6 m is kept, and the [order of choice](matching.md#values) put the register's 45 first.
+the records that gave a value: the survey's 36.6 m is kept, and the [order of choice](../match.md#values) put the register's 45 first.
 
 ## Faces
 
-The same answers are offered in two forms. Both are generated from the [vocabulary](ontology.md#vocabulary), so a new property appears
+The same answers are offered in two forms. Both are generated from the [vocabulary](../ontology.md#vocabulary), so a new property appears
 in each without anyone writing it twice.
 
 - **REST**, in the shape of [OGC API Features](https://ogcapi.ogc.org/features/) and described by OpenAPI. QGIS, GDAL and other GIS
@@ -63,11 +65,12 @@ in each without anyone writing it twice.
 
 | Address | Gives |
 |---|---|
-| `/collections` | one collection for each [kind](ontology.md#model) of thing |
+| `/`, `/conformance` | what the service is, and which parts of the standard it keeps to |
+| `/collections` | one collection for each [kind](../ontology.md#model) of thing |
 | `/collections/site/items?bbox=…` | the sites in a box, a page at a time |
 | `/collections/site/items/<id>` | one site |
-| `/collections/site/schema` | its properties, as JSON Schema |
-| `/collections/site/coverage` | how full each property is, by origin and by reason |
+| `/collections/site/schema` | its properties, as JSON Schema *(ours, not in the standard)* |
+| `/collections/site/coverage` | how full each property is, by origin and by reason *(ours)* |
 | `/graphql?id=<operation>` | a named operation |
 | `/openapi.json`, `/schema.graphql` | the two contracts |
 
@@ -88,18 +91,18 @@ query SiteWithDocuments($id: ID!, $accept: Accept) {
 ```
 
 ```http
-GET /graphql?id=SiteWithDocuments&variables={"id":"urn:minetl:site:xx_survey/4417"} HTTP/1.1
+GET /graphql?id=SiteWithDocuments&variables=%7B%22id%22%3A%22urn%3Aminetl%3Asite%3Axx_survey%2F4417%22%7D HTTP/1.1
 Host: minetl.example
 ```
 
-A query that is not on the list is refused. That keeps every answer cacheable and its cost known. Questions nobody named in advance
+A query that is not on the list is refused. That keeps every answer cacheable and its size known. Questions nobody named in advance
 are for DuckDB over the files, which has no such limit.
 
 The service does not hand out files, blobs or map tiles. An answer links to them in the repository, which serves them directly.
 
 ## Provenance
 
-Every value has an [origin](polyfill.md#gaps) and a confidence. A caller says what it accepts, and the service gives the first
+Every value has an [origin](../polyfill.md#gaps) and a confidence. A caller says what it accepts, and the service gives the first
 published value that passes. It never reorders and never works anything out.
 
 - `origin=source,curated` accepts only values of these origins. Left out, it accepts all.
@@ -121,41 +124,54 @@ Host: minetl.example
 ```
 
 The two are different. `excluded` means the caller's own filter left a value out. `missing` means the data has none, and gives the
-unify layer's [reason](matching.md#values), unchanged.
+unify layer's [reason](../match.md#values), unchanged.
 
 To learn what there is before reading anything, a caller asks for a kind's coverage: for each property, how many values of each
 origin, and how many missing for each reason.
 
-## Requests
+## Completeness
 
-A read is answered at once, and no work is done while a caller waits. Where a [rule](polyfill.md#rules) allows it, a read of a
-missing value also leaves a request, which the next run takes. What keeps that safe is in [polyfill](polyfill.md#requests).
-
-<!-- figure: asking -->
-
-In the example, `ore_tonnes` is `not_asked` and names a rule, so reading Oak Hill leaves one request for that cell. The caller reads
-the site again later, with the `ETag` it has. While nothing has changed the answer is `304`. When a run has looked, the cell holds a
-value, or `error`, or `not_fillable`.
-
-An application with a token can ask for many values at once, without reading each thing:
+`HEAD` gives what `GET` would, without the body. That is enough to see how complete a site is, and it costs almost nothing:
 
 ```http
-POST /requests HTTP/1.1
+HEAD /collections/site/items/urn:minetl:site:xx_survey%2F4417 HTTP/1.1
 Host: minetl.example
-Authorization: Bearer <the application's token>
-Content-Type: application/json
 
-{ "cells": [{ "id": "urn:minetl:site:xx_survey/4417", "property": "ore_tonnes" }] }
+HTTP/1.1 200 OK
+ETag: "6794ba34"
+Minetl-Cells: source=3, derived=0, inferred=0, missing=1
+Minetl-Budget: 10
+Allow: GET, HEAD, OPTIONS
+```
+
+`Minetl-Budget` is the [budget](../polyfill.md#budget) that filling the gaps would take, by the lightest rule for each. In GraphQL every record
+can give its own, for the fields the query names and no others:
+
+```graphql
+query DepthsInBox($bbox: [Float!]!) {
+  sites(bbox: $bbox) {
+    budget
+    items { id budget depth_m ore_tonnes }
+  }
+}
 ```
 
 ```json
 {
-  "cells": [{ "id": "urn:minetl:site:xx_survey/4417", "property": "ore_tonnes", "answer": "listed", "rule": "tonnage-of-deep-sites" }]
+  "sites": {
+    "budget": 20,
+    "items": [
+      { "id": "urn:minetl:site:xx_survey/4417", "budget": 10, "depth_m": 45, "ore_tonnes": null },
+      { "id": "urn:minetl:site:xx_survey/4502", "budget": 10, "depth_m": null, "ore_tonnes": 1200 },
+      { "id": "urn:minetl:site:xx_survey/4519", "budget": 0, "depth_m": 12, "ore_tonnes": 300 }
+    ]
+  }
 }
 ```
 
-A page of many things leaves no request, and neither does a cached answer, so a crawler cannot fill the list. If the list is lost,
-every answer is the same as before, and a later read asks again.
+The figures are made up. The first site lacks a tonnage and the second a depth, so each has a budget of 10; the third lacks nothing that was
+asked for. The page's budget is their sum. A gap that nothing can fill adds 0, and says so in its `missing`. What each gap could be filled with is a
+question for [`OPTIONS`](write.md#options).
 
 ## Limits
 
@@ -176,7 +192,5 @@ requests with the answers they must get; an implementation that passes them is t
 
 ## Later
 
-Not in the first version: search by name, map tiles as one file in the repository, and requests kept online. Until search is built, Hugging
+Not in the first version: [requests](write.md), search by name, and map tiles as one file in the repository. Until search is built, Hugging
 Face's own viewer searches and filters the published tables.
-
-Next: [caching](caching.md) for how an answer is found and kept, or [polyfill](polyfill.md) for rules and requests.

@@ -1,4 +1,4 @@
-# Corrections
+# Errata
 
 A publisher's record is sometimes wrong: a depth in feet entered as metres, a point that falls in the sea. minetl never changes the
 publisher's data. It keeps a public list of what it believes is wrong, with the reason and the evidence. Such a note is called an
@@ -20,7 +20,7 @@ is out of date and is not used.
 | `replace` | use this value instead |
 | `clear` | this value is wrong, and the right one is not known |
 | `exclude` | leave this record out |
-| `link`, `unlink` | these records are, or are not, the same site |
+| `link`, `unlink` | these records are, or are not, the same site, part of one another, or a report and its site |
 | `note` | worth knowing; changes nothing |
 
 - The list is taken whole or not at all. One bad row, and the last good list stays in use.
@@ -28,7 +28,7 @@ is out of date and is not used.
 
 ## State
 
-Corrections are checked and reported today. Applying them is part of the [unify layer](matching.md#values), where a person's correction
+Corrections are checked and reported today. Applying them is part of the [unify layer](match.md#values), where a person's correction
 comes first in the order that chooses a value.
 
 > **Draft.** Applying a correction to the unified tables is designed, not built.

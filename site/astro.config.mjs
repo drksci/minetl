@@ -37,7 +37,7 @@ export default defineConfig({
 				{ label: 'Start', items: section('start') },
 				{ label: 'Source', items: section('source') },
 				{ label: 'Unify', items: section('unify') },
-				{ label: 'Serve', items: section('serve') },
+				{ label: 'API', items: section('api') },
 				{ label: 'Operate', items: section('operate') },
 				{ label: 'Extend', items: section('extend') },
 				{ label: 'Reference', items: [...section('reference'), 'guide/contributing'] },

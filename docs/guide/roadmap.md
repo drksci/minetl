@@ -1,7 +1,7 @@
 # Roadmap
 
-What works today, what is being built, and what comes after. minetl is built one layer at a time: a layer is specified, built and
-proven before the next one starts, so what is marked as built can be relied on.
+What works today, what is being built, and what comes after. The source layer is finished. The unify layer has a first version, made
+before its design was settled, and is being replaced by the one this guide describes.
 
 <!-- figure: roadmap -->
 
@@ -31,11 +31,13 @@ is built.
 
 | Part | What it adds | Read on |
 |---|---|---|
-| Documents | the text of reports, and values read from them with the page and the quote | [Polyfill](polyfill.md#documents) (draft) |
+| Documents | values read from reports, with the page and the quote; the text of one publisher's reports is published already | [Polyfill](polyfill.md#documents) (draft) |
 | Rules | gaps filled for chosen records, inside a stated budget | [Polyfill](polyfill.md#rules) (draft) |
-| Corrections applied | a person's correction takes effect where the unified tables are made | [Corrections](corrections.md) |
+| Corrections applied | a person's correction takes effect where the unified tables are made | [Errata](errata.md) |
 | Tables split by area | a map or a query reads only the files for the place it asks about | [Write](write.md#partitions) (draft) |
-| An API over the unified tables | an application asks for one site, or the sites in a box, and gets the source of each value | [API](api.md) (draft) |
+| An API over the unified tables | an application asks for one site, or the sites in a box, and gets the source of each value | [Read](api/read.md) (draft) |
+| Tracing | [OpenTelemetry](https://opentelemetry.io) spans over a whole run, from a request to the commit, so time and cost can be read for each step; today only requests are marked, and nothing collects them | [Runs](runs.md) |
+| Streaming | one page at a time from the server to the table; today a response goes to disk as it arrives, and each page or file is then read whole into memory, one at a time | [Read](read.md) |
 | Scheduled runs | a run starts by itself; today a person starts it | [Runs](runs.md) |
 
 How a part gets from an idea to "built" is in [contributing](../../CONTRIBUTING.md).

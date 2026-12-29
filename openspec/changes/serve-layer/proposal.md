@@ -1,7 +1,7 @@
 # Proposal
 
 **Status: proposed, not approved to build.** A design and its documents. No service code is written, nothing is
-deployed and no account is changed until the owner has read `docs/guide/api.md` and `caching.md` and answered the questions of
+deployed and no account is changed until the owner has read `docs/guide/api/read.md`, `docs/guide/api/write.md` and `docs/guide/cache.md` and answered the questions of
 [design.md](design.md) section 15.
 
 ## Why
@@ -28,7 +28,9 @@ sets every one of those asks beside what this design does.
   a value the caller's filter left out says so (`excluded`).
 - **Every answer** names its commit, credits each publisher with its licence, and carries the safety notice.
 - **A read answers at once and does no work.** Where a rule allows it, a read of a missing value leaves a claim that
-  the next run takes. The same claim twice is one row, and an anonymous reader's claim never starts paid work.
+  the next run takes. The same claim twice is one row.
+- **The budget first, and work with a budget needs a grant.** A dry run says how complete an answer is and the budget that the
+  rest takes, as one number. A budget above 0 is used only for an application with a signed grant: which rules, how much, until when.
 - **One proposed ADR** ([adr-proposed.md](adr-proposed.md)) says what is kept of the running data service and of
   D159, D167, D168 and D171, and where GraphQL sits beside "the files are the API".
 - **Cached by commit**, with no store of our own: a lost service loses nothing.

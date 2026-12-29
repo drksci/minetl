@@ -388,7 +388,7 @@ FIELDS: dict[type, dict[str, str]] = {
         "sha256": "Of a file of a collection: the hash it is stored under",
     },
     Traits: {
-        "storage": "Required. The [storage modes](sourcing.md#storage) it supports, its default first",
+        "storage": "Required. The [storage modes](pull.md#storage) it supports, its default first",
         "points_at": "What its address is, from which `add` drafts an entry: a server, a record, a file or a listing",
         "lists_layers": "How its server lists layers, so that `discover` can walk them",
         "layer_in_path": "A pattern that finds one layer in an address, with the group `layer`",

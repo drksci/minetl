@@ -126,7 +126,7 @@ export const FIGURES = {
 		html: `<div class="join">${card('from', own('TIEFE_M'), 'a German register', facts([
 			['described as', '“Tiefe des Schachtes”'], ['commonest values', '12.5, 80, 210'], ['filled', '64% of rows'], ['columns beside it', `${own('SCHACHT')} ${own('BAUJAHR')}`],
 		]))}${wire('infer')}${card('model', 'The reasoning', 'kept with the answer', `${list([
-			'<b>Tiefe</b> is German for depth', 'it is the depth of a <b>shaft</b>, not of the orebody', 'the values fit a mine working, in metres', 'a second model, asked blind, agrees',
+			'<b>Tiefe</b> is German for depth', 'it is the depth of a <b>shaft</b>, not of the orebody', 'the values fit a mine working, in metres', 'a second look, taken blind, agrees',
 		])}<p>${ai('means')} ${shared('depth_m')}</p>`)}</div>${KEY}`,
 	},
 
@@ -134,7 +134,7 @@ export const FIGURES = {
 		label: 'Ours, and the nearest idea in a standard',
 		html: pairs(['In minetl', 'Nearest in a standard'], [
 			`<div class="row"><span>${shared('site')}</span>${wire('compare')}<span>${say('Mine, MineralOccurrence', 'INSPIRE Mineral Resources')}</span></div>`,
-			`<div class="row"><span>${shared('event')}</span>${wire('compare')}<span>${say('MiningActivity, OreMeasure', 'INSPIRE Mineral Resources')}</span></div>`,
+			`<div class="row"><span>${shared('event')}</span>${wire('compare')}<span>${say('MiningActivity', 'INSPIRE Mineral Resources')}</span></div>`,
 			`<div class="row"><span>${shared('depth_m')}</span>${wire('not a match')}<span>${say('EarthResourceDimension.depth', 'the same word, but it is the depth of the deposit, not of a shaft')}</span></div>`,
 		]),
 	},
@@ -206,35 +206,32 @@ export const FIGURES = {
 	polyfill: {
 		label: 'A missing depth, looked for in the cheapest place first',
 		html: `<p class="ask">${shared('depth_m')} <span>is missing for Oak Hill</span></p><ol class="stairs">${[
-			['A remark we already hold', 'free', '“old workings, flooded”', quiet('nothing'), ''],
-			['A report’s own text', 'a request', 'the PDF is a scan: no text in it', quiet('nothing'), ''],
-			['OCR of the scan', 'computer time', '“sunk to a depth of 45 m”', good('found'), 'win'],
-			['An AI model', 'money', 'shown only the pages still unclear', quiet('not needed'), 'off'],
-		].map(([what, cost, saw, end, kind]) => `<li class="card ${kind}">${head(what)}<span class="cost">${cost}</span><p>${saw}</p>${end}</li>`).join('')}</ol><p class="verdict">${shared('depth_m')} <b>45</b><span>origin: read from a report, page 12</span></p>`,
+			['A remark we already hold', 'budget 0', '“old workings, flooded”', quiet('nothing'), ''],
+			['A report’s own text', 'budget 1', 'the PDF is a scan: no text in it', quiet('nothing'), ''],
+			['OCR of the scan', 'budget 3', '“sunk to a depth of 45 m”', good('found'), 'win'],
+			['An AI model', 'budget 6', 'shown only the pages still unclear', quiet('not needed'), 'off'],
+		].map(([what, cost, saw, end, kind]) => `<li class="card ${kind}">${head(what)}<span class="cost">${cost}</span><p>${saw}</p>${end}</li>`).join('')}</ol><p class="verdict">${shared('depth_m')} <b>45</b><span>origin: derived · evidence: the report, page 12</span></p>`,
 	},
 
 	sync: {
 		label: 'A table of 40 pages, in a week when one row changed',
 		html: `<div class="counts">${[
-			[40, 'pages asked for', 1], [1, 'page stored', 1], [1, 'table made again', 1], [1, 'file sent', 1],
-		].map(([n, what]) => `<div><span class="dots">${Array.from({ length: n }, (_, i) => `<i${n === 1 || i === 16 ? ' class="on"' : ''}></i>`).join('')}</span><b>${n}</b><small>${what}</small></div>`).join(wire())}</div><p class="apart">${good('no change')}<span>In a week when nothing changed: <b>one small request</b>, and nothing after it.</span></p>`,
+			[40, 'pages asked for', 1], [1, 'page stored', 1], [1, 'table made again', 1], [3, 'files sent', 1],
+		].map(([n, what]) => `<div><span class="dots">${Array.from({ length: n }, (_, i) => `<i${n === 1 || i === 16 ? ' class="on"' : ''}></i>`).join('')}</span><b>${n}</b><small>${what}</small></div>`).join(wire())}</div><p class="apart">${good('no change')}<span>In a week when nothing changed: <b>two small requests</b>, and nothing after it.</span></p>`,
 	},
 
-	cost: {
-		label: 'What a rule would cost, worked out before it starts',
+	budget: {
+		label: 'The budget of a rule, added up before it starts',
 		html: `<div class="bars">${[
 			['Reports about 25 mines', 100, '140', ''],
 			['less those already read', 36, '50 left', ''],
-			['less the same file listed twice', 30, '42 left: 42 requests', ''],
-			['text inside: read directly', 21, '30', 'good'],
-			['scans: OCR, 40 minutes', 9, '12', 'good'],
-			['still unclear: 60 pages to a model', 5, '$0.12', 'model'],
-		].map(([what, share, label, kind]) => `<span>${what}</span>${bar(share, label, kind)}`).join('')}</div><p class="verdict">${good('within the limit')}<span>of 5 US dollars a month, so it runs</span></p>`,
+			['less the same file listed twice', 30, '42 left', 'good'],
+		].map(([what, share, label, kind]) => `<span>${what}</span>${bar(share, label, kind)}`).join('')}</div><p class="verdict">${good('420 of 500')}<span>42 files, each with a budget of 10 (1 to fetch, 3 for OCR, 6 for a model), so it runs</span></p>`,
 	},
 
 	silence: {
-		label: 'A server that leaves rows out and says nothing',
-		html: `<div class="split"><div>${bar(87, 'asked for 1,000 rows, got 870, and no error', 'warn')}</div><div>${bar(100, '500 of 500', 'good')}${bar(74, '370 of 500', 'warn')}</div><div>${bar(100, '250', 'good')}${bar(100, '250', 'good')}${bar(100, '250', 'good')}${bar(48, '120 of 250', 'warn')}</div></div><p class="verdict">${good('found')}<span>the rows that do not come are counted and named, and the last good table stays</span></p>`,
+		label: 'A server that leaves rows out and says nothing, with made-up figures',
+		html: `<div class="split"><div>${bar(87, 'asked for 1,000 rows, got 870, and no error', 'warn')}</div><div>${bar(100, '500 of 500', 'good')}${bar(74, '370 of 500', 'warn')}</div><div>${bar(100, '250', 'good')}${bar(100, '250', 'good')}${bar(100, '250', 'good')}${bar(48, '120 of 250', 'warn')}</div></div><p class="verdict">${good('found')}<span>halves are asked for until the rows that do not come are named, and the last good table stays</span></p>`,
 	},
 
 	trace: {
@@ -249,12 +246,65 @@ export const FIGURES = {
 		].map(([what, a, b]) => `<li class="card">${head(what)}<p>${a}</p><small>${b}</small></li>`).join('')}</ol>`,
 	},
 
+	problem: {
+		label: 'One mine in three official registers, December 2026',
+		html: `${cols(3, [
+			card('from told', 'State register', 'map', facts([[own('occur_name'), 'MARY KATHLEEN'], [own('main_commodity'), '<b>RARE EARTH ELEMENTS</b>'], [own('mine_status'), 'ABANDONED MINE'], [own('work_extent'), '300M LONG X 300M WIDE X 230M DEEP']])),
+			card('from told', 'State database', 'file', facts([[own('Mine Name'), 'MARY KATHLEEN'], [own('Main Commodity'), '<b>URANIUM</b>'], [own('Mine Status'), 'ABANDONED MINE'], [own('WORK_EXTENT'), '300M LONG X 300M WIDE X 230M DEEP']])),
+			card('from told', 'National register', 'map', facts([[own('name'), 'Mary Kathleen'], [own('commodity'), 'Rare earth oxides, Uranium, Uranium oxide'], [own('status'), 'historic mine'], ['depth', quiet('not given')]])),
+		])}<p class="verdict"><b>What did it produce, and how deep is it?</b><span>Two answers from one agency, a depth inside a sentence, and a point 144 m away.</span></p>`,
+	},
+
+	origin: {
+		label: 'From a published value back to the bytes that said it',
+		html: `<ol class="chain">${[
+			['Value', shared('depth_m'), '230'],
+			['Statement', 'origin: derived', 'by the rule dimensions_v1'],
+			['Column', own('work_extent'), '“… X 230M DEEP”'],
+			['Row', '<code>13676</code>', 'of au_qld_minocc'],
+			['Bytes', '<code>sha256 6794ba34…</code>', 'as served, 22 December 2026'],
+			['Publisher', 'the state', 'and its licence'],
+		].map(([what, a, b]) => `<li class="card">${head(what)}<p>${a}</p><small>${b}</small></li>`).join('')}</ol>`,
+	},
+
+	footprint: {
+		label: 'What has to be running, and what it costs',
+		html: `${cols(3, [
+			card('', 'While it works', 'one process', list(['Python on one computer', '26 libraries, installed by one command', 'a working folder on its disk'])),
+			card('to', 'When it is done', 'nothing runs', list(['Parquet files in a public repository', 'no server, no database, no queue', 'readers need no account'])),
+			card('dashed', 'If you want an API', 'designed', list(['one small stateless program at the edge', 'reads the same files', 'made to fit a free plan'])),
+		])}<p class="verdict">${good('0 dollars')}<span>spent on hosting and on models so far, beyond the computer and its connection</span></p>`,
+	},
+
+	cascade: {
+		label: 'One corrected depth, and how far it travels',
+		html: `${flow(3, [
+			['Bytes', '1 response of 12 differs, and is stored.', 'to'],
+			['Table', 'That table is decoded again.', 'to'],
+			['Statements', 'Those of that one source.', 'to'],
+			['Match', 'Skipped: no name, position or key has changed.', 'off'],
+			['Values', 'The sites of one map area. All others stay.', 'to'],
+			['Publish', 'One commit, with everything that changed.', 'to'],
+		])}<p class="verdict">${good('stops')}<span>where nothing differs, nothing after it runs</span></p>`,
+	},
+
+	demand: {
+		label: 'What a reader wants decides what is worked out',
+		html: `${flow(5, [
+			['Ask', 'An application names the values it needs, and which origins it accepts.'],
+			['Have', 'What is published comes back at once. Each gap says why it is empty.'],
+			['Budget', 'A dry run counts the gaps, and adds up the budget that filling them takes.', 'dashed'],
+			['Grant', 'Anything above 0 needs a signed token with a budget and an end date.', 'dashed'],
+			['Fill', 'The next run takes the cheapest evidence that answers, and publishes it for everyone.', 'dashed'],
+		])}<p class="verdict">${quiet('designed')}<span>The dashed steps are not built yet.</span></p>`,
+	},
+
 	difference: {
 		label: 'Five choices that are usually made the other way',
 		html: pairs(['Usually', 'In minetl'], [
 			pair(say('A script for each source', 'it breaks when the server changes', 'was'), '', `${say('A connector for each protocol', 'a new source is a few lines of settings')}${good('built')}`),
 			pair(say('A cleaned copy', 'what the publisher sent is gone', 'was'), '', `${say('The bytes, exactly as served', 'every table can be made again, and checked')}${good('built')}`),
-			pair(say('Load everything, or nothing', 'slow servers are asked again and again', 'was'), '', `${say('Only what changed', 'one small request, where the publisher dates its data')}${good('built')}`),
+			pair(say('Load everything, or nothing', 'slow servers are asked again and again', 'was'), '', `${say('Only what changed', 'a small request or two, where the publisher dates its data')}${good('built')}`),
 			pair(say('A schema written first', 'each source is forced into it', 'was'), '', `${say('A vocabulary worked out from the data', 'a model proposes, and a trial decides')}${quiet('designed')}`),
 			pair(say('One merged value', 'the other answers are lost', 'was'), '', `${say('Every answer, and one stated order', 'each value names who said it')}${quiet('designed')}`),
 		]),
@@ -282,7 +332,7 @@ export const FIGURES = {
 		label: 'One source, from its catalogue entry to the public dataset',
 		html: flow(4, [
 			['Catalogue', 'An entry names the address, the connector, its options and the licence.'],
-			['Ask', 'One small request: has it changed? If reliably not, the run stops here.'],
+			['Ask', 'A small request: has it changed? If reliably not, the run stops here.'],
 			['Fetch', 'Each page or file, through one client that waits its turn.'],
 			['Check', 'Short, or far smaller than last time? The last good copy stays.'],
 			['Store', 'Each body as served, under its SHA-256. Added, never rewritten.', 'to'],
@@ -460,8 +510,8 @@ export const FIGURES = {
 		html: `${flow(5, [
 			['Read', 'The answer comes at once: <code>not_asked</code>.'],
 			['Request', 'Where a rule allows it, the read leaves one row. The same value again adds none.'],
-			['Rule', 'At the next run, the rule decides, inside its limit.', 'dashed'],
-			['Fill', 'Paid work only for a request with an application’s token.'],
+			['Rule', 'At the next run, the rule decides, inside its budget.', 'dashed'],
+			['Fill', 'Anything above 0 only for a request that carries a grant, inside its budget.'],
 			['Read', 'The same address now has the value, or says why not.', 'to'],
 		])}<p class="verdict">${good('never')}<span>No read waits, and no read does work. Only a rule spends.</span></p>`,
 	},
@@ -470,8 +520,8 @@ export const FIGURES = {
 		label: 'Where minetl stands',
 		html: cols(3, [
 			card('to', 'Works today', 'built', list(['The source layer: fetch, keep as served, decode', 'A connector for each protocol, and a catalogue of settings', 'Runs that resume, check and publish', 'Two public datasets, with a card for each source'])),
-			card('model', 'Being built', 'designed', list(['The unify layer: vocabulary, mapping, matching, choice', 'The loop that keeps mappings up to date', 'A repository in a folder or an S3 bucket'])),
-			card('dashed', 'Next', 'not started', list(['Documents: text and values read from reports', 'Rules that fill gaps inside a budget', 'An API over the unified tables', 'Scheduled runs'])),
+			card('model', 'Being built', 'designed', list(['The unify layer: vocabulary, mapping, matching, choice', 'A repository in a folder or an S3 bucket'])),
+			card('dashed', 'Next', 'not started', list(['The loop that keeps mappings up to date', 'Values read from reports, with the quote', 'Rules that fill gaps inside a budget', 'An API over the unified tables', 'Scheduled runs'])),
 		]),
 	},
 };

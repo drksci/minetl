@@ -51,6 +51,9 @@ shown and stopped on its own. Each task names its check.
 - [ ] 5.1 The run writes a rule's name on each missing cell that a rule of `mode: request` covers. Check: a cell outside every rule's scope has none.
 - [ ] 5.2 `catalog/requests.yaml` and a rule of `mode: request` that reads it. Check: a claimed cell is filled by the next run inside the rule's limit; a cell no rule covers is reported and not filled.
 - [ ] 5.3 Only with the owner's yes to D1: a read of one thing leaves a claim for each missing cell that carries a rule, after the answer is sent. Check: vectors with a counting list: the same read twice is one row; a cell with no rule, a page of many, and a cached answer write none; a failing list changes no answer.
-- [ ] 5.4 `POST /requests` for a consumer. Check: no token, no row; each of the four answers has a vector.
-- [ ] 5.5 An anonymous claim never starts paid work. Check: a run with a paid rule and only anonymous claims spends nothing and says so; with a consumer's claim it fills inside the limit.
+- [ ] 5.4 `POST /requests` with a grant. Check: no grant, no row; each of the four answers has a vector.
+- [ ] 5.7 `dry_run`, and the budget of each fillable cell. Check: vectors for a complete answer, a gap with a budget and one without; the same question twice gives one number; the counting list has no new row.
+- [ ] 5.9 `Minetl-Cells` and `Minetl-Budget` on `GET` and `HEAD`, `budget` on every GraphQL type, and `OPTIONS` of a thing. Check: vectors for a full thing, a gap with two rules, a gap with none, and a CORS preflight.
+- [ ] 5.8 Grants: a command that signs one, the check in the Worker, and the budget in the run. Check: vectors for a false, an expired and a too narrow grant; a run whose grant has 10 left makes a fill of 10 and no more, and says so.
+- [ ] 5.5 An anonymous claim never starts paid work. Check: a run with only anonymous claims fills nothing whose budget is above 0 and says so; with a claim that carries a grant it fills inside the smallest limit.
 - [ ] 5.6 No read waits and no read works. Check: a test reads every address against a counting repository: no publisher is asked, no fill starts, and the only write is the claim.

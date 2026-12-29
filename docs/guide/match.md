@@ -1,4 +1,4 @@
-# Matching
+# Match
 
 > **Draft.** This page describes a design that is being built. What is published of this layer today is a first version, named in
 > [data](data.md#unify).
@@ -15,7 +15,12 @@ The strongest evidence is used first:
 1. **a person's correction**, which decides;
 2. **a shared number**, when two tables use one numbering;
 3. **a stated link**, when a publisher's column names the other record;
-4. **place and name**, when they are near enough and their names agree. The confidence is lower, and measured.
+4. **place and name**, when they are near enough and their names agree;
+5. **place alone**, when they are almost on the same spot;
+6. **a mention**, when a report names the site.
+
+In the version published today, "near enough" is the same name within 1,000 m, and "almost" is within 10 m. The confidence of each
+method was set by hand. It will be measured on pairs that people have checked; there are none yet.
 
 - Each join is a row of `link`, with its method, confidence and evidence. A join that was considered and not used is
   kept too, with the reason.
@@ -25,13 +30,14 @@ The strongest evidence is used first:
 ## Identity
 
 - **A site's id is the id of its first record:** the record from the list that joined the catalogue earliest. Adding a
-  source ends no id. An id ends only when two sites are truly joined, or the publisher withdraws the record.
+  source ends no id. An id ends when two sites are truly joined, when the publisher withdraws the record,
+  or when a row changes in a table that has [no key](unify/read.md#keys).
 - `member` says which site each record belongs to today. So a link to any record still finds its site after a join or
   a split, with no table of old ids.
 
 ## Trial
 
-Tried on 163,682 real records from 14 lists: 145,234 sites, the largest of 3 records, none wider than
+Tried on 163,682 real records from 14 Australian lists: 145,234 sites, the largest of 3 records, none wider than
 1 km. How good the matching is gets measured on pairs that people have checked, and is published with each build.
 
 ## Values
@@ -41,7 +47,7 @@ survivorship rule.
 
 <!-- figure: choice -->
 
-A site row shows one value for each property. Which one is decided by one order, the same for every kind:
+A site row shows one value for each property, or a list where many are true at once, such as its commodities. Which one is decided by one order, the same for every kind:
 
 1. a person's correction;
 2. what a publisher states in a column, those mapped by a person first;
@@ -51,7 +57,8 @@ A site row shows one value for each property. Which one is decided by one order,
 Within one of these, the property's own rule decides: the largest depth, or the earliest year. After that it is the higher
 confidence, then the newer source.
 
-`cell` holds, for each shown value, the statement it came from, how many sources spoke and how many values they gave.
+`cell` holds, for each shown value, the statement it came from, how many statements were made and how many different values they gave.
+Two files of one publisher count as two statements, so the number is not a count of independent witnesses.
 Numbers within the property's tolerance are one value. "At least 5 m" keeps its "at least". A property with no value
 says why:
 
