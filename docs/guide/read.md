@@ -2,9 +2,8 @@
 
 <!-- figure: at_read -->
 
-How a source is read once it is due: how publishers' servers are treated, what is skipped, how a stopped fetch goes on, and what
-happens when an answer is slow, short or a refusal. What is due is decided in [pull](pull.md), and every limit is in
-[settings](settings.md#limits).
+How minetl reads a source: how it treats publishers' servers, what it skips, how it continues after a stop, and what it does when an answer is slow,
+incomplete or refused. [Pull](pull.md) decides what is due, and every limit is in [settings](settings.md#limits).
 
 ## Politeness
 
@@ -17,12 +16,12 @@ none can forget a rule.
 - **It waits longer after each failure** (exponential backoff), or as long as the server asks.
 - **It always verifies TLS certificates.** A few servers leave out a public intermediate certificate. minetl supplies it for those
   hosts alone, and verification stays on.
-- **It takes no for an answer.** It never solves a CAPTCHA, logs in, or uses credentials found in a site's code.
+- **It knows where to stop.** It never solves a CAPTCHA, logs in, or uses credentials found in a site's code.
 
 ## Changes
 
-A source that has not changed should cost a small request or two, and no download. Whether that request can be believed depends on what the publisher
-gives.
+A source that has not changed should cost a small request or two, and no download. How far to trust that request depends on what the publisher
+provides.
 
 <!-- figure: changes -->
 
@@ -30,10 +29,10 @@ Even a strong marker is believed only for so long. Then the source is fetched wh
 
 ## Resume
 
-Each page or file is remembered when it has arrived, by what was asked and by the change marker. After a kill or a time limit, the
-next run asks only for the rest.
+Each page or file that arrives is remembered, by what was asked for and by the change marker. After a crash or a time limit, the next run asks
+only for the rest.
 
-- Pages of one table have to be of one time. When the publisher's marker is new, or a fetch without a strong marker was left too
+- The pages of one table have to come from the same moment. When the publisher's marker is new, or a fetch without a strong marker was left too
   long, its pages are dropped and the table is fetched again.
 - What waits is checked against its SHA-256 before it is stored. A damaged page is asked for again, alone.
 - A source that reaches its time limit gives up its turn and is due again at once.
@@ -57,8 +56,8 @@ Each kind of bad answer has one response:
 
 ## Refusals
 
-When a server refuses a plain request, the steps are always the same and stop at the first that gives the file. The snapshot names
-the step that worked.
+Many servers refuse any program, even for files that anyone can open in a browser. So a refused request is tried in up to two more ways, always the same,
+and the first that gives the file is used. The snapshot names it. If both are refused, minetl stops there.
 
 <!-- figure: refusals -->
 

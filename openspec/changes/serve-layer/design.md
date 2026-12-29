@@ -226,7 +226,7 @@ and never computes. An answer has one of three forms for each property:
 
 **How it was made (owner, 29 December 2026).** A shown value also carries `how`, `by` and `from`, with `with` and `at`, in the sense of PROV's `wasGeneratedBy`,
 `wasAttributedTo`, `wasDerivedFrom`, `used` and `endedAtTime`. All five are read off its statement, and nothing new is stored: `how` is the kind of the mapping row, rule or erratum that made it
-(`column`, `correction`, `formula`, `reading`, `model`), `by` is the publisher, the person, or the rule with its model, `with` is the formula, the reader or the model with its prompt's version, `from` is its `evidence`, and `at` is when it was made.
+(`stated`, `corrected`, `formula`, `read`, `model`), `by` is the publisher, the person, or the rule with its model, `with` is the formula, the reader or the model with its prompt's version, `from` is its `evidence`, and `at` is when it was made.
 The other values in `values` keep the statement's id alone, so that a line stays small.
 
 - `missing` is the unify layer's reason, one of its seven, unchanged: the data has nothing, and says why.

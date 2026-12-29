@@ -14,9 +14,8 @@ The repository is on Hugging Face today, as two datasets. A folder or an S3 buck
 
 ## Layers
 
-Each layer is made only from the one below it, so each can be thrown away and made again. Only the bytes a publisher served cannot
-be made again. Those are never rewritten, and leave
-the dataset only when a source is withdrawn.
+Each layer is made only from the one below it, so each can be deleted and rebuilt. The exception is the bytes a publisher served: they cannot be made
+again, so they are never rewritten, and leave the dataset only when a source is withdrawn.
 
 <!-- figure: layers -->
 
@@ -38,34 +37,10 @@ Three properties come from the order of these steps:
   any moment, and no record points to a file that is still to come. For a source whose terms keep its files from being passed on, the record is
   public and says so.
 
-## Sequence
-
-The same steps, as calls between minetl and what is around it. Every request goes through one HTTP client, which holds the pauses and
-limits for each host.
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant R as minetl
-    participant P as Publisher
-    participant S as Store
-    participant H as Repository
-    R->>P: has it changed?
-    P-->>R: a date, a marker or a count
-    Note over R: Reliably the same? Stop here.
-    loop each page or file not yet finished
-        R->>P: a polite request
-        P-->>R: the body
-        R->>S: hold it, under its SHA-256
-    end
-    R->>R: did all of it arrive?
-    R->>S: the snapshot, then the tables
-    R->>H: raw files, tables, snapshots
-```
-
 ## Deployment
 
-What happens when something fails is in [runs](runs.md#failures). There is little to deploy: a program that runs and exits, on one machine, started by hand today.
+There is little to deploy: a program that runs and exits, on one machine, started by hand today. [Runs](runs.md#failures) says what happens when
+something fails.
 
 | Where | Holds | If it is lost |
 |---|---|---|
@@ -117,7 +92,7 @@ publisher differently fails before it is merged, not on a live server.
 
 ## Tradeoffs
 
-Each choice was made for what it gives, and each has a cost that is accepted.
+Each choice was made for what it gives, and has a cost.
 
 | Choice | Gives | Costs |
 |---|---|---|

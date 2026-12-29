@@ -19,22 +19,29 @@ What is found never replaces what a publisher states. If a list gives the number
 
 ## Provenance
 
-Every value says how it was made, by whom, from what, and how sure that is. A polyfill is no exception: what it fills in is marked as read or as AI.
+Every value says how it was made, by whom, from what, and how certain it is. What a polyfill fills in is marked as read, or as AI.
 
 <!-- figure: provenance -->
 
 An application gets these as fields beside the value, and can [refuse what it does not trust](api/read.md#provenance).
 
-Where two values disagree, the order of trust is fixed: corrected, stated, formula or read, and AI last.
+Where two values disagree, the order of trust is fixed. The published [tables](data.md#lineage) use a broader word, the origin:
+
+| Trust | How | Origin | Made by |
+|---|---|---|---|
+| 1 | corrected | `curated` | a named person |
+| 2 | stated | `source` | the publisher, in a column of its own |
+| 3 | formula, read | `derived` | a rule, from what a publisher stated or wrote |
+| 4 | AI (`model`) | `inferred` | an AI model |
 
 ## Gaps
 
-Where there is no value there is a reason instead, such as “not asked” ([all seven](match.md#values)).
+Where there is no value, there is a reason, such as “not asked” ([all seven](match.md#values)).
 
 ## Loading
 
-A polyfill can also make a whole table out of documents. Here an AI model reads a visitors' book into rows. The query is the same each time, and two words of
-[GraphQL](https://graphql.org) say when the work is done:
+A polyfill can also make a whole table out of documents. Here an AI model reads a visitors' book into rows. The query is the same each time. Its `budget` and two
+keywords of [GraphQL](https://graphql.org) decide when the work is done:
 
 <!-- figure: book -->
 
@@ -44,28 +51,28 @@ A polyfill can also make a whole table out of documents. Here an AI model reads 
 | **Sync** | with a `budget` | now | when all is done |
 | **Async** | with a `budget`, and `@defer` or `@stream` | now | at once, and the rest as it is found |
 
-If the caller hangs up, the work goes on, and the next one to ask finds it done.
+If the caller disconnects, the work still finishes, and the next caller gets the result.
 
 ## Budget
 
-A **budget** is one number: how much a piece of work may use. Each polyfill works out its own before it starts, and the same work always has the same
-number.
+A **budget** is one number: how much a piece of work may use. Each polyfill works out its number before it starts, and the same work always gets the
+same number.
 
 | Polyfill | Works it out from | Budget here |
 |---|---|---|
-| read text we already hold | nothing used | 0 |
+| read text that is already here | nothing | 0 |
 | fetch a letter that has its text | requests | 1 |
 | fetch a scanned letter, and read it (OCR) | requests and pages | 3 |
 | ask an AI model about a page | tokens | 6 |
 
-The figures are made up. What is behind them stays inside the polyfill, so a service underneath can change its prices and no rule or application has to. A
-gap has a budget, a rule has one, and so does a [grant](api/write.md#grants), so they can be compared:
+The numbers are made up. How they are worked out stays inside the polyfill, so when a service changes its prices, no rule or application has to change.
+Gaps, rules and [grants](api/write.md#grants) all use the same number, so they can be compared. This is the rule below, before it starts:
 
 <!-- figure: budget -->
 
 ## Rules
 
-What costs next to nothing is done for every record. For the rest, a rule says which records get the work:
+Work that uses almost nothing is done for every record. For the rest, a rule says which records get it:
 
 ```yml
 ghosts_of_known_houses:
@@ -77,7 +84,7 @@ ghosts_of_known_houses:
   budget: {most: 500, per: month}
 ```
 
-The scope is a query, so it moves by itself: when a number is found, that house leaves it and the next one enters. The mode says when:
+The scope is a query, so it is always up to date: once a number is found, that house drops out and the next one comes in. The mode says when:
 
 - `upfront`: before the build is published, for what every page needs;
 - `background`: some runs later. Until then the gap says `pending`;
@@ -102,5 +109,5 @@ A source's own limits come first: a rule can ask for less than a publisher allow
 
 ## Repeats
 
-A question is asked once, and the recorded answer is used from then on (memoization). There is no queue to lose: what is left to do is always worked
-out again from what is there.
+A question is asked once, and the recorded answer is reused (memoization). There is no queue to lose: what is left to do is always worked out from what
+is already there.

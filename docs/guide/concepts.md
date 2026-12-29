@@ -4,18 +4,18 @@ Four ideas carry the design. Each is shown with the [haunted houses](examples.md
 
 ## Layers
 
-minetl keeps what was said apart from what it means.
+What a publisher said is kept apart from what it means.
 
 <!-- figure: layers -->
 
-The lower layer is never changed, so any value in the upper one can be followed down to the bytes that said it:
+The lower layer is never changed, so any value in the upper one can be traced back to the bytes it came from:
 
 <!-- figure: trace -->
 
 ## Ontology
 
-The upper layer needs shared words: `ghosts`, whatever each office calls it. Such a list of things and what can be said of them is an **ontology**. minetl
-does not start from a finished one. It is worked out from the columns that exist, and grows as sources are added.
+The upper layer needs shared words, such as `ghosts`, whatever each office calls them. A list of the kinds of thing and their properties is an **ontology**.
+minetl does not start with a finished one. It is worked out from the columns that exist, and grows as sources are added.
 
 <!-- figure: vocabulary -->
 
@@ -24,8 +24,8 @@ An AI model proposes what a column means, and a test decides whether the proposa
 
 ## Demand
 
-Most of this data is never looked at, and some answers take work to find. So minetl takes what is cheap, notes where the rest is, and does the heavy work for what
-somebody asks for (lazy evaluation).
+Most of this data is never looked at, and some answers take work to find. So minetl collects what is cheap, notes where the rest is, and does the
+heavy work only when somebody asks (lazy evaluation).
 
 <!-- figure: fill -->
 

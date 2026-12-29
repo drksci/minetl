@@ -2,7 +2,7 @@
 
 > **Draft.** Applying a correction is designed, not built. What works today is under [State](#state).
 
-An office's list is sometimes wrong. minetl never changes the list. It says beside it what it believes is wrong, with the reason. Such a note is called an
+Sometimes an office's list is wrong. minetl never changes the list. It keeps a note beside it that says what is wrong and why, called an
 **erratum**.
 
 <!-- figure: at_errata -->
@@ -10,10 +10,10 @@ An office's list is sometimes wrong. minetl never changes the list. It says besi
 ## Shadows
 
 Every source can have a **shadow**: a second source, named after the first with `_errata` at the end, that holds only corrections to it. It is
-an ordinary source, so nothing new has to be learned or run:
+an ordinary source, so there is nothing new to learn or run:
 
 - **It is kept like any other**, with a table, a history and a card.
-- **It appears by itself**, with the first correction.
+- **It is created automatically**, with the first correction.
 - **It touches little.** A new correction makes only its parent's statements again, and what [follows](ripple.md) from them.
 - **It is laid over a copy** of the parent's table, when the unify layer [maps](map.md) it.
 

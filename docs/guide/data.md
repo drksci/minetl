@@ -22,6 +22,23 @@ WHERE name IS NOT NULL
 LIMIT 10;
 ```
 
+**Which sites are near a place?** Here, a box around Bendigo in Australia:
+
+```sql
+SELECT name, status, sources, lon, lat
+FROM 'hf://datasets/drksci/minetl-facets/facets/site/all/*.parquet'
+WHERE lon BETWEEN 144.2 AND 144.4 AND lat BETWEEN -36.9 AND -36.7;
+```
+
+**Where do sources disagree?** For each attribute, the number of sites on which two sources say different things:
+
+```sql
+SELECT attribute, count(*) AS sites
+FROM 'hf://datasets/drksci/minetl-facets/facets/site_conflict/**/*.parquet'
+WHERE cross_source
+GROUP BY attribute ORDER BY sites DESC;
+```
+
 The same works from Python with `duckdb.sql(…).df()`. A source's own table is at
 `hf://datasets/drksci/minetl-source/tables/<source>/data/part-*.parquet`.
 
@@ -63,7 +80,7 @@ Each attribute of `site` has companion columns that say where its value came fro
 | `depth_m__n_values` | integer | how many statements gave a value |
 | `depth_m__statement_id` | string | the row of `statement` it was read from |
 
-So any value can be followed down to the bytes that said it:
+So any value can be traced back to the bytes it came from:
 
 <!-- figure: trace -->
 

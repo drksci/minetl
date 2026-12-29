@@ -3,8 +3,8 @@
 > **Draft.** This page describes a design that is not built, and the address in the examples is made up. Today the published
 > [files](../data.md) are the way to read the data.
 
-An application asks about one house or one area over HTTP. Each answer says who said each value, how sure they are, and why a value is not
-there.
+An application asks about one house or one area over HTTP. Each answer gives the source of every value, how certain it is, and the reason where a value
+is missing.
 
 <!-- figure: at_api -->
 
@@ -41,7 +41,7 @@ gave a value.
 
 ## Interfaces
 
-The same answers come through two interfaces. Both are generated from the [shared words](../ontology.md#vocabulary), so a new property appears in each by itself.
+The same answers come through two interfaces. Both are generated from the [shared words](../ontology.md#vocabulary), so a new property appears in both automatically.
 
 - **REST**, in the shape of [OGC API Features](https://ogcapi.ogc.org/features/) and described by OpenAPI. QGIS, GDAL and any HTTP client read it.
 - **GraphQL**, with a list of named operations, for a house with its rooms and documents in one request.
@@ -76,14 +76,14 @@ A query that is not on the list is refused. That keeps every answer cacheable an
 
 ## Provenance
 
-Each cell can say how its value was made, by whom, and from what:
+Each cell can say how its value was made, by whom, and from what. This is the Old Mill's:
 
 ```json
 "ghosts": {
   "value": 7,
   "origin": "derived",
   "confidence": 0.94,
-  "how": "reading",
+  "how": "read",
   "by": "ghosts-from-letters",
   "with": "ocr-5",
   "at": "2026-12-29T09:14:00Z",
@@ -93,7 +93,7 @@ Each cell can say how its value was made, by whom, and from what:
 
 | Field | Answers | Is |
 |---|---|---|
-| `how` | what kind of work? | `column`, `correction`, `formula`, `reading` or `model` |
+| `how` | what kind of work? | `stated`, `corrected`, `formula`, `read` or `model`: [what they mean](../polyfill.md#provenance) |
 | `by` | who, or which rule? | an office, a person, or a rule and its AI model |
 | `with` | using what? | a formula, a text reader, or a model and its prompt |
 | `from` | made from what? | a row and column, another value, or a page and its words |
@@ -111,8 +111,8 @@ have is `missing`, with a [reason](../match.md#values).
 
 ## Completeness
 
-A query learns how complete a record is by asking for its [budget](../polyfill.md#budget): the work that its gaps would take. Every record gives its own, for the fields that
-the query names:
+To see how complete a record is, ask for its [budget](../polyfill.md#budget): the work it would take to fill its gaps. It counts only the fields that the
+query names, here `name` and `ghosts`:
 
 ```graphql
 query GhostsInBox($bbox: [Float!]!) {

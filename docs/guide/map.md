@@ -9,7 +9,7 @@ A mapping says what each column means, and what has to be done to read it (schem
 ## Rows
 
 A table's mapping is a list of short rows. Each says that one column means one property, with the few facts needed to read it: its unit, or the text that
-means "nothing". A row holds no formula. This is the Town Hall's:
+means "nothing". A row holds no formula. This is the Town Hall's (`HOUSE_NO` is its own number for each house, left out of the drawings):
 
 ```yml
 town_hall:
