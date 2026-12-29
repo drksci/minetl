@@ -9,17 +9,19 @@ A page marked *draft* describes a part that is designed and not yet built.
 |  | [How](how.md) | How does it answer nine common problems? |
 |  | [Concepts](concepts.md) | Which ideas carry the design? |
 |  | [Architecture](architecture.md) | What are the parts, and why is it built so? |
+| **Examples** | [Gallery](examples/gallery.md) | What can I run, right now? |
+|  | [Nearest](examples/nearest.md), [Trace](examples/trace.md), [Disagree](examples/disagree.md), [Search](examples/search.md), [Gaps](examples/gaps.md), [Export](examples/export.md), [Sync](examples/sync.md) | One program each, with its output |
 | **Source** | [Pull](pull.md) | What is taken from publishers, and when? |
 |  | [Read](read.md) | How is a publisher asked, and what if it answers badly? |
 |  | [Write](write.md) | How is it stored, split, checked and made public? |
+|  | [Errata](errata.md) | What if a publisher's record is wrong? (draft) |
 | **Unify** | [Read](unify/read.md) | What does it take from the source layer? (draft) |
 |  | [Ontology](ontology.md) | What is the shared model, and how does it grow? (draft) |
 |  | [Map](map.md) | How does a publisher's column get its meaning? (draft) |
 |  | [Match](match.md) | How do many records become one site? (draft) |
 |  | [Polyfill](polyfill.md) | What happens to a gap? (draft) |
 |  | [Write](unify/write.md) | Which tables come out, and how are they published? (draft) |
-|  | [Cascade](cascade.md) | What is made again when something changes? (draft) |
-|  | [Errata](errata.md) | What if a publisher's record is wrong? |
+|  | [Ripple](ripple.md) | What is made again when something changes? (draft) |
 | **API** | [Data](data.md) | What is published, and how do I read it? |
 |  | [Read](api/read.md) | How does an application ask for one site? (draft) |
 |  | [Write](api/write.md) | How does it ask for what is missing, and how much work is it? (draft) |

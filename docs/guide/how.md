@@ -3,7 +3,8 @@
 Nine problems that turn up wherever data from many publishers meets maps and AI, and how minetl answers each.
 
 The subject here is old mines. It could be tree cover, land parcels, bridges or air quality: many agencies, each with its own words, its own map
-and its own gaps. Oak Hill, the mine in the examples, is made up, and so are its figures. Measured results are marked as measured.
+and its own gaps. Mary Kathleen and Daintree, the mines in the examples, are real, and so are their records. Results are marked as
+*measured*; other figures are illustrations.
 
 | Case | Also known as | State |
 |---|---|---|
@@ -12,8 +13,8 @@ and its own gaps. Oak Hill, the mine in the examples, is made up, and so are its
 | [Conflict](#conflict) | data fusion, survivorship | a first version; the new one is designed |
 | [Gaps](#gaps) | enrichment, structured extraction, OCR | designed |
 | [Trust](#trust) | evaluation, guardrails, human in the loop | designed, being built |
-| [Change](#change) | incremental processing, memoisation | built |
 | [Budget](#budget) | quotas, model cascade | designed |
+| [Change](#change) | incremental processing, memoisation | built |
 | [Silence](#silence) | completeness checks, silent data loss | built |
 | [Lineage](#lineage) | data lineage, provenance, reproducibility | built for sources; designed for unified values |
 
@@ -32,7 +33,7 @@ same thing. Open standards are laid beside it. The vocabulary is worked out from
 
 ## Identity
 
-**Two registers list what may be the same place.** They share no number, the points are 40 m apart, and the names are not quite the same.
+**Two registers list what may be the same place.** They share no number, and the points are 144 m apart.
 
 <!-- figure: matching -->
 
@@ -44,7 +45,7 @@ today has 142,061. [How it works](match.md)
 
 ## Conflict
 
-**The register says 45 m. The survey says 36.6 m. The map can show one.**
+**A department's map service says rare earths. Its own database says uranium. The map can show one.**
 
 <!-- figure: choice -->
 
@@ -53,7 +54,8 @@ Nothing is averaged and nothing is thrown away: the other answers stay beside th
 
 ## Gaps
 
-**No register has the depth, but it may be in a scanned report from 1931.** Reading every report to find out would cost far more than it is worth.
+**No register gives the depth of the Daintree mine. A report from 1996 does.** Reading every report to find such a line would cost far more than
+it is worth.
 
 <!-- figure: polyfill -->
 
@@ -74,16 +76,6 @@ A proposer's changes are used only while it is right 95 times in 100 on a held-o
 was not shown.
 [How it works](ontology.md#adaptation)
 
-## Change
-
-**One row of 40,000 changed. Doing everything again would hide that, and load a public server for nothing.**
-
-<!-- figure: sync -->
-
-Each step is remembered by a hash of what went into it, and runs again only when that differs. The publisher is polled with a small request or two; nothing is pushed to us, so this is incremental processing and not change data capture. A run that is killed goes on from where it was,
-because what is left to do is always worked out from what is there. [CocoIndex](https://cocoindex.io) does the remembering.
-[How it works](pull.md#deduplication)
-
 ## Budget
 
 **"Read the reports" can mean a minute's work or a month's.** It should be known which before it starts.
@@ -92,6 +84,16 @@ because what is left to do is always worked out from what is there. [CocoIndex](
 
 Most of the work was already done, or is the same file twice. Both are taken off first. Each file that is left has a
 budget, so the whole is a sum and not a guess. [How it works](polyfill.md#budget)
+
+## Change
+
+**One row of 40,000 changed. Doing everything again would hide that, and load a public server for nothing.**
+
+<!-- figure: pages -->
+
+Each step is remembered by a hash of what went into it, and runs again only when that differs. The publisher is polled with a small request or two; nothing is pushed to us, so this is incremental processing and not change data capture. A run that is killed goes on from where it was,
+because what is left to do is always worked out from what is there. [CocoIndex](https://cocoindex.io) does the remembering.
+[How it works](pull.md#deduplication)
 
 ## Silence
 

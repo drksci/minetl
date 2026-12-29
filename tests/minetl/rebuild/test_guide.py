@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import re
+import subprocess
+import sys
 from dataclasses import fields
 from pathlib import Path
 
@@ -76,3 +78,24 @@ def test_the_name_of_a_page_or_heading_is_one_word() -> None:
     heads = [(name, h) for name, text in prose.items() for h in re.findall(r"^#+ (.+)$", text, re.M)]
     assert not [(name, h) for name, h in heads if not re.fullmatch(r"\w+|`[^`]+`", h)]
     assert not [p.name for p in pages if "-" in p.stem]
+
+
+EXAMPLES = sorted(path.stem for path in (ROOT / "examples").glob("*.py"))
+
+
+@pytest.mark.parametrize("name", EXAMPLES)
+def test_an_example_has_its_page_its_output_and_a_place_in_the_gallery(name: str) -> None:
+    code = (ROOT / "examples" / f"{name}.py").read_text(encoding="utf-8")
+    compile(code, name, "exec")
+    assert max(map(len, code.splitlines())) <= 92, "a reader has to scroll sideways"
+    assert (ROOT / "examples" / f"{name}.txt").read_text(encoding="utf-8").strip()
+    page = (ROOT / guide.GUIDE / "examples" / f"{name}.md").read_text(encoding="utf-8")
+    assert f"<!-- example: {name} -->" in page
+    assert f"['{name}', " in (ROOT / "site/scripts/figures.mjs").read_text(encoding="utf-8")
+
+
+def test_the_example_of_a_sync_prints_what_its_page_shows() -> None:
+    """It needs no network: the publisher is a server on this computer."""
+    script = ROOT / "examples" / "sync.py"
+    done = subprocess.run([sys.executable, script], capture_output=True, text=True, timeout=120, check=False)
+    assert done.stdout == script.with_suffix(".txt").read_text(encoding="utf-8"), done.stderr

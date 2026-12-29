@@ -35,6 +35,7 @@ export default defineConfig({
 			lastUpdated: false,
 			sidebar: [
 				{ label: 'Start', items: section('start') },
+				{ label: 'Examples', items: section('examples') },
 				{ label: 'Source', items: section('source') },
 				{ label: 'Unify', items: section('unify') },
 				{ label: 'API', items: section('api') },

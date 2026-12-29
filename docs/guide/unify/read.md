@@ -15,6 +15,11 @@ what is in it.
 | mappings and errata | what is already known, and what is known to be wrong |
 | open standards | words to compare with |
 
+## Keys
+
+To say "this row changed", a row needs something that names it. A publisher's own key is used when it is filled and unique. A table without one
+is marked keyless: its rows are named by a hash of their content, so a corrected row counts as a new one.
+
 ## Profile
 
 A **profile** is a short description of one column, made by counting. This is a real one, of the column that held Mary Kathleen's depth:
@@ -29,12 +34,7 @@ A **profile** is a short description of one column, made by counting. This is a 
 A model is shown the profile and not the table. That keeps the question small, makes it repeatable, and means the question is asked again only
 when the column itself has changed.
 
-## Keys
-
-To say "this row changed", a row needs something that names it. A publisher's own key is used when it is filled and unique. A table without one
-is marked keyless: its rows are named by a hash of their content, so a corrected row counts as a new one.
-
 ## Unchanged
 
 A table whose content hash is the one of last time is not read at all. What happens when it differs is on
-[Cascade](../cascade.md).
+[Ripple](../ripple.md).

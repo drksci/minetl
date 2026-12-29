@@ -75,6 +75,20 @@ sequenceDiagram
     R->>H: raw, then tables, then snapshots
 ```
 
+## Deployment
+
+What happens when something fails is in [runs](runs.md#failures). There is little to deploy: a program that runs and exits, on one machine, started by hand today.
+
+| Where | Holds | If it is lost |
+|---|---|---|
+| GitHub | the code, the catalogue of sources, and this documentation, which is built from it | it is cloned again |
+| The machine that runs it | a working store of bodies, snapshots and tables, and CocoIndex's state | the state is a cache. Raw files are read back from the repository; tables are made again. The full run history is lost, and with it when a source may be tried again |
+| The repository | both datasets, with their history | this is the copy that matters |
+
+The working store is trimmed when it passes its [limit](settings.md#resources): raw files that are already public are deleted from
+it, and read back from the repository when they are needed. Two things exist only on the machine: what a publisher's terms keep from being
+published, and the full run history, of which the table `run` is a part.
+
 ## Packages
 
 The code of this pipeline is in these packages of `src/minetl`, with one job each. The others there belong to the pipeline it replaces.
@@ -93,20 +107,6 @@ CocoIndex runs the fetch. Each page or file is one of its components, remembered
 marker, which is what lets a killed fetch go on from where it stopped. CocoIndex never decides what is kept: `landing` alone writes raw
 files and snapshots.
 
-## Deployment
-
-What happens when something fails is in [runs](runs.md#failures). There is little to deploy: a program that runs and exits, on one machine, started by hand today.
-
-| Where | Holds | If it is lost |
-|---|---|---|
-| GitHub | the code, the catalogue of sources, and this documentation, which is built from it | it is cloned again |
-| The machine that runs it | a working store of bodies, snapshots and tables, and CocoIndex's state | the state is a cache. Raw files are read back from the repository; tables are made again. The full run history is lost, and with it when a source may be tried again |
-| The repository | both datasets, with their history | this is the copy that matters |
-
-The working store is trimmed when it passes its [limit](settings.md#resources): raw files that are already public are deleted from
-it, and read back from the repository when they are needed. Two things exist only on the machine: what a publisher's terms keep from being
-published, and the full run history, of which the table `run` is a part.
-
 ## Stack
 
 | Part | Uses | Because |
@@ -117,6 +117,15 @@ published, and the full run history, of which the table `run` is a part.
 | Settings, and checks on them | YAML, Pydantic | a misspelt option fails before a request is made |
 | AI | Claude, behind one small interface | the model is a setting, and every answer is stored, so none is paid for twice *(being built)* |
 | Requirements | [OpenSpec](https://openspec.dev) | each change states what it promises, as scenarios, before it is built |
+
+## Quality
+
+A promise is written down before it is built, and proven at each of five levels.
+
+<!-- figure: quality -->
+
+Tests run the production path on answers recorded from real publishers, with the network off. So a change that would read a
+publisher differently fails before it is merged, not on a live server.
 
 ## Tradeoffs
 
@@ -129,12 +138,3 @@ Each choice was made for what it gives, and each has a cost that is accepted.
 | A source is settings, not code | a new source needs no new code path | a connector has to foresee a protocol's variations |
 | A program that exits, not a service | nothing to keep alive, patch or guard | data is as fresh as the last run |
 | Rebuild and replace, never migrate | no old formats to support | a reader who needs a fixed version names its commit |
-
-## Quality
-
-A promise is written down before it is built, and proven at each of five levels.
-
-<!-- figure: quality -->
-
-Tests run the production path on answers recorded from real publishers, with the network off. So a change that would read a
-publisher differently fails before it is merged, not on a live server.

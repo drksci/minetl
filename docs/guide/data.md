@@ -113,6 +113,35 @@ erDiagram
     }
 ```
 
+## Unify
+
+The tables of `minetl-facets`, as published today. This is the first version, so this section only names them. The design that
+replaces them is on the [Unify](ontology.md) page.
+
+| Table | One row is |
+|---|---|
+| `statement` | one value that a source states about a site, with the record and column it came from |
+| `site` | one mine, prospect or mineral occurrence, with the best-ranked value of each attribute |
+| `site_member`, `site_alias`, `site_conflict` | which records make up a site, its other ids, and where sources disagree |
+| `document`, `chunk` | a report's text, and a passage of it |
+| `document_extent`, `site_document` | the area a report covers, and the sites it concerns |
+| `run` | one attempt on a source |
+| `catalog_*` | the sources, tables, columns, mappings and connectors, described as data |
+
+## Lineage
+
+In `site`, each attribute has companion columns that say where its value came from. Together they are the value's lineage.
+
+| Column | Says |
+|---|---|
+| `depth_m` | the value |
+| `depth_m__source_id` | the source that gave it |
+| `depth_m__origin` | whether the source said it, or minetl derived or inferred it |
+| `depth_m__n_values` | how many statements gave a value |
+| `depth_m__statement_id` | the row of `statement` with the record and column it was read from |
+
+<!-- figure: trace -->
+
 ## Metadata
 
 A source table has the publisher's columns, and a little that minetl adds so that the file explains itself.
@@ -145,34 +174,15 @@ DuckDB gives `geometry_wkb` as bytes; `ST_GeomFromWKB(geometry_wkb)`, of its spa
 The rows are in the order the publisher served, or by the id of its service; `file_row_number` numbers them. DuckDB does not show
 the metadata of a column: read it with `pyarrow.parquet.read_schema`.
 
-## Unify
+## Versions
 
-The tables of `minetl-facets`, as published today. This is the first version, so this section only names them. The design that
-replaces them is on the [Unify](ontology.md) page.
+The datasets change in place, and there are no version numbers: a version is a commit. For work that has to be repeatable, name a
+commit from the dataset's history in place of the moving `main`:
 
-| Table | One row is |
-|---|---|
-| `statement` | one value that a source states about a site, with the record and column it came from |
-| `site` | one mine, prospect or mineral occurrence, with the best-ranked value of each attribute |
-| `site_member`, `site_alias`, `site_conflict` | which records make up a site, its other ids, and where sources disagree |
-| `document`, `chunk` | a report's text, and a passage of it |
-| `document_extent`, `site_document` | the area a report covers, and the sites it concerns |
-| `run` | one attempt on a source |
-| `catalog_*` | the sources, tables, columns, mappings and connectors, described as data |
-
-## Lineage
-
-In `site`, each attribute has companion columns that say where its value came from. Together they are the value's lineage.
-
-| Column | Says |
-|---|---|
-| `depth_m` | the value |
-| `depth_m__source_id` | the source that gave it |
-| `depth_m__origin` | whether the source said it, or minetl derived or inferred it |
-| `depth_m__n_values` | how many statements gave a value |
-| `depth_m__statement_id` | the row of `statement` with the record and column it was read from |
-
-<!-- figure: trace -->
+```sql
+SELECT count(*)
+FROM 'hf://datasets/drksci/minetl-source@<commit>/tables/au_act_minocc/data/part-*.parquet';
+```
 
 ## Cards
 
@@ -185,16 +195,6 @@ files themselves, so a number on a card is measured, never typed.
 | `minetl-source/cards/sources/<source>.md` | a source as published: its tables and their columns |
 | `minetl-facets/cards/sources/<source>.md` | what the unified tables hold of it, and its state |
 | `minetl-facets/cards/facets/<table>.md` | a unified table, or one of the catalogue |
-
-## Versions
-
-The datasets change in place, and there are no version numbers: a version is a commit. For work that has to be repeatable, name a
-commit from the dataset's history in place of the moving `main`:
-
-```sql
-SELECT count(*)
-FROM 'hf://datasets/drksci/minetl-source@<commit>/tables/au_act_minocc/data/part-*.parquet';
-```
 
 ## Licences
 

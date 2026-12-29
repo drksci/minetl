@@ -27,6 +27,7 @@ method was set by hand. It will be measured on pairs that people have checked; t
 - Two records in one list (one numbering) are never joined by place and name. A correction can join them.
 - Names are compared in their own script. The words set aside are words for a kind of place ("mine", "shaft"), a list
   for each language. A commodity is never one of them.
+
 ## Identity
 
 - **A site's id is the id of its first record:** the record from the list that joined the catalogue earliest. Adding a
@@ -34,11 +35,6 @@ method was set by hand. It will be measured on pairs that people have checked; t
   or when a row changes in a table that has [no key](unify/read.md#keys).
 - `member` says which site each record belongs to today. So a link to any record still finds its site after a join or
   a split, with no table of old ids.
-
-## Trial
-
-Tried on 163,682 real records from 14 Australian lists: 145,234 sites, the largest of 3 records, none wider than
-1 km. How good the matching is gets measured on pairs that people have checked, and is published with each build.
 
 ## Values
 
@@ -70,6 +66,11 @@ says why:
 | `pending`, `error` | a rule asks for it: not done yet, or it failed |
 | `invalid` | it was stated and failed a check; the statement is kept |
 | `not_fillable` | nothing we have could give it |
+
+## Trial
+
+Tried on 163,682 real records from 14 Australian lists: 145,234 sites, the largest of 3 records, none wider than
+1 km. How good the matching is gets measured on pairs that people have checked, and is published with each build.
 
 ## Proof
 

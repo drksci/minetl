@@ -1,14 +1,22 @@
 # Errata
 
 A publisher's record is sometimes wrong: a depth in feet entered as metres, a point that falls in the sea. minetl never changes the
-publisher's data. It keeps a public list of what it believes is wrong, with the reason and the evidence. Such a note is called an
-**erratum**.
+publisher's data. It says beside it what it believes is wrong, with the reason and the evidence. Such a note is called an **erratum**.
 
-<!-- figure: erratum -->
+## Place
 
-Keeping corrections apart from the data means the publisher's record stays checkable, every correction has an author and a reason,
-and a correction that turns out to be wrong can be removed without the source tables ever having changed. No release is needed either: the list is
-data, read as a source like any other.
+Every source can have a **shadow**: a second source, named after the first with `_errata` at the end, that holds only corrections to it.
+
+<!-- figure: errata -->
+
+A shadow is an ordinary source, so nothing new has to be learned or run:
+
+- **It is kept like any other.** It has snapshots, a table, a history and a dataset card. The publisher's own tables never change.
+- **It appears by itself.** The first correction makes it. It takes its country and place in the catalogue from its parent.
+- **It touches little.** A new correction makes only its parent's statements again, and what [follows](ripple.md) from them.
+- **It is laid over a copy** of the parent's table, when the unify layer [maps](map.md) it.
+
+A correction that links records of two sources is kept in the shadow of the first.
 
 ## Rows
 
@@ -23,15 +31,8 @@ is out of date and is not used.
 | `link`, `unlink` | these records are, or are not, the same site, part of one another, or a report and its site |
 | `note` | worth knowing; changes nothing |
 
-- The list is taken whole or not at all. One bad row, and the last good list stays in use.
+- A bad row is refused when it is added, with the reason.
 - When two corrections disagree about one value, neither is used until a person settles it.
-
-## State
-
-Corrections are checked and reported today. Applying them is part of the [unify layer](match.md#values), where a person's correction
-comes first in the order that chooses a value.
-
-> **Draft.** Applying a correction to the unified tables is designed, not built.
 
 ## CLI
 
@@ -41,3 +42,9 @@ python -m minetl.runner errata --file errata.csv     # what would become of each
 ```
 
 `draft` prints a header and one row, with the publisher's value of today filled in. Both commands only read.
+
+## State
+
+> **Draft.** Shadows, adding to one by a command, and applying corrections to the unified tables are designed, not built.
+
+Today all corrections are in one list, the source `xx_minetl_errata`. It is checked and reported, and changes no value yet.

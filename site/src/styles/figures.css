@@ -190,3 +190,100 @@
 	.fig .counts .wire { display: none; }
 	.fig .split .bar b { padding-inline: 0.3rem; font-size: 0.6875rem; }
 }
+
+/* a grid of products and dimensions: small, quiet, and the lightest value of a row stands out */
+.fig .scroll { overflow-x: auto; }
+.fig .grid { display: table; width: 100%; min-width: 38rem; margin: 0; border-collapse: collapse; font-size: 0.8125rem; line-height: 1.35; }
+.fig .grid :is(th, td) { padding: 0.36rem 0.6rem; border: 0; border-top: 1px solid var(--sl-color-gray-6); text-align: start; vertical-align: baseline; font-weight: 400; color: var(--sl-color-gray-3); }
+.fig .grid thead :is(th, td) { padding-bottom: 0.6rem; border-top: 0; font-weight: 600; color: var(--sl-color-gray-2); }
+.fig .grid :is(th, td):nth-child(2):not([colspan]) { background: var(--shared-bg); color: var(--sl-color-white); }
+.fig .grid thead th:nth-child(2) { border-radius: 0.5rem 0.5rem 0 0; font-weight: 650; }
+.fig .grid .group th { padding-top: 0.9rem; border-top: 0; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sl-color-gray-3); }
+.fig .grid tbody th[scope='row'] { white-space: nowrap; color: var(--sl-color-gray-2); }
+.fig .grid td.best { font-weight: 600; color: var(--sl-color-white); }
+.fig .grid a { color: inherit; text-decoration: underline; text-decoration-color: var(--sl-color-gray-4); text-underline-offset: 3px; }
+.fig .grid a:hover { text-decoration-color: var(--pen); }
+
+/* views of one drawing */
+.fig .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.fig .tabs input { position: absolute; opacity: 0; pointer-events: none; }
+.fig .tabs label { padding: 0.3rem 0.75rem; border: 1px solid var(--sl-color-gray-5); border-radius: 1rem; font-size: 0.8125rem; color: var(--sl-color-gray-2); cursor: pointer; }
+.fig .tabs label:hover { border-color: var(--sl-color-gray-3); }
+.fig .tabs input:checked + label { background: var(--pen); border-color: var(--pen); color: #0c0c0b; }
+.fig .tabs input:focus-visible + label { outline: 2px solid var(--sl-color-white); outline-offset: 2px; }
+.fig .tabs .view { display: none; flex: 0 0 100%; margin-top: 0.8rem; }
+.fig .tabs input:nth-of-type(1):checked ~ .view:nth-of-type(1), .fig .tabs input:nth-of-type(2):checked ~ .view:nth-of-type(2),
+.fig .tabs input:nth-of-type(3):checked ~ .view:nth-of-type(3), .fig .tabs input:nth-of-type(4):checked ~ .view:nth-of-type(4) { display: block; }
+.fig .lanes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); text-align: center; }
+.fig .lanes li { position: relative; display: grid; justify-items: center; gap: 0.45rem; }
+.fig .lanes b { font-size: 0.8125rem; }
+.fig .lanes i { position: relative; z-index: 1; width: 1.4rem; height: 1.4rem; border: 1.5px solid var(--sl-color-gray-5); border-radius: 50%; background: var(--sl-color-bg); }
+.fig .lanes li + li::before { content: ''; position: absolute; right: 50%; width: 100%; top: 2.35rem; border-top: 1.5px dashed var(--sl-color-gray-5); }
+.fig .lanes li.on + li:is(.on, .stop)::before { border-top: 2px solid var(--pen); }
+.fig .lanes .on i { background: var(--pen); border-color: var(--pen); }
+.fig .lanes .stop i { border: 2px solid var(--pen); }
+.fig .lanes .idle :is(b, small) { opacity: 0.65; }
+
+/* the gallery: cards that lead to pages */
+.fig-gallery { padding: 0; border: 0; }
+.fig-gallery > figcaption { display: none; }
+.fig .group > header { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; justify-content: space-between; align-items: baseline; margin-bottom: 0.9rem; }
+.fig .group > header b { font-size: 1.25rem; letter-spacing: -0.02em; }
+.fig .group > header small { font-size: 0.875rem; }
+.fig section.group + section.group { margin-top: 2.25rem; }
+.fig .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: 1rem; }
+.fig .tile { display: flex; flex-direction: column; border: 1px solid var(--sl-color-gray-5); border-radius: 0.75rem; overflow: hidden; text-decoration: none; color: var(--sl-color-gray-2); transition: border-color 0.15s; }
+.fig .tile:is(:hover, :focus-visible) { border-color: var(--pen); }
+.fig .tile > :is(b, p, small) { padding-inline: 1rem; }
+.fig .tile > b { margin-top: 0.85rem; font-size: 1rem; }
+.fig .tile > p { margin: 0.25rem 0 0.7rem; }
+.fig .tile > small { margin-top: auto; padding-bottom: 0.9rem; }
+.fig .shot { display: grid; place-items: center; height: 9.5rem; padding: 0.9rem; overflow: hidden; background: var(--card); }
+.fig .shot svg { height: 100%; width: 100%; }
+.fig .path { display: flex; flex-wrap: wrap; gap: 0.3rem 0.4rem; padding: 0.55rem 1rem; border-block: 1px solid var(--sl-color-gray-5); font: 0.6875rem var(--__sl-font-mono); color: var(--sl-color-gray-3); }
+.fig .path em { font-style: normal; }
+.fig .path em + em::before { content: '→'; margin-inline-end: 0.4rem; color: var(--sl-color-gray-4); }
+.fig svg :is(.grey, .pen) { fill: none; stroke: var(--sl-color-gray-4); stroke-width: 3; stroke-linecap: round; }
+.fig svg .pen { stroke: var(--pen); }
+.fig .shot svg:not(.dotmap) .grey { stroke-width: 6; }
+.fig .shot svg:not(.dotmap) .pen { stroke-width: 11; }
+.fig .shot .ring { fill: none; stroke: var(--sl-color-gray-5); stroke-dasharray: 3 4; }
+.fig .dotmap .pen { stroke-width: 4.5; }
+.fig .dotmap { display: block; width: 100%; max-height: 24rem; }
+.fig .mini { display: grid; gap: 0.35rem; justify-items: center; font-size: 0.8125rem; text-align: center; }
+.fig .mini i:not(u i, .squares i) { font-style: normal; line-height: 1; color: var(--sl-color-gray-4); }
+.fig .mini.wide { width: 100%; }
+.fig .mini.code { justify-items: start; gap: 0.2rem; }
+.fig .mini.code code { font-size: 0.75rem; color: var(--sl-color-gray-3); white-space: nowrap; }
+.fig mark { padding: 0 0.15rem; border-radius: 0.2rem; background: var(--shared-bg); color: var(--sl-color-white); }
+.fig .box { display: inline-block; padding: 0.3rem 0.7rem; border: 1px solid var(--sl-color-gray-5); border-radius: 0.4rem; background: var(--sl-color-bg); color: var(--sl-color-white); }
+.fig .gauges, .fig .gauge { display: grid; gap: 0.55rem; }
+.fig .gauge { width: 100%; grid-template-columns: 5rem minmax(0, 1fr); align-items: center; text-align: start; }
+.fig .gauges .gauge { grid-template-columns: 12rem minmax(0, 1fr) 3rem; }
+.fig .gauges .gauge b { text-align: end; font-size: 0.8125rem; }
+.fig .gauge u { display: flex; height: 0.55rem; border-radius: 0.3rem; overflow: hidden; background: var(--sl-color-gray-6); text-decoration: none; }
+.fig .gauge u i { background: var(--pen); }
+.fig .gauge u i.alt, .fig .legend i.alt { background: var(--sl-color-gray-4); }
+.fig .legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; margin-top: 1rem; font-size: 0.75rem; color: var(--sl-color-gray-3); }
+.fig .legend i { display: inline-block; width: 0.7rem; height: 0.7rem; margin-inline-end: 0.4rem; border-radius: 0.15rem; background: var(--pen); vertical-align: -0.05rem; }
+.fig .legend i.dot { border-radius: 50%; }
+.fig .legend i.grey { background: var(--sl-color-gray-4); }
+.fig .squares { display: inline-flex; gap: 0.3rem; }
+.fig .squares i { width: 1.1rem; height: 1.1rem; border-radius: 0.25rem; background: var(--sl-color-gray-5); }
+.fig .squares i.on { background: var(--pen); }
+.fig .mini.runs { grid-auto-flow: column; gap: 1.1rem; }
+.fig .mini.runs > span { display: grid; gap: 0.5rem; justify-items: center; }
+.fig .io { display: grid; grid-template-columns: minmax(0, 1fr) 8rem minmax(0, 1.4fr); gap: 0.6rem; align-items: center; }
+.fig .n4.chain { --n: 4; }
+@container (max-width: 40rem) {
+	.fig .lanes { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; text-align: start; }
+	.fig .lanes li { grid-template-columns: 1.4rem 6rem minmax(0, 1fr); align-items: center; justify-items: start; }
+	.fig .lanes i { grid-column: 1; grid-row: 1; }
+	.fig .lanes li + li::before { content: none; }
+	.fig .io { grid-template-columns: minmax(0, 1fr); }
+	.fig .io .wire::before, .fig .io .wire::after { content: none; }
+	.fig .io .wire em::before { content: '↓ '; }
+	.fig .gauges .gauge { grid-template-columns: minmax(0, 1fr) 3rem; }
+	.fig .gauges .gauge code { grid-column: 1 / -1; }
+	.fig .grid :is(th[scope='row'], thead td) { position: sticky; left: 0; z-index: 1; background: var(--sl-color-bg); }
+}

@@ -11,9 +11,25 @@ application asks any mine for `depth_m`, and gets a value or the reason there is
 it is recorded beside the value.
 Data teams call this enrichment.
 
+## Gaps
+
+A gap says why it is one: not asked for, pending, failed, not valid, or cannot be filled ([all seven](match.md#values)). A value
+says how it came to be, so the reader decides how strong the evidence must be. This works on the tables published today:
+
+```sql
+SELECT name, depth_m, depth_m__origin, depth_m__source_id
+FROM 'hf://datasets/drksci/minetl-facets/facets/site/all/*.parquet'
+WHERE depth_m IS NOT NULL
+  AND depth_m__origin = 'source';  -- only what a publisher stated
+```
+
+The origin is `source` where a publisher stated it, `derived` where a rule worked it out from what was stated, and `inferred` where a
+model read or judged it.
+
 ## Evidence
 
-No register gives a depth for the made-up mine Oak Hill. The cheapest evidence is tried first:
+Three official records describe the Daintree copper mine, and none gives its depth. One of the reports does. The cheapest evidence is tried
+first:
 
 <!-- figure: polyfill -->
 
@@ -74,21 +90,6 @@ Three limits keep this safe on a public website:
 - **Repeats are one request.** A thousand people who open the same page ask for one piece of work.
 - **A reader without an account never draws on a budget.** Their request can start only work whose budget is 0. The rest needs a
   [grant](api/write.md#grants): a signed token with a budget of its own.
-
-## Gaps
-
-A gap says why it is one: not asked for, pending, failed, not valid, or cannot be filled ([all seven](match.md#values)). A value
-says how it came to be, so the reader decides how strong the evidence must be. This works on the tables published today:
-
-```sql
-SELECT name, depth_m, depth_m__origin, depth_m__source_id
-FROM 'hf://datasets/drksci/minetl-facets/facets/site/all/*.parquet'
-WHERE depth_m IS NOT NULL
-  AND depth_m__origin = 'source';  -- only what a publisher stated
-```
-
-The origin is `source` where a publisher stated it, `derived` where a rule worked it out from what was stated, and `inferred` where a
-model read or judged it.
 
 ## Documents
 

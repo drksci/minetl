@@ -1,0 +1,5 @@
+site       MARY KATHLEEN: 230 m deep
+statement  derived by dimensions_v1, from au_qld_minocc, row 13676
+row        work_extent = '300M LONG X 300M WIDE X 230M DEEP'
+bytes      1,847,969 bytes, fetched 2026-12-22
+sha256     6794ba34e82e1bc5…  unchanged

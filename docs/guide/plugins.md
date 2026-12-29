@@ -35,16 +35,6 @@ Choose the base class by how the server answers.
 Registration refuses a class that leaves an abstract member open, has no first line of documentation, no `Options`, or states no storage
 mode, and says which.
 
-## Rules
-
-- **Keep nothing on `self` between calls.** What the next request needs goes into the next `Unit`.
-- **Drop nothing in silence.** Every field the publisher sent becomes a column, or is named by `left_out_of`.
-- **Say when the requests change.** Raise `REQUESTS`, a number in the module (1 when absent), when an edit changes what an existing entry
-  asks for or the bytes it stores. Without it, nothing is fetched again. It is looked up in the module that defines the connector's
-  `Options`, so a connector that borrows another's `Options` needs its own for this to work.
-- **Say when the reading changes.** Raise `parse_version` of a collection when `parse` changes, and its stored files are read again. The other
-  shapes have no such number: their tables are made again when their data or their entry changes.
-
 ## Pages
 
 A server that answers `?offset=0&limit=100`. The connector has no loop: `after` names the next page and the program asks for it.
@@ -291,6 +281,53 @@ xx_example_logs:
   licence: CC-BY-4.0
 ```
 
+## Rules
+
+- **Keep nothing on `self` between calls.** What the next request needs goes into the next `Unit`.
+- **Drop nothing in silence.** Every field the publisher sent becomes a column, or is named by `left_out_of`.
+- **Say when the requests change.** Raise `REQUESTS`, a number in the module (1 when absent), when an edit changes what an existing entry
+  asks for or the bytes it stores. Without it, nothing is fetched again. It is looked up in the module that defines the connector's
+  `Options`, so a connector that borrows another's `Options` needs its own for this to work.
+- **Say when the reading changes.** Raise `parse_version` of a collection when `parse` changes, and its stored files are read again. The other
+  shapes have no such number: their tables are made again when their data or their entry changes.
+
+## Testing
+
+A connector is proven by one contract suite. It runs on a recording of a real publisher where there is one, and otherwise on a fake one
+written in the test. Six of the 14 kinds have no recording yet.
+
+1. **Give it a fake publisher** in `CASES` of [`serving.py`](../../tests/minetl/rebuild/serving.py): an object with `get` that answers as
+   the server would. A paged connector also gives one that
+   has grown; those two must not state a total.
+
+   ```python
+   "example_pages": Case(
+       source_spec("example_pages", URL, page_size=2),
+       Register,  # the fake
+       "name",  # a column its table must have
+       growth=(lambda: Register(5, says_total=False), lambda: Register(7, says_total=False)),
+   ),
+   ```
+
+2. **Record a real source.** This asks the publisher for one small sample and writes its answers, which the tests then read with no network:
+
+   ```sh
+   python -m minetl.runner check <source> --record tests/pins/<name>
+   ```
+
+   A collection cannot be recorded. Give the reason in `NO_PIN` of `test_adapter_kinds.py`, and add its listing to `listed_tables` in
+   `serving.py`.
+
+3. **Run the suite.** It fails for a connector that is registered and not tested:
+
+   ```sh
+   pytest -q tests/minetl/rebuild/test_adapter_kinds.py tests/minetl/rebuild/test_connector_contract.py
+   ```
+
+[The contract](../../src/minetl/harness/adapter_contract.py) is the same for all: two listings are equal, answers are kept as served,
+reading needs no network and gives the same tables twice, a failure part of the way writes no snapshot, and new records change at most the last two pages.
+[The examples above](../../tests/minetl/rebuild/test_examples.py) pass it too.
+
 ## Class
 
 The code is in [`kind.py`](../../src/minetl/connectors/kind.py). A connector is built for one source and has `self.spec` (the entry's
@@ -453,40 +490,3 @@ The program decides what happens next from the kind of error. Never catch one to
 
 Refusals, time-outs and a missing file are raised by the client. How each class is treated is in
 [checks](runs.md#failures).
-
-## Testing
-
-A connector is proven by one contract suite. It runs on a recording of a real publisher where there is one, and otherwise on a fake one
-written in the test. Six of the 14 kinds have no recording yet.
-
-1. **Give it a fake publisher** in `CASES` of [`serving.py`](../../tests/minetl/rebuild/serving.py): an object with `get` that answers as
-   the server would. A paged connector also gives one that
-   has grown; those two must not state a total.
-
-   ```python
-   "example_pages": Case(
-       source_spec("example_pages", URL, page_size=2),
-       Register,  # the fake
-       "name",  # a column its table must have
-       growth=(lambda: Register(5, says_total=False), lambda: Register(7, says_total=False)),
-   ),
-   ```
-
-2. **Record a real source.** This asks the publisher for one small sample and writes its answers, which the tests then read with no network:
-
-   ```sh
-   python -m minetl.runner check <source> --record tests/pins/<name>
-   ```
-
-   A collection cannot be recorded. Give the reason in `NO_PIN` of `test_adapter_kinds.py`, and add its listing to `listed_tables` in
-   `serving.py`.
-
-3. **Run the suite.** It fails for a connector that is registered and not tested:
-
-   ```sh
-   pytest -q tests/minetl/rebuild/test_adapter_kinds.py tests/minetl/rebuild/test_connector_contract.py
-   ```
-
-[The contract](../../src/minetl/harness/adapter_contract.py) is the same for all: two listings are equal, answers are kept as served,
-reading needs no network and gives the same tables twice, a failure part of the way writes no snapshot, and new records change at most the last two pages.
-[The examples above](../../tests/minetl/rebuild/test_examples.py) pass it too.

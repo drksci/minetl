@@ -13,6 +13,8 @@ A table's mapping is one or more blocks of rows. Each row says that one column m
 read it: its unit, the text that means "nothing", the term a count is about. A second kind of row says that one code
 means one term. A row holds no formula.
 
+This is part of the mapping of a made-up register:
+
 ```yml
 xx_egs_occurrences:
   data:
@@ -41,6 +43,14 @@ No new language is invented for this. Each part uses one that exists:
 [CEL](https://cel.dev), a small language for conditions, was considered. It would be a second language beside SQL that does the same work, so it is
 kept for the day a condition has to be evaluated where DuckDB is not, such as in the API.
 
+## Trial
+
+Tried on all 36 mappings we have (71 tables): 31 tables need a query, 13 of them among the 19 tables of the hardest
+source. So queries are not rare: most tables of an old database with notes in its cells, few or none of a flat
+register. Compared with the statements made by today's code, the settled form gave 1,753,382 against 1,733,527. Each difference
+was explained: some are faults in today's code, and most are choices of the design, such as how a unit is spelled. These
+mappings were converted from ones that people wrote. How well a model writes them has not been measured.
+
 ## Coverage
 
 - Every column of every table is accounted for: it has a meaning, is read by the block's query, is set aside with a reason, or is **not
@@ -50,11 +60,3 @@ kept for the day a condition has to be evaluated where DuckDB is not, such as in
   (one text cut across many rows, or a list in one cell). The block's rows then say what the query's columns mean.
   Most tables have one block. A table with plain columns and a list in a cell has two.
 - A statement names the row that made it, and who wrote that row.
-
-## Trial
-
-Tried on all 36 mappings we have (71 tables): 31 tables need a query, 13 of them among the 19 tables of the hardest
-source. So queries are not rare: most tables of an old database with notes in its cells, few or none of a flat
-register. Compared with the statements made by today's code, the settled form gave 1,753,382 against 1,733,527. Each difference
-was explained: some are faults in today's code, and most are choices of the design, such as how a unit is spelled. These
-mappings were converted from ones that people wrote. How well a model writes them has not been measured.

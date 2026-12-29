@@ -42,7 +42,7 @@ A source whose terms rule out passing it on stays on the machine that fetched it
 A state's register is asked once a week. It has 40,000 rows in 40 pages. Two small requests ask when it was last edited and how many rows it has,
 and only a newer date starts the fetch. (The figures are made up.)
 
-<!-- figure: sync -->
+<!-- figure: pages -->
 
 Not every publisher gives a date that can be trusted. Without one the pages are fetched, and identical bytes still make no new
 snapshot ([changes](read.md#changes)).
@@ -57,27 +57,14 @@ do the reports near known underground mines say?", so its entry says `select: {n
 Nothing remembers a position in a queue. If the machine dies halfway, the next run works out the same difference and goes on. If
 another mine gains a depth, its reports are in the next difference.
 
-## Policy
+## Dependencies
 
-A policy is a few keys of the source's entry: how often to ask, what to keep, which files to take and in what order. Every one has a
-default, so most entries set two or three. All of them are in [settings](settings.md#sources).
+Each step names what it reads, so a change flows up only as far as it matters.
 
-This entry backfills the report files of a portal, nearest first to mines whose depth is known, and leaves out those over 5 km away. A report covers an area, so
-its distance is taken to its nearest point, plus half the diagonal of that area. That puts a report on one mine before one on a whole region:
+<!-- figure: upward -->
 
-```yaml
-xx_example_report_files:
-  title: Report files of the example portal
-  publisher: Example Geological Survey
-  country: XX
-  url: https://data.example
-  kind: ckan_files
-  options:
-    from: xx_example_reports  # the source that lists the files
-    select: {near: site, has: depth_m, within_km: 5}
-  cadence: weekly
-  licence: CC-BY-4.0
-```
+It works the other way too. A source that needs another one first is `waiting` until it is there. The backfill above needs two: the
+list of reports, and the sites that have a depth.
 
 ## Order
 
@@ -100,14 +87,27 @@ The same work can turn up again at every step, and each step has its own way to 
 - **A table's inputs are the same:** a hash of them and of the code's version says so, and nothing is decoded.
 - **A file is already public:** its hash matches, and nothing is sent.
 
-## Dependencies
+## Policy
 
-Each step names what it reads, so a change flows up only as far as it matters.
+A policy is a few keys of the source's entry: how often to ask, what to keep, which files to take and in what order. Every one has a
+default, so most entries set two or three. All of them are in [settings](settings.md#sources).
 
-<!-- figure: ripple -->
+This entry backfills the report files of a portal, nearest first to mines whose depth is known, and leaves out those over 5 km away. A report covers an area, so
+its distance is taken to its nearest point, plus half the diagonal of that area. That puts a report on one mine before one on a whole region:
 
-It works the other way too. A source that needs another one first is `waiting` until it is there. The backfill above needs two: the
-list of reports, and the sites that have a depth.
+```yaml
+xx_example_report_files:
+  title: Report files of the example portal
+  publisher: Example Geological Survey
+  country: XX
+  url: https://data.example
+  kind: ckan_files
+  options:
+    from: xx_example_reports  # the source that lists the files
+    select: {near: site, has: depth_m, within_km: 5}
+  cadence: weekly
+  licence: CC-BY-4.0
+```
 
 ## Preflight
 
