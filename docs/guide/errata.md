@@ -1,6 +1,10 @@
 # Errata
 
-A publisher's record is sometimes wrong: a depth in feet entered as metres, a point that falls in the sea. minetl never changes the
+> **Draft.** Shadows, adding to one by a command, and applying corrections to the unified tables are designed, not built. What works today is
+> under [State](#state).
+
+A publisher's record is sometimes wrong. Queensland's register gives the size of a mine called Albion as `115M LONG X 15M WIDE X 2015M DEEP`. That would
+be nearly twice as deep as any other site in the table, so it looks like a slip of the pen. minetl never changes the
 publisher's data. It says beside it what it believes is wrong, with the reason and the evidence. Such a note is called an **erratum**.
 
 ## Place
@@ -37,14 +41,15 @@ is out of date and is not used.
 ## CLI
 
 ```sh
-python -m minetl.runner errata draft <source> <table> <key_column> <key> <column> --reason "…" --author "…" > errata.csv
-python -m minetl.runner errata --file errata.csv     # what would become of each correction
+# a header and one row, with the publisher's value of today
+python -m minetl.runner errata draft <source> <table> <key_column> <key> <column> \
+  --value 120.4 --reason "…" --author "…" > errata.csv
+# what would become of each correction
+python -m minetl.runner errata --file errata.csv
 ```
 
-`draft` prints a header and one row, with the publisher's value of today filled in. Both commands only read.
+Both commands only read.
 
 ## State
-
-> **Draft.** Shadows, adding to one by a command, and applying corrections to the unified tables are designed, not built.
 
 Today all corrections are in one list, the source `xx_minetl_errata`. It is checked and reported, and changes no value yet.

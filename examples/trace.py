@@ -13,11 +13,16 @@ SOURCE = "hf://datasets/drksci/minetl-source"
 FACETS = "hf://datasets/drksci/minetl-facets/facets"
 
 
+# %% Setup
+# Two public datasets are read: the publishers' own tables, and the unified ones made
+# from them. Every question here has one row for an answer.
 def one(query: str, *values: object) -> tuple:
     return duckdb.execute(query, values).fetchall()[0]
 
 
-# 1. the value that is shown, and the statement it was taken from
+# %% Value
+# `site` has companion columns for every value. `depth_m__statement_id` names the
+# statement that the depth was taken from.
 name, depth, source, statement = one(
     f"""SELECT name, depth_m, depth_m__source_id, depth_m__statement_id
         FROM '{FACETS}/site/all/*.parquet' WHERE id = ?""",
@@ -25,7 +30,9 @@ name, depth, source, statement = one(
 )
 print(f"site       {name}: {depth:.0f} m deep")
 
-# 2. the statement: which row and column said so, and how the number was read
+# %% Statement
+# It names the row and the column. Its `origin` is `derived`, because the publisher
+# never gave the depth as a number: a rule read it out of a sentence.
 row, column, origin, rule = one(
     f"""SELECT source_row, source_column, origin, rule
         FROM '{FACETS}/statement/{source}/*.parquet' WHERE id = ?""",
@@ -33,7 +40,8 @@ row, column, origin, rule = one(
 )
 print(f"statement  {origin} by {rule}, from {source}, row {row}")
 
-# 3. the publisher's own row
+# %% Row
+# The publisher's own table has the publisher's own words, unchanged.
 (words,) = one(
     f"""SELECT {column}
         FROM read_parquet('{SOURCE}/tables/{source}/data/*.parquet',
@@ -43,7 +51,9 @@ print(f"statement  {origin} by {rule}, from {source}, row {row}")
 )
 print(f"row        {column} = {words!r}")
 
-# 4. the response it came in, hashed again and compared with the record of the fetch
+# %% Bytes
+# The response is stored as it was served. Its SHA-256 is worked out again, and looked
+# for in the record of the fetch.
 sha256, body = one(
     f"""SELECT sha256, body FROM '{SOURCE}/raw/{source}/*.parquet'
         WHERE contains(decode(body), ?)""",

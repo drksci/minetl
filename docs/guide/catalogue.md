@@ -1,20 +1,7 @@
 # Catalogue
 
-The catalogue is the list of every source, as files of settings. A new source that speaks a [known protocol](connectors.md) needs an entry in it and no code: 375 sources are
-read by 14 connectors.
-
-```mermaid
-flowchart TB
-    url(["An address"]) --> add["<b>add</b> &lt;url&gt; --licence &lt;id&gt;<br/>recognises the connector,<br/>drafts the entry and tests it"]
-    add --> known{"Recognised?"}
-    known -->|yes| review["A person reads the draft<br/>and moves it into catalog/"]
-    known -->|no| proto{"A protocol others<br/>use too?"}
-    proto -->|yes| write["Write a connector"]
-    proto -->|no| note["Record the source and<br/>why it is not read"]
-    write --> review
-    review --> pr["Pull request"]
-    pr --> run(["The next run fetches it"])
-```
+The catalogue is the list of every source, as files of settings. A new source that speaks a [known protocol](connectors.md) needs an entry in it and no code: 375 of the 533 sources in it
+are read, by 14 connectors. The list itself is under [coverage](coverage.md).
 
 ## Entry
 
@@ -81,6 +68,19 @@ xx_example_old_register:           # known, and not read: it is listed with the 
 ```
 
 ## Adding
+
+```mermaid
+flowchart TB
+    url(["An address"]) --> add["<b>add</b> &lt;url&gt; --licence &lt;id&gt;<br/>recognises the connector,<br/>drafts the entry and tests it"]
+    add --> known{"Recognised?"}
+    known -->|yes| review["A person reads the draft<br/>and moves it into catalog/"]
+    known -->|no| proto{"A protocol others<br/>use too?"}
+    proto -->|yes| write["Write a connector"]
+    proto -->|no| note["Record the source and<br/>why it is not read"]
+    write --> review
+    review --> pr["Pull request"]
+    pr --> run(["The next run fetches it"])
+```
 
 1. **Draft it.** `add` works out the connector from the address, lists a server's layers until you name one, and runs `check` on
    the result. It writes to a work folder, never to the catalogue.

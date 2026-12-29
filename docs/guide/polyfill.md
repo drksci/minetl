@@ -1,6 +1,6 @@
 # Polyfill
 
-> **Draft.** Rules and requests are designed, not built. The text of one publisher's reports is already read and published; values are not yet
+> **Draft.** Rules and requests are designed, not built. The text of 1,289 reports of one publisher is already published; values are not yet
 > taken from it.
 
 Mine data has holes. Of the 142,061 sites published today, 13,125 have a depth, and most of those were read out of one publisher's free
@@ -23,13 +23,13 @@ WHERE depth_m IS NOT NULL
   AND depth_m__origin = 'source';  -- only what a publisher stated
 ```
 
-The origin is `source` where a publisher stated it, `derived` where a rule worked it out from what was stated, and `inferred` where a
-model read or judged it.
+The origin is `source` where a publisher stated it, `curated` where a person corrected it, `derived` where a rule worked it out from
+what was stated, and `inferred` where a model read or judged it.
 
 ## Evidence
 
-Three official records describe the Daintree copper mine, and none gives its depth. One of the reports does. The cheapest evidence is tried
-first:
+Coolum Reef is a gold mine in Queensland. The state's register says that it is 400 m long, and gives no depth. A report does. This is how the
+gap would be filled, with the cheapest evidence tried first. Each step has a [budget](#budget): how much work it may use.
 
 <!-- figure: polyfill -->
 
@@ -123,7 +123,7 @@ example, for one file:
 | a model reads the unclear pages | tokens | 6 |
 
 For a model, what goes in can be [counted beforehand](https://platform.claude.com/docs/en/build-with-claude/token-counting), text and page
-images alike. How much it will answer cannot, so the most it is allowed to answer is counted instead. A file that has not been fetched yet counts as the
+images alike, to within a small margin. How much it will answer cannot, so the most it is allowed to answer is counted instead. A file that has not been fetched yet counts as the
 largest that the polyfill accepts.
 
 A budget is worked out before the work starts, and from the same inputs it is always the same number. So a rule's budget is a sum:

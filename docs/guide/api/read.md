@@ -50,13 +50,13 @@ Host: minetl.example
 
 The id is minetl's own form. It looks like a URN, and `minetl` is not a registered namespace.
 
-`properties` holds plain values, so a GIS program shows them as columns. `cells` says of each one where it came from. `said` counts
-the records that gave a value. Geoscience Australia calls the mine closed: that is kept, and the [order of choice](../match.md#values) put
+`properties` holds plain values, so a GIS program shows them as columns. `cells` says of each one where it came from. `said` counts the
+statements that gave a value. Geoscience Australia calls the mine closed: that is kept, and the [order of choice](../match.md#values) put
 Queensland's word first. The depth is `derived` because a rule read it out of a sentence.
 
-## Faces
+## Interfaces
 
-The same answers are offered in two forms. Both are generated from the [vocabulary](../ontology.md#vocabulary), so a new property appears
+The same answers are offered through two interfaces. Both are generated from the [vocabulary](../ontology.md#vocabulary), so a new property appears
 in each without anyone writing it twice.
 
 - **REST**, in the shape of [OGC API Features](https://ogcapi.ogc.org/features/) and described by OpenAPI. QGIS, GDAL and other GIS

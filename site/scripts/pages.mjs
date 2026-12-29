@@ -4,47 +4,39 @@ export const SITE = 'https://drksci.github.io';
 export const BASE = '/minetl';
 export const REPO = 'https://github.com/drksci/minetl';
 
-/** `docs/guide/<file>.md`, in the order of the menu. */
-export const GUIDE = [
-	{ file: 'why', section: 'start' },
-	{ file: 'how', section: 'start' },
-	{ file: 'concepts', section: 'start' },
-	{ file: 'architecture', section: 'start' },
-	{ file: 'examples/gallery', section: 'examples' },
-	{ file: 'examples/nearest', section: 'examples' },
-	{ file: 'examples/trace', section: 'examples' },
-	{ file: 'examples/disagree', section: 'examples' },
-	{ file: 'examples/search', section: 'examples' },
-	{ file: 'examples/gaps', section: 'examples' },
-	{ file: 'examples/export', section: 'examples' },
-	{ file: 'examples/sync', section: 'examples' },
-	{ file: 'pull', section: 'source' },
-	{ file: 'read', section: 'source' },
-	{ file: 'write', section: 'source' },
-	{ file: 'errata', section: 'source', draft: true },
-	{ file: 'unify/read', section: 'unify', draft: true },
-	{ file: 'ontology', section: 'unify', draft: true },
-	{ file: 'map', section: 'unify', draft: true },
-	{ file: 'match', section: 'unify', draft: true },
-	{ file: 'polyfill', section: 'unify', draft: true },
-	{ file: 'unify/write', section: 'unify', draft: true },
-	{ file: 'ripple', section: 'unify', draft: true },
-	{ file: 'data', section: 'api' },
-	{ file: 'api/read', section: 'api', draft: true },
-	{ file: 'api/write', section: 'api', draft: true },
-	{ file: 'cache', section: 'api', draft: true },
-	{ file: 'runs', section: 'operate' },
-	{ file: 'settings', section: 'operate' },
-	{ file: 'cli', section: 'operate' },
-	{ file: 'catalogue', section: 'extend' },
-	{ file: 'connectors', section: 'extend' },
-	{ file: 'plugins', section: 'extend' },
-	{ file: 'principles', section: 'reference' },
-	{ file: 'roadmap', section: 'reference' },
-	{ file: 'glossary', section: 'reference' },
+/** A section of the menu. Its name leads to its overview; `pages` are `docs/guide/<page>.md`, in the order of the menu.
+ * What is a draft as a whole says so once, at its name. */
+export const SECTIONS = [
+	{ label: 'Start', pages: ['quickstart', 'why', 'how', 'concepts', 'architecture'] },
+	{ label: 'Data', overview: 'data', pages: ['columns', 'coverage', 'questions'] },
+	{
+		label: 'Examples',
+		overview: 'examples',
+		pages: ['nearest', 'search', 'trace', 'registers', 'copper', 'disagree', 'gaps', 'export', 'cite', 'sync'].map((p) => `examples/${p}`),
+	},
+	{ label: 'Source', overview: 'source', pages: ['pull', 'read', 'write', 'errata'] },
+	{ label: 'Unify', overview: 'unify', draft: true, pages: ['unify/read', 'ontology', 'map', 'match', 'polyfill', 'unify/write', 'ripple'] },
+	{ label: 'API', overview: 'api', draft: true, pages: ['api/read', 'api/write', 'cache'] },
+	{ label: 'Operate', overview: 'operate', pages: ['runs', 'settings', 'cli'] },
+	{ label: 'Extend', overview: 'extend', pages: ['catalogue', 'connectors', 'plugins'] },
+	{ label: 'Reference', overview: 'reference', pages: ['principles', 'roadmap', 'glossary', 'contributing'] },
 ];
+const DRAFTS = new Set(['errata']);
 
-export const BADGE = /** @type {const} */ ({ text: 'Draft', variant: 'caution' });
+/** Every page of `docs/guide`, with its section. `contributing` is a file of the repository itself. */
+export const GUIDE = SECTIONS.flatMap(({ label, overview, draft, pages }) =>
+	[...(overview ? [overview] : []), ...pages]
+		.filter((file) => file !== 'contributing')
+		.map((file) => ({ file, section: label, isOverview: file === overview, draft: draft || DRAFTS.has(file) })),
+);
 
-export const section = (/** @type {string} */ name) =>
-	GUIDE.filter((p) => p.section === name).map((p) => ({ slug: `guide/${p.file}`, ...(p.draft ? { badge: BADGE } : {}) }));
+const BADGE = /** @type {const} */ ({ text: 'Draft', variant: 'caution' });
+
+/** The menu, as Starlight reads it. The first entry of a section is its overview, and is drawn as its name (Sidebar.astro). */
+export const MENU = SECTIONS.map(({ label, overview, draft, pages }) => ({
+	label,
+	items: [
+		overview ? { slug: `guide/${overview}`, ...(draft ? { badge: BADGE } : {}) } : { label: 'Start', link: '/' },
+		...pages.map((file) => ({ slug: `guide/${file}`, ...(DRAFTS.has(file) ? { badge: BADGE } : {}) })),
+	],
+}));

@@ -1,0 +1,11 @@
+# Every answer carries the credit for what is in it.
+# { "bbox": [139.5, -21.0, 140.5, -20.5] }
+query CreditForBox($bbox: [Float!]!) {
+  sites(bbox: $bbox) {
+    attribution {
+      source
+      publisher
+      licence
+    }
+  }
+}

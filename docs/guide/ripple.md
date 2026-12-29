@@ -33,13 +33,13 @@ flowchart LR
 There is no circle inside a run. A value found by a [polyfill](polyfill.md) becomes a statement like any other, and the next run takes it
 from there.
 
-## Stops
+## Memoization
 
 A step is remembered by a hash of everything it reads and of its own version (memoisation). If the hash is the one of last time, the step
 does not run, and neither does anything after it. So a change also **stops** early: a publisher who only reorders a page makes a new source table,
 and if its statements come out the same, nothing above is touched.
 
-## Reach
+## Scope
 
 How far a change travels depends on what it is:
 
@@ -62,12 +62,12 @@ A value worked out from others names them, so it is worked out again when they c
 model worked out, it is not: its [budget](polyfill.md#budget) is added up first, and it waits if that is more than is left. Until then the
 old value stays, and says which version made it.
 
-## Whole
+## Atomicity
 
 Everything a run changed goes live in **one commit**. A reader sees the old tables or the new ones, and never a new depth beside an old site.
 If one table fails, its last good statements stay in use and the run says so.
 
-## Undo
+## Rollback
 
 A change of meaning is tested again whenever the data under it changes. One that no longer passes is taken back, and whatever was
 built on it is tested too. Nothing has to be reversed by hand: the tables are made again from the source data without that change.

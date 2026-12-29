@@ -6,6 +6,12 @@ minetl.
 > Old mine workings are dangerous and recorded positions can be wrong. This data is not for navigation or safety decisions, and a
 > record says nothing about whether a site may be entered.
 
+| Page | Answers |
+|---|---|
+| [Columns](columns.md) | What does each column of the table of sites say, and each code? |
+| [Coverage](coverage.md) | Which sources are there, by country, and which are not read? |
+| [Questions](questions.md) | May I use it, how good is it, and what if it is wrong? |
+
 ## Datasets
 
 There is one dataset for each layer. Choose by the question: what one publisher says, or what all of them say about one site.
@@ -57,7 +63,7 @@ LIMIT 5;
 ```
 
 Files divided by map area, so that such a
-question reads only its own region, are [designed](write.md#partitions), as is a box query in the [API](api/read.md#faces). There is no SPARQL
+question reads only its own region, are [designed](write.md#partitions), as is a box query in the [API](api/read.md#interfaces). There is no SPARQL
 endpoint: relations are plain tables, joined in SQL.
 
 In Python, DuckDB takes the same paths and gives a data frame. pandas reads `hf://` too, once `huggingface_hub` is installed, but one named
@@ -82,41 +88,12 @@ sites = duckdb.sql(f"SELECT id, name, lon, lat, coord_accuracy_m FROM '{SITES}' 
 
 A snapshot lists units (pages or files), each unit names a body by its SHA-256, and the tables are decoded from those bodies:
 
-```mermaid
-erDiagram
-    SOURCE ||--o{ SNAPSHOT : "is fetched as"
-    SNAPSHOT ||--|{ UNIT : "lists"
-    BODY ||--o{ UNIT : "holds"
-    SNAPSHOT ||--o{ TABLE : "is decoded into"
-    SOURCE {
-        string id
-        string kind
-        string licence
-    }
-    SNAPSHOT {
-        string snapshot_id
-        string parent
-        timestamp fetched_at
-    }
-    UNIT {
-        string unit_id
-        string sha256
-        int byte_count
-    }
-    BODY {
-        string sha256
-        bytes body
-    }
-    TABLE {
-        string resource
-        rows rows
-    }
-```
+<!-- figure: stored -->
 
 ## Unify
 
-The tables of `minetl-facets`, as published today. This is the first version, so this section only names them. The design that
-replaces them is on the [Unify](ontology.md) page.
+The tables of `minetl-facets`, as published today. This is the first version. What each column of `site` says is under [columns](columns.md), and
+the design that replaces it is under [Unify](unify.md).
 
 | Table | One row is |
 |---|---|

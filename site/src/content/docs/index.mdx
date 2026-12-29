@@ -10,8 +10,8 @@ hero:
     alt: ''
   tagline: Open government data about mine sites, kept exactly as each publisher served it, with the source of every value.
   actions:
-    - text: Use the data
-      link: /minetl/guide/data/
+    - text: Quickstart
+      link: /minetl/guide/quickstart/
       icon: right-arrow
     - text: See the problems it solves
       link: /minetl/guide/how/
@@ -25,17 +25,29 @@ import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 import dark from '../../assets/flow-dark.svg';
 import light from '../../assets/flow-light.svg';
 import { figure } from '../../../scripts/figures.mjs';
+import { BASE, SECTIONS } from '../../../scripts/pages.mjs';
+
+<nav class="contents not-content" aria-label="Sections">
+	{SECTIONS.filter((s) => s.overview).map((s) => <a href={`${BASE}/guide/${s.overview}/`}>{s.label}</a>)}
+</nav>
 
 <div class="flow not-content" tabindex="0" role="region" aria-label="From publishers to the two layers">
 	<img class="dark:sl-hidden" src={light.src} width="1200" height="400" alt="Publishers are read into the source layer, one table each and unchanged; the unify layer joins them into one table in one vocabulary" />
 	<img class="light:sl-hidden" src={dark.src} width="1200" height="400" alt="Publishers are read into the source layer, one table each and unchanged; the unify layer joins them into one table in one vocabulary" />
 </div>
 
+<dl class="numbers not-content">
+	<div><dt>361</dt><dd>official sources, kept as published</dd></div>
+	<div><dt>36</dt><dd>countries and regions they cover</dd></div>
+	<div><dt>14</dt><dd>of them, all Australian, joined so far</dd></div>
+	<div><dt>142,061</dt><dd>sites in the joined table</dd></div>
+</dl>
+
 ## Why
 
 Public records of mines are scattered over many agencies, each with its own format, words and map, and they disagree. minetl
-reads them all, keeps every response exactly as it was served, and joins them into one record a site, in which every value still
-names the publisher that said it.
+reads them, keeps every response exactly as it was served, and joins the records of one mine into one, in which every value still
+names the publisher that said it. The first country to be joined is Australia.
 
 It keeps two layers. **Source** is what each publisher said. **Unify** is the same facts in one vocabulary. Here is one real
 mine in both:
@@ -49,10 +61,10 @@ The source layer is built. The unify layer is published in a first version, and 
 <CardGrid>
 	<LinkCard title="Why" href="/minetl/guide/why/" description="The problem, and why not an existing tool." />
 	<LinkCard title="How" href="/minetl/guide/how/" description="Nine problems of data and AI, and an answer to each." />
-	<LinkCard title="Examples" href="/minetl/guide/examples/gallery/" description="Programs to run now, with what they print." />
+	<LinkCard title="Examples" href="/minetl/guide/examples/" description="Programs to run now, with what they print." />
 	<LinkCard title="Data" href="/minetl/guide/data/" description="Read the tables. No account needed." />
 	<LinkCard title="Architecture" href="/minetl/guide/architecture/" description="The parts, and how they fit." />
-	<LinkCard title="Catalogue" href="/minetl/guide/catalogue/" description="Add a source with a few lines of settings." />
+	<LinkCard title="Coverage" href="/minetl/guide/coverage/" description="Every source, by country, and what is not read." />
 </CardGrid>
 
 :::caution[Not for navigation or safety]

@@ -11,9 +11,9 @@ guide had none, and its worked mine was invented although real records show the 
 
 ## What Changes
 
-1. **Examples:** seven programs in `examples/`, each with a page, its real output and the date, behind a gallery. Six read the published data with
+1. **Examples:** ten programs in `examples/`, each with a page, its real output and the date, behind a gallery. Nine read the published data with
    one command; one runs the pipeline three times against a server on the reader's own computer.
-2. **Real mines:** Mary Kathleen and Daintree take the place of the invented Oak Hill.
+2. **Real mines:** Mary Kathleen and Coolum Reef take the place of the invented Oak Hill.
 3. **Why:** the comparison is a grid of numbers and words in standard terms, each linked to the product's own documentation. Evidence is gone.
 4. **Ripple** is the new name of Cascade, and its picture shows what each of four changes does.
 5. **Order:** the sections of a page go from the idea, through the steps as they happen, to limits, use and state.

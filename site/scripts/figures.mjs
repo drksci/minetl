@@ -3,6 +3,7 @@
 // them: blue is a publisher's own word, yellow is the shared vocabulary, violet is an AI model.
 
 import { SITES, URANIUM } from './dots.mjs';
+import { TIMES } from './examples.mjs';
 import { BASE } from './pages.mjs';
 
 const chip = (kind, text) => `<span class="chip ${kind}">${text}</span>`;
@@ -71,7 +72,7 @@ const dots = () => `<svg class="dotmap" viewBox="0 0 430 385" role="img" aria-la
 const gallery = (groups) =>
 	groups
 		.map(([title, about, items]) => `<section class="group"><header><b>${title}</b><small>${about}</small></header><div class="cards">${items
-			.map(([page, what, time, path, picture, name]) => `<a class="tile" href="${BASE}/guide/${page.startsWith('../') ? page.slice(3) : `examples/${page}`}/"><span class="shot">${picture}</span><span class="path">${path.map((p) => `<em>${p}</em>`).join('')}</span><b>${name ?? page[0].toUpperCase() + page.slice(1)}</b><p>${what}</p><small>${time}</small></a>`)
+			.map(([page, what, path, picture, name]) => `<a class="tile" href="${BASE}/guide/${page.startsWith('../') ? page.slice(3) : `examples/${page}`}/"><span class="shot">${picture}</span><span class="path">${path.map((p) => `<em>${p}</em>`).join('')}</span><b>${name ?? page[0].toUpperCase() + page.slice(1)}</b><p>${what}</p><small>${TIMES[page] ?? 'guide'}</small></a>`)
 			.join('')}</div></section>`)
 		.join('');
 
@@ -220,7 +221,7 @@ export const FIGURES = {
 		label: 'What was mined at Mary Kathleen? Which answer is shown, and why',
 		html: `<ol class="ranks">${[
 			['1', 'A person’s correction', quiet('none'), ''],
-			['2', 'Publishers’ own columns', `<b class="won">rare earths</b> <small>map service</small> <code>uranium</code> <small>database of 2017</small>`, 'equally sure, so the newer source is shown', 'win'],
+			['2', 'Publishers’ own columns', `<b class="won">uranium</b> <small>database, 1.0</small> <code>rare earths</code> <small>map service, 0.9</small>`, 'the surer one is shown', 'win'],
 			['3', 'Read by a rule from a publisher’s text', quiet('not needed'), ''],
 			['4', 'Inferred by a model', quiet('not asked'), ''],
 		].map(([n, who, what, why, kind = '']) => `<li class="${kind}"><i>${n}</i><b>${who}</b><span>${what}</span><small>${why}</small></li>`).join('')}</ol>`,
@@ -228,20 +229,20 @@ export const FIGURES = {
 
 	document: {
 		label: 'A line on a page becomes a value with its evidence',
-		html: `<div class="join"><div class="page" aria-hidden="true"><small>cr028526, page 1</small><i></i><i></i><i class="s"></i><mark>…sank six shafts to a maximum depth of 35 metres.</mark><i></i><i></i><i class="s"></i><i></i></div>${wire('read')}${card(
-			'model', 'Daintree', 'a statement',
-			facts([[shared('depth_m'), '35'], ['quote', '“a maximum depth of 35 metres”'], ['where', 'page 1, and the place on it'], ['read by', `a rule, OCR or a ${ai('model')}, by name and version`], ['file', '<code>sha256 64d08b39…</code>']]),
+		html: `<div class="join"><div class="page" aria-hidden="true"><small>cr034600, page 5</small><i></i><i></i><i class="s"></i><mark>Shaft to · 87 · 285 ft level</mark><i></i><i></i><i class="s"></i><i></i></div>${wire('read')}${card(
+			'model', 'Coolum Reef', 'a statement',
+			facts([[shared('depth_m'), '87'], ['quote', '“87”, under “Depth From Surface”'], ['where', 'page 5, and the place on it'], ['read by', `a rule, OCR or a ${ai('model')}, by name and version`], ['file', '<code>sha256 379cd1a6…</code>']]),
 		)}</div>`,
 	},
 
 	polyfill: {
 		label: 'A missing depth, looked for in the cheapest place first',
-		html: `<p class="ask">${shared('depth_m')} <span>is missing for the Daintree mine</span></p><ol class="stairs">${[
-			['The registers', 'budget 0', 'three records, and no depth in any', quiet('nothing'), ''],
-			['A report’s own text', 'budget 1', '“sank six shafts to a maximum depth of 35 metres”', good('found'), 'win'],
+		html: `<p class="ask">${shared('depth_m')} <span>is missing for Coolum Reef, a gold mine</span></p><ol class="stairs">${[
+			['The registers', 'budget 0', 'Queensland’s says “400 M LONG”, and no depth', quiet('nothing'), ''],
+			['A report’s own text', 'budget 1', 'a table of old levels: “Shaft to … 87 … 285 ft level”', good('found'), 'win'],
 			['OCR of a scan', 'budget 3', 'only for pages with no text', quiet('not needed'), 'off'],
 			['An AI model', 'budget 6', 'only for what is still unclear', quiet('not needed'), 'off'],
-		].map(([what, cost, saw, end, kind]) => `<li class="card ${kind}">${head(what)}<span class="cost">${cost}</span><p>${saw}</p>${end}</li>`).join('')}</ol><p class="verdict">${shared('depth_m')} <b>35</b><span>origin: derived · evidence: report cr028526 of 1996, page 1</span></p>`,
+		].map(([what, cost, saw, end, kind]) => `<li class="card ${kind}">${head(what)}<span class="cost">${cost}</span><p>${saw}</p>${end}</li>`).join('')}</ol><p class="verdict">${shared('depth_m')} <b>87</b><span>origin: derived · evidence: report cr034600 of 2003, page 5</span></p>`,
 	},
 
 	pages: {
@@ -299,12 +300,12 @@ export const FIGURES = {
 	demand: {
 		label: 'What a reader wants decides what is worked out',
 		html: `${flow(5, [
-			['Ask', 'An application names the values it needs, and which origins it accepts.'],
-			['Have', 'What is published comes back at once. Each gap says why it is empty.'],
+			['Ask', 'An application names the values it needs, and which origins it accepts.', 'dashed'],
+			['Have', 'What is published comes back at once. Each gap says why it is empty.', 'dashed'],
 			['Budget', 'A dry run counts the gaps, and adds up the budget that filling them takes.', 'dashed'],
 			['Grant', 'Anything above 0 needs a signed token with a budget and an end date.', 'dashed'],
 			['Fill', 'The next run takes the cheapest evidence that answers, and publishes it for everyone.', 'dashed'],
-		])}<p class="verdict">${quiet('designed')}<span>The dashed steps are not built yet.</span></p>`,
+		])}<p class="verdict">${quiet('designed')}<span>None of this is built yet. Today the tables are read as files.</span></p>`,
 	},
 
 	difference: {
@@ -389,7 +390,7 @@ export const FIGURES = {
 
 	upward: {
 		label: 'A change travels only as far as it matters',
-		html: chain(5, [['Bytes', 'one page changed'], ['Table', 'its table'], ['Statements', 'what its records say'], ['Sites', 'those in its areas'], ['Files', 'theirs, in the repository']]),
+		html: chain(5, [['Bytes', 'one page changed'], ['Table', 'its table'], ['Statements', 'what its records say'], ['Sites', 'all of them today; by area is designed'], ['Files', 'theirs, in the repository']]),
 	},
 
 	changes: {
@@ -526,62 +527,68 @@ export const FIGURES = {
 		label: 'To run it, to own it, to pay for it',
 		html: grid(['minetl', 'Airflow + dbt', 'Airbyte', 'Fivetran + Snowflake'], [
 			['Run', [
-				['Deployment', '*any machine', 'self-hosted', 'self-hosted', to('https://fivetran.com/docs/deployment-models', 'SaaS or hybrid')],
-				['Setup', '*one command', to('https://airflow.apache.org/docs/helm-chart/stable/index.html', 'Helm chart'), to('https://docs.airbyte.com/platform/using-airbyte/getting-started/oss-quickstart', 'up to 30 min'), '*sign-up'],
-				['Services always on', '*0', to('https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html', '4'), to('https://docs.airbyte.com/platform/understanding-airbyte/high-level-view', '6'), '*0'],
-				['Memory', '6 GB at most', to('https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html', '4 GB or more'), to('https://docs.airbyte.com/platform/using-airbyte/getting-started/oss-quickstart', '8 GB or more'), '*none'],
-				['Kubernetes', '*no', 'advised', 'yes', '*no'],
-				['Open ports', '*none', 'web and API', 'web and API', '*none'],
-				['Scale-out', 'planned', 'workers', 'cluster', 'automatic'],
+				['Deployment', '*any machine', to('https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/production-deployment.html', 'self-hosted'), to('https://docs.airbyte.com/platform/deploying-airbyte', 'self-hosted'), to('https://fivetran.com/docs/deployment-models', 'SaaS')],
+				['Setup', '*three commands', to('https://airflow.apache.org/docs/helm-chart/stable/index.html', 'Helm chart'), to('https://docs.airbyte.com/platform/using-airbyte/getting-started/oss-quickstart', 'up to 30 min'), '*sign-up'],
+				['Services always on', '*0', to('https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html', '4'), to('https://docs.airbyte.com/platform/understanding-airbyte/high-level-view', '6 or more'), '*0'],
+				['Memory', '6.1 GB at peak', to('https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html', '4 GB for a trial'), to('https://docs.airbyte.com/platform/using-airbyte/getting-started/oss-quickstart', '8 GB or more'), '*none'],
+				['Kubernetes', '*no', to('https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html', 'advised'), to('https://docs.airbyte.com/platform/using-airbyte/getting-started/oss-quickstart', 'yes'), '*no'],
+				['Scale-out', 'planned', to('https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html', 'workers'), to('https://docs.airbyte.com/platform/operator-guides/scaling-airbyte', 'cluster'), 'vendor’s'],
 				['Federation', 'planned', to('https://airflow.apache.org/docs/apache-airflow-providers-edge3/stable/index.html', 'edge workers'), to('https://docs.airbyte.com/platform/hybrid-deployment', 'paid plan'), to('https://fivetran.com/docs/core-concepts/deployment-models/hybrid-deployment', 'paid plan')],
 			]],
 			['Own', [
-				['Staff, in-house', '*≈ 0.1 FTE', '≈ 0.5–1 FTE', '≈ 0.3–0.5 FTE', '≈ 0.1–0.3 FTE'],
-				['Staff, outsourced', 'none', 'none', 'none', 'included'],
+				['Staff, in-house (our estimate)', '*≈ 0.1 FTE', '≈ 0.5–1 FTE', '≈ 0.3–0.5 FTE', '≈ 0.1–0.3 FTE'],
+				['Staff, outsourced', 'none', 'optional', 'optional', 'included'],
 				['Day-2 operations', '*run it again', to('https://airflow.apache.org/docs/apache-airflow/stable/installation/upgrading.html', 'database, upgrades'), to('https://docs.airbyte.com/platform/operator-guides/upgrading-airbyte', 'cluster, upgrades'), 'vendor’s'],
-				['Warehouse', '*not needed', 'yours', 'yours', 'included'],
+				['Warehouse', '*not needed', 'needed', 'needed', 'Snowflake'],
 				['Licence', 'MIT', to('https://github.com/apache/airflow/blob/main/LICENSE', 'Apache 2.0'), to('https://docs.airbyte.com/platform/developer-guides/licenses', 'ELv2'), 'commercial'],
 			]],
 			['Pay', [
-				['Metered', '*nothing', 'nothing', 'nothing', `${to('https://fivetran.com/docs/usage-based-pricing', 'rows')}, ${to('https://docs.snowflake.com/en/user-guide/cost-understanding-overall', 'compute')}`],
+				['Metered', '*nothing', 'nothing', 'nothing', `${to('https://fivetran.com/docs/usage-based-pricing', 'rows')}, ${to('https://docs.snowflake.com/en/user-guide/cost-understanding-overall', 'compute, storage')}`],
 				['Grows with', '*work done', 'hours up', 'hours up', 'rows, queries'],
-				['TCO a month', 'run hours × machine, staff', '730 h × servers, warehouse, staff', '730 h × cluster, warehouse, staff', 'rows, compute, staff'],
+				['TCO a month', 'run hours × machine, staff', '730 h × servers, warehouse, staff', '730 h × cluster, warehouse, staff', 'rows, compute, storage, staff'],
 			]],
 		]),
 	},
 
 	errata: {
 		label: 'A source, its shadow, and the two laid together',
-		html: `<div class="join">${`<div class="stack">${card('from', 'au_xx_mines', 'the publisher’s, never changed', facts([[own('depth'), '<code>395</code>'], ['unit stated', 'metres']]))}${card('dashed', 'au_xx_mines_errata', 'its shadow, ours', facts([['says', 'replace with <code>120.4</code>'], ['because', 'the figure is in feet'], ['holds while', 'the row says <code>395</code>'], ['by', 'a named person']]))}</div>`}${wire('map a copy')}${card(
-			'to', 'Statement', 'in the unify layer', facts([[shared('depth_m'), '120.4'], ['origin', '<code>curated</code>'], ['also said', '395, by the publisher']]),
-		)}</div><p class="verdict">${good('safe')}<span>If the publisher changes the row, the correction no longer fits and is not used. The figures are made up.</span></p>`,
+		html: `<div class="join">${`<div class="stack">${card('from', 'au_qld_minocc', 'the publisher’s, never changed', facts([['site', 'ALBION'], [own('work_extent'), '115M LONG X 15M WIDE X 2015M DEEP']]))}${card('dashed', 'au_qld_minocc_errata', 'its shadow, ours', facts([['says', '<code>clear</code> the depth: it is wrong, and the right one is not known'], ['because', 'nearly twice the next deepest, at a site 115 m long'], ['holds while', 'the row says 2015M'], ['by', 'a named person']]))}</div>`}${wire('map a copy')}${card(
+			'to', 'Statement', 'in the unify layer', facts([[shared('depth_m'), 'none, and why'], [shared('length_m'), '115'], ['also said', '2015, by the publisher']]),
+		)}</div><p class="verdict">${quiet('designed')}<span>The record is real, and nobody has corrected it yet. If the publisher changes the row, the correction no longer fits and is not used.</span></p>`,
 	},
 
 	ripple: {
 		label: 'How far one change travels',
 		html: tabs('ripple', [
-			['A depth is corrected', ripple([['1 of 12 pages', 'on'], ['1 table', 'on'], ['1 source', 'on'], ['not needed', ''], ['1 map area', 'on'], ['1 commit', 'on']]), 'No name, position or key changed, so matching is skipped. Only sites in that map area are chosen again.'],
+			['A depth is corrected', ripple([['1 of 12 pages', 'on'], ['1 table', 'on'], ['1 source', 'on'], ['not needed', ''], ['1 map area', 'on'], ['1 commit', 'on']]), 'No name, position or key changed, so matching is skipped. Only sites in that map area (a country, or a cell of a grid in one) are chosen again.'],
 			['Rows are reordered', ripple([['12 of 12 pages', 'on'], ['1 table', 'on'], ['the same', 'stop'], ['not needed', ''], ['not needed', ''], ['source only', 'on']]), 'Every page differs, and what they say does not. The change stops at the statements.'],
 			['A column is understood', ripple([['none', ''], ['none', ''], ['1 source', 'on'], ['not needed', ''], ['areas it covers', 'on'], ['1 commit', 'on']]), 'The bytes are the same and their meaning is new. No publisher is asked again.'],
-			['Nothing changed', ripple([['the same', 'stop'], ['not needed', ''], ['not needed', ''], ['not needed', ''], ['not needed', ''], ['none', '']]), 'A small request or two, and the run is over.'],
+			['Nothing changed', ripple([['same bytes', 'stop'], ['not needed', ''], ['not needed', ''], ['not needed', ''], ['not needed', ''], ['none', '']]), 'This register gives no date that can be trusted, so its pages are fetched and found to be the same. Where there is such a date, a small request or two is enough.'],
 		]),
 	},
 
 	gallery: {
 		label: 'Examples',
 		html: gallery([
-			['Read the data', 'Python and DuckDB. The data is read where it is published.', [
-				['nearest', 'Find the mines near a point, with no spatial database.', '10 s', ['Parquet', 'DuckDB', 'list'], `<svg viewBox="0 0 200 104" aria-hidden="true"><circle class="ring" cx="100" cy="52" r="46"/><circle class="ring" cx="100" cy="52" r="24"/><path class="grey" d="M128 40h0M66 72h0M141 71h0M82 14h0M34 46h0M170 30h0M20 90h0M181 86h0M52 20h0"/><path class="pen" d="M100 52h0"/></svg>`],
-				['trace', 'Follow a number back to the bytes a server sent, and check their hash.', '25 s', ['site', 'statement', 'raw bytes'], `<div class="mini"><span>${shared('depth_m')} <b>230</b></span><i>↓</i><span>${own('work_extent')} … X 230M DEEP</span><i>↓</i><span><code>sha256 6794ba34…</code> ${good('✓')}</span></div>`],
-				['disagree', 'List the mines where official records name different metals.', '25 s', ['conflicts', 'join', 'list'], `<div class="mini"><b>MARY KATHLEEN</b><span>${own('minocc')} rare earths</span><span>${own('minocc_db')} uranium</span></div>`],
-				['search', 'Search the text of scanned reports, and get the page to open.', '45 s', ['reports', 'text', 'page'], `<div class="mini"><span class="box">Mary Kathleen open cut</span><span><b>cr043570</b>, page 2</span><small>…4 kilometers North West of the <mark>Mary Kathleen open cut</mark>…</small></div>`],
-				['gaps', 'See how complete each property is, and who gave it.', '5 s', ['Parquet', 'count', 'chart'], `<div class="mini wide">${[['name', 84, 0], ['status', 67, 0], ['commodity', 18, 0], ['depth', 2, 7]].map(([n, a, b]) => `<span class="gauge"><small>${n}</small><u><i style="width:${a}%"></i><i class="alt" style="width:${b}%"></i></u></span>`).join('')}</div>`],
-				['export', 'One commodity as GeoJSON, for QGIS or a web map.', '10 s', ['Parquet', 'DuckDB', 'GeoJSON'], dots()],
+			['Find', 'Start from a place, a word or a number.', [
+				['nearest', 'Find the mines near a point, with no spatial database.', ['Parquet', 'DuckDB', 'list'], `<svg viewBox="0 0 200 104" aria-hidden="true"><circle class="ring" cx="100" cy="52" r="46"/><circle class="ring" cx="100" cy="52" r="24"/><path class="grey" d="M128 40h0M66 72h0M141 71h0M82 14h0M34 46h0M170 30h0M20 90h0M181 86h0M52 20h0"/><path class="pen" d="M100 52h0"/></svg>`],
+				['search', 'Search the text of scanned reports, and get the page to open.', ['reports', 'text', 'page'], `<div class="mini"><span class="box">Mary Kathleen open cut</span><span><b>cr043570</b>, page 2</span><small>…4 kilometers North West of the <mark>Mary Kathleen open cut</mark>…</small></div>`],
+				['trace', 'Follow a number back to the bytes a server sent, and check their hash.', ['site', 'statement', 'raw bytes'], `<div class="mini"><span>${shared('depth_m')} <b>230</b></span><i>↓</i><span>${own('work_extent')} … X 230M DEEP</span><i>↓</i><span><code>sha256 6794ba34…</code> ${good('✓')}</span></div>`],
 			]],
-			['Run the pipeline', 'minetl itself, on your own computer.', [
-				['sync', 'Run three times, and see that only what changed is fetched and made again.', '15 s', ['server', 'minetl', 'tables'], `<div class="mini runs"><span><small>first</small>${squares(3, 3)}</span><span><small>same</small>${squares(3, 0)}</span><span><small>1 row</small>${squares(3, 1)}</span></div>`],
-				['../catalogue', 'Add a publisher with a few lines of settings, and no code.', 'guide', ['address', 'settings', 'table'], '<div class="mini code"><code>xx_example_register:</code><code>&nbsp; kind: <b>arcgis</b></code><code>&nbsp; url: https://…/MapServer/12</code><code>&nbsp; cadence: weekly</code></div>', 'Catalogue'],
-				['../plugins', 'Write a connector for a protocol that is not read yet. Three complete ones to start from.', 'guide', ['protocol', 'Python', 'tables'], '<div class="mini code"><code><b>@connector</b>("example_pages")</code><code>class ExamplePages(Paged):</code><code>&nbsp; def units(self, get): …</code><code>&nbsp; def parse(self, bodies): …</code></div>', 'Plugins'],
+			['Compare', 'See what the registers say, and what they leave out.', [
+				['registers', 'See what each of 14 registers fills in, before comparing two of them.', ['site', 'group', 'table'], `<div class="mini wide"><span><small>depth, by register</small></span>${[['QLD', 48], ['VIC', 15], ['WA', 0]].map(([n, a]) => `<span class="gauge"><small>${n}</small><u><i style="width:${a}%"></i></u></span>`).join('')}</div>`],
+				['copper', 'Count one metal in the registers of six countries, each in its own words.', ['6 registers', '6 words', 'count'], `<div class="mini"><span>${own('ressursUndertype')} kobber</span><span>${own('SUBSTANCIAS')} cobre</span><span>${own('main_commodity')} copper</span></div>`],
+				['disagree', 'List the mines where official records name different commodities.', ['conflicts', 'join', 'list'], `<div class="mini"><b>MARY KATHLEEN</b><span>${own('minocc')} rare earths</span><span>${own('minocc_db')} uranium</span></div>`],
+			]],
+			['Use', 'Check it, take it somewhere else, and give credit.', [
+				['gaps', 'See how complete each property is, and who gave it.', ['Parquet', 'count', 'chart'], `<div class="mini wide">${[['name', 84, 0], ['status', 67, 0], ['commodity', 18, 0], ['depth', 2, 7]].map(([n, a, b]) => `<span class="gauge"><small>${n}</small><u><i style="width:${a}%"></i><i class="alt" style="width:${b}%"></i></u></span>`).join('')}</div>`],
+				['export', 'One commodity as GeoJSON, for QGIS or a web map.', ['Parquet', 'DuckDB', 'GeoJSON'], dots()],
+				['cite', 'List whom to credit for the sites on your map, and under which licence.', ['box', 'registers', 'credits'], `<div class="mini"><span>© State of Queensland</span><span>© Geoscience Australia</span><small>CC-BY-4.0</small></div>`],
+			]],
+			['Run', 'minetl itself, on your own computer.', [
+				['sync', 'Run three times, and see that only what changed is fetched and made again.', ['server', 'minetl', 'tables'], `<div class="mini runs"><span><small>first</small>${squares(3, 3)}</span><span><small>same</small>${squares(3, 0)}</span><span><small>1 row</small>${squares(3, 1)}</span></div>`],
+				['../catalogue', 'Add a publisher with a few lines of settings, and no code.', ['address', 'settings', 'table'], '<div class="mini code"><code>xx_example_register:</code><code>&nbsp; kind: <b>arcgis</b></code><code>&nbsp; url: https://…/MapServer/12</code><code>&nbsp; cadence: weekly</code></div>', 'Catalogue'],
+				['../plugins', 'Write a connector for a protocol that is not read yet. Three complete ones to start from.', ['protocol', 'Python', 'tables'], '<div class="mini code"><code><b>@connector</b>("example_pages")</code><code>class ExamplePages(Paged):</code><code>&nbsp; def units(self, get): …</code><code>&nbsp; def parse(self, bodies): …</code></div>', 'Plugins'],
 			]],
 		]),
 	},
@@ -621,8 +628,57 @@ export const FIGURES = {
 	},
 
 	export: {
-		label: 'Sites whose main commodity is uranium, among all sites',
-		html: `${dots()}<p class="legend"><span><i class="dot"></i>720 uranium sites</span><span><i class="dot grey"></i>where any site is recorded</span></p>`,
+		label: 'Sites where a register names uranium, among all sites',
+		html: `${dots()}<p class="legend"><span><i class="dot"></i>1,588 sites with uranium</span><span><i class="dot grey"></i>where any site is recorded</span></p>`,
+	},
+
+	registers: {
+		label: 'Share of each register’s sites that have a depth',
+		html: `<div class="gauges">${[['au_qld_minocc', 48], ['au_vic_minsite', 15], ['au_nat_mineview', 9], ['au_nat_occurrences', 4], ['au_wa_minedex', 0], ['au_nsw_minocc', 0]].map(([n, a]) => `<span class="gauge"><code>${n}</code><u><i style="width:${a}%"></i></u><b>${a}%</b></span>`).join('')}</div>`,
+	},
+
+	copper: {
+		label: 'Copper, as six countries write it',
+		html: pairs(['The register’s own column', 'Its word'], [
+			['Brazil', 'SUBSTANCIAS', 'cobre'], ['Chile', 'RECURSO', 'cobre'], ['Greenland', 'main_commodity', 'copper'],
+			['Norway', 'ressursUndertype', 'kobber'], ['Spain', 'Sustancia', 'cobre'], ['Australia', 'commodity', 'copper'],
+		].map(([land, column, word]) => pair(`${land} ${own(column)}`, '=', word))),
+	},
+
+	cite: {
+		label: 'From the sites on a map to the credits under it',
+		html: `<div class="io">${card('', 'A box', '139.5 to 140.5 east', '<p>the country around Mary Kathleen</p>')}${wire('their registers')}${card('to', 'Credits', '', list(['© State of Queensland 2026, CC-BY-4.0', 'Copyright Commonwealth of Australia 2022, CC-BY-4.0']))}</div>`,
+	},
+
+	source: {
+		label: 'What the source layer does with one publisher',
+		html: chain(4, [
+			['Pull', 'Is it due? Has it changed?', 'only then is it fetched'],
+			['Read', 'Asked page by page, with pauses', 'by the connector for its protocol'],
+			['Write', 'Kept as served, then decoded', 'each response under its hash'],
+			['Publish', 'Checked, and in one commit', 'or the last good copy stays'],
+		]),
+	},
+
+	unifying: {
+		label: 'From many tables to one',
+		html: chain(5, [
+			['Read', 'What is in the column?', `${own('work_extent')}`],
+			['Map', 'What does it mean?', `${shared('depth_m')}`],
+			['Match', 'Which records are one site?', '5 records, 1 mine'],
+			['Polyfill', 'What fills the gap?', 'a report, a model'],
+			['Write', 'Which value is shown?', '230, and who said it'],
+		]),
+	},
+
+	stored: {
+		label: 'What is kept of one fetch, and what is made from it',
+		html: chain(4, [
+			['Source', '<code>au_qld_minocc</code>', 'its entry: address, licence'],
+			['Snapshot', 'one fetch, on 22 December', 'lists its 12 pages, with their hashes'],
+			['Bodies', '12 responses, as served', 'each named by its SHA-256'],
+			['Table', '21,380 rows', 'decoded from the bodies'],
+		]),
 	},
 
 	sync: {
