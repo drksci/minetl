@@ -2,7 +2,7 @@
 
 The publisher's OCR software starts a new Word section or puts a hard page break where it saw a new page, and those
 two markers give the number: the page as numbered in the publisher's Word file. It is not the scan's page. A scanned
-page can lack a section of its own, and every later number is then low (docs/minetl/rebuild/MEASUREMENTS.md). A file
+page can lack a section of its own, and every later number is then low (measured on 20 reports). A file
 with neither marker has no page boundaries: its text is one entry with None (pages are never invented). Text in a text
 box is read once (Word writes a second, fallback copy, which is skipped); headers and footers are page furniture and
 are not read.

@@ -24,7 +24,7 @@ Read these when the task needs them, not before.
 | Finished changes | `openspec/changes/archive/` |
 | The standing brief and the owner's decisions | `openspec/config.yaml` |
 | Which layer the owner has approved, and the state of each | `docs/minetl/rebuild/OPERATING.md` |
-| The design behind the specs | `docs/minetl/rebuild/PLAN.md`, `NAMING.md`, `adr/` |
+| The design behind the specs | the guide for what is built, `docs/minetl/rebuild/NAMING.md` for names, paths and ids, `adr/` for why; `openspec/changes/later-shared-work/design.md` for what is not built |
 | What the rebuild must match before cutover | `docs/minetl/rebuild/PARITY.md` |
 | How a framework does something | its skill, loaded before designing with it: `cocoindex` (`.claude/skills/cocoindex`), `hf-cli`, `wrangler`; then its current documentation |
 

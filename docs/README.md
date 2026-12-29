@@ -1,6 +1,7 @@
 # Documentation
 
-Every document here is read at **[drksci.github.io/minetl](https://drksci.github.io/minetl/)**, with search. These are its source files.
+The guide is read at **[drksci.github.io/minetl](https://drksci.github.io/minetl/)**, with search. The rest of this folder is for those who
+work on the repository.
 
 The two pipelines are explained in [CONTRIBUTING.md](../CONTRIBUTING.md). A `D` followed by a number
 (D172) is a row of [DECISIONS.md](DECISIONS.md).
@@ -18,9 +19,7 @@ state of each step and how to run it.
 
 | Document | For |
 |---|---|
-| [PLAN.md](minetl/rebuild/PLAN.md) | the design |
-| [EXAMPLE.md](minetl/rebuild/EXAMPLE.md) | one record followed from source to published facet |
-| [GLOSSARY.md](minetl/rebuild/GLOSSARY.md), [NAMING.md](minetl/rebuild/NAMING.md) | the vocabulary; names, paths and keys |
+| [NAMING.md](minetl/rebuild/NAMING.md) | the rules for names, paths, ids and hashes |
 | [adr/](minetl/rebuild/adr/) | the design records |
 | [CUTOVER.md](minetl/rebuild/CUTOVER.md) | how the atlas moves over, and what is deleted then |
 | [openspec/changes/](../openspec/changes/) | the steps, each with its proposal, design, specs and tasks |
@@ -49,6 +48,11 @@ Live and frozen (D172). These describe what runs until the cutover.
 |---|---|
 | [DECISIONS.md](DECISIONS.md) | every decision, why it was made and how to reverse it; rows are added, not rewritten |
 | [COSTS.md](COSTS.md) | metered services, their limits and the caching in place |
+
+The rebuild's first plan, sprint list, worked example, measurements and glossary were retired on 29 December 2026: what is built is in
+the guide, and what is not is in `openspec/changes/`. A record or an open change that names one of them means the version of that day:
+[PLAN](https://github.com/drksci/minetl/blob/cf023cc2/docs/minetl/rebuild/PLAN.md), [SPRINTS](https://github.com/drksci/minetl/blob/cf023cc2/docs/minetl/rebuild/SPRINTS.md), [EXAMPLE](https://github.com/drksci/minetl/blob/cf023cc2/docs/minetl/rebuild/EXAMPLE.md), [MEASUREMENTS](https://github.com/drksci/minetl/blob/cf023cc2/docs/minetl/rebuild/MEASUREMENTS.md),
+[GLOSSARY](https://github.com/drksci/minetl/blob/cf023cc2/docs/minetl/rebuild/GLOSSARY.md).
 
 The plans and task briefs from before the freeze are in the history:
 [BACKLOG.md](https://github.com/drksci/minetl/blob/a84ac6d7/docs/BACKLOG.md) and [DELEGATION.md](https://github.com/drksci/minetl/blob/a84ac6d7/docs/DELEGATION.md).

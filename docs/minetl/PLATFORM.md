@@ -54,7 +54,7 @@ holds the table; a new package is added to it or the test fails.
 | 4 | `requests` | the request engine, its handlers, renditions |
 | 5 | `jobs` | composition roots: ports wired once (`jobs/wiring.py`), nothing imports them; `cli` calls only `jobs` |
 
-The rebuild (D173, `docs/minetl/rebuild/PLAN.md` section 2) adds seven packages beside these, ranked in the same
+The rebuild (D173, `docs/guide/architecture.md`) adds seven packages beside these, ranked in the same
 test: `contracts` 0, `store` 1, `landing` 3, `producers` 4, `engine` 5 (the only one that imports CocoIndex),
 `runner` 6, `harness` 7. They import the frozen `core`, `services`, `connectors`, `sources` and `registry` and change
 none of them.

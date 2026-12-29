@@ -1,12 +1,12 @@
 schema: spec-driven
 
 # Project context for every OpenSpec artefact. This file is the project's standing brief
-# (OpenSpec 2.x reads it in place of project.md). Design: docs/minetl/rebuild/PLAN.md.
+# (OpenSpec 2.x reads it in place of project.md). Design: docs/guide, and docs/minetl/rebuild/NAMING.md.
 context: |
   minetl publishes open government mine-site data: kept as published, expressed through one ontology,
   on Hugging Face. This OpenSpec tree specifies the rebuild of the data layer (source to facets) on
   CocoIndex v1, built side by side with the current pipeline. Read first: AGENTS.md,
-  docs/minetl/PLATFORM.md, docs/minetl/rebuild/PLAN.md, GLOSSARY.md, NAMING.md and adr/.
+  docs/guide (its glossary has the words), docs/minetl/rebuild/NAMING.md and adr/.
 
   Owner decisions (settled; a change that contradicts one is wrong):
   - Two datasets: drksci/minetl-source (as published, source blobs, snapshots) and
@@ -30,6 +30,9 @@ context: |
   - Development and trial runs happen on the iMac. Nothing is installed on the laptop.
 
   Principles:
+  - It should just work: it configures itself, runs itself and recovers by itself. This wins ties.
+  - What is fetched and what is made from it is content, and is kept. Only transient files (engine state, staging, caches,
+    logs) are deleted by a run; a source is removed only by `withdraw`.
   - Reads never materialise. Everything a reader sees was written by a runner run.
   - Identity is structural, content is a SHA-256; no key holds a time, run, version or scope.
   - Every name, path and key comes from minetl.contracts and is covered by a conformance vector.
@@ -49,11 +52,11 @@ rules:
   proposal:
     - Name the milestone, what it demonstrates, the time target and the implementer and reviewer by model tier.
     - List every file or package the change may touch; anything else is out of scope.
-    - Name each owner decision above, and each row of PLAN.md section 17, that the change touches. A change that contradicts one goes to the owner first.
+    - Name each owner decision above that the change touches. A change that contradicts one goes to the owner first.
     - Success is a capability shown by a command, never an amount of data fetched or published.
     - State success criteria as commands with expected output and a time limit, on pinned data.
   design:
-    - Give interfaces as typed Python signatures with short pseudocode; reuse the words of GLOSSARY.md only.
+    - Give interfaces as typed Python signatures with short pseudocode; reuse the words of docs/guide/glossary.md only.
     - Mark every claim about a library as verified against its documentation, or as unconfirmed with the test that settles it.
   tasks:
     - Each task names how it is verified. Each group lands its own tests and documentation.
