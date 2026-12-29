@@ -18,11 +18,9 @@ The strongest evidence is used first:
 5. **place alone**, when they are almost on the same spot;
 6. **a mention**, when a document names the thing.
 
-How close is close enough is a setting for each kind of thing.
-
-- Each join is kept with its method and its evidence. One that was considered and not made is kept too, with the reason.
-- Two records of one list are never joined by place and name: the office that wrote them knows that they are two.
-- Names are compared without the words that say what kind of place it is, such as "house" or "haunted".
+How close is close enough is a setting for each kind of thing. Names are compared without the words that say what kind of place it is, such as "house"
+or "haunted". Two records of one list are never joined by place and name, because the office that wrote them knows that they are two. Each join is
+kept with its method and its evidence, and so is one that was considered and not made, with the reason.
 
 ## Identity
 

@@ -13,7 +13,7 @@ No list says how many ghosts the Old Mill has. Somebody counted them once, and w
 
 ## Steps
 
-The application sends one query, and the shape of its answer never changes. Follow it:
+The application sends one query, and the shape of its answer never changes. Follow it here, or read how a [polyfill](../polyfill.md) is chosen and how an application [asks for work](../api/write.md).
 
 <!-- figure: fill -->
 
@@ -58,5 +58,3 @@ Python prints:
 ```text title="Output" "letters/old-mill.pdf"
 OLD MILL: no number, but see letters/old-mill.pdf
 ```
-
-Read more: [polyfill](../polyfill.md), and [asking for work](../api/write.md) over the API.

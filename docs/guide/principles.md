@@ -11,15 +11,11 @@ on. A licence that is not stated is recorded as not stated, never as an open one
 <!-- figure: publication -->
 
 **Data is published as the publisher served it.** Nothing is removed, hidden or corrected. The files are kept by their SHA-256,
-and the tables keep the publisher's own columns.
-
-**What minetl adds is kept apart.** It goes in tables of its own that point back to the source. A wrong record is reported in a
+and the tables keep the publisher's own columns. **What minetl adds is kept apart.** It goes in tables of its own that point back to the source. A wrong record is reported in a
 public [list of errata](errata.md), not changed.
 
 **Credit and licence travel with the data.** Each source has a card that names its publisher and licence, and a row that comes
-from one source carries that licence.
-
-**Terms can change, and publishers can object.** Where a publisher's answers state its terms, new wording
+from one source carries that licence. **Terms can change, and publishers can object.** Where a publisher's answers state its terms, new wording
 [holds the source](read.md#licences) until a person has read it. Taking a source down is [one command](withdrawal.md).
 
 ## Access

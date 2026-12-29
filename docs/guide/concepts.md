@@ -3,7 +3,7 @@
 A usual pipeline is pushed. Somebody agrees the columns, loads everything, and hopes that it is what people will ask for.
 **minetl is pulled.** It keeps what was said, and works out the meaning, the joins and the missing values as they are needed.
 
-Four ideas make that possible, and each has a price:
+Four ideas make that possible, and each has a price. They are shown here with the [haunted houses](examples.md) of Acme County.
 
 | Idea | What you gain | What you give up |
 |---|---|---|
@@ -12,26 +12,21 @@ Four ideas make that possible, and each has a price:
 | [Demand](#demand) | work is done only for what is asked | the first to ask waits |
 | [Ripple](#ripple) | an update costs what changed, not what exists | every step must record what it was made from |
 
-Each is shown with the [haunted houses](examples.md) of Acme County.
-
 ## Layers
 
-**A wrong meaning can be mended. A lost record cannot.** So what a publisher said is kept apart from what it means, and is never changed.
+**A wrong meaning can be mended. A lost record cannot.** So what a publisher said is kept apart from what it means, and is never changed. Everything above the bytes can be deleted and made again. There are no migrations, and any
+value can be followed down to the bytes it came from.
 
 <!-- figure: layers -->
-
-Everything above the bytes can be deleted and made again. There are no migrations, and any value can be followed down to the bytes it came from:
 
 <!-- figure: trace -->
 
 ## Model
 
-**The columns are found, not designed.** The shared words, such as `ghosts`, are worked out from the columns that exist, and grow with each source.
+**The columns are found, not designed.** The shared words, such as `ghosts`, are worked out from the columns that exist, and grow with each source. A new office cannot break the model: at worst its column is not understood yet, and is shown as a gap. An AI proposes what a column means, and a
+test decides whether that is used. *Being built; today's are written by hand.* [Model](model.md), [map](map.md)
 
 <!-- figure: vocabulary -->
-
-A new office cannot break the model: at worst its column is not understood yet, and is shown as a gap. An AI proposes what a column means, and a
-test decides whether that is used. *Being built; today's are written by hand.* [Model](model.md), [map](map.md)
 
 ## Demand
 
@@ -52,5 +47,3 @@ else:
 
 The same holds when the meaning of a column changes, or a correction is added. *Built for the source layer; coarser than this in the unify layer
 today.* [Ripple](ripple.md)
-
-Next: the [architecture](architecture.md), or the [examples](examples.md).

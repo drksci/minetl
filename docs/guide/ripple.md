@@ -8,7 +8,8 @@ When something changes, only what was made from it is made again, in the right o
 
 ## Reach
 
-How far a change travels depends on what it is. Four things that can happen to one list:
+How far a change travels depends on what it is. It also stops at the edge of a map area, which is a country, or a cell of the [H3](https://h3geo.org)
+grid in one, so a change in Acme does not redo the county next door. Here are four things that can happen to one list:
 
 <!-- figure: ripple -->
 
@@ -20,11 +21,10 @@ How far a change travels depends on what it is. Four things that can happen to o
 | the rule that picks a value | the houses of every area that have the property |
 | an erratum | the statements of the list it corrects, then as above |
 
-A map area is a country, or a cell of the [H3](https://h3geo.org) grid in one. It keeps a change in Acme from redoing the county next door.
-
 ## Order
 
-Each step names what it reads. The order follows from that (a dependency graph), so nobody writes a schedule:
+Each step names what it reads. The order follows from that (a dependency graph), so nobody writes a schedule. There is no circle in it: what a [polyfill](polyfill.md) finds for a house becomes a statement like any other, and goes
+the same way as a new row.
 
 ```mermaid
 flowchart LR
@@ -36,8 +36,6 @@ flowchart LR
     say --> house[Houses]
     house --> out[Published]
 ```
-
-There is no circle in it. What a [polyfill](polyfill.md) finds for a house becomes a statement like any other, and goes the same way as a new row.
 
 ## Memoization
 

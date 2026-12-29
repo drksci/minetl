@@ -2,7 +2,8 @@
 
 > **Draft.** A first version is published. This is the design that replaces it, and it is being built. Today's tables are listed in [data](../data.md#unify).
 
-What the unify layer produces, and how it goes live.
+The unify layer produces the tables below. `statement` is the ground truth among them: every other table can be made again from it. A dash means that
+the division is not decided yet.
 
 ## Tables
 
@@ -16,11 +17,9 @@ What the unify layer produces, and how it goes live.
 | `mapping`, `property`, `term` | the shared words, and how each column maps to them | - |
 | `change` | one change to the shared words, with its evidence and its effect | - |
 
-`statement` is the ground truth of this layer: every other table can be made again from it. A dash means the division is not decided yet.
-
 ## Choice
 
-Where several values were stated, the choice is a sort, not a judgement, so anyone can repeat it:
+Where several values were stated, the choice is a sort, not a judgement, so anyone can repeat it. The names here are simplified, and the reasons for the order are on [Match](../match.md#values):
 
 ```sql "DISTINCT ON (house, property)"
 SELECT DISTINCT ON (house, property) house, property, value, source
@@ -31,8 +30,6 @@ ORDER BY house, property,
          confidence DESC,
          retrieved_at DESC;
 ```
-
-The names are simplified. The reasons for the order are on [Match](../match.md#values).
 
 ## Publishing
 

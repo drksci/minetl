@@ -20,12 +20,10 @@ none can forget a rule.
 
 ## Changes
 
-A source that has not changed should cost a small request or two, and no download. How far to trust that request depends on what the publisher
-provides.
+A source that has not changed should cost a small request or two, and no download. How far to trust that request depends on what the publisher provides. Even a strong marker is believed only for so long. Then the source is fetched whole again, in case the marker
+is stuck.
 
 <!-- figure: changes -->
-
-Even a strong marker is believed only for so long. Then the source is fetched whole again, in case the marker is stuck.
 
 ## Resume
 
@@ -39,11 +37,10 @@ only for the rest.
 
 ## Recovery
 
-The hardest failure to see is the one that looks like success: the server answers `200 OK`, and rows are missing.
+The hardest failure to see is the one that looks like success: the server answers `200 OK`, and rows are missing. So where a publisher
+says how many rows it has, they are counted. Each kind of bad answer has one response.
 
 <!-- figure: silence -->
-
-Each kind of bad answer has one response:
 
 | The server | Then |
 |---|---|
@@ -94,5 +91,3 @@ something new holds the source: the message in `status` quotes the old words and
 - For `ckan`, a record under a licence that the source has not had before holds it.
 
 The code is in [`landing`](../../src/minetl/landing) and [`engine/fetch.py`](../../src/minetl/engine/fetch.py).
-
-Next: what is kept, and how it becomes public, in [write](write.md).

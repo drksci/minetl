@@ -1,9 +1,6 @@
 # Newcomer
 
-A fourth office starts to publish: the police station keeps a list of what people report. Add it to the county, then ask a question that takes two
-offices to answer.
-
-This follows the [quickstart](../quickstart.md), and takes five minutes.
+A fourth office starts to publish: the police station keeps a list of what people report. Add it to the county, then ask a question that takes two offices to answer. This follows the [quickstart](../quickstart.md), and takes five minutes.
 
 <!-- figure: newcomer -->
 
@@ -102,6 +99,5 @@ GLOOM COTTAGE: 13 ghosts, 1 reported, last on 2026-11-13
 - **Nothing was done twice.** The other three offices were asked, and none was downloaded again.
 - **You joined these two tables yourself**, because they share a number. Most offices share none. That is what [match](../match.md) is for.
 
-To undo it, delete the file and the line.
-
-Read more: [every setting of an entry](../catalogue.md#entry), and [every connector](../connectors.md#reference).
+To undo it, delete the file and the line. To go further, see [every setting of an entry](../catalogue.md#entry) and [every
+connector](../connectors.md#reference).

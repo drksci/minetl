@@ -1,16 +1,14 @@
 # Plugins
 
-A connector is one Python class for one protocol. It says what there is to fetch and how to read it; the program does the rest. This
-page has a whole connector of each shape to copy. The [interface](interface.md) lists every method.
+A connector is one Python class for one protocol. It says what there is to fetch and how to read it; the program does the rest. **Write one only for a protocol that no
+[connector](connectors.md#reference) reads:** a new publisher of a known protocol is [an entry in the catalogue](catalogue.md), with no code. This
+page has a whole connector of each shape to copy, and the [interface](interface.md) lists every method.
 
 <!-- figure: plugin -->
 
-**Write one only for a protocol that no [connector](connectors.md#reference) reads.** A new publisher of a known protocol is
-[an entry in the catalogue](catalogue.md), with no code.
-
 ## Shapes
 
-Choose the base class by how the server answers.
+Choose the base class by how the server answers. There are three shapes, and each has a whole example further down this page.
 
 <!-- figure: shapes -->
 
@@ -337,6 +335,4 @@ written in the test. The few that have no recording, and why, are listed in `NO_
 
 [The contract](../../src/minetl/harness/adapter_contract.py) is the same for all: two listings are equal, answers are kept as served,
 reading needs no network and gives the same tables twice, a failure part of the way writes no snapshot, and new records change at most the last two pages.
-[The examples above](../../tests/minetl/rebuild/test_examples.py) pass it too.
-
-Next: every method and type, in the [interface](interface.md).
+[The examples above](../../tests/minetl/rebuild/test_examples.py) pass it too, and every method and type they use is in the [interface](interface.md).

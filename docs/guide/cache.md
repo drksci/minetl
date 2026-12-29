@@ -58,5 +58,3 @@ The design is sized for a free hosting plan, where the number of requests in a d
 computing time. So bytes that the public store can serve itself (tables, documents, map tiles) never pass through the service, an answer
 that was given before is given from the cache, and one named [GraphQL operation](api/read.md#interfaces) fetches in one request what would
 take several.
-
-Next: [Read](api/read.md), for the answers themselves.

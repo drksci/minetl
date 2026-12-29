@@ -6,20 +6,17 @@ published files do.
 
 ## Context
 
-Four parties, and one direction of flow. Applications are not part of minetl: they read the public store like anyone else.
+Four parties, and one direction of flow. Applications are not part of minetl: they read the public store like anyone else. That store is on Hugging Face today, as two datasets, and a folder or an S3 bucket in its place is
+[designed](store.md).
 
 <!-- figure: context -->
-
-The public store is on Hugging Face today, as two datasets. A folder or an S3 bucket in its place is [designed](store.md).
 
 ## Layers
 
 Each layer is made only from the one below it, so each can be deleted and rebuilt. The exception is the bytes a publisher served: they cannot be made
-again, so they are never rewritten, and leave the dataset only when a source is withdrawn.
+again, so they are never rewritten, and leave the dataset only when a source is withdrawn. The source layer is described below, and [Unify](unify.md) has its own pages.
 
 <!-- figure: layers -->
-
-Read on: the source layer is below, under [Pipeline](#pipeline), and [Unify](unify.md) has its own pages.
 
 ## Pipeline
 
@@ -83,12 +80,10 @@ files and snapshots.
 
 ## Quality
 
-A promise is written down before it is built, and proven at each of five levels.
+A promise is written down before it is built, and proven at each of five levels. Tests run the production path on answers recorded from real
+publishers, with the network off. So a change that would read a publisher differently fails before it is merged, not on a live server.
 
 <!-- figure: quality -->
-
-Tests run the production path on answers recorded from real publishers, with the network off. So a change that would read a
-publisher differently fails before it is merged, not on a live server.
 
 ## Tradeoffs
 

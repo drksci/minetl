@@ -7,13 +7,11 @@ better one has passed**, and a reader never sees half of a change.
 
 ## Layout
 
-Three things are kept for each source, and each is made only from the one before it.
+Three things are kept for each source, and each is made only from the one before it. Their paths are in [data](data.md#source).
 
 1. **Raw files:** each response body as served, known by its SHA-256. They are only ever added to.
 2. **Snapshots:** one record for each fetch, naming every page or file, its hash and its size. They are only added to as well.
 3. **Tables:** the rows in the publisher's own columns, in Parquet. A changed table is replaced whole, and can always be made again.
-
-The paths are in [data](data.md#source).
 
 ## Partitions
 
@@ -88,19 +86,15 @@ answer, that commit waits, and a second one in a row stops sending for a while.
 
 ## Exclusions
 
-Some things are never sent:
+A source that is [held](runs.md#holds) keeps its last good data public. Some things are never sent at all:
 
 - a source marked `redistribute: no`, because its publisher's terms forbid it. Only the record of the fetch goes out;
 - a source that was [withdrawn](withdrawal.md), and the unified tables are made without it;
 - a source read on demand, because nothing of it is stored, and a sample, because it is not the whole source;
 - unified tables made from a source that may not be passed on. The whole set is refused.
 
-A source that is [held](runs.md#holds) keeps its last good data public.
-
 ## Trimming
 
 Once the store here is over its limit, raw files that are public with the same hash are deleted here, oldest first. Snapshots and tables
-stay, and so does everything that is not public.
-
-The code is in [`runner/publish.py`](../../src/minetl/runner/publish.py) and
+stay, and so does everything that is not public. The code is in [`runner/publish.py`](../../src/minetl/runner/publish.py) and
 [`runner/publish_facets.py`](../../src/minetl/runner/publish_facets.py).

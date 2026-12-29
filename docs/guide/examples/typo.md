@@ -52,6 +52,5 @@ GLOOM COTTAGE: 1300 ghosts?
 
 ## Try
 
-The first two stages are built. The [quickstart](../quickstart.md#change) makes this very change.
-
-Read more: [changes](../read.md#changes), [errata](../errata.md) and [ripple](../ripple.md).
+The first two stages are built. The [quickstart](../quickstart.md#change) makes this very change. How it is noticed, corrected and passed on is explained in [changes](../read.md#changes), [errata](../errata.md) and
+[ripple](../ripple.md).
