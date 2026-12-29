@@ -10,8 +10,14 @@ A page marked *draft* describes a part that is designed and not yet built.
 |  | [Concepts](concepts.md) | Which ideas carry the design? |
 |  | [Architecture](architecture.md) | What are the parts, and why is it built so? |
 | **[Examples](examples.md)** | [Twins](examples/twins.md) | How do two records of one house become one? |
-|  | [Gap](examples/gap.md) | How is a missing number found? |
-|  | [Typo](examples/typo.md) | How is a wrong number corrected? |
+|  | [Versions](examples/versions.md) | What did an office change in its list? |
+|  | [Mine](examples/mine.md) | What do five public lists say about one real mine? |
+|  | [Slip](examples/slip.md) | Where does a number come from that cannot be right? |
+|  | [Reports](examples/reports.md) | How do I search the text of old reports? |
+|  | [Basins](examples/basins.md) | Which rivers do abandoned mines drain to? |
+|  | [Publisher](examples/publisher.md) | How do I read a real public server? |
+|  | [Gap](examples/gap.md) | How is a missing number found? (draft) |
+|  | [Typo](examples/typo.md) | How is a wrong number corrected? (draft) |
 |  | [Flood](examples/flood.md) | Can it work out what no office publishes, from terrain, water and rain? |
 |  | [Newcomer](examples/newcomer.md) | How do I add a source? |
 |  | [Acme](examples/acme.md) | Which program runs this on my computer? |

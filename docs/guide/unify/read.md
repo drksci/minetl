@@ -4,16 +4,7 @@
 
 The unify layer reads the source layer's tables, and never asks a publisher for anything. Before it interprets a column, it looks at what is in it.
 
-| It reads | For |
-|---|---|
-| source tables | the facts, in the publisher's own columns |
-| what the publisher says of a column | its description, unit and list of codes, where the service gives them |
-| the coordinate system of each table | putting every position on one map |
-| mappings and errata | what is already known, and what is known to be wrong |
-
-## Profile
-
-A **profile** is a short description of one column, made by counting. This is one of the Tourist Board's:
+A **profile** is that look: a short description of one column, made by counting. This is one of the Tourist Board's:
 
 | | `about` |
 |---|---|
@@ -23,6 +14,15 @@ A **profile** is a short description of one column, made by counting. This is on
 | Description from the publisher | none |
 
 A model is shown the profile and not the table. That keeps the question small, and it is asked again only when the column itself has changed.
+
+## Inputs
+
+| It reads | For |
+|---|---|
+| source tables | the facts, in the publisher's own columns |
+| what the publisher says of a column | its description, unit and list of codes, where the service gives them |
+| the coordinate system of each table | putting every position on one map |
+| mappings and errata | what is already known, and what is known to be wrong |
 
 ## Keys
 

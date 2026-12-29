@@ -9,6 +9,9 @@ import { flood } from './flood.mjs';
 import { book, scene, twins } from './scene.mjs';
 import { PROVENANCE, ACCEPT, stage, grid, drawing, stories, story } from './stories.mjs';
 
+const RIVERS = JSON.parse(readFileSync(join(process.cwd(), 'scripts/basins.json'), 'utf8'));
+const MOST = Math.max(...RIVERS.basins.map(({ mines }) => mines));
+
 const PRODUCTS = ['minetl', 'Airflow + dbt', 'Airbyte', 'Fivetran + Snowflake'];
 /** Machines and people of one total, in thousands of dollars, on one scale for all. */
 const split = (machines, people) => `<span class="made" aria-hidden="true"><i style="width:${(machines / 1.09).toFixed(1)}%"></i><i style="width:${(people / 1.09).toFixed(1)}%"></i></span>`;
@@ -363,6 +366,11 @@ export const FIGURES = {
 			['Shard', 'One small file, named by a hash of the id. Read from the public store, then kept.'],
 			['Answer', 'The house’s line, with what the caller accepts, its publishers and its commit.', 'to'],
 		]),
+	},
+
+	basins: {
+		label: 'Abandoned mines, by river basin',
+		html: `<svg class="basins" viewBox="-6 -6 ${RIVERS.size[0] + 12} ${RIVERS.size[1] + 12}" role="img" aria-label="Queensland, divided into its river basins. The more abandoned mines in a basin, the darker it is.">${RIVERS.basins.map(({ name, mines, path }) => `<path d="${path}" style="--much:${mines ? Math.round(12 + 88 * Math.sqrt(mines / MOST)) : 0}%"><title>${name}: ${mines.toLocaleString('en')}</title></path>`).join('')}${RIVERS.basins.filter(({ mines }) => mines >= 970).map(({ name, mines, at }) => `<text x="${at[0]}" y="${at[1]}">${name}<tspan x="${at[0]}" dy="1.15em">${mines.toLocaleString('en')}</tspan></text>`).join('')}</svg><p class="verdict"><span><b>Two maps that never met.</b> The darker a basin, the more of the register’s abandoned mines lie in it.</span></p>`,
 	},
 
 	stream: {

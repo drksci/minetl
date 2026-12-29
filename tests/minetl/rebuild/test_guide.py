@@ -171,6 +171,10 @@ def test_the_haunted_houses_print_what_the_guide_shows(tmp_path: Path) -> None:
     assert "\n".join([*changed[:5], *again[1:]]) in front
     printed, shown = _asked("typo", county)
     assert printed == shown
+    told = subprocess.run(
+        [sys.executable, ROOT / "examples/versions.py", county], capture_output=True, text=True, timeout=60, check=True
+    )
+    assert told.stdout == (ROOT / "examples/versions.txt").read_text(encoding="utf-8")
 
     houses.write_text("<html>Back soon!</html>", encoding="utf-8")
     broken = subprocess.run(
