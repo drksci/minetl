@@ -13,9 +13,7 @@ No list says how many ghosts the Old Mill has. Somebody counted them once, and w
 
 ## Steps
 
-The application sends one query, and the shape of its answer never changes. Follow it here, or read how a [polyfill](../polyfill.md) is chosen and how an application [asks for work](../api/write.md).
-
-<!-- figure: fill -->
+The application sends one query, and the shape of its answer never changes. [Polyfill](../polyfill.md) draws how the letter is found and read, and [Write](../api/write.md) has the ways to ask for it.
 
 ## Query
 

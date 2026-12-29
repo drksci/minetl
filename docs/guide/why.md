@@ -11,9 +11,9 @@ only in a scan, and answers that disagree.
 
 ## Answer
 
-minetl joins the records into one. Each value names the office it came from, and an answer that was not chosen is kept beside the one that was.
+minetl joins the records into one. Each value names the office it came from, and an answer that was not chosen is kept beside the one that was. For the houses above, [a short program](examples/twins.md) prints this:
 
-<!-- figure: unify -->
+<!-- output: twins -->
 
 ## Work
 
