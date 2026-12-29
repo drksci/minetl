@@ -10,7 +10,7 @@ Four parties, and one direction of flow. Applications are not part of minetl: th
 
 <!-- figure: context -->
 
-The lake is on Hugging Face today, as two datasets. A folder or an S3 bucket in its place is [designed](publishing.md#lake).
+The lake is on Hugging Face today, as two datasets. A folder or an S3 bucket in its place is [designed](write.md#lake).
 
 ## Layers
 
@@ -23,7 +23,7 @@ the dataset only when a source is withdrawn.
 | Layer | Its rule | State | Read on |
 |---|---|---|---|
 | Source | nothing the publisher said is changed | built | [Pipeline](#pipeline), below |
-| Unify | every value says which source it came from | a first version is published; the design is being built | [Unify](unify.md) |
+| Unify | every value says which source it came from | a first version is published; the design is being built | [Unify](ontology.md) |
 
 ## Pipeline
 
@@ -34,7 +34,7 @@ This is the source layer, followed for one source. It changes nothing, corrects 
 Three properties come from the order of these steps:
 
 - **Incremental.** Where a publisher states an edit date or a content hash, an unchanged source costs one small request. A marker
-  that could miss a change, such as a row count, is never enough to skip a fetch ([how it is decided](fetching.md#changes)).
+  that could miss a change, such as a row count, is never enough to skip a fetch ([how it is decided](read.md#changes)).
 - **Content-addressed.** Every response body is stored under its SHA-256, a fingerprint of its bytes. The same bytes are stored
   once, and a damaged file is found by its name.
 - **Safe to stop.** A snapshot is written only after every body it names, and published only after them too. A run can be killed at
@@ -91,24 +91,9 @@ CocoIndex runs the fetch. Each page or file is one of its components, remembered
 marker, which is what lets a killed fetch go on from where it stopped. CocoIndex never decides what is kept: `landing` alone writes to
 the store.
 
-## Resilience
-
-Failure is the normal case with hundreds of servers that are not ours. Each kind has one stated outcome, and none of them loses
-published data.
-
-| If | Then |
-|---|---|
-| a run is killed | the next one goes on, and asks only for what had not arrived |
-| a publisher sends part of a table | the fetch is refused, and the last good copy stays |
-| one page or file cannot be read | it is [quarantined](checks.md#quarantine), and the last readable one stays current |
-| a column that the unified tables read disappears (schema drift) | the source is [held](checks.md#holds) until a person accepts it |
-| a stored file is damaged | the run that reads it fails by name, and the next fetch puts it back |
-| the disk is nearly full | a run does not start; each fetch has a limit on what may wait on disk |
-| one source fails | only that source fails |
-
 ## Deployment
 
-There is little to deploy: a program that runs and exits, on one machine, started by hand today.
+What happens when something fails is in [runs](runs.md#failures). There is little to deploy: a program that runs and exits, on one machine, started by hand today.
 
 | Where | Holds | If it is lost |
 |---|---|---|
@@ -128,6 +113,7 @@ published.
 | Tables | Parquet, GeoParquet, DuckDB | open, and readable over the web without a server |
 | The lake, and its versions | Hugging Face datasets | free to read, and a commit is a version |
 | Settings, and checks on them | YAML, Pydantic | a misspelt option fails before a request is made |
+| AI | Claude, behind one small interface | the model is a setting, and every answer is stored, so none is paid for twice *(being built)* |
 | Requirements | [OpenSpec](https://openspec.dev) | each change states what it promises, as scenarios, before it is built |
 
 ## Tradeoffs

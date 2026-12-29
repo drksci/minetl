@@ -16,7 +16,7 @@
   <a href="https://drksci.github.io/minetl/"><strong>Documentation</strong></a> ·
   <a href="https://drksci.github.io/minetl/guide/cases/">Cases</a> ·
   <a href="https://drksci.github.io/minetl/guide/data/">Data</a> ·
-  <a href="https://drksci.github.io/minetl/guide/sources/">Sources</a> ·
+  <a href="https://drksci.com/dossier/minetl">Live</a> ·
   <a href="https://drksci.github.io/minetl/guide/architecture/">Architecture</a> ·
   <a href="https://drksci.github.io/minetl/guide/roadmap/">Roadmap</a>
 </p>
@@ -57,7 +57,7 @@ LIMIT 10;
 - **Changes nothing.** Every answer is kept byte for byte. What minetl adds is in tables of its own.
 - **Shows its sources.** Any value can be followed back to the record, and the bytes, that said it.
 - **Asks politely.** One request at a time to a host, with pauses, and never past a login or a CAPTCHA.
-- **Admits its gaps.** A source it cannot read is [listed](https://drksci.github.io/minetl/guide/sources/), with the reason.
+- **Admits its gaps.** A source it cannot read is [listed](catalog/sources), with the [reason](https://drksci.github.io/minetl/guide/catalogue/#reasons).
 
 ## Data
 

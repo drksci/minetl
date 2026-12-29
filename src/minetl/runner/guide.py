@@ -28,7 +28,7 @@ from minetl.engine import fetch as engine
 from minetl.landing import land
 from minetl.runner import cycle, fill, probe, publish, publish_facets
 from minetl.runner.__main__ import app
-from minetl.runner.catalogue import Catalogue, licence_label, names_licence, waits_for
+from minetl.runner.catalogue import Catalogue
 from minetl.sources.catalogue import SourceEntry, load_source_infos
 
 GUIDE = Path("docs/guide")
@@ -137,44 +137,9 @@ def kinds(catalog: Path) -> str:
     return "\n".join(lines)
 
 
-def _state(entry: Mapping[str, Any]) -> str:
-    if word := entry.get("not_filled"):
-        return f"not read: {word}"
-    if waits_for(entry):
-        return "waits"
-    return "read"
-
-
-def sources(catalog: Path) -> str:
-    """Every entry of the catalogue, by country, those that are not read among them."""
-    infos, entries = _entries(catalog)
-    reasons = Counter(str(e["not_filled"]) for e in entries.values() if e.get("not_filled"))
-    read = len(entries) - reasons.total()
-    lines = [f"**{len(entries)} sources** are catalogued in {len({i.country for i in infos.values()})} countries and"
-             f" regions: **{read}** have a connector that reads them, and **{reasons.total()}** are not read, each with"
-             " its reason.", ""]  # fmt: skip
-    said = [(f"`{word}`", REASONS[word], n) for word, n in sorted(reasons.items(), key=lambda r: (-r[1], r[0]))]
-    lines += [*_table(("Reason", "Meaning", "Sources"), *said), ""]
-    places: dict[str, list[str]] = {}
-    for source, info in infos.items():
-        places.setdefault(info.country_name, []).append(source)
-    for place, found in sorted(places.items()):
-        of_these = sum(not entries[s].get("not_filled") for s in found)
-        lines += [f"<details><summary><b>{place}</b>: {of_these} read of {len(found)}</summary>", ""]
-        rows: list[tuple[object, ...]] = [("Source", "Publisher", "Connector", "State", "Licence")]
-        for source in sorted(found):
-            info, entry = infos[source], entries[source]
-            title = _cell(info.title).replace("[", "(").replace("]", ")")
-            is_kind = info.kind in registry.kinds()
-            rows.append((
-                f"{title}<br>`{source}`",
-                _cell(info.publisher),
-                f"[`{info.kind}`](connectors.md#{info.kind})" if is_kind else "-",
-                _state(entry),
-                _cell(licence_label(info.licence)) if names_licence(info.licence) else "not stated",
-            ))  # fmt: skip
-        lines += [*_table(*rows), "", "</details>", ""]
-    return "\n".join(lines)
+def reasons(catalog: Path) -> str:
+    """Why a source is not read, in each of the words an entry can use."""
+    return "\n".join(_table(("Reason", "Meaning"), *((f"`{word}`", said) for word, said in REASONS.items())))
 
 
 # The keys of a catalogue entry, by what they are for. A key without words says it in its own model.
@@ -190,7 +155,7 @@ SETTINGS: dict[str, dict[str, str]] = {
         "cadence": "",
         "storage": "",
         "waits_for": "What has to be there before it can be read; until then its state is `waiting`",
-        "not_filled": "Why it is not read, in one of [seven words](sources.md)",
+        "not_filled": "Why it is not read, in one of [seven words](catalogue.md#reasons)",
         "covered_by": "The entry that already reads the same data",
     },
     "Provenance": {
@@ -423,7 +388,7 @@ FIELDS: dict[type, dict[str, str]] = {
         "sha256": "Of a file of a collection: the hash it is stored under",
     },
     Traits: {
-        "storage": "Required. The [storage modes](loading.md#storage) it supports, its default first",
+        "storage": "Required. The [storage modes](sourcing.md#storage) it supports, its default first",
         "points_at": "What its address is, from which `add` drafts an entry: a server, a record, a file or a listing",
         "lists_layers": "How its server lists layers, so that `discover` can walk them",
         "layer_in_path": "A pattern that finds one layer in an address, with the group `layer`",
@@ -544,7 +509,7 @@ PARTS: dict[str, dict[str, Make]] = {
         "groups": groups,
     },
     "connectors.md": {"connectors": kinds},
-    "sources.md": {"sources": sources},
+    "catalogue.md": {"reasons": reasons},
     "settings.md": {"settings": settings, "limits": limits},
     "cli.md": {"commands": commands},
 }

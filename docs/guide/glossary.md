@@ -76,9 +76,10 @@ Where a field has its own word for something this guide describes, this is it.
 | held, because a column changed | schema drift | |
 | the shape an entry states | data contract | |
 | mapping | schema mapping | found by schema matching |
-| vocabulary | controlled vocabulary | aligned with standards; not an ontology |
+| vocabulary | controlled vocabulary | the properties and terms of the [ontology](ontology.md#model) |
 | matching records into a site | entity resolution, record linkage | for map features: conflation |
 | choosing the value shown | data fusion | the rule is a survivorship rule |
+| fill | data enrichment | giving a gap its value from other evidence |
 | following a value back | data lineage, provenance | |
 | reading a value out of a report | structured extraction | after OCR (optical character recognition), where the report is a scan |
 | mappings a proposer was not shown | held-out evaluation set | |

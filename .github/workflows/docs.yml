@@ -9,7 +9,6 @@ on:
       - docs/**
       - openspec/**
       - site/**
-      - catalog/sources/**
       - catalog/countries.yaml
       - catalog/minetl/fetch.yaml
       - src/minetl/**

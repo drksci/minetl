@@ -184,8 +184,20 @@ A document SHALL be a thing mapped from its publisher's record; a file SHALL be 
 - **WHEN** a depth is read from page 12 of a report about a site that a register also describes
 - **THEN** both are statements of the site, and the order chooses between them
 
-### Requirement: Reading never starts work
-Nothing that reads the published tables SHALL be able to start a fill; work SHALL be the difference between what the rules want and what is published, worked out on every run.
+### Requirement: A read may ask, and only a rule fills
+A read SHALL be answered at once from what is published. Where a rule of mode `request` covers the missing cell, the read MAY leave a request for it; the fill SHALL be done by a run, within that rule's limit. Work SHALL be the difference between what the rules want and what is published, worked out on every run.
+
+#### Scenario: Many readers of one gap
+- **WHEN** a thousand reads ask for the same missing cell
+- **THEN** there is one request, and one piece of work
+
+#### Scenario: No rule covers the cell
+- **WHEN** a read finds a gap that no rule of mode `request` covers
+- **THEN** it gets the reason for the gap, and no request is left
+
+#### Scenario: A reader without an account
+- **WHEN** a request comes from a reader who is not known
+- **THEN** no paid producer is started for it
 
 #### Scenario: A killed run
 - **WHEN** a run is killed while filling

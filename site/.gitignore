@@ -3,5 +3,4 @@ dist/
 .astro/
 shots/
 # written by scripts/sync.mjs from docs/ and openspec/
-src/generated/
 src/content/docs/*/

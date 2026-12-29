@@ -28,7 +28,7 @@ is out of date and is not used.
 
 ## State
 
-Corrections are checked and reported today. Applying them is part of the [unify layer](unify.md#values), where a person's correction
+Corrections are checked and reported today. Applying them is part of the [unify layer](matching.md#values), where a person's correction
 comes first in the order that chooses a value.
 
 > **Draft.** Applying a correction to the unified tables is designed, not built.

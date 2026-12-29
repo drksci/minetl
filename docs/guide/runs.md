@@ -35,7 +35,7 @@ Every state, in the order they are tried. The first that fits is the source's.
 
 | State | Means | What moves it on |
 |---|---|---|
-| `not filled` | cannot be read, with the [reason](sources.md) | a change at the publisher, or a decision |
+| `not filled` | cannot be read, with the [reason](catalogue.md#reasons) | a change at the publisher, or a decision |
 | `on demand` | read when asked for; nothing is stored | nothing: it is meant to be so |
 | `waiting` | needs another source or a setting first | that source or setting |
 | `no reader` | no connector for it yet | writing one |
@@ -45,23 +45,80 @@ Every state, in the order they are tried. The first that fits is the source's.
 | `live` | stored, published and not yet due again | time |
 | `stored` | on our machine: its terms keep it here, or publication was not checked | a run, or nothing where its terms keep it |
 
+## Holds
+
+A hold is for a change that may be right, but that a program should not decide. The source keeps its last good data, and `status`
+says why it is held and how to release it.
+
+| Held because | `run <source> --accept <source>` does |
+|---|---|
+| the fetch was far smaller, or listed nothing | fetches the source again and takes what comes |
+| the publisher's licence text says something new | fetches the source again and takes the new text as the one to compare with |
+| a column that is used is gone, or has another type | builds the unified tables without it. Mending the mapping releases it too |
+| many site ids would disappear (`site`) | publishes the unified tables without them. Those that only a [withdrawn](write.md#withdrawal) source named are not counted |
+
+Without the first name, everything else that is due runs too. Accepting works once. If the same thing happens again, the source is held again. Accepting
+releases only what the last hold found: a second reason that is found on the way holds the source again, and `status` then names both. What was
+accepted stays accepted when the publisher then does not answer.
+
 ## Failures
 
-| What | Then |
-|---|---|
-| a publisher does not answer | that source waits longer before each new try; the others go on |
-| a publisher's licence text changes | that source is held, where [its answers state one](checks.md#licences) |
-| a publisher changes a column that is used | that source is held, and its last good data stays published |
-| Hugging Face says slow down, or is away | publishing pauses and fetching goes on; what was not sent goes later |
-| the run is killed | the next one repairs what was half done and goes on |
+Each failure has one of five classes, which are what `status` and the public [state of each source](data.md) show.
 
-What is checked, held and set aside is in [checks](checks.md), and how a commit is made is in [publishing](publishing.md).
+| Class | Means | Tried again by itself |
+|---|---|---|
+| `transient` | no answer, or a temporary error | yes, within the request and on later runs |
+| `refused` | the publisher refused, after [every step](read.md#refusals) | on later runs, less and less often |
+| `changed_shape` | the answer is not what it used to be | on later runs; a person should look |
+| `invalid` | the entry, or something it needs here, cannot be used | on later runs; a person has to mend it |
+| `resource` | a limit on memory, disk, time or size was reached | on later runs; a larger source may need another mode |
+
+What a failure never does is lose published data:
+
+- **One source fails alone.** The others go on, and it is asked less and less often.
+- **A killed run** is made good by the next, which asks only for what had not arrived.
+- **A damaged file** in the store is found by its name, which is its hash, and the next fetch puts it back.
+- **A full disk** stops a run before it starts.
+- **Hugging Face is busy or away:** publishing pauses, fetching goes on, and what was not sent goes later.
+
+## Diagnosis
+
+```sh
+python -m minetl.runner check au_act_minocc
+python -m minetl.runner probe --compare au_act_minocc
+```
+
+`check <source>` reads one record and says whether the source still works: the publisher answers, a page arrives, it can be read, a
+row comes out, and the key column is there. It stores nothing.
+
+`probe --compare <source>` asks the same address with our client and with an ordinary headless browser, after a control site that must
+answer both.
+
+| Our client | The browser | Then |
+|---|---|---|
+| served | | it works |
+| not served | served | our client is at fault, and is mended |
+| no answer | no answer | the server is down: try another day |
+| refused | refused | the source is blocked, and what happens is [a decision](principles.md#access) |
+
+A host that keeps failing is left alone for a day by `check`, `land`, `add`, `discover` and `probe`. `run` keeps its own count, for each
+source.
+
+## Rehearsal
+
+| Command | Does |
+|---|---|
+| `run --dry-run` | says what would be done; asks and writes nothing |
+| `run --no-publish` | fetches, stores and decodes; the next run publishes |
+| `run --offline` | decodes and builds from what is stored; no request at all |
+| `run --rehearse` | publishes into a temporary folder, reads it back as a reader would, and removes it |
+| `verify <source>` | reads a published source back without an account, and compares it with what is here |
 
 ## History
 
 Each try of a source adds one line to the history, good or bad: when, how it ended, the class of failure, how many pages or files, rows and
 bytes, how many requests and retries, and what the publisher's change marker was. The order, the waits and the states above are worked out from
-that history each time. Pages of an unfinished fetch wait in the work folder; losing them costs only requests.
+that history each time. It is public too, as the table `run`, without messages that are only for us. Pages of an unfinished fetch wait in the work folder; losing them costs only requests.
 
 ## CLI
 

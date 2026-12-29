@@ -121,6 +121,54 @@ export const FIGURES = {
 		)}</div><div class="apart">${own('ORE_DEPTH')}<span>looks alike, and is kept apart: it is the depth of the <b>orebody</b>, not of the mine</span></div>${KEY}`,
 	},
 
+	inference: {
+		label: 'What does this column mean? The evidence, and the answer',
+		html: `<div class="join">${card('from', own('TIEFE_M'), 'a German register', facts([
+			['described as', '“Tiefe des Schachtes”'], ['commonest values', '12.5, 80, 210'], ['filled', '64% of rows'], ['columns beside it', `${own('SCHACHT')} ${own('BAUJAHR')}`],
+		]))}${wire('infer')}${card('model', 'The reasoning', 'kept with the answer', `${list([
+			'<b>Tiefe</b> is German for depth', 'it is the depth of a <b>shaft</b>, not of the orebody', 'the values fit a mine working, in metres', 'a second model, asked blind, agrees',
+		])}<p>${ai('means')} ${shared('depth_m')}</p>`)}</div>${KEY}`,
+	},
+
+	standards: {
+		label: 'Ours, and the nearest idea in a standard',
+		html: pairs(['In minetl', 'Nearest in a standard'], [
+			`<div class="row"><span>${shared('site')}</span>${wire('compare')}<span>${say('Mine, MineralOccurrence', 'INSPIRE Mineral Resources')}</span></div>`,
+			`<div class="row"><span>${shared('event')}</span>${wire('compare')}<span>${say('MiningActivity, OreMeasure', 'INSPIRE Mineral Resources')}</span></div>`,
+			`<div class="row"><span>${shared('depth_m')}</span>${wire('not a match')}<span>${say('EarthResourceDimension.depth', 'the same word, but it is the depth of the deposit, not of a shaft')}</span></div>`,
+		]),
+	},
+
+	evolution: {
+		label: 'Align, convert or extend',
+		html: `${cols(3, [
+			card('', 'Align', '', `<p>The idea is known under another name.</p><p>${own('PROFONDEUR')} → ${shared('depth_m')}</p>`),
+			card('', 'Convert', '', `<p>The idea is known, in another form.</p><p>${own('120 ft')} → ${shared('36.6 m')}</p><p>${own('ABANDONED MINE')} → ${shared('ABANDONED')}</p>`),
+			card('to', 'Extend', '', `<p>The idea is new, so the ontology gains it, with a definition and its evidence.</p><p>${own('SEAM_THK')} → ${shared('+ seam_thickness_m')}</p>`),
+		])}${KEY}`,
+	},
+
+	bounds: {
+		label: 'What each change has to pass before it goes live by itself',
+		html: cols(3, [
+			card('', 'Map', 'a column or a code', '<p>98% of its values fit, and at most 1 site in 1,000 shows something else.</p>'),
+			card('', 'Add', 'a property or a term', '<p>It touches only values that had no meaning.</p>'),
+			card('', 'Rename', '', '<p>The tables are the same but for the name.</p>'),
+			card('', 'Merge', 'two into one', '<p>No record gives the two different values, and a blind second look agrees.</p>'),
+			card('', 'Split', 'one into two', '<p>Every value falls on one side, and none is lost.</p>'),
+			card('dashed', 'Undo', '', '<p>Always allowed. A change that fails its test later is taken back.</p>'),
+		]),
+	},
+
+	versions: {
+		label: 'Three versions of the ontology, and why each differs',
+		html: `<ol class="steps n3">${[
+			step('1', 'March', '', `<p><code class="diff">+ seam_thickness_m</code></p><p>Three sources state it, and nothing in the model fitted.</p>`),
+			step('2', 'April', '', `<p><code class="diff">shaft_depth → depth_m</code></p><p>Merged: no record gave the two different values.</p>`),
+			step('3', 'May', 'dashed', `<p><code class="diff">undo: OB_DEPTH is depth_m</code></p><p>A new description says that it is the orebody’s depth.</p>`),
+		].join('')}</ol>`,
+	},
+
 	adaptation: {
 		label: 'A new column arrives, and gets its meaning',
 		html: `<ol class="steps">${[
@@ -256,8 +304,8 @@ export const FIGURES = {
 	},
 
 	path: {
-		label: 'Filling and reading meet only in the lake',
-		html: `<div class="stack">${card('', 'Filling', 'when a run is due', seq(['Publisher', 'Source', 'Unify', shared('lake')]))}${card('', 'Reading', 'whenever someone asks', seq(['Application', 'its own cache', shared('lake')]))}</div><p class="verdict">${good('never')}<span>Reading does not start a fill. A crawler that opens every page sends no request to a publisher.</span></p>`,
+		label: 'Writing and reading meet only in the lake',
+		html: `<div class="stack">${card('', 'Writing', 'when a run is due', seq(['Publisher', 'Source', 'Unify', shared('lake')]))}${card('', 'Reading', 'whenever someone asks', seq(['Application', 'its own cache', shared('lake')]))}</div><p class="verdict">${good('no wait')}<span>A read answers at once. Where a rule allows it, it leaves one request for the next run.</span></p>`,
 	},
 
 	modes: {
@@ -316,6 +364,17 @@ export const FIGURES = {
 		]),
 	},
 
+	partitions: {
+		label: 'What decides the split, and what a change then sends',
+		html: pairs(['What is stored', 'How it is split'], [
+			pair(say('Raw files'), '', say('Packs of up to 64 MiB', 'a larger body is a file of its own')),
+			pair(say('A register', 'fetched whole'), '', say('One file for each table', 'replaced when it changes')),
+			pair(say('A backfill', 'taken in slices'), '', say('A part for each batch', 'added, never replaced')),
+			pair(say('Unified statements'), '', say('One file for each source', 'one register changes, one file is sent')),
+			pair(say('Unified sites'), '', say('One file for each area', 'draft: today it is one file'), 'off'),
+		]),
+	},
+
 	order: {
 		label: 'What is sent, in an order that is safe to stop at any point',
 		html: flow(5, [
@@ -371,12 +430,48 @@ export const FIGURES = {
 		]),
 	},
 
+	serving: {
+		label: 'One request, from the cache down to the lake',
+		html: flow(5, [
+			['Ask', 'An application asks for one site by its id.'],
+			['Cache', 'Asked before, at this commit? The answer is given at once.'],
+			['Commit', 'Which commit is the newest? Asked at most every five minutes.'],
+			['Shard', 'One small file, named by a hash of the id. Read from the lake, then kept.'],
+			['Answer', 'The site’s line, with what the caller accepts, its publishers and its commit.', 'to'],
+		]),
+	},
+
+	answer: {
+		label: 'A question, and an answer that says where each value came from',
+		html: `<div class="join">${card('from', 'You ask', 'one site', facts([['id', '<code>…site:xx_survey/4417</code>'], ['origin', 'any'], ['confidence', 'any']]))}${wire('find, filter, credit')}${card(
+			'to', 'Oak Hill Mine', 'one answer',
+			facts([
+				[shared('depth_m'), `45${said('register', '36.6')}`],
+				[shared('status'), `CLOSED${said('register', 'ABANDONED')}`],
+				[shared('ore_tonnes'), `${quiet('missing')} <code>not_asked</code>`],
+				['credit', 'Mines register, CC-BY-4.0 · Geological survey, licence not stated'],
+				['commit', '<code>9f2c41d</code>'],
+			]),
+		)}</div>`,
+	},
+
+	asking: {
+		label: 'A read answers at once, and may leave a request',
+		html: `${flow(5, [
+			['Read', 'The answer comes at once: <code>not_asked</code>.'],
+			['Request', 'Where a rule allows it, the read leaves one row. The same value again adds none.'],
+			['Rule', 'At the next run, the rule decides, inside its limit.', 'dashed'],
+			['Fill', 'Paid work only for a request with an application’s token.'],
+			['Read', 'The same address now has the value, or says why not.', 'to'],
+		])}<p class="verdict">${good('never')}<span>No read waits, and no read does work. Only a rule spends.</span></p>`,
+	},
+
 	roadmap: {
 		label: 'Where minetl stands',
 		html: cols(3, [
 			card('to', 'Works today', 'built', list(['The source layer: fetch, keep as served, decode', 'A connector for each protocol, and a catalogue of settings', 'Runs that resume, check and publish', 'Two public datasets, with a card for each source'])),
 			card('model', 'Being built', 'designed', list(['The unify layer: vocabulary, mapping, matching, choice', 'The loop that keeps mappings up to date', 'A lake in a folder or an S3 bucket'])),
-			card('dashed', 'Next', 'not started', list(['Documents: text and values read from reports', 'Rules that fill gaps inside a budget', 'Scheduled runs'])),
+			card('dashed', 'Next', 'not started', list(['Documents: text and values read from reports', 'Rules that fill gaps inside a budget', 'An API over the unified tables', 'Scheduled runs'])),
 		]),
 	},
 };

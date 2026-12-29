@@ -66,7 +66,7 @@ everything minetl adds, in tables of its own that point back.
 | One mine in three registers | three rows, in three tables | one site, with what each register said |
 | Changes a value | never | converts it, in a table of its own, and names the source |
 | Dataset | [`minetl-source`](https://huggingface.co/datasets/drksci/minetl-source) | [`minetl-facets`](https://huggingface.co/datasets/drksci/minetl-facets) |
-| State | built | a first version is published; the [design](unify.md) is being built |
+| State | built | a first version is published; the [design](ontology.md) is being built |
 
 Use the source layer for one publisher's data as it is, and the unify layer to ask one question of them all.
 

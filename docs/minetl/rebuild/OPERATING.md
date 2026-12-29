@@ -226,6 +226,8 @@ What a publisher's server did that our side cannot mend. Nothing is changed for 
 2. One worker, one branch, one worktree on the iMac. It changes code, tests, the spec text and these documents together.
 3. The lead reads the diff against the spec, then runs the whole fast tier on the merged tree (`gate`, below). A test
    is changed only when the design changed, and the pull request says so.
+   A change to documents only (the guide, its site, the specs, and `minetl.runner.guide` that writes parts of the guide) does
+   not run the gate: the tests of the guide, `openspec validate` and the site's build are enough (owner, 2026-12-29).
 4. Merge. If it changes a state above, this page changes in the same merge.
 5. At the end of a sprint the lead runs the milestone on the real store and the architect reviews; then the rung closes.
 

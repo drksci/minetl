@@ -19,15 +19,15 @@ The repository SHALL hold a guide with a page, with at least one drawing, for th
 - **THEN** a test fails and names the link
 
 ### Requirement: What the code knows is not written by hand
-The reference of the connectors and the list of sources SHALL be written by a command from the connector registry and the catalogue, and a test SHALL fail when a page differs from what the command would write.
+The reference of the connectors, and the reasons for which a source is not read, SHALL be written by a command from the code, and a test SHALL fail when a page differs from what the command would write.
 
 #### Scenario: An option is added to a connector
 - **WHEN** a connector gains an option and the guide is not written again
 - **THEN** the test fails and names the command to run
 
 #### Scenario: A source that is not read
-- **WHEN** a catalogue entry says why it is not read
-- **THEN** the list of sources has it, with that reason
+- **WHEN** a reader wants to know why a catalogue entry is not read
+- **THEN** the guide says what the entry's reason means
 
 ### Requirement: Broken documentation is not published
 A pull request that touches the documentation SHALL be checked, and the website SHALL be published only when the generated parts agree with the code, every link between pages leads somewhere, and every drawing draws.
@@ -46,13 +46,6 @@ Every drawing and figure of the documentation SHALL be drawn from text or as vec
 #### Scenario: A figure is added as a PNG
 - **WHEN** a page shows a raster image that is not marked as a screenshot
 - **THEN** the check fails and names the page
-
-### Requirement: A source can be looked up
-The website SHALL list every catalogued source, and let a reader narrow the list by words, country, connector and whether it is read.
-
-#### Scenario: A source that is not read
-- **WHEN** a reader looks for a source that is not read
-- **THEN** it is in the list, with the reason
 
 ### Requirement: Every mechanism of what is built is explained
 The guide SHALL explain each mechanism of the source layer that is built: how an entry finds its connector, each way a source is loaded, how a change is noticed, how a stopped fetch goes on, every check and hold, how data is published, and the policies all of it works under. What is planned and not built SHALL be called so.
@@ -112,18 +105,18 @@ The start page, the README and Concepts SHALL say, before any other part of the 
 - **THEN** they see what each layer holds, and one record shown in both, before any link to a detailed page
 
 ### Requirement: The guide says what decides loading
-The guide SHALL have one page on what decides which data is loaded, when, how much and in what order, at the level of a source and of a record. It SHALL say of each level whether it is built.
+The guide SHALL have one page on what decides which data is taken from publishers, when, how much and in what order, and one on what decides which records get a missing value filled. Each SHALL say what is built.
 
 #### Scenario: A part that is only designed
 - **WHEN** a reader looks for how to fill a value for some sites only
 - **THEN** the page says how a rule will express it, and that it is not built
 
 ### Requirement: The guide explains loading by example
-The guide SHALL have one page that follows a request for data from an application down to the publisher and back, and explains sync, backfill, listing, on demand and gap filling by worked examples with drawings. It SHALL say why each exists, what stops the same work being done twice, what a change makes again, and how the cost of a run is known beforehand. Of each part it SHALL say whether it is built.
+The guide SHALL explain sync, backfill, listing, on demand and gap filling, the first two and the last by worked examples with drawings. It SHALL follow a request for a missing value from an application to the run that fills it, and say what stops the same work being done twice, what a change makes again, and how the cost of a run is known beforehand. Of each part it SHALL say whether it is built.
 
 #### Scenario: A reader asks what happens when a value is missing
 - **WHEN** a reader looks for what an application gets for a value that nobody has loaded
-- **THEN** the page shows that it gets the reason for the gap, that reading starts no work, and which rule or run would fill it
+- **THEN** the page shows that it gets the reason for the gap at once, when a read leaves a request, and which rule or run would fill it
 
 #### Scenario: A part that is only designed
 - **WHEN** an example uses a part that is not built
@@ -182,3 +175,17 @@ What is built SHALL be explained in the guide, and the design of what is not bui
 #### Scenario: A part of a design is built
 - **WHEN** a change that holds a design is finished and archived
 - **THEN** the guide explains the part, and no other document in use describes it
+
+### Requirement: A topic has one page
+The guide SHALL be grouped by the path the data takes, and each topic SHALL be explained on one page only; any other page that needs it SHALL link there.
+
+#### Scenario: A reader looks for what happens on a failure
+- **WHEN** a reader looks for the classes of failure, holds or how to diagnose a source
+- **THEN** all of it is on the page about runs
+
+### Requirement: The guide holds no copy of the current data
+The guide SHALL explain how the model, the sources and the tables work, and SHALL lead to the live page for what is in them today.
+
+#### Scenario: A property is added to the ontology
+- **WHEN** a run adds a property or a source
+- **THEN** no page of the guide has to change

@@ -58,10 +58,10 @@ Five rules hold for every connector, and [a test](../../tests/minetl/rebuild/tes
   the program never names one.
 - **A new address finds its `kind`** when it is added: a connector that `add` can recognise states the form of its addresses, or how to know
   its own answer. For the others, a person writes the entry.
-- **What a connector can do is stated by it**: which [storage modes](loading.md#storage) it supports, how its server lists layers,
+- **What a connector can do is stated by it**: which [storage modes](sourcing.md#storage) it supports, how its server lists layers,
   and whether an unchanged file can be skipped. Its options are checked before anything is asked.
 
-How a source is then loaded is in [fetching](fetching.md).
+How a source is then loaded is in [fetching](read.md).
 
 ## Shapes
 

@@ -27,12 +27,9 @@ def test_a_generated_part_is_what_the_code_and_the_catalogue_say(file: str) -> N
     assert is_same, f"{file} is behind: run `python -m minetl.runner.guide`"
 
 
-def test_every_connector_and_every_source_is_in_the_guide() -> None:
+def test_every_connector_and_every_reason_is_in_the_guide() -> None:
     connectors = (ROOT / guide.GUIDE / "connectors.md").read_text()
     assert not [k for k in registry.kinds() if f"### `{k}`\n" not in connectors]
-    sources = (ROOT / guide.GUIDE / "sources.md").read_text()
-    infos = guide.load_source_infos(ROOT / "catalog")
-    assert not [s for s in infos if f"`{s}`" not in sources]
     assert guide.REASONS.keys() == {str(r) for r in NotFilled}
 
 
@@ -42,10 +39,10 @@ def test_every_state_is_explained() -> None:
 
 
 def test_every_error_class_storage_mode_and_unit_status_is_explained() -> None:
-    checks, layer = ((ROOT / guide.GUIDE / f).read_text() for f in ("checks.md", "loading.md"))
-    assert not [e for e in ErrorClass if f"| `{e}` |" not in checks]
-    assert not [u for u in UnitStatus if f"| `{u}` |" not in checks]
-    assert not [s for s in Storage if f"| `{s}` |" not in layer]
+    runs, write, sourcing = ((ROOT / guide.GUIDE / f).read_text() for f in ("runs.md", "write.md", "sourcing.md"))
+    assert not [e for e in ErrorClass if f"| `{e}` |" not in runs]
+    assert not [u for u in UnitStatus if f"| `{u}` |" not in write]
+    assert not [s for s in Storage if f"| `{s}` |" not in sourcing]
 
 
 def test_every_setting_of_an_entry_is_in_the_guide() -> None:
