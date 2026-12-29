@@ -1,90 +1,52 @@
 # Concepts
 
-Why minetl exists, what it does differently from the usual data pipeline, and what that is worth to someone who uses the result.
-
-## Problem
-
-Governments keep records of mines, and many now publish them. But a record of one mine is rarely in
-one place. A geological survey lists it as a mineral occurrence, a mining agency as a lease, and
-its depth may only be stated in a scanned report. Each agency has its own server, format, coordinate system, column names and language.
-Their records disagree, and all of them have gaps.
-
-So a simple question ("how deep is this mine, and who says so?") turns into a research project, and the same question across a country
-is rarely asked at all. The data is public. It is not usable together.
-
-## Uses
-
-minetl makes one dataset of these records and publishes it as open files. What that makes possible:
-
-| Reader | Can |
-|---|---|
-| A map or search application | show one record for each site, with the publisher of every value beside it |
-| An analyst | ask one question of every publisher at once, in SQL, with no account and no server |
-| A team comparing official records with what else is known, such as satellite imagery | start from one clean layer of sites, and still reach the original record when the two differ |
-| A researcher, or an auditor | name a commit, and get the same answer next year |
-| A team building AI on public records | use values that carry their evidence: the page, the quote, the model that read it |
-
-One thing the data is never for: deciding whether a place can be visited. Old mine workings are dangerous, and a record says nothing
-about access.
-
-## Approach
-
-Most pipelines for this kind of problem are built the same way, and fail the same way. minetl makes five choices differently.
-
-<!-- figure: difference -->
-
-**A connector for each protocol, not a script for each source.** Hundreds of sources are served by a handful of protocols, such as
-ArcGIS REST, WFS and CKAN. The code knows protocols. A source is a few lines of settings, so adding one needs no release, and a fix
-to one connector mends every source that uses it.
-
-**The bytes, exactly as served.** A cleaned copy is only as good as the cleaning, and cannot be checked once the original is gone.
-minetl stores every response unchanged, named by its hash (content addressing), and makes every table from that copy. A better parser
-or a changed schema means making the tables again, not asking the publisher again. Nothing is migrated.
-
-**Only what changed.** Publishers' servers are slow and shared. Each step is remembered by a hash of its inputs and runs again only
-when they differ (incremental processing), so where a publisher
-says when its data last changed, a quiet week costs one small request. A run that is killed goes on where it stopped.
-
-**A vocabulary worked out from the data.** A schema written first reflects what its author expected, and every source that does not
-fit loses something. Here the shared vocabulary is derived from the columns that exist, laid beside the open standards. An AI model
-proposes what a column means, and a measured trial, not the model's confidence, decides whether the proposal goes live. *Designed,
-being built.*
-
-**Every answer, and one stated order.** When two publishers disagree, merging them into one value destroys the evidence. minetl keeps
-each statement, shows one value by a rule that can be read, and lets every value be followed back to its publisher (lineage).
-*A first version is published; the full design is being built.*
+Four ideas carry the design: two layers, an ontology worked out from the data, work done on demand, and changes that travel only as
+far as they matter. [Why](why.md) says what they are for.
 
 ## Layers
 
-The choices lead to two layers. The lower one holds facts as they were published, and never changes them. The upper one holds
-everything minetl adds, in tables of its own that point back.
+minetl keeps what was said apart from what it means.
 
 | | Source | Unify |
 |---|---|---|
-| Holds | what each publisher served, and tables of it | the same facts in one vocabulary |
-| Words and units | the publisher's own | shared by all |
-| One mine in three registers | three rows, in three tables | one site, with what each register said |
-| Changes a value | never | converts it, in a table of its own, and names the source |
-| Dataset | [`minetl-source`](https://huggingface.co/datasets/drksci/minetl-source) | [`minetl-facets`](https://huggingface.co/datasets/drksci/minetl-facets) |
-| State | built | a first version is published; the [design](ontology.md) is being built |
+| Holds | what each publisher served, byte for byte, and tables of it | the same facts in one vocabulary, one record for each site |
+| [Mary Kathleen](why.md#problem), a real mine | five rows, in five tables | one site that names its five records |
+| Changes a value | never | converts it in a table of its own, and names the source |
+| State | built | a first version is published; the [full design](ontology.md) is being built |
 
-Use the source layer for one publisher's data as it is, and the unify layer to ask one question of them all.
+Because the lower layer is never changed, any value in the upper one can be followed down to the response it came from. This is a real
+one. The publisher never gave a depth as a number; a rule read it out of a sentence:
 
-In the unify layer, a **mapping** says what each publisher's column means in the shared vocabulary. This is schema mapping, kept as
-rows of data and not as code:
+<!-- figure: origin -->
 
-<!-- figure: mapping -->
+## Ontology
 
-Records of the same mine then become one **site** (entity resolution). Where sources disagree, each answer is kept:
+The upper layer needs a shared model of what exists (sites, workings, documents) and what can be said of it (`depth_m`, `status`): an
+**ontology**. minetl does not take one as given. It is worked out from the columns that exist, laid beside open standards, and
+grows as sources are added.
 
-<!-- figure: unify -->
+An AI model proposes what a column means. Whether the proposal is used is decided by a test on columns whose answer is known, not by
+how sure the model says it is. *Designed, being built.* Today's mappings are written by hand. [Ontology](ontology.md),
+[mapping](map.md)
 
-## Trace
+## Demand
 
-Because nothing is overwritten on the way up, any unified value can be followed down again: to the statement, the mapping, the
-publisher's row, and the bytes they sent.
+Most of this data is never looked at. In the unified site table, 30% of the cells have a value. Many of the others could be filled, from a
+scanned report or by a model, but doing that for every site would be slow and dear, and mostly wasted.
 
-<!-- figure: trace -->
+So the data stays **cold**, as files that cost nothing to leave alone, and the dear work is done only for what someone needs. This is
+lazy evaluation, from the application back to the publisher:
 
-Next: the nine [problems](cases.md) this answers, each with a worked example; how to [read the data](data.md); or the
-[architecture](architecture.md).
+<!-- figure: demand -->
+
+Every value says how it came to be: `source` where a publisher stated it, `derived` where a rule worked it out, `inferred` where a model
+did, with its confidence. An application that must not show a model's guess says so, and is told what it is missing.
+[Polyfill](polyfill.md), [API](api/read.md)
+
+## Cascade
+
+Everything in the upper layer is made from something below it. When a publisher corrects one row, only what was made from that row is made
+again, and it is published together. The same holds when the meaning of a column changes, or a correction is
+added. *Built for the source layer; coarser than this in the unify layer today.* [Cascade](cascade.md)
+
+Next: [how](how.md) it works on nine problems, the [architecture](architecture.md), or [read the data](data.md).

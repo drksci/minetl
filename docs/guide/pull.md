@@ -1,6 +1,7 @@
-# Sourcing
+# Pull
 
-What is taken from publishers, when, how much and in what order. All of it is decided by data in the
+Data only ever moves one way: minetl asks, and a publisher answers. Nothing is pushed to it. This page says what is asked for,
+when, how much and in what order. All of it is decided by data in the
 [catalogue](catalogue.md): no code names a source, and nobody picks by hand what a run takes.
 
 ## Ways

@@ -84,8 +84,42 @@ Reading any address of the service SHALL be answered from what is published, wit
 - **WHEN** a claim cannot be written
 - **THEN** the answer is the same, and a later read makes the claim
 
+### Requirement: A caller can learn the cost before asking
+A request for fills SHALL accept a dry run, which writes nothing and starts nothing. It SHALL say how many of the cells have a value, by origin; how many are missing, by reason; and for each rule that could fill some, how many cells and a range of cost taken from what that rule has cost before.
+
+#### Scenario: A dry run
+- **WHEN** a caller asks for four properties of a site as a dry run, and one is missing and covered by a paid rule
+- **THEN** the answer counts three present by origin and one missing by reason, gives the rule and its range of cost, and no claim exists afterwards
+
+#### Scenario: Completeness without a body
+- **WHEN** a thing is asked for with `HEAD`
+- **THEN** the headers give the number of its cells by origin and the number missing, and there is no body
+
+#### Scenario: What could fill a gap
+- **WHEN** a thing with one missing property is asked for with `OPTIONS`
+- **THEN** the answer lists the rules that could fill it, cheapest first, with the origin, the range of cost and whether a grant is needed, and starts nothing
+
+#### Scenario: A rule that has never run
+- **WHEN** no fill of the rule has been paid for yet
+- **THEN** its estimate is given as unknown, and not as nothing
+
+### Requirement: Paid work needs a grant
+Work that costs money SHALL start only for a claim that came with a grant: a token signed by the owner that names the application, the rules it may use, the most it may spend in all, and when it ends. The service SHALL be able to check a grant and not to issue one. A run SHALL stop at the smallest of the limits of the grant, the rule and the source, and SHALL record what each grant has spent.
+
+#### Scenario: A grant runs out
+- **WHEN** the next paid call would pass the grant's budget
+- **THEN** the call is not made, the cell stays missing, and the run's report names the grant
+
+#### Scenario: A grant for another rule
+- **WHEN** a grant is used to ask for work of a rule it does not name
+- **THEN** the service refuses it and lists nothing
+
+#### Scenario: A false or expired grant
+- **WHEN** the signature is wrong or the end has passed
+- **THEN** the service refuses it, and an ordinary read still answers
+
 ### Requirement: A read may claim a fill, where a rule allows it
-A read of one thing SHALL leave a claim for a missing cell only if the run marked that cell as covered by a rule whose mode is `request`. A claim SHALL be keyed by the thing and the property, so that repeated requests for one cell are one claim. Only a rule, with a limit, at a run, SHALL act on a claim. A claim of an anonymous reader MUST NOT start work that costs money.
+A read of one thing SHALL leave a claim for a missing cell only if the run marked that cell as covered by a rule whose mode is `request`. A claim SHALL be keyed by the thing and the property, so that repeated requests for one cell are one claim. Only a rule, with a limit, at a run, SHALL act on a claim. A claim without a valid grant MUST NOT start work that costs money.
 
 #### Scenario: A missing value a rule covers
 - **WHEN** a thing is read whose cell is `not_asked` and carries a rule
@@ -104,8 +138,8 @@ A read of one thing SHALL leave a claim for a missing cell only if the run marke
 - **THEN** the run does not fill it, and says so
 
 #### Scenario: A consumer claims many
-- **WHEN** a consumer with a token sends a list of cells
-- **THEN** each is answered as listed, already listed, not needed or covered by no rule, and without a token none is listed
+- **WHEN** a consumer with a grant sends a list of cells
+- **THEN** each is answered as listed, already listed, not needed or covered by no rule, and without a grant none is listed
 
 #### Scenario: A page of many things
 - **WHEN** a page of things is read

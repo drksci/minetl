@@ -5,20 +5,25 @@ A page marked *draft* describes a part that is designed and not yet built.
 
 | | Page | Answers |
 |---|---|---|
-| **Start** | [Concepts](concepts.md) | Why does this exist, and what is different about it? |
-|  | [Cases](cases.md) | Which problems does it solve, and how? |
+| **Start** | [Why](why.md) | Which problem is this for, and why not an existing tool? |
+|  | [How](how.md) | How does it answer nine common problems? |
+|  | [Concepts](concepts.md) | Which ideas carry the design? |
 |  | [Architecture](architecture.md) | What are the parts, and why is it built so? |
-| **Source** | [Sourcing](sourcing.md) | What is taken from publishers, and when? |
+| **Source** | [Pull](pull.md) | What is taken from publishers, and when? |
 |  | [Read](read.md) | How is a publisher asked, and what if it answers badly? |
 |  | [Write](write.md) | How is it stored, split, checked and made public? |
-| **Unify** | [Ontology](ontology.md) | What is the shared model, and how does it grow? (draft) |
-|  | [Mapping](mapping.md) | How does a publisher's column get its meaning? (draft) |
-|  | [Matching](matching.md) | How do many records become one site? (draft) |
+| **Unify** | [Read](unify/read.md) | What does it take from the source layer? (draft) |
+|  | [Ontology](ontology.md) | What is the shared model, and how does it grow? (draft) |
+|  | [Map](map.md) | How does a publisher's column get its meaning? (draft) |
+|  | [Match](match.md) | How do many records become one site? (draft) |
 |  | [Polyfill](polyfill.md) | What happens to a gap? (draft) |
-|  | [Corrections](corrections.md) | What if a publisher's record is wrong? |
-| **Serve** | [Data](data.md) | What is published, and how do I read it? |
-|  | [API](api.md) | How does an application ask for one site? (draft) |
-|  | [Caching](caching.md) | How is an answer found, and how long is it kept? (draft) |
+|  | [Write](unify/write.md) | Which tables come out, and how are they published? (draft) |
+|  | [Cascade](cascade.md) | What is made again when something changes? (draft) |
+|  | [Errata](errata.md) | What if a publisher's record is wrong? |
+| **API** | [Data](data.md) | What is published, and how do I read it? |
+|  | [Read](api/read.md) | How does an application ask for one site? (draft) |
+|  | [Write](api/write.md) | How does it ask for what is missing, and what does that cost? (draft) |
+|  | [Cache](cache.md) | How is an answer found, and how long is it kept? (draft) |
 | **Operate** | [Runs](runs.md) | What does a run do, and what if something fails? |
 |  | [Settings](settings.md) | What can be set, and which limits hold? |
 |  | [CLI](cli.md) | Which command does what? |

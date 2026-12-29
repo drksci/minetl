@@ -1,4 +1,4 @@
-# Cases
+# How
 
 Nine problems that turn up wherever data from many publishers meets maps and AI, and how minetl answers each.
 
@@ -39,7 +39,7 @@ same thing. Open standards are laid beside it. The vocabulary is worked out from
 Distance and name are weighed by rules that give the same answer every time and can be read. A pair that was considered and rejected is
 kept with its reason, so nobody has to wonder why two points were not joined.
 
-*Measured:* 163,682 real records from 14 lists became 145,234 sites, none wider than 1 km. [How it works](matching.md)
+*Measured:* 163,682 real records from 14 lists became 145,234 sites, none wider than 1 km. [How it works](match.md)
 
 ## Conflict
 
@@ -48,7 +48,7 @@ kept with its reason, so nobody has to wonder why two points were not joined.
 <!-- figure: choice -->
 
 One stated order decides, the same for every kind of thing. What a publisher states comes before what a model reads, however sure the model is.
-Nothing is averaged and nothing is thrown away: the other answers stay beside the one that is shown. [How it works](matching.md#values)
+Nothing is averaged and nothing is thrown away: the other answers stay beside the one that is shown. [How it works](match.md#values)
 
 ## Gaps
 
@@ -82,7 +82,7 @@ was not shown.
 Each step is remembered by a hash of what went into it, and runs again only when that differs. The publisher is polled with one small
 request; nothing is pushed to us, so this is incremental processing and not change data capture. A run that is killed goes on from where it was,
 because what is left to do is always worked out from what is there. [CocoIndex](https://cocoindex.io) does the remembering.
-[How it works](sourcing.md#deduplication)
+[How it works](pull.md#deduplication)
 
 ## Cost
 
@@ -91,7 +91,7 @@ because what is left to do is always worked out from what is there. [CocoIndex](
 <!-- figure: cost -->
 
 Most of a bill goes on work that was already done, or that something cheaper could do. Both are taken off first. What is left is priced, and each
-paid call is set aside against the limit before it is made. [How it works](sourcing.md#preflight)
+paid call is set aside against the limit before it is made. [How it works](pull.md#preflight)
 
 ## Silence
 
@@ -110,6 +110,6 @@ is still short, or far smaller than the last, never replaces good data. This was
 <!-- figure: trace -->
 
 The bytes are kept as they were served, under their own hash, and everything else is made from them. So any table can be made again, and any
-value can be followed back to the agency that said it. [How it works](concepts.md#trace)
+value can be followed back to the agency that said it. [How it works](concepts.md#layers)
 
 Next: [concepts](concepts.md) for why it is built this way, or [architecture](architecture.md) for the parts.

@@ -143,6 +143,8 @@
 
 
 /* parts shared by the later figures: so many to a row, a list, a sequence, two lines of words */
+.fig .told dl > div { display: grid; gap: 0.3rem; justify-items: start; }
+.fig .told dd { text-align: start; }
 .fig .n2 { --n: 2; } .fig .n3 { --n: 3; } .fig .n4 { --n: 4; } .fig .n5 { --n: 5; }
 .fig .cols { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 0.6rem; align-items: start; }
 .fig .list { display: grid; gap: 0.4rem; }

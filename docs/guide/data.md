@@ -45,6 +45,21 @@ LIMIT 10;
 
 `site` and `statement` are large: a query over the web can take a minute. Download the files to ask many questions.
 
+Find the sites nearest to a place. No index or spatial extension is needed: the box cuts the rows, and the distance sorts them.
+
+```sql
+SELECT name, status,
+       round(111.2 * sqrt((lat + 20.7454)^2 + ((lon - 140.0118) * cos(radians(20.7454)))^2), 1) AS km
+FROM 'hf://datasets/drksci/minetl-facets/facets/site/all/*.parquet'
+WHERE lon BETWEEN 139.76 AND 140.26 AND lat BETWEEN -20.98 AND -20.51
+ORDER BY km
+LIMIT 5;
+```
+
+The source tables with shapes are GeoParquet, which GDAL, QGIS and DuckDB's spatial extension open. Files divided by map area, so that such a
+question reads only its own region, are [designed](write.md#partitions), as is a box query in the [API](api/read.md#faces). There is no SPARQL
+endpoint: relations are plain tables, joined in SQL.
+
 In Python, pandas and Polars read the same `hf://` paths once `huggingface_hub` is installed, and DuckDB gives a data frame:
 
 ```python

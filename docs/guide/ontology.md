@@ -6,8 +6,8 @@
 Unify is the part of minetl that works out what the data means. AI models read the source data as an analyst would, and infer
 what each table, column and code stands for. From that they build one shared model of mines, and map every source to it.
 
-**The model grows with the data.** It is aligned with the standards that geologists and mapping agencies already use. It is
-extended where they have no word for something. Every change is tested, explained and versioned.
+**The model grows with the data.** It is to be compared with the standards that geologists and mapping agencies already use, and
+extended where they have no word for something. No match to a standard has been checked and published yet. Every change is tested, explained and versioned.
 
 <!-- figure: unify -->
 
@@ -32,7 +32,8 @@ written in English. So a model is shown the evidence, and has to reason from it.
 It works from a **profile** of each column: its name, the publisher's own description, its unit, how full it is and its
 commonest values. It also sees how like columns were read elsewhere, and what the standards say. Then:
 
-- **A second model looks without seeing the first answer.** If they disagree, nothing is applied.
+- **A second look is taken without seeing the first answer.** If the two disagree, nothing is applied. In the cheapest setting both
+  looks are the same model, so an error it makes twice can pass; the trial on known columns is what catches that.
 - **"Not understood" is an answer.** The column is counted and shown as a gap, not guessed at.
 - **Rules check the model.** Types, units, ranges and the values themselves have to fit.
 - **Each answer is stored** with the evidence and the model's name and version. A rebuild reads it back, and asks again only
@@ -40,8 +41,8 @@ commonest values. It also sees how like columns were read elsewhere, and what th
 
 The same inference reads [documents](polyfill.md#documents), where the evidence is a sentence on a page.
 
-*Measured so far:* matching by column name alone was right for 98 of the 168 columns it proposed. That is why names are never
-enough. How well the models do is not yet measured.
+*Measured so far:* of 358 columns whose meaning people had written, matching by name alone proposed one for 168 and was right for 98
+(precision 0.58, recall 0.27). That is why names are never enough. How well the models do is not yet measured.
 
 ## Model
 
@@ -54,8 +55,8 @@ It starts from seven kinds.
 
 Outside its scope: geology in any depth, imagery, and any judgement about access or safety.
 
-What is in the model today, with every property, term and rule, is on the [live page](https://drksci.com/dossier/minetl/ontology).
-It is written from the data, so this guide does not repeat it.
+The [live page](https://drksci.com/dossier/minetl/ontology) shows the model in use before this one, written from the data. This one replaces
+it when it is built.
 
 ## Vocabulary
 
@@ -82,13 +83,14 @@ standards of the field, and the result is published with it.
 
 <!-- figure: standards -->
 
-- **For the field:** [INSPIRE Mineral Resources](https://inspire.ec.europa.eu/Themes/144/2892),
+- **For the field:** [INSPIRE Mineral Resources](https://inspire.ec.europa.eu/schemas/mr-core/4.0/MineralResourcesCore.xsd),
   [EarthResourceML](https://www.earthresourceml.org), [GeoSciML](https://www.geosciml.org) and the
   [CGI vocabularies](https://cgi.vocabs.ga.gov.au).
 - **For the form:** [LinkML](https://linkml.io) for the schema, [SSSOM](https://mapping-commons.github.io/sssom/) for the
   mappings and [UCUM](https://ucum.org) for units.
 
-A match is `exact`, `close`, `broad` or `none`, with the standard's own definition quoted beside it. A name that looks the
+A match is `exact`, `close`, `broad`, `narrow` or `related` (the relations of [SKOS](https://www.w3.org/TR/skos-reference/)), read from our term to
+the standard's, or it is recorded that there is none. It is published with the standard's own definition quoted beside it. A name that looks the
 same is not a match.
 
 What a source says then meets the model in one of three ways.

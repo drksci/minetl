@@ -14,7 +14,7 @@ on. A licence that is not stated is recorded as not stated, never as an open one
 and the tables keep the publisher's own columns.
 
 **What minetl adds is kept apart.** It goes in tables of its own that point back to the source. A wrong record is reported in a
-public [list of corrections](corrections.md), not changed.
+public [list of errata](errata.md), not changed.
 
 **Credit and licence travel with the data.** Each source has a card that names its publisher and licence, and a row that comes
 from one source carries that licence.

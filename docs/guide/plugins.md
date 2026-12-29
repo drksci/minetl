@@ -40,7 +40,8 @@ mode, and says which.
 - **Keep nothing on `self` between calls.** What the next request needs goes into the next `Unit`.
 - **Drop nothing in silence.** Every field the publisher sent becomes a column, or is named by `left_out_of`.
 - **Say when the requests change.** Raise `REQUESTS`, a number in the module (1 when absent), when an edit changes what an existing entry
-  asks for or the bytes it stores. Without it, nothing is fetched again.
+  asks for or the bytes it stores. Without it, nothing is fetched again. It is looked up in the module that defines the connector's
+  `Options`, so a connector that borrows another's `Options` needs its own for this to work.
 - **Say when the reading changes.** Raise `parse_version` of a collection when `parse` changes, and its stored files are read again. The other
   shapes have no such number: their tables are made again when their data or their entry changes.
 
@@ -400,7 +401,7 @@ reply has `status`, `headers` and `body`.
 
 | Field | Type | Default | What it says |
 |---|---|---|---|
-| `storage` | `tuple[StrEnum, ...]` | - | Required. The [storage modes](sourcing.md#storage) it supports, its default first |
+| `storage` | `tuple[StrEnum, ...]` | - | Required. The [storage modes](pull.md#storage) it supports, its default first |
 | `points_at` | `PointsAt \| None` | - | What its address is, from which `add` drafts an entry: a server, a record, a file or a listing |
 | `lists_layers` | `LayerList \| None` | - | How its server lists layers, so that `discover` can walk them |
 | `layer_in_path` | `str` | - | A pattern that finds one layer in an address, with the group `layer` |
@@ -455,8 +456,8 @@ Refusals, time-outs and a missing file are raised by the client. How each class 
 
 ## Testing
 
-A connector is proven twice: on a fake publisher written in the test, and on a recording of a real one. Both go through the same
-contract suite.
+A connector is proven by one contract suite. It runs on a recording of a real publisher where there is one, and otherwise on a fake one
+written in the test. Six of the 14 kinds have no recording yet.
 
 1. **Give it a fake publisher** in `CASES` of [`serving.py`](../../tests/minetl/rebuild/serving.py): an object with `get` that answers as
    the server would. A paged connector also gives one that
@@ -487,5 +488,5 @@ contract suite.
    ```
 
 [The contract](../../src/minetl/harness/adapter_contract.py) is the same for all: two listings are equal, answers are kept as served,
-reading needs no network and gives the same tables twice, a failure part of the way writes no snapshot, and new records move no old page.
+reading needs no network and gives the same tables twice, a failure part of the way writes no snapshot, and new records change at most the last two pages.
 [The examples above](../../tests/minetl/rebuild/test_examples.py) pass it too.

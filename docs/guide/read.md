@@ -1,7 +1,7 @@
 # Read
 
 How a source is read once it is due: how publishers' servers are treated, what is skipped, how a stopped fetch goes on, and what
-happens when an answer is slow, short or a refusal. What is due is decided in [sourcing](sourcing.md), and every limit is in
+happens when an answer is slow, short or a refusal. What is due is decided in [pull](pull.md), and every limit is in
 [settings](settings.md#limits).
 
 ## Politeness

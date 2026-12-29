@@ -17,7 +17,7 @@ from minetl.runner.catalogue import unknown_keys
 from minetl.sources.catalogue import SourceEntry
 
 ROOT = Path(__file__).resolve().parents[3]
-PAGES = [ROOT / "README.md", *sorted((ROOT / guide.GUIDE).glob("*.md"))]
+PAGES = [ROOT / "README.md", *sorted((ROOT / guide.GUIDE).rglob("*.md"))]
 
 
 @pytest.mark.parametrize("file", guide.PARTS)
@@ -39,10 +39,10 @@ def test_every_state_is_explained() -> None:
 
 
 def test_every_error_class_storage_mode_and_unit_status_is_explained() -> None:
-    runs, write, sourcing = ((ROOT / guide.GUIDE / f).read_text() for f in ("runs.md", "write.md", "sourcing.md"))
+    runs, write, pull = ((ROOT / guide.GUIDE / f).read_text() for f in ("runs.md", "write.md", "pull.md"))
     assert not [e for e in ErrorClass if f"| `{e}` |" not in runs]
     assert not [u for u in UnitStatus if f"| `{u}` |" not in write]
-    assert not [s for s in Storage if f"| `{s}` |" not in sourcing]
+    assert not [s for s in Storage if f"| `{s}` |" not in pull]
 
 
 def test_every_setting_of_an_entry_is_in_the_guide() -> None:
@@ -59,7 +59,7 @@ def _anchors(page: Path) -> set[str]:
     return {re.sub(r"[^\w\- ]", "", h.lower()).replace(" ", "-") for h in heads}
 
 
-@pytest.mark.parametrize("page", PAGES, ids=[p.name for p in PAGES])
+@pytest.mark.parametrize("page", PAGES, ids=[str(p.relative_to(ROOT)) for p in PAGES])
 def test_a_link_within_the_repository_leads_somewhere(page: Path) -> None:
     text = re.sub(r"```.*?```", "", page.read_text(), flags=re.S)
     for target in re.findall(r"\]\((?!https?:)([^)\s]+)\)", text):
@@ -71,8 +71,8 @@ def test_a_link_within_the_repository_leads_somewhere(page: Path) -> None:
 
 def test_the_name_of_a_page_or_heading_is_one_word() -> None:
     """Names from the code, in backticks, are kept as they are."""
-    pages = sorted((ROOT / guide.GUIDE).glob("*.md"))
-    prose = {p.name: re.sub(r"```.*?```", "", p.read_text(), flags=re.S) for p in pages}
+    pages = sorted((ROOT / guide.GUIDE).rglob("*.md"))
+    prose = {str(p): re.sub(r"```.*?```", "", p.read_text(), flags=re.S) for p in pages}
     heads = [(name, h) for name, text in prose.items() for h in re.findall(r"^#+ (.+)$", text, re.M)]
     assert not [(name, h) for name, h in heads if not re.fullmatch(r"\w+|`[^`]+`", h)]
     assert not [p.name for p in pages if "-" in p.stem]

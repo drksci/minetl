@@ -46,9 +46,9 @@ flowchart TB
 | **Body** | the bytes of one answer, exactly as served | the JSON of page 3 |
 | **SHA-256** | a fingerprint of those bytes, and the name they are kept under | the same file twice in one source is kept once |
 | **Snapshot** | the record of one fetch: every unit, its fingerprint and size | what a source held on one day |
-| **Partition** | the part of a table that is written by itself: one source, or one area | `facets/statement/au_qld_minocc` |
+| **Partition** | the part of a table that is written by itself: one source, or all of it; by map area is designed | `facets/statement/au_qld_minocc` |
 | **Source table** | the bodies decoded, in the publisher's own columns | `tables/au_act_minocc/data` |
-| **Key** | the column that tells the rows of a source table apart: `stated` by the service, or `found` by minetl | `objectid` |
+| **Key** | the column that tells the rows of a source table apart: `stated` by the service, `found` by minetl, or `none` | `objectid` |
 | **Row hash** | a fingerprint of what one row says | `minetl_row_hash` |
 
 ## Joining
@@ -72,11 +72,11 @@ Where a field has its own word for something this guide describes, this is it.
 |---|---|---|
 | kept under its SHA-256 | content addressing | the name of a file is the hash of its bytes |
 | only what changed | incremental processing | minetl polls and compares; it is not change data capture, which reads a database's own log of changes |
-| safe to repeat | idempotent | the same inputs give the same result, kept once |
+| safe to repeat | idempotent | doing it again changes nothing more |
 | held, because a column changed | schema drift | |
 | the shape an entry states | data contract | |
 | mapping | schema mapping | found by schema matching |
-| vocabulary | controlled vocabulary | the properties and terms of the [ontology](ontology.md#model) |
+| terms | controlled vocabulary | the allowed values of a property, such as the kinds of status, in the [ontology](ontology.md#model) |
 | matching records into a site | entity resolution, record linkage | for map features: conflation |
 | choosing the value shown | data fusion | the rule is a survivorship rule |
 | polyfill | data enrichment | giving a gap its value from other evidence |
