@@ -51,13 +51,15 @@ const cols = (n, cards) => `<div class="cols n${n}">${cards.join('')}</div>`;
 
 /** A link inside a figure, to a page of someone else's. */
 const to = (href, text) => `<a href="${href}">${text}</a>`;
-/** Products across, dimensions down, in groups. A value that begins with `*` is the lightest of its row. */
-const grid = (names, groups) =>
-	`<div class="scroll" tabindex="0" role="region" aria-label="Comparison"><table class="grid"><thead><tr><td></td>${names.map((n) => `<th scope="col">${n}</th>`).join('')}</tr></thead>${groups
-		.map(([group, rows]) => `<tbody><tr class="group"><th scope="rowgroup" colspan="${names.length + 1}">${group}</th></tr>${rows
-			.map(([what, ...values]) => `<tr><th scope="row">${what}</th>${values.map((v) => `<td${v.startsWith('*') ? ' class="best"' : ''}>${v.replace(/^\*/, '')}</td>`).join('')}</tr>`)
-			.join('')}</tbody>`)
-		.join('')}</table></div>`;
+/** So many dots, a bar, or a tick, each with its words. */
+const count = (n, text) => `<span class="dots">${'<i></i>'.repeat(n)}</span>${text}`;
+const level = (share, text) => `<span class="level"><i style="width:${share}%"></i></span>${text}`;
+const tick = (yes, text) => `<span class="tick${yes ? ' yes' : ''}" aria-hidden="true">${yes ? '✓' : '✕'}</span>${text}`;
+/** Products across and a few questions down, to be read at a glance. */
+const glance = (names, rows) =>
+	`<table class="glance"><thead><tr><td></td>${names.map((n) => `<th scope="col">${n}</th>`).join('')}</tr></thead><tbody>${rows
+		.map(([what, note, ...values]) => `<tr><th scope="row">${what}<small>${note}</small></th>${values.map((v, i) => `<td data-name="${names[i]}">${v}</td>`).join('')}</tr>`)
+		.join('')}</tbody></table>`;
 /** Views of one drawing, one at a time. No script: a radio button for each. */
 const tabs = (name, views) =>
 	`<div class="tabs">${views.map(([title], i) => `<input type="radio" name="${name}" id="${name}-${i}"${i ? '' : ' checked'}><label for="${name}-${i}">${title}</label>`).join('')}${views
@@ -287,16 +289,6 @@ export const FIGURES = {
 		].map(([what, a, b]) => `<li class="card">${head(what)}<p>${a}</p><small>${b}</small></li>`).join('')}</ol>`,
 	},
 
-	footprint: {
-		label: 'What has to be running, and what it costs',
-		html: `${cols(3, [
-			card('', 'While it works', 'one process', list(['Python on one computer', '26 libraries, installed by one command', 'a working folder on its disk'])),
-			card('to', 'When it is done', 'nothing runs', list(['Parquet files in a public repository', 'no server, no database, no queue', 'readers need no account'])),
-			card('dashed', 'If you want an API', 'designed', list(['one small stateless program at the edge', 'reads the same files', 'made to fit a free plan'])),
-		])}<p class="verdict">${good('0 dollars')}<span>spent on hosting and on models so far, beyond the computer and its connection</span></p>`,
-	},
-
-
 	demand: {
 		label: 'What a reader wants decides what is worked out',
 		html: `${flow(5, [
@@ -524,32 +516,21 @@ export const FIGURES = {
 	},
 
 	versus: {
-		label: 'To run it, to own it, to pay for it',
-		html: grid(['minetl', 'Airflow + dbt', 'Airbyte', 'Fivetran + Snowflake'], [
-			['Run', [
-				['Deployment', '*any machine', to('https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/production-deployment.html', 'self-hosted'), to('https://docs.airbyte.com/platform/deploying-airbyte', 'self-hosted'), to('https://fivetran.com/docs/deployment-models', 'SaaS')],
-				['Setup', '*three commands', to('https://airflow.apache.org/docs/helm-chart/stable/index.html', 'Helm chart'), to('https://docs.airbyte.com/platform/using-airbyte/getting-started/oss-quickstart', 'up to 30 min'), '*sign-up'],
-				['Services always on', '*0', to('https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html', '4'), to('https://docs.airbyte.com/platform/understanding-airbyte/high-level-view', '6 or more'), '*0'],
-				['Memory', '6.1 GB at peak', to('https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html', '4 GB for a trial'), to('https://docs.airbyte.com/platform/using-airbyte/getting-started/oss-quickstart', '8 GB or more'), '*none'],
-				['Kubernetes', '*no', to('https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html', 'advised'), to('https://docs.airbyte.com/platform/using-airbyte/getting-started/oss-quickstart', 'yes'), '*no'],
-				['Scale-out', 'planned', to('https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html', 'workers'), to('https://docs.airbyte.com/platform/operator-guides/scaling-airbyte', 'cluster'), 'vendor’s'],
-				['Federation', 'planned', to('https://airflow.apache.org/docs/apache-airflow-providers-edge3/stable/index.html', 'edge workers'), to('https://docs.airbyte.com/platform/hybrid-deployment', 'paid plan'), to('https://fivetran.com/docs/core-concepts/deployment-models/hybrid-deployment', 'paid plan')],
-			]],
-			['Own', [
-				['Staff, in-house (our estimate)', '*≈ 0.1 FTE', '≈ 0.5–1 FTE', '≈ 0.3–0.5 FTE', '≈ 0.1–0.3 FTE'],
-				['Staff, outsourced', 'none', 'optional', 'optional', 'included'],
-				['Day-2 operations', '*run it again', to('https://airflow.apache.org/docs/apache-airflow/stable/installation/upgrading.html', 'database, upgrades'), to('https://docs.airbyte.com/platform/operator-guides/upgrading-airbyte', 'cluster, upgrades'), 'vendor’s'],
-				['Warehouse', '*not needed', 'needed', 'needed', 'Snowflake'],
-				['Licence', 'MIT', to('https://github.com/apache/airflow/blob/main/LICENSE', 'Apache 2.0'), to('https://docs.airbyte.com/platform/developer-guides/licenses', 'ELv2'), 'commercial'],
-			]],
-			['Pay', [
-				['Metered', '*nothing', 'nothing', 'nothing', `${to('https://fivetran.com/docs/usage-based-pricing', 'rows')}, ${to('https://docs.snowflake.com/en/user-guide/cost-understanding-overall', 'compute, storage')}`],
-				['Grows with', '*work done', 'hours up', 'hours up', 'rows, queries'],
-				['TCO a month', 'run hours × machine, staff', '730 h × servers, warehouse, staff', '730 h × cluster, warehouse, staff', 'rows, compute, storage, staff'],
-			]],
+		label: 'What it takes to run',
+		html: glance(['minetl', 'Airflow + dbt', 'Airbyte', 'Fivetran + Snowflake'], [
+			['Servers', 'always on', count(0, 'none'), count(4, to('https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html', '4')), count(6, to('https://docs.airbyte.com/platform/understanding-airbyte/high-level-view', '6 or more')), count(0, 'none of yours')],
+			['People', 'full-time, our estimate', level(10, '0.1'), level(100, '0.5 to 1'), level(50, '0.3 to 0.5'), level(30, '0.1 to 0.3')],
+			['You pay for', 'beside people', 'one computer, while it works', 'servers, day and night', 'servers, day and night', to('https://fivetran.com/docs/usage-based-pricing', 'rows and queries')],
+			['Many computers', 'at once', tick(false, 'not yet'), tick(true, to('https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html', 'yes')), tick(true, to('https://docs.airbyte.com/platform/operator-guides/scaling-airbyte', 'yes')), tick(true, 'yes')],
 		]),
 	},
-
+	choose: {
+		label: 'Which one to choose',
+		html: cols(2, [
+			card('to', 'minetl', '', list(['many small public sources', 'nobody to run servers', 'every value needs its evidence'])),
+			card('from', 'The others', '', list(['your company’s own databases', 'very large or live data', 'support and access control'])),
+		]),
+	},
 	errata: {
 		label: 'A source, its shadow, and the two laid together',
 		html: `<div class="join">${`<div class="stack">${card('from', 'au_qld_minocc', 'the publisher’s, never changed', facts([['site', 'ALBION'], [own('work_extent'), '115M LONG X 15M WIDE X 2015M DEEP']]))}${card('dashed', 'au_qld_minocc_errata', 'its shadow, ours', facts([['says', '<code>clear</code> the depth: it is wrong, and the right one is not known'], ['because', 'nearly twice the next deepest, at a site 115 m long'], ['holds while', 'the row says 2015M'], ['by', 'a named person']]))}</div>`}${wire('map a copy')}${card(
