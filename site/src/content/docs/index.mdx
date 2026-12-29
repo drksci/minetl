@@ -30,8 +30,15 @@ import { BASE, SECTIONS } from '../../../scripts/pages.mjs';
 	{SECTIONS.filter((s) => s.overview).map((s) => <a href={`${BASE}/guide/${s.overview}/`}>{s.label}</a>)}
 </nav>
 
-Many offices record the same places, each in its own words. minetl keeps every record as it was served, then joins them into one that names the
-source of each value. Here are two offices of a made-up county, and one haunted house:
+**Some questions no single office can answer.** One surveys the ground, one maps the creek, one measures the rain, and one lists the houses. Drag the rain:
+
+<Fragment set:html={figure('flood')} />
+
+minetl fetched the four sources, kept them as they were served, and worked out the answer for the two houses that a rule picked. The county is made up, and the
+calculation is real. [See how it works, and run it](/minetl/guide/examples/flood/).
+
+Before that, records have to fit together. Many offices list the same places, each in its own words. minetl joins them into one record that names the source of
+each value:
 
 <Fragment set:html={figure('unify')} />
 

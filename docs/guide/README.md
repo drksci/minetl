@@ -12,6 +12,7 @@ A page marked *draft* describes a part that is designed and not yet built.
 | **[Examples](examples.md)** | [Twins](examples/twins.md) | How do two records of one house become one? |
 |  | [Gap](examples/gap.md) | How is a missing number found? |
 |  | [Typo](examples/typo.md) | How is a wrong number corrected? |
+|  | [Flood](examples/flood.md) | Can it work out what no office publishes, from terrain, water and rain? |
 |  | [Newcomer](examples/newcomer.md) | How do I add a source? |
 |  | [Acme](examples/acme.md) | Which program runs this on my computer? |
 | **[Source](source.md)** | [Pull](pull.md) | What is taken, when, and how much of it? |

@@ -2,12 +2,16 @@
 // (stories.mjs); what they are made of is in parts.mjs.
 
 import { own, shared, ai, good, bad, quiet, wire, card, facts, bar, KEY, keyed, said, step, say, pair, pairs, set, flow, chain, seq, list, cols, to, count, sum, tick, glance, tabs, ripple, line, STATED } from './parts.mjs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { flood } from './flood.mjs';
 import { book, scene, twins } from './scene.mjs';
 import { PROVENANCE, ACCEPT, stage, stories, story } from './stories.mjs';
 
 const PRODUCTS = ['minetl', 'Airflow + dbt', 'Airbyte', 'Fivetran + Snowflake'];
 /** Machines and people of one total, in thousands of dollars, on one scale for all. */
 const split = (machines, people) => `<span class="split" aria-hidden="true"><i style="width:${(machines / 1.09).toFixed(1)}%"></i><i style="width:${(people / 1.09).toFixed(1)}%"></i></span>`;
+const FLOOD = JSON.parse(readFileSync(join(process.cwd(), 'scripts/flood.json'), 'utf8'));
 export const FIGURES = {
 	twins: story('twins'),
 	gap: story('gap'),
@@ -376,6 +380,10 @@ export const FIGURES = {
 		]),
 	},
 
+	flood: {
+		label: 'Ghosts cannot cross running water. How much rain cuts them off?',
+		get html() { return flood(FLOOD); },
+	},
 	versus: {
 		label: 'What it costs',
 		html: glance(PRODUCTS, [
