@@ -66,13 +66,8 @@ snapshot ([changes](fetching.md#changes)).
 ### Backfill
 
 *Built.* Queensland's report portal lists far more files than are worth taking at once. The question worth answering first
-is "what do the reports near known underground mines say?", so the source's entry says so:
-
-```yaml
-options:
-  from: au_qld_gsq_reports
-  select: {near: site, has: depth_m, within_km: 5}
-```
+is "what do the reports near known underground mines say?", so its [entry](policies.md#settings) says
+`select: {near: site, has: depth_m, within_km: 5}`.
 
 ```mermaid
 flowchart LR
@@ -153,13 +148,12 @@ In the new design an empty value also says why, such as `not_asked`, `pending` o
 A source's [policy](policies.md#modes) decides which files are taken. A [rule](policies.md#rules) decides which records get
 work that is too dear for all of them:
 
-```yaml
-missing_depths:
-  scope: "site_id IN (SELECT id FROM site WHERE depth_m IS NULL ORDER BY len(sources) DESC LIMIT 25)"
-  fields: [site.depth_m]
-  mode: background
-  limit: {usd: 5, by: month, requests: 2000}
-```
+| Part | In the Lady Jane example |
+|---|---|
+| `scope` | `SELECT id FROM site WHERE depth_m IS NULL ORDER BY len(sources) DESC LIMIT 25` |
+| `fields` | `site.depth_m` |
+| `mode` | `background` |
+| `limit` | 5 US dollars and 2,000 requests a month |
 
 | `mode` | The value is there | Use it for |
 |---|---|---|
