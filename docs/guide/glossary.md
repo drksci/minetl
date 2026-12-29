@@ -22,7 +22,7 @@ flowchart TB
 | **Unify layer** | the same facts in one vocabulary, one record a site | the dataset `minetl-facets` |
 | **Policy** | what decides which data is loaded, when and in what order | `cadence: weekly` |
 | **Rule** | which gaps get a [polyfill](polyfill.md#rules), when, and within which budget (draft) | the letters about 25 houses |
-| **Repository** | where both layers are published, as open files | two datasets on Hugging Face |
+| **Public store** | where both layers are published, as open files | two datasets on Hugging Face |
 | **Mapping** | what a publisher's column means in the shared vocabulary | `HT_FT` is `height_m`, in feet |
 
 ## Fetching

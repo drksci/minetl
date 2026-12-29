@@ -67,6 +67,23 @@ tourist_board: not changed, 1 kept
 ghost_society: not changed, 1 kept
 ```
 
+## Join
+
+Two of the offices list Raven Hall. A second program puts them together, in fewer than 80 lines, and says who said each number:
+
+```sh "examples/twins.py"
+uv run examples/twins.py
+```
+
+```text title="Output" "3 | Town Hall | 13, by the Tourist Board"
+house | records | metres apart | ghosts | said by | also said
+RAVEN HALL | 2 | 11 | 3 | Town Hall | 13, by the Tourist Board
+GLOOM COTTAGE | 2 | 0 | 13 | Town Hall | -
+OLD MILL | 1 | - | - | - | -
+```
+
+That is the idea of minetl, written out by hand for one county: [how it works](/minetl/guide/examples/twins/). For real records it is done already: [one mine on five lists](/minetl/guide/examples/mine/).
+
 ## Change
 
 Open `examples/acme/town_hall.csv`, give Gloom Cottage 1,300 ghosts instead of 13, and run it once more. One list is downloaded, and both versions of it are kept:
@@ -85,10 +102,10 @@ Add a house, and there is one more row. Add a column, and there is one more colu
 
 ## Break
 
-Public servers go down, and often answer with a web page in place of the data. Replace everything in `town_hall.csv` with `<html>Back soon!</html>`, and run it again. The program stops, and its message has:
+Public servers go down, and often answer with a web page in place of the data. Replace everything in `town_hall.csv` with `<html>Back soon!</html>`, and run it again. The program stops with an error, and its log has this line:
 
 ```text title="Output" "the last snapshot stays"
-held: the fetch was far smaller than the last one; the last snapshot stays
+held: the fetch was far smaller than the last one; the last snapshot stays until the drop is accepted
 ```
 
 The bad answer was not taken, and both good versions are still there. To start over, delete the folder `examples/acme/out` and run `git checkout examples/acme`. [How the program works](/minetl/guide/examples/acme/), or [use a real publisher](/minetl/guide/catalogue/).
@@ -103,7 +120,7 @@ The county is made up, and the calculation is real: [see how it works, and run i
 
 <dl class="facts not-content">
 	<div><dt>public sources listed</dt><dd>{COUNTS.sources}</dd><dd>in {COUNTS.countries} countries; {COUNTS.read} can be read</dd></div>
-	{SIZE && <div><dt>sites joined</dt><dd>{SIZE.site}</dd><dd>in Australia, the first country</dd></div>}
+	{SIZE && <div><dt>sites joined</dt><dd>{SIZE.site}</dd><dd>in Australia, the first country; more than a quarter are on two lists or more</dd></div>}
 	<div><dt>servers to keep running</dt><dd>0</dd><dd>one program that starts and exits</dd></div>
 	<div><dt>a year to operate</dt><dd>$200</dd><dd>for machines, estimated, <a href="/minetl/guide/why/#comparison">against $2,300 to $7,300</a></dd></div>
 </dl>

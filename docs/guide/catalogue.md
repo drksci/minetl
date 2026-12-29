@@ -43,7 +43,6 @@ xx_acme_houses:
   kind: arcgis                     # the connector
   options:                         # that connector's own settings
     page_size: 1000
-    where: STATUS <> 'RUMOUR'
   crs: EPSG:4326                   # the coordinates are asked for and kept in this
   native_id: HOUSE_NO              # the publisher's key column
   # when, and what is kept

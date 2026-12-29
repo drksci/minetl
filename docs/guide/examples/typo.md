@@ -52,5 +52,5 @@ GLOOM COTTAGE: 1300 ghosts?
 
 ## Try
 
-The first two stages are built. The [front page](https://drksci.github.io/minetl/#change) makes this very change. How it is noticed, corrected and passed on is explained in [changes](../read.md#changes), [errata](../errata.md) and
+Pull, read, write and store are built, and so is drafting a correction. The [front page](https://drksci.github.io/minetl/#change) makes this very change. How it is noticed, corrected and passed on is explained in [changes](../read.md#changes), [errata](../errata.md) and
 [ripple](../ripple.md).
