@@ -34,6 +34,7 @@ is built.
 | Documents | the text of reports, and values read from them with the page and the quote | [Unify](unify.md#documents) (draft) |
 | Rules | gaps filled for chosen records, inside a stated budget | [Loading](loading.md#rules) (draft) |
 | Corrections applied | a person's correction takes effect where the unified tables are made | [Corrections](corrections.md) |
+| The serve layer | one site, or the sites in a box, answered over HTTP from the unified tables, with credit and the reason for every gap | [Serve](serve.md) (draft) |
 | Scheduled runs | a run starts by itself; today a person starts it | [Runs](runs.md) |
 
 How a part gets from an idea to "built" is in [contributing](../../CONTRIBUTING.md).

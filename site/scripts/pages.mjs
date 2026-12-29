@@ -16,6 +16,7 @@ export const GUIDE = [
 	{ file: 'checks', section: 'design' },
 	{ file: 'publishing', section: 'design' },
 	{ file: 'unify', section: 'design', draft: true },
+	{ file: 'serve', section: 'design', draft: true },
 	{ file: 'principles', section: 'design' },
 	{ file: 'cli', section: 'use' },
 	{ file: 'runs', section: 'use' },

@@ -70,6 +70,9 @@ everything minetl adds, in tables of its own that point back.
 
 Use the source layer for one publisher's data as it is, and the unify layer to ask one question of them all.
 
+A third layer is designed and not built: [serve](serve.md) would answer a question about one site or one area over HTTP, from
+those same tables, for applications that cannot scan a table for every view. Until it exists, the files are read directly.
+
 In the unify layer, a **mapping** says what each publisher's column means in the shared vocabulary. This is schema mapping, kept as
 rows of data and not as code:
 

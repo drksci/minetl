@@ -1,0 +1,147 @@
+# Spec Delta
+
+## ADDED Requirements
+
+### Requirement: The files are the truth
+The serve layer SHALL answer only from files of a published commit of the lake, and SHALL hold no fact that is not in them. Every file it reads SHALL be readable by anyone without the service.
+
+#### Scenario: The service is lost
+- **WHEN** the service and its caches are deleted and deployed again
+- **THEN** every answer is the same as before, and nothing was lost
+
+#### Scenario: A reader without the service
+- **WHEN** a reader fetches a shard from the lake directly
+- **THEN** it is plain JSON, one thing a line, in the shape the published schema describes
+
+### Requirement: A thing is found without a scan
+The run SHALL write, in the same commit as the unified tables, shard files chosen by a hash of a thing's id and part files listed with their boxes, so that one thing or the things in a box are found by reading whole files of bounded size. The service MUST NOT read Parquet.
+
+#### Scenario: One thing by id
+- **WHEN** a caller asks for a thing by its id
+- **THEN** the service reads one shard and answers with that thing
+
+#### Scenario: A record that is part of a site
+- **WHEN** a caller asks for the id of a record that is a member of a site
+- **THEN** the answer leads to the site, from the `member` table, and no list of aliases exists
+
+#### Scenario: The things in a box
+- **WHEN** a caller asks for a kind within a box
+- **THEN** the service reads only parts whose boxes meet it, at most four for one page, and gives a link to the next page
+
+#### Scenario: Nothing changed
+- **WHEN** a run finds the unified tables unchanged
+- **THEN** it writes no shard and uploads none
+
+### Requirement: Two faces from one vocabulary
+The service SHALL offer a REST face in the shape of OGC API Features Part 1 Core, described by OpenAPI, and a GraphQL schema with named operations. The JSON Schema, the GraphQL schema and the OpenAPI document SHALL be generated from the unify layer's vocabulary and published in every commit; none SHALL be written by hand.
+
+#### Scenario: A property is added
+- **WHEN** a property is added to the vocabulary
+- **THEN** it is in the answers and in all three schemas after the next run, with no file of the service edited and no deploy
+
+#### Scenario: A named operation
+- **WHEN** a caller sends the name of a listed operation with `GET`
+- **THEN** it is answered, and the answer is cached like any other
+
+#### Scenario: An operation that is not listed
+- **WHEN** a caller sends a GraphQL query that is not on the list
+- **THEN** it is refused
+
+#### Scenario: A thing with no position
+- **WHEN** a thing has no position
+- **THEN** it is served by the same face, with no geometry
+
+### Requirement: The caller says what it accepts
+A caller SHALL be able to name the origins it accepts and the least confidence. For each property the answer SHALL be the first of the published values, in the unify layer's order, that the caller accepts. The service MUST NOT reorder, merge or compute values.
+
+#### Scenario: The default
+- **WHEN** a caller names no filter
+- **THEN** each property has the value the unify layer shows, with its origin, source and confidence
+
+#### Scenario: A value the filter leaves out
+- **WHEN** the only values of a property are of an origin the caller does not accept
+- **THEN** the property has no value and says `excluded` with that origin, and does not say `missing`
+
+#### Scenario: What there is
+- **WHEN** a caller asks for a kind's coverage
+- **THEN** it gets, for each property, the count of values of each origin and of each missing reason, and no thing was read
+
+### Requirement: A missing value says why
+A property with no value SHALL carry the unify layer's missing reason, unchanged.
+
+#### Scenario: Nobody asked
+- **WHEN** a property of a thing was never looked for
+- **THEN** the answer says `not_asked`
+
+### Requirement: A read starts nothing
+Reading any address of the service SHALL NOT start a fetch, a fill or a request, and SHALL NOT write anywhere but the cache.
+
+#### Scenario: A crawler
+- **WHEN** every address of the service is read
+- **THEN** no publisher is asked for anything and no row is added to any list
+
+### Requirement: A fill is asked for, and a rule decides
+A request for a fill SHALL be a row that names a thing and a property. Only a rule whose mode is `request`, with a limit, SHALL act on it, at a run. The same request twice SHALL be one row.
+
+#### Scenario: A request a rule covers
+- **WHEN** a cell that is `not_asked` is requested and a rule of mode `request` covers it
+- **THEN** the next run fills it inside the rule's limit, and the thing's answer changes
+
+#### Scenario: A request nothing covers
+- **WHEN** a requested cell is covered by no rule, has a value or is pending
+- **THEN** the caller is told that state at once and no row is written
+
+#### Scenario: No token
+- **WHEN** a request arrives online without a consumer's token
+- **THEN** it is refused
+
+### Requirement: Every answer names its commit and its publishers
+Every answer SHALL name the commit it was read at, and SHALL credit each source whose value is in it with its publisher and its licence as stated, or `not stated`. A caller SHALL be able to pin a commit.
+
+#### Scenario: A pinned commit
+- **WHEN** a caller names a commit
+- **THEN** every value of the answer is of that commit
+
+#### Scenario: A licence that is not stated
+- **WHEN** a value comes from a source with no stated licence
+- **THEN** the answer says `not stated` and names no licence
+
+### Requirement: Nothing about access
+Every answer SHALL carry one fixed notice that the data is not for navigation or safety and says nothing about whether a site may be entered. The service MUST NOT offer a field, parameter, sort or filter about access or safety.
+
+#### Scenario: Any answer
+- **WHEN** any answer about a thing is read
+- **THEN** it carries the notice, and no word of ours says a site is open, safe or accessible
+
+### Requirement: Cached by commit, with no store
+The service SHALL cache by commit and address, SHALL learn of a new commit within a stated time without being told, and SHALL keep no database, pointer store or webhook. No answer SHALL stay in a cache of ours for more than a day after its source is withdrawn.
+
+#### Scenario: A new commit
+- **WHEN** a run publishes a commit
+- **THEN** answers are of that commit within ten minutes, and no answer mixes two commits
+
+#### Scenario: A thing that did not change
+- **WHEN** a caller sends the ETag of a thing that is the same in a later commit
+- **THEN** the answer is `304`
+
+#### Scenario: The lake does not answer
+- **WHEN** the lake fails and a shard is cached
+- **THEN** the cached answer is given; with nothing cached, the answer is `503` with the time to wait
+
+### Requirement: Bounded
+A page SHALL hold at most 100 things, a request SHALL read at most 20 files, and a path of the service SHALL stay inside the free plan's limits as measured before it goes live.
+
+#### Scenario: A wide box
+- **WHEN** a caller asks for a box that meets many parts
+- **THEN** it is answered a page at a time, and no single request reads more than four parts
+
+### Requirement: Portable, and proven by vectors
+The service SHALL use only the Fetch API and two seams, the lake and the cache. It SHALL run from a folder with no account. Its behaviour SHALL be stated as contract vectors that any implementation passes with no network.
+
+#### Scenario: A laptop
+- **WHEN** the service is started on a folder that holds a built lake
+- **THEN** every vector passes
+
+#### Scenario: Another host
+- **WHEN** the service is moved to another host
+- **THEN** only the two seams are written again, and no address, key or file changes

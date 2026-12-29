@@ -20,6 +20,8 @@ flowchart TB
 |---|---|---|
 | **Source layer** | what each publisher served, unchanged, and tables of it in their own columns | the dataset `minetl-source` |
 | **Unify layer** | the same facts in one vocabulary, one record a site | the dataset `minetl-facets` |
+| **Serve layer** | answers about one thing or one area over HTTP, read from the unified tables (draft) | one site by its id |
+| **Shard** | a small file of the serve layer: the answers of the things whose ids hash to it (draft) | one line a site |
 | **Policy** | what decides which data is loaded, when and in what order | `cadence: weekly` |
 | **Rule** | a policy for single records (draft) | the reports of the 25 deepest sites |
 | **Lake** | where both layers are published, as open files | two datasets on Hugging Face |

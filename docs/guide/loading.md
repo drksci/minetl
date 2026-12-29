@@ -29,8 +29,9 @@ Data moves in two directions that never touch each other.
 <!-- figure: path -->
 
 - **Filling** is done by a run. It compares what is wanted with what is there, and does the difference.
-- **Reading** goes down until something answers: the application's cache, then the published files. minetl has no API server. The
-  files are the API, and an application puts its own cache in front of them.
+- **Reading** goes down until something answers: the application's cache, then the published files. minetl has no API server today.
+  The files are the API, and an application puts its own cache in front of them. A [serve layer](serve.md) in front of the files
+  is designed; it reads them and starts no fill.
 
 ## Modes
 
@@ -116,7 +117,8 @@ sequenceDiagram
     R->>L: value, or why not
 ```
 
-A thousand people asking for the same depth are one row of work.
+A thousand people asking for the same depth are one row of work. How a request would be sent, and what keeps it from being abused,
+is on the [Serve](serve.md#requests) page.
 
 ## Settings
 

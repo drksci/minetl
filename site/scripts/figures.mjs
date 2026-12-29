@@ -223,8 +223,8 @@ export const FIGURES = {
 	},
 
 	layers: {
-		label: 'Two layers, each made from the one below',
-		html: `<div class="stack">${card('to', 'Unify', 'designed, being built', `${seq(['Map to one vocabulary', 'Match records of one site', 'Choose a value, keep the others'])}<small>Its rule: every value says which source it came from.</small>`)}<p class="up">made from, and can be made again</p>${card(
+		label: 'Three layers, each made from the one below',
+		html: `<div class="stack">${card('dashed', 'Serve', 'designed, not built', `${seq(['Find one thing or one area', 'Keep what the caller accepts', 'Credit every publisher'])}<small>Its rule: an answer adds nothing and starts nothing.</small>`)}<p class="up">reads, and can be made again</p>${card('to', 'Unify', 'designed, being built', `${seq(['Map to one vocabulary', 'Match records of one site', 'Choose a value, keep the others'])}<small>Its rule: every value says which source it came from.</small>`)}<p class="up">made from, and can be made again</p>${card(
 			'from', 'Source', 'built',
 			`${seq(['Fetch', 'Keep as served', 'Decode into the publisher’s columns'])}<small>Its rule: nothing the publisher said is changed.</small>`,
 		)}<p class="up">fetched from</p>${card('dashed', 'Publishers', 'not ours', `<p class="cloud">${[own('ArcGIS REST'), own('WFS'), own('OGC API Features'), own('CKAN'), own('STAC'), own('files')].join('')}</p>`)}</div>${KEY}`,
@@ -371,12 +371,48 @@ export const FIGURES = {
 		]),
 	},
 
+	serving: {
+		label: 'One request, from the cache down to the lake',
+		html: flow(5, [
+			['Ask', 'An application asks for one site by its id.'],
+			['Cache', 'Asked before, at this commit? The answer is given at once.'],
+			['Commit', 'Which commit is the newest? Asked at most every five minutes.'],
+			['Shard', 'One small file, named by a hash of the id. Read from the lake, then kept.'],
+			['Answer', 'The site’s line, with what the caller accepts, its publishers and its commit.', 'to'],
+		]),
+	},
+
+	answer: {
+		label: 'A question, and an answer that says where each value came from',
+		html: `<div class="join">${card('from', 'You ask', 'one site', facts([['id', '<code>…site:xx_survey/4417</code>'], ['origin', 'any'], ['confidence', 'any']]))}${wire('find, filter, credit')}${card(
+			'to', 'Oak Hill Mine', 'one answer',
+			facts([
+				[shared('depth_m'), `45${said('register', '36.6')}`],
+				[shared('status'), `CLOSED${said('register', 'ABANDONED')}`],
+				[shared('ore_tonnes'), `${quiet('missing')} <code>not_asked</code>`],
+				['credit', 'Mines register, CC-BY-4.0 · Geological survey, licence not stated'],
+				['commit', '<code>9f2c41d</code>'],
+			]),
+		)}</div>`,
+	},
+
+	asking: {
+		label: 'Asking for a value is a row in a list, and a rule decides',
+		html: `${flow(5, [
+			['Read', 'The answer says <code>not_asked</code>. Nothing else happens.'],
+			['Ask', 'A separate request names the site and the property.'],
+			['List', 'It becomes one row. The same request again adds none.'],
+			['Rule', 'At the next run, a rule with a limit decides whether to look.', 'dashed'],
+			['Read', 'The same address now has the value, or says why not.', 'to'],
+		])}<p class="verdict">${good('never')}<span>Reading does not ask. Only a rule spends, and only inside its limit.</span></p>`,
+	},
+
 	roadmap: {
 		label: 'Where minetl stands',
 		html: cols(3, [
 			card('to', 'Works today', 'built', list(['The source layer: fetch, keep as served, decode', 'A connector for each protocol, and a catalogue of settings', 'Runs that resume, check and publish', 'Two public datasets, with a card for each source'])),
 			card('model', 'Being built', 'designed', list(['The unify layer: vocabulary, mapping, matching, choice', 'The loop that keeps mappings up to date', 'A lake in a folder or an S3 bucket'])),
-			card('dashed', 'Next', 'not started', list(['Documents: text and values read from reports', 'Rules that fill gaps inside a budget', 'Scheduled runs'])),
+			card('dashed', 'Next', 'not started', list(['Documents: text and values read from reports', 'Rules that fill gaps inside a budget', 'The serve layer: answers over HTTP (designed)', 'Scheduled runs'])),
 		]),
 	},
 };
