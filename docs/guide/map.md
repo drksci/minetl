@@ -1,6 +1,6 @@
 # Map
 
-> **Draft.** Designed, being built. The tables published today were mapped by hand.
+> **Draft.** A first version is published. This is the design that replaces it, and it is being built. Today's mappings were written by hand.
 
 A mapping says what each column means, and what has to be done to read it (schema mapping).
 

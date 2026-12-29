@@ -1,6 +1,6 @@
 # Read
 
-> **Draft.** Designed, being built. The first version, published today, reads each source with code written for it.
+> **Draft.** A first version is published. This is the design that replaces it, and it is being built.
 
 The unify layer never asks a publisher for anything. It reads the source layer's tables, and before it interprets a column it looks at what is in it.
 

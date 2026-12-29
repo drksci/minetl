@@ -17,16 +17,34 @@ The cheapest place is tried first, and the first that answers is used:
 
 What is found never replaces what a publisher states. If a list gives the number one day, the list's is shown and this one is kept.
 
+## Provenance
+
+Every value says how it was made, by whom, from what, and how sure that is. A polyfill is no exception: what it fills in is marked as read or as AI.
+
+<!-- figure: provenance -->
+
+An application gets these as fields beside the value, and can [refuse what it does not trust](api/read.md#provenance).
+
+Where two values disagree, the order of trust is fixed: corrected, stated, formula or read, and AI last.
+
 ## Gaps
 
-An application gets a value, or the reason there is none ([all seven](match.md#values)). A value says how it came to be. This is its **origin**:
+Where there is no value there is a reason instead, such as “not asked” ([all seven](match.md#values)).
 
-| Origin | Means |
-|---|---|
-| `source` | a publisher stated it |
-| `curated` | a person corrected it |
-| `derived` | a rule worked it out |
-| `inferred` | an AI model read or judged it |
+## Loading
+
+A polyfill can also make a whole table out of documents. Here an AI model reads a visitors' book into rows. The query is the same each time, and two words of
+[GraphQL](https://graphql.org) say when the work is done:
+
+<!-- figure: book -->
+
+| | Query | Work | Answer |
+|---|---|---|---|
+| **Lazy** | as it is | none | at once, with the gaps and what could fill them |
+| **Sync** | with a `budget` | now | when all is done |
+| **Async** | with a `budget`, and `@defer` or `@stream` | now | at once, and the rest as it is found |
+
+If the caller hangs up, the work goes on, and the next one to ask finds it done.
 
 ## Budget
 
@@ -36,9 +54,9 @@ number.
 | Polyfill | Works it out from | Budget here |
 |---|---|---|
 | read text we already hold | nothing used | 0 |
-| fetch a letter and read its text | requests | 1 |
-| read a scanned letter (OCR) | pages | 3 |
-| ask an AI model | tokens | 6 |
+| fetch a letter that has its text | requests | 1 |
+| fetch a scanned letter, and read it (OCR) | requests and pages | 3 |
+| ask an AI model about a page | tokens | 6 |
 
 The figures are made up. What is behind them stays inside the polyfill, so a service underneath can change its prices and no rule or application has to. A
 gap has a budget, a rule has one, and so does a [grant](api/write.md#grants), so they can be compared:
@@ -63,16 +81,14 @@ The scope is a query, so it moves by itself: when a number is found, that house 
 
 - `upfront`: before the build is published, for what every page needs;
 - `background`: some runs later. Until then the gap says `pending`;
-- `request`: after someone has asked.
+- `request`: when a query asks for it.
 
 A source's own limits come first: a rule can ask for less than a publisher allows, and never for more.
 
-## Requests
+## Limits
 
-A read never waits for work. Where a rule of mode `request` covers the gap, the read leaves a request, and the next run takes it.
-
-- **Only a rule can allow it.** A read of a field that no such rule covers leaves nothing.
-- **Repeats are one request.** A thousand people who open the same page ask for one piece of work.
+- **Only a rule can allow work.** A budget in a query does nothing for a field that no rule covers.
+- **Repeats are one piece of work.** A thousand people who ask for the same gap share one answer.
 - **Anything above 0 needs a [grant](api/write.md#grants)**, a signed token with a budget of its own.
 
 ## Documents

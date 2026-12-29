@@ -1,6 +1,6 @@
 # Match
 
-> **Draft.** Designed, being built. A first version is published, and joins records by position and name.
+> **Draft.** A first version is published. This is the design that replaces it, and it is being built.
 
 When are two records the same thing? Rules decide, so the answer is the same every time and can be checked. The field calls this entity
 resolution, or conflation for things on a map.

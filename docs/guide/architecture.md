@@ -20,10 +20,7 @@ the dataset only when a source is withdrawn.
 
 <!-- figure: layers -->
 
-| Layer | Its rule | State | Read on |
-|---|---|---|---|
-| Source | nothing the publisher said is changed | built | [Pipeline](#pipeline), below |
-| Unify | every value says which source it came from | a first version is published; the design is being built | [Unify](ontology.md) |
+Read on: the source layer is below, under [Pipeline](#pipeline), and [Unify](unify.md) has its own pages.
 
 ## Pipeline
 

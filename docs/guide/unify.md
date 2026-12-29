@@ -1,6 +1,6 @@
 # Unify
 
-> **Draft.** A first version is published. These pages describe the full design, which is being built.
+> **Draft.** A first version is published. This is the design that replaces it, and it is being built.
 
 The unify layer says the same facts in shared words, with one record for each thing. It never overwrites a publisher: every value names who
 said it, and the answers that were not chosen are kept.

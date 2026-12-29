@@ -5,12 +5,8 @@ through minetl, from the list an office publishes to the answer an application g
 
 <!-- figure: stories -->
 
-| Page | Shows |
-|---|---|
-| [Twins](examples/twins.md) | two records of one house become one |
-| [Gap](examples/gap.md) | a missing number is found in an old letter |
-| [Typo](examples/typo.md) | a wrong number is corrected, and only what it touches is redone |
-| [Acme](examples/acme.md) | the program that runs the built stages of all three, on your computer |
+Follow [Twins](examples/twins.md), [Gap](examples/gap.md) or [Typo](examples/typo.md), then run the built stages of all three on your own computer with
+[Acme](examples/acme.md).
 
 The same stories come back on the page of each stage, so you can also start there: [pull](pull.md), [read](read.md), [write](write.md),
 [map](map.md), [match](match.md), [polyfill](polyfill.md).

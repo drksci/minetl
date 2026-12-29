@@ -2,6 +2,8 @@
 // (src/styles/figures.css). One colour has one meaning in all of them: blue is a publisher's own word, yellow is the shared
 // vocabulary, violet is an AI model.
 
+import { BASE } from './pages.mjs';
+
 export const chip = (kind, text) => `<span class="chip ${kind}">${text}</span>`;
 export const own = (text) => chip('own', text);
 export const shared = (text) => chip('shared', text);
@@ -59,16 +61,44 @@ export const tabs = (name, views) =>
 	`<div class="tabs">${views.map(([title, , , kind = ''], i) => `<input type="radio" name="${name}" id="${name}-${i}"${i ? '' : ' checked'}><label class="${kind}" for="${name}-${i}">${title}</label>`).join('')}${views
 		.map(([, html, note]) => `<div class="view">${html}<p class="verdict"><span>${note}</span></p></div>`)
 		.join('')}</div>`;
+/** The stages as one slim bar over the full width, to go back and forward in. Each has its page, or its view in the same figure. */
+export const stagebar = (name, stages) =>
+	`<div class="tabs stages">${stages.map(([title, , , kind = ''], i) => `<input type="radio" name="${name}" id="${name}-${i}"${i ? '' : ' checked'}><label class="${kind}" for="${name}-${i}">${title}</label>`).join('')}${stages
+		.map(([title, html, note, , page], i) => `<div class="view">${html}<p class="verdict"><span>${note}</span></p><p class="onward"><a href="${BASE}/guide/${page}/">How ${title === 'API' ? 'the API' : title} works</a>${stages[i + 1] ? `<label class="next" for="${name}-${i + 1}">${stages[i + 1][0]} →</label>` : ''}</p></div>`)
+		.join('')}</div>`;
 export const LANES = ['Bytes', 'Table', 'Statements', 'Match', 'Values', 'Publish'];
 export const ripple = (states) =>
 	`<ol class="lanes">${states.map(([what, state], i) => `<li class="${state || 'idle'}"><b>${LANES[i]}</b><i></i><small>${what}</small></li>`).join('')}</ol>`;
 export const squares = (n, on) => `<span class="squares">${Array.from({ length: n }, (_, i) => `<i${i < on ? ' class="on"' : ''}></i>`).join('')}</span>`;
 /** A query as the skeleton of its answer: one line for each field, what stands beside it, and how it came. */
-export const line = (depth, key, cell = '', tag = '', kind = '') => `<li class="${kind}" style="--d:${depth}"><code>${key}</code><span class="cell">${cell}</span><span class="tag">${tag}</span></li>`;
+export const line = (depth, key, cell = '', tag = '', kind = '', more = '') => {
+	const row = `<code>${key}</code><span class="cell">${cell}</span><span class="tag">${tag}</span>`;
+	return `<li class="${kind}" style="--d:${depth}">${more ? `<details${kind === 'new' ? ' open' : ''}><summary class="l">${row}</summary>${more}</details>` : `<div class="l">${row}</div>`}</li>`;
+};
 export const bone = (width, kind = '') => `<i class="bone ${kind}" style="--w:${width}rem"></i>`;
 export const STATED = chip('stated', 'stated');
-export const WORKED = chip('worked', 'worked out');
+/** How a value was made. One mark for each, the same in every figure. */
+export const HOW = {
+	column: ['stated', 'stated', 'source'],
+	correction: ['fixed', 'corrected', 'curated'],
+	formula: ['worked', 'formula', 'derived'],
+	reading: ['read', 'read', 'derived'],
+	model: ['ai', 'AI', 'inferred'],
+};
+export const ICONS = {
+	column: '<path d="M2.5 3.5h11v9h-11zM2.5 6.5h11M7 6.5v6"/>',
+	correction: '<path d="M3 13l.8-3.2 7-7 2.4 2.4-7 7z"/>',
+	formula: '<path d="M11.5 3.2C9.400 2.500 8.600 3.600 8.300 5.500L7.300 11c-.3 1.700-1.200 2.400-2.800 1.900M5.500 7h5"/>',
+	reading: '<path d="M4 2.500h5.500L12.500 5.500v8H4zM6 8h4.500M6 10.500h4.500"/>',
+	model: '<path d="M8 2l1.500 4.500L14 8l-4.500 1.500L8 14 6.500 9.500 2 8l4.500-1.500z"/>',
+};
+export const mark = (how) => `<span class="chip how ${HOW[how][0]}"><svg viewBox="0 0 16 16" aria-hidden="true">${ICONS[how]}</svg>${HOW[how][1]}</span>`;
+/** How sure a value is, from 0 to 1. */
+export const sure = (n) => `<span class="sure" title="confidence ${n}"><i style="--n:${n}"></i>${n}</span>`;
+/** One value of an answer. It opens to say how it was made, by whom, from what, and how sure it is. */
+export const value = (key, cell, { how, by, from, confidence = 1, said, polyfill }, kind = '') =>
+	line(1, key, cell, `${confidence < 1 ? sure(confidence) : ''}${mark(how)}`, kind,
+		`<dl class="made">${[['how', `${how}${polyfill ? ' <small>by a polyfill</small>' : ''}`], ['by', by], ['from', from], ['confidence', confidence], ...(said ? [['said', said]] : [])].map(([k, v]) => `<div><dt><code>${k}</code></dt><dd>${v}</dd></div>`).join('')}</dl>`);
 /** What a caller sees: the request, the tree as it is then, and the header that matters. */
 export const tree = (lines, verb, address, foot) =>
 	`<div class="live"><p class="req"><b>${verb}</b><code>${address}</code></p><ul>${lines.join('')}</ul>${foot ? `<p class="res">${foot.map((f) => `<code>${f}</code>`).join('')}</p>` : ''}</div>`;
-export const offer = (what, budget, first) => line(2, '', `${what}`, `budget ${budget}`, `offer${first ? ' first' : ''}`);

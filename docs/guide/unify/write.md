@@ -1,6 +1,6 @@
 # Write
 
-> **Draft.** Designed, being built. The tables published today are listed in [data](../data.md#unify).
+> **Draft.** A first version is published. This is the design that replaces it, and it is being built. Today's tables are listed in [data](../data.md#unify).
 
 What the unify layer produces, and how it goes live.
 

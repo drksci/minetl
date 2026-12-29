@@ -66,6 +66,17 @@ A caller SHALL be able to name the origins it accepts and the least confidence. 
 - **WHEN** a caller asks for a kind's coverage
 - **THEN** it gets, for each property, the count of values of each origin and of each missing reason, and no thing was read
 
+### Requirement: A value says how it was made
+A shown value SHALL say how it was made, by whom, with what, from what and when, beside its origin and confidence. `how` SHALL be one of `column`, `correction`, `formula`, `reading` and `model`. All of it SHALL come from the value's statement.
+
+#### Scenario: A value that a polyfill read in a letter
+- **WHEN** a caller reads a value that a rule took from a scanned page
+- **THEN** it gets `reading`, the rule's name, the file, the page and the words, and the confidence
+
+#### Scenario: A value that a model gave
+- **WHEN** a caller reads a value whose origin is `inferred`
+- **THEN** `by` names the rule, and `with` the model and the version of its prompt
+
 ### Requirement: A missing value says why
 A property with no value SHALL carry the unify layer's missing reason, unchanged.
 
@@ -73,8 +84,8 @@ A property with no value SHALL carry the unify layer's missing reason, unchanged
 - **WHEN** a property of a thing was never looked for
 - **THEN** the answer says `not_asked`
 
-### Requirement: A read answers at once and does no work
-Reading any address of the service SHALL be answered from what is published, with the reason for every missing value, and SHALL NOT fetch from a publisher, start a fill or wait for one. The only thing a read MAY write, besides the cache, is a claim.
+### Requirement: A query without a budget answers at once and does no work
+A query whose budget is 0, and any address read with `GET`, SHALL be answered from what is published, with the reason for every missing value, and SHALL NOT fetch from a publisher, start a fill or wait for one. The only thing it MAY write, besides the cache, is a claim.
 
 #### Scenario: A crawler
 - **WHEN** every address of the service is read
@@ -84,28 +95,43 @@ Reading any address of the service SHALL be answered from what is published, wit
 - **WHEN** a claim cannot be written
 - **THEN** the answer is the same, and a later read makes the claim
 
+### Requirement: Running the query is the request
+A query SHALL be able to give a budget, and SHALL need no other call to have its gaps filled. Without a directive the answer SHALL be given when the work is done. With `@defer` or `@stream` the known values SHALL come first, and each fill in the same answer when it is done. The lightest polyfill that fits SHALL be used for each gap. Work that has started SHALL be finished and kept when the caller leaves. Where the work cannot be done while the answer is open, the cell SHALL say `pending`.
+
+#### Scenario: Sync
+- **WHEN** a query with enough budget asks for a missing value and has no directive
+- **THEN** one answer is given, with the value and how it was made
+
+#### Scenario: Async
+- **WHEN** the same query defers the missing field
+- **THEN** the known fields are sent first, and the value follows in the same answer
+
+#### Scenario: Rows read out of documents
+- **WHEN** a query streams a list that a model reads out of four pages, one of which has nothing
+- **THEN** each row is sent when its page is read, and the empty page is recorded and not read again
+
+#### Scenario: The budget is too small
+- **WHEN** no polyfill of a gap fits what is left of the budget
+- **THEN** the gap stays, says so, and keeps its proposals
+
+#### Scenario: Watching the work
+- **WHEN** a query streams `steps`
+- **THEN** it is sent what was fetched, read, asked and checked, in the order it was done
+
 ### Requirement: A caller can learn the budget before asking
-A request for fills SHALL accept a dry run, which writes nothing and starts nothing. It SHALL say how many of the cells have a value, by origin; how many are missing, by reason; and for each rule that could fill some, how many cells and their budget. A budget SHALL be one whole number, worked out by the producer of the value before it starts, and the same inputs SHALL give the same number. What it is worked out from SHALL NOT be part of the answer.
-
-#### Scenario: A dry run
-- **WHEN** a caller asks for four properties of a site as a dry run, and one is missing and covered by a rule
-- **THEN** the answer counts three present by origin and one missing by reason, gives the rule and the budget, and no claim exists afterwards
-
-#### Scenario: Completeness without a body
-- **WHEN** a thing is asked for with `HEAD`
-- **THEN** the headers give the number of its cells by origin and the number missing, and there is no body
+A gap SHALL list the polyfills that could fill it, lowest budget first, each with how, by whom, with what, from what, and its budget. A query that asks for cells without values SHALL get this plan and start nothing. A budget SHALL be one whole number, worked out by the producer of the value before it starts, and the same inputs SHALL give the same number. What it is worked out from SHALL NOT be part of the answer. The plan SHALL be in the answer's data, and not in headers of our own.
 
 #### Scenario: What could fill a gap
-- **WHEN** a thing with one missing property is asked for with `OPTIONS`
-- **THEN** the answer lists the rules that could fill it, lowest budget first, with the origin and the budget, and starts nothing
+- **WHEN** a thing with one missing property that two rules cover is asked for
+- **THEN** the gap lists both, the lighter first, and nothing starts
 
 #### Scenario: A budget for each record
 - **WHEN** an operation asks for two properties of three sites, and one site lacks one of them and a rule could fill it
 - **THEN** that site's budget is the rule's, the others' are 0, the page's is the sum, and a missing property that was not asked for adds nothing
 
 #### Scenario: The same question twice
-- **WHEN** the same dry run is made twice of one published version
-- **THEN** the budget is the same number
+- **WHEN** the same plan is asked for twice of one published version
+- **THEN** the budgets are the same numbers
 
 ### Requirement: Work with a budget needs a grant
 A fill with a budget above 0 SHALL start only for a claim that came with a grant: a token signed by the owner that names the application, the rules it may use, the most it may use in all, and when it ends. The service SHALL be able to check a grant and not to issue one. A run SHALL stop at the smaller of what is left of the grant's budget and the rule's, SHALL keep to the limits of the source, and SHALL record what each grant has used.

@@ -8,8 +8,8 @@ account, and without installing minetl.
 
 <!-- figure: datasets -->
 
-What is in them today, source by source and column by column, is on the [live page](https://drksci.com/dossier/minetl), which is written from the data
-itself. This guide does not repeat it.
+What is in them today is on their cards: [`minetl-source`](https://huggingface.co/datasets/drksci/minetl-source) and
+[`minetl-facets`](https://huggingface.co/datasets/drksci/minetl-facets). The [atlas](https://drksci.com/dossier/minetl) still shows an earlier edition, so its counts are lower.
 
 ## Queries
 
@@ -58,7 +58,7 @@ Each attribute of `site` has companion columns that say where its value came fro
 |---|---|---|
 | `depth_m` | double | the value |
 | `depth_m__source_id` | string | the source that gave it |
-| `depth_m__origin` | string | `source`, `curated`, `derived` or `inferred`: [what they mean](polyfill.md#gaps) |
+| `depth_m__origin` | string | `source`, `curated`, `derived` or `inferred`: [what they mean](polyfill.md#provenance) |
 | `depth_m__confidence` | double | how sure that is, from 0 to 1 |
 | `depth_m__n_values` | integer | how many statements gave a value |
 | `depth_m__statement_id` | string | the row of `statement` it was read from |
