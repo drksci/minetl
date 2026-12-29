@@ -121,6 +121,54 @@ export const FIGURES = {
 		)}</div><div class="apart">${own('ORE_DEPTH')}<span>looks alike, and is kept apart: it is the depth of the <b>orebody</b>, not of the mine</span></div>${KEY}`,
 	},
 
+	inference: {
+		label: 'What does this column mean? The evidence, and the answer',
+		html: `<div class="join">${card('from', own('TIEFE_M'), 'a German register', facts([
+			['described as', '“Tiefe des Schachtes”'], ['commonest values', '12.5, 80, 210'], ['filled', '64% of rows'], ['columns beside it', `${own('SCHACHT')} ${own('BAUJAHR')}`],
+		]))}${wire('infer')}${card('model', 'The reasoning', 'kept with the answer', `${list([
+			'<b>Tiefe</b> is German for depth', 'it is the depth of a <b>shaft</b>, not of the orebody', 'the values fit a mine working, in metres', 'a second model, asked blind, agrees',
+		])}<p>${ai('means')} ${shared('depth_m')}</p>`)}</div>${KEY}`,
+	},
+
+	standards: {
+		label: 'Ours, and the nearest idea in a standard',
+		html: pairs(['In minetl', 'Nearest in a standard'], [
+			`<div class="row"><span>${shared('site')}</span>${wire('compare')}<span>${say('Mine, MineralOccurrence', 'INSPIRE Mineral Resources')}</span></div>`,
+			`<div class="row"><span>${shared('event')}</span>${wire('compare')}<span>${say('MiningActivity, OreMeasure', 'INSPIRE Mineral Resources')}</span></div>`,
+			`<div class="row"><span>${shared('depth_m')}</span>${wire('not a match')}<span>${say('EarthResourceDimension.depth', 'the same word, but it is the depth of the deposit, not of a shaft')}</span></div>`,
+		]),
+	},
+
+	evolution: {
+		label: 'Align, convert or extend',
+		html: `${cols(3, [
+			card('', 'Align', '', `<p>The idea is known under another name.</p><p>${own('PROFONDEUR')} → ${shared('depth_m')}</p>`),
+			card('', 'Convert', '', `<p>The idea is known, in another form.</p><p>${own('120 ft')} → ${shared('36.6 m')}</p><p>${own('ABANDONED MINE')} → ${shared('ABANDONED')}</p>`),
+			card('to', 'Extend', '', `<p>The idea is new, so the ontology gains it, with a definition and its evidence.</p><p>${own('SEAM_THK')} → ${shared('+ seam_thickness_m')}</p>`),
+		])}${KEY}`,
+	},
+
+	bounds: {
+		label: 'What each change has to pass before it goes live by itself',
+		html: cols(3, [
+			card('', 'Map', 'a column or a code', '<p>98% of its values fit, and at most 1 site in 1,000 shows something else.</p>'),
+			card('', 'Add', 'a property or a term', '<p>It touches only values that had no meaning.</p>'),
+			card('', 'Rename', '', '<p>The tables are the same but for the name.</p>'),
+			card('', 'Merge', 'two into one', '<p>No record gives the two different values, and a blind second look agrees.</p>'),
+			card('', 'Split', 'one into two', '<p>Every value falls on one side, and none is lost.</p>'),
+			card('dashed', 'Undo', '', '<p>Always allowed. A change that fails its test later is taken back.</p>'),
+		]),
+	},
+
+	versions: {
+		label: 'Three versions of the ontology, and why each differs',
+		html: `<ol class="steps n3">${[
+			step('1', 'March', '', `<p><code class="diff">+ seam_thickness_m</code></p><p>Three sources state it, and nothing in the model fitted.</p>`),
+			step('2', 'April', '', `<p><code class="diff">shaft_depth → depth_m</code></p><p>Merged: no record gave the two different values.</p>`),
+			step('3', 'May', 'dashed', `<p><code class="diff">undo: OB_DEPTH is depth_m</code></p><p>A new description says that it is the orebody’s depth.</p>`),
+		].join('')}</ol>`,
+	},
+
 	adaptation: {
 		label: 'A new column arrives, and gets its meaning',
 		html: `<ol class="steps">${[
