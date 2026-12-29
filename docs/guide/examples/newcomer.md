@@ -1,6 +1,6 @@
 # Newcomer
 
-A fourth office starts to publish: the police station keeps a list of what people report. Add it to the county, then ask a question that takes two offices to answer. This follows the [quickstart](../quickstart.md), and takes five minutes.
+A fourth office starts to publish: the police station keeps a list of what people report. Add it to the county, then ask a question that takes two offices to answer. This follows the [first run](https://drksci.github.io/minetl/#run), and takes five minutes.
 
 <!-- figure: newcomer -->
 

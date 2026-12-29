@@ -14,7 +14,7 @@ On Monday Gloom Cottage has 13 ghosts. On Tuesday the Town Hall's list says 1,30
 
 ## Query
 
-The Python works today, on the office's own tables, after the [change](../quickstart.md#change). The GraphQL is what an application will send once the API is built.
+The Python works today, on the office's own tables, after the [change](https://drksci.github.io/minetl/#change). The GraphQL is what an application will send once the API is built.
 
 <!-- tabs -->
 
@@ -52,5 +52,5 @@ GLOOM COTTAGE: 1300 ghosts?
 
 ## Try
 
-The first two stages are built. The [quickstart](../quickstart.md#change) makes this very change. How it is noticed, corrected and passed on is explained in [changes](../read.md#changes), [errata](../errata.md) and
+The first two stages are built. The [front page](https://drksci.github.io/minetl/#change) makes this very change. How it is noticed, corrected and passed on is explained in [changes](../read.md#changes), [errata](../errata.md) and
 [ripple](../ripple.md).
