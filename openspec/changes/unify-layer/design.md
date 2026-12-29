@@ -1,6 +1,6 @@
 # Design: the unify layer
 
-**Status: proposed, second version. Not approved. Nothing here may be built.** The first version was reviewed
+**Status: second version, approved by the owner on 28 December 2026 and being built** ([proposal](proposal.md)). The first version was reviewed
 adversarially ([review-design.md](review-design.md)) and found not ready: its shape held, its vocabulary was copied
 and not worked out, its loop could not start on a new source, and its rows did not hold the harder mappings. This
 version answers every finding; the table at the end of the review says where. The public page is

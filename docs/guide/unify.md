@@ -1,9 +1,7 @@
 # Unify
 
-> **Agreed on 28 December 2026, and not built yet.** This page describes how the unify layer will work. The design
-> behind it, with every earlier request it answers and the review it has been through, is in the change
-> [`unify-layer`](../../openspec/changes/unify-layer/design.md). What is published today is in the
-> [schema](schema.md#unify).
+> **Draft.** This page describes a design that is being built. What is published of this layer today is a first version, named in
+> [data](data.md#unify).
 
 The unify layer turns each publisher's tables into one vocabulary and one record a site.
 
@@ -11,13 +9,9 @@ The unify layer turns each publisher's tables into one vocabulary and one record
 and the open standards together, it keeps itself up to date as sources are added and changed, and it explains every
 change it makes.
 
-```mermaid
-flowchart LR
-    tables["<b>Source tables</b><br/>each publisher's own"] --> mapping["<b>Mapping</b><br/>what a column means"]
-    mapping --> statement["<b>Statements</b><br/>what each record says"]
-    statement --> link["<b>Links</b><br/>which records are one"]
-    link --> site["<b>Site</b><br/>one row, best values"]
-```
+<!-- figure: unify -->
+
+Oak Hill is made up, and so are its publishers. The same mine is used all through this page.
 
 | Step | Answers | Kept as |
 |---|---|---|
@@ -34,60 +28,30 @@ picks the one that is shown.
 
 ## Example
 
-A made-up mine, Lady Jane, is recorded by two made-up publishers.
+A value on a map can be followed back, one step at a time, to the agency that said it.
 
-| Publisher | Fetched | Their row |
-|---|---|---|
-| Example Geological Survey | 2 November | `OCC_ID 4417`, `OCC_NAME LADY JANE`, `STATUS ABANDONED MINE`, `DEPTH_FT 120`, a point |
-| Example Mines Register | 10 December | `mine_no M-0093`, `title Lady Jane Mine`, `state closed`, `max_depth_m 45`, a point 40 m away |
+<!-- figure: trace -->
 
-**1. Mapping.** Each column gets a meaning. `DEPTH_FT` means the property `depth_m`, given in feet. `STATUS` means
-`status`, and its code `ABANDONED MINE` means the term `ABANDONED`.
-
-**2. Statements.** Each record now says things in the shared words. A name is kept as the publisher wrote it.
+A site keeps what every record said, not only what is shown:
 
 | Record | Property | Value | As the publisher wrote it |
 |---|---|---|---|
-| survey 4417 | `name` | LADY JANE | LADY JANE |
+| survey 4417 | `name` | OAK HILL | OAK HILL |
 | survey 4417 | `status` | `ABANDONED` | ABANDONED MINE |
 | survey 4417 | `depth_m` | 36.6 | 120, in feet |
-| register M-0093 | `name` | Lady Jane Mine | Lady Jane Mine |
+| register M-0093 | `name` | Oak Hill Mine | Oak Hill Mine |
 | register M-0093 | `status` | `CLOSED` | closed |
 | register M-0093 | `depth_m` | 45 | 45 |
-
-**3. Links.** The two records share no number. They are 40 m apart, and their names are the same once capitals and
-the word "mine" are set aside. That makes one link: *same site*, by place and name, confidence 0.9. Had the register
-written "Lady Jane Gold Mine", the names would differ: a commodity is part of a name.
-
-**4. Choice.** One site. Its id is the survey's record, because the survey joined the catalogue first.
-
-| Property | Shown | Why | Also said |
-|---|---|---|---|
-| `name` | Lady Jane Mine | both publishers state one; the newer is shown | LADY JANE |
-| `status` | `CLOSED` | the same | `ABANDONED` |
-| `depth_m` | 45 | `depth_m` takes the largest | 36.6 |
-| `year_opened` | | a gap: no source says, and no rule asks for it | |
-
-Every value leads back: from the site to its statement, to the mapping row that made it, to the publisher's record and
-column.
 
 ## Kinds
 
 The layer starts from seven kinds of thing. Everything else is a value, or a consumer's business.
 
-```mermaid
-erDiagram
-    SITE ||--o{ WORKING : has
-    SITE ||--o{ EVENT : saw
-    DOCUMENT }o--o{ SITE : about
-    SITE }o--o{ PLACE : within
-    SITE }o--o{ TENURE : under
-    PARTY }o--o{ TENURE : holds
-```
+<!-- figure: kinds -->
 
 | Kind | Is | For example |
 |---|---|---|
-| `site` | a mine, a prospect or a mineral occurrence | Lady Jane |
+| `site` | a mine, a prospect or a mineral occurrence | Oak Hill |
 | `working` | one physical feature of mining | a shaft, an adit, a pit, a dump |
 | `document` | something written or drawn about them, with its files | a report, a plan, a map |
 | `place` | a named area or point that is not a mine | a town, a mining field, a map sheet |
@@ -102,6 +66,11 @@ Not covered: geology beyond a term, rasters and imagery (they stay in the source
 judgement about access or safety, and what a page or a map looks like.
 
 ## Vocabulary
+
+One property for each thing that is meant, whatever each publisher calls it. This is a controlled vocabulary: a fixed list of
+properties and terms, each with a definition. It is aligned with the open standards, and is not itself an ontology.
+
+<!-- figure: vocabulary -->
 
 **Where it comes from.** Before anything is mapped, a step called `derive` reads a profile of every column of every
 source (its name, the publisher's own description, its unit, how full it is, its commonest values) and the open
@@ -137,6 +106,10 @@ with a check of our own. The columns, the checks, the cards and this guide's
 schema page are made from the file by our own code, not by LinkML.
 
 ## Mapping
+
+A mapping says what each column means, and what has to be done to read it (schema mapping).
+
+<!-- figure: mapping -->
 
 A table's mapping is one or more blocks of rows. Each row says that one column means one property, and the few facts needed to
 read it: its unit, the text that means "nothing", the term a count is about. A second kind of row says that one code
@@ -174,14 +147,7 @@ the rows and 387 only from today's code, and each difference was traced to a fau
 The vocabulary and the mappings keep themselves up to date. A new source, a new column, a word nobody has mapped, or
 two properties that turn out to be one, is a gap, and one loop closes it.
 
-```mermaid
-flowchart LR
-    notice["<b>Notice</b><br/>something with<br/>no meaning"] --> propose["<b>Propose</b><br/>an AI model,<br/>shown the evidence"]
-    propose --> trial["<b>Trial</b><br/>build it aside,<br/>count what differs"]
-    trial -->|passes| apply["<b>Apply</b><br/>and write down why"]
-    trial -->|fails| waits["<b>Waits</b><br/>with its figures"]
-    apply -->|a later check fails| undo["<b>Undo</b><br/>by itself"]
-```
+<!-- figure: adaptation -->
 
 | Step | What happens |
 |---|---|
@@ -199,10 +165,10 @@ flowchart LR
 | merge two into one | units agree, no record states different values for the two, and a second, blind look agrees |
 | split one into two, or move a property | a written condition puts every statement on one side, and none is lost |
 
-- A proposer's changes are applied only while it is right 95 times in 100 on mappings that people wrote and it was not
-  shown. The only one measured so far, a rule that compares column names, was right for 98 of the 168 it proposed out
+- A proposer's changes are applied only while it is right 95 times in 100 on a held-out evaluation set: mappings that people
+  wrote and it was not shown. The only one measured so far, a rule that compares column names, was right for 98 of the 168 it proposed out
   of 358. So names alone are never applied.
-- **A person is asked for three things only:** money beyond a limit; a term that says something about access or safety;
+- **A person is in the loop for three things only:** money beyond a limit; a term that says something about access or safety;
   a change to anything a person has marked `pinned`.
 - Each week a digest is written from `change`: what changed and why, what was undone, what waits. It informs. Nothing
   waits for it.
@@ -217,7 +183,10 @@ has not been measured beyond names.
 
 ## Matching
 
-Records are joined into one site by rules that give the same answer every time and can be read row by row.
+Records are joined into one site by rules that give the same answer every time and can be read row by row. The field calls this
+entity resolution or record linkage, and for features on a map, conflation.
+
+<!-- figure: matching -->
 
 | In this order | Joins two records when | Confidence |
 |---|---|---|
@@ -236,10 +205,15 @@ Records are joined into one site by rules that give the same answer every time a
 - `member` says which site each record belongs to today. So a link to any record still finds its site after a join or
   a split, with no table of old ids.
 
-Tried by the review on 163,682 real records from 14 lists: 145,234 sites, the largest of 3 records, none wider than
+Tried on 163,682 real records from 14 lists: 145,234 sites, the largest of 3 records, none wider than
 1 km. How good the matching is gets measured on pairs that people have checked, and is published with each build.
 
 ## Values
+
+Sources disagree. One order says which answer is shown, and the others are kept. This is data fusion, and the order is its
+survivorship rule.
+
+<!-- figure: choice -->
 
 A site row shows one value for each property. Which one is decided by one order, the same for every kind:
 
@@ -266,13 +240,7 @@ says why:
 
 A report, a plan or a map is handled in the same way, in three parts.
 
-```mermaid
-flowchart LR
-    record["<b>Record</b><br/>title, author, date"] --> document["<b>Document</b><br/>a thing, like a site"]
-    bytes["<b>Files</b><br/>bytes, by SHA-256"] --> piece["<b>Pieces</b><br/>pages, text, figures"]
-    piece --> statement["<b>Statements</b><br/>with page and box"]
-    document --> piece
-```
+<!-- figure: document -->
 
 | Part | Layer | What it is |
 |---|---|---|
@@ -291,7 +259,7 @@ flowchart LR
 
 ## Rules
 
-A rule says which records get work that is too dear for all of them. This is the [record level of the policies](policies.md#rules).
+A rule says which records get work that is too dear for all of them. [Loading](loading.md#rules) shows one by example.
 
 It has a scope (a query over our own tables), the fields to fill, a mode and a limit: for example, the text of the
 reports about the 25 deepest sites, in the background, for at most 5 dollars a month.
@@ -302,16 +270,11 @@ the value or the reason for the gap.
 
 ## Running
 
-```mermaid
-flowchart TB
-    table["One source table"] --> map["<b>Map</b><br/>one part at a time"]
-    map --> links["<b>Match</b><br/>by key, then by area"]
-    links --> join["<b>Join</b><br/>all pairs, once"]
-    join --> choose["<b>Choose</b><br/>one area at a time"]
-    choose --> lake["<b>Publish</b><br/>all or nothing"]
-```
+The layer is built in five steps, each of which skips what has not changed.
 
-- CocoIndex runs each box and skips what has not changed.
+<!-- figure: building -->
+
+- [CocoIndex](https://cocoindex.io) runs each step and remembers its inputs.
 - A change to one mapping row redoes its own table and the areas its records are in. A change to a name or a position
   also redoes the matching there, which for a national source is the country.
 - A run publishes all of its files or none of them.
@@ -327,18 +290,14 @@ flowchart TB
 | checked pairs | records that are, and are not, the same site; columns that do, and do not, mean the same thing |
 | checks on every build | each term is in its vocabulary, each link has both ends, no statement is without a record |
 | measures, published | how much of each source is mapped, how good the vocabulary is, how often proposals were right, how often sources disagree |
-| the current edition | the same sites and values, with a list of every difference that is wanted |
+| the first version | the same sites and values as are published today, with a list of every difference that is wanted |
 
-## Decisions
+## Choices
 
-Agreed with the owner on 28 December 2026.
-
-| Decision | |
+| On | The design says |
 |---|---|
-| AI | an AI model works out the vocabulary and the mappings, in all of the layer. Rules give it evidence and check what it says. Its first answers are made by Claude in a working session; the same questions can go to a provider's API, by settings |
-| Money for a model | nothing for the session. Through an API: a small test and one cheap run, up to 25 US dollars. Anything more is asked for again, with the figures |
-| A small part of our own | the rows of a mapping are checked and turned into queries by about 440 lines of ours, so that every column says who gave it its meaning |
-| Rules | four parts: scope, fields, mode, limit |
-| The vocabulary | worked out afresh. The lists of today are one input |
+| AI | a model works out the vocabulary and the mappings. Rules give it evidence and check what it says. Which model is a setting, and each answer is stored with the model's name and version |
+| Spending | every paid call is set aside against a limit before it is made. With no model at hand, what has been learned still works |
+| Ours | the rows of a mapping are checked and turned into queries by one small module of our own, so that every column says who gave it its meaning. CocoIndex, DuckDB, LinkML's form and SSSOM do the rest |
 | Changes | the loop may merge, split and restructure by itself, inside the bounds above. A weekly digest informs, and nothing waits for it |
-| Ids | every site id changes form once, at the cutover, with no table of old ids |
+| Ids | when this design replaces the first version, every site id changes form once, with no table of old ids |

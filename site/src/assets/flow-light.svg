@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" role="img" aria-labelledby="t">
 <title id="t">Many publishers are read into the source layer, one table each as published, and the unify layer joins them into one table</title>
-<style>text{font-family:Inter,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#0c0c0b;text-anchor:middle}.b{font-weight:650;font-size:26px;letter-spacing:-.4px}.m{fill:#474643;font-size:19px}.h{fill:#474643;font-size:18px;text-anchor:start}.g{fill:#f6f6f3;stroke:#c4c3bd;stroke-width:1.5}.c{fill:#ffffff;stroke:#c4c3bd;stroke-width:2}.l{fill:none;stroke:#c4c3bd;stroke-width:2.5}.s{stroke:#c4c3bd;stroke-width:5;stroke-linecap:round}.p{fill:none;stroke:#009488;stroke-width:3}.d{fill:#009488}</style>
+<style>text{font-family:Inter,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#0c0c0b;text-anchor:middle}.b{font-weight:650;font-size:26px;letter-spacing:-.4px}.m{fill:#474643;font-size:19px}.h{fill:#474643;font-size:18px;text-anchor:start}.g{fill:#f6f6f3;stroke:#c4c3bd;stroke-width:1.5}.c{fill:#ffffff;stroke:#c4c3bd;stroke-width:2}.l{fill:none;stroke:#c4c3bd;stroke-width:2.5}.s{stroke:#c4c3bd;stroke-width:5;stroke-linecap:round}.p{fill:none;stroke:#f2b600;stroke-width:3}.d{fill:#f2b600}</style>
 <rect class="g" x="400" y="10" width="790" height="380" rx="18"/><text class="h" x="424" y="42">minetl</text>
 <rect class="c" x="30" y="92" width="84" height="112" rx="9"/>
 <path class="s" d="M47 118H97"/>

@@ -7,22 +7,7 @@ Nothing has to be remembered between runs beyond what is in the store.
 
 ## Order
 
-```mermaid
-flowchart TB
-    start(["run"]) --> ready{"Alone, and room<br/>on the disk?"}
-    ready -->|no| stop(["Stop, and say so"])
-    ready -->|yes| repair["Finish what an earlier run left:<br/>decode, publish, shared tables"]
-    repair --> any{"Anything due<br/>to fetch?"}
-    any -->|no| say(["Say what needs a person"])
-    subgraph pass ["One pass"]
-        direction TB
-        fetch["Fetch from several hosts at once,<br/>one source at a time on each"] --> decode["Decode each as it arrives"]
-        decode --> gather["Publish, many sources in a commit"]
-        gather --> shared["Rebuild the shared tables<br/>that changed, and publish them"]
-    end
-    any -->|yes| fetch
-    shared --> any
-```
+<!-- figure: run -->
 
 - **Fair order.** Sources that were never fetched come first, then those fetched longest ago. One that keeps failing is tried
   less and less often.

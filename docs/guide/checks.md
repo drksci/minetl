@@ -5,14 +5,7 @@ holds everywhere: **the last good copy stays until a better one has passed.**
 
 ## Order
 
-```mermaid
-flowchart TB
-    answer(["The publisher's answer"]) --> whole["<b>1. Is all of it there?</b><br/>short: refused, and tried again<br/>far smaller: held"]
-    whole --> readable["<b>2. Can it be read?</b><br/>a page that cannot is set aside"]
-    readable --> columns["<b>3. Are the columns we use there?</b><br/>gone, or another type: held"]
-    columns --> send["<b>4. Is it safe to send?</b><br/>if not, it stays here and says why"]
-    send --> public[("Hugging Face")]
-```
+<!-- figure: checks -->
 
 | Check | When it does not pass |
 |---|---|
@@ -22,11 +15,11 @@ flowchart TB
 | A whole fetch is not far smaller than the last one | held; a collection is not compared, because it only adds files |
 | The licence text that the publisher's answers state is the one last heard | held ([below](#licences)) |
 | Each body can be read | the unreadable one is quarantined, and its last readable body stays in use |
-| Each row has the shape that the entry states, where it states one | the body is refused whole, with the first faults named |
-| The columns that the shared tables use are there, with the same type | held |
+| Each row has the shape that the entry states (its data contract), where it states one | the body is refused whole, with the first faults named |
+| The columns that the unified tables use are there, with the same type (no schema drift) | held |
 | No record of the fetch has what looks like a password or a key | nothing of that source is sent |
 | The public dataset has no other bytes under the same raw or snapshot path | nothing of that source is sent |
-| Only a few published site ids would disappear | `site` is held: the shared tables are not published |
+| Only a few published site ids would disappear | `site` is held: the unified tables are not published |
 
 ## Holds
 
@@ -37,8 +30,8 @@ says why it is held and how to release it.
 |---|---|
 | the fetch was far smaller, or listed nothing | fetches the source again and takes what comes |
 | the publisher's licence text says something new | fetches the source again and takes the new text as the one to compare with |
-| a column that is used is gone, or has another type | builds the shared tables without it. Mending the mapping releases it too |
-| many site ids would disappear (`site`) | publishes the shared tables without them. Those that only a [withdrawn](publishing.md#withdrawal) source named are not counted |
+| a column that is used is gone, or has another type | builds the unified tables without it. Mending the mapping releases it too |
+| many site ids would disappear (`site`) | publishes the unified tables without them. Those that only a [withdrawn](publishing.md#withdrawal) source named are not counted |
 
 Without the first name, everything else that is due runs too. Accepting works once. If the same thing happens again, the source is held again. Accepting
 releases only what the last hold found: a second reason that is found on the way holds the source again, and `status` then names both. What was

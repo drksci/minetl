@@ -52,7 +52,7 @@ duckdb -c "SELECT count(*) FROM 'out/store/tables/au_act_minocc/data/part-*.parq
 | fetch and publish all that is due | `run` | [Runs](runs.md) |
 | do so for some sources only | `run <source> <source>` | [Runs](runs.md) |
 | fetch without publishing | `run --no-publish` | [Publishing](publishing.md#rehearsal) |
-| make the tables that are missing or out of date, with no request | `run --offline` | [Pipeline](pipeline.md) |
+| make the tables that are missing or out of date, with no request | `run --offline` | [Pipeline](architecture.md#pipeline) |
 | practise publishing | `run --rehearse` | [Publishing](publishing.md#rehearsal) |
 | see what needs a person | `status` | [Runs](runs.md#states) |
 | let a held source go on | `run <source> --accept <source>` | [Checks](checks.md#holds) |
@@ -60,7 +60,7 @@ duckdb -c "SELECT count(*) FROM 'out/store/tables/au_act_minocc/data/part-*.parq
 | list what a server has | `discover <url>` | [Catalogue](catalogue.md) |
 | try a source, or a connector you wrote | `check <source>` | [Plugins](plugins.md#steps) |
 | record its answers for the tests | `check <source> --record <folder>` | [Plugins](plugins.md#testing) |
-| read a few pages of a large source | `land <source> --units 3` | [Policies](policies.md#modes) |
+| read a few pages of a large source | `land <source> --units 3` | [Policies](loading.md#modes) |
 | learn whether a server blocks us | `probe --compare <source>` | [Checks](checks.md#diagnosis) |
 | take a source out of the public data | `withdraw <source> --reason …` | [Publishing](publishing.md#withdrawal) |
 | compare what is public with what is here | `verify <source>` | [Publishing](publishing.md#rehearsal) |
@@ -75,7 +75,7 @@ does all that is due, with `--accept` too.
 |---|---|---|
 | `MINETL_STORE` | where data is kept, as an address such as `file:///data/minetl` | `out/store` here |
 | `MINETL_CATALOG` | the folder of settings | `catalog` here |
-| `MINETL_STAGING` | the folder of copies that the owner supplied | `out/staged` here |
+| `MINETL_STAGING` | the folder of files that were obtained by hand | `out/staged` here |
 | `MINETL_RUNTIME` | the name of this machine, for the few hosts that answer only one | those sources are refused |
 | `HF_TOKEN` | the Hugging Face token, needed only to publish | `run` that would publish stops at once |
 

@@ -42,7 +42,7 @@ def test_every_state_is_explained() -> None:
 
 
 def test_every_error_class_storage_mode_and_unit_status_is_explained() -> None:
-    checks, layer = ((ROOT / guide.GUIDE / f).read_text() for f in ("checks.md", "pipeline.md"))
+    checks, layer = ((ROOT / guide.GUIDE / f).read_text() for f in ("checks.md", "loading.md"))
     assert not [e for e in ErrorClass if f"| `{e}` |" not in checks]
     assert not [u for u in UnitStatus if f"| `{u}` |" not in checks]
     assert not [s for s in Storage if f"| `{s}` |" not in layer]

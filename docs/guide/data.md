@@ -1,38 +1,23 @@
 # Data
 
-Every table is Parquet on Hugging Face. It can be read without an account and without installing minetl.
+What is published, and how to read it. Every table is Parquet on Hugging Face, readable without an account and without installing
+minetl.
 
-> Old mine workings are dangerous and recorded positions can be wrong. This data is not for navigation or safety decisions,
-> and a record says nothing about whether a site may be entered.
+> Old mine workings are dangerous and recorded positions can be wrong. This data is not for navigation or safety decisions, and a
+> record says nothing about whether a site may be entered.
 
 ## Datasets
 
-```mermaid
-flowchart TB
-    want{"What do you need?"}
-    want -->|"what one publisher says,<br/>in its own words"| source[("<b>minetl-source</b>")]
-    want -->|"one record a mine,<br/>across publishers"| facets[("<b>minetl-facets</b>")]
-    source --> tables["<b>tables/</b><br/>rows, ready to query"]
-    source --> raw["<b>raw/</b><br/>the very bytes served"]
-    facets --> site["<b>facets/site</b><br/>best value of each attribute"]
-    facets --> statement["<b>facets/statement</b><br/>what every source says"]
-```
+There is one dataset for each layer. Choose by the question: what one publisher says, or what all of them say about one site.
 
-The shared tables in `minetl-facets` are a first version. **Their design is under review and will change.** The source tables change
-when their publisher does, or when minetl changes how it reads them.
+<!-- figure: datasets -->
 
-The pipeline that feeds the live site publishes these, until the [cutover](roadmap.md):
+The source tables change when their publisher does, or when minetl reads them better. The unified tables in `minetl-facets` are a
+first version: the [design that replaces them](unify.md) is being built, and their columns will change with it.
 
-| Dataset | Holds |
-|---|---|
-| [`drksci/minetl`](https://huggingface.co/datasets/drksci/minetl) | the registry: one record a site, its other names, and where sources disagree |
-| [`drksci/minetl-sources`](https://huggingface.co/datasets/drksci/minetl-sources) | the current pipeline's copy of the sources, and the same values in minetl's schema |
-| [`drksci/minetl-derived`](https://huggingface.co/datasets/drksci/minetl-derived) | tables worked out from the sources and the registry, one folder a facet |
-| [`drksci/minetl-osm`](https://huggingface.co/datasets/drksci/minetl-osm) | places from OpenStreetMap and what rests on them, under the ODbL |
+## Queries
 
-## DuckDB
-
-Find a source:
+[DuckDB](https://duckdb.org) reads the files over the web. Find a source:
 
 ```sql
 SELECT id, title, publisher, licence
@@ -60,35 +45,7 @@ LIMIT 10;
 
 `site` and `statement` are large: a query over the web can take a minute. Download the files to ask many questions.
 
-## Metadata
-
-Each file of `minetl-source` carries, beside the publisher's columns:
-
-| Name | Where | Says |
-|---|---|---|
-| `minetl.crs` | file metadata | the coordinate system of the geometry, as `EPSG:4283`. Absent when it is not known, or when each row states its own |
-| `geo` | file metadata | the same in the GeoParquet standard, which DuckDB, GDAL and GeoPandas read by themselves |
-| `minetl.key_column` | file metadata | the column that tells one row from another |
-| `minetl.key_from` | file metadata | `stated` by the publisher's service, `found` by minetl to be filled and distinct on every row, or `none` |
-| `minetl_row_hash` | last column | a hash of the row's filled cells, the same for as long as the row says the same. Two equal rows have one hash |
-| `minetl.added` | metadata of a column | minetl added this column; every other is the publisher's |
-| `alias`, `description`, `codes` | metadata of a column | the publisher's own words for it, where its service gives them |
-
-A `found` key is what the rows show today. The publisher has promised nothing, and a later fetch can break it.
-
-```sql
-SELECT decode(key) AS name, decode(value) AS says
-FROM parquet_kv_metadata('hf://datasets/drksci/minetl-source/tables/au_act_minocc/data/part-00000.parquet')
-WHERE decode(key) LIKE 'minetl.%';
-```
-
-DuckDB gives `geometry_wkb` as a `GEOMETRY` with its coordinate system. For the bytes, write `ST_AsWKB(geometry_wkb)`.
-The rows are in the order the publisher served, or by the id of its service; `file_row_number` numbers them. DuckDB does not
-show the metadata of a column: read it with `pyarrow.parquet.read_schema`. The card of each source shows all of this.
-
-The tables get these one by one, as each source is next decoded.
-
-## Python
+In Python, pandas and Polars read the same `hf://` paths once `huggingface_hub` is installed, and DuckDB gives a data frame:
 
 ```python
 import duckdb
@@ -97,11 +54,96 @@ SITES = "hf://datasets/drksci/minetl-facets/facets/site/all/*.parquet"
 sites = duckdb.sql(f"SELECT id, name, lon, lat, coord_accuracy_m FROM '{SITES}' WHERE name IS NOT NULL").df()
 ```
 
-pandas and Polars read the same `hf://` paths once `huggingface_hub` is installed.
+## Source
+
+`minetl-source` has three folders for each source. Source data is never altered: no correction, no redaction, no filtering.
+
+| Path in `minetl-source` | Holds | Changes |
+|---|---|---|
+| `raw/<source>/` | each response body as served, small ones packed together | only added to |
+| `snapshots/<source>/<id>.json` | one fetch: every page or file, its hash, size and place | only added to |
+| `tables/<source>/<table>/` | the decoded table, in Parquet | replaced when the source changes |
+
+A snapshot lists units (pages or files), each unit names a body by its SHA-256, and the tables are decoded from those bodies:
+
+```mermaid
+erDiagram
+    SOURCE ||--o{ SNAPSHOT : "is fetched as"
+    SNAPSHOT ||--|{ UNIT : "lists"
+    BODY ||--o{ UNIT : "holds"
+    SNAPSHOT ||--o{ TABLE : "is decoded into"
+    SOURCE {
+        string id
+        string kind
+        string licence
+    }
+    SNAPSHOT {
+        string snapshot_id
+        string parent
+        timestamp fetched_at
+    }
+    UNIT {
+        string unit_id
+        string sha256
+        int byte_count
+    }
+    BODY {
+        string sha256
+        bytes body
+    }
+    TABLE {
+        string resource
+        rows rows
+    }
+```
+
+## Metadata
+
+A source table has the publisher's columns, and a little that minetl adds so that the file explains itself.
+
+| Name | Where | Says |
+|---|---|---|
+| `geometry_wkb` | a column | the geometry as WKB (well-known binary), whatever form the publisher used |
+| `minetl.crs` | file metadata | the coordinate reference system of the geometry, as an EPSG code such as `EPSG:4283`. Absent when it is not known, or when each row states its own |
+| `geo` | file metadata | the same in the [GeoParquet](https://geoparquet.org) standard, which DuckDB, GDAL and GeoPandas read by themselves |
+| `minetl.key_column` | file metadata | the column that tells one row from another |
+| `minetl.key_from` | file metadata | `stated` by the publisher's service, `found` by minetl to be filled and distinct on every row, or `none` |
+| `minetl_row_hash` | last column | a hash of the row's filled cells, the same for as long as the row says the same. Two equal rows have one hash |
+| `minetl.added` | metadata of a column | minetl added this column; every other is the publisher's |
+| `alias`, `description`, `codes` | metadata of a column | the publisher's own words for it, where its service gives them |
+
+The geometry is in the reference system that the entry names. Where a service offers several, that one is asked for; a file that states
+another is refused. Only points built from a file's coordinate columns may be reprojected to it, and those columns stay as served. A `found` key is what the
+rows show today: the publisher has promised nothing, and a later fetch can break it.
+
+```sql
+SELECT decode(key) AS name, decode(value) AS says
+FROM parquet_kv_metadata('hf://datasets/drksci/minetl-source/tables/au_act_minocc/data/part-00000.parquet')
+WHERE decode(key) LIKE 'minetl.%';
+```
+
+DuckDB gives `geometry_wkb` as a `GEOMETRY` with its coordinate reference system. For the bytes, write `ST_AsWKB(geometry_wkb)`.
+The rows are in the order the publisher served, or by the id of its service; `file_row_number` numbers them. DuckDB does not show
+the metadata of a column: read it with `pyarrow.parquet.read_schema`. A table gains this metadata when its source is next decoded.
+
+## Unify
+
+The tables of `minetl-facets`, as published today. This is the first version, so this section only names them. The design that
+replaces them is on the [Unify](unify.md) page.
+
+| Table | One row is |
+|---|---|
+| `statement` | one value that a source states about a site, with the record and column it came from |
+| `site` | one mine, prospect or mineral occurrence, with the best-ranked value of each attribute |
+| `site_member`, `site_alias`, `site_conflict` | which records make up a site, its other ids, and where sources disagree |
+| `document`, `chunk` | a report's text, and a passage of it |
+| `document_extent`, `site_document` | the area a report covers, and the sites it concerns |
+| `run` | one attempt on a source |
+| `catalog_*` | the sources, tables, columns, mappings and connectors, described as data |
 
 ## Lineage
 
-In `site`, each attribute has companions that say where its value came from:
+In `site`, each attribute has companion columns that say where its value came from. Together they are the value's lineage.
 
 | Column | Says |
 |---|---|
@@ -111,17 +153,24 @@ In `site`, each attribute has companions that say where its value came from:
 | `depth_m__n_values` | how many statements gave a value |
 | `depth_m__statement_id` | the row of `statement` with the record and column it was read from |
 
-```mermaid
-flowchart LR
-    site["<b>site</b><br/>depth_m"] -->|statement_id| statement["<b>statement</b><br/>value, record, column"]
-    statement -->|record| table["<b>source table</b><br/>the publisher's row"]
-    table -->|snapshot| raw["<b>raw</b><br/>the bytes served"]
-```
+<!-- figure: trace -->
+
+## Cards
+
+Every source and every unified table has, or is getting, a dataset card on Hugging Face, all in one layout: what it is, whose it is
+and its licence, its columns with how full each is, a query to run, and how to cite it. Cards are written from the catalogue and the
+files themselves, so a number on a card is measured, never typed.
+
+| Card | Of |
+|---|---|
+| `minetl-source/cards/sources/<source>.md` | a source as published: its tables and their columns |
+| `minetl-facets/cards/sources/<source>.md` | what the unified tables hold of it, and its state |
+| `minetl-facets/cards/facets/<table>.md` | a unified table, or one of the catalogue |
 
 ## Versions
 
-The datasets change in place. For work that has to be repeatable, name a commit from the dataset's history in place of the
-moving `main`:
+The datasets change in place, and there are no version numbers: a version is a commit. For work that has to be repeatable, name a
+commit from the dataset's history in place of the moving `main`:
 
 ```sql
 SELECT count(*)

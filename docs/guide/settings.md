@@ -65,11 +65,11 @@ An entry can also have notes for a person, such as `summary`, `caveats` or `veri
 | `priority` | integer | `100` | Which source is believed first when two state the same site; the lower number wins |
 | `identity` | Identity | - | How its records find the site that they are another record of |
 
-### Legacy
+### Checks
 
 | Setting | Type | Default | Meaning |
 |---|---|---|---|
-| `admission` | Admission | - | Its limits for a sudden loss of rows or a point out of place |
+| `admission` | Admission | - | Limits for a sudden loss of rows or a point out of place, read by the earlier pipeline only |
 
 ### Retries
 

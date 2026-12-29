@@ -12,9 +12,10 @@
 	--sl-color-gray-5: #3a3a37;
 	--sl-color-gray-6: #1a1a19;
 	--sl-color-black: #0c0c0b;
-	--sl-color-accent-low: #15332f;
-	--sl-color-accent: #009488;
-	--sl-color-accent-high: #58efd9;
+	--sl-color-accent-low: #332a0c;
+	--sl-color-accent: #ffd23f;
+	--sl-color-accent-high: #ffd23f;
+	--pen: #ffd23f;
 }
 :root[data-theme='light'] {
 	--sl-color-white: #0c0c0b;
@@ -26,11 +27,19 @@
 	--sl-color-gray-6: #ecece8;
 	--sl-color-gray-7: #f6f6f3;
 	--sl-color-black: #ffffff;
-	--sl-color-accent-low: #d5efeb;
-	--sl-color-accent: #007a70;
-	--sl-color-accent-high: #004f49;
+	--sl-color-accent-low: #fff1c2;
+	--sl-color-accent: #f2b600;
+	--sl-color-accent-high: #6b5000;
+	--pen: #f2b600;
 }
 h1, h2, h3 { letter-spacing: -0.025em; }
+/* Yellow is too light to read on paper: words stay ink, and the pen underlines or fills. */
+:root[data-theme='light'] { --sl-color-text-accent: var(--sl-color-white); }
+.social-icons a { color: var(--sl-color-gray-2); }
+.sl-markdown-content a:not(:where(.not-content *)) { color: var(--sl-color-white); text-decoration-color: var(--pen); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.sl-markdown-content a:hover:not(:where(.not-content *)) { background: var(--sl-color-accent-low); }
+nav.sidebar a[aria-current='page'], nav.sidebar a[aria-current='page']:is(:hover, :focus),
+.sl-link-button.primary { background: var(--pen); border-color: var(--pen); color: #0c0c0b; }
 .site-title { color: var(--sl-color-white); font-weight: 650; letter-spacing: -0.03em; }
 .site-title img { height: 1.75rem; width: auto; }
 
@@ -68,11 +77,3 @@ h1, h2, h3 { letter-spacing: -0.025em; }
 .flow { overflow-x: auto; }
 .flow img { min-width: 36rem; width: 100%; height: auto; }
 td:first-child code { white-space: nowrap; }
-.layers { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; margin-block: 1.5rem; }
-.layers section { padding: 1.25rem; border: 1px solid var(--sl-color-gray-5); border-radius: 0.5rem; }
-.layers h3 { margin: 0; font-size: var(--sl-text-lg); color: var(--sl-color-white); }
-.layers p { margin: 0.25rem 0 1rem; color: var(--sl-color-gray-2); }
-.layers table { width: 100%; border-collapse: collapse; font-size: var(--sl-text-sm); }
-.layers table + table { margin-top: 1rem; }
-.layers th, .layers td { padding: 0.4rem 0; border-top: 1px solid var(--sl-color-gray-5); text-align: start; vertical-align: top; }
-.layers th { width: 8rem; font-family: var(--sl-font-mono); font-weight: 400; color: var(--sl-color-gray-3); }

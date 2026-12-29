@@ -52,24 +52,13 @@ Five rules hold for every connector, and [a test](../../tests/minetl/rebuild/tes
 
 ## Routing
 
-```mermaid
-flowchart TB
-    subgraph known ["A source in the catalogue"]
-        direction LR
-        kind["<b>kind: wfs</b>"] --> registry["<b>Registry</b><br/>one class for each name"] --> connector["The connector,<br/>given its options"]
-    end
-    subgraph unknown ["A new address"]
-        direction LR
-        url["An address"] --> pattern["<b>1. Its form</b><br/>…/MapServer/12"] --> answer["<b>2. One answer</b><br/>if the form says nothing"]
-    end
-    answer -->|names the kind| kind
-```
+<!-- figure: routing -->
 
 - **A source finds its code by the name in `kind`**, and by nothing else. A connector registers itself under that name, and the rest of
   the program never names one.
 - **A new address finds its `kind`** when it is added: a connector that `add` can recognise states the form of its addresses, or how to know
   its own answer. For the others, a person writes the entry.
-- **What a connector can do is stated by it**: which [storage modes](pipeline.md#storage) it supports, how its server lists layers,
+- **What a connector can do is stated by it**: which [storage modes](loading.md#storage) it supports, how its server lists layers,
   and whether an unchanged file can be skipped. Its options are checked before anything is asked.
 
 How a source is then loaded is in [fetching](fetching.md).
@@ -484,7 +473,7 @@ Code: [`src/minetl/connectors/file.py`](../../src/minetl/connectors/file.py)
 | `query_params` | object | - | Sent with the request (a SPARQL query, an export format). |
 | `archive` | string | - | The document is a zip holding `member`, which is read as `format`. |
 | `member` | string or list of string | - | The file of the zip; mdb (its first database), shapefile and gdb (all) need none, and the last two take many. |
-| `pin` | Pin | - | Read the owner's pinned copy from the staging store instead of asking the publisher. |
+| `pin` | Pin | - | Read a pinned copy, obtained by hand, from the staging store instead of asking the publisher. |
 | `position` | Position | - | Where the point of a csv row is, for `geometry_wkb`. |
 | `tables` | object | - | The tables read from an osm_pbf extract. |
 | `refresh` | Refresh | `probe` | `cadence`: not probed, fetched once in each cadence period (a large document rebuilt more often than wanted). |

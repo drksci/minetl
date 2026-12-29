@@ -21,8 +21,8 @@ flowchart TB
 | **Source layer** | what each publisher served, unchanged, and tables of it in their own columns | the dataset `minetl-source` |
 | **Unify layer** | the same facts in one vocabulary, one record a site | the dataset `minetl-facets` |
 | **Policy** | what decides which data is loaded, when and in what order | `cadence: weekly` |
-| **Rule** | a policy for single records; designed, not built | the reports of the 25 deepest sites |
-| **Lake** | where both layers are published, as open files | the live minetl's, on Hugging Face |
+| **Rule** | a policy for single records (draft) | the reports of the 25 deepest sites |
+| **Lake** | where both layers are published, as open files | two datasets on Hugging Face |
 | **Mapping** | what a publisher's column means in the shared vocabulary | `DEPTH_FT` is `depth_m`, in feet |
 
 ## Fetching
@@ -58,7 +58,46 @@ flowchart TB
 | **Conflict** | sources that disagree, kept and not hidden | two depths for one shaft |
 | **Erratum** | our note that a publisher's record is wrong, with evidence | a point that falls in the sea |
 
+## Terms
+
+Where a field has its own word for something this guide describes, this is it.
+
+| Here | Elsewhere called | Note |
+|---|---|---|
+| kept under its SHA-256 | content addressing | the name of a file is the hash of its bytes |
+| only what changed | incremental processing | minetl polls and compares; it is not change data capture, which reads a database's own log of changes |
+| safe to repeat | idempotent | the same inputs give the same result, kept once |
+| held, because a column changed | schema drift | |
+| the shape an entry states | data contract | |
+| mapping | schema mapping | found by schema matching |
+| vocabulary | controlled vocabulary | aligned with standards; not an ontology |
+| matching records into a site | entity resolution, record linkage | for map features: conflation |
+| choosing the value shown | data fusion | the rule is a survivorship rule |
+| following a value back | data lineage, provenance | |
+| reading a value out of a report | structured extraction | after OCR (optical character recognition), where the report is a scan |
+| mappings a proposer was not shown | held-out evaluation set | |
+
+## Mining
+
+| Word | Means |
+|---|---|
+| **Mineral occurrence** | a place where a mineral of interest is known, whether or not it was ever mined |
+| **Prospect** | an occurrence that has been explored and not mined |
+| **Working** | one physical feature made by mining: a shaft, an adit, a pit, a dump |
+| **Shaft**, **adit** | a vertical or steep opening from the surface; a level tunnel into a hillside |
+| **Tenure** | a legal title to explore or mine, such as a mining lease; called a tenement in Australia |
+| **Commodity** | what was mined or looked for: gold, tin, coal |
+
+## Geospatial
+
+| Word | Means |
+|---|---|
+| **CRS** | coordinate reference system: what a pair of coordinates is measured against, named by an EPSG code such as `EPSG:4283` |
+| **Feature**, **layer** | one mapped thing with its geometry and attributes; a set of features that a service offers together |
+| **WKB** | well-known binary, the OGC's standard encoding of a geometry |
+| **GeoParquet** | Parquet with a standard way to say which columns are geometry, and in which CRS |
+| **WFS**, **WMS**, **WMTS**, **OGC API Features**, **STAC** | open protocols for serving features, map images, map tiles, features over a modern web API, and catalogues of imagery |
+
 ## Code
 
-The code uses a stricter vocabulary, written down in its [glossary](../minetl/rebuild/GLOSSARY.md). There a connector is called an
-*adapter*, and a change marker a *watermark*.
+The code uses two older names. A connector is an *adapter* there, and a change marker a *watermark*.

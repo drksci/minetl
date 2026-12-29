@@ -3,31 +3,16 @@
 A connector is one Python class for one protocol. It says what there is to fetch and how to read it; the program does the rest. This
 page has a whole connector of each shape to copy, then every part of the base class.
 
-```mermaid
-flowchart TB
-    subgraph yours ["You write"]
-        direction LR
-        options["<b>Options</b><br/>its settings"] --> units["<b>units</b><br/>what is there"] --> parse["<b>parse</b><br/>answers to tables"]
-    end
-    subgraph given ["You are given"]
-        direction LR
-        ask["Requests, pauses,<br/>retries, refusals"] --> keep["Storing, resuming,<br/>checks and holds"] --> send["Publishing,<br/>cards, status"]
-    end
-    yours --> given
-```
+<!-- figure: plugin -->
 
 **Write one only for a protocol that no [connector](connectors.md#reference) reads.** A new publisher of a known protocol is
 [an entry in the catalogue](catalogue.md), with no code.
 
 ## Shapes
 
-```mermaid
-flowchart TB
-    start{"How does it<br/>answer?"}
-    start -->|"a page at a time"| paged["<b>Paged</b><br/>units, after, parse"]
-    start -->|"all in one"| kind["<b>Kind</b><br/>units, parse"]
-    start -->|"many files"| files["<b>Collection</b><br/>inputs, units, parse"]
-```
+Choose the base class by how the server answers.
+
+<!-- figure: shapes -->
 
 ## Steps
 
@@ -415,7 +400,7 @@ reply has `status`, `headers` and `body`.
 
 | Field | Type | Default | What it says |
 |---|---|---|---|
-| `storage` | `tuple[StrEnum, ...]` | - | Required. The [storage modes](pipeline.md#storage) it supports, its default first |
+| `storage` | `tuple[StrEnum, ...]` | - | Required. The [storage modes](loading.md#storage) it supports, its default first |
 | `points_at` | `PointsAt \| None` | - | What its address is, from which `add` drafts an entry: a server, a record, a file or a listing |
 | `lists_layers` | `LayerList \| None` | - | How its server lists layers, so that `discover` can walk them |
 | `layer_in_path` | `str` | - | A pattern that finds one layer in an address, with the group `layer` |
@@ -470,12 +455,8 @@ Refusals, time-outs and a missing file are raised by the client. How each class 
 
 ## Testing
 
-```mermaid
-flowchart TB
-    fake["<b>1. A fake publisher</b><br/>a few lines in the test"] --> suite["<b>2. The contract suite</b>"]
-    pin["<b>3. A recording</b><br/>of one real source"] --> suite
-    suite --> done(["Every connector<br/>passes the same checks"])
-```
+A connector is proven twice: on a fake publisher written in the test, and on a recording of a real one. Both go through the same
+contract suite.
 
 1. **Give it a fake publisher** in `CASES` of [`serving.py`](../../tests/minetl/rebuild/serving.py): an object with `get` that answers as
    the server would. A paged connector also gives one that
