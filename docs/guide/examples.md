@@ -1,8 +1,18 @@
 # Examples
 
-Ten programs to run now, and two guides for building your own. No account, no key, and nothing to install but
-[uv](https://docs.astral.sh/uv/), which fetches the rest. Each page explains its program a piece at a time, and shows what it really printed.
+Acme County has a few haunted houses, and three offices that write about them. No two agree on how. Three short stories follow their records
+through minetl, from the list an office publishes to the answer an application gets.
 
-<!-- figure: gallery -->
+<!-- figure: stories -->
 
-New here? The [quickstart](quickstart.md) runs three of them in a row. To write your own, start from the [columns](columns.md).
+| Page | Shows |
+|---|---|
+| [Twins](examples/twins.md) | two records of one house become one |
+| [Gap](examples/gap.md) | a missing number is found in an old letter |
+| [Typo](examples/typo.md) | a wrong number is corrected, and only what it touches is redone |
+| [Acme](examples/acme.md) | the program that runs the built stages of all three, on your computer |
+
+The same stories come back on the page of each stage, so you can also start there: [pull](pull.md), [read](read.md), [write](write.md),
+[map](map.md), [match](match.md), [polyfill](polyfill.md).
+
+The county is made up. What minetl is really used for is public records of mine sites, and those are under [data](data.md).

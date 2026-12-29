@@ -21,16 +21,16 @@ flowchart TB
 | **Source layer** | what each publisher served, unchanged, and tables of it in their own columns | the dataset `minetl-source` |
 | **Unify layer** | the same facts in one vocabulary, one record a site | the dataset `minetl-facets` |
 | **Policy** | what decides which data is loaded, when and in what order | `cadence: weekly` |
-| **Rule** | a policy for single records (draft) | the reports of the 25 deepest sites |
+| **Rule** | which gaps get a [polyfill](polyfill.md#rules), when, and within which budget (draft) | the letters about 25 houses |
 | **Repository** | where both layers are published, as open files | two datasets on Hugging Face |
-| **Mapping** | what a publisher's column means in the shared vocabulary | `DEPTH_FT` is `depth_m`, in feet |
+| **Mapping** | what a publisher's column means in the shared vocabulary | `HT_FT` is `height_m`, in feet |
 
 ## Fetching
 
 | Word | Means | For example |
 |---|---|---|
 | **Catalogue** | the list of every source, as files of settings | [`catalog/sources`](../../catalog/sources) |
-| **Source** | one thing a publisher serves | Queensland's mineral occurrences, `au_qld_minocc` |
+| **Source** | one thing a publisher serves | the Town Hall's list, `town_hall` |
 | **Connector** | the code that reads one protocol, for every source that uses it | [`arcgis`](connectors.md#arcgis) |
 | **Unit** | the smallest piece that is fetched by itself | one page of a table, one PDF |
 | **Change marker** | what a small request says about change | an edit date, an ETag, a row count |
@@ -46,9 +46,9 @@ flowchart TB
 | **Body** | the bytes of one answer, exactly as served | the JSON of page 3 |
 | **SHA-256** | a fingerprint of those bytes, and the name they are kept under | the same file twice in one source is kept once |
 | **Snapshot** | the record of one fetch: every unit, its fingerprint and size | what a source held on one day |
-| **Partition** | the part of a table that is written by itself: one source, or all of it; by map area is designed | `facets/statement/au_qld_minocc` |
-| **Source table** | the bodies decoded, in the publisher's own columns | `tables/au_act_minocc/data` |
-| **Key** | the column that tells the rows of a source table apart: `stated` by the service, `found` by minetl, or `none` | `objectid` |
+| **Partition** | the part of a table that is written by itself: one source, or all of it; by map area is designed | `facets/statement/town_hall` |
+| **Source table** | the bodies decoded, in the publisher's own columns | `tables/town_hall/data` |
+| **Key** | the column that tells the rows of a source table apart: `stated` by the service, `found` by minetl, or `none` | `HOUSE_NO` |
 | **Row hash** | a fingerprint of what one row says | `minetl_row_hash` |
 
 ## Joining
@@ -58,11 +58,11 @@ flowchart TB
 | **Facet** | a table that minetl makes, on the model all sources share | `site` |
 | **Producer** | a function, with a name and a version, that makes the rows of a facet | |
 | **Edition** | what one commit of the unified dataset holds; the commit is its version | |
-| **Statement** | one value that one source gives for one thing | "this source calls it Mount Example" |
+| **Statement** | one value that one source gives for one thing | "this list calls it RAVEN HALL" |
 | **Site** | one mine, prospect or occurrence, whoever recorded it | the records of two agencies, as one |
-| **Origin** | how a value came to be | `source`, `derived` or `inferred` |
-| **Conflict** | sources that disagree, kept and not hidden | two depths for one shaft |
-| **Erratum** | our note that a publisher's record is wrong, with evidence | a point that falls in the sea |
+| **Origin** | how a value came to be | `source`, `curated`, `derived` or `inferred`: [the four](polyfill.md#gaps) |
+| **Conflict** | sources that disagree, kept and not hidden | 3 ghosts, or 13 |
+| **Erratum** | our note that a publisher's record is wrong, with evidence | 1,300 ghosts in a cottage |
 
 ## Terms
 

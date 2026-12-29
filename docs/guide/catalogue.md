@@ -1,7 +1,18 @@
 # Catalogue
 
-The catalogue is the list of every source, as files of settings. A new source that speaks a [known protocol](connectors.md) needs an entry in it and no code: 375 of the 533 sources in it
-are read, by 14 connectors. The list itself is under [coverage](coverage.md).
+The catalogue is the list of every source, as files of settings. A new source that speaks a [known protocol](connectors.md) needs an entry in it and no code. This is the Town Hall of [Acme County](examples.md):
+
+```yaml
+xx_town_hall:
+  title: Haunted houses, by the Town Hall
+  country: XX
+  url: https://townhall.acme.example/town_hall.csv
+  kind: file
+  options: {format: csv}
+  native_id: HOUSE_NO
+  cadence: weekly
+  licence: CC-BY-4.0
+```
 
 ## Entry
 
@@ -9,32 +20,32 @@ An entry is a few lines in `catalog/sources/<country>.yaml`. Its name starts wit
 is. The least that can be read is this:
 
 ```yaml
-xx_example_mines:
+xx_houses:
   country: XX
-  url: https://maps.example/arcgis/rest/services/Mines/MapServer/0
+  url: https://maps.acme.example/arcgis/rest/services/Houses/MapServer/0
   kind: arcgis
 ```
 
 Most say more. This one has a line for each thing that is often needed:
 
 ```yaml
-xx_example_mines:
+xx_houses:
   # whose it is, and on what terms: shown on its public card
-  title: Mines and mineral occurrences
-  publisher: Example Geological Survey
+  title: Haunted houses
+  publisher: Town Hall, Acme County
   country: XX
   licence: CC-BY-4.0
   licence_url: https://creativecommons.org/licenses/by/4.0/
   licence_evidence: confirmed      # the publisher's own statement was read; else `inferred`
-  attribution: © Example Geological Survey 2026
+  attribution: © Acme County 2026
   # where it is, and how it is read
-  url: https://maps.example/arcgis/rest/services/Mines/MapServer/0
+  url: https://maps.acme.example/arcgis/rest/services/Houses/MapServer/0
   kind: arcgis                     # the connector
   options:                         # that connector's own settings
     page_size: 1000
-    where: STATUS <> 'DRAFT'
-  crs: EPSG:4283                   # the coordinates are asked for and kept in this
-  native_id: SITE_NO               # the publisher's key column
+    where: STATUS <> 'RUMOUR'
+  crs: EPSG:4326                   # the coordinates are asked for and kept in this
+  native_id: HOUSE_NO              # the publisher's key column
   # when, and what is kept
   cadence: weekly                  # how often it is worth asking
   storage: keep                    # keep, reference or never
@@ -44,25 +55,25 @@ xx_example_mines:
 ```
 
 Every setting, its type and its default are in [settings](settings.md). The options of each connector are on
-[its part of the connectors page](connectors.md#reference), each with a real entry to copy.
+[its part of the connectors page](connectors.md#reference), each with an entry to copy.
 
 Three more, for what comes up most:
 
 ```yaml
-xx_example_leases:                 # one table of a zip that is downloaded whole
+xx_letters_1987:                   # one table of a zip that is downloaded whole
   country: XX
-  url: https://data.example/leases.zip
+  url: https://archive.acme.example/1987.zip
   kind: file
-  options: {format: csv, archive: zip, member: leases.csv, encoding: cp1252, delimiter: ";"}
+  options: {format: csv, archive: zip, member: letters.csv, encoding: cp1252, delimiter: ";"}
   cadence: monthly
-xx_example_shafts:                 # one layer of a WFS server
+xx_graveyards:                     # one layer of a WFS server
   country: XX
-  url: https://maps.example/geoserver/ows
+  url: https://maps.acme.example/geoserver/ows
   kind: wfs
-  options: {type_name: "mines:shafts", sort_by: id}
-xx_example_old_register:           # known, and not read: it is listed with the reason
+  options: {type_name: "county:graveyards", sort_by: id}
+xx_old_register:                   # known, and not read: it is listed with the reason
   country: XX
-  url: https://old.example/register
+  url: https://old.acme.example/register
   kind: arcgis
   not_filled: login
 ```
@@ -87,7 +98,7 @@ flowchart TB
 
    ```sh
    python -m minetl.runner discover https://example.org/arcgis/rest/services     # what does this server have?
-   python -m minetl.runner add https://example.org/arcgis/rest/services/Mines/MapServer/0 --licence CC-BY-4.0
+   python -m minetl.runner add https://example.org/arcgis/rest/services/Houses/MapServer/0 --licence CC-BY-4.0
    ```
 
 2. **Read the draft.** `add` names what it could not find and never guesses in silence. Record where the publisher states the
@@ -114,12 +125,12 @@ What a whole host needs is said once for all of its sources, in `fetch.yaml`, an
 ```yaml
 default_interval_s: 1.0            # the pause between two requests to one host
 host_interval_s:
-  data.example: 3.0                # this one is slower
+  archive.acme.example: 3.0        # this one is slower
 hosts:
-  maps.example:
+  maps.acme.example:
     headers: {Accept-Language: en-AU}
 host_ca:
-  old.example: example-intermediate.pem   # a file in catalog/certs
+  old.acme.example: example-intermediate.pem   # a file in catalog/certs
 ```
 
 A login, a password or a key is never put in any of them.

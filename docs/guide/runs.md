@@ -47,7 +47,7 @@ Every state. A source is in one at a time.
 
 ## Failures
 
-Each failure has one of five classes, which are what `status` and the public [state of each source](data.md) show.
+Each failure has one of five classes, which are what `status` and the public state of each source show.
 
 | Class | Means | Tried again by itself |
 |---|---|---|
@@ -84,8 +84,8 @@ accepted stays accepted when the publisher then does not answer.
 ## Diagnosis
 
 ```sh
-python -m minetl.runner check au_act_minocc
-python -m minetl.runner probe --compare au_act_minocc
+python -m minetl.runner check <source>
+python -m minetl.runner probe --compare <source>
 ```
 
 `check <source>` reads one record and says whether the source still works: the publisher answers, a page arrives, it can be read, a
@@ -127,7 +127,7 @@ python -m minetl.runner run --dry-run     # say what is due; asks and writes not
 python -m minetl.runner run               # do it
 python -m minetl.runner status            # count the sources by state, and list what needs a person
 python -m minetl.runner status --all      # a line for every source
-python -m minetl.runner run au_act_minocc --accept au_act_minocc   # release a hold
+python -m minetl.runner run <source> --accept <source>   # release a hold
 ```
 
 Every option is in the [CLI](cli.md#reference).

@@ -59,4 +59,4 @@ computing time. So bytes that the repository can serve itself (tables, documents
 that was given before is given from the cache, and one named [GraphQL operation](api/read.md#interfaces) fetches in one request what would
 take several.
 
-Next: [API](api/read.md) for the answers themselves.
+Next: [Read](api/read.md), for the answers themselves.

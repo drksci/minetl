@@ -29,7 +29,7 @@ Publishers' servers are slow, shared and not ours. The rules are built into the 
 
 - **One request at a time** to each host, with a pause between.
 - **No more is asked for than needed.** [Change markers](read.md#changes) show what is new, and what has arrived is kept. A server that gives no
-  marker to trust is asked for the whole again: of 273 sources, 191 are like that.
+  marker to trust is asked for the whole again.
 - **It says who it is.** A request names minetl and links to this project. One server answers only an ordinary browser's
   headers, and is sent those.
 - **It takes no for an answer.** It never solves a CAPTCHA, logs in, or uses credentials found in a site's code. A refusal is

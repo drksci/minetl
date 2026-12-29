@@ -3,11 +3,17 @@ import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 import linksValidator from 'starlight-links-validator';
 import llmsTxt from 'starlight-llms-txt';
-import { BASE, MENU, SITE } from './scripts/pages.mjs';
+import { BASE, GUIDE, MENU, SITE } from './scripts/pages.mjs';
 
 const description =
-	'Open government data about mine sites: kept exactly as each publisher served it, and joined into one record a site.';
+	'Collects public records from many offices, keeps them exactly as they were served, and says who said every value.';
 const image = `${SITE}${BASE}/og.png`;
+
+/** Every page, for a reader that is a program: its text is one file of Markdown. */
+const PAGES = GUIDE.map(({ file, section, isOverview }) => ({
+	label: isOverview ? section : `${section}: ${file.split('/').at(-1)}`,
+	url: `https://raw.githubusercontent.com/drksci/minetl/main/docs/guide/${file}.md`,
+}));
 
 export default defineConfig({
 	site: SITE,
@@ -32,7 +38,7 @@ export default defineConfig({
 			],
 			components: { Sidebar: './src/components/Sidebar.astro', PageTitle: './src/components/PageTitle.astro' },
 			customCss: ['@fontsource-variable/inter', '@fontsource-variable/jetbrains-mono', './src/styles/site.css', './src/styles/figures.css'],
-			plugins: [linksValidator(), llmsTxt({ projectName: 'minetl', description })],
+			plugins: [linksValidator(), llmsTxt({ projectName: 'minetl', description, optionalLinks: PAGES })],
 			lastUpdated: false,
 			sidebar: MENU,
 		}),

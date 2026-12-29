@@ -24,7 +24,6 @@ is built.
 | Part | Done when | Read on |
 |---|---|---|
 | The unify layer | every unified value is made by the new design, and can be followed back to its publisher | [Ontology](ontology.md) (draft) |
-| Dataset cards in one layout | each published source and table has a card written from its files | [Data](data.md#cards) |
 | A repository that is not only Hugging Face | the same run publishes to a folder or an S3 bucket by changing one setting | [Write](write.md#repository) (draft) |
 
 ## Next

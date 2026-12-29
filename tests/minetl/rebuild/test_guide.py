@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import shutil
 import subprocess
 import sys
 from dataclasses import fields
@@ -84,18 +85,47 @@ EXAMPLES = sorted(path.stem for path in (ROOT / "examples").glob("*.py"))
 
 
 @pytest.mark.parametrize("name", EXAMPLES)
-def test_an_example_has_its_page_its_output_and_a_place_in_the_gallery(name: str) -> None:
+def test_an_example_has_its_page_and_its_output(name: str) -> None:
     code = (ROOT / "examples" / f"{name}.py").read_text(encoding="utf-8")
     compile(code, name, "exec")
     assert max(map(len, code.splitlines())) <= 92, "a reader has to scroll sideways"
     assert (ROOT / "examples" / f"{name}.txt").read_text(encoding="utf-8").strip()
     page = (ROOT / guide.GUIDE / "examples" / f"{name}.md").read_text(encoding="utf-8")
     assert f"<!-- example: {name} -->" in page
-    assert f"['{name}', " in (ROOT / "site/scripts/figures.mjs").read_text(encoding="utf-8")
 
 
-def test_the_example_of_a_sync_prints_what_its_page_shows() -> None:
-    """It needs no network: the publisher is a server on this computer."""
-    script = ROOT / "examples" / "sync.py"
-    done = subprocess.run([sys.executable, script], capture_output=True, text=True, timeout=120, check=False)
-    assert done.stdout == script.with_suffix(".txt").read_text(encoding="utf-8"), done.stderr
+def _asked(story: str, county: Path) -> tuple[str, str]:
+    """What the Python of a story prints, and what its page says that it prints."""
+    page = (ROOT / guide.GUIDE / "examples" / f"{story}.md").read_text(encoding="utf-8")
+    code = re.search(r"```python\n(.*?)```", page, re.S)
+    shown = re.search(r'```text title="Output"\n(.*?)```', page, re.S)
+    assert code and shown
+    program = code[1].replace("examples/acme", str(county))
+    done = subprocess.run([sys.executable, "-c", program], capture_output=True, text=True, timeout=60, check=False)
+    return done.stdout or done.stderr, shown[1]
+
+
+def test_the_haunted_houses_print_what_the_guide_shows(tmp_path: Path) -> None:
+    """The quickstart, step by step: a first run, the same again, and one number changed. It needs no network."""
+    county = tmp_path / "acme"
+    shutil.copytree(ROOT / "examples/acme", county, ignore=shutil.ignore_patterns("out"))
+    quickstart = (ROOT / guide.GUIDE / "quickstart.md").read_text(encoding="utf-8")
+
+    def run() -> str:
+        command = [sys.executable, ROOT / "examples/acme.py", county]
+        done = subprocess.run(command, capture_output=True, text=True, timeout=120, check=False)
+        assert not done.returncode, done.stderr
+        return done.stdout
+
+    assert run() == (ROOT / "examples/acme.txt").read_text(encoding="utf-8")
+    again = [line for line in run().splitlines() if "kept" in line]
+    assert "\n".join(again) in quickstart
+    for story in ("twins", "gap"):
+        printed, shown = _asked(story, county)
+        assert printed == shown
+    houses = county / "town_hall.csv"
+    houses.write_text(houses.read_text(encoding="utf-8").replace("COTTAGE,13,", "COTTAGE,1300,"), encoding="utf-8")
+    changed = run().splitlines()
+    assert "\n".join([*changed[:4], *again[1:]]) in quickstart
+    printed, shown = _asked("typo", county)
+    assert printed == shown

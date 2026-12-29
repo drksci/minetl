@@ -5,27 +5,26 @@ A page marked *draft* describes a part that is designed and not yet built.
 
 | | Page | Answers |
 |---|---|---|
-| **Start** | [Quickstart](quickstart.md) | How do I get from nothing to a map? |
+| **Start** | [Quickstart](quickstart.md) | How do I run it on my own computer? |
 |  | [Why](why.md) | Which problem is this for, and why not an existing tool? |
-|  | [How](how.md) | How does it answer nine common problems? |
 |  | [Concepts](concepts.md) | Which ideas carry the design? |
 |  | [Architecture](architecture.md) | What are the parts, and why is it built so? |
-| **[Data](data.md)** | [Columns](columns.md) | What does each column and code mean? |
-|  | [Coverage](coverage.md) | Which sources are there, by country? |
-|  | [Questions](questions.md) | May I use it, how good is it, and what if it is wrong? |
-| **[Examples](examples.md)** | [Ten programs](examples.md) | What can I run, right now? |
+| **[Examples](examples.md)** | [Twins](examples/twins.md) | How do two records of one house become one? |
+|  | [Gap](examples/gap.md) | How is a missing number found? |
+|  | [Typo](examples/typo.md) | How is a wrong number corrected? |
+|  | [Acme](examples/acme.md) | Which program runs this on my computer? |
 | **[Source](source.md)** | [Pull](pull.md) | What is taken, when, and how much of it? |
 |  | [Read](read.md) | How is a public server asked politely, and what if it answers badly? |
 |  | [Write](write.md) | How is it stored, split into files, checked and made public? |
 |  | [Errata](errata.md) | What if a publisher's record is wrong? (draft) |
 | **[Unify](unify.md)** | [Read](unify/read.md) | What does it take from the source layer? (draft) |
-|  | [Ontology](ontology.md) | What is the shared model, and how does it grow? (draft) |
+|  | [Ontology](ontology.md) | What are the shared words, and how do they grow? (draft) |
 |  | [Map](map.md) | How does a publisher's column get its meaning? (draft) |
-|  | [Match](match.md) | When are two records the same site? (draft) |
+|  | [Match](match.md) | When are two records the same thing? (draft) |
 |  | [Polyfill](polyfill.md) | How does a gap get a value, and within which budget? (draft) |
 |  | [Write](unify/write.md) | Which tables come out, and how are they published? (draft) |
 |  | [Ripple](ripple.md) | What is made again when something changes? (draft) |
-| **[API](api.md)** | [Read](api/read.md) | How does an application ask for a site, over REST or GraphQL? (draft) |
+| **[API](api.md)** | [Read](api/read.md) | How does an application ask for a house, over REST or GraphQL? (draft) |
 |  | [Write](api/write.md) | How does it ask for what is missing, and how much work would that be? (draft) |
 |  | [Cache](cache.md) | How is an answer found, and how long is it kept? (draft) |
 | **[Operate](operate.md)** | [Runs](runs.md) | What does a run do, and what if something fails? |
@@ -34,7 +33,8 @@ A page marked *draft* describes a part that is designed and not yet built.
 | **[Extend](extend.md)** | [Catalogue](catalogue.md) | How does a new source get in? |
 |  | [Connectors](connectors.md) | Which protocols are read, with which options? |
 |  | [Plugins](plugins.md) | How do I write a connector? |
-| **[Reference](reference.md)** | [Principles](principles.md) | What does minetl promise on access, licences and safety? |
+| **[Reference](reference.md)** | [Data](data.md) | What is published for mine sites, and how is it read? |
+|  | [Principles](principles.md) | What does minetl promise on access, licences and safety? |
 |  | [Roadmap](roadmap.md) | What is built, and what comes next? |
 |  | [Glossary](glossary.md) | What does a word mean? |
 |  | [Contributing](../../CONTRIBUTING.md) | How is the code set up, checked and changed? |

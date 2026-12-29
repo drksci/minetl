@@ -1,5 +1,7 @@
 # Read
 
+<!-- figure: at_read -->
+
 How a source is read once it is due: how publishers' servers are treated, what is skipped, how a stopped fetch goes on, and what
 happens when an answer is slow, short or a refusal. What is due is decided in [pull](pull.md), and every limit is in
 [settings](settings.md#limits).
@@ -85,11 +87,11 @@ something new holds the source: the message in `status` quotes the old words and
 | `ckan` | the licence of each record, when the entry reads one |
 | the others | nothing: their answers do not state a licence, so a change is not noticed |
 
-- A text heard for the first time is recorded and holds nothing, because there is nothing to compare it with.
+- A text heard for the first time is recorded. It does not hold the source, because there is nothing to compare it with.
 - A date or a time may change, and so may the year of a copyright notice. Any other year holds: "Terms 2024" may be other terms than
   "Terms 2019". Dates in words are known in English only.
-- A text may go: that holds nothing.
-- A first text with words such as "all rights reserved" or "non-commercial" holds nothing either, but `status` quotes it for a month.
+- If a publisher drops its text altogether, nothing is held.
+- A first text with words such as "all rights reserved" or "non-commercial" does not hold it either, but `status` quotes it for a month.
 - For `ckan`, a record under a licence that the source has not had before holds it.
 
 The code is in [`landing`](../../src/minetl/landing) and [`engine/fetch.py`](../../src/minetl/engine/fetch.py).

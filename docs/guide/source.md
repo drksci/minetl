@@ -1,9 +1,9 @@
 # Source
 
 The source layer keeps what each publisher said, exactly as it was served. Nothing here is corrected, renamed or joined, so there is always
-something to go back to. It is built, and holds the tables of 361 sources.
+something to go back to. It is built.
 
-<!-- figure: source -->
+<!-- figure: at_write -->
 
 | Page | Answers |
 |---|---|

@@ -1,5 +1,7 @@
 # Write
 
+<!-- figure: at_write -->
+
 How what arrived is stored, split into files, checked and made public. One rule holds everywhere: **the last good copy stays until a
 better one has passed**, and a reader never sees half of a change.
 
@@ -109,7 +111,7 @@ When a publisher objects, or a licence requires it, everything of one source is 
 2. See what would go. Nothing is changed:
 
    ```sh
-   python -m minetl.runner withdraw au_act_minocc --reason "the publisher asked us to"
+   python -m minetl.runner withdraw <source> --reason "the publisher asked us to"
    ```
 
 3. Run it again with `--confirm`. The reason is public: it is the commit message.
