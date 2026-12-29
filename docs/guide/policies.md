@@ -1,7 +1,7 @@
 # Policies
 
 A policy says what is loaded, when, how much and in what order. It is written as data, so nobody has to start a backfill by hand and no code
-names a source.
+names a source. [Loading](loading.md) shows the whole of it by example.
 
 ```mermaid
 flowchart LR
@@ -97,11 +97,12 @@ flowchart LR
 
 | Part | Says | For example |
 |---|---|---|
-| `trigger` | what makes it look again | a source changed; a new edition; a request |
 | `scope` | which records, as a query over our own tables | the 25 deepest sites |
 | `fields` | what to fill for them | the text of their reports |
 | `mode` | when | upfront, before publishing; in the background; only on request |
-| `limit` | the most it may cost, in money, time or requests | 5 US dollars a run |
+| `limit` | the most it may cost, in money, time or requests | 5 US dollars a month |
+
+Every run looks at every rule, so nothing has to set one off.
 
 - **Reading never starts a fill.** Only a rule does, so a visitor or a query cannot spend money.
 - **Every gap says why it is one:** not asked for, pending, failed, not valid, or cannot be filled.

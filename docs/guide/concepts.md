@@ -65,4 +65,4 @@ flowchart LR
     value["<b>A value</b>"] --> record["The record"] --> bytes["The bytes<br/>served"] --> who["The publisher"]
 ```
 
-Next: [use the data](data.md), see the [architecture](architecture.md), or look a word up in the [glossary](glossary.md).
+Next: [use the data](data.md), see the [architecture](architecture.md) and how data is [loaded](loading.md), or look a word up in the [glossary](glossary.md).

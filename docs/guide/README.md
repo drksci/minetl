@@ -15,6 +15,7 @@ flowchart LR
 |  | [Sources](sources.md) | Which sources are there, and which are read? |
 | **Design** | [Architecture](architecture.md) | What are the parts, and why is it built so? |
 |  | [Pipeline](pipeline.md) | What happens to one source, from end to end? |
+|  | [Loading](loading.md) | How does data get from a publisher to a reader, and what fills a gap? |
 |  | [Policies](policies.md) | What is loaded, when, how much and in what order? |
 |  | [Unify](unify.md) | How will many sources become one record a site? (agreed, being built) |
 |  | [Fetching](fetching.md) | How is a source read, and when is it skipped? |
