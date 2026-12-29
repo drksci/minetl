@@ -158,9 +158,13 @@ def test_the_haunted_houses_print_what_the_guide_shows(tmp_path: Path) -> None:
     assert first in front
     again = [line for line in run().splitlines() if "kept" in line]
     assert "\n".join(again) in front
-    for story in ("twins", "gap"):
-        printed, shown = _asked(story, county)
-        assert printed == shown
+    joined = subprocess.run(
+        [sys.executable, ROOT / "examples/twins.py", county], capture_output=True, text=True, timeout=120, check=True
+    )
+    assert joined.stdout == (ROOT / "examples/twins.txt").read_text(encoding="utf-8")
+    assert joined.stdout in front
+    printed, shown = _asked("gap", county)
+    assert printed == shown
     houses = county / "town_hall.csv"
     houses.write_text(houses.read_text(encoding="utf-8").replace("COTTAGE,13,", "COTTAGE,1300,"), encoding="utf-8")
     changed = run().splitlines()
@@ -173,7 +177,7 @@ def test_the_haunted_houses_print_what_the_guide_shows(tmp_path: Path) -> None:
         [sys.executable, ROOT / "examples/acme.py", county], capture_output=True, text=True, timeout=120, check=False
     )
     assert broken.returncode
-    said = re.search(r"held: .*? stays", broken.stdout + broken.stderr)
+    said = re.search(r"held: .*? stays until the drop is accepted", broken.stdout + broken.stderr)
     assert said and said[0] in front
     assert len(list(county.glob("out/store/snapshots/xx_town_hall/*.json"))) == 2
 

@@ -120,7 +120,7 @@ Each source keeps its publisher's licence, named on its card and in the columns 
 **May I use it commercially?** That is for each publisher to say. Many allow it with credit, some forbid it, and for some no licence is stated.
 Look at the card of each source you use.
 
-**How accurate is it?** As accurate as the publishers' records. Where a publisher says how far a position may be out, that is kept in
+**How accurate is it?** As accurate as the publishers' records, and the joins between them: [how they are made](match.md#today). Where a publisher says how far a position may be out, that is kept in
 `coord_accuracy_m`. Plain slips are kept too, so look at the extremes of a column before you use it.
 
 **Did an AI write any of this?** Not in the published table of sites. Every value was stated by a publisher, or read from the publisher's words by a

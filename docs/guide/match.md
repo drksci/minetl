@@ -6,6 +6,19 @@ Match decides when two records describe the same thing. Fixed rules do it, so th
 
 <!-- figure: pair -->
 
+## Today
+
+The published table of 142,061 mine sites is joined by the first version, with four rules, used in this order. The table [`site_member`](data.md#unify) says for every record which rule it was, and how far away. On 29 December 2026:
+
+| Rule | Records joined | Median distance |
+|---|---:|---:|
+| Two lists use the same number for it | 24,800 | |
+| A publisher states that two of its records are one | 13,811 | |
+| The names agree, within the distance set for that list, usually 1 km | 6,435 | 24 m |
+| The points are almost the same, usually within 10 m, whatever the names | 4,736 | 4 m |
+
+The last two are used only for lists that are compiled from others, and never join two sites that a register keeps apart. How often they are right has not been measured, so treat a join by name or by place as likely, not certain. [One mine on five lists](examples/mine.md) shows them at work. The rest of this page is the design that replaces them.
+
 ## Evidence
 
 The strongest evidence is used first:
@@ -58,7 +71,7 @@ Every build has to pass the same checks before it is published:
 - **Pairs that people have checked**, of records that are and are not the same thing.
 - **Nothing left over:** each term is in its vocabulary, each link has both ends, and each statement has its record.
 
-How often the matching is right is measured on those pairs, and published with each build.
+How often the matching is right will be measured on those pairs, and published with each build.
 
 ## Examples
 
