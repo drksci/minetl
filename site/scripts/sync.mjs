@@ -87,11 +87,11 @@ function page(from, { title, change = (text) => text, ...more } = {}) {
 
 for (const { name } of readdirSync(CONTENT, { withFileTypes: true }).filter((d) => d.isDirectory())) rmSync(join(CONTENT, name), { recursive: true });
 
-for (const { file, section, isOverview, draft: isDraft } of GUIDE) {
+for (const { file, section, isOverview } of GUIDE) {
 	const from = `docs/guide/${file}.md`;
 	// the first lines of a draft say what it waits for
-	const marked = (text) => text.replace(/^\s*((?:> .*\n)+)/, (_, said) => `\n:::caution[Draft]\n${said.replace(/^> /gm, '').replace(/^\*\*Draft\.\*\* /, '')}:::\n`);
-	const change = (text) => (isDraft ? marked(text) : text).replace(/<!--(?! (?:(?:figure|example|output): |tabs|\/tabs))[\s\S]*?-->/g, '');
+	const marked = (text) => text.replace(/^((?:> \*\*Draft\.\*\* .*\n)(?:> .*\n)*)/gm, (_, said) => `\n:::caution[Draft]\n${said.replace(/^> /gm, '').replace(/^\*\*Draft\.\*\* /, '')}:::\n`);
+	const change = (text) => marked(text).replace(/<!--(?! (?:(?:figure|example|output): |tabs|\/tabs))[\s\S]*?-->/g, '');
 	const { title } = /^# (?<title>.+)$/m.exec(read(from)).groups;
 	const name = isOverview ? title : `${title} · ${section}`;
 	page(from, { change, head: [{ tag: 'title', content: `${name} | minetl` }] });

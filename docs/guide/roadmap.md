@@ -26,18 +26,17 @@ is built.
 | The unify layer | every unified value is made by the new design, and can be followed back to its publisher | [Model](model.md) (draft) |
 | A public store that is not only Hugging Face | the same run publishes to a folder or an S3 bucket by changing one setting | [Store](store.md) (draft) |
 
-## Next
+## Draft
 
-| Part | What it adds | Read on |
-|---|---|---|
-| Documents | values read from reports, with the page and the quote; the text of one publisher's reports is published already | [Polyfill](polyfill.md#documents) (draft) |
-| Rules | gaps filled for chosen records, inside a stated budget | [Polyfill](polyfill.md#rules) (draft) |
-| Corrections applied | a person's correction takes effect where the unified tables are made | [Errata](errata.md) |
-| Tables split by area | a map or a query reads only the files for the place it asks about | [Write](write.md#partitions) (draft) |
-| An API over the unified tables | an application asks for one site, or the sites in a box, and gets the source of each value | [Read](api/read.md) (draft) |
-| Tracing | [OpenTelemetry](https://opentelemetry.io) spans over a whole run, from a request to the commit, so time and cost can be read for each step; today only requests are marked, and nothing collects them | [Runs](runs.md) |
-| Streaming | one page at a time from the server to the table; today a response goes to disk as it arrives, and each page or file is then read whole into memory, one at a time | [Read](read.md) |
-| Scheduled runs | a run starts by itself; today a person starts it | [Runs](runs.md) |
-| Several computers sharing one catalogue | each takes sources that no other has, with a lease that runs out if it stops | [Runs](runs.md) |
+These are designed, and described where they belong. Each section there is marked Draft, and says what happens today.
+
+| Part | Read on |
+|---|---|
+| Streaming, page by page, into the tables and out to an application | [Read](read.md#streaming), [API](api/write.md#loading) |
+| Polyfills: from formulas, documents and AI, lazy, sync or async, by rule | [Polyfill](polyfill.md) |
+| An API over the unified tables | [API](api.md) |
+| Corrections that take effect | [Errata](errata.md) |
+| Tables split by area | [Write](write.md#partitions) |
+| Schedules, several computers, and tracing | [Runs](runs.md#schedule) |
 
 How a part gets from an idea to "built" is in [contributing](../../CONTRIBUTING.md).

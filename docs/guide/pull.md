@@ -79,7 +79,7 @@ two others, the list of letters and the houses, and is `waiting` until both are 
 A run takes the sources that were never fetched first, then those tried longest ago. It asks one server for one thing at a time, and four servers side by side. A backfill stops when its turn is up and goes on at the next, a
 file that failed goes to the end, and a source that keeps failing is asked less and less often.
 
-A source that is not due costs no request. One marked `one-off` or `frozen` is due again only when its entry asks for something else, or a person says so. A person starts each run today; a schedule is [planned](roadmap.md).
+A source that is not due costs no request. One marked `one-off` or `frozen` is due again only when its entry asks for something else, or a person says so. A person starts each run today; a schedule is [a draft](runs.md#schedule).
 
 ## Preflight
 

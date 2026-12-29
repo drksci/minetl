@@ -1,9 +1,12 @@
 # Runs
 
-`python -m minetl.runner run` does the whole job: it works out what is due, fetches it, decodes it and publishes what changed.
-Nothing has to be remembered between runs beyond what is in the store.
+A run does the whole job: it works out what is due, fetches it, decodes it and publishes what changed. Then it exits.
 
-> **Today a run is started by hand, on one machine.** Nothing is scheduled.
+```sh
+python -m minetl.runner run
+```
+
+The next run needs nothing but the store, so it does not matter when it starts, or whether the last one was killed. A second run on the same store finds it in use, says so and exits.
 
 ## Order
 
@@ -79,6 +82,32 @@ Without the first name, everything else that is due runs too. Accepting works on
 releases only what the last hold found: a second reason that is found on the way holds the source again, and `status` then names both. What was
 accepted stays accepted when the publisher then does not answer.
 
+## Schedule
+
+> **Draft.** Today a person starts each run.
+
+A run can start by itself, because it exits when it is done. The machine's own scheduler is enough, and minetl adds none:
+
+```sh title="crontab"
+0 3 * * *  cd /srv/minetl && python -m minetl.runner run
+```
+
+Every night it asks only the sources that are due by their own [cadence](settings.md#sources), so the schedule never has to know about them. What is missing is that a run tells a person when it needs one.
+
+## Runners
+
+> **Draft.** Today one computer works through the catalogue.
+
+Several computers can share one catalogue. Each runs the same command with its own part:
+
+```sh "--part 1/3"
+python -m minetl.runner run --part 1/3
+```
+
+<!-- figure: runners -->
+
+A lease with a time limit marks what is being worked on, so a computer that stops blocks nothing for long. The half that keeps this safe is built already: a commit made from an old state is refused, and planned again from the new one, so no computer can overwrite another's work.
+
 ## Diagnosis
 
 ```sh
@@ -115,6 +144,16 @@ source.
 Each try of a source adds one line to the history, good or bad: when, how it ended, the class of failure, how many pages or files, rows and
 bytes, how many requests and retries, and what the publisher's change marker was. The order, the waits and the states above are worked out from
 that history each time. It is public too, as the table `run`, without messages that are only for us. Pages of an unfinished fetch wait in the work folder; losing them costs only requests.
+
+## Tracing
+
+> **Draft.** Today each request is marked with a span, and nothing collects them.
+
+A run says where its time and its budget went, as [OpenTelemetry](https://opentelemetry.io) spans, from the first request to the commit. Any tool that reads OpenTelemetry can show them:
+
+<!-- figure: tracing -->
+
+The [`steps`](api/write.md#steps) that an application or an AI agent sees while a gap is filled are the same spans.
 
 ## CLI
 

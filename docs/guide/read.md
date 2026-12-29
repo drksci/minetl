@@ -25,6 +25,20 @@ xx_town_hall: failed transient (fetch) units=0 bytes=0
 The last good table stays, and the next run tries again. The client always verifies TLS certificates: a few servers leave out a public intermediate certificate, and minetl supplies it for those hosts alone. It never solves a CAPTCHA, logs in, or uses
 credentials found in a site's code. One server answers only an ordinary browser's name, and is sent one.
 
+## Concurrency
+
+Four servers are asked at once (async), and each gets one request at a time, so a slow publisher holds up only itself. Decoding and publishing go on beside the fetching: what one source is done with does not wait for the others.
+
+## Streaming
+
+> **Draft.** Today a response goes to disk as it arrives, and each page or file is then read whole into memory, one at a time.
+
+Each page goes from the server to the table as soon as it is there, while the next is being asked for. A list of a thousand pages then needs no more memory than a list of three:
+
+<!-- figure: stream -->
+
+The rows are ready early, and still published together: the [checks](write.md#checks) run when the last page is in, so a reader never sees half a list. Answers are streamed as well: an application gets [what is known at once](api/write.md#loading), and the rest as it is found.
+
 ## Changes
 
 A source that has not changed should cost a small request or two, and no download. Whether that small answer can be trusted depends on what the publisher gives:
