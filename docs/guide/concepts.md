@@ -41,28 +41,16 @@ flowchart LR
 
 A **mapping** says what each publisher's column means in the shared vocabulary: `DEPTH_FT` is a depth, in feet.
 
-```mermaid
-flowchart LR
-    one["DEPTH_FT<br/>138"] --> depth["<b>depth_m</b>"]
-    two["depth<br/>45 m"] --> depth
-```
+<!-- figure: mapping -->
 
 Then records of the same mine become one **site**. Where sources disagree, each answer is kept.
 
-```mermaid
-flowchart LR
-    one["Agency A:<br/>42 m deep"] --> site["<b>One site</b>"]
-    two["Agency B:<br/>45 m deep"] --> site
-    site --> both["Best value,<br/>and both answers"]
-```
+<!-- figure: unify -->
 
 ## Trace
 
 Any unified value can be followed back to the publisher that said it, and to the very bytes they sent.
 
-```mermaid
-flowchart LR
-    value["<b>A value</b>"] --> record["The record"] --> bytes["The bytes<br/>served"] --> who["The publisher"]
-```
+<!-- figure: trace -->
 
-Next: [use the data](data.md), see the [architecture](architecture.md) and how data is [loaded](loading.md), or look a word up in the [glossary](glossary.md).
+Next: [the problems](cases.md) this answers, how to [use the data](data.md), see the [architecture](architecture.md) and how data is [loaded](loading.md), or look a word up in the [glossary](glossary.md).

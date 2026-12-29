@@ -49,16 +49,10 @@ Reading happens whenever someone asks. Filling happens when a run is due. The tw
 
 ### Sync
 
-*Built.* A state's register is asked once a week. It has 40,000 rows in 40 pages. (The figures here are made up.)
+*Built.* A state's register is asked once a week. It has 40,000 rows in 40 pages. One small
+request asks when it was last edited, and only a newer date starts the fetch. (The figures here are made up.)
 
-```mermaid
-flowchart TB
-    due["A week has passed"] --> ask["One small request:<br/>when was it last edited?"]
-    ask -->|"same date"| none(["<b>1 request</b><br/>nothing else happens"])
-    ask -->|"newer date"| pages["Fetch 40 pages"]
-    pages --> compare["Compare the bytes"]
-    compare --> kept(["<b>41 requests</b><br/>1 page is new: only it is stored,<br/>and this one table is made again"])
-```
+<!-- figure: sync -->
 
 Not every publisher gives a date that can be trusted. Without one the pages are fetched, and identical bytes still make no new
 snapshot ([changes](fetching.md#changes)).
@@ -81,20 +75,10 @@ mine gains a depth, its reports are in the next difference.
 
 ### Polyfill
 
-*Designed.* No register gives a depth for a mine we will call Lady Jane. A [rule](#rules) asks for the depth of the 25
+*Designed.* No register gives a depth for a mine we will call Oak Hill. A [rule](#rules) asks for the depth of the 25
 mines that most registers know and none gives a depth for. The cheapest evidence is tried first:
 
-```mermaid
-flowchart TB
-    gap["<b>depth_m is missing</b>"] --> free["<b>1. Text we hold</b><br/>a remark in a register<br/><i>free</i>"]
-    free -->|"nothing"| pdf["<b>2. A report's own text</b><br/>fetch the file, read it<br/><i>requests</i>"]
-    pdf -->|"a scan, no text"| ocr["<b>3. OCR</b><br/>of the pages that need it<br/><i>computer time</i>"]
-    ocr -->|"still unclear"| model["<b>4. An AI model</b><br/>shown those pages only<br/><i>money</i>"]
-    free -->|found| value(["<b>45 m</b><br/>with its evidence"])
-    pdf -->|found| value
-    ocr -->|found| value
-    model -->|found| value
-```
+<!-- figure: polyfill -->
 
 It stops at the first step that answers. What is found never replaces what a publisher states: that comes first in the
 [order of values](unify.md#values), so when a register does add a depth, the register's is shown and the other is kept.
@@ -148,7 +132,7 @@ In the new design an empty value also says why, such as `not_asked`, `pending` o
 A source's [policy](policies.md#modes) decides which files are taken. A [rule](policies.md#rules) decides which records get
 work that is too dear for all of them:
 
-| Part | In the Lady Jane example |
+| Part | In the Oak Hill example |
 |---|---|
 | `scope` | `SELECT id FROM site WHERE depth_m IS NULL ORDER BY len(sources) DESC LIMIT 25` |
 | `fields` | `site.depth_m` |
@@ -167,13 +151,6 @@ What costs only a little computer time needs no rule: it is done for every recor
 ## Deduplication
 
 The same work can turn up again at every level, and each has its own way to notice.
-
-```mermaid
-flowchart LR
-    a["<b>40</b><br/>pages asked for"] -->|"same bytes?"| b["<b>1</b><br/>page stored"] -->|"same inputs?"| c["<b>1</b><br/>table made"] -->|"same file?"| d["<b>1</b><br/>file sent"]
-```
-
-That is the register from the first example, in a week when one row changed. In a week when none did, it is one small request and nothing after it.
 
 | Repeated | Noticed by | Saves | State |
 |---|---|---|---|
@@ -229,18 +206,11 @@ flowchart LR
 | During | time for each source, size of each file, room on the disk | money and requests for each rule, set aside *before* each paid call |
 | After | requests, retries, bytes and time of each source, in the public table `run` | the same for each fill, with tokens and money, from which the next estimate is made |
 
-An example of a rule's estimate, with made-up figures. The rule needs the reports about its 25 mines:
+A rule's estimate, with made-up figures:
 
-| Step | Count | Cost |
-|---|---|---|
-| Reports about those mines | 140 | |
-| Already read | − 90 | nothing |
-| The same file under a second listing | − 8 | nothing |
-| With text inside the PDF | 30 | 30 requests |
-| Scans, for OCR | 12 | 12 requests, 40 minutes of the computer |
-| Pages still unclear, for a model | 60 | 60 × 0.002 = 0.12 US dollars |
+<!-- figure: cost -->
 
-The limit is 5 dollars a month, so it runs. Had it come to 9, the run would stop at 5 with the rest still `pending`.
+Had it come to 9 dollars, the run would stop at 5 with the rest still `pending`.
 
 ## Failure
 

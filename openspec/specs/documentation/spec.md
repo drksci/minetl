@@ -30,7 +30,7 @@ The reference of the connectors and the list of sources SHALL be written by a co
 - **THEN** the list of sources has it, with that reason
 
 ### Requirement: The website is made from the repository
-The documentation website SHALL have a page for every document under `docs/`, for the contributing guide, for each requirement in force and for every document of an open change, made from those files. No such page SHALL be committed a second time. Of the documents, only the README is meant to be read on GitHub.
+The documentation website SHALL have a page for every document under `docs/`, for the contributing guide and for each requirement in force, made from those files. No such page SHALL be committed a second time. Of the documents, only the README is meant to be read on GitHub.
 
 #### Scenario: A page of the guide changes
 - **WHEN** a change to `docs/guide` is merged to `main`
@@ -154,14 +154,3 @@ The guide SHALL have one page that follows a request for data from an applicatio
 #### Scenario: A part that is only designed
 - **WHEN** an example uses a part that is not built
 - **THEN** the example is marked as designed
-
-### Requirement: What is not in force is marked as a draft
-A page that describes work proposed, approved but not finished, on hold or planned SHALL carry a draft mark in the menu and a notice at its top that says which of these it is.
-
-#### Scenario: A change is proposed
-- **WHEN** a change is added to `openspec/changes` and merged
-- **THEN** its proposal, design, tasks and requirements have pages under Drafts, each with the notice
-
-#### Scenario: A change is archived
-- **WHEN** a change is archived
-- **THEN** its pages are gone from Drafts, and its requirements are under Requirements without the mark

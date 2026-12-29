@@ -11,6 +11,7 @@ flowchart LR
 | | Page | Answers |
 |---|---|---|
 | **Start** | [Concepts](concepts.md) | What is the idea? |
+|  | [Cases](cases.md) | Which problems does it solve, and how? |
 |  | [Data](data.md) | How do I read it, and follow a value back? |
 |  | [Sources](sources.md) | Which sources are there, and which are read? |
 | **Design** | [Architecture](architecture.md) | What are the parts, and why is it built so? |

@@ -35,5 +35,5 @@ flowchart TB
     review -->|no| idea
 ```
 
-Every proposal under way is on this website, under Drafts in the menu, with its design and tasks. The requirements in force are
-under Requirements. Both are read from [`openspec`](../../openspec). That is the only list of work, so nothing has to be kept in step with it.
+Proposals and their tasks are in [`openspec/changes`](../../openspec/changes), and the requirements in force are in
+[`openspec/specs`](../../openspec/specs). That is the only list of work, so nothing has to be kept in step with it.

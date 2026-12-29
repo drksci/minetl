@@ -1,43 +1,20 @@
-// Makes the site's pages from the repository's own files: every document of docs/, the requirements in force and the open changes.
-// Nothing it writes is committed. A page is changed in docs/ or openspec/, never here.
+// Makes the site's pages from the guide in docs/guide. Nothing it writes is committed. A page is changed there, never here.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, posix } from 'node:path';
+import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { draw } from './draw.mjs';
-import { BADGE, BASE, CHANGES, DRAFTS, GUIDE, PARTS, PLANNED, REPO, SITE, heading } from './pages.mjs';
+import { figure } from './figures.mjs';
+import { BASE, GUIDE, REPO, SITE } from './pages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const CONTENT = join(ROOT, 'site', 'src', 'content', 'docs');
 const DATA = join(ROOT, 'site', 'src', 'generated');
-const SPECS = 'openspec/specs';
-const FROZEN = `:::note[The current pipeline]
-This is about the pipeline that feeds the live site. It is frozen, and is deleted when the [rebuild](${BASE}/guide/roadmap/) takes over.
-:::`;
-const draft = (state) => `:::caution[Draft]
-This describes work that is ${state}. It can change, and it does not say what minetl does today.
-The [roadmap](${BASE}/guide/roadmap/) shows how far it is.
-:::`;
-
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
-const folders = (path) => readdirSync(join(ROOT, path), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
-
 /** Repository file -> page of the site. The two indexes are the front page and its menu. */
 const pages = new Map([['README.md', ''], ['docs/README.md', ''], ['docs/guide/README.md', ''], ['CONTRIBUTING.md', 'guide/contributing']]);
 for (const { file } of GUIDE) pages.set(`docs/guide/${file}.md`, `guide/${file}`);
-for (const name of folders(SPECS)) pages.set(`${SPECS}/${name}/spec.md`, `requirements/${name}`);
-for (const { name, files } of DRAFTS) {
-	for (const { from, slug } of files) pages.set(from, slug);
-	pages.set(`${CHANGES}/${name}`, `drafts/${name}/proposal`); // the folder
-}
-const documents = readdirSync(join(ROOT, 'docs'), { recursive: true }).filter((f) => f.endsWith('.md')).map((f) => `docs/${f}`).sort();
-for (const file of documents.filter((f) => !pages.has(f))) {
-	const part = PARTS.find(({ from }) => file.startsWith(from) && !file.startsWith('docs/guide/'));
-	if (!part) throw new Error(`${file} is not in the menu: add it to GUIDE in site/scripts/pages.mjs`);
-	const name = basename(file, '.md').toLowerCase();
-	const to = `${part.to}/${name === 'readme' ? 'overview' : name}`;
-	if ([...pages.values()].includes(to)) throw new Error(`${file}: another document is already at ${to}`);
-	pages.set(file, to);
-}
+for (const file of readdirSync(join(ROOT, 'docs/guide')).filter((f) => f.endsWith('.md')))
+	if (!pages.has(`docs/guide/${file}`)) throw new Error(`docs/guide/${file} is not in the menu: add it to GUIDE in site/scripts/pages.mjs`);
 
 /** A link of a repository file, as the site has it: a page here, or the file on GitHub. Nothing for one that leads nowhere. */
 function linked(from, target) {
@@ -46,8 +23,6 @@ function linked(from, target) {
 	const to = posix.normalize(posix.join(posix.dirname(from), path)).replace(/\/$/, '');
 	const hash = anchor ? `#${anchor}` : '';
 	if (pages.has(to)) return `${BASE}/${pages.get(to)}/`.replace(/\/+$/, '/') + hash;
-	if (to === CHANGES) return `${BASE}/guide/roadmap/#open-changes`;
-	if (to === 'docs/minetl/rebuild/adr') return `${BASE}/decisions/0001-landing-outside-the-engine/`;
 	if (!existsSync(join(ROOT, to))) return undefined;
 	return `${REPO}/${statSync(join(ROOT, to)).isDirectory() ? 'tree' : 'blob'}/main/${to}${hash}`;
 }
@@ -66,12 +41,12 @@ const words = (text) => text.replace(new RegExp(`<(?!/?(?:${TAGS})\\b|!--|https?
 
 const plain = (text) => text.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`]|\b_|_\b/g, '').replace(/\s+/g, ' ').trim();
 
-function page(from, { title, append = '', change = (text) => text, ...more } = {}) {
+function page(from, { title, change = (text) => text, ...more } = {}) {
 	const text = read(from);
 	const heading = /^# (.+)$/m.exec(text);
 	if (!heading) throw new Error(`${from} has no title`);
 	const own = text.slice(heading.index + heading[0].length);
-	const body = change(own) + append;
+	const body = change(own);
 	const first = /^\s*(?:#+ .*\s+)*([^#`<|>\-\s][\s\S]*?)\n\s*\n/.exec(own);
 	const about = first ? plain(first[1]) : '';
 	const front = {
@@ -87,10 +62,10 @@ function page(from, { title, append = '', change = (text) => text, ...more } = {
 			const to = linked(from, target);
 			if (to) return `](${to})`;
 			gone.push(`${from}: ${target}`);
-			return `](${REPO}/commits/main/${posix.normalize(posix.join(posix.dirname(from), target))})`; // its history
+			return `](${target})`;
 		});
 	const drawn = (md) =>
-		md.replace(/^```mermaid\n([\s\S]*?)^```$/gm, (_, drawing, at) => draw(drawing, plain(md.slice(0, at).match(/^#+ .+$/gm)?.at(-1)?.replace(/^#+ /, '') ?? front.title)));
+		md.replace(/^<!-- figure: (\w+) -->$/gm, (_, name) => figure(name)).replace(/^```mermaid\n([\s\S]*?)^```$/gm, (_, drawing, at) => draw(drawing, plain(md.slice(0, at).match(/^#+ .+$/gm)?.at(-1)?.replace(/^#+ /, '') ?? front.title)));
 	const yaml = Object.entries(front).map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join('\n');
 	mkdirSync(dirname(out), { recursive: true });
 	writeFileSync(out, `---\n${yaml}\n---\n${drawn(outsideCode(body, (part) => links(words(part))))}`);
@@ -114,22 +89,7 @@ function sources() {
 	return rows;
 }
 
-/** How far each open change is, from the boxes of its tasks. */
-function openChanges() {
-	const rows = DRAFTS
-		.map(({ name }) => {
-			const file = `${CHANGES}/${name}/tasks.md`;
-			const tasks = [...(existsSync(join(ROOT, file)) ? read(file) : '').matchAll(/^\s*- \[([ x])\]/gim)];
-			const done = tasks.filter((t) => t[1] !== ' ').length;
-			const { title, state } = DRAFTS.find((d) => d.name === name);
-			return `| [${title}](../../${CHANGES}/${name}) | ${state} | ${done} of ${tasks.length} |`;
-		});
-	const finished = folders(`${CHANGES}/archive`).length;
-	return `\n## Open changes\n\nRead from OpenSpec when this page was built. ${finished} changes are finished and archived. A change with work done can still
-be on hold: the table at the top says which step it waits for.\n\n| Change | State | Tasks done |\n|---|---|---|\n${rows.join('\n')}\n`;
-}
-
-for (const name of ['guide', 'requirements', 'drafts', ...PARTS.map((p) => p.to)]) rmSync(join(CONTENT, name), { recursive: true, force: true });
+for (const { name } of readdirSync(CONTENT, { withFileTypes: true }).filter((d) => d.isDirectory())) rmSync(join(CONTENT, name), { recursive: true });
 mkdirSync(DATA, { recursive: true });
 const found = sources();
 writeFileSync(join(DATA, 'sources.json'), JSON.stringify(found));
@@ -146,30 +106,14 @@ for (const { file, draft: isDraft } of GUIDE) {
 	} else {
 		// the first lines of a draft say what it waits for
 		const marked = (text) => text.replace(/^\s*((?:> .*\n)+)/, (_, said) => `\n:::caution[Draft]\n${said.replace(/^> /gm, '')}:::\n`);
-		const change = (text) => (isDraft ? marked(text) : text).replace(/<!--[\s\S]*?-->/g, '');
-		page(from, { change, append: file === 'roadmap' ? openChanges() : '' });
+		const change = (text) => (isDraft ? marked(text) : text).replace(/<!--(?! figure: )[\s\S]*?-->/g, '');
+		page(from, { change });
 	}
 }
 page('CONTRIBUTING.md');
-for (const name of folders(SPECS)) page(`${SPECS}/${name}/spec.md`, { title: heading(name) });
-for (const file of documents) {
-	const to = pages.get(file);
-	if (!to || to.startsWith('guide/')) continue;
-	const adr = /^# ADR (\d+): (.+)$/m.exec(read(file));
-	if (adr) page(file, { title: plain(adr[2]), sidebar: { label: `${Number(adr[1])}. ${plain(adr[2])}`, order: Number(adr[1]) } });
-	else if (to.startsWith('legacy/')) page(file, { change: (text) => `\n${FROZEN}\n${text}` });
-	else if (PLANNED.some((planned) => file.startsWith(planned))) page(file, { sidebar: { badge: BADGE }, change: (text) => `\n${draft('planned')}\n${text}` });
-	else page(file, to.endsWith('/overview') ? { sidebar: { order: 0 } } : {});
-}
-
-for (const { title, state, files } of DRAFTS)
-	for (const { from, label } of files) page(from, { title: `${title}: ${label[0].toLowerCase()}${label.slice(1)}`, change: (text) => `\n${draft(state)}\n${text}` });
-
 // the front page on GitHub leads here, so what it leads to has to be here
 const slugs = new Set([...pages.values(), 'llms.txt']);
 for (const [link, slug] of read('README.md').matchAll(new RegExp(`${SITE}${BASE}/([^)"\\s#]*)`, 'g')))
 	if (!slugs.has(slug.replace(/\/$/, ''))) throw new Error(`README.md: ${link} is not a page`);
-// The guide's links are tested. A record of the past may name a file that is gone: its link then leads to the file's history.
-const now = gone.filter((g) => g.startsWith('docs/guide/') || g.startsWith('CONTRIBUTING.md'));
-if (now.length) throw new Error(`these lead nowhere: ${now.join(', ')}`);
-console.log(`${new Set(pages.values()).size - 1} pages and ${found.length} sources; ${gone.length} links of records to files that are gone`);
+if (gone.length) throw new Error(`these lead nowhere: ${gone.join(', ')}`);
+console.log(`${new Set(pages.values()).size - 1} pages and ${found.length} sources`);

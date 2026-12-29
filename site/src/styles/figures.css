@@ -1,0 +1,169 @@
+/* The guide's own figures (scripts/figures.mjs). Blue: a publisher's word. Yellow: the shared vocabulary. Violet: an AI model. */
+:root {
+	--own: #8fc2ff; --own-bg: #12233a; --own-line: #2a4a73;
+	--shared: #ffd23f; --shared-bg: #2a230b; --shared-line: #6b5816;
+	--ai: #c9b0ff; --ai-bg: #221a35; --ai-line: #4a3a72;
+	--bad: #ff9a8a; --bad-bg: #331713; --bad-line: #6b2f27;
+	--card: #131312;
+}
+:root[data-theme='light'] {
+	--own: #1d4f91; --own-bg: #eaf2fd; --own-line: #b9d3f3;
+	--shared: #5f4700; --shared-bg: #fff4cc; --shared-line: #f2c93a;
+	--ai: #5b36b0; --ai-bg: #f1ebfe; --ai-line: #cfbdf5;
+	--bad: #a32a18; --bad-bg: #fdecea; --bad-line: #f0bdb5;
+	--card: #fcfcfa;
+}
+.fig {
+	container-type: inline-size; margin: 1.5rem 0; padding: 1.25rem; border: 1px solid var(--sl-color-gray-5); border-radius: 0.75rem;
+	font-size: 0.875rem; line-height: 1.45; color: var(--sl-color-gray-2);
+}
+.fig figcaption { margin-bottom: 1.1rem; font-weight: 600; font-size: 0.9375rem; letter-spacing: -0.01em; color: var(--sl-color-white); }
+.fig :is(p, ul, ol, dl, dd) { margin: 0; padding: 0; }
+.fig :is(ul, ol) { list-style: none; }
+.fig b { font-weight: 600; color: var(--sl-color-white); }
+.fig small { font-size: 0.75rem; color: var(--sl-color-gray-3); }
+.fig code { font-size: 0.8125rem; background: none; color: var(--sl-color-white); padding: 0; }
+
+.fig .chip {
+	display: inline-block; padding: 0.1rem 0.5rem; border: 1px solid var(--_l, var(--sl-color-gray-5)); border-radius: 0.375rem;
+	background: var(--_b, transparent); color: var(--_c, var(--sl-color-gray-3)); font-size: 0.75rem; line-height: 1.4; white-space: nowrap;
+}
+.fig .own { --_c: var(--own); --_b: var(--own-bg); --_l: var(--own-line); font-family: var(--__sl-font-mono); }
+.fig .shared, .fig .good { --_c: var(--shared); --_b: var(--shared-bg); --_l: var(--shared-line); }
+.fig .shared { font-family: var(--__sl-font-mono); border-radius: 1rem; }
+.fig .ai { --_c: var(--ai); --_b: var(--ai-bg); --_l: var(--ai-line); border-radius: 1rem; }
+.fig .bad { --_c: var(--bad); --_b: var(--bad-bg); --_l: var(--bad-line); }
+.fig .key { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1px solid var(--sl-color-gray-5); }
+.fig .key .chip { font-family: var(--__sl-font); font-size: 0.6875rem; }
+
+.fig .card { padding: 0.8rem 0.9rem; border: 1px solid var(--sl-color-gray-5); border-radius: 0.6rem; background: var(--card); min-width: 0; }
+.fig .card.to { border-color: var(--shared-line); }
+.fig .card.model { border-color: var(--ai-line); }
+.fig .card.dashed { border-style: dashed; background: none; }
+.fig .card header { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+.fig .card header + * { margin-top: 0.55rem; }
+.fig .card p + p { margin-top: 0.4rem; }
+.fig dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; padding: 0.32rem 0; border-top: 1px solid var(--sl-color-gray-6); }
+.fig dt { color: var(--sl-color-gray-3); font-size: 0.8125rem; }
+.fig dd { text-align: end; color: var(--sl-color-white); font-size: 0.8125rem; }
+.fig .said { display: block; }
+
+/* a wire: a dashed line with an arrow, and a word on it. It turns downward when there is no room. */
+.fig .wire { position: relative; display: grid; place-items: center; min-width: 2.5rem; align-self: stretch; }
+.fig .wire::before { content: ''; position: absolute; left: 0; right: 5px; top: 50%; border-top: 1.5px dashed var(--sl-color-gray-4); }
+.fig .wire::after { content: ''; position: absolute; right: 1px; top: calc(50% - 3px); width: 6px; height: 6px; border: solid var(--sl-color-gray-3); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+.fig .wire em { position: relative; z-index: 1; padding: 0 0.4rem; background: var(--sl-color-bg); font-style: normal; font-size: 0.75rem; text-align: center; color: var(--sl-color-gray-3); }
+
+.fig .join { display: grid; grid-template-columns: minmax(0, 1fr) 8rem minmax(0, 1.1fr); gap: 0.6rem; align-items: center; }
+.fig .join .wire em { max-width: 5rem; }
+.fig .stack { display: grid; gap: 0.75rem; }
+
+.fig .row { display: grid; grid-template-columns: minmax(0, 1fr) 9.5rem minmax(0, 1fr); gap: 0.75rem; align-items: center; padding: 0.55rem 0.5rem; border-radius: 0.4rem; }
+.fig .row + .row { border-top: 1px solid var(--sl-color-gray-6); }
+.fig .row > span:not(.wire) { display: flex; flex-wrap: wrap; gap: 0.3rem 0.6rem; align-items: center; }
+.fig .row:not(.top):hover { background: var(--card); }
+.fig .row:hover .wire em { background: var(--card); color: var(--sl-color-white); }
+.fig .row.top { padding-top: 0; font-size: 0.75rem; color: var(--sl-color-gray-3); }
+.fig .row.off { opacity: 0.7; }
+
+.fig .cloud { display: flex; flex-wrap: wrap; gap: 0.7rem 0.9rem; }
+.fig .cloud > span { display: inline-flex; gap: 0.35rem; align-items: center; }
+.fig .apart { display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; align-items: center; margin-top: 1rem; padding: 0.75rem 0.9rem; border: 1px dashed var(--sl-color-gray-5); border-radius: 0.6rem; }
+.fig .apart > :last-child { flex: 1 1 14rem; }
+
+.fig .steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.6rem; }
+.fig .steps .card, .fig .chain .card { position: relative; }
+.fig .steps .card header { flex-direction: row-reverse; justify-content: flex-end; }
+.fig .steps .card header small { display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border: 1px solid var(--sl-color-gray-5); border-radius: 50%; }
+.fig .diff { color: var(--shared); white-space: normal; }
+
+.fig .bar { position: relative; display: block; height: 1.6rem; border-radius: 0.35rem; background: var(--sl-color-gray-6); overflow: hidden; }
+.fig .bar i { position: absolute; inset: 0 auto 0 0; background: var(--sl-color-gray-5); }
+.fig .bar b { position: relative; display: block; padding: 0 0.55rem; line-height: 1.6rem; font-size: 0.75rem; white-space: nowrap; }
+.fig .bar.good i, .fig .steps .bar i { background: var(--shared-line); }
+.fig .bar.model i { background: var(--ai-line); }
+.fig .bar.warn { background: var(--bad-bg); box-shadow: inset 0 0 0 1px var(--bad-line); }
+.fig .bar + dl, .fig p + .bar { margin-top: 0.5rem; }
+.fig .bars { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 0.45rem 1rem; align-items: center; }
+.fig .split { display: grid; gap: 0.5rem; }
+.fig .split > div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.5rem; }
+
+.fig .match { display: grid; grid-template-columns: minmax(0, 1fr) 12rem minmax(0, 1fr); gap: 0.75rem; align-items: center; }
+.fig .match .card header, .fig .apart .card header { flex-direction: column; gap: 0; }
+.fig .near { text-align: center; }
+.fig .near svg { display: block; width: 100%; height: auto; }
+.fig .near .ring { fill: var(--shared-bg); stroke: var(--shared-line); stroke-dasharray: 3 4; }
+.fig .near .line { stroke: var(--sl-color-gray-3); stroke-width: 1.5; }
+.fig .near .a, .fig .near .b { fill: var(--own); }
+.fig .proof { display: grid; gap: 0.35rem; margin-top: 0.9rem; }
+.fig .apart .proof { margin-top: 0; }
+.fig .proof .chip { min-width: 1.5rem; text-align: center; margin-inline-end: 0.35rem; }
+.fig s { color: var(--sl-color-gray-3); }
+.fig u { text-decoration-color: var(--bad); text-underline-offset: 3px; }
+.fig .verdict { display: flex; flex-wrap: wrap; gap: 0.3rem 0.7rem; align-items: center; margin-top: 1rem; padding: 0.6rem 0.9rem; border-radius: 0.6rem; background: var(--shared-bg); }
+.fig .verdict span:not(.chip) { color: var(--sl-color-gray-2); }
+
+.fig .ranks li { display: grid; grid-template-columns: 1.6rem minmax(0, 13rem) minmax(0, 1fr) minmax(0, 11rem); gap: 0.3rem 0.9rem; align-items: center; padding: 0.65rem 0.75rem; border: 1px solid transparent; border-top-color: var(--sl-color-gray-6); }
+.fig .ranks i { font-style: normal; color: var(--sl-color-gray-3); }
+.fig .ranks li.win { border-color: var(--shared-line); border-radius: 0.6rem; background: var(--shared-bg); }
+.fig .won { font-size: 1.125rem; }
+
+.fig .page { display: grid; gap: 0.5rem; padding: 1rem; border: 1px solid var(--sl-color-gray-5); border-radius: 0.3rem; background: var(--card); }
+.fig .page i { height: 0.4rem; border-radius: 0.2rem; background: var(--sl-color-gray-5); opacity: 0.6; }
+.fig .page i.s { width: 60%; }
+.fig .page mark { padding: 0.25rem 0.4rem; outline: 1.5px solid var(--ai); border-radius: 0.2rem; background: var(--ai-bg); color: var(--sl-color-white); font-size: 0.8125rem; }
+
+.fig .ask { display: flex; gap: 0.5rem; align-items: center; }
+.fig .stairs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; align-items: start; margin-top: 0.9rem; }
+.fig .stairs .card:nth-child(2) { margin-top: 1rem; }
+.fig .stairs .card:nth-child(3) { margin-top: 2rem; }
+.fig .stairs .card:nth-child(4) { margin-top: 3rem; }
+.fig .stairs .card p { min-height: 2.6rem; margin-block: 0.5rem; }
+.fig .stairs .card.win { border-color: var(--shared); }
+.fig .stairs .card.off { border-style: dashed; background: none; opacity: 0.7; }
+.fig .cost { display: block; font-size: 0.75rem; color: var(--sl-color-gray-3); }
+
+.fig .counts { display: flex; align-items: center; gap: 0.6rem; }
+.fig .counts > div { display: grid; justify-items: center; text-align: center; flex: none; }
+.fig .counts .wire { flex: 1; min-height: 1rem; }
+.fig .counts b { font-size: 1.125rem; margin-top: 0.4rem; }
+.fig .dots { display: grid; grid-template-columns: repeat(auto-fit, 0.7rem); gap: 0.25rem; justify-content: center; }
+.fig .counts > div:first-child .dots { grid-template-columns: repeat(8, 0.7rem); }
+.fig .dots i { width: 0.7rem; height: 0.7rem; border-radius: 0.15rem; background: var(--sl-color-gray-5); }
+.fig .dots i.on { background: var(--pen); }
+
+.fig .chain { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.9rem; }
+.fig .chain .card { padding: 0.7rem 0.6rem; }
+.fig .chain .chip { padding-inline: 0.3rem; font-size: 0.6875rem; }
+.fig .kinds { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.6fr); gap: 0.6rem; align-items: center; }
+.fig .kinds .stack > div { display: grid; grid-template-columns: minmax(0, 1fr) 5.75rem; gap: 0.6rem; align-items: center; }
+.fig .kinds .stack:last-child > div { grid-template-columns: 5.75rem minmax(0, 1fr); }
+.fig .kinds .card small { display: block; }
+.fig .chain .card:not(:last-child)::after { content: '→'; position: absolute; right: -0.85rem; top: 50%; translate: 0 -50%; color: var(--sl-color-gray-3); }
+
+@container (max-width: 40rem) {
+	.fig .steps, .fig .stairs, .fig .chain { grid-template-columns: minmax(0, 1fr); }
+	.fig .stairs .card:nth-child(n) { margin-top: 0; }
+	.fig .stairs .card p { min-height: 0; }
+	.fig .chain .card:not(:last-child)::after { content: '↓'; right: 50%; top: auto; bottom: -1.15rem; translate: 50% 0; }
+	.fig .kinds { grid-template-columns: minmax(0, 1fr); }
+	.fig .join, .fig .match { grid-template-columns: minmax(0, 1fr); }
+	.fig .join .wire { min-height: 3.5rem; }
+	.fig .join .wire em { max-width: none; }
+	.fig .join .wire::before { inset: 0 auto 5px 50%; border: 0; border-left: 1.5px dashed var(--sl-color-gray-4); }
+	.fig .join .wire::after { right: auto; left: calc(50% - 2.5px); top: auto; bottom: 1px; transform: rotate(135deg); }
+	.fig .near svg { max-width: 14rem; margin-inline: auto; }
+	.fig .row { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
+	.fig .row.top { display: none; }
+	.fig .row .wire { justify-items: start; }
+	.fig .row .wire::before, .fig .row .wire::after { content: none; }
+	.fig .row .wire em { padding: 0; }
+	.fig .row .wire em::before { content: '↓ '; }
+	.fig .bars { grid-template-columns: minmax(0, 1fr); }
+	.fig .bars .bar { margin-bottom: 0.4rem; }
+	.fig .ranks li { grid-template-columns: 1.6rem minmax(0, 1fr); }
+	.fig .ranks li > :nth-child(n + 3) { grid-column: 2; }
+	.fig .counts { flex-direction: column; }
+	.fig .counts .wire { display: none; }
+	.fig .split .bar b { padding-inline: 0.3rem; font-size: 0.6875rem; }
+}

@@ -3,7 +3,7 @@ import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 import linksValidator from 'starlight-links-validator';
 import llmsTxt from 'starlight-llms-txt';
-import { BASE, SITE, drafts, section } from './scripts/pages.mjs';
+import { BASE, SITE, section } from './scripts/pages.mjs';
 
 const description =
 	'Open government data about mine sites: kept exactly as each publisher served it, and joined into one record a site.';
@@ -30,7 +30,7 @@ export default defineConfig({
 				{ tag: 'meta', attrs: { property: 'og:image:alt', content: 'minetl: open mine-site data, kept as published' } },
 				{ tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
 			],
-			customCss: ['@fontsource-variable/inter', '@fontsource-variable/jetbrains-mono', './src/styles/site.css'],
+			customCss: ['@fontsource-variable/inter', '@fontsource-variable/jetbrains-mono', './src/styles/site.css', './src/styles/figures.css'],
 			plugins: [linksValidator(), llmsTxt({ projectName: 'minetl', description })],
 			lastUpdated: false,
 			sidebar: [
@@ -39,13 +39,6 @@ export default defineConfig({
 				{ label: 'Use', items: section('use') },
 				{ label: 'Extend', items: section('extend') },
 				{ label: 'Project', items: [...section('project'), 'guide/contributing'] },
-				{ label: 'Drafts', collapsed: true, items: drafts() },
-				{ label: 'Requirements', collapsed: true, items: [{ autogenerate: { directory: 'requirements' } }] },
-				{ label: 'Decisions', collapsed: true, items: [{ autogenerate: { directory: 'decisions' } }] },
-				{ label: 'Plans', collapsed: true, items: [{ autogenerate: { directory: 'plans' } }] },
-				{ label: 'Legacy', collapsed: true, items: [{ autogenerate: { directory: 'legacy' } }] },
-				{ label: 'Records', collapsed: true, items: [{ autogenerate: { directory: 'records' } }] },
-				{ label: 'Studies', collapsed: true, items: [{ autogenerate: { directory: 'studies' } }] },
 			],
 		}),
 	],

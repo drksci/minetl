@@ -13,8 +13,8 @@ hero:
     - text: Use the data
       link: /minetl/guide/data/
       icon: right-arrow
-    - text: See how it works
-      link: /minetl/guide/concepts/
+    - text: See the problems it solves
+      link: /minetl/guide/cases/
       variant: secondary
     - text: Find a source
       link: /minetl/guide/sources/
@@ -24,6 +24,7 @@ hero:
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 import dark from '../../assets/flow-dark.svg';
 import light from '../../assets/flow-light.svg';
+import { figure } from '../../../scripts/figures.mjs';
 
 <div class="flow not-content" tabindex="0" role="region" aria-label="From publishers to the two layers">
 	<img class="dark:sl-hidden" src={light.src} width="1200" height="400" alt="Publishers are read into the source layer, one table each and unchanged; the unify layer joins them into one table in one vocabulary" />
@@ -35,30 +36,18 @@ import light from '../../assets/flow-light.svg';
 minetl keeps two layers. **Source** is what each publisher said. **Unify** is the same facts in one vocabulary, joined into one record a
 site. Here is one made-up mine in both:
 
-<div class="layers not-content">
-	<section>
-		<h3>Source</h3>
-		<p>Two agencies, each in its own words. Never changed.</p>
-		<table><tbody><tr><th>SITE_NAME</th><td>Mt Example</td></tr><tr><th>COMMOD</th><td>Au</td></tr><tr><th>DEPTH_FT</th><td>138</td></tr></tbody></table>
-		<table><tbody><tr><th>mine</th><td>MOUNT EXAMPLE</td></tr><tr><th>minerals</th><td>gold</td></tr><tr><th>depth</th><td>45 m</td></tr></tbody></table>
-	</section>
-	<section>
-		<h3>Unify</h3>
-		<p>One record, one vocabulary. Each value names its source.</p>
-		<table><tbody><tr><th>name</th><td>Mount Example</td></tr><tr><th>commodity</th><td>gold</td></tr><tr><th>depth_m</th><td>42, and 45 from the other agency</td></tr><tr><th>sources</th><td>both</td></tr></tbody></table>
-	</section>
-</div>
+<Fragment set:html={figure('unify')} />
 
 The source layer is built. The unify layer has a first version and is [being redesigned](/minetl/guide/roadmap/).
 
 ## Explore
 
 <CardGrid>
+	<LinkCard title="Cases" href="/minetl/guide/cases/" description="Nine problems of data and AI, and an answer to each." />
 	<LinkCard title="Concepts" href="/minetl/guide/concepts/" description="The idea, in pictures." />
 	<LinkCard title="Data" href="/minetl/guide/data/" description="Read the tables. No account needed." />
 	<LinkCard title="Architecture" href="/minetl/guide/architecture/" description="The parts, and how they fit." />
 	<LinkCard title="Catalogue" href="/minetl/guide/catalogue/" description="Add a source with a few lines of settings." />
-	<LinkCard title="Plugins" href="/minetl/guide/plugins/" description="Write a connector, from an example." />
 	<LinkCard title="CLI" href="/minetl/guide/cli/" description="Install it, and run it yourself." />
 </CardGrid>
 
