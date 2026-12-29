@@ -33,7 +33,7 @@ Whichever tool you take, **most of the money is people, not machines**. So the t
 
 <!-- figure: versus -->
 
-Estimated for ten sources with a million changed rows a month, at US list prices of December 2026. Setting up is not counted, and the four have not been run on the same data. The two hours a day of minetl assume a schedule, which is [planned](roadmap.md): today a person starts each run. It needs no warehouse, because its tables are files that any program can query. If you want them in one as well, add $730 a year.
+Estimated for ten sources with a million changed rows a month, at US list prices of December 2026. Setting up is not counted, and the four have not been run on the same data. The two hours a day of minetl assume a schedule, which is still [a draft](runs.md#schedule): today a person starts each run. It needs no warehouse, because its tables are files that any program can query. If you want them in one as well, add $730 a year.
 
 <details>
 <summary>The prices used</summary>

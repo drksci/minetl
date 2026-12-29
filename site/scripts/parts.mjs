@@ -105,3 +105,6 @@ export const value = (key, cell, { how, by, from, confidence = 1, said, polyfill
 /** What a caller sees: the request, the tree as it is then, and the header that matters. */
 export const tree = (lines, verb, address, foot) =>
 	`<div class="live"><p class="req"><b>${verb}</b><code>${address}</code></p><ul>${lines.join('')}</ul>${foot ? `<p class="res">${foot.map((f) => `<code>${f}</code>`).join('')}</p>` : ''}</div>`;
+/** Work against time, from left to right. A row is its name and its pieces: when each starts, how long it takes (in hundredths), what it is and its kind. */
+export const timeline = (rows) =>
+	`<div class="timeline">${rows.map(([name, note, ...pieces]) => `<div><span><b>${name}</b>${note ? `<small>${note}</small>` : ''}</span><i>${pieces.map(([from, long, text = '', kind = '']) => `<em class="${kind}" style="--from:${from}%;--long:${long}%">${text}</em>`).join('')}</i></div>`).join('')}</div>`;

@@ -2,7 +2,7 @@
 // (stories.mjs); what they are made of is in parts.mjs.
 
 import { BASE } from './pages.mjs';
-import { own, shared, ai, good, bad, quiet, wire, card, facts, bar, KEY, keyed, said, step, say, pair, pairs, set, flow, chain, seq, list, cols, to, count, sum, tick, glance, tabs, ripple, line, STATED } from './parts.mjs';
+import { own, shared, ai, good, bad, quiet, wire, card, facts, bar, KEY, keyed, said, step, say, pair, pairs, set, flow, chain, seq, list, cols, to, count, sum, tick, glance, tabs, ripple, line, timeline, STATED } from './parts.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { flood } from './flood.mjs';
@@ -365,12 +365,38 @@ export const FIGURES = {
 		]),
 	},
 
+	stream: {
+		label: 'A list of four pages, page by page',
+		html: `${timeline([['Page 1', '', [0, 14, 'get'], [14, 14, 'decode', 'mid'], [28, 14, 'write', 'to']], ['Page 2', '', [14, 14, 'get'], [28, 14, 'decode', 'mid'], [42, 14, 'write', 'to']], ['Page 3', '', [28, 14, 'get'], [42, 14, 'decode', 'mid'], [56, 14, 'write', 'to']], ['Page 4', '', [42, 14, 'get'], [56, 14, 'decode', 'mid'], [70, 14, 'write', 'to']], ['Today', 'step by step', [0, 56, 'get all four'], [56, 22, 'decode', 'mid'], [78, 22, 'write', 'to']]])}<p class="verdict"><span><b>Three pages in memory at most, however long the list.</b> The first rows are ready while the third page is still on its way.</span></p>`,
+	},
+
+	tracing: {
+		label: 'One run, as a trace',
+		html: `${timeline([
+			['run', '4.2 s', [0, 100, '', 'all']],
+			['fetch', 'xx_town_hall, 1.1 s', [2, 26, '']],
+			['fetch', 'xx_tourist_board, 1.9 s', [2, 45, '']],
+			['decode', 'xx_town_hall', [28, 10, '', 'mid']],
+			['decode', 'xx_tourist_board', [47, 9, '', 'mid']],
+			['commit', '6 files, 1.6 s', [58, 40, '', 'to']],
+		])}<p class="verdict"><span><b>Where did the time go?</b> Each step is a line, inside the step that started it. The times are made up.</span></p>`,
+	},
+
+	runners: {
+		label: 'Three computers, one catalogue',
+		html: `${cols(3, [
+			card('', 'Computer 1', '<code>--part 1/3</code>', list(['Town Hall'])),
+			card('', 'Computer 2', '<code>--part 2/3</code>', list(['Tourist Board'])),
+			card('', 'Computer 3', '<code>--part 3/3</code>', list(['Ghost Society'])),
+		])}<p class="verdict"><span><b>No two take the same source,</b> and nobody hands out the work: the name of a source decides whose it is.</span></p>`,
+	},
+
 	roadmap: {
 		label: 'Where minetl stands',
 		html: cols(3, [
 			card('to', 'Works today', 'built', list(['The source layer: fetch, keep as served, decode', 'A connector for each protocol, and a catalogue of settings', 'Runs that resume, check and publish', 'Two public datasets, with a card for each source'])),
 			card('model', 'Being built', 'designed', list(['The unify layer: vocabulary, mapping, matching, choice', 'A store in a folder or an S3 bucket'])),
-			card('dashed', 'Next', 'not started', list(['The loop that keeps mappings up to date', 'Values read from reports, with the quote', 'Rules that fill gaps inside a budget', 'An API over the unified tables', 'Scheduled runs'])),
+			card('dashed', 'Draft', 'designed, not started', list(['Polyfills, and the rules that allow them', 'An API that streams its answers', 'Streaming from the server to the table', 'Schedules, several computers and tracing'])),
 		]),
 	},
 
@@ -393,7 +419,7 @@ export const FIGURES = {
 			['Portability', 'where it runs, what you keep', 'any computer with Python; open files', 'your servers or a managed one; tables in your warehouse', 'Kubernetes, on your server or theirs; tables in your warehouse', 'their cloud; tables in Snowflake'],
 			['Simplicity', 'to the first table', 'one command', 'two tools, a database, and code for each source', 'an installer, then forms', 'two accounts, then forms'],
 			['Flexibility', 'a new source', 'a few lines for 11 kinds of service, or a Python class', 'anything you can write in Python', to('https://docs.airbyte.com/integrations', 'hundreds of connectors') + ', or build one', to('https://www.fivetran.com/connectors', 'hundreds of connectors') + ', or write one'],
-			['Many computers', 'at once', tick(false, `one today; sharing is <a href="${BASE}/guide/roadmap/#next">planned</a>`), tick(true, to('https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html', 'yes')), tick(true, to('https://docs.airbyte.com/platform/operator-guides/scaling-airbyte', 'yes')), tick(true, 'yes')],
+			['Many computers', 'at once', tick(false, `one today; sharing is a <a href="${BASE}/guide/runs/#runners">draft</a>`), tick(true, to('https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html', 'yes')), tick(true, to('https://docs.airbyte.com/platform/operator-guides/scaling-airbyte', 'yes')), tick(true, 'yes')],
 		]),
 	},
 	ripple: {

@@ -73,3 +73,10 @@ A **ripple** is what an update sets off. Each step remembers what it was made fr
 holds when the meaning of a column changes. *Built for the source layer, and coarser than this in the unify layer today.* [Ripple](ripple.md)
 
 <!-- figure: change -->
+
+## Stream
+
+A **stream** passes work on as soon as there is some, instead of waiting for all of it. Four servers are asked at once, and a source that is done is decoded while the others are still being fetched. From end to end it goes page by page:
+a page becomes rows while the next is on its way, and an answer arrives with what is known, then fills in. *Asking and decoding side by side is built. Page by page is a draft.* [Read](read.md#streaming), [API](api/write.md#loading)
+
+<!-- figure: stream -->
