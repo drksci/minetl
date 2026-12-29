@@ -79,17 +79,17 @@ export const bone = (width, kind = '') => `<i class="bone ${kind}" style="--w:${
 export const STATED = chip('stated', 'stated');
 /** How a value was made. One mark for each, the same in every figure. */
 export const HOW = {
-	column: ['stated', 'stated', 'source'],
-	correction: ['fixed', 'corrected', 'curated'],
+	stated: ['stated', 'stated', 'source'],
+	corrected: ['fixed', 'corrected', 'curated'],
 	formula: ['worked', 'formula', 'derived'],
-	reading: ['read', 'read', 'derived'],
+	read: ['read', 'read', 'derived'],
 	model: ['ai', 'AI', 'inferred'],
 };
 export const ICONS = {
-	column: '<path d="M2.5 3.5h11v9h-11zM2.5 6.5h11M7 6.5v6"/>',
-	correction: '<path d="M3 13l.8-3.2 7-7 2.4 2.4-7 7z"/>',
+	stated: '<path d="M2.5 3.5h11v9h-11zM2.5 6.5h11M7 6.5v6"/>',
+	corrected: '<path d="M3 13l.8-3.2 7-7 2.4 2.4-7 7z"/>',
 	formula: '<path d="M11.5 3.2C9.400 2.500 8.600 3.600 8.300 5.500L7.300 11c-.3 1.700-1.200 2.400-2.800 1.900M5.500 7h5"/>',
-	reading: '<path d="M4 2.500h5.500L12.500 5.500v8H4zM6 8h4.500M6 10.500h4.500"/>',
+	read: '<path d="M4 2.500h5.500L12.500 5.500v8H4zM6 8h4.500M6 10.500h4.500"/>',
 	model: '<path d="M8 2l1.500 4.500L14 8l-4.500 1.500L8 14 6.500 9.500 2 8l4.500-1.500z"/>',
 };
 export const mark = (how) => `<span class="chip how ${HOW[how][0]}"><svg viewBox="0 0 16 16" aria-hidden="true">${ICONS[how]}</svg>${HOW[how][1]}</span>`;

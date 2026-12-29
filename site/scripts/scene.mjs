@@ -64,14 +64,14 @@ const NARROW = {
 	name: 'M232 118C232 250 306 250 306 330V384Q306 402 292 402', status: 'M250 118C250 250 317 240 317 330V418Q317 436 292 436', height: 'M268 118C268 170 316 180 316 226C316 260 329 270 329 330V452Q329 470 292 470',
 	ghosts: 'M70 300C70 320 62 322 62 336C62 370 36 356 36 392V486Q36 504 50 504', second: 'M36 300C36 320 22 322 22 336C22 380 28 380 28 400V492Q28 508 50 508', owner: 'M30 300C30 320 18 322 18 336C18 380 12 380 12 400V520Q12 538 50 538',
 };
-const wide = `<svg class="wide" viewBox="0 0 750 392" role="img" aria-label="Threads from the Town Hall's list and from a letter to the five fields of an answer">${threads(WIDE)}${ledger(4, 26, [96, 66, 48, 62])}${letter(18, 206)}${way(378, 150, 'formula', 'a formula', 0, 'formula')}${way(378, 236, 'reading', 'read the scan', 3, 'read')}${way(378, 325, 'model', 'ask an AI model', 6, 'ai')}${answer(484, 20, 262, 36, 484, 484)}</svg>`;
-const narrow = `<svg class="narrow" viewBox="0 0 340 582" role="img" aria-label="Threads from the Town Hall's list and from a letter to the five fields of an answer">${threads(NARROW)}${ledger(2, 20, [110, 78, 60, 88])}${letter(8, 152)}${way(316, 226, 'formula', '', 0, 'formula')}${way(62, 336, 'reading', '', 0, 'read')}${way(20, 336, 'model', '', 0, 'ai')}${text(92, 332, 'read the scan, budget 3', 'name')}${text(92, 348, 'or ask an AI model, 6', 'name')}${answer(50, 355, 242, 34, 50, 292)}</svg>`;
+const wide = `<svg class="wide" viewBox="0 0 750 392" role="img" aria-label="Threads from the Town Hall's list and from a letter to the five fields of an answer">${threads(WIDE)}${ledger(4, 26, [96, 66, 48, 62])}${letter(18, 206)}${way(378, 150, 'formula', 'a formula', 0, 'formula')}${way(378, 236, 'read', 'read the scan', 3, 'read')}${way(378, 325, 'model', 'ask an AI model', 6, 'ai')}${answer(484, 20, 262, 36, 484, 484)}</svg>`;
+const narrow = `<svg class="narrow" viewBox="0 0 340 582" role="img" aria-label="Threads from the Town Hall's list and from a letter to the five fields of an answer">${threads(NARROW)}${ledger(2, 20, [110, 78, 60, 88])}${letter(8, 152)}${way(316, 226, 'formula', '', 0, 'formula')}${way(62, 336, 'read', '', 0, 'read')}${way(20, 336, 'model', '', 0, 'ai')}${text(92, 332, 'read the scan, budget 3', 'name')}${text(92, 348, 'or ask an AI model, 6', 'name')}${answer(50, 355, 242, 34, 50, 292)}</svg>`;
 
 /** The work as it is done, one line for each thing, as a client hears it. */
 const EVENTS = [
 	['fetch', '<code>letters/old-mill.pdf</code>', '2 pages, kept'],
 	['read', 'page 2 of the scan', '<span>“We counted <b>seven</b> on the stairs”</span>'],
-	['fill', '<code>ghosts</code> = <b>7</b>', `${sure(0.94)}${mark('reading')}`],
+	['fill', '<code>ghosts</code> = <b>7</b>', `${sure(0.94)}${mark('read')}`],
 	['ask', '<code>claude-haiku-5-5</code>, “Who owns the mill?”', '<code class="typed">{ "owner": "M. Moss" }</code>'],
 	['check', 'are those words on the page?', 'yes, page 2'],
 	['fill', '<code>owner</code> = <b>M. Moss</b>', `${sure(0.8)}${mark('model')}`],
@@ -83,7 +83,7 @@ const live = `<div class="stream"><header><b>Live</b><small>what a client hears,
 const receipt = (key, value, how, n, rows) => `<div class="receipt ${how}"><header><span><code>${key}</code> <b>${value}</b></span>${mark(how)}</header><dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}<div><dt>confidence</dt><dd>${sure(n)}</dd></div></dl></div>`;
 const receipts = `<div class="receipts">${[
 	receipt('height_m', '12.5', 'formula', 1, [['by', 'feet-to-metres'], ['with', '<code>HT_FT * 0.3048</code>'], ['from', 'Town Hall, row 3: 41'], ['at', 'every run']]),
-	receipt('ghosts', '7', 'reading', 0.94, [['by', 'ghosts-from-letters'], ['with', 'a text reader (OCR), version 5'], ['from', 'old-mill.pdf, page 2: “seven”'], ['at', '29 December, 09:14']]),
+	receipt('ghosts', '7', 'read', 0.94, [['by', 'ghosts-from-letters'], ['with', 'a text reader (OCR), version 5'], ['from', 'old-mill.pdf, page 2: “seven”'], ['at', '29 December, 09:14']]),
 	receipt('owner', 'M. Moss', 'model', 0.8, [['by', 'owner-from-letters-ai'], ['with', 'claude-haiku-5-5, prompt 3'], ['from', 'old-mill.pdf, page 2: “M. Moss”'], ['at', '29 December, 09:14']]),
 ].join('')}</div>`;
 let drawn = 0;
@@ -96,7 +96,7 @@ const word = (text) => `<b>${text}</b>`;
 
 /** A house whose gaps are filled. It has names of its own each time, so that a page can hold it more than once. */
 export const scene = () => frame([
-	['Check', `house(id: 3) ${word('{ cells }')}`, '<b>What would come back?</b> Without the values, the answer is its own plan. Each gap proposes its polyfills, with their budget in dots.'],
+	['Check', `house(id: 3) ${word('{ cells }')}`, '<b>What would come back?</b> Without the values, the answer is its own plan. Each gap lists what could fill it, and the budget that would take.'],
 	['Read', 'house(id: 3)', '<b>What is known comes at once.</b> A formula is worked out for every house, so its value is there. The other gaps keep their proposals.'],
 	['Live', `house(id: 3, ${word('budget: 9')}) { … ${word('@defer')} }`, '<b>The same query, with a budget.</b> What is known comes first. The rest follows in the same answer, step by step.', live],
 	['Pulled', 'house(id: 3)', '<b>Now it is known.</b> Every fill has a receipt: which rule, with what, from where, when, and how sure.', receipts],

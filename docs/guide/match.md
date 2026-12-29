@@ -2,7 +2,7 @@
 
 > **Draft.** A first version is published. This is the design that replaces it, and it is being built.
 
-When are two records the same thing? Rules decide, so the answer is the same every time and can be checked. The field calls this entity
+When do two records describe the same thing? Rules decide, so the answer is the same every time and can be checked. This is known as entity
 resolution, or conflation for things on a map.
 
 <!-- figure: at_match -->
@@ -18,7 +18,7 @@ The strongest evidence is used first:
 5. **place alone**, when they are almost on the same spot;
 6. **a mention**, when a document names the thing.
 
-How near is near enough is a setting for each kind of thing.
+How close is close enough is a setting for each kind of thing.
 
 - Each join is kept with its method and its evidence. One that was considered and not made is kept too, with the reason.
 - Two records of one list are never joined by place and name: the office that wrote them knows that they are two.
@@ -26,14 +26,15 @@ How near is near enough is a setting for each kind of thing.
 
 ## Identity
 
-- **A house's id is the id of its first record**, from the list that joined the catalogue earliest. Adding a source ends no id.
-- An id ends when two things are truly joined, when the publisher withdraws the record, or when a row changes in a table that has
-  [no key](unify/read.md#keys).
-- `member` says which thing each record belongs to today, so a link to any record still finds it.
+- **A house's id is the id of its first record**, from the list that joined the catalogue earliest. So a new source does not rename the houses that are
+  there.
+- **An id can end** in three cases: new evidence shows that two houses are one, and the later id gives way; the publisher withdraws the record; or a row
+  changes in a table that has [no key](unify/read.md#keys).
+- **A link still works.** `member` says which house each record belongs to today.
 
 ## Values
 
-Two offices say two numbers. One order decides which is shown, and the others are kept (data fusion).
+When two offices give two numbers, a fixed order decides which one is shown. The others are kept (data fusion).
 
 <!-- figure: choice -->
 

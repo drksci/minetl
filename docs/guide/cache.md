@@ -7,7 +7,7 @@ not answer.
 
 <!-- figure: serving -->
 
-The service keeps no facts of its own; at most a list of [requests](api/write.md), which can be lost without harm. Everything it gives is read from files of one commit of the dataset, and kept only in the
+The service keeps no facts of its own; at most a list of [gaps that were asked for](api/write.md), which can be lost without harm. Everything it gives is read from files of one commit of the dataset, and kept only in the
 caches of the platform it runs on. If all of that is deleted, the next request reads the files again.
 
 ## Shards
@@ -49,7 +49,7 @@ A thing that did not change keeps its `ETag` from one commit to the next, so a c
 
 - **The repository fails and the answer is cached:** the caller gets the cached answer.
 - **The repository fails and nothing is cached:** the caller gets `503`, with the time to try again and the address of the files.
-- **The list of requests fails:** the answer is the same, and a later read asks again.
+- **The list of gaps fails:** the answer is the same, and a later read asks again.
 - **The service fails:** nothing is lost, and the files are read directly.
 
 ## Limits

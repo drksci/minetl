@@ -29,5 +29,5 @@ Everything minetl keeps goes into `examples/acme/out`. Delete that folder to sta
 ## Ideas
 
 - **Add a house** to one list. One list is downloaded, and its table has one more row.
-- **Add a column.** It appears in the table by itself: no schema has to be changed first.
+- **Add a column.** It appears in the table, with no schema to change first.
 - **Add an office.** Put a file in the folder, and its name and format in `OFFICES`.

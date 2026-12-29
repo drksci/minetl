@@ -106,7 +106,7 @@ def _asked(story: str, county: Path) -> tuple[str, str]:
 
 
 def test_the_haunted_houses_print_what_the_guide_shows(tmp_path: Path) -> None:
-    """The quickstart, step by step: a first run, the same again, and one number changed. It needs no network."""
+    """The quickstart, step by step: a first run, the same again, a change, and a broken list. No network."""
     county = tmp_path / "acme"
     shutil.copytree(ROOT / "examples/acme", county, ignore=shutil.ignore_patterns("out"))
     quickstart = (ROOT / guide.GUIDE / "quickstart.md").read_text(encoding="utf-8")
@@ -129,3 +129,12 @@ def test_the_haunted_houses_print_what_the_guide_shows(tmp_path: Path) -> None:
     assert "\n".join([*changed[:4], *again[1:]]) in quickstart
     printed, shown = _asked("typo", county)
     assert printed == shown
+
+    houses.write_text("<html>Back soon!</html>", encoding="utf-8")
+    broken = subprocess.run(
+        [sys.executable, ROOT / "examples/acme.py", county], capture_output=True, text=True, timeout=120, check=False
+    )
+    assert broken.returncode
+    said = re.search(r"held: .*? stays", broken.stdout + broken.stderr)
+    assert said and said[0] in quickstart
+    assert len(list(county.glob("out/store/snapshots/xx_town_hall/*.json"))) == 2

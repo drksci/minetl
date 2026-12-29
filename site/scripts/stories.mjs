@@ -21,16 +21,16 @@ const STAGES = {
 const code = (...lines) => `<div class="mini code">${lines.map((l) => `<code>${l}</code>`).join('')}</div>`;
 const io = (from, does, to) => `<div class="join">${from}${wire(does)}${to}</div>`;
 const stack = (...cards) => `<div class="stack">${cards.join('')}</div>`;
-const fixed = mark('correction');
+const fixed = mark('corrected');
 const gap = (text = 'not asked') => chip('gap', text);
 
 /** What an application sees of a house. `ghosts` is what the stories are about. */
 const HOUSES = { 'RAVEN HALL': [1, 30, '9.1'], 'GLOOM COTTAGE': [2, 18, '5.5'], 'OLD MILL': [3, 41, '12.5'] };
 const cellOf = (row, column, text) => `<code>town_hall</code> row ${row}, ${own(column)}${text ? ` “${text}”` : ''}`;
-const stated = (key, text, row, column) => value(key, text, { how: 'column', by: 'Town Hall', from: cellOf(row, column) });
+const stated = (key, text, row, column) => value(key, text, { how: 'stated', by: 'Town Hall', from: cellOf(row, column) });
 const height = (name) => value('height_m', HOUSES[name][2], { how: 'formula', by: '<code>feet-to-metres</code>', from: cellOf(HOUSES[name][0], 'HT_FT', HOUSES[name][1]) });
 const LETTER = '<code>letters/old-mill.pdf</code>, page 2, ';
-const COUNTED = { how: 'reading', by: '<code>ghosts-from-letters</code>', from: `${LETTER}“We counted seven on the stairs.”`, confidence: 0.94, polyfill: true };
+const COUNTED = { how: 'read', by: '<code>ghosts-from-letters</code>', from: `${LETTER}“We counted seven on the stairs.”`, confidence: 0.94, polyfill: true };
 const SIGNED = { how: 'model', by: '<code>owner-from-letters-ai</code>, with the model’s name', from: `${LETTER}“Come and take them out of my mill. M. Moss”`, confidence: 0.8, polyfill: true };
 export const house = (name, ghosts, more = []) =>
 	tree([line(0, 'house {', '', '', 'brace'), stated('name', name, HOUSES[name][0], 'HOUSE_NM'), stated('status', 'HAUNTED', HOUSES[name][0], 'STATUS'), ...ghosts, ...more, line(0, '}', '', '', 'brace')], 'GET', '/graphql?id=House');
@@ -54,7 +54,7 @@ export const STORIES = {
 			].join('')}</div>`, '<b>Three columns, one vocabulary.</b> One office has a column for ghosts. The other hides the number in a sentence.'],
 			match: [`<div class="match">${card('from', 'RAVEN HALL', 'Town Hall', '')}<div class="near"><svg viewBox="0 0 200 84" aria-hidden="true"><circle cx="100" cy="42" r="38" class="ring"/><path d="M86 42 114 42" class="line"/><circle cx="86" cy="42" r="5" class="a"/><circle cx="114" cy="42" r="5" class="b"/></svg><b>11 m apart</b></div>${card('from', 'Raven Hall (Haunted!)', 'Tourist Board', '')}</div><ul class="proof"><li>${good('✓')} near enough to be one house</li><li>${good('✓')} the names agree, once “Haunted!” is set aside</li></ul>`,
 				'<b>One house.</b> The reasons are kept, so anyone can see why.'],
-			api: [house('RAVEN HALL', [value('ghosts', '3', { how: 'column', by: 'Town Hall', from: cellOf(1, 'GHOST_CT', '3'), said: '2 answers. The other is 13, by the Tourist Board' }, 'new'), height('RAVEN HALL')]),
+			api: [house('RAVEN HALL', [value('ghosts', '3', { how: 'stated', by: 'Town Hall', from: cellOf(1, 'GHOST_CT', '3'), said: '2 answers. The other is 13, by the Tourist Board' }, 'new'), height('RAVEN HALL')]),
 				'<b>One answer, and the other one is not lost.</b> A number in a column is shown before a number read out of a sentence.'],
 		},
 	},
@@ -89,10 +89,10 @@ export const STORIES = {
 			write: [io(card('', 'Monday', 'kept', facts([[own('GHOST_CT'), '13'], ['bytes', '<code>4cef3028…</code>']])), 'a new version', card('to', 'Tuesday', 'kept beside it', facts([[own('GHOST_CT'), '<b>1300</b>'], ['bytes', '<code>4d45b2be…</code>']]))),
 				'<b>Nothing is overwritten.</b> Both versions can be opened, and compared.'],
 			errata: [io(stack(card('from', 'town_hall', 'theirs, never changed', facts([[own('GHOST_CT'), '1300']])), card('dashed', 'town_hall_errata', 'ours, beside it', facts([['says', '<code>replace</code> with 13'], ['because', 'two zeros too many'], ['holds while', 'the list says 1300'], ['by', 'a named person']]))), 'laid over a copy', card('to', shared('ghosts'), '', facts([['shown', '<b>13</b>'], ['origin', fixed], ['also said', '1300, by the Town Hall']]))),
-				'<b>We say what we think is wrong, and never touch their list.</b> If the Town Hall fixes it, our note no longer applies by itself.'],
+				'<b>We say what we think is wrong, and never touch their list.</b> If the Town Hall fixes its list, our note is dropped automatically.'],
 			ripple: [`<ol class="lanes n4">${[['List', '1 of 3', 'on'], ['Match', 'not needed', ''], ['Houses', '1 map area', 'on'], ['Publish', '1 time', 'on']].map(([what, says, state]) => `<li class="${state || 'idle'}"><b>${what}</b><i></i><small>${says}</small></li>`).join('')}</ol>`,
 				'<b>Only Acme County is worked out again.</b> No name or position changed, so matching is skipped.'],
-			api: [house('GLOOM COTTAGE', [value('ghosts', '13', { how: 'correction', by: 'a named person', from: `<code>town_hall_errata</code>, “two zeros too many”`, said: '2 answers. The other is 1300, by the Town Hall' }, 'new'), height('GLOOM COTTAGE')]),
+			api: [house('GLOOM COTTAGE', [value('ghosts', '13', { how: 'corrected', by: 'a named person', from: `<code>town_hall_errata</code>, “two zeros too many”`, said: '2 answers. The other is 1300, by the Town Hall' }, 'new'), height('GLOOM COTTAGE')]),
 				'<b>The right number, and the wrong one beside it.</b> Whoever has the page of another house open does not have to load it again.'],
 		},
 	},
@@ -139,9 +139,9 @@ export const ACCEPT = [
 
 /** Every way a value can be made, with one value of each. */
 export const PROVENANCE = `<div class="prov"><div class="top"><span>Value</span><span>How</span><span>By</span><span>From</span><span>Sure</span></div>${[
-	['ghosts', '3', 'column', 'Town Hall', 'its own column, <code>GHOST_CT</code>', 1],
-	['ghosts', '13', 'correction', 'a named person', '1300, “two zeros too many”', 1],
+	['ghosts', '3', 'stated', 'Town Hall', 'its own column, <code>GHOST_CT</code>', 1],
+	['ghosts', '13', 'corrected', 'a named person', '1300, “two zeros too many”', 1],
 	['height_m', '9.1', 'formula', '<code>feet-to-metres</code>', '30 feet, from the Town Hall', 1],
-	['ghosts', '7', 'reading', '<code>ghosts-from-letters</code>', 'a letter, page 2: “We counted seven…”', 0.94, 3],
+	['ghosts', '7', 'read', '<code>ghosts-from-letters</code>', 'a letter, page 2: “We counted seven…”', 0.94, 3],
 	['owner', 'M. Moss', 'model', '<code>owner-from-letters-ai</code>', 'the same page: “…out of my mill. M. Moss”', 0.8, 6],
 ].map(([key, text, how, by, from, n, budget]) => `<div><span>${shared(key)} <b>${text}</b></span><span>${mark(how)}</span><span>${by}${budget ? `<small>polyfill, budget ${budget}</small>` : ''}</span><span>${from}</span><span>${sure(n)}</span></div>`).join('')}</div>`;

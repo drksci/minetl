@@ -67,11 +67,11 @@ A caller SHALL be able to name the origins it accepts and the least confidence. 
 - **THEN** it gets, for each property, the count of values of each origin and of each missing reason, and no thing was read
 
 ### Requirement: A value says how it was made
-A shown value SHALL say how it was made, by whom, with what, from what and when, beside its origin and confidence. `how` SHALL be one of `column`, `correction`, `formula`, `reading` and `model`. All of it SHALL come from the value's statement.
+A shown value SHALL say how it was made, by whom, with what, from what and when, beside its origin and confidence. `how` SHALL be one of `stated`, `corrected`, `formula`, `read` and `model`. All of it SHALL come from the value's statement.
 
 #### Scenario: A value that a polyfill read in a letter
 - **WHEN** a caller reads a value that a rule took from a scanned page
-- **THEN** it gets `reading`, the rule's name, the file, the page and the words, and the confidence
+- **THEN** it gets `read`, the rule's name, the file, the page and the words, and the confidence
 
 #### Scenario: A value that a model gave
 - **WHEN** a caller reads a value whose origin is `inferred`

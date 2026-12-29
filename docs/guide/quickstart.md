@@ -1,9 +1,9 @@
 # Quickstart
 
-Collect the haunted houses of a made-up county, change one number, and watch only that change come through. It takes five minutes.
+Collect the haunted houses of a made-up county, change one number, break one list, and see what minetl does each time. It takes five minutes.
 
-You need [Git](https://git-scm.com) and [uv](https://docs.astral.sh/uv/), which fetches Python and the rest. There is no account and no
-key, and nothing leaves your computer.
+You need [Git](https://git-scm.com), [uv](https://docs.astral.sh/uv/), which fetches Python and the rest, and 16 GB of free disk. The example itself uses
+about 5 MB, but minetl checks for room before every run. There is no account and no key, and nothing leaves your computer.
 
 ## Run
 
@@ -27,7 +27,7 @@ tourist_board: not changed, 1 kept
 ghost_society: not changed, 1 kept
 ```
 
-The three tables follow each line as before; they are left out here.
+Below each line it prints that office's table again. They are left out here.
 
 ## Change
 
@@ -42,7 +42,26 @@ tourist_board: not changed, 1 kept
 ghost_society: not changed, 1 kept
 ```
 
-One list was downloaded, and both versions of it are kept. To start over, delete the folder `examples/acme/out`.
+One list was downloaded, and both versions of it are kept. Other changes work the same way:
+
+| In the list | In the table |
+|---|---|
+| add a house | one more row |
+| add a column | one more column, with no schema to change first |
+| remove a house | one row fewer; the earlier version still has it |
+
+## Break
+
+Public servers go down, and often answer with a web page in place of the data. Replace everything in `town_hall.csv` with `<html>Back soon!</html>`, and
+run the program again. This time the message has:
+
+```text title="Output"
+held: the fetch was far smaller than the last one; the last snapshot stays
+```
+
+The bad answer was not taken. Both good versions are still there, and the other two offices were read as usual.
+
+To put everything back, delete the folder `examples/acme/out` and run `git checkout examples/acme`.
 
 ## Next
 

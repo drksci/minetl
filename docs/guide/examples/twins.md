@@ -13,7 +13,7 @@ Two offices list the same house, under two names and with two numbers of ghosts.
 
 ## Query
 
-In Python, what can be asked of the office's own tables today, after [running](acme.md) the program. In GraphQL, the question an application will ask once the API is built.
+The Python works today, on the office's own tables, after [running](acme.md) the program. The GraphQL is what an application will send once the API is built.
 
 <!-- tabs -->
 

@@ -3,12 +3,12 @@
 > **Draft.** A first version is published. This is the design that replaces it, and it is being built. Today's tables are listed in
 > [data](data.md#unify).
 
-The shared words, and how they grow. AI models are to read each source as an analyst would, and work out what its tables, columns and codes stand for. From
-that comes one shared model, and every source is mapped to it.
+The shared words, and how they grow. AI models read each source as an analyst would, and work out what its tables, columns and codes mean. The result is one
+shared model, and every source is mapped to it.
 
 <!-- figure: vocabulary -->
 
-Every change to the model is to be tested, explained and versioned. A publisher's own data is never altered.
+Every change to the model is tested, explained and versioned. A publisher's own data is never altered.
 
 ## Model
 
@@ -16,8 +16,8 @@ The model has **kinds** of thing, **properties** that describe them, and **terms
 
 <!-- figure: kinds -->
 
-For mine sites the kinds are site, working, event, party, tenure, place and document. The [live page](https://drksci.com/dossier/minetl/ontology) shows the
-model in use today, written from the data.
+For mine sites the kinds are site, working, event, party, tenure, place and document. The tables that
+use the model today are under [data](data.md#unify).
 
 ## Vocabulary
 
@@ -37,7 +37,7 @@ A new column then meets the model in one of three ways. Converting never replace
 
 ## Standards
 
-A model that only we understand would be one more format to convert. So each property is compared with open standards, and the result is published with
+A model that nobody else uses would be one more format to convert. So each property is compared with open standards, and the result is published with
 it. A name that looks the same is not a match.
 
 <!-- figure: standards -->

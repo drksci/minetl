@@ -8,13 +8,13 @@ On Monday Gloom Cottage has 13 ghosts. On Tuesday the Town Hall's list says 1,30
 
 - **Only one list of three is fetched**, because only one changed.
 - **Monday's version is still there**, so anyone can see what changed and when.
-- **The Town Hall's list is never edited.** Our correction is a note beside it, with a reason and a name. If the Town Hall fixes its list, the note no longer
-  applies.
+- **The Town Hall's list is never edited.** Our correction is a note beside it, with a reason and a name. If the Town Hall fixes its list, the note is dropped
+  automatically.
 - **Only what the change can touch is worked out again:** one list, and the houses of one map area. The county next door is left alone.
 
 ## Query
 
-In Python, what can be asked of the office's own tables today, after the [change](../quickstart.md#change). In GraphQL, the question an application will ask once the API is built.
+The Python works today, on the office's own tables, after the [change](../quickstart.md#change). The GraphQL is what an application will send once the API is built.
 
 <!-- tabs -->
 

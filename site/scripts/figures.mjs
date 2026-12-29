@@ -27,7 +27,7 @@ export const FIGURES = {
 			card('from told', 'Town Hall', 'a spreadsheet', facts([[own('HOUSE_NM'), 'RAVEN HALL'], [own('GHOST_CT'), '<b>3</b>'], [own('HT_FT'), '30']])),
 			card('from told', 'Tourist Board', 'a map', facts([[own('title'), 'Raven Hall (Haunted!)'], [own('about'), '“<b>13 ghosts</b>, best seen at midnight”']])),
 			card('from told', 'Ghost Society', 'a box of letters', facts([[own('house'), 'The Old Mill'], [own('letter'), 'a scan of 1987']])),
-		])}<p class="verdict"><b>How many ghosts are there?</b><span>3, or 13, or it is in the letter.</span></p>`,
+		])}<p class="verdict"><b>How many ghosts?</b><span>At Raven Hall 3, or 13. At the Old Mill, it is in the letter.</span></p>`,
 	},
 	provenance: { label: 'Five ways a value is made', html: PROVENANCE },
 	trace: {
@@ -181,7 +181,7 @@ export const FIGURES = {
 			['Letters about 25 houses', 100, '140', ''],
 			['less those already read', 36, '50 left', ''],
 			['less the same file listed twice', 30, '42 left', 'good'],
-		].map(([what, share, label, kind]) => `<span>${what}</span>${bar(share, label, kind)}`).join('')}</div><p class="verdict">${good('420 of 500')}<span>42 letters, each with a budget of 10 (1 to fetch, 3 for OCR, 6 for a model), so it runs</span></p>`,
+		].map(([what, share, label, kind]) => `<span>${what}</span>${bar(share, label, kind)}`).join('')}</div><p class="verdict">${good('378 of 500')}<span>42 letters, each with a budget of 9 at most (3 to fetch and read it, 6 if a model has to be asked), so it runs</span></p>`,
 	},
 
 	silence: {

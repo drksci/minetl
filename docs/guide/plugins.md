@@ -304,7 +304,8 @@ xx_example_logs:
 ## Testing
 
 A connector is proven by one contract suite. It runs on a recording of a real publisher where there is one, and otherwise on a fake one
-written in the test. Six of the 14 kinds have no recording yet.
+written in the test. The few that have no recording, and why, are listed in `NO_PIN` of
+[`test_adapter_kinds.py`](../../tests/minetl/rebuild/test_adapter_kinds.py).
 
 1. **Give it a fake publisher** in `CASES` of [`serving.py`](../../tests/minetl/rebuild/serving.py): an object with `get` that answers as
    the server would. A paged connector also gives one that

@@ -32,8 +32,8 @@ Publishers' servers are slow, shared and not ours. The rules are built into the 
   marker to trust is asked for the whole again.
 - **It says who it is.** A request names minetl and links to this project. One server answers only an ordinary browser's
   headers, and is sent those.
-- **It takes no for an answer.** It never solves a CAPTCHA, logs in, or uses credentials found in a site's code. A refusal is
-  met with the [same steps](read.md#refusals) each time.
+- **It knows where to stop.** It never solves a CAPTCHA, logs in, or uses credentials found in a site's code. A refused request is tried
+  in [up to two more ways](read.md#refusals), always the same, and then no further.
 - **A block is tested, then respected.** A source is called blocked only after a [test beside a browser](runs.md#diagnosis).
   Reading it another way is decided by a person, for that source alone, on its licence and terms.
 - **TLS certificates are always verified.** Where a listed server leaves out a public intermediate certificate, minetl supplies
