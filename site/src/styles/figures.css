@@ -191,18 +191,34 @@
 	.fig .split .bar b { padding-inline: 0.3rem; font-size: 0.6875rem; }
 }
 
-/* a grid of products and dimensions: small, quiet, and the lightest value of a row stands out */
-.fig .scroll { overflow-x: auto; }
-.fig .grid { display: table; width: 100%; min-width: 38rem; margin: 0; border-collapse: collapse; font-size: 0.8125rem; line-height: 1.35; }
-.fig .grid :is(th, td) { padding: 0.36rem 0.6rem; border: 0; border-top: 1px solid var(--sl-color-gray-6); text-align: start; vertical-align: baseline; font-weight: 400; color: var(--sl-color-gray-3); }
-.fig .grid thead :is(th, td) { padding-bottom: 0.6rem; border-top: 0; font-weight: 600; color: var(--sl-color-gray-2); }
-.fig .grid :is(th, td):nth-child(2):not([colspan]) { background: var(--shared-bg); color: var(--sl-color-white); }
-.fig .grid thead th:nth-child(2) { border-radius: 0.5rem 0.5rem 0 0; font-weight: 650; }
-.fig .grid .group th { padding-top: 0.9rem; border-top: 0; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sl-color-gray-3); }
-.fig .grid tbody th[scope='row'] { white-space: nowrap; color: var(--sl-color-gray-2); }
-.fig .grid td.best { font-weight: 600; color: var(--sl-color-white); }
-.fig .grid a { color: inherit; text-decoration: underline; text-decoration-color: var(--sl-color-gray-4); text-underline-offset: 3px; }
-.fig .grid a:hover { text-decoration-color: var(--pen); }
+/* a few questions about a few products, to be read at a glance */
+.fig .glance { display: table; width: 100%; margin: 0; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.fig .glance :is(th, td) { padding: 0.9rem 0.75rem; border: 0; border-top: 1px solid var(--sl-color-gray-6); text-align: start; vertical-align: top; font-size: 0.875rem; color: var(--sl-color-gray-2); }
+.fig .glance thead :is(th, td) { border: 0; font-weight: 600; color: var(--sl-color-white); }
+.fig .glance tbody th { padding-inline-start: 0; font-size: 1rem; font-weight: 600; color: var(--sl-color-white); }
+.fig .glance small { display: block; font-size: 0.75rem; font-weight: 400; color: var(--sl-color-gray-3); }
+.fig .glance :is(th, td):nth-child(2) { background: var(--shared-bg); font-weight: 600; color: var(--sl-color-white); }
+.fig .glance thead :nth-child(2) { border-radius: 0.6rem 0.6rem 0 0; }
+.fig .glance a { color: inherit; text-decoration: underline; text-decoration-color: var(--sl-color-gray-4); text-underline-offset: 3px; }
+.fig .glance tbody tr:last-child :nth-child(2) { border-radius: 0 0 0.6rem 0.6rem; }
+.fig .glance :is(.dots, .level) { display: flex; justify-content: flex-start; gap: 0.25rem; align-items: center; height: 0.75rem; margin-bottom: 0.45rem; }
+.fig .glance .dots:empty::before { content: ''; width: 0.7rem; height: 0.7rem; border: 1.5px solid var(--sl-color-gray-4); border-radius: 50%; }
+.fig .glance .dots i { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--sl-color-gray-3); }
+.fig .glance .level { gap: 0; height: 0.6rem; border-radius: 0.3rem; background: var(--sl-color-gray-6); overflow: hidden; }
+.fig .glance .level i { height: 100%; background: var(--sl-color-gray-3); }
+.fig .glance td:nth-child(2) .level i { background: var(--sl-color-accent); }
+.fig .glance .tick { margin-inline-end: 0.4rem; font-weight: 700; }
+@container (max-width: 40rem) {
+	.fig .glance, .fig .glance :is(tbody, tr, th, td) { display: block; }
+	.fig .glance thead { display: none; }
+	.fig .glance tbody th { padding: 1rem 0 0.4rem; }
+	.fig .glance td { display: grid; grid-template-columns: 8.5rem 5.5rem 1fr; gap: 0.5rem; align-items: center; padding: 0.4rem 0.5rem; border: 0; }
+	.fig .glance td::before { content: attr(data-name); font-size: 0.8125rem; }
+	.fig .glance td:nth-child(2), .fig .glance tr:last-child td:nth-child(2) { border-radius: 0.4rem; }
+	.fig .glance :is(.dots, .level) { margin: 0; }
+	.fig .glance .tick { justify-self: start; }
+	.fig .glance tr:nth-child(3) td { grid-template-columns: 8.5rem 1fr; }
+}
 
 /* views of one drawing */
 .fig .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }

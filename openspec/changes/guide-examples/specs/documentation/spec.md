@@ -27,7 +27,7 @@ A worked example in the guide SHALL use real records where minetl holds some tha
 ## MODIFIED Requirements
 
 ### Requirement: A claim in the guide can be checked
-A statement of fact in the guide SHALL be true of the code, or be a measurement with its date, or be marked as designed. A comparison with other products SHALL be a compact grid in the terms the industry uses. Each fact in it SHALL link to that product's own documentation where it has any, and an estimate SHALL be marked as one.
+A statement of fact in the guide SHALL be true of the code, or be a measurement with its date, or be marked as designed. A comparison with other products SHALL be a picture of at most five plain questions, understood at a glance, and SHALL include what the others do better. Each fact in it SHALL link to that product's own documentation where it has any, and an estimate SHALL be marked as one.
 
 #### Scenario: A reader asks for proof
 - **WHEN** a reader looks for evidence that minetl does better than another tool
