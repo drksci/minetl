@@ -142,10 +142,10 @@ def test_an_office_is_added_as_the_guide_says(tmp_path: Path) -> None:
 
 
 def test_the_haunted_houses_print_what_the_guide_shows(tmp_path: Path) -> None:
-    """The quickstart, step by step: a first run, the same again, a change, and a broken list. No network."""
+    """The front page, step by step: a first run, the same again, a change, and a broken list. No network."""
     county = tmp_path / "acme"
     shutil.copytree(ROOT / "examples/acme", county, ignore=shutil.ignore_patterns("out"))
-    quickstart = (ROOT / guide.GUIDE / "quickstart.md").read_text(encoding="utf-8")
+    front = (ROOT / "site/src/content/docs/index.mdx").read_text(encoding="utf-8")
 
     def run() -> str:
         command = [sys.executable, ROOT / "examples/acme.py", county]
@@ -153,16 +153,18 @@ def test_the_haunted_houses_print_what_the_guide_shows(tmp_path: Path) -> None:
         assert not done.returncode, done.stderr
         return done.stdout
 
-    assert run() == (ROOT / "examples/acme.txt").read_text(encoding="utf-8")
+    first = run()
+    assert first == (ROOT / "examples/acme.txt").read_text(encoding="utf-8")
+    assert first in front
     again = [line for line in run().splitlines() if "kept" in line]
-    assert "\n".join(again) in quickstart
+    assert "\n".join(again) in front
     for story in ("twins", "gap"):
         printed, shown = _asked(story, county)
         assert printed == shown
     houses = county / "town_hall.csv"
     houses.write_text(houses.read_text(encoding="utf-8").replace("COTTAGE,13,", "COTTAGE,1300,"), encoding="utf-8")
     changed = run().splitlines()
-    assert "\n".join([*changed[:5], *again[1:]]) in quickstart
+    assert "\n".join([*changed[:5], *again[1:]]) in front
     printed, shown = _asked("typo", county)
     assert printed == shown
 
@@ -172,7 +174,7 @@ def test_the_haunted_houses_print_what_the_guide_shows(tmp_path: Path) -> None:
     )
     assert broken.returncode
     said = re.search(r"held: .*? stays", broken.stdout + broken.stderr)
-    assert said and said[0] in quickstart
+    assert said and said[0] in front
     assert len(list(county.glob("out/store/snapshots/xx_town_hall/*.json"))) == 2
 
 

@@ -10,8 +10,8 @@ hero:
     alt: ''
   tagline: Turn the public lists of many offices into one table, in which every value says where it came from.
   actions:
-    - text: Quickstart
-      link: /minetl/guide/quickstart/
+    - text: Run it
+      link: '#run'
       icon: right-arrow
     - text: See an example
       link: /minetl/guide/examples/flood/
@@ -21,7 +21,7 @@ hero:
       variant: minimal
 ---
 
-import { CardGrid, Code, LinkCard } from '@astrojs/starlight/components';
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 import { figure } from '../../../scripts/figures.mjs';
 import { COUNTS, SIZE } from '../../../scripts/catalogue.mjs';
 import { BASE, SECTIONS } from '../../../scripts/pages.mjs';
@@ -34,13 +34,64 @@ Many offices list the same places, each in its own words. minetl collects their 
 
 <Fragment set:html={figure('unify')} />
 
-You describe a list in a few lines, and one command does the rest. This runs on your own computer, with no account and no key:
+## Run
 
-<Code lang="sh" mark="examples/acme.py" code={`git clone --depth 1 https://github.com/drksci/minetl
+You describe a list in a few lines, and one command does the rest. Try it on your own computer, with no account and no key. It takes five minutes, and needs [Git](https://git-scm.com), [uv](https://docs.astral.sh/uv/) and 16 GB of free disk, because minetl checks for room before every run. The example uses about 5 MB.
+
+```sh "examples/acme.py"
+git clone --depth 1 https://github.com/drksci/minetl
 cd minetl
-uv run examples/acme.py`} />
+uv run examples/acme.py
+```
 
-Change a number in one list and run it again: only that list is read. The [quickstart](/minetl/guide/quickstart/) takes five minutes.
+```text title="Output"
+town_hall: downloaded, 1 kept
+    HOUSE_NO | HOUSE_NM | GHOST_CT | HT_FT | STATUS | LON | LAT
+    1 | RAVEN HALL | 3 | 30 | HAUNTED | 0.00100 | 0.00200
+    2 | GLOOM COTTAGE | 13 | 18 | HAUNTED | 0.00900 | 0.00400
+    3 | OLD MILL | - | 41 | HAUNTED | 0.00500 | 0.01200
+tourist_board: downloaded, 1 kept
+    feature_id | ref | title | about
+    - | T7 | Raven Hall (Haunted!) | 13 ghosts, best seen at midnight
+    - | T9 | Gloom Cottage | Bring a torch
+ghost_society: downloaded, 1 kept
+    house | letter | written
+    The Old Mill | letters/old-mill.pdf | 1987
+```
+
+Three offices, three tables, each in its office's own words. Run it again, and nothing is downloaded, because no list has changed. (From here the tables that stay the same are left out.)
+
+```text title="Output" "not changed"
+town_hall: not changed, 1 kept
+tourist_board: not changed, 1 kept
+ghost_society: not changed, 1 kept
+```
+
+## Change
+
+Open `examples/acme/town_hall.csv`, give Gloom Cottage 1,300 ghosts instead of 13, and run it once more. One list is downloaded, and both versions of it are kept:
+
+```text title="Output" "downloaded, 2 kept" "1300"
+town_hall: downloaded, 2 kept
+    HOUSE_NO | HOUSE_NM | GHOST_CT | HT_FT | STATUS | LON | LAT
+    1 | RAVEN HALL | 3 | 30 | HAUNTED | 0.00100 | 0.00200
+    2 | GLOOM COTTAGE | 1300 | 18 | HAUNTED | 0.00900 | 0.00400
+    3 | OLD MILL | - | 41 | HAUNTED | 0.00500 | 0.01200
+tourist_board: not changed, 1 kept
+ghost_society: not changed, 1 kept
+```
+
+Add a house, and there is one more row. Add a column, and there is one more column, with no schema to change first.
+
+## Break
+
+Public servers go down, and often answer with a web page in place of the data. Replace everything in `town_hall.csv` with `<html>Back soon!</html>`, and run it again. The program stops, and its message has:
+
+```text title="Output" "the last snapshot stays"
+held: the fetch was far smaller than the last one; the last snapshot stays
+```
+
+The bad answer was not taken, and both good versions are still there. To start over, delete the folder `examples/acme/out` and run `git checkout examples/acme`. [How the program works](/minetl/guide/examples/acme/), or [use a real publisher](/minetl/guide/catalogue/).
 
 ## Use
 
@@ -78,7 +129,7 @@ Three short stories follow the records from an office's list to the answer an ap
 
 <CardGrid>
 	<LinkCard title="Why" href="/minetl/guide/why/" description="The problem, and why not an existing tool." />
-	<LinkCard title="Concepts" href="/minetl/guide/concepts/" description="Four ideas that carry the design." />
+	<LinkCard title="Concepts" href="/minetl/guide/concepts/" description="One number, followed from a list to the answer." />
 	<LinkCard title="Examples" href="/minetl/guide/examples/" description="Three stories, and a program to run and change." />
 	<LinkCard title="Data" href="/minetl/guide/data/" description="Read the tables. No account needed." />
 	<LinkCard title="Architecture" href="/minetl/guide/architecture/" description="The parts, and how they fit." />

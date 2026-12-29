@@ -7,7 +7,7 @@ export const REPO = 'https://github.com/drksci/minetl';
 /** A section of the menu. Its name leads to its overview; `pages` are `docs/guide/<page>.md`, in the order of the menu.
  * What is a draft as a whole says so once, at its name. */
 export const SECTIONS = [
-	{ label: 'Start', pages: ['quickstart', 'why', 'concepts', 'architecture'] },
+	{ label: 'Start', pages: ['why', 'concepts', 'architecture'] },
 	{
 		label: 'Examples',
 		overview: 'examples',

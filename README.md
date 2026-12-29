@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="https://drksci.github.io/minetl/"><strong>Documentation</strong></a> ·
-  <a href="https://drksci.github.io/minetl/guide/quickstart/">Quickstart</a> ·
+  <a href="https://drksci.github.io/minetl/#run">Run it</a> ·
   <a href="https://drksci.github.io/minetl/guide/why/">Why</a> ·
   <a href="https://drksci.github.io/minetl/guide/examples/">Examples</a> ·
   <a href="https://drksci.github.io/minetl/guide/data/">Data</a> ·

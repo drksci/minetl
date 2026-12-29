@@ -5,7 +5,7 @@ A page marked *draft* describes a part that is designed and not yet built.
 
 | | Page | Answers |
 |---|---|---|
-| **Start** | [Quickstart](quickstart.md) | How do I run it on my own computer? |
+| **Start** | [Run it](https://drksci.github.io/minetl/#run) | How do I run it on my own computer? |
 |  | [Why](why.md) | Which problem is this for, and why not an existing tool? |
 |  | [Concepts](concepts.md) | Which ideas carry the design? |
 |  | [Architecture](architecture.md) | What are the parts, and why is it built so? |
