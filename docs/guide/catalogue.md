@@ -16,11 +16,11 @@ xx_town_hall:
 
 ## Entry
 
-An entry is a few lines in `catalog/sources/<country>.yaml`. Its name starts with the country's two letters, then the publisher and what it
-is. The least that can be read is this:
+An entry is a few lines in `catalog/sources/<country>.yaml`. Its name is the country's two letters, the publisher or region, and what it
+is: three words or more, in lower case, joined by `_`. The least that can be read is this:
 
 ```yaml
-xx_houses:
+xx_acme_houses:
   country: XX
   url: https://maps.acme.example/arcgis/rest/services/Houses/MapServer/0
   kind: arcgis
@@ -29,7 +29,7 @@ xx_houses:
 Most say more. This one has a line for each thing that is often needed:
 
 ```yaml
-xx_houses:
+xx_acme_houses:
   # whose it is, and on what terms: shown on its public card
   title: Haunted houses
   publisher: Town Hall, Acme County
@@ -66,7 +66,7 @@ xx_letters_1987:                   # one table of a zip that is downloaded whole
   kind: file
   options: {format: csv, archive: zip, member: letters.csv, encoding: cp1252, delimiter: ";"}
   cadence: monthly
-xx_graveyards:                     # one layer of a WFS server
+xx_acme_graveyards:                     # one layer of a WFS server
   country: XX
   url: https://maps.acme.example/geoserver/ows
   kind: wfs

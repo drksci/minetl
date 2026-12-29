@@ -11,7 +11,7 @@ The name comes from web development: code that supplies what a browser lacks, be
 
 ## Evidence
 
-The cheapest place is tried first, and the first that answers is used:
+The place with the smallest budget is tried first, and the first that answers is used:
 
 <!-- figure: at_polyfill -->
 
@@ -74,7 +74,7 @@ Gaps, rules and [grants](api/write.md#grants) all use the same number, so they c
 
 Work that uses almost nothing is done for every record. For the rest, a rule says which records get it:
 
-```yml
+```yml "budget: {most: 500, per: month}"
 ghosts_of_known_houses:
   scope: >-
     SELECT id FROM house WHERE ghosts_missing IN ('not_asked', 'pending')

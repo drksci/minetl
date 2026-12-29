@@ -377,7 +377,7 @@ Reads need no token. There is nothing to protect: every byte is public in the re
 
 **Hugging Face fails.** A cached shard answers. The pointer is the last one known. With nothing cached: `503`,
 `Retry-After`, an RFC 9457 problem document that names the repository's address. A `429` of the Hub is passed on as `503`
-with its wait. A mirror of `serve/` on a second host (`MINETL_REPOSITORY` already allows a folder or S3) is named and not
+with its wait. A mirror of `serve/` on a second host (`MINETL_PUBLIC_STORE` already allows a folder or S3) is named and not
 built.
 
 **Credit.** Every answer carries `attribution`: for each source whose value is in it, the publisher, the licence
@@ -476,7 +476,7 @@ items(kind, bbox, limit, cursor, accept):
   On Cloudflare: the Hub and the Cache API. Locally: `node` with a folder and a map in memory. On another host
   (Deno, Bun, a container): the same file with that host's adapter. Nothing of Cloudflare's is in an address, a
   key or a file.
-- **Local run.** `MINETL_REPOSITORY=file:///…` and one command serve a built repository from a laptop with no account.
+- **Local run.** `MINETL_PUBLIC_STORE=file:///…` and one command serve a built repository from a laptop with no account.
 - **Contract vectors.** `contracts/vectors/serve/*.json`: a request, and the status, headers and body it must get,
   over a small repository kept in the repository (Oak Hill and its neighbours). The Python side is tested to print that
   repository's shards from its tables; the TypeScript side to give each vector's answer from those shards, with no

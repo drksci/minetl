@@ -11,16 +11,16 @@ export const SECTIONS = [
 	{
 		label: 'Examples',
 		overview: 'examples',
-		pages: ['twins', 'gap', 'typo', 'acme'].map((p) => `examples/${p}`),
+		pages: ['twins', 'gap', 'typo', 'newcomer', 'acme'].map((p) => `examples/${p}`),
 	},
-	{ label: 'Source', overview: 'source', pages: ['pull', 'read', 'write', 'repository', 'errata'] },
+	{ label: 'Source', overview: 'source', pages: ['pull', 'read', 'write', 'store', 'errata'] },
 	{ label: 'Unify', overview: 'unify', draft: true, pages: ['unify/read', 'ontology', 'map', 'match', 'polyfill', 'unify/write', 'ripple'] },
 	{ label: 'API', overview: 'api', draft: true, pages: ['api/read', 'api/write', 'cache'] },
 	{ label: 'Operate', overview: 'operate', pages: ['runs', 'withdrawal', 'settings', 'cli'] },
 	{ label: 'Extend', overview: 'extend', pages: ['catalogue', 'connectors', 'plugins', 'interface'] },
 	{ label: 'Reference', overview: 'reference', pages: ['data', 'principles', 'roadmap', 'glossary', 'contributing'] },
 ];
-const DRAFTS = new Set(['repository', 'errata']);
+const DRAFTS = new Set(['store', 'errata']);
 
 /** Every page of `docs/guide`, with its section. `contributing` is a file of the repository itself. */
 export const GUIDE = SECTIONS.flatMap(({ label, overview, draft, pages }) =>

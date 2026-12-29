@@ -97,12 +97,46 @@ def test_an_example_has_its_page_and_its_output(name: str) -> None:
 def _asked(story: str, county: Path) -> tuple[str, str]:
     """What the Python of a story prints, and what its page says that it prints."""
     page = (ROOT / guide.GUIDE / "examples" / f"{story}.md").read_text(encoding="utf-8")
-    code = re.search(r"```python\n(.*?)```", page, re.S)
-    shown = re.search(r'```text title="Output"\n(.*?)```', page, re.S)
+    code = re.search(r"```python[^\n]*\n(.*?)```", page, re.S)
+    shown = re.search(r'```text title="Output"[^\n]*\n(.*?)```', page, re.S)
     assert code and shown
     program = code[1].replace("examples/acme", str(county))
     done = subprocess.run([sys.executable, "-c", program], capture_output=True, text=True, timeout=60, check=False)
     return done.stdout or done.stderr, shown[1]
+
+
+def test_an_office_is_added_as_the_guide_says(tmp_path: Path) -> None:
+    """The page of the newcomer, followed to the letter: its file, its line, its two outputs. It needs no network."""
+    county = tmp_path / "acme"
+    shutil.copytree(ROOT / "examples/acme", county, ignore=shutil.ignore_patterns("out"))
+    page = (ROOT / guide.GUIDE / "examples/newcomer.md").read_text(encoding="utf-8")
+    text, offices, query, table, answer = (
+        re.findall(rf"```{re.escape(kind)}[^\n]*\n(.*?)```", page, re.S)[at]
+        for kind, at in (
+            ('text title="examples/acme/police_station.csv"', 0),
+            ('python title="examples/acme.py" ins={5}', 0),
+            ('python title="sightings.py"', 0),
+            ('text title="Output"', 0),
+            ('text title="Output"', 1),
+        )
+    )
+    program = ROOT / "examples/acme.py"
+
+    def run(code: str) -> str:
+        command = [sys.executable, "-c", f"__file__ = {str(program)!r}\n{code}", str(county)]
+        done = subprocess.run(command, capture_output=True, text=True, timeout=120, check=False)
+        assert not done.returncode, done.stdout + done.stderr
+        return done.stdout
+
+    before = program.read_text(encoding="utf-8")
+    run(before)
+    (county / "police_station.csv").write_text(text, encoding="utf-8")
+    after = re.sub(r"^OFFICES = \{.*?^\}\n", lambda _: offices, before, flags=re.M | re.S)
+    assert after != before
+    printed = run(after).splitlines()
+    new = printed.index("police_station: downloaded, 1 kept")
+    assert [line for line in printed[:new] if "kept" in line] + printed[new:] == table.splitlines()
+    assert run(query.replace("examples/acme", str(county))) == answer
 
 
 def test_the_haunted_houses_print_what_the_guide_shows(tmp_path: Path) -> None:
@@ -126,7 +160,7 @@ def test_the_haunted_houses_print_what_the_guide_shows(tmp_path: Path) -> None:
     houses = county / "town_hall.csv"
     houses.write_text(houses.read_text(encoding="utf-8").replace("COTTAGE,13,", "COTTAGE,1300,"), encoding="utf-8")
     changed = run().splitlines()
-    assert "\n".join([*changed[:4], *again[1:]]) in quickstart
+    assert "\n".join([*changed[:5], *again[1:]]) in quickstart
     printed, shown = _asked("typo", county)
     assert printed == shown
 

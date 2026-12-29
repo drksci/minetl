@@ -21,7 +21,7 @@ Three offices, three tables. Each table keeps its office's own words: nothing is
 
 Run it again. Every office is asked, and none has anything new, so nothing is downloaded:
 
-```text title="Output"
+```text title="Output" "not changed"
 town_hall: not changed, 1 kept
 tourist_board: not changed, 1 kept
 ghost_society: not changed, 1 kept
@@ -33,8 +33,9 @@ Below each line it prints that office's table again. They are left out here.
 
 Open `examples/acme/town_hall.csv` and give Gloom Cottage 1,300 ghosts instead of 13. Save it, and run the program once more:
 
-```text title="Output"
+```text title="Output" "downloaded, 2 kept" "1300"
 town_hall: downloaded, 2 kept
+    HOUSE_NO | HOUSE_NM | GHOST_CT | HT_FT | STATUS | LON | LAT
     1 | RAVEN HALL | 3 | 30 | HAUNTED | 0.00100 | 0.00200
     2 | GLOOM COTTAGE | 1300 | 18 | HAUNTED | 0.00900 | 0.00400
     3 | OLD MILL | - | 41 | HAUNTED | 0.00500 | 0.01200
@@ -55,7 +56,7 @@ One list was downloaded, and both versions of it are kept. Other changes work th
 Public servers go down, and often answer with a web page in place of the data. Replace everything in `town_hall.csv` with `<html>Back soon!</html>`, and
 run the program again. This time the message has:
 
-```text title="Output"
+```text title="Output" "the last snapshot stays"
 held: the fetch was far smaller than the last one; the last snapshot stays
 ```
 

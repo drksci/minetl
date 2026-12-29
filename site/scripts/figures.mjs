@@ -1,7 +1,7 @@
 // The guide's own figures. A page shows one with a line `<!-- figure: name -->`. The example of all of them is Acme County
 // (stories.mjs); what they are made of is in parts.mjs.
 
-import { own, shared, ai, good, bad, quiet, wire, card, facts, bar, KEY, keyed, said, step, say, pair, pairs, set, flow, chain, seq, list, cols, to, count, level, tick, glance, tabs, ripple, line, STATED } from './parts.mjs';
+import { own, shared, ai, good, bad, quiet, wire, card, facts, bar, KEY, keyed, said, step, say, pair, pairs, set, flow, chain, seq, list, cols, to, count, tick, glance, tabs, ripple, line, STATED } from './parts.mjs';
 import { book, scene, twins } from './scene.mjs';
 import { PROVENANCE, ACCEPT, stage, stories, story } from './stories.mjs';
 
@@ -9,6 +9,15 @@ export const FIGURES = {
 	twins: story('twins'),
 	gap: story('gap'),
 	typo: story('typo'),
+	newcomer: {
+		label: 'One file and one line make one more table',
+		html: flow(4, [
+			['File', '<code>police_<wbr>station.csv</code>'],
+			['Line', '<code>"police_station": <wbr>"csv"</code>'],
+			['Table', '<code>xx_police_<wbr>station</code>'],
+			['Answer', 'joined with the Town Hall’s, by house number', 'end'],
+		]),
+	},
 	stories: { label: 'Three stories, from the list to the answer', html: stories() },
 	...Object.fromEntries(['pull', 'read', 'write', 'errata', 'map', 'match', 'polyfill', 'ripple', 'api'].map((key) => [`at_${key}`, stage(key)])),
 	get fill() {
@@ -195,7 +204,7 @@ export const FIGURES = {
 		html: chain(4, [
 			['Publishers', 'Offices, agencies, data portals', 'each serves its own way'],
 			['minetl', 'One Python program that runs and exits', 'fetches, keeps, decodes, unifies, publishes'],
-			['Repository', 'Open files: source tables and unified tables', 'the only memory'],
+			['Public store', 'Open files: source tables and unified tables', 'the only memory'],
 			['Readers', 'Applications, SQL, notebooks', 'no account, no server of ours'],
 		]),
 	},
@@ -345,12 +354,12 @@ export const FIGURES = {
 	},
 
 	serving: {
-		label: 'One request, from the cache down to the repository',
+		label: 'One request, from the cache down to the public store',
 		html: flow(5, [
 			['Ask', 'An application asks for one house by its id.'],
 			['Cache', 'Asked before, at this commit? The answer is given at once.'],
 			['Commit', 'Which commit is the newest? Asked at most every five minutes.'],
-			['Shard', 'One small file, named by a hash of the id. Read from the repository, then kept.'],
+			['Shard', 'One small file, named by a hash of the id. Read from the public store, then kept.'],
 			['Answer', 'The house’s line, with what the caller accepts, its publishers and its commit.', 'to'],
 		]),
 	},
@@ -359,7 +368,7 @@ export const FIGURES = {
 		label: 'Where minetl stands',
 		html: cols(3, [
 			card('to', 'Works today', 'built', list(['The source layer: fetch, keep as served, decode', 'A connector for each protocol, and a catalogue of settings', 'Runs that resume, check and publish', 'Two public datasets, with a card for each source'])),
-			card('model', 'Being built', 'designed', list(['The unify layer: vocabulary, mapping, matching, choice', 'A repository in a folder or an S3 bucket'])),
+			card('model', 'Being built', 'designed', list(['The unify layer: vocabulary, mapping, matching, choice', 'A store in a folder or an S3 bucket'])),
 			card('dashed', 'Next', 'not started', list(['The loop that keeps mappings up to date', 'Values read from reports, with the quote', 'Rules that fill gaps inside a budget', 'An API over the unified tables', 'Scheduled runs'])),
 		]),
 	},
@@ -367,8 +376,8 @@ export const FIGURES = {
 	versus: {
 		label: 'What it takes to run',
 		html: glance(['minetl', 'Airflow + dbt', 'Airbyte', 'Fivetran + Snowflake'], [
-			['Servers', 'always on', count(0, 'none'), count(4, to('https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html', '4')), count(6, to('https://docs.airbyte.com/platform/understanding-airbyte/high-level-view', '6 or more')), count(0, 'none of yours')],
-			['People', 'full-time, our estimate', level(10, '0.1'), level(100, '0.5 to 1'), level(50, '0.3 to 0.5'), level(30, '0.1 to 0.3')],
+			['Running parts', 'always on, on one machine or more', count(0, 'none'), count(4, to('https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html', '4')), count(6, to('https://docs.airbyte.com/platform/understanding-airbyte/high-level-view', '6 or more')), count(0, 'none of yours')],
+			['People', 'full-time, a guess of ours', '0.1', '0.5 to 1', '0.3 to 0.5', '0.1 to 0.3'],
 			['You pay for', 'beside people', 'one computer, while it works', 'servers, day and night', 'servers, day and night', to('https://fivetran.com/docs/usage-based-pricing', 'rows and queries')],
 			['Many computers', 'at once', tick(false, 'not yet'), tick(true, to('https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html', 'yes')), tick(true, to('https://docs.airbyte.com/platform/operator-guides/scaling-airbyte', 'yes')), tick(true, 'yes')],
 		]),

@@ -105,7 +105,7 @@ xx_letter_files:
   url: https://archive.acme.example
   kind: ckan_files
   options:
-    from: xx_letters  # the source that lists them
+    from: xx_acme_letters  # the source that lists them
     select: {near: site, within_km: 5}
   cadence: weekly
   licence: CC-BY-4.0

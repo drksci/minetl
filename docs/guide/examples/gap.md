@@ -7,8 +7,8 @@ No list says how many ghosts the Old Mill has. Somebody counted them once, and w
 ## Lesson
 
 - **A gap is not an error.** It says why it is empty, and what could fill it.
-- **The work is done when somebody wants the answer.** A thousand letters that nobody asks about are never read.
-- **The cheapest place is tried first.** Here that is a scan of the letter, so no AI model is asked.
+- **The work will be done when somebody wants the answer.** A thousand letters that nobody asks about will never be read.
+- **The smallest budget is tried first.** Here that is a scan of the letter, so no AI model is asked.
 - **The number brings its evidence:** the letter, the page and the words.
 
 ## Steps
@@ -23,7 +23,7 @@ The Python works today, on the office's own tables, after [running](acme.md) the
 
 <!-- tabs -->
 
-```python
+```python "GHOST_CT IS NULL"
 import duckdb
 
 TABLES = "examples/acme/out/store/tables"
@@ -37,7 +37,7 @@ for house, letter in gaps.fetchall():
     print(f"{house}: no number, but see {letter}")
 ```
 
-```graphql
+```graphql "how by with from at confidence"
 query OldMill {
   node(id: "3") {
     ... on House {
@@ -55,7 +55,7 @@ query OldMill {
 
 Python prints:
 
-```text title="Output"
+```text title="Output" "letters/old-mill.pdf"
 OLD MILL: no number, but see letters/old-mill.pdf
 ```
 

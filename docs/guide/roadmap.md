@@ -1,6 +1,6 @@
 # Roadmap
 
-What works today, what is being built, and what comes after. The source layer is finished. The unify layer has a first version, made
+What works today, what is being built, and what comes after. The source layer works, and two additions to it are designed: other public stores, and errata. The unify layer has a first version, made
 before its design was settled, and is being replaced by the one this guide describes.
 
 <!-- figure: roadmap -->
@@ -24,7 +24,7 @@ is built.
 | Part | Done when | Read on |
 |---|---|---|
 | The unify layer | every unified value is made by the new design, and can be followed back to its publisher | [Ontology](ontology.md) (draft) |
-| A repository that is not only Hugging Face | the same run publishes to a folder or an S3 bucket by changing one setting | [Write](repository.md) (draft) |
+| A public store that is not only Hugging Face | the same run publishes to a folder or an S3 bucket by changing one setting | [Store](store.md) (draft) |
 
 ## Next
 

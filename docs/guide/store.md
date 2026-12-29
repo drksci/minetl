@@ -1,11 +1,12 @@
-# Repository
+# Store
 
-> **Draft.** Designed, not built. Today the repository is Hugging Face.
+> **Draft.** Designed, not built. Today the public store is Hugging Face.
 
-The place both datasets are published to is called the **repository**, and it becomes one setting: `MINETL_REPOSITORY`, with an address that
-starts `hf://`, `file://` or `s3://`. Leaving Hugging Face is then a setting and an upload, not a rewrite.
+minetl works in one store and publishes to another. The **working store** is a folder on the machine that runs it. The **public store** is where
+everyone reads the data, and it becomes one setting: `MINETL_PUBLIC_STORE`, an address that starts with `hf://`, `file://` or `s3://`. Leaving Hugging Face
+is then a setting and an upload, not a rewrite.
 
-| Repository | A commit is | A reader |
+| Public store | A commit is | A reader |
 |---|---|---|
 | Hugging Face (`hf://`) | a commit to the dataset, as today | reads paths, as today |
 | A folder (`file://`) | a new index, put in place by a rename under a lock | asks the index which file is at which path |

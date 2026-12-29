@@ -78,7 +78,7 @@ A query that is not on the list is refused. That keeps every answer cacheable an
 
 Each cell can say how its value was made, by whom, and from what. This is the Old Mill's:
 
-```json
+```json '"how": "read"' '"confidence": 0.94'
 "ghosts": {
   "value": 7,
   "origin": "derived",
@@ -114,7 +114,7 @@ have is `missing`, with a [reason](../match.md#values).
 To see how complete a record is, ask for its [budget](../polyfill.md#budget): the work it would take to fill its gaps. It counts only the fields that the
 query names, here `name` and `ghosts`:
 
-```graphql
+```graphql "budget"
 query GhostsInBox($bbox: [Float!]!) {
   houses(bbox: $bbox) {
     budget
@@ -123,7 +123,7 @@ query GhostsInBox($bbox: [Float!]!) {
 }
 ```
 
-```json
+```json '"budget": 3'
 {
   "houses": {
     "budget": 3,

@@ -7,7 +7,7 @@ Two offices list the same house, under two names and with two numbers of ghosts.
 ## Lesson
 
 - **Nobody's list is changed.** Each office's table stays in its own words. The shared words are in a table of their own.
-- **Two records become one house for a reason**, and the reason is kept: 11 metres apart, and the same name.
+- **Two records will become one house for a reason**, and the reason is kept: 11 metres apart, and the same name.
 - **One answer is shown, by a fixed order.** A number that an office wrote in a column comes before one that a rule read out of a sentence. So the
   answer is 3, and 13 is kept as what the Tourist Board said.
 
@@ -17,7 +17,7 @@ The Python works today, on the office's own tables, after [running](acme.md) the
 
 <!-- tabs -->
 
-```python
+```python "ILIKE 'raven%'"
 import duckdb
 
 TABLES = "examples/acme/out/store/tables"
@@ -32,7 +32,7 @@ for office, house, ghosts in lists.fetchall():
     print(f"{office}: {house}, {ghosts}")
 ```
 
-```graphql
+```graphql "how by from said"
 query RavenHall {
   node(id: "1") {
     ... on House {
@@ -48,7 +48,7 @@ query RavenHall {
 
 Python prints:
 
-```text title="Output"
+```text title="Output" "3" "13 ghosts"
 Town Hall: RAVEN HALL, 3
 Tourist Board: Raven Hall (Haunted!), 13 ghosts, best seen at midnight
 ```

@@ -1,9 +1,12 @@
 town_hall: downloaded, 1 kept
+    HOUSE_NO | HOUSE_NM | GHOST_CT | HT_FT | STATUS | LON | LAT
     1 | RAVEN HALL | 3 | 30 | HAUNTED | 0.00100 | 0.00200
     2 | GLOOM COTTAGE | 13 | 18 | HAUNTED | 0.00900 | 0.00400
     3 | OLD MILL | - | 41 | HAUNTED | 0.00500 | 0.01200
 tourist_board: downloaded, 1 kept
+    feature_id | ref | title | about
     - | T7 | Raven Hall (Haunted!) | 13 ghosts, best seen at midnight
     - | T9 | Gloom Cottage | Bring a torch
 ghost_society: downloaded, 1 kept
+    house | letter | written
     The Old Mill | letters/old-mill.pdf | 1987
