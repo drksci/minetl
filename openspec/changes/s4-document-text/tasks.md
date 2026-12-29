@@ -25,7 +25,7 @@ One pull request each, with its tests, this change's ticks and the documents und
 ## 4. Proof and close (worker 2.1, then the lead)
 
 - [ ] 4.1 Update `README.md` and the specs. Verify: `openspec validate --all --strict`. Run the fast tier once and write the result in the pull request.
-- [ ] 4.2 (lead) The three real-store commands of the proposal; the numbers into `MEASUREMENTS.md`.
+- [ ] 4.2 (lead) The three real-store commands of the proposal; the numbers into `measurements.md` of this change.
 
 ## 5. From the review of sprint 2 (`docs/minetl/rebuild/SPRINTS.md`)
 

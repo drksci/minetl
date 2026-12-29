@@ -19,6 +19,6 @@ files; B.4 follows them.
 
 - [ ] B.1 Coordinates: write `coordinates.tsv` with at least twenty real formats from stored reports, then the reader. Check: every line passes; the text at the span equals what was written; a value outside the source's bbox is rejected.
 - [ ] B.2 Map sheets, with the 1:100k and 1:250k index as a source in the catalogue. Check: fixture expectations; the index is fetched by `run` like any source.
-- [ ] B.3 Place names, with an OpenStreetMap extract as a source (filtered while reading, through `osm_pbf`; never the public API in bulk). Check: "Mt Morgan" and "Mount Morgan" give one place; the share of hand-listed place names OSM lacks is in `MEASUREMENTS.md`, by kind.
+- [ ] B.3 Place names, with an OpenStreetMap extract as a source (filtered while reading, through `osm_pbf`; never the public API in bulk). Check: "Mt Morgan" and "Mount Morgan" give one place; the share of hand-listed place names OSM lacks is in `measurements.md` of this change, by kind.
 - [ ] B.4 The tying producer adds its methods to the `about` links, scores from the catalogue. Check: changing `near_m` changes the result with no code change; a new site near a coordinate gives a link with only the join run; a new version of a reader runs it and the join and nothing else.
 - [ ] B.5 Check: `openspec validate --all --strict`; the fast tier once, with the result in the pull request.

@@ -76,7 +76,7 @@ from minetl.store.files import Files
 from minetl.store.tables import as_read, part_paths
 
 STAGES = tuple(BuildStage)
-# What `site` holds for each statement it joins: 4.20 GB at 2,484,972 statements (MEASUREMENTS.md, S7)
+# What `site` holds for each statement it joins: 4.20 GB at 2,484,972 statements (measured on the real store)
 BYTES_A_STATEMENT = 1700
 
 

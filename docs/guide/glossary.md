@@ -34,6 +34,9 @@ flowchart TB
 | **Connector** | the code that reads one protocol, for every source that uses it | [`arcgis`](connectors.md#arcgis) |
 | **Unit** | the smallest piece that is fetched by itself | one page of a table, one PDF |
 | **Change marker** | what a small request says about change | an edit date, an ETag, a row count |
+| **Run** | one start of the program: it fetches what is due, decodes, builds, publishes and exits | `python -m minetl.runner run` |
+| **Hold** | a change set aside until a person accepts it; the last good data stays | a table that lost half its rows |
+| **Pin** | recorded answers of a real publisher, so that a test runs with no network | one page of an ArcGIS layer |
 | **Due** | worth asking again, by how often the source changes | a weekly source, eight days on |
 
 ## Storing
@@ -43,6 +46,7 @@ flowchart TB
 | **Body** | the bytes of one answer, exactly as served | the JSON of page 3 |
 | **SHA-256** | a fingerprint of those bytes, and the name they are kept under | the same file twice in one source is kept once |
 | **Snapshot** | the record of one fetch: every unit, its fingerprint and size | what a source held on one day |
+| **Partition** | the part of a table that is written by itself: one source, or one area | `facets/statement/au_qld_minocc` |
 | **Source table** | the bodies decoded, in the publisher's own columns | `tables/au_act_minocc/data` |
 | **Key** | the column that tells the rows of a source table apart: `stated` by the service, or `found` by minetl | `objectid` |
 | **Row hash** | a fingerprint of what one row says | `minetl_row_hash` |
@@ -52,6 +56,8 @@ flowchart TB
 | Word | Means | For example |
 |---|---|---|
 | **Facet** | a table that minetl makes, on the model all sources share | `site` |
+| **Producer** | a function, with a name and a version, that makes the rows of a facet | |
+| **Edition** | what one commit of the unified dataset holds; the commit is its version | |
 | **Statement** | one value that one source gives for one thing | "this source calls it Mount Example" |
 | **Site** | one mine, prospect or occurrence, whoever recorded it | the records of two agencies, as one |
 | **Origin** | how a value came to be | `source`, `derived` or `inferred` |

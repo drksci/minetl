@@ -73,4 +73,4 @@ A run over the stored reports SHALL be recorded with reports per second, passage
 
 #### Scenario: Measurement record
 - **WHEN** the stored reports are run on the iMac
-- **THEN** `MEASUREMENTS.md` gains a row with each of those numbers
+- **THEN** `measurements.md` of the change gains a row with each of those numbers

@@ -11,7 +11,7 @@ First: how much of the report corpus can be read with no model at all, from the 
 or a PDF text layer (D102), how fast, and how good that text is. Second: how fast and how well a layout
 parser runs on the iMac's four 2015-era cores, for the tables and figures the cheap path cannot give.
 This step measures both on a small sample and decides. It depends on nothing else and can run beside S1.
-Design: `docs/minetl/rebuild/PLAN.md` section 9.
+Design: `openspec/changes/later-shared-work/design.md` section 9.
 
 **Sprint 3** (`docs/minetl/rebuild/SPRINTS.md`, task 3.6), part B only. Part A was run on 2026-12-23
 (`docs/minetl/rebuild/MEASUREMENTS.md`): 88% of pages are usable from the publisher's text, so S4 and S5 run with no
@@ -33,11 +33,11 @@ slow disk; models about 1 GB; runs of minutes.
 - `Dockerfile` with targets `net` and `doc`.
 - A throwaway script `scripts/reader_proof.py` that runs two parser backends on the same 20 pages and
   prints a comparison. It is deleted when S6 lands.
-- `docs/minetl/rebuild/MEASUREMENTS.md` with the comparison, and `adr/0006` updated with the choice.
+- `measurements.md` in this change with the comparison, and `adr/0006` updated with the choice.
 - No change under `src/`. No spec change.
 
-**Files touched:** `Dockerfile`, `scripts/reader_proof.py`, `docs/minetl/rebuild/MEASUREMENTS.md`,
-`docs/minetl/rebuild/adr/0006-document-parser.md`, `docs/minetl/rebuild/PLAN.md` (section 10 rows).
+**Files touched:** `Dockerfile`, `scripts/reader_proof.py`, `measurements.md` in this change,
+`docs/minetl/rebuild/adr/0006-document-parser.md`, `openspec/changes/later-shared-work/design.md` (section 10 rows).
 
 **Success criteria:**
 

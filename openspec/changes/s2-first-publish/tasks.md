@@ -53,7 +53,7 @@ Restated at the review of sprint 1 (`docs/minetl/rebuild/SPRINTS.md`, rulings 1 
 
 ## 5. Documentation and close
 
-- [ ] 5.1 Update `NAMING.md`, `PLAN.md` section 10 (U11 and the Hub exception), `docs/COSTS.md`, and the specs. Verify: `openspec validate --all --strict`.
+- [ ] 5.1 Update `NAMING.md`, the change's design (U11 and the Hub exception), `docs/COSTS.md`, and the specs. Verify: `openspec validate --all --strict`.
   Partly: the specs of this change, with the Hub exception. `NAMING.md`, `PLAN.md` and `COSTS.md` are not updated.
 - [ ] 5.2 Run `uv run pytest -q` once and write the result in the pull request.
   Not run.
