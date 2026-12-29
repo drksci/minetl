@@ -1,10 +1,13 @@
 // The guide's own figures. A page shows one with a line `<!-- figure: name -->`. The example of all of them is Acme County
 // (stories.mjs); what they are made of is in parts.mjs.
 
-import { own, shared, ai, good, bad, quiet, wire, card, facts, bar, KEY, keyed, said, step, say, pair, pairs, set, flow, chain, seq, list, cols, to, count, tick, glance, tabs, ripple, line, STATED } from './parts.mjs';
+import { own, shared, ai, good, bad, quiet, wire, card, facts, bar, KEY, keyed, said, step, say, pair, pairs, set, flow, chain, seq, list, cols, to, count, sum, tick, glance, tabs, ripple, line, STATED } from './parts.mjs';
 import { book, scene, twins } from './scene.mjs';
 import { PROVENANCE, ACCEPT, stage, stories, story } from './stories.mjs';
 
+const PRODUCTS = ['minetl', 'Airflow + dbt', 'Airbyte', 'Fivetran + Snowflake'];
+/** Machines and people of one total, in thousands of dollars, on one scale for all. */
+const split = (machines, people) => `<span class="split" aria-hidden="true"><i style="width:${(machines / 1.09).toFixed(1)}%"></i><i style="width:${(people / 1.09).toFixed(1)}%"></i></span>`;
 export const FIGURES = {
 	twins: story('twins'),
 	gap: story('gap'),
@@ -119,7 +122,7 @@ export const FIGURES = {
 		html: `${cols(3, [
 			card('', 'Align', '', `<p>The idea is known under another name.</p><p>${own('Geister')} → ${shared('ghosts')}</p>`),
 			card('', 'Convert', '', `<p>The idea is known, in another form.</p><p>${own('30 ft')} → ${shared('9.1 m')}</p>`),
-			card('to', 'Extend', '', `<p>The idea is new, so the ontology gains it, with a definition and its evidence.</p><p>${own('LAST_SEEN')} → ${shared('+ last_seen')}</p>`),
+			card('to', 'Extend', '', `<p>The idea is new, so the model gains it, with a definition and its evidence.</p><p>${own('LAST_SEEN')} → ${shared('+ last_seen')}</p>`),
 		])}${KEY}`,
 	},
 
@@ -137,7 +140,7 @@ export const FIGURES = {
 	},
 
 	versions: {
-		label: 'Three versions of the ontology, and why each differs',
+		label: 'Three versions of the model, and why each differs',
 		html: `<ol class="steps n3">${[
 			step('1', 'March', '', `<p><code class="diff">+ last_seen</code></p><p>Three offices state it, and nothing in the model fitted.</p>`),
 			step('2', 'April', '', `<p><code class="diff">n_ghosts → ghosts</code></p><p>Merged: no record gave the two different values.</p>`),
@@ -374,19 +377,21 @@ export const FIGURES = {
 	},
 
 	versus: {
-		label: 'What it takes to run',
-		html: glance(['minetl', 'Airflow + dbt', 'Airbyte', 'Fivetran + Snowflake'], [
-			['Running parts', 'always on, on one machine or more', count(0, 'none'), count(4, to('https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html', '4')), count(6, to('https://docs.airbyte.com/platform/understanding-airbyte/high-level-view', '6 or more')), count(0, 'none of yours')],
-			['People', 'full-time, a guess of ours', '0.1', '0.5 to 1', '0.3 to 0.5', '0.1 to 0.3'],
-			['You pay for', 'beside people', 'one computer, while it works', 'servers, day and night', 'servers, day and night', to('https://fivetran.com/docs/usage-based-pricing', 'rows and queries')],
-			['Many computers', 'at once', tick(false, 'not yet'), tick(true, to('https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html', 'yes')), tick(true, to('https://docs.airbyte.com/platform/operator-guides/scaling-airbyte', 'yes')), tick(true, 'yes')],
-		]),
+		label: 'What it costs',
+		html: glance(PRODUCTS, [
+			['Running parts', 'always on', count(0, 'none'), count(4, to('https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html', '4')), count(6, to('https://docs.airbyte.com/platform/understanding-airbyte/high-level-view', '6 or more')), count(0, 'none of yours')],
+			['People', 'full-time, estimated', '0.1 to 0.2', '0.5 to 1', '0.3 to 0.5', '0.1 to 0.3'],
+			['Total to operate', 'a year, estimated', sum('$200', 'a machine, 2 hours a day'), sum('$6,100', 'Airflow, a warehouse'), sum('$2,300', 'a server, a warehouse'), sum('$7,300', 'rows, a warehouse')],
+			['Total cost to own', 'a year with people, estimated', sum('$14k–27k', '', split(0.2, 20.4)), sum('$74k–142k', '', split(6.1, 102)), sum('$43k–70k', '', split(2.3, 54.4)), sum('$21k–48k', '', split(7.3, 27.2))],
+		], 2) + '<p class="legend"><span><i class="key machines"></i>machines and services</span><span><i class="key people"></i>people</span></p>',
 	},
 	choose: {
-		label: 'Which one to choose',
-		html: cols(2, [
-			card('to', 'minetl', '', list(['many small public sources', 'nobody to run servers', 'every value needs its evidence'])),
-			card('from', 'The others', '', list(['your company’s own databases', 'very large or live data', 'support and access control'])),
+		label: 'What you get for it',
+		html: glance(PRODUCTS, [
+			['Portability', 'where it runs, what you keep', 'any computer with Python; open files', 'your servers or a managed one; tables in your warehouse', 'Kubernetes, on your server or theirs; tables in your warehouse', 'their cloud; tables in Snowflake'],
+			['Simplicity', 'to the first table', 'one command', 'two tools, a database, and code for each source', 'an installer, then forms', 'two accounts, then forms'],
+			['Flexibility', 'a new source', 'a few lines for 15 kinds of service, or a Python class', 'anything you can write in Python', to('https://docs.airbyte.com/integrations', 'hundreds of connectors') + ', or build one', to('https://www.fivetran.com/connectors', 'hundreds of connectors') + ', or write one'],
+			['Many computers', 'at once', tick(false, 'not yet'), tick(true, to('https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html', 'yes')), tick(true, to('https://docs.airbyte.com/platform/operator-guides/scaling-airbyte', 'yes')), tick(true, 'yes')],
 		]),
 	},
 	ripple: {

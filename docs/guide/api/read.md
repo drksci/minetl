@@ -41,7 +41,7 @@ gave a value.
 
 ## Interfaces
 
-The same answers come through two interfaces. Both are generated from the [shared words](../ontology.md#vocabulary), so a new property appears in both automatically.
+The same answers come through two interfaces. Both are generated from the [shared words](../model.md#vocabulary), so a new property appears in both automatically.
 
 - **REST**, in the shape of [OGC API Features](https://ogcapi.ogc.org/features/) and described by OpenAPI. QGIS, GDAL and any HTTP client read it.
 - **GraphQL**, with a list of named operations, for a house with its rooms and documents in one request.

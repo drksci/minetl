@@ -20,11 +20,11 @@ A page marked *draft* describes a part that is designed and not yet built.
 |  | [Store](store.md) | Where is it published, and could it be somewhere else? (draft) |
 |  | [Errata](errata.md) | What if a publisher's record is wrong? (draft) |
 | **[Unify](unify.md)** | [Read](unify/read.md) | What does it take from the source layer? (draft) |
-|  | [Ontology](ontology.md) | What are the shared words, and how do they grow? (draft) |
+|  | [Write](unify/write.md) | Which tables come out, and how are they published? (draft) |
+|  | [Model](model.md) | What are the shared words, and how do they grow? (draft) |
 |  | [Map](map.md) | How does a publisher's column get its meaning? (draft) |
 |  | [Match](match.md) | When are two records the same thing? (draft) |
 |  | [Polyfill](polyfill.md) | How does a gap get a value, and within which budget? (draft) |
-|  | [Write](unify/write.md) | Which tables come out, and how are they published? (draft) |
 |  | [Ripple](ripple.md) | What is made again when something changes? (draft) |
 | **[API](api.md)** | [Read](api/read.md) | How does an application ask for a house, over REST or GraphQL? (draft) |
 |  | [Write](api/write.md) | How does it ask for what is missing, and how much work would that be? (draft) |

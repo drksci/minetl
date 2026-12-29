@@ -48,5 +48,5 @@ DuckDB is not, such as the API.
 
 ## Authors
 
-An AI model proposes the rows, and a [trial](ontology.md#adaptation) decides whether they are used. A person can write or pin any of them. Each
+An AI model proposes the rows, and a [trial](model.md#adaptation) decides whether they are used. A person can write or pin any of them. Each
 statement names the row that made it, and who wrote that row.

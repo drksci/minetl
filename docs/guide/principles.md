@@ -44,7 +44,7 @@ Publishers' servers are slow, shared and not ours. The rules are built into the 
 Old mine workings are dangerous. The data describes records, not places as they are today.
 
 - **minetl never says or implies that a mine is open, safe or accessible.** This is a rule for writers and reviewers; no program checks it. A publisher's own words are kept as they are.
-- **A model never adds a term about access or safety by itself.** A person [decides](ontology.md#adaptation) *(draft)*.
+- **An AI never adds a term about access or safety by itself.** A person [decides](model.md#adaptation) *(draft)*.
 - **No secrets in code, logs, output or commits.** Errors are printed without local values, and a fetch record that looks like
   it holds a key is not sent.
 - **Checks print counts, not rows.** Two commands show a value because that is their purpose: `probe` and `errata draft`.
