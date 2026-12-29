@@ -1,16 +1,16 @@
 # Architecture
 
 minetl is one Python program and two public datasets. The program reads publishers, keeps what they serve, makes tables from it and
-publishes both to the **repository**: open files that anyone can read. No server has to stay up, and no database holds the truth. The
+publishes both to the **public store**: open files that anyone can read. No server has to stay up, and no database holds the truth. The
 published files do.
 
 ## Context
 
-Four parties, and one direction of flow. Applications are not part of minetl: they read the repository like anyone else.
+Four parties, and one direction of flow. Applications are not part of minetl: they read the public store like anyone else.
 
 <!-- figure: context -->
 
-The repository is on Hugging Face today, as two datasets. A folder or an S3 bucket in its place is [designed](repository.md).
+The public store is on Hugging Face today, as two datasets. A folder or an S3 bucket in its place is [designed](store.md).
 
 ## Layers
 
@@ -45,11 +45,11 @@ something fails.
 | Where | Holds | If it is lost |
 |---|---|---|
 | GitHub | the code, the catalogue of sources, and this documentation, which is built from it | it is cloned again |
-| The machine that runs it | a working store of bodies, snapshots and tables, and CocoIndex's state | the state is a cache. Raw files are read back from the repository; tables are made again. The full run history is lost, and with it when a source may be tried again |
-| The repository | both datasets, with their history | this is the copy that matters |
+| The machine that runs it | a working store of bodies, snapshots and tables, and CocoIndex's state | the state is a cache. Raw files are read back from the public store; tables are made again. The full run history is lost, and with it when a source may be tried again |
+| The public store | both datasets, with their history | this is the copy that matters |
 
 The working store is trimmed when it passes its [limit](settings.md#resources): raw files that are already public are deleted from
-it, and read back from the repository when they are needed. Two things exist only on the machine: what a publisher's terms keep from being
+it, and read back from the public store when they are needed. Two things exist only on the machine: what a publisher's terms keep from being
 published, and the full run history, of which the table `run` is a part.
 
 ## Packages
@@ -63,7 +63,7 @@ The code of this pipeline is in these packages of `src/minetl`, with one job eac
 | `landing` | fetches, stores as served, checks | connectors and the store |
 | `connectors` | one class for each protocol | the protocol, and nothing else |
 | `producers` | turns stored bytes into tables | the shapes of the data |
-| `store` | files here and in the repository | the file system and Hugging Face |
+| `store` | files here and in the public store | the file system and Hugging Face |
 | `contracts` | names, paths, keys and states | nothing: every package uses it |
 
 CocoIndex runs the fetch. Each page or file is one of its components, remembered by what was asked and by the publisher's change
@@ -76,7 +76,7 @@ files and snapshots.
 |---|---|---|
 | Incremental processing | [CocoIndex](https://cocoindex.io) | it remembers what was done, so only what changed is redone, and a killed run goes on |
 | Tables | Parquet, DuckDB | open, and readable over the web without a server |
-| The repository, and its versions | Hugging Face datasets | free to read, and a commit is a version |
+| The public store, and its versions | Hugging Face datasets | free to read, and a commit is a version |
 | Settings, and checks on them | YAML, Pydantic | a misspelt option fails before a request is made |
 | AI | Claude, behind one small interface | the model is a setting, and every answer is stored, so none is paid for twice *(being built)* |
 | Requirements | [OpenSpec](https://openspec.dev) | each change states what it promises, as scenarios, before it is built |

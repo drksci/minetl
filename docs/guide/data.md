@@ -8,7 +8,8 @@ account, and without installing minetl.
 
 <!-- figure: datasets -->
 
-What is in them today is on their cards: [`minetl-source`](https://huggingface.co/datasets/drksci/minetl-source) and
+**Coverage:** the source tables hold what each publisher in the catalogue has given so far, in many countries. The joined tables cover Australia only; other
+countries follow as their columns are mapped. The counts of today are on the cards: [`minetl-source`](https://huggingface.co/datasets/drksci/minetl-source) and
 [`minetl-facets`](https://huggingface.co/datasets/drksci/minetl-facets). The [atlas](https://drksci.com/dossier/minetl) still shows an earlier edition, so its counts are lower.
 
 ## Queries
@@ -24,7 +25,7 @@ LIMIT 10;
 
 **Which sites are near a place?** Here, a box around Bendigo in Australia:
 
-```sql
+```sql "BETWEEN 144.2 AND 144.4" "BETWEEN -36.9 AND -36.7"
 SELECT name, status, sources, lon, lat
 FROM 'hf://datasets/drksci/minetl-facets/facets/site/all/*.parquet'
 WHERE lon BETWEEN 144.2 AND 144.4 AND lat BETWEEN -36.9 AND -36.7;
@@ -32,7 +33,7 @@ WHERE lon BETWEEN 144.2 AND 144.4 AND lat BETWEEN -36.9 AND -36.7;
 
 **Where do sources disagree?** For each attribute, the number of sites on which two sources say different things:
 
-```sql
+```sql "cross_source"
 SELECT attribute, count(*) AS sites
 FROM 'hf://datasets/drksci/minetl-facets/facets/site_conflict/**/*.parquet'
 WHERE cross_source

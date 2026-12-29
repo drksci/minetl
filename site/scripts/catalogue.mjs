@@ -11,3 +11,9 @@ const sources = count(/^\w+:$/gm);
 const countries = new Set([...text.matchAll(/^ {2}country: "?([A-Z]{2})/gm)].map(([, code]) => code).filter((code) => !['XX', 'EU'].includes(code)));
 
 export const COUNTS = { sources, countries: countries.size, read: sources - count(/^ {2}not_filled:/gm) };
+
+/** How many rows two of the published tables have, as Hugging Face counts them; nothing when it does not answer. */
+export const SIZE = await fetch('https://datasets-server.huggingface.co/size?dataset=drksci/minetl-facets', { signal: AbortSignal.timeout(10_000) })
+	.then((answer) => answer.json())
+	.then(({ size }) => Object.fromEntries(['site', 'statement'].map((name) => [name, size.configs.find((c) => c.config === name).num_rows.toLocaleString('en')])))
+	.catch(() => null);

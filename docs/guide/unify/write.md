@@ -22,7 +22,7 @@ What the unify layer produces, and how it goes live.
 
 Where several values were stated, the choice is a sort, not a judgement, so anyone can repeat it:
 
-```sql
+```sql "DISTINCT ON (house, property)"
 SELECT DISTINCT ON (house, property) house, property, value, source
 FROM statement
 ORDER BY house, property,

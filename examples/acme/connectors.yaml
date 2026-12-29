@@ -1,5 +1,5 @@
 # One made-up entry for each connector, as docs/guide/connectors.md shows it. The tests check that each is accepted.
-xx_houses:
+xx_acme_houses:
   title: Haunted houses, from the county's map server
   country: XX
   url: https://maps.acme.example/arcgis/rest/services/Houses/MapServer/0
@@ -27,7 +27,7 @@ xx_aerial_photo_windows:
   crs: EPSG:3857
   cadence: monthly
   licence: CC-BY-4.0
-xx_letters:
+xx_acme_letters:
   title: Letters about ghosts, as the archive's portal lists them
   country: XX
   url: https://archive.acme.example
@@ -45,10 +45,10 @@ xx_letter_files:
   country: XX
   url: https://archive.acme.example
   kind: ckan_files
-  options: {from: xx_letters, select: {near: site, within_km: 5}}
+  options: {from: xx_acme_letters, select: {near: site, within_km: 5}}
   cadence: weekly
   licence: CC-BY-4.0
-xx_elevation:
+xx_acme_elevation:
   title: The height of the ground, listed and not downloaded
   country: XX
   url: https://tiles.acme.example
@@ -62,7 +62,7 @@ xx_elevation_files:
   country: XX
   url: https://tiles.acme.example
   kind: cog_grid_files
-  options: {from: xx_elevation, envelopes: [[0.0, 0.0, 0.1, 0.1]]}
+  options: {from: xx_acme_elevation, envelopes: [[0.0, 0.0, 0.1, 0.1]]}
   crs: EPSG:4326
   cadence: monthly
   licence: CC-BY-4.0
@@ -92,7 +92,7 @@ xx_ghost_walk_files:
   crs: EPSG:4326
   cadence: monthly
   licence: CC-BY-4.0
-xx_sightings:
+xx_acme_sightings:
   title: Sightings of ghosts, and the places they were seen
   country: XX
   url: https://api.acme.example/features
@@ -109,7 +109,7 @@ xx_night_images:
   options: {children: [latest, night]}
   cadence: monthly
   licence: CC-BY-4.0
-xx_graveyards:
+xx_acme_graveyards:
   title: Graveyards
   country: XX
   url: https://maps.acme.example/geoserver/ows

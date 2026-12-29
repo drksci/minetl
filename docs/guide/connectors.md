@@ -7,15 +7,15 @@ entry in the catalogue that names a connector and sets its options, with no code
 flowchart LR
     subgraph publishers ["Publishers"]
         p1["Town Hall"]
-        p2["Water Board"]
+        p2["Water Co"]
         p3["Police"]
     end
-    subgraph config ["Catalogue: settings only"]
-        e1["xx_houses<br/>kind: arcgis"]
-        e2["xx_wells<br/>kind: arcgis"]
-        e3["xx_sightings<br/>kind: ogc_api"]
+    subgraph config ["Settings"]
+        e1["xx_acme_houses<br/>kind: arcgis"]
+        e2["xx_acme_wells<br/>kind: arcgis"]
+        e3["xx_acme_sightings<br/>kind: ogc_api"]
     end
-    subgraph code ["Code: by protocol"]
+    subgraph code ["Code"]
         arcgis["<b>arcgis</b>"]
         ogc["<b>ogc_api</b>"]
     end
@@ -62,8 +62,8 @@ sequenceDiagram
     participant C as Connector
     participant P as Publisher
     R->>C: What is there?
-    C-->>R: the first page of each table
-    loop until there is no next page
+    C-->>R: the first pages
+    loop until the last page
         R->>P: this page
         P-->>R: rows, as served
         R->>C: What follows this page?
@@ -163,7 +163,7 @@ Code: [`src/minetl/connectors/arcgis.py`](../../src/minetl/connectors/arcgis.py)
 </details>
 
 ```yaml
-xx_houses:
+xx_acme_houses:
   title: 'Haunted houses, from the county''s map server'
   country: XX
   url: 'https://maps.acme.example/arcgis/rest/services/Houses/MapServer/0'
@@ -262,7 +262,7 @@ Code: [`src/minetl/connectors/ckan.py`](../../src/minetl/connectors/ckan.py)
 </details>
 
 ```yaml
-xx_letters:
+xx_acme_letters:
   title: 'Letters about ghosts, as the archive''s portal lists them'
   country: XX
   url: 'https://archive.acme.example'
@@ -315,7 +315,7 @@ xx_letter_files:
   country: XX
   url: 'https://archive.acme.example'
   kind: ckan_files
-  options: {from: xx_letters, select: {near: site, within_km: 5}}
+  options: {from: xx_acme_letters, select: {near: site, within_km: 5}}
   cadence: weekly
   licence: CC-BY-4.0
 ```
@@ -339,7 +339,7 @@ Code: [`src/minetl/connectors/cog_grid.py`](../../src/minetl/connectors/cog_grid
 </details>
 
 ```yaml
-xx_elevation:
+xx_acme_elevation:
   title: 'The height of the ground, listed and not downloaded'
   country: XX
   url: 'https://tiles.acme.example'
@@ -373,7 +373,7 @@ xx_elevation_files:
   country: XX
   url: 'https://tiles.acme.example'
   kind: cog_grid_files
-  options: {envelopes: [[0.0, 0.0, 0.1, 0.1]], from: xx_elevation}
+  options: {envelopes: [[0.0, 0.0, 0.1, 0.1]], from: xx_acme_elevation}
   crs: 'EPSG:4326'
   cadence: monthly
   licence: CC-BY-4.0
@@ -489,7 +489,7 @@ Code: [`src/minetl/connectors/ogc_api.py`](../../src/minetl/connectors/ogc_api.p
 </details>
 
 ```yaml
-xx_sightings:
+xx_acme_sightings:
   title: 'Sightings of ghosts, and the places they were seen'
   country: XX
   url: 'https://api.acme.example/features'
@@ -546,7 +546,7 @@ Code: [`src/minetl/connectors/wfs.py`](../../src/minetl/connectors/wfs.py)
 </details>
 
 ```yaml
-xx_graveyards:
+xx_acme_graveyards:
   title: Graveyards
   country: XX
   url: 'https://maps.acme.example/geoserver/ows'

@@ -49,7 +49,6 @@ export const cols = (n, cards) => `<div class="cols n${n}">${cards.join('')}</di
 export const to = (href, text) => `<a href="${href}">${text}</a>`;
 /** So many dots, a bar, or a tick, each with its words. */
 export const count = (n, text) => `<span class="dots">${'<i></i>'.repeat(n)}</span>${text}`;
-export const level = (share, text) => `<span class="level"><i style="width:${share}%"></i></span>${text}`;
 export const tick = (yes, text) => `<span class="tick${yes ? ' yes' : ''}" aria-hidden="true">${yes ? '✓' : '✕'}</span>${text}`;
 /** Products across and a few questions down, to be read at a glance. */
 export const glance = (names, rows) =>

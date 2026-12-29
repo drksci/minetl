@@ -59,7 +59,7 @@ Each stands on its own and can be the last one built. Nothing starts before appr
 - `pytest tests/minetl/rebuild/serve -q` passes in under 30 seconds with no network.
 - `python -m minetl.runner serve --repository file://<fixture>` prints the shards written; a second run prints `0 shards written` in under 10 seconds.
 - `npm test` in `serve/` passes every vector in under 30 seconds with no network.
-- `MINETL_REPOSITORY=file://<fixture> npm run local`, then one `GET` of Oak Hill, answers in under a second with its credit and the notice.
+- `MINETL_PUBLIC_STORE=file://<fixture> npm run local`, then one `GET` of Oak Hill, answers in under a second with its credit and the notice.
 - Every answer in the vectors has `commit`, `attribution` and `notice`; none has a word of access.
 - `openspec validate --all --strict` passes.
 

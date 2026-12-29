@@ -23,7 +23,7 @@ hero:
 
 import { CardGrid, Code, LinkCard } from '@astrojs/starlight/components';
 import { figure } from '../../../scripts/figures.mjs';
-import { COUNTS } from '../../../scripts/catalogue.mjs';
+import { COUNTS, SIZE } from '../../../scripts/catalogue.mjs';
 import { BASE, SECTIONS } from '../../../scripts/pages.mjs';
 
 <nav class="contents not-content" aria-label="Sections">
@@ -36,13 +36,26 @@ source of each value. Here are two offices of a made-up county, and one haunted 
 <Fragment set:html={figure('unify')} />
 
 Public records of mine sites are just like this, and they are what minetl is used for. Its catalogue lists **{COUNTS.sources} public sources in
-{COUNTS.countries} countries**. {COUNTS.read} of them can be read, and each of the others says why not. [Read the data](/minetl/guide/data/)
+{COUNTS.countries} countries**. {COUNTS.read} of them can be read, and each of the others says why not.
+
+{SIZE && <p>The joined table covers Australia so far: <strong>{SIZE.site} sites</strong>, made from {SIZE.statement} statements that publishers made.</p>}
+
+## Status
+
+| Part | Today |
+|---|---|
+| Collecting the lists, and keeping them as served | works |
+| Joining them into one record for each place | a first version covers Australia; the version drawn above is [being built](/minetl/guide/roadmap/) |
+| An API for applications | designed |
+
+minetl is both the program and the data. The program is open source (MIT) and reads any catalogue you give it. The data is free to read, under each
+publisher's own licence.
 
 ## Try
 
 The county runs on your own computer, with no account and no key:
 
-<Code lang="sh" code={`git clone --depth 1 https://github.com/drksci/minetl
+<Code lang="sh" mark="examples/acme.py" code={`git clone --depth 1 https://github.com/drksci/minetl
 cd minetl
 uv run examples/acme.py`} />
 
@@ -53,17 +66,6 @@ Change a number in one list, run it again, and only that list is read. The [quic
 Three short stories follow the records from an office's list to the answer an application gets:
 
 <Fragment set:html={figure('stories')} />
-
-## Status
-
-| Part | Today |
-|---|---|
-| Collecting and keeping the lists | works |
-| Joining them | a first version is published, and the design in this guide is [being built](/minetl/guide/roadmap/) |
-| An API for applications | designed |
-
-minetl is both the program and the data. The program is open source (MIT) and reads any catalogue you give it. The data is free to read, under each
-publisher's own licence.
 
 ## Explore
 

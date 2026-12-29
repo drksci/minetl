@@ -3,6 +3,6 @@
   <circle cx="16" cy="7" r="3.5"/>
   <path d="M14 10 8.5 20M18 10l5.5 10M11 16h10"/>
   <path d="M3 20h26"/>
-  <path d="M16 20v9" stroke="#f2b600"/>
-  <path d="M5 25h7M20 25h7" stroke="#f2b600"/>
+  <path d="M16 20v9" stroke="#ffcc00"/>
+  <path d="M5 25h7M20 25h7" stroke="#ffcc00"/>
 </svg>

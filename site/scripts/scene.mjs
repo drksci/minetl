@@ -21,7 +21,7 @@ const ledger = (x, y, widths, here = 3) => {
 
 /** The letter that the Ghost Society keeps, as a scan. */
 const letter = (x, y) => `<g class="letter" transform="rotate(-2.200 ${x + 90} ${y + 80})">${text(x, y - 9, 'A letter of 1987, page 2', 'title')}<path class="paper" d="M${x} ${y}h164l20 20v138h-184z"/><path class="fold" d="M${x + 164} ${y}v20h20z"/>
-	${box(x + 82, y + 40, 40, 18, `glow ${on(4)}`)}${box(x + 82, y + 40, 40, 18, `glow soon ${on(3)}`)}${box(x + 108, y + 131, 60, 18, `glow violet ${on(4)}`)}${box(x + 108, y + 131, 60, 18, `glow violet later ${on(3)}`)}
+	${box(x + 82, y + 40, 40, 18, `busy ${on(4)}`)}${box(x + 82, y + 40, 40, 18, `busy soon ${on(3)}`)}${box(x + 108, y + 131, 60, 18, `busy violet ${on(4)}`)}${box(x + 108, y + 131, 60, 18, `busy violet later ${on(3)}`)}
 	${text(x + 14, y + 29, 'Dear Town Hall,', 'hand')}${text(x + 14, y + 54, 'We counted', 'hand', 'textLength="64"')}${text(x + 85, y + 54, 'seven', 'hand strong', 'textLength="34"')}${text(x + 14, y + 76, 'on the stairs last night.', 'hand')}${text(x + 14, y + 98, 'Come and take them', 'hand')}${text(x + 14, y + 120, 'out of my mill.', 'hand')}${text(x + 112, y + 145, 'M. Moss', 'hand strong')}</g>`;
 
 /** A way to make a value: its mark, its name, and its budget as dots. */

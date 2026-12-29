@@ -12,7 +12,7 @@ after.
 Ask for the cells without their values, and the answer is a plan. Each gap lists the [polyfills](../polyfill.md) that could fill it, the smallest budget
 first:
 
-```graphql
+```graphql "polyfills { how by with from budget }"
 query HousePlan($id: ID!) {
   house(id: $id) {
     budget
@@ -29,7 +29,7 @@ fragment plan on Cell {
 }
 ```
 
-```json
+```json '"budget": 9' '"missing": "not_asked"'
 {
   "house": {
     "budget": 9,
@@ -37,32 +37,17 @@ fragment plan on Cell {
       "ghosts": {
         "missing": "not_asked",
         "polyfills": [
-          {
-            "how": "read",
-            "by": "ghosts-from-letters",
-            "with": "ocr-5",
-            "from": "letters/old-mill.pdf",
-            "budget": 3
-          },
-          {
-            "how": "model",
-            "by": "ghosts-from-letters-ai",
-            "with": "claude-haiku-5-5",
-            "from": "letters/old-mill.pdf",
-            "budget": 6
-          }
+          { "how": "read", "by": "ghosts-from-letters", "with": "ocr-5",
+            "from": "letters/old-mill.pdf", "budget": 3 },
+          { "how": "model", "by": "ghosts-from-letters-ai", "with": "claude-haiku-5-5",
+            "from": "letters/old-mill.pdf", "budget": 6 }
         ]
       },
       "owner": {
         "missing": "not_asked",
         "polyfills": [
-          {
-            "how": "model",
-            "by": "owner-from-letters-ai",
-            "with": "claude-haiku-5-5",
-            "from": "letters/old-mill.pdf",
-            "budget": 6
-          }
+          { "how": "model", "by": "owner-from-letters-ai", "with": "claude-haiku-5-5",
+            "from": "letters/old-mill.pdf", "budget": 6 }
         ]
       }
     }
@@ -77,7 +62,7 @@ smallest for each gap, 3 and 6. A plan starts no work, and is the same for every
 
 The same query does the work when it brings a budget. GraphQL's own keywords decide how the caller waits:
 
-```graphql
+```graphql "@defer" "@stream" "$budget: Int = 0"
 query House($id: ID!, $budget: Int = 0) {
   house(id: $id, budget: $budget) {
     name

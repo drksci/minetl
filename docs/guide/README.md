@@ -12,11 +12,12 @@ A page marked *draft* describes a part that is designed and not yet built.
 | **[Examples](examples.md)** | [Twins](examples/twins.md) | How do two records of one house become one? |
 |  | [Gap](examples/gap.md) | How is a missing number found? |
 |  | [Typo](examples/typo.md) | How is a wrong number corrected? |
+|  | [Newcomer](examples/newcomer.md) | How do I add a source? |
 |  | [Acme](examples/acme.md) | Which program runs this on my computer? |
 | **[Source](source.md)** | [Pull](pull.md) | What is taken, when, and how much of it? |
 |  | [Read](read.md) | How is a public server asked politely, and what if it answers badly? |
 |  | [Write](write.md) | How is it stored, split into files, checked and made public? |
-|  | [Repository](repository.md) | Where is it published, and could it be somewhere else? (draft) |
+|  | [Store](store.md) | Where is it published, and could it be somewhere else? (draft) |
 |  | [Errata](errata.md) | What if a publisher's record is wrong? (draft) |
 | **[Unify](unify.md)** | [Read](unify/read.md) | What does it take from the source layer? (draft) |
 |  | [Ontology](ontology.md) | What are the shared words, and how do they grow? (draft) |

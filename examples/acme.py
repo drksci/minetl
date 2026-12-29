@@ -17,6 +17,7 @@ import pyarrow.parquet as pq
 ROOT = Path(__file__).resolve().parents[1]
 COUNTY = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "examples/acme"
 WORK = COUNTY / "out"
+# The name of a source is a country and at least two more words, as in `xx_town_hall`.
 OFFICES = {
     "town_hall": "csv",
     "tourist_board": "geojson",
@@ -89,7 +90,7 @@ def run(port: int) -> None:
         text=True,
         cwd=ROOT,
     )
-    if done.returncode:
+    if done.returncode or ": failed " in done.stdout:
         sys.exit(done.stdout + done.stderr)
 
 
@@ -103,10 +104,9 @@ for office in OFFICES:
     versions = len(list(WORK.glob(f"store/snapshots/xx_{office}/*.json")))
     print(f"{office}: {Office.answers[office]}, {versions} kept")
     for part in sorted(WORK.glob(f"store/tables/xx_{office}/**/*.parquet")):
-        for row in pq.read_table(part).to_pylist():
-            words = {
-                k: v for k, v in row.items() if "minetl" not in k and "geom" not in k
-            }
-            print(
-                "   ", " | ".join("-" if v is None else str(v) for v in words.values())
-            )
+        table = pq.read_table(part)
+        added = ("minetl", "geom")
+        words = [n for n in table.column_names if not n.startswith(added)]
+        print("   ", " | ".join(words))
+        for row in table.select(words).to_pylist():
+            print("   ", " | ".join(str(v or "-") for v in row.values()))

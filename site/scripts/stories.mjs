@@ -74,7 +74,7 @@ export const STORIES = {
 				['The letter, scanned', 'budget 3', '“We counted <b>seven</b> on the stairs.”', good('found'), 'win'],
 				['An AI model', 'budget 6', 'only for what is still unclear', quiet('not needed'), 'off'],
 			].map(([what, cost, saw, end, kind]) => `<li class="card ${kind}"><header><b>${what}</b></header><span class="cost">${cost}</span><p>${saw}</p>${end}</li>`).join('')}</ol>`,
-				'<b>The cheapest place first.</b> The first one that answers is used, and the rest is not touched.'],
+				'<b>The smallest budget first.</b> The first one that answers is used, and the rest is not touched.'],
 			api: [house('OLD MILL', [value('ghosts', '7', COUNTED, 'new'), height('OLD MILL')]),
 				'<b>The application asked the same question as before.</b> Now it gets a number, and where the number is from.'],
 		},
@@ -100,12 +100,17 @@ export const STORIES = {
 
 /** Where in minetl we are: all the stages, with those that count here. */
 const track = (lit) => `<nav class="track" aria-label="Stages">${Object.entries(STAGES).map(([key, [name, page, built]], i) => `<a class="${lit.includes(key) ? 'lit' : ''}${built ? '' : ' plan'}"${lit.includes(key) ? ' aria-current="step"' : ''} href="${BASE}/guide/${page}/" title="${name}"><i>${i + 1}</i><b>${name}</b></a>`).join('')}</nav>`;
-const DESIGNED = '<p class="legend">Dashed stages are drafts: designed, not finished.</p>';
+const and = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]);
+/** Which stages of a story work today, and which are drawn from their design. */
+const status = (keys) => {
+	const names = (built) => and(keys.filter((key) => !!STAGES[key][2] === built).map((key) => STAGES[key][0]));
+	return `<p class="legend"><span><b>${names(true)}</b> work today. <b>${names(false)}</b> are drafts: this is how they will work.</span></p>`;
+};
 
 /** One story, stage by stage. */
 export const story = (key) => {
 	const { asks, stages } = STORIES[key];
-	return { label: asks, html: `${stagebar(key, Object.entries(stages).map(([stage, [html, note]]) => [STAGES[stage][0], html, note, STAGES[stage][2] ? '' : 'plan', STAGES[stage][1]]))}${DESIGNED}` };
+	return { label: asks, html: `${stagebar(key, Object.entries(stages).map(([stage, [html, note]]) => [STAGES[stage][0], html, note, STAGES[stage][2] ? '' : 'plan', STAGES[stage][1]]))}${status(Object.keys(stages))}` };
 };
 /** One stage, in each story that it is in. */
 export const stage = (key) => {
