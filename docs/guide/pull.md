@@ -1,93 +1,59 @@
 # Pull
 
-Data only ever moves one way: minetl asks, and a publisher answers. Nothing is pushed to it. This page says what is asked for,
-when, how much and in what order. All of it is decided by data in the
-[catalogue](catalogue.md): no code names a source, and nobody picks by hand what a run takes.
+Pull decides what to ask each publisher for, and when. You set it with a few keys of the source's entry:
 
-## Ways
+```yaml "cadence: weekly" "storage: keep"
+xx_town_hall:
+  country: XX
+  url: https://townhall.acme.example/town_hall.csv
+  kind: file
+  options: {format: csv}
+  cadence: weekly   # how often to ask
+  storage: keep     # what to keep of the answer
+```
 
-Taking everything would mostly fetch what nobody needs. Taking nothing until someone asks would make each reader wait on a slow public server. So each kind of data is taken in the way that suits it. (A value that no source states is a different problem, and has [its own page](polyfill.md).)
+A dry run says what would happen, without sending a request:
 
-- **Sync** asks when a source is due, and takes only what changed. It suits registers and map layers.
-- **Backfill** works through a long list, a slice each run. It suits report files, elevation and images.
-- **Listing** keeps the address and size of each item, not the item. It suits map tiles and very large files.
-- **On demand** keeps nothing: the data is read from the publisher when it is asked for. It is built, and no source uses it yet.
+```sh
+python -m minetl.runner run --dry-run
+```
 
-## Modes
+```text title="Output" "watermark first"
+due 3
+due         xx_town_hall  watermark first
+due         xx_tourist_board  watermark first
+due         xx_ghost_society  watermark first
+```
 
-Two settings of a source's entry choose among them. Two more ways are for people: a **sample** is the first few pages, for trying a source out, and is
-never published. A **supplied** file was obtained by hand, and its entry names it by its SHA-256.
+`watermark first` means that a small question comes before any download: has this changed? The program only ever asks. Nothing is pushed to it, and no code names a source.
 
-<!-- figure: modes -->
+## Storage
 
-### Storage
-
-The setting `storage` says what is kept, and an entry can choose among the modes its connector supports. A source whose terms rule out passing it on
-stays on the machine that fetched it, and only the record of the fetch is published.
+How much is taken depends on what the source is like. A register is taken whole, an archive of a million scans a slice at a time, and a map of the whole country is not copied at all. One key says what is kept:
 
 | `storage` | Kept | For |
 |---|---|---|
-| `keep` | every body, and the tables made from it | most sources |
-| `reference` | the publisher's listing: address, size and version of each item, not the items | imagery, map tiles, very large files |
-| `never` | nothing; it is read when asked for | what is only passed through |
+| `keep` | every body, and the tables made from it | most sources: a table is taken whole, a long list of files in slices |
+| `reference` | the address, size and version of each item, not the items | imagery, map tiles, very large files |
+| `never` | nothing; it is read when somebody asks | what is only passed through (built, and used by no source yet) |
+
+A source whose terms forbid passing it on stays on the machine that fetched it, and only the record of the fetch is published. Two more ways are for people: a **sample** reads the first few pages, to try a source out, and
+is never published. A **supplied** file was obtained by hand, and its entry names it by its SHA-256.
 
 ## Sync
 
-A large county's list is due once a week. It has 40,000 houses in 40 pages. Two small requests ask when it was last edited and how many rows it has,
-and only a newer date starts the fetch. (A person starts the run today; a schedule is [planned](roadmap.md).)
+A sync takes a source whole, and only if it changed. Say that a county's list has 40,000 houses in 40 pages. Two small requests ask when it was last edited and how many rows it has. Only a newer date starts the fetch, and only
+the pages that differ are stored:
 
 <!-- figure: pages -->
 
-Not every publisher gives a date that can be trusted. Without one the pages are fetched, and identical bytes still make no new
-snapshot ([changes](read.md#changes)).
+Some publishers give no date that can be trusted. Then the pages are fetched each time, and the same bytes still make no new snapshot. [Changes](read.md#changes) says which markers are trusted.
 
 ## Backfill
 
-The county archive lists far more letters than are worth taking at once. The ones worth reading first are about the known houses, so its entry
-says `select: {near: site, within_km: 5}`.
+A backfill takes a long list of files a slice at a time, the most useful first. This entry reads the archive's letters, nearest to a known house first, and leaves out those over 5 km away:
 
-<!-- figure: backfill -->
-
-Nothing remembers a position in a queue. If the machine dies halfway, the next run works out the same difference and goes on. If
-another house joins the list, the letters near it are in the next difference.
-
-## Dependencies
-
-Each step names what it reads, so a change flows up only as far as it matters. It works the other way too: a source that needs another one first is `waiting` until it is there. The
-backfill above needs two, the list of letters and the houses.
-
-<!-- figure: upward -->
-
-## Order
-
-A run takes the work in an order that is fair to sources and gentle on publishers.
-
-1. Sources that were never fetched, then those tried longest ago.
-2. One source at a time from each server, and four servers side by side.
-3. A backfill stops when its turn is up, and goes on at the next. A file that failed goes to the end.
-4. A source that keeps failing is asked less and less often.
-5. A source that is not due costs no request. `one-off` and `frozen` are due again only when their entry asks for something else, or
-   a person says so.
-
-## Deduplication
-
-The same work can turn up again at every step, and each step has its own way to notice.
-
-- **Nothing changed at the publisher:** its change marker says so, and nothing is fetched.
-- **A page had arrived before a run was killed:** it is remembered by what was asked, and not asked for again.
-- **The same bytes came again:** their SHA-256 is known, and nothing is stored.
-- **A table's inputs are the same:** a hash of them and of the code's version says so, and nothing is decoded.
-- **A file is already public:** its hash matches, and nothing is sent.
-
-## Policy
-
-A policy is a few keys of the source's entry: how often to ask, what to keep, which files to take and in what order. Every one has a
-default, so most entries set two or three. All of them are in [settings](settings.md#sources).
-
-This entry backfills the letters of the archive, nearest to a known house first, and leaves out those over 5 km away. (`site` is the program's own name
-for the table of known places.) A letter about a whole district comes after one about a single house:
-
-```yaml
+```yaml "select: {near: site, within_km: 5}"
 xx_letter_files:
   title: The letters themselves
   publisher: Archive, Acme County
@@ -101,20 +67,24 @@ xx_letter_files:
   licence: CC-BY-4.0
 ```
 
+`site` is the program's own name for the table of known places. A letter about a whole district comes after one about a single house. Each run works out what is left:
+
+<!-- figure: backfill -->
+
+Nothing remembers a position in a queue. If the machine dies halfway, the next run works out the same difference and goes on, and a house that joins the list brings the letters near it with it. This source needs
+two others, the list of letters and the houses, and is `waiting` until both are there.
+
+## Order
+
+A run takes the sources that were never fetched first, then those tried longest ago. It asks one server for one thing at a time, and four servers side by side. A backfill stops when its turn is up and goes on at the next, a
+file that failed goes to the end, and a source that keeps failing is asked less and less often.
+
+A source that is not due costs no request. One marked `one-off` or `frozen` is due again only when its entry asks for something else, or a person says so. A person starts each run today; a schedule is [planned](roadmap.md).
+
 ## Preflight
 
-Before anything runs, a dry run says what it would do. It reads the store and the run history, sends no request and writes nothing.
-
-```sh
-python -m minetl.runner run --dry-run <source>
-```
-
-For a backfill it gives the files left and the size the publisher declares for them, such as
-`files left=1200 declared_bytes=3400000000`. For any other source that is due, it says whether the fetch starts with the small
-question or takes everything.
-
-During the run, each source has a time limit, each file a size limit, and the disk a reserve. Afterwards the requests, retries,
-bytes and time of each source are in the public table `run`.
+For a backfill, the dry run also gives the files left and the size that the publisher declares for them, such as `files left=1200 declared_bytes=3400000000`. During a run each source has a time limit, each file a size limit, and the
+disk a reserve ([limits](settings.md#limits)). Afterwards the requests, retries, bytes and time of each source are in the public table `run`.
 
 ## Examples
 

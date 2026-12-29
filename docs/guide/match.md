@@ -2,8 +2,7 @@
 
 > **Draft.** A first version is published. This is the design that replaces it, and it is being built.
 
-When do two records describe the same thing? Rules decide, so the answer is the same every time and can be checked. This is known as entity
-resolution, or conflation for things on a map.
+Match decides when two records describe the same thing. Fixed rules do it, so the answer is the same every time and can be checked. This is known as entity resolution, or conflation for things on a map.
 
 <!-- figure: pair -->
 

@@ -2,17 +2,9 @@
 
 > **Draft.** A first version is published. This is the design that replaces it, and it is being built. Today's mappings were written by hand.
 
-A mapping says what each column means, and what has to be done to read it (schema mapping). An AI proposes each one, a
-trial decides whether it is used, and a person can change any.
+Map says what each column of a source means. A mapping is a list of short rows, one for each column. This is the Town Hall's:
 
-<!-- figure: mapping -->
-
-## Rows
-
-A table's mapping is a list of short rows. Each says that one column means one property, with the few facts needed to read it: its unit, or the text that
-means "nothing". A row holds no formula. This is the Town Hall's (`HOUSE_NO` is its own number for each house, left out of the drawings):
-
-```yml
+```yml "GHOST_CT: ghosts"
 town_hall:
   data:
     aside: {HOUSE_NO: key}
@@ -25,8 +17,12 @@ town_hall:
           STATUS: {is: status, by: label}
 ```
 
-Some tables have to be reshaped first, such as one with a list in a cell. Their block starts with a short SQL query, and its rows say what the
-query's columns mean.
+A row says that a column means a property, with the few facts needed to read it: its unit, or the text that means "nothing". It holds no formula. An AI proposes the rows, a [trial](model.md#adaptation) decides whether they are used, and a person can write or
+pin any of them. Each statement names the row that made it, and who wrote that row.
+
+<!-- figure: mapping -->
+
+Some tables have to be reshaped first, such as one with a list in a cell. Their block starts with a short SQL query, and its rows say what the query's columns mean.
 
 ## Completeness
 
@@ -46,11 +42,6 @@ No new language is invented for this. Each part uses one that exists:
 
 [CEL](https://cel.dev), a small language for conditions, was considered. It would do the same work as SQL here, so it is kept for a place where
 DuckDB is not, such as the API.
-
-## Authors
-
-An AI model proposes the rows, and a [trial](model.md#adaptation) decides whether they are used. A person can write or pin any of them. Each
-statement names the row that made it, and who wrote that row.
 
 ## Examples
 

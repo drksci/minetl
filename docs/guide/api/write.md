@@ -2,8 +2,11 @@
 
 > **Draft.** Designed, not built, and it comes after [Read](read.md): the first version of the API only reads.
 
-An application asks for more than is there. It gives its query a **budget**, and minetl finds what is missing and writes it, for this caller and everyone
-after.
+An application can ask for more than is there. It gives its query a **budget**, and minetl finds what is missing and writes it, for this caller and everyone after:
+
+```graphql "budget: 9"
+query { house(id: 3, budget: 9) { name ghosts owner } }
+```
 
 <!-- figure: fill -->
 

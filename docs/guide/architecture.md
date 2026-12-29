@@ -1,8 +1,13 @@
 # Architecture
 
-minetl is one Python program and two public datasets. The program reads publishers, keeps what they serve, makes tables from it and
-publishes both to the **public store**: open files that anyone can read. No server has to stay up, and no database holds the truth. The
-published files do.
+minetl is one Python program and two public datasets. The program runs and exits, and leaves files that anyone can read:
+
+```text
+publishers  →  python -m minetl.runner run  →  minetl-source   what they served, and its tables
+                                               minetl-facets   one table, joined from them
+```
+
+No server has to stay up, and no database holds the truth. The published files do. They are in the **public store**, which is on Hugging Face today.
 
 ## Context
 

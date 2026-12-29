@@ -2,7 +2,7 @@
 
 > **Draft.** A first version is published. This is the design that replaces it, and it is being built. What works today is under [State](#state).
 
-When something changes, only what was made from it is made again, in the right order, and published all at once.
+Ripple is what an update sets off. When something changes, only what was made from it is made again, in the right order, and published all at once. Here the Town Hall corrects one number:
 
 <!-- figure: change -->
 

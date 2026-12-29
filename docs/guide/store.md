@@ -2,9 +2,13 @@
 
 > **Draft.** Designed, not built. Today the public store is Hugging Face.
 
-minetl works in one store and publishes to another. The **working store** is a folder on the machine that runs it. The **public store** is where
-everyone reads the data, and it becomes one setting: `MINETL_PUBLIC_STORE`, an address that starts with `hf://`, `file://` or `s3://`. Leaving Hugging Face
-is then a setting and an upload, not a rewrite.
+The store is where the data is published. It becomes one setting, so leaving Hugging Face is a setting and an upload, not a rewrite:
+
+```sh
+MINETL_PUBLIC_STORE=s3://bucket/minetl   # or file:///srv/minetl, or an hf:// address
+```
+
+minetl works in one store and publishes to another. The **working store** is a folder on the machine that runs it, and the **public store** is where everyone reads the data.
 
 | Public store | A commit is | A reader |
 |---|---|---|

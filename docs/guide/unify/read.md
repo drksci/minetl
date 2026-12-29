@@ -2,7 +2,7 @@
 
 > **Draft.** A first version is published. This is the design that replaces it, and it is being built.
 
-The unify layer never asks a publisher for anything. It reads the source layer's tables, and before it interprets a column it looks at what is in it.
+The unify layer reads the source layer's tables, and never asks a publisher for anything. Before it interprets a column, it looks at what is in it.
 
 | It reads | For |
 |---|---|
