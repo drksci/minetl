@@ -400,7 +400,7 @@ reply has `status`, `headers` and `body`.
 
 | Field | Type | Default | What it says |
 |---|---|---|---|
-| `storage` | `tuple[StrEnum, ...]` | - | Required. The [storage modes](loading.md#storage) it supports, its default first |
+| `storage` | `tuple[StrEnum, ...]` | - | Required. The [storage modes](sourcing.md#storage) it supports, its default first |
 | `points_at` | `PointsAt \| None` | - | What its address is, from which `add` drafts an entry: a server, a record, a file or a listing |
 | `lists_layers` | `LayerList \| None` | - | How its server lists layers, so that `discover` can walk them |
 | `layer_in_path` | `str` | - | A pattern that finds one layer in an address, with the group `layer` |
@@ -451,7 +451,7 @@ The program decides what happens next from the kind of error. Never catch one to
 | `OptionsError` | the entry's options contradict each other | the entry has to be mended |
 
 Refusals, time-outs and a missing file are raised by the client. How each class is treated is in
-[checks](checks.md#failures).
+[checks](runs.md#failures).
 
 ## Testing
 

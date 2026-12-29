@@ -12,10 +12,10 @@ is built.
 
 | Part | Proven by | Read on |
 |---|---|---|
-| The source layer: every catalogued source is read, or says why not | the [list of sources](sources.md), with the state of each | [Architecture](architecture.md#pipeline) |
+| The source layer: every catalogued source is read, or says why not | `status`, which puts each source in one state | [Architecture](architecture.md#pipeline) |
 | Connectors for the protocols that publishers use | one contract suite that every connector passes, with no network | [Connectors](connectors.md) |
-| Incremental, resumable runs | a killed run goes on where it stopped; bytes that did not change make nothing again | [Fetching](fetching.md) |
-| Checks, holds and quarantine | the last good copy stays until a better one has passed | [Checks](checks.md) |
+| Incremental, resumable runs | a killed run goes on where it stopped; bytes that did not change make nothing again | [Read](read.md#resume) |
+| Checks, holds and quarantine | the last good copy stays until a better one has passed | [Write](write.md#checks) |
 | Two public datasets, with a card for each source | `verify` reads the published bytes back and compares them | [Data](data.md) |
 | A first version of the unified tables | published in `minetl-facets` | [Data](data.md#unify) |
 
@@ -23,17 +23,18 @@ is built.
 
 | Part | Done when | Read on |
 |---|---|---|
-| The unify layer | every unified value is made by the new design, and can be followed back to its publisher | [Unify](unify.md) (draft) |
+| The unify layer | every unified value is made by the new design, and can be followed back to its publisher | [Ontology](ontology.md) (draft) |
 | Dataset cards in one layout | each published source and table has a card written from its files | [Data](data.md#cards) |
-| A lake that is not only Hugging Face | the same run publishes to a folder or an S3 bucket by changing one setting | [Publishing](publishing.md#lake) (draft) |
+| A lake that is not only Hugging Face | the same run publishes to a folder or an S3 bucket by changing one setting | [Write](write.md#lake) (draft) |
 
 ## Next
 
 | Part | What it adds | Read on |
 |---|---|---|
-| Documents | the text of reports, and values read from them with the page and the quote | [Unify](unify.md#documents) (draft) |
-| Rules | gaps filled for chosen records, inside a stated budget | [Loading](loading.md#rules) (draft) |
+| Documents | the text of reports, and values read from them with the page and the quote | [Filling](filling.md#documents) (draft) |
+| Rules | gaps filled for chosen records, inside a stated budget | [Filling](filling.md#rules) (draft) |
 | Corrections applied | a person's correction takes effect where the unified tables are made | [Corrections](corrections.md) |
+| Tables split by area | a map or a query reads only the files for the place it asks about | [Write](write.md#partitions) (draft) |
 | Scheduled runs | a run starts by itself; today a person starts it | [Runs](runs.md) |
 
 How a part gets from an idea to "built" is in [contributing](../../CONTRIBUTING.md).

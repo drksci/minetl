@@ -13,7 +13,7 @@ There is one dataset for each layer. Choose by the question: what one publisher 
 <!-- figure: datasets -->
 
 The source tables change when their publisher does, or when minetl reads them better. The unified tables in `minetl-facets` are a
-first version: the [design that replaces them](unify.md) is being built, and their columns will change with it.
+first version: the [design that replaces them](ontology.md) is being built, and their columns will change with it.
 
 ## Queries
 
@@ -129,7 +129,7 @@ the metadata of a column: read it with `pyarrow.parquet.read_schema`. A table ga
 ## Unify
 
 The tables of `minetl-facets`, as published today. This is the first version, so this section only names them. The design that
-replaces them is on the [Unify](unify.md) page.
+replaces them is on the [Unify](ontology.md) page.
 
 | Table | One row is |
 |---|---|

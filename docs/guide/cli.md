@@ -32,7 +32,7 @@ python -m minetl.runner run au_act_minocc --no-publish   # fetch it, and make it
 python -m minetl.runner status au_act_minocc             # what is stored now
 ```
 
-`check` answers in one line: the source, `ok` or the [kind of failure](checks.md#failures), how many rows came, and why.
+`check` answers in one line: the source, `ok` or the [kind of failure](runs.md#failures), how many rows came, and why.
 
 ```text
 au_act_minocc: ok rows=1 ok
@@ -51,19 +51,19 @@ duckdb -c "SELECT count(*) FROM 'out/store/tables/au_act_minocc/data/part-*.parq
 | see what a run would do | `run --dry-run` | [Runs](runs.md) |
 | fetch and publish all that is due | `run` | [Runs](runs.md) |
 | do so for some sources only | `run <source> <source>` | [Runs](runs.md) |
-| fetch without publishing | `run --no-publish` | [Publishing](publishing.md#rehearsal) |
+| fetch without publishing | `run --no-publish` | [Runs](runs.md#rehearsal) |
 | make the tables that are missing or out of date, with no request | `run --offline` | [Pipeline](architecture.md#pipeline) |
-| practise publishing | `run --rehearse` | [Publishing](publishing.md#rehearsal) |
+| practise publishing | `run --rehearse` | [Runs](runs.md#rehearsal) |
 | see what needs a person | `status` | [Runs](runs.md#states) |
-| let a held source go on | `run <source> --accept <source>` | [Checks](checks.md#holds) |
+| let a held source go on | `run <source> --accept <source>` | [Runs](runs.md#holds) |
 | add a source from its address | `add <url> --licence <licence>` | [Catalogue](catalogue.md) |
 | list what a server has | `discover <url>` | [Catalogue](catalogue.md) |
 | try a source, or a connector you wrote | `check <source>` | [Plugins](plugins.md#steps) |
 | record its answers for the tests | `check <source> --record <folder>` | [Plugins](plugins.md#testing) |
-| read a few pages of a large source | `land <source> --units 3` | [Policies](loading.md#modes) |
-| learn whether a server blocks us | `probe --compare <source>` | [Checks](checks.md#diagnosis) |
-| take a source out of the public data | `withdraw <source> --reason …` | [Publishing](publishing.md#withdrawal) |
-| compare what is public with what is here | `verify <source>` | [Publishing](publishing.md#rehearsal) |
+| read a few pages of a large source | `land <source> --units 3` | [Sourcing](sourcing.md#modes) |
+| learn whether a server blocks us | `probe --compare <source>` | [Runs](runs.md#diagnosis) |
+| take a source out of the public data | `withdraw <source> --reason …` | [Write](write.md#withdrawal) |
+| compare what is public with what is here | `verify <source>` | [Runs](runs.md#rehearsal) |
 | report a wrong record | `errata draft …` | [Corrections](corrections.md) |
 
 `run --no-publish` and `run --offline` leave the results for the next ordinary `run` to publish. `run` with no source named

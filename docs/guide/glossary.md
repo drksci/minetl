@@ -76,7 +76,7 @@ Where a field has its own word for something this guide describes, this is it.
 | held, because a column changed | schema drift | |
 | the shape an entry states | data contract | |
 | mapping | schema mapping | found by schema matching |
-| vocabulary | controlled vocabulary | the properties and terms of the [ontology](unify.md#ontology) |
+| vocabulary | controlled vocabulary | the properties and terms of the [ontology](ontology.md#model) |
 | matching records into a site | entity resolution, record linkage | for map features: conflation |
 | choosing the value shown | data fusion | the rule is a survivorship rule |
 | following a value back | data lineage, provenance | |

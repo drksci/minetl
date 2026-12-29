@@ -8,7 +8,6 @@ import { BASE, GUIDE, REPO, SITE } from './pages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const CONTENT = join(ROOT, 'site', 'src', 'content', 'docs');
-const DATA = join(ROOT, 'site', 'src', 'generated');
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
 /** Repository file -> page of the site. The two indexes are the front page and its menu. */
 const pages = new Map([['README.md', ''], ['docs/README.md', ''], ['docs/guide/README.md', ''], ['CONTRIBUTING.md', 'guide/contributing']]);
@@ -33,7 +32,7 @@ const outsideCode = (text, change) =>
 		i % 2 ? block : block.split(/((?<!`)(?:`(?!`)(?:[^`\n]|\n(?!\s*\n))+`|``(?:[^\n])+?``)(?!`))/).map((part, k) => (k % 2 ? part : change(part))).join(''),
 	).join('');
 
-const TAGS = 'a|b|i|em|strong|br|details|summary|sub|sup|kbd|p|div|span|img|table|tr|td|th|h[1-6]|Finder';
+const TAGS = 'a|b|i|em|strong|br|details|summary|sub|sup|kbd|p|div|span|img|table|tr|td|th|h[1-6]';
 const gone = [];
 
 /** `<source>` in a sentence is a word, not a tag. */
@@ -55,8 +54,7 @@ function page(from, { title, change = (text) => text, ...more } = {}) {
 		editUrl: `${REPO}/edit/main/${from}`,
 		...more,
 	};
-	const out = join(CONTENT, `${pages.get(from)}.md${front.mdx ? 'x' : ''}`);
-	delete front.mdx;
+	const out = join(CONTENT, `${pages.get(from)}.md`);
 	const links = (part) =>
 		part.replace(/\]\(([^)\s]+)\)/g, (_, target) => {
 			const to = linked(from, target);
@@ -71,44 +69,14 @@ function page(from, { title, change = (text) => text, ...more } = {}) {
 	writeFileSync(out, `---\n${yaml}\n---\n${drawn(outsideCode(body, (part) => links(words(part))))}`);
 }
 
-/** The rows of the list of sources that `minetl.runner.guide` wrote, for the page that searches them. */
-function sources() {
-	const text = read('docs/guide/sources.md');
-	const rows = [];
-	for (const [, country, table] of text.matchAll(/<summary><b>(.+?)<\/b>.*?<\/summary>([\s\S]*?)<\/details>/g))
-		for (const line of table.split('\n').filter((l) => /<br>`/.test(l))) {
-			const [name, publisher, connector, state, licence] = line.slice(2, -2).split(/ (?<!\\)\| /).map((c) => c.replaceAll('\\|', '|'));
-			const [, title, id] = /^(.*)<br>`(.+)`$/.exec(name);
-			rows.push({ id, title, publisher, country, connector: plain(connector), state, licence });
-		}
-	const said = Number(/\*\*(\d+) sources\*\*/.exec(text)?.[1]);
-	const known = new Set([...read('docs/guide/connectors.md').matchAll(/^### `(.+)`$/gm)].map((m) => m[1]));
-	const unknown = rows.filter((r) => r.connector !== '-' && !known.has(r.connector));
-	if (unknown.length) throw new Error(`no such connector: ${unknown.map((r) => r.connector)}`);
-	if (rows.length !== said) throw new Error(`docs/guide/sources.md says ${said} sources, and ${rows.length} were read from it`);
-	return rows;
-}
-
 for (const { name } of readdirSync(CONTENT, { withFileTypes: true }).filter((d) => d.isDirectory())) rmSync(join(CONTENT, name), { recursive: true });
-mkdirSync(DATA, { recursive: true });
-const found = sources();
-writeFileSync(join(DATA, 'sources.json'), JSON.stringify(found));
 
 for (const { file, draft: isDraft } of GUIDE) {
 	const from = `docs/guide/${file}.md`;
-	if (file === 'sources') {
-		// the countries' tables are one table here, with search
-		const change = (text) =>
-			`\nimport Finder from '../../../components/Finder.astro';\n${text
-				.replace(/<!--[\s\S]*?-->/g, '')
-				.replace(/<details>[\s\S]*<\/details>/, '## Find a source\n\n<Finder />')}`;
-		page(from, { mdx: true, change, tableOfContents: false });
-	} else {
-		// the first lines of a draft say what it waits for
-		const marked = (text) => text.replace(/^\s*((?:> .*\n)+)/, (_, said) => `\n:::caution[Draft]\n${said.replace(/^> /gm, '')}:::\n`);
-		const change = (text) => (isDraft ? marked(text) : text).replace(/<!--(?! figure: )[\s\S]*?-->/g, '');
-		page(from, { change });
-	}
+	// the first lines of a draft say what it waits for
+	const marked = (text) => text.replace(/^\s*((?:> .*\n)+)/, (_, said) => `\n:::caution[Draft]\n${said.replace(/^> /gm, '')}:::\n`);
+	const change = (text) => (isDraft ? marked(text) : text).replace(/<!--(?! figure: )[\s\S]*?-->/g, '');
+	page(from, { change });
 }
 page('CONTRIBUTING.md');
 // the front page on GitHub leads here, so what it leads to has to be here
@@ -116,4 +84,4 @@ const slugs = new Set([...pages.values(), 'llms.txt']);
 for (const [link, slug] of read('README.md').matchAll(new RegExp(`${SITE}${BASE}/([^)"\\s#]*)`, 'g')))
 	if (!slugs.has(slug.replace(/\/$/, ''))) throw new Error(`README.md: ${link} is not a page`);
 if (gone.length) throw new Error(`these lead nowhere: ${gone.join(', ')}`);
-console.log(`${new Set(pages.values()).size - 1} pages and ${found.length} sources`);
+console.log(`${new Set(pages.values()).size - 1} pages`);

@@ -305,7 +305,7 @@ export const FIGURES = {
 
 	path: {
 		label: 'Filling and reading meet only in the lake',
-		html: `<div class="stack">${card('', 'Filling', 'when a run is due', seq(['Publisher', 'Source', 'Unify', shared('lake')]))}${card('', 'Reading', 'whenever someone asks', seq(['Application', 'its own cache', shared('lake')]))}</div><p class="verdict">${good('never')}<span>Reading does not start a fill. A crawler that opens every page sends no request to a publisher.</span></p>`,
+		html: `<div class="stack">${card('', 'Filling', 'when a run is due', seq(['Publisher', 'Source', 'Unify', shared('lake')]))}${card('', 'Reading', 'whenever someone asks', seq(['Application', 'its own cache', shared('lake')]))}</div><p class="verdict">${good('no wait')}<span>A read answers at once. Where a rule allows it, it leaves one request for the next run.</span></p>`,
 	},
 
 	modes: {
@@ -361,6 +361,17 @@ export const FIGURES = {
 			pair(say('State none'), '', `${say('Published', 'with credit, and marked “not stated”')}${good('open')}`),
 			pair(say('Forbid passing it on'), '', say('Kept on our machine', 'only the record of the fetch is public')),
 			pair(say('Change, or the publisher objects'), '', say('Held, or taken down', 'by one command')),
+		]),
+	},
+
+	partitions: {
+		label: 'What decides the split, and what a change then sends',
+		html: pairs(['What is stored', 'How it is split'], [
+			pair(say('Raw files'), '', say('Packs of up to 64 MiB', 'a larger body is a file of its own')),
+			pair(say('A register', 'fetched whole'), '', say('One file for each table', 'replaced when it changes')),
+			pair(say('A backfill', 'taken in slices'), '', say('A part for each batch', 'added, never replaced')),
+			pair(say('Unified statements'), '', say('One file for each source', 'one register changes, one file is sent')),
+			pair(say('Unified sites'), '', say('One file for each area', 'draft: today it is one file'), 'off'),
 		]),
 	},
 
