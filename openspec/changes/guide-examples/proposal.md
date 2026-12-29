@@ -26,3 +26,8 @@ Errata as a shadow of their source is a change of its own, `errata-sources`; thi
 ### Modified Capabilities
 
 - `documentation`: an example can be run; a comparison is compact.
+
+## Superseded
+
+On 2026-12-29 the owner asked for a guide built around a made-up sample (D190). The change `guide-sample` replaces the ten programs on published data, the real
+mines and the pages of columns and coverage. What this change says of them no longer holds, and its delta no longer has it.

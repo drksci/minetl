@@ -1,6 +1,6 @@
 ---
 title: minetl
-description: 'Open government data about mine sites: kept exactly as each publisher served it, and joined into one record a site.'
+description: 'Collects public records from many offices, keeps them exactly as they were served, and says who said every value.'
 template: splash
 editUrl: https://github.com/drksci/minetl/edit/main/site/src/content/docs/index.mdx
 hero:
@@ -8,13 +8,13 @@ hero:
     light: ../../assets/mark-light.svg
     dark: ../../assets/mark-dark.svg
     alt: ''
-  tagline: Open government data about mine sites, kept exactly as each publisher served it, with the source of every value.
+  tagline: Public records from many offices, in one place. Kept exactly as they were served, with the source of every value.
   actions:
     - text: Quickstart
       link: /minetl/guide/quickstart/
       icon: right-arrow
-    - text: See the problems it solves
-      link: /minetl/guide/how/
+    - text: See an example
+      link: /minetl/guide/examples/twins/
       variant: secondary
     - text: See the live data
       link: https://drksci.com/dossier/minetl
@@ -36,35 +36,32 @@ import { BASE, SECTIONS } from '../../../scripts/pages.mjs';
 	<img class="light:sl-hidden" src={dark.src} width="1200" height="400" alt="Publishers are read into the source layer, one table each and unchanged; the unify layer joins them into one table in one vocabulary" />
 </div>
 
-<dl class="numbers not-content">
-	<div><dt>361</dt><dd>official sources, kept as published</dd></div>
-	<div><dt>36</dt><dd>countries and regions they cover</dd></div>
-	<div><dt>14</dt><dd>of them, all Australian, joined so far</dd></div>
-	<div><dt>142,061</dt><dd>sites in the joined table</dd></div>
-</dl>
+## Example
 
-## Why
-
-Public records of mines are scattered over many agencies, each with its own format, words and map, and they disagree. minetl
-reads them, keeps every response exactly as it was served, and joins the records of one mine into one, in which every value still
-names the publisher that said it. The first country to be joined is Australia.
-
-It keeps two layers. **Source** is what each publisher said. **Unify** is the same facts in one vocabulary. Here is one real
-mine in both:
+Two offices of a made-up county list the same haunted house. minetl keeps both lists as they are, and makes one record of them, in which every
+value still names who said it:
 
 <Fragment set:html={figure('unify')} />
 
-The source layer is built. The unify layer is published in a first version, and its [full design](/minetl/guide/ontology/) is being built: see the [roadmap](/minetl/guide/roadmap/).
+It is used for public records of mine sites, which look just like this: many offices, no two alike. [What is published](https://drksci.com/dossier/minetl)
+
+## Stories
+
+Three short stories follow the records from an office's list to the answer an application gets:
+
+<Fragment set:html={figure('stories')} />
+
+The first stages, which collect and keep the lists, are built. The later ones, which join them, are [being built](/minetl/guide/roadmap/).
 
 ## Explore
 
 <CardGrid>
 	<LinkCard title="Why" href="/minetl/guide/why/" description="The problem, and why not an existing tool." />
-	<LinkCard title="How" href="/minetl/guide/how/" description="Nine problems of data and AI, and an answer to each." />
-	<LinkCard title="Examples" href="/minetl/guide/examples/" description="Programs to run now, with what they print." />
+	<LinkCard title="Concepts" href="/minetl/guide/concepts/" description="Four ideas that carry the design." />
+	<LinkCard title="Examples" href="/minetl/guide/examples/" description="Three stories, and a program to run and change." />
 	<LinkCard title="Data" href="/minetl/guide/data/" description="Read the tables. No account needed." />
 	<LinkCard title="Architecture" href="/minetl/guide/architecture/" description="The parts, and how they fit." />
-	<LinkCard title="Coverage" href="/minetl/guide/coverage/" description="Every source, by country, and what is not read." />
+	<LinkCard title="Extend" href="/minetl/guide/extend/" description="Add a publisher, usually with settings alone." />
 </CardGrid>
 
 :::caution[Not for navigation or safety]

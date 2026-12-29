@@ -1,9 +1,10 @@
 // Makes the site's pages from the guide in docs/guide. Nothing it writes is committed. A page is changed there, never here.
+import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { draw } from './draw.mjs';
-import { example } from './examples.mjs';
+import { example, output } from './examples.mjs';
 import { figure } from './figures.mjs';
 import { BASE, GUIDE, REPO, SECTIONS, SITE } from './pages.mjs';
 
@@ -28,6 +29,17 @@ function linked(from, target) {
 }
 
 /** The text outside code, changed; code stays as it is. */
+/** The same question in several languages: a tab for each block of code. */
+const LANGUAGES = { graphql: 'GraphQL <small>draft</small>', python: 'Python' };
+let groups = 0;
+const tabbed = (text) =>
+	text.replace(/^<!-- tabs -->$([\s\S]*?)^<!-- \/tabs -->$/gm, (_, inside) => {
+		const name = `code${groups++}`;
+		const blocks = [...inside.matchAll(/^```(\w+)[\s\S]*?^```$/gm)];
+		const labels = blocks.map(([, language], i) => `<input type="radio" name="${name}" id="${name}-${i}"${i ? '' : ' checked'}><label for="${name}-${i}">${LANGUAGES[language]}</label>`).join('');
+		return `<div class="fig code"><div class="tabs">${labels}\n${blocks.map(([block]) => `<div class="view">\n\n${block}\n\n</div>`).join('\n')}\n</div></div>`;
+	});
+
 const outsideCode = (text, change) =>
 	text.split(/(^[ \t]*```[\s\S]*?^[ \t]*```[ \t]*$)/m).map((block, i) =>
 		i % 2 ? block : block.split(/((?<!`)(?:`(?!`)(?:[^`\n]|\n(?!\s*\n))+`|``(?:[^\n])+?``)(?!`))/).map((part, k) => (k % 2 ? part : change(part))).join(''),
@@ -49,16 +61,16 @@ function page(from, { title, change = (text) => text, ...more } = {}) {
 	const body = change(own);
 	const first = /^\s*(?:#+ .*\s+)*([^#`<|>\-\s][\s\S]*?)\n\s*\n/.exec(own);
 	const about = first ? plain(first[1]) : '';
+	// the day of the last change, where the history is there to say it
+	const day = execFileSync('git', ['log', '-1', '--format=%cs', '--', from], { cwd: ROOT, encoding: 'utf8' }).trim();
 	const front = {
+		...(day ? { lastUpdated: day } : {}),
 		title: title ?? plain(heading[1]),
 		description: about.length > 180 ? `${about.slice(0, 177).replace(/\s\S*$/, '')}…` : about,
 		editUrl: `${REPO}/edit/main/${from}`,
 		...more,
 	};
-	const isExample = /^<!-- example: /m.test(own);
-	const out = join(CONTENT, `${pages.get(from)}.${isExample ? 'mdx' : 'md'}`);
-	// a figure is HTML, which MDX would read as components
-	const html = (name) => (isExample ? `<Fragment set:html={${JSON.stringify(figure(name))}} />` : figure(name));
+	const out = join(CONTENT, `${pages.get(from)}.md`);
 	const links = (part) =>
 		part.replace(/\]\(([^)\s]+)\)/g, (_, target) => {
 			const to = linked(from, target);
@@ -67,11 +79,10 @@ function page(from, { title, change = (text) => text, ...more } = {}) {
 			return `](${target})`;
 		});
 	const drawn = (md) =>
-		md.replace(/^<!-- example: (\w+) -->$/gm, (_, name) => example(name, read, (path) => existsSync(join(ROOT, path)))).replace(/^<!-- figure: (\w+) -->$/gm, (_, name) => html(name)).replace(/^```mermaid\n([\s\S]*?)^```$/gm, (_, drawing, at) => draw(drawing, plain(md.slice(0, at).match(/^#+ .+$/gm)?.at(-1)?.replace(/^#+ /, '') ?? front.title)));
-	const yaml = Object.entries(front).map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join('\n');
+		md.replace(/^<!-- example: (\w+) -->$/gm, (_, name) => example(name, read)).replace(/^<!-- output: (\w+) -->$/gm, (_, name) => output(name, read)).replace(/^<!-- figure: (\w+) -->$/gm, (_, name) => figure(name)).replace(/^```mermaid\n([\s\S]*?)^```$/gm, (_, drawing, at) => draw(drawing, plain(md.slice(0, at).match(/^#+ .+$/gm)?.at(-1)?.replace(/^#+ /, '') ?? front.title)));
+	const yaml = Object.entries(front).map(([key, value]) => `${key}: ${key === 'lastUpdated' ? value : JSON.stringify(value)}`).join('\n');
 	mkdirSync(dirname(out), { recursive: true });
-	const tabs = isExample ? "import { TabItem, Tabs } from '@astrojs/starlight/components';\n" : '';
-	writeFileSync(out, `---\n${yaml}\n---\n${tabs}${drawn(outsideCode(body, (part) => links(words(part))))}`);
+	writeFileSync(out, `---\n${yaml}\n---\n${drawn(tabbed(outsideCode(body, (part) => links(words(part)))))}`);
 }
 
 for (const { name } of readdirSync(CONTENT, { withFileTypes: true }).filter((d) => d.isDirectory())) rmSync(join(CONTENT, name), { recursive: true });
@@ -80,15 +91,15 @@ for (const { file, section, isOverview, draft: isDraft } of GUIDE) {
 	const from = `docs/guide/${file}.md`;
 	// the first lines of a draft say what it waits for
 	const marked = (text) => text.replace(/^\s*((?:> .*\n)+)/, (_, said) => `\n:::caution[Draft]\n${said.replace(/^> /gm, '').replace(/^\*\*Draft\.\*\* /, '')}:::\n`);
-	const change = (text) => (isDraft ? marked(text) : text).replace(/<!--(?! (?:figure|example): )[\s\S]*?-->/g, '');
+	const change = (text) => (isDraft ? marked(text) : text).replace(/<!--(?! (?:(?:figure|example|output): |tabs|\/tabs))[\s\S]*?-->/g, '');
 	const { title } = /^# (?<title>.+)$/m.exec(read(from)).groups;
 	const name = isOverview ? title : `${title} · ${section}`;
 	page(from, { change, head: [{ tag: 'title', content: `${name} | minetl` }] });
 }
 page('CONTRIBUTING.md');
-// an overview leads to every page of its section; that of the examples draws them
+// an overview leads to every page of its section
 for (const { label, overview, pages: listed } of SECTIONS) {
-	if (!overview || overview === 'examples') continue;
+	if (!overview) continue;
 	const text = read(`docs/guide/${overview}.md`);
 	const lost = listed.filter((file) => !text.includes(file === 'contributing' ? '(../../CONTRIBUTING.md)' : `(${file}.md)`));
 	if (lost.length) throw new Error(`docs/guide/${overview}.md does not lead to these pages of ${label}: ${lost.join(', ')}`);

@@ -1,13 +1,15 @@
 # Pull
 
+<!-- figure: at_pull -->
+
 Data only ever moves one way: minetl asks, and a publisher answers. Nothing is pushed to it. This page says what is asked for,
 when, how much and in what order. All of it is decided by data in the
 [catalogue](catalogue.md): no code names a source, and nobody picks by hand what a run takes.
 
 ## Ways
 
-Taking everything would mostly fetch what nobody needs: one portal alone lists 107,812 reports with 886,196 files, 3.2 TB by the sizes it gives. Taking nothing
-until someone asks would make each reader wait on a slow public server. So each kind of data is taken in the way that suits it.
+Taking everything would mostly fetch what nobody needs. Taking nothing until someone asks would make each reader wait on a slow public server. So
+each kind of data is taken in the way that suits it.
 
 - **Sync** asks when a source is due, and takes only what changed. It suits registers and map layers.
 - **Backfill** works through a long list, a slice each run. It suits report files, elevation and images.
@@ -39,8 +41,8 @@ A source whose terms rule out passing it on stays on the machine that fetched it
 
 ## Sync
 
-A state's register is due once a week. (A person starts the run today; a schedule is [planned](roadmap.md).) It has 40,000 rows in 40 pages. Two small requests ask when it was last edited and how many rows it has,
-and only a newer date starts the fetch. (The figures are made up.)
+A large county's list is due once a week. It has 40,000 houses in 40 pages. Two small requests ask when it was last edited and how many rows it has,
+and only a newer date starts the fetch. (A person starts the run today; a schedule is [planned](roadmap.md).)
 
 <!-- figure: pages -->
 
@@ -49,13 +51,13 @@ snapshot ([changes](read.md#changes)).
 
 ## Backfill
 
-Queensland's report portal lists far more files than are worth taking at once. The question worth answering first is "what
-do the reports near mines of known depth say?", so its entry says `select: {near: site, has: depth_m, within_km: 5}`.
+The county archive lists far more letters than are worth taking at once. The ones worth reading first are about the known houses, so its entry
+says `select: {near: site, within_km: 5}`.
 
 <!-- figure: backfill -->
 
 Nothing remembers a position in a queue. If the machine dies halfway, the next run works out the same difference and goes on. If
-another mine gains a depth, its reports are in the next difference.
+another house joins the list, the letters near it are in the next difference.
 
 ## Dependencies
 
@@ -64,7 +66,7 @@ Each step names what it reads, so a change flows up only as far as it matters.
 <!-- figure: upward -->
 
 It works the other way too. A source that needs another one first is `waiting` until it is there. The backfill above needs two: the
-list of reports, and the sites that have a depth.
+list of letters, and the houses.
 
 ## Order
 
@@ -92,19 +94,19 @@ The same work can turn up again at every step, and each step has its own way to 
 A policy is a few keys of the source's entry: how often to ask, what to keep, which files to take and in what order. Every one has a
 default, so most entries set two or three. All of them are in [settings](settings.md#sources).
 
-This entry backfills the report files of a portal, nearest first to mines whose depth is known, and leaves out those over 5 km away. A report covers an area, so
-its distance is taken to its nearest point, plus half the diagonal of that area. That puts a report on one mine before one on a whole region:
+This entry backfills the letters of the archive, nearest to a known house first, and leaves out those over 5 km away. (`site` is the program's own name
+for the table of known places.) A letter about a whole district comes after one about a single house:
 
 ```yaml
-xx_example_report_files:
-  title: Report files of the example portal
-  publisher: Example Geological Survey
+xx_letter_files:
+  title: The letters themselves
+  publisher: Archive, Acme County
   country: XX
-  url: https://data.example
+  url: https://archive.acme.example
   kind: ckan_files
   options:
-    from: xx_example_reports  # the source that lists the files
-    select: {near: site, has: depth_m, within_km: 5}
+    from: xx_letters  # the source that lists them
+    select: {near: site, within_km: 5}
   cadence: weekly
   licence: CC-BY-4.0
 ```

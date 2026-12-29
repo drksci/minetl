@@ -229,7 +229,8 @@
 .fig .tabs input:focus-visible + label { outline: 2px solid var(--sl-color-white); outline-offset: 2px; }
 .fig .tabs .view { display: none; flex: 0 0 100%; margin-top: 0.8rem; }
 .fig .tabs input:nth-of-type(1):checked ~ .view:nth-of-type(1), .fig .tabs input:nth-of-type(2):checked ~ .view:nth-of-type(2),
-.fig .tabs input:nth-of-type(3):checked ~ .view:nth-of-type(3), .fig .tabs input:nth-of-type(4):checked ~ .view:nth-of-type(4) { display: block; }
+.fig .tabs input:nth-of-type(3):checked ~ .view:nth-of-type(3), .fig .tabs input:nth-of-type(4):checked ~ .view:nth-of-type(4),
+.fig .tabs input:nth-of-type(5):checked ~ .view:nth-of-type(5) { display: block; }
 .fig .lanes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); text-align: center; }
 .fig .lanes li { position: relative; display: grid; justify-items: center; gap: 0.45rem; }
 .fig .lanes b { font-size: 0.8125rem; }
@@ -303,3 +304,66 @@
 	.fig .gauges .gauge code { grid-column: 1 / -1; }
 	.fig .grid :is(th[scope='row'], thead td) { position: sticky; left: 0; z-index: 1; background: var(--sl-color-bg); }
 }
+
+/* a query and its answer in one tree: a value, a bone where one is hidden, a shimmer where one is on its way */
+.fig .live { border: 1px solid var(--sl-color-gray-5); border-radius: 0.6rem; background: var(--card); overflow: hidden; }
+.fig .live .req { display: flex; gap: 0.7rem; align-items: baseline; padding: 0.6rem 1rem; border-bottom: 1px solid var(--sl-color-gray-5); }
+.fig .live .req b { font: 600 0.75rem var(--__sl-font-mono); letter-spacing: 0.03em; color: var(--shared); }
+.fig .live .req code { overflow-wrap: anywhere; color: var(--sl-color-gray-2); }
+.fig .live ul { padding: 0.7rem 0; }
+.fig .live li { display: grid; grid-template-columns: 13rem minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; min-height: 2rem; padding: 0 1rem 0 calc(1rem + var(--d) * 1.25rem); }
+.fig .live li > code { color: var(--sl-color-gray-2); }
+.fig .live li.brace { min-height: 1.6rem; }
+.fig .live li.brace > code { color: var(--sl-color-gray-3); }
+.fig .live .cell { color: var(--sl-color-white); font-weight: 500; }
+.fig .live .tag { font-size: 0.75rem; color: var(--sl-color-gray-3); text-align: end; }
+.fig .live .res { display: flex; flex-wrap: wrap; gap: 0.2rem 1.5rem; padding: 0.6rem 1rem; border-top: 1px solid var(--sl-color-gray-5); }
+.fig .live .res code { color: var(--sl-color-gray-2); }
+.fig .stated { --_c: var(--own); --_b: var(--own-bg); --_l: var(--own-line); }
+.fig .worked { --_c: var(--sl-color-gray-2); }
+.fig .chip.gap { --_c: var(--sl-color-gray-3); border-style: dashed; }
+.fig .chip.wait { --_c: var(--shared); --_b: var(--shared-bg); --_l: var(--shared-line); }
+.fig .bone { display: block; width: min(var(--w), 100%); height: 0.8rem; border-radius: 0.3rem; background: var(--sl-color-gray-5); }
+.fig .bone.gap { background: none; box-shadow: inset 0 0 0 1.5px var(--shared-line); }
+.fig .bone.wait { background: linear-gradient(100deg, var(--shared-line) 35%, var(--shared-bg) 50%, var(--shared-line) 65%) 0 0 / 300% 100%; animation: shimmer 1.6s linear infinite; }
+.fig .bone.out { background: repeating-linear-gradient(135deg, var(--sl-color-gray-5) 0 2px, transparent 2px 6px); }
+.fig .live li.new { background: var(--shared-bg); }
+.fig .live li.new .cell { font-weight: 700; }
+.fig .live li.offer { min-height: 1.7rem; }
+.fig .live li.offer .cell { font-weight: 400; color: var(--sl-color-gray-2); }
+.fig .live li.offer .cell::before { content: '○'; margin-inline-end: 0.5rem; color: var(--sl-color-gray-3); }
+.fig .live li.offer.first .cell::before { content: '●'; color: var(--pen); }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .fig .bone.wait { animation: none; } }
+@container (max-width: 40rem) {
+	.fig .live li { grid-template-columns: 7rem minmax(0, 1fr) auto; gap: 0.5rem; }
+	.fig .live li:not(.brace) { padding-block: 0.2rem; }
+	.fig .live li.new { grid-template-columns: 7rem minmax(0, 1fr); }
+	.fig .live li.new .tag { grid-column: 1 / -1; text-align: start; }
+}
+
+/* where in minetl a figure is */
+.fig .track { display: flex; flex-wrap: wrap; gap: 0.3rem 0; margin-bottom: 1rem; font-size: 0.75rem; }
+.fig .track li { display: flex; align-items: center; }
+.fig .track li + li::before { content: ''; width: 0.6rem; border-top: 1.5px solid var(--sl-color-gray-5); }
+.fig .track a { padding: 0.15rem 0.5rem; border: 1px solid var(--sl-color-gray-5); border-radius: 1rem; color: var(--sl-color-gray-3); text-decoration: none; }
+.fig .track a:hover { color: var(--sl-color-white); border-color: var(--sl-color-gray-3); }
+.fig .track .plan a, .fig .tabs label.plan { border-style: dashed; }
+.fig .track .lit a { background: var(--shared-bg); border-color: var(--pen); color: var(--sl-color-white); font-weight: 600; }
+.fig .tabs input:nth-of-type(6):checked ~ .view:nth-of-type(6) { display: block; }
+.fig .stairs.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fig .lanes.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.fig .chain.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fig .legend { margin-top: 0.8rem; font-size: 0.75rem; color: var(--sl-color-gray-3); }
+@container (max-width: 40rem) { .fig :is(.stairs.n3, .lanes.n4, .chain.n3) { grid-template-columns: minmax(0, 1fr); } }
+.fig .mini .pair { display: flex; align-items: center; gap: 0.4rem; }
+@container (min-width: 40rem) { .fig .cards.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* the same question in several languages */
+.fig.code { padding: 0; border: 0; background: none; }
+.fig.code .tabs .view { margin-top: 0.2rem; min-width: 0; }
+.fig.code .expressive-code { max-width: 100%; }
+.fig.code { min-width: 0; }
+.fig.code label small { opacity: 0.7; }
+.fig.code pre > code { padding-block: 1rem; }
+.fig .mini .pair .bone { flex: none; width: 3rem; height: 0.7rem; }

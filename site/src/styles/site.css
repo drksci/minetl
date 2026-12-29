@@ -96,3 +96,6 @@ td:first-child code { white-space: nowrap; }
 /* Code is shown as it is typed: no two characters drawn as one. */
 code, pre, kbd { font-variant-ligatures: none; }
 .sl-markdown-content details:not(:where(.not-content *)) { margin-block: 0.35rem; font-size: 0.9375rem; }
+
+/* on a touch screen the copy button is always there: the code keeps clear of it */
+@media (hover: none) { .sl-markdown-content .expressive-code pre > code { padding-inline-end: 3.5rem; } }

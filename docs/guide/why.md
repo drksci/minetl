@@ -1,16 +1,22 @@
 # Why
 
-Public records about one place sit in many agencies, and they do not fit together. minetl makes them one dataset, and keeps the proof of
+Public records about one place sit in many offices, and they do not fit together. minetl makes them one dataset, and keeps the proof of
 every value.
 
 ## Problem
 
-One real mine in Queensland, Australia, in three official registers:
+How many ghosts are there at Raven Hall? Three offices of a made-up county know something about it:
 
 <!-- figure: problem -->
 
-Three names for each column, a depth hidden in a sentence, and answers that differ. More sources make it worse: of about 5,000 column names in 522 tables,
-**78% occur in one source only**.
+Real records are like this too: a different name for every column, a number hidden in a sentence, a fact that is only in a scan, and
+answers that differ.
+
+## Answer
+
+<!-- figure: unify -->
+
+Every value says who said it. The answer that was not chosen is kept beside it.
 
 ## Comparison
 
@@ -18,10 +24,11 @@ minetl is one program. It starts, works and exits, and leaves open files that an
 
 <!-- figure: versus -->
 
-Underlined facts link to each product's own documentation. This compares designs: the four have not been run on the same data.
+Underlined facts link to each product's own documentation. The people are our estimate, for about ten sources in steady use. This compares
+designs: the four have not been run on the same data.
 
 ## Choice
 
 <!-- figure: choose -->
 
-Next: [how](how.md) it solves nine such problems, or the [examples](examples.md) to run yourself.
+Next: the [quickstart](quickstart.md), or [three stories](examples.md) that show each step.

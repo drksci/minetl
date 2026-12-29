@@ -1,83 +1,51 @@
 # Quickstart
 
-From nothing to a map in five minutes, and then the proof behind one number on it. You need [uv](https://docs.astral.sh/uv/), which fetches
-Python and the rest. There is no account, no key and no download to manage: the data is read where it is published.
+Collect the haunted houses of a made-up county, change one number, and watch only that change come through. It takes five minutes.
 
-## Ask
+You need [Git](https://git-scm.com) and [uv](https://docs.astral.sh/uv/), which fetches Python and the rest. There is no account and no
+key, and nothing leaves your computer.
 
-Which mines are near Mary Kathleen, an old uranium mine in Queensland?
-
-```sh
-uv run https://raw.githubusercontent.com/drksci/minetl/main/examples/nearest.py
-```
-
-```text title="Output"
-  km  site                                 mined  sources
- 0.0  MARY KATHLEEN                        REE    5
- 0.1  Mary Kathleen-Remnant ore (uranium)  -      1
- 0.3  Mary Kathleen -Tailings Dump         -      1
-```
-
-Five official records were joined into the first line. For a place of your own, add its longitude and latitude to the command.
-
-## Map
-
-Write every site that has gold to a file:
+## Run
 
 ```sh
-uv run https://raw.githubusercontent.com/drksci/minetl/main/examples/export.py AU
+git clone --depth 1 https://github.com/drksci/minetl
+cd minetl
+uv run examples/acme.py
 ```
 
-Drop `AU.geojson` onto [geojson.io](https://geojson.io), or open it in QGIS. For another metal, use its [code](columns.md#commodities).
+<!-- output: acme -->
 
-## Prove
+Three offices, three tables. Each table keeps its office's own words: nothing is renamed, corrected or joined.
 
-One of those sites is said to be 230 m deep. Who says so?
+## Repeat
 
-```sh
-uv run https://raw.githubusercontent.com/drksci/minetl/main/examples/trace.py
-```
+Run it again. Every office is asked, and none has anything new, so nothing is downloaded:
 
 ```text title="Output"
-site       MARY KATHLEEN: 230 m deep
-statement  derived by dimensions_v1, from au_qld_minocc, row 13676
-row        work_extent = '300M LONG X 300M WIDE X 230M DEEP'
-bytes      1,847,969 bytes, fetched 2026-12-22
-sha256     6794ba34e82e1bc5…  unchanged
+town_hall: not changed, 1 kept
+tourist_board: not changed, 1 kept
+ghost_society: not changed, 1 kept
 ```
 
-The number leads to a sentence in Queensland's register, and to the bytes its server sent, which have not changed since.
-[How it works](examples/trace.md)
+The three tables follow each line as before; they are left out here.
 
-## Query
+## Change
 
-Everything is Parquet, so any question can be put in SQL. This one asks what was mined at the abandoned sites:
-
-```python
-# /// script
-# dependencies = ["duckdb"]
-# ///
-import duckdb
-
-SITES = "hf://datasets/drksci/minetl-facets/facets/site/all/*.parquet"
-for code, sites in duckdb.sql(f"""
-    SELECT unnest(commodity_codes) AS code, count(*) AS sites
-    FROM '{SITES}'
-    WHERE status = 'ABANDONED'
-    GROUP BY code ORDER BY sites DESC LIMIT 3
-""").fetchall():
-    print(code, sites)
-```
-
-Save it as `mined.py` and run it with `uv run mined.py`:
+Open `examples/acme/town_hall.csv` and give Gloom Cottage 1,300 ghosts instead of 13. Save it, and run the program once more:
 
 ```text title="Output"
-AU 9127
-CU 3929
-SN 3654
+town_hall: downloaded, 2 kept
+    1 | RAVEN HALL | 3 | 30 | HAUNTED | 0.00100 | 0.00200
+    2 | GLOOM COTTAGE | 1300 | 18 | HAUNTED | 0.00900 | 0.00400
+    3 | OLD MILL | - | 41 | HAUNTED | 0.00500 | 0.01200
+tourist_board: not changed, 1 kept
+ghost_society: not changed, 1 kept
 ```
 
-The sites are Australian so far. The registers of other countries are published too, each in its own columns: see
-[coverage](coverage.md), and [copper](examples/copper.md) for a first question across six of them.
+One list was downloaded, and both versions of it are kept. To start over, delete the folder `examples/acme/out`.
 
-Next: the [examples](examples.md), the [columns](columns.md) of the table, or [why](why.md) this exists.
+## Next
+
+- **What happens to 1,300 ghosts?** Follow the [typo](examples/typo.md) to the answer an application gets.
+- **How does the program work?** It is short, and [explained](examples/acme.md) a piece at a time.
+- **Use a real publisher.** Write an [entry](catalogue.md) with its address. That is all most of them need.

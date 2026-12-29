@@ -3,26 +3,19 @@
 ## ADDED Requirements
 
 ### Requirement: An example can be run
-Each program in `examples/` SHALL have a page in the guide that shows its code, the command that runs it and what it printed, all three taken from the repository when the site is built, with the date of the output. A program that reads published data SHALL need no account and no copy of the repository.
+Each program in `examples/` SHALL have a page in the guide that shows its code, the command that runs it and what it printed, all three taken from the repository when the site is built, and SHALL need no account.
 
 #### Scenario: A reader tries one
-- **WHEN** a reader copies the command of an example that reads published data
-- **THEN** it runs with nothing installed but `uv`
+- **WHEN** a reader copies the commands of an example
+- **THEN** it runs with nothing installed but `git` and `uv`
 
 #### Scenario: An example has no page
-- **WHEN** a program is added to `examples/` without a page, an output or a place in the gallery
+- **WHEN** a program is added to `examples/` without a page or an output
 - **THEN** a test fails
 
 #### Scenario: The pipeline changes what a run does
 - **WHEN** a change makes a second run fetch again what did not change
-- **THEN** the example of a sync no longer prints what its page shows, and a test fails
-
-### Requirement: A worked example is real where real data shows it
-A worked example in the guide SHALL use real records where minetl holds some that show the point. A made-up one SHALL say so.
-
-#### Scenario: A mine is used to explain matching
-- **WHEN** a page shows two records that become one site
-- **THEN** both are real records, with the identifiers their publishers gave them
+- **THEN** the example no longer prints what its page shows, and a test fails
 
 ## MODIFIED Requirements
 
