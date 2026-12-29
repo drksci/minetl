@@ -125,14 +125,14 @@ separate and deliberate step, never part of a run. The store on the machine keep
 Once the store here is over its limit, raw files that are public with the same hash are deleted here, oldest first. Snapshots and tables
 stay, and so does everything that is not public.
 
-## Lake
+## Repository
 
-> **Draft.** Designed, not built. Today the lake is Hugging Face.
+> **Draft.** Designed, not built. Today the repository is Hugging Face.
 
-The place both datasets are published to is called the **lake**, and it becomes one setting: `MINETL_LAKE`, with an address that
+The place both datasets are published to is called the **repository**, and it becomes one setting: `MINETL_REPOSITORY`, with an address that
 starts `hf://`, `file://` or `s3://`. Leaving Hugging Face is then a setting and an upload, not a rewrite.
 
-| Lake | A commit is | A reader |
+| Repository | A commit is | A reader |
 |---|---|---|
 | Hugging Face (`hf://`) | a commit to the dataset, as today | reads paths, as today |
 | A folder (`file://`) | a new index, put in place by a rename under a lock | asks the index which file is at which path |

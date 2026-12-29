@@ -3,14 +3,14 @@
 ## ADDED Requirements
 
 ### Requirement: The files are the truth
-The serve layer SHALL answer only from files of a published commit of the lake, and SHALL hold no fact that is not in them. Every file it reads SHALL be readable by anyone without the service.
+The serve layer SHALL answer only from files of a published commit of the repository, and SHALL hold no fact that is not in them. Every file it reads SHALL be readable by anyone without the service.
 
 #### Scenario: The service is lost
 - **WHEN** the service and its caches are deleted and deployed again
 - **THEN** every answer is the same as before, and nothing was lost
 
 #### Scenario: A reader without the service
-- **WHEN** a reader fetches a shard from the lake directly
+- **WHEN** a reader fetches a shard from the repository directly
 - **THEN** it is plain JSON, one thing a line, in the shape the published schema describes
 
 ### Requirement: A thing is found without a scan
@@ -140,8 +140,8 @@ The service SHALL cache by commit and address, SHALL learn of a new commit withi
 - **WHEN** a caller sends the ETag of a thing that is the same in a later commit
 - **THEN** the answer is `304`
 
-#### Scenario: The lake does not answer
-- **WHEN** the lake fails and a shard is cached
+#### Scenario: The repository does not answer
+- **WHEN** the repository fails and a shard is cached
 - **THEN** the cached answer is given; with nothing cached, the answer is `503` with the time to wait
 
 ### Requirement: Bounded
@@ -152,10 +152,10 @@ A page SHALL hold at most 100 things, a request SHALL read at most 20 files, and
 - **THEN** it is answered a page at a time, and no single request reads more than four parts
 
 ### Requirement: Portable, and proven by vectors
-The service SHALL use only the Fetch API and two seams, the lake and the cache. It SHALL run from a folder with no account. Its behaviour SHALL be stated as contract vectors that any implementation passes with no network.
+The service SHALL use only the Fetch API and two seams, the repository and the cache. It SHALL run from a folder with no account. Its behaviour SHALL be stated as contract vectors that any implementation passes with no network.
 
 #### Scenario: A laptop
-- **WHEN** the service is started on a folder that holds a built lake
+- **WHEN** the service is started on a folder that holds a built repository
 - **THEN** every vector passes
 
 #### Scenario: Another host

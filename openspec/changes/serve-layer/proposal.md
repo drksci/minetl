@@ -44,8 +44,8 @@ Each stands on its own and can be the last one built. Nothing starts before appr
 | | Shows | Proved by | Time target | Implementer | Reviewer |
 |---|---|---|---|---|---|
 | 0 | **Paper and measures.** The size of a site's line and of a shard on the real tables; the CPU of one answer and of the GraphQL schema under `workerd`; LinkML's generators on the vocabulary; DuckDB's partitioned JSON; the Hub calls | figures in design section 16, each claim moved to verified or the design changed | 1 day | Sonnet | Opus |
-| 1 | **The files.** `serve_step` writes shards, parts and the generated contracts into the run's commit, from a small lake kept in the repository | `pytest tests/minetl/rebuild/serve -q`; a second run writes nothing | 3 days | Sonnet | Opus |
-| 2 | **The service, locally.** Items by id and by box, the filter, credit, the notice, caching headers, failure of the lake | the contract vectors, with no network; the OGC test suite | 3 days | Sonnet | Opus |
+| 1 | **The files.** `serve_step` writes shards, parts and the generated contracts into the run's commit, from a small repository kept in the repository | `pytest tests/minetl/rebuild/serve -q`; a second run writes nothing | 3 days | Sonnet | Opus |
+| 2 | **The service, locally.** Items by id and by box, the filter, credit, the notice, caching headers, failure of the repository | the contract vectors, with no network; the OGC test suite | 3 days | Sonnet | Opus |
 | 3 | **Named GraphQL operations**, if milestone 0 measured them inside the limit | the vectors of the operations; an operation not on the list is refused | 2 days | Sonnet | Opus |
 | 4 | **Live, on the free plan** (the owner's yes) | measured CPU and cache hits in `docs/COSTS.md`; one live check | 1 day | Opus | Opus |
 | 5 | **Claims online** (the owner's yes: D1) | a read of a missing cell that a rule covers leaves one row, once; a rule fills it inside its limit; an anonymous claim starts no paid work; no read waits | 2 days | Sonnet | Opus |
@@ -54,9 +54,9 @@ Each stands on its own and can be the last one built. Nothing starts before appr
 **Success criteria** (each a command with a time limit):
 
 - `pytest tests/minetl/rebuild/serve -q` passes in under 30 seconds with no network.
-- `python -m minetl.runner serve --lake file://<fixture>` prints the shards written; a second run prints `0 shards written` in under 10 seconds.
+- `python -m minetl.runner serve --repository file://<fixture>` prints the shards written; a second run prints `0 shards written` in under 10 seconds.
 - `npm test` in `serve/` passes every vector in under 30 seconds with no network.
-- `MINETL_LAKE=file://<fixture> npm run local`, then one `GET` of Oak Hill, answers in under a second with its credit and the notice.
+- `MINETL_REPOSITORY=file://<fixture> npm run local`, then one `GET` of Oak Hill, answers in under a second with its credit and the notice.
 - Every answer in the vectors has `commit`, `attribution` and `notice`; none has a word of access.
 - `openspec validate --all --strict` passes.
 

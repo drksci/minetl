@@ -15,7 +15,7 @@ shown and stopped on its own. Each task names its check.
 ## 1. The files
 
 - [ ] 1.1 `Line`, `Cell`, `Value`, the shard width and the names of the serve files in `contracts`. Check: no bare string for an origin, a missing reason or a file name in `src/minetl/serve`.
-- [ ] 1.2 A small lake in the repository: Oak Hill, its two records and its neighbours, as unified tables. Check: it is made by the unify layer's own code from fixtures, not typed.
+- [ ] 1.2 A small repository in the repository: Oak Hill, its two records and its neighbours, as unified tables. Check: it is made by the unify layer's own code from fixtures, not typed.
 - [ ] 1.3 `write_shards` and `write_parts`. Check: a test finds every thing of the fixture in exactly one shard and one part; a member record's line names its site; no part's box leaves a thing out.
 - [ ] 1.4 `json_schema`, `graphql_schema` and the OpenAPI document, from the vocabulary. Check: every line of the fixture passes the JSON Schema; `graphql-core` builds the schema; a property added to the vocabulary appears in all three with no other file edited.
 - [ ] 1.5 `coverage.json`, `source.json`, `rules.json`. Check: the counts equal a query of `cell`; a source with no stated licence says `not stated`.
@@ -24,12 +24,12 @@ shown and stopped on its own. Each task names its check.
 
 ## 2. The service, locally
 
-- [ ] 2.1 The Hono application with its two seams, `Lake` and `Store`. Check: it imports nothing of one host; `npm run local` serves the fixture from a folder.
+- [ ] 2.1 The Hono application with its two seams, `Repository` and `Store`. Check: it imports nothing of one host; `npm run local` serves the fixture from a folder.
 - [ ] 2.2 Items by id, by member id and by box, with paging. Check: the vectors.
 - [ ] 2.3 `shown`: the caller's filter. Check: a vector for each of the three forms of a cell and each missing reason.
 - [ ] 2.4 Commit, attribution and the notice in every answer. Check: a test over every vector's body; none has a word of access.
 - [ ] 2.5 The pointer, the lifetimes and the ETags of design section 8. Check: vectors for `304`, for a pinned and a moving address, and for an error that is not stored.
-- [ ] 2.6 A failing lake. Check: vectors for a cached shard that still answers, and for `503` with `Retry-After`.
+- [ ] 2.6 A failing repository. Check: vectors for a cached shard that still answers, and for `503` with `Retry-After`.
 - [ ] 2.7 The limits of design section 10. Check: a vector at each bound.
 - [ ] 2.8 The OGC test suite against the local service. Check: its report; the guide says "conforms" only if it passes.
 
@@ -53,4 +53,4 @@ shown and stopped on its own. Each task names its check.
 - [ ] 5.3 Only with the owner's yes to D1: a read of one thing leaves a claim for each missing cell that carries a rule, after the answer is sent. Check: vectors with a counting list: the same read twice is one row; a cell with no rule, a page of many, and a cached answer write none; a failing list changes no answer.
 - [ ] 5.4 `POST /requests` for a consumer. Check: no token, no row; each of the four answers has a vector.
 - [ ] 5.5 An anonymous claim never starts paid work. Check: a run with a paid rule and only anonymous claims spends nothing and says so; with a consumer's claim it fills inside the limit.
-- [ ] 5.6 No read waits and no read works. Check: a test reads every address against a counting lake: no publisher is asked, no fill starts, and the only write is the claim.
+- [ ] 5.6 No read waits and no read works. Check: a test reads every address against a counting repository: no publisher is asked, no fill starts, and the only write is the claim.

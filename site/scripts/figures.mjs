@@ -265,7 +265,7 @@ export const FIGURES = {
 		html: chain(4, [
 			['Publishers', 'Geological surveys, mining agencies, data portals', 'each serves its own way'],
 			['minetl', 'One Python program that runs and exits', 'fetches, keeps, decodes, unifies, publishes'],
-			['Lake', 'Open files: source tables and unified tables', 'the only memory'],
+			['Repository', 'Open files: source tables and unified tables', 'the only memory'],
 			['Readers', 'Applications, SQL, notebooks', 'no account, no server of ours'],
 		]),
 	},
@@ -304,8 +304,8 @@ export const FIGURES = {
 	},
 
 	path: {
-		label: 'Writing and reading meet only in the lake',
-		html: `<div class="stack">${card('', 'Writing', 'when a run is due', seq(['Publisher', 'Source', 'Unify', shared('lake')]))}${card('', 'Reading', 'whenever someone asks', seq(['Application', 'its own cache', shared('lake')]))}</div><p class="verdict">${good('no wait')}<span>A read answers at once. Where a rule allows it, it leaves one request for the next run.</span></p>`,
+		label: 'Writing and reading meet only in the repository',
+		html: `<div class="stack">${card('', 'Writing', 'when a run is due', seq(['Publisher', 'Source', 'Unify', shared('repository')]))}${card('', 'Reading', 'whenever someone asks', seq(['Application', 'its own cache', shared('repository')]))}</div><p class="verdict">${good('no wait')}<span>A read answers at once. Where a rule allows it, it leaves one request for the next run.</span></p>`,
 	},
 
 	modes: {
@@ -331,7 +331,7 @@ export const FIGURES = {
 
 	ripple: {
 		label: 'A change travels only as far as it matters',
-		html: chain(5, [['Bytes', 'one page changed'], ['Table', 'its table'], ['Statements', 'what its records say'], ['Sites', 'those in its areas'], ['Files', 'theirs, in the lake']]),
+		html: chain(5, [['Bytes', 'one page changed'], ['Table', 'its table'], ['Statements', 'what its records say'], ['Sites', 'those in its areas'], ['Files', 'theirs, in the repository']]),
 	},
 
 	changes: {
@@ -431,12 +431,12 @@ export const FIGURES = {
 	},
 
 	serving: {
-		label: 'One request, from the cache down to the lake',
+		label: 'One request, from the cache down to the repository',
 		html: flow(5, [
 			['Ask', 'An application asks for one site by its id.'],
 			['Cache', 'Asked before, at this commit? The answer is given at once.'],
 			['Commit', 'Which commit is the newest? Asked at most every five minutes.'],
-			['Shard', 'One small file, named by a hash of the id. Read from the lake, then kept.'],
+			['Shard', 'One small file, named by a hash of the id. Read from the repository, then kept.'],
 			['Answer', 'The site’s line, with what the caller accepts, its publishers and its commit.', 'to'],
 		]),
 	},
@@ -470,7 +470,7 @@ export const FIGURES = {
 		label: 'Where minetl stands',
 		html: cols(3, [
 			card('to', 'Works today', 'built', list(['The source layer: fetch, keep as served, decode', 'A connector for each protocol, and a catalogue of settings', 'Runs that resume, check and publish', 'Two public datasets, with a card for each source'])),
-			card('model', 'Being built', 'designed', list(['The unify layer: vocabulary, mapping, matching, choice', 'The loop that keeps mappings up to date', 'A lake in a folder or an S3 bucket'])),
+			card('model', 'Being built', 'designed', list(['The unify layer: vocabulary, mapping, matching, choice', 'The loop that keeps mappings up to date', 'A repository in a folder or an S3 bucket'])),
 			card('dashed', 'Next', 'not started', list(['Documents: text and values read from reports', 'Rules that fill gaps inside a budget', 'An API over the unified tables', 'Scheduled runs'])),
 		]),
 	},

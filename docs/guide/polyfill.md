@@ -1,14 +1,15 @@
-# Fill
+# Polyfill
 
 > **Draft.** Designed, not built.
 
 Mine data has holes. One register has positions and no depths. Another has depths for a tenth of its sites. The rest is in scanned
-reports. A **fill** gives a gap its value: from the next best evidence, for the records that are worth it, inside a stated budget.
+reports. A **polyfill** gives a gap its value: from the next best evidence, for the records that are worth it, inside a stated budget.
 
-## Polyfill
+The word comes from web development, where a polyfill supplies a feature that a browser lacks, behind the same name. Here an
+application reads `depth_m` for every mine. Whether a register stated it or a report was read for it is recorded beside the value.
+Data teams call this enrichment.
 
-A **polyfill** is what a web browser does for a missing feature: supply it some other way, behind the same name. Here an application
-reads `depth_m` for every mine. Whether a register stated it or a report was read for it is recorded beside the value.
+## Evidence
 
 No register gives a depth for the made-up mine Oak Hill. The cheapest evidence is tried first:
 
@@ -54,7 +55,7 @@ mode `request` covers the field, that read also leaves a request for the next ru
 sequenceDiagram
     participant P as Reader
     participant A as Application
-    participant L as Lake
+    participant L as Repository
     participant R as Run
     P->>A: open the site
     A->>L: read its row

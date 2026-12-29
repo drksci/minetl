@@ -71,7 +71,7 @@ in each without anyone writing it twice.
 | `/graphql?id=<operation>` | a named operation |
 | `/openapi.json`, `/schema.graphql` | the two contracts |
 
-A GraphQL operation is written once, kept in minetl's repository under a name, and sent by that name:
+A GraphQL operation is written once, kept with minetl's code under a name, and sent by that name:
 
 ```graphql
 query SiteWithDocuments($id: ID!, $accept: Accept) {
@@ -95,11 +95,11 @@ Host: minetl.example
 A query that is not on the list is refused. That keeps every answer cacheable and its cost known. Questions nobody named in advance
 are for DuckDB over the files, which has no such limit.
 
-The service does not hand out files, blobs or map tiles. An answer links to them in the lake, which serves them directly.
+The service does not hand out files, blobs or map tiles. An answer links to them in the repository, which serves them directly.
 
 ## Provenance
 
-Every value has an [origin](fill.md#gaps) and a confidence. A caller says what it accepts, and the service gives the first
+Every value has an [origin](polyfill.md#gaps) and a confidence. A caller says what it accepts, and the service gives the first
 published value that passes. It never reorders and never works anything out.
 
 - `origin=source,curated` accepts only values of these origins. Left out, it accepts all.
@@ -128,8 +128,8 @@ origin, and how many missing for each reason.
 
 ## Requests
 
-A read is answered at once, and no work is done while a caller waits. Where a [rule](fill.md#rules) allows it, a read of a
-missing value also leaves a request, which the next run takes. What keeps that safe is in [fill](fill.md#requests).
+A read is answered at once, and no work is done while a caller waits. Where a [rule](polyfill.md#rules) allows it, a read of a
+missing value also leaves a request, which the next run takes. What keeps that safe is in [polyfill](polyfill.md#requests).
 
 <!-- figure: asking -->
 
@@ -161,7 +161,7 @@ every answer is the same as before, and a later read asks again.
 
 A page holds at most 100 things, and one request reads at most 20 files. A box can be any size, and is read a page at a time.
 
-Reading needs no account and no token: every byte is public in the lake already.
+Reading needs no account and no token: every byte is public in the repository already.
 
 ## Safety
 
@@ -170,13 +170,13 @@ field, filter or sort about access. A record says nothing about whether a site m
 
 ## Portability
 
-The service is one small program on the web's standard `fetch` interface, with two seams: where the lake is, and where the cache
+The service is one small program on the web's standard `fetch` interface, with two seams: where the repository is, and where the cache
 is. It is designed for Cloudflare's free plan, and for any other host or a laptop by changing those two. Its behaviour is a list of
 requests with the answers they must get; an implementation that passes them is the service.
 
 ## Later
 
-Not in the first version: search by name, map tiles as one file in the lake, and requests kept online. Until search is built, Hugging
+Not in the first version: search by name, map tiles as one file in the repository, and requests kept online. Until search is built, Hugging
 Face's own viewer searches and filters the published tables.
 
-Next: [caching](caching.md) for how an answer is found and kept, or [fill](fill.md) for rules and requests.
+Next: [caching](caching.md) for how an answer is found and kept, or [polyfill](polyfill.md) for rules and requests.

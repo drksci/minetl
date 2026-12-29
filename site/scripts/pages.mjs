@@ -15,7 +15,7 @@ export const GUIDE = [
 	{ file: 'ontology', section: 'unify', draft: true },
 	{ file: 'mapping', section: 'unify', draft: true },
 	{ file: 'matching', section: 'unify', draft: true },
-	{ file: 'fill', section: 'unify', draft: true },
+	{ file: 'polyfill', section: 'unify', draft: true },
 	{ file: 'corrections', section: 'unify' },
 	{ file: 'data', section: 'serve' },
 	{ file: 'api', section: 'serve', draft: true },
