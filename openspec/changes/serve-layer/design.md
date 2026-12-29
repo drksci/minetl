@@ -83,7 +83,6 @@ GET /collections/{kind}/items?bbox=&limit=&origin=&confidence=&commit=
 GET /collections/{kind}/items/{id}?origin=&confidence=&commit=
 GET /graphql?id=<operation>&variables=<json>  a named operation (section 5)
 GET /openapi.json    GET /schema.graphql
-POST /requests                                claims by a consumer, many at once (section 7)
 ```
 
 `{id}` is the thing's URN (`urn:minetl:site:<key space>/<key>`), percent-encoded by the client as any path part is.
@@ -225,6 +224,11 @@ and never computes. An answer has one of three forms for each property:
 "operator":   {"value": null, "excluded": "inferred"}
 ```
 
+**How it was made (owner, 29 December 2026).** A shown value also carries `how`, `by` and `from`, with `with` and `at`, in the sense of PROV's `wasGeneratedBy`,
+`wasAttributedTo`, `wasDerivedFrom`, `used` and `endedAtTime`. All five are read off its statement, and nothing new is stored: `how` is the kind of the mapping row, rule or erratum that made it
+(`column`, `correction`, `formula`, `reading`, `model`), `by` is the publisher, the person, or the rule with its model, `with` is the formula, the reader or the model with its prompt's version, `from` is its `evidence`, and `at` is when it was made.
+The other values in `values` keep the statement's id alone, so that a line stays small.
+
 - `missing` is the unify layer's reason, one of its seven, unchanged: the data has nothing, and says why.
 - `excluded` says a value exists and the caller's own filter left it out, and names its origin. It is not a
   missing reason: the data is not short, the question was narrow.
@@ -259,9 +263,26 @@ next run
 | a claim spends nothing | only the rule does, inside its limit, at the run |
 | a crawler cannot flood the list | only a read of one thing claims, never a page of many; a cached answer makes no claim; one key a cell; the list stops taking rows at a daily count below the platform's |
 
-A consumer with a grant may also claim many cells at once, without reading each: `POST /requests`, at most 100
-cells, answered `202` with, for each cell, `listed`, `already_listed`, `not_needed` (it has a value or is pending)
-or `no_rule`. The same rows, the same key.
+**Running the query is the request (owner, 22 December 16:10, and again on 29 December 2026: "I thought we were just using the existing GraphQL lazy
+vs async vs sync loading semantics").** There is no address for requests. A query has an argument `budget`, 0 by default, and GraphQL's own directives
+say how its caller waits:
+
+| | `budget` | Directive | What happens |
+|---|---|---|---|
+| lazy | 0 | none | the read above: known values, gaps with their polyfills, at most a claim |
+| sync | above 0 | none | the answer is given when the gaps are filled |
+| async | above 0 | `@defer`, `@stream` | known values first, each fill in the same answer when it is done (incremental delivery) |
+
+- A gap carries `polyfills`: for each rule that could fill it `how`, `by`, `with`, `from` and `budget`, lowest first. A proposal is a value that is not made yet.
+- `steps @stream` is a list of what the work did (`did`, `on`, `result`), printed from the run's own OpenTelemetry spans. A server for agents passes it on.
+- A facet read out of documents, one row or more a page, is a list like any other, and `@stream` sends its rows page by page. A page with nothing in it is
+  recorded as read.
+- Above 0 a query is sent with `POST`, needs a grant, and is not cached. What it filled is published, so the next read of it is an ordinary one.
+- Where the filling takes longer than an answer may stay open, the cell says `pending` and the claim stands.
+
+**Not settled, and the owner's to agree before milestone 5:** where the work runs between runs. The Worker can wait for an answer and pass it on, at
+almost no CPU, but it cannot do the work: a minetl process has to be listening. ADR 0007 ("taken by the next run") stands until then, and a budget above
+0 answers `pending`. `@defer` and `@stream` are not yet in the published GraphQL specification; Yoga has them as a plugin (unconfirmed under `workerd`).
 
 **What tells the caller:** the thing's own cell. It goes from `not_asked` to `pending`, then to a value, `error` or
 `not_fillable`; the caller reads the thing again with `If-None-Match`. There is no status store and no callback.
@@ -279,9 +300,9 @@ D1 is state, and optional by design: if it is lost, the next reads claim again a
 Grouping of fills that share an input, their order and their dependencies are the reconciler's (unify design,
 section 9). The cost of a rule is worked out by the run's `--plan` before it starts.
 
-**The budget before asking (agreed on 22 December at 14:58 and 15:02, left out of the first draft of this design, and put back on 29
-December 2026).** `POST /requests?dry_run=true` takes the same body as a request. It answers how many of the cells have a value, by
-origin; how many are missing, by reason; and, for each rule that could fill some, the number of cells and their budget.
+**The budget before asking (agreed on 22 December at 14:58 and 15:02).** A query that selects `cells` without `value` is the plan: what is known and how,
+and for each gap its polyfills and their budget. It starts nothing. A dry run, `HEAD` with headers of our own and `OPTIONS` were in earlier drafts of this section;
+the owner prefers all of it in the data (29 December 2026).
 
 A budget is one whole number, and the only word and figure that rules, grants and the API have for the size of work (owner, 29 December
 2026: "it's all just budget", "deterministic", "not directly linked" to the services below; it "might be calculated using those
@@ -289,16 +310,9 @@ other things", at the level of the polyfill). Each producer works out the budget
 money. Those parts stay with the producer and in the run's own record. The same inputs and version of a producer give the same number. The run
 writes the budget of each fillable cell's rules beside the cell, and the service adds them up. The totals of a kind are in `/coverage`.
 
-**`HEAD` and `OPTIONS` (owner, 29 December 2026).** `GET` and `HEAD` of a thing carry `Minetl-Cells`, the number of its cells by origin
-and missing, so completeness costs no body and is cached as the answer is. `OPTIONS` of a thing lists, for each gap, the rules that could fill it,
-lowest budget first, with the origin their value would have and the budget. It reads the thing's line and
-`serve/rules.json`. Answers to `OPTIONS` are not cacheable (RFC 9110, 9.3.7), which suits an answer that depends on the caller's
-grant; a browser's CORS preflight is told apart by `Access-Control-Request-Method`. `dry_run` stays for many things at once.
-
 **A budget for each record (owner, 29 December 2026).** Every type of the GraphQL schema has a field `budget`: the sum, over the fields the
 operation selects on that record, of the lowest budget among the rules that could fill each missing one. A page has the sum of its records. Operations are
-named and kept, so the fields are known when one is registered. `GET` and `HEAD` of a thing give the same for all its properties in
-`Minetl-Budget`. It is read from the published cells, starts nothing and is cached as the answer is. A caller, such as
+named and kept, so the fields are known when one is registered. It is read from the published cells, starts nothing and is cached as the answer is. A caller, such as
 an agent behind an MCP tool of its own, narrows its question until the budget fits. That choice is the caller's: the service offers no
 "fit to my budget".
 
@@ -407,6 +421,11 @@ class Value(BaseModel):
     source: str
     confidence: float
     statement: str
+    how: How | None = None            # these five on the shown value only
+    by: str | None = None
+    with_: str | None = None          # printed as `with`
+    from_: list[Evidence] = []        # printed as `from`
+    at: datetime | None = None
 
 class Cell(BaseModel):
     said: int = 0
@@ -519,7 +538,7 @@ read in full. Times are of the owner's message. "Agrees" means the design does w
 | 21 14:01 | cached, efficient delivery through Cloudflare, on the free tier | one data service, files pinned by commit, a KV pointer, a webhook | the edge cache keyed by commit; the pointer is asked for every 5 minutes | differs: no KV or webhook, because an expiring pointer needs no state; and D174 removed editions |
 | 21 14:11 | analysis for an application is a backfill of the data layer, cached for all | a generic request, deduplicated, with its budget known first; results published | section 7: `dry_run` and grants | agrees |
 | 22 15:02 | where a costly fill is authorised | a plan, then a grant with a cap, an expiry and a principal | section 7: grants | agrees; bound to rules and a budget, not to one plan |
-| 21 14:37 | fetch and keep linked documents on demand | `GET /documents/<urn>`, `POST /requests` | documents are a collection; their bytes are links to the repository; requests in section 7 | agrees |
+| 21 14:37 | fetch and keep linked documents on demand | `GET /documents/<urn>`, `budget` in the query | documents are a collection; their bytes are links to the repository; requests in section 7 | agrees |
 | 21 14:41 | one way to show work that is not done yet, by callback or poll | `202`, a status address, states | `202` with the thing's own address; its cell is the state | differs: no status store and no callback; the state is already in the repository |
 | 21 14:42 | several formats | content negotiation | JSON and GeoJSON only | differs: first ask; another format is one more print of the same line |
 | 21 14:42 | cost traced and rolled up | traces, a private ledger, cost headers | `Server-Timing`; spending is in the run's own tables | out of this layer: the service spends nothing |
@@ -538,15 +557,15 @@ read in full. Times are of the owner's message. "Agrees" means the design does w
 | 22 15:47 | clients that read Parquet directly; a query across several views | many clients; generated `views.sql`; no fill inside a query | DuckDB and `views.sql`; no SQL endpoint | agrees |
 | 22 15:50 | a fill may be upfront, latent, or on request | modes, later moved from the reader to the rule | `mode: upfront`, `background`, `request` on the rule | agrees with the later form |
 | 22 15:52 | rules and cost published, well known | the catalogue as data; a well-known address; schemas | landing page, `/collections`, `/schema`, `/coverage`, `rules.json`, OpenAPI | agrees; the landing page is the well-known address |
-| 22 15:53 | modifiers for eventual consistency | `@defer`, `@stream`, staleness | none first: every answer is one small read | differs: added when an answer has something to wait for (16:42 said the same) |
+| 22 15:53 | modifiers for eventual consistency | `@defer`, `@stream`, staleness | `@defer` and `@stream`, for a query with a budget (milestone 5) | agrees |
 | 22 15:55 | which GraphQL keywords | `@defer`, `@stream`, `@key`, `@cost`, `@cacheControl`; a generated schema; a server only if asked | a generated schema; none of the directives yet | agrees on the schema; directives one at a time |
 | 22 15:55 | DuckDB in the Worker, or a local connector with the same API | not on the free plan; one generated contract, several back ends | one service, two seams, the same vectors anywhere | agrees |
 | 22 15:56 | Hugging Face serverless options; what to cache on the free plan, falling through to the Hub | browser, edge, the Hub, stale on error; Spaces and Jobs cost money (17:18) | section 8 and 11; no Space, no Job | agrees |
 | 22 16:01 | sources say what is lazy; rules in tables; only some requests trigger a fill | reading and filling are separate decisions | sections 6 and 7 | agrees |
 | 22 16:07 | the stack: tables, DuckDB, GraphQL, edge and application | two paths: pages from materialised files through the Worker; queries by DuckDB; GraphQL is the contract | the same two paths | agrees |
 | 22 16:08 | use GraphQL's modifiers and interfaces; the simplest stack; where rules are evaluated | one schema file as the catalogue; resolvers are DuckDB; pages are named operations | section 5 | agrees on interfaces, `cells` and named operations; the schema is generated (overtaken 23 December); resolvers read shards (overtaken 17:22) |
-| 22 16:09 | the caller says what it prefers | an argument of preference; a `requestFill` mutation | `accept` argument; `POST /requests` | differs: no mutation, so that no `POST` reaches GraphQL and every operation can be cached |
-| 22 16:10 | running the query is the request | yes, under rules of who and how much | yes: a read of one thing leaves a claim where a rule allows; an anonymous claim never starts paid work | agrees, as decided by the lead on 29 December; the fill waits for the next run (17:22) |
+| 22 16:09 | the caller says what it prefers | an argument of preference; a `requestFill` mutation | `accept` argument; `budget` in the query | differs: no mutation, so that no `POST` reaches GraphQL and every operation can be cached |
+| 22 16:10 | running the query is the request | yes, under rules of who and how much | yes: `budget` in the query, with `@defer` and `@stream`; without one, at most a claim | agrees |
 | 22 16:11 | which request comes first | one key a cell, the rule's order | one row a cell | agrees |
 | 22 16:17 | serverless options; lazy by default | Cloudflare serves, and does no data work (16:19) | the Worker reads and prints | agrees |
 | 22 16:21, 16:36 | the working envelope of the free tiers | 100,000 requests, 10 ms; bytes bypass the Worker; packs, not a file a site | section 14 | agrees; shards in place of packs (section 4) |

@@ -1,6 +1,6 @@
 # Glossary
 
-The words this guide uses. Each means one thing.
+The words this guide uses. Each means one thing, but Read and Write: every layer reads something and writes something.
 
 ```mermaid
 flowchart TB
@@ -60,7 +60,7 @@ flowchart TB
 | **Edition** | what one commit of the unified dataset holds; the commit is its version | |
 | **Statement** | one value that one source gives for one thing | "this list calls it RAVEN HALL" |
 | **Site** | one mine, prospect or occurrence, whoever recorded it | the records of two agencies, as one |
-| **Origin** | how a value came to be | `source`, `curated`, `derived` or `inferred`: [the four](polyfill.md#gaps) |
+| **Origin** | how a value came to be | `source`, `curated`, `derived` or `inferred`: [the four](polyfill.md#provenance) |
 | **Conflict** | sources that disagree, kept and not hidden | 3 ghosts, or 13 |
 | **Erratum** | our note that a publisher's record is wrong, with evidence | 1,300 ghosts in a cottage |
 

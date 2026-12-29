@@ -27,7 +27,8 @@ sets every one of those asks beside what this design does.
 - **The caller says what it accepts** (`origin`, `confidence`). A value that is not there says why (`missing`), and
   a value the caller's filter left out says so (`excluded`).
 - **Every answer** names its commit, credits each publisher with its licence, and carries the safety notice.
-- **A read answers at once and does no work.** Where a rule allows it, a read of a missing value leaves a claim that
+- **Running the query is the request.** A budget in the query has gaps filled, and `@defer` and `@stream` say how the caller waits.
+- **Without a budget a read answers at once and does no work.** Where a rule allows it, a read of a missing value leaves a claim that
   the next run takes. The same claim twice is one row.
 - **The budget first, and work with a budget needs a grant.** A dry run says how complete an answer is and the budget that the
   rest takes, as one number. A budget above 0 is used only for an application with a signed grant: which rules, how much, until when.

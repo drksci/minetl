@@ -1,6 +1,6 @@
 # Ontology
 
-> **Draft.** This page describes a design that is being built. What is published of this layer today is a first version, named in
+> **Draft.** A first version is published. This is the design that replaces it, and it is being built. Today's tables are listed in
 > [data](data.md#unify).
 
 The shared words, and how they grow. AI models are to read each source as an analyst would, and work out what its tables, columns and codes stand for. From

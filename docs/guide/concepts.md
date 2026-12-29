@@ -34,7 +34,7 @@ Every value says how it came to be. An application that must not show a model's 
 
 ## Ripple
 
-When an office corrects one row, only what was made from that row is made again. The same holds when the meaning of a column changes, or a correction is
+When an office corrects one row, only its table and the map areas it is in are made again. The same holds when the meaning of a column changes, or a correction is
 added. *Built for the source layer; coarser than this in the unify layer today.* [Ripple](ripple.md)
 
 Next: the [architecture](architecture.md), or the [examples](examples.md).

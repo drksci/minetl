@@ -2,7 +2,8 @@
 // (stories.mjs); what they are made of is in parts.mjs.
 
 import { own, shared, ai, good, bad, quiet, wire, card, facts, bar, KEY, keyed, said, step, say, pair, pairs, set, flow, chain, seq, list, cols, to, count, level, tick, glance, tabs, ripple, line, STATED } from './parts.mjs';
-import { ACCEPT, FILL, stage, stories, story } from './stories.mjs';
+import { book, scene } from './scene.mjs';
+import { PROVENANCE, ACCEPT, stage, stories, story } from './stories.mjs';
 
 export const FIGURES = {
 	twins: story('twins'),
@@ -10,7 +11,12 @@ export const FIGURES = {
 	typo: story('typo'),
 	stories: { label: 'Three stories, from the list to the answer', html: stories() },
 	...Object.fromEntries(['pull', 'read', 'write', 'errata', 'map', 'match', 'polyfill', 'ripple', 'api'].map((key) => [`at_${key}`, stage(key)])),
-	fill: { label: 'One query, before and after a polyfill', html: tabs('fill', FILL) },
+	get fill() {
+		return { label: 'How a gap is filled', html: scene() };
+	},
+	get book() {
+		return { label: 'A table read out of a visitors’ book', html: book() };
+	},
 	accept: { label: 'One question, and three answers by what the caller accepts', html: tabs('accept', ACCEPT) },
 	unify: {
 		label: 'Two lists in, one house out',
@@ -26,6 +32,7 @@ export const FIGURES = {
 			card('from told', 'Ghost Society', 'a box of letters', facts([[own('house'), 'The Old Mill'], [own('letter'), 'a scan of 1987']])),
 		])}<p class="verdict"><b>How many ghosts are there?</b><span>3, or 13, or it is in the letter.</span></p>`,
 	},
+	provenance: { label: 'Five ways a value is made', html: PROVENANCE },
 	trace: {
 		label: 'From a value back to the bytes that said it',
 		html: chain(4, [['Value', `${shared('ghosts')} <b>3</b>`, 'house: Raven Hall'], ['Statement', STATED, 'by the Town Hall'], ['Row', '<code>1,RAVEN HALL,3,30</code>', 'row 1 of <code>town_hall</code>'], ['Bytes', '<code>4cef3028…</code>', 'sha256, the same today']]),
@@ -106,7 +113,7 @@ export const FIGURES = {
 		html: `${cols(3, [
 			card('', 'Align', '', `<p>The idea is known under another name.</p><p>${own('Geister')} → ${shared('ghosts')}</p>`),
 			card('', 'Convert', '', `<p>The idea is known, in another form.</p><p>${own('30 ft')} → ${shared('9.1 m')}</p>`),
-			card('to', 'Extend', '', `<p>The idea is new, so the ontology gains it, with a definition and its evidence.</p><p>${own('SPOOK_LVL')} → ${shared('+ spookiness')}</p>`),
+			card('to', 'Extend', '', `<p>The idea is new, so the ontology gains it, with a definition and its evidence.</p><p>${own('LAST_SEEN')} → ${shared('+ last_seen')}</p>`),
 		])}${KEY}`,
 	},
 
@@ -126,7 +133,7 @@ export const FIGURES = {
 	versions: {
 		label: 'Three versions of the ontology, and why each differs',
 		html: `<ol class="steps n3">${[
-			step('1', 'March', '', `<p><code class="diff">+ spookiness</code></p><p>Three offices state it, and nothing in the model fitted.</p>`),
+			step('1', 'March', '', `<p><code class="diff">+ last_seen</code></p><p>Three offices state it, and nothing in the model fitted.</p>`),
 			step('2', 'April', '', `<p><code class="diff">n_ghosts → ghosts</code></p><p>Merged: no record gave the two different values.</p>`),
 			step('3', 'May', 'dashed', `<p><code class="diff">undo: GHOST_TOURS is ghosts</code></p><p>A new description says that it counts the tours.</p>`),
 		].join('')}</ol>`,
@@ -208,7 +215,7 @@ export const FIGURES = {
 
 	layers: {
 		label: 'Two layers, each made from the one below',
-		html: `<div class="stack">${card('to', 'Unify', 'designed, being built', `${seq(['Map to one vocabulary', 'Match records of one thing', 'Choose a value, keep the others'])}<small>Its rule: every value says which source it came from.</small>`)}<p class="up">made from, and can be made again</p>${card(
+		html: `<div class="stack">${card('to', 'Unify', 'first version published, being rebuilt', `${seq(['Map to one vocabulary', 'Match records of one thing', 'Choose a value, keep the others'])}<small>Its rule: every value says which source it came from.</small>`)}<p class="up">made from, and can be made again</p>${card(
 			'from', 'Source', 'built',
 			`${seq(['Fetch', 'Keep as served', 'Decode into the publisher’s columns'])}<small>Its rule: nothing the publisher said is changed.</small>`,
 		)}<p class="up">fetched from</p>${card('dashed', 'Publishers', 'not ours', `<p class="cloud">${[own('ArcGIS REST'), own('WFS'), own('OGC API Features'), own('CKAN'), own('STAC'), own('files')].join('')}</p>`)}</div>${KEY}`,

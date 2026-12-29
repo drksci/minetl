@@ -13,21 +13,9 @@ Two offices list the same house, under two names and with two numbers of ghosts.
 
 ## Query
 
-In GraphQL, the question an application will ask, once the API is built. In Python, what can be asked of the office's own tables today, after [running](acme.md) the program.
+In Python, what can be asked of the office's own tables today, after [running](acme.md) the program. In GraphQL, the question an application will ask once the API is built.
 
 <!-- tabs -->
-
-```graphql
-query RavenHall {
-  node(id: "1") {
-    ... on House {
-      name
-      ghosts
-      cells { ghosts { value origin source said } }
-    }
-  }
-}
-```
 
 ```python
 import duckdb
@@ -42,6 +30,18 @@ lists = duckdb.sql(f"""
 """)
 for office, house, ghosts in lists.fetchall():
     print(f"{office}: {house}, {ghosts}")
+```
+
+```graphql
+query RavenHall {
+  node(id: "1") {
+    ... on House {
+      name
+      ghosts
+      cells { ghosts { value how by from said } }
+    }
+  }
+}
 ```
 
 <!-- /tabs -->

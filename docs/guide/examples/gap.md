@@ -13,31 +13,15 @@ No list says how many ghosts the Old Mill has. Somebody counted them once, and w
 
 ## Steps
 
-This is what an application sees meanwhile. It sends one query, and the shape of the answer never changes. Choose a step:
+The application sends one query, and the shape of its answer never changes. Follow it:
 
 <!-- figure: fill -->
 
-A gap is an outline, and what is on its way shimmers.
-
 ## Query
 
-In GraphQL, the question an application will ask, once the API is built. In Python, what can be asked of the office's own tables today, after [running](acme.md) the program.
+In Python, what can be asked of the office's own tables today, after [running](acme.md) the program. In GraphQL, the question an application will ask once the API is built.
 
 <!-- tabs -->
-
-```graphql
-query OldMill {
-  node(id: "3") {
-    ... on House {
-      name
-      ghosts
-      budget
-      cells { ghosts { value missing origin source } }
-      documents { title }
-    }
-  }
-}
-```
 
 ```python
 import duckdb
@@ -51,6 +35,20 @@ gaps = duckdb.sql(f"""
 """)
 for house, letter in gaps.fetchall():
     print(f"{house}: no number, but see {letter}")
+```
+
+```graphql
+query OldMill {
+  node(id: "3") {
+    ... on House {
+      name
+      ghosts
+      budget
+      cells { ghosts { value missing how by with from at confidence } }
+      documents { title }
+    }
+  }
+}
 ```
 
 <!-- /tabs -->
