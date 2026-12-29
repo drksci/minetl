@@ -30,8 +30,7 @@ test decides whether that is used. *Being built; today's are written by hand.* [
 
 ## Demand
 
-**Most of an archive is never opened, so reading all of it first is mostly waste.** The Ghost Society has 1,000 letters. An AI that reads them all takes a budget
-of 6,000. If people ask about 40 houses, the letters of those houses take 240.
+**Most of an archive is never opened, so reading all of it first is mostly waste.** The Ghost Society has 1,000 letters. To scan them all and have an AI read them takes a budget of 9,000. If people ask about 40 houses, with a letter each, it takes 360.
 
 <!-- figure: fill -->
 

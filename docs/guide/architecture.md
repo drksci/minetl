@@ -46,8 +46,7 @@ something fails.
 | The public store | both datasets, with their history | this is the copy that matters |
 
 The working store is trimmed when it passes its [limit](settings.md#resources): raw files that are already public are deleted from
-it, and read back from the public store when they are needed. Two things exist only on the machine: what a publisher's terms keep from being
-published, and the full run history, of which the table `run` is a part.
+it, and read back from the public store when they are needed. Two things exist only on the machine, and need a backup of your own: what a publisher's terms keep from being published, and the full run history, of which the table `run` is the public part.
 
 ## Packages
 

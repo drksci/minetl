@@ -32,6 +32,7 @@ export default defineConfig({
 			],
 			head: [
 				{ tag: 'script', attrs: { src: `${BASE}/flood.js`, type: 'module' } },
+				{ tag: 'script', attrs: { src: `${BASE}/swipe.js`, type: 'module' } },
 				{ tag: 'meta', attrs: { property: 'og:image', content: image } },
 				{ tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
 				{ tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },

@@ -1,6 +1,6 @@
 # Why
 
-The public records of one place are spread over many offices, and they do not fit together. minetl turns them into one dataset, and keeps the evidence for every value. For ten sources it costs **about $200 a year to operate**. The usual tools cost [$2,300 to $7,300](#comparison), and more people.
+The public records of one place are spread over many offices, and they do not fit together. minetl turns them into one dataset, and keeps the evidence for every value. For ten sources we estimate **$14,000 to $27,000 a year** with the people who look after it, and $21,000 to $142,000 for the usual tools. The machines alone are **$200 a year**, against [$2,300 to $7,300](#comparison).
 
 ## Problem
 
@@ -29,12 +29,11 @@ Downloading a list takes an afternoon. Keeping ten of them right for years is th
 
 ## Comparison
 
-Whichever tool you take, **most of the money is people, not machines**. So the tool to look for is the one that needs the least care:
+Whichever tool you take, **most of the money is people, not machines**. So the tool to look for is the one that needs the least care. How much care each one takes is our own estimate, and it decides the result: Fivetran needs almost as little as minetl, and its price is in the rows.
 
 <!-- figure: versus -->
 
-Estimated for ten sources with a million changed rows a month, at US list prices of December 2026. Setting up is not counted, and the four have not been
-run on the same data.
+Estimated for ten sources with a million changed rows a month, at US list prices of December 2026. Setting up is not counted, and the four have not been run on the same data. The two hours a day of minetl assume a schedule, which is [planned](roadmap.md): today a person starts each run. It needs no warehouse, because its tables are files that any program can query. If you want them in one as well, add $730 a year.
 
 <details>
 <summary>The prices used</summary>
