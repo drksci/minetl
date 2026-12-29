@@ -141,3 +141,14 @@ table + .swipe { margin-top: 0.5rem !important; }
 .facts dt + dd { font-size: 2.75rem; line-height: 1.15; letter-spacing: -0.03em; font-weight: 600; color: var(--sl-color-white); }
 
 .sl-markdown-content details { margin-top: 1.25rem; padding-inline-start: 0; border: 0; }
+
+/* a table fits a phone: long code breaks, and a row that starts with code is stacked under it */
+@media (max-width: 40rem) {
+	.sl-markdown-content table:not(:where(.not-content *)) :is(th, td) { padding-inline-end: 0.75rem; }
+	.sl-markdown-content table:not(:where(.not-content *)) :is(th, td) code { white-space: normal; overflow-wrap: anywhere; }
+	.sl-markdown-content table:not(:where(.not-content *)):has(td:first-child > code) :is(thead, tbody, tr) { display: block; }
+	.sl-markdown-content table:not(:where(.not-content *)):has(td:first-child > code) thead { display: none; }
+	.sl-markdown-content table:not(:where(.not-content *)):has(td:first-child > code) tr { padding-block: 0.8rem; border-bottom: 1px solid var(--line); }
+	.sl-markdown-content table:not(:where(.not-content *)):has(td:first-child > code) td { display: inline; padding: 0 0.6rem 0 0; border: 0; }
+	.sl-markdown-content table:not(:where(.not-content *)):has(td:first-child > code) td:is(:first-child, :last-child) { display: block; }
+}
