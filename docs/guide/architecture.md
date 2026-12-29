@@ -20,7 +20,7 @@ flowchart TB
     lake -->|"read, without an account"| readers
 ```
 
-Applications are not part of minetl. They read the datasets like anyone else, and live in repositories of their own.
+How a request finds its data, and what fills a gap, is in [loading](loading.md). Applications are not part of minetl. They read the datasets like anyone else, and live in repositories of their own.
 
 ## Layers
 
