@@ -65,7 +65,7 @@ duckdb -c "SELECT count(*) FROM 'out/store/tables/au_act_minocc/data/part-*.parq
 | record its answers for the tests | `check <source> --record <folder>` | [Plugins](plugins.md#testing) |
 | read a few pages of a large source | `land <source> --units 3` | [Pull](pull.md#modes) |
 | learn whether a server blocks us | `probe --compare <source>` | [Runs](runs.md#diagnosis) |
-| take a source out of the public data | `withdraw <source> --reason …` | [Write](write.md#withdrawal) |
+| take a source out of the public data | `withdraw <source> --reason …` | [Write](withdrawal.md) |
 | compare what is public with what is here | `verify <source>` | [Runs](runs.md#rehearsal) |
 | report a wrong record | `errata draft …` | [Errata](errata.md) |
 

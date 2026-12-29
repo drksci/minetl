@@ -16,8 +16,6 @@ answers that differ.
 
 <!-- figure: unify -->
 
-Every value says who said it. The answer that was not chosen is kept beside it.
-
 ## Comparison
 
 minetl is one program. It starts, works and exits, and leaves open files that anyone can read.

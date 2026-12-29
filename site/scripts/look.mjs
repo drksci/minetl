@@ -1,5 +1,6 @@
 // Opens every page of the built site in a real browser, light and dark, wide and narrow, and fails on what a reader would see
-// as broken: a drawing that does not draw or cannot follow the theme, a page wider than the screen, a script error. `--shots` also keeps the pictures.
+// as broken: a drawing that does not draw or cannot follow the theme, a page wider than the screen, a script error, or a thing that
+// is not flat (a shadow, a glow or a gradient). `--shots` also keeps the pictures.
 import { mkdirSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,8 +38,21 @@ async function look(context, view, url) {
 			(d) => d.getBoundingClientRect().left < d.parentElement.getBoundingClientRect().left - 1,
 		).length,
 		undrawn: document.querySelectorAll('pre[data-language="mermaid"]').length,
+		raised: [
+			...new Set(
+				[...document.body.querySelectorAll('*')].flatMap((e) =>
+					['', '::before', '::after']
+						.filter((part) => {
+							const s = getComputedStyle(e, part);
+							return s.boxShadow !== 'none' || s.textShadow !== 'none' || s.filter.includes('drop-shadow') || s.backgroundImage.includes('gradient');
+						})
+						.map((part) => `${e.tagName.toLowerCase()}.${e.getAttribute('class') ?? ''}${part}`),
+				),
+			),
+		],
 	}));
 	if (found.undrawn) wrong.push(`${url} (${view.name}): ${found.undrawn} drawings are shown as text`);
+	if (found.raised.length) wrong.push(`${url} (${view.name}): not flat: ${found.raised.slice(0, 4).join(', ')}`);
 	if (found.raster) wrong.push(`${url} (${view.name}): ${found.raster} raster images that are not screenshots`);
 	if (found.cut) wrong.push(`${url} (${view.name}): ${found.cut} drawings begin off the screen`);
 	if (found.wide > 1) wrong.push(`${url} (${view.name}): ${found.wide}px wider than the screen`);

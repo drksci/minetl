@@ -142,7 +142,7 @@ def test_every_yaml_block_of_the_guide_is_accepted(page: str, block: str) -> Non
 
 
 def test_the_guide_shows_the_shape_and_words_of_every_part_of_the_base_class() -> None:
-    page = (ROOT / guide.GUIDE / "plugins.md").read_text()
+    page = (ROOT / guide.GUIDE / "interface.md").read_text()
     for cls, words in guide.MEMBERS.items():
         assert words.keys() == guide.members(cls), cls.__name__
         assert all(f"| `{name}" in page for name in words)

@@ -6,6 +6,7 @@ on from there.
 | Page | Answers |
 |---|---|
 | [Runs](runs.md) | What does a run do, and what if something fails? |
+| [Withdrawal](withdrawal.md) | How is a source taken down, if its publisher objects? |
 | [Settings](settings.md) | What can be set, and which limits hold? |
 | [CLI](cli.md) | How is it installed, and which command does what? |
 

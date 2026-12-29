@@ -11,11 +11,11 @@ const box = (x, y, w, h, kind = '', r = 3) => `<rect x="${x}" y="${y}" width="${
 const icon = (x, y, how, size = 14) => `<g transform="translate(${x - size / 2} ${y - size / 2}) scale(${size / 16})" class="icon">${ICONS[how]}</g>`;
 
 /** The Town Hall's list, with one empty cell. */
-const ledger = (x, y, widths) => {
+const ledger = (x, y, widths, here = 3) => {
 	const total = widths.reduce((a, b) => a + b);
 	const rows = [['HOUSE_NM', 'GHOST_CT', 'HT_FT', 'STATUS'], ['RAVEN HALL', '3', '30', 'HAUNTED'], ['GLOOM COTTAGE', '13', '18', 'HAUNTED'], ['OLD MILL', '', '41', 'HAUNTED']];
 	const left = widths.map((_, i) => x + widths.slice(0, i).reduce((a, b) => a + b, 0));
-	return `<g class="ledger">${text(x, y - 9, 'Town Hall, a list', 'title')}${box(x, y, total, 98, 'paper', 5)}<path class="own-band" d="M${x} ${y + 24}v-19a5 5 0 0 1 5-5h${total - 10}a5 5 0 0 1 5 5v19z"/>${box(x, y + 74, total, 24, 'here', 0)}${rows
+	return `<g class="ledger">${text(x, y - 9, 'Town Hall, a list', 'title')}${box(x, y, total, 98, 'paper', 5)}<path class="own-band" d="M${x} ${y + 24}v-19a5 5 0 0 1 5-5h${total - 10}a5 5 0 0 1 5 5v19z"/>${box(x, y + 24.5 * here, total, 24, 'here', 0)}${rows
 		.map((row, r) => row.map((cell, c) => text(left[c] + 8, y + 16 + r * 24.500, cell, r ? 'mono' : 'mono head')).join('')).join('')}<path class="rule" d="${[24, 49, 74].map((dy) => `M${x} ${y + dy}h${total}`).join('')}${left.slice(1).map((lx) => `M${lx} ${y}v98`).join('')}"/>${box(left[1] + 5, y + 79, widths[1] - 10, 14, 'hole')}</g>`;
 };
 
@@ -136,3 +136,28 @@ export const book = () => frame([
 	['Sync', `sightings(first: 10, ${word('budget: 24')})`, '<b>The answer waits until it is whole.</b> Right for a report, or a job at night.'],
 	['Async', `sightings(first: 10, ${word('budget: 24')}) ${word('@stream')}`, '<b>Each row is sent as its page is read.</b> Page 3 has no ghost. That is an answer too, so nobody asks a model about it again.'],
 ], wideBook + narrowBook);
+
+/** The Tourist Board's map of the county, with a card at Raven Hall. */
+const county = (x, y, w) => `<g>${text(x, y - 9, 'Tourist Board, a map', 'title')}${box(x, y, w, 112, 'paper leaf', 5)}<path class="river" d="M${x + 1} ${y + 84}C${x + 60} ${y + 64} ${x + 74} ${y + 108} ${x + 132} ${y + 92}S${x + 210} ${y + 70} ${x + w - 1} ${y + 96}"/><path class="road" d="M${x + 34} ${y + 111}C${x + 30} ${y + 70} ${x + 50} ${y + 62} ${x + 38} ${y + 1}M${x + 38} ${y + 40}C${x + 90} ${y + 88} ${x + 170} ${y + 84} ${x + w - 1} ${y + 66}"/>${[[x + 150, y + 94], [x + 226, y + 84]].map(([px, py]) => `<circle class="spot" cx="${px}" cy="${py}" r="3.500"/>`).join('')}<path class="pin" d="M${x + 38} ${y + 45}c-9 -11 -11 -15 -11 -20a11 11 0 0 1 22 0c0 5 -2 9 -11 20z"/><circle class="eye" cx="${x + 38}" cy="${y + 25}" r="3.500"/>${box(x + 58, y + 11, w - 70, 48, 'paper', 6)}${text(x + 69, y + 31, 'Raven Hall (Haunted!)', 'value')}${text(x + 69, y + 48, '13 ghosts, best seen at midnight', 'note')}</g>`;
+
+/** One house out of two lists: what is shown, what is kept beside it, and why they are one. */
+const house = (x, y, w, left, right) => {
+	const line = (dy, key, value, note, kind, side) => `${key ? text(x + 22, y + dy + 4, key, 'mono') : ''}${text(x + (key ? 92 : 22), y + dy + 5, value, key ? 'value' : 'kept')}${text(x + w - 14, y + dy + 4, note, `note ${kind}`, 'text-anchor="end"')}<circle class="port ${kind}" cx="${side}" cy="${y + dy}" r="3.500"/>`;
+	return `<g class="answer">${box(x, y, w, 258, 'paper', 9)}${box(x + 1, y + 224, w - 2, 33, 'lit', 8)}${text(x + 14, y + 24, 'One house', 'title')}
+	${line(48, 'name', 'RAVEN HALL', 'Town Hall', 'stated', right)}${line(82, 'ghosts', '3', 'Town Hall', 'stated', right)}${line(116, 'height_m', '9.1', 'from 30 feet', 'formula', right)}
+	<path class="rule" d="M${x} ${y + 138}h${w}"/>${text(x + 14, y + 158, 'Also said, and kept', 'title')}${line(180, '', '13 ghosts', 'Tourist Board', 'other', left)}${line(205, '', 'Raven Hall (Haunted!)', 'Tourist Board', 'other', left)}
+	${line(241, '', '11 m apart, same name', 'so one house', 'gold', left)}</g>`;
+};
+const draw = (paths) => paths.map(([kind, d]) => thread(d, kind, '')).join('');
+const wideTwins = `<svg class="wide" viewBox="0 0 750 282" role="img" aria-label="Raven Hall in the Town Hall's list and on the Tourist Board's map, with threads to one record that names who said each value">${draw([
+	['other', 'M276 190C380 190 380 192 484 192'], ['other', 'M276 200C380 200 380 217 484 217'],
+	['match', 'M276 72C330 78 306 253 363 253'], ['match', 'M276 222C322 222 322 253 363 253'], ['match', 'M393 253H484'],
+	['stated', 'M276 58C380 58 380 60 484 60'], ['stated', 'M276 63C372 63 388 94 484 94'], ['formula', 'M276 68C330 72 330 128 363 128'], ['formula', 'M393 128H484'],
+])}${ledger(4, 26, [96, 66, 48, 62], 1)}${county(4, 158, 272)}${way(378, 128, 'formula', 'feet to metres', 0, 'formula')}<g class="way match"><circle class="disc" cx="378" cy="253" r="15"/><path class="tick" d="M371 253l5 5 9 -10"/></g>${house(484, 12, 262, 484, 484)}</svg>`;
+const narrowTwins = `<svg class="narrow" viewBox="0 0 340 566" role="img" aria-label="Raven Hall in the Town Hall's list and on the Tourist Board's map, with threads to one record that names who said each value">${draw([
+	['other', 'M44 264V466Q44 482 50 482'.replaceAll('44', '34')], ['other', 'M22 264V491Q22 507 50 507'], ['match', 'M10 264V527Q10 543 50 543'], ['match', 'M332 118V527Q332 543 302 543'],
+	['stated', 'M290 118V280C290 300 312 300 312 320V334Q312 350 302 350'], ['stated', 'M304 118V270C304 290 318 296 318 316V368Q318 384 302 384'], ['formula', 'M318 118V400Q318 418 302 418'.replaceAll('318', '325')],
+])}${ledger(2, 20, [110, 78, 60, 88], 1)}${county(2, 152, 272)}${house(50, 302, 252, 50, 302)}</svg>`;
+
+/** Two lists in, one house out. It has no steps. */
+export const twins = () => `<div class="scene still"><div class="paint">${wideTwins}${narrowTwins}<p class="verdict"><span><b>Nothing is overwritten.</b> Every value says who said it, and the answer that was not chosen is kept.</span></p></div></div>`.replace(/\n\s*/g, '');

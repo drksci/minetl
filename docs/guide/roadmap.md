@@ -24,7 +24,7 @@ is built.
 | Part | Done when | Read on |
 |---|---|---|
 | The unify layer | every unified value is made by the new design, and can be followed back to its publisher | [Ontology](ontology.md) (draft) |
-| A repository that is not only Hugging Face | the same run publishes to a folder or an S3 bucket by changing one setting | [Write](write.md#repository) (draft) |
+| A repository that is not only Hugging Face | the same run publishes to a folder or an S3 bucket by changing one setting | [Write](repository.md) (draft) |
 
 ## Next
 

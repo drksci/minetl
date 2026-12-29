@@ -10,7 +10,7 @@ Four parties, and one direction of flow. Applications are not part of minetl: th
 
 <!-- figure: context -->
 
-The repository is on Hugging Face today, as two datasets. A folder or an S3 bucket in its place is [designed](write.md#repository).
+The repository is on Hugging Face today, as two datasets. A folder or an S3 bucket in its place is [designed](repository.md).
 
 ## Layers
 

@@ -16,14 +16,12 @@ hero:
     - text: See an example
       link: /minetl/guide/examples/twins/
       variant: secondary
-    - text: See the live data
-      link: https://drksci.com/dossier/minetl
+    - text: Read the data
+      link: /minetl/guide/data/
       variant: minimal
 ---
 
-import { CardGrid, LinkCard } from '@astrojs/starlight/components';
-import dark from '../../assets/flow-dark.svg';
-import light from '../../assets/flow-light.svg';
+import { CardGrid, Code, LinkCard } from '@astrojs/starlight/components';
 import { figure } from '../../../scripts/figures.mjs';
 import { BASE, SECTIONS } from '../../../scripts/pages.mjs';
 
@@ -31,19 +29,22 @@ import { BASE, SECTIONS } from '../../../scripts/pages.mjs';
 	{SECTIONS.filter((s) => s.overview).map((s) => <a href={`${BASE}/guide/${s.overview}/`}>{s.label}</a>)}
 </nav>
 
-<div class="flow not-content" tabindex="0" role="region" aria-label="From publishers to the two layers">
-	<img class="dark:sl-hidden" src={light.src} width="1200" height="400" alt="Publishers are read into the source layer, one table each and unchanged; the unify layer joins them into one table in one vocabulary" />
-	<img class="light:sl-hidden" src={dark.src} width="1200" height="400" alt="Publishers are read into the source layer, one table each and unchanged; the unify layer joins them into one table in one vocabulary" />
-</div>
-
-## Example
-
-Two offices of a made-up county list the same haunted house. minetl keeps both lists as they are, and makes one record of them, in which every
-value still names who said it:
+Many offices record the same places, each in its own words. minetl keeps every record as it is, and makes one of them that still names who said
+what. Here are two offices of a made-up county, and one haunted house:
 
 <Fragment set:html={figure('unify')} />
 
-It is used for public records of mine sites, which look just like this: many offices, no two alike. [What is published](https://drksci.com/dossier/minetl)
+Public records of mine sites look just like this, and they are what it is used for. [See what is published](/minetl/guide/data/).
+
+## Try
+
+The county runs on your own computer, with no account and no key:
+
+<Code lang="sh" code={`git clone --depth 1 https://github.com/drksci/minetl
+cd minetl
+uv run examples/acme.py`} />
+
+Change a number in one list, run it again, and only that list is read. The [quickstart](/minetl/guide/quickstart/) takes five minutes.
 
 ## Stories
 

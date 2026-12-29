@@ -1,6 +1,6 @@
 # Ripple
 
-> **Draft.** Designed. What works today is under [State](#state).
+> **Draft.** A first version is published. This is the design that replaces it, and it is being built. What works today is under [State](#state).
 
 When something changes, only what was made from it is made again, in the right order, and published all at once.
 
@@ -28,17 +28,16 @@ Each step names what it reads. The order follows from that (a dependency graph),
 
 ```mermaid
 flowchart LR
-    bytes[Bytes] --> table[Source table]
+    bytes[Bytes] --> table[Table]
     table --> say[Statements]
     map[Mapping] --> say
     err[Errata] --> say
-    say --> member[Houses]
-    member --> choose[Values]
-    choose --> fill[Polyfill]
-    fill -.->|next run| say
+    fill[Polyfill] --> say
+    say --> house[Houses]
+    house --> out[Published]
 ```
 
-There is no circle inside a run. A value found by a [polyfill](polyfill.md) becomes a statement like any other, and the next run takes it from there.
+There is no circle in it. What a [polyfill](polyfill.md) finds for a house becomes a statement like any other, and goes the same way as a new row.
 
 ## Memoization
 
