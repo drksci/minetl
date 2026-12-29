@@ -84,12 +84,12 @@ Reading any address of the service SHALL be answered from what is published, wit
 - **WHEN** a claim cannot be written
 - **THEN** the answer is the same, and a later read makes the claim
 
-### Requirement: A caller can learn the cost before asking
-A request for fills SHALL accept a dry run, which writes nothing and starts nothing. It SHALL say how many of the cells have a value, by origin; how many are missing, by reason; and for each rule that could fill some, how many cells and a range of cost taken from what that rule has cost before.
+### Requirement: A caller can get an estimate before asking
+A request for fills SHALL accept a dry run, which writes nothing and starts nothing. It SHALL say how many of the cells have a value, by origin; how many are missing, by reason; and for each rule that could fill some, how many cells and an estimate: a range for each part of a budget, taken from what that rule has used before.
 
 #### Scenario: A dry run
 - **WHEN** a caller asks for four properties of a site as a dry run, and one is missing and covered by a paid rule
-- **THEN** the answer counts three present by origin and one missing by reason, gives the rule and its range of cost, and no claim exists afterwards
+- **THEN** the answer counts three present by origin and one missing by reason, gives the rule and its estimate, and no claim exists afterwards
 
 #### Scenario: Completeness without a body
 - **WHEN** a thing is asked for with `HEAD`
@@ -97,17 +97,17 @@ A request for fills SHALL accept a dry run, which writes nothing and starts noth
 
 #### Scenario: What could fill a gap
 - **WHEN** a thing with one missing property is asked for with `OPTIONS`
-- **THEN** the answer lists the rules that could fill it, cheapest first, with the origin, the range of cost and whether a grant is needed, and starts nothing
+- **THEN** the answer lists the rules that could fill it, cheapest first, with the origin, the estimate and whether a grant is needed, and starts nothing
 
 #### Scenario: A rule that has never run
-- **WHEN** no fill of the rule has been paid for yet
+- **WHEN** no fill of the rule has been made yet
 - **THEN** its estimate is given as unknown, and not as nothing
 
-### Requirement: Paid work needs a grant
-Work that costs money SHALL start only for a claim that came with a grant: a token signed by the owner that names the application, the rules it may use, the most it may spend in all, and when it ends. The service SHALL be able to check a grant and not to issue one. A run SHALL stop at the smallest of the limits of the grant, the rule and the source, and SHALL record what each grant has spent.
+### Requirement: Metered work needs a grant
+Work that draws on a budget (requests to publishers, computer time, tokens or money) SHALL start only for a claim that came with a grant: a token signed by the owner that names the application, the rules it may use, the most it may use in all, and when it ends. The service SHALL be able to check a grant and not to issue one. A run SHALL stop at the smallest of the limits of the grant, the rule and the source, and SHALL record what each grant has used.
 
 #### Scenario: A grant runs out
-- **WHEN** the next paid call would pass the grant's budget
+- **WHEN** the next metered call would pass the grant's budget
 - **THEN** the call is not made, the cell stays missing, and the run's report names the grant
 
 #### Scenario: A grant for another rule

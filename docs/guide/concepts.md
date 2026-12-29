@@ -34,7 +34,7 @@ how sure the model says it is. *Designed, being built.* Today's mappings are wri
 Most of this data is never looked at. In the unified site table, 30% of the cells have a value. Many of the others could be filled, from a
 scanned report or by a model, but doing that for every site would be slow and dear, and mostly wasted.
 
-So the data stays **cold**, as files that cost nothing to leave alone, and the dear work is done only for what someone needs. This is
+So the data stays **cold**, as files that need nothing to be left alone, and the heavy work is done only for what someone needs. This is
 lazy evaluation, from the application back to the publisher:
 
 <!-- figure: demand -->

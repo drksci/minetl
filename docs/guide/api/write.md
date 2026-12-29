@@ -2,7 +2,7 @@
 
 > **Draft.** Designed, not built, and it comes after [Read](read.md): the first version of the API only reads.
 
-A caller cannot write data. What it can do is ask for work: see what could fill a gap, learn what that would cost, and request it.
+A caller cannot write data. What it can do is ask for work: see what could fill a gap, learn how much work that is, and request it.
 
 ## Requests
 
@@ -28,8 +28,8 @@ Host: minetl.example
 ```json
 {
   "ore_tonnes": [
-    { "rule": "tonnage-in-text", "from": "report text already held", "origin": "derived", "usd": 0, "needs": null },
-    { "rule": "tonnage-of-deep-sites", "from": "scanned report", "origin": "inferred", "usd": [0.01, 0.04], "needs": "grant" }
+    { "rule": "tonnage-in-text", "from": "report text already held", "origin": "derived", "estimate": { "minutes": 0.1 }, "needs": null },
+    { "rule": "tonnage-of-deep-sites", "from": "scanned report", "origin": "inferred", "estimate": { "requests": 2, "tokens": [9000, 30000] }, "needs": "grant" }
   ]
 }
 ```
@@ -40,7 +40,7 @@ it shows only what that grant covers.
 ## Estimate
 
 For many sites at once, an application asks for an estimate. `dry_run` changes nothing and starts nothing. It says how complete the
-answer is already, and what filling the rest would cost. The figures here are made up:
+answer is already, and how much work filling the rest would be. The figures here are made up:
 
 ```http
 POST /requests?dry_run=true HTTP/1.1
@@ -56,17 +56,17 @@ Content-Type: application/json
   "have": { "source": 2, "derived": 0, "inferred": 1 },
   "missing": { "not_asked": 1 },
   "fill": [
-    { "rule": "tonnage-of-deep-sites", "cells": 1, "estimate": { "usd": [0.01, 0.04], "requests": 2 }, "needs": "grant" }
+    { "rule": "tonnage-of-deep-sites", "cells": 1, "estimate": { "requests": 2, "tokens": [9000, 30000] }, "needs": "grant" }
   ]
 }
 ```
 
-The estimate is a range, from what the same rule has really cost before. How many pages a report has is not known until it is
-opened, so it is never a promise. The budget of the grant is what limits the spending.
+The estimate is a range, from what the same rule has really used before. How many pages a report has is not known until it is
+opened, so it is never a promise. The budget of the grant is what holds.
 
 ## Grants
 
-Free work, such as reading text already held, can be asked for by anyone. Work that costs money needs a **grant**: a signed token
+Free work, such as reading text already held, can be asked for by anyone. Metered work, which uses up a publisher's patience, hours of a computer or a model's tokens, needs a **grant**: a signed token
 ([JWT](https://www.rfc-editor.org/rfc/rfc7519)) that the owner of the data issues to an application. It says:
 
 | Claim | Example | Means |
@@ -74,10 +74,10 @@ Free work, such as reading text already held, can be asked for by anyone. Work t
 | `sub` | `map-app` | who may use it |
 | `exp` | 31 January | when it ends |
 | `rules` | `tonnage-of-deep-sites` | which work it may ask for |
-| `usd` | 5 | the most it may spend, in all |
+| `budget` | `{requests: 500, tokens: 2000000}` | the most it may use, in all, in the same parts as a rule's [budget](../polyfill.md#budget) |
 
 A grant never widens a rule. The smallest of three limits holds: the grant's, the rule's and the publisher's. The service can check a
-grant but not issue one, and it spends nothing itself: the run does, and adds up what each grant has used. What was filled is published for
+grant but not issue one, and it uses nothing itself: the run does, and adds up what each grant has used. What was filled is published for
 everyone, so nobody pays for the same value twice.
 
 ## Batches

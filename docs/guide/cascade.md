@@ -70,7 +70,7 @@ The reason stays in a public list of changes.
 ## Dependents
 
 A value worked out from others names them, so it is worked out again when they change. For a sum or a ratio that is free. For one that a
-model was paid for, it is not: a large cascade is priced first, and waits if it would pass its [limit](polyfill.md#rules). Until then the
+model worked out, it is not: a large cascade is estimated first, and waits if it would pass its [budget](polyfill.md#budget). Until then the
 old value stays, and says which version made it.
 
 ## Today
@@ -78,4 +78,4 @@ old value stays, and says which version made it.
 - **Source layer:** built. Only changed responses are stored, and only changed tables are made again and sent.
 - **Statements:** built, one source at a time.
 - **Sites:** coarser. Any changed statement makes all the site tables again, because they are one step. Division by map area is designed.
-- **Undo, and a priced cascade:** designed.
+- **Undo, and an estimate of a cascade:** designed.

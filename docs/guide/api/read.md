@@ -95,7 +95,7 @@ GET /graphql?id=SiteWithDocuments&variables=%7B%22id%22%3A%22urn%3Aminetl%3Asite
 Host: minetl.example
 ```
 
-A query that is not on the list is refused. That keeps every answer cacheable and its cost known. Questions nobody named in advance
+A query that is not on the list is refused. That keeps every answer cacheable and its size known. Questions nobody named in advance
 are for DuckDB over the files, which has no such limit.
 
 The service does not hand out files, blobs or map tiles. An answer links to them in the repository, which serves them directly.

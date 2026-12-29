@@ -29,8 +29,8 @@ sets every one of those asks beside what this design does.
 - **Every answer** names its commit, credits each publisher with its licence, and carries the safety notice.
 - **A read answers at once and does no work.** Where a rule allows it, a read of a missing value leaves a claim that
   the next run takes. The same claim twice is one row.
-- **Cost is known first, and paid work needs a grant.** A dry run says how complete an answer is and what the rest would
-  cost. Work that costs money starts only for an application with a signed grant: which rules, how much, until when.
+- **An estimate first, and metered work needs a grant.** A dry run says how complete an answer is and how much work the rest
+  would be. Work that draws on a budget starts only for an application with a signed grant: which rules, how much, until when.
 - **One proposed ADR** ([adr-proposed.md](adr-proposed.md)) says what is kept of the running data service and of
   D159, D167, D168 and D171, and where GraphQL sits beside "the files are the API".
 - **Cached by commit**, with no store of our own: a lost service loses nothing.

@@ -993,7 +993,7 @@ deep_site_reports:
   scope: "site_id IN (SELECT id FROM site ORDER BY depth_m DESC LIMIT 25)"
   fields: [document.text, working.depth_m]
   mode: background          # upfront | background | request
-  limit: {usd: 5, by: month, requests: 2000}
+  budget: {requests: 2000, minutes: 600, usd: 5, per: month}   # was `limit` (owner, 2026-12-29: not only money)
 ```
 
 - **`fields`** are properties, or pieces, or a question of the inference design. Each is made by a **producer** that

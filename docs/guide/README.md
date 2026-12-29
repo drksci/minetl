@@ -22,7 +22,7 @@ A page marked *draft* describes a part that is designed and not yet built.
 |  | [Errata](errata.md) | What if a publisher's record is wrong? |
 | **API** | [Data](data.md) | What is published, and how do I read it? |
 |  | [Read](api/read.md) | How does an application ask for one site? (draft) |
-|  | [Write](api/write.md) | How does it ask for what is missing, and what does that cost? (draft) |
+|  | [Write](api/write.md) | How does it ask for what is missing, and how much work is it? (draft) |
 |  | [Cache](cache.md) | How is an answer found, and how long is it kept? (draft) |
 | **Operate** | [Runs](runs.md) | What does a run do, and what if something fails? |
 |  | [Settings](settings.md) | What can be set, and which limits hold? |

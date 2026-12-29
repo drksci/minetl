@@ -221,15 +221,15 @@ export const FIGURES = {
 	},
 
 	cost: {
-		label: 'What a rule would cost, worked out before it starts',
+		label: 'What a rule would use, estimated before it starts',
 		html: `<div class="bars">${[
 			['Reports about 25 mines', 100, '140', ''],
 			['less those already read', 36, '50 left', ''],
 			['less the same file listed twice', 30, '42 left: 42 requests', ''],
 			['text inside: read directly', 21, '30', 'good'],
 			['scans: OCR, 40 minutes', 9, '12', 'good'],
-			['still unclear: 60 pages to a model', 5, '$0.12', 'model'],
-		].map(([what, share, label, kind]) => `<span>${what}</span>${bar(share, label, kind)}`).join('')}</div><p class="verdict">${good('within the limit')}<span>of 5 US dollars a month, so it runs</span></p>`,
+			['still unclear: a model reads 60 pages', 5, '90,000 tokens', 'model'],
+		].map(([what, share, label, kind]) => `<span>${what}</span>${bar(share, label, kind)}`).join('')}</div><p class="verdict">${good('within budget')}<span>42 requests, 40 minutes and 90,000 tokens, so it runs</span></p>`,
 	},
 
 	silence: {
@@ -296,8 +296,8 @@ export const FIGURES = {
 		html: `${flow(5, [
 			['Ask', 'An application names the values it needs, and which origins it accepts.'],
 			['Have', 'What is published comes back at once. Each gap says why it is empty.'],
-			['Price', 'A dry run counts the gaps and estimates what filling them would cost.', 'dashed'],
-			['Grant', 'Paid work needs a signed token with a budget and an end date.', 'dashed'],
+			['Estimate', 'A dry run counts the gaps, and how much work filling them would be.', 'dashed'],
+			['Grant', 'Metered work needs a signed token with a budget and an end date.', 'dashed'],
 			['Fill', 'The next run takes the cheapest evidence that answers, and publishes it for everyone.', 'dashed'],
 		])}<p class="verdict">${quiet('designed')}<span>The dashed steps are not built yet.</span></p>`,
 	},
@@ -514,7 +514,7 @@ export const FIGURES = {
 			['Read', 'The answer comes at once: <code>not_asked</code>.'],
 			['Request', 'Where a rule allows it, the read leaves one row. The same value again adds none.'],
 			['Rule', 'At the next run, the rule decides, inside its limit.', 'dashed'],
-			['Fill', 'Paid work only for a request that carries a grant, inside its budget.'],
+			['Fill', 'Metered work only for a request that carries a grant, inside its budget.'],
 			['Read', 'The same address now has the value, or says why not.', 'to'],
 		])}<p class="verdict">${good('never')}<span>No read waits, and no read does work. Only a rule spends.</span></p>`,
 	},

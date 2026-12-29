@@ -13,7 +13,7 @@ and its own gaps. Oak Hill, the mine in the examples, is made up, and so are its
 | [Gaps](#gaps) | enrichment, structured extraction, OCR | designed |
 | [Trust](#trust) | evaluation, guardrails, human in the loop | designed, being built |
 | [Change](#change) | incremental processing, memoisation | built |
-| [Cost](#cost) | cost control, model cascade | designed |
+| [Budget](#budget) | metering, quotas, model cascade | designed |
 | [Silence](#silence) | completeness checks, silent data loss | built |
 | [Lineage](#lineage) | data lineage, provenance, reproducibility | built for sources; designed for unified values |
 
@@ -84,14 +84,14 @@ request; nothing is pushed to us, so this is incremental processing and not chan
 because what is left to do is always worked out from what is there. [CocoIndex](https://cocoindex.io) does the remembering.
 [How it works](pull.md#deduplication)
 
-## Cost
+## Budget
 
-**"Read the reports" can mean cents, or thousands of dollars.** It should be known which before it starts.
+**"Read the reports" can mean ten requests and a minute, or a week of a public server's time.** It should be known which before it starts.
 
 <!-- figure: cost -->
 
 Most of a bill goes on work that was already done, or that something cheaper could do. Both are taken off first. What is left is priced, and each
-paid call is set aside against the limit before it is made. [How it works](pull.md#preflight)
+metered call is set aside against the budget before it is made. [How it works](polyfill.md#budget)
 
 ## Silence
 

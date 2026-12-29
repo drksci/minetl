@@ -281,26 +281,26 @@ section 9). The cost of a rule is worked out by the run's `--plan` before it sta
 
 **Estimate before asking (agreed on 22 December at 14:58 and 15:02, left out of the first draft of this design, and put back on 29
 December 2026).** `POST /requests?dry_run=true` takes the same body as a request. It answers how many of the cells have a value, by
-origin; how many are missing, by reason; and, for each rule that could fill some, the number of cells and a range of cost. The
-run writes the unit cost of each rule in `serve/rules.json`, from what its fills have cost: the 10th and 90th percentile, or `null`
+origin; how many are missing, by reason; and, for each rule that could fill some, the number of cells and an estimate: a range for each part of a budget (`requests`,
+`minutes`, `tokens`, `usd`). The run writes what one fill of each rule needs in `serve/rules.json`, from what its fills have used: the 10th and 90th percentile, or `null`
 before the first fill. The service multiplies, and does nothing else. The totals of a whole kind are in `/coverage`.
 
 **`HEAD` and `OPTIONS` (owner, 29 December 2026).** `GET` and `HEAD` of a thing carry `Minetl-Cells`, the number of its cells by origin
 and missing, so completeness costs no body and is cached as the answer is. `OPTIONS` of a thing lists, for each gap, the rules that could fill it,
-cheapest first, with the origin their value would have, the range of cost and whether a grant is needed. It reads the thing's line and
+cheapest first, with the origin their value would have, the estimate and whether a grant is needed. It reads the thing's line and
 `serve/rules.json`. Answers to `OPTIONS` are not cacheable (RFC 9110, 9.3.7), which suits an answer that depends on the caller's
 grant; a browser's CORS preflight is told apart by `Access-Control-Request-Method`. `dry_run` stays for many things at once.
 
 **Grants.** A grant is a JWT (RFC 7519), signed with EdDSA by the owner's private key, which is never in the service. The Worker holds
 the public key and checks the signature with Web Crypto. Its claims: `sub` (the application), `exp`, `jti`, `rules` (names of rules)
-and `usd` (the most it may spend in all). The Worker refuses a grant that is false or has expired (`401`), and a rule outside it (`403`).
+and `budget` (the most it may use in all, in the parts of a rule's budget). The Worker refuses a grant that is false or has expired (`401`), and a rule outside it (`403`).
 
-The budget is kept by the run and not by the Worker, which has no ledger. Before each paid call the run adds up what was spent
-under the `jti`, reserves the call, and stops at the smallest of the grant's budget, the rule's limit and the source's. What does not
+The budget is kept by the run and not by the Worker, which has no ledger. Before each metered call the run adds up what was used
+under the `jti`, reserves the call, and stops at the first part to run out of the grant's budget, the rule's or the source's limits. What does not
 fit stays `not_asked`, with the reason in the run's report. A grant is ended early by listing its `jti` in the catalogue, which the
 next run obeys. Several claims for one cell are one fill, charged to the first grant that has room.
 
-A grant commits money, so issuing one is the owner's act. Not taken from what was said on 22 December: a grant bound to the hash
+A grant can commit money, so issuing one is the owner's act. Not taken from what was said on 22 December: a grant bound to the hash
 of one plan (a budget and a list of rules is simpler, and safe when the plan changes), and a webhook (the cell is the state).
 
 ## 8. Caching

@@ -4,7 +4,7 @@
 > taken from it.
 
 Mine data has holes. Of the 142,061 sites published today, 13,125 have a depth, and most of those were read out of one publisher's free
-text. Others may be in scanned reports. A **polyfill** gives a gap its value: from the next best evidence, for the records that are worth it, inside a stated budget.
+text. Others may be in scanned reports. A **polyfill** gives a gap its value: from the next best evidence, for the records that are worth it, inside a budget.
 
 The word comes from web development, where a polyfill supplies a feature that a browser lacks, behind the same name. Here an
 application asks any mine for `depth_m`, and gets a value or the reason there is none. Whether a register stated it or a report was read for
@@ -32,7 +32,7 @@ depth_of_known_mines:
     ORDER BY len(sources) DESC LIMIT 25
   fields: [site.depth_m]
   mode: background
-  limit: {usd: 5, by: month, requests: 2000}
+  budget: {requests: 2000, minutes: 600, usd: 5, per: month}
 ```
 
 The scope is a query, so it moves by itself: when a depth is found, or cannot be, that mine leaves it and the next one enters. The mode says when:
@@ -72,7 +72,7 @@ Three limits keep this safe on a public website:
 
 - **Only a rule can allow it.** A read of a field that no such rule covers leaves nothing.
 - **Repeats are one request.** A thousand people who open the same page ask for one piece of work.
-- **A reader without an account never spends money.** Their request can start free work only. Paid work needs a
+- **A reader without an account never draws on a budget.** Their request can start free work only. Metered work needs a
   [grant](api/write.md#grants): a signed token with a budget.
 
 ## Gaps
@@ -108,14 +108,24 @@ a statement like any other, with the page, the box on it and the words quoted.
   fetched where a rule selects them.
 - Search works over the passages: by place first, then by words.
 
-## Cost
+## Budget
 
-A dry run gives a rule's cost before anything is spent: the gaps, times the price of the step that fills them. With made-up figures:
+Money is the smallest part of what a fill can use up. A publisher's server is slow and shared, OCR takes hours, and a model reads by the
+token. So a budget has several parts, and the first one to run out stops the rule:
+
+| Part | Counts |
+|---|---|
+| `requests` | what is asked of publishers |
+| `minutes` | computer time |
+| `tokens` | what a model reads and writes |
+| `usd` | money, where a service charges it |
+
+A dry run gives the **estimate** before anything is used: the gaps, times what one fill has needed before. With made-up figures:
 
 <!-- figure: cost -->
 
-Had it come to 9 dollars, the run would stop at 5 with the rest still `pending`. Money and requests are set aside for each rule
-*before* each paid call, and what was really used is recorded with the value, which makes the next estimate better.
+Had one part come to more than its budget, the run would stop there with the rest still `pending`. Each call is set aside against the budget
+*before* it is made, and what was really used is recorded with the value, which makes the next estimate better.
 
 ## Repeats
 
