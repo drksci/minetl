@@ -1,48 +1,75 @@
 # Concepts
 
-A usual pipeline is pushed. Somebody agrees the columns, loads everything, and hopes that it is what people will ask for.
-**minetl is pulled.** It keeps what was said, and works out the meaning, the joins and the missing values as they are needed.
+minetl turns the lists of many offices into one table, and every value in it says where it came from. You describe the lists. The table is worked out from them:
 
-Four ideas make that possible, and each has a price. They are shown here with the [haunted houses](examples.md) of Acme County.
+**Table = F(published lists)**
 
-| Idea | What you gain | What you give up |
-|---|---|---|
-| [Layers](#layers) | no mistake is final | the data is stored twice |
-| [Model](#model) | nobody has to agree on the columns first | the shared words change, so they carry versions |
-| [Demand](#demand) | work is done only for what is asked | the first to ask waits |
-| [Ripple](#ripple) | an update costs what changed, not what exists | every step must record what it was made from |
-
-## Layers
-
-**A wrong meaning can be mended. A lost record cannot.** So what a publisher said is kept apart from what it means, and is never changed. Everything above the bytes can be deleted and made again. There are no migrations, and any
-value can be followed down to the bytes it came from.
+When a list changes, or the way it is understood does, only what depends on it is worked out again. This page follows one number, the ghosts of Raven Hall, from an office's list to
+the answer. The county is [made up](examples.md).
 
 <!-- figure: layers -->
 
-<!-- figure: trace -->
+## Source
 
-## Model
+A **source** is one list that an office publishes. You describe it in an entry, which says where it is and how to read it:
 
-**The columns are found, not designed.** The shared words, such as `ghosts`, are worked out from the columns that exist, and grow with each source. A new office cannot break the model: at worst its column is not understood yet, and is shown as a gap. An AI proposes what a column means, and a
-test decides whether that is used. *Being built; today's are written by hand.* [Model](model.md), [map](map.md)
+```yaml "kind: file"
+xx_town_hall:
+  country: XX
+  url: https://townhall.acme.example/town_hall.csv
+  kind: file
+  options: {format: csv}
+```
+
+`kind` names a **connector**, the code that speaks one protocol. There are connectors for 11 kinds of service, from a CSV file to a map server, so most sources need an entry and no code. [Catalogue](catalogue.md), [connectors](connectors.md)
+
+## Snapshot
+
+A **snapshot** is the record of one fetch. The bytes are kept exactly as the office served them, under their SHA-256, and are never changed:
+
+```text title="town_hall.csv, 4cef3028…" "RAVEN HALL,3"
+HOUSE_NO,HOUSE_NM,GHOST_CT,HT_FT,STATUS,LON,LAT
+1,RAVEN HALL,3,30,HAUNTED,0.00100,0.00200
+```
+
+The next fetch adds a snapshot beside this one. Everything that follows is made from the bytes, so it can be deleted and made again, and no mistake above this line is final. The price is that the
+data is stored twice. [Source](source.md)
+
+## Statement
+
+A **statement** is one fact, with the office that said it. The Town Hall has a column for ghosts, and the Tourist Board hides its number in a sentence. As statements, the two can be compared:
+
+| About | Says | Said by | Where |
+|---|---|---|---|
+| house 1 | `ghosts` 3 | Town Hall | `GHOST_CT` |
+| house 1 | `ghosts` 13 | Tourist Board | `about`: “13 ghosts, best seen at midnight” |
+
+`ghosts` is a shared word, and the set of shared words is the **model**. Nobody designs it first. An AI proposes what each new column means, a test decides whether that is used, and a column that is not understood is shown as a
+gap. *Being built: today's meanings were written by hand.* [Model](model.md), [map](map.md)
 
 <!-- figure: vocabulary -->
 
-## Demand
+## Match
 
-**Most of an archive is never opened, so reading all of it first is mostly waste.** The Ghost Society has 1,000 letters. To scan them all and have an AI read them takes a budget of 9,000. If people ask about 40 houses, with a letter each, it takes 360.
+A **match** says that records of two offices describe one house, and why: here, 11 metres apart and the same name. Their statements then belong together. A fixed order picks the answer to show, and the
+other is kept beside it. From the answer you can go back to the byte. [Match](match.md)
 
-<!-- figure: fill -->
+<!-- figure: trace -->
 
-minetl collects what is cheap, notes where the rest is, and does the heavy work when somebody asks. Every value says how it came to be, so an application
-can refuse an AI's guess. *Designed; today the tables are read as files.* [Polyfill](polyfill.md), [API](api.md)
+## Polyfill
+
+A **polyfill** finds a value that no list has, when somebody asks for it. The Old Mill's ghosts are only in a scanned letter, so the first question costs a fetch and a reading, and the next one costs nothing:
+
+```graphql "budget: 3"
+query { house(id: 3, budget: 3) { name ghosts } }
+```
+
+The Ghost Society has 1,000 letters. To scan them all first and have an AI read them would take a budget of 9,000. If people ask about 40 houses, with a letter each, it takes 360. A value found this way says how it was found, so an
+application can refuse it. *Designed, not built.* [Polyfill](polyfill.md), [API](api.md)
 
 ## Ripple
 
-**An update should cost what changed, not what exists.** When an office corrects one row, its table and the map areas it is in are made again, and nothing
-else:
+A **ripple** is what an update sets off. Each step remembers what it was made from, so when the Town Hall corrects one number, its table and the houses of that county are made again, and nothing else. The same
+holds when the meaning of a column changes. *Built for the source layer, and coarser than this in the unify layer today.* [Ripple](ripple.md)
 
 <!-- figure: change -->
-
-The same holds when the meaning of a column changes, or a correction is added. *Built for the source layer; coarser than this in the unify layer
-today.* [Ripple](ripple.md)

@@ -1,43 +1,54 @@
 # Read
 
-How minetl reads a source: how it treats publishers' servers, what it skips, how it continues after a stop, and what it does when an answer is slow,
-incomplete or refused. [Pull](pull.md) decides what is due, and every limit is in [settings](settings.md#limits).
+Read makes the requests, and deals with whatever comes back. Every connector goes through one HTTP client, so all of them behave alike. This is what the Town Hall's server gets:
+
+```http "If-None-Match"
+GET /town_hall.csv HTTP/1.1
+User-Agent: minetl/0.1.0 (+https://github.com/drksci/minetl)
+If-None-Match: "4cef302896e12100"
+```
+
+The first header says who is asking, with a link, so a publisher can object. The second names the version we have. If the list has not changed, the server answers `304 Not Modified` and sends nothing.
 
 ## Politeness
 
-Publishers' servers are slow, shared and not ours. Every request goes through one HTTP client, so every connector behaves alike and
-none can forget a rule.
+Publishers' servers are slow, shared and not ours. Each host gets one request at a time, with a pause between them. After a failure the client waits, and then waits longer, or as long as the server asks. This is a server that is down:
 
-- **One request at a time to each host**, with a pause between them.
-- **It says who it is.** Each request names minetl and links to the project, so a publisher can see who is asking, and object. One server answers only an ordinary browser's name, and is sent one. A request that is [refused](#refusals) may be tried again in an ordinary browser, under a browser's name.
-- **It waits longer after each failure** (exponential backoff), or as long as the server asks.
-- **It always verifies TLS certificates.** A few servers leave out a public intermediate certificate. minetl supplies it for those
-  hosts alone, and verification stays on.
-- **It knows where to stop.** It never solves a CAPTCHA, logs in, or uses credentials found in a site's code.
+```text title="Output"
+  retry 1/4 after URLError: [Errno 61] Connection refused, in 1s
+  retry 2/4 after URLError: [Errno 61] Connection refused, in 2s
+  retry 3/4 after URLError: [Errno 61] Connection refused, in 6s
+  retry 4/4 after URLError: [Errno 61] Connection refused, in 8s
+xx_town_hall: failed transient (fetch) units=0 bytes=0
+```
+
+The last good table stays, and the next run tries again. The client always verifies TLS certificates: a few servers leave out a public intermediate certificate, and minetl supplies it for those hosts alone. It never solves a CAPTCHA, logs in, or uses
+credentials found in a site's code. One server answers only an ordinary browser's name, and is sent one.
 
 ## Changes
 
-A source that has not changed should cost a small request or two, and no download. How far to trust that request depends on what the publisher provides. Even a strong marker is believed only for so long. Then the source is fetched whole again, in case the marker
-is stuck.
+A source that has not changed should cost a small request or two, and no download. Whether that small answer can be trusted depends on what the publisher gives:
 
 <!-- figure: changes -->
 
+Even a strong marker is believed only for so long. Then the source is fetched whole again, in case the marker is stuck.
+
 ## Resume
 
-Each page or file that arrives is remembered, by what was asked for and by the change marker. After a crash or a time limit, the next run asks
-only for the rest.
+A fetch that was cut off goes on from where it stopped. Each page or file that arrives is remembered, by what was asked for and by the change marker, so the next run asks only for the rest. What waits is checked against its SHA-256 before it
+is stored, and a damaged page is asked for again, alone.
 
-- The pages of one table have to come from the same moment. When the publisher's marker is new, or a fetch without a strong marker was left too
-  long, its pages are dropped and the table is fetched again.
-- What waits is checked against its SHA-256 before it is stored. A damaged page is asked for again, alone.
-- A source that reaches its time limit gives up its turn and is due again at once.
+The pages of one table have to come from the same moment. When the publisher's marker is new, or a fetch without a strong marker was left too long, its pages are dropped and the table is fetched again.
+A source that reaches its time limit gives up its turn and is due again at once.
 
 ## Recovery
 
-The hardest failure to see is the one that looks like success: the server answers `200 OK`, and rows are missing. So where a publisher
-says how many rows it has, they are counted. Each kind of bad answer has one response.
+The hardest failure to see looks like success: the server answers `200 OK`, and rows are missing. So where a publisher says how many rows it has, they are counted. ArcGIS servers can leave rows out without a word, and
+then the page is asked for in halves:
 
 <!-- figure: silence -->
+
+Each kind of bad answer has one response:
 
 | The server | Then |
 |---|---|
@@ -50,26 +61,19 @@ says how many rows it has, they are counted. Each kind of bad answer has one res
 
 ## Refusals
 
-Many servers refuse any program, even for files that anyone can open in a browser. So a refused request is tried in up to two more ways, always the same,
-and the first that gives the file is used. The snapshot names it. If both are refused, minetl stops there.
+Many servers refuse any program, even for files that anyone can open in a browser. A refused request is tried in up to two more ways, always the same, and the first that gives the file is used. The snapshot names it. If all are refused, minetl stops there.
 
 <!-- figure: refusals -->
 
-- A request for part of a file is asked plainly only.
-- The browser step needs Node, playwright-core and Chrome on the machine. Without them it counts as refused.
-- Once the browser has given a file from a host, that host's later files go straight to it, so its check runs once in a run.
-- Cookies stay inside the browser and are gone when the command ends. They are never stored or logged.
-- A copy that was obtained by hand is used only where the entry names it, and then the publisher is not asked.
-- A few hosts need their own headers, a longer pause or the certificate they leave out. Those rules are data, in
-  [`catalog/minetl/fetch.yaml`](../../catalog/minetl/fetch.yaml).
+The browser step needs Node, playwright-core and Chrome on the machine, and without them it counts as refused. Once it has given a file from a host, that host's later files go straight to it. Its cookies are never stored or logged, and are gone when the command
+ends. A request for part of a file is asked plainly only, and a copy that was obtained by hand is used only where the entry names it.
 
-A source is called blocked only after a [test beside a browser](runs.md#diagnosis), and what follows is in the
-[principles](principles.md#access).
+A few hosts need their own headers, a longer pause or the certificate they leave out. Those rules are data, in [`catalog/minetl/fetch.yaml`](../../catalog/minetl/fetch.yaml). A source is called blocked only after a
+[test beside a browser](runs.md#diagnosis), and what follows is in the [principles](principles.md#access).
 
 ## Licences
 
-Some answers that minetl asks for anyway say on what terms the data may be used. That text is kept in the run history, and one that says
-something new holds the source: the message in `status` quotes the old words and the new. No page is asked for to find it.
+Some answers say on what terms the data may be used. That text is kept with the run, and when it changes the source is held for a person: `status` quotes the old words and the new. No page is asked for to find it.
 
 | Connector | Reads it from |
 |---|---|
@@ -80,12 +84,15 @@ something new holds the source: the message in `status` quotes the old words and
 | `ckan` | the licence of each record, when the entry reads one |
 | the others | nothing: their answers do not state a licence, so a change is not noticed |
 
-- A text heard for the first time is recorded. It does not hold the source, because there is nothing to compare it with.
-- A date or a time may change, and so may the year of a copyright notice. Any other year holds: "Terms 2024" may be other terms than
-  "Terms 2019". Dates in words are known in English only.
+<details>
+<summary>What counts as a change</summary>
+
+- A text heard for the first time is recorded, and holds nothing. If it has words such as "all rights reserved" or "non-commercial", `status` quotes it for a month.
+- A date or a time may change, and so may the year of a copyright notice. Any other year holds: "Terms 2024" may be other terms than "Terms 2019". Dates in words are known in English only.
 - If a publisher drops its text altogether, nothing is held.
-- A first text with words such as "all rights reserved" or "non-commercial" does not hold it either, but `status` quotes it for a month.
 - For `ckan`, a record under a licence that the source has not had before holds it.
+
+</details>
 
 The code is in [`landing`](../../src/minetl/landing) and [`engine/fetch.py`](../../src/minetl/engine/fetch.py).
 

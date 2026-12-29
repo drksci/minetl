@@ -2,8 +2,14 @@
 
 > **Draft.** Designed, not built.
 
-Some answers are in no list, only in a scanned letter. A **polyfill** finds the missing value when somebody needs it, and puts it where the application already looks. The name comes from web development, where a polyfill is code that supplies what a browser lacks,
-behind the same name.
+A polyfill finds a value that no list has, when somebody needs it. No office says how many ghosts the Old Mill has, but a scanned letter does. The same question, first without a budget and then with one:
+
+```graphql "budget: 3"
+{ house(id: 3) { name ghosts } }             # ghosts: null, not asked
+{ house(id: 3, budget: 3) { name ghosts } }  # ghosts: 7, read in a letter of 1987
+```
+
+The value goes where the application already looks, and stays there for the next caller, who needs no budget. The name comes from web development, where a polyfill is code that supplies what a browser lacks, behind the same name.
 
 <!-- figure: fill -->
 
@@ -11,8 +17,6 @@ behind the same name.
 
 The place with the smallest budget is tried first, and the first that answers is used. What is found never replaces what a publisher states: if a list
 gives the number one day, the list's is shown and this one is kept.
-
-<!-- figure: stairs -->
 
 ## Provenance
 
@@ -91,17 +95,10 @@ A source's own limits come first: a rule can ask for less than a publisher allow
 
 ## Documents
 
+A document is a thing of its own, with a title, an author, a date and a licence. What is read from it is a statement like any other, with the page and the words quoted, and [matching](match.md) decides which house it is about. A file is read
+once, however many places it is listed in, and a question is asked once: the recorded answer is used again (memoization). There is no queue to lose, because what is left to do is always worked out from what is already there.
+
 <!-- figure: document -->
-
-- A document is a thing of its own, with a title, an author, a date and a licence. What is read from it is a statement like any other, with
-  the page and the words quoted.
-- [Matching](match.md) decides which house the letter is about.
-- A file is read once, however many places it is listed in.
-
-## Repeats
-
-A question is asked once, and the recorded answer is reused (memoization). There is no queue to lose: what is left to do is always worked out from what
-is already there.
 
 ## Examples
 

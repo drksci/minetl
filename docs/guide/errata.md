@@ -2,8 +2,20 @@
 
 > **Draft.** Applying a correction is designed, not built. What works today is under [State](#state).
 
-Sometimes an office's list is wrong. minetl never changes the list. It keeps a note beside it that says what is wrong and why, called an
-**erratum**.
+An erratum is a note that says an office's record is wrong, and what is right. The list itself is never changed. The Town Hall gives Gloom Cottage 1,300 ghosts, and one command writes the note:
+
+```sh
+python -m minetl.runner errata draft xx_town_hall data HOUSE_NO 2 GHOST_CT \
+  --value 13 --reason "two zeros too many" --author "A. Clerk" > errata.csv
+python -m minetl.runner errata --file errata.csv
+```
+
+```text title="Output" "records=1"
+applied    f96661bfc5a6  records=1
+applied 1
+```
+
+That was a trial: it says that the note fits one record. Once applying is built, the note is laid over a copy:
 
 <!-- figure: correction -->
 
@@ -30,19 +42,7 @@ date and is not used.
 | `link`, `unlink` | these records are, or are not, the same thing |
 | `note` | worth knowing; changes nothing |
 
-A bad row is refused when it is added, with the reason. When two corrections disagree about one value, neither is used until a person settles it.
-
-## CLI
-
-One command drafts a correction, and one says what would become of each. Both only read.
-
-```sh
-# a header and one row, with the publisher's value of today
-python -m minetl.runner errata draft <source> <table> <key_column> <key> <column> \
-  --value 13 --reason "two zeros too many" --author "…" > errata.csv
-# what would become of each correction
-python -m minetl.runner errata --file errata.csv
-```
+`errata draft` writes such a row, with the publisher's value of today, and `errata` says what would become of each. Both only read. A bad row is refused when it is added, with the reason. When two corrections disagree about one value, neither is used until a person settles it.
 
 ## State
 

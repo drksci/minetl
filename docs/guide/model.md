@@ -3,11 +3,20 @@
 > **Draft.** A first version is published. This is the design that replaces it, and it is being built. Today's tables are listed in
 > [data](data.md#unify).
 
-The model is the shared words, and how they grow. **It is a result, not a starting point.** A warehouse asks everybody to agree on the columns first, and that
-agreement is where such projects stall. Here an AI reads each source as an analyst would, works out what its columns and codes mean, and the model is what they have in common. Every change to it is tested, explained and versioned, and a
-publisher's own data is never altered.
+The model is the list of shared words that every office's columns are translated into. Each word is a **property**, described once:
+
+```yml
+ghosts:
+  description: How many ghosts live in a house
+  range: integer
+  annotations: {choose: surest}
+```
+
+Nobody has to agree on this list first, which is where a data warehouse usually stalls. An AI reads each source as an analyst would and works out what its columns mean, and the model is what they have in common:
 
 <!-- figure: vocabulary -->
+
+Every change to it is tested, explained and versioned. A publisher's own data is never altered.
 
 ## Kinds
 
@@ -18,17 +27,7 @@ and the tables that use the model today are under [data](data.md#unify).
 
 ## Vocabulary
 
-One property for each idea, whatever each office calls it and in whatever language. Nobody writes this list first. It is worked out from every source
-together, and each property keeps its evidence.
-
-```yml
-ghosts:
-  description: How many ghosts live in a house
-  range: integer
-  annotations: {choose: surest}
-```
-
-A new column then meets the model in one of three ways. Converting never replaces: the publisher's own value stays beside the converted one.
+There is one property for each idea, whatever each office calls it and in whatever language, and each keeps its evidence. A new column then meets the model in one of three ways. Converting never replaces: the publisher's own value stays beside the converted one.
 
 <!-- figure: evolution -->
 

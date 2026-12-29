@@ -8,7 +8,7 @@ hero:
     light: ../../assets/mark-light.svg
     dark: ../../assets/mark-dark.svg
     alt: ''
-  tagline: Public records of mine sites, from many offices, in one place. Kept exactly as they were served, with the source of every value.
+  tagline: Turn the public lists of many offices into one table, in which every value says where it came from.
   actions:
     - text: Quickstart
       link: /minetl/guide/quickstart/
@@ -30,19 +30,25 @@ import { BASE, SECTIONS } from '../../../scripts/pages.mjs';
 	{SECTIONS.filter((s) => s.overview).map((s) => <a href={`${BASE}/guide/${s.overview}/`}>{s.label}</a>)}
 </nav>
 
-**Some questions no single office can answer.** One surveys the ground, one maps the creek, one measures the rain, and one lists the houses. Drag the rain:
-
-<Fragment set:html={figure('flood')} />
-
-minetl fetched the four sources, kept them as they were served, and worked out the answer for the two houses that a rule picked. The county is made up, and the
-calculation is real: [see how it works, and run it](/minetl/guide/examples/flood/).
-
-Before a question like that can be asked, the records have to fit together. Many offices list the same places, each in its own words. minetl joins them into one record that names the source of
-each value:
+Many offices list the same places, each in its own words. minetl collects their lists, keeps them as they were served, and joins them into one table. Every value says which office said it:
 
 <Fragment set:html={figure('unify')} />
 
-Public records of mine sites are just like this, and they are what minetl is used for:
+You describe a list in a few lines, and one command does the rest. This runs on your own computer, with no account and no key:
+
+<Code lang="sh" mark="examples/acme.py" code={`git clone --depth 1 https://github.com/drksci/minetl
+cd minetl
+uv run examples/acme.py`} />
+
+Change a number in one list and run it again: only that list is read. The [quickstart](/minetl/guide/quickstart/) takes five minutes.
+
+## Use
+
+Once the records fit together, they answer questions that no single office can. One surveys the ground, one maps the creek, one measures the rain, and one lists the houses. Drag the rain:
+
+<Fragment set:html={figure('flood')} />
+
+The county is made up, and the calculation is real: [see how it works, and run it](/minetl/guide/examples/flood/). The real records that minetl is used for are those of mine sites:
 
 <dl class="facts not-content">
 	<div><dt>public sources listed</dt><dd>{COUNTS.sources}</dd><dd>in {COUNTS.countries} countries; {COUNTS.read} can be read</dd></div>
@@ -61,15 +67,6 @@ Public records of mine sites are just like this, and they are what minetl is use
 
 minetl is both the program and the data. The program is open source (MIT) and reads any catalogue you give it. The data is free to read, under each
 publisher's own licence.
-
-## Try
-
-The county runs on your own computer, with no account and no key. Change a number in one list, run it again, and only that list is read. The
-[quickstart](/minetl/guide/quickstart/) takes five minutes.
-
-<Code lang="sh" mark="examples/acme.py" code={`git clone --depth 1 https://github.com/drksci/minetl
-cd minetl
-uv run examples/acme.py`} />
 
 ## Stories
 

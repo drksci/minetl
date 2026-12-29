@@ -2,8 +2,7 @@
 
 > **Draft.** A first version is published. This is the design that replaces it, and it is being built.
 
-The unify layer makes one record for each thing, in shared words. **Two offices that disagree are telling you something**, so it shows one answer and keeps
-the others, each with its source. A wrong choice can then be seen, and undone.
+The unify layer makes one table from the lists of the source layer. Here two offices list Raven Hall, in their own words and with different numbers. They become one house, in shared words, and the answer that was not chosen is kept beside the one that was, so a wrong choice can be seen, and undone:
 
 <!-- figure: unify -->
 
@@ -17,8 +16,7 @@ the others, each with its source. A wrong choice can then be seen, and undone.
 | [Polyfill](polyfill.md) | How does a gap get a value, and within which budget? |
 | [Ripple](ripple.md) | What is made again when something changes? |
 
-These pages use the [haunted houses](examples.md) of Acme County. minetl itself is used for mine sites, where the main kind of thing is a `site`
-instead of a `house`.
+For mine sites, which minetl is used for, the main kind of thing is a `site` instead of a `house`.
 
 ## Examples
 

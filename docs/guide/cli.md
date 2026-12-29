@@ -63,7 +63,7 @@ duckdb -c "SELECT count(*) FROM 'out/store/tables/au_act_minocc/data/part-*.parq
 | list what a server has | `discover <url>` | [Catalogue](catalogue.md) |
 | try a source, or a connector you wrote | `check <source>` | [Plugins](plugins.md#steps) |
 | record its answers for the tests | `check <source> --record <folder>` | [Plugins](plugins.md#testing) |
-| read a few pages of a large source | `land <source> --units 3` | [Pull](pull.md#modes) |
+| read a few pages of a large source | `land <source> --units 3` | [Pull](pull.md#storage) |
 | learn whether a server blocks us | `probe --compare <source>` | [Runs](runs.md#diagnosis) |
 | take a source out of the public data | `withdraw <source> --reason …` | [Withdrawal](withdrawal.md) |
 | compare what is public with what is here | `verify <source>` | [Runs](runs.md#rehearsal) |

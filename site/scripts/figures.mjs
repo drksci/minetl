@@ -33,7 +33,6 @@ export const FIGURES = {
 	mapping: drawing('Their words, and ours', 'twins', 'map'),
 	pair: drawing('Two records, one house', 'twins', 'match'),
 	change: drawing('One number changes', 'typo', 'ripple'),
-	stairs: drawing('Three places to look', 'gap', 'polyfill'),
 	answer: drawing('Raven Hall, as it is answered', 'twins', 'api'),
 	...Object.fromEntries(['pull', 'read', 'write', 'store', 'errata', 'map', 'match', 'polyfill', 'ripple', 'api'].map((key) => [`at_${key}`, stage(key)])),
 	get fill() {
@@ -258,16 +257,6 @@ export const FIGURES = {
 		]),
 	},
 
-	modes: {
-		label: 'What an entry says, and how its source is loaded',
-		html: pairs(['The entry says', 'The source is'], [
-			pair(set('not_filled: …'), '', say('Not read', 'listed, with the reason'), 'off'),
-			pair(set('storage: never'), '', say('Read on demand', 'nothing is stored')),
-			pair(set('storage: reference'), '', say('Listed', 'the address, size and version of each item')),
-			pair(`<span><code>storage: keep</code><small>one table</small></span>`, '', say('Taken whole', 'all of it, or nothing')),
-			pair(`<span><code>storage: keep</code><small>many files</small></span>`, '', say('Backfilled', 'a slice each run, until none is left')),
-		]),
-	},
 
 	backfill: {
 		label: 'A backfill has no queue: each run works out what is left',
@@ -279,10 +268,6 @@ export const FIGURES = {
 		]),
 	},
 
-	upward: {
-		label: 'A change travels only as far as it matters',
-		html: chain(5, [['Bytes', 'one page changed'], ['Table', 'its table'], ['Statements', 'what its records say'], ['Sites', 'all of them today; by area is designed'], ['Files', 'theirs, in the repository']]),
-	},
 
 	changes: {
 		label: 'Is a small answer enough to skip a fetch?',

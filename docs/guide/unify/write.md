@@ -2,8 +2,7 @@
 
 > **Draft.** A first version is published. This is the design that replaces it, and it is being built. Today's tables are listed in [data](../data.md#unify).
 
-The unify layer produces the tables below. `statement` is the ground truth among them: every other table can be made again from it. A dash means that
-the division is not decided yet.
+The unify layer writes the tables below. Every other one can be made again from `statement`. A dash means that the division is not decided yet.
 
 ## Tables
 
