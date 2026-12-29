@@ -76,7 +76,7 @@ Where a field has its own word for something this guide describes, this is it.
 | held, because a column changed | schema drift | |
 | the shape an entry states | data contract | |
 | mapping | schema mapping | found by schema matching |
-| terms | controlled vocabulary | the allowed values of a property, such as the kinds of status, in the [ontology](ontology.md#model) |
+| terms | controlled vocabulary | the allowed values of a property, such as the kinds of status, in the [model](model.md#kinds) |
 | matching records into a site | entity resolution, record linkage | for map features: conflation |
 | choosing the value shown | data fusion | the rule is a survivorship rule |
 | polyfill | data enrichment | giving a gap its value from other evidence |

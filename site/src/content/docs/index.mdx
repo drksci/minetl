@@ -35,10 +35,14 @@ source of each value. Here are two offices of a made-up county, and one haunted 
 
 <Fragment set:html={figure('unify')} />
 
-Public records of mine sites are just like this, and they are what minetl is used for. Its catalogue lists **{COUNTS.sources} public sources in
-{COUNTS.countries} countries**. {COUNTS.read} of them can be read, and each of the others says why not.
+Public records of mine sites are just like this, and they are what minetl is used for:
 
-{SIZE && <p>The joined table covers Australia so far: <strong>{SIZE.site} sites</strong>, made from {SIZE.statement} statements that publishers made.</p>}
+<dl class="facts not-content">
+	<div><dt>public sources listed</dt><dd>{COUNTS.sources}</dd><dd>in {COUNTS.countries} countries; {COUNTS.read} can be read</dd></div>
+	{SIZE && <div><dt>sites joined</dt><dd>{SIZE.site}</dd><dd>in Australia, the first country</dd></div>}
+	<div><dt>servers to keep running</dt><dd>0</dd><dd>one program that starts and exits</dd></div>
+	<div><dt>a year to operate</dt><dd>$200</dd><dd>estimated, <a href="/minetl/guide/why/#comparison">against $2,300 to $7,300</a></dd></div>
+</dl>
 
 ## Status
 

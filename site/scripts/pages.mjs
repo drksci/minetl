@@ -14,7 +14,7 @@ export const SECTIONS = [
 		pages: ['twins', 'gap', 'typo', 'newcomer', 'acme'].map((p) => `examples/${p}`),
 	},
 	{ label: 'Source', overview: 'source', pages: ['pull', 'read', 'write', 'store', 'errata'] },
-	{ label: 'Unify', overview: 'unify', draft: true, pages: ['unify/read', 'ontology', 'map', 'match', 'polyfill', 'unify/write', 'ripple'] },
+	{ label: 'Unify', overview: 'unify', draft: true, pages: ['unify/read', 'unify/write', 'model', 'map', 'match', 'polyfill', 'ripple'] },
 	{ label: 'API', overview: 'api', draft: true, pages: ['api/read', 'api/write', 'cache'] },
 	{ label: 'Operate', overview: 'operate', pages: ['runs', 'withdrawal', 'settings', 'cli'] },
 	{ label: 'Extend', overview: 'extend', pages: ['catalogue', 'connectors', 'plugins', 'interface'] },

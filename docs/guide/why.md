@@ -3,6 +3,8 @@
 The public records of one place are spread over many offices, and they do not fit together. minetl turns them into one dataset, and keeps the evidence
 for every value.
 
+For ten sources it costs **about $200 a year to operate**. The usual tools cost [$2,300 to $7,300](#comparison), and more people.
+
 ## Problem
 
 How many ghosts live in each house? Three offices of a made-up county each know a part of it:
@@ -18,7 +20,7 @@ that disagree.
 
 ## Work
 
-A script can download a list. What takes the time is everything around it:
+Downloading a list takes an afternoon. Keeping ten of them right for years is the real work:
 
 | The work | With a script for each office | With minetl |
 |---|---|---|
@@ -30,15 +32,30 @@ A script can download a list. What takes the time is everything around it:
 
 ## Comparison
 
-minetl is one program. It starts, does its work and exits, and what it leaves behind is open files that anyone can read.
+Whichever tool you take, **most of the money is people, not machines**. So the tool to look for is the one that needs the least care:
 
 <!-- figure: versus -->
 
-Underlined facts link to each product's own documentation. The people are our estimate, for about ten sources in steady use. This compares
-designs: the four have not been run on the same data.
+Estimated for ten sources with a million changed rows a month, at US list prices of December 2026. Setting up is not counted, and the four have not been
+run on the same data.
+
+<details>
+<summary>The prices used</summary>
+
+| Price | Used for |
+|---|---|
+| [$0.17 an hour](https://aws.amazon.com/ec2/instance-types/t3/), and $8 a month for a disk | a machine with 4 processors and 16 GB: minetl for two hours a day, Airbyte always |
+| [$449 a month](https://aws.amazon.com/managed-workflows-for-apache-airflow/pricing/) | Airflow run by Amazon, its smallest worked example |
+| [$5 and $495 for each million rows](https://www.fivetran.com/legal/service-consumption-table), for each source | Fivetran; below half a million rows a month it is free |
+| [$2 an hour](https://www.snowflake.com/en/pricing/) | the smallest Snowflake warehouse, one hour a day, for all but minetl |
+| [$136,000 a year](https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm) | a person: the median wage of a US developer |
+
+</details>
 
 ## Choice
 
+minetl gives up reach for portability and simplicity. It runs anywhere and leaves open files, and it reads far fewer kinds of system:
+
 <!-- figure: choose -->
 
-Next: the [quickstart](quickstart.md), or [three stories](examples.md) that show each step.
+Choose one of the others for private databases, live data, or support and access control that you can buy.

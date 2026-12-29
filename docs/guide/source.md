@@ -1,7 +1,7 @@
 # Source
 
-The source layer keeps what each publisher said, exactly as it was served. Nothing here is corrected, renamed or joined, so there is always
-something to go back to. It works today, except for the two drafts below.
+**Publishers replace their records, and few keep the old ones.** What an office said yesterday can be gone today, while a wrong reading of it can be mended
+at any time. So the bytes are kept first and understood later: nothing here is corrected, renamed or joined. It works today, except for the two drafts below.
 
 <!-- figure: at_write -->
 

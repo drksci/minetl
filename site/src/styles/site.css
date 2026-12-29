@@ -126,3 +126,14 @@ code, pre, kbd { font-variant-ligatures: none; }
 
 /* on a touch screen the copy button is always there: the code keeps clear of it */
 @media (hover: none) { .sl-markdown-content .expressive-code pre > code { padding-inline-end: 3.5rem; } }
+
+/* The few numbers that matter, large. */
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 2rem; margin: 2.5rem 0 1rem; }
+.facts > div { display: flex; flex-direction: column; }
+.facts dd { margin: 0; font-size: 0.875rem; color: var(--sl-color-gray-3); }
+.facts a { color: var(--sl-color-text-accent); text-decoration: none; }
+.facts dt { order: 1; font-weight: 600; color: var(--sl-color-white); }
+.facts dd:last-child { order: 2; }
+.facts dt + dd { font-size: 2.75rem; line-height: 1.15; letter-spacing: -0.03em; font-weight: 600; color: var(--sl-color-white); }
+
+.sl-markdown-content details { margin-top: 1.25rem; padding-inline-start: 0; border: 0; }

@@ -50,10 +50,12 @@ export const to = (href, text) => `<a href="${href}">${text}</a>`;
 /** So many dots, a bar, or a tick, each with its words. */
 export const count = (n, text) => `<span class="dots">${'<i></i>'.repeat(n)}</span>${text}`;
 export const tick = (yes, text) => `<span class="tick${yes ? ' yes' : ''}" aria-hidden="true">${yes ? '✓' : '✕'}</span>${text}`;
-/** Products across and a few questions down, to be read at a glance. */
-export const glance = (names, rows) =>
+/** A total, and what it is made of. */
+export const sum = (total, of = '', bar = '') => `<b>${total}</b>${of && `<small>${of}</small>`}${bar}`;
+/** Products across and a few questions down, to be read at a glance; the last rows can be totals. */
+export const glance = (names, rows, totals = 0) =>
 	`<table class="glance"><thead><tr><td></td>${names.map((n) => `<th scope="col">${n}</th>`).join('')}</tr></thead><tbody>${rows
-		.map(([what, note, ...values]) => `<tr><th scope="row">${what}<small>${note}</small></th>${values.map((v, i) => `<td data-name="${names[i]}">${v}</td>`).join('')}</tr>`)
+		.map(([what, note, ...values], at) => `<tr${at >= rows.length - totals ? ' class="total"' : ''}><th scope="row">${what}<small>${note}</small></th>${values.map((v, i) => `<td data-name="${names[i]}">${v}</td>`).join('')}</tr>`)
 		.join('')}</tbody></table>`;
 /** Views of one drawing, one at a time. No script: a radio button for each. */
 export const tabs = (name, views) =>
