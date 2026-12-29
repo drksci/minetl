@@ -42,7 +42,7 @@ can refuse an AI's guess. *Designed; today the tables are read as files.* [Polyf
 **An update should cost what changed, not what exists.** When an office corrects one row, its table and the map areas it is in are made again, and nothing
 else:
 
-<!-- figure: at_ripple -->
+<!-- figure: change -->
 
 The same holds when the meaning of a column changes, or a correction is added. *Built for the source layer; coarser than this in the unify layer
 today.* [Ripple](ripple.md)

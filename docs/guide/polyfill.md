@@ -12,7 +12,7 @@ behind the same name.
 The place with the smallest budget is tried first, and the first that answers is used. What is found never replaces what a publisher states: if a list
 gives the number one day, the list's is shown and this one is kept.
 
-<!-- figure: at_polyfill -->
+<!-- figure: stairs -->
 
 ## Provenance
 
@@ -102,3 +102,7 @@ A source's own limits come first: a rule can ask for less than a publisher allow
 
 A question is asked once, and the recorded answer is reused (memoization). There is no queue to lose: what is left to do is always worked out from what
 is already there.
+
+## Examples
+
+<!-- figure: at_polyfill -->

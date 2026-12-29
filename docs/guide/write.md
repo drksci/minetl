@@ -1,7 +1,5 @@
 # Write
 
-<!-- figure: at_write -->
-
 How what arrived is stored, split into files, checked and made public. One rule holds everywhere: **the last good copy stays until a
 better one has passed**, and a reader never sees half of a change.
 
@@ -98,3 +96,7 @@ A source that is [held](runs.md#holds) keeps its last good data public. Some thi
 Once the store here is over its limit, raw files that are public with the same hash are deleted here, oldest first. Snapshots and tables
 stay, and so does everything that is not public. The code is in [`runner/publish.py`](../../src/minetl/runner/publish.py) and
 [`runner/publish_facets.py`](../../src/minetl/runner/publish_facets.py).
+
+## Examples
+
+<!-- figure: at_write -->

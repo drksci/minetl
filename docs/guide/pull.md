@@ -1,7 +1,5 @@
 # Pull
 
-<!-- figure: at_pull -->
-
 Data only ever moves one way: minetl asks, and a publisher answers. Nothing is pushed to it. This page says what is asked for,
 when, how much and in what order. All of it is decided by data in the
 [catalogue](catalogue.md): no code names a source, and nobody picks by hand what a run takes.
@@ -117,3 +115,7 @@ question or takes everything.
 
 During the run, each source has a time limit, each file a size limit, and the disk a reserve. Afterwards the requests, retries,
 bytes and time of each source are in the public table `run`.
+
+## Examples
+
+<!-- figure: at_pull -->

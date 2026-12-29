@@ -5,7 +5,7 @@
 A mapping says what each column means, and what has to be done to read it (schema mapping). An AI proposes each one, a
 trial decides whether it is used, and a person can change any.
 
-<!-- figure: at_map -->
+<!-- figure: mapping -->
 
 ## Rows
 
@@ -51,3 +51,7 @@ DuckDB is not, such as the API.
 
 An AI model proposes the rows, and a [trial](model.md#adaptation) decides whether they are used. A person can write or pin any of them. Each
 statement names the row that made it, and who wrote that row.
+
+## Examples
+
+<!-- figure: at_map -->

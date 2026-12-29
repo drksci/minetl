@@ -38,5 +38,6 @@ is built.
 | Tracing | [OpenTelemetry](https://opentelemetry.io) spans over a whole run, from a request to the commit, so time and cost can be read for each step; today only requests are marked, and nothing collects them | [Runs](runs.md) |
 | Streaming | one page at a time from the server to the table; today a response goes to disk as it arrives, and each page or file is then read whole into memory, one at a time | [Read](read.md) |
 | Scheduled runs | a run starts by itself; today a person starts it | [Runs](runs.md) |
+| Several computers sharing one catalogue | each takes sources that no other has, with a lease that runs out if it stops | [Runs](runs.md) |
 
 How a part gets from an idea to "built" is in [contributing](../../CONTRIBUTING.md).

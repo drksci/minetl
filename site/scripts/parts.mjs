@@ -60,12 +60,14 @@ export const glance = (names, rows, totals = 0) =>
 /** Views of one drawing, one at a time. No script: a radio button for each. */
 export const tabs = (name, views) =>
 	`<div class="tabs">${views.map(([title, , , kind = ''], i) => `<input type="radio" name="${name}" id="${name}-${i}"${i ? '' : ' checked'}><label class="${kind}" for="${name}-${i}">${title}</label>`).join('')}${views
-		.map(([, html, note]) => `<div class="view">${html}<p class="verdict"><span>${note}</span></p></div>`)
+		.map(([, html, note]) => `<div class="view">${html}${note ? `<p class="verdict"><span>${note}</span></p>` : ''}</div>`)
 		.join('')}</div>`;
-/** The stages as one slim bar over the full width, to go back and forward in. Each has its page, or its view in the same figure. */
+/** The name of a stage, which one it is, and whether it is still a design. */
+export const named = (name, at, of, isBuilt) => `<span class="now"><b>${name}</b>${at} of ${of}${isBuilt ? '' : ', draft'}</span>`;
+/** The stages of a story: a small line of ticks to go back and forward in, and the name of the one that is shown. */
 export const stagebar = (name, stages) =>
-	`<div class="tabs stages">${stages.map(([title, , , kind = ''], i) => `<input type="radio" name="${name}" id="${name}-${i}"${i ? '' : ' checked'}><label class="${kind}" for="${name}-${i}">${title}</label>`).join('')}${stages
-		.map(([title, html, note, , page], i) => `<div class="view">${html}<p class="verdict"><span>${note}</span></p><p class="onward"><a href="${BASE}/guide/${page}/">How ${title === 'API' ? 'the API' : title} works</a>${stages[i + 1] ? `<label class="next" for="${name}-${i + 1}">${stages[i + 1][0]} →</label>` : ''}</p></div>`)
+	`<div class="tabs staging" style="--n:${stages.length}">${stages.map(([title], i) => `<input type="radio" name="${name}" id="${name}-${i}" aria-label="${title}"${i ? '' : ' checked'}><label for="${name}-${i}" title="${title}"></label>`).join('')}${stages
+		.map(([title, html, note, isBuilt, page], i) => `<div class="view">${named(title, i + 1, stages.length, isBuilt)}${html}${note ? `<p class="verdict"><span>${note}</span></p>` : ''}<p class="onward"><a href="${BASE}/guide/${page}/">How ${title === 'API' ? 'the API' : title} works</a>${stages[i + 1] ? `<label class="next" for="${name}-${i + 1}">${stages[i + 1][0]} →</label>` : ''}</p></div>`)
 		.join('')}</div>`;
 export const LANES = ['Bytes', 'Table', 'Statements', 'Match', 'Values', 'Publish'];
 export const ripple = (states) =>
