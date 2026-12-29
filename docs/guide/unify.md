@@ -1,8 +1,8 @@
 # Unify
 
 > **Agreed on 28 December 2026, and not built yet.** This page describes how the unify layer will work. The design
-> behind it, with every earlier request it answers and the review it has been through, is in the change
-> [`unify-layer`](../../openspec/changes/unify-layer/design.md). What is published today is in the
+> behind it, with every earlier request it answers and the review it has been through, is in the
+> [draft of the change](../../openspec/changes/unify-layer/design.md). What is published today is in the
 > [schema](schema.md#unify).
 
 The unify layer turns each publisher's tables into one vocabulary and one record a site.

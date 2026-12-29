@@ -1,18 +1,21 @@
-// Makes the site's pages from the repository's own files: every document of docs/ and the requirements in force.
+// Makes the site's pages from the repository's own files: every document of docs/, the requirements in force and the open changes.
 // Nothing it writes is committed. A page is changed in docs/ or openspec/, never here.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { draw } from './draw.mjs';
-import { BASE, GUIDE, PARTS, REPO, SITE } from './pages.mjs';
+import { BADGE, BASE, CHANGES, DRAFTS, GUIDE, PARTS, PLANNED, REPO, SITE, heading } from './pages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const CONTENT = join(ROOT, 'site', 'src', 'content', 'docs');
 const DATA = join(ROOT, 'site', 'src', 'generated');
 const SPECS = 'openspec/specs';
-const CHANGES = 'openspec/changes';
 const FROZEN = `:::note[The current pipeline]
 This is about the pipeline that feeds the live site. It is frozen, and is deleted when the [rebuild](${BASE}/guide/roadmap/) takes over.
+:::`;
+const draft = (state) => `:::caution[Draft]
+This describes work that is ${state}. It can change, and it does not say what minetl does today.
+The [roadmap](${BASE}/guide/roadmap/) shows how far it is.
 :::`;
 
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
@@ -22,6 +25,10 @@ const folders = (path) => readdirSync(join(ROOT, path), { withFileTypes: true })
 const pages = new Map([['README.md', ''], ['docs/README.md', ''], ['docs/guide/README.md', ''], ['CONTRIBUTING.md', 'guide/contributing']]);
 for (const { file } of GUIDE) pages.set(`docs/guide/${file}.md`, `guide/${file}`);
 for (const name of folders(SPECS)) pages.set(`${SPECS}/${name}/spec.md`, `requirements/${name}`);
+for (const { name, files } of DRAFTS) {
+	for (const { from, slug } of files) pages.set(from, slug);
+	pages.set(`${CHANGES}/${name}`, `drafts/${name}/proposal`); // the folder
+}
 const documents = readdirSync(join(ROOT, 'docs'), { recursive: true }).filter((f) => f.endsWith('.md')).map((f) => `docs/${f}`).sort();
 for (const file of documents.filter((f) => !pages.has(f))) {
 	const part = PARTS.find(({ from }) => file.startsWith(from) && !file.startsWith('docs/guide/'));
@@ -34,11 +41,12 @@ for (const file of documents.filter((f) => !pages.has(f))) {
 
 /** A link of a repository file, as the site has it: a page here, or the file on GitHub. Nothing for one that leads nowhere. */
 function linked(from, target) {
-	if (/^(https?:|mailto:|#)/.test(target)) return target;
+	if (/^(https?:|mailto:|#)/.test(target) || target.startsWith(`${BASE}/`)) return target;
 	const [path, anchor] = target.split('#');
 	const to = posix.normalize(posix.join(posix.dirname(from), path)).replace(/\/$/, '');
 	const hash = anchor ? `#${anchor}` : '';
 	if (pages.has(to)) return `${BASE}/${pages.get(to)}/`.replace(/\/+$/, '/') + hash;
+	if (to === CHANGES) return `${BASE}/guide/roadmap/#open-changes`;
 	if (to === 'docs/minetl/rebuild/adr') return `${BASE}/decisions/0001-landing-outside-the-engine/`;
 	if (!existsSync(join(ROOT, to))) return undefined;
 	return `${REPO}/${statSync(join(ROOT, to)).isDirectory() ? 'tree' : 'blob'}/main/${to}${hash}`;
@@ -108,24 +116,25 @@ function sources() {
 
 /** How far each open change is, from the boxes of its tasks. */
 function openChanges() {
-	const rows = folders(CHANGES)
-		.filter((name) => name !== 'archive' && existsSync(join(ROOT, CHANGES, name, 'tasks.md')))
-		.map((name) => {
-			const tasks = [...read(`${CHANGES}/${name}/tasks.md`).matchAll(/^\s*- \[([ x])\]/gim)];
+	const rows = DRAFTS
+		.map(({ name }) => {
+			const file = `${CHANGES}/${name}/tasks.md`;
+			const tasks = [...(existsSync(join(ROOT, file)) ? read(file) : '').matchAll(/^\s*- \[([ x])\]/gim)];
 			const done = tasks.filter((t) => t[1] !== ' ').length;
-			return `| [\`${name}\`](${REPO}/tree/main/${CHANGES}/${name}) | ${done} of ${tasks.length} |`;
+			const { title, state } = DRAFTS.find((d) => d.name === name);
+			return `| [${title}](../../${CHANGES}/${name}) | ${state} | ${done} of ${tasks.length} |`;
 		});
 	const finished = folders(`${CHANGES}/archive`).length;
 	return `\n## Open changes\n\nRead from OpenSpec when this page was built. ${finished} changes are finished and archived. A change with work done can still
-be on hold: the table at the top says which step it waits for.\n\n| Change | Tasks done |\n|---|---|\n${rows.join('\n')}\n`;
+be on hold: the table at the top says which step it waits for.\n\n| Change | State | Tasks done |\n|---|---|---|\n${rows.join('\n')}\n`;
 }
 
-for (const name of ['guide', 'requirements', ...PARTS.map((p) => p.to)]) rmSync(join(CONTENT, name), { recursive: true, force: true });
+for (const name of ['guide', 'requirements', 'drafts', ...PARTS.map((p) => p.to)]) rmSync(join(CONTENT, name), { recursive: true, force: true });
 mkdirSync(DATA, { recursive: true });
 const found = sources();
 writeFileSync(join(DATA, 'sources.json'), JSON.stringify(found));
 
-for (const { file } of GUIDE) {
+for (const { file, draft: isDraft } of GUIDE) {
 	const from = `docs/guide/${file}.md`;
 	if (file === 'sources') {
 		// the countries' tables are one table here, with search
@@ -134,10 +143,14 @@ for (const { file } of GUIDE) {
 				.replace(/<!--[\s\S]*?-->/g, '')
 				.replace(/<details>[\s\S]*<\/details>/, '## Find a source\n\n<Finder />')}`;
 		page(from, { mdx: true, change, tableOfContents: false });
-	} else page(from, { change: (text) => text.replace(/<!--[\s\S]*?-->/g, ''), append: file === 'roadmap' ? openChanges() : '' });
+	} else {
+		// the first lines of a draft say what it waits for
+		const marked = (text) => text.replace(/^\s*((?:> .*\n)+)/, (_, said) => `\n:::caution[Draft]\n${said.replace(/^> /gm, '')}:::\n`);
+		const change = (text) => (isDraft ? marked(text) : text).replace(/<!--[\s\S]*?-->/g, '');
+		page(from, { change, append: file === 'roadmap' ? openChanges() : '' });
+	}
 }
 page('CONTRIBUTING.md');
-const heading = (name) => name[0].toUpperCase() + name.slice(1).replaceAll('-', ' ');
 for (const name of folders(SPECS)) page(`${SPECS}/${name}/spec.md`, { title: heading(name) });
 for (const file of documents) {
 	const to = pages.get(file);
@@ -145,8 +158,12 @@ for (const file of documents) {
 	const adr = /^# ADR (\d+): (.+)$/m.exec(read(file));
 	if (adr) page(file, { title: plain(adr[2]), sidebar: { label: `${Number(adr[1])}. ${plain(adr[2])}`, order: Number(adr[1]) } });
 	else if (to.startsWith('legacy/')) page(file, { change: (text) => `\n${FROZEN}\n${text}` });
+	else if (PLANNED.some((planned) => file.startsWith(planned))) page(file, { sidebar: { badge: BADGE }, change: (text) => `\n${draft('planned')}\n${text}` });
 	else page(file, to.endsWith('/overview') ? { sidebar: { order: 0 } } : {});
 }
+
+for (const { title, state, files } of DRAFTS)
+	for (const { from, label } of files) page(from, { title: `${title}: ${label[0].toLowerCase()}${label.slice(1)}`, change: (text) => `\n${draft(state)}\n${text}` });
 
 // the front page on GitHub leads here, so what it leads to has to be here
 const slugs = new Set([...pages.values(), 'llms.txt']);
