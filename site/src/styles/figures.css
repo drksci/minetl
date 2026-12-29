@@ -364,6 +364,6 @@
 .fig.code .tabs .view { margin-top: 0.2rem; min-width: 0; }
 .fig.code .expressive-code { max-width: 100%; }
 .fig.code { min-width: 0; }
-.fig.code label small { opacity: 0.7; }
+.fig.code label small { color: inherit; opacity: 0.75; }
 .fig.code pre > code { padding-block: 1rem; }
 .fig .mini .pair .bone { flex: none; width: 3rem; height: 0.7rem; }
