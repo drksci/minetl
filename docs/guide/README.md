@@ -15,7 +15,6 @@ A page marked *draft* describes a part that is designed and not yet built.
 |  | [Checks](checks.md) | What has to pass before data is public? |
 |  | [Publishing](publishing.md) | How does it reach the lake? |
 |  | [Unify](unify.md) | How do many sources become one record a site? (draft) |
-|  | [Serve](serve.md) | How would an application get one small answer? (draft) |
 |  | [Principles](principles.md) | What does minetl promise on access, licences and safety? |
 | **Use** | [CLI](cli.md) | How do I run it? |
 |  | [Runs](runs.md) | What does a run do, and what do the states mean? |

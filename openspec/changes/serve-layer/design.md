@@ -17,11 +17,14 @@ one small answer, soon, from an address that is cached. The third layer gives th
 **Serve** answers a question about one thing or one area over HTTP, from small files the run has already made,
 and adds nothing to the data.
 
+A data service already runs for the frozen pipeline, and four decisions already speak of this layer. Section 18 and
+the proposed ADR ([adr-proposed.md](adr-proposed.md)) say what is kept from each.
+
 | | Source | Unify | Serve |
 |---|---|---|---|
 | Made by | the run | the run | the run makes its files; a small service reads them |
 | Kept as | bytes, snapshots, tables | statements, links, one table a kind, `cell` | shards of JSON, schemas |
-| Its rule | nothing the publisher said is changed | every value says where it came from | an answer adds nothing and starts nothing |
+| Its rule | nothing the publisher said is changed | every value says where it came from | an answer adds nothing, and a read never waits and does no work |
 
 The name is one verb, like the two before it, and says what the layer does. `Edge` was the other candidate; it names
 a place (one vendor's word for it), and the layer has to run on a laptop too.
@@ -37,14 +40,14 @@ The files stay the truth, and stay readable by anyone without us. The service is
 | the caller's choice of what it accepts | a filter over values the run already ranked (section 6) |
 | credit and licence in every answer | joined from the catalogue's rows of the same commit (section 11) |
 | one cached address | the edge cache, keyed by commit (section 8) |
-| a place to ask for a fill (later) | a row in a list; only a rule spends (section 7) |
+| a way to ask for a fill | a claim, one row a cell, that the next run takes; only a rule spends (section 7) |
 
 | The service never | Because |
 |---|---|
 | holds a fact that is not in the lake | the lake is the only memory; a lost service loses nothing |
 | computes a value, a match or a choice | that is the unify layer's, and would be a second implementation |
 | proxies Parquet, blobs or tiles | the lake serves them with range reads and CORS; each proxied byte would spend our request allowance (agreed 22 December 15:42) |
-| starts a fetch or a fill on a read | reads never start work (unify design, section 9; tested) |
+| fetches or fills on a read | a read answers at once; work is the run's (ADR 0007). At most a read leaves a claim, where a rule allows it |
 | knows an application | D167; one generic service, any consumer |
 
 Bulk reads and ad hoc questions across tables stay with DuckDB over the files (`data.md`), with the generated
@@ -54,10 +57,10 @@ Bulk reads and ad hoc questions across tables stay with DuckDB over the files (`
 
 | Face | Decision | Reason |
 |---|---|---|
-| REST | **OGC API Features, Part 1 Core**, described by OpenAPI 3.1 | it is the open standard for exactly this (collections of things, one by id, many by `bbox`, paged), QGIS, GDAL and ArcGIS read it with no code of ours, and it saves inventing a REST shape. Verified: paths, `bbox`, `limit`, `next` links, GeoJSON recommended, CRS84 by default (docs.ogc.org/is/17-069r4) |
+| REST | **OGC API Features, Part 1 Core**, described by OpenAPI 3.1 | D159 named it for the day a consumer needs a service, over shards the run makes, after a spike on CPU (milestone 0). It is the open standard for exactly this (collections of things, one by id, many by `bbox`, paged), QGIS, GDAL and ArcGIS read it with no code of ours, and it saves inventing a REST shape. Verified: paths, `bbox`, `limit`, `next` links, GeoJSON recommended, CRS84 by default (docs.ogc.org/is/17-069r4) |
 | GraphQL | **the schema is generated and published with every commit; the service answers named operations sent with `GET`** | the owner's direction of 22 December, in the form then agreed (section 5) |
 | Files | **links to the lake at the answer's commit**, never a proxy | Hugging Face already serves them: range reads, CORS `*`, ETag (verified 2026-12-22, `later-shared-work` H8) |
-| Tiles | **not in the service.** One PMTiles file a kind in the lake, made by `tippecanoe` in the run, read by the map client with range requests | a tile is bytes that the lake serves; verified that PMTiles needs only range requests and CORS (docs.protomaps.com/pmtiles/cloud-storage). Later milestone |
+| Tiles and GIS files | **not in the service.** FlatGeobuf beside the GeoParquet (D159, first) and one PMTiles file a kind in the lake, made by `tippecanoe` in the run, read by the map client with range requests | a tile is bytes that the lake serves; verified that PMTiles needs only range requests and CORS (docs.protomaps.com/pmtiles/cloud-storage). Later milestone |
 | Search | **not first.** Hugging Face's dataset viewer already answers `/search` and `/filter` over a Parquet dataset; the guide points to it | verified that it exists, takes `where` and `orderby`, returns at most 100 rows, and that it cannot pin a commit (huggingface.co/docs/dataset-viewer/filter). Unconfirmed that it indexes our tables as laid out: one request settles it. Our own name shards are a later milestone |
 | Dropped | a SQL endpoint; aggregates; `/jobs`; edition and `current` paths; the Hub webhook and the KV pointer; content negotiation beyond JSON; MCP | DuckDB on the client; the `run` table; D174 (a commit is the version); a pointer that expires needs no state; first ask; D167 |
 
@@ -80,7 +83,7 @@ GET /collections/{kind}/items?bbox=&limit=&origin=&confidence=&commit=
 GET /collections/{kind}/items/{id}?origin=&confidence=&commit=
 GET /graphql?id=<operation>&variables=<json>  a named operation (section 5)
 GET /openapi.json    GET /schema.graphql
-POST /requests                                later (section 7)
+POST /requests                                claims by a consumer, many at once (section 7)
 ```
 
 `{id}` is the thing's URN (`urn:minetl:site:<key space>/<key>`), percent-encoded by the client as any path part is.
@@ -134,11 +137,13 @@ a day are below one rebuild).
  "cells":{"depth_m":{"said":2,"values":[
      {"value":45,"origin":"source","source":"xx_register","confidence":1,"statement":"…"},
      {"value":36.6,"origin":"source","source":"xx_survey","confidence":1,"statement":"…"}]},
-   "ore_tonnes":{"missing":"not_asked"}}}
+   "ore_tonnes":{"missing":"not_asked","rule":"tonnage-of-deep-sites"}}}
 ```
 
 `values` is in the unify layer's published order of choice, the shown one first, at most five, with `said` giving
-the count of all. `properties` is the first of each, so a GIS client sees plain columns. Oak Hill is made up.
+the count of all. `properties` is the first of each, so a GIS client sees plain columns. `rule` is set by the run on
+a missing cell that a rule of `mode: request` covers: the edge cannot evaluate a rule's scope, so the run does.
+Oak Hill is made up.
 
 ## 5. GraphQL
 
@@ -150,13 +155,13 @@ asked to move to it as the transport first, without the consistency semantics (1
 one schema with `Node` and `Spatial` interfaces and a `_cells` field; pages are **named operations run ahead of
 time**; a live server only when an outside consumer asks.
 
-Three parts of that were later overtaken, none by withdrawing GraphQL:
+Two parts of that were later overtaken, none by withdrawing GraphQL, and a third was settled:
 
 | Part | Overtaken by |
 |---|---|
 | the schema file as the place the vocabulary is written | 23 December: the vocabulary is one file in LinkML's shape; the unify design (sections 3, 15) generates everything from it |
 | resolvers that are DuckDB, behind a `serve` process | the same day, 17:22: nothing materialises on a read and no `serve` process is run; DuckDB does not fit a free Worker (15:55) |
-| a read that asks for a fill (16:10) | 17:22, the unify design section 9, and the test of 29 December: a read starts nothing |
+| a read that asks for a fill (16:10) | kept, as decided by the lead on 29 December: the read answers at once and leaves a claim where a rule allows it; nothing is filled inline (17:22, ADR 0007) |
 
 So this design builds the agreed form that stands:
 
@@ -231,35 +236,49 @@ the count of values of each origin and of each missing reason, made by the run f
 
 ## 7. Asking for a fill
 
-**A read never asks.** An answer that says `"missing": "not_asked"` is complete and cached. Nothing is sent
-anywhere because someone read it.
+Decided by the lead on 29 December 2026, the owner having left it to the lead: **a read may request a fill, only
+where a rule allows it.** The read still answers at once with the reason the value is missing. The request is a
+**claim** that the next run takes (ADR 0007: "a reader's request for work is a claim taken by the next run").
+Nothing is fetched or filled while a caller waits.
 
-Filling stays what the unify layer designed: a rule (`scope`, `fields`, `mode`, `limit`) and a reconciler that works
-out `wanted − have` each run. A request only adds rows to what a rule of `mode: request` may look at.
+```
+read of one thing
+    answer at once: {"value": null, "missing": "not_asked"}          always, cached
+    if the cell carries a rule (set by the run) and the answer was not served from the cache:
+        claim(cell, who)                                             one row a cell; again is the same row
+next run
+    for each rule of mode request: wanted = its scope ∩ claims it may take;  work = wanted − have, inside its limit
+```
 
-| Step | First form (no service) | Later form (milestone 5) |
+| Rule of the design | How |
+|---|---|
+| only where a rule allows | the run writes the rule's name on each missing cell the rule's scope covers; a cell without one never makes a claim |
+| repeat requests merge | the claim's key is the cell (`id`, `property`): `INSERT OR IGNORE`. A thousand readers are one row |
+| an anonymous reader never starts paid work | a claim records `who`: `anonymous`, or a consumer by its token. A rule whose fill costs money takes only claims of a consumer; a free fill (a file already held, text already read) may take both |
+| the read is not slowed | the claim is written after the answer is sent (`waitUntil`); if it fails, the answer stands and the claim is made by a later read |
+| a claim spends nothing | only the rule does, inside its limit, at the run |
+| a crawler cannot flood the list | only a read of one thing claims, never a page of many; a cached answer makes no claim; one key a cell; the list stops taking rows at a daily count below the platform's |
+
+A consumer with a token may also claim many cells at once, without reading each: `POST /requests`, at most 100
+cells, answered `202` with, for each cell, `listed`, `already_listed`, `not_needed` (it has a value or is pending)
+or `no_rule`. The same rows, the same key.
+
+**What tells the caller:** the thing's own cell. It goes from `not_asked` to `pending`, then to a value, `error` or
+`not_fillable`; the caller reads the thing again with `If-None-Match`. There is no status store and no callback.
+
+**Where the claims are kept.**
+
+| Form | Kept in | Needs |
 |---|---|---|
-| Ask | a row `(id, property)` in `catalog/requests.yaml`, by pull request | `POST /requests` with a consumer's token |
-| List | the file | a D1 table whose key is the cell (`INSERT OR IGNORE`), read by the next run into the lake's `request` table |
-| Decide | a rule of `mode: request` that names the list, with its limit | the same |
-| Tell | the thing's cell goes `not_asked`, `pending`, then a value or `error`; the caller reads the thing again with `If-None-Match` | the same; `202` with the `Location` of the thing |
+| first, with no service | `catalog/requests.yaml`, rows added by pull request | nothing |
+| online | a D1 table whose key is the cell; each run reads it into the lake's `request` table and removes the rows it has answered | the owner's yes: a change to the Cloudflare account |
 
-What keeps it from abuse, in order of weight:
+D1 is state, and optional by design: if it is lost, the next reads claim again and the lake has lost nothing
+(`later-shared-work`, section 11). Until it exists the service answers exactly the same and claims nothing.
 
-1. **A request spends nothing.** Only the rule does, inside its limit, at the run. A million rows ask for what the
-   rule's limit allows and no more.
-2. **One row a cell.** The cell is the key, so the same ask twice is one row (the dedupe agreed at 16:23).
-3. **Only what can be filled is listed.** A request for a cell that has a value, is `pending`, or that no rule of
-   `mode: request` covers is answered at once with that state and is not written.
-4. **No anonymous requests.** A token for each consumer, issued by hand; a daily count for each token.
-5. At most 100 cells in one call.
-
-Grouping of fills that share an input, order, and dependencies are the reconciler's (unify design, section 9), not
-the service's. The cost of a rule is worked out by the run's `--plan` before it starts (`loading.md`, Preflight);
-the service publishes each rule's limit in `serve/rules.json` and prices nothing itself.
-
-D1 is state, and it is optional by design: if it is lost, the requests are asked again and the lake has lost
-nothing (`later-shared-work`, section 11). It is still a change to a Cloudflare account, so it is the owner's.
+Grouping of fills that share an input, their order and their dependencies are the reconciler's (unify design,
+section 9). The cost of a rule is worked out by the run's `--plan` before it starts; the service publishes each
+rule's limit in `serve/rules.json` and prices nothing.
 
 ## 8. Caching
 
@@ -448,12 +467,13 @@ design has a price. It is the owner's switch, with the measured figures (`docs/C
 | Deploying the service, and pointing any application at it | a deploy and a cutover | after milestones 0 to 3 pass locally; as a new Worker beside the frozen one, which is deleted at the cutover |
 | Workers Paid | money | not now; switch at a sustained 80,000 requests a day, with the figures |
 | A read-only Hub token in the Worker | a secret, and the account | yes: anonymous limits are per IP, and a Worker shares Cloudflare's addresses |
-| D1 for requests (milestone 5) | a change to the account; state | not until a consumer needs to take requests online; the file by pull request serves until then |
+| D1 for claims (milestone 5) | a change to the account; state | yes, at milestone 5: it is what lets a read leave a claim. Until then the service claims nothing and the file by pull request serves |
 | Arbitrary GraphQL at the edge | changes what was agreed on 22 December | no: named operations only, as agreed |
 | GraphQL at the edge at all, if milestone 0 measures it over the CPU limit | the owner's direction | keep the schema and the operations as the contract, print their answers in the run, and do not pay for CPU to run a server |
 | A generator of our own for the schemas, if LinkML's cannot print `cells` | bespoke in place of a framework's way; an ADR | yes, about 150 lines, after the test |
 | Shards read whole, not packs with an index | differs from 22 December 16:36 | yes: no format of ours, and anyone can read a shard with `curl` |
-| OGC API Features as the REST face | DELIVERY.md said "only if a consumer needs it" | yes: it replaces a REST shape of our own |
+| OGC API Features as the REST face | D159: only on evidence, when a consumer needs a service, after a CPU spike | yes: the applications are that consumer, and milestone 0 is the spike |
+| The address of the service at the cutover | a cutover | the frozen service's base address, with its routes replaced and none kept as an alias (D174) |
 
 ### What was asked of this layer, and what the design does
 
@@ -471,7 +491,7 @@ read in full. Times are of the owner's message. "Agrees" means the design does w
 | 21 14:55 | the MCP is for the application only and uses data-layer services | D167 | plain HTTP, no MCP | agrees |
 | 22 14:57 | a query layer with few moving parts; a standard interface; measure a huge query first | cell keys; plan then run; a thin HTTP face when a second consumer needs it | one Worker, two caches, no store; limits of section 10 | agrees |
 | 22 14:59 | documents near a site without costly materialisation; shards by H3, cheap to cache | index shards and payloads, by coarse H3 sorted by fine H3, KV for pointers only | section 4: parts from the unify layer's areas | agrees, with no KV |
-| 22 15:02 | where a query that needs a backfill is caught, run and told | a planner, grants, a ledger, poll | caught nowhere on a read; a request is a row; a rule decides at the run | overtaken: reads never start work (17:22; unify design section 9) |
+| 22 15:02 | where a query that needs a backfill is caught, run and told | a planner, grants, a ledger, poll | caught at the read of one thing, as a claim; run by the next run under a rule; told by the cell's own state | agrees, without grants or a ledger: the cell is the key, and nothing runs inline (17:22) |
 | 22 15:14 | dependency chains; many small fills as one; cost and size known first | batching in rounds, a cost vector, a sample mode | the reconciler groups and orders; `--plan` prices; a request call takes 100 cells | agrees; in the unify layer |
 | 22 15:19 | too much glue | missing is an ordinary column; a fill request is a query | `missing` is a field of the cell | agrees |
 | 22 15:23 | a standard for why a value is absent, how it was made, how sure | separate axes; HTTP's own statuses | `missing`, `origin`, `confidence`; `202`, `304`, `503`, RFC 9457 | agrees |
@@ -491,7 +511,7 @@ read in full. Times are of the owner's message. "Agrees" means the design does w
 | 22 16:07 | the stack: tables, DuckDB, GraphQL, edge and application | two paths: pages from materialised files through the Worker; queries by DuckDB; GraphQL is the contract | the same two paths | agrees |
 | 22 16:08 | use GraphQL's modifiers and interfaces; the simplest stack; where rules are evaluated | one schema file as the catalogue; resolvers are DuckDB; pages are named operations | section 5 | agrees on interfaces, `cells` and named operations; the schema is generated (overtaken 23 December); resolvers read shards (overtaken 17:22) |
 | 22 16:09 | the caller says what it prefers | an argument of preference; a `requestFill` mutation | `accept` argument; `POST /requests` | differs: no mutation, so that no `POST` reaches GraphQL and every operation can be cached |
-| 22 16:10 | running the query is the request | yes, under rules of who and how much | no | overtaken: 17:22, unify design section 9, and the test of 29 December |
+| 22 16:10 | running the query is the request | yes, under rules of who and how much | yes: a read of one thing leaves a claim where a rule allows; an anonymous claim never starts paid work | agrees, as decided by the lead on 29 December; the fill waits for the next run (17:22) |
 | 22 16:11 | which request comes first | one key a cell, the rule's order | one row a cell | agrees |
 | 22 16:17 | serverless options; lazy by default | Cloudflare serves, and does no data work (16:19) | the Worker reads and prints | agrees |
 | 22 16:21, 16:36 | the working envelope of the free tiers | 100,000 requests, 10 ms; bytes bypass the Worker; packs, not a file a site | section 14 | agrees; shards in place of packs (section 4) |
@@ -500,7 +520,7 @@ read in full. Times are of the owner's message. "Agrees" means the design does w
 | 22 16:42 | move to the GraphQL transport first, the rest gradually | named operations first, semantics one at a time, each step deletes what it replaces | milestones 1 to 3; the frozen service is deleted at the cutover | agrees |
 | 22 16:44 | fast local tests, set and forget | a sample, recorded answers | the lake in the repository and the vectors | agrees |
 | 22 17:07 | it can target TypeScript or WASM | portable contracts with vectors, not a portable daemon | section 13 | agrees |
-| 22 17:22 | where materialisation runs | nowhere on a read | the layer's rule | agrees |
+| 22 17:22 | where materialisation runs | nowhere on a read; a claim is the only online write, and optional | the same | agrees |
 | 22 18:08 | never say open or safe | public pages say nothing of access | the notice; no field of access | agrees |
 | 22 18:09 | standard cache keys and strong ETags | content hashes | section 8 | agrees |
 
@@ -539,18 +559,45 @@ Asked of it, in a change of its own (never as tasks added to another change):
 2. A hash for each thing that changes only when what is shown or said of it changes (`row_hash` exists for rows;
    unconfirmed that it covers the cell's other values).
 3. For each area file, its box, in the manifest; the serve step then needs no read to list parts.
-4. The rules of `mode: request`, published as rows (name, fields, limit), and a `request` table the reconciler reads.
+4. The rules of `mode: request`, published as rows (name, fields, limit, and whether a claim of an anonymous reader
+   counts, which is never so for a rule that spends money); the rule's name on each missing cell it covers; and a
+   `request` table of claims that the reconciler reads.
 5. The catalogue's licence and credit for each source at the same commit (published today as `catalog_source`).
 
 What it already gives and this layer uses unchanged: the kind tables by area, sorted, with boxes; `cell` with
 origin, confidence and counts; `statement`; `member`; the missing reasons; the order of choice; the vocabulary hash
 in the manifest; one commit a run.
 
-## 18. Parity before the cutover
+## 18. What exists, and what is kept
+
+A data service runs today at `https://drksci.com/dossier/minetl/data/v1`, for the frozen pipeline's datasets
+(`apps/minetl/src/data`, 831 lines; `docs/minetl/DELIVERY.md`). Read: DELIVERY.md in full; of the code, its file
+list only.
+
+| Of the running service | Kept | Not kept, and why |
+|---|---|---|
+| one module a route, and OpenAPI generated from the modules | yes, as the form of the new service (D168: a data service endpoint is one plug-in) | |
+| the cache keyed by repository, commit and path, nothing purged; errors `no-store` | yes | |
+| one client for the Hub, with a read-only token | yes | |
+| files by commit, with range reads, through the Worker | | a link to the lake at the commit: D159, and the request allowance |
+| `current`, editions, the KV pointer, the webhook, the cron backstop | | D174: a commit is the version; a pointer that expires needs no state |
+| `/jobs` | | the `run` table |
+
+| Decision | Says | Kept |
+|---|---|---|
+| D159 | no service is needed to query: the Hub's Parquet is the API; GIS files first; OGC API Features on the Worker only on evidence, over shards the run makes, after a CPU spike | all of it. The files stay the API for questions. The service is the case D159 foresaw, in the form it named |
+| D167 | plain HTTP services described by OpenAPI; no MCP | all of it. Of its list: site detail, nearby and documents are items and `bbox`; requests are claims; files are links; query and aggregate are DuckDB on the client; search is later |
+| D168 | everything is a catalogue file or one plug-in behind a fixed extension point | an endpoint is one route module; an operation is one catalogue file. Its "editions" invariant was overtaken by D174 |
+| D171 | what rests on an ODbL source is published in its own dataset, with its credit | a shard is a table for this purpose: one whose values rest on such a source is written in that dataset, and every answer carries the credit. Unconfirmed how the rebuild's lake lays this out today |
+
+**GraphQL beside "the files are the API".** They answer different questions and neither replaces the other: the
+files answer any question, by anyone, with no service; the service answers the few named questions an application
+asks on every view. GraphQL is the contract of those named questions and one way to send them. It is not a query
+engine over the data, which D159 rules out and this design does not build. The proposed ADR records this.
 
 | PARITY row | Today | Replaced by |
 |---|---|---|
-| O46, files by `current`, edition or commit, with range reads | the frozen Worker proxies files | links to the lake at a commit; `commit=` on every address. Editions are not needed (O45, D174) |
+| O46, files by `current`, edition or commit, with range reads | the running Worker proxies files | links to the lake at a commit; `commit=` on every address. Editions are not needed (O45, D174) |
 | O46, jobs | `/jobs` | the `run` table in the lake |
 | O46, the Hub webhook | moves a KV pointer | not needed: the pointer expires |
 | O47, pages at `/dossier/minetl` | pages inside minetl's Worker, from cards and a bundled snapshot | not minetl's: pages are a consumer. What they read (one site, sites in a box, documents of a site) is answered by sections 3 and 5 |
@@ -560,5 +607,5 @@ The cutover and the deletion of `apps/minetl/src/data` are the owner's to start.
 
 ## 19. Not built first
 
-Arbitrary GraphQL; search of our own; tiles; any proxy of files; request intake online; a mirror; formats other
+Arbitrary GraphQL; search of our own; tiles and FlatGeobuf; any proxy of files; claims online (milestone 5); a mirror; formats other
 than JSON; callbacks; tokens for reads; an SQL or aggregate endpoint; anything that knows an application.

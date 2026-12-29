@@ -223,8 +223,8 @@ export const FIGURES = {
 	},
 
 	layers: {
-		label: 'Three layers, each made from the one below',
-		html: `<div class="stack">${card('dashed', 'Serve', 'designed, not built', `${seq(['Find one thing or one area', 'Keep what the caller accepts', 'Credit every publisher'])}<small>Its rule: an answer adds nothing and starts nothing.</small>`)}<p class="up">reads, and can be made again</p>${card('to', 'Unify', 'designed, being built', `${seq(['Map to one vocabulary', 'Match records of one site', 'Choose a value, keep the others'])}<small>Its rule: every value says which source it came from.</small>`)}<p class="up">made from, and can be made again</p>${card(
+		label: 'Two layers, each made from the one below',
+		html: `<div class="stack">${card('to', 'Unify', 'designed, being built', `${seq(['Map to one vocabulary', 'Match records of one site', 'Choose a value, keep the others'])}<small>Its rule: every value says which source it came from.</small>`)}<p class="up">made from, and can be made again</p>${card(
 			'from', 'Source', 'built',
 			`${seq(['Fetch', 'Keep as served', 'Decode into the publisher’s columns'])}<small>Its rule: nothing the publisher said is changed.</small>`,
 		)}<p class="up">fetched from</p>${card('dashed', 'Publishers', 'not ours', `<p class="cloud">${[own('ArcGIS REST'), own('WFS'), own('OGC API Features'), own('CKAN'), own('STAC'), own('files')].join('')}</p>`)}</div>${KEY}`,
@@ -397,14 +397,14 @@ export const FIGURES = {
 	},
 
 	asking: {
-		label: 'Asking for a value is a row in a list, and a rule decides',
+		label: 'A read answers at once, and may leave a claim',
 		html: `${flow(5, [
-			['Read', 'The answer says <code>not_asked</code>. Nothing else happens.'],
-			['Ask', 'A separate request names the site and the property.'],
-			['List', 'It becomes one row. The same request again adds none.'],
-			['Rule', 'At the next run, a rule with a limit decides whether to look.', 'dashed'],
+			['Read', 'The answer comes at once: <code>not_asked</code>.'],
+			['Claim', 'Where a rule allows it, the read leaves one row. The same value again adds none.'],
+			['Rule', 'At the next run, the rule decides, inside its limit.', 'dashed'],
+			['Fill', 'Paid work only for a claim with a consumer’s token.'],
 			['Read', 'The same address now has the value, or says why not.', 'to'],
-		])}<p class="verdict">${good('never')}<span>Reading does not ask. Only a rule spends, and only inside its limit.</span></p>`,
+		])}<p class="verdict">${good('never')}<span>No read waits, and no read does work. Only a rule spends.</span></p>`,
 	},
 
 	roadmap: {
@@ -412,7 +412,7 @@ export const FIGURES = {
 		html: cols(3, [
 			card('to', 'Works today', 'built', list(['The source layer: fetch, keep as served, decode', 'A connector for each protocol, and a catalogue of settings', 'Runs that resume, check and publish', 'Two public datasets, with a card for each source'])),
 			card('model', 'Being built', 'designed', list(['The unify layer: vocabulary, mapping, matching, choice', 'The loop that keeps mappings up to date', 'A lake in a folder or an S3 bucket'])),
-			card('dashed', 'Next', 'not started', list(['Documents: text and values read from reports', 'Rules that fill gaps inside a budget', 'The serve layer: answers over HTTP (designed)', 'Scheduled runs'])),
+			card('dashed', 'Next', 'not started', list(['Documents: text and values read from reports', 'Rules that fill gaps inside a budget', 'Scheduled runs'])),
 		]),
 	},
 };

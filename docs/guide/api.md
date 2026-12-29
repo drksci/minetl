@@ -1,21 +1,21 @@
-# Serve
+# API
 
 > **Draft.** This page describes a design. Nothing on it is built or running: today the published files are the only way to read
 > minetl's data, as [data](data.md) shows. The address in the examples is made up.
 
-The serve layer answers a question about one thing or one area over HTTP, from small files the run has already made. It adds
-nothing to the data, and a read starts no work.
+The API answers a question about one thing or one area over HTTP. An answer says who said each value, how sure they are, and why
+a value is not there. It adds nothing to the data.
 
-<!-- figure: serving -->
+<!-- figure: answer -->
 
-**What makes it worth having:** an application gets one small, cached answer where it would otherwise scan a table, and the answer
-still says who said each value, how sure they are, and why a value is not there.
+It is the face of a third layer, **serve**, which reads the [unified](unify.md) tables. How an answer is found and kept is on the
+[Caching](caching.md) page.
 
 | It adds | It never |
 |---|---|
 | one thing by its id, the things in a box | holds a fact that is not in the lake |
 | the caller's choice of what it accepts | computes a value, a match or a choice |
-| credit and licence in every answer | starts a fetch or a fill because someone read |
+| credit and licence in every answer | fetches or fills while a caller waits |
 | one cached address | stands between a reader and the files |
 
 The files stay the truth. Whoever has DuckDB reads them as before, and if the service is lost, nothing is.
@@ -24,8 +24,6 @@ The files stay the truth. Whoever has DuckDB reads them as before, and if the se
 
 Oak Hill is made up, and so are its publishers. A survey and a register both record it; the [unify layer](unify.md) made them one
 site. An application asks for it by its id:
-
-<!-- figure: answer -->
 
 ```http
 GET /collections/site/items/urn:minetl:site:xx_survey%2F4417 HTTP/1.1
@@ -42,7 +40,7 @@ Host: minetl.example
     "name": { "value": "Oak Hill Mine", "origin": "source", "source": "xx_register", "confidence": 1, "said": 2 },
     "status": { "value": "CLOSED", "origin": "source", "source": "xx_register", "confidence": 1, "said": 2 },
     "depth_m": { "value": 45, "origin": "source", "source": "xx_register", "confidence": 1, "said": 2 },
-    "ore_tonnes": { "value": null, "missing": "not_asked" }
+    "ore_tonnes": { "value": null, "missing": "not_asked", "rule": "tonnage-of-deep-sites" }
   },
   "attribution": [
     { "source": "xx_register", "publisher": "Mines register", "licence": "CC-BY-4.0" },
@@ -145,12 +143,24 @@ origin, and how many missing for each reason.
 
 ## Requests
 
-A read never asks for anything. An answer that says `not_asked` is complete, and it is cached.
+A read is answered at once, and no work is done while a caller waits. Where a [rule](loading.md#rules) allows it, a read of a
+missing value also leaves a **claim**: a note that somebody wanted this value. The next run takes the claims, and the rule decides.
 
 <!-- figure: asking -->
 
-Asking is a separate act, and it only adds a row to a list. What is filled is decided by a [rule](loading.md#rules) with a limit,
-when the next run comes. The first form of the list is a file in minetl's repository. Online, it would be:
+In the example, `ore_tonnes` is `not_asked` and names a rule, so reading Oak Hill leaves one claim for that cell. The caller reads
+the site again later, with the `ETag` it has. While nothing has changed the answer is `304`. When a run has looked, the cell holds a
+value, or `error`, or `not_fillable`.
+
+| What holds it in bounds | How |
+|---|---|
+| only where a rule allows | the run marks each missing value a rule covers; a value without the mark never makes a claim |
+| the same request again is the same claim | a claim is kept under the thing and the property, so a thousand readers are one row |
+| an anonymous reader never starts paid work | a fill that costs money is done only for a claim made with a consumer's token |
+| a claim spends nothing | only the rule does, inside its limit, when the run comes |
+| a crawler cannot flood it | a page of many things makes no claim, and neither does a cached answer |
+
+A consumer with a token can claim many values at once, without reading each thing:
 
 ```http
 POST /requests HTTP/1.1
@@ -167,45 +177,7 @@ Content-Type: application/json
 }
 ```
 
-The caller then reads the site again, with the `ETag` it has. While nothing has changed the answer is `304`. When the run has
-looked, the cell holds a value, or `error`, or `not_fillable`.
-
-| What keeps it from being abused | How |
-|---|---|
-| a request spends nothing | only the rule does, inside its limit |
-| one row for one cell | the same request twice is one row |
-| only what can be filled is listed | a cell with a value, or one no rule covers, is answered at once and not written |
-| no anonymous requests | a token for each consumer |
-
-## Finding
-
-The service never opens Parquet. The run writes **shards** beside the unified tables, in the same commit: small files of plain
-JSON, one thing a line.
-
-| To find | The service reads |
-|---|---|
-| one thing | the one shard named by a hash of its id |
-| the things in a box | a list of parts with their boxes, then the few parts that meet the box |
-
-A shard is small enough to read whole, so there is no index format to keep right, and anyone can read one without the service. The
-parts follow the areas the unify layer already sorts its tables by.
-
-## Caching
-
-An answer is read at one commit of the dataset and names it. Nothing is purged: a file of an old commit simply stops being asked
-for.
-
-| Answer | Kept for |
-|---|---|
-| which commit is the newest | five minutes |
-| an answer at a named commit (`commit=…`) | a day |
-| an answer at the newest commit | five minutes, then served while a fresh one is fetched |
-| an error | not kept |
-
-A new commit is visible within minutes, and no answer mixes two commits. A thing that did not change keeps its `ETag` from one
-commit to the next. A day, not longer, because a source that is [taken down](principles.md) has to leave the caches too.
-
-When the lake does not answer, what is cached is served. With nothing cached, the answer is `503` and says when to try again.
+If the list of claims is lost or cannot be written, every answer is the same as before, and a later read makes the claim again.
 
 ## Limits
 
@@ -230,7 +202,7 @@ requests with the answers they must get; an implementation that passes them is t
 
 ## Later
 
-Not in the first version: search by name, map tiles as one file in the lake, requests online, and a second copy of the shards on
-another host. Until search is built, Hugging Face's own viewer searches and filters the published tables.
+Not in the first version: search by name, map tiles as one file in the lake, and claims kept online. Until search is built, Hugging
+Face's own viewer searches and filters the published tables.
 
-Next: [loading](loading.md) for rules and fills, or [unify](unify.md) for where the values come from.
+Next: [caching](caching.md) for how an answer is found and kept, or [loading](loading.md) for rules and fills.

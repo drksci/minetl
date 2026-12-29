@@ -46,8 +46,11 @@ shown and stopped on its own. Each task names its check.
 - [ ] 4.3 Measure CPU and cache hits for a day. Check: `docs/COSTS.md`; `docs/minetl/rebuild/PARITY.md` rows O46, O47 and 22.
 - [ ] 4.4 The guide page loses its Draft mark for what is live. Check: the docs build.
 
-## 5. Requests
+## 5. Claims
 
-- [ ] 5.1 `catalog/requests.yaml` and a rule of `mode: request` that reads it. Check: a requested cell is filled by the next run inside the rule's limit; a cell no rule covers is reported and not filled.
-- [ ] 5.2 Only with the owner's yes to D1: `POST /requests`. Check: the same request twice is one row; a request for a filled cell writes nothing; no token, no row.
-- [ ] 5.3 A read fills nothing. Check: a test reads every address of the service against a counting lake and a counting list: no write.
+- [ ] 5.1 The run writes a rule's name on each missing cell that a rule of `mode: request` covers. Check: a cell outside every rule's scope has none.
+- [ ] 5.2 `catalog/requests.yaml` and a rule of `mode: request` that reads it. Check: a claimed cell is filled by the next run inside the rule's limit; a cell no rule covers is reported and not filled.
+- [ ] 5.3 Only with the owner's yes to D1: a read of one thing leaves a claim for each missing cell that carries a rule, after the answer is sent. Check: vectors with a counting list: the same read twice is one row; a cell with no rule, a page of many, and a cached answer write none; a failing list changes no answer.
+- [ ] 5.4 `POST /requests` for a consumer. Check: no token, no row; each of the four answers has a vector.
+- [ ] 5.5 An anonymous claim never starts paid work. Check: a run with a paid rule and only anonymous claims spends nothing and says so; with a consumer's claim it fills inside the limit.
+- [ ] 5.6 No read waits and no read works. Check: a test reads every address against a counting lake: no publisher is asked, no fill starts, and the only write is the claim.

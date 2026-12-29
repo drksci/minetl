@@ -6,8 +6,7 @@ published files do.
 
 ## Context
 
-Four parties, and one direction of flow. Applications are not part of minetl: they read the lake like anyone else. A small service
-in front of the lake, for applications, is [designed and not built](serve.md).
+Four parties, and one direction of flow. Applications are not part of minetl: they read the lake like anyone else.
 
 <!-- figure: context -->
 
@@ -25,7 +24,6 @@ the dataset only when a source is withdrawn.
 |---|---|---|---|
 | Source | nothing the publisher said is changed | built | [Pipeline](#pipeline), below |
 | Unify | every value says which source it came from | a first version is published; the design is being built | [Unify](unify.md) |
-| Serve | an answer adds nothing and starts nothing | designed, not built | [Serve](serve.md) |
 
 ## Pipeline
 
@@ -141,7 +139,7 @@ Each choice was made for what it gives, and each has a cost that is accepted.
 | Keep what was served, byte for byte | anything can be made again, and checked against the original | storage |
 | The published files are the only memory | no separate database to keep, back up or migrate | what may not be published exists on one machine only |
 | A source is settings, not code | a new source needs no new code path | a connector has to foresee a protocol's variations |
-| A program that exits, not a service | nothing to keep alive, patch or guard | data is as fresh as the last run; an application that needs one small answer waits for the [serve layer](serve.md), which is designed to hold no data of its own |
+| A program that exits, not a service | nothing to keep alive, patch or guard | data is as fresh as the last run |
 | Rebuild and replace, never migrate | no old formats to support | a reader who needs a fixed version names its commit |
 
 ## Quality

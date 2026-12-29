@@ -73,27 +73,43 @@ A property with no value SHALL carry the unify layer's missing reason, unchanged
 - **WHEN** a property of a thing was never looked for
 - **THEN** the answer says `not_asked`
 
-### Requirement: A read starts nothing
-Reading any address of the service SHALL NOT start a fetch, a fill or a request, and SHALL NOT write anywhere but the cache.
+### Requirement: A read answers at once and does no work
+Reading any address of the service SHALL be answered from what is published, with the reason for every missing value, and SHALL NOT fetch from a publisher, start a fill or wait for one. The only thing a read MAY write, besides the cache, is a claim.
 
 #### Scenario: A crawler
 - **WHEN** every address of the service is read
-- **THEN** no publisher is asked for anything and no row is added to any list
+- **THEN** no publisher is asked for anything, no fill starts, and each answer is given at once
 
-### Requirement: A fill is asked for, and a rule decides
-A request for a fill SHALL be a row that names a thing and a property. Only a rule whose mode is `request`, with a limit, SHALL act on it, at a run. The same request twice SHALL be one row.
+#### Scenario: The list of claims is lost or fails
+- **WHEN** a claim cannot be written
+- **THEN** the answer is the same, and a later read makes the claim
 
-#### Scenario: A request a rule covers
-- **WHEN** a cell that is `not_asked` is requested and a rule of mode `request` covers it
-- **THEN** the next run fills it inside the rule's limit, and the thing's answer changes
+### Requirement: A read may claim a fill, where a rule allows it
+A read of one thing SHALL leave a claim for a missing cell only if the run marked that cell as covered by a rule whose mode is `request`. A claim SHALL be keyed by the thing and the property, so that repeated requests for one cell are one claim. Only a rule, with a limit, at a run, SHALL act on a claim. A claim of an anonymous reader MUST NOT start work that costs money.
 
-#### Scenario: A request nothing covers
-- **WHEN** a requested cell is covered by no rule, has a value or is pending
-- **THEN** the caller is told that state at once and no row is written
+#### Scenario: A missing value a rule covers
+- **WHEN** a thing is read whose cell is `not_asked` and carries a rule
+- **THEN** the answer says `not_asked` at once, one claim exists for the cell, and the next run fills it inside the rule's limit
 
-#### Scenario: No token
-- **WHEN** a request arrives online without a consumer's token
-- **THEN** it is refused
+#### Scenario: A thousand readers
+- **WHEN** the same missing cell is read a thousand times
+- **THEN** there is one claim
+
+#### Scenario: A cell no rule covers
+- **WHEN** a thing is read whose missing cell carries no rule
+- **THEN** no claim is made
+
+#### Scenario: An anonymous reader and a paid fill
+- **WHEN** the only claims for a cell are anonymous and the rule that covers it spends money
+- **THEN** the run does not fill it, and says so
+
+#### Scenario: A consumer claims many
+- **WHEN** a consumer with a token sends a list of cells
+- **THEN** each is answered as listed, already listed, not needed or covered by no rule, and without a token none is listed
+
+#### Scenario: A page of many things
+- **WHEN** a page of things is read
+- **THEN** no claim is made
 
 ### Requirement: Every answer names its commit and its publishers
 Every answer SHALL name the commit it was read at, and SHALL credit each source whose value is in it with its publisher and its licence as stated, or `not stated`. A caller SHALL be able to pin a commit.

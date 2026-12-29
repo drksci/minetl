@@ -27,12 +27,15 @@ sets every one of those asks beside what this design does.
 - **The caller says what it accepts** (`origin`, `confidence`). A value that is not there says why (`missing`), and
   a value the caller's filter left out says so (`excluded`).
 - **Every answer** names its commit, credits each publisher with its licence, and carries the safety notice.
-- **A read starts nothing.** A fill is asked for as a row in a list, and only a rule with a limit acts on it.
+- **A read answers at once and does no work.** Where a rule allows it, a read of a missing value leaves a claim that
+  the next run takes. The same claim twice is one row, and an anonymous reader's claim never starts paid work.
+- **One proposed ADR** ([adr-proposed.md](adr-proposed.md)) says what is kept of the running data service and of
+  D159, D167, D168 and D171, and where GraphQL sits beside "the files are the API".
 - **Cached by commit**, with no store of our own: a lost service loses nothing.
 - **Portable:** one application on the Fetch API, tested by contract vectors, run from a folder on a laptop.
 
 **Out of scope:** any deploy or cutover; money; pages and applications; MCP (D167); arbitrary GraphQL; search,
-tiles and online requests beyond their design (later milestones); the frozen pipeline.
+tiles and online claims beyond their design (later milestones); the frozen pipeline.
 
 ## Milestones
 
@@ -45,7 +48,7 @@ Each stands on its own and can be the last one built. Nothing starts before appr
 | 2 | **The service, locally.** Items by id and by box, the filter, credit, the notice, caching headers, failure of the lake | the contract vectors, with no network; the OGC test suite | 3 days | Sonnet | Opus |
 | 3 | **Named GraphQL operations**, if milestone 0 measured them inside the limit | the vectors of the operations; an operation not on the list is refused | 2 days | Sonnet | Opus |
 | 4 | **Live, on the free plan** (the owner's yes) | measured CPU and cache hits in `docs/COSTS.md`; one live check | 1 day | Opus | Opus |
-| 5 | **Requests online** (the owner's yes: D1) | a request becomes a row once; a rule fills it inside its limit; a read fills nothing | 2 days | Sonnet | Opus |
+| 5 | **Claims online** (the owner's yes: D1) | a read of a missing cell that a rule covers leaves one row, once; a rule fills it inside its limit; an anonymous claim starts no paid work; no read waits | 2 days | Sonnet | Opus |
 | 6 | Named, each a change of its own when wanted: tiles, search, a mirror | | | | |
 
 **Success criteria** (each a command with a time limit):
@@ -61,7 +64,7 @@ Each stands on its own and can be the last one built. Nothing starts before appr
 
 ### New Capabilities
 
-- `serve`: the files the run makes for the service, its two faces, the caller's filter, requests, caching, limits,
+- `serve`: the files the run makes for the service, its two faces, the caller's filter, claims, caching, limits,
   credit, safety and portability.
 
 ### Modified Capabilities
@@ -76,10 +79,12 @@ None.
   `docs/minetl/rebuild/{PARITY,NAMING,OPERATING}.md`, `docs/minetl/rebuild/adr/**`, `docs/COSTS.md`. At the cutover,
   by the owner's word: `apps/minetl/src/data/**` is deleted. **Now, as a proposal:** this folder,
   `docs/guide/{serve,README,concepts,architecture,loading,roadmap,glossary}.md`, `site/scripts/{pages,figures}.mjs`.
-- **Owner decisions touched:** D167 (kept); D157 (kept: the Worker never opens Parquet, and stays on the free plan);
+- **Owner decisions touched:** D159 (kept: the files are the API, and the service is the case it foresaw); D168
+  (kept: one route module an endpoint); D171 (kept: credit, and the dataset of what rests on ODbL); ADR 0007 (kept:
+  a claim is taken by the next run); D167 (kept); D157 (kept: the Worker never opens Parquet, and stays on the free plan);
   D174 (kept: no editions, no pointer store, files rebuilt and replaced); D176, D177 (kept, in every answer); D79
   (`docs/COSTS.md` is updated at milestone 4); the direction of 22 December on GraphQL (kept in the form then
   agreed; two questions put to the owner); DELIVERY.md (the frozen service: replaced at the cutover, not changed).
 - **The unify layer** is asked for five things (design section 17), in a change of its own.
-- **Questions for the owner:** nine, in design section 15. Two are money or a deploy; nothing of either happens
+- **Questions for the owner:** ten, in design section 15. Two are money or a deploy; nothing of either happens
   before the answer.
