@@ -1,58 +1,48 @@
 # Architecture
 
-minetl is one Python program and two public datasets. The program reads publishers, keeps what they serve, works out tables
-from it and sends both to the **lake**: open files that anyone can read. Hugging Face is one
-place for a lake, and the one that the live minetl uses. A folder and S3 storage are [being added](roadmap.md). No server has to stay up, and no database holds the truth: the published files do.
+minetl is one Python program and two public datasets. The program reads publishers, keeps what they serve, makes tables from it and
+publishes both to the **lake**: open files that anyone can read. No server has to stay up, and no database holds the truth. The
+published files do.
 
 ## Context
 
-```mermaid
-flowchart TB
-    publishers["<b>Publishers</b><br/>geological surveys, mining<br/>agencies, data portals"]
-    maintainer(["<b>Maintainer</b><br/>catalogue, corrections"])
-    minetl["<b>minetl</b><br/>fetches, keeps, decodes,<br/>links and publishes"]
-    lake[("<b>Lake</b><br/>source tables,<br/>unified tables")]
-    readers(["<b>Readers</b><br/>apps, SQL, notebooks"])
-    maintainer -->|"entries, by pull request"| minetl
-    publishers -->|"what they serve"| minetl
-    minetl -->|"files, in commits"| lake
-    maintainer -->|"corrections, as a list"| lake
-    lake -->|"read, without an account"| readers
-```
+Four parties, and one direction of flow. Applications are not part of minetl: they read the lake like anyone else.
 
-How a request finds its data, and what fills a gap, is in [loading](loading.md). Applications are not part of minetl. They read the datasets like anyone else, and live in repositories of their own.
+<!-- figure: context -->
+
+The lake is on Hugging Face today, as two datasets. A folder or an S3 bucket in its place is [designed](publishing.md#lake).
 
 ## Layers
 
-```mermaid
-flowchart TB
-    subgraph l1 ["1. Source layer: built"]
-        direction LR
-        fetch["Fetch"] --> keep["Keep as served"] --> decode["Decode into the<br/>publisher's columns"]
-    end
-    subgraph l2 ["2. Unify layer: being redesigned"]
-        direction LR
-        map["Express in<br/>one vocabulary"] --> match["Match records<br/>of one site"] --> best["Pick a value,<br/>keep the others"]
-    end
-    subgraph l3 ["3. Above it: a first version, on hold"]
-        direction LR
-        docs["Text of reports"] --> links["Links from reports<br/>to sites"] --> app["Tables made<br/>for the atlas"]
-    end
-    l1 --> l2 --> l3
-```
+Each layer is made only from the one below it, so each can be thrown away and made again. Only the bytes a publisher served cannot
+be made again. Those are never rewritten, and never deleted from the dataset.
 
-Parts of layers 2 and 3 were built early and are on hold. From here on, each layer is finished before the next one starts.
+<!-- figure: layers -->
 
-A layer is made from the one below it, and can be made again. (Sites also read their own previous rows, so that their ids stay
-the same.) Only the bodies a publisher served cannot be made again, so those are never rewritten, nor deleted from the dataset.
+| Layer | Its rule | State | Read on |
+|---|---|---|---|
+| Source | nothing the publisher said is changed | built | [Pipeline](#pipeline), below |
+| Unify | every value says which source it came from | a first version is published; the design is being built | [Unify](unify.md) |
 
-| Layer | Its rule | Read on |
-|---|---|---|
-| Source | changes nothing the publisher said | [Pipeline](pipeline.md) |
-| Unify | every value says which source it came from | [Schema](schema.md#unify) |
-| Above | made for a use; can be thrown away and made again | [Roadmap](roadmap.md) |
+## Pipeline
+
+This is the source layer, followed for one source. It changes nothing, corrects nothing and joins nothing.
+
+<!-- figure: pipeline -->
+
+Three properties come from the order of these steps:
+
+- **Incremental.** Where a publisher states an edit date or a content hash, an unchanged source costs one small request. A marker
+  that could miss a change, such as a row count, is never enough to skip a fetch ([how it is decided](fetching.md#changes)).
+- **Content-addressed.** Every response body is stored under its SHA-256, a fingerprint of its bytes. The same bytes are stored
+  once, and a damaged file is found by its name.
+- **Safe to stop.** A snapshot is written only after every body it names, and published only after them too. A run can be killed at
+  any moment, and nobody can read a record of something that is not there.
 
 ## Sequence
+
+The same steps, as calls between the parts of the program. Every request goes through one HTTP client, which holds the pauses and
+limits for each host.
 
 ```mermaid
 sequenceDiagram
@@ -83,68 +73,79 @@ sequenceDiagram
     R->>H: raw, then tables, then snapshots
 ```
 
-Every request goes through landing's one client, which holds the pauses and limits. The order is what makes it safe to kill at any moment. A snapshot is written only after every body it names, and published
-only after them too, so nobody can read a record of something that is not there.
+## Packages
+
+The code is in `src/minetl`, in six packages with one job each. A package uses only those below it in this table.
+
+| Package | Does | Knows about |
+|---|---|---|
+| `runner` | the commands, the order of work, publishing | everything below |
+| `engine` | runs each step, and skips what has not changed | [CocoIndex](https://cocoindex.io): the only package that does |
+| `landing` | fetches, stores as served, checks | connectors and the store |
+| `connectors` | one class for each protocol | the protocol, and nothing else |
+| `store` | files here and in the lake | the file system and Hugging Face |
+| `contracts` | names, paths, keys and states | nothing: every package uses it |
+
+CocoIndex runs the fetch. Each page or file is one of its components, remembered by what was asked and by the publisher's change
+marker, which is what lets a killed fetch go on from where it stopped. CocoIndex never decides what is kept: `landing` alone writes to
+the store.
+
+## Resilience
+
+Failure is the normal case with hundreds of servers that are not ours. Each kind has one stated outcome, and none of them loses
+published data.
+
+| If | Then |
+|---|---|
+| a run is killed | the next one goes on, and asks only for what had not arrived |
+| a publisher sends part of a table | the fetch is refused, and the last good copy stays |
+| one page or file cannot be read | it is [quarantined](checks.md#quarantine), and the last readable one stays current |
+| a column that the unified tables read disappears (schema drift) | the source is [held](checks.md#holds) until a person accepts it |
+| a stored file is damaged | the run that reads it fails by name, and the next fetch puts it back |
+| the disk is nearly full | a run does not start; each fetch has a limit on what may wait on disk |
+| one source fails | only that source fails |
 
 ## Deployment
 
-```mermaid
-flowchart TB
-    subgraph gh ["GitHub"]
-        direction LR
-        code["Code, catalogue,<br/>requirements, docs"]
-        site["This documentation"]
-        code -->|"built when they change"| site
-    end
-    subgraph mac ["One Mac"]
-        direction LR
-        state[("CocoIndex state:<br/>a cache, can be deleted")] <--> run["The runner"]
-        run <--> disk[("Its store:<br/>bodies, snapshots, tables")]
-    end
-    subgraph lake ["Lake: Hugging Face, for the live minetl"]
-        direction LR
-        source[("minetl-source")]
-        facets[("minetl-facets")]
-    end
-    gh --> mac --> lake
-```
+There is little to deploy: a program that runs and exits, on one machine, started by hand today.
 
-The Mac's store is a working copy. When it passes 50 GB, raw files that are already published are deleted from it, and read back
-from the lake when they are needed. What a publisher's terms keep from being published exists only on the Mac. The design
-allows other machines, but one is all it runs on today.
+| Where | Holds | If it is lost |
+|---|---|---|
+| GitHub | the code, the catalogue of sources, and this documentation, which is built from the repository | it is cloned again |
+| The machine that runs it | a working store of bodies, snapshots and tables, and CocoIndex's state | the state is a cache; the store is read back from the lake |
+| The lake | both datasets, with their history | this is the copy that matters |
+
+The working store is trimmed when it passes its [limit](settings.md#resources): raw files that are already public are deleted from
+it, and read back from the lake when they are needed. One thing exists only on the machine: what a publisher's terms keep from being
+published.
 
 ## Stack
 
 | Part | Uses | Because |
 |---|---|---|
-| Incremental fetching | [CocoIndex](https://cocoindex.io) | it remembers what was done, so a killed run goes on ([ADR 0009](../minetl/rebuild/adr/0009-fetching-inside-cocoindex.md)) |
-| Tables | Parquet, DuckDB | open, and readable over the web without a server |
-| The lake, and its versions | Hugging Face datasets | free to read, and a commit is a version ([ADR 0004](../minetl/rebuild/adr/0004-publish-check-and-versions.md)) |
-| Settings and checks on them | YAML, Pydantic | a misspelt option fails before a request is made |
-| Requirements | [OpenSpec](https://openspec.dev) | each change states what it promises before it is built |
+| Incremental processing | [CocoIndex](https://cocoindex.io) | it remembers what was done, so only what changed is redone, and a killed run goes on |
+| Tables | Parquet, GeoParquet, DuckDB | open, and readable over the web without a server |
+| The lake, and its versions | Hugging Face datasets | free to read, and a commit is a version |
+| Settings, and checks on them | YAML, Pydantic | a misspelt option fails before a request is made |
+| Requirements | [OpenSpec](https://openspec.dev) | each change states what it promises, as scenarios, before it is built |
 
 ## Tradeoffs
+
+Each choice was made for what it gives, and each has a cost that is accepted.
 
 | Choice | Gives | Costs |
 |---|---|---|
 | Keep what was served, byte for byte | anything can be made again, and checked against the original | storage |
-| The published files are the only memory | no separate database to keep, back up or migrate | what may not be published exists only on the Mac |
-| A source is settings, not code | a new source needs no release of new code paths | a connector has to foresee a protocol's variations |
+| The published files are the only memory | no separate database to keep, back up or migrate | what may not be published exists on one machine only |
+| A source is settings, not code | a new source needs no new code path | a connector has to foresee a protocol's variations |
 | A program that exits, not a service | nothing to keep alive, patch or guard | data is as fresh as the last run |
-| Rebuild and replace, never migrate | no old formats to support | readers who need a fixed version name its commit |
-
-The reasons are written out in the [decision records](../minetl/rebuild/adr), and the whole design is in
-[PLAN.md](../minetl/rebuild/PLAN.md).
+| Rebuild and replace, never migrate | no old formats to support | a reader who needs a fixed version names its commit |
 
 ## Quality
 
-```mermaid
-flowchart LR
-    spec["<b>Requirement</b><br/>openspec/specs"] --> test["<b>Test</b><br/>on a publisher's<br/>recorded answers"]
-    test --> gate["<b>Gate</b><br/>the fast tests, types, lint,<br/>on the exact merge"]
-    gate --> check["<b>Live check</b><br/>one small request"]
-    check --> verify["<b>Verify</b><br/>published bytes<br/>against ours"]
-```
+A promise is written down before it is built, and proven at each of five levels.
 
-Tests run the production path on answers recorded from real publishers, with the network off. The full gate runs on the
-maintainer's Mac before each merge. GitHub runs the checks of this documentation.
+<!-- figure: quality -->
+
+Tests run the production path on answers recorded from real publishers, with the network off. So a change that would read a
+publisher differently fails before it is merged, not on a live server.

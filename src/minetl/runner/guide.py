@@ -210,7 +210,7 @@ SETTINGS: dict[str, dict[str, str]] = {
         "priority": "Which source is believed first when two state the same site; the lower number wins",
         "identity": "How its records find the site that they are another record of",
     },
-    "Legacy": {"admission": "Its limits for a sudden loss of rows or a point out of place"},
+    "Checks": {"admission": "Its limits for a sudden loss of rows or a point out of place"},
 }
 TRYING: dict[str, str] = {
     "backoff.attempts": "The most times one request is sent",
@@ -421,7 +421,7 @@ FIELDS: dict[type, dict[str, str]] = {
         "sha256": "Of a file of a collection: the hash it is stored under",
     },
     Traits: {
-        "storage": "Required. The [storage modes](pipeline.md#storage) it supports, its default first",
+        "storage": "Required. The [storage modes](loading.md#storage) it supports, its default first",
         "points_at": "What its address is, from which `add` drafts an entry: a server, a record, a file or a listing",
         "lists_layers": "How its server lists layers, so that `discover` can walk them",
         "layer_in_path": "A pattern that finds one layer in an address, with the group `layer`",

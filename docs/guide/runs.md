@@ -11,14 +11,14 @@ Nothing has to be remembered between runs beyond what is in the store.
 flowchart TB
     start(["run"]) --> ready{"Alone, and room<br/>on the disk?"}
     ready -->|no| stop(["Stop, and say so"])
-    ready -->|yes| repair["Finish what an earlier run left:<br/>decode, publish, shared tables"]
+    ready -->|yes| repair["Finish what an earlier run left:<br/>decode, publish, unified tables"]
     repair --> any{"Anything due<br/>to fetch?"}
     any -->|no| say(["Say what needs a person"])
     subgraph pass ["One pass"]
         direction TB
         fetch["Fetch from several hosts at once,<br/>one source at a time on each"] --> decode["Decode each as it arrives"]
         decode --> gather["Publish, many sources in a commit"]
-        gather --> shared["Rebuild the shared tables<br/>that changed, and publish them"]
+        gather --> shared["Rebuild the unified tables<br/>that changed, and publish them"]
     end
     any -->|yes| fetch
     shared --> any

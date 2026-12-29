@@ -1,5 +1,4 @@
-// What is on the site: the guide, and nothing else. The repository's working papers (plans, records, requirements, decisions, the
-// pipeline that is being replaced) are for whoever works on it, and stay there.
+// What is on the site: the guide, and nothing else.
 
 export const SITE = 'https://drksci.github.io';
 export const BASE = '/minetl';
@@ -12,14 +11,11 @@ export const GUIDE = [
 	{ file: 'data', section: 'start' },
 	{ file: 'sources', section: 'start' },
 	{ file: 'architecture', section: 'design' },
-	{ file: 'pipeline', section: 'design' },
 	{ file: 'loading', section: 'design' },
-	{ file: 'policies', section: 'design' },
-	{ file: 'unify', section: 'design', draft: true },
 	{ file: 'fetching', section: 'design' },
 	{ file: 'checks', section: 'design' },
 	{ file: 'publishing', section: 'design' },
-	{ file: 'schema', section: 'design' },
+	{ file: 'unify', section: 'design', draft: true },
 	{ file: 'principles', section: 'design' },
 	{ file: 'cli', section: 'use' },
 	{ file: 'runs', section: 'use' },

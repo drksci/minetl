@@ -1,42 +1,37 @@
 # Publishing
 
-How what is stored here becomes the two public datasets on Hugging Face, and why a reader never sees half of a change. Every number
-is in [settings](settings.md#publishing).
+How what is stored on the machine that fetched it becomes the two public datasets, and why a reader never sees half of a change.
+The datasets are on Hugging Face today; any other place for them is a [draft](#lake). Every number is in
+[settings](settings.md#publishing).
 
 ## Order
 
-```mermaid
-flowchart TB
-    ready["A source is fetched,<br/>decoded and checked"] --> wait["Waits for others,<br/>to share a commit"]
-    wait --> raw["<b>1. Raw files</b><br/>added, never replaced"]
-    raw --> tables["<b>2. Tables</b><br/>a changed one is replaced whole"]
-    tables --> snapshots["<b>3. Snapshots</b><br/>name what is now there"]
-    snapshots --> cards["<b>4. Cards</b><br/>one for each source"]
-    cards --> shared["<b>5. Shared tables</b><br/>in one commit"]
-```
+A finished source waits for others, to share a commit. Then its files go out in an order that is safe to stop at any point.
+
+<!-- figure: order -->
 
 A snapshot is never public before the files it names. If a run stops anywhere in between, the next one compares what is here with what is
 public, by hash, and sends the rest. A file that is already there is not sent again.
 
-| | Raw files | Tables | Snapshots | Shared tables |
+| | Raw files | Tables | Snapshots | Unified tables |
 |---|---|---|---|---|
 | Dataset | `minetl-source` | `minetl-source` | `minetl-source` | `minetl-facets` |
 | Changed by | adding only | replacing the whole table | adding only | replacing what changed |
 | Made again from | the publisher | raw files | | source tables |
 
 There are no version numbers and no old forms to support: the version of the data is the commit on Hugging Face, and an earlier one can be
-read by its id ([D174](../DECISIONS.md)).
+read by its id.
 
 ## Exclusions
 
 | | Because |
 |---|---|
 | a source marked `redistribute: no` | its publisher's terms forbid it; only the record of the fetch goes out |
-| a source marked `redistribute: no` and `not_filled: terms` | it is [withdrawn](#withdrawal): nothing more of it goes out, and the shared tables are made without it |
+| a source marked `redistribute: no` and `not_filled: terms` | it is [withdrawn](#withdrawal): nothing more of it goes out, and the unified tables are made without it |
 | a source read on demand | nothing of it is stored |
 | a sample | it is not the whole source, and never replaces it |
 | a source with what looks like a key or password in its record | the whole source waits for a person |
-| shared tables made from a source that may not be passed on | the whole set is refused |
+| unified tables made from a source that may not be passed on | the whole set is refused |
 | a source that is [held](checks.md#holds) | its last good data stays public |
 
 ## Commits
@@ -52,7 +47,7 @@ answer, that commit waits, and a second one in a row stops sending for a while.
 
 Each source has a card with the same parts: what it is, whose it is and on what terms, its state, its tables with their
 columns and how full each is, and how to read it. Cards are written from the catalogue and from the files
-themselves, so they are never edited by hand ([D180](../DECISIONS.md)).
+themselves, so they are never edited by hand.
 
 ## Withdrawal
 
@@ -77,8 +72,7 @@ finished, `status` and `run` say "withdrawal not finished". A source that lists 
 are marked.
 
 **Earlier commits on Hugging Face still hold all of it**, for anyone who has their id. Removing that history cannot be undone, and is a
-separate step that only the owner approves. The store on this machine keeps its copy, and the live site, which another pipeline feeds, is not
-changed.
+separate and deliberate step, never part of a run. The store on the machine keeps its copy.
 
 ## Rehearsal
 
@@ -96,6 +90,31 @@ Publishing needs a Hugging Face token in `HF_TOKEN`; without one `run` stops bef
 
 Once the store here is over its limit, raw files that are public with the same hash are deleted here, oldest first. Snapshots and tables stay, and so
 does everything that is not public.
+
+## Lake
+
+> **Draft.** Designed, not built. Today the lake is Hugging Face.
+
+The place both datasets are published to is called the **lake**, and it becomes one setting: `MINETL_LAKE`, with an address that
+starts `hf://`, `file://` or `s3://`. Leaving Hugging Face is then a setting and an upload, not a rewrite.
+
+| Lake | A commit is | A reader |
+|---|---|---|
+| Hugging Face (`hf://`) | a commit to the dataset, as today | reads paths, as today |
+| A folder (`file://`) | a new index, put in place by a rename under a lock | asks the index which file is at which path |
+| An S3 bucket (`s3://`) | a new index, written only if nobody else wrote one first (a conditional write) | the same |
+
+The three differ in what they can do at once. Hugging Face commits many files together. S3 can write one key atomically, and a
+folder can rename one file. So in a folder and in a bucket each file is stored as an object named by its SHA-256, and one small
+table, `index.parquet`, says which object is at which path. Replacing the index is the commit: a reader sees the old set of files
+or the new one, never a mix.
+
+- S3 is reached through [`obstore`](https://developmentseed.org/obstore/), and the working store stays a local folder.
+- The index is the one part that is ours. The table formats that commit atomically (Iceberg, Delta Lake) commit one table, and hold
+  no PDFs or cards.
+- What a folder or a bucket does not give: a viewer, a history of commits, and paths that can be globbed. Only the newest commit
+  can be read there.
+- A run never deletes an object from a bucket.
 
 The code is in [`runner/publish.py`](../../src/minetl/runner/publish.py),
 [`runner/publish_facets.py`](../../src/minetl/runner/publish_facets.py) and [`runner/withdraw.py`](../../src/minetl/runner/withdraw.py).

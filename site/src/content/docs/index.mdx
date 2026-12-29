@@ -31,21 +31,25 @@ import { figure } from '../../../scripts/figures.mjs';
 	<img class="light:sl-hidden" src={dark.src} width="1200" height="400" alt="Publishers are read into the source layer, one table each and unchanged; the unify layer joins them into one table in one vocabulary" />
 </div>
 
-## Layers
+## Why
 
-minetl keeps two layers. **Source** is what each publisher said. **Unify** is the same facts in one vocabulary, joined into one record a
-site. Here is one made-up mine in both:
+Public records of mines are scattered over hundreds of agencies, each with its own format, words and map, and they disagree. minetl
+reads them all, keeps every response exactly as it was served, and joins them into one record a site, in which every value still
+names the publisher that said it.
+
+It keeps two layers. **Source** is what each publisher said. **Unify** is the same facts in one vocabulary. Here is one made-up
+mine in both:
 
 <Fragment set:html={figure('unify')} />
 
-The source layer is built. The unify layer has a first version and is [being redesigned](/minetl/guide/roadmap/).
+The source layer is built. The unify layer is published in a first version, and its [full design](/minetl/guide/unify/) is being built: see the [roadmap](/minetl/guide/roadmap/).
 
 ## Explore
 
 <CardGrid>
+	<LinkCard title="Concepts" href="/minetl/guide/concepts/" description="Why it exists, and what it does differently." />
 	<LinkCard title="Cases" href="/minetl/guide/cases/" description="Nine problems of data and AI, and an answer to each." />
-	<LinkCard title="Concepts" href="/minetl/guide/concepts/" description="The idea, in pictures." />
-	<LinkCard title="Data" href="/minetl/guide/data/" description="Read the tables. No account needed." />
+		<LinkCard title="Data" href="/minetl/guide/data/" description="Read the tables. No account needed." />
 	<LinkCard title="Architecture" href="/minetl/guide/architecture/" description="The parts, and how they fit." />
 	<LinkCard title="Catalogue" href="/minetl/guide/catalogue/" description="Add a source with a few lines of settings." />
 	<LinkCard title="CLI" href="/minetl/guide/cli/" description="Install it, and run it yourself." />

@@ -7,15 +7,15 @@ and its own gaps. Oak Hill, the mine in the examples, is made up, and so are its
 
 | Case | Also known as | State |
 |---|---|---|
-| [Vocabulary](#vocabulary) | schema matching, ontology alignment | designed, being built |
-| [Identity](#identity) | entity resolution, conflation | a first version; the new one is designed |
+| [Vocabulary](#vocabulary) | schema matching, controlled vocabulary | designed, being built |
+| [Identity](#identity) | entity resolution, record linkage, conflation | a first version; the new one is designed |
 | [Conflict](#conflict) | data fusion, survivorship | a first version; the new one is designed |
-| [Gaps](#gaps) | enrichment, lazy evaluation | designed |
+| [Gaps](#gaps) | enrichment, structured extraction, OCR | designed |
 | [Trust](#trust) | evaluation, guardrails, human in the loop | designed, being built |
-| [Change](#change) | incremental processing, change data capture | built |
-| [Cost](#cost) | budgets, model routing | designed |
-| [Silence](#silence) | data quality, reliable ingestion | built |
-| [Lineage](#lineage) | provenance, reproducibility | built for sources; designed for unified values |
+| [Change](#change) | incremental processing, memoisation | built |
+| [Cost](#cost) | cost control, model cascade | designed |
+| [Silence](#silence) | completeness checks, silent data loss | built |
+| [Lineage](#lineage) | data lineage, provenance, reproducibility | built for sources; designed for unified values |
 
 ## Vocabulary
 
@@ -69,7 +69,8 @@ Two looks have to agree, and the second is not shown the first. The change is th
 the bounds it is applied without a person; outside them it waits. A person is asked about three things only: money, safety, and anything
 someone has pinned.
 
-A proposer's changes are used only while it is right 95 times in 100 on mappings that people wrote and it was not shown.
+A proposer's changes are used only while it is right 95 times in 100 on a held-out evaluation set: mappings that people wrote and it
+was not shown.
 [How it works](unify.md#adaptation)
 
 ## Change
@@ -78,7 +79,8 @@ A proposer's changes are used only while it is right 95 times in 100 on mappings
 
 <!-- figure: sync -->
 
-Each step is remembered by a hash of what went into it, and runs again only when that differs. A run that is killed goes on from where it was,
+Each step is remembered by a hash of what went into it, and runs again only when that differs. The publisher is polled with one small
+request; nothing is pushed to us, so this is incremental processing and not change data capture. A run that is killed goes on from where it was,
 because what is left to do is always worked out from what is there. [CocoIndex](https://cocoindex.io) does the remembering.
 [How it works](loading.md#deduplication)
 
@@ -120,4 +122,4 @@ value can be followed back to the agency that said it. [How it works](concepts.m
 | AI | Claude, behind one small interface | the model is a setting; every answer is stored, so none is paid for twice (being built) |
 | Requirements before code | [OpenSpec](https://openspec.dev) | each promise has a scenario that says when it is kept |
 
-Next: [concepts](concepts.md) for the idea, or [architecture](architecture.md) for the parts.
+Next: [concepts](concepts.md) for why it is built this way, or [architecture](architecture.md) for the parts.

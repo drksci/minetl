@@ -26,7 +26,7 @@ flowchart TB
    ```
 
 2. **Read the draft.** `add` names what it could not find and never guesses in silence. Record where the publisher states the
-   licence. If none is stated, say so: that is not a reason to leave a source out (D177).
+   licence. If none is stated, say so: that is not a reason to leave a source out.
 3. **Move it in.** Append the entry to `catalog/sources/<country>.yaml`, and copy the mapping, where one was drafted, to
    `catalog/mappings/<source>.yaml`.
 4. **Open a pull request**, and update the [list of sources](sources.md) with `python -m minetl.runner.guide`.
@@ -106,7 +106,7 @@ xx_example_old_register:           # known, and not read: it is listed with the 
 | [`catalog/minetl/fetch.yaml`](../../catalog/minetl/fetch.yaml) | how hosts are asked: pauses, headers, certificates |
 | `catalog/certs/` | the public certificates that some servers leave out |
 | `catalog/minetl/study_areas.yaml` | named places, for a source that is read only around them |
-| `catalog/mappings/` | what a source's columns mean, for the shared tables |
+| `catalog/mappings/` | what a source's columns mean, for the unified tables |
 
 What a whole host needs is said once for all of its sources, in `fetch.yaml`, and not in each entry:
 

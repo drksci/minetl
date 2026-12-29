@@ -1,9 +1,7 @@
 # Unify
 
-> **Agreed on 28 December 2026, and not built yet.** This page describes how the unify layer will work. The design
-> behind it, with every earlier request it answers and the review it has been through, is in the
-> [draft of the change](../../openspec/changes/unify-layer/design.md). What is published today is in the
-> [schema](schema.md#unify).
+> **Draft.** This page describes a design that is being built. What is published of this layer today is a first version, named in
+> [data](data.md#unify).
 
 The unify layer turns each publisher's tables into one vocabulary and one record a site.
 
@@ -69,7 +67,8 @@ judgement about access or safety, and what a page or a map looks like.
 
 ## Vocabulary
 
-One property for each thing that is meant, whatever each publisher calls it.
+One property for each thing that is meant, whatever each publisher calls it. This is a controlled vocabulary: a fixed list of
+properties and terms, each with a definition. It is aligned with the open standards, and is not itself an ontology.
 
 <!-- figure: vocabulary -->
 
@@ -108,7 +107,7 @@ schema page are made from the file by our own code, not by LinkML.
 
 ## Mapping
 
-A mapping says what each column means, and what has to be done to read it.
+A mapping says what each column means, and what has to be done to read it (schema mapping).
 
 <!-- figure: mapping -->
 
@@ -166,10 +165,10 @@ two properties that turn out to be one, is a gap, and one loop closes it.
 | merge two into one | units agree, no record states different values for the two, and a second, blind look agrees |
 | split one into two, or move a property | a written condition puts every statement on one side, and none is lost |
 
-- A proposer's changes are applied only while it is right 95 times in 100 on mappings that people wrote and it was not
-  shown. The only one measured so far, a rule that compares column names, was right for 98 of the 168 it proposed out
+- A proposer's changes are applied only while it is right 95 times in 100 on a held-out evaluation set: mappings that people
+  wrote and it was not shown. The only one measured so far, a rule that compares column names, was right for 98 of the 168 it proposed out
   of 358. So names alone are never applied.
-- **A person is asked for three things only:** money beyond a limit; a term that says something about access or safety;
+- **A person is in the loop for three things only:** money beyond a limit; a term that says something about access or safety;
   a change to anything a person has marked `pinned`.
 - Each week a digest is written from `change`: what changed and why, what was undone, what waits. It informs. Nothing
   waits for it.
@@ -184,7 +183,8 @@ has not been measured beyond names.
 
 ## Matching
 
-Records are joined into one site by rules that give the same answer every time and can be read row by row.
+Records are joined into one site by rules that give the same answer every time and can be read row by row. The field calls this
+entity resolution or record linkage, and for features on a map, conflation.
 
 <!-- figure: matching -->
 
@@ -205,12 +205,13 @@ Records are joined into one site by rules that give the same answer every time a
 - `member` says which site each record belongs to today. So a link to any record still finds its site after a join or
   a split, with no table of old ids.
 
-Tried by the review on 163,682 real records from 14 lists: 145,234 sites, the largest of 3 records, none wider than
+Tried on 163,682 real records from 14 lists: 145,234 sites, the largest of 3 records, none wider than
 1 km. How good the matching is gets measured on pairs that people have checked, and is published with each build.
 
 ## Values
 
-Sources disagree. One order says which answer is shown, and the others are kept.
+Sources disagree. One order says which answer is shown, and the others are kept. This is data fusion, and the order is its
+survivorship rule.
 
 <!-- figure: choice -->
 
@@ -241,14 +242,6 @@ A report, a plan or a map is handled in the same way, in three parts.
 
 <!-- figure: document -->
 
-```mermaid
-flowchart LR
-    record["<b>Record</b><br/>title, author, date"] --> document["<b>Document</b><br/>a thing, like a site"]
-    bytes["<b>Files</b><br/>bytes, by SHA-256"] --> piece["<b>Pieces</b><br/>pages, text, figures"]
-    piece --> statement["<b>Statements</b><br/>with page and box"]
-    document --> piece
-```
-
 | Part | Layer | What it is |
 |---|---|---|
 | the bytes, and each place a publisher offers them | source | stored once by SHA-256, or only pointed to |
@@ -266,7 +259,7 @@ flowchart LR
 
 ## Rules
 
-A rule says which records get work that is too dear for all of them. This is the [record level of the policies](policies.md#rules).
+A rule says which records get work that is too dear for all of them. [Loading](loading.md#rules) shows one by example.
 
 It has a scope (a query over our own tables), the fields to fill, a mode and a limit: for example, the text of the
 reports about the 25 deepest sites, in the background, for at most 5 dollars a month.
@@ -277,16 +270,11 @@ the value or the reason for the gap.
 
 ## Running
 
-```mermaid
-flowchart TB
-    table["One source table"] --> map["<b>Map</b><br/>one part at a time"]
-    map --> links["<b>Match</b><br/>by key, then by area"]
-    links --> join["<b>Join</b><br/>all pairs, once"]
-    join --> choose["<b>Choose</b><br/>one area at a time"]
-    choose --> lake["<b>Publish</b><br/>all or nothing"]
-```
+The layer is built in five steps, each of which skips what has not changed.
 
-- CocoIndex runs each box and skips what has not changed.
+<!-- figure: building -->
+
+- [CocoIndex](https://cocoindex.io) runs each step and remembers its inputs.
 - A change to one mapping row redoes its own table and the areas its records are in. A change to a name or a position
   also redoes the matching there, which for a national source is the country.
 - A run publishes all of its files or none of them.
@@ -302,18 +290,14 @@ flowchart TB
 | checked pairs | records that are, and are not, the same site; columns that do, and do not, mean the same thing |
 | checks on every build | each term is in its vocabulary, each link has both ends, no statement is without a record |
 | measures, published | how much of each source is mapped, how good the vocabulary is, how often proposals were right, how often sources disagree |
-| the current edition | the same sites and values, with a list of every difference that is wanted |
+| the first version | the same sites and values as are published today, with a list of every difference that is wanted |
 
-## Decisions
+## Choices
 
-Agreed with the owner on 28 December 2026.
-
-| Decision | |
+| On | The design says |
 |---|---|
-| AI | an AI model works out the vocabulary and the mappings, in all of the layer. Rules give it evidence and check what it says. Its first answers are made by Claude in a working session; the same questions can go to a provider's API, by settings |
-| Money for a model | nothing for the session. Through an API: a small test and one cheap run, up to 25 US dollars. Anything more is asked for again, with the figures |
-| A small part of our own | the rows of a mapping are checked and turned into queries by about 440 lines of ours, so that every column says who gave it its meaning |
-| Rules | four parts: scope, fields, mode, limit |
-| The vocabulary | worked out afresh. The lists of today are one input |
+| AI | a model works out the vocabulary and the mappings. Rules give it evidence and check what it says. Which model is a setting, and each answer is stored with the model's name and version |
+| Spending | every paid call is set aside against a limit before it is made. With no model at hand, what has been learned still works |
+| Ours | the rows of a mapping are checked and turned into queries by one small module of our own, so that every column says who gave it its meaning. CocoIndex, DuckDB, LinkML's form and SSSOM do the rest |
 | Changes | the loop may merge, split and restructure by itself, inside the bounds above. A weekly digest informs, and nothing waits for it |
-| Ids | every site id changes form once, at the cutover, with no table of old ids |
+| Ids | when this design replaces the first version, every site id changes form once, with no table of old ids |
