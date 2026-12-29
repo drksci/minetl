@@ -74,7 +74,7 @@ for (const { name } of readdirSync(CONTENT, { withFileTypes: true }).filter((d) 
 for (const { file, draft: isDraft } of GUIDE) {
 	const from = `docs/guide/${file}.md`;
 	// the first lines of a draft say what it waits for
-	const marked = (text) => text.replace(/^\s*((?:> .*\n)+)/, (_, said) => `\n:::caution[Draft]\n${said.replace(/^> /gm, '')}:::\n`);
+	const marked = (text) => text.replace(/^\s*((?:> .*\n)+)/, (_, said) => `\n:::caution[Draft]\n${said.replace(/^> /gm, '').replace(/^\*\*Draft\.\*\* /, '')}:::\n`);
 	const change = (text) => (isDraft ? marked(text) : text).replace(/<!--(?! figure: )[\s\S]*?-->/g, '');
 	page(from, { change });
 }

@@ -35,6 +35,7 @@ is built.
 | Rules | gaps filled for chosen records, inside a stated budget | [Filling](filling.md#rules) (draft) |
 | Corrections applied | a person's correction takes effect where the unified tables are made | [Corrections](corrections.md) |
 | Tables split by area | a map or a query reads only the files for the place it asks about | [Write](write.md#partitions) (draft) |
+| An API over the unified tables | an application asks for one site, or the sites in a box, and gets the source of each value | [API](api.md) (draft) |
 | Scheduled runs | a run starts by itself; today a person starts it | [Runs](runs.md) |
 
 How a part gets from an idea to "built" is in [contributing](../../CONTRIBUTING.md).

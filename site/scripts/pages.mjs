@@ -18,6 +18,8 @@ export const GUIDE = [
 	{ file: 'filling', section: 'unify', draft: true },
 	{ file: 'corrections', section: 'unify' },
 	{ file: 'data', section: 'serve' },
+	{ file: 'api', section: 'serve', draft: true },
+	{ file: 'caching', section: 'serve', draft: true },
 	{ file: 'runs', section: 'operate' },
 	{ file: 'settings', section: 'operate' },
 	{ file: 'cli', section: 'operate' },

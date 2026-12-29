@@ -24,7 +24,9 @@ rule says which records get such work. It has four parts:
 
 ```yml
 depth_of_known_mines:
-  scope: SELECT id FROM site WHERE depth_m IS NULL ORDER BY len(sources) DESC LIMIT 25
+  scope: >-
+    SELECT id FROM site WHERE depth_m IS NULL
+    ORDER BY len(sources) DESC LIMIT 25
   fields: [site.depth_m]
   mode: background
   limit: {usd: 5, by: month, requests: 2000}

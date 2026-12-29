@@ -58,18 +58,8 @@ another mine gains a depth, its reports are in the next difference.
 
 ## Policy
 
-A policy is a few keys of the entry. Every one has a default, so most entries set two or three.
-
-| To decide | Set | Without it |
-|---|---|---|
-| how often to ask | `cadence`: `always`, `daily`, `weekly`, `monthly`, `semi-annual`, `annual`, `one-off`, `frozen` | weekly |
-| what is kept | `storage`: `keep`, `reference`, `never` | what its connector does by default |
-| which files, and in what order | `options.select`: `near`, `has`, `within_km` | every file, by its id |
-| the largest file to take | `options.max_bytes` | 256 MiB |
-| how hard to try | `backoff` | the [usual waits](settings.md#retries) |
-| what must be there first | `waits_for`, or the source in `options.from` | nothing |
-| never to read it | `not_filled`, with the reason | it is read |
-| never to publish it | `redistribute: no` | it is published |
+A policy is a few keys of the source's entry: how often to ask, what to keep, which files to take and in what order. Every one has a
+default, so most entries set two or three. All of them are in [settings](settings.md#sources).
 
 This entry backfills the report files of a portal, nearest first to mines whose depth is known, and leaves out those over 5 km away:
 
@@ -86,8 +76,6 @@ xx_example_report_files:
   cadence: weekly
   licence: CC-BY-4.0
 ```
-
-Every setting is in [settings](settings.md#sources).
 
 ## Order
 

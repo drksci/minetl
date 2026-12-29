@@ -430,12 +430,48 @@ export const FIGURES = {
 		]),
 	},
 
+	serving: {
+		label: 'One request, from the cache down to the lake',
+		html: flow(5, [
+			['Ask', 'An application asks for one site by its id.'],
+			['Cache', 'Asked before, at this commit? The answer is given at once.'],
+			['Commit', 'Which commit is the newest? Asked at most every five minutes.'],
+			['Shard', 'One small file, named by a hash of the id. Read from the lake, then kept.'],
+			['Answer', 'The site’s line, with what the caller accepts, its publishers and its commit.', 'to'],
+		]),
+	},
+
+	answer: {
+		label: 'A question, and an answer that says where each value came from',
+		html: `<div class="join">${card('from', 'You ask', 'one site', facts([['id', '<code>…site:xx_survey/4417</code>'], ['origin', 'any'], ['confidence', 'any']]))}${wire('find, filter, credit')}${card(
+			'to', 'Oak Hill Mine', 'one answer',
+			facts([
+				[shared('depth_m'), `45${said('register', '36.6')}`],
+				[shared('status'), `CLOSED${said('register', 'ABANDONED')}`],
+				[shared('ore_tonnes'), `${quiet('missing')} <code>not_asked</code>`],
+				['credit', 'Mines register, CC-BY-4.0 · Geological survey, licence not stated'],
+				['commit', '<code>9f2c41d</code>'],
+			]),
+		)}</div>`,
+	},
+
+	asking: {
+		label: 'A read answers at once, and may leave a request',
+		html: `${flow(5, [
+			['Read', 'The answer comes at once: <code>not_asked</code>.'],
+			['Request', 'Where a rule allows it, the read leaves one row. The same value again adds none.'],
+			['Rule', 'At the next run, the rule decides, inside its limit.', 'dashed'],
+			['Fill', 'Paid work only for a request with an application’s token.'],
+			['Read', 'The same address now has the value, or says why not.', 'to'],
+		])}<p class="verdict">${good('never')}<span>No read waits, and no read does work. Only a rule spends.</span></p>`,
+	},
+
 	roadmap: {
 		label: 'Where minetl stands',
 		html: cols(3, [
 			card('to', 'Works today', 'built', list(['The source layer: fetch, keep as served, decode', 'A connector for each protocol, and a catalogue of settings', 'Runs that resume, check and publish', 'Two public datasets, with a card for each source'])),
 			card('model', 'Being built', 'designed', list(['The unify layer: vocabulary, mapping, matching, choice', 'The loop that keeps mappings up to date', 'A lake in a folder or an S3 bucket'])),
-			card('dashed', 'Next', 'not started', list(['Documents: text and values read from reports', 'Rules that fill gaps inside a budget', 'Scheduled runs'])),
+			card('dashed', 'Next', 'not started', list(['Documents: text and values read from reports', 'Rules that fill gaps inside a budget', 'An API over the unified tables', 'Scheduled runs'])),
 		]),
 	},
 };
