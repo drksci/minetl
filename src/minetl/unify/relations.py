@@ -33,7 +33,7 @@ from minetl.unify.names import Relation
 
 FACET = "relations"
 RELATIONS = ProducerSpec(
-    id="relations", version=4, outputs=(Output(FACET, id=("relation_id",), origin=Origin.DERIVED),)
+    id="relations", version=5, outputs=(Output(FACET, id=("relation_id",), origin=Origin.DERIVED),)
 )  # fmt: skip
 SCHEMA = pa.schema(
     [
@@ -56,6 +56,7 @@ RUN = 0.5  # of the steps between the ends of a column of whole numbers that it 
 TAIL = 0.05  # of the values at each end that are left out of that: one odd number does not hide a count
 APART = 0.01  # of a measure's range: two that never differ by more are shown as near
 SHOWN = 3  # near columns kept of one column
+DIGITS = 9  # significant ones, that two numbers are compared to: a publisher rounds one number in several ways
 MOST = 1_000_000  # a column with more different values is not compared
 _AT_ONCE = 40  # pairs counted in one query
 _WHOLE = {"TINYINT", "SMALLINT", "INTEGER", "BIGINT", "HUGEINT", "UTINYINT", "USMALLINT", "UINTEGER", "UBIGINT"}
@@ -114,7 +115,7 @@ def _text(name: str, kind: str) -> str | None:
         whole = f"{number} = trunc({number}) AND abs({number}) < 1e15"
         return (
             f"CASE WHEN NOT isfinite({number}) THEN NULL WHEN {whole} THEN CAST(CAST({number} AS BIGINT) AS VARCHAR)"
-            f" ELSE CAST({number} AS VARCHAR) END"
+            f" ELSE printf('%.{DIGITS}g', {number}) END"
         )
     return None
 
@@ -449,3 +450,42 @@ def relations_step(source: str, tables: Mapping[str, Sequence[Path]], licence: s
         source=source,
         licence=licence,
     )
+
+
+def listed_keys(
+    tables: Mapping[str, Mapping[str, Sequence[Path]]], spaces: Mapping[str, str]
+) -> dict[tuple[str, str, str], list[dict[str, Any]]]:
+    """By column (source, table, name), the listed key spaces whose own source tells its rows apart by most of the
+    values that the column holds. `spaces` is each key space's own source, in the order the key spaces joined: a
+    source that has one is shown only those that joined before it, or two would each name the other's. A run of whole
+    numbers is not compared, as any two counts share their values."""
+    keys: dict[str, list[set[int]]] = {}
+    asked: list[tuple[tuple[str, str, str], set[int]]] = []
+    for source, stored in sorted(tables.items()):
+        with tempfile.TemporaryDirectory() as spill, duckdb.connect() as con:
+            con.execute("SET memory_limit = '1500MB'")
+            con.execute("SET temp_directory = $1", [spill])
+            of = _Source(con, stored)
+            for column in of.columns:
+                if not column.is_plain or column.is_run or not REPEATS <= column.distinct <= MOST:
+                    continue
+                values = {v for (v,) in con.execute("SELECT value FROM held WHERE col = $1", [column.at]).fetchall()}
+                asked.append(((source, column.table, column.name), values))
+                if column.distinct == of.rows[column.table]:
+                    keys.setdefault(source, []).append(values)
+    order = list(spaces)
+    by_source: dict[str, list[str]] = {}
+    for space, source in spaces.items():
+        by_source.setdefault(source, []).append(space)
+    out: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
+    for at, values in asked:
+        own = min((order.index(s) for s in by_source.get(at[0], ())), default=len(order))
+        for source, named in by_source.items():
+            held = max((len(values & k) for k in keys.get(source, ())), default=0)
+            if source == at[0] or 2 * held <= len(values):
+                continue
+            share = int(100 * held / len(values)) / 100  # never rounded up: 1.0 is every one of them
+            for space in [source] if source in named else named:
+                if order.index(space) < own:
+                    out.setdefault(at, []).append({"key_space": space, "source": source, "share_found": share})
+    return out

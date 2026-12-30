@@ -645,8 +645,14 @@ meaning. `distance_m` and `copied_m`: at most 250 m, which is the catalogue's. A
 point of a table that states no country, is in no country. The points bound does not see a shift of a datum within the
 country (AGD66 read as WGS 84 is some 200 m off), so the system of a table has to come from its publisher.
 
-**Where the two looks differ.** A disagreement on a column sets aside that column and what depends on it, and one on the
-table's facts (country and language read as the bounds read them) stops the table. A disagreement is reported and comes
+**Which listed key spaces hold a key.** A `table` or `vocabulary` question says of a column that could be a key which
+listed key spaces' own sources, of those asked about in the run and joined before the column's source, tell their rows
+apart by most of its values, and what share.
+
+**Where the two looks differ.** A disagreement on a column sets aside that column and what depends on it. The table is
+stopped only for what decides identity or counting (language and country, read as the bounds read them, out of scope, and
+of its first block with no query the kind, key, key space and `compiles`); elsewhere the value that claims least is used,
+or the further or queried block is left out with the columns that only it reads. A disagreement is reported and comes
 back only when its evidence changes. A changed profile (type, description, unit or codes) is a gap, built in task 2.10.
 
 ### Proposers

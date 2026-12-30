@@ -92,7 +92,9 @@ from minetl.unify import ask as unify_ask
 from minetl.unify import loop as unify_loop
 from minetl.unify import steps as unify_steps
 from minetl.unify import things as unify_things
+from minetl.unify.answers import share_lines, shares
 from minetl.unify.calls import CallBook
+from minetl.unify.opening import Opening
 from minetl.unify.providers import providers_of
 from minetl.unify.settings import Settings
 from minetl.unify.vocabulary import present
@@ -348,14 +350,17 @@ def ask(
             files, wanted = FsFiles(store), sources or list(known)
             steps = asyncio.run(unify_ask.measure(files, entries, wanted, settings, work, typer.echo))
             measured = unify_ask.profiles(steps, typer.echo)
+            measured.columns = asyncio.run(unify_ask.listed(files, entries, sorted(steps), measured.columns))
         typer.echo(f"profiles made={measured.made} columns={len(measured.columns)} failed={len(measured.failed)}")
         for table, why in measured.failed.items():
             typer.echo(f"  {table}: {why}", err=True)
         book = CallBook(root)
+        about = unify_ask.about(entries, sorted(steps))
+        lists = replace(present(catalog), key_spaces=tuple(s.name for s in entries.key_spaces))
         done = unify_ask.ask(
             measured.columns,
-            unify_ask.about(entries, sorted(steps)),
-            replace(present(catalog), key_spaces=tuple(s.name for s in entries.key_spaces)),
+            about,
+            lists,
             settings,
             providers_of(settings, catalog, pack, CallBook(root).calls),
             book,
@@ -364,6 +369,9 @@ def ask(
             gaps=unify_loop.asked_gaps(root),
         )
     for line in unify_ask.lines(done, settings):
+        typer.echo(line)
+    opening = Opening(measured.columns, about, lists, settings, CallBook(root).calls)
+    for line in share_lines(shares(opening, catalog)):  # only where a person has mapped one of the sources
         typer.echo(line)
     raise typer.Exit(1 if done.stopped or measured.failed else 0)
 

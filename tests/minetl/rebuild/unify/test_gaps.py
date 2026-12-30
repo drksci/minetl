@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -13,12 +13,14 @@ from minetl.unify.ask import ask, lines
 from minetl.unify.calls import Call, CallBook
 from minetl.unify.columns import Column
 from minetl.unify.gaps import PROPERTIES_OF, Gap, GapKind, gaps
-from minetl.unify.names import Aside, CallState, CodeMeaning, Look, Meaning, QuestionKind
+from minetl.unify.names import Aside, Basis, CallState, CodeMeaning, Look, Meaning, QuestionKind
 from minetl.unify.opening import Opening, can_fit
+from minetl.unify.questions import instructions
 from minetl.unify.settings import Settings
 from minetl.unify.trial import Layer
 from minetl.unify.vocabulary import Vocabulary
-from rebuild.unify.fixtures import ABOUT, SETTINGS, SHAFTS, Answering, answer, at_every, profiled
+from rebuild.unify.fixtures import ABOUT, SETTINGS, SHAFTS, Answering, answer, at_every, block, profiled
+from rebuild.unify.fixtures import row as column_row
 from rebuild.unify.test_drafting import LISTS
 from rebuild.unify.test_trial import SOURCE, column, facts, inputs, run
 
@@ -158,13 +160,96 @@ def test_a_column_that_the_looks_read_differently_is_set_aside(tmp_path: Path) -
     assert isinstance(table.aside, dict) and table.aside["DEPTH"] == Aside.NOT_UNDERSTOOD
 
 
-def _farther(said: dict[str, Any]) -> dict[str, Any]:
-    return said | {"distance_m": 100}
+Change = Callable[[dict[str, Any]], dict[str, Any]]
 
 
-def test_looks_that_differ_on_the_tables_facts_give_no_mapping(tmp_path: Path) -> None:
-    _, found = _drafted(tmp_path, _Differs(QuestionKind.TABLE, _farther))
+def _saying(**said: Any) -> Change:
+    def change(answered: dict[str, Any]) -> dict[str, Any]:
+        return answered | said
+
+    return change
+
+
+def _of_record(**said: Any) -> Change:
+    def change(answered: dict[str, Any]) -> dict[str, Any]:
+        answered["blocks"][0]["record"] |= said
+        return answered
+
+    return change
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        _saying(lang="de"),
+        _saying(country="de"),
+        _of_record(kind="site"),
+        _of_record(key=["OWNER"]),
+        _of_record(key_space="au_qld_minocc"),
+        _of_record(compiles=True),
+    ],
+    ids=["lang", "country", "kind", "key", "key space", "compiles"],
+)
+def test_looks_that_differ_on_what_identifies_or_counts_give_no_mapping(tmp_path: Path, change: Change) -> None:
+    _, found = _drafted(tmp_path, _Differs(QuestionKind.TABLE, change))
     assert found.mapped(SHAFTS, "data") is None
+
+
+def test_where_they_differ_on_the_rest_the_mapping_claims_least(tmp_path: Path) -> None:
+    def change(said: dict[str, Any]) -> dict[str, Any]:
+        said["blocks"][0]["point_is"] = "COLLAR"
+        said["blocks"][0]["record"] |= {"lists": True, "key": ["id"]}  # a column by another case of its name
+        return said | {"distance_m": 100, "copied_m": 0}
+
+    _, found = _drafted(tmp_path, _Differs(QuestionKind.TABLE, change))
+    mapped = found.mapped(SHAFTS, "data")
+    assert mapped is not None
+    table = mapped[0]
+    record = table.blocks[0].record
+    assert (table.distance_m, table.copied_m, table.blocks[0].point_is) == (None, None, None)
+    assert (record.lists, record.key) == (False, ["ID"])
+    assert "DEPTH" in table.blocks[0].columns
+
+
+def _with_block(said: dict[str, Any], query: str | None) -> dict[str, Any]:
+    """A further block, of the parties that the owners are: by a query, or of the stored column."""
+    said["aside"] = [a for a in said["aside"] if a["column"] != "OWNER"]
+    rows = [] if query else [column_row("OWNER", "name")]
+    said["blocks"].append(block("party", SHAFTS, ["OWNER"], *rows, query=query))
+    if query:
+        said["blocks"][-1]["constant"] = [{"property": "name", "value": "a party"}]
+    return said
+
+
+@pytest.mark.parametrize("query", [None, "SELECT ID, OWNER FROM T"], ids=["plain", "queried"])
+def test_a_further_block_that_only_one_look_has_is_left_out(tmp_path: Path, query: str | None) -> None:
+    def further(said: dict[str, Any]) -> dict[str, Any]:
+        return _with_block(said, query)
+
+    provider = _Differs(QuestionKind.TABLE, further, Look.FIRST)
+    _, found = _drafted(tmp_path, provider)
+    mapped = found.mapped(SHAFTS, "data")
+    assert mapped is not None and not mapped[1]
+    table = mapped[0]
+    assert [b.record.kind for b in table.blocks] == ["working"]
+    assert isinstance(table.aside, dict) and table.aside["OWNER"] == Aside.NOT_UNDERSTOOD
+
+
+def test_every_column_is_shown_the_names_that_an_answer_may_rest_on(tmp_path: Path) -> None:
+    columns = [c for c in profiled(tmp_path) if c.source == SHAFTS]
+    shown = columns[0].shown(5)
+    named = {k for k in shown if k in set(Basis)}
+    assert set(shown["may_rest_on"]) == named | {Basis.TABLE, Basis.LISTS}
+
+
+@pytest.mark.parametrize("kind", [QuestionKind.VOCABULARY, QuestionKind.TABLE, QuestionKind.CODE])
+def test_the_system_text_says_where_the_names_are(kind: QuestionKind) -> None:
+    assert "`may_rest_on`" in instructions(kind)
+
+
+def test_the_system_text_says_what_to_do_with_a_column_of_another_table() -> None:
+    said = instructions(QuestionKind.TABLE)
+    assert "`relation: repeated`" in said and "`relation: code_of`" in said and "`key_space`" in said
 
 
 def test_a_word_that_the_looks_judge_differently_has_no_code_row(tmp_path: Path) -> None:
@@ -307,7 +392,7 @@ def test_what_holds_a_table_back_is_counted_and_reported(tmp_path: Path) -> None
         return said
 
     for provider, at in (
-        (_Differs(QuestionKind.TABLE, _farther), 0),
+        (_Differs(QuestionKind.TABLE, _saying(lang="de")), 0),
         (_Differs(QuestionKind.WORDING, claim, Look.FIRST), 1),
     ):
         root = tmp_path / str(at)

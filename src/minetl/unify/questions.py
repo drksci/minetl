@@ -13,7 +13,8 @@ from __future__ import annotations
 import json
 import re
 import tempfile
-from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Generator, Iterable, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
@@ -69,7 +70,7 @@ from minetl.unify.select import open_table, select_of, shape
 VERSIONS = {
     QuestionKind.VOCABULARY: 3,
     QuestionKind.CHANGE: 3,
-    QuestionKind.TABLE: 1,
+    QuestionKind.TABLE: 2,
     QuestionKind.CODE: 1,
     QuestionKind.WORDING: 1,
 }
@@ -227,8 +228,9 @@ Give one entry in `columns` for every column id (`c1`, `c2`, ...), in order. `me
 - `equals` in the evidence says on how many rows a column says the same as another. Two that differ on some rows are two
   statements, and may mean two things. `one_to_one` says that each value of one goes with one value of the other: one
   may be the code of the other, or each may be a fact of its own about one thing, such as a mine's owner and its name.
-- Rest each answer on the evidence shown, and name the parts it rests on in `rests_on`. A part that a column does not
-  have cannot be named. `table` stands for the table and the columns beside it, `lists` for the definitions.
+- Rest each answer on the evidence shown, and name the parts it rests on in `rests_on`. A column lists in `may_rest_on`
+  the names it may take, and no other can be named. `table` stands for the table and the columns beside it,
+  `lists` for the definitions.
 
 A new property has an id `<kind>.<name>`, with a listed kind and a plain English name in lower case with underscores; a
 definition that would let another reader tell it from its neighbours; a `type`; a UCUM `unit` for a quantity, else null;
@@ -261,6 +263,15 @@ two answers gave different meanings, which are its `sides`. Give each dispute on
 the side that is right (`s1`, `s2`), or null if neither is.""",
     QuestionKind.TABLE: """Draft the mapping of one table: what a row of it is, and what each column says. The evidence
 shows the table and its columns, with the meaning that earlier answers gave each. That meaning is evidence, not a rule.
+
+Each column lists in `may_rest_on` the names that `rests_on` may take for it.
+
+`equals` of a column names what else says its values. With `relation: repeated`, a column of another table says the
+same on every row; with `relation: code_of`, another column says what this one stands for. Set such a column aside with
+that reason and give it no row, unless the record's key names it. An entry with no `relation` is near, and not the same
+on every row. An entry with a `key_space` says that the source of that listed key space tells its rows apart by values
+that this column holds too: `share_found` is the share of this column's found there. Where a record's key has nearly
+all of its values there, and its records are the same things, name that key space and no new one.
 
 A table outside the subject of the lists has `out_of_scope` true, with no `aside` and no `blocks`. Else:
 - `lang` is the language of its text (ISO 639-1), `country` where its points must lie (ISO 3166, such as `au-qld`);
@@ -303,6 +314,8 @@ where there are several, and the columns that its block's rows say the meaning o
 `generate_subscripts`, as `item`; `first`, `last`, `any_value` and `arbitrary` have an ORDER BY.
 A query is not used where rows are enough. A term in the list `judgement` is a person's to write: never name one.""",
     QuestionKind.CODE: """Say which term of the listed list each of a publisher's words means, for one column.
+
+The column lists in `may_rest_on` the names that `rests_on` may take; a word with a label may name `codes` too.
 
 Give one entry in `values` for every value id (`v1`, `v2`, ...). `meaning` is one of:
 - `term`: it means a listed term. Put its code in `term`. The meaning must be the same, not near.
@@ -587,23 +600,30 @@ def _numbered(called: set[str], given: Sequence[str]) -> None:
 def _on_no_rows(columns: Sequence[Json], table: TableMapping, queries: Mapping[str, str], lists: Json) -> list[str]:
     """The checks of `mapping` and `select` over a table of the stored table's columns and no row: every column is
     accounted for, and every query and block can be run."""
-    schema = pa.schema([*((c["name"], _arrow(c["type"])) for c in columns), (SOURCE_ROW_HASH, pa.string())])
+    with no_rows([(c["name"], c["type"]) for c in columns]) as (con, empty):
+        try:
+            with stopped_after(con):
+                check_columns(con, table, queries, [empty])
+                for block in table.blocks:
+                    relation = shape(con, block, queries)
+                    if block.query:
+                        _numbered(check_query(queries[block.query]), con.table(relation).columns)
+                    ranges = _ranges(lists["properties"].get(block.record.kind, {}))
+                    con.execute(select_of(con, block, relation, ranges)).fetchall()
+        except (MappingError, duckdb.Error) as error:
+            return [f"does not run on an empty table: {str(error)[:300]}"]
+    return []
+
+
+@contextmanager
+def no_rows(columns: Sequence[tuple[str, str]]) -> Generator[tuple[duckdb.DuckDBPyConnection, Path]]:
+    """A table of these columns, by name and type, and of no row, open as `T`: a query can be planned over it."""
+    schema = pa.schema([*((name, _arrow(kind)) for name, kind in columns), (SOURCE_ROW_HASH, pa.string())])
     with tempfile.TemporaryDirectory() as folder:
         empty = Path(folder) / "empty.parquet"
         pq.write_table(schema.empty_table(), empty)
         with open_table([empty], {**LIMITS, "temp_directory": folder}) as con:
-            try:
-                with stopped_after(con):
-                    check_columns(con, table, queries, [empty])
-                    for block in table.blocks:
-                        relation = shape(con, block, queries)
-                        if block.query:
-                            _numbered(check_query(queries[block.query]), con.table(relation).columns)
-                        ranges = _ranges(lists["properties"].get(block.record.kind, {}))
-                        con.execute(select_of(con, block, relation, ranges)).fetchall()
-            except (MappingError, duckdb.Error) as error:
-                return [f"does not run on an empty table: {str(error)[:300]}"]
-    return []
+            yield con, empty
 
 
 def _check_table(question: Question, answer: Json) -> list[str]:

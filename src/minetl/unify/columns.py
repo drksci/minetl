@@ -10,7 +10,7 @@ from typing import Any
 import pyarrow.parquet as pq
 
 from minetl.contracts.keys import params_hash
-from minetl.unify.names import Basis, Relation
+from minetl.unify.names import MAY_REST_ON, Basis, Relation
 
 
 @dataclass(frozen=True)
@@ -28,6 +28,7 @@ class Column:
     facts: Mapping[str, Any]  # the column's own row of the profile
     values: tuple[Value, ...] = field(default=())
     relations: tuple[Mapping[str, Any], ...] = field(default=())  # its rows of `relations`
+    listed: tuple[Mapping[str, Any], ...] = ()  # the listed key spaces that hold its values
 
     @property
     def key(self) -> str:
@@ -72,6 +73,7 @@ class Column:
             for r in self.relations
             if r["relation"] == Relation.NEAR
         ]
+        equals += [dict(listed) for listed in self.listed]
         found = {
             Basis.NAME: self.name,
             Basis.ALIAS: f["alias"],
@@ -91,7 +93,13 @@ class Column:
             out["separator"] = f["separator"]
         if f["names_people"]:
             out["withheld"] = "names people: its values are not shown"
-        return out
+        return with_names(out)
+
+
+def with_names(shown: dict[str, Any]) -> dict[str, Any]:
+    """A column's evidence, saying by name what an answer about it may rest on."""
+    shown[MAY_REST_ON] = [*(str(k) for k in shown if k in set(Basis)), str(Basis.TABLE), str(Basis.LISTS)]
+    return shown
 
 
 def read_columns(files: Iterable[Path], relations: Iterable[Path] = ()) -> list[Column]:

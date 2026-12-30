@@ -29,7 +29,7 @@ from minetl.store.files import Files, FsFiles
 from minetl.store.tables import part_paths
 from minetl.unify.answers import Agreed, Score, agreed, precision, scores
 from minetl.unify.areas import in_child
-from minetl.unify.ask import about, measure, profiles
+from minetl.unify.ask import about, listed, measure, profiles
 from minetl.unify.calls import Call, CallBook
 from minetl.unify.changes import Change, write
 from minetl.unify.choose import ID_SCHEMA
@@ -213,7 +213,7 @@ def run_loop(
     measured = profiles(steps, log)
     if measured.failed:  # a column that cannot be read is not one that has changed
         raise ContractError(f"profiles failed: {', '.join(sorted(measured.failed))}")
-    columns: list[Column] = measured.columns
+    columns: list[Column] = asyncio.run(listed(files, catalogue, asked, measured.columns))
     run = f"{now:%Y%m%dT%H%M%S%fZ}"
     config = duckdb_config(spill)
     done = Looped()

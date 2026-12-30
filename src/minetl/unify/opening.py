@@ -24,11 +24,11 @@ from typing import Any, cast
 
 from minetl.contracts.keys import params_hash
 from minetl.unify.calls import Call
-from minetl.unify.columns import Column, table_key
+from minetl.unify.columns import Column, table_key, with_names
 from minetl.unify.facts import primary
 from minetl.unify.gaps import PROPERTIES_OF, Gap, GapKind
 from minetl.unify.map import can_convert
-from minetl.unify.mapping import Block, ColumnRow, TableMapping, parsed_query
+from minetl.unify.mapping import Block, ColumnRow, TableMapping, parsed_query, query_reads
 from minetl.unify.model import GEOMETRY_TYPE, Property
 from minetl.unify.names import (
     Aside,
@@ -43,7 +43,7 @@ from minetl.unify.names import (
     ValueType,
 )
 from minetl.unify.parts import Json, Question
-from minetl.unify.questions import VERSIONS, Coded, code_rows, mapping_of
+from minetl.unify.questions import VERSIONS, Coded, code_rows, mapping_of, no_rows
 from minetl.unify.settings import Settings
 from minetl.unify.vocabulary import Vocabulary
 
@@ -620,6 +620,7 @@ class Opening:
         ]
         if said:
             out["equals"] = [*out.get("equals", []), *said]
+            with_names(out)
         resting = {cover for kind, _, cover in self.record.resting if kind == QuestionKind.VOCABULARY}
         if column.key not in resting and (side := self._side(column, Look.FIRST)) is not None:
             found = {
@@ -674,13 +675,13 @@ class Opening:
     def mapped(self, source: str, table: str) -> tuple[TableMapping, dict[str, str]] | None:
         """What both looks say alike of a table's mapping, with the SQL of its queries. None while a look has not
         answered, where they differ on the table's facts, and until the first look's words are judged clean."""
-        if (found := self._drafted_by(source, table)) is None:
+        if (found := self.drafted(source, table)) is None:
             return None
         key = table_key(self._beside[source, table])
         call, _ = self.record.answered[QuestionKind.TABLE, Look.FIRST][key]
         return found if self.is_worded(_prose(call)) else None
 
-    def _drafted_by(self, source: str, table: str) -> tuple[TableMapping, dict[str, str]] | None:
+    def drafted(self, source: str, table: str) -> tuple[TableMapping, dict[str, str]] | None:
         """`mapped` whatever its words say: what the codes of a table are asked about."""
         columns = self._beside.get((source, table))
         if columns is None or not self.record.is_done(QuestionKind.TABLE, [table_key(columns)]):
@@ -689,7 +690,9 @@ class Opening:
         for look in self.record.looks(QuestionKind.TABLE):
             call, _ = self.record.answered[QuestionKind.TABLE, look][table_key(columns)]
             found.append(mapping_of(table, call.answer or {}))
-        return found[0] if len(found) == 1 else _agreed(*found)
+        if len(found) == 1:
+            return found[0]
+        return _agreed(found[0], found[1], {c.name: str(c.facts["type"]) for c in self._beside[source, table]})
 
     # ---- code
 
@@ -702,7 +705,7 @@ class Opening:
             return []
         out: dict[str, Word] = {}
         for (source, table), columns in sorted(self._beside.items()):
-            if (found := self._drafted_by(source, table)) is None:
+            if (found := self.drafted(source, table)) is None:
                 continue
             stored = {c.name: c for c in columns}
             for block in (b for b in found[0].blocks if b.query is None):
@@ -828,7 +831,7 @@ class Opening:
         """The tables whose looks have answered and differ on the facts: nothing of them is used until their evidence
         changes."""
         return sum(
-            self.record.is_done(QuestionKind.TABLE, [table_key(columns)]) and self._drafted_by(*at) is None
+            self.record.is_done(QuestionKind.TABLE, [table_key(columns)]) and self.drafted(*at) is None
             for at, columns in self._beside.items()
         )
 
@@ -948,23 +951,29 @@ def _unprofiled(source: str, table: str, name: str) -> Column:
 # ---- where two looks at a table differ
 
 
-def _facts(table: TableMapping, queries: Mapping[str, str]) -> Json:
-    """What two looks must say alike of a table for anything of it to be used. A block with a query is compared whole,
-    with what its query does."""
-    out: Json = table.model_copy(update={"blocks": [], "aside": {}}).model_dump(mode="json", by_alias=True)
-    for name in ("lang", "country"):
-        out[name] = primary(out[name]) if out[name] else None
-    out["out_of_scope"] = table.aside == Aside.OUT_OF_SCOPE
-    blocks: list[Json] = []
-    for block in table.blocks:
-        said = block.model_dump(mode="json", by_alias=True, exclude={"query"})
-        if block.query is None:
-            del said["columns"]
-        else:
-            said["query"] = parsed_query(queries[block.query])
-        blocks.append(said)
-    out["blocks"] = sorted(blocks, key=params_hash)
-    return out
+def _facts(table: TableMapping) -> tuple[object, ...]:
+    """What two looks must say alike of a table for anything of it to be used."""
+    said = [primary(name) if name else None for name in (table.lang, table.country)]
+    return (*said, table.aside == Aside.OUT_OF_SCOPE)
+
+
+def _key(block: Block, stored: Mapping[str, str]) -> list[str]:
+    """The key of a block, a stored column by its own name however a look wrote it."""
+    names = {name.lower(): name for name in stored}
+    return [names.get(k.lower(), k) for k in block.record.key]
+
+
+def _identity(block: Block, queries: Mapping[str, str], stored: Mapping[str, str]) -> str:
+    """What two blocks must say alike to be one: what identifies or counts, and of a block with a query what it says
+    of which columns too."""
+    record = block.record
+    said: Json = {"kind": record.kind, "key_space": record.key_space, "compiles": record.compiles}
+    said["key"] = _key(block, stored)
+    if block.query is not None:
+        said["query"] = parsed_query(queries[block.query])
+        said["columns"] = {name: _row_said(row) for name, row in block.columns.items()}
+        said["constant"] = block.constant
+    return params_hash(said)
 
 
 def _row_said(row: ColumnRow) -> Json:
@@ -973,33 +982,66 @@ def _row_said(row: ColumnRow) -> Json:
     return out
 
 
+def _reads(blocks: Sequence[Block], queries: Mapping[str, str], stored: Mapping[str, str]) -> set[str]:
+    """The stored columns that the blocks read."""
+    found: set[str] = set()
+    with no_rows(list(stored.items())) as (con, _):
+        for block in blocks:
+            if block.query is None:
+                of = {r.of for r in block.columns.values() if r.of is not None}
+                found |= {c.lower() for c in {*block.columns, *block.record.key, *of}}
+            else:
+                found |= query_reads(con, queries[block.query])
+    return {name for name in stored if name.lower() in found}
+
+
 def _agreed(
-    first: tuple[TableMapping, dict[str, str]], second: tuple[TableMapping, dict[str, str]]
+    first: tuple[TableMapping, dict[str, str]],
+    second: tuple[TableMapping, dict[str, str]],
+    stored: Mapping[str, str],
 ) -> tuple[TableMapping, dict[str, str]] | None:
-    """The first look's mapping of a table, with each column that the second says something else of set aside as not
-    understood, and each column that hangs on one of those. None where they differ on the table's facts."""
+    """Of the first look's mapping of a table, what the second says too, and where they differ on a matter that neither
+    identifies nor counts, what claims least. A column that they say something else of is set aside as not understood,
+    as is one that hangs on such a column, or that only a block reads that is left out. `stored` is the type of each
+    column of the table. None where they differ on the table's facts, or on the first block with no query of either."""
     table, queries = first
-    if _facts(table, queries) != _facts(*second):
+    if _facts(table) != _facts(second[0]):
         return None
     others: dict[str, list[Block]] = {}
     for block in second[0].blocks:
-        others.setdefault(params_hash(block.record.model_dump(mode="json")), []).append(block)
-    differ: set[str] = set()
-    kept: list[dict[str, ColumnRow]] = []
+        others.setdefault(_identity(block, second[1], stored), []).append(block)
+    pairs: list[tuple[Block, Block]] = []
+    left_out: list[Block] = []
     for block in table.blocks:
-        # two blocks of one record are told apart by their place among them
-        other = others[params_hash(block.record.model_dump(mode="json"))].pop(0)
+        # two blocks of one identity are told apart by their place among them
+        if found := others.get(_identity(block, queries, stored)):
+            pairs.append((block, found.pop(0)))
+        else:
+            left_out.append(block)
+    unmatched = [b for some in others.values() for b in some]
+    for blocks, missed in ((table.blocks, left_out), (second[0].blocks, unmatched)):
+        main = next((b for b in blocks if b.query is None), None)
+        if main is not None and any(b is main for b in missed):
+            return None
+    differ = _reads(left_out, queries, stored)
+    differ -= _reads([mine for mine, _ in pairs], queries, stored)
+    kept: list[tuple[Block, dict[str, ColumnRow]]] = []
+    for block, other in pairs:
         if block.query is None:
             names = block.columns.keys() | other.columns.keys()
             mine, theirs = block.columns, other.columns
             differ |= {
                 n for n in names if n not in mine or n not in theirs or _row_said(mine[n]) != _row_said(theirs[n])
             }
-        kept.append(dict(block.columns))
+        claimed = block.model_dump(by_alias=True)
+        claimed["record"] |= {"key": _key(block, stored), "lists": block.record.lists and other.record.lists}
+        claimed["point_is"] = block.point_is if block.point_is == other.point_is else None
+        claimed["constant"] = {p: v for p, v in block.constant.items() if other.constant.get(p) == v}
+        kept.append((Block.model_validate(claimed), dict(block.columns)))
     while True:  # a part, a label or a namer of a column that is left out says nothing without it
         hanging = {
             name
-            for block in table.blocks
+            for block, _ in kept
             for name, row in block.columns.items()
             if name not in differ and {row.with_, row.names, row.of} & differ
         }
@@ -1008,7 +1050,7 @@ def _agreed(
         differ |= hanging
     blocks = [
         Block.model_validate(dict(b) | {"columns": {n: r for n, r in columns.items() if n not in differ}})
-        for b, columns in zip(table.blocks, kept, strict=True)
+        for b, columns in kept
     ]
     aside = table.aside
     if isinstance(aside, dict):
@@ -1017,4 +1059,8 @@ def _agreed(
         differ |= aside.keys() ^ theirs_aside.keys()
         aside = {n: why for n, why in aside.items() if n not in differ}
         aside |= {n: Aside.NOT_UNDERSTOOD for n in differ}
-    return TableMapping.model_validate(dict(table) | {"blocks": blocks, "aside": aside}), queries
+    said = dict(table) | {"blocks": blocks, "aside": aside}
+    for name in ("distance_m", "copied_m"):  # 0 is null
+        said[name] = (getattr(table, name) or None) if getattr(table, name) == getattr(second[0], name) else None
+    used = {b.query for b in blocks}
+    return TableMapping.model_validate(said), {name: sql for name, sql in queries.items() if name in used}

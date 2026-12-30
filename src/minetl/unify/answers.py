@@ -320,11 +320,7 @@ def scores(opening: Opening, catalog: Path, left_out: Collection[str] = ()) -> d
         of[0] += is_right
         of[1] += 1
 
-    persons = {
-        source: found
-        for source in sorted({s for s, _ in opening.tables} - set(left_out))
-        if (found := _persons(catalog, source)) is not None
-    }
+    persons = _persons_of(opening, catalog, left_out)
     for (source, name), columns in opening.tables.items():
         if source not in persons or (held := persons[source].tables.get(name)) is None:
             continue
@@ -332,14 +328,8 @@ def scores(opening: Opening, catalog: Path, left_out: Collection[str] = ()) -> d
             if (at := record.answered.get((QuestionKind.TABLE, look), {}).get(table_key(columns))) is None:
                 continue
             draft = mapping_of(name, at[0].answer or {})[0]
-            for kind, column, row in _rows(draft):
-                if f"{source}:{name}.{column}" in left_out:
-                    continue
-                theirs = [(k, r) for k, n, r in _rows(held) if n == column]
-                if theirs:
-                    count(at[0], any(k == kind and _meaning(r) == _meaning(row) for k, r in theirs))
-                elif _said_of(held, column):
-                    count(at[0], False)
+            for is_right in _right_rows(draft, held, f"{source}:{name}", left_out):
+                count(at[0], is_right)
     for word in opening.words:
         source = word.column.source
         if source not in persons or f"{source}:{word.column.table}.{word.column.name}" in left_out:
@@ -355,6 +345,109 @@ def scores(opening: Opening, catalog: Path, left_out: Collection[str] = ()) -> d
             if given["meaning"] != CodeMeaning.NOT_UNDERSTOOD:
                 count(call, given["term"] in theirs_)
     return {name: Score(right, total) for name, (right, total) in sorted(counted.items())}
+
+
+def _persons_of(opening: Opening, catalog: Path, left_out: Collection[str] = ()) -> dict[str, SourceMapping]:
+    return {
+        source: found
+        for source in sorted({s for s, _ in opening.tables} - set(left_out))
+        if (found := _persons(catalog, source)) is not None
+    }
+
+
+def _right_rows(draft: TableMapping, held: TableMapping, table: str, left_out: Collection[str]) -> Iterator[bool]:
+    """Of each row of a draft that a person has said something of too, whether it says the same."""
+    for kind, column, row in _rows(draft):
+        if f"{table}.{column}" in left_out:
+            continue
+        theirs = [(k, r) for k, n, r in _rows(held) if n == column]
+        if theirs:
+            yield any(k == kind and _meaning(r) == _meaning(row) for k, r in theirs)
+        elif _said_of(held, column):
+            yield False
+
+
+FACTS = ("kind", "key", "key space")  # of a table's first block with no query, else its first
+AGREED = "agreed"  # beside the looks: what they agree on
+
+
+def _main_facts(table: TableMapping) -> tuple[object, ...] | None:
+    if not table.blocks:
+        return None
+    record = next((b for b in table.blocks if b.query is None), table.blocks[0]).record
+    return record.kind, sorted(k.lower() for k in record.key), record.key_space
+
+
+def _right_columns(draft: TableMapping, held: TableMapping) -> Iterator[bool]:
+    """Of each column that a person gave a row or set aside, whether a draft does the same: a row that means the same,
+    or no row."""
+    drafted = {column: (kind, _meaning(row)) for kind, column, row in _rows(draft)}
+    theirs: dict[str, list[tuple[str, tuple[object, ...]]]] = {}
+    for kind, column, row in _rows(held):
+        theirs.setdefault(column, []).append((kind, _meaning(row)))
+    for column, said in theirs.items():
+        yield drafted.get(column) in said
+    if isinstance(held.aside, dict):
+        for column in held.aside.keys() - theirs.keys():
+            yield column not in drafted
+
+
+def shares(opening: Opening, catalog: Path) -> dict[tuple[str, str], Score]:
+    """By what is said and by who says it, how much a person says too, of each look and of what they agree on
+    (`AGREED`): the facts of each table (`FACTS`); `columns`, of those that a person settled; `meanings`, of the rows
+    that it wrote; and `tables`, how many of those that both looks drafted have an agreed mapping. A table that a person
+    wrote no block for has no facts to score."""
+    counted: dict[tuple[str, str], list[int]] = {}
+
+    def count(what: str, who: str, is_right: bool) -> None:
+        of = counted.setdefault((what, who), [0, 0])
+        of[0] += is_right
+        of[1] += 1
+
+    persons = _persons_of(opening, catalog)
+    looks = opening.record.looks(QuestionKind.TABLE)
+    for (source, name), columns in opening.tables.items():
+        answered = {
+            str(look): at[0]
+            for look in looks
+            if (at := opening.record.answered.get((QuestionKind.TABLE, look), {}).get(table_key(columns)))
+        }
+        drafts = {who: mapping_of(name, call.answer or {})[0] for who, call in answered.items()}
+        if len(drafts) == len(looks):
+            found = opening.drafted(source, name)
+            count("tables", AGREED, found is not None)
+            if found is not None:
+                drafts[AGREED] = found[0]
+        if source not in persons or (held := persons[source].tables.get(name)) is None:
+            continue
+        theirs = _main_facts(held)
+        for who, draft in drafts.items():
+            if theirs is not None:
+                mine = _main_facts(draft) or (None,) * len(FACTS)
+                for what, said, person in zip(FACTS, mine, theirs, strict=True):
+                    count(what, who, said == person)
+            for is_right in _right_columns(draft, held):
+                count("columns", who, is_right)
+            for is_right in _right_rows(draft, held, f"{source}:{name}", ()):
+                count("meanings", who, is_right)
+    return {of: Score(right, total) for of, (right, total) in counted.items()}
+
+
+def share_lines(found: Mapping[tuple[str, str], Score]) -> list[str]:
+    """`shares` in words: of each look, and then of what they agree on, the facts and the columns."""
+    out: list[str] = []
+    for who in [*sorted({who for _, who in found} - {AGREED}), AGREED]:
+        named = who if who == AGREED else f"{who} look"
+        if facts := [f"{w} {found[w, who].right} of {found[w, who].scored}" for w in FACTS if (w, who) in found]:
+            out.append(f"facts, {named}: {', '.join(facts)}")
+        said = {"columns": "columns a person settled", "meanings": "meanings it gives"}
+        if columns := [
+            f"{words} {found[w, who].right} of {found[w, who].scored}" for w, words in said.items() if (w, who) in found
+        ]:
+            out.append(f"columns, {named}: {', '.join(columns)}")
+    if of := found.get(("tables", AGREED)):
+        out.append(f"tables with an agreed mapping: {of.right} of {of.scored}")
+    return out
 
 
 def precision(counted: Mapping[str, Score]) -> dict[str, float]:

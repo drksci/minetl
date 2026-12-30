@@ -190,3 +190,6 @@ class ChangeOp(Named):
     SPLIT = "split"
     RESTRUCTURE = "restructure"
     NOT_UNDERSTOOD = "not_understood"
+
+
+MAY_REST_ON = "may_rest_on"  # in a column's evidence: the names that an answer's `rests_on` may take for it
