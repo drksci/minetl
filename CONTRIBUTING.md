@@ -51,7 +51,7 @@ pipeline that takes fixes only. New work goes to `contracts`, `store`, `landing`
 
 ## Working
 
-1. `uv sync` sets up the environment.
+1. `uv sync` sets up the environment, and `npm ci` the OpenSpec tool, on the Node of `.node-version`.
 2. Branch from `main`: one piece of work, one branch, one pull request.
 3. Run the checks below and write the results in the pull request.
 4. Rebase on `main` and run `scripts/premerge.sh` right before merging, so that the checks pass on the exact merge.
@@ -63,6 +63,7 @@ pipeline that takes fixes only. New work goes to `contracts`, `store`, `landing`
 | Live probes of publishers' services, only when needed | `uv run pytest -q -m live` |
 | Lint and format | `uv run ruff check . && uv run ruff format --check .` |
 | Types | `uv run pyright` |
+| Specs and changes | `npm ci && npx --no -- openspec validate --all --strict` |
 
 Commits have a short subject and a body that says why.
 
