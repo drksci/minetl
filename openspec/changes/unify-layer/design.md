@@ -1346,8 +1346,8 @@ CocoIndex runs every step. What is claimed of it is marked.
 - **Choosing is by slice inside an area** (settled after milestone 0; the change `choose-in-slices`, approved by the
   architect). Memory follows the number of things chosen at once, and nothing bounds the things of an area: 450,000
   took 4.05 GB, and 1,000,000 starved the iMac. A slice is the things of one area whose id hashes to it, at most
-  about 250,000. An area under that is one slice, which is every area of today (the densest holds 6,394 sites). A
-  larger one is chosen slice by slice, each in a process of its own, and its rows are then put together, sorted and
+  45,000 (the real rows of Queensland, six times over, took 2.46 GB and 725 s at 128,334 things, and 2.03 GB at
+  45,000). An area under that is one slice. A larger one is chosen slice by slice, each in a process of its own, and its rows are then put together, sorted and
   written as the area's files. **The area stays the unit of files and of what a change redoes;** a slice is a work
   file that no reader sees. Slices over the whole layer in place of areas were weighed and set aside: ids spread
   evenly, so any change would touch nearly every slice, and every published file would cover the world.
