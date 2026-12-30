@@ -35,7 +35,7 @@ comes first. Each group can be built, shown and stopped on its own. Each task na
 - [x] 1.0d After the second review: questions of version 3; codes only as declared or named, no join on a run, a blank is a difference; one ledger and one lock of the machine; what is free, a try or a stop; one place for a moved property, or a counted dispute. Check: a test for each that fails without its fix (`tests/minetl/rebuild/unify`). Versions 2 and 3 share no answer: round two is not asked again.
 - [ ] 1.0c Round two: `au_nt_modat` and `au_tas_minocc` held out, the first four apart. Check: the lead's scores of both, beside round one, in the change; nobody who wrote or answered the questions opened the mappings of the held-out sources.
 - [ ] 1.1 Entries for the standards as sources (INSPIRE Mineral Resources, EarthResourceML, GeoSciML, the CGI vocabularies), landed as rows of element, label, definition, parent. Check: a test reads each from a pinned copy; the licence of each is recorded as stated. Until then no `standard` question opens.
-- [ ] 1.2 `profile` for every stored column and coded value, memoised on the table's content hash. Check: a second run makes none; no row of data is in the table; no value of a column that names people is.
+- [x] 1.2 `profile` for every stored column and coded value, memoised on the table's content hash. Check: a second run makes none; no row of data is in the table; no value of a column that names people is.
 - [ ] 1.3 The recorded answers to `vocabulary`, `table`, `code` and `change` become groups and proposed changes, with today's lists, crosswalks, mappings and `proposed/global-sources.yaml` as groups a person made. Check: scored against the curated mappings, which the model is not shown; the figures are printed for each kind of question and each look.
 - [ ] 1.3a Every kept source is asked about, in the session, in packs. Check: `ask --dry-run` prints `0 open` for them.
 - [ ] 1.4 `align`: a match is `exact`, `close`, `broad` or `none` with the definition quoted. Check: a quote that is not in the standard's text is refused; a test; the depth of a working is not matched to the deposit's.
@@ -48,13 +48,13 @@ comes first. Each group can be built, shown and stopped on its own. Each task na
 
 - [ ] 1b.1 E7, when a key is set and the owner says so: both models on the curated mappings, one left out; the tokens of ten tables, thinking included. Check: figures in `docs/COSTS.md`; under the agreed amount.
 - [ ] 1b.2 A rebuild with the network off gives the same `mapping` from the recorded answers; adding a term asks nothing again. Check: a test.
-- [ ] 1b.3 The blind second look is compared with the first, and what they disagree on waits. Check: a test.
+- [x] 1b.3 The blind second look is compared with the first, and what they disagree on waits. Check: a test.
 
 ## 2. One loop, end to end, on four sources
 
 Built before the rest of group 1: [plan.md](plan.md) has the order, the files of each task and what can run beside it.
 
-- [ ] 2.0 The names, columns and schemas of the layer's tables in `contracts`, with `curated`, `mapping_origin`, `unknown` and `not_applicable`. Check: the scenarios of the `naming-and-contracts` delta; a conformance vector for each name and for a record's URN.
+- [x] 2.0 The names, columns and schemas of the layer's tables in `contracts`, with `curated`, `mapping_origin`, `unknown` and `not_applicable`. Check: the scenarios of the `naming-and-contracts` delta; a conformance vector for each name and for a record's URN.
 - [ ] 2.1a The closed list as a pydantic model, and the loader of a source's mapping and its queries. Check: an unknown key fails and names it; a bare `of` that is no column, and `out_of_scope` on a column, are refused; `Location` of design section 4 loads as two blocks.
 - [ ] 2.1b `select_of`, a block at a time: a query sees the stored table with `_row` and `_ord` (the order of the file; no stored column), and gives its `item` number; the part `label`; what the writer always does (design section 4). Check: a test for each key and part; two rows that say two things have two statement ids.
 - [ ] 2.1c `map_table`: codes, units, and `applies`, the first that holds. Check: a fixture for each; then 2.1a to 2.1c and 2.2 are counted as design section 16 counts, and over 500 lines the work stops and the owner is asked.
