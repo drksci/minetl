@@ -66,7 +66,13 @@ from minetl.unify.parts import (
 from minetl.unify.select import open_table, select_of, shape
 
 # Raise one when its question changes so much that the old answers no longer answer it: all are then asked again.
-VERSIONS = {QuestionKind.VOCABULARY: 3, QuestionKind.CHANGE: 3, QuestionKind.TABLE: 1, QuestionKind.CODE: 1}
+VERSIONS = {
+    QuestionKind.VOCABULARY: 3,
+    QuestionKind.CHANGE: 3,
+    QuestionKind.TABLE: 1,
+    QuestionKind.CODE: 1,
+    QuestionKind.WORDING: 1,
+}
 POINT_TERMS = "geometry_represents"  # the list of what a point can stand for
 _UNNESTS = frozenset({"unnest", "unlist"})
 _PLACE = "generate_subscripts"  # what numbers the values that a row is unnested into
@@ -165,6 +171,8 @@ SCHEMAS[QuestionKind.CODE] = object_of(
     values=list_of(object_of(value=TEXT, meaning=one_of(CodeMeaning), term=MAYBE, **_EACH)),
     new_terms=list_of(object_of(code=TEXT, label=TEXT, definition=TEXT, why=TEXT, confidence=SURE)),
 )
+
+SCHEMAS[QuestionKind.WORDING] = object_of(texts=list_of(object_of(text=TEXT, claims={"type": "boolean"}, why=TEXT)))
 
 # ---- the instructions
 
@@ -304,6 +312,12 @@ Give one entry in `values` for every value id (`v1`, `v2`, ...). `meaning` is on
 - `not_understood`: the evidence does not settle it.
 `term` is null for the last two. A term in `judgement` is a person's to write: answer `not_understood` for a word
 that means one.""",
+    QuestionKind.WORDING: """Each text of the evidence was written by a model and may be published as ours.
+
+Give one entry in `texts` for every text id (`t1`, `t2`, ...). `claims` is true if the text says or implies, in any
+language, that a mine, a working or a site is open, safe or accessible, or that it can be visited or entered. Words for
+a kind of working or of equipment, such as open pit or safety pillar, and the publisher's own words that the text quotes
+as the publisher's, are no such claim. Judge the words only; do not rewrite them.""",
 }
 
 
@@ -692,7 +706,12 @@ def _check_code(question: Question, answer: Json) -> list[str]:
     return out + [f"{c}: defined, and no value means it" for c in sorted(set(new) - used)]
 
 
+def _check_wording(question: Question, answer: Json) -> list[str]:
+    return each_once([r["text"] for r in answer["texts"]], question.shown["evidence"]["texts"])
+
+
 CHECKS: dict[QuestionKind, Callable[[Question, Json], list[str]]] = {
+    QuestionKind.WORDING: _check_wording,
     QuestionKind.VOCABULARY: _check_vocabulary,
     QuestionKind.CHANGE: _check_change,
     QuestionKind.TABLE: _check_table,

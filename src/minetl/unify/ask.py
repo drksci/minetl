@@ -18,6 +18,7 @@ from minetl.runner.catalogue import Catalogue
 from minetl.store.files import Files
 from minetl.unify.calls import Call, CallBook
 from minetl.unify.columns import Column, read_columns
+from minetl.unify.gaps import Gap
 from minetl.unify.names import CallState, Enforced, Look, ProviderName, QuestionKind
 from minetl.unify.opening import About, Opening
 from minetl.unify.parts import Question
@@ -280,14 +281,15 @@ def ask(
     log: Log,
     *,
     is_dry: bool = False,
+    gaps: Sequence[Gap] = (),
 ) -> Asked:
     """Take in what is answered, then ask what is open. With `is_dry` nothing is asked, taken in or written.
 
-    `providers` has one for each endpoint of the settings, by its name."""
+    `providers` has one for each endpoint of the settings, by its name. `gaps` are those of the built layer."""
     done = Asked()
 
     def opening() -> Opening:
-        return Opening(columns, described, lists, settings, book.calls)
+        return Opening(columns, described, lists, settings, book.calls, gaps)
 
     needed = settings.needed(book.calls)
     used = {name: provider for name, provider in providers.items() if name in needed}

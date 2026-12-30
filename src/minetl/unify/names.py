@@ -27,6 +27,7 @@ class QuestionKind(Named):
     CHANGE = "change"
     TABLE = "table"  # the draft of one table's mapping
     CODE = "code"  # which term each of a publisher's words means
+    WORDING = "wording"  # whether our own words say what we may not
 
 
 class Look(Named):

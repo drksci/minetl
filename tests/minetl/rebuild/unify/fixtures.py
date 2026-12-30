@@ -161,6 +161,11 @@ def _code(question: Question) -> dict[str, Any]:
     return {"values": [{"value": v, **said} for v in question.shown["evidence"]["values"]], "new_terms": []}
 
 
+def _wording(question: Question) -> dict[str, Any]:
+    texts = question.shown["evidence"]["texts"]
+    return {"texts": [{"text": t, "claims": False, "why": "w"} for t in texts]}
+
+
 def answer(question: Question, depth: str = "working.depth_a") -> dict[str, Any]:
     """An answer that passes, to any question that the two tables open."""
     match question.kind:
@@ -172,6 +177,8 @@ def answer(question: Question, depth: str = "working.depth_a") -> dict[str, Any]
             said = _table(question)
         case QuestionKind.CODE:
             said = _code(question)
+        case QuestionKind.WORDING:
+            said = _wording(question)
     return json.loads(json.dumps(said))
 
 
