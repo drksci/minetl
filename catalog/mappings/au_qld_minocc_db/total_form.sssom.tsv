@@ -1,0 +1,3 @@
+# Cassiterite is counted as a concentrate.
+subject_id	subject_label	predicate_id	object_id	mapping_justification
+qldtotform:cst	CST	skos:exactMatch	amaterm:product_form/concentrate	semapv:ManualMappingCuration

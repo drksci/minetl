@@ -252,6 +252,15 @@ classes:
         annotations: {choose: every}
         description: What shows the deposit at the surface or in surveys, such as a gossan or an anomaly.
         in_subset: [asked]
+      mineralisation_age_ma:
+        minimum_value: 0
+        title: Mineralisation age in millions of years
+        range: float
+        multivalued: true
+        unit: {ucum_code: Ma}
+        annotations: {choose: every}
+        description: The age of the mineralisation as a number of millions of years before present.
+        in_subset: [asked]
       mineralisation_age:
         title: Mineralisation age
         range: string
@@ -280,12 +289,45 @@ classes:
         annotations: {choose: every}
         description: A change of the rock around the ore, by its type or mineral.
         in_subset: [asked]
-      orientation:
+      dip:
+        minimum_value: -90
+        maximum_value: 90
+        title: Dip
         range: float
         multivalued: true
         unit: {ucum_code: deg}
-        annotations: {choose: every, of: orientation_kind}
-        description: A direction or an angle of the orebody or its structure, such as its strike, dip or plunge.
+        annotations: {choose: every, of: structure_kind}
+        description: The angle below the horizontal of a plane, such as the orebody, a vein or a fault.
+        in_subset: [asked]
+      dip_azimuth:
+        minimum_value: 0
+        maximum_value: 360
+        title: Dip azimuth
+        range: float
+        multivalued: true
+        unit: {ucum_code: deg}
+        annotations: {choose: every, of: structure_kind}
+        description: The compass direction towards which a plane of the orebody or its structure falls.
+        in_subset: [asked]
+      strike:
+        minimum_value: 0
+        maximum_value: 360
+        title: Strike
+        range: float
+        multivalued: true
+        unit: {ucum_code: deg}
+        annotations: {choose: every, of: structure_kind}
+        description: The compass direction of a horizontal line on a plane of the orebody or its structure.
+        in_subset: [asked]
+      plunge:
+        minimum_value: -90
+        maximum_value: 90
+        title: Plunge
+        range: float
+        multivalued: true
+        unit: {ucum_code: deg}
+        annotations: {choose: every, of: structure_kind}
+        description: The angle below the horizontal of a line, such as the axis of an ore shoot.
         in_subset: [asked]
       narrative:
         range: string
@@ -653,6 +695,19 @@ classes:
         range: float
         unit: {ucum_code: t}
         description: How much ore was won or treated in the period.
+        in_subset: [asked]
+      commodity:
+        title: Commodity named
+        range: commodity
+        multivalued: true
+        annotations: {choose: every}
+        description: A commodity that a figure names with no amount of it.
+        in_subset: [asked]
+      ore_volume:
+        minimum_value: 0
+        range: float
+        unit: {ucum_code: m3}
+        description: The volume of ore or material, where an amount of it is stated as a volume and not as a mass.
         in_subset: [asked]
       commodity_amount:
         range: float

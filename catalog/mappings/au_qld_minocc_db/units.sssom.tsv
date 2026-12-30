@@ -1,0 +1,25 @@
+# The unit words of the database, as UCUM codes. CM is a measure of gemstones of unknown meaning, never converted.
+subject_id	subject_label	predicate_id	object_id	mapping_justification
+qldunit:t	T	skos:exactMatch	amaterm:ucum/t	semapv:ManualMappingCuration
+qldunit:tonnes	TONNES	skos:exactMatch	amaterm:ucum/t	semapv:ManualMappingCuration
+qldunit:tonne	TONNE	skos:exactMatch	amaterm:ucum/t	semapv:ManualMappingCuration
+qldunit:kg	KG	skos:exactMatch	amaterm:ucum/kg	semapv:ManualMappingCuration
+qldunit:mt	MT	skos:exactMatch	amaterm:ucum/Mt	semapv:ManualMappingCuration
+qldunit:m-3	M*3	skos:exactMatch	amaterm:ucum/m3	semapv:ManualMappingCuration
+qldunit:m-3-d	M*3/D	skos:exactMatch	amaterm:ucum/m3/d	semapv:ManualMappingCuration
+qldunit:mm-3	MM*3	skos:exactMatch	amaterm:ucum/10*6.m3	semapv:ManualMappingCuration
+qldunit:ml	ML	skos:exactMatch	amaterm:ucum/ML	semapv:ManualMappingCuration
+qldunit:kl	KL	skos:exactMatch	amaterm:ucum/kL	semapv:ManualMappingCuration
+qldunit:barrel	BARREL	skos:exactMatch	amaterm:ucum/[bbl_us]	semapv:ManualMappingCuration
+qldunit:barrels	BARRELS	skos:exactMatch	amaterm:ucum/[bbl_us]	semapv:ManualMappingCuration
+qldunit:barol	BAROL	skos:exactMatch	amaterm:ucum/[bbl_us]	semapv:ManualMappingCuration
+qldunit:a	A$	skos:exactMatch	amaterm:ucum/[AUD]	semapv:ManualMappingCuration
+qldunit:cm	CM	skos:exactMatch	amaterm:ucum/{carat_measure}	semapv:ManualMappingCuration
+qldunit:t-vm	T/VM	skos:exactMatch	amaterm:ucum/t/m	semapv:ManualMappingCuration
+qldunit:g-t	G/T	skos:exactMatch	amaterm:ucum/g/t	semapv:ManualMappingCuration
+qldunit:percent	%	skos:exactMatch	amaterm:ucum/%	semapv:ManualMappingCuration
+qldunit:g-m-3	G/M*3	skos:exactMatch	amaterm:ucum/g/m3	semapv:ManualMappingCuration
+qldunit:kg-m-3	KG/M*3	skos:exactMatch	amaterm:ucum/kg/m3	semapv:ManualMappingCuration
+qldunit:l-t	L/T	skos:exactMatch	amaterm:ucum/L/t	semapv:ManualMappingCuration
+qldunit:ppm	PPM	skos:exactMatch	amaterm:ucum/[ppm]	semapv:ManualMappingCuration
+qldunit:mg-l	MG/L	skos:exactMatch	amaterm:ucum/mg/L	semapv:ManualMappingCuration

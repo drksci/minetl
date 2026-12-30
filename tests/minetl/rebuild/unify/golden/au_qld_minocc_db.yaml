@@ -1,0 +1,108 @@
+# Golden facts of au_qld_minocc_db (design section 3): each read from a stored row, none from a mapping's output.
+# `row` is the row of `au_qld_minocc_db.rows.yaml` in its table. `by_reader`: the value is in a text, and a reader states it.
+
+# Location
+- {table: location, row: 1, column: Mine Name, says: "it is named Lorena", value: {text: LORENA}}
+- {table: location, row: 1, column: LAT94, says: "it is at this point, to within 30 m", value: {lat: -20.7187055555555555, lon: 140.648694444444444, accuracy_m: 30}}
+- {table: location, row: 1, column: Data Date, says: "the record is current to 3 February 2017", value: {date: "2017-02-03"}}
+- {table: location, row: 1, column: Mine Status, says: "it was an operating mine", value: {word: OPERATING MINE, term: OPERATING}}
+- {table: location, row: 1, column: Main Commodity, says: "gold is its main commodity", value: {word: GOLD, term: AU}}
+- {table: location, row: 1, column: All Commodities, says: "cobalt is one of its commodities", value: {word: CO, term: CO}}
+- {table: location, row: 1, column: FIELD_ID, says: "it is in the mining field coded MTISA", value: {ref: MTISA}}
+- {table: location, row: 1, column: "Map Name (100,000)", says: "it is on the Cloncurry sheet", value: {ref: CLONCURRY}}
+- {table: location, row: 1, column: WORK_EXTENT, says: "the extent of its workings is put in these words", value: {text: "100M LONG X 30M WIDE X 17M DEEP"}}
+- {table: location, row: 1, column: WORK_EXTENT, says: "workings 17 m deep", value: {number: 17, unit: m, by_reader: dimensions_v1}}
+- {table: location, row: 0, column: Main Commodity Size, says: "less than 0.5 tonnes of gold", value: {number: 0.5, unit: t, qualifier: "<"}}
+
+# Workings
+- {table: workings, row: 0, column: OPEN_CUT, says: "it has an open cut: the cell gives a count", value: {word: "true", term: PRESENT, of: OPEN_CUT}}
+- {table: workings, row: 0, column: OPEN_CUT, says: "there is one open cut", value: {number: 1, unit: "1", of: OPEN_CUT}}
+- {table: workings, row: 0, column: UNDERGROUND_WORKINGS, says: "it has underground workings", value: {word: "true", term: PRESENT, of: UNDERGROUND_UNSPECIFIED}}
+
+# Observations of the ore and of the orebody
+- {table: oreobs, row: 0, column: VALUE, says: "native gold is one of its ore minerals", value: {word: GOLD (NATIVE), of: "au_qld_minocc_db:MINERALS"}}
+- {table: oreobs, row: 1, column: VALUE, says: "azurite is one of its ore minerals", value: {word: AZURITE, of: "au_qld_minocc_db:MINERALS"}}
+- {table: orebodyobs, row: 0, column: VALUE, says: "the depth of oxidation was observed", value: {word: DEPTH OF OXIDATION, of: "au_qld_minocc_db:DEPTHS OF SUPERGENE ALTERATION"}}
+- {table: orebodyobs, row: 1, column: VALUE, says: "it shows as an outcrop", value: {word: OUTCROP, of: "au_qld_minocc_db:MINERAL DEPOSIT EXPRESSION"}}
+- {table: orebodyobs, row: 1, column: COMMENTS, says: "a comment on the outcrop", value: {text: Jasperoidal breccia gossan}}
+
+# Several structures at one site
+- {table: orebodyorient, row: 0, column: DIP, says: "a shear zone dips 40 degrees", value: {number: 40, unit: deg, of: SHEAR_ZONE}}
+- {table: orebodyorient, row: 0, column: Dip Azimuth, says: "that shear zone dips towards 90", value: {number: 90, unit: deg, of: SHEAR_ZONE}}
+- {table: orebodyorient, row: 0, column: STRIKE, says: "that shear zone strikes 180", value: {number: 180, unit: deg, of: SHEAR_ZONE}}
+- {table: orebodyorient, row: 1, column: DIP, says: "the orebody dips 80 degrees", value: {number: 80, unit: deg, of: OREBODY}}
+- {table: orebodyorient, row: 2, column: STRIKE, says: "a second shear zone strikes 130", value: {number: 130, unit: deg, of: SHEAR_ZONE}}
+- {table: orebodyorient, row: 3, column: DIP, says: "a quartz vein, a structure of no term of ours, dips 70 degrees", value: {number: 70, unit: deg, of: "au_qld_minocc_db:ORIENTATION OF QUARTZ VEIN"}}
+
+# Age, host rock, models
+- {table: oremin_age, row: 0, column: From Age, says: "the mineralisation is from the Mesoproterozoic", value: {word: MESOPROTEROZOIC, of: "au_qld_minocc_db:from"}}
+- {table: oremin_age, row: 0, column: From MA, says: "it began 1600 million years ago", value: {number: 1600, unit: Ma, of: "au_qld_minocc_db:from"}}
+- {table: host_rock, row: 0, column: Host Rock 1, says: "the host unit is the Staveley Formation", value: {text: Staveley Formation}}
+- {table: host_rock, row: 0, column: Host Rock 1, says: "the host is shale", value: {text: SHALE}}
+- {table: gen_model, row: 0, column: General Deposit Model, says: "veins of hydrothermal origin", value: {word: HYDROTHERMAL VEINS/PIPE/STOCKWORK, term: VEIN}}
+- {table: gen_model, row: 0, column: REFERENCE, says: "no reference is stated", value: null, given: reference}
+- {table: gen_model, row: 1, column: REFERENCE, says: "the model is taken from ERMS 17856", value: {ref: erms17856}}
+- {table: det_model, row: 1, column: REFERENCE, says: "the model is taken from BR 1458", value: {ref: br1458}}
+
+# Exploration and mining periods, titles
+- {table: explorer, row: 0, column: Start_Year, says: "it was explored in 1970", value: {year: 1970}}
+- {table: explorer, row: 0, column: TENURE, says: "the work was done under EPM 54", value: {ref: epm-54}}
+- {table: explorer, row: 0, column: Company Name, says: "Mining Finance Corp explored it", value: {ref: mining-finance-corp-ltd}}
+- {table: explorer, row: 1, column: Start_Year, says: "it was explored from 1990, with no end stated", value: {year: 1990}}
+- {table: minehist, row: 0, column: Deposit Name, says: "it was called Lorena in that period", value: {text: LORENA}}
+- {table: minehist, row: 1, column: Sequence Number, says: "it is the second period", value: {number: 2, unit: "1"}}
+- {table: tenure, row: 0, column: Tenure Number, says: "mining lease 7147 covers it", value: {ref: ml-7147}}
+- {table: tenure, row: 0, column: Principal Holder Name, says: "the holder is Volga Elderberry", value: {ref: volga-elderberry-pty-ltd}}
+
+# Production, one unit or more each
+- {table: production, row: 0, column: Ore Type, says: "the ore was hard rock", value: {word: HARD ROCK ORE (OR REEF), term: HARD_ROCK}}
+- {table: production, row: 0, column: Ore Amount, says: "4880 t of ore", value: {number: 4880, unit: t}}
+- {table: production, row: 0, column: PRODUCTION, says: "168.8 kg of gold", value: {number: 168.8, unit: kg}}
+- {table: production, row: 0, column: PRODUCTION, says: "recovered at 34.6 g/t", value: {number: 34.6, unit: g/t}}
+- {table: production, row: 0, column: PRODUCTION, says: "it was sold as bullion", value: {word: BULLION, term: BULLION}}
+- {table: production, row: 1, column: Ore Amount, says: "the ore amount is a unit with no number", value: null, given: tonnes}
+- {table: production, row: 2, column: PRODUCTION, says: "600 Australian dollars of garnet", value: {number: 600, unit: "[AUD]"}}
+- {table: production, row: 3, column: PRODUCTION, says: "15468.83 kL of petroleum", value: {number: 15468.83, unit: kL}}
+
+# Resources, one unit or more each
+- {table: resources, row: 0, column: Resource Ore, says: "a measured resource", value: {word: MEASURED MINERAL RESOURCE, term: MEASURED_RESOURCE}}
+- {table: resources, row: 0, column: Resource Ore, says: "68700 t of ore", value: {number: 68700, unit: t}}
+- {table: resources, row: 0, column: Resource Name, says: "the figure is of lode A", value: {text: LORENA - A LODE}}
+- {table: resources, row: 0, column: Reference Year, says: "stated for 2014", value: {year: 2014}}
+- {table: resources, row: 0, column: REFERENCE, says: "taken from BR 10379", value: {ref: br10379}}
+- {table: resources, row: 0, column: Commodity Tonnage, says: "522 kg of gold", value: {number: 522, unit: kg}}
+- {table: resources, row: 0, column: Commodity Grade, says: "7.6 g/t of gold", value: {number: 7.6, unit: g/t}}
+- {table: resources, row: 1, column: Commodity Tonnage, says: "a gemstone measure of unknown meaning", value: {number: 107463293, unit: "{carat_measure}"}}
+- {table: resources, row: 1, column: Commodity Grade, says: "sapphire is named with no grade", value: {word: SAPP}}
+- {table: resources, row: 2, column: Commodity Tonnage, says: "83000 t a vertical metre of limestone", value: {number: 83000, unit: t/m}}
+- {table: resources, row: 3, column: Commodity Tonnage, says: "100 million barrels of oil", value: {number: 100000000, unit: "[bbl_us]"}}
+- {table: resources, row: 3, column: Commodity Grade, says: "137 L of oil a tonne", value: {number: 137, unit: L/t}}
+- {table: resources, row: 4, column: Commodity Tonnage, says: "1000 million tonnes of salt", value: {number: 1000, unit: Mt}}
+- {table: resources, row: 5, column: Resource Ore, says: "496000 m3 of ore", value: {number: 496000, unit: m3}}
+- {table: resources, row: 5, column: Commodity Tonnage, says: "248000 m3 of slate", value: {number: 248000, unit: m3}}
+- {table: resources, row: 6, column: Commodity Grade, says: "0.4 g of gold a cubic metre", value: {number: 0.4, unit: g/m3}}
+- {table: resources, row: 7, column: Commodity Grade, says: "1 kg of cassiterite a cubic metre", value: {number: 1, unit: kg/m3}}
+- {table: resources, row: 8, column: Commodity Grade, says: "6 % antimony", value: {number: 6, unit: "%"}}
+- {table: resources, row: 9, column: Commodity Grade, says: "900 ppm silver", value: {number: 900, unit: "[ppm]"}}
+- {table: resources, row: 10, column: Commodity Grade, says: "14 mg a litre of sodium bicarbonate", value: {number: 14, unit: mg/L}}
+- {table: resources, row: 11, column: Resource Ore, says: "6 million cubic metres of ore", value: {number: 6, unit: "10*6.m3"}}
+
+# Texts
+- {table: text, row: 0, column: TEXT, says: "a word cut at 254 characters is whole", value: {text: "the Monkland reef in the claim.", contains: true}}
+- {table: text, row: 4, column: TEXT, says: "a short piece keeps its space", value: {text: "after carrying out some exploration. Crushing plant", contains: true}}
+- {table: text, row: 2, column: TEXT, says: "the old title was MS 2668", value: {text: Old MS 2668.}}
+- {table: text, row: 3, column: TEXT, says: "a web page is given", value: {text: "http://www.malachite.com.au"}}
+
+# Reports
+- {table: biblio, row: 0, column: REFERENCE, says: "the site cites BR 10189", value: {ref: br10189}}
+- {table: biblio, row: 0, column: AUTHOR, says: "the report is by Malachite Resources", value: {text: MALACHITE RESOURCES}}
+- {table: biblio, row: 0, column: YEAR, says: "the report is of 2009", value: {year: 2009}}
+- {table: biblio, row: 0, column: TITLE, says: "the report's title", value: {text: ANNUAL REPORT 2009}}
+- {table: company_reports, row: 0, column: REFERENCE, says: "company report CR 24311 is on the site", value: {ref: cr24311}}
+
+# The publisher's totals
+- {table: total_ores_prod, row: 0, column: CST, says: "7.41 t of tin concentrate in all", value: {number: 7.41, unit: t, of: SN}}
+- {table: total_ores_prod, row: 1, column: AU, says: "245.36 kg of gold in all", value: {number: 245.36, unit: kg, of: AU}}
+- {table: total_ores_prod, row: 1, column: ORE, says: "4880 t of ore in all", value: {number: 4880, unit: t}}
+- {table: total_alluvial_prod, row: 0, column: AU, says: "0.763 kg of alluvial gold in all", value: {number: 0.763, unit: kg, of: AU}}
+- {table: total_alluvial_prod, row: 1, column: ORE, says: "a million cubic metres of alluvium in all", value: {number: 1000000, unit: m3}}

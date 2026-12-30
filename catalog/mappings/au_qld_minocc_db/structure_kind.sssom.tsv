@@ -1,0 +1,12 @@
+# OrebodyOrient Structural Type. A type that no term of ours says exactly has no row and keeps the publisher's word.
+subject_id	subject_label	predicate_id	object_id	mapping_justification
+qldstruct:orebody-orientation	OREBODY ORIENTATION	skos:exactMatch	amaterm:structure_kind/orebody	semapv:ManualMappingCuration
+qldstruct:alignment-of-mine-workings	ALIGNMENT OF MINE WORKINGS	skos:exactMatch	amaterm:structure_kind/mine_workings	semapv:ManualMappingCuration
+qldstruct:vein-orientation	VEIN ORIENTATION	skos:exactMatch	amaterm:structure_kind/vein	semapv:ManualMappingCuration
+qldstruct:shear-zone	SHEAR ZONE	skos:exactMatch	amaterm:structure_kind/shear_zone	semapv:ManualMappingCuration
+qldstruct:fault-orientation	FAULT ORIENTATION	skos:exactMatch	amaterm:structure_kind/fault	semapv:ManualMappingCuration
+qldstruct:bedding-in-sedimentary-or-volcanic-rocks	BEDDING IN SEDIMENTARY OR VOLCANIC ROCKS	skos:exactMatch	amaterm:structure_kind/bedding	semapv:ManualMappingCuration
+qldstruct:joint-surface-set-unspecified	JOINT SURFACE SET UNSPECIFIED	skos:exactMatch	amaterm:structure_kind/joint	semapv:ManualMappingCuration
+qldstruct:cleavage-foliation-unknown-generation	CLEAVAGE/FOLIATION UNKNOWN GENERATION	skos:exactMatch	amaterm:structure_kind/cleavage	semapv:ManualMappingCuration
+qldstruct:dyke-orientation	DYKE ORIENTATION	skos:exactMatch	amaterm:structure_kind/dyke	semapv:ManualMappingCuration
+qldstruct:igneous-contact	IGNEOUS CONTACT	skos:exactMatch	amaterm:structure_kind/igneous_contact	semapv:ManualMappingCuration

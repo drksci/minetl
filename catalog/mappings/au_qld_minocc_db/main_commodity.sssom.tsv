@@ -1,0 +1,98 @@
+# Location Main Commodity: the names, folded to commodities as the frozen pipeline folds them.
+subject_id	subject_label	predicate_id	object_id	mapping_justification
+qldmain:agate	AGATE	skos:exactMatch	amaterm:commodity/gems	semapv:ManualMappingCuration
+qldmain:aggregate	AGGREGATE	skos:exactMatch	amaterm:commodity/stone	semapv:ManualMappingCuration
+qldmain:amethyst	AMETHYST	skos:exactMatch	amaterm:commodity/gems	semapv:ManualMappingCuration
+qldmain:andalusite	ANDALUSITE	skos:exactMatch	amaterm:commodity/other	semapv:ManualMappingCuration
+qldmain:anorthoclase	ANORTHOCLASE	skos:exactMatch	amaterm:commodity/flsp	semapv:ManualMappingCuration
+qldmain:antimony	ANTIMONY	skos:exactMatch	amaterm:commodity/sb	semapv:ManualMappingCuration
+qldmain:aquamarine	AQUAMARINE	skos:exactMatch	amaterm:commodity/gems	semapv:ManualMappingCuration
+qldmain:arsenic	ARSENIC	skos:exactMatch	amaterm:commodity/as	semapv:ManualMappingCuration
+qldmain:asbestos	ASBESTOS	skos:exactMatch	amaterm:commodity/asbestos	semapv:ManualMappingCuration
+qldmain:barite	BARITE	skos:exactMatch	amaterm:commodity/barite	semapv:ManualMappingCuration
+qldmain:bauxite	BAUXITE	skos:exactMatch	amaterm:commodity/baux	semapv:ManualMappingCuration
+qldmain:bentonite	BENTONITE	skos:exactMatch	amaterm:commodity/bent	semapv:ManualMappingCuration
+qldmain:beryl	BERYL	skos:exactMatch	amaterm:commodity/be	semapv:ManualMappingCuration
+qldmain:bismuth	BISMUTH	skos:exactMatch	amaterm:commodity/bi	semapv:ManualMappingCuration
+qldmain:brick-clay	BRICK CLAY	skos:exactMatch	amaterm:commodity/clay	semapv:ManualMappingCuration
+qldmain:brine-salt	BRINE SALT	skos:exactMatch	amaterm:commodity/salt	semapv:ManualMappingCuration
+qldmain:building-stone	BUILDING STONE	skos:exactMatch	amaterm:commodity/dimstone	semapv:ManualMappingCuration
+qldmain:calcite	CALCITE	skos:exactMatch	amaterm:commodity/lime	semapv:ManualMappingCuration
+qldmain:chalcedony	CHALCEDONY	skos:exactMatch	amaterm:commodity/gems	semapv:ManualMappingCuration
+qldmain:chromite	CHROMITE	skos:exactMatch	amaterm:commodity/cr	semapv:ManualMappingCuration
+qldmain:chrysoprase	CHRYSOPRASE	skos:exactMatch	amaterm:commodity/gems	semapv:ManualMappingCuration
+qldmain:clay	CLAY	skos:exactMatch	amaterm:commodity/clay	semapv:ManualMappingCuration
+qldmain:cobalt	COBALT	skos:exactMatch	amaterm:commodity/co	semapv:ManualMappingCuration
+qldmain:copper	COPPER	skos:exactMatch	amaterm:commodity/cu	semapv:ManualMappingCuration
+qldmain:corundum	CORUNDUM	skos:exactMatch	amaterm:commodity/other	semapv:ManualMappingCuration
+qldmain:diamond	DIAMOND	skos:exactMatch	amaterm:commodity/diam	semapv:ManualMappingCuration
+qldmain:diatomite	DIATOMITE	skos:exactMatch	amaterm:commodity/diato	semapv:ManualMappingCuration
+qldmain:feldspar	FELDSPAR	skos:exactMatch	amaterm:commodity/flsp	semapv:ManualMappingCuration
+qldmain:fluorite	FLUORITE	skos:exactMatch	amaterm:commodity/fluor	semapv:ManualMappingCuration
+qldmain:garnet	GARNET	skos:exactMatch	amaterm:commodity/garnet	semapv:ManualMappingCuration
+qldmain:gold	GOLD	skos:exactMatch	amaterm:commodity/au	semapv:ManualMappingCuration
+qldmain:granite	GRANITE	skos:exactMatch	amaterm:commodity/stone	semapv:ManualMappingCuration
+qldmain:graphite	GRAPHITE	skos:exactMatch	amaterm:commodity/gr	semapv:ManualMappingCuration
+qldmain:gravel	GRAVEL	skos:exactMatch	amaterm:commodity/gravel	semapv:ManualMappingCuration
+qldmain:gypsum	GYPSUM	skos:exactMatch	amaterm:commodity/gyps	semapv:ManualMappingCuration
+qldmain:ilmenite	ILMENITE	skos:exactMatch	amaterm:commodity/ilmenite	semapv:ManualMappingCuration
+qldmain:iron	IRON	skos:exactMatch	amaterm:commodity/fe	semapv:ManualMappingCuration
+qldmain:ironstone	IRONSTONE	skos:exactMatch	amaterm:commodity/fe	semapv:ManualMappingCuration
+qldmain:jasper	JASPER	skos:exactMatch	amaterm:commodity/gems	semapv:ManualMappingCuration
+qldmain:kaolin-kaolinite	KAOLIN / KAOLINITE	skos:exactMatch	amaterm:commodity/kaol	semapv:ManualMappingCuration
+qldmain:kyanite	KYANITE	skos:exactMatch	amaterm:commodity/other	semapv:ManualMappingCuration
+qldmain:lead	LEAD	skos:exactMatch	amaterm:commodity/pb	semapv:ManualMappingCuration
+qldmain:lime	LIME	skos:exactMatch	amaterm:commodity/lime	semapv:ManualMappingCuration
+qldmain:limestone	LIMESTONE	skos:exactMatch	amaterm:commodity/lime	semapv:ManualMappingCuration
+qldmain:lithium	LITHIUM	skos:exactMatch	amaterm:commodity/li	semapv:ManualMappingCuration
+qldmain:lump-silica	LUMP SILICA	skos:exactMatch	amaterm:commodity/qtz	semapv:ManualMappingCuration
+qldmain:magnesite	MAGNESITE	skos:exactMatch	amaterm:commodity/magnesite	semapv:ManualMappingCuration
+qldmain:magnetite	MAGNETITE	skos:exactMatch	amaterm:commodity/fe	semapv:ManualMappingCuration
+qldmain:manganese	MANGANESE	skos:exactMatch	amaterm:commodity/mn	semapv:ManualMappingCuration
+qldmain:marble	MARBLE	skos:exactMatch	amaterm:commodity/dimstone	semapv:ManualMappingCuration
+qldmain:mercury	MERCURY	skos:exactMatch	amaterm:commodity/hg	semapv:ManualMappingCuration
+qldmain:mica	MICA	skos:exactMatch	amaterm:commodity/mica	semapv:ManualMappingCuration
+qldmain:molybdenum	MOLYBDENUM	skos:exactMatch	amaterm:commodity/mo	semapv:ManualMappingCuration
+qldmain:monazite	MONAZITE	skos:exactMatch	amaterm:commodity/ree	semapv:ManualMappingCuration
+qldmain:nickel	NICKEL	skos:exactMatch	amaterm:commodity/ni	semapv:ManualMappingCuration
+qldmain:niobium-columbium	NIOBIUM / COLUMBIUM	skos:exactMatch	amaterm:commodity/nb	semapv:ManualMappingCuration
+qldmain:oil-shale	OIL SHALE	skos:exactMatch	amaterm:commodity/shale	semapv:ManualMappingCuration
+qldmain:opal	OPAL	skos:exactMatch	amaterm:commodity/opal	semapv:ManualMappingCuration
+qldmain:opalised-wood	OPALISED WOOD	skos:exactMatch	amaterm:commodity/opal	semapv:ManualMappingCuration
+qldmain:palladium	PALLADIUM	skos:exactMatch	amaterm:commodity/pd	semapv:ManualMappingCuration
+qldmain:peat	PEAT	skos:exactMatch	amaterm:commodity/other	semapv:ManualMappingCuration
+qldmain:peridot	PERIDOT	skos:exactMatch	amaterm:commodity/gems	semapv:ManualMappingCuration
+qldmain:perlite	PERLITE	skos:exactMatch	amaterm:commodity/perlite	semapv:ManualMappingCuration
+qldmain:petrified-wood	PETRIFIED WOOD	skos:exactMatch	amaterm:commodity/gems	semapv:ManualMappingCuration
+qldmain:pottery-clay	POTTERY CLAY	skos:exactMatch	amaterm:commodity/clay	semapv:ManualMappingCuration
+qldmain:quarry-rock	QUARRY ROCK	skos:exactMatch	amaterm:commodity/stone	semapv:ManualMappingCuration
+qldmain:quartz	QUARTZ	skos:exactMatch	amaterm:commodity/qtz	semapv:ManualMappingCuration
+qldmain:rare-earth-elements	RARE EARTH ELEMENTS	skos:exactMatch	amaterm:commodity/ree	semapv:ManualMappingCuration
+qldmain:rhodonite	RHODONITE	skos:exactMatch	amaterm:commodity/gems	semapv:ManualMappingCuration
+qldmain:rhyolite	RHYOLITE	skos:exactMatch	amaterm:commodity/stone	semapv:ManualMappingCuration
+qldmain:rutile	RUTILE	skos:exactMatch	amaterm:commodity/rutile	semapv:ManualMappingCuration
+qldmain:salt	SALT	skos:exactMatch	amaterm:commodity/salt	semapv:ManualMappingCuration
+qldmain:sand	SAND	skos:exactMatch	amaterm:commodity/sand	semapv:ManualMappingCuration
+qldmain:sandstone	SANDSTONE	skos:exactMatch	amaterm:commodity/stone	semapv:ManualMappingCuration
+qldmain:sapphire	SAPPHIRE	skos:exactMatch	amaterm:commodity/saph	semapv:ManualMappingCuration
+qldmain:scandium	SCANDIUM	skos:exactMatch	amaterm:commodity/sc	semapv:ManualMappingCuration
+qldmain:silica	SILICA	skos:exactMatch	amaterm:commodity/silica	semapv:ManualMappingCuration
+qldmain:silica-sand	SILICA SAND	skos:exactMatch	amaterm:commodity/silica	semapv:ManualMappingCuration
+qldmain:silver	SILVER	skos:exactMatch	amaterm:commodity/ag	semapv:ManualMappingCuration
+qldmain:slate	SLATE	skos:exactMatch	amaterm:commodity/dimstone	semapv:ManualMappingCuration
+qldmain:tantalum	TANTALUM	skos:exactMatch	amaterm:commodity/ta	semapv:ManualMappingCuration
+qldmain:thunder-egg	THUNDER EGG	skos:exactMatch	amaterm:commodity/gems	semapv:ManualMappingCuration
+qldmain:tin	TIN	skos:exactMatch	amaterm:commodity/sn	semapv:ManualMappingCuration
+qldmain:titanomagnetite	TITANOMAGNETITE	skos:exactMatch	amaterm:commodity/fe	semapv:ManualMappingCuration
+qldmain:topaz	TOPAZ	skos:exactMatch	amaterm:commodity/gems	semapv:ManualMappingCuration
+qldmain:tungsten	TUNGSTEN	skos:exactMatch	amaterm:commodity/w	semapv:ManualMappingCuration
+qldmain:turquoise	TURQUOISE	skos:exactMatch	amaterm:commodity/gems	semapv:ManualMappingCuration
+qldmain:unknown	UNKNOWN	skos:exactMatch	amaterm:commodity/unknown	semapv:ManualMappingCuration
+qldmain:uranium	URANIUM	skos:exactMatch	amaterm:commodity/u	semapv:ManualMappingCuration
+qldmain:vanadium-oxide	VANADIUM OXIDE	skos:exactMatch	amaterm:commodity/v	semapv:ManualMappingCuration
+qldmain:vermiculite	VERMICULITE	skos:exactMatch	amaterm:commodity/verm	semapv:ManualMappingCuration
+qldmain:wollastonite	WOLLASTONITE	skos:exactMatch	amaterm:commodity/other	semapv:ManualMappingCuration
+qldmain:yttrium	YTTRIUM	skos:exactMatch	amaterm:commodity/y	semapv:ManualMappingCuration
+qldmain:zeolite	ZEOLITE	skos:exactMatch	amaterm:commodity/other	semapv:ManualMappingCuration
+qldmain:zinc	ZINC	skos:exactMatch	amaterm:commodity/zn	semapv:ManualMappingCuration
+qldmain:zircon	ZIRCON	skos:exactMatch	amaterm:commodity/zr	semapv:ManualMappingCuration

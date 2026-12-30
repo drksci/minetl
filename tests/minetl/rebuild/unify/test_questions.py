@@ -168,7 +168,9 @@ def test_what_a_publisher_states_is_listed_with_a_definition_and_each_list_with_
         if a.get("storage") not in ours and a.get("role") not in ("key", "meta", "raw")
         if (kind := FOLDED.get(a["entity"], a["entity"])) in KINDS
     }
-    assert stated <= LISTS.properties.keys()
+    # one of today's gave way to four, so that an angle says what it is (task 2.1e)
+    assert stated - LISTS.properties.keys() == {"site.orientation"}
+    assert {f"site.{angle}" for angle in ("dip", "dip_azimuth", "strike", "plunge")} <= LISTS.properties.keys()
 
 
 def test_a_column_can_depend_on_another_or_hold_several(vocabulary: Question) -> None:

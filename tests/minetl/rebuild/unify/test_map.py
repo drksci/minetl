@@ -616,9 +616,13 @@ def test_the_frozen_pipeline_reads_no_box_that_unify_added() -> None:
     assert country_bbox(CATALOG, "AU") == (96.0, -55.0, 168.0, -8.0)
 
 
-def test_an_orientation_has_no_bound_of_its_own() -> None:
-    said = load(CATALOG / "unify" / "minetl.yaml").classes["site"].attributes["orientation"]
-    assert (said.minimum_value, said.maximum_value) == (None, None)
+@pytest.mark.parametrize(
+    ("angle", "bounds"),
+    [("dip", (-90, 90)), ("plunge", (-90, 90)), ("dip_azimuth", (0, 360)), ("strike", (0, 360))],
+)
+def test_each_angle_has_its_own_bounds(angle: str, bounds: tuple[int, int]) -> None:
+    said = load(CATALOG / "unify" / "minetl.yaml").classes["site"].attributes[angle]
+    assert (said.minimum_value, said.maximum_value) == bounds
 
 
 def test_the_properties_that_record_the_past_are_marked() -> None:

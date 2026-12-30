@@ -44,7 +44,9 @@ def test_every_property_of_todays_lists_is_in_the_file() -> None:
     have = {(kind, name) for kind, holder in load(FILE).classes.items() for name in holder.attributes}
     wanted = _properties_of_today()
     assert wanted
-    assert wanted - have == set()
+    # one of today's gave way to four, so that an angle says what it is (task 2.1e)
+    assert wanted - have == {("site", "orientation")}
+    assert {("site", angle) for angle in ("dip", "dip_azimuth", "strike", "plunge")} <= have
 
 
 def test_every_term_of_todays_lists_is_in_the_file() -> None:
@@ -244,7 +246,8 @@ def test_a_property_of_a_term_names_the_registrys_list() -> None:
         if said.annotations.of
     }
     # ruled on 2026-12-30, so that the wide table keeps what a text and an angle are about
-    ruled = {("site", "narrative"): "text_kind", ("site", "orientation"): "orientation_kind"}
+    angles = ("dip", "dip_azimuth", "strike", "plunge")  # each of the structure it was measured on
+    ruled = {("site", "narrative"): "text_kind"} | {("site", angle): "structure_kind" for angle in angles}
     assert len(wanted) == 8 and have == wanted | ruled
 
 

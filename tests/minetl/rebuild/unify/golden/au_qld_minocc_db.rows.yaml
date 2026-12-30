@@ -1,0 +1,857 @@
+# The tables of au_qld_minocc_db as stored, and the rows that its golden facts cite, as served, in the order of the
+# file. A null is left out.
+# © State of Queensland, CC BY 4.0
+location:
+  columns:
+    SITE_NO: BIGINT
+    FIELD_ID: VARCHAR
+    Mine Name: VARCHAR
+    LAT94: DECIMAL(18,16)
+    long94: DECIMAL(18,15)
+    MGA_ZONE: BIGINT
+    EASTING94: BIGINT
+    NORTHING94: BIGINT
+    LOCALITY: VARCHAR
+    Mine Status: VARCHAR
+    Exploration Status: VARCHAR
+    Deposit Size: VARCHAR
+    Size Order: BIGINT
+    Data Date: TIMESTAMP
+    Location Accuracy (m): BIGINT
+    Main Commodity: VARCHAR
+    Main Commodity Size: VARCHAR
+    All Commodities: VARCHAR
+    Map Name (100,000): VARCHAR
+    WORK_EXTENT: VARCHAR
+    WORK_EXTENT_COMMENTS: VARCHAR
+  rows:
+  - SITE_NO: 38732
+    Mine Name: TOON'S FIND
+    LAT94: '-20.3547833333333333'
+    long94: '146.296769444444444'
+    MGA_ZONE: 55
+    EASTING94: 426603
+    NORTHING94: 7749093
+    LOCALITY: 31.1 KM S OF CHARTERS TOWERS
+    Mine Status: OPERATING MINE
+    Exploration Status: ACTIVE PROSPECT
+    Deposit Size: VERY SMALL
+    Size Order: 1
+    Data Date: '2016-01-11 00:00:00'
+    Location Accuracy (m): 10
+    Main Commodity: GOLD
+    Main Commodity Size: VERY SMALL <0.5 TONNES
+    All Commodities: 'AU         '
+    Map Name (100,000): CHARTERS TOWERS
+  - SITE_NO: 43621
+    FIELD_ID: MTISA
+    Mine Name: LORENA
+    LAT94: '-20.7187055555555555'
+    long94: '140.648694444444444'
+    MGA_ZONE: 54
+    EASTING94: 463421
+    NORTHING94: 7708936
+    LOCALITY: 14.8 KM EAST OF CLONCURRY, 115KM EAST OF MT ISA.
+    Mine Status: OPERATING MINE
+    Exploration Status: ACTIVE PROSPECT
+    Deposit Size: SMALL
+    Size Order: 2
+    Data Date: '2017-02-03 00:00:00'
+    Location Accuracy (m): 30
+    Main Commodity: GOLD
+    Main Commodity Size: SMALL 0.5 - 5 TONNES
+    All Commodities: 'AU CO CU       '
+    Map Name (100,000): CLONCURRY
+    WORK_EXTENT: 100M LONG X 30M WIDE X 17M DEEP
+    WORK_EXTENT_COMMENTS: Main zone worked is 50m long by 10m wide. The remains of older underground workings are visible
+      in the walls of the open cut.
+workings:
+  columns:
+    SITE_NO: BIGINT
+    Mine Name: VARCHAR
+    LAT94: DECIMAL(18,16)
+    long94: DECIMAL(18,15)
+    MGA_ZONE: BIGINT
+    EASTING94: BIGINT
+    NORTHING94: BIGINT
+    OCCUR_SIZE_CODE: VARCHAR
+    SIZE_ORDER: BIGINT
+    OPEN_CUT: VARCHAR
+    UNDERGROUND_WORKINGS: VARCHAR
+    SHAFTS: VARCHAR
+    ADIT: VARCHAR
+    STOPES: VARCHAR
+    INCLINED: VARCHAR
+    DECLINE: VARCHAR
+    PITS: VARCHAR
+    TRENCHES: VARCHAR
+    INSITU: VARCHAR
+    SURFACE_WORKINGS: VARCHAR
+    DREDGING: VARCHAR
+    GULLY_RAKING: VARCHAR
+    SITE_LOCALITY: VARCHAR
+    MINE_STATUS_CODE: VARCHAR
+    EXPLORE_STATUS_CODE: VARCHAR
+    WORK_EXTENT: VARCHAR
+    WORK_EXTENT_COMMENTS: VARCHAR
+    LOC_ACCURACY: BIGINT
+  rows:
+  - SITE_NO: 43621
+    Mine Name: LORENA
+    LAT94: '-20.7187055555556000'
+    long94: '140.648694444444000'
+    MGA_ZONE: 54
+    EASTING94: 463421
+    NORTHING94: 7708936
+    OCCUR_SIZE_CODE: S
+    SIZE_ORDER: 2
+    OPEN_CUT: '1'
+    UNDERGROUND_WORKINGS: Y
+    SITE_LOCALITY: 14.8 KM EAST OF CLONCURRY, 115KM EAST OF MT ISA.
+    MINE_STATUS_CODE: CAM
+    EXPLORE_STATUS_CODE: ACP
+    WORK_EXTENT: 100M LONG X 30M WIDE X 17M DEEP
+    WORK_EXTENT_COMMENTS: Main zone worked is 50m long by 10m wide. The remains of older underground workings are visible
+      in the walls of the open cut.
+    LOC_ACCURACY: 30
+oreobs:
+  columns:
+    SITE_NO: BIGINT
+    Mine Name: VARCHAR
+    LAT94: DECIMAL(18,16)
+    long94: DECIMAL(18,15)
+    MGA_ZONE: BIGINT
+    EASTING94: BIGINT
+    NORTHING94: BIGINT
+    Ore Rock Name: VARCHAR
+    Observation Type: VARCHAR
+    VALUE: VARCHAR
+    QUALIFIER: VARCHAR
+    COMMENTS: VARCHAR
+  rows:
+  - SITE_NO: 43621
+    LAT94: '-20.7187055555555555'
+    long94: '140.648694444444444'
+    MGA_ZONE: 54
+    EASTING94: 463421
+    NORTHING94: 7708936
+    Ore Rock Name: ORE
+    Observation Type: MINERALS
+    VALUE: GOLD (NATIVE)
+  - SITE_NO: 43621
+    LAT94: '-20.7187055555555555'
+    long94: '140.648694444444444'
+    MGA_ZONE: 54
+    EASTING94: 463421
+    NORTHING94: 7708936
+    Ore Rock Name: ORE
+    Observation Type: MINERALS
+    VALUE: AZURITE
+orebodyobs:
+  columns:
+    SITE_NO: BIGINT
+    Mine Name: VARCHAR
+    LAT94: DECIMAL(18,16)
+    long94: DECIMAL(18,15)
+    MGA_ZONE: BIGINT
+    EASTING94: BIGINT
+    NORTHING94: BIGINT
+    Observation type: VARCHAR
+    VALUE: VARCHAR
+    QUALIFIER: VARCHAR
+    COMMENTS: VARCHAR
+  rows:
+  - SITE_NO: 43621
+    Mine Name: LORENA
+    LAT94: '-20.7187055555555555'
+    long94: '140.648694444444444'
+    MGA_ZONE: 54
+    EASTING94: 463421
+    NORTHING94: 7708936
+    Observation type: DEPTHS OF SUPERGENE ALTERATION
+    VALUE: DEPTH OF OXIDATION
+    QUALIFIER: 5-10 METRES
+    COMMENTS: About 15m
+  - SITE_NO: 43621
+    Mine Name: LORENA
+    LAT94: '-20.7187055555555555'
+    long94: '140.648694444444444'
+    MGA_ZONE: 54
+    EASTING94: 463421
+    NORTHING94: 7708936
+    Observation type: MINERAL DEPOSIT EXPRESSION
+    VALUE: OUTCROP
+    COMMENTS: Jasperoidal breccia gossan
+orebodyorient:
+  columns:
+    SITE_NO: BIGINT
+    Mine Name: VARCHAR
+    LAT94: DECIMAL(18,16)
+    long94: DECIMAL(18,15)
+    MGA_ZONE: BIGINT
+    EASTING94: BIGINT
+    NORTHING94: BIGINT
+    Structural Type: VARCHAR
+    DIP: BIGINT
+    Dip Azimuth: BIGINT
+    STRIKE: BIGINT
+  rows:
+  - SITE_NO: 43621
+    Mine Name: LORENA
+    LAT94: '-20.7187055555556000'
+    long94: '140.648694444444000'
+    MGA_ZONE: 54
+    EASTING94: 463421
+    NORTHING94: 7708936
+    Structural Type: SHEAR ZONE
+    DIP: 40
+    Dip Azimuth: 90
+    STRIKE: 180
+  - SITE_NO: 43621
+    Mine Name: LORENA
+    LAT94: '-20.7187055555556000'
+    long94: '140.648694444444000'
+    MGA_ZONE: 54
+    EASTING94: 463421
+    NORTHING94: 7708936
+    Structural Type: OREBODY ORIENTATION
+    DIP: 80
+    Dip Azimuth: 220
+    STRIKE: 130
+  - SITE_NO: 43621
+    Mine Name: LORENA
+    LAT94: '-20.7187055555556000'
+    long94: '140.648694444444000'
+    MGA_ZONE: 54
+    EASTING94: 463421
+    NORTHING94: 7708936
+    Structural Type: SHEAR ZONE
+    DIP: 80
+    Dip Azimuth: 220
+    STRIKE: 130
+  - SITE_NO: 40037
+    Mine Name: MOUNT TEITSEL
+    LAT94: '-26.2205000000000000'
+    long94: '152.825861111111000'
+    MGA_ZONE: 56
+    EASTING94: 482605
+    NORTHING94: 7099875
+    Structural Type: ORIENTATION OF QUARTZ VEIN
+    DIP: 70
+    Dip Azimuth: 150
+    STRIKE: 60
+oremin_age:
+  columns:
+    SITE_NO: BIGINT
+    Mine Name: VARCHAR
+    OCCUR_SIZE_CODE: VARCHAR
+    LAT94: DECIMAL(18,16)
+    long94: DECIMAL(18,15)
+    MGA_ZONE: BIGINT
+    EASTING94: BIGINT
+    NORTHING94: BIGINT
+    ORE: VARCHAR
+    Ore Mineralogy: VARCHAR
+    From Age: VARCHAR
+    From MA: DECIMAL(6,2)
+    To Age: VARCHAR
+    To MA: DECIMAL(6,2)
+  rows:
+  - SITE_NO: 43621
+    Mine Name: LORENA
+    OCCUR_SIZE_CODE: S
+    LAT94: '-20.7187055555555555'
+    long94: '140.648694444444444'
+    MGA_ZONE: 54
+    EASTING94: 463421
+    NORTHING94: 7708936
+    ORE: ORE
+    Ore Mineralogy: ARSENOPYRITE QUARTZ CALCITE GOLD (NATIVE) MALACHITE AZURITE CHRYSOCOLLA PYRITE LIMONITE HEMATITE CHALCEDONY
+      ERYTHRITE
+    From Age: MESOPROTEROZOIC
+    From MA: '1600.00'
+host_rock:
+  columns:
+    SITE_NO: BIGINT
+    Mine Name: VARCHAR
+    LAT94: DECIMAL(18,16)
+    long94: DECIMAL(18,15)
+    MGA_ZONE: BIGINT
+    EASTING94: BIGINT
+    NORTHING94: BIGINT
+    Host Rock 1: VARCHAR
+    Host Rock 2: VARCHAR
+    Host Rock 3: VARCHAR
+  rows:
+  - SITE_NO: 43621
+    Mine Name: LORENA
+    LAT94: '-20.7187055555555555'
+    long94: '140.648694444444444'
+    MGA_ZONE: 54
+    EASTING94: 463421
+    NORTHING94: 7708936
+    Host Rock 1: Staveley Formation; PALAEOPROTEROZOIC; SHALE
+    Host Rock 2: '; ; '
+    Host Rock 3: '; ; '
+gen_model:
+  columns:
+    SITE_NO: BIGINT
+    NAME: VARCHAR
+    LAT94: DECIMAL(18,16)
+    long94: DECIMAL(18,15)
+    MGA_ZONE: BIGINT
+    EASTING94: BIGINT
+    NORTHING94: BIGINT
+    Deposit Size: VARCHAR
+    General Deposit Model: VARCHAR
+    COMMENTS: VARCHAR
+    REFERENCE: VARCHAR
+  rows:
+  - SITE_NO: 43621
+    NAME: LORENA
+    LAT94: '-20.7187055555555555'
+    long94: '140.648694444444444'
+    MGA_ZONE: 54
+    EASTING94: 463421
+    NORTHING94: 7708936
+    Deposit Size: SMALL
+    General Deposit Model: HYDROTHERMAL VEINS/PIPE/STOCKWORK
+    REFERENCE: ' '
+  - SITE_NO: 36004
+    NAME: UNNAMED 353902
+    LAT94: '-29.0040611111111111'
+    long94: '151.310180555555555'
+    MGA_ZONE: 56
+    EASTING94: 335405
+    NORTHING94: 6790376
+    Deposit Size: VERY SMALL
+    General Deposit Model: HYDROTHERMAL VEINS/PIPE/STOCKWORK
+    COMMENTS: Zone of low temperature hydrothermal alteration (CR 17856).
+    REFERENCE: ERMS 17856
+det_model:
+  columns:
+    SITE_NO: BIGINT
+    NAME: VARCHAR
+    Deposit Size: VARCHAR
+    LAT94: DECIMAL(18,16)
+    long94: DECIMAL(18,15)
+    MGA_ZONE: BIGINT
+    EASTING94: BIGINT
+    NORTHING94: BIGINT
+    Detailed Deposit Model: VARCHAR
+    COMMENTS: VARCHAR
+    REFERENCE: VARCHAR
+  rows:
+  - SITE_NO: 43621
+    NAME: LORENA
+    Deposit Size: SMALL
+    LAT94: '-20.7187055555555555'
+    long94: '140.648694444444444'
+    MGA_ZONE: 54
+    EASTING94: 463421
+    NORTHING94: 7708936
+    Detailed Deposit Model: PROTEROZOIC STRUCTURALLY-CONTROLLED COPPER-GOLD
+    REFERENCE: ' '
+  - SITE_NO: 36667
+    NAME: PORPHYRY HILL
+    Deposit Size: VERY SMALL
+    LAT94: '-17.1792805555555555'
+    long94: '145.010183333333333'
+    MGA_ZONE: 55
+    EASTING94: 288364
+    NORTHING94: 8099519
+    Detailed Deposit Model: PORPHYRY CU-MO-AU
+    REFERENCE: BR 1458
+explorer:
+  columns:
+    SITE_NO: BIGINT
+    NAME: VARCHAR
+    LAT94: DECIMAL(18,16)
+    long94: DECIMAL(18,15)
+    MGA_ZONE: BIGINT
+    EASTING94: BIGINT
+    NORTHING94: BIGINT
+    TENURE: VARCHAR
+    Start_Year: BIGINT
+    End_Year: BIGINT
+    Company Name: VARCHAR
+    COMMENTS: VARCHAR
+  rows:
+  - SITE_NO: 38046
+    NAME: DANA
+    LAT94: '-16.8199472222222222'
+    long94: '145.654319444444444'
+    MGA_ZONE: 55
+    EASTING94: 356614
+    NORTHING94: 8139870
+    TENURE: EPM 54
+    Start_Year: 1970
+    End_Year: 1970
+    Company Name: MINING FINANCE CORP  LTD
+    COMMENTS: No reports.
+  - SITE_NO: 43621
+    NAME: LORENA
+    LAT94: '-20.7187055555555555'
+    long94: '140.648694444444444'
+    MGA_ZONE: 54
+    EASTING94: 463421
+    NORTHING94: 7708936
+    TENURE: EPM 7051
+    Start_Year: 1990
+    COMMENTS: Exploration results are confidential.
+minehist:
+  columns:
+    SITE_NO: BIGINT
+    Sequence Number: BIGINT
+    Deposit Name: VARCHAR
+    LAT94: DECIMAL(18,16)
+    long94: DECIMAL(18,15)
+    MGA_ZONE: BIGINT
+    EASTING94: BIGINT
+    NORTHING94: BIGINT
+    Sheet name (100,000): VARCHAR
+    MINE_LIFE: VARCHAR
+    Start Year: BIGINT
+    End Year: BIGINT
+    COMMENTS: VARCHAR
+  rows:
+  - SITE_NO: 43621
+    Sequence Number: 1
+    Deposit Name: LORENA
+    LAT94: '-20.7187055555555555'
+    long94: '140.648694444444444'
+    MGA_ZONE: 54
+    EASTING94: 463421
+    NORTHING94: 7708936
+    Sheet name (100,000): CLONCURRY
+    Start Year: 1990
+    End Year: 2000
+    COMMENTS: Mined by Lorena Mines Pty Ltd.
+  - SITE_NO: 43621
+    Sequence Number: 2
+    Deposit Name: LORENA
+    LAT94: '-20.7187055555555555'
+    long94: '140.648694444444444'
+    MGA_ZONE: 54
+    EASTING94: 463421
+    NORTHING94: 7708936
+    Sheet name (100,000): CLONCURRY
+    Start Year: 2000
+    End Year: 2001
+    COMMENTS: Placed on care and maintenance.
+production:
+  columns:
+    SITE_NO: BIGINT
+    Mine Name: VARCHAR
+    long94: DECIMAL(18,15)
+    LAT94: DECIMAL(18,16)
+    MGA_ZONE: BIGINT
+    EASTING94: BIGINT
+    NORTHING94: BIGINT
+    Start Year: TIMESTAMP
+    End Year: TIMESTAMP
+    Ore Type: VARCHAR
+    Ore Amount: VARCHAR
+    PRODUCTION: VARCHAR
+    COMMENTS: VARCHAR
+  rows:
+  - SITE_NO: 43621
+    Mine Name: LORENA
+    long94: '140.648694444444444'
+    LAT94: '-20.7187055555555555'
+    MGA_ZONE: 54
+    EASTING94: 463421
+    NORTHING94: 7708936
+    Start Year: '1990-01-01 00:00:00'
+    End Year: '1990-12-31 00:00:00'
+    Ore Type: HARD ROCK ORE (OR REEF)
+    Ore Amount: 4880 T
+    PRODUCTION: '168.8 KG GOLD BULLION 34.6 G/T                              '
+    COMMENTS: Processed at various treatment plants.
+  - SITE_NO: 43621
+    Mine Name: LORENA
+    long94: '140.648694444444444'
+    LAT94: '-20.7187055555555555'
+    MGA_ZONE: 54
+    EASTING94: 463421
+    NORTHING94: 7708936
+    Start Year: '1996-07-01 00:00:00'
+    End Year: '2000-06-30 00:00:00'
+    Ore Type: HARD ROCK ORE (OR REEF)
+    Ore Amount: ' T'
+    PRODUCTION: '76.56 KG GOLD BULLION                                '
+  - SITE_NO: 42581
+    Mine Name: NOBLE GARNET
+    long94: '145.103593611111111'
+    LAT94: '-17.6935891666666666'
+    MGA_ZONE: 55
+    EASTING94: 298867
+    NORTHING94: 8042702
+    Start Year: '1996-07-01 00:00:00'
+    End Year: '1998-06-30 00:00:00'
+    Ore Type: HARD ROCK ORE (OR REEF)
+    Ore Amount: ' T'
+    PRODUCTION: '600 A$ GARNET OTHER                                '
+  - SITE_NO: 486371
+    Mine Name: STUART OIL SHALE
+    long94: '151.140144444444444'
+    LAT94: '-23.7917944444444444'
+    MGA_ZONE: 56
+    EASTING94: 310506
+    NORTHING94: 7367574
+    Start Year: '2000-07-01 00:00:00'
+    End Year: '2001-06-30 00:00:00'
+    Ore Type: HARD ROCK ORE (OR REEF)
+    Ore Amount: ' T'
+    PRODUCTION: '15468.83 KL PETROLEUM CRUDE PETROLEUM                                '
+resources:
+  columns:
+    SITE_NO: BIGINT
+    Mine Name: VARCHAR
+    OCCUR_SIZE_CODE: VARCHAR
+    LAT94: DECIMAL(18,16)
+    long94: DECIMAL(18,15)
+    MGA_ZONE: BIGINT
+    EASTING94: BIGINT
+    NORTHING94: BIGINT
+    Resource Name: VARCHAR
+    Resource Ore: VARCHAR
+    Commodity Tonnage: VARCHAR
+    Commodity Grade: VARCHAR
+    REFERENCE: VARCHAR
+    Reference Year: BIGINT
+  rows:
+  - SITE_NO: 43621
+    Mine Name: LORENA
+    OCCUR_SIZE_CODE: S
+    LAT94: '-20.7187055555555555'
+    long94: '140.648694444444444'
+    MGA_ZONE: 54
+    EASTING94: 463421
+    NORTHING94: 7708936
+    Resource Name: LORENA - A LODE
+    Resource Ore: MEASURED MINERAL RESOURCE 68700 T
+    Commodity Tonnage: '522 KG GOLD                     '
+    Commodity Grade: 7.6 G/T AU
+    REFERENCE: BR 10379
+    Reference Year: 2014
+  - SITE_NO: 485888
+    Mine Name: CAPRICORN SAPPHIRE
+    OCCUR_SIZE_CODE: L
+    LAT94: '-23.4421833333333333'
+    long94: '147.802802777777777'
+    MGA_ZONE: 55
+    EASTING94: 582004
+    NORTHING94: 7407292
+    Resource Name: NORTHERN FLATS
+    Resource Ore: MEASURED MINERAL RESOURCE 5373165 T
+    Commodity Tonnage: '107463293 CM SAPPHIRE                     '
+    Commodity Grade: SAPP
+    REFERENCE: BR 10508
+    Reference Year: 2016
+  - SITE_NO: 44331
+    Mine Name: MAGEE CREEK
+    OCCUR_SIZE_CODE: S
+    LAT94: '-28.7121166666666666'
+    long94: '151.137200000000000'
+    MGA_ZONE: 56
+    EASTING94: 318045
+    NORTHING94: 6822476
+    Resource Ore: 'INFERRED MINERAL RESOURCE  '
+    Commodity Tonnage: '83000 T/VM LIMESTONE                     '
+    Commodity Grade: LST
+    REFERENCE: BR 2818
+    Reference Year: 1973
+  - SITE_NO: 486371
+    Mine Name: STUART OIL SHALE
+    OCCUR_SIZE_CODE: L
+    LAT94: '-23.7917944444444444'
+    long94: '151.140144444444444'
+    MGA_ZONE: 56
+    EASTING94: 310506
+    NORTHING94: 7367574
+    Resource Ore: MEASURED MINERAL RESOURCE 200000000 T
+    Commodity Tonnage: '100000000 BAROL OIL                     '
+    Commodity Grade: 137 L/T OIL
+    REFERENCE: BR 7037
+    Reference Year: 2002
+  - SITE_NO: 588838
+    Mine Name: ADAVALE
+    OCCUR_SIZE_CODE: L
+    LAT94: '-25.0506750000000000'
+    long94: '145.506583333333333'
+    MGA_ZONE: 55
+    EASTING94: 349350
+    NORTHING94: 7228600
+    Resource Name: ADAVALE
+    Resource Ore: INFERRED MINERAL RESOURCE  T
+    Commodity Tonnage: '1000 MT SALT                     '
+    Commodity Grade: NACL
+    REFERENCE: BR 10411
+    Reference Year: 2011
+  - SITE_NO: 481544
+    Mine Name: BLACKWELL 1
+    OCCUR_SIZE_CODE: S
+    LAT94: '-18.8673694444444444'
+    long94: '143.249463888888888'
+    MGA_ZONE: 54
+    EASTING94: 736992
+    NORTHING94: 7912335
+    Resource Name: BLACKWELL 1
+    Resource Ore: INFERRED MINERAL RESOURCE 496000 M*3
+    Commodity Tonnage: '248000 M*3 SLATE                     '
+    Commodity Grade: ST
+    REFERENCE: ' '
+  - SITE_NO: 38803
+    Mine Name: CORNISHMAN LEAD
+    OCCUR_SIZE_CODE: VS
+    LAT94: '-20.2174138888888888'
+    long94: '146.475227777777777'
+    MGA_ZONE: 55
+    EASTING94: 445181
+    NORTHING94: 7764365
+    Resource Ore: INFERRED MINERAL RESOURCE 125000 M*3
+    Commodity Tonnage: '50 KG GOLD                     '
+    Commodity Grade: 0.4 G/M*3 AU
+    REFERENCE: ERMS 18722
+  - SITE_NO: 40678
+    Mine Name: WET CREEK
+    OCCUR_SIZE_CODE: S
+    LAT94: '-13.3950555555555555'
+    long94: '143.032736111111111'
+    MGA_ZONE: 54
+    EASTING94: 720121
+    NORTHING94: 8518266
+    Resource Ore: INFERRED MINERAL RESOURCE 380000 M*3
+    Commodity Tonnage: '380 T CASSITERITE                     '
+    Commodity Grade: 1 KG/M*3 CST
+    REFERENCE: ' '
+  - SITE_NO: 36030
+    Mine Name: ANTIMONY REWARD
+    OCCUR_SIZE_CODE: M
+    LAT94: '-17.4106527777777777'
+    long94: '145.064158333333333'
+    MGA_ZONE: 55
+    EASTING94: 294364
+    NORTHING94: 8073969
+    Resource Name: ANTIMONY REWARD
+    Resource Ore: PROBABLE ORE RESERVE 96200 T
+    Commodity Tonnage: '5772 T ANTIMONY                     '
+    Commodity Grade: 6 % SB
+    REFERENCE: ' '
+  - SITE_NO: 36997
+    Mine Name: VICTORIA AMALGAMATED
+    OCCUR_SIZE_CODE: VS
+    LAT94: '-17.4211888888888888'
+    long94: '145.146211111111111'
+    MGA_ZONE: 55
+    EASTING94: 303094
+    NORTHING94: 8072889
+    Resource Ore: INFERRED MINERAL RESOURCE 225 T
+    Commodity Tonnage: '202.5 KG SILVER                     '
+    Commodity Grade: 900 PPM AG
+    REFERENCE: ERMS 1205
+  - SITE_NO: 572506
+    Mine Name: GRAFTON RANGE
+    OCCUR_SIZE_CODE: M
+    LAT94: '-26.3944000000000000'
+    long94: '148.908300000000000'
+    MGA_ZONE: 55
+    EASTING94: 690358
+    NORTHING94: 7079218
+    Resource Name: GRAFTON RANGE SODA BRINES
+    Resource Ore: INFERRED MINERAL RESOURCE  T
+    Commodity Tonnage: '2200000 T SODIUM BICARBONATE                     '
+    Commodity Grade: 14 MG/L SODB
+    REFERENCE: BR 8494
+    Reference Year: 2006
+  - SITE_NO: 41650
+    Mine Name: HODGKINSON RIVER
+    OCCUR_SIZE_CODE: VS
+    LAT94: '-16.7068166666666666'
+    long94: '144.885888888888888'
+    MGA_ZONE: 55
+    EASTING94: 274576
+    NORTHING94: 8151675
+    Resource Ore: INFERRED MINERAL RESOURCE 6 MM*3
+    Commodity Tonnage: '1200 KG GOLD                     '
+    Commodity Grade: 0.2 G/M*3 AU
+    REFERENCE: ' '
+tenure:
+  columns:
+    SITE_NO: BIGINT
+    MIne Name: VARCHAR
+    SITE_LOCALITY: VARCHAR
+    Tenure Type: VARCHAR
+    Tenure Number: BIGINT
+    Principal Holder Name: VARCHAR
+  rows:
+  - SITE_NO: 43621
+    MIne Name: LORENA
+    SITE_LOCALITY: 14.8 KM EAST OF CLONCURRY, 115KM EAST OF MT ISA.
+    Tenure Type: MINING LEASE
+    Tenure Number: 7147
+    Principal Holder Name: VOLGA ELDERBERRY PTY LTD
+text:
+  columns:
+    SITE_NO: BIGINT
+    MAIN_OCCUR_NAME: VARCHAR
+    Type of Text: VARCHAR
+    TEXT: VARCHAR
+  rows:
+  - SITE_NO: 40019
+    MAIN_OCCUR_NAME: MONKLAND, NO.4 NORTH
+    Type of Text: MINERAL OCCURRENCE REMARKS
+    TEXT: DME Lease Plans 18520, 18521 and 19438 show the position of the 'Monkland, No.4 North' claim. The exact location
+      of the shaft is not known. The grid reference for this mine is therefore the midpoint of the line of outcrop of the
+      Monkland reef in the clai
+  - SITE_NO: 40019
+    MAIN_OCCUR_NAME: MONKLAND, NO.4 NORTH
+    Type of Text: MINERAL OCCURRENCE REMARKS
+    TEXT: m.
+  - SITE_NO: 43621
+    MAIN_OCCUR_NAME: LORENA
+    Type of Text: OLD MINING TENURE INFORMATION
+    TEXT: Old MS 2668.
+  - SITE_NO: 43621
+    MAIN_OCCUR_NAME: LORENA
+    Type of Text: WEB PAGE ADDRESS
+    TEXT: http://www.malachite.com.au
+  - SITE_NO: 43621
+    MAIN_OCCUR_NAME: LORENA
+    Type of Text: MINERAL OCCURRENCE REMARKS
+    TEXT: Amalg Resources entered into a joint venture to mine this orebody, but allowed the option to lapse after carrying
+      out some exploration.
+  - SITE_NO: 43621
+    MAIN_OCCUR_NAME: LORENA
+    Type of Text: MINERAL OCCURRENCE REMARKS
+    TEXT: Crushing plant and cyaniding plant adjacent to open cut.
+  - SITE_NO: 43621
+    MAIN_OCCUR_NAME: LORENA
+    Type of Text: MINERAL OCCURRENCE REMARKS
+    TEXT: 'May 2011:  Malachite Resources report high grade drilling results from within the defined resource at Lorena. The
+      results indicate a high grade core zone at the intersection of the two limbs of the resource. Drill results incl 6m
+      @ 22.6g/t Au in LMRC067.'
+biblio:
+  columns:
+    SITE_NO: BIGINT
+    REFERENCE: VARCHAR
+    AUTHOR: VARCHAR
+    YEAR: BIGINT
+    TITLE: VARCHAR
+    SOURCE: VARCHAR
+  rows:
+  - SITE_NO: 43621
+    REFERENCE: BR 10189
+    AUTHOR: MALACHITE RESOURCES
+    YEAR: 2009
+    TITLE: ANNUAL REPORT 2009
+    SOURCE: ANNOUNCEMENT TO THE AUSTRALIAN STOCK EXCHANGE 2009. MALACHITE RESOURCES LTD
+company_reports:
+  columns:
+    SITE_NO: BIGINT
+    REFERENCE: VARCHAR
+    CR number: DOUBLE
+  rows:
+  - SITE_NO: 43621
+    REFERENCE: CR 24311
+    CR number: 24311.0
+total_ores_prod:
+  columns:
+    SITE_NO: BIGINT
+    MINE_NAME: VARCHAR
+    OCCUR_SIZE_CODE: VARCHAR
+    SIZE_ORDER: BIGINT
+    LAT94: DECIMAL(18,16)
+    long94: DECIMAL(18,15)
+    MGA_ZONE: BIGINT
+    EASTING94: BIGINT
+    NORTHING94: BIGINT
+    Ore Amount: VARCHAR
+    Commodity total: VARCHAR
+    ORE: DOUBLE
+    AU: DOUBLE
+    Au units: VARCHAR
+    AG: DOUBLE
+    Ag units: VARCHAR
+    CU: DOUBLE
+    Cu units: VARCHAR
+    PB: DOUBLE
+    Pb units: VARCHAR
+    ZN: DOUBLE
+    Zn units: VARCHAR
+    CO: DOUBLE
+    Co units: VARCHAR
+    CST: DOUBLE
+    Cst units: VARCHAR
+  rows:
+  - SITE_NO: 36005
+    MINE_NAME: A1 LINE?
+    OCCUR_SIZE_CODE: VS
+    SIZE_ORDER: 1
+    LAT94: '-17.4421555555555555'
+    long94: '145.052061111111111'
+    MGA_ZONE: 55
+    EASTING94: 293114
+    NORTHING94: 8070469
+    Ore Amount: 201 tonnes
+    Commodity total: 7.41 T CST
+    ORE: 201.0
+    CST: 7.41
+    Cst units: T
+  - SITE_NO: 43621
+    MINE_NAME: LORENA
+    OCCUR_SIZE_CODE: S
+    SIZE_ORDER: 2
+    LAT94: '-20.7187055555555555'
+    long94: '140.648694444444444'
+    MGA_ZONE: 54
+    EASTING94: 463421
+    NORTHING94: 7708936
+    Ore Amount: 4880 tonnes
+    Commodity total: 245.36 KG Au
+    ORE: 4880.0
+    AU: 245.36
+    Au units: KG
+total_alluvial_prod:
+  columns:
+    SITE_NO: BIGINT
+    Mine Name: VARCHAR
+    LAT94: DECIMAL(18,16)
+    long94: DECIMAL(18,15)
+    MGA_ZONE: BIGINT
+    EASTING94: BIGINT
+    NORTHING94: BIGINT
+    Ore Amount: VARCHAR
+    Commodity Total: VARCHAR
+    ORE: DOUBLE
+    AU: DOUBLE
+    Au units: VARCHAR
+    AG: DOUBLE
+    Ag units: VARCHAR
+    CST: DOUBLE
+    Cst units: VARCHAR
+  rows:
+  - SITE_NO: 38732
+    Mine Name: TOON'S FIND
+    LAT94: '-20.3547833333333333'
+    long94: '146.296769444444444'
+    MGA_ZONE: 55
+    EASTING94: 426603
+    NORTHING94: 7749093
+    Ore Amount: ' cubic metres'
+    Commodity Total: 0.763 KG Au
+    AU: 0.763
+    Au units: KG
+  - SITE_NO: 39498
+    Mine Name: SUGARLOAF CREEK
+    LAT94: '-28.6907888888888888'
+    long94: '152.030669444444444'
+    MGA_ZONE: 56
+    EASTING94: 405305
+    NORTHING94: 6825876
+    Ore Amount: 1000000 cubic metres
+    Commodity Total: 1157.3 T CST
+    ORE: 1000000.0
+    CST: 1157.3
+    Cst units: T
