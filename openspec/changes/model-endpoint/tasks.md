@@ -4,7 +4,7 @@ Approved by the owner, 2026-12-30, on condition that 1.0 passes. Waits for `unif
 if it fails, nothing else here is built and the owner is asked. Then in this order; 1.2 and 1.3 can be built beside each other. Every
 test replays replies in its own process: no network, no download, no paid call, no install but the library of 1.0.
 
-- [ ] 1.0 The proof. `pydantic-ai-slim[anthropic,openai]` at one exact version, and a test that adds no product code. Files: `pyproject.toml`, `uv.lock`, `tests/minetl/rebuild/unify/test_endpoint_proof.py`. The pull request lists the packages that came. **The pass list, each a test, on the library's `FunctionModel` or on its real model classes over a client of ours whose transport replays the vendor's documented reply:**
+- [x] 1.0 The proof. `pydantic-ai-slim[anthropic,openai]` at one exact version, and a test that adds no product code. Files: `pyproject.toml`, `uv.lock`, `tests/minetl/rebuild/unify/test_endpoint_proof.py`. The pull request lists the packages that came. **The pass list, each a test, on the library's `FunctionModel` or on its real model classes over a client of ours whose transport replays the vendor's documented reply:**
   1. a direct request makes one request: no second one after a reply that fails, and none after an error, with `max_retries=0`;
   2. a refusal of the Claude API, and a filtered reply of the compatible protocol, come back as a reply or one named error, with the tokens used, and can be told from an answer; a refusal's own words are kept where the reply has them;
   3. a reply cut at its length says so, with what was written so far;
@@ -17,6 +17,8 @@ test replays replies in its own process: no network, no download, no paid call, 
   10. with the banner off and nothing instrumented, no connection is opened but to the endpoint: none for a version check, a price table or telemetry (sockets are refused in the test);
   11. the schema of an answer is sent enforced, as JSON only, or not at all, as asked.
   Check: all eleven pass, and `anthropic.py`'s own tests still pass untouched. **One that fails: stop and report it; the change goes back to the owner** (design section 1).
+  2026-12-30: lines 6 and 11 failed on a shared sub-schema; the owner said yes to a copy of the schema and a check of
+  what is sent. Both pass with it, and a test fails when the library mends the fault.
 - [ ] 1.1 Settings: `endpoints`, and a route for each kind of question and look. Files: `unify/settings.py`, `unify/names.py`, `catalog/unify.yaml`. Check: a file with top-level `provider:` or `anthropic:` is refused and names the key; a route to an endpoint that is not listed is refused; the file as shipped asks exactly as before.
 - [ ] 1.2 The address rule, and the client that holds it. Files: `unify/providers/address.py`. Check: `http` to loopback and to a private range passes; `http` to a public address, and a name that resolves to one, is refused before anything is sent; with `key_env: null` no credential is in the request.
 - [ ] 1.3 Prices by endpoint and model. Files: `usage/pricebook.py`, `catalog/minetl/prices.yaml`. Check: a model with no row at its endpoint is refused and nothing is written; a row of 0 gives calls that cost 0 and take no lock; the same model name at two endpoints has two prices.

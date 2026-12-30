@@ -43,6 +43,11 @@ architect would then propose is the first version: `anthropic.py` as built, and 
 SDK for the compatible protocol, with tasks 1.1 to 1.9 as they are. In neither end state are there two ways to call
 the same API, and the library is not kept beside a provider of ours.
 
+**What the proof found, 2026-12-30.** Lines 6 and 11 failed: the library's schema walk rewrites one object once for
+each place it is in, and `parts.MAYBE` and `parts.TEXT` are in several. **The owner's answer, the same day:** yes, with
+the workaround. `providers/api.py` hands the library a fresh copy of the schema on every request, and the client refuses
+to send a body whose schema is not the one of the question.
+
 ## 2. Settings
 
 One file, as today. `provider:` and `anthropic:` go; a file that still has them is refused and names them.

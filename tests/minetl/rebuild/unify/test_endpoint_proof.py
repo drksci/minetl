@@ -45,6 +45,7 @@ from minetl.unify.ask import ask
 from minetl.unify.calls import Call, CallBook
 from minetl.unify.names import Effort
 from minetl.unify.providers.anthropic import Anthropic
+from minetl.unify.providers.api import SchemaError, check_schemas, enforced
 from minetl.unify.questions import SCHEMAS, blocks, instructions
 from minetl.unify.vocabulary import present
 from minetl.usage.pricebook import PriceBook
@@ -256,24 +257,22 @@ def prompt(
     return [ModelRequest(parts=[UserPromptPart([shared, CachePoint(ttl=ttl), own])], instructions=system)]
 
 
-def unshared(schema: dict[str, Any]) -> dict[str, Any]:
-    """The same JSON with no object in two places. `parts.MAYBE` and `TEXT` are shared, and the library's schema walk
-    rewrites a shared object once for each place it is in (see the last tests of line 11)."""
-    return json.loads(json.dumps(schema))
+SETTING = AnthropicModelSettings(max_tokens=MAX_TOKENS, anthropic_effort="high")
 
 
-def as_it_is(schema: dict[str, Any]) -> dict[str, Any]:
-    return schema
-
-
-AS_THEY_ARE = pytest.mark.parametrize("copy", [as_it_is, unshared], ids=["as-they-are", "unshared-copy"])
-
-
-def enforced(schema: dict[str, Any] = SCHEMA) -> ModelRequestParameters:
+def as_the_library_takes_it(schema: dict[str, Any] = SCHEMA) -> ModelRequestParameters:
+    """The schema handed over as it is, with no copy of ours."""
     return ModelRequestParameters(output_mode="native", output_object=OutputObjectDefinition(json_schema=schema))
 
 
-SETTING = AnthropicModelSettings(max_tokens=MAX_TOKENS, anthropic_effort="high")
+_SHARED: dict[str, Any] = {"anyOf": [{"type": "string"}, {"type": "null"}]}
+# one object in two places, as `parts.MAYBE` and `parts.TEXT` are in ours
+SHARED: dict[str, Any] = {
+    "type": "object",
+    "properties": {"first": _SHARED, "second": _SHARED},
+    "required": ["first", "second"],
+    "additionalProperties": False,
+}
 
 
 def request(model: Model, *, stream: bool, settings: Any = None, parameters: Any = None) -> ModelResponse:
@@ -399,7 +398,7 @@ def test_line_1_a_reply_that_fails_is_followed_by_no_second_request(
     cut, refused = ("max_tokens", "refusal") if api == "claude" else ("length", "content_filter")
     for found in (whole(CUT, cut), whole("", refused), whole("not the schema"), whole("")):
         server = endpoint(of(found))
-        request(make(server.url), stream=stream, parameters=enforced())
+        request(make(server.url), stream=stream, parameters=enforced(SCHEMA))
         assert len(server.requests) == 1
     server = endpoint(Reply(b"<html>not a reply</html>"))
     with pytest.raises(Exception):  # noqa: B017 - which error is not this line's matter
@@ -438,7 +437,7 @@ def test_line_2_a_refusal_of_the_claude_api_keeps_its_words_and_its_tokens(
 ) -> None:
     why = {"type": "refusal", "category": "cyber", "explanation": "This asks for what I will not give."}
     server = endpoint(of_claude(message(text, "refusal", stop_details=why)))
-    found = request(claude(server.url), stream=stream, parameters=enforced())
+    found = request(claude(server.url), stream=stream, parameters=enforced(SCHEMA))
     assert found.finish_reason == "content_filter"  # an answer ends with `stop`
     details = found.provider_details or {}
     assert details["finish_reason"] == "refusal"
@@ -461,7 +460,7 @@ def test_line_2_a_filtered_reply_of_the_compatible_protocol_can_be_told_from_an_
     endpoint: Callable[..., Endpoint], stream: bool, reply: Any, words: str | None
 ) -> None:
     server = endpoint(of_compatible(reply))
-    found = request(compatible(server.url), stream=stream, parameters=enforced())
+    found = request(compatible(server.url), stream=stream, parameters=enforced(SCHEMA))
     assert found.finish_reason == "content_filter"
     details = found.provider_details or {}
     assert details.get("refusal") == words
@@ -479,7 +478,7 @@ def test_line_3_a_cut_reply_says_so_and_has_what_was_written(
 ) -> None:
     make, of, whole = APIS[api]
     server = endpoint(of(whole(CUT, "max_tokens" if api == "claude" else "length")))
-    found = request(make(server.url), stream=stream, parameters=enforced())
+    found = request(make(server.url), stream=stream, parameters=enforced(SCHEMA))
     assert (found.finish_reason, found.text) == ("length", CUT)
     assert found.usage.output_tokens == 20
 
@@ -543,12 +542,10 @@ def _today(url: str, is_batch: bool) -> Anthropic:
     return Anthropic(type(SETTINGS).model_validate(raw), PriceBook.load(CATALOG / "minetl" / "prices.yaml"), client)
 
 
-def _ours(
-    call: Call, is_batch: bool, copy: Callable[[dict[str, Any]], dict[str, Any]] = unshared
-) -> tuple[list[ModelMessage], AnthropicModelSettings, ModelRequestParameters]:
+def _ours(call: Call, is_batch: bool) -> tuple[list[ModelMessage], AnthropicModelSettings, ModelRequestParameters]:
     lists, evidence = blocks(call.question)
     messages = prompt(lists, evidence, "1h" if is_batch else "5m", instructions(call.kind))
-    return messages, SETTING, enforced(copy(SCHEMAS[call.kind]))
+    return messages, SETTING, enforced(SCHEMAS[call.kind])
 
 
 def _text(system: Any) -> str:
@@ -563,11 +560,10 @@ def _same(ours: dict[str, Any], theirs: dict[str, Any]) -> None:
     assert _text(ours["system"]) == _text(theirs["system"])
 
 
-@AS_THEY_ARE
 @both_ways
 @pytest.mark.parametrize("ttl_of_batch", [False, True], ids=["5m", "1h"])
 def test_line_6_the_request_body_is_the_one_anthropic_py_sends(
-    endpoint: Callable[..., Endpoint], tmp_path: Path, stream: bool, ttl_of_batch: bool, copy: Any
+    endpoint: Callable[..., Endpoint], tmp_path: Path, stream: bool, ttl_of_batch: bool
 ) -> None:
     call = _call(tmp_path, ttl_of_batch)
     theirs = endpoint(of_claude(message()))
@@ -580,7 +576,7 @@ def test_line_6_the_request_body_is_the_one_anthropic_py_sends(
         reply.get_final_message()
 
     ours = endpoint(of_claude(message()))
-    messages, settings, parameters = _ours(call, ttl_of_batch, copy)
+    messages, settings, parameters = _ours(call, ttl_of_batch)
     if stream:
         with direct.model_request_stream_sync(
             claude(ours.url), messages, model_settings=settings, model_request_parameters=parameters
@@ -649,7 +645,7 @@ def _results(lines: Sequence[str]) -> Reply:
 def _requests(ids: Sequence[str]) -> list[BatchRequest]:
     return [
         BatchRequest(
-            custom_id=i, messages=prompt(ttl="1h"), model_settings=SETTING, model_request_parameters=enforced()
+            custom_id=i, messages=prompt(ttl="1h"), model_settings=SETTING, model_request_parameters=enforced(SCHEMA)
         )
         for i in ids
     ]
@@ -857,11 +853,11 @@ _ASKING = """
 url = f"http://127.0.0.1:{sys.argv[2]}"
 for make in (proof.claude, proof.compatible):
     for stream in (False, True):
-        proof.request(make(url), stream=stream, parameters=proof.enforced())
+        proof.request(make(url), stream=stream, parameters=proof.enforced(proof.SCHEMA))
 
 async def batch():
     model = proof.claude(url)
-    await model.count_tokens(proof.prompt(), proof.SETTING, proof.enforced())
+    await model.count_tokens(proof.prompt(), proof.SETTING, proof.enforced(proof.SCHEMA))
     made = await model.batch_create([await model.batch_encode(r) for r in proof._requests(["a"])])
     await model.batch_results(await model.batch_status(made))
 
@@ -955,7 +951,7 @@ def test_line_11_the_compatible_protocol_is_sent_the_schema_as_asked(
         output_object=OutputObjectDefinition(json_schema=SCHEMA),
         prompted_output_template=False,  # the instructions are ours
     )
-    for parameters in (enforced(), as_json, ModelRequestParameters()):
+    for parameters in (enforced(SCHEMA), as_json, ModelRequestParameters()):
         request(compatible(server.url), stream=stream, parameters=parameters)
     schema, only_json, nothing = (r.body for r in server.requests)
     assert schema["response_format"]["type"] == "json_schema"
@@ -972,7 +968,7 @@ def test_line_11_the_claude_api_is_sent_the_schema_enforced_or_not_at_all(
     endpoint: Callable[..., Endpoint], stream: bool
 ) -> None:
     server = endpoint(of_claude(message()))
-    for parameters in (enforced(), ModelRequestParameters()):
+    for parameters in (enforced(SCHEMA), ModelRequestParameters()):
         request(claude(server.url), stream=stream, parameters=parameters)
     schema, nothing = (r.body for r in server.requests)
     assert schema["output_config"]["format"] == {"type": "json_schema", "schema": SCHEMA}
@@ -980,21 +976,69 @@ def test_line_11_the_claude_api_is_sent_the_schema_enforced_or_not_at_all(
     assert "additionalProperties" not in json.dumps(nothing)
 
 
-@AS_THEY_ARE
-@pytest.mark.parametrize("kind", SCHEMAS)
-def test_line_11_our_own_schema_is_sent_unchanged_by_the_compatible_protocol(
-    endpoint: Callable[..., Endpoint], kind: Any, copy: Any
-) -> None:
-    server = endpoint(of_compatible(completion()))
-    request(compatible(server.url), stream=False, parameters=enforced(copy(SCHEMAS[kind])))
-    assert server.requests[0].body["response_format"]["json_schema"]["schema"] == SCHEMAS[kind]
+def _sent_schema(api: str, sent: Sent) -> Any:
+    body = sent.body
+    if api == "claude":
+        return body["output_config"]["format"]["schema"]
+    return body["response_format"]["json_schema"]["schema"]
 
 
-@AS_THEY_ARE
-@pytest.mark.parametrize("kind", SCHEMAS)
-def test_line_11_our_own_schema_is_sent_unchanged_to_the_claude_api(
-    endpoint: Callable[..., Endpoint], kind: Any, copy: Any
+def _guarded(api: str, url: str, expected: dict[str, Any]) -> Model:
+    """Our client with the check that the adapter's client has: a request with another schema is not sent."""
+
+    async def check(sent: httpx2.Request) -> None:
+        check_schemas(sent.content, [expected])
+
+    if api == "claude":
+        client = claude_client(url).with_options(http_client=_http(check))
+        return AnthropicModel(CLAUDE, provider=AnthropicProvider(anthropic_client=client))
+    client = compatible_client(url).with_options(http_client=_http(check))
+    return OpenAIChatModel(LOCAL, provider=OpenAIProvider(openai_client=client))
+
+
+OURS = {"shared": SHARED, **{str(kind): schema for kind, schema in SCHEMAS.items()}}
+
+
+@both_apis
+@both_ways
+@pytest.mark.parametrize("name", OURS)
+def test_lines_6_and_11_our_schema_arrives_as_it_is(
+    endpoint: Callable[..., Endpoint], api: str, stream: bool, name: str
 ) -> None:
-    server = endpoint(of_claude(message()))
-    request(claude(server.url), stream=False, parameters=enforced(copy(SCHEMAS[kind])))
-    assert server.requests[0].body["output_config"]["format"]["schema"] == SCHEMAS[kind]
+    server = endpoint(APIS[api][1](APIS[api][2]()))
+    schema = OURS[name]
+    request(_guarded(api, server.url, schema), stream=stream, parameters=enforced(schema))
+    arrived = _sent_schema(api, server.requests[0])
+    assert arrived == schema
+    assert json.dumps(arrived, sort_keys=True).encode() == json.dumps(schema, sort_keys=True).encode()
+
+
+@both_apis
+@both_ways
+@pytest.mark.parametrize(
+    "arrives",
+    [{}, {**SCHEMA, "required": []}, None],
+    ids=["empty", "changed", "not-there"],
+)
+def test_lines_6_and_11_a_schema_that_would_arrive_empty_or_changed_is_never_sent(
+    endpoint: Callable[..., Endpoint], api: str, stream: bool, arrives: Any
+) -> None:
+    server = endpoint(APIS[api][1](APIS[api][2]()))
+    given = ModelRequestParameters() if arrives is None else as_the_library_takes_it(arrives)
+    with pytest.raises(Exception) as raised:
+        request(_guarded(api, server.url, SCHEMA), stream=stream, parameters=given)
+    assert server.requests == []
+    causes: list[BaseException] = [raised.value]
+    while found := causes[-1].__cause__ or causes[-1].__context__:
+        causes.append(found)
+    assert any(isinstance(cause, SchemaError) for cause in causes) or arrives == {}
+
+
+@both_apis
+@pytest.mark.xfail(strict=True, reason="pydantic-ai 2.85.0 rewrites a shared sub-schema once a place: drop our copy")
+def test_the_librarys_fault_a_shared_part_of_a_schema_arrives_as_it_is_without_our_copy(
+    endpoint: Callable[..., Endpoint], api: str
+) -> None:
+    server = endpoint(APIS[api][1](APIS[api][2]()))
+    request(APIS[api][0](server.url), stream=False, parameters=as_the_library_takes_it(SHARED))
+    assert _sent_schema(api, server.requests[0]) == SHARED
