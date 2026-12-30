@@ -2,22 +2,34 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
 
-from minetl.unify.mapping import ColumnRow
+from minetl.unify import readers
+from minetl.unify.mapping import ColumnRow, ReaderRow, load_mapping
 from minetl.unify.names import ReaderName
-from minetl.unify.readers import READERS
+from minetl.unify.readers import READERS, Finding
 
 pytestmark = pytest.mark.fast
+CATALOG = Path(__file__).parents[4] / "catalog"
+# what a source says to each reader, as its mapping says it
+TEXT = load_mapping(CATALOG, "au_qld_minocc_db").tables["text"].blocks[0].columns["text"].readers
+ROWS = {ReaderName.DIMENSIONS: ReaderRow(read=ReaderName.DIMENSIONS)} | {row.read: row for row in TEXT}
+
+
+def _read(name: ReaderName, text: str, kind: str | None = None) -> list[Finding]:
+    return READERS[name].read(text, kind, ROWS[name])
+
 
 Said = list[tuple[str, float | str | None, str | None]]
 
 
 def _said(name: ReaderName, text: str, kind: str | None = None) -> Said:
-    found = READERS[name].read(text, kind)
     return [
-        (f.property, f.number if f.number is not None else f.ref_key or f.term or f.text, f.qualifier) for f in found
+        (f.property, f.number if f.number is not None else f.ref_key or f.term or f.text, f.qualifier)
+        for f in _read(name, text, kind)
     ]
 
 
@@ -65,11 +77,11 @@ def test_dimensions(text: str, said: Said) -> None:
 
 
 def test_a_finding_quotes_the_words_it_was_read_from() -> None:
-    [found] = READERS[ReaderName.DIMENSIONS].read("shaft, 36.6m deep, timbered", None)
+    [found] = _read(ReaderName.DIMENSIONS, "shaft, 36.6m deep, timbered")
     assert found.quote == "36.6m deep"
-    [found] = READERS[ReaderName.DIMENSIONS].read("shaft > 15M DEEP", None)
+    [found] = _read(ReaderName.DIMENSIONS, "shaft > 15M DEEP")
     assert found.quote == "> 15M DEEP"
-    [found] = READERS[ReaderName.DIMENSIONS].read("shaft 5,8M DEEP, dry", None)
+    [found] = _read(ReaderName.DIMENSIONS, "shaft 5,8M DEEP, dry")
     assert found.quote == "5,8M DEEP"  # the publisher's own characters
 
 
@@ -139,6 +151,13 @@ def test_location_note(text: str, said: Said) -> None:
         ("MINED IN 1952 AT 40 M", []),
         ("(ML96WARW, 14/09/1989 to 16/11/1994)", ["ml-96warw"]),  # a number that is a date
         ("ML 5921/5922", ["ml-5921"]),
+        ("ML 1234 CHRT and ML 1234 RAVE", ["ml-1234chrt", "ml-1234rave"]),  # the district's letters are the number's
+        ("ML 12 WAS HELD", ["ml-12"]),
+        ("ML 1292-1295", ["ml-1292", "ml-1295"]),  # both ends; the numbers between are not said
+        ("ML 1533-36", ["ml-1533", "ml-1536"]),
+        ("ML 758-760 CHRT", ["ml-758chrt", "ml-760chrt"]),
+        ("GML 39 - 1910", ["gml-39"]),  # a year
+        ("(ML's 1784, 1834)", ["ml-1784", "ml-1834"]),
     ],
 )
 def test_old_tenure(text: str, titles: list[str]) -> None:
@@ -152,6 +171,9 @@ def test_old_tenure(text: str, titles: list[str]) -> None:
         ("Orange Creek", "STREAM NAME", [("site_place", "orange-creek", None)]),
         ("Could be part of the Mount Spencer Field.", "HISTORIC MINING FIELD", []),  # a sentence names nothing
         ("Orange Creek", "MINERAL OCCURRENCE REMARKS", []),
+        ("GML 39", "HISTORIC MINING FIELD", []),  # a title
+        ("East of the Talgai Goldfield", "HISTORIC MINING FIELD", []),
+        ("EASTERN BOYNE GOLDFIELD", "HISTORIC MINING FIELD", [("site_place", "eastern-boyne-goldfield", None)]),
     ],
 )
 def test_mining_field(text: str, kind: str, said: Said) -> None:
@@ -163,12 +185,18 @@ def test_mining_field(text: str, kind: str, said: Said) -> None:
     [
         (" WWW.Example.com.au/Mines.", ["https://www.example.com.au/Mines"]),
         ("HTTP://example.com", ["http://example.com"]),
-        ("see www.example.com.au for more", []),
+        ("see www.example.com.au for more", ["https://www.example.com.au"]),
+        (
+            "www.montominerals.com, www.spmining.com.au/ ",
+            ["https://www.montominerals.com", "https://www.spmining.com.au/"],
+        ),
+        # a space inside an address leaves neither half
+        ("www.metallica minerals.com.au; www.capealumina.com.au ", ["https://www.capealumina.com.au"]),
         ("Mt. Isa", []),
     ],
 )
 def test_url(text: str, addresses: list[str]) -> None:
-    found = READERS[ReaderName.URL].read(text, None)
+    found = _read(ReaderName.URL, text)
     assert [f.text for f in found] == addresses
 
 
@@ -179,3 +207,10 @@ def test_every_name_that_a_mapping_can_give_has_a_reader() -> None:
 def test_a_mapping_that_names_no_reader_of_ours_is_refused() -> None:
     with pytest.raises(ValidationError, match="readers"):
         ColumnRow.model_validate({"is": "narrative", "readers": ["depth_v9"]})
+
+
+def test_readers_name_no_source_and_no_publishers_kind() -> None:
+    code = Path(readers.__file__).read_text()
+    rows = ROWS.values()
+    said = {word for row in rows for word in [*row.kinds, *row.places, *row.districts, row.key_space or "au_qld"]}
+    assert not [word for word in sorted(said) if word in code]

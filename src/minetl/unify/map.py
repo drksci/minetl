@@ -118,7 +118,7 @@ def map_table(
         reads = _said(con, mapping, said, ontology)
         _codes(con, mapping, said, ontology)
         _coded(con, mapping.source)
-        _read(con, mapping.source, said, ontology)
+        _read(con, said, ontology)
         _applied(con, ontology)
         _units(con)
         _placed(con, crs.pop(), box)
@@ -442,7 +442,7 @@ _FOUND = pa.schema(
 )
 
 
-def _read(con: duckdb.DuckDBPyConnection, source: str, table: TableMapping, ontology: Ontology) -> None:
+def _read(con: duckdb.DuckDBPyConnection, table: TableMapping, ontology: Ontology) -> None:
     """What the readers of the table's columns find in their texts, added to `_coded` as statements to be converted
     and checked as any other. A property that the record's kind does not have is said of the record's site."""
     con.execute("ALTER TABLE _coded ADD COLUMN reader VARCHAR")
@@ -451,7 +451,7 @@ def _read(con: duckdb.DuckDBPyConnection, source: str, table: TableMapping, onto
     elsewhere: set[tuple[int, str]] = set()  # the block and property that the record's kind lacks
     for n, block in enumerate(table.blocks):
         for col, row in block.columns.items():
-            if not (readers := [(name, READERS[name]) for name in row.readers]):
+            if not (readers := [(said, READERS[said.read]) for said in row.readers]):
                 continue
             texts = con.execute(
                 'SELECT DISTINCT text, of_word FROM _coded WHERE block = ? AND col = ? AND "text" IS NOT NULL'
@@ -460,10 +460,10 @@ def _read(con: duckdb.DuckDBPyConnection, source: str, table: TableMapping, onto
             ).fetchall()
             for whole, publisher_kind in texts:
                 place = 0
-                for name, reader in readers:
-                    if publisher_kind is not None and reader.kinds is not None and publisher_kind not in reader.kinds:
+                for said, reader in readers:
+                    if publisher_kind is not None and said.kinds and publisher_kind not in said.kinds:
                         continue
-                    for finding in reader.read(whole, publisher_kind):
+                    for finding in reader.read(whole, publisher_kind, said):
                         place += 1
                         if finding.property not in ontology.classes[block.record.kind].attributes:
                             elsewhere.add((n, finding.property))
@@ -474,7 +474,7 @@ def _read(con: duckdb.DuckDBPyConnection, source: str, table: TableMapping, onto
                                 "whole": whole,
                                 "publisher_kind": publisher_kind,
                                 "place": place,
-                                "reader": name,
+                                "reader": said.read,
                                 "quote": finding.quote,
                                 "property": finding.property,
                                 "vtype": _found_type(finding),
@@ -483,7 +483,7 @@ def _read(con: duckdb.DuckDBPyConnection, source: str, table: TableMapping, onto
                                 "value_text": finding.text,
                                 "term": finding.term,
                                 "ref_kind": finding.ref_kind,
-                                "ref_space": finding.ref_space and f"{source}.{finding.ref_space}",  # the source's own
+                                "ref_space": finding.ref_space,
                                 "of": finding.of,
                                 "ref_key": finding.ref_key,
                                 "qualifier": finding.qualifier,

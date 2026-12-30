@@ -11,8 +11,10 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import cache
 
 from minetl.core.measure import _AXIS, _DIM, LENGTH_TO_M, parse_dimensions  # pyright: ignore[reportPrivateUsage]: for the quote
+from minetl.unify.mapping import ReaderRow
 from minetl.unify.names import ReaderName, RefKind
 
 
@@ -36,12 +38,11 @@ class Finding:
 
 @dataclass(frozen=True)
 class Reader:
-    """`read` takes the text and the publisher's kind of it, where the column has one. `states` are the properties it
-    can give; `kinds`, the publisher's kinds that it reads (any, where the column has no kind)."""
+    """`read` takes the text, the publisher's kind of it, where the column has one, and what the source's mapping says
+    to the reader. `states` are the properties it can give."""
 
-    read: Callable[[str, str | None], list[Finding]]
+    read: Callable[[str, str | None, ReaderRow], list[Finding]]
     states: frozenset[str]
-    kinds: frozenset[str] | None = None
 
 
 # dimensions_v1: `core.measure`, which the frozen pipeline reads with. The limits and weights are its mappings'.
@@ -96,7 +97,7 @@ def _plain(text: str) -> tuple[str, list[int]]:
     return "".join(out), at
 
 
-def _dimensions(text: str, _kind: str | None) -> list[Finding]:
+def _dimensions(text: str, _kind: str | None, _row: ReaderRow) -> list[Finding]:
     plain, at = _plain(text)
     where: dict[str, tuple[int, int]] = {}
     for found in _DIM.finditer(plain.upper()):
@@ -164,7 +165,7 @@ def _metres(number: str, unit: str) -> float | None:
     return None if dated or metres > _MOST_M["depth_m"] else metres
 
 
-def _depth_phrase(text: str, _kind: str | None) -> list[Finding]:
+def _depth_phrase(text: str, _kind: str | None, _row: ReaderRow) -> list[Finding]:
     """The greatest depth that the text states, leaving out those of drillholes."""
     best: tuple[float, float | None, str, str | None] | None = None
     for pattern in _DEPTHS:
@@ -216,7 +217,7 @@ def _method(words: str) -> str:
     return "PUBLISHED_REPORT" if _CITATION.search(words) else "OTHER"
 
 
-def _location_note(text: str, _kind: str | None) -> list[Finding]:
+def _location_note(text: str, _kind: str | None, _row: ReaderRow) -> list[Finding]:
     """ "METHOD/100m" says how the position was found; its accuracy is a note and replaces no stated accuracy."""
     out: list[Finding] = []
     if found := _ACCURACY.match(text):
@@ -226,74 +227,96 @@ def _location_note(text: str, _kind: str | None) -> list[Finding]:
     return out
 
 
-# A number may end in the letters of its mining field ("GML71LEYB"): all of them are the number's.
-_TITLE_NUMBER = r"\d+(?:[A-Z]{1,6}\b)?(?!\d|[/.]\d{1,2}[/.]\d)"  # "14/09/1989" is a date, and no number
-_TITLES = re.compile(
-    r"\b(?:OLD\s+)?(GML|GMA|MLA|ML|MC|MF|GMH|MPL|ME|DL|AL|PA|EPM|MDL|TL|ATP)S?\s*(?:NOS?\.?\s*)?"
-    rf"({_TITLE_NUMBER}(?:\s*(?:,|&|AND)\s*{_TITLE_NUMBER})*)",
-    re.IGNORECASE,
-)
+_TITLE_CODES = "GML|GMA|MLA|ML|MC|MF|GMH|MPL|ME|DL|AL|PA|EPM|MDL|TL|ATP"
+_NOT_A_DATE = r"(?!\d|[/.]\d{1,2}[/.]\d)"  # "14/09/1989" is a date, and no number
 _AND = re.compile(r"\s*(?:,|&|\bAND\b)\s*", re.IGNORECASE)
-_OLD_TITLES = "old_tenure"  # a key space of its own: a former title's number may be another title's today
+_DASH = re.compile(r"\s*-\s*")
 
 
-def _old_tenure(text: str, _kind: str | None) -> list[Finding]:
+@cache
+def _titles(districts: tuple[str, ...]) -> re.Pattern[str]:
+    """The titles that a text names. A number may end in the letters of its district ("GML71LEYB"), all of them the
+    number's; after a space only the letters that the source lists are."""
+    spaced = rf"| (?:{'|'.join(map(re.escape, districts))})\b" if districts else ""
+    number = rf"\d+(?:[A-Z]{{1,6}}\b{spaced})?{_NOT_A_DATE}"
+    span = rf"{number}(?:\s*-\s*{number})?"
+    return re.compile(
+        rf"\b(?:OLD\s+)?({_TITLE_CODES})(?:'?S)?\s*(?:NOS?\.?\s*)?({span}(?:\s*(?:,|&|AND)\s*{span})*)",
+        re.IGNORECASE,
+    )
+
+
+def _ends(span: str) -> list[str]:
+    """The numbers that "1292-1295" or "1533-36" state: both ends, and nothing between them."""
+    first, *rest = [end.replace(" ", "") for end in _DASH.split(span)]
+    if not rest:
+        return [first]
+    digits, letters = re.match(r"(\d+)(.*)", first), re.match(r"(\d+)(.*)", rest[0])
+    assert digits and letters
+    low, high, district = digits[1], letters[1], letters[2]
+    if len(low) < 4 and len(high) == 4 and int(high) in _DATES:
+        return [first]  # a year
+    high = low[: len(low) - len(high)] + high if len(high) < len(low) else high
+    return [low + (digits[2] or district), high + district]
+
+
+def _old_tenure(text: str, _kind: str | None, row: ReaderRow) -> list[Finding]:
     """Each former title that the text names, once: "MLs 8939 and 8940" is two."""
     out: dict[str, Finding] = {}
-    for found in _TITLES.finditer(text):
-        for number in _AND.split(found.group(2)):
+    for found in _titles(tuple(row.districts)).finditer(text):
+        for number in (end for span in _AND.split(found.group(2)) for end in _ends(span)):
             key = f"{found.group(1)}-{number}".lower()
             out.setdefault(
                 key,
                 Finding(
-                    "historic_tenure_ref", found.group(0), ref_kind=RefKind.TENURE, ref_space=_OLD_TITLES, ref_key=key
+                    "historic_tenure_ref", found.group(0), ref_kind=RefKind.TENURE, ref_space=row.key_space, ref_key=key
                 ),
             )
     return list(out.values())
 
 
 _NAME_WORDS = 6  # a name is short; more is a sentence about the place, and names nothing by itself
-_PLACES = {  # by the publisher's kind of the text: the kind of place, and its key space
-    "HISTORIC MINING FIELD": ("MINING_FIELD", "mining_field_name"),
-    "STREAM NAME": ("DRAINAGE", "drainage_name"),
-    "DRAINAGE SYSTEM NAME": ("DRAINAGE", "drainage_name"),
-}
+_NO_NAME = re.compile(  # a title by itself, or words that place the site by something else
+    rf"(?:{_TITLE_CODES})S?\s*\d+\w*|(?:(?:NORTH|SOUTH|EAST|WEST)(?:-?(?:EAST|WEST))?\s+OF|PART\s+OF|LIES|KNOWN)\b.*",
+    re.IGNORECASE,
+)
 
 
-def _mining_field(text: str, kind: str | None) -> list[Finding]:
+def _mining_field(text: str, kind: str | None, row: ReaderRow) -> list[Finding]:
     """The place that a text of one name is: a mining field, or the stream of a text that the publisher says is one."""
     name = " ".join(text.split()).rstrip(".").strip()
-    if kind not in _PLACES or not name or len(name.split()) > _NAME_WORDS:
+    if kind not in row.places or not name or len(name.split()) > _NAME_WORDS or _NO_NAME.fullmatch(name):
         return []
     key = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
     if not key:
         return []
-    of, space = _PLACES[kind]
-    return [Finding("site_place", name, ref_kind=RefKind.PLACE, ref_space=space, ref_key=key, of=of)]
+    place = row.places[kind]
+    return [Finding("site_place", name, ref_kind=RefKind.PLACE, ref_space=place.key_space, ref_key=key, of=place.of)]
 
 
 _ADDRESS = re.compile(r"(?:https?://)?(?:www\.)?[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+(?:/\S*)?", re.IGNORECASE)
 
 
-def _url(text: str, _kind: str | None) -> list[Finding]:
-    """A text that is one address: with `https://` where it gives no scheme, its scheme and host in small letters.
-    It is recorded, and never fetched."""
-    address = text.strip().rstrip(".")
-    if not _ADDRESS.fullmatch(address):
-        return []
-    scheme, _, rest = (address if "://" in address else f"https://{address}").partition("://")
-    host, slash, path = rest.partition("/")
-    return [Finding("web_link", address, text=f"{scheme.lower()}://{host.lower()}{slash}{path}")]
+_BETWEEN = re.compile(r"[\s;]+|,(?=\s|www\.|https?://)", re.IGNORECASE)
+_MARKED = re.compile(r"https?://|www\.", re.IGNORECASE)
 
 
-_NARRATIVES = frozenset(  # the kinds of `Text` that the frozen mapping allows a depth phrase in
-    {
-        "MINERAL OCCURRENCE REMARKS",
-        "OTHER REMARKS",
-        "MINE WORKINGS COMMENTS",
-        "HISTORICAL INFORMATION ABOUT SITE",
-    }
-)
+def _url(text: str, _kind: str | None, _row: ReaderRow) -> list[Finding]:
+    """Each address in the text, with `https://` where it gives no scheme, its scheme and host in small letters; it is
+    recorded, and never fetched. Among other words an address starts with a scheme or `www.`."""
+    words = [word for word in _BETWEEN.split(text) if word]
+    out: dict[str, Finding] = {}
+    for word in words:
+        address = word.lstrip("(<[").rstrip(".,;:)>]")
+        if not _ADDRESS.fullmatch(address) or (len(words) > 1 and not _MARKED.match(address)):
+            continue
+        scheme, _, rest = (address if "://" in address else f"https://{address}").partition("://")
+        host, slash, path = rest.partition("/")
+        if len(words) > 1 and host.lower().startswith("www.") and host.count(".") < 2:
+            continue  # "www.metallica minerals.com.au": the first half of an address with a space in it
+        url = f"{scheme.lower()}://{host.lower()}{slash}{path}"
+        out.setdefault(url, Finding("web_link", address, text=url))
+    return list(out.values())
 
 
 def _with_ends(*sizes: str) -> frozenset[str]:
@@ -302,13 +325,9 @@ def _with_ends(*sizes: str) -> frozenset[str]:
 
 READERS: dict[ReaderName, Reader] = {
     ReaderName.DIMENSIONS: Reader(_dimensions, _with_ends(*_MOST_M)),
-    ReaderName.DEPTH_PHRASE: Reader(_depth_phrase, _with_ends("depth_m"), _NARRATIVES),
-    ReaderName.LOCATION_NOTE: Reader(
-        _location_note, frozenset({"location_method", "field_checked"}), frozenset({"LOCATION ACCURACY (MINOCC)"})
-    ),
-    ReaderName.OLD_TENURE: Reader(
-        _old_tenure, frozenset({"historic_tenure_ref"}), frozenset({"OLD MINING TENURE INFORMATION"})
-    ),
-    ReaderName.MINING_FIELD: Reader(_mining_field, frozenset({"site_place"}), frozenset(_PLACES)),
-    ReaderName.URL: Reader(_url, frozenset({"web_link"}), frozenset({"WEB PAGE ADDRESS"})),
+    ReaderName.DEPTH_PHRASE: Reader(_depth_phrase, _with_ends("depth_m")),
+    ReaderName.LOCATION_NOTE: Reader(_location_note, frozenset({"location_method", "field_checked"})),
+    ReaderName.OLD_TENURE: Reader(_old_tenure, frozenset({"historic_tenure_ref"})),
+    ReaderName.MINING_FIELD: Reader(_mining_field, frozenset({"site_place"})),
+    ReaderName.URL: Reader(_url, frozenset({"web_link"})),
 }

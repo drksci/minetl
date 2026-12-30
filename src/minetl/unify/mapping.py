@@ -78,6 +78,34 @@ class Record(_Closed):
     lists: bool = False  # this table lists the key space's things as its own source does
 
 
+class Place(_Closed):
+    of: str  # the term of the kind of place
+    key_space: str
+
+
+class ReaderRow(_Closed):
+    """A reader of a column's texts, and what the source says to it. One written as a name alone is `{read: name}`."""
+
+    read: ReaderName
+    kinds: list[str] = []  # the publisher's kinds of text that it reads; none: every one
+    places: dict[str, Place] = {}  # mining_field: by the publisher's kind of the text
+    key_space: str | None = None  # old_tenure: the former titles' own
+    districts: list[str] = []  # old_tenure: the letters that may follow a title's number after a space
+
+    @model_validator(mode="before")
+    @classmethod
+    def _short(cls, row: object) -> object:
+        return {"read": row} if isinstance(row, str) else row
+
+    @model_validator(mode="after")
+    def _is_told_enough(self) -> ReaderRow:
+        if self.read == ReaderName.OLD_TENURE and self.key_space is None:
+            raise ValueError(f"{self.read} needs a key_space")
+        if self.read == ReaderName.MINING_FIELD and not self.places:
+            raise ValueError(f"{self.read} needs places")
+        return self
+
+
 class ColumnRow(_Closed):
     """What one column means. A row written as a name alone is `{is: name}`."""
 
@@ -91,7 +119,7 @@ class ColumnRow(_Closed):
     unit: str | None = None
     nothing: list[str | float] = []
     split: str | None = None
-    readers: list[ReaderName] = []
+    readers: list[ReaderRow] = []
     codes: Names = []  # files of code rows, by stem, beside the mapping or in `catalog/crosswalks/`
 
     @model_validator(mode="before")

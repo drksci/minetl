@@ -273,7 +273,7 @@ the three escapes are gone. What a mapping may say is a closed list, **as it sta
 | `by` | column | terms are found by the publisher's `code` or by its `label`. A value with no code row has not been judged: it is a term of the publisher's own list, kept under the source's name, with the publisher's word as its label, until `derive` groups it. A code row with no term (`sssom:NoTermFound`) has been judged: the word names nothing of this list, so it makes no statement of that property and is kept as text in `<property>_raw`. A publisher's text is never lost |
 | `unit`, `nothing`, `split` | column | the unit (UCUM); values that mean no value; a list in one cell, by a pattern DuckDB reads |
 | `codes` | column | the file of the column's code rows, by its stem, in the source's mapping folder or in `catalog/crosswalks/`; a column may name two (approved 30 December; built with `map_table`, task 2.1c) |
-| `readers` | column | the readers of free text allowed on it (the owner's "polyfills": the source says) |
+| `readers` | column | the readers of free text allowed on it (the owner's "polyfills": the source says), each by name or with what the source tells it: the publisher's kinds it reads, key spaces, district letters |
 
 That is 5 keys on a table (`copied_m` was added on 30 December), 4 on a block and 12 on a column (`codes` was added on 30 December), with 10 parts and 8 reasons (the eighth, `out_of_scope`, was added on 29 December). Against the list the owner
 read: `shape` is `query` and stands on a block; `aside` stands on the table; one part (`label`) and one reason
@@ -309,7 +309,11 @@ block with no query, or is read by a block's query: DuckDB's own parser lists th
 **What is not mapping at all.** Reading a depth out of a sentence is not what a column means; it is a value worked
 out from text. The 7 uses of `depth_phrase_v1`, and `dimensions_v1`, `mining_field_v1`, `location_note_v1` and the
 like, are *readers*: free producers (section 9) that read a mapped text and say `derived` statements with the words
-quoted. The mapping only says which readers a column allows.
+quoted. The mapping only says which readers a column allows, and what each is told.
+
+- The readers are Python functions, not rows, since the three tables of rows cost 15.3 s against 12.6.
+- A depth that a mining-history text states is the site's, and its evidence keeps the history row.
+- A size stated as a range keeps the larger end, qualified `range`, and gives both ends as `_min` and `_max`.
 
 ### Paper test: the hardest tables
 
@@ -1121,9 +1125,13 @@ SELECT * FROM said                       -- statements joined to member
 QUALIFY row_number() OVER (PARTITION BY thing_id, property, of ORDER BY
     rank,                                 -- 1 curated value; 2 source under a person's mapping; 3 source under an
                                           -- accepted proposal; 4 derived; 5 inferred
+    CASE WHEN rank >= 4 THEN -confidence END,
     choose_key,                           -- largest: -number; smallest: number; else 0
     confidence DESC, as_at DESC, statement_id) = 1
 ```
+
+Among derived and inferred statements the surer comes before the property's rule, so that a larger depth read from a
+narrative does not replace the one of the dimension text.
 
 - `choose` on the property: nothing (the order alone), `largest`, `smallest`, or `every` (a list: all distinct values).
   It replaces `survivorship` and the one priority a source (row 20). A source that compiles others is given a lower
