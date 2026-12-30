@@ -1,6 +1,7 @@
 -- One row a site and a type of working. Each column is "Y" (there is one), 0 (stated that there is none) or a count.
 -- `item` is the column: two of them, `DREDGING` and `GULLY_RAKING`, are one term of ours.
-SELECT SITE_NO, _row, v.item, v.type, upper(trim(v.written)) = 'Y' OR try_cast(v.written AS BIGINT) > 0 AS present,
+SELECT SITE_NO, _row, v.item, v.type, v.type AS column_present, v.type AS column_count,
+       upper(trim(v.written)) = 'Y' OR try_cast(v.written AS BIGINT) > 0 AS present,
        try_cast(v.written AS BIGINT) AS count, v.written
 FROM T, LATERAL (VALUES
     (1, 'OPEN_CUT', OPEN_CUT), (2, 'UNDERGROUND_WORKINGS', UNDERGROUND_WORKINGS), (3, 'SHAFTS', SHAFTS),

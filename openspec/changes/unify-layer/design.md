@@ -248,6 +248,9 @@ row) and `read` (a named function). The review measured today's 38 mappings and 
 hold. The coordinator asked for a paper test on the hardest tables, and for a fair look at the other way: SQL that a
 model writes and the same trial judges. Both are below. **The recommendation changes.**
 
+A range is two properties, `_min` and `_max`, and an end that is not stated has no value. A figure keeps the
+publisher's word wherever its commodity is a close match.
+
 **A table's mapping is one or more blocks. A block is an optional query, the record its rows are about, and a row
 for each column.** A plain table is one block with no query. A table that also holds a list in a cell, or a report
 beside the site, has a block for each: the plain columns are said once, in the block with no query, and each query

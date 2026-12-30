@@ -33,6 +33,12 @@ location:
         qualifier: {part: qualifier, with: amount}
         unit: {part: unit, with: amount, codes: units}
         written: {part: label, with: amount}
+        low: {is: main_commodity_size_min}
+        low_unit: {part: unit, with: low, codes: units}
+        low_written: {part: label, with: low}
+        high: {is: main_commodity_size_max}
+        high_unit: {part: unit, with: high, codes: units}
+        high_written: {part: label, with: high}
     - query: location.commodities.sql
       record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
       columns:
@@ -62,6 +68,8 @@ workings:
       columns:
         type: {by: label, codes: au_qld_minocc_db.working_column}
         present: {is: working_presence, by: label, of: type, codes: working_presence}
+        column_present: {part: note, with: present}  # the publisher's column: two are one term of ours
+        column_count: {part: note, with: count}
         written: {part: label, with: present}
         count: {is: working_count, of: type, unit: '1'}
 
@@ -137,7 +145,7 @@ oremin_age:
       columns:
         age: {is: mineralisation_age, by: label, of: bound}
         ma: {is: mineralisation_age_ma, unit: Ma, of: bound}
-        bound: {by: label}
+        bound: {by: label, codes: age_bound}
 
 host_rock:
   lang: en
@@ -229,7 +237,7 @@ explorer:
       record: {kind: event, key_space: au_qld_minocc_db.explorer, key: _row}
       columns:
         tenure_type: {by: label, codes: au_qld_minocc_db.tenure_prefix}
-        tenure: {is: activity_tenure, of: tenure_type, to: {kind: tenure, key_space: tenure}}
+        tenure: {is: activity_tenure, of: tenure_type, to: {kind: tenure, key_space: au_qld_tenure}}
         tenure_written: {part: label, with: tenure}
         company: {is: activity_party, of: party_role.EXPLORER, to: {kind: party, key_space: party}}
         company_written: {part: label, with: company}
@@ -287,6 +295,8 @@ production:
       record: {kind: event, key_space: au_qld_minocc_db.production_item, key: [_row, item]}
       constant: {event_type: PRODUCTION}
       columns:
+        starts: {is: period, part: from}
+        ends: {part: to, with: starts}
         SITE_NO: {is: site, to: {kind: site, key_space: au_qld_minocc}}
         commodity: {by: label, codes: au_qld_minocc_db.production_commodity}
         named: {is: commodity, by: label, codes: au_qld_minocc_db.production_commodity}
@@ -331,19 +341,17 @@ resources:
         volume: {is: ore_volume}
         volume_unit: {part: unit, with: volume, codes: units}
     - query: resources.tonnage.sql
-      record: {kind: event, key_space: au_qld_minocc_db.resources_tonnage, key: [_row, item]}
+      record: {kind: event, key_space: au_qld_minocc_db.resources, key: _row}
       columns:
-        SITE_NO: {is: site, to: {kind: site, key_space: au_qld_minocc}}
         commodity: {by: label, codes: au_qld_minocc_db.production_commodity}
         named: {is: commodity, by: label, codes: au_qld_minocc_db.production_commodity}
         amount: {is: commodity_amount, of: commodity}
         unit: {part: unit, with: amount, codes: units}
     - query: resources.grade.sql
-      record: {kind: event, key_space: au_qld_minocc_db.resources_grade, key: [_row, item]}
+      record: {kind: event, key_space: au_qld_minocc_db.resources, key: _row}
       columns:
-        SITE_NO: {is: site, to: {kind: site, key_space: au_qld_minocc}}
-        commodity: {by: label, codes: au_qld_minocc_db.grade_code}
-        named: {is: commodity, by: label, codes: au_qld_minocc_db.grade_code}
+        commodity: {by: label, codes: [au_qld_minocc_db.grade_code, au_qld_minocc.commodity_code]}
+        named: {is: commodity, by: label, codes: [au_qld_minocc_db.grade_code, au_qld_minocc.commodity_code]}
         amount: {is: grade, of: commodity}
         unit: {part: unit, with: amount, codes: units}
 
@@ -357,7 +365,7 @@ tenure:
       record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
       columns:
         type: {by: label, codes: au_qld_minocc_db.tenure_type}
-        reference: {is: site_tenure, of: type, to: {kind: tenure, key_space: tenure}}
+        reference: {is: site_tenure, of: type, to: {kind: tenure, key_space: au_qld_tenure}}
         written: {part: label, with: reference}
         holder: {is: tenure_party, of: party_role.TENURE_HOLDER, to: {kind: party, key_space: party}}
         holder_written: {part: label, with: holder}
@@ -371,6 +379,7 @@ text:
       record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
       columns:
         kind: {by: label, codes: au_qld_minocc_db.text_kind}
+        publisher_kind: {part: note, with: text}  # two of its kinds can be one of ours
         text: {is: narrative, of: kind, readers: [depth_phrase_v1, location_note_v1, mining_field_v1, old_tenure_v1, url_v1]}
 
 biblio:

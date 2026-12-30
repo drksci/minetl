@@ -888,6 +888,12 @@ enums:
       CLEAVAGE: {title: Cleavage or foliation}
       DYKE: {title: Dyke}
       IGNEOUS_CONTACT: {title: Igneous contact}
+  age_bound:
+    title: Age bound
+    description: Which end of a span of geological time an age is
+    permissible_values:
+      FROM: {title: From}
+      TO: {title: To}
   role:
     title: Role of a document
     description: Why a record names a document

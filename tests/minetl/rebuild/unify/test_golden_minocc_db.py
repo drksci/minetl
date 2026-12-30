@@ -30,10 +30,13 @@ SOURCE = "au_qld_minocc_db"
 
 
 class RowValue(Value):
-    """A fact's value where a table states it of something (`of`: a term), qualifies it, or joins it from several
-    rows (`contains`: the text is a part of the statement's)."""
+    """A fact's value where a table states it of something (`of`: a term), qualifies it, joins it from several rows
+    (`contains`: the text is a part of the statement's), or keeps a word of the publisher beside it (`note`, `said`).
+    A `ref` is said with its key space."""
 
     of: str | None = None
+    note: str | None = None
+    said: str | None = None
     qualifier: str | None = None
     contains: bool = False
 
@@ -43,10 +46,11 @@ class RowFact(BaseModel):
 
     table: str
     row: int
+    property: str
+    record: str  # the whole id: a key in the wrong key space is another thing
     column: str
     says: str = Field(min_length=1)
-    value: RowValue | None  # none: the column states nothing of this row
-    given: str | None = None  # of a value of none: the column of a query that would state it
+    value: RowValue | None  # none: the column states nothing of this property
 
 
 def _facts() -> list[RowFact]:
@@ -82,6 +86,11 @@ def test_each_fact_cites_a_row_and_a_column_that_are_there() -> None:
 
 
 def _holds(statement: dict[str, Any], value: RowValue) -> bool:
+    evidence = json.loads(statement["evidence"])
+    if value.note is not None and evidence.get(Evidence.NOTE) != value.note:
+        return False
+    if value.said is not None and statement["said"] != value.said:
+        return False
     if value.of is not None and statement["of"] != value.of:
         return False
     if value.qualifier is not None and statement["qualifier"] != value.qualifier:
@@ -91,7 +100,7 @@ def _holds(statement: dict[str, Any], value: RowValue) -> bool:
     if value.word is not None and value.term is None and value.of is not None:  # a term of the publisher's own
         return statement["said"] == value.word and statement["term"] == f"{SOURCE}:{value.word}"
     if value.ref is not None:
-        return statement["ref_id"] is not None and unquote(statement["ref_id"].rsplit("/", 1)[1]) == value.ref
+        return statement["ref_id"] is not None and unquote(statement["ref_id"].split(":", 3)[-1]) == value.ref
     return _is(statement, value, "")
 
 
@@ -105,14 +114,16 @@ def test_each_fact_gives_exactly_one_statement(mapped: dict[str, list[Any]]) -> 
             s
             for s in mapped[fact.table]
             if s["row"] == f"row-{fact.row}"
+            and (s["record_id"], s["property"]) == (fact.record, fact.property)
             and column in [c.lower() for c in json.loads(s["evidence"]).get(Evidence.COLUMNS, [])]
         ]
         if fact.value is None:
-            found = [s for s in found if s["mapping_id"].rsplit(".", 1)[-1] == fact.given]
             if found:
                 wrong.append(f"{fact.table} {fact.row} {fact.column}: states {len(found)}")
             continue
         holding = [s for s in found if _holds(s, fact.value)]
         if len(holding) != 1 or holding[0]["is_invalid"]:
-            wrong.append(f"{fact.table} {fact.row} {fact.column} ({fact.says}): {len(holding)} of {len(found)}")
+            wrong.append(
+                f"{fact.table} {fact.row} {fact.column} {fact.property} ({fact.says}): {len(holding)} of {len(found)}"
+            )
     assert not wrong

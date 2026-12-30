@@ -114,6 +114,23 @@ workings:
     WORK_EXTENT_COMMENTS: Main zone worked is 50m long by 10m wide. The remains of older underground workings are visible
       in the walls of the open cut.
     LOC_ACCURACY: 30
+  - SITE_NO: 13915
+    Mine Name: BLACKSMITH'S GULLY LEAD
+    LAT94: '-22.7300972222222000'
+    long94: '147.512200000000000'
+    MGA_ZONE: 55
+    EASTING94: 552596
+    NORTHING94: 7486258
+    OCCUR_SIZE_CODE: VS
+    SIZE_ORDER: 1
+    PITS: Y
+    SURFACE_WORKINGS: Y
+    GULLY_RAKING: Y
+    SITE_LOCALITY: ALLUVIAL WORKINGS 3.9KM S BLAIR ATHOL
+    MINE_STATUS_CODE: AB
+    WORK_EXTENT: 50M LONG X 50M WIDE X <3M DEEP
+    WORK_EXTENT_COMMENTS: over an area of 50 m by 50 m
+    LOC_ACCURACY: 50
 oreobs:
   columns:
     SITE_NO: BIGINT
@@ -677,6 +694,32 @@ resources:
     Commodity Tonnage: '1200 KG GOLD                     '
     Commodity Grade: 0.2 G/M*3 AU
     REFERENCE: ' '
+  - SITE_NO: 480405
+    Mine Name: TWO GEE
+    OCCUR_SIZE_CODE: S
+    LAT94: '-18.1337611111111111'
+    long94: '143.665247222222222'
+    MGA_ZONE: 54
+    EASTING94: 782020
+    NORTHING94: 7992966
+    Resource Name: TWO GEE
+    Resource Ore: INDICATED MINERAL RESOURCE 642000 T
+    Commodity Tonnage: '770 T URANIUM OXIDE                     '
+    Commodity Grade: 0.12 % U3O8
+    REFERENCE: ERMS 12635
+  - SITE_NO: 40321
+    Mine Name: PENINSULA KING
+    OCCUR_SIZE_CODE: VS
+    LAT94: '-15.4509944444444444'
+    long94: '143.295269444444444'
+    MGA_ZONE: 54
+    EASTING94: 746292
+    NORTHING94: 8290470
+    Resource Ore: INDICATED MINERAL RESOURCE 270 T
+    Commodity Tonnage: '0 KG GOLD                     '
+    Commodity Grade: 1.5 G/T AU
+    REFERENCE: BR 7647
+    Reference Year: 2005
 tenure:
   columns:
     SITE_NO: BIGINT
@@ -732,6 +775,23 @@ text:
     TEXT: 'May 2011:  Malachite Resources report high grade drilling results from within the defined resource at Lorena. The
       results indicate a high grade core zone at the intersection of the two limbs of the resource. Drill results incl 6m
       @ 22.6g/t Au in LMRC067.'
+  - SITE_NO: 40137
+    MAIN_OCCUR_NAME: PHOENIX, NO.3 NORTH
+    Type of Text: SUMMARY COMMENTS
+    TEXT: This mine has also been known as the 'Phoenix Tribute, No. 3 North'. Shaft sinking commenced in 1880 & the first
+      recorded gold production was in 1883. The mine successfully exploited the Phoenix reef between 1884 & 1890 & the Smithfield
+      reef in 1898/99.
+  - SITE_NO: 40137
+    MAIN_OCCUR_NAME: PHOENIX, NO.3 NORTH
+    Type of Text: SUMMARY COMMENTS
+    TEXT: Outside of these periods production was small but more or less continuous. From 1904 until its closure in 1913,
+      the mine was let on tribute & operated as the 'Phoenix Tribute, No. 3 North' (until 1907) then as the 'Phoenix & Victory
+      Tribute, No. 3 North'.
+  - SITE_NO: 40137
+    MAIN_OCCUR_NAME: PHOENIX, NO.3 NORTH
+    Type of Text: SUMMARY COMMENTS
+    TEXT: Rands (1889) described the Phoenix reef at the 152m level (in the 'Phoenix Slates') as three branches, 7m apart.
+      The east and west branches were generally narrow; the middle reef at the level was about 150mm wide and subeconomic.
 biblio:
   columns:
     SITE_NO: BIGINT

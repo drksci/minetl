@@ -248,6 +248,7 @@ def test_a_property_of_a_term_names_the_registrys_list() -> None:
     # ruled on 2026-12-30, so that the wide table keeps what a text and an angle are about
     angles = ("dip", "dip_azimuth", "strike", "plunge")  # each of the structure it was measured on
     ruled = {("site", "narrative"): "text_kind"} | {("site", angle): "structure_kind" for angle in angles}
+    ruled |= {("site", age): "age_bound" for age in ("mineralisation_age", "mineralisation_age_ma")}
     assert len(wanted) == 8 and have == wanted | ruled
 
 

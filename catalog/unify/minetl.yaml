@@ -130,6 +130,20 @@ classes:
         unit: {ucum_code: t}
         description: The amount of the main commodity contained in the deposit.
         in_subset: [asked]
+      main_commodity_size_min:
+        minimum_value: 0
+        title: Main commodity size, lower end
+        range: float
+        unit: {ucum_code: t}
+        description: The lower end of a range of the amount of the main commodity contained in the deposit.
+        in_subset: [asked]
+      main_commodity_size_max:
+        minimum_value: 0
+        title: Main commodity size, upper end
+        range: float
+        unit: {ucum_code: t}
+        description: The upper end of a range of the amount of the main commodity contained in the deposit.
+        in_subset: [asked]
       has_production:
         title: Recorded production
         range: boolean
@@ -258,14 +272,14 @@ classes:
         range: float
         multivalued: true
         unit: {ucum_code: Ma}
-        annotations: {choose: every}
+        annotations: {choose: every, of: age_bound}
         description: The age of the mineralisation as a number of millions of years before present.
         in_subset: [asked]
       mineralisation_age:
         title: Mineralisation age
         range: string
         multivalued: true
-        annotations: {choose: every}
+        annotations: {choose: every, of: age_bound}
         description: The geological age of the mineralisation itself, not of its host.
         in_subset: [asked]
       ore_mineral:
@@ -701,9 +715,10 @@ classes:
         range: commodity
         multivalued: true
         annotations: {choose: every}
-        description: A commodity that a figure names with no amount of it.
+        description: The commodity of an item of production or of a resource, in the publisher's word, beside the figure of it.
         in_subset: [asked]
       ore_volume:
+        title: Ore volume
         minimum_value: 0
         range: float
         unit: {ucum_code: m3}

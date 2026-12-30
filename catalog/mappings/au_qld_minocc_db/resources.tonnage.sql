@@ -1,11 +1,11 @@
 -- One row for each item of `Commodity Tonnage`: an amount, its unit and the publisher's word of the commodity.
-WITH s AS (SELECT _row, SITE_NO, trim(regexp_replace("Commodity Tonnage", '\s+', ' ', 'g')) AS p FROM T),
-m AS (SELECT _row, SITE_NO, list_filter(list_transform(string_split(
+WITH s AS (SELECT _row, trim(regexp_replace("Commodity Tonnage", '\s+', ' ', 'g')) AS p FROM T),
+m AS (SELECT _row, list_filter(list_transform(string_split(
           regexp_replace(p, '(^| )(\d[\d.,]*) (T/VM|T|KG|BAROL|M\*3|CM|MT)( |$)', '|\2 \3 ', 'g'), '|'), lambda x: trim(x)),
           lambda x: x <> '') AS items FROM s),
-i AS (SELECT _row, SITE_NO, unnest(items) AS it, generate_subscripts(items, 1) AS item FROM m),
+i AS (SELECT _row, unnest(items) AS it, generate_subscripts(items, 1) AS item FROM m),
 g AS (SELECT *, regexp_extract(it, '^(?:(\d[\d.,]*) (T/VM|T|KG|BAROL|M\*3|CM|MT)(?: |$))?(.*)$', ['amount', 'unit', 'words']) AS x FROM i)
-SELECT SITE_NO, _row, item, nullif(x.amount, '') AS amount, nullif(x.unit, '') AS unit,
+SELECT _row, item, nullif(x.amount, '') AS amount, nullif(x.unit, '') AS unit,
        nullif(trim(x.words), '') AS commodity,
-       CASE WHEN x.amount = '' THEN nullif(trim(x.words), '') END AS named  -- a commodity with no amount
+       nullif(trim(x.words), '') AS named  -- stated as served: our term may be only close to it
 FROM g
