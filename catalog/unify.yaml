@@ -1,0 +1,51 @@
+# Who works out the vocabulary and the mappings of the Unify layer, with which model, and for how much at most.
+# Read by `python -m minetl.runner ask`. An unknown key is refused. Prices are in catalog/minetl/prices.yaml.
+
+provider: session               # session: Claude in a Claude Code session answers from files, at no API cost
+                                # anthropic: the Claude API, through the official SDK
+anthropic:
+  key_env: ANTHROPIC_API_KEY    # the name of the environment variable that holds the key; never the key
+  base_url: https://api.anthropic.com  # where the key is sent. Nothing of the environment changes it
+  timeout_s: 600
+
+cap:                            # both hold, and are checked before each call at the most that the call can cost
+  once_usd: 25                  # everything this layer spends, until the owner agrees to more (owner, 2026-12-28)
+  month_usd: 5                  # in one calendar month: it only lowers the first. The first 5 dollars are the test
+  ledger: null                  # the folder that holds what this machine spent from every store, and the lock of a paid
+                                # run. null: minetl/unify in the user's state folder ($XDG_STATE_HOME, or ~/.local/state)
+
+tries: 2                        # attempts at one question through a paid provider; then it rests and `ask` says so
+max_input_tokens: 60000         # a question larger than this is not sent
+
+# What the owner agreed is the cheap run: Haiku 5.5 for both looks. claude-sonnet-5-6 or claude-opus-5-6 for a first
+# look is NOT agreed: it needs a new yes, with the figures of the test. Both looks being one model, the second differs
+# only by its effort and by not being shown the first answer, so an error of the model itself can pass both.
+# A session records the model that really answered, whatever is set here.
+#
+# effort: low, medium, high, xhigh or max. max_tokens holds the thinking too, which is billed as output.
+# batch: true sends by Message Batches, at half the price and up to a day later. D180 chose direct calls: false.
+# `second: null` turns the second look off.
+questions:
+  vocabulary:                   # which kinds and properties exist, and which property each column is
+    first: {model: claude-haiku-5-5, effort: high, max_tokens: 32000, batch: false}
+    second: {model: claude-haiku-5-5, effort: xhigh, max_tokens: 32000, batch: false}
+  change:                       # whether two properties are one, or one is two: merge, rename, split, restructure
+    first: {model: claude-haiku-5-5, effort: high, max_tokens: 32000, batch: false}
+    second: {model: claude-haiku-5-5, effort: xhigh, max_tokens: 32000, batch: false}
+
+size:                           # how much one question holds
+  columns: 45                   # of a vocabulary question
+  candidates: 60                # properties of one kind that a change question compares
+
+profile:                        # what is kept of a stored column, and so what a model can be shown
+  commonest: 12                 # values of a column, with their counts
+  repeats: 3                    # a value that is in fewer rows is shown only if the column holds codes
+  coded_at_most: 400            # a text column with no more distinct values than this, which repeat, holds codes
+  value_length: 80              # a longer value is not kept
+
+# Columns that name people. Their values are never profiled or shown; their name, type and fill are. A word matches a
+# whole word of the column's name or of the publisher's alias, in any case and without accents.
+people: [author, autor, auteur, geologist, geologo, geologue, owner, propietario, proprietario, operator, operador,
+         holder, titular, titulaire, contact, contacto, contato, custodian, spravce, person, persona, pessoa, applicant,
+         company, licensee, permittee, observer, collector, inspector, compiler, compiled, recorder, user, email, phone, rut,
+         empresa, empreendedor, explorer]

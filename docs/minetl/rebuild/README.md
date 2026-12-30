@@ -117,8 +117,8 @@ is right, `run --accept xx_minetl_errata` asks for it at once and takes it.
 
 - Every implementing pull request updates the spec it implements and these documents, in the same pull
   request (`openspec/config.yaml`).
-- `openspec validate --all --strict` passes before a pull request is opened. The CLI is installed on the
-  iMac under `~/minetl-runs/tools`; nothing is installed on the laptop.
+- `npm ci && npx --no -- openspec validate --all --strict` passes before a pull request is opened. It is run on the
+  iMac; nothing is installed on the laptop.
 - A claim about a library is either verified against its documentation or marked unconfirmed with the test
   that settles it (in the change's design).
 - Words follow the [glossary](../../guide/glossary.md) and names follow NAMING.md. A new word needs a reason and an entry.

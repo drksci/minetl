@@ -101,7 +101,8 @@
       "enum": [
        "source",
        "derived",
-       "inferred"
+       "inferred",
+       "curated"
       ]
      },
      "partitioned_by": {

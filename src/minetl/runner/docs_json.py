@@ -14,6 +14,7 @@ import re
 import sys
 from collections.abc import Mapping
 from enum import StrEnum
+from pathlib import Path
 from types import ModuleType
 from typing import Any, cast
 
@@ -26,6 +27,7 @@ from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.contracts.paths import MANIFEST
 from minetl.contracts.records import SCHEMA_FOLDER
 from minetl.contracts.states import StatSubject
+from minetl.contracts.types import UnifyTable
 from minetl.landing.raw import SOURCE_REPO
 from minetl.producers.site import SITE
 from minetl.producers.spec import ProducerSpec
@@ -120,6 +122,17 @@ def enums() -> list[Row]:
     return sorted(out, key=lambda e: cast("str", e["name"]))
 
 
+# the unify tables that a build writes: the schema of any other is not published, so that no table is announced before
+# it is there. Today's facet `statement` is not the unify table of that name, so a facet's name says nothing here
+BUILT: frozenset[UnifyTable] = frozenset()
+
+
+def _schemas() -> list[Path]:
+    """The schemas that are published."""
+    unbuilt = {t.value for t in UnifyTable} - {t.value for t in BUILT}
+    return [p for p in sorted(SCHEMA_FOLDER.glob("*.json")) if p.stem not in unbuilt]
+
+
 def records() -> list[Row]:
     """The records published with a JSON Schema."""
     return [
@@ -128,7 +141,7 @@ def records() -> list[Row]:
             "summary": _first_line(json.loads(path.read_text()).get("description"), f"record {path.stem}"),
             "schema": schema_path(path.stem),
         }
-        for path in sorted(SCHEMA_FOLDER.glob("*.json"))
+        for path in _schemas()
     ]
 
 
@@ -265,4 +278,4 @@ def documents(repo_id: str, tables: Mapping[str, pa.Table]) -> dict[str, str]:
     }
     text = json.dumps(docs, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
     check(text.encode())
-    return {docs_path(): text} | {schema_path(p.stem): p.read_text() for p in sorted(SCHEMA_FOLDER.glob("*.json"))}
+    return {docs_path(): text} | {schema_path(p.stem): p.read_text() for p in _schemas()}
