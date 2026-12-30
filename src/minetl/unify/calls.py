@@ -15,7 +15,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, cast
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, JsonValue
 
 from minetl.core.lines import read_lines
 from minetl.unify.names import CallState, Effort, Look, ProviderName, QuestionKind
@@ -41,7 +41,17 @@ class Call(BaseModel):
     model: str | None = None  # as set; once answered, as the reply names it
     effort: Effort | None = None
     max_tokens: int | None = None
+    endpoint: str | None = None  # its name in the settings
+    revision: str | None = None  # of a model of our own machine, as the route declares it
+    sha256: str | None = None  # of its file
+    host: str | None = None  # of the endpoint's address
+    extra: dict[str, JsonValue] | None = None  # the endpoint's, as sent
+    enforced: bool | None = None  # whether the endpoint was asked to enforce the schema
+    replied: str | None = None  # the model as the reply names it, beside the model as set
+    reply_id: str | None = None
+    reply_said: dict[str, JsonValue] | None = None  # what else the reply says of itself
     batch_id: str | None = None
+    batch: dict[str, JsonValue] | None = None  # the library's handle on it, whole: all that a later run needs
     asked_at: datetime
     ended_at: datetime | None = None
     input_tokens: int | None = None

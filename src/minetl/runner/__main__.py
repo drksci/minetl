@@ -82,7 +82,7 @@ from minetl.services.http import BrowserSession, Client, Pace
 from minetl.store.files import FsFiles
 from minetl.unify import ask as unify_ask
 from minetl.unify.calls import CallBook
-from minetl.unify.providers import provider_of
+from minetl.unify.providers import providers_of
 from minetl.unify.settings import Settings
 from minetl.unify.vocabulary import present
 
@@ -315,14 +315,15 @@ def ask(
     store: Store = DEFAULT_STORE,
     catalog: Catalog = Path("catalog"),
     work: Work = DEFAULT_WORK,
-    pack: Annotated[Path, typer.Option(help="the folder of questions and answers of the provider `session`")] = Path(
+    pack: Annotated[Path, typer.Option(help="the folder of questions and answers of a `session` endpoint")] = Path(
         "out/pack"
     ),
     dry_run: Annotated[bool, typer.Option("--dry-run", help="count what is open; ask and take in nothing")] = False,
 ) -> None:
     """Ask what the stored columns mean, and take in the answers that have come.
 
-    Without a source it asks about every stored one. Answers are kept in the store's root and are not asked again."""
+    Without a source it asks about every stored one. Answers are kept in the store's root and are not asked again. Who
+    answers each kind of question is a route in `catalog/unify.yaml`."""
     known = all_sources(catalog)
     if unknown := set(sources or ()) - set(known):
         raise typer.BadParameter(f"not in the catalogue: {', '.join(sorted(unknown))}")
@@ -345,7 +346,7 @@ def ask(
             unify_ask.about(entries, sorted(steps)),
             present(catalog),
             settings,
-            provider_of(settings, catalog, pack),
+            providers_of(settings, catalog, pack, CallBook(root).calls),
             book,
             typer.echo,
             is_dry=dry_run,

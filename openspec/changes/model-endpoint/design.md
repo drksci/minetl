@@ -43,6 +43,11 @@ architect would then propose is the first version: `anthropic.py` as built, and 
 SDK for the compatible protocol, with tasks 1.1 to 1.9 as they are. In neither end state are there two ways to call
 the same API, and the library is not kept beside a provider of ours.
 
+**What the proof found, 2026-12-30.** Lines 6 and 11 failed: the library's schema walk rewrites one object once for
+each place it is in, and `parts.MAYBE` and `parts.TEXT` are in several. **The owner's answer, the same day:** yes, with
+the workaround. `providers/api.py` hands the library a fresh copy of the schema on every request, and the client refuses
+to send a body whose schema is not the one of the question.
+
 ## 2. Settings
 
 One file, as today. `provider:` and `anthropic:` go; a file that still has them is refused and names them.
@@ -53,7 +58,7 @@ endpoints:                       # who can answer
   claude:  {provider: anthropic, address: https://api.anthropic.com, key_env: ANTHROPIC_API_KEY, timeout_s: 600}
   # an example only, set by nobody yet:
   # nearby: {provider: openai, address: http://127.0.0.1:8080/v1, key_env: null, timeout_s: 600,
-  #          answers: schema, counts_tokens: true, extra: {}}
+  #          answers: schema, extra: {}}
 
 questions:                       # a route for each kind and look
   vocabulary:
@@ -70,8 +75,7 @@ class Endpoint(_Part):
     address: str | None                   # none for a session
     key_env: str | None                   # the NAME of a variable; never a key. None: no key is sent
     timeout_s: float | None
-    answers: Enforced = Enforced.NONE     # openai only: schema | json | none, what the endpoint can be asked to enforce
-    counts_tokens: bool = True            # openai only: whether its replies say what was used
+    answers: Enforced = Enforced.NONE     # openai only: schema | none, what the endpoint can be asked to enforce
     extra: dict[str, JsonValue] = {}      # openai only: sent in the body as it is, for a router's own switches
 
 class Route(_Part):
@@ -103,7 +107,7 @@ neither endpoint nor model (design of `unify-layer`, section 5), which stays.
   environment. **To prove:** that the library then asks no other address and reads no `OPENAI_BASE_URL`,
   `ANTHROPIC_BASE_URL` or key of its own accord.
 - **A hosted router passes the question on** to a vendor it chooses. What is sent is public data already; the owner
-  agrees to a router by setting its address, and the record says which vendor answered where the reply says so.
+  agrees to a router by setting its address, and the record keeps what the reply says of itself.
 
 ## 4. Caps, cost and the record
 
@@ -116,9 +120,9 @@ ledger and one lock a machine. The library prices nothing here.
 | a model with no price row for its endpoint | refused before anything is written or sent, naming the missing row. Never priced by guess, and never taken as free because the address is local |
 | the most a call can cost | for the Claude API, from its token-counting endpoint, as today. Where nothing counts beforehand: the prompt's length in bytes as tokens in (a token is at least a byte), and `max_tokens` out. Crude and never too low |
 | a reply that says what was used | the cost is worked out from it, cached tokens at their own prices, and replaces the most |
-| a reply that does not, or `counts_tokens: false` | a priced call stays at the most; a free one is 0. The record says that the tokens are not known |
+| a reply that does not | a priced call stays at the most; a free one is 0. The record says that the tokens are not known |
 | the endpoint enforces a schema (`answers: schema`) | the question's schema is sent as the API has it |
-| it does not (`json`, `none`) | the schema is in the instructions. **Either way the answer is read and checked by our own code, as a session's is**, and one that fails is refused with the reason, at its cost, and tried again up to `tries` |
+| it does not (`none`) | the schema is in the instructions. **Either way the answer is read and checked by our own code, as a session's is**, and one that fails is refused with the reason, at its cost, and tried again up to `tries` |
 | the reply is a refusal, or filtered (`finish_reason` is `content_filter`) | recorded as a refusal with its cost; not tried again in this run. Which of the two it was is kept from `provider_details` where the reply says so |
 | the reply is cut at its length (`length`) | tried once more with twice the room, as today |
 | the reply names another model than the route's | recorded, and not used: a score belongs to one model |
@@ -128,7 +132,7 @@ rows.
 
 **The record of a call is one form, and lines on record are read as they are.** `provider` keeps its meaning and its
 values, and gains `openai`. Added, each empty on a line that was written before: the endpoint's name; the host of the
-address; the model as set, beside the model as the reply names it; the vendor, the reply's id and what else the reply
+address; the model as set, beside the model as the reply names it; the reply's id and what else the reply
 says of itself; the settings that change an answer (effort, `max_tokens`, `extra`); whether the schema was enforced;
 and, for a model of our own, the revision and SHA-256 of its declared file and the declared version of the server. So
 an answer leads to the exact model that gave it. **This is not a compatibility layer (D174):** `calls.jsonl` is

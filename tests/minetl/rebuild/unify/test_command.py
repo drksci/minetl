@@ -50,9 +50,9 @@ def test_the_store_is_free_while_the_provider_answers(store: Path, monkeypatch: 
             held.append(is_working(store))
             return super().send(calls)
 
-    def slow(*_: object) -> Slow:
-        return Slow()
+    def slow(*_: object) -> dict[str, Slow]:
+        return {"session": Slow()}
 
-    monkeypatch.setattr(command, "provider_of", slow)
+    monkeypatch.setattr(command, "providers_of", slow)
     _ask(store, OTHER)
     assert held and not any(held)

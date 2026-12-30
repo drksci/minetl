@@ -17,6 +17,7 @@ class Price(BaseModel):
 
     meter: str
     model: str | None = None
+    endpoint: str | None = None  # of a model's answers: the endpoint whose price this is
     per: float = 1.0
     usd: float
 
@@ -35,14 +36,16 @@ class PriceBook(BaseModel):
         book = cls.model_validate({**raw, "sha256": digest(raw)})  # pyright: ignore[reportArgumentType]
         return book
 
-    def price_of(self, meter: str, model: str | None) -> Price | None:
-        exact = [p for p in self.prices if p.meter == meter and p.model == model and model is not None]
-        fallback = [p for p in self.prices if p.meter == meter and p.model is None]
+    def price_of(self, meter: str, model: str | None, endpoint: str | None = None) -> Price | None:
+        """With an endpoint, the row of this model at it and no other: the same name elsewhere has another price."""
+        rows = [p for p in self.prices if p.meter == meter and p.endpoint == endpoint]
+        exact = [p for p in rows if p.model == model and model is not None]
+        fallback = [p for p in rows if p.model is None and endpoint is None]
         found = exact or fallback
         return found[0] if found else None
 
-    def cost(self, meter: str, quantity: float, model: str | None) -> Decimal | None:
-        price = self.price_of(meter, model)
+    def cost(self, meter: str, quantity: float, model: str | None, endpoint: str | None = None) -> Decimal | None:
+        price = self.price_of(meter, model, endpoint)
         if price is None:
             return None
         return Decimal(str(quantity)) / Decimal(str(price.per)) * Decimal(str(price.usd))

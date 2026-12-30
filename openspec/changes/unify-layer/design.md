@@ -737,6 +737,9 @@ runs; and it keyed a recorded answer by the sample and the vocabulary, so adding
 | `state` | `applied`, `waiting`, `refused`, `undone`, `adopted` |
 | `reverses` | the change an `undo` takes back |
 
+- `subject` is the element's LinkML path and `after` its JSON definition there.
+- An undo is never undone; the change is added again.
+- The engine stamps `at`, later than every stored row; a run id is never reused.
 - **Two versions are compared** by reading the rows between their two commits: what changed, why, on what evidence,
   with what effect, by whom. The first version could show *that* two commits differed (one `EXCEPT` query); it could
   not say why.
