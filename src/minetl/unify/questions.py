@@ -13,7 +13,8 @@ from __future__ import annotations
 import json
 import re
 import tempfile
-from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Generator, Iterable, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
@@ -599,23 +600,30 @@ def _numbered(called: set[str], given: Sequence[str]) -> None:
 def _on_no_rows(columns: Sequence[Json], table: TableMapping, queries: Mapping[str, str], lists: Json) -> list[str]:
     """The checks of `mapping` and `select` over a table of the stored table's columns and no row: every column is
     accounted for, and every query and block can be run."""
-    schema = pa.schema([*((c["name"], _arrow(c["type"])) for c in columns), (SOURCE_ROW_HASH, pa.string())])
+    with no_rows([(c["name"], c["type"]) for c in columns]) as (con, empty):
+        try:
+            with stopped_after(con):
+                check_columns(con, table, queries, [empty])
+                for block in table.blocks:
+                    relation = shape(con, block, queries)
+                    if block.query:
+                        _numbered(check_query(queries[block.query]), con.table(relation).columns)
+                    ranges = _ranges(lists["properties"].get(block.record.kind, {}))
+                    con.execute(select_of(con, block, relation, ranges)).fetchall()
+        except (MappingError, duckdb.Error) as error:
+            return [f"does not run on an empty table: {str(error)[:300]}"]
+    return []
+
+
+@contextmanager
+def no_rows(columns: Sequence[tuple[str, str]]) -> Generator[tuple[duckdb.DuckDBPyConnection, Path]]:
+    """A table of these columns, by name and type, and of no row, open as `T`: a query can be planned over it."""
+    schema = pa.schema([*((name, _arrow(kind)) for name, kind in columns), (SOURCE_ROW_HASH, pa.string())])
     with tempfile.TemporaryDirectory() as folder:
         empty = Path(folder) / "empty.parquet"
         pq.write_table(schema.empty_table(), empty)
         with open_table([empty], {**LIMITS, "temp_directory": folder}) as con:
-            try:
-                with stopped_after(con):
-                    check_columns(con, table, queries, [empty])
-                    for block in table.blocks:
-                        relation = shape(con, block, queries)
-                        if block.query:
-                            _numbered(check_query(queries[block.query]), con.table(relation).columns)
-                        ranges = _ranges(lists["properties"].get(block.record.kind, {}))
-                        con.execute(select_of(con, block, relation, ranges)).fetchall()
-            except (MappingError, duckdb.Error) as error:
-                return [f"does not run on an empty table: {str(error)[:300]}"]
-    return []
+            yield con, empty
 
 
 def _check_table(question: Question, answer: Json) -> list[str]:
