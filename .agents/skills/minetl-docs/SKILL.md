@@ -5,8 +5,8 @@ description: How to write, draw, check and publish minetl's documentation (docs/
 
 # minetl's documentation
 
-All documents are read at https://drksci.github.io/minetl/; only the README is meant for GitHub. `docs/` holds their source and is
-the only copy: `site/` makes a page of every file in it whenever one changes on `main`. In the README, link to the website.
+All documents are read at https://drksci.github.io/minetl/; only the README is meant for GitHub. `docs/guide/` holds their source
+and is the only copy: `site/` makes the pages whenever one changes on `main`, and shows nothing else of `docs/`. In the README, link to the website.
 
 ## Where a fact goes
 
@@ -15,11 +15,14 @@ the only copy: `site/` makes a page of every file in it whenever one changes on 
 | how a part works, for a reader | its page in `docs/guide` | the README, beyond one line and a link |
 | a connector's options, a source, a setting, a limit, a command | the docstring, description, constant or help text that holds it, or the words in `runner/guide.py`; then run the generator | the generated part of a page |
 | what the software must do | a spec, through an OpenSpec change | the guide |
-| why it is built this way | an ADR in `docs/minetl/rebuild/adr` | the guide, beyond a link |
-| what is next, and how far | `docs/guide/roadmap.md` for the steps; the tasks are read from OpenSpec | a board or an issue list |
+| why it is built this way | a sentence in the guide; the decision itself in an ADR in `docs/minetl/rebuild/adr` | a link from the guide |
+| what is planned | a page marked `draft` in `pages.mjs`, or a section that opens with `> **Draft.**`, where it will stay | a plan or a design file the guide links to |
+| what is next | `docs/guide/roadmap.md`, for a reader outside | a board or an issue list |
 | how the work is run | `docs/minetl/rebuild/OPERATING.md` | the guide |
 
-Read the code before writing about it. A page says what is true on `main` today; what is only planned is called planned.
+Read the code before writing about it. A page says what is true on `main` today; what is only planned is marked as a draft. The
+reader is from outside: no decision numbers, names of sprints or people, machines, or history. Examples use data that anyone who works
+with maps, data or AI knows; a made-up one says so. Use the field's own term where it is exact, explained once and listed in the glossary.
 
 ## A page
 
@@ -37,7 +40,10 @@ sales words. Numbers come from a generated part or are left out, because a numbe
 imply that a mine is open, safe or accessible.
 
 A new page of the guide also needs a line in `site/scripts/pages.mjs` (its place in the menu) and a row in
-`docs/guide/README.md`. Any other new file under `docs/` gets its page by itself, under the part its folder belongs to.
+`docs/guide/README.md`. The build fails when the menu lacks a page.
+
+What has a shape (a mapping, a match, a choice, a flow) leads with a figure of our own: `<!-- figure: name -->`, defined in
+`site/scripts/figures.mjs`. In all of them blue is a publisher's word, yellow the shared vocabulary and violet an AI model.
 
 A block marked `yaml` in the guide is a catalogue entry or run settings, and the tests load it as one. Mark any other YAML
 `yml`, such as a mapping or a rule that is only proposed.

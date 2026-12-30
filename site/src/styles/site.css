@@ -1,38 +1,79 @@
-/* drksci's paper, ink and one pen (apps/minetl/src/tokens.css), on Starlight's names. */
+/* White, room to breathe, and black words. Grey tiles instead of outlines; colour only where it means something. */
 :root {
-	--sl-font: 'Inter Variable';
+	--sl-font: -apple-system, BlinkMacSystemFont, 'Inter Variable';
 	--sl-font-mono: 'JetBrains Mono Variable';
-	--sl-content-width: 54rem;
-	--sl-text-h1: 2.25rem;
-	--sl-color-white: #f3f3f0;
-	--sl-color-gray-1: #e4e3df;
-	--sl-color-gray-2: #c6c5c0;
-	--sl-color-gray-3: #a3a29e;
-	--sl-color-gray-4: #5c5b57;
-	--sl-color-gray-5: #3a3a37;
-	--sl-color-gray-6: #1a1a19;
-	--sl-color-black: #0c0c0b;
-	--sl-color-accent-low: #15332f;
-	--sl-color-accent: #009488;
-	--sl-color-accent-high: #58efd9;
+	--sl-content-width: 50rem;
+	--sl-text-body: 1.0625rem;
+	--sl-line-height: 1.6;
+	--sl-text-h1: clamp(2.5rem, 6vw, 3.25rem);
+	--sl-text-h2: 1.875rem;
+	--sl-text-h3: 1.3125rem;
+	--sl-color-white: #f5f5f7;
+	--sl-color-gray-1: #e8e8ed;
+	--sl-color-gray-2: #d2d2d7;
+	--sl-color-gray-3: #a1a1a6;
+	--sl-color-gray-4: #7c7c80;
+	--sl-color-gray-5: #48484a;
+	--sl-color-gray-6: #1c1c1e;
+	--sl-color-black: #000000;
+	--sl-color-accent-low: #1c1c1e;
+	--sl-color-accent: #ffd60a;
+	--sl-color-accent-high: #4da3ff;
+	--sl-color-text-accent: #4da3ff;
+	--pen: #ffd60a;
 }
 :root[data-theme='light'] {
-	--sl-color-white: #0c0c0b;
-	--sl-color-gray-1: #1a1a19;
-	--sl-color-gray-2: #2f2e2c;
-	--sl-color-gray-3: #474643;
-	--sl-color-gray-4: #86857f;
-	--sl-color-gray-5: #d2d1cc;
-	--sl-color-gray-6: #ecece8;
-	--sl-color-gray-7: #f6f6f3;
+	--sl-color-white: #1d1d1f;
+	--sl-color-gray-1: #1d1d1f;
+	--sl-color-gray-2: #333336;
+	--sl-color-gray-3: #66666b;
+	--sl-color-gray-4: #86868b;
+	--sl-color-gray-5: #d2d2d7;
+	--sl-color-gray-6: #f5f5f7;
+	--sl-color-gray-7: #f5f5f7;
 	--sl-color-black: #ffffff;
-	--sl-color-accent-low: #d5efeb;
-	--sl-color-accent: #007a70;
-	--sl-color-accent-high: #004f49;
+	--sl-color-accent-low: #f5f5f7;
+	--sl-color-accent: #ffcc00;
+	--sl-color-accent-high: #0066cc;
+	--sl-color-text-accent: #0066cc;
+	--pen: #ffcc00;
 }
-h1, h2, h3 { letter-spacing: -0.025em; }
-.site-title { color: var(--sl-color-white); font-weight: 650; letter-spacing: -0.03em; }
+/* Everything lies flat: plain fills, no shadow, glow or gradient. scripts/look.mjs holds every page to it. */
+:root, :root[data-theme='light'] {
+	--sl-shadow-sm: none; --sl-shadow-md: none; --sl-shadow-lg: none;
+	--sl-color-bg: var(--sl-color-black); --sl-color-bg-nav: var(--sl-color-black); --sl-color-bg-sidebar: var(--sl-color-black);
+	--sl-color-hairline: var(--line); --sl-color-hairline-light: var(--line); --sl-color-hairline-shade: var(--line);
+	--sl-color-bg-inline-code: var(--tile);
+}
+/* The name of a file or an output is a plain word above its code. */
+.expressive-code .frame, .expressive-code .frame :is(.header, .header .title) { padding: 0; border: 0; background: none; box-shadow: none; }
+.expressive-code .frame :is(.header, .title)::before, .expressive-code .frame :is(.header, .title)::after { content: none; }
+.expressive-code .frame .header .title { font: 400 0.8125rem var(--__sl-font); color: var(--sl-color-gray-3); }
+.sl-markdown-content .expressive-code { margin-block: 1.75rem; }
+h1, h2, h3 { letter-spacing: -0.022em; }
+.sl-markdown-content :is(h2, h3):not(:where(.not-content *)) { font-weight: 600; }
+.sl-markdown-content :not(a, strong, em, del, span, input, code, br) + h2:not(:where(.not-content *)) { margin-top: 3.75rem; }
+.sl-markdown-content :not(a, strong, em, del, span, input, code, br) + h3:not(:where(.not-content *)) { margin-top: 2.5rem; }
+.sl-markdown-content :not(a, strong, em, del, span, input, code, br) + :is(p, ul, ol):not(:where(.not-content *)) { margin-top: 1.15rem; }
+.content-panel + .content-panel { border-top: 0; padding-top: 0; }
+.sidebar-pane, .right-sidebar { border: 0; }
+.header { border-bottom-color: var(--line); }
+.social-icons a { color: var(--sl-color-gray-2); }
+.sl-markdown-content a:not(:where(.not-content *)) { color: var(--own); text-decoration: none; }
+.sl-markdown-content a:hover:not(:where(.not-content *)) { text-decoration: underline; text-underline-offset: 3px; }
+nav.sidebar a[aria-current='page'], nav.sidebar a[aria-current='page']:is(:hover, :focus) { background: var(--tile); color: var(--sl-color-white); }
+.sl-link-button.primary { background: var(--sl-color-white); border-color: var(--sl-color-white); color: var(--sl-color-black); }
+.sl-badge { padding: 0; border: 0; background: none; color: var(--sl-color-gray-3); font: 400 0.75rem var(--__sl-font); }
+.site-title { color: var(--sl-color-white); font-weight: 600; letter-spacing: -0.025em; }
 .site-title img { height: 1.75rem; width: auto; }
+/* A note is a quiet tile. */
+.starlight-aside { padding: 1.1rem 1.4rem; border: 0; border-radius: 0.9rem; background: var(--tile); color: var(--sl-color-gray-2); font-size: 0.9375rem; }
+.starlight-aside__title { font-size: 0.9375rem; color: var(--sl-color-white); }
+.starlight-aside__icon { display: none; }
+.starlight-aside--caution { display: flex; flex-wrap: wrap; gap: 0 0.6rem; align-items: baseline; }
+.starlight-aside--caution .starlight-aside__content { margin: 0; }
+.sl-link-card, .card { border: 0; border-radius: 1.25rem; background: var(--tile); }
+.pagination-links a { border: 0; border-radius: 0.9rem; background: var(--tile); }
 
 /* Drawings (scripts/draw.mjs): the page's own ink on its own paper, whichever theme. A phone scrolls one that is wider. */
 .drawing {
@@ -42,17 +83,15 @@ h1, h2, h3 { letter-spacing: -0.025em; }
 	--_text-faint: var(--sl-color-gray-4);
 	--_line: var(--sl-color-gray-4);
 	--_arrow: var(--sl-color-gray-3);
-	--_node-fill: var(--sl-color-bg);
-	--_node-stroke: var(--sl-color-gray-5);
-	--_group-fill: var(--drawing-group);
-	--_group-hdr: var(--drawing-group);
-	--_inner-stroke: var(--sl-color-gray-5);
-	--_key-badge: var(--sl-color-gray-6);
-	--bg: var(--sl-color-bg);
-	display: flex; margin: 1.5rem 0; padding: 1.5rem; overflow-x: auto; border: 1px solid var(--sl-color-gray-5); border-radius: 0.75rem;
+	--_node-fill: var(--card);
+	--_node-stroke: transparent;
+	--_group-fill: var(--line);
+	--_group-hdr: var(--line);
+	--_inner-stroke: var(--line);
+	--_key-badge: var(--tile);
+	--bg: var(--tile);
+	display: flex; margin: 2.25rem 0; padding: clamp(1.25rem, 4vw, 2.25rem); overflow-x: auto; border-radius: 1.25rem; background: var(--tile);
 }
-:root { --drawing-group: #141413; }
-:root[data-theme='light'] { --drawing-group: #fafaf8; }
 .drawing svg { flex: none; height: auto; margin-inline: auto; }
 .drawing text { font-family: var(--__sl-font); }
 .drawing .mono, .drawing .mono text { font-family: var(--__sl-font-mono); }
@@ -61,18 +100,55 @@ h1, h2, h3 { letter-spacing: -0.025em; }
 
 /* The front page */
 .hero { padding-block: clamp(2rem, 6vh, 5rem) 2rem; }
-.hero h1 { font-size: clamp(2.5rem, 7vw, 4.25rem); letter-spacing: -0.045em; }
+.hero h1 { font-size: clamp(2.5rem, 7vw, 4.25rem); letter-spacing: -0.035em; font-weight: 600; }
 .hero .tagline { max-width: 36rem; }
 .hero > img { width: min(60%, 15rem); }
-/* On a phone the figure keeps a size that can be read, and scrolls. */
-.flow { overflow-x: auto; }
-.flow img { min-width: 36rem; width: 100%; height: auto; }
+.numbers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 2rem 0 0; }
+.numbers div { border-top: 2px solid var(--pen); padding-top: 0.6rem; }
+.numbers dt { font-size: var(--sl-text-2xl); font-weight: 650; letter-spacing: -0.03em; color: var(--sl-color-white); }
+.numbers dd { margin: 0; font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+.contents { display: none; }
+@media (max-width: 49.99rem) {
+	.hero > img { display: none; }
+	.numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.contents { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+	.contents a { padding: 0.45rem 0.9rem; border-radius: 0.6rem; background: var(--tile); color: var(--sl-color-white); font-size: var(--sl-text-sm); text-decoration: none; }
+}
 td:first-child code { white-space: nowrap; }
-.layers { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; margin-block: 1.5rem; }
-.layers section { padding: 1.25rem; border: 1px solid var(--sl-color-gray-5); border-radius: 0.5rem; }
-.layers h3 { margin: 0; font-size: var(--sl-text-lg); color: var(--sl-color-white); }
-.layers p { margin: 0.25rem 0 1rem; color: var(--sl-color-gray-2); }
-.layers table { width: 100%; border-collapse: collapse; font-size: var(--sl-text-sm); }
-.layers table + table { margin-top: 1rem; }
-.layers th, .layers td { padding: 0.4rem 0; border-top: 1px solid var(--sl-color-gray-5); text-align: start; vertical-align: top; }
-.layers th { width: 8rem; font-family: var(--sl-font-mono); font-weight: 400; color: var(--sl-color-gray-3); }
+
+/* Tables are read across, not down: small, close, and no wider than they need. */
+.sl-markdown-content table:not(:where(.not-content *)) { font-size: 0.9375rem; line-height: 1.45; }
+.sl-markdown-content table:not(:where(.not-content *)) :is(th, td) { padding: 0.7rem 1.25rem 0.7rem 0; border-color: var(--line); }
+.sl-markdown-content thead:not(:where(.not-content *)) th { font-weight: 400; color: var(--sl-color-gray-3); }
+/* Code is shown as it is typed: no two characters drawn as one. */
+code, pre, kbd { font-variant-ligatures: none; }
+.sl-markdown-content details:not(:where(.not-content *)) { margin-block: 0.35rem; font-size: 0.9375rem; }
+
+/* on a touch screen the copy button is always there, so it stands above the code */
+@media (hover: none) { .sl-markdown-content .expressive-code .copy { inset-block-start: -1.75rem; } }
+
+/* under a drawing or a table that is wider than the screen */
+.swipe { margin: -1.5rem 0 2rem !important; font-size: 0.8125rem; color: var(--sl-color-gray-3); }
+table + .swipe { margin-top: 0.5rem !important; }
+
+/* The few numbers that matter, large. */
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 2rem; margin: 2.5rem 0 1rem; }
+.facts > div { display: flex; flex-direction: column; }
+.facts dd { margin: 0; font-size: 0.875rem; color: var(--sl-color-gray-3); }
+.facts a { color: var(--sl-color-text-accent); text-decoration: none; }
+.facts dt { order: 1; font-weight: 600; color: var(--sl-color-white); }
+.facts dd:last-child { order: 2; }
+.facts dt + dd { font-size: 2.75rem; line-height: 1.15; letter-spacing: -0.03em; font-weight: 600; color: var(--sl-color-white); }
+
+.sl-markdown-content details { margin-top: 1.25rem; padding-inline-start: 0; border: 0; }
+
+/* a table fits a phone: long code breaks, and a row that starts with code is stacked under it */
+@media (max-width: 40rem) {
+	.sl-markdown-content table:not(:where(.not-content *)) :is(th, td) { padding-inline-end: 0.75rem; }
+	.sl-markdown-content table:not(:where(.not-content *)) :is(th, td) code { white-space: normal; overflow-wrap: anywhere; }
+	.sl-markdown-content table:not(:where(.not-content *)):has(td:first-child > code) :is(thead, tbody, tr) { display: block; }
+	.sl-markdown-content table:not(:where(.not-content *)):has(td:first-child > code) thead { display: none; }
+	.sl-markdown-content table:not(:where(.not-content *)):has(td:first-child > code) tr { padding-block: 0.8rem; border-bottom: 1px solid var(--line); }
+	.sl-markdown-content table:not(:where(.not-content *)):has(td:first-child > code) td { display: inline; padding: 0 0.6rem 0 0; border: 0; }
+	.sl-markdown-content table:not(:where(.not-content *)):has(td:first-child > code) td:is(:first-child, :last-child) { display: block; }
+}

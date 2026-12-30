@@ -1,56 +1,51 @@
-// Makes the site's pages from the repository's own files: every document of docs/ and the requirements in force.
-// Nothing it writes is committed. A page is changed in docs/ or openspec/, never here.
+// Makes the site's pages from the guide in docs/guide. Nothing it writes is committed. A page is changed there, never here.
+import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, posix } from 'node:path';
+import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { draw } from './draw.mjs';
-import { BASE, GUIDE, PARTS, REPO, SITE } from './pages.mjs';
+import { example, output } from './examples.mjs';
+import { figure } from './figures.mjs';
+import { BASE, GUIDE, REPO, SECTIONS, SITE } from './pages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const CONTENT = join(ROOT, 'site', 'src', 'content', 'docs');
-const DATA = join(ROOT, 'site', 'src', 'generated');
-const SPECS = 'openspec/specs';
-const CHANGES = 'openspec/changes';
-const FROZEN = `:::note[The current pipeline]
-This is about the pipeline that feeds the live site. It is frozen, and is deleted when the [rebuild](${BASE}/guide/roadmap/) takes over.
-:::`;
-
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
-const folders = (path) => readdirSync(join(ROOT, path), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
-
 /** Repository file -> page of the site. The two indexes are the front page and its menu. */
 const pages = new Map([['README.md', ''], ['docs/README.md', ''], ['docs/guide/README.md', ''], ['CONTRIBUTING.md', 'guide/contributing']]);
 for (const { file } of GUIDE) pages.set(`docs/guide/${file}.md`, `guide/${file}`);
-for (const name of folders(SPECS)) pages.set(`${SPECS}/${name}/spec.md`, `requirements/${name}`);
-const documents = readdirSync(join(ROOT, 'docs'), { recursive: true }).filter((f) => f.endsWith('.md')).map((f) => `docs/${f}`).sort();
-for (const file of documents.filter((f) => !pages.has(f))) {
-	const part = PARTS.find(({ from }) => file.startsWith(from) && !file.startsWith('docs/guide/'));
-	if (!part) throw new Error(`${file} is not in the menu: add it to GUIDE in site/scripts/pages.mjs`);
-	const name = basename(file, '.md').toLowerCase();
-	const to = `${part.to}/${name === 'readme' ? 'overview' : name}`;
-	if ([...pages.values()].includes(to)) throw new Error(`${file}: another document is already at ${to}`);
-	pages.set(file, to);
-}
+for (const file of readdirSync(join(ROOT, 'docs/guide'), { recursive: true }).filter((f) => f.endsWith('.md')))
+	if (!pages.has(`docs/guide/${file}`)) throw new Error(`docs/guide/${file} is not in the menu: add it to GUIDE in site/scripts/pages.mjs`);
 
 /** A link of a repository file, as the site has it: a page here, or the file on GitHub. Nothing for one that leads nowhere. */
 function linked(from, target) {
-	if (/^(https?:|mailto:|#)/.test(target)) return target;
+	if (/^(https?:|mailto:|#)/.test(target) || target.startsWith(`${BASE}/`)) return target;
 	const [path, anchor] = target.split('#');
 	const to = posix.normalize(posix.join(posix.dirname(from), path)).replace(/\/$/, '');
 	const hash = anchor ? `#${anchor}` : '';
 	if (pages.has(to)) return `${BASE}/${pages.get(to)}/`.replace(/\/+$/, '/') + hash;
-	if (to === 'docs/minetl/rebuild/adr') return `${BASE}/decisions/0001-landing-outside-the-engine/`;
 	if (!existsSync(join(ROOT, to))) return undefined;
 	return `${REPO}/${statSync(join(ROOT, to)).isDirectory() ? 'tree' : 'blob'}/main/${to}${hash}`;
 }
 
 /** The text outside code, changed; code stays as it is. */
+/** The same question in several languages: a tab for each block of code. */
+const LANGUAGES = { graphql: 'GraphQL <small>draft</small>', python: 'Python' };
+let groups = 0;
+const tabbed = (text) =>
+	text.replace(/^<!-- tabs -->$([\s\S]*?)^<!-- \/tabs -->$/gm, (_, inside) => {
+		const name = `code${groups++}`;
+		const blocks = [...inside.matchAll(/^```(\w+)[\s\S]*?^```$/gm)];
+		const labels = blocks.map(([, language], i) => `<input type="radio" name="${name}" id="${name}-${i}"${i ? '' : ' checked'}><label for="${name}-${i}">${LANGUAGES[language]}</label>`).join('');
+		return `<div class="fig code"><div class="tabs">${labels}\n${blocks.map(([block]) => `<div class="view">\n\n${block}\n\n</div>`).join('\n')}\n</div></div>`;
+	});
+
 const outsideCode = (text, change) =>
 	text.split(/(^[ \t]*```[\s\S]*?^[ \t]*```[ \t]*$)/m).map((block, i) =>
 		i % 2 ? block : block.split(/((?<!`)(?:`(?!`)(?:[^`\n]|\n(?!\s*\n))+`|``(?:[^\n])+?``)(?!`))/).map((part, k) => (k % 2 ? part : change(part))).join(''),
 	).join('');
 
-const TAGS = 'a|b|i|em|strong|br|details|summary|sub|sup|kbd|p|div|span|img|table|tr|td|th|h[1-6]|Finder';
+const TAGS = 'a|b|i|em|strong|br|details|summary|sub|sup|kbd|p|div|span|img|table|tr|td|th|h[1-6]';
 const gone = [];
 
 /** `<source>` in a sentence is a word, not a tag. */
@@ -58,101 +53,60 @@ const words = (text) => text.replace(new RegExp(`<(?!/?(?:${TAGS})\\b|!--|https?
 
 const plain = (text) => text.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`]|\b_|_\b/g, '').replace(/\s+/g, ' ').trim();
 
-function page(from, { title, append = '', change = (text) => text, ...more } = {}) {
+function page(from, { title, change = (text) => text, ...more } = {}) {
 	const text = read(from);
 	const heading = /^# (.+)$/m.exec(text);
 	if (!heading) throw new Error(`${from} has no title`);
 	const own = text.slice(heading.index + heading[0].length);
-	const body = change(own) + append;
+	const body = change(own);
 	const first = /^\s*(?:#+ .*\s+)*([^#`<|>\-\s][\s\S]*?)\n\s*\n/.exec(own);
 	const about = first ? plain(first[1]) : '';
+	// the day of the last change, where the history is there to say it
+	const day = execFileSync('git', ['log', '-1', '--format=%cs', '--', from], { cwd: ROOT, encoding: 'utf8' }).trim();
 	const front = {
+		...(day ? { lastUpdated: day } : {}),
 		title: title ?? plain(heading[1]),
 		description: about.length > 180 ? `${about.slice(0, 177).replace(/\s\S*$/, '')}…` : about,
 		editUrl: `${REPO}/edit/main/${from}`,
 		...more,
 	};
-	const out = join(CONTENT, `${pages.get(from)}.md${front.mdx ? 'x' : ''}`);
-	delete front.mdx;
+	const out = join(CONTENT, `${pages.get(from)}.md`);
 	const links = (part) =>
 		part.replace(/\]\(([^)\s]+)\)/g, (_, target) => {
 			const to = linked(from, target);
 			if (to) return `](${to})`;
 			gone.push(`${from}: ${target}`);
-			return `](${REPO}/commits/main/${posix.normalize(posix.join(posix.dirname(from), target))})`; // its history
+			return `](${target})`;
 		});
 	const drawn = (md) =>
-		md.replace(/^```mermaid\n([\s\S]*?)^```$/gm, (_, drawing, at) => draw(drawing, plain(md.slice(0, at).match(/^#+ .+$/gm)?.at(-1)?.replace(/^#+ /, '') ?? front.title)));
-	const yaml = Object.entries(front).map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join('\n');
+		md.replace(/^<!-- example: (\w+) -->$/gm, (_, name) => example(name, read)).replace(/^<!-- output: (\w+) -->$/gm, (_, name) => output(name, read)).replace(/^<!-- figure: (\w+) -->$/gm, (_, name) => figure(name)).replace(/^```mermaid\n([\s\S]*?)^```$/gm, (_, drawing, at) => draw(drawing, plain(md.slice(0, at).match(/^#+ .+$/gm)?.at(-1)?.replace(/^#+ /, '') ?? front.title)));
+	const yaml = Object.entries(front).map(([key, value]) => `${key}: ${key === 'lastUpdated' ? value : JSON.stringify(value)}`).join('\n');
 	mkdirSync(dirname(out), { recursive: true });
-	writeFileSync(out, `---\n${yaml}\n---\n${drawn(outsideCode(body, (part) => links(words(part))))}`);
+	writeFileSync(out, `---\n${yaml}\n---\n${drawn(tabbed(outsideCode(body, (part) => links(words(part)))))}`);
 }
 
-/** The rows of the list of sources that `minetl.runner.guide` wrote, for the page that searches them. */
-function sources() {
-	const text = read('docs/guide/sources.md');
-	const rows = [];
-	for (const [, country, table] of text.matchAll(/<summary><b>(.+?)<\/b>.*?<\/summary>([\s\S]*?)<\/details>/g))
-		for (const line of table.split('\n').filter((l) => /<br>`/.test(l))) {
-			const [name, publisher, connector, state, licence] = line.slice(2, -2).split(/ (?<!\\)\| /).map((c) => c.replaceAll('\\|', '|'));
-			const [, title, id] = /^(.*)<br>`(.+)`$/.exec(name);
-			rows.push({ id, title, publisher, country, connector: plain(connector), state, licence });
-		}
-	const said = Number(/\*\*(\d+) sources\*\*/.exec(text)?.[1]);
-	const known = new Set([...read('docs/guide/connectors.md').matchAll(/^### `(.+)`$/gm)].map((m) => m[1]));
-	const unknown = rows.filter((r) => r.connector !== '-' && !known.has(r.connector));
-	if (unknown.length) throw new Error(`no such connector: ${unknown.map((r) => r.connector)}`);
-	if (rows.length !== said) throw new Error(`docs/guide/sources.md says ${said} sources, and ${rows.length} were read from it`);
-	return rows;
-}
+for (const { name } of readdirSync(CONTENT, { withFileTypes: true }).filter((d) => d.isDirectory())) rmSync(join(CONTENT, name), { recursive: true });
 
-/** How far each open change is, from the boxes of its tasks. */
-function openChanges() {
-	const rows = folders(CHANGES)
-		.filter((name) => name !== 'archive' && existsSync(join(ROOT, CHANGES, name, 'tasks.md')))
-		.map((name) => {
-			const tasks = [...read(`${CHANGES}/${name}/tasks.md`).matchAll(/^\s*- \[([ x])\]/gim)];
-			const done = tasks.filter((t) => t[1] !== ' ').length;
-			return `| [\`${name}\`](${REPO}/tree/main/${CHANGES}/${name}) | ${done} of ${tasks.length} |`;
-		});
-	const finished = folders(`${CHANGES}/archive`).length;
-	return `\n## Open changes\n\nRead from OpenSpec when this page was built. ${finished} changes are finished and archived. A change with work done can still
-be on hold: the table at the top says which step it waits for.\n\n| Change | Tasks done |\n|---|---|\n${rows.join('\n')}\n`;
-}
-
-for (const name of ['guide', 'requirements', ...PARTS.map((p) => p.to)]) rmSync(join(CONTENT, name), { recursive: true, force: true });
-mkdirSync(DATA, { recursive: true });
-const found = sources();
-writeFileSync(join(DATA, 'sources.json'), JSON.stringify(found));
-
-for (const { file } of GUIDE) {
+for (const { file, section, isOverview } of GUIDE) {
 	const from = `docs/guide/${file}.md`;
-	if (file === 'sources') {
-		// the countries' tables are one table here, with search
-		const change = (text) =>
-			`\nimport Finder from '../../../components/Finder.astro';\n${text
-				.replace(/<!--[\s\S]*?-->/g, '')
-				.replace(/<details>[\s\S]*<\/details>/, '## Find a source\n\n<Finder />')}`;
-		page(from, { mdx: true, change, tableOfContents: false });
-	} else page(from, { change: (text) => text.replace(/<!--[\s\S]*?-->/g, ''), append: file === 'roadmap' ? openChanges() : '' });
+	// the first lines of a draft say what it waits for
+	const marked = (text) => text.replace(/^((?:> \*\*Draft\.\*\* .*\n)(?:> .*\n)*)/gm, (_, said) => `\n:::caution[Draft]\n${said.replace(/^> /gm, '').replace(/^\*\*Draft\.\*\* /, '')}:::\n`);
+	const change = (text) => marked(text).replace(/<!--(?! (?:(?:figure|example|output): |tabs|\/tabs))[\s\S]*?-->/g, '');
+	const { title } = /^# (?<title>.+)$/m.exec(read(from)).groups;
+	const name = isOverview ? title : `${title} · ${section}`;
+	page(from, { change, head: [{ tag: 'title', content: `${name} | minetl` }] });
 }
 page('CONTRIBUTING.md');
-const heading = (name) => name[0].toUpperCase() + name.slice(1).replaceAll('-', ' ');
-for (const name of folders(SPECS)) page(`${SPECS}/${name}/spec.md`, { title: heading(name) });
-for (const file of documents) {
-	const to = pages.get(file);
-	if (!to || to.startsWith('guide/')) continue;
-	const adr = /^# ADR (\d+): (.+)$/m.exec(read(file));
-	if (adr) page(file, { title: plain(adr[2]), sidebar: { label: `${Number(adr[1])}. ${plain(adr[2])}`, order: Number(adr[1]) } });
-	else if (to.startsWith('legacy/')) page(file, { change: (text) => `\n${FROZEN}\n${text}` });
-	else page(file, to.endsWith('/overview') ? { sidebar: { order: 0 } } : {});
+// an overview leads to every page of its section
+for (const { label, overview, pages: listed } of SECTIONS) {
+	if (!overview) continue;
+	const text = read(`docs/guide/${overview}.md`);
+	const lost = listed.filter((file) => !text.includes(file === 'contributing' ? '(../../CONTRIBUTING.md)' : `(${file}.md)`));
+	if (lost.length) throw new Error(`docs/guide/${overview}.md does not lead to these pages of ${label}: ${lost.join(', ')}`);
 }
-
 // the front page on GitHub leads here, so what it leads to has to be here
 const slugs = new Set([...pages.values(), 'llms.txt']);
 for (const [link, slug] of read('README.md').matchAll(new RegExp(`${SITE}${BASE}/([^)"\\s#]*)`, 'g')))
 	if (!slugs.has(slug.replace(/\/$/, ''))) throw new Error(`README.md: ${link} is not a page`);
-// The guide's links are tested. A record of the past may name a file that is gone: its link then leads to the file's history.
-const now = gone.filter((g) => g.startsWith('docs/guide/') || g.startsWith('CONTRIBUTING.md'));
-if (now.length) throw new Error(`these lead nowhere: ${now.join(', ')}`);
-console.log(`${new Set(pages.values()).size - 1} pages and ${found.length} sources; ${gone.length} links of records to files that are gone`);
+if (gone.length) throw new Error(`these lead nowhere: ${gone.join(', ')}`);
+console.log(`${new Set(pages.values()).size - 1} pages`);

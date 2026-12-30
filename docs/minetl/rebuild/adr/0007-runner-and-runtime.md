@@ -8,7 +8,7 @@ Containers need the paid Workers plan.
 
 **Decision.** The runner is `minetl run`, started by hand, exiting when done. Nothing stays up. One Dockerfile (`net`, `doc`) for anywhere else: Hugging Face Jobs as
 the fallback (about $1 a month at 3 hours a day), Cloud Run Jobs for a burst. Reads never materialise; there is
-no `serve`; a reader's request for work is a claim taken by the next run. On the iMac, containers run
+no `serve`; a reader's request for work is a claim taken by the next run (who may leave one: D182). On the iMac, containers run
 under Colima, started for the job and stopped after.
 
 **Alternatives.** A resident process (something to keep alive). An inline fill endpoint on a scale-to-zero

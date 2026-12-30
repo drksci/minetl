@@ -1,0 +1,135 @@
+# One made-up entry for each connector, as docs/guide/connectors.md shows it. The tests check that each is accepted.
+xx_acme_houses:
+  title: Haunted houses, from the county's map server
+  country: XX
+  url: https://maps.acme.example/arcgis/rest/services/Houses/MapServer/0
+  kind: arcgis
+  options: {page_size: 1000, where: STATUS = 'HAUNTED'}
+  native_id: HOUSE_NO
+  crs: EPSG:4326
+  cadence: weekly
+  licence: CC-BY-4.0
+xx_aerial_photos:
+  title: Aerial photos of the county, listed and not downloaded
+  country: XX
+  url: https://images.acme.example/arcgis/rest/services/Aerial/ImageServer
+  kind: arcgis_image
+  options: {where: category = 1, item_max_res_m: 1.0, item_pick: finest}
+  crs: EPSG:3857
+  cadence: monthly
+  licence: CC-BY-4.0
+xx_aerial_photo_windows:
+  title: A small picture of each haunted house, cut from the aerial photos
+  country: XX
+  url: https://images.acme.example/arcgis/rest/services/Aerial/ImageServer
+  kind: arcgis_image_windows
+  options: {from: xx_aerial_photos, item_max_res_m: 1.0, item_pick: finest}
+  crs: EPSG:3857
+  cadence: monthly
+  licence: CC-BY-4.0
+xx_acme_letters:
+  title: Letters about ghosts, as the archive's portal lists them
+  country: XX
+  url: https://archive.acme.example
+  kind: ckan
+  options:
+    q: ghost
+    fields:
+      record: {native_id: [name], title: [title], written: [date_written], licence: [license_id]}
+      file: {file_id: [id], name: [name], size: [size], urls: [url]}
+  native_id: name
+  cadence: weekly
+  licence: CC-BY-4.0
+xx_letter_files:
+  title: The letters themselves, nearest to a haunted house first
+  country: XX
+  url: https://archive.acme.example
+  kind: ckan_files
+  options: {from: xx_acme_letters, select: {near: site, within_km: 5}}
+  cadence: weekly
+  licence: CC-BY-4.0
+xx_acme_elevation:
+  title: The height of the ground, listed and not downloaded
+  country: XX
+  url: https://tiles.acme.example
+  kind: cog_grid
+  options: {tile: "dem/{ns}{lat:02d}_{ew}{lon:03d}.tif"}
+  crs: EPSG:4326
+  cadence: monthly
+  licence: CC-BY-4.0
+xx_elevation_files:
+  title: The height of the ground around Raven Hall
+  country: XX
+  url: https://tiles.acme.example
+  kind: cog_grid_files
+  options: {from: xx_acme_elevation, envelopes: [[0.0, 0.0, 0.1, 0.1]]}
+  crs: EPSG:4326
+  cadence: monthly
+  licence: CC-BY-4.0
+xx_town_hall:
+  title: Haunted houses, by the Town Hall
+  country: XX
+  url: https://townhall.acme.example/houses.zip
+  kind: file
+  options: {format: csv, archive: zip, member: town_hall.csv, delimiter: ","}
+  native_id: HOUSE_NO
+  cadence: weekly
+  licence: CC-BY-4.0
+xx_ghost_walks:
+  title: Ghost walks, the list of their files
+  country: XX
+  url: https://tourism.acme.example/walks.kml
+  kind: kml_links
+  options: {levels: 2}
+  cadence: monthly
+  licence: CC-BY-4.0
+xx_ghost_walk_files:
+  title: Ghost walks, each with its stops
+  country: XX
+  url: https://tourism.acme.example/walks.kml
+  kind: kml_link_files
+  options: {from: xx_ghost_walks}
+  crs: EPSG:4326
+  cadence: monthly
+  licence: CC-BY-4.0
+xx_acme_sightings:
+  title: Sightings of ghosts, and the places they were seen
+  country: XX
+  url: https://api.acme.example/features
+  kind: ogc_api
+  options: {collections: [sightings, places]}
+  native_id: id
+  cadence: weekly
+  licence: CC-BY-4.0
+xx_night_images:
+  title: The county at night, from above
+  country: XX
+  url: https://images.acme.example/stac/catalog.json
+  kind: stac
+  options: {children: [latest, night]}
+  cadence: monthly
+  licence: CC-BY-4.0
+xx_acme_graveyards:
+  title: Graveyards
+  country: XX
+  url: https://maps.acme.example/geoserver/ows
+  kind: wfs
+  options: {type_name: "county:graveyards", sort_by: id, page_size: 2000}
+  native_id: id
+  crs: EPSG:4326
+  cadence: monthly
+  licence: CC-BY-4.0
+xx_old_map:
+  title: The county map of 1890
+  country: XX
+  url: https://maps.acme.example/geoserver/wms
+  kind: wms
+  cadence: irregular
+  licence: CC-BY-4.0
+xx_old_map_tiles:
+  title: The county map of 1890, in tiles
+  country: XX
+  url: https://maps.acme.example/wmts/1.0.0/WMTSCapabilities.xml
+  kind: wmts
+  cadence: irregular
+  licence: CC-BY-4.0

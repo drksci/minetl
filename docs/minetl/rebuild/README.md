@@ -15,16 +15,11 @@ The documentation of the datasets, as data, is generated with each publish of th
 | Read | For |
 |---|---|
 | [OPERATING.md](OPERATING.md) | **Start here to work on it:** how the work is run, the state of each step, what is held for the owner, the iMac. |
-| [PLAN.md](PLAN.md) | The design: goals, components, steps, and every table the owner asked for. Start at sections 1 to 6. |
-| [EXAMPLE.md](EXAMPLE.md) | One record and one report followed from source to published facet: YAML, paths, SQL, commands, cards. |
-| [GLOSSARY.md](GLOSSARY.md) | The vocabulary. |
 | [NAMING.md](NAMING.md) | Rules for names, the layout of both datasets, ids and hashes, records, conformance vectors. |
 | [adr/](adr/) | One record per significant choice. 0001 to 0008 are accepted as D173; 0009 (which supersedes 0001) and 0010 by the architect. |
 | [CUTOVER.md](CUTOVER.md) | One page: what the app reads, what replaces each table, the proof, the switch, the way back. |
 | [PARITY.md](PARITY.md) | What the rebuild must match before cutover: everything the current pipeline does, where the rebuild stands on each, and the gaps in build order. |
 | `openspec/` (repository root) | The work, as OpenSpec changes, one for each piece of work: `openspec list` names them. |
-| [SPRINTS.md](SPRINTS.md) | The earlier sprint plan. On hold: see its first lines. |
-| [MEASUREMENTS.md](MEASUREMENTS.md) | Every measured number, with the machine and the command. |
 
 ## Steps
 
@@ -122,8 +117,8 @@ is right, `run --accept xx_minetl_errata` asks for it at once and takes it.
 
 - Every implementing pull request updates the spec it implements and these documents, in the same pull
   request (`openspec/config.yaml`).
-- `openspec validate --all --strict` passes before a pull request is opened. The CLI is installed on the
-  iMac under `~/minetl-runs/tools`; nothing is installed on the laptop.
+- `npm ci && npx --no -- openspec validate --all --strict` passes before a pull request is opened. It is run on the
+  iMac; nothing is installed on the laptop.
 - A claim about a library is either verified against its documentation or marked unconfirmed with the test
-  that settles it (PLAN.md section 10).
-- Names follow GLOSSARY.md and NAMING.md. A new word needs a reason and an entry.
+  that settles it (in the change's design).
+- Words follow the [glossary](../../guide/glossary.md) and names follow NAMING.md. A new word needs a reason and an entry.

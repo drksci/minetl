@@ -7,7 +7,6 @@ fetched."""
 from __future__ import annotations
 
 import inspect
-from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import MISSING, Field, fields
 from datetime import timedelta
@@ -23,15 +22,14 @@ from minetl.connectors.drive import Ask, Body, Fetched, Unit
 from minetl.connectors.kind import Collection, CollectionOptions, Kind, Paged, Traits
 from minetl.connectors.ports import ALWAYS, CADENCE, ONCE, UNFINISHED_FOR_S, Backoff, Limits, Options
 from minetl.core.http import FetchConfig
-from minetl.core.sourceinfo import SourceInfo
 from minetl.engine import fetch as engine
 from minetl.landing import land
 from minetl.runner import cycle, fill, probe, publish, publish_facets
 from minetl.runner.__main__ import app
-from minetl.runner.catalogue import Catalogue, licence_label, names_licence, waits_for
-from minetl.sources.catalogue import SourceEntry, load_source_infos
+from minetl.sources.catalogue import SourceEntry
 
 GUIDE = Path("docs/guide")
+ENTRIES = "examples/acme/connectors.yaml"
 REASONS = {
     "no dataset": "nothing at the address is data",
     "down": "no answer, or a server error, on two separate days",
@@ -74,16 +72,6 @@ def _type(option: Mapping[str, Any]) -> str:
     return str(option.get("type", "any"))
 
 
-def _entries(catalog: Path) -> tuple[dict[str, SourceInfo], dict[str, dict[str, Any]]]:
-    infos, catalogue = load_source_infos(catalog), Catalogue(catalog)
-    return infos, {source: catalogue.raw_entry(source) for source in sorted(infos)}
-
-
-# The keys of an entry that its example shows, in this order.
-SHOWN = ("title", "country", "url", "kind", "options", "native_id", "crs", "cadence", "storage", "licence")
-LONGEST = 900  # characters of an example; a longer entry is shown only where the kind has no other
-
-
 def _yaml(key: str, value: object) -> list[str]:
     """One setting as YAML: on its own line where it fits there."""
     line = yaml.safe_dump({key: value}, default_flow_style=True, allow_unicode=True, width=10_000).strip()[1:-1]
@@ -92,89 +80,44 @@ def _yaml(key: str, value: object) -> list[str]:
     return yaml.safe_dump({key: value}, sort_keys=False, allow_unicode=True, width=110).strip().splitlines()
 
 
-def _example(kind: str, entries: Mapping[str, Mapping[str, Any]]) -> list[str]:
-    """A real entry of this kind, for its options: of those that are read, the one that sets the most of them."""
-    found: list[tuple[bool, bool, int, str, str]] = []
-    for source, entry in entries.items():
-        if entry.get("kind") != kind:
-            continue
-        shown = [line for key in SHOWN if entry.get(key) not in (None, "", {}, []) for line in _yaml(key, entry[key])]
-        text = "\n".join([f"{source}:", *(f"  {line}" for line in shown)])
-        is_unread, n_options = bool(entry.get("not_filled")), len(entry.get("options") or {})
-        found.append((is_unread, len(text) > LONGEST, -n_options, source, text))
-    if not found:
-        return ["No entry uses it yet.", ""]
-    is_unread, _, _, source, text = min(found)
-    note = "An entry that uses it, which is not read today" if is_unread else "An entry that uses it"
-    file = f"catalog/sources/{source.split('_', 1)[0]}.yaml"
-    return [f"{note}, from [`{file}`](../../{file}):", "", "```yaml", text.strip(), "```", ""]
+def _examples(catalog: Path) -> dict[str, list[str]]:
+    """A made-up entry for each connector, as a reader would write it."""
+    found: dict[str, list[str]] = {}
+    for source, entry in yaml.safe_load((catalog.parent / ENTRIES).read_text()).items():
+        lines = [f"  {line}" for key, value in entry.items() for line in _yaml(key, value)]
+        found[entry["kind"]] = ["```yaml", f"{source}:", *lines, "```", ""]
+    return found
 
 
 def kinds(catalog: Path) -> str:
-    """Every connector: what it reads, how, what is kept and how many entries use it, then its options and an entry."""
-    _, entries = _entries(catalog)
-    used = Counter(e.get("kind") for e in entries.values() if not e.get("not_filled"))
+    """Every connector: what it reads, how and what is kept, then its options and an entry."""
+    entries = _examples(catalog)
     found = sorted(registry.registered().items())
-    rows: list[tuple[object, ...]] = [("Connector", "Reads", "Shape", "Kept", "Sources")]
+    rows: list[tuple[object, ...]] = [("Connector", "Reads", "Shape", "Kept")]
     for kind, cls in found:
         about = (inspect.getdoc(cls) or "").split("\n\n")[0]
         kept = " or ".join(f"`{mode}`" for mode in cls.traits.storage)
-        rows.append((f"[`{kind}`](#{kind})", _cell(about), _shape(cls), kept, used[kind]))
+        rows.append((f"[`{kind}`](#{kind})", _cell(about), _shape(cls), kept))
     lines = [*_table(*rows), ""]
     for kind, cls in found:
         options = cls.Options.model_json_schema().get("properties", {})
         file = Path(inspect.getfile(cls)).name
         folder = cls.__module__.rsplit(".", 1)[0].replace(".", "/")
-        lines += [f"### `{kind}`", "", " ".join((inspect.getdoc(cls) or "").split("\n\n")[0].split()), ""]
-        lines += [f"Code: [`src/{folder}/{file}`](../../src/{folder}/{file})", ""]
+        about = " ".join((inspect.getdoc(cls) or "").split("\n\n")[0].split())
+        lines += [f"### `{kind}`", "", f"{about} The code is in [`{file}`](../../src/{folder}/{file}).", ""]
         listed: list[tuple[object, ...]] = [("Option", "Type", "Default", "Meaning")]
         for name, option in options.items():
             default = option.get("default")
             shown = "-" if default in (None, "", [], {}) else f"`{_cell(default)}`"
             listed.append((f"`{name}`", _cell(_type(option)), shown, _cell(option.get("description"))))
         lines += ["<details><summary>Options</summary>", "", *_table(*listed), "", "</details>", ""]
-        lines += _example(kind, entries)
+        lines += entries[kind]
     return "\n".join(lines)
 
 
-def _state(entry: Mapping[str, Any]) -> str:
-    if word := entry.get("not_filled"):
-        return f"not read: {word}"
-    if waits_for(entry):
-        return "waits"
-    return "read"
-
-
-def sources(catalog: Path) -> str:
-    """Every entry of the catalogue, by country, those that are not read among them."""
-    infos, entries = _entries(catalog)
-    reasons = Counter(str(e["not_filled"]) for e in entries.values() if e.get("not_filled"))
-    read = len(entries) - reasons.total()
-    lines = [f"**{len(entries)} sources** are catalogued in {len({i.country for i in infos.values()})} countries and"
-             f" regions: **{read}** have a connector that reads them, and **{reasons.total()}** are not read, each with"
-             " its reason.", ""]  # fmt: skip
-    said = [(f"`{word}`", REASONS[word], n) for word, n in sorted(reasons.items(), key=lambda r: (-r[1], r[0]))]
-    lines += [*_table(("Reason", "Meaning", "Sources"), *said), ""]
-    places: dict[str, list[str]] = {}
-    for source, info in infos.items():
-        places.setdefault(info.country_name, []).append(source)
-    for place, found in sorted(places.items()):
-        of_these = sum(not entries[s].get("not_filled") for s in found)
-        lines += [f"<details><summary><b>{place}</b>: {of_these} read of {len(found)}</summary>", ""]
-        rows: list[tuple[object, ...]] = [("Source", "Publisher", "Connector", "State", "Licence")]
-        for source in sorted(found):
-            info, entry = infos[source], entries[source]
-            title = _cell(info.title).replace("[", "(").replace("]", ")")
-            is_kind = info.kind in registry.kinds()
-            rows.append((
-                f"{title}<br>`{source}`",
-                _cell(info.publisher),
-                f"[`{info.kind}`](connectors.md#{info.kind})" if is_kind else "-",
-                _state(entry),
-                _cell(licence_label(info.licence)) if names_licence(info.licence) else "not stated",
-            ))  # fmt: skip
-        lines += [*_table(*rows), "", "</details>", ""]
-    return "\n".join(lines)
+def reasons(catalog: Path) -> str:
+    """Why a source is not read, in each of the words an entry can use."""
+    return "\n".join(_table(("Reason", "Meaning"), *((f"`{word}`", said) for word, said in REASONS.items())))
 
 
 # The keys of a catalogue entry, by what they are for. A key without words says it in its own model.
@@ -190,7 +133,7 @@ SETTINGS: dict[str, dict[str, str]] = {
         "cadence": "",
         "storage": "",
         "waits_for": "What has to be there before it can be read; until then its state is `waiting`",
-        "not_filled": "Why it is not read, in one of [seven words](sources.md)",
+        "not_filled": "Why it is not read, in one of [seven words](catalogue.md#reasons)",
         "covered_by": "The entry that already reads the same data",
     },
     "Provenance": {
@@ -210,7 +153,9 @@ SETTINGS: dict[str, dict[str, str]] = {
         "priority": "Which source is believed first when two state the same site; the lower number wins",
         "identity": "How its records find the site that they are another record of",
     },
-    "Legacy": {"admission": "Its limits for a sudden loss of rows or a point out of place"},
+    "Checks": {
+        "admission": "Limits for a sudden loss of rows or a point out of place, read by the earlier pipeline only"
+    },
 }
 TRYING: dict[str, str] = {
     "backoff.attempts": "The most times one request is sent",
@@ -427,7 +372,7 @@ FIELDS: dict[type, dict[str, str]] = {
         "sha256": "Of a file of a collection: the hash it is stored under",
     },
     Traits: {
-        "storage": "Required. The [storage modes](pipeline.md#storage) it supports, its default first",
+        "storage": "Required. The [storage modes](pull.md#storage) it supports, its default first",
         "points_at": "What its address is, from which `add` drafts an entry: a server, a record, a file or a listing",
         "lists_layers": "How its server lists layers, so that `discover` can walk them",
         "layer_in_path": "A pattern that finds one layer in an address, with the group `layer`",
@@ -546,12 +491,14 @@ PARTS: dict[str, dict[str, Make]] = {
         "example pages": example("pages"),
         "example document": example("document"),
         "example files": example("files"),
+    },
+    "interface.md": {
         "base": base,
         "data": data,
         "groups": groups,
     },
     "connectors.md": {"connectors": kinds},
-    "sources.md": {"sources": sources},
+    "catalogue.md": {"reasons": reasons},
     "settings.md": {"settings": settings, "limits": limits},
     "cli.md": {"commands": commands},
 }

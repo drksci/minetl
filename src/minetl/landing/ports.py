@@ -1,4 +1,4 @@
-"""The ports of landing (PLAN.md section 7): `Adapter` reads one source, `Raw` keeps what was served.
+"""The ports of landing: `Adapter` reads one source, `Raw` keeps what was served.
 
 Every call that waits on a network or a disk is async; `parse` is pure CPU and sync. There is no state beside the
 data: a source's memory is its latest snapshot, and `land` can always be run again. A caller that keeps a run history

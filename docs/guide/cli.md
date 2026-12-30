@@ -27,12 +27,15 @@ Three commands read one small source, the mineral occurrences of the Australian 
 `run` needs 16 GiB free on the disk.
 
 ```sh
-python -m minetl.runner check au_act_minocc              # does it answer? stores nothing
-python -m minetl.runner run au_act_minocc --no-publish   # fetch it, and make its tables
-python -m minetl.runner status au_act_minocc             # what is stored now
+# does it answer? stores nothing
+python -m minetl.runner check au_act_minocc
+# fetch it, and make its tables
+python -m minetl.runner run au_act_minocc --no-publish
+# what is stored now
+python -m minetl.runner status au_act_minocc
 ```
 
-`check` answers in one line: the source, `ok` or the [kind of failure](checks.md#failures), how many rows came, and why.
+`check` answers in one line: the source, `ok` or the [kind of failure](runs.md#failures), how many rows came, and the reason, which is `ok` again when nothing is wrong.
 
 ```text
 au_act_minocc: ok rows=1 ok
@@ -51,53 +54,23 @@ duckdb -c "SELECT count(*) FROM 'out/store/tables/au_act_minocc/data/part-*.parq
 | see what a run would do | `run --dry-run` | [Runs](runs.md) |
 | fetch and publish all that is due | `run` | [Runs](runs.md) |
 | do so for some sources only | `run <source> <source>` | [Runs](runs.md) |
-| fetch without publishing | `run --no-publish` | [Publishing](publishing.md#rehearsal) |
-| make the tables that are missing or out of date, with no request | `run --offline` | [Pipeline](pipeline.md) |
-| practise publishing | `run --rehearse` | [Publishing](publishing.md#rehearsal) |
+| fetch without publishing | `run --no-publish` | [Runs](runs.md#rehearsal) |
+| make the tables that are missing or out of date, with no request | `run --offline` | [Pipeline](architecture.md#pipeline) |
+| practise publishing | `run --rehearse` | [Runs](runs.md#rehearsal) |
 | see what needs a person | `status` | [Runs](runs.md#states) |
-| let a held source go on | `run <source> --accept <source>` | [Checks](checks.md#holds) |
+| let a held source go on | `run <source> --accept <source>` | [Runs](runs.md#holds) |
 | add a source from its address | `add <url> --licence <licence>` | [Catalogue](catalogue.md) |
 | list what a server has | `discover <url>` | [Catalogue](catalogue.md) |
 | try a source, or a connector you wrote | `check <source>` | [Plugins](plugins.md#steps) |
 | record its answers for the tests | `check <source> --record <folder>` | [Plugins](plugins.md#testing) |
-| read a few pages of a large source | `land <source> --units 3` | [Policies](policies.md#modes) |
-| learn whether a server blocks us | `probe --compare <source>` | [Checks](checks.md#diagnosis) |
-| take a source out of the public data | `withdraw <source> --reason …` | [Publishing](publishing.md#withdrawal) |
-| compare what is public with what is here | `verify <source>` | [Publishing](publishing.md#rehearsal) |
-| report a wrong record | `errata draft …` | [Corrections](corrections.md) |
+| read a few pages of a large source | `land <source> --units 3` | [Pull](pull.md#storage) |
+| learn whether a server blocks us | `probe --compare <source>` | [Runs](runs.md#diagnosis) |
+| take a source out of the public data | `withdraw <source> --reason …` | [Withdrawal](withdrawal.md) |
+| compare what is public with what is here | `verify <source>` | [Runs](runs.md#rehearsal) |
+| report a wrong record | `errata draft …` | [Errata](errata.md) |
 
 `run --no-publish` and `run --offline` leave the results for the next ordinary `run` to publish. `run` with no source named
 does all that is due, with `--accept` too.
-
-## Environment
-
-| Variable | Sets | Without it |
-|---|---|---|
-| `MINETL_STORE` | where data is kept, as an address such as `file:///data/minetl` | `out/store` here |
-| `MINETL_CATALOG` | the folder of settings | `catalog` here |
-| `MINETL_STAGING` | the folder of copies that the owner supplied | `out/staged` here |
-| `MINETL_RUNTIME` | the name of this machine, for the few hosts that answer only one | those sources are refused |
-| `HF_TOKEN` | the Hugging Face token, needed only to publish | `run` that would publish stops at once |
-
-An option on the command wins over its variable. Keep the token in a file that only you can read, and never in the repository:
-
-```sh
-export MINETL_STORE=file:///data/minetl
-HF_TOKEN=$(cat ~/.config/minetl/hf_token) python -m minetl.runner run
-```
-
-## Exit
-
-| Code | From `run` | From the others |
-|---|---|---|
-| 0 | done, or another run is already working | what was asked about is well |
-| 1 | done, and something needs a person; or a rehearsal failed | it is not, or something needs a person |
-| 2 | it could not work | the command was not understood |
-
-`discover`, `probe --compare` and `run --dry-run` end with 0 once they have answered, whatever they found: read the lines.
-
-Commands print counts and not rows of data, but for `probe`, which shows the start of an answer, and `errata draft`, which shows the value to
-correct.
 
 ## Reference
 
@@ -272,3 +245,31 @@ python -m minetl.runner withdraw <source> --reason <reason>
 | `--catalog` | `catalog` | the catalogue folder |
 
 <!-- /generated: commands -->
+
+## Environment
+
+| Variable | Sets | Without it |
+|---|---|---|
+| `MINETL_STORE` | where data is kept, as an address such as `file:///data/minetl` | `out/store` here |
+| `MINETL_CATALOG` | the folder of settings | `catalog` here |
+| `MINETL_STAGING` | the folder of files that were obtained by hand | `out/staged` here |
+| `MINETL_RUNTIME` | the name of this machine, for the few hosts that answer only one | those sources are refused |
+| `HF_TOKEN` | the Hugging Face token, needed only to publish | `run` that would publish stops at once |
+
+An option on the command wins over its variable. Keep the token in a file that only you can read, and never with the code:
+
+```sh
+export MINETL_STORE=file:///data/minetl
+HF_TOKEN=$(cat ~/.config/minetl/hf_token) python -m minetl.runner run
+```
+
+## Exit
+
+| Code | From `run` | From the others |
+|---|---|---|
+| 0 | done, or another run is already working | what was asked about is well |
+| 1 | done, and something needs a person; or a rehearsal failed | it is not, or something needs a person |
+| 2 | it could not work | the command was not understood |
+
+`discover`, `probe --compare` and `run --dry-run` end with 0 once they have answered, whatever they found: read the lines. All commands print counts and not rows of data, but for `probe`, which shows the start of an answer, and `errata draft`, which shows the value to
+correct.

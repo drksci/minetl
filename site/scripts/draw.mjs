@@ -27,6 +27,8 @@ function missing(text, svg) {
 	const said = /^\s*(sequence|state)Diagram/.test(text)
 		? [...text.matchAll(/^\s*(?:Note|\S+\s*-).*?:\s*(.+)$/gm)]
 		: [...text.matchAll(/\|"?([^|"\n]+)"?\||"([^"]+)"/g)];
+	// a table of a data model, which the renderer leaves out when it knows no way to place it
+	if (/^\s*erDiagram/.test(text)) said.push(...[...text.matchAll(/^\s*(\w+)\s+\S*--\S*\s+(\w+)/gm)].flatMap(([, a, b]) => [[, a], [, b]]));
 	const lost = said.map((m) => m[1] ?? m[2]).filter((words) => !drawn.includes(letters(words)));
 	if (/^\s*flowchart/.test(text)) {
 		const arrows = text.replace(/"[^"]*"|\|[^|]*\|/g, '').match(/<?-->|---|\.->/g)?.length ?? 0;

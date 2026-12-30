@@ -6,8 +6,7 @@ publishers with their cards. The other cards and schemas are specified, not buil
 Every name, path and key in the rebuild is produced by one module, `minetl.contracts`, and nowhere else.
 The module is pure (no I/O, no clock, no environment), so the same rules can be implemented in TypeScript
 for the edge. The two are held together by **conformance vectors**: JSON files of input and expected
-output that both must pass. Words are defined in [GLOSSARY.md](GLOSSARY.md); everything here is shown in
-use in [EXAMPLE.md](EXAMPLE.md).
+output that both must pass. Words are defined in the [glossary](../../guide/glossary.md).
 
 ## 1. Rules for forming a name
 
@@ -77,8 +76,7 @@ ontology's names keeps the S1 comparison a plain equality with no mapping table.
   (partition = the source that lists, `id` = SHA-256 of `<source>\n<url>`, `sha256` empty until fetched).
 - A **key space** has one line in `catalog/key_spaces.yaml` (`key_space`, its own `source`); its number is its line.
   A new one is added at the end; no line moves or goes.
-- Small blobs in bulk (crops, thumbnails) are rows of a facet with a bytes column, not files (PLAN.md
-  section 2a).
+- Small blobs in bulk (crops, thumbnails) are rows of a facet with a bytes column, not files.
 
 ### There is no application state
 

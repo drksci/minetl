@@ -6,8 +6,8 @@ from this change, and its measurement wants the iMac to itself.
 ## 1. Part A: cheap path
 
 - [ ] 1.1 List what is already fetched on the iMac; choose the sample; fetch what is missing by the D83 route only. Verify: counts printed; no request outside the route.
-- [ ] 1.2 Inspect the DOCX, PDF and `Report_Main` JSON of each report and answer the design's questions with counts. Verify: table in `MEASUREMENTS.md`.
-- [ ] 1.3 Read text by tier, run the usability check, score five pages per report against the scan, time it. Verify: share of usable pages per tier and reports per hour in `MEASUREMENTS.md`; go/no-go for part A written down.
+- [ ] 1.2 Inspect the DOCX, PDF and `Report_Main` JSON of each report and answer the design's questions with counts. Verify: table in `measurements.md` of this change.
+- [ ] 1.3 Read text by tier, run the usability check, score five pages per report against the scan, time it. Verify: share of usable pages per tier and reports per hour in `measurements.md` of this change; go/no-go for part A written down.
 
 ## 2. Runtime
 
@@ -21,5 +21,5 @@ from this change, and its measurement wants the iMac to itself.
 
 ## 4. Decision and cleanup
 
-- [ ] 4.1 Opus applies the rule, writes the choice into `adr/0006` and the measured rows into `PLAN.md` section 10. Verify: U3 and U9 are no longer marked unconfirmed, or the stop is reported.
+- [ ] 4.1 Opus applies the rule, writes the choice into `adr/0006` and the measured rows into the change's design. Verify: U3 and U9 are no longer marked unconfirmed, or the stop is reported.
 - [ ] 4.2 Stop Colima; prune only images tagged `minetl`; record disk use. Verify: `colima status` reports stopped.

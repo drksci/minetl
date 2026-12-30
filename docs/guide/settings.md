@@ -39,7 +39,7 @@ An entry can also have notes for a person, such as `summary`, `caveats` or `veri
 | `cadence` | string | `weekly` | How often the publisher changes it, in its words; one with no known period is asked weekly, and `one-off` and `frozen` are not asked again by themselves. |
 | `storage` | `keep` or `reference` or `never` | - | Whether the bytes are kept, only pointed to, or never stored; unset: the kind's default. |
 | `waits_for` | string | - | What has to be there before it can be read; until then its state is `waiting` |
-| `not_filled` | string | - | Why it is not read, in one of [seven words](sources.md) |
+| `not_filled` | string | - | Why it is not read, in one of [seven words](catalogue.md#reasons) |
 | `covered_by` | string | - | The entry that already reads the same data |
 
 ### Provenance
@@ -65,11 +65,11 @@ An entry can also have notes for a person, such as `summary`, `caveats` or `veri
 | `priority` | integer | `100` | Which source is believed first when two state the same site; the lower number wins |
 | `identity` | Identity | - | How its records find the site that they are another record of |
 
-### Legacy
+### Checks
 
 | Setting | Type | Default | Meaning |
 |---|---|---|---|
-| `admission` | Admission | - | Its limits for a sudden loss of rows or a point out of place |
+| `admission` | Admission | - | Limits for a sudden loss of rows or a point out of place, read by the earlier pipeline only |
 
 ### Retries
 

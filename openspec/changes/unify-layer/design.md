@@ -1,10 +1,10 @@
 # Design: the unify layer
 
-**Status: proposed, second version. Not approved. Nothing here may be built.** The first version was reviewed
+**Status: second version, approved by the owner on 28 December 2026 and being built** ([proposal](proposal.md)). The first version was reviewed
 adversarially ([review-design.md](review-design.md)) and found not ready: its shape held, its vocabulary was copied
 and not worked out, its loop could not start on a new source, and its rows did not hold the harder mappings. This
 version answers every finding; the table at the end of the review says where. The public page is
-[`docs/guide/unify.md`](../../../docs/guide/unify.md).
+[`docs/guide/ontology.md`](../../../docs/guide/ontology.md) and the three after it.
 
 The owner, 28 December, on what the layer is for: "true north i.e. automated adaptive / 'golden' (i.e. ai inferred
 best use of standards / commonality) for ontology / mappings". So three things rule this version:
@@ -186,7 +186,7 @@ is downloaded before the owner's yes.
 ### The form of the vocabulary
 
 - **The truth is a file plus the changes.** `catalog/ontology/minetl.yaml` holds what a person has written or
-  pinned, and what has been adopted (below). The `change` rows in the lake that are `applied` are laid over it at the
+  pinned, and what has been adopted (below). The `change` rows in the repository that are `applied` are laid over it at the
   start of a build. The result is published as the tables `property` and `term`, and as the same file as built.
 - **The file has LinkML's shape** (classes, slots, enums, `unit: {ucum_code}`, `exact_mappings`,
   `close_mappings`, `broad_mappings`). **We do not run LinkML:** our loader reads the
@@ -572,7 +572,7 @@ def map_table(table: StoredTable, mapping: TableMapping, codes: Sequence[CodeRow
 but one description; 0.23 s.
 
 **Where the rows live.** A person's rows and queries are in `catalog/mappings/<source>/`, merged like a catalogue
-entry. The loop's rows are `change` rows in the lake (section 5). Both are published as one table, `mapping`, in
+entry. The loop's rows are `change` rows in the repository (section 5). Both are published as one table, `mapping`, in
 SSSOM's columns: `subject_id` (`<source>:<table>.<column>`, with `=<code>` for a code row, or a property or term of
 ours for a match to a standard), `predicate_id`, `object_id` (or `sssom:NoTermFound`), `mapping_justification`,
 `confidence`, `author_id`, `mapping_tool`, `comment`, and our facts as declared extension columns.
@@ -697,7 +697,7 @@ something pinned.
 The first version tried a proposal against the layer as it stood, so what was accepted depended on the order of
 runs; and it keyed a recorded answer by the sample and the vocabulary, so adding one term asked every question again.
 
-- **Accepted once.** An applied change is a `change` row in the lake. A build reads the applied rows as an input,
+- **Accepted once.** An applied change is a `change` row in the repository. A build reads the applied rows as an input,
   like errata, and does not decide them again. It tries them again (above) only to take one back.
 - **The baseline of a trial** is the layer built from the person's rows and the changes already applied, in their
   order. So a trial's result is a function of the stored tables, the file and the applied rows, and of nothing else.
@@ -968,7 +968,7 @@ The owner, 28 December: blob sources and stores, "i.e. documents etc", are to be
   meaning needs a vector for each passage: `piece_vector` (`piece_id`, `model`, `vector`), filled under a rule by the
   same local model `derive` uses. It is not in the first milestones (the inference design's C1).
 
-**Layout in the lake.** Hugging Face advises under 100,000 files a dataset and at most 10,000 entries a folder
+**Layout in the repository.** Hugging Face advises under 100,000 files a dataset and at most 10,000 entries a folder
 (`PLAN.md`, lines 225 to 240), and a commit of ours is under 100 files and 3 GB.
 
 | What | Where | Why |
@@ -993,11 +993,13 @@ deep_site_reports:
   scope: "site_id IN (SELECT id FROM site ORDER BY depth_m DESC LIMIT 25)"
   fields: [document.text, working.depth_m]
   mode: background          # upfront | background | request
-  limit: {usd: 5, by: month, requests: 2000}
+  budget: {most: 500, per: month}   # was `limit` (owner, 2026-12-29)
 ```
 
 - **`fields`** are properties, or pieces, or a question of the inference design. Each is made by a **producer** that
-  declares what it gives, what it reads and what it costs (`cpu`, `net`, `metered`). A mapping names, for a column of
+  declares what it gives and what it reads, and works out the **budget** of a fill before it starts: one whole number, from the
+  requests, pages, tokens or money it uses. Rules, grants and readers see the number alone. A limit in money stays in the settings of the
+  service that charges it, and is the owner's. A mapping names, for a column of
   free text, the readers allowed (`readers`, section 4).
 - **Free producers need no rule.** Whatever costs only our CPU (a reader of text, a computed property, a region from a
   boundary, the free proposers of section 5) runs for every record, upfront: "procedural for every record first". A
@@ -1014,8 +1016,9 @@ def work(rules: Sequence[Rule], lake: Published) -> Iterator[Fill]:
     """wanted minus have, cheapest producer first, each fill charged to its rule before it starts."""
 ```
 
-- **Reading never starts a fill.** A reader reads files. Nothing on the reading side can write; a request is a row in
-  a list, and only a rule that names the list, with a limit, acts on it.
+- **A read may ask, and only a rule fills** (amended 2026-12-29, D182). A read is answered at once. Where a rule of mode
+  `request` covers the gap, it may leave a request: one row for each cell, so repeats are one. The next run acts on the
+  list within the rule's limit, and never starts a paid producer for a reader who is not known.
 - **The loop of section 5 is this loop**, with `mapping` as the table and a column's meaning as the field. A model
   proposes only under a rule with a limit.
 - **One grammar.** The inference design's rule (`question`, `where`, `priority`, `limit`, `refresh`) is this rule, with
@@ -1229,7 +1232,7 @@ entries, under their own licences, recorded as stated.
 | "the current ontology as the intermediate schema, built side by side" (recorded 22 December 17:09) | the owner, 28 December: the vocabulary is to be "'golden' (i.e. ai inferred best use of standards / commonality)" | today's lists are an input and a yardstick; the vocabulary is derived |
 | a model's proposals and lessons "only go live once approved"; "someone only checks that the meaning is right" (22 December 17:27, 17:40) | the owner, 21 December, "automated fully", and 28 December, "'just works' via ai"; the architect's decision of today | applied inside bounds; a person is asked for money, access and safety terms, and pins |
 | fields with ids apart from their names; numbered migrations with rollout modes; a feed of renamed, added, deprecated and retired entries; version folders; tombstones with `superseded_by`; an old-id table; aliases | the owner, 22 December 16:03, "too complicated … only one valid live config"; D174 | one live vocabulary; a rename is a rebuild; `change` is a history, not a way back in |
-| a read that starts a fill; `inline`; a page view that sends a claim; polling a cell | 22 Dec 16:01 and 17:22; the policies page | a reader reads; a request is a row |
+| `inline`; polling a cell. (A page view that leaves a request was listed here too, and came back on 2026-12-29, D182) | 22 Dec 16:01 and 17:22; the policies page | a reader is answered at once; a request is a row |
 | a queue of fills, leases for each cell, a service holding claims (D1, Turso, a Worker); claims merged by priority | 22 Dec 16:19; `openspec/config.yaml` | a reconciler; attempts as a table |
 | a component for each record | review B3 | a table or a part |
 | six kinds of provenance; five or more cell states; an availability axis | the inference design's C2; `NAMING.md` | four origins, three mapping origins, seven reasons |

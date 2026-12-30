@@ -17,3 +17,9 @@ __pycache__/
 
 # Default store and work folders of `python -m minetl.runner`
 /out/
+
+# What `examples/acme.py` keeps
+/examples/acme/out/
+
+# Tools installed by `npm ci`
+/node_modules/
