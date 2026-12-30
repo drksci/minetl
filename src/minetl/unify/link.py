@@ -6,10 +6,10 @@ Two steps, each over tables, in DuckDB:
 - `said_links`: what an erratum or a publisher's mapped column says. It reads every record, to find the one named.
 - `near_links`: the pairs that place and name give. It reads the records of one area, or of all.
 
-Nothing is joined here: `join` reads these rows. A pair is `used` unless this step already knows why it cannot be:
-its reference finds no record, or an erratum says `unlink`. The refusals that depend on the other pairs are the
-join's. An `unlink` is itself a row, `used` false with the reason `unlink`, so that the join forbids what it names
-however far apart the pairs that would reach it.
+Nothing is joined here: `join` (`unify/join.py`) reads these rows. A pair is `used` unless this step already knows
+why it cannot be: its reference finds no record, or an erratum says `unlink`. The refusals that depend on the other
+pairs are the join's. An `unlink` is itself a row, `used` false with the reason `unlink`, so that the join forbids what
+it names however far apart the pairs that would reach it.
 
 An input is a table or a dataset of the columns its parameter names; several rows of one record are read together.
 The rows come with the columns of `LINK_SCHEMA`, ordered; the other common columns are the engine's to stamp.
@@ -55,11 +55,16 @@ class LinkRelation(Named):
 
 
 class UnusedReason(Named):
-    """Why a link is not used, as far as the pairs alone can tell."""
+    """Why a link is not used. The pairs alone tell the first three; the rest are the join's (`unify/join.py`)."""
 
     NO_RECORD = "no_record"  # the reference finds no record
     UNLINK = "unlink"  # the row is an erratum's own `unlink`: never this pair
-    UNLINKED = "unlinked"  # an `unlink` forbids the pair
+    UNLINKED = "unlinked"  # an `unlink` forbids the pair, or the things it would join
+    SELF = "self"  # it names one record twice
+    NO_THING = "no_thing"  # a record it names makes no thing: its key space's own source does not hold it
+    TWO_KINDS = "two_kinds"  # `same` between records of two kinds
+    SAME_KEY_SPACE = "same_key_space"  # a rule's: it would put two records of one key space into one thing
+    TWO_THINGS = "two_things"  # a rule's: it would be the only tie between two things that stand apart
 
 
 class LicenceCondition(Named):

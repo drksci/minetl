@@ -297,13 +297,10 @@ def _catalog(tmp: Path) -> Path:
 # the first order: the day the own source's entry was first committed, then its id. A new one goes at the end.
 PINNED = (
     "au_act_minocc",
-    "au_nat_eno",
     "au_nsw_mineview",
     "au_nt_modat",
     "au_qld_minocc",
-    "au_sa_mindep",
     "au_tas_minocc",
-    "au_vic_mineralp",
     "au_vic_minsite",
     "au_wa_minedex",
     "au_qld_abandonedmines",
@@ -334,6 +331,9 @@ PINNED = (
     "au_vic_former_mining",
     "cz_cgs_dulni_dila",
     "us_usgs_usmin",
+    "au_nat_eno",
+    "au_vic_mineralp",
+    "au_sa_mindep",
 )
 
 

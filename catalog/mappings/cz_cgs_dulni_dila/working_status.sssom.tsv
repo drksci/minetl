@@ -1,0 +1,20 @@
+# curie_map:
+#   czkat: https://github.com/drksci/minetl/blob/main/catalog/mappings/cz_cgs_dulni_dila/working_status.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+# mapping_set_id: https://github.com/drksci/minetl/blob/main/catalog/mappings/cz_cgs_dulni_dila/working_status.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: Czech Geological Survey, register of mine workings, kategorie_dila (legal category)
+# object_source: amaterm:working_status
+# comment: "From the earlier mapping of this source, catalog/mappings/cz_cgs_dulni_dila.yaml. A word not listed here is not judged."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+czkat:neurceno	Neurčeno	skos:exactMatch	amaterm:working_status/unknown	UNKNOWN	semapv:ManualMappingCuration	1.00	minetl:unify	not determined; rows=11035
+czkat:opustene	Opuštěné důlní dílo	skos:exactMatch	amaterm:working_status/abandoned	ABANDONED	semapv:ManualMappingCuration	1.00	minetl:unify	abandoned mine working; rows=10624
+czkat:provozovane	Důlní dílo provozované	skos:exactMatch	amaterm:working_status/active	ACTIVE	semapv:ManualMappingCuration	1.00	minetl:unify	operated mine working; rows=4923
+czkat:stare	Staré důlní dílo	skos:exactMatch	amaterm:working_status/abandoned	ABANDONED	semapv:ManualMappingCuration	1.00	minetl:unify	old mine working; rows=2015
+czkat:pruzkumne	Opuštěné průzkumné důlní dílo	skos:exactMatch	amaterm:working_status/abandoned	ABANDONED	semapv:ManualMappingCuration	1.00	minetl:unify	abandoned exploration working; rows=1596
+czkat:neni	Není důlní dílo	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	1.00	minetl:unify	not a mine working: it names no status; rows=756
+czkat:dosud-neurceno	Dosud neurčeno	skos:exactMatch	amaterm:working_status/unknown	UNKNOWN	semapv:ManualMappingCuration	1.00	minetl:unify	not yet determined; rows=17

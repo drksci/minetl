@@ -1,0 +1,22 @@
+# curie_map:
+#   czft: https://github.com/drksci/minetl/blob/main/catalog/mappings/cz_cgs_dulni_dila/working_type.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+# mapping_set_id: https://github.com/drksci/minetl/blob/main/catalog/mappings/cz_cgs_dulni_dila/working_type.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: Czech Geological Survey, register of mine workings, druh_dila (kind of working)
+# object_source: amaterm:working_type
+# comment: "Judged from the meaning of the Czech word. `Pinka` is not listed: a hollow over an old shaft or a shallow digging, and the register does not say which. A word not listed here is not judged."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+czft:jama	Jáma	skos:exactMatch	amaterm:working_type/shaft	SHAFT	semapv:ManualMappingCuration	1.00	minetl:unify	a shaft; rows=9238
+czft:stola	Štola	skos:exactMatch	amaterm:working_type/adit	ADIT	semapv:ManualMappingCuration	1.00	minetl:unify	an adit; rows=4448
+czft:vrt	Vrt	skos:exactMatch	amaterm:working_type/drillhole	DRILLHOLE	semapv:ManualMappingCuration	1.00	minetl:unify	a borehole; rows=9890
+czft:jine	Jiné	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	1.00	minetl:unify	other: the register says only that it is none of its named kinds; rows=3422
+czft:sachtice	Šachtice	skos:closeMatch	amaterm:working_type/shallow_shaft	SHALLOW_SHAFT	semapv:ManualMappingCuration	0.80	minetl:unify	a small shaft; rows=1589
+czft:komin	Komín	skos:closeMatch	amaterm:working_type/raise	RAISE	semapv:ManualMappingCuration	0.90	minetl:unify	a raise, literally a chimney; rows=947
+czft:propad	Propad	skos:exactMatch	amaterm:working_type/subsidence	SUBSIDENCE	semapv:ManualMappingCuration	0.90	minetl:unify	a collapse of the ground; rows=603
+czft:upadnice	Úpadnice	skos:closeMatch	amaterm:working_type/incline	INCLINE	semapv:ManualMappingCuration	0.90	minetl:unify	an inclined working driven downwards; rows=452
+czft:dobyvka	Dobývka	skos:closeMatch	amaterm:working_type/stope	STOPE	semapv:ManualMappingCuration	0.90	minetl:unify	a cavity that ore was taken from; rows=143
