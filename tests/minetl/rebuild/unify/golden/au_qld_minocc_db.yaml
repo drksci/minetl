@@ -133,3 +133,4 @@
 - {table: text, row: 2, property: historic_tenure_ref, record: "urn:minetl:site:au_qld_minocc/43621", column: TEXT, says: "MS is no kind of title", value: null}
 - {table: text, row: 13, property: site_place, record: "urn:minetl:site:au_qld_minocc/480518", column: TEXT, says: "it is in the Cracow goldfield", value: {ref: au_qld_minocc_db.mining_field_name/cracow-goldfield}}
 - {table: text, row: 15, property: site_place, record: "urn:minetl:site:au_qld_minocc/493530", column: TEXT, says: "a sentence about a field is no name of one", value: null}
+- {table: text, row: 3, property: web_link, record: "urn:minetl:site:au_qld_minocc/43621", column: TEXT, says: "a page about the site", value: {text: "http://www.malachite.com.au"}}

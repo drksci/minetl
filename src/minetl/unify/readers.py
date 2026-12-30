@@ -178,6 +178,20 @@ def _mining_field(text: str, kind: str | None) -> list[Finding]:
     return [Finding("site_place", name, ref_kind="place", ref_space=space, ref_key=key, of=of)]
 
 
+_ADDRESS = re.compile(r"(?:https?://)?(?:www\.)?[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+(?:/\S*)?", re.IGNORECASE)
+
+
+def _url(text: str, _kind: str | None) -> list[Finding]:
+    """A text that is one address: with `https://` where it gives no scheme, its scheme and host in small letters.
+    It is recorded, and never fetched."""
+    address = text.strip().rstrip(".")
+    if not _ADDRESS.fullmatch(address):
+        return []
+    scheme, _, rest = (address if "://" in address else f"https://{address}").partition("://")
+    host, slash, path = rest.partition("/")
+    return [Finding("web_link", address, text=f"{scheme.lower()}://{host.lower()}{slash}{path}")]
+
+
 _NARRATIVES = frozenset(  # the kinds of `Text` that the frozen mapping allows a depth phrase in
     {
         "MINERAL OCCURRENCE REMARKS",
@@ -198,4 +212,5 @@ READERS: dict[ReaderName, Reader] = {
         _old_tenure, frozenset({"historic_tenure_ref"}), frozenset({"OLD MINING TENURE INFORMATION"})
     ),
     ReaderName.MINING_FIELD: Reader(_mining_field, frozenset({"site_place"}), frozenset(_PLACES)),
+    ReaderName.URL: Reader(_url, frozenset({"web_link"}), frozenset({"WEB PAGE ADDRESS"})),
 }

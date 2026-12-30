@@ -97,3 +97,17 @@ def test_old_tenure(text: str, titles: list[str]) -> None:
 )
 def test_mining_field(text: str, kind: str, said: Said) -> None:
     assert _said(ReaderName.MINING_FIELD, text, kind) == said
+
+
+@pytest.mark.parametrize(
+    ("text", "addresses"),
+    [
+        (" WWW.Example.com.au/Mines.", ["https://www.example.com.au/Mines"]),
+        ("HTTP://example.com", ["http://example.com"]),
+        ("see www.example.com.au for more", []),
+        ("Mt. Isa", []),
+    ],
+)
+def test_url(text: str, addresses: list[str]) -> None:
+    found = READERS[ReaderName.URL].read(text, None)
+    assert [f.text for f in found] == addresses
