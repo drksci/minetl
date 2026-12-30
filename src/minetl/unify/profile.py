@@ -92,7 +92,12 @@ def _tokens(text: str) -> set[str]:
 def names_people(column: str, stated: Stated, people: Iterable[str]) -> bool:
     """Whether a word of the column's name or alias is one that says whose name it holds."""
     words = _tokens(column) | _tokens(stated.alias or "")
-    words |= {w.removesuffix("s") for w in words} | {w.removesuffix("ies") + "y" for w in words if w.endswith("ies")}
+    words |= {
+        w.removesuffix(end) + one
+        for w in words
+        for end, one in (("s", ""), ("es", ""), ("ies", "y"))
+        if w.endswith(end)
+    }
     return bool({fold(p) for p in people} & words)
 
 
