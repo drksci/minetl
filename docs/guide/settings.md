@@ -145,3 +145,42 @@ An entry can also have notes for a person, such as `summary`, `caveats` or `veri
 | A finished run waits out such a pause | at most 1 hour |
 
 <!-- /generated: limits -->
+
+## Models
+
+Who answers the questions about [what columns mean](model.md) is set in `catalog/unify.yaml`: the endpoints that there are, and
+a route from each kind of question and look to one of them. As shipped, every route leads to a session, which answers from files at
+no API cost.
+
+```yml
+endpoints:
+  session: {provider: session}
+  nearby: {provider: openai, address: http://127.0.0.1:8080/v1, key_env: null, timeout_s: 600, answers: schema}
+questions:
+  vocabulary:
+    first: {endpoint: nearby, model: an-example, max_tokens: 8000}
+    second: {endpoint: session}
+```
+
+| Of an endpoint | Meaning |
+|---|---|
+| `provider` | the API that it speaks: `session`, `anthropic` or `openai` (the OpenAI-compatible chat protocol) |
+| `address` | where requests go. Plain `http` only to this machine or a private network; no redirect is followed |
+| `key_env` | the name of the environment variable that holds the key, or `null` to send none. The key is never written in a file |
+| `timeout_s` | how long one request may take |
+| `answers` | `openai` only: what the endpoint is asked to enforce, `schema`, `json` or `none`. The answer is checked here either way |
+| `counts_tokens` | `openai` only: `false` if its replies do not say what was used |
+| `extra` | `openai` only: sent in the body as it is, for a router's own switches |
+
+| Of a route | Meaning |
+|---|---|
+| `endpoint` | the endpoint's name. A session takes nothing else |
+| `model` | the model's name as the endpoint knows it |
+| `max_tokens` | the room for one reply |
+| `effort` | how hard it is to think, `low` to `max`; needed for `anthropic` |
+| `batch` | `anthropic` only: send by Message Batches, at half the price and later |
+
+Every model needs a price at its endpoint in `catalog/minetl/prices.yaml`, also when that is nothing: a model with no price is not
+asked. A call is counted at the most it can cost before it is sent, and no call is sent that could pass a cap. A reply that names
+another model than the route's is kept and not used.
+
