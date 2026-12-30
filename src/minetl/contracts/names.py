@@ -9,7 +9,7 @@ from minetl.contracts.errors import ContractError
 _SNAKE = re.compile(r"[a-z][a-z0-9]*(_[a-z0-9]+)*")
 _SOURCE = re.compile(r"[a-z]{2}(_[a-z0-9]+){2,}")
 _HEX64 = re.compile(r"[0-9a-f]{64}")
-_PARTITION = re.compile(r"all|h3r\d{1,2}-[0-9a-f]{15}|t\d{4}(-\d{2}){0,2}|[a-z]{2}(_[a-z0-9]+){2,}")
+_PARTITION = re.compile(r"all|[a-z]{2}|h3r\d{1,2}-[0-9a-f]{15}|t\d{4}(-\d{2}){0,2}|[a-z]{2}(_[a-z0-9]+){2,}")
 _EXT = re.compile(r"[a-z0-9]{1,8}")
 
 
@@ -43,9 +43,9 @@ def check_sha256(value: str) -> str:
 
 
 def check_partition(value: str) -> str:
-    """A source id, `h3r<res>-<cell>`, `all`, or the reserved `t<period>`; never `key=value`."""
+    """A source id, `h3r<res>-<cell>`, a country's letters, `all`, or the reserved `t<period>`; never `key=value`."""
     if not _PARTITION.fullmatch(value):
-        raise ContractError(f"partition {value!r} is not a source id, h3r<res>-<cell>, all or t<period>")
+        raise ContractError(f"partition {value!r} is not a source id, h3r<res>-<cell>, a country, all or t<period>")
     return value
 
 

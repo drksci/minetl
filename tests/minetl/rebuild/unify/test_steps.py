@@ -36,6 +36,7 @@ from minetl.unify.select import time_limited
 
 pytestmark = pytest.mark.fast
 
+CATALOG = Path(__file__).resolve().parents[4] / "catalog"
 A, B = "xx_example_a", "xx_example_b"
 TABLES = {(A, "one"), (A, "two"), (B, "data")}
 FETCHED = "2026-05-01T00:00:00+00:00"
@@ -90,6 +91,9 @@ class World:
         self.catalog, self.store, self.work = root / "catalog", root / "store", root / "work"
         self.write("unify/minetl.yaml", VOCABULARY)
         self.write("unify/countries.yaml", "XX: [0, 0, 10, 10]\n")
+        for name in ("unify.yaml", "unify/name_noise.yaml"):  # what the steps after map read
+            self.write(name, (CATALOG / name).read_text())
+        self.write("key_spaces.yaml", yaml.safe_dump([{"key_space": s, "source": s} for s in (A, B)]))
         entries = {
             s: {"kind": "file", "url": "https://example.org/a.csv", "country": "XX", "licence": "CC-BY-4.0"}
             for s in (A, B)
@@ -149,6 +153,10 @@ class World:
 
     def written(self) -> dict[Path, int]:
         return {p: p.stat().st_mtime_ns for p in (self.work / "unify").rglob("*.parquet")}
+
+    def mapped_files(self) -> dict[str, int]:
+        """The statement files, which alone are the maps'."""
+        return {s: self.file(s).stat().st_mtime_ns for s in (A, B) if self.file(s).exists()}
 
 
 @pytest.fixture
@@ -299,10 +307,10 @@ def test_a_new_version_of_the_mapping_code_redoes_every_table(world: World, monk
 )
 def test_what_no_row_depends_on_maps_nothing(world: World, name: str, old: str, new: str) -> None:
     world.run()
-    before = world.written()
+    before = world.mapped_files()
     world.edit(name, old, new)
     assert world.run() == set()
-    assert world.written() == before
+    assert world.mapped_files() == before
 
 
 def test_another_sources_mapping_redoes_only_its_own(world: World) -> None:
@@ -536,10 +544,10 @@ def test_last_rows_kept_is_said_only_where_they_are(world: World) -> None:
 @pytest.mark.parametrize(("key", "value"), [("lang", "en"), ("distance_m", 25), ("copied_m", 5)])
 def test_what_only_matching_reads_maps_nothing(world: World, key: str, value: object) -> None:
     world.run()
-    before = world.written()
+    before = world.mapped_files()
     world.mapping(A, {"one": {**ONE, key: value}, "two": TWO})
     assert world.run() == set()
-    assert world.written() == before
+    assert world.mapped_files() == before
 
 
 def test_the_file_is_written_as_a_stream_with_the_bytes_of_the_whole_table(
@@ -557,3 +565,8 @@ def test_the_file_is_written_as_a_stream_with_the_bytes_of_the_whole_table(
     assert pq.read_metadata(world.file(B)).num_row_groups == -(-found.num_rows // 3)
     meta = {k.decode(): v.decode() for k, v in (found.schema.metadata or {}).items() if not k.startswith(b"ARROW")}
     assert world.file(B).read_bytes() == parquet_bytes(found, meta, row_group_size=3)
+
+
+@pytest.mark.filterwarnings("error:Arrow output on a DB-API result")
+def test_the_rows_of_a_source_are_read_without_a_copy_of_them_all(world: World) -> None:
+    world.run()

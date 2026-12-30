@@ -12,7 +12,12 @@ whole Parquet files through the built-in file target. There is no compaction and
 only for statements by area, between the join and the choice. A run publishes in one commit: files are sent first
 (`preupload_lfs_files`), then one `create_commit` names them all.
 
-**What is ours.** Nothing: the file target, DuckDB and the Hub's own calls.
+**What is ours.** The files go through the file target, DuckDB and the Hub's own calls. Two things are ours:
+
+- The process of a step or a slice, which gives its memory back when it ends: CocoIndex has a subprocess runner for its
+  GPU functions only.
+- Looking for a lost file before a run, and then asking CocoIndex for a full reprocess: on a memo hit the file target
+  does not look whether the file is there.
 
 **Consequences.** The 99 files of `MAX_FILES` are a limit of our own and do not bind this layer; the Hub's are 25,000
 LFS files a commit. That a commit of 500 files behaves as documented is tried in task 0.6, not assumed.

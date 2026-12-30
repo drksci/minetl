@@ -235,7 +235,7 @@ python -m minetl.runner status [sources]
 
 ### `unify`
 
-Map the stored tables of the sources that have a mapping folder, as `statement`. Nothing is published. Without a source it maps all of them. A table is mapped again only when something that its rows depend on has changed. Exits 1 when a source or a table could not be done.
+Map the stored tables of the sources that have a mapping folder, and resolve all of them into things. It writes `statement`, `link`, `member`, `cell`, the kinds' tables and `check`. Nothing is published. Without a source it maps all of them. A table is mapped again only when something that its rows depend on has changed. Exits 1 when a source or a table could not be done.
 
 ```sh
 python -m minetl.runner unify [sources]

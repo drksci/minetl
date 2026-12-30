@@ -17,7 +17,7 @@ import pyarrow as pa
 
 from minetl.unify.choose import ID_SCHEMA, Rows, view
 
-SLICE_THINGS = 250_000  # the things chosen at once
+SLICE_THINGS = 45_000  # the things chosen at once: 128,334 took 2.46 GB and 725 s of 900
 _BATCH = 100_000
 
 
