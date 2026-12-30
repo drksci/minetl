@@ -72,7 +72,7 @@ def test_the_kinds_open_one_after_another_and_a_last_run_asks_nothing(tmp_path: 
         if len(provider.sent) == before:
             break
         kinds.append({c.kind for c in provider.sent[before:]})
-    assert kinds == [{QuestionKind.VOCABULARY}, {QuestionKind.CHANGE}]
+    assert kinds == [{kind} for kind in QuestionKind]
     assert all(c.state == CallState.ANSWERED for c in CallBook(tmp_path).calls)
 
 

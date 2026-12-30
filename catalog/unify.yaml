@@ -45,10 +45,17 @@ questions:
   change:                       # whether two properties are one, or one is two: merge, rename, split, restructure
     first: {endpoint: session}
     second: {endpoint: session}
+  table:                        # the draft of one table's mapping: what a row is, and what each column says
+    first: {endpoint: session}
+    second: {endpoint: session}
+  code:                         # which term each of a publisher's words means
+    first: {endpoint: session}
+    second: {endpoint: session}
 
 size:                           # how much one question holds
   columns: 45                   # of a vocabulary question
   candidates: 60                # properties of one kind that a change question compares
+  values: 120                   # words of one column that a code question holds
 
 profile:                        # what is kept of a stored column, and so what a model can be shown
   commonest: 12                 # values of a column, with their counts

@@ -3,7 +3,9 @@ writer always does (design section 4). Codes, units, `applies` and errata are `m
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+import threading
+from collections.abc import Generator, Mapping, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 
 import duckdb
@@ -74,6 +76,29 @@ def open_table(files: Sequence[Path], config: Mapping[str, str | int] | None = N
     con.execute("SET enable_external_access = false")
     con.execute("SET lock_configuration = true")
     return con
+
+
+@contextmanager
+def time_limited(con: duckdb.DuckDBPyConnection, seconds: float | None) -> Generator[None]:
+    """Interrupts what `con` runs once `seconds` have passed, and whatever it runs after; none: no limit. DuckDB has no
+    setting for it."""
+    if seconds is None:
+        yield
+        return
+    done = threading.Event()
+
+    def watch() -> None:
+        if not done.wait(seconds):
+            while not done.wait(0.1):  # an interrupt between two queries is lost, so it is said again
+                con.interrupt()
+
+    watcher = threading.Thread(target=watch, daemon=True)
+    watcher.start()
+    try:
+        yield
+    finally:
+        done.set()
+        watcher.join()
 
 
 def _record_id(kind: str, key_space: str, key: list[str]) -> str:

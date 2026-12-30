@@ -103,6 +103,7 @@ class Asking(_Part):
 class Size(_Part):
     columns: int = Field(ge=1)
     candidates: int = Field(ge=2)
+    values: int = Field(ge=1)
 
 
 class Profiling(_Part):

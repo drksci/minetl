@@ -12,7 +12,14 @@ import pytest
 import yaml
 
 from minetl.core.arrow import added
-from minetl.unify.mapping import FILE, MappingError, check_columns, load_mapping
+from minetl.unify.mapping import (
+    FILE,
+    MappingError,
+    check_columns,
+    check_query,
+    load_mapping,
+    query_reads,
+)
 from minetl.unify.names import Aside, ColumnPart, FoundBy
 from minetl.unify.select import open_table
 
@@ -260,3 +267,30 @@ def test_a_query_reads_what_duckdb_s_plan_reads(tmp_path: Path, query: str) -> N
 def test_a_name_that_is_not_read_accounts_for_no_column(tmp_path: Path, query: str) -> None:
     with pytest.raises(MappingError, match="Extra"):
         checked(tmp_path, ["SITE_NO", "a", "Extra"], query, blocks=[LISTED])
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "SELECT first(ID) AS code FROM T",
+        "SELECT any_value(ID) AS code FROM T",
+        "SELECT arbitrary(ID) AS code FROM T",
+        "SELECT last(ID) AS code FROM T",
+        "SELECT first(ID) OVER (PARTITION BY ID) AS code FROM T",
+    ],
+)
+def test_a_query_takes_no_value_by_the_order_of_rows(sql: str) -> None:
+    with pytest.raises(MappingError, match="ORDER BY"):
+        check_query(sql)
+
+
+def test_a_value_taken_by_a_said_order_is_the_same_every_time() -> None:
+    check_query("SELECT first(ID ORDER BY ID) AS code, any_value(ID ORDER BY ID) AS other FROM T")
+
+
+def test_the_reading_of_a_query_is_stopped_in_time(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("minetl.unify.mapping.SECONDS", 0.05, raising=False)
+    stored = tmp_path / "t.parquet"
+    pq.write_table(pa.table({"ID": ["a"], "minetl_row_hash": ["h"]}), stored)
+    with open_table([stored]) as con, pytest.raises(MappingError, match="takes longer"):
+        query_reads(con, "SELECT ID, len(list_sort(range(3000000))) AS code FROM T")

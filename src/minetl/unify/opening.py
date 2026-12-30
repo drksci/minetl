@@ -5,6 +5,9 @@ queued.
 Once each is answered, by both looks, `change` makes one vocabulary of the properties that different answers proposed.
 A property has one place in it when both looks at `change` put it with the same others, and the first look names that
 place. Else it is disputed: counted, and not used.
+
+`table` then asks for the draft of each table's mapping, one table a question, and `code` for the term of each word of
+the columns that a table's answer says hold terms.
 """
 
 from __future__ import annotations
@@ -18,14 +21,27 @@ from typing import Any
 from minetl.contracts.keys import params_hash
 from minetl.unify.calls import Call
 from minetl.unify.columns import Column
-from minetl.unify.names import CallState, ChangeOp, Look, Meaning, ProviderName, QuestionKind
+from minetl.unify.mapping import TableMapping
+from minetl.unify.model import Property
+from minetl.unify.names import (
+    Basis,
+    CallState,
+    ChangeOp,
+    Look,
+    Meaning,
+    ProviderName,
+    QuestionKind,
+    Relation,
+    ValueType,
+)
 from minetl.unify.parts import Json, Question
-from minetl.unify.questions import VERSIONS
+from minetl.unify.questions import VERSIONS, Coded, code_rows, mapping_of
 from minetl.unify.settings import Settings
 from minetl.unify.vocabulary import Vocabulary
 
 type Settled = tuple[str, Mapping[str, Any]]  # a property's id, and what is said of it
 _SAID = ("label", "definition", "type", "unit", "terms")  # what a property says of itself
+_TEXT_SHOWN = 500  # characters of a publisher's description, alias or label that a table or code question shows
 
 
 @dataclass(frozen=True)
@@ -65,6 +81,49 @@ class Side:
         is_one = self.meaning in (Meaning.PROPERTY, Meaning.NEW_PROPERTY)
         names = sorted(p.key if isinstance(p, Proposed) else p for p in self.of)
         return params_hash([Meaning.PROPERTY if is_one else self.meaning, names, self.decided_by, self.about])
+
+
+@dataclass(frozen=True)
+class Word:
+    """One word of a column whose words are terms of a list: what a `code` question asks about."""
+
+    column: Column
+    vocabulary: str
+    value: str
+    label: str | None
+    count: int
+
+    @property
+    def key(self) -> str:
+        """The word with its column's own facts and no other word, so that a new one asks about itself only."""
+        said = [self.column.facts[f] for f in ("type", "alias", "description", "unit")]
+        at = [self.column.source, self.column.table, self.column.name]
+        return params_hash([*at, said, self.vocabulary, self.value, self.label])
+
+
+def _cut(shown: Mapping[str, Any]) -> Json:
+    """A column's evidence with no text of its publisher longer than a question holds."""
+    out = {k: v[:_TEXT_SHOWN] if isinstance(v, str) else v for k, v in shown.items()}
+    if Basis.CODES in out:
+        out[Basis.CODES] = [[value, label[:_TEXT_SHOWN]] for value, label in out[Basis.CODES]]
+    return out
+
+
+def _is_nothing(value: str, nothing: Sequence[str | float]) -> bool:
+    """Whether a word is one that means no value, as `select_of` reads `nothing`: a number is compared as a number."""
+    said = value.strip().lower()
+    if said in {v.strip().lower() for v in nothing if isinstance(v, str)}:
+        return True
+    try:
+        number = float(said)
+    except ValueError:
+        return False
+    return number in [v for v in nothing if not isinstance(v, str)]
+
+
+def table_key(columns: Sequence[Column]) -> str:
+    """A table as its publisher describes its columns: what a `table` question is known by."""
+    return params_hash(sorted(c.key for c in columns))
 
 
 @dataclass(frozen=True)
@@ -174,12 +233,13 @@ class Opening:
 
     def questions(self) -> list[Question]:
         """What to ask now. A second look is asked with what the first was shown, so it is blind by construction."""
-        first = [*self._vocabulary(), *self._change()]
+        first = [*self._vocabulary(), *self._change(), *self._table(), *self._code()]
         return [*first, *self._second(first)]
 
     def _second(self, first: Sequence[Question]) -> Iterator[Question]:
         candidates, disputes = self._candidates
         mine = {c.key for c in self.columns} | candidates.keys() | {d.key for d in disputes}
+        mine |= {table_key(columns) for columns in self._beside.values()} | {w.key for w in self._words}
         asked = [c.question for c in self.record.calls if c.look == Look.FIRST and c.shown and self.record.stands(c)]
         seen: set[str] = set()
         for question in [*asked, *first]:
@@ -245,9 +305,14 @@ class Opening:
                 disputes.append(Dispute(column, tuple(sides[k] for k in sorted(sides))))
         return found, disputes
 
-    def _change(self) -> Iterator[Question]:
+    @property
+    def _is_answered(self) -> bool:
+        """Whether every column has its `vocabulary` answers, or rests."""
         resting = {cover for kind, _, cover in self.record.resting if kind == QuestionKind.VOCABULARY}
-        if not self.record.is_done(QuestionKind.VOCABULARY, {c.key for c in self.columns} - resting):
+        return self.record.is_done(QuestionKind.VOCABULARY, {c.key for c in self.columns} - resting)
+
+    def _change(self) -> Iterator[Question]:
+        if not self._is_answered:
             return
         candidates, disputes = self._candidates
         groups: dict[str, tuple[list[Proposed], list[Dispute]]] = {}
@@ -437,3 +502,188 @@ class Opening:
 
     def _listed(self) -> Json:
         return {name: dict(said) for name, said in self._lists.properties.items()}
+
+    # ---- table
+
+    @property
+    def _is_compared(self) -> bool:
+        """Whether every property and dispute has its `change` answers, or rests: a table is asked about only then."""
+        candidates, disputes = self._candidates
+        resting = {cover for kind, _, cover in self.record.resting if kind == QuestionKind.CHANGE}
+        return self.record.is_done(QuestionKind.CHANGE, (candidates.keys() | {d.key for d in disputes}) - resting)
+
+    def _table(self) -> Iterator[Question]:
+        kind = QuestionKind.TABLE
+        if self._lists.ontology is None or not (self._is_answered and self._is_compared):
+            return
+        lists: Json | None = None
+        answered = self.record.answered.get((QuestionKind.VOCABULARY, Look.FIRST), {}).keys()
+        for (source, table), columns in sorted(self._beside.items()):
+            asked = {c.key for c in self.columns if (c.source, c.table) == (source, table)}
+            if asked and not asked & answered:  # nothing is known of it: there is nothing to draft from
+                continue
+            if self._open(kind, table_key(columns)):
+                lists = lists or self._mapping_lists()
+                about = self._about[source]
+                meta = {
+                    "name": table,
+                    "source": source,
+                    "title": about.title,
+                    "publisher": about.publisher,
+                    "country": about.country,
+                    "language": about.language,
+                    "rows": columns[0].facts["rows"],
+                }
+                evidence = {"table": meta, "columns": [self._drafted(c) for c in columns]}
+                yield self._ask(kind, (table_key(columns),), lists, evidence)
+
+    def _drafted(self, column: Column) -> Json:
+        """A column as a `table` question shows it: its profile, what a join says of it, and its settled meaning."""
+        out = _cut(column.shown(self._settings.profile.commonest))
+        said = [
+            {"column": f"{r['of_table']}.{r['of_column']}", "relation": r["relation"]}
+            for r in column.relations
+            if r["relation"] != Relation.NEAR
+        ]
+        if said:
+            out["equals"] = [*out.get("equals", []), *said]
+        resting = {cover for kind, _, cover in self.record.resting if kind == QuestionKind.VOCABULARY}
+        if column.key not in resting and (side := self._side(column, Look.FIRST)) is not None:
+            found = {
+                "meaning": side.meaning,
+                "properties": [name for name, _ in self.meant(column)],
+                "decided_by": side.decided_by,
+                "about": side.about,
+            }
+            out["proposed"] = {k: v for k, v in found.items() if v}
+        return out
+
+    def _mapping_lists(self) -> Json:
+        """Every kind with its properties, listed or settled since, and the codes of every list of terms: all that a
+        mapping can name."""
+        ontology = self._lists.ontology
+        assert ontology is not None
+        properties: dict[str, dict[str, Json]] = {
+            kind: {name: self._property(said) for name, said in holder.attributes.items()}
+            for kind, holder in ontology.classes.items()
+        }
+        for name, said in self._settled_before().items():
+            kind, _, short = name.partition(".")
+            if kind in self._lists.kinds:
+                new = {k: said[k] for k in ("label", "definition", "type", "unit") if said.get(k)}
+                if said.get("terms"):
+                    new["list"] = said["terms"]
+                properties.setdefault(kind, {}).setdefault(short, new)
+        return {
+            "kinds": dict(self._lists.kinds),
+            "properties": properties,
+            "terms": {name: list(enum.permissible_values) for name, enum in ontology.enums.items()},
+            "key_spaces": list(self._lists.key_spaces),
+            "judgement": {name: sorted(found) for name in ontology.enums if (found := ontology.judgements(name))},
+        }
+
+    def _property(self, said: Property) -> Json:
+        ontology = self._lists.ontology
+        assert ontology is not None
+        held = ontology.value_type(said)
+        out: Json = {"definition": said.description, "type": held}
+        range_ = said.range or ontology.default_range
+        if held == ValueType.TERM:
+            out["list"] = range_
+        if held == ValueType.RELATION:
+            out["to"] = range_
+        if said.unit is not None:
+            out["unit"] = said.unit.ucum_code
+        ours = said.annotations
+        out |= {k: v for k, v in (("applies", ours.applies), ("of", ours.of)) if v is not None}
+        return out
+
+    def mapped(self, source: str, table: str) -> tuple[TableMapping, dict[str, str]] | None:
+        """The mapping of a table by the first look's answer, with the SQL of its queries, or None while a look has
+        not answered."""
+        columns = self._beside.get((source, table))
+        if columns is None or not self.record.is_done(QuestionKind.TABLE, [table_key(columns)]):
+            return None
+        call, _ = self.record.answered[QuestionKind.TABLE, Look.FIRST][table_key(columns)]
+        return mapping_of(table, call.answer or {})
+
+    # ---- code
+
+    @cached_property
+    def _words(self) -> list[Word]:
+        """The words of every column that a mapped table says holds terms of a list, the commonest first. A column that
+        a query gives is not a stored one: nothing was profiled of it, and it has none here."""
+        ontology = self._lists.ontology
+        if ontology is None:
+            return []
+        out: dict[str, Word] = {}
+        for (source, table), columns in sorted(self._beside.items()):
+            if (found := self.mapped(source, table)) is None:
+                continue
+            stored = {c.name: c for c in columns}
+            for block in (b for b in found[0].blocks if b.query is None):
+                of_kind = ontology.classes.get(block.record.kind)
+                for name, row in block.columns.items():
+                    if row.by is None or of_kind is None or name not in stored:
+                        continue
+                    ranges = (of_kind.attributes[p].range for p in row.is_ if p in of_kind.attributes)
+                    listed = next((r for r in ranges if r is not None and r in ontology.enums), None)
+                    if listed is None:
+                        continue
+                    for v in stored[name].values:
+                        if not _is_nothing(v.value, row.nothing):
+                            word = Word(stored[name], listed, v.value, v.label, v.count)
+                            out[word.key] = word
+        return list(out.values())
+
+    def _code(self) -> Iterator[Question]:
+        kind = QuestionKind.CODE
+        ontology = self._lists.ontology
+        waiting: dict[tuple[str, str], list[Word]] = {}  # by column and list
+        for word in self._words:
+            if self._open(kind, word.key):
+                waiting.setdefault((word.column.key, word.vocabulary), []).append(word)
+        for words in waiting.values():
+            assert ontology is not None
+            column, listed = words[0].column, words[0].vocabulary
+            terms = {
+                code: "; ".join(w for w in (term.title, term.description) if w)
+                for code, term in ontology.enums[listed].permissible_values.items()
+            }
+            said = _cut(column.shown(self._settings.profile.commonest))
+            beside = {k: said[k] for k in ("name", "alias", "description", "type", "unit") if k in said}
+            about = self._about[column.source]
+            meta = {
+                "name": column.table,
+                "title": about.title,
+                "publisher": about.publisher,
+                "country": about.country,
+                "language": about.language,
+                "columns": [c.name for c in self._beside[column.source, column.table]],
+            }
+            for some in batched(words, self._settings.size.values):
+                values = {
+                    f"v{n}": {
+                        "value": w.value,
+                        "rows": w.count,
+                        **({"label": w.label[:_TEXT_SHOWN]} if w.label else {}),
+                    }
+                    for n, w in enumerate(some, 1)
+                }
+                evidence = {"table": meta, "column": beside, "values": values}
+                lists = {"list": listed, "terms": terms, "judgement": sorted(ontology.judgements(listed))}
+                yield self._ask(kind, (w.key for w in some), lists, evidence)
+
+    def coded(self, source: str, table: str) -> list[Coded]:
+        """The words of a table that the first look judged, once every look has answered them."""
+        out: list[Coded] = []
+        for word in self._words:
+            if (word.column.source, word.column.table) != (source, table):
+                continue
+            if not self.record.is_done(QuestionKind.CODE, [word.key]):
+                continue
+            call, n = self.record.answered[QuestionKind.CODE, Look.FIRST][word.key]
+            evidence = (call.shown or {})["evidence"]["values"]
+            rows = code_rows(call.question, call.answer or {})
+            out += [r for r in rows if r.value == evidence[f"v{n + 1}"]["value"]]
+        return out

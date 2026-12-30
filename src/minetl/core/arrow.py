@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import io
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -87,20 +88,53 @@ def distinct_strings(table: pa.Table, column: str) -> frozenset[str]:
     return frozenset(strings(table, column))
 
 
+# deterministic Parquet: a fixed codec and version and no clock
+_PARQUET: Mapping[str, Any] = {
+    "compression": "zstd",
+    "compression_level": 9,
+    "version": "2.6",
+    "data_page_version": "2.0",
+    "use_dictionary": True,
+    "write_statistics": True,
+    "store_schema": True,  # keeps the key-value metadata and the UTC timestamps; the blob is deterministic
+}
+
+
+def _sorted(metadata: dict[str, str]) -> dict[str, str]:
+    return {k: metadata[k] for k in sorted(metadata)}
+
+
 def parquet_bytes(table: pa.Table, metadata: dict[str, str], *, row_group_size: int = 50_000) -> bytes:
     """Deterministic Parquet: fixed codec, row-group size and version, no clock, schema metadata sorted."""
-    table = table.replace_schema_metadata({k: metadata[k] for k in sorted(metadata)})
     sink = io.BytesIO()
-    pq.write_table(
-        table,
-        sink,
-        compression="zstd",
-        compression_level=9,
-        row_group_size=row_group_size,
-        version="2.6",
-        data_page_version="2.0",
-        use_dictionary=True,
-        write_statistics=True,
-        store_schema=True,  # keeps the key-value metadata and the UTC timestamps; the blob is deterministic
-    )
+    pq.write_table(table.replace_schema_metadata(_sorted(metadata)), sink, row_group_size=row_group_size, **_PARQUET)
     return sink.getvalue()
+
+
+def write_parquet(
+    path: Path,
+    schema: pa.Schema,
+    batches: Iterable[pa.RecordBatch],
+    metadata: dict[str, str],
+    *,
+    row_group_size: int = 50_000,
+) -> None:
+    """The file that `parquet_bytes` gives of the rows of `batches`, written a row group at a time."""
+    schema = schema.with_metadata(_sorted(metadata))
+    with pq.ParquetWriter(path, schema, **_PARQUET) as writer:
+        held: list[pa.RecordBatch] = []
+        rows = 0
+
+        def write(count: int) -> None:
+            nonlocal held, rows
+            table = pa.Table.from_batches(held, schema)
+            writer.write_table(table.slice(0, count).combine_chunks(), row_group_size=row_group_size)
+            held, rows = table.slice(count).to_batches(), rows - count
+
+        for batch in batches:
+            held.append(batch.replace_schema_metadata(schema.metadata))
+            rows += batch.num_rows
+            while rows >= row_group_size:
+                write(row_group_size)
+        if rows:
+            write(rows)

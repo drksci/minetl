@@ -12,7 +12,7 @@ from typing import Any, cast
 
 import yaml
 
-from minetl.unify.model import load
+from minetl.unify.model import Ontology, load
 
 # The kinds to start from (design section 2), and what the registry of attributes still calls them.
 KINDS = {
@@ -33,11 +33,15 @@ _ORIGIN = re.compile(r"\s*\([^)]*\)")  # a note of where a term came from: it ca
 
 @dataclass(frozen=True)
 class Vocabulary:
-    """`properties` by `<kind>.<name>`; `terms` by list, each a term's code with its definition."""
+    """`properties` by `<kind>.<name>`; `terms` by list, each a term's code with its definition. `ontology` is the
+    whole vocabulary file, in which a mapping is written: every property and term, listed or not. `key_spaces` are
+    those that the catalogue lists, which a mapping can use again: the caller's to give."""
 
     kinds: Mapping[str, str] = field(default_factory=lambda: {})
     properties: Mapping[str, Mapping[str, Any]] = field(default_factory=lambda: {})
     terms: Mapping[str, Mapping[str, str]] = field(default_factory=lambda: {})
+    ontology: Ontology | None = None
+    key_spaces: tuple[str, ...] = ()
 
     def first_terms(self) -> dict[str, Any]:
         return {
@@ -85,4 +89,4 @@ def present(catalog: Path) -> Vocabulary:
                     "terms": row.get("vocabulary") if row.get("vocabulary") in terms else None,
                 }
             properties[name] = {k: v for k, v in said.items() if v}
-    return Vocabulary(KINDS, properties, terms)
+    return Vocabulary(KINDS, properties, terms, ontology)

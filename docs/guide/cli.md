@@ -233,6 +233,21 @@ python -m minetl.runner status [sources]
 | `--all` | - | a line for every source |
 | `--offline` | - | do not ask the dataset what it holds |
 
+### `unify`
+
+Map the stored tables of the sources that have a mapping folder, as `statement`. Nothing is published. Without a source it maps all of them. A table is mapped again only when something that its rows depend on has changed. Exits 1 when a source or a table could not be done.
+
+```sh
+python -m minetl.runner unify [sources]
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--only` | - | these sources; a comma parts them |
+| `--store` | `file://<here>/out/store` | the store's root URL |
+| `--catalog` | `catalog` | the catalogue folder |
+| `--work` | `out/work` | scratch: staging files, received pages, engine state |
+
 ### `verify`
 
 Read a published source, or without one the facets, back with no token and check it.
