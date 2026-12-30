@@ -874,6 +874,14 @@ enums:
       PROSPECTING_TITLE: {title: Prospecting title, description: 'Prospecting area, prospecting permit'}
       OTHER: {title: Other}
       UNKNOWN: {title: Unknown}
+  orientation_kind:
+    title: Orientation kind
+    description: What a direction or an angle of an orebody or its structure is
+    permissible_values:
+      DIP: {title: Dip, description: The angle of a plane below the horizontal}
+      DIP_AZIMUTH: {title: Dip azimuth, description: The compass direction towards which a plane dips}
+      STRIKE: {title: Strike, description: The compass direction of a horizontal line on a plane}
+      PLUNGE: {title: Plunge, description: The angle of a line below the horizontal}
   text_kind:
     title: Text kind
     description: What a narrative text is about; decides its extraction facets
