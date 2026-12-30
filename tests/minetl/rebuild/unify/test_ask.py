@@ -23,7 +23,7 @@ from minetl.unify.calls import CallBook
 from minetl.unify.columns import Column
 from minetl.unify.names import CallState, Look, QuestionKind
 from minetl.unify.opening import Opening
-from minetl.unify.providers import provider_of
+from minetl.unify.providers import providers_of
 from minetl.unify.providers.api import COUNT_MARGIN, Api
 from minetl.unify.providers.port import Provider, StopAskingError
 from minetl.unify.providers.session import Session
@@ -32,7 +32,7 @@ from minetl.unify.settings import FILE, Settings
 from minetl.unify.spending import Spending
 from minetl.unify.vocabulary import present
 from minetl.usage.pricebook import PriceBook
-from rebuild.unify.fixtures import ABOUT, CATALOG, SETTINGS, SHAFTS, Answering, answer, profiled
+from rebuild.unify.fixtures import ABOUT, CATALOG, SETTINGS, SHAFTS, Answering, answer, at_every, profiled
 
 pytestmark = pytest.mark.fast
 LISTS = present(CATALOG)
@@ -40,7 +40,8 @@ PRICES = PriceBook.load(CATALOG / "minetl" / "prices.yaml")
 
 
 def _ask(root: Path, provider: Provider, settings: Settings = SETTINGS, *, is_dry: bool = False) -> Asked:
-    return ask(profiled(root), ABOUT, LISTS, settings, provider, CallBook(root), lambda _: None, is_dry=is_dry)
+    providers = at_every(settings, provider)
+    return ask(profiled(root), ABOUT, LISTS, settings, providers, CallBook(root), lambda _: None, is_dry=is_dry)
 
 
 AGREED = {"model": "claude-haiku-5-5", "effort": "high", "max_tokens": 32_000, "batch": False}
@@ -591,7 +592,7 @@ def test_a_question_that_is_refused_alone_after_others_were_answered_rests(tmp_p
     """One table is answered first. The question of the other is then the only one of its run."""
     every = profiled(tmp_path)
     shafts = [c for c in every if c.source == SHAFTS]
-    ask(shafts, ABOUT, LISTS, PAID, _provider(fake), CallBook(tmp_path), lambda _: None)
+    ask(shafts, ABOUT, LISTS, PAID, at_every(PAID, _provider(fake)), CallBook(tmp_path), lambda _: None)
     pits = [c for c in every if c.source != SHAFTS]
     fake.bad = _bad(tmp_path, PAID, 0, pits)
     _rests_and_the_rest_goes_on(tmp_path, fake, PAID)
@@ -626,7 +627,7 @@ def test_a_last_line_that_was_cut_short_is_dropped_and_said(tmp_path: Path, fake
     with path.open("ab") as file:
         file.write(path.read_bytes().split(b"\n")[0][:40])
     said: list[str] = []
-    done = ask(profiled(tmp_path), ABOUT, LISTS, PAID, _provider(fake), CallBook(tmp_path), said.append)
+    done = ask(profiled(tmp_path), ABOUT, LISTS, PAID, at_every(PAID, _provider(fake)), CallBook(tmp_path), said.append)
     assert done.stopped is None and sum(done.sent.values()) == 2
     assert [s for s in said if "cut short" in s and str(path.name) in s]
     assert _ask(tmp_path, _provider(fake), PAID).stopped is None  # and it stays mended
@@ -866,7 +867,7 @@ def test_a_call_whose_run_was_killed_is_counted_at_the_most_it_can_have_cost(tmp
 
 def test_with_no_key_nothing_is_sent_or_written(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    done = _ask(tmp_path, provider_of(PAID, CATALOG, tmp_path / "pack"), PAID)
+    done = _ask(tmp_path, providers_of(PAID, CATALOG, tmp_path / "pack")["claude"], PAID)
     assert done.stopped == "ANTHROPIC_API_KEY is not set: nothing was sent and nothing was spent"
     assert sum(done.open.values()) == 2 and not CallBook(tmp_path).path.exists()
 

@@ -1,4 +1,4 @@
-"""What a provider of answers has to do. A new one is a class with these methods and a line in `provider_of`."""
+"""What a provider of answers has to do. A new one is a class with these methods and a line in `providers_of`."""
 
 from __future__ import annotations
 

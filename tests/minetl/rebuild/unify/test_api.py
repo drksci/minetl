@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 
-from minetl.unify.ask import Asked, ask
+from minetl.unify.ask import Asked, ask, lines
 from minetl.unify.calls import Call, CallBook
 from minetl.unify.names import CallState, Enforced, ProviderName, QuestionKind
 from minetl.unify.opening import Opening
@@ -24,7 +24,7 @@ from minetl.unify.settings import Settings
 from minetl.unify.spending import Spending
 from minetl.unify.vocabulary import present
 from minetl.usage.pricebook import Price, PriceBook
-from rebuild.unify.fixtures import ABOUT, CATALOG, SETTINGS, answer, profiled
+from rebuild.unify.fixtures import ABOUT, CATALOG, SETTINGS, answer, at_every, profiled
 
 pytestmark = pytest.mark.fast
 LISTS = present(CATALOG)
@@ -99,7 +99,15 @@ def _prices(usd: float) -> PriceBook:
 def _ask(server: Server, usd: float = 0, **said: Any) -> Asked:
     settings = _settings(server, **said)
     provider = Api(settings, _prices(usd), AT)
-    return ask(profiled(server.root), ABOUT, LISTS, settings, provider, CallBook(server.root), lambda _: None)
+    return ask(
+        profiled(server.root),
+        ABOUT,
+        LISTS,
+        settings,
+        at_every(settings, provider),
+        CallBook(server.root),
+        lambda _: None,
+    )
 
 
 @pytest.mark.parametrize("enforced", list(Enforced))
@@ -143,7 +151,15 @@ def test_what_costs_nothing_takes_no_lock_and_needs_no_ledger(server: Server) ->
 def test_a_model_with_no_price_at_its_endpoint_is_not_asked(server: Server) -> None:
     settings = _settings(server)
     provider = Api(settings, PriceBook(version="t"), AT)
-    done = ask(profiled(server.root), ABOUT, LISTS, settings, provider, CallBook(server.root), lambda _: None)
+    done = ask(
+        profiled(server.root),
+        ABOUT,
+        LISTS,
+        settings,
+        at_every(settings, provider),
+        CallBook(server.root),
+        lambda _: None,
+    )
     assert done.stopped and "no price" in done.stopped
     assert not server.requests and not CallBook(server.root).path.exists()
 
@@ -225,7 +241,15 @@ def test_with_no_cap_left_nothing_is_sent(server: Server, cap: str) -> None:
     settings = _settings(server)
     settings = settings.model_copy(update={"cap": settings.cap.model_copy(update={cap: 0.000001})})
     provider = Api(settings, _prices(1), AT)
-    done = ask(profiled(server.root), ABOUT, LISTS, settings, provider, CallBook(server.root), lambda _: None)
+    done = ask(
+        profiled(server.root),
+        ABOUT,
+        LISTS,
+        settings,
+        at_every(settings, provider),
+        CallBook(server.root),
+        lambda _: None,
+    )
     assert done.stopped and cap in done.stopped and not server.requests
 
 
@@ -238,3 +262,35 @@ def test_the_record_of_a_call_leads_to_the_model_that_answered(server: Server, e
     assert (call.max_tokens, call.extra, call.enforced) == (2000, {"route": "cheapest"}, enforced == Enforced.SCHEMA)
     assert call.reply_said and call.reply_said["finish_reason"] == "stop"
     assert server.requests[0][1]["route"] == "cheapest"
+
+
+def test_each_kind_reaches_its_own_endpoint_and_no_other_and_the_caps_count_both(server: Server) -> None:
+    other = Server(server.root)
+    other.url = server.url.replace("127.0.0.1", "localhost")  # the same listener, told apart by the header
+    settings = _settings(server)
+    far = settings.endpoints[AT].model_copy(update={"address": other.url})
+    routes = dict(settings.questions)
+    change = routes[QuestionKind.CHANGE]
+    routes[QuestionKind.CHANGE] = change.model_copy(
+        update={
+            "first": change.first.model_copy(update={"endpoint": "far"}),
+            "second": change.first.model_copy(update={"endpoint": "far"}),
+        }
+    )
+    settings = settings.model_copy(update={"endpoints": {**settings.endpoints, "far": far}, "questions": routes})
+    rows = _prices(1).prices
+    prices = PriceBook(version="t", prices=(*rows, *(r.model_copy(update={"endpoint": "far"}) for r in rows)))
+    providers = {name: Api(settings, prices, name) for name in (AT, "far")}
+
+    def run() -> Asked:
+        return ask(profiled(server.root), ABOUT, LISTS, settings, providers, CallBook(server.root), lambda _: None)
+
+    run()  # the vocabulary; then what its answers open
+    done = run()
+    calls = CallBook(server.root).calls
+    assert {(c.kind, c.endpoint) for c in calls} == {(QuestionKind.VOCABULARY, AT), (QuestionKind.CHANGE, "far")}
+    hosts = [headers["host"].split(":")[0] for headers, _ in server.requests]
+    assert hosts == ["127.0.0.1" if c.endpoint == AT else "localhost" for c in calls]
+    assert done.spent == sum(c.cost_usd for c in calls) > 0
+    shown = lines(done, settings)
+    assert f"route vocabulary/first: {AT} {MODEL}" in shown and f"route change/second: far {MODEL}" in shown

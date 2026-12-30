@@ -82,7 +82,7 @@ from minetl.services.http import BrowserSession, Client, Pace
 from minetl.store.files import FsFiles
 from minetl.unify import ask as unify_ask
 from minetl.unify.calls import CallBook
-from minetl.unify.providers import provider_of
+from minetl.unify.providers import providers_of
 from minetl.unify.settings import Settings
 from minetl.unify.vocabulary import present
 
@@ -345,7 +345,7 @@ def ask(
             unify_ask.about(entries, sorted(steps)),
             present(catalog),
             settings,
-            provider_of(settings, catalog, pack),
+            providers_of(settings, catalog, pack),
             book,
             typer.echo,
             is_dry=dry_run,

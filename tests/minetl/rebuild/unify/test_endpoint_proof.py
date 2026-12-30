@@ -525,7 +525,16 @@ def test_line_5_the_tokens_of_the_claude_api_with_the_two_cache_lifetimes_apart(
 def _call(tmp_path: Path, is_batch: bool) -> Call:
     """A question as it is made today, set for the Claude API."""
     asked = Answering()
-    ask(profiled(tmp_path), ABOUT, present(CATALOG), SETTINGS, asked, CallBook(tmp_path), lambda _: None, is_dry=False)
+    ask(
+        profiled(tmp_path),
+        ABOUT,
+        present(CATALOG),
+        SETTINGS,
+        dict.fromkeys(SETTINGS.endpoints, asked),
+        CallBook(tmp_path),
+        lambda _: None,
+        is_dry=False,
+    )
     call = asked.sent[0]
     return call.model_copy(update={"model": CLAUDE, "effort": Effort.HIGH, "max_tokens": MAX_TOKENS})
 
