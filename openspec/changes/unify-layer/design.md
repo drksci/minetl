@@ -257,7 +257,7 @@ the three escapes are gone. What a mapping may say is a closed list, **as it sta
 
 | Fact | On | Says |
 |---|---|---|
-| `lang`, `country`, `distance_m` | table | the language; where its points must fall; how near another record must lie to be matched to one of its own (section 6) |
+| `lang`, `country`, `distance_m`, `copied_m` | table | the language; where its points must fall; how near another record of an equal name must lie to be matched to one of its own; of a source that copies positions, how near any record must (section 6) |
 | `aside` | table | each stored column that no block reads, with one reason: `system`, `repeated`, `constant`, `projection`, `code_of`, `empty`, `not_understood` (not judged yet: it waits for the AI step; a model never gives it as a reason, as it is one of its meanings). A table outside the subject says `aside: out_of_scope` and nothing else: said of a whole table, never of a column |
 | `record` | block | the record a row speaks of, or is: kind, key space, key columns; `compiles` (section 6) |
 | `query` | block | the file of a query that runs first (below) |
@@ -271,7 +271,7 @@ the three escapes are gone. What a mapping may say is a closed list, **as it sta
 | `unit`, `nothing`, `split` | column | the unit (UCUM); values that mean no value; a list in one cell, by a pattern DuckDB reads |
 | `readers` | column | the readers of free text allowed on it (the owner's "polyfills": the source says) |
 
-That is 4 keys on a table, 4 on a block and 11 on a column, with 10 parts and 8 reasons (the eighth, `out_of_scope`, was added on 29 December). Against the list the owner
+That is 5 keys on a table (`copied_m` was added on 30 December), 4 on a block and 11 on a column, with 10 parts and 8 reasons (the eighth, `out_of_scope`, was added on 29 December). Against the list the owner
 read: `shape` is `query` and stands on a block; `aside` stands on the table; one part (`label`) and one reason
 (`constant`) are added. Nothing else is, and each misfit of milestone 0 is taken below.
 
@@ -975,12 +975,21 @@ def join(pairs: Iterable[Link]) -> Members:
   `compiles`, not as `same`. So a compilation never welds registers together (`HARMONISE.md`, Identity 3). The
   mapping says a source compiles (`record: {compiles: true}`).
 - The order is total, so the result does not depend on the order of work. Each refusal is a row. Disagreement is data.
-- **Names.** The name key is the name in Unicode NFKC, case-folded, letters and digits of any script kept, without
-  the words of `name_noise` for the mapping's language. `name_noise` holds words for a kind of place only ("mine",
-  "shaft", "prospect", "workings", "No.", and their like in each language). **A commodity is not such a word:**
-  "Lady Jane Gold" and "Lady Jane Copper" keep different keys, and two records whose commodities share nothing lose
-  the pair to any other candidate (their confidence is lowered, and it is in the order). Tried on the Czech table: all
-  30,966 names keep a key.
+- **Names.** The name key is the name in Unicode NFKC, case-folded, letters and digits of any script kept, a short
+  form read as one word ("Mount" as "mt", "&" as "and"), without the words of `name_noise` for the mapping's language.
+  `name_noise` holds words for a kind of place only ("mine", "shaft", "prospect", "workings", "No.", and their like
+  in each language), and the article. **A commodity is not such a word:** "Lady Jane Gold" and "Lady Jane Copper" keep different
+  keys, and two records whose commodities share nothing lose the pair to any other candidate (their confidence is
+  lowered, and it is in the order). **A name that names nothing has no key:** one that says it is unnamed or
+  unrecorded, and one where no word with a letter is left beyond noise, "unknown", "abandoned", "disused" and "name".
+  So 2,294 of the 30,966 Czech names have none, rightly: 149 only noise, 1,895 only digits, 138 said to be
+  unnamed, 112 nothing but "unknown".
+- **Distances.** Of two records' `distance_m` the larger holds, of their `copied_m` the smaller; where one record
+  alone gives a distance, it holds.
+- **Confidence** is a setting (`catalog/unify.yaml`): 1.0 for an erratum and a publisher's statement, 0.5 for both
+  rule methods, not measured until task 3.6.
+- **For `join`** (task 2.6b): an `unlink` forbids the whole group and not only its pair; rule pairs within one key
+  space are refused; for `place`, the nearest is taken; self-links are ignored.
 
 ### Ids
 
@@ -1072,6 +1081,13 @@ QUALIFY row_number() OVER (PARTITION BY thing_id, property, of ORDER BY
   within the larger of their stated accuracies: 36.6 m and 36.58 m do not disagree (today's rule allows 10 m and six
   digits; the tolerances start from those). More than one value is a disagreement; `site_conflict` is the view
   `value_count > 1`.
+  - Values are taken in the order of choice, and one that is near none already taken is a new value.
+  - `UNKNOWN` is a reason, never a value.
+  - `said_count` counts the valid statements with a value for one thing, property and `of`, and `value_count` the
+    distinct values among them; invalid and `UNKNOWN` statements are in neither.
+  - References to two records of one thing are one value.
+  - A position's `tolerance` applies only where neither position states an accuracy.
+  - A flag is written to `term`, as `true` or `false`.
 - **Each kind's table** has `id`, one column for each property, `<property>_missing` where it can be missing,
   `<property>_qualifier` where the property can be "at least" or "about" (a site that says 5 m when the source said
   "at least 5 m" would mislead), `position_accuracy_m`, `country`, `region`, and the common columns. A property with
@@ -1086,6 +1102,8 @@ QUALIFY row_number() OVER (PARTITION BY thing_id, property, of ORDER BY
 | `pending`, `error` | a rule asks: not done yet, or the attempt failed |
 | `invalid` | it was stated and failed a check; the statement is kept and marked |
 | `not_fillable` | no source says and no producer could |
+
+Until task 6.1b a plain gap is `not_asked`, never empty and never `not_fillable`.
 
 **Errata** (ADR 0010 stands). `replace` and `clear` are laid over the table before it is mapped, so the corrected
 statement has origin `curated`, the erratum's id, and the publisher's value in `said`. `exclude` keeps the record's

@@ -85,6 +85,8 @@ def test_an_unknown_key_fails_and_names_the_file_and_the_key(tmp_path: Path, tex
     [
         (table(aside={"a": "out_of_scope"}), "never of a column"),
         (table(aside="out_of_scope", lang="en"), "says nothing else"),
+        (table(aside="out_of_scope", copied_m=10), "says nothing else"),
+        (table(copied_m=-1), "copied_m"),
         (table(aside={"a": "boring"}), "boring"),
         (block(a={"part": "lat"}), "part of nothing"),
         (block(a={"is": "name", "with": "a"}), "needs a `part`"),
@@ -191,3 +193,7 @@ def test_a_query_that_is_not_one_select_fails_at_load(tmp_path: Path) -> None:
     (folder / "Location.commodities.sql").write_text("DELETE FROM T")
     with pytest.raises(MappingError, match="one SELECT"):
         load_mapping(tmp_path, SOURCE)
+def test_a_table_may_say_how_near_a_copied_position_lies(tmp_path: Path) -> None:
+    mapping = load(tmp_path, table(distance_m=250, copied_m=10))
+    assert [(t.distance_m, t.copied_m) for t in mapping.tables.values()] == [(250, 10)]
+    assert "copied_m" in json.loads(SCHEMA.read_text())["properties"]

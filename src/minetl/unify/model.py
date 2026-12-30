@@ -187,19 +187,21 @@ class Ontology(_Part):
     def _unread(self, holder: Kind, predicate: str) -> str | None:
         """Why `predicate` is not one over the record's own terms: it names properties of the kind, and every word it
         compares them with is a term of one of their lists."""
-        columns, words = _named(predicate)
+        columns, words = named(predicate)
         if not columns:
             return f"names no property: `{predicate}`"
         if unknown := columns - holder.attributes.keys():
             return f"names no property: {', '.join(sorted(unknown))}"
-        lists = [self.enums.get(holder.attributes[c].range or "") for c in columns]
-        terms = {code for listed in lists if listed for code in listed.permissible_values}
+        if unlisted := {c for c in columns if (holder.attributes[c].range or "") not in self.enums}:
+            return f"compares a property that has no list of terms: {', '.join(sorted(unlisted))}"
+        lists = [self.enums[holder.attributes[c].range or ""] for c in columns]
+        terms = {code for listed in lists for code in listed.permissible_values}
         if unknown := words - terms:
             return f"names no term: {', '.join(sorted(unknown))}"
         return None
 
 
-def _named(predicate: str) -> tuple[set[str], set[str]]:
+def named(predicate: str) -> tuple[set[str], set[str]]:
     """The columns and the text constants of an SQL predicate, by DuckDB's own parser; none if it is not one."""
     with duckdb.connect() as parser:  # its own: a result left unread on the shared one would stop the next user of it
         rows = parser.execute("SELECT json_serialize_sql(?)", [f"SELECT 1 WHERE {predicate}"]).fetchall()
