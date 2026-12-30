@@ -7,21 +7,36 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Collection, Mapping
+from collections import Counter
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Any, Literal, cast
 
 import duckdb
+import pyarrow as pa
+import pyarrow.parquet as pq
 import yaml
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, TypeAdapter, model_validator
 
+from minetl.core.arrow import is_added
 from minetl.unify.model import read_yaml
 from minetl.unify.names import Aside, ColumnPart, FoundBy
 
 FILE = "mapping.yaml"
 VIEW = "T"  # the stored table, as a query sees it
 ROW, ORD, ITEM = "_row", "_ord", "item"  # the row's hash, its number in file order, and which of a row's results
+# SQL words for the time now, which parse as columns
+_NOW = frozenset({"current_date", "current_time", "current_timestamp", "localtime", "localtimestamp"})
+# the functions of which DuckDB records no overload that always gives one result, and the macros that call one
+_UNSTABLE = """
+WITH unstable AS (SELECT function_name AS name FROM duckdb_functions() WHERE stability IS NOT NULL
+    GROUP BY 1 HAVING bool_and(stability <> 'CONSISTENT'))
+SELECT name FROM unstable
+UNION SELECT function_name FROM duckdb_functions(), unstable WHERE contains(macro_definition, name || '(')
+"""
+# with these off, a plan's scan of a table lists every column that the query reads
+_UNPRUNED = "statistics_propagation,empty_result_pullup,filter_pushdown"
 FIXED_TERM = re.compile(r"[a-z_]+\.[A-Za-z0-9_]+")  # a term written with its list; a bare `of` is a column
 
 
@@ -90,6 +105,20 @@ class Block(_Closed):
     constant: dict[str, str | float] = {}
     columns: dict[str, ColumnRow] = {}
 
+    @model_validator(mode="after")
+    def _nothing_is_dropped(self) -> Block:
+        rows = self.columns.values()
+        namers = Counter(r.names for r in rows if r.names)
+        parts = Counter((r.with_, r.part) for r in rows if r.with_ and r.part)
+        stating = {c for c, r in self.columns.items() if r.is_} | set(namers)
+        if silent := ({w for w, _ in parts} - stating) | (set(namers) - set(self.columns)):
+            raise ValueError(f"`with` or `names` a column that states nothing in its block: {sorted(silent)}")
+        twice = [c for c, n in namers.items() if n > 1]
+        twice += [f"{c} ({part})" for (c, part), n in parts.items() if n > 1 and part is not ColumnPart.NOTE]
+        if twice:
+            raise ValueError(f"said twice of one column: {twice}")
+        return self
+
 
 class TableMapping(_Closed):
     lang: str | None = None
@@ -128,29 +157,15 @@ def load_mapping(catalog: Path, source: str) -> SourceMapping:
         names = {b.query for t in tables.values() for b in t.blocks if b.query is not None}
         queries = {name: (folder / name).read_text() for name in sorted(names)}
         for sql in queries.values():
-            query_reads(sql)
+            check_query(sql)
     except (OSError, yaml.YAMLError, ValueError) as error:
         raise MappingError(f"{path}: {error}") from error
     return SourceMapping(source, tables, queries)
 
 
-def check_names(block: Block, columns: Collection[str]) -> None:
-    """A bare `of`, and every `with` and `names`, is one of `columns`: the stored table's, or for a block with a query
-    what the query gives. The column may have no row in this block."""
-    named: set[str] = set()
-    for row in block.columns.values():
-        named.update(n for n in (row.with_, row.names) if n is not None)
-        if row.of is not None and not FIXED_TERM.fullmatch(row.of):
-            named.add(row.of)
-    if unknown := named - set(columns):
-        raise MappingError(
-            f"`of`, `with` or `names` names no column (a term is written with its list): {sorted(unknown)}"
-        )
-
-
-def query_reads(sql: str) -> set[str]:
-    """The names of the columns a query reads, lower-cased, by DuckDB's own parser (design section 4). Refused unless
-    it is one SELECT of the view `T`: no other table, and no function that stands for one (a file or a URL)."""
+def check_query(sql: str) -> None:
+    """Refused unless it is one SELECT of the view `T` that gives the same rows every time: no other table, no
+    function that stands for one (a file or a URL), no sample and no function whose result can change."""
     with duckdb.connect() as parser:  # its own, as in `model`
         try:
             statements = parser.extract_statements(sql)
@@ -159,55 +174,84 @@ def query_reads(sql: str) -> set[str]:
         if len(statements) != 1 or statements[0].type != duckdb.StatementType.SELECT:
             raise MappingError("a query is one SELECT")
         rows = parser.execute("SELECT json_serialize_sql(?)", [sql]).fetchall()
+        unstable = {str(r[0]) for r in parser.execute(_UNSTABLE).fetchall()}
     tree: dict[str, Any] = json.loads(rows[0][0])
     if tree["error"]:
         raise MappingError(f"a query is one SELECT: {tree.get('error_message')}")
+    _check_node(tree, frozenset({VIEW.lower()}), unstable)
+
+
+def _check_node(node: object, tables: frozenset[str], unstable: set[str]) -> None:
+    """`tables` are those in scope: `T`, and the CTEs that this place of the query can see."""
+    if isinstance(node, list):
+        for each in cast("list[object]", node):
+            _check_node(each, tables, unstable)
+    if not isinstance(node, dict):
+        return
+    said = cast("dict[str, Any]", node)
+    for entry in said.get("cte_map", {}).get("map", []):
+        _check_node(entry["value"], tables, unstable)  # a CTE sees those before it, and not itself
+        tables |= {entry["key"].lower()}
+    kind, function = said.get("type"), said.get("function_name", "")
+    names = cast("list[str]", said.get("column_names", []) if said.get("class") == "COLUMN_REF" else [])
+    if kind in ("TABLE_FUNCTION", "SHOW_REF"):
+        raise MappingError(f"a query reads `{VIEW}` alone, not {kind}")
+    outside = kind == "BASE_TABLE" and (said["schema_name"] or said["catalog_name"])
+    if outside or (kind == "BASE_TABLE" and said["table_name"].lower() not in tables):
+        raise MappingError(f"a query reads `{VIEW}` alone, not {said['schema_name']}.{said['table_name']}")
+    aged = function == "age" and len(said.get("arguments", [])) == 1  # from today
+    if said.get("sample") or aged or function in unstable or (len(names) == 1 and names[0].lower() in _NOW):
+        raise MappingError(f"a query gives the same rows every time: {function or names or 'a sample'}")
+    for key, value in said.items():
+        if key == "right" and kind == "RECURSIVE_CTE_NODE":
+            _check_node(value, tables | {said["cte_name"].lower()}, unstable)
+        elif key != "cte_map":
+            _check_node(value, tables, unstable)
+
+
+def _run_of(empty: pa.Table, sql: str) -> tuple[set[str], set[str]]:
+    """The columns a query reads, lower-cased, and those it gives, by DuckDB's plan of it over `T` with no rows."""
+    with duckdb.connect() as con:
+        con.from_arrow(empty).create(VIEW)
+        con.execute(f"SET disabled_optimizers = '{_UNPRUNED}'")
+        given = set(con.sql(sql).columns)
+        nodes: list[dict[str, Any]] = json.loads(con.execute(f"EXPLAIN (FORMAT json) {sql}").fetchall()[0][1])
     reads: set[str] = set()
-    tables: list[tuple[str, str]] = []
-    own = {VIEW.lower()}
-    nodes: list[object] = [tree]
     while nodes:
         node = nodes.pop()
-        if isinstance(node, list):
-            nodes += cast("list[object]", node)
-        elif isinstance(node, dict):
-            said = cast("dict[str, Any]", node)
-            if said.get("class") == "COLUMN_REF":
-                reads.add(said["column_names"][-1].lower())
-            elif said.get("type") in ("TABLE_FUNCTION", "SHOW_REF"):
-                raise MappingError(f"a query reads `{VIEW}` alone, not {said['type']}")
-            elif said.get("type") == "BASE_TABLE":
-                outside = said["schema_name"] or said["catalog_name"]
-                tables.append((said["table_name"], f"{outside}.{said['table_name']}" if outside else ""))
-            if cte := said.get("cte_map"):
-                own.update(entry["key"].lower() for entry in cte["map"])
-            nodes += said.values()
-    if other := [full or name for name, full in tables if full or name.lower() not in own]:
-        raise MappingError(f"a query reads `{VIEW}` alone, not {sorted(other)}")
-    return reads
+        nodes += node["children"]
+        if node["name"].strip() == "SEQ_SCAN":
+            found = node["extra_info"].get("Projections", [])
+            reads.update(c.lower() for c in cast("list[str]", _several(found)))
+    return reads, given
 
 
-def check_columns(con: duckdb.DuckDBPyConnection, table: TableMapping, queries: Mapping[str, str]) -> None:
+def check_columns(
+    con: duckdb.DuckDBPyConnection, table: TableMapping, queries: Mapping[str, str], files: Sequence[Path]
+) -> None:
     """Every stored column is set aside, has a row in a block with no query, or is read by a query; every column a
-    query gives has a row (design section 4). `con` sees the stored table as `T`."""
+    query gives has a row (design section 4). `con` sees the stored table of `files` as `T`; a column that our reader
+    added to them needs none of this."""
     if not isinstance(table.aside, dict):
         return
-    stored = [c for c in con.sql(f"FROM {VIEW}").columns if c not in (ROW, ORD)]
+    empty = con.sql(f"FROM {VIEW} LIMIT 0").to_arrow_table()
+    ours = {f.name for file in files for f in pq.read_schema(file) if is_added(f)} | {ROW, ORD}
+    stored = [c for c in empty.column_names if c not in ours]
     read = {c.lower() for c in table.aside}
     for block in table.blocks:
-        named = {r.of for r in block.columns.values() if r.of is not None and not FIXED_TERM.fullmatch(r.of)}
-        meant = set(block.columns) | set(block.record.key) | named
+        of = {r.of for r in block.columns.values() if r.of is not None and not FIXED_TERM.fullmatch(r.of)}
+        meant = set(block.columns) | set(block.record.key) | of  # `with` and `names` are among the rows
         if block.query is None:
-            given = {*stored, ROW}
+            given = set(empty.column_names)
             read |= {c.lower() for c in meant}
         else:
-            read |= query_reads(queries[block.query])
-            given = set(con.sql(queries[block.query]).columns)
+            check_query(queries[block.query])
+            reads, given = _run_of(empty, queries[block.query])
+            read |= reads
             if ROW not in given:
                 raise MappingError(f"{block.query}: does not give `{ROW}`")
             if unsaid := given - meant - {ROW, ORD, ITEM}:
                 raise MappingError(f"{block.query}: columns with no row: {sorted(unsaid)}")
-        check_names(block, given)
         if absent := meant - given:
             raise MappingError(f"{block.query or 'rows'}: names columns that are not there: {sorted(absent)}")
     if left := [c for c in stored if c.lower() not in read]:
