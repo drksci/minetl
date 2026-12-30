@@ -35,7 +35,7 @@ NOT_DATA = (
     *(f"src/minetl/{package}/" for package in REBUILD),
     "catalog/enrich/",
     "catalog/unify.yaml",
-    "catalog/unify_definitions.yaml",
+    "catalog/unify/",
     "catalog/minetl/prompts/",
     "catalog/minetl/budgets.yaml",
     "catalog/minetl/prices.yaml",

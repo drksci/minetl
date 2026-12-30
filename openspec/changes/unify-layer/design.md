@@ -187,7 +187,7 @@ could not be put in one question, and the class of a column's values, which need
 
 ### The form of the vocabulary
 
-- **The truth is a file plus the changes.** `catalog/ontology/minetl.yaml` holds what a person has written or
+- **The truth is a file plus the changes.** `catalog/unify/minetl.yaml` holds what a person has written or
   pinned, and what has been adopted (below). The `change` rows in the repository that are `applied` are laid over it at the
   start of a build. The result is published as the tables `property` and `term`, and as the same file as built.
 - **The file has LinkML's shape** (classes, slots, enums, `unit: {ucum_code}`, `exact_mappings`,
@@ -197,7 +197,8 @@ could not be put in one question, and the class of a column's values, which need
   loads a range that names no enum without a word, which our check refuses.
 - **Our additions**, in LinkML's `annotations`: `choose` (which value wins), `tolerance` (how near two numbers are
   one value), `applies` (when the property applies to a record: a SQL predicate over the record's own terms),
-  `judgement: true` (a term that judges access or safety), `pinned: true` (the loop never changes it).
+  `judgement: true` (a term that judges access or safety), `pinned: true` (the loop never changes it). Also, for the tables: `of`, `required`, `from`, `expression`;
+  on a term `group`, `realm`, `from_year`, `to_year`, `summable`.
 - **Names in code.** Tables and their columns are built at run time from the vocabulary as it stands. Code is
   generated only for the names that code itself uses: the kinds, the common columns, `origin`, `missing`, the
   operations of a change. A property that the loop adds needs no release.
@@ -817,7 +818,8 @@ This is the one case where a rule says what a column is, and it says only that a
   `record_updated`. In round one neither was in the lists, because the registry marks them as bookkeeping, and both looks set
   such columns aside. `system` is now only the server's own ids and bookkeeping, such as an object id or a shape's length.
 - **Every listed property has one line of definition, and every list shows its terms:** the first 12 and how many there are. The
-  lines are in `catalog/unify_definitions.yaml`, in our own words until the standards are landed (task 1.1). They are written from the files of terms in `catalog/ontology` and the standards, never from a mapping, and not from
+  lines are in `catalog/unify/minetl.yaml`, in our own words until the standards are landed (task 1.1). They are
+  written from the files of terms in `catalog/ontology` and the standards, never from a mapping, and not from
   `docs/minetl/ONTOLOGY.md`, whose decisions name publishers and their columns.
 - **Areas and roles.** A map sheet, a municipality or a cadastral area is a `place` with a `place_kind`, and the column on
   a site's row says that the site is within it. A person or body is a `party`, and its role is a `party_role` on its
@@ -1326,7 +1328,7 @@ touches this layer, and where it goes:
 
 | Part | Framework or standard way | Ours | Owner |
 |---|---|---|---|
-| vocabulary | LinkML's shape, SKOS-style labels and mappings, UCUM units | five annotations; our loader and its check | no: the standard's own place for additions |
+| vocabulary | LinkML's shape, SKOS-style labels and mappings, UCUM units | our annotations; our loader and its check | no: the standard's own place for additions |
 | code mappings; matches to standards | SSSOM | none | no |
 | column mappings | SSSOM's columns for publishing; a plain function in CocoIndex | rows, and the writer of their query | about 440 lines, agreed 2026-12-29; 444 measured (section 16) |
 | reshaping a table; running a mapping | DuckDB SQL | none | no |

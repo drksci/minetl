@@ -11,8 +11,8 @@ from pathlib import Path
 from typing import Any, cast
 
 import yaml
-from pydantic import BaseModel, ConfigDict
 
+from minetl.unify.model import load
 from minetl.unify.names import ValueType
 
 # The kinds to start from (design section 2), and what the registry of attributes still calls them.
@@ -26,19 +26,10 @@ KINDS = {
     "event": "Something dated that happened or was measured at a site: production, a resource estimate, exploration.",
 }
 FOLDED = {"activity": "event", "measure": "event"}
-DEFINITIONS = "unify_definitions.yaml"
+DEFINITIONS = "unify/minetl.yaml"
+ASKED = "asked"  # the subset of its properties that a question lists
 FIRST_TERMS = 12  # terms shown of a list, with the number of them all
 _ORIGIN = re.compile(r"\s*\([^)]*\)")  # a note of where a term came from: it can name a publisher's column
-
-
-class _Own(BaseModel):
-    """A property that the registry does not have."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-    label: str
-    definition: str
-    type: ValueType
 
 
 @dataclass(frozen=True)
@@ -57,9 +48,10 @@ class Vocabulary:
 
 
 def present(catalog: Path) -> Vocabulary:
-    """The lists of the catalogue. A property is listed when `unify_definitions.yaml` defines it; its label, type, unit
-    and list are the registry's, or said there of one that the registry does not have. The registry's notes are left
-    out: they name the columns of publishers, and would give away what a question asks."""
+    """The lists of the catalogue. A property is listed when the vocabulary file puts it in the subset `asked`, with
+    that file's definition. Its label, type, unit and list are the registry's, or the file's where the registry does
+    not have it. The registry's notes are left out: they name the columns of publishers, and would give away what a
+    question asks."""
     terms: dict[str, dict[str, str]] = {}
     for file in sorted((catalog / "ontology").glob("*.yaml")):
         data = cast("dict[str, Any]", yaml.safe_load(file.read_text()))
@@ -73,23 +65,23 @@ def present(catalog: Path) -> Vocabulary:
     for row in cast("list[dict[str, Any]]", registry["attributes"]):
         entity = str(row["entity"])
         rows.setdefault(f"{FOLDED.get(entity, entity)}.{row['id']}", row)
-    defined = cast("dict[str, str | dict[str, Any]]", yaml.safe_load((catalog / DEFINITIONS).read_text()))
-    ours = {name: said for name, said in defined.items() if not isinstance(said, str)}
-    if wrong := (defined.keys() - ours.keys() - rows.keys()) | (ours.keys() & rows.keys()):
-        raise ValueError(f"{DEFINITIONS}: in the registry, or with a type of its own: {', '.join(sorted(wrong))}")
-    properties: dict[str, dict[str, Any]] = {
-        name: _Own.model_validate(said).model_dump() for name, said in ours.items()
-    }
-    for name, definition in defined.items():
-        if name in ours:
-            continue
-        row = rows[name]
-        said: dict[str, Any] = {
-            "label": cast("dict[str, Any]", row.get("gold") or {}).get("label"),
-            "definition": definition,
-            "type": row.get("value_type"),
-            "unit": row.get("unit"),
-            "terms": row.get("vocabulary") if row.get("vocabulary") in terms else None,
-        }
-        properties[name] = {k: v for k, v in said.items() if v}
-    return Vocabulary(KINDS, {name: properties[name] for name in defined}, terms)
+    properties: dict[str, dict[str, Any]] = {}
+    for kind, holder in load(catalog / DEFINITIONS).classes.items():
+        for short, listed in holder.attributes.items():
+            if ASKED not in listed.in_subset:
+                continue
+            name = f"{kind}.{short}"
+            row = rows.get(name)
+            said: dict[str, Any] = {"definition": listed.description}
+            if row is None:  # its range is one of the types of a property
+                said = {"label": listed.title, **said, "type": ValueType(listed.range)}
+            else:
+                said = {
+                    "label": cast("dict[str, Any]", row.get("gold") or {}).get("label"),
+                    **said,
+                    "type": row.get("value_type"),
+                    "unit": row.get("unit"),
+                    "terms": row.get("vocabulary") if row.get("vocabulary") in terms else None,
+                }
+            properties[name] = {k: v for k, v in said.items() if v}
+    return Vocabulary(KINDS, properties, terms)

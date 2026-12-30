@@ -115,6 +115,7 @@ flowchart TB
 | [`catalog/minetl/fetch.yaml`](../../catalog/minetl/fetch.yaml) | how hosts are asked: pauses, headers, certificates |
 | `catalog/certs/` | the public certificates that some servers leave out |
 | `catalog/minetl/study_areas.yaml` | named places, for a source that is read only around them |
+| `catalog/key_spaces.yaml` | the key spaces in their order, each with its own source; a new one goes at the end |
 | `catalog/mappings/` | what a source's columns mean, for the unified tables |
 
 What a whole host needs is said once for all of its sources, in `fetch.yaml`, and not in each entry. A login, a password or a key is never put in any of these files.
