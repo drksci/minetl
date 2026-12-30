@@ -125,10 +125,10 @@ class Asked:
 
 
 def _call(question: Question, provider: Provider, settings: Settings, book: CallBook, now: datetime) -> Call:
-    model = settings.model_for(question.kind, question.look)
+    route = settings.route_for(question.kind, question.look)
     before = [c for c in book.calls if c.key == question.key]
-    room = model.max_tokens
-    if any(c.state == CallState.CUT_SHORT for c in before):
+    room = route.max_tokens
+    if room is not None and any(c.state == CallState.CUT_SHORT for c in before):
         room = min(room * 2, 64_000)
     return Call(
         # unlike any other store's: the ledger of the machine knows a call by its id alone
@@ -140,9 +140,10 @@ def _call(question: Question, provider: Provider, settings: Settings, book: Call
         covers=question.covers,
         shown=question.shown,
         provider=provider.name,
-        model=model.model if provider.is_paid else None,
-        effort=model.effort if provider.is_paid else None,
-        max_tokens=room if provider.is_paid else None,
+        endpoint=route.endpoint,
+        model=route.model,
+        effort=route.effort,
+        max_tokens=room,
         asked_at=now,
     )
 
@@ -286,13 +287,18 @@ def lines(done: Asked, settings: Settings) -> list[str]:
         shown = [f"{kind}/{look}={counts[kind, look]}" for kind in QuestionKind for look in Look if counts[kind, look]]
         return " ".join(shown) or "none"
 
+    routes = [
+        " ".join(filter(None, (f"route {kind}/{look}:", route.endpoint, route.model)))
+        for kind, look, route in settings.routes()
+    ]
     out = [
-        f"provider={settings.provider} taken={done.taken} refused={done.refused}",
+        *routes,
+        f"taken={done.taken} refused={done.refused}",
         f"asked: {said(done.sent)}",
         f"open: {sum(done.open.values())} not asked ({said(done.open)}), {done.waiting} waiting for an answer",
         f"columns: {done.columns} to ask about, {done.understood} with a property",
     ]
-    if settings.provider == ProviderName.ANTHROPIC:
+    if any(settings.endpoints[r.endpoint].provider == ProviderName.ANTHROPIC for _, _, r in settings.routes()):
         out.append(SPEND_LIMIT)
     if done.resting:
         out.append(f"resting after {settings.tries} tries: {done.resting} columns or properties")

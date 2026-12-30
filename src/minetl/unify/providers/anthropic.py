@@ -49,13 +49,22 @@ class Anthropic:
     name = ProviderName.ANTHROPIC
     is_paid = True
 
-    def __init__(self, settings: Settings, prices: PriceBook, client: anthropic.Anthropic | None = None) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        prices: PriceBook,
+        client: anthropic.Anthropic | None = None,
+        *,
+        endpoint: str = "claude",
+    ) -> None:
         self._settings, self._prices, self._client = settings, prices, client
+        self._endpoint = endpoint
 
     def ready(self) -> None:
         if self._client is not None:
             return
-        said = self._settings.anthropic
+        said = self._settings.endpoints[self._endpoint]
+        assert said.key_env is not None and said.timeout_s is not None
         key = os.environ.get(said.key_env)
         if not key:
             raise StopAskingError(f"{said.key_env} is not set: nothing was sent and nothing was spent")
@@ -64,7 +73,7 @@ class Anthropic:
         # an address and a key that are given are the only ones: the SDK then reads neither from the environment
         self._client = anthropic.Anthropic(
             api_key=key,
-            base_url=said.base_url,
+            base_url=said.address,
             max_retries=0,
             timeout=said.timeout_s,  # D180: no retries
         )
@@ -76,7 +85,7 @@ class Anthropic:
         return self._client
 
     def goes_together(self, call: Call) -> bool:
-        return self._settings.model_for(call.kind, call.look).batch
+        return self._settings.route_for(call.kind, call.look).batch
 
     # ---- what is sent
 

@@ -41,6 +41,7 @@ class Call(BaseModel):
     model: str | None = None  # as set; once answered, as the reply names it
     effort: Effort | None = None
     max_tokens: int | None = None
+    endpoint: str | None = None  # its name in the settings
     batch_id: str | None = None
     asked_at: datetime
     ended_at: datetime | None = None

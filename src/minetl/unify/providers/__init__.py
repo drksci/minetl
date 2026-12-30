@@ -11,8 +11,9 @@ from minetl.usage.pricebook import PriceBook
 
 
 def provider_of(settings: Settings, catalog: Path, pack: Path) -> Provider:
-    """The provider that the settings name. An SDK is loaded only when its provider is the one."""
-    match settings.provider:
+    """The provider of the first route. An SDK is loaded only when its provider is the one."""
+    endpoint = next(route.endpoint for _, _, route in settings.routes())
+    match settings.endpoints[endpoint].provider:
         case ProviderName.SESSION:
             from minetl.unify.providers.session import Session
 
@@ -20,4 +21,6 @@ def provider_of(settings: Settings, catalog: Path, pack: Path) -> Provider:
         case ProviderName.ANTHROPIC:
             from minetl.unify.providers.anthropic import Anthropic
 
-            return Anthropic(settings, PriceBook.load(catalog / "minetl" / "prices.yaml"))
+            return Anthropic(settings, PriceBook.load(catalog / "minetl" / "prices.yaml"), endpoint=endpoint)
+        case ProviderName.OPENAI:
+            raise ValueError(f"endpoint `{endpoint}`: no provider speaks the compatible protocol yet")

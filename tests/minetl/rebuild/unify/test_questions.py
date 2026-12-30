@@ -16,7 +16,7 @@ import yaml
 from minetl.unify.ask import ask
 from minetl.unify.calls import Call, CallBook
 from minetl.unify.columns import Column
-from minetl.unify.names import Basis, CallState, ChangeOp, Look, Meaning, QuestionKind
+from minetl.unify.names import Basis, CallState, ChangeOp, Look, Meaning, ProviderName, QuestionKind
 from minetl.unify.opening import Opening
 from minetl.unify.parts import Question
 from minetl.unify.questions import SCHEMAS, blocks, instructions, read_answer
@@ -230,7 +230,7 @@ def test_a_dispute_is_settled_for_either_side_or_for_neither(
         assert read_answer(question, json.dumps(said))[1] == []
         call = Call(
             id=f"change-{len(book.calls)}", key=question.key, kind=question.kind, version=question.version,
-            look=question.look, covers=question.covers, shown=question.shown, provider=SETTINGS.provider,
+            look=question.look, covers=question.covers, shown=question.shown, provider=ProviderName.SESSION,
             asked_at=datetime.now(UTC),
         )  # fmt: skip
         book.write([call, call.ended(CallState.ANSWERED, model="m", answer=said)])
@@ -343,7 +343,7 @@ def _moved(root: Path, moves: dict[Look, dict[str, str]]) -> Opening:
         assert read_answer(question, json.dumps(said))[1] == []
         call = Call(
             id=f"change-{len(book.calls)}", key=question.key, kind=question.kind, version=question.version,
-            look=question.look, covers=question.covers, shown=question.shown, provider=SETTINGS.provider,
+            look=question.look, covers=question.covers, shown=question.shown, provider=ProviderName.SESSION,
             asked_at=datetime.now(UTC),
         )  # fmt: skip
         book.write([call, call.ended(CallState.ANSWERED, model="m", answer=said)])

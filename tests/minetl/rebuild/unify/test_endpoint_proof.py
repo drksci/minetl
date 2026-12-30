@@ -533,11 +533,9 @@ def _call(tmp_path: Path, is_batch: bool) -> Call:
 
 
 def _today(url: str, is_batch: bool) -> Anthropic:
-    raw = SETTINGS.model_dump()
-    for asking in raw["questions"].values():
-        for look in (asking["first"], asking["second"]):
-            if look:
-                look["batch"] = is_batch
+    agreed = {"endpoint": "claude", "model": CLAUDE, "effort": "high", "max_tokens": MAX_TOKENS, "batch": is_batch}
+    raw = SETTINGS.model_dump(exclude_unset=True)
+    raw["questions"] = {str(kind): {"first": agreed, "second": agreed} for kind in SETTINGS.questions}
     client = anthropic.Anthropic(api_key=KEY, base_url=url, max_retries=0)
     return Anthropic(type(SETTINGS).model_validate(raw), PriceBook.load(CATALOG / "minetl" / "prices.yaml"), client)
 

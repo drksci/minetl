@@ -1,12 +1,20 @@
 # Who works out the vocabulary and the mappings of the Unify layer, with which model, and for how much at most.
 # Read by `python -m minetl.runner ask`. An unknown key is refused. Prices are in catalog/minetl/prices.yaml.
 
-provider: session               # session: Claude in a Claude Code session answers from files, at no API cost
-                                # anthropic: the Claude API, through the official SDK
-anthropic:
-  key_env: ANTHROPIC_API_KEY    # the name of the environment variable that holds the key; never the key
-  base_url: https://api.anthropic.com  # where the key is sent. Nothing of the environment changes it
-  timeout_s: 600
+endpoints:                      # who can answer
+  session: {provider: session}  # Claude in a Claude Code session answers from files, at no API cost
+  claude:                       # the Claude API
+    provider: anthropic
+    address: https://api.anthropic.com  # where the key is sent. Nothing of the environment changes it
+    key_env: ANTHROPIC_API_KEY  # the name of the environment variable that holds the key; never the key
+    timeout_s: 600
+  # Any address that offers the OpenAI-compatible chat protocol (provider: openai): a local server, a router, a gateway.
+  # None is chosen. `http` only to this machine or a private network. An example:
+  #   nearby:
+  #     {provider: openai, address: http://127.0.0.1:8080/v1, key_env: null, timeout_s: 600,
+  #      answers: schema,           # what it can be asked to enforce: schema, json or none
+  #      counts_tokens: true,       # whether its replies say what was used
+  #      extra: {}}                 # sent in the body as it is, for a router's own switches
 
 cap:                            # both hold, and are checked before each call at the most that the call can cost
   once_usd: 25                  # everything this layer spends, until the owner agrees to more (owner, 2026-12-28)
@@ -17,21 +25,26 @@ cap:                            # both hold, and are checked before each call at
 tries: 2                        # attempts at one question through a paid provider; then it rests and `ask` says so
 max_input_tokens: 60000         # a question larger than this is not sent
 
-# What the owner agreed is the cheap run: Haiku 5.5 for both looks. claude-sonnet-5-6 or claude-opus-5-6 for a first
-# look is NOT agreed: it needs a new yes, with the figures of the test. Both looks being one model, the second differs
-# only by its effort and by not being shown the first answer, so an error of the model itself can pass both.
-# A session records the model that really answered, whatever is set here.
+# A route for each kind of question and each look: an endpoint and, for an API, a model. A changed route asks no
+# answered question again. `second: null` turns the second look off.
+#
+# What the owner agreed to pay for is the cheap run: Haiku 5.5 through `claude` for both looks, as
+#   first: {endpoint: claude, model: claude-haiku-5-5, effort: high, max_tokens: 32000, batch: false}
+#   second: {endpoint: claude, model: claude-haiku-5-5, effort: xhigh, max_tokens: 32000, batch: false}
+# claude-sonnet-5-6 or claude-opus-5-6 for a first look is NOT agreed: it needs a new yes, with the figures of the test.
+# Both looks being one model, the second differs only by its effort and by not being shown the first answer, so an
+# error of the model itself can pass both.
 #
 # effort: low, medium, high, xhigh or max. max_tokens holds the thinking too, which is billed as output.
-# batch: true sends by Message Batches, at half the price and up to a day later. D180 chose direct calls: false.
-# `second: null` turns the second look off.
+# batch: true (the Claude API only) sends by Message Batches, at half the price and up to a day later. D180 chose
+# direct calls: false.
 questions:
   vocabulary:                   # which kinds and properties exist, and which property each column is
-    first: {model: claude-haiku-5-5, effort: high, max_tokens: 32000, batch: false}
-    second: {model: claude-haiku-5-5, effort: xhigh, max_tokens: 32000, batch: false}
+    first: {endpoint: session}
+    second: {endpoint: session}
   change:                       # whether two properties are one, or one is two: merge, rename, split, restructure
-    first: {model: claude-haiku-5-5, effort: high, max_tokens: 32000, batch: false}
-    second: {model: claude-haiku-5-5, effort: xhigh, max_tokens: 32000, batch: false}
+    first: {endpoint: session}
+    second: {endpoint: session}
 
 size:                           # how much one question holds
   columns: 45                   # of a vocabulary question

@@ -15,7 +15,7 @@ from minetl.contracts.metadata import META_CONTENT
 from minetl.engine.stamp import hashed
 from minetl.unify.calls import Call
 from minetl.unify.columns import Column, read_columns
-from minetl.unify.names import Basis, CallState, ChangeOp, Look, Meaning, QuestionKind, ValueType
+from minetl.unify.names import Basis, CallState, ChangeOp, Look, Meaning, ProviderName, QuestionKind, ValueType
 from minetl.unify.opening import About
 from minetl.unify.parts import Question
 from minetl.unify.profile import profile_table
@@ -116,7 +116,7 @@ def answer(question: Question, depth: str = "working.depth_a") -> dict[str, Any]
 class Answering:
     """A provider that answers at once, each look with a name of its own for a depth."""
 
-    name = SETTINGS.provider
+    name = ProviderName.SESSION
     is_paid = False
 
     def __init__(self) -> None:

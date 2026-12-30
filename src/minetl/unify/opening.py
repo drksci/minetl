@@ -112,12 +112,12 @@ class Record:
     def _is_as_set(self, call: Call) -> bool:
         if call.look not in self.looks(call.kind):
             return False
-        model = self._settings.model_for(call.kind, call.look)
-        return (call.model, call.effort) == (model.model, model.effort)
+        route = self._settings.route_for(call.kind, call.look)
+        return (call.model, call.effort) == (route.model, route.effort)
 
     def stands(self, call: Call) -> bool:
-        """Whether a call is answered, or waits at the provider that is set."""
-        is_waiting = call.state == CallState.ASKED and call.provider == self._settings.provider
+        """Whether a call is answered, or waits where its question is routed to now."""
+        is_waiting = call.state == CallState.ASKED and self._settings.is_at_route(call)
         return call.state == CallState.ANSWERED or is_waiting
 
     def taken(self, kind: QuestionKind, look: Look) -> set[str]:
