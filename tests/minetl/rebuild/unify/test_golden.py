@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
 
+import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 import shapely
@@ -19,10 +20,12 @@ from pyproj import Transformer
 from minetl.contracts.keys import record_id
 from minetl.contracts.metadata import META_CRS, META_FETCHED
 from minetl.contracts.statement import Evidence
+from minetl.engine.stamp import content_hash, row_hashes
 from minetl.unify.map import map_table
 from minetl.unify.mapping import check_columns, load_mapping
 from minetl.unify.model import load
 from minetl.unify.select import open_table
+from minetl.unify.steps import MAP
 from rebuild.unify.fixtures import CATALOG
 from rebuild.unify.golden_facts import SOURCES, Fact, Same, Value, facts_of, stored_of, write_stored
 
@@ -76,10 +79,14 @@ CRS = {"au_qld_minocc": "EPSG:4283", "cz_cgs_dulni_dila": "EPSG:5514"}  # as eac
 @pytest.fixture(scope="module", params=SOURCES)
 def mapped(request: pytest.FixtureRequest, tmp_path_factory: pytest.TempPathFactory) -> tuple[str, list[Any]]:
     source = str(request.param)
-    path = write_stored(stored_of(source), tmp_path_factory.mktemp(source) / "part.parquet")
+    return source, _mapped(source, tmp_path_factory.mktemp(source) / "part.parquet").to_pylist()
+
+
+def _mapped(source: str, file: Path) -> pa.Table:
+    path = write_stored(stored_of(source), file)
     meta = {META_FETCHED: "2026-12-22T00:00:00+00:00", META_CRS: CRS[source]}
     pq.write_table(pq.read_table(path).replace_schema_metadata(meta), path)
-    found = map_table(
+    return map_table(
         [path],
         catalog=CATALOG,
         mapping=load_mapping(CATALOG, source),
@@ -87,7 +94,6 @@ def mapped(request: pytest.FixtureRequest, tmp_path_factory: pytest.TempPathFact
         ontology=load(CATALOG / "unify" / "minetl.yaml"),
         licence="CC-BY-4.0",
     )
-    return source, found.to_pylist()
 
 
 def _is(row: dict[str, Any], value: Value, crs: str) -> bool:
@@ -136,3 +142,18 @@ def test_each_fact_gives_exactly_one_statement(mapped: tuple[str, list[Any]]) ->
         if len(holding) != 1 or holding[0]["is_invalid"]:
             wrong.append(f"{fact.record} {fact.column} ({fact.says}): {len(holding)} of {len(found)}")
     assert not wrong
+
+
+# the rows that the golden tables give under this version of the mapping code
+PINNED = (1, "22f54bd5e0640c902038c1cccfa86f6626070185559bb32d8b37e7b0d3b6e07f")
+
+
+def test_other_rows_of_the_golden_tables_need_a_new_version_of_the_mapping_code(tmp_path: Path) -> None:
+    hashes: list[str] = []
+    for source in SOURCES:
+        found = _mapped(source, tmp_path / f"{source}.parquet")
+        hashes += row_hashes(found)
+    assert (MAP.version, content_hash(hashes)) == PINNED, (
+        "the golden tables give other rows: raise `MAP.version` in `unify/steps.py`, or no stored table is mapped"
+        " again, and pin both here (after a change of a mapping or of the vocabulary alone, pin the hash)"
+    )

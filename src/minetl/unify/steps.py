@@ -20,6 +20,7 @@ from __future__ import annotations
 import asyncio
 import io
 import json
+import shutil
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import astuple, dataclass, field
 from pathlib import Path
@@ -42,13 +43,13 @@ from minetl.contracts.metadata import (
     META_VERSION,
 )
 from minetl.contracts.paths import facet_partition, facet_path, facet_prefix
-from minetl.contracts.statement import STATEMENT_SCHEMA, Evidence
+from minetl.contracts.statement import Evidence
 from minetl.contracts.states import OutputKind
 from minetl.contracts.types import UnifyTable
-from minetl.core.arrow import parquet_bytes
+from minetl.core.arrow import write_parquet
 from minetl.core.errors import MinetlError
 from minetl.engine.app import ROW_GROUP, Counts, Engine, Step
-from minetl.engine.stamp import content_hash, stamp
+from minetl.engine.stamp import content_hash
 from minetl.producers.spec import Output, ProducerSpec
 from minetl.runner.catalogue import Catalogue
 from minetl.store.files import Files, FsFiles
@@ -81,6 +82,7 @@ class Mapped:
     tables: int = 0  # whose map ran
     written: dict[str, int] = field(default_factory=lambda: {})  # source -> rows of the file this run wrote
     failed: dict[str, str] = field(default_factory=lambda: {})  # `source` or `source/table` -> why
+    kept: set[str] = field(default_factory=lambda: set[str]())  # of the failed, those whose last rows are still there
 
 
 def mapped_sources(catalog: Path) -> list[str]:
@@ -187,12 +189,14 @@ async def _table_step(
         parts.append((meta[META_CONTENT], meta[META_FETCHED], meta.get(META_CRS, "")))
     if not files:
         raise UnmappableError("not stored")
-    said = mapping.tables[table]
+    # what only matching reads is kept from the map, so that a change of it maps nothing
+    said = mapping.tables[table].model_copy(update=dict.fromkeys(("lang", "distance_m", "copied_m")))
     queries = {b.query: mapping.queries[b.query] for b in said.blocks if b.query}
     codes = {stem: mapping.codes[stem] for b in said.blocks for r in b.columns.values() for stem in r.codes}
     given = SourceMapping(source, {table: said}, queries, codes)
     vocabulary = used_vocabulary(ontology, said, mapping)
     params = {
+        "version": MAP.version,  # so that rows kept of an older version are not taken for rows of this one
         "source": source,
         "table": table,
         "licence": licence,
@@ -254,8 +258,16 @@ def _text(value: str) -> str:
     return "'" + value.replace("'", "''") + "'"
 
 
-def _whole(staged: Sequence[Path], before: Path | None, carried: Sequence[str], spill: Path) -> pa.Table:
-    """The staged rows of the mapped tables, and the rows that `before` has of the `carried` ones, in order."""
+def _whole(
+    staged: Sequence[Path],
+    before: Path | None,
+    carried: Sequence[str],
+    spill: Path,
+    meta: Mapping[str, str],
+    file: Path,
+) -> int:
+    """Write to `file` the staged rows of the mapped tables, and the rows that `before` has of the `carried` ones, in
+    order, a row group at a time. The rows there are; with none, no file is made."""
     selects = [f"SELECT * FROM read_parquet([{', '.join(_text(str(f)) for f in staged)}])"] if staged else []
     if before is not None and carried:
         tables = ", ".join(map(_text, carried))
@@ -264,66 +276,107 @@ def _whole(staged: Sequence[Path], before: Path | None, carried: Sequence[str], 
             f" WHERE json_extract_string(evidence, {_text(f'$.{Evidence.TABLE}')}) IN ({tables})"
         )
     if not selects:  # no table states anything
-        empty = STATEMENT_SCHEMA.empty_table()
-        return stamp(
-            empty, STATEMENT, producer=MAP.id, producer_version=MAP.version, input_hash="", source="", licence=""
-        )[0]
+        return 0
     with duckdb.connect(config=duckdb_config(spill)) as con, time_limited(con, SECONDS):
         con.execute("SET enable_geoparquet_conversion = false")
-        return con.sql(
-            f'SELECT * FROM ({" UNION ALL BY NAME ".join(selects)}) ORDER BY record_id, "property", id'
-        ).to_arrow_table()
+        con.execute(
+            f"CREATE TEMP TABLE _whole AS SELECT * FROM ({' UNION ALL BY NAME '.join(selects)})"
+            ' ORDER BY record_id, "property", id'
+        )
+        hashes = cast("list[str]", con.sql("SELECT row_hash FROM _whole").to_arrow_table()["row_hash"].to_pylist())
+        if hashes:
+            batches = cast("pa.RecordBatchReader", con.execute("SELECT * FROM _whole").to_arrow_reader(ROW_GROUP))
+            write_parquet(
+                file,
+                batches.schema,
+                batches,
+                {**meta, META_CONTENT: content_hash(hashes)},
+                row_group_size=ROW_GROUP,
+            )
+    return len(hashes)
+
+
+async def _held(out: Files, source: str) -> dict[str, str]:
+    """The tables whose rows `statement/<source>` holds, each with the input hash of the step that made them."""
+    return json.loads((await _footer(out, statement_path(source))).get(META_STEPS, "{}"))
 
 
 async def _write(
-    out: Files, source: str, steps: Sequence[Step], failed: Sequence[str], staging: Path, spill: Path
+    out: Files, source: str, steps: Sequence[Step], failed: Sequence[str], folder: Path, spill: Path
 ) -> int | None:
-    """`statement/<source>`, whole: the rows written, or none where the file already holds what it should."""
+    """`statement/<source>`, whole: the rows written, or none where the file already holds what it should. A source
+    that says nothing has no file (design section 10); 0 says that one was removed."""
     path = statement_path(source)
     before = await _footer(out, path)
-    held: dict[str, str] = json.loads(before.get(META_STEPS, "{}"))
+    held = await _held(out, source)
     now = {s.piece: s.input_hash for s in steps} | {t: held[t] for t in failed if t in held}
     if before and now == held and before.get(META_VERSION) == str(MAP.version):
         return None
     if failed and not now:
         return None  # nothing of it was ever written, and nothing can be now
     previous = out.local_path(path) if before else None
-    rows = _whole(
-        [f for s in steps for _, f in s.staged_files(staging)],
-        None if previous is None else Path(previous),
-        [t for t in failed if t in held],
-        spill,
-    )
     meta = {
         META_PRODUCER: MAP.id,
         META_VERSION: str(MAP.version),
         META_KIND: OutputKind.FACET,
         META_INPUT: input_hash(now, {}),
-        META_CONTENT: content_hash(cast("list[str]", rows["row_hash"].to_pylist())),
         META_STEPS: json.dumps(now, sort_keys=True),
     }
-    await out.write(path, parquet_bytes(rows, meta, row_group_size=ROW_GROUP))
-    return rows.num_rows
+    folder.mkdir(parents=True, exist_ok=True)
+    file = folder / "whole.parquet"
+    try:
+        rows = _whole(
+            [f for s in steps for _, f in s.staged_files(folder / "files")],
+            None if previous is None else Path(previous),
+            [t for t in failed if t in held],
+            spill,
+            meta,
+            file,
+        )
+        if rows:
+            await out.put_file(path, file)
+        elif before:
+            await out.delete(path)
+        else:
+            return None
+    finally:
+        file.unlink(missing_ok=True)
+    return rows
+
+
+async def _forget(out: Files, staged: Path, mapped: set[str]) -> None:
+    """Remove what this step made of a source that is withdrawn or has no mapping folder: its `statement` and its
+    steps' folder."""
+    found = {facet_partition(p) for p in await out.list(facet_prefix(UnifyTable.STATEMENT))}
+    if staged.is_dir():
+        found |= {p.name for p in staged.iterdir() if p.is_dir()}
+    for source in found - mapped:
+        if await out.exists(path := statement_path(source)):
+            await out.delete(path)
+        shutil.rmtree(staged / source, ignore_errors=True)
 
 
 async def map_sources(
     store: Files, catalog: Path, sources: Sequence[str], work: Path, spill: Path, log: Log = lambda _: None
 ) -> Mapped:
     """Map the stored tables of `sources`, each of which has a mapping folder, and write `statement/<source>`. `spill`
-    is DuckDB's folder; the caller empties it. A source or table that fails is named, and the others go on. The files
-    of a source that is withdrawn are removed."""
+    is DuckDB's folder; the caller empties it. A source or table that fails is named, and the others go on. What was
+    made of a source that is withdrawn or no longer mapped is removed, whichever `sources` are asked for."""
     catalogue = Catalogue(catalog)
     ontology = load(catalog / DEFINITIONS)
     out, done = layer_files(work), Mapped()
+    staged = work / LAYER / STATE
+    await _forget(out, staged, set(mapped_sources(catalog)) - catalogue.withdrawn)
     for source in sources:
         if source in catalogue.withdrawn:
-            await _remove(out, source)
             continue
         try:
             mapping = load_mapping(catalog, source)
             licence = catalogue.source(source).licence
         except Exception as exc:
             done.failed[source] = _why(exc)
+            if await out.exists(statement_path(source)):
+                done.kept.add(source)
             continue
         steps: list[Step] = []
         failed: list[str] = []
@@ -335,10 +388,13 @@ async def map_sources(
             except Exception as exc:
                 done.failed[f"{source}/{table}"] = _why(exc)
                 failed.append(table)
-        engine = Engine(work / LAYER / STATE / source, MAP.id)
+        engine = Engine(staged / source, MAP.id)
         counts = Counts()
         if steps:
-            counts = await _update(engine, steps, log)
+            try:
+                counts = await _update(engine, steps, log)
+            except Exception as exc:  # the engine's own: its source fails, and the others go on
+                counts = Counts(error=exc)
         done.tables += counts.calls.get(MAP.id, 0)
         for step in list(steps):
             if error := counts.failed.get(step.key, counts.error):
@@ -346,26 +402,17 @@ async def map_sources(
                 failed.append(step.piece)
                 steps.remove(step)
         try:
-            if (rows := await _write(out, source, steps, failed, engine.files, spill)) is not None:
+            if (rows := await _write(out, source, steps, failed, engine.work, spill)) is not None:
                 done.written[source] = rows
         except Exception as exc:
             done.failed[source] = _why(exc)
+            if await out.exists(statement_path(source)):
+                done.kept.add(source)
+        held = await _held(out, source)
+        done.kept.update(f"{source}/{table}" for table in failed if table in held)
     return done
 
 
 async def _update(engine: Engine, steps: Sequence[Step], log: Log) -> Counts:
     """One table at a time, so that the run holds one table's rows. The engine runs its own loop, in a thread."""
     return await asyncio.to_thread(engine.update, steps, None, log, one_at_a_time=True)
-
-
-async def _remove(out: Files, source: str) -> None:
-    if await out.exists(path := statement_path(source)):
-        await out.delete(path)
-
-
-async def forget_unmapped(catalog: Path, work: Path) -> None:
-    """Remove the files of a source that no longer has a mapping folder: all its tables have left the mapping."""
-    out, mapped = layer_files(work), set(mapped_sources(catalog))
-    for path in await out.list(facet_prefix(UnifyTable.STATEMENT)):
-        if facet_partition(path) not in mapped:
-            await out.delete(path)

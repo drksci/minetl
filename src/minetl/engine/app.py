@@ -11,6 +11,7 @@ hash is not run again: the published bytes are staged as they are (`Published`).
 from __future__ import annotations
 
 import asyncio
+import logging
 import os
 import shutil
 from collections.abc import Awaitable, Callable, Generator, Mapping, Sequence
@@ -38,6 +39,7 @@ ROW_GROUP = ROW_GROUP_ROWS
 _UNREADABLE = ("MDB_INVALID", "MDB_CORRUPTED", "MDB_VERSION_MISMATCH", "MDB_PAGE_NOTFOUND")  # what LMDB says of state
 OPEN = "open"  # in a state folder, while a process has it open
 ENDED = 2  # processes in a row that a state may end without anything finished
+_LOG = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -194,6 +196,13 @@ async def _main(steps: Sequence[Step], one_at_a_time: bool) -> None:
             await handle.ready()
 
 
+async def _failed(error: BaseException, context: coco.ExceptionContext) -> None:
+    """In place of CocoIndex's own log, which gives the error and its traceback: a publisher's values, and paths."""
+    if not isinstance(error, Exception):
+        raise error
+    _LOG.error("%s failed: %s", context.stable_path, type(error).__name__)
+
+
 class UnreadableStateError(RuntimeError):
     """CocoIndex's state in a folder cannot be used. The caller discards it and starts again without it."""
 
@@ -293,7 +302,7 @@ class Engine:
         def finished() -> int:
             return max((p.stat().st_mtime_ns for p in self.files.rglob("*") if p.is_file()), default=0)
 
-        with opened(self.work / "state", name, context, finished) as env:
+        with opened(self.work / "state", name, context, finished, _failed) as env:
             app = coco.App(coco.AppConfig(name=name, environment=env), _main, tuple(steps), one_at_a_time)
             try:
                 app.update_blocking()

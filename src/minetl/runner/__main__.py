@@ -410,16 +410,15 @@ def unify(
         spill = root / SPILL
         shutil.rmtree(spill, ignore_errors=True)  # what a killed run left
         try:
-            if not named:
-                asyncio.run(unify_steps.forget_unmapped(catalog, work))
             done = asyncio.run(_unify(FsFiles(store), catalog, list(dict.fromkeys(named)) or mapped, work, spill))
         finally:
             shutil.rmtree(spill, ignore_errors=True)
     for source, rows in done.written.items():
-        typer.echo(f"{unify_steps.statement_path(source)}: rows={rows}")
+        said = f"rows={rows}" if rows else "removed, it says nothing"
+        typer.echo(f"{unify_steps.statement_path(source)}: {said}")
     typer.echo(f"{done.tables} tables mapped")
     for name, why in done.failed.items():
-        typer.echo(f"  {name}: {why}", err=True)
+        typer.echo(f"  {name}: {why}" + ("; last rows kept" if name in done.kept else ""), err=True)
     raise typer.Exit(1 if done.failed else 0)
 
 

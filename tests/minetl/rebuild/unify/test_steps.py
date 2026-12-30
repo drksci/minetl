@@ -25,6 +25,8 @@ from typer.testing import CliRunner
 
 from minetl.contracts.metadata import META_CONTENT, META_FETCHED
 from minetl.contracts.statement import STATEMENT_SCHEMA, Evidence
+from minetl.core.arrow import parquet_bytes
+from minetl.engine.app import Engine
 from minetl.engine.stamp import hashed
 from minetl.producers.spec import ProducerSpec
 from minetl.runner import __main__ as command
@@ -372,17 +374,30 @@ def test_a_table_that_leaves_the_mapping_loses_its_rows(world: World) -> None:
     assert world.of(A, "two") == [] and len(world.of(A, "one")) == 4
     world.mapping(A, {"one": {"blocks": []}})
     world.run()
-    assert world.rows(A) == []
+    assert not world.file(A).exists()  # a source that says nothing has no file
 
 
 def test_a_source_that_leaves_the_mappings_loses_its_file(world: World) -> None:
     world.run()
     for path in (world.catalog / "mappings" / A).iterdir():
         path.unlink()
+    staged = world.work / "unify" / "steps" / A
+    other = world.work / "unify" / "other.txt"
+    other.write_text("not of this step")
+    assert staged.is_dir()
     assert world.run("--only", B) == set()
-    assert world.file(A).exists()  # a run of some sources says nothing of the others
+    assert not world.file(A).exists() and not staged.exists()  # on every run
+    assert other.exists()
+
+
+def test_a_withdrawn_source_loses_its_file_and_its_staged_rows_on_every_run(world: World) -> None:
     world.run()
-    assert not world.file(A).exists()
+    world.edit(
+        "sources/xx.yaml", "licence: CC-BY-4.0", "licence: CC-BY-4.0\n  not_filled: terms\n  redistribute: false"
+    )
+    assert world.run("--only", B) == set()
+    assert not world.file(A).exists() and not (world.work / "unify" / "steps" / A).exists()
+    assert world.file(B).exists() and (world.work / "unify" / "steps" / B).is_dir()
 
 
 KILLED = """
@@ -445,3 +460,100 @@ def test_a_mapping_folders_key_spaces_are_listed(world: World) -> None:
         _ = Catalogue(world.catalog).key_spaces
     world.write("key_spaces.yaml", f"- {{key_space: {A}, source: {A}}}\n- {{key_space: {B}, source: {B}}}\n")
     assert [s.name for s in Catalogue(world.catalog).key_spaces] == [A, B]
+
+
+def test_a_version_raised_while_a_table_fails_still_writes_it_later(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world.run()
+    mapped = steps.map_table
+    broken = [True]
+
+    def newer(files: Sequence[Path], **given: Any) -> pa.Table:
+        if broken and given["table"] == "one":
+            raise OSError("for the moment")
+        found = mapped(files, **given)
+        return found.set_column(found.schema.get_field_index("said"), "said", pa.array(["new"] * found.num_rows))
+
+    monkeypatch.setattr(steps, "map_table", newer)
+    monkeypatch.setattr(steps, "MAP", ProducerSpec(id="map", version=steps.MAP.version + 1, outputs=(steps.STATEMENT,)))
+    assert world.command()[0] == 1
+    assert {r["said"] for r in world.of(A, "one")} != {"new"}
+    broken.clear()
+    assert world.command()[0] == 0
+    assert {r["said"] for r in world.of(A, "one")} == {"new"}
+
+
+def test_an_error_of_the_engine_fails_its_source_and_stops_no_other(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world.run()
+    kept = world.rows(A)
+    update = Engine.update
+
+    def broken(engine: Engine, *args: Any, **kwargs: Any) -> Any:
+        if engine.work.name == A:
+            raise RuntimeError("Alex Example")
+        return update(engine, *args, **kwargs)
+
+    monkeypatch.setattr(Engine, "update", broken)
+    world.edit(f"mappings/{B}/mapping.yaml", "unit: m", "unit: '[ft_i]'")
+    code, output = world.command()
+    assert code == 1
+    assert f"{A}/one: RuntimeError; last rows kept" in output and f"{A}/two: RuntimeError" in output
+    assert "Alex" not in output
+    assert world.rows(A) == kept
+    assert world.rows(B)[0]["source"] == B and "1 tables mapped" in output
+
+
+def test_a_failed_component_is_logged_by_its_name_and_the_class_of_its_error(
+    world: World, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str], caplog: pytest.LogCaptureFixture
+) -> None:
+    def quotes(files: Sequence[Path], **given: Any) -> pa.Table:
+        raise ValueError(f"Alex Example in {files[0]}")
+
+    monkeypatch.setattr(steps, "map_table", quotes)
+    code, output = world.command("--only", B)
+    said = output + caplog.text + "".join(capfd.readouterr())
+    assert code == 1
+    assert "Alex" not in said and "Traceback" not in said and "part-00000" not in said
+    assert any(
+        B in r.getMessage() and "data" in r.getMessage() and "ValueError" in r.getMessage() for r in caplog.records
+    )
+
+
+def test_last_rows_kept_is_said_only_where_they_are(world: World) -> None:
+    world.mapping(B, {"data": DATA, "gone": DATA})
+    code, output = world.command()
+    assert code == 1 and f"{B}/gone: not stored\n" in output
+    assert "last rows kept" not in output
+    pq.write_table(pa.table({"id": ["1"]}), world.store / "tables" / B / "data" / "part-00000.parquet")
+    code, output = world.command()
+    line = next(x for x in output.splitlines() if f"{B}/data: " in x)
+    assert line.endswith("; last rows kept")
+
+
+@pytest.mark.parametrize(("key", "value"), [("lang", "en"), ("distance_m", 25), ("copied_m", 5)])
+def test_what_only_matching_reads_maps_nothing(world: World, key: str, value: object) -> None:
+    world.run()
+    before = world.written()
+    world.mapping(A, {"one": {**ONE, key: value}, "two": TWO})
+    assert world.run() == set()
+    assert world.written() == before
+
+
+def test_the_file_is_written_as_a_stream_with_the_bytes_of_the_whole_table(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def whole(*_: object, **__: object) -> bytes:
+        raise AssertionError("the whole table was held as bytes")
+
+    monkeypatch.setattr(steps, "parquet_bytes", whole, raising=False)
+    monkeypatch.setattr(steps, "ROW_GROUP", 3)
+    n = 3000
+    world.table(B, "data", {"id": [str(i) for i in range(n)], "kind": ["Shaft"] * n, "depth": ["5"] * n})
+    world.run("--only", B)
+    found = pq.read_table(world.file(B))
+    assert pq.read_metadata(world.file(B)).num_row_groups == -(-found.num_rows // 3)
+    meta = {k.decode(): v.decode() for k, v in (found.schema.metadata or {}).items() if not k.startswith(b"ARROW")}
+    assert world.file(B).read_bytes() == parquet_bytes(found, meta, row_group_size=3)
