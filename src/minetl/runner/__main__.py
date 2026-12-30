@@ -38,6 +38,7 @@ import asyncio
 import os
 import shutil
 from contextlib import nullcontext
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
@@ -350,7 +351,7 @@ def ask(
         done = unify_ask.ask(
             measured.columns,
             unify_ask.about(entries, sorted(steps)),
-            present(catalog),
+            replace(present(catalog), key_spaces=tuple(s.name for s in entries.key_spaces)),
             settings,
             providers_of(settings, catalog, pack, CallBook(root).calls),
             book,
