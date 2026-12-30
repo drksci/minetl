@@ -32,6 +32,13 @@ Only a question as it would be shown to any model SHALL be sent. Plain `http` SH
 - **WHEN** an endpoint answers with a redirect
 - **THEN** it is not followed, and the call is recorded as failed
 
+### Requirement: Nothing is sent but the question
+Asking a model SHALL open no connection but to the endpoint of the question's route: none for telemetry, for a check of versions or for prices.
+
+#### Scenario: A library that would look for a newer release
+- **WHEN** a question is asked through a library that checks for newer releases by default
+- **THEN** no connection is opened but to the endpoint
+
 ### Requirement: Every model has a price, and the caps hold for every endpoint
 A call SHALL be sent only when a price is listed for its model at its endpoint, and after it is written down at the most it can cost. A model on our own machine SHALL have a listed price of nothing.
 
@@ -57,6 +64,13 @@ An answer SHALL be read and checked against its schema and its checks by minetl,
 #### Scenario: A refusal
 - **WHEN** the reply is a refusal or was filtered
 - **THEN** it is recorded as a refusal with its cost, and the next question is asked
+
+### Requirement: Calls on record stay read
+A call recorded before a change to who answers SHALL be read as it was written, and its question SHALL NOT be asked again.
+
+#### Scenario: The record of an earlier provider
+- **WHEN** the store holds calls that were recorded before the routes were set
+- **THEN** every one is read, and none of their questions is open
 
 ### Requirement: An answer leads to the exact model
 The record of a call SHALL name the endpoint, the model as set and as the reply names it, and, for a model on our own machine, the declared revision and SHA-256 of its file.

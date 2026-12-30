@@ -1,43 +1,49 @@
 # Proposal: model-endpoint
 
-**Status: approved by the owner, 2026-12-30**, without LiteLLM as a dependency. Built after `unify-ai` is merged. Which
-machine is "local" is still open, and holds nothing up. A paid endpoint still needs the owner's word. Written 2026-12-30 on the owner's request that where a model runs, on our own machine or in a cloud, be a setting
-behind a router or one API, "LiteLLM or similar", and that it be specified first.
+**Status: approved by the owner on 2026-12-30, on one condition.** The first version was approved that day without
+LiteLLM as a dependency. This revision follows the owner's question whether a lighter, well maintained and popular
+Python adapter exists, and puts Pydantic AI behind our port in place of a provider of our own. The owner said yes to
+it the same day, **on condition that the proof of task 1.0 passes**; the yes covers installing the slim package, at its
+exact pin, on the iMac when the build starts. **If the proof fails, the change comes back to the owner before anything
+else of it is built.** Nothing is built, downloaded or installed yet. Built after `unify-ai` is merged. Which machine is "local" is still open, and holds
+nothing up. A paid endpoint still needs the owner's word.
 
 ## Why
 
 The Unify layer asks a model what columns mean. On the branch `unify-ai` two providers stand behind one port
 (`src/minetl/unify/providers/port.py`): `session` and `anthropic`. One provider answers every question, and its address
-has to be `https`, so a model on our own machine cannot be named at all.
+has to be `https`, so a model on our own machine cannot be named at all. The owner asked that where a model runs, on
+our own machine or in a cloud, be a setting behind a router or one API, and that it be specified first.
 
 ## What Changes
 
-- **A third provider speaks the OpenAI-compatible chat protocol**, which local servers, hosted routers and gateways
-  offer alike. Which of them answers is then an address in the settings.
+- **One library calls every API model:** Pydantic AI's slim package (`pydantic-ai-slim`), through its direct request,
+  which makes one request and runs no agent. It speaks to the Claude API through Anthropic's own SDK, and to any address
+  that offers the OpenAI-compatible chat protocol: a local server, a hosted router, a gateway.
+- **Our own `providers/anthropic.py` is replaced by it**, if the proof of task 1.0 passes whole. Then there is one way
+  to call an API model, and less code of ours. If the proof fails on any point, nothing more is built and the owner
+  is asked ([design.md](design.md), section 1).
 - **A route for each kind of question and each look**: an endpoint and a model. A cheap local model can take one and a
   cloud model another. `provider:` and `anthropic:` leave `catalog/unify.yaml`; nothing reads the old form (D174).
-- **Unchanged:** the bounds, the trial, the caps checked before each call at the most it can cost, one record a call,
-  and that changing who answers asks nothing again.
+- **Ours, and unchanged:** the port, the bounds, the trial, the caps checked before each call at the most it can cost,
+  the ledger, one record a call, the rule on addresses, our own check of every answer, the bar, and that changing who
+  answers asks nothing again. The library's agents, retries, price table and telemetry are not used.
 - **A model's answers go live only after it is scored** on the curated mappings, model by model and revision by revision.
 
-**The recommendation differs from the owner's example, and the owner agreed to it (2026-12-30).** LiteLLM is not made a
-dependency of ours, as a library or as a gateway we run. Releases of it on PyPI carried a credential stealer twice in
-2026, the second time in its official container images too; the machine that runs minetl holds our Hugging Face token
-and would hold the model keys. Its gateway had ten security advisories in three days of December 2026, two of them
-critical. What it would give us we already have, or need less of: one protocol (the third provider), prices (our price
-book), caps (our ledger), a record of each call (ours). And it stays open: a LiteLLM gateway that somebody runs, on
-another machine, is one more address that the same provider can be pointed at. The comparison is in
-[design.md](design.md), section 1.
+**LiteLLM is still not a dependency**, as approved: its releases on PyPI carried a credential stealer twice in 2026,
+and its gateway had ten security advisories in three days of December. A LiteLLM gateway that somebody runs elsewhere
+is one more address.
 
 **Milestone:** none of `unify-layer`'s depends on it. **Shows:** `ask` sends each kind of question to the endpoint set
 for it, a local one included, under the same caps and with the same record. **Time target:** 6 agent hours.
-**Implementer:** Sonnet. **Reviewer:** Opus, for the address rule, the caps and the record.
+**Implementer:** Sonnet. **Reviewer:** Opus, for the proof of 1.0, the address rule, the caps and the record.
 
 ## How it is shown
 
 | Command | Expected | Limit |
 |---|---|---|
-| `pytest tests/minetl/rebuild/unify/test_endpoint.py` | every scenario of the delta, on a fake endpoint in the test's own process; no network, no download | 30 s |
+| `pytest tests/minetl/rebuild/unify/test_endpoint_proof.py` | the pass list of task 1.0, every line | 30 s |
+| `pytest tests/minetl/rebuild/unify/test_endpoint.py` | every scenario of the delta, with replies replayed in the test's own process; no network, no download | 30 s |
 | `python -m minetl.runner ask --dry-run` | names the endpoint and model of each kind and look, and `not scored` beside a model with no score | 20 s |
 
 ## Capabilities
@@ -48,16 +54,17 @@ for it, a local one included, under the same caps and with the same record. **Ti
 
 ## Impact
 
-`src/minetl/unify/{settings,names,calls,ask}.py`, `src/minetl/unify/providers/**`, `src/minetl/usage/pricebook.py`,
-`catalog/unify.yaml`, `catalog/minetl/prices.yaml`, the file of declared tools and models, `pyproject.toml` and
-`uv.lock` (the `openai` SDK, exact), `tests/minetl/rebuild/unify/**`, `docs/guide/{settings,cli,model}.md`,
-`docs/COSTS.md`, one ADR. Built only after `unify-ai` is merged.
+`src/minetl/unify/{settings,names,calls,ask}.py`, `src/minetl/unify/providers/**` (`anthropic.py` deleted),
+`src/minetl/usage/pricebook.py`, `catalog/unify.yaml`, `catalog/minetl/prices.yaml`, the file of declared tools and
+models, `pyproject.toml` and `uv.lock` (`pydantic-ai-slim` with its extras `anthropic` and `openai`, exact; the line
+for `anthropic` alone goes), `tests/minetl/rebuild/unify/**`, `docs/guide/{settings,cli,model}.md`, `docs/COSTS.md`, one
+ADR. Built only after `unify-ai` is merged.
 
-**Owner decisions touched, none contradicted:** D180 (direct calls, the SDK's own retries off: kept for every
-endpoint); D184 (AI for all of the layer, a session first, the SDK by settings: kept, one more protocol); D174 (no
-compatibility layer: the old keys are refused); "no lock-in: model provider behind a narrow port" and "mainstream
-maintained libraries before our own code" (`openspec/config.yaml`); no spending without the owner (a paid endpoint is
-under the same caps, and none is set by this change).
+**Owner decisions touched, none contradicted:** D180 (direct calls, an SDK's own retries off: kept for every
+endpoint); D184 (AI for all of the layer, a session first, the SDK by settings: kept, the SDK now behind a library);
+D174 (no compatibility layer: the old keys are refused, and no second way to call a model is left); "no lock-in: model
+provider behind a narrow port" and "mainstream maintained libraries before our own code" (`openspec/config.yaml`); no
+spending without the owner (a paid endpoint is under the same caps, and none is set by this change).
 
-**For the owner, still open:** which machine is "local". The iMac is an i5-7500 with 16 GB, and
-whether a model that passes the bar of section 5 of the design runs on it usefully is not measured.
+**For the owner:** which machine is "local"; and, as before, a separate yes for any paid call. The iMac is an i5-7500 with 16 GB, and
+whether a model that passes the bar runs on it usefully is not measured.

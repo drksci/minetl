@@ -162,7 +162,7 @@ Not decided here.
 | `s7-live-self-healing` | E.7 | **keep; the lead does E.7 and archives it** | a measurement on the real store, which depends on nothing here. Its facets stage is replaced by 2.8 and 3.7: its `operations` delta is checked against the code then |
 | `s8-add-source` | A.5, A.6, B.1 to B.5 | **keep on hold, one part folded** | drafting a mapping from names and types is dropped from it: a new source starts by itself (2.3), and names alone score 0.58. The entry, storage, extent and the text beside a document are the source layer's. B.1 may be built already (`test_storage_modes.py`): the lead checks |
 | `s9-app-tables` | 0 of 6 | **keep on hold** until 3.5 | the cutover's tables, over views of Unify's. Question 4 above |
-| `model-endpoint` | 0 of 11 | **approved by the owner, 2026-12-30** | built after `unify-ai` is merged; nothing here waits for it |
+| `model-endpoint` | 0 of 11 | **approved by the owner, 2026-12-30, on condition that its task 1.0 passes** | built after `unify-ai` is merged; nothing here waits for it |
 
 **Dropped, so that nothing goes silently:** from `s8-add-source`, "a draft mapping with column-to-property suggestions
 from names and types"; from `later-shared-work`, a rule's `trigger`, claims taken in through a Worker writing D1, lanes
