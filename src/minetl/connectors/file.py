@@ -250,32 +250,33 @@ class FileConnector(Kind):
         return {DATA: by_crs(body, self.spec.crs) if by_crs else sparql_json_table(body)}
 
     def described(self, table: str, bodies: Sequence[Body]) -> Mapping[str, Mapping[str, str]]:
-        return self.late_descriptions(bodies).get(table, {})
-
-    def describes_late(self) -> bool:
-        """Of the formats that hold or are zipped with words for their columns."""
-        o = self.options
-        return o.format in (Format.SHAPEFILE, Format.GDB) or (o.format == Format.CSV and o.archive is not None)
-
-    def late_descriptions(self, bodies: Sequence[Body]) -> Mapping[str, Mapping[str, Mapping[str, str]]]:
-        """A document that cannot be read says nothing here; its decode says why."""
+        """Of the formats that hold or are zipped with words for their columns. A document that cannot be read says
+        nothing here; its decode says why."""
         o = self.options
         held = [b for b in bodies if b.part != AUX]
-        if not self.describes_late() or not held:
+        if o.format not in (Format.SHAPEFILE, Format.GDB) and (o.format != Format.CSV or o.archive is None):
+            return {}
+        if not held:
             return {}
         only = held[0].data if len(held) == 1 else None
         try:
             with _as_file(only if isinstance(only, Path) else None, held) as file:
-                if o.format == Format.SHAPEFILE or o.format == Format.GDB:
+                if o.format != Format.CSV:
                     named = o.member if isinstance(o.member, tuple) else (o.member,) if o.member else ()
-                    return column_words(file, o.format, named)
+                    return column_words(file, o.format, named).get(table, {})
+                member = PurePosixPath(str(o.member))
                 with zipfile.ZipFile(file) as z:
-                    xml = sorted(n for n in z.namelist() if n.lower().endswith(".xml"))
+                    names = z.namelist()
+                    xml = sorted(n for n in names if n.lower().endswith(".xml"))
                     found = [e for n in xml for e in fgdc.entities(z.read(n))]
         except (ChangedShapeError, zipfile.BadZipFile):
             return {}
-        said = fgdc.of_table(found, PurePosixPath(str(o.member)).stem)
-        return {DATA: said} if said else {}
+        others = [
+            PurePosixPath(n).stem
+            for n in names
+            if PurePosixPath(n).suffix.lower() == member.suffix.lower() and n != str(o.member)
+        ]
+        return fgdc.of_table(found, member.stem, others)
 
     def _csv(self, stream: IO[bytes], size: int) -> pa.Table:
         o = self.options

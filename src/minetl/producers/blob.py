@@ -14,6 +14,7 @@ import pyarrow as pa
 import pyarrow.compute as pc
 
 from minetl.contracts import Origin, sha256_hex
+from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.contracts.states import Cost
 from minetl.landing.ports import UnitRecord
 from minetl.producers.spec import Output, ProducerSpec
@@ -32,15 +33,25 @@ BLOB_SCHEMA = pa.schema(
 )  # fmt: skip
 
 
-def blob_rows(held: Iterable[tuple[UnitRecord, str]], *, licence: str) -> pa.Table:
-    """A row for each content of these stored files, each with what is kept of it. Of two records of one content, the
-    first by media type stands."""
+def blob_rows(held: Iterable[tuple[UnitRecord, str, str]]) -> pa.Table:
+    """A row for each content of these stored files, each with what is kept of it and the licence of its source. Of two
+    records of one content, the first by media type stands. Its licence is every one that a source holding it states,
+    and `NOT_STATED_LICENCE` only when none states one."""
     found: dict[str, tuple[str, int, str]] = {}
-    for unit, storage in held:
+    stated: dict[str, set[str]] = {}
+    for unit, storage, licence in held:
         said = (unit.media_type, unit.byte_count, storage)
         found[unit.sha256] = min(found.get(unit.sha256, said), said)
+        stated.setdefault(unit.sha256, set()).update(licence.split(" AND "))
     rows = [
-        {"blob_id": sha, "sha256": sha, "media_type": media, "byte_count": size, "storage": storage, "licence": licence}
+        {
+            "blob_id": sha,
+            "sha256": sha,
+            "media_type": media,
+            "byte_count": size,
+            "storage": storage,
+            "licence": " AND ".join(sorted(stated[sha] - {NOT_STATED_LICENCE})) or NOT_STATED_LICENCE,
+        }
         for sha, (media, size, storage) in sorted(found.items())
     ]
     return pa.Table.from_pylist(rows, schema=BLOB_SCHEMA)

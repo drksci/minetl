@@ -27,14 +27,17 @@ from minetl.connectors.arcgis_image import SERVICE
 from minetl.connectors.drive import Body
 from minetl.connectors.ports import ConnectorContext, ConnectorSpec
 from minetl.contracts import facet_path, sha256_hex
+from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.core.errors import ChangedShapeError
 from minetl.landing.connector import ConnectorAdapter, adapter_of
 from minetl.landing.ports import UnitRecord
+from minetl.landing.raw import StoreRaw
+from minetl.producers.blob import blob_rows
 from minetl.producers.decode import decode_tables, identified
 from minetl.runner.catalogue import Catalogue
 from rebuild import test_adapter_ogr
 from rebuild.serving import docx, source_spec
-from rebuild.test_cycle import FILES, GOOD, LISTING, Publishers, World
+from rebuild.test_cycle import FILES, GOOD, LISTING, Publishers, World, catalogue
 
 CATALOG = Path(__file__).resolve().parents[3] / "catalog"
 
@@ -72,9 +75,9 @@ def test_a_file_under_two_listings_is_one_blob_and_two_origins_and_an_unfetched_
     assert {o["source"] for o in origins} == {LISTING}
     assert len({o["id"] for o in origins}) == len(origins) == 6, "each address a publisher lists is one row"
     fetched = [o for o in origins if o["sha256"]]
-    assert {o["sha256"] for o in fetched} == {blob["sha256"]} and len(fetched) == 4
+    assert {o["sha256"] for o in fetched} == {blob["sha256"]} and len(fetched) == 2, "an alternate is not fetched"
     unfetched = [o for o in origins if not o["sha256"]]
-    assert len(unfetched) == 2 and all("cr3" in o["url"] for o in unfetched)
+    assert len(unfetched) == 4 and sum("cr3" in o["url"] for o in unfetched) == 2
     assert all(o["marker"] for o in origins), "the marker the listing gave"
     published = world.facets_repo.tree()
     assert facet_path("blob", "all", 0) in published and facet_path("blob_origin", LISTING, 0) in published
@@ -175,15 +178,10 @@ def test_the_alias_a_geodatabase_holds_for_a_column_goes_with_it(tmp_path: Path)
     assert (read.schema.field("code").metadata or {})[b"alias"] == b"Mine code"
 
 
-def test_a_source_that_says_nothing_of_its_columns_has_none_and_is_not_decoded_again(tmp_path: Path) -> None:
+def test_a_source_that_says_nothing_of_its_columns_has_none(tmp_path: Path) -> None:
     plain = _shapefile({})
     table = _read_back(tmp_path, plain, format="shapefile")
     assert not any({b"alias", b"description", b"codes"} & set(f.metadata or {}) for f in table.schema)
-    adapter, bodies = _file(plain, format="shapefile")
-    assert adapter.said(bodies) is None, "nothing is added to what its decode is keyed by"
-    adapter, bodies = _file(_shapefile({"data/mines.shp.xml": FGDC}), format="shapefile")
-    said = adapter.said(bodies)
-    assert said and adapter.said(bodies) == said
 
 
 @pytest.mark.fast
@@ -195,30 +193,94 @@ def test_an_image_service_says_what_its_fields_are() -> None:
     assert kind.described("data", [body]) == {"Year": {"alias": "Year taken"}}  # pyright: ignore[reportAttributeAccessIssue]
 
 
-@pytest.mark.parametrize("catalogue", [True, False])
-def test_an_image_service_with_no_catalogue_is_not_decoded_again(catalogue: bool) -> None:
-    """Its one row is ours, of no field that the service describes."""
-    spec = source_spec("arcgis_image", "https://x.test/rest/services/a/ImageServer")
-    kind = registry.build(spec, ConnectorContext(http=None, staging=None))  # pyright: ignore[reportArgumentType]
-    description = {
-        "pixelType": "F32",
-        "pixelSizeX": 1,
-        "maxImageWidth": 10,
-        "maxImageHeight": 10,
-        "extent": {"spatialReference": {"wkid": 4326}},
-        "capabilities": "Image,Catalog" if catalogue else "Image",
-        "fields": [{"name": "Year", "alias": "Year taken"}],
-    }
-    body = Body(SERVICE, json.dumps(description).encode(), "aux")
-    said = kind.late_descriptions([body])  # pyright: ignore[reportAttributeAccessIssue]
-    assert said == ({"data": {"Year": {"alias": "Year taken"}}} if catalogue else {})
-
-
 def test_a_table_is_matched_to_its_entity_however_the_publisher_punctuates_it() -> None:
     columns = {"code": {"alias": "Code"}}
     found = [("DIG 2025-0009 tblOccurrence", {}), ("DIG 2025-0009 tblSummary", columns)]
-    assert fgdc.of_table(found, "DIG_2025-0009_tblSummary") == columns
-    assert fgdc.of_table(found, "DIG_2025-0009_tblOther") == {}
+    assert fgdc.of_table(found, "DIG_2025-0009_tblSummary", ["DIG_2025-0009_tblOccurrence"]) == columns
+    assert fgdc.of_table(found, "DIG_2025-0009_tblOther", ["DIG_2025-0009_tblSummary"]) == {}
+
+
+_A, _B = {"a": {"alias": "A"}}, {"b": {"alias": "B"}}
+
+
+@pytest.mark.fast
+@pytest.mark.parametrize(
+    "found,table,others,said",
+    [
+        ([("mines", _A), ("abandoned_mines", _B)], "abandoned_mines", ["mines"], _B),
+        ([("mines", _A), ("old_mines", _B)], "au_old_mines", [], _B),
+        ([("mines", _A)], "abandoned_mines", ["mines"], {}),
+        ([("roads", _A)], "mines", ["roads"], {}),
+        ([("Topographic mine symbols", _A)], "usmin_points", ["usmin_polygons"], _A),
+    ],
+    ids=["exact-first", "longest-end", "end-of-another", "lone-of-another", "lone-of-none"],
+)
+def test_words_do_not_land_on_another_table(
+    found: list[tuple[str, fgdc.Columns]], table: str, others: list[str], said: fgdc.Columns
+) -> None:
+    assert fgdc.of_table(found, table, others) == said
+
+
+@pytest.mark.parametrize("encoding", ["Shift_JIS", "no-such-encoding"])
+def test_a_record_in_an_encoding_that_cannot_be_read_is_logged_and_the_table_is_decoded(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture, encoding: str
+) -> None:
+    record = f'<?xml version="1.0" encoding="{encoding}"?>'.encode() + FGDC
+    for body, options in (
+        (_shapefile({"data/mines.shp.xml": record}), {"format": "shapefile"}),
+        (_zipped({"mines.csv": b"code,area\n007,1\n", "about.xml": record}), {"format": "csv", "member": "mines.csv"}),
+    ):
+        caplog.clear()
+        table = _read_back(tmp_path, body, **options)
+        assert table.num_rows and b"description" not in (table.schema.field("code").metadata or {})
+        assert "cannot be read" in caplog.text
+
+
+@pytest.mark.fast
+def test_a_blob_carries_every_licence_its_sources_state() -> None:
+    def unit(sha: str) -> UnitRecord:
+        return UnitRecord(f"xx/data/{sha}", sha, 1, "landed", "data", "data", "application/pdf", "pdf")
+
+    rows = blob_rows(
+        [
+            (unit("a"), "keep", "CC-BY-4.0"),
+            (unit("a"), "keep", "CC0-1.0"),
+            (unit("a"), "keep", NOT_STATED_LICENCE),
+            (unit("b"), "keep", NOT_STATED_LICENCE),
+        ]
+    )
+    assert rows["licence"].to_pylist() == ["CC-BY-4.0 AND CC0-1.0", NOT_STATED_LICENCE]
+
+
+def test_a_second_run_with_nothing_new_reads_no_body(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    url = "https://example.org/mines.zip"
+    world = World(tmp_path, GOOD, publishers=Publishers(Web([], {url: _shapefile({"data/mines.shp.xml": FGDC})})))
+    entry = {
+        "title": "Mines",
+        "publisher": "A Survey",
+        "country": "AU",
+        "kind": "file",
+        "url": url,
+        "crs": "EPSG:4326",
+        "options": {"format": "shapefile", "archive": "zip"},
+        "licence": "CC-BY-4.0",
+    }
+    catalogue(world.catalog, GOOD, extra={"au_test_mines": entry})
+    read: list[str] = []
+    real = StoreRaw.body
+
+    async def counted(self: StoreRaw, source: str, unit: UnitRecord) -> bytes | Path:
+        read.append(source)
+        return await real(self, source, unit)
+
+    monkeypatch.setattr(StoreRaw, "body", counted)
+    assert world.run() == 0, world.lines
+    assert "au_test_mines" in read
+    (table,) = (world.root / "tables" / "au_test_mines").rglob("*.parquet")
+    assert SAID.items() <= (pq.read_schema(table).field("code").metadata or {}).items()
+    read.clear()
+    assert world.run() == 0, world.lines
+    assert read == []
 
 
 # -- key spaces ------------------------------------------------------------------------------------------------------

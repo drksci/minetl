@@ -195,16 +195,6 @@ class Kind(Bridged, ABC):
         """`url` and `marker` of each address a table of `lists_files` offers a file at."""
         return pa.table({"url": table["url"].cast(pa.string()), "marker": pa.nulls(table.num_rows, pa.string())})
 
-    def describes_late(self) -> bool:
-        """Whether this source's answers may say something of its columns that its tables, decoded before the kind read
-        it, do not carry (`late_descriptions`)."""
-        return False
-
-    def late_descriptions(self, bodies: Sequence[Body]) -> Mapping[str, Mapping[str, Mapping[str, str]]]:
-        """Table -> `described` of it, where that says anything. A source for which this is empty is not decoded again;
-        another is, once."""
-        return {}
-
     def left_out_of(self, bodies: Sequence[Body]) -> Mapping[str, tuple[str, ...]]:
         """Table -> the publisher's fields it will not have, from the `aux` bodies."""
         return {}

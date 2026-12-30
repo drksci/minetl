@@ -310,8 +310,6 @@ MEMBERS: dict[type[Kind], dict[str, str]] = {
         "crs": "The coordinate system of the geometry. By default the entry's; write it when the answers state one",
         "described": "Column -> the publisher's label, description and codes for it",
         "describes_from_pages": "Set where `described` reads the pages too, not the `aux` answers alone",
-        "describes_late": "Whether tables decoded before this kind read the publisher's words may lack them",
-        "late_descriptions": "Table -> `described` of it, for those. A source with none is not decoded again",
         "lists_files": "The tables whose rows are files that the publisher offers, for `blob_origin`",
         "offered_columns": "The columns of such a table that `offered` reads",
         "offered": "Such a table as the address of each file and what says that it changed",

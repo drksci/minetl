@@ -29,8 +29,6 @@ settings), `self.options` (its own, checked) and `self.context`.
 | `crs(table, bodies)` | `str \| None` | optional | The coordinate system of the geometry. By default the entry's; write it when the answers state one |
 | `described(table, bodies)` | `Mapping[str, Mapping[str, str]]` | optional | Column -> the publisher's label, description and codes for it |
 | `describes_from_pages` | `bool` | optional | Set where `described` reads the pages too, not the `aux` answers alone |
-| `describes_late()` | `bool` | optional | Whether tables decoded before this kind read the publisher's words may lack them |
-| `late_descriptions(bodies)` | `Mapping[str, Mapping[str, Mapping[str, str]]]` | optional | Table -> `described` of it, for those. A source with none is not decoded again |
 | `lists_files` | `tuple[str, ...]` | optional | The tables whose rows are files that the publisher offers, for `blob_origin` |
 | `offered_columns` | `tuple[str, ...]` | optional | The columns of such a table that `offered` reads |
 | `offered(table)` | `pa.Table` | optional | Such a table as the address of each file and what says that it changed |

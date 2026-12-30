@@ -275,18 +275,6 @@ class ArcgisImageConnector(Paged):
         """Of the catalogue's fields, from the service's description."""
         return described(beside(bodies, SERVICE))
 
-    def describes_late(self) -> bool:
-        return True
-
-    def late_descriptions(self, bodies: Sequence[Body]) -> Mapping[str, Mapping[str, Mapping[str, str]]]:
-        try:
-            if not info_of(beside(bodies, SERVICE)).catalogue:
-                return {}  # its one row is ours (`SERVICE_ROW`), of no field the service describes
-        except ChangedShapeError:
-            return {}  # its decode says why
-        said = self.described(DATA, bodies)
-        return {DATA: said} if said else {}
-
     def crs(self, table: str, bodies: Iterable[Body]) -> str | None:
         """Of the items; the row of a service that lists none has its own `wkid`."""
         page = next((b for b in bodies if b.part != AUX), None)

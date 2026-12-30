@@ -45,7 +45,7 @@ flowchart TB
 |---|---|---|
 | **Body** | the bytes of one answer, exactly as served | the JSON of page 3 |
 | **Blob** | one file's content, whatever address it came from | a report's PDF, in `blob` |
-| **File origin** | one address at which a publisher offers a file | a row of `blob_origin` |
+| **File origin** | one address at which a publisher's list offers a file | a row of `blob_origin` |
 | **SHA-256** | a fingerprint of those bytes, and the name they are kept under | the same file twice in one source is kept once |
 | **Snapshot** | the record of one fetch: every unit, its fingerprint and size | what a source held on one day |
 | **Partition** | the part of a table that is written by itself: one source, or all of it; by map area is designed | `facets/statement/town_hall` |

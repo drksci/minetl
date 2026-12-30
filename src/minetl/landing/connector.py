@@ -377,20 +377,6 @@ class ConnectorAdapter:
                 raise RowsRefusedError(faults)
         return cut(tables, self._limit) if self._limit else tables
 
-    @property
-    def may_say_late(self) -> bool:
-        """`Kind.describes_late`; not of a listing kept by reference."""
-        return not self._by_reference and self._kind(Replay({})).describes_late()
-
-    def said(self, bodies: Sequence[tuple[UnitRecord, bytes | Path]]) -> str | None:
-        """A hash of what these bodies say of columns that a kind reads only since their tables may have been decoded
-        (`Kind.late_descriptions`); None: nothing."""
-        if self._by_reference:
-            return None
-        kind = self._kind(Replay({}))
-        found = kind.late_descriptions(list(self._stored(kind, bodies)))
-        return sha256_hex(jcs(found)) if found else None
-
     def about(
         self, tables: Mapping[str, pa.Table], bodies: Sequence[tuple[UnitRecord, bytes | Path]]
     ) -> Mapping[str, About]:

@@ -18,7 +18,6 @@ hashes are read from the published files' metadata, never from a local record.
 from __future__ import annotations
 
 import asyncio
-import contextlib
 import io
 import json
 import os
@@ -59,7 +58,7 @@ from minetl.core.errors import ChangedShapeError
 from minetl.engine.app import Counts, Engine, Step
 from minetl.engine.stamp import unstamp
 from minetl.landing.collection import collection_of
-from minetl.landing.connector import ConnectorAdapter, adapter_of
+from minetl.landing.connector import adapter_of
 from minetl.landing.ports import DamagedStoreError, Raw, Snapshot, UnitRecord
 from minetl.landing.quarantine import quarantined_count
 from minetl.producers.decode import DECODE, decode_tables, identified
@@ -262,10 +261,6 @@ async def _decode_step(
     params: dict[str, Any] = {"entry": plan.entry.entry_sha256, "params": dict(snapshot.params)}
     if collection is not None:
         params |= {"part": part, "parse": collection.parse_version}
-    elif isinstance(adapter, ConnectorAdapter) and adapter.may_say_late:
-        with contextlib.suppress(DamagedStoreError):  # for the decode to report
-            if said := adapter.said([(u, await raw.body(source, u)) for u in units]):
-                params["described"] = said  # the tables were decoded without these words: decoded once more
 
     async def load() -> list[tuple[UnitRecord, bytes | Path]]:
         return [(u, await raw.body(source, u)) for u in units]

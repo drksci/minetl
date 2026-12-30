@@ -17,7 +17,6 @@ import pyarrow as pa
 
 from minetl.connectors import registry
 from minetl.contracts import Storage, input_hash, jcs, sha256_hex
-from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.contracts.paths import ALL
 from minetl.engine.app import Step
 from minetl.landing.connector import LISTING, storage_of
@@ -70,13 +69,15 @@ async def blob_steps(reader: Reader) -> Sequence[Step]:
         for source, (_, units) in held.items()
     }
 
-    async def load() -> list[tuple[UnitRecord, str]]:
-        return [(u, s.storage) for s, units in held.values() for u in units]
+    licences = {source: reader.catalogue.source(source).licence for source in held}
 
-    def compute(read: list[tuple[UnitRecord, str]]) -> dict[str, pa.Table]:
-        return {"blob": blob_rows(read, licence=NOT_STATED_LICENCE)}
+    async def load() -> list[tuple[UnitRecord, str, str]]:
+        return [(u, s.storage, licences[source]) for source, (s, units) in held.items() for u in units]
 
-    params = {source: s.storage for source, (s, _) in held.items()}
+    def compute(read: list[tuple[UnitRecord, str, str]]) -> dict[str, pa.Table]:
+        return {"blob": blob_rows(read)}
+
+    params = {source: [s.storage, licences[source]] for source, (s, _) in held.items()}
     return [Step(producer=BLOB, partition=ALL, input_hash=input_hash(inputs, params), load=load, compute=compute)]
 
 
@@ -137,7 +138,8 @@ async def _origin_step(
                 pairs = [(url, o.marker) for o in batch for url in o.urls]
                 columns = [pa.array([u for u, _ in pairs], pa.string()), pa.array([m for _, m in pairs], pa.string())]
                 offers.append(pa.table(columns, schema=_OFFERS))
-                fetched |= {url: now[o.unit_id] for o in batch if o.unit_id in now for url in o.urls}
+                # to the first address alone: an alternate is not fetched
+                fetched |= {o.urls[0]: now[o.unit_id] for o in batch if o.unit_id in now}
         return offers, fetched
 
     def compute(read: tuple[list[pa.Table], dict[str, str]]) -> dict[str, pa.Table]:

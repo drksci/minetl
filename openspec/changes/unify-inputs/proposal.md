@@ -22,10 +22,12 @@ And the order of key spaces, which `unify-layer` had as its task 2.9 and which t
 
 ## What Changes
 
-- `blob` (one row a content) and `blob_origin` (one row a place a file is offered), made from the stored snapshots. A
-  file not fetched has an origin and no SHA-256.
+- `blob` (one row a content) and `blob_origin` (one row an address a listing offers a file at), made from the stored
+  snapshots. A file not fetched has an origin and no SHA-256. A single downloaded file and the assets of a STAC item have
+  neither until something needs them.
 - For each kind other than ArcGIS: first a count of the stored answers that describe columns, then `described` for
-  those that do. No new request to a publisher.
+  those that do. No new request to a publisher. Tables decoded before this get the words by the ordinary re-decode, of
+  decode version 2: the change adds nothing to what a decode is keyed by.
 - A test that an Access table's rows are in the order of `mdb-export`.
 - `catalog/key_spaces.yaml`: one line a key space with its own source. New lines at the end; none moves or goes.
   **First order:** the day the source's entry was first committed, then the source id.
@@ -48,7 +50,7 @@ None.
 
 ### Modified Capabilities
 
-- `landing`: descriptions of columns for every kind that states them; `blob` and `blob_origin`.
+- `landing`: descriptions of columns for every kind that states them; `blob` and `blob_origin` of listed files.
 - `naming-and-contracts`: the order of key spaces.
 
 ## Impact

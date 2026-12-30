@@ -88,6 +88,7 @@ def column_words(archive: Path, kind: str, members: tuple[str, ...]) -> dict[str
     import pyogrio
 
     slug, layers = _layers(archive, kind, members)
+    every = [name for name, _, _, _ in _layers(archive, kind, ())[1]] if members else list(slug)
     with zipfile.ZipFile(archive) as z:
         xml = [n for n in z.namelist() if n.lower().endswith(".xml")]
         records = {n: fgdc.entities(z.read(n)) for n in xml}
@@ -95,7 +96,7 @@ def column_words(archive: Path, kind: str, members: tuple[str, ...]) -> dict[str
     for name, dataset, path, layer in layers:
         beside = f"{dataset}.xml" if kind == Format.SHAPEFILE else None
         found = [e for n, entities in records.items() if beside in (None, n) for e in entities]
-        columns = {c: dict(said) for c, said in fgdc.of_table(found, name).items()}
+        columns = {c: dict(said) for c, said in fgdc.of_table(found, name, [t for t in every if t != name]).items()}
         if kind == Format.GDB:
             _, table = pyogrio.read_arrow(path, layer=layer, max_features=1)
             for field in table.schema:
