@@ -33,7 +33,7 @@ from minetl.unify.names import Relation
 
 FACET = "relations"
 RELATIONS = ProducerSpec(
-    id="relations", version=4, outputs=(Output(FACET, id=("relation_id",), origin=Origin.DERIVED),)
+    id="relations", version=5, outputs=(Output(FACET, id=("relation_id",), origin=Origin.DERIVED),)
 )  # fmt: skip
 SCHEMA = pa.schema(
     [
@@ -56,6 +56,7 @@ RUN = 0.5  # of the steps between the ends of a column of whole numbers that it 
 TAIL = 0.05  # of the values at each end that are left out of that: one odd number does not hide a count
 APART = 0.01  # of a measure's range: two that never differ by more are shown as near
 SHOWN = 3  # near columns kept of one column
+DIGITS = 9  # significant ones, that two numbers are compared to: a publisher rounds one number in several ways
 MOST = 1_000_000  # a column with more different values is not compared
 _AT_ONCE = 40  # pairs counted in one query
 _WHOLE = {"TINYINT", "SMALLINT", "INTEGER", "BIGINT", "HUGEINT", "UTINYINT", "USMALLINT", "UINTEGER", "UBIGINT"}
@@ -114,7 +115,7 @@ def _text(name: str, kind: str) -> str | None:
         whole = f"{number} = trunc({number}) AND abs({number}) < 1e15"
         return (
             f"CASE WHEN NOT isfinite({number}) THEN NULL WHEN {whole} THEN CAST(CAST({number} AS BIGINT) AS VARCHAR)"
-            f" ELSE CAST({number} AS VARCHAR) END"
+            f" ELSE printf('%.{DIGITS}g', {number}) END"
         )
     return None
 

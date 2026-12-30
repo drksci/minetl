@@ -42,7 +42,7 @@ from rebuild.unify.test_trial import NOW
 pytestmark = pytest.mark.fast
 
 TABLE = f"{SHAFTS}:data"
-FIRST_TABLE = "session:m/first/table:1"
+FIRST_TABLE = "session:m/first/table:2"
 FIRST_CODE = "session:m/first/code:1"
 Changed = Callable[[Call, dict[str, Any]], None]
 

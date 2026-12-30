@@ -345,3 +345,10 @@ def test_a_run_that_shares_another_tables_unique_run_is_joined_on(tmp_path: Path
     mines = {"CODE": list(range(1, others + 1)), "LAT": [-20 - i / 7 for i in range(others)]}
     found = _relations(tmp_path, production=production, mines=mines)
     assert found["production.MINE_CODE"]["relation"] == (Relation.CODE_OF if is_code else Relation.NEAR)
+
+
+def test_a_number_stored_with_another_rounding_says_the_same(tmp_path: Path) -> None:
+    rounded = [round(v, 10) for v in _yields()["y"]]
+    assert rounded != _yields()["y"]
+    found = _relations(tmp_path, mines=MINES, yields=_yields(y=rounded))
+    assert _of(found["yields.y"]) == (Relation.REPEATED, "mines.lat")

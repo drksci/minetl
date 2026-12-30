@@ -70,7 +70,7 @@ from minetl.unify.select import open_table, select_of, shape
 VERSIONS = {
     QuestionKind.VOCABULARY: 3,
     QuestionKind.CHANGE: 3,
-    QuestionKind.TABLE: 1,
+    QuestionKind.TABLE: 2,
     QuestionKind.CODE: 1,
     QuestionKind.WORDING: 1,
 }
