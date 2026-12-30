@@ -45,6 +45,7 @@ class Agreed:
     differing: int  # tables by their facts, columns and words that the looks say differently: nothing is proposed
     unsayable: int  # agreed, and no proposal can hold it: a query, or a property with no list or kind to range over
     sources: frozenset[str]  # of the proposals about what no person has said: the bar decides these
+    queries: Mapping[str, int]  # by `source:table`, the queries that a draft needs and no proposal can hold
 
 
 @dataclass(frozen=True)
@@ -108,6 +109,7 @@ class _Found:
         self.sources: set[str] = set()
         self.differing = opening.differing
         self.unsayable = 0
+        self.queries: dict[str, int] = {}
         # by the name of a new property: the calls and columns that name it, and the first reason
         self.named: dict[str, tuple[set[str], set[tuple[str, str, str]], str, Call]] = {}
 
@@ -158,7 +160,9 @@ class _Found:
         person = self.persons(source)
         held = None if person is None else person.tables.get(name)
         stored = [b for b in table.blocks if b.query is None]
-        self.unsayable += len(table.blocks) - len(stored)
+        if queried := len(table.blocks) - len(stored):
+            self.unsayable += queried
+            self.queries[f"{source}:{name}"] = queried
         if table.blocks and not stored:
             return
         # One block's columns are proposed one by one. A column of several blocks may mean another thing in each, which
@@ -278,7 +282,7 @@ def agreed(opening: Opening, catalog: Path) -> Agreed:
     found.words()
     found.properties()
     proposals = sorted(found.proposals, key=lambda p: (p.operation, p.subject))
-    return Agreed(proposals, found.differing, found.unsayable, frozenset(found.sources))
+    return Agreed(proposals, found.differing, found.unsayable, frozenset(found.sources), found.queries)
 
 
 # ---- precision

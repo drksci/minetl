@@ -23,7 +23,7 @@ from __future__ import annotations
 import hashlib
 import json
 import tempfile
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from itertools import groupby
@@ -91,6 +91,9 @@ _RANK = {MappingOrigin.CURATED: 3, MappingOrigin.DERIVED: 2, MappingOrigin.INFER
 _REFUSED_WORDS = "Refused: its wording."
 _REFUSED_AUTHOR = "refused"
 _KEY_FIGURE = "key"  # in `trial`: what a row is known by when it is proposed again
+ENGINE = "minetl"  # the author of an `undo` row
+_UNDONE_REASON = "It no longer passes its trial."
+_BROKEN_WHY = "its table can no longer be built with it"
 
 _TableKey = tuple[str, str]  # source, table
 
@@ -187,6 +190,7 @@ class Inputs:
     join: Callable[[Layer], Path] | None = None
     config: Mapping[str, str | int] | None = None
     precision: Mapping[str, float] = field(default_factory=lambda: {})
+    completes: bool = False  # a column with no row is set aside in every table, also one that only a person maps
     meant: Mapping[_TableKey, Mapping[str, Sequence[str]]] | None = None
 
 
@@ -226,7 +230,8 @@ class Settled:
 # --- the mappings -------------------------------------------------------------------------------------------------
 
 
-def _persons(catalog: Path, source: str) -> SourceMapping:
+def persons(catalog: Path, source: str) -> SourceMapping:
+    """The person's mapping of a source, empty where it has none."""
     if (catalog / "mappings" / source / FILE).is_file():
         return load_mapping(catalog, source)
     return SourceMapping(source, {}, {}, {})
@@ -382,7 +387,7 @@ def mapped(inputs: Inputs, rows: Iterable[Change]) -> tuple[dict[str, SourceMapp
     columns = _stored_columns(inputs.tables)
     rows = in_order(rows)
     undone = {c.reverses for c in rows if c.state is ChangeState.APPLIED and c.operation is ChangeOperation.UNDO}
-    mappings = {source: _persons(inputs.catalog, source) for source in sorted({s for s, _ in columns})}
+    mappings = {source: persons(inputs.catalog, source) for source in sorted({s for s, _ in columns})}
     faults: dict[str, str] = {}
     applied = [
         c for c in rows if c.state is ChangeState.APPLIED and c.operation is ChangeOperation.MAP and c.id not in undone
@@ -411,11 +416,20 @@ def _of_table(mapping: SourceMapping, table: str) -> tuple[object, ...]:
     )
 
 
-def completed(mapping: SourceMapping, table: Table, config: Mapping[str, str | int] | None) -> SourceMapping:
+def _said_of_table(mapping: SourceMapping, table: str) -> tuple[object, ...]:
+    """What `_of_table` holds of a mapping, its code rows in no order: a row said again is put last."""
+    said, codes, _ = _of_table(mapping, table)
+    return said, [(stem, sorted(rows, key=repr)) for stem, rows in cast("list[tuple[str, list[object]]]", codes)]
+
+
+def completed(
+    mapping: SourceMapping, table: Table, config: Mapping[str, str | int] | None, *, is_every: bool = False
+) -> SourceMapping:
     """`mapping` with each stored column that nothing of the table reads set aside as not understood, where `change`
     rows map the table: a column with no row yet, or whose row was left out, is a gap and no fault of the others."""
     said = mapping.tables.get(table.name)
-    if said is None or not isinstance(said.aside, dict) or not any(of == table.name for of, _ in mapping.origins):
+    is_mapped = is_every or any(of == table.name for of, _ in mapping.origins)
+    if said is None or not isinstance(said.aside, dict) or not is_mapped:
         return mapping
     left = {name: Aside.NOT_UNDERSTOOD for name in unread_columns(mapping, table, config)}
     whole = TableMapping.model_validate(dict(said) | {"aside": {**left, **said.aside}})
@@ -465,7 +479,7 @@ def build(inputs: Inputs, rows: Sequence[Change], base: Layer | None = None) -> 
                 made = inputs.map_table(
                     table.files,
                     catalog=inputs.catalog,
-                    mapping=completed(mapping, table, inputs.config),
+                    mapping=completed(mapping, table, inputs.config, is_every=inputs.completes),
                     table=table.name,
                     ontology=laid.ontology,
                     licence=table.licence,
@@ -1157,9 +1171,11 @@ def _hash(said: object) -> str:
 
 
 def _added_already(row: Proposal, stored: Sequence[Change]) -> bool:
-    """Whether an applied row has added what `row` adds."""
+    """Whether an applied row has added what `row` adds, and no `undo` has taken it back."""
+    undone = _undone(stored)
     return any(
         c.state is ChangeState.APPLIED
+        and c.id not in undone
         and (c.operation, c.subject) == (row.operation, row.subject)
         and _parsed(c.after) == _parsed(row.after)
         for c in stored
@@ -1199,7 +1215,7 @@ def _standing(baseline: Layer, row: Proposal, columns: Mapping[_TableKey, frozen
         origin = mapping.origins.get((at.table, ""), MappingOrigin.CURATED)
     try:
         then = _laid(mapping, at, row.after, row.origin)
-        stands = _of_table(then, at.table)[:2] == _of_table(mapping, at.table)[:2]
+        stands = _said_of_table(then, at.table) == _said_of_table(mapping, at.table)
     except (ValueError, RecursionError):
         stands = False
     return stands, _RANK[origin] if origin else 0, text
@@ -1364,3 +1380,177 @@ def settle(
         close(row, ChangeState.APPLIED, figures[row.id])
     rows = tuple(done[n] for n in sorted(done))
     return Settled(rows, build(inputs, [*stored, *rows], baseline))
+
+
+# --- undo ---------------------------------------------------------------------------------------------------------
+
+
+def _undone(rows: Iterable[Change]) -> set[str | None]:
+    return {c.reverses for c in rows if c.state is ChangeState.APPLIED and c.operation is ChangeOperation.UNDO}
+
+
+def live(rows: Sequence[Change]) -> list[Change]:
+    """The applied rows that no `undo` has taken back, in their order."""
+    undone = _undone(rows)
+    return [
+        c for c in in_order(rows) if c.state is ChangeState.APPLIED and c.operation in _TRIED and c.id not in undone
+    ]
+
+
+@dataclass(frozen=True)
+class Retried:
+    rows: tuple[Change, ...]  # new: an `undo` for each change taken back, and a row again for each new profile
+    persons: Mapping[str, tuple[str, ...]]  # the bounds that a person's row fails, by subject: the row stands
+    blocked: frozenset[_TableKey]  # tables that a person's row keeps from being built
+
+
+def _of_one(rows: Sequence[Change], key: _TableKey) -> list[Change]:
+    """The `map` rows of one table: its facts, then its columns, then its codes."""
+    subject = f"{key[0]}:{key[1]}"
+    of = [
+        r
+        for r in rows
+        if r.operation is ChangeOperation.MAP and (r.subject == subject or r.subject.startswith(f"{subject}."))
+    ]
+    return sorted(of, key=lambda r: (_order_in_run(r), r.at, r.id))
+
+
+def _unbuildable(inputs: Inputs, key: _TableKey, stored: Sequence[Change]) -> list[Change]:
+    """The rows of a table with which it cannot be built, so that no trial of another could be."""
+    table = next(t for t in inputs.tables if (t.source, t.name) == key)
+    one = replace(inputs, tables=(table,), join=None, baseline=None)
+    if not (mine := _of_one(live(stored), key)):
+        return []
+    others = [c for c in stored if c.id not in {r.id for r in mine}]
+
+    def faults(rows: Sequence[Change]) -> Collection[str] | None:
+        """The rows that cannot be laid, or None where the table cannot be built at all."""
+        try:
+            return build(one, rows).faults.keys()
+        except Exception:  # whatever a row holds, it is found out and the run goes on
+            return None
+
+    ids = {r.id for r in mine}
+    if (found := faults(stored)) is not None and not ids & set(found):
+        return []
+    kept: list[Change] = []
+    out: list[Change] = []
+    for row in mine:
+        said = faults([*others, *kept, row])
+        (out if said is None or row.id in said else kept).append(row)
+    return out
+
+
+def _failing(inputs: Inputs, stored: Sequence[Change], group: Sequence[Change]) -> dict[str, list[Failure]]:
+    """By id, why a row of `group` no longer passes: the group against the layer without it. A bound on a table's
+    facts that fails without the group too is not the group's."""
+    ids = {r.id for r in group}
+    columns = _stored_columns(inputs.tables)
+    try:
+        without = build(inputs, [c for c in stored if c.id not in ids])
+        found = trial(inputs, without, build(inputs, stored, without), group)
+        there = [
+            r
+            for r in group
+            if r.operation is ChangeOperation.MAP
+            and (at := _subject(r.subject, columns)).table in without.mappings[at.source].tables
+        ]
+        before = {(f.bound, f.why) for f in _fact_failures(inputs, without, there, columns)}
+    except (ValueError, KeyError, ContractError, duckdb.Error):
+        return {r.id: [Failure(Bound.FITS, _BROKEN_WHY)] for r in group}
+    out: dict[str, list[Failure]] = {}
+    for failure in (f for f in found.failures if (f.bound, f.why) not in before):
+        named = set(failure.rows) & ids
+        for i in named or ids:
+            out.setdefault(i, []).append(failure)
+    return out
+
+
+def retry(inputs: Inputs, stored: Sequence[Change], changed: Mapping[str, str], run: str, now: datetime) -> Retried:
+    """Try the applied changes again as the tables are now. What fails is taken back by an `undo` row, and what was
+    built on it is tried again, until all that is left passes. A person's row is never taken back: what it fails is
+    said. `changed` gives, by the id of a row whose column has another profile now, that profile: a row that passes is
+    written again with it. A row that rests on no person and cannot be built is undone like any other."""
+    at = max([now, *(datetime.fromisoformat(c.at) + timedelta(microseconds=1) for c in stored)]).isoformat()
+    columns = _stored_columns(inputs.tables)
+    out: list[Change] = []
+    persons: dict[str, tuple[str, ...]] = {}
+    blocked: set[_TableKey] = set()
+
+    def next_id() -> str:
+        return f"{run}-{len(out):06d}"
+
+    def undo(row: Change, failures: Sequence[Failure]) -> None:
+        said = [{"bound": f.bound, "why": _BROKEN_WHY if f.bound is Bound.FITS else f.why} for f in failures]
+        out.append(
+            Change(
+                id=next_id(),
+                at=at,
+                run=run,
+                operation=ChangeOperation.UNDO,
+                subject=row.subject,
+                before=row.after,
+                reason=_UNDONE_REASON,
+                evidence="{}",
+                trial=json.dumps({"failed": said}, sort_keys=True, ensure_ascii=False),
+                origin=MappingOrigin.DERIVED,
+                author=ENGINE,
+                profile=row.profile,
+                state=ChangeState.APPLIED,
+                reverses=row.id,
+            )
+        )
+
+    def take(found: Mapping[str, Sequence[Failure]], rows: Sequence[Change]) -> bool:
+        """Undo what `found` names, save a person's; and with an `add`, the rows that name what it added."""
+        by_id = {r.id: r for r in rows}
+        wanted = {i: list(why) for i, why in found.items() if i in by_id}
+        for i, (_, name) in _added(rows).items():
+            if i in wanted and by_id[i].origin is not MappingOrigin.CURATED:
+                for other in _naming(rows, name) - {i}:
+                    wanted.setdefault(other, [Failure(Bound.LAYS, f"`{name}` is undone")])
+        taken = False
+        for i in sorted(wanted):
+            row = by_id[i]
+            if row.origin is MappingOrigin.CURATED:
+                persons[row.subject] = tuple(sorted({str(f.bound) for f in wanted[i]}))
+            else:
+                undo(row, wanted[i])
+                taken = True
+        return taken
+
+    while True:
+        rows = [*stored, *out]
+        usable = replace(inputs, tables=tuple(t for t in inputs.tables if (t.source, t.name) not in blocked))
+        unbuilt: dict[str, list[Failure]] = {}
+        for table in usable.tables:
+            key = table.source, table.name
+            if bad := _unbuildable(inputs, key, rows):
+                unbuilt |= {r.id: [Failure(Bound.FITS, _BROKEN_WHY)] for r in bad}
+                if all(r.origin is MappingOrigin.CURATED for r in bad):
+                    blocked.add(key)
+        if unbuilt:
+            before = len(blocked)
+            if take(unbuilt, live(rows)) or len(blocked) > before:
+                continue
+        usable = replace(inputs, tables=tuple(t for t in inputs.tables if (t.source, t.name) not in blocked))
+        here = {(t.source, t.name) for t in usable.tables}
+        mine = [r for r in live(rows) if r.operation is ChangeOperation.ADD or _subject_key(r.subject, columns) in here]
+        found: dict[str, list[Failure]] = {}
+        for group in _groups(mine, columns):
+            found |= _failing(usable, rows, group)
+        if not take(found, mine):
+            break
+    for row in live([*stored, *out]):
+        if row.id in changed and row.subject not in persons:
+            update = {"id": next_id(), "at": at, "run": run, "profile": changed[row.id], "before": row.after}
+            out.append(row.model_copy(update=update | {"trial": None}))
+    return Retried(tuple(out), persons, frozenset(blocked))
+
+
+def _subject_key(subject: str, columns: Mapping[_TableKey, frozenset[str]]) -> _TableKey | None:
+    try:
+        at = _subject(subject, columns)
+    except ValueError:
+        return None
+    return at.source, at.table

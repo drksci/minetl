@@ -72,7 +72,7 @@ from minetl.unify.steps import (
     duckdb_config,
     footer,
     layer_files,
-    mapped_sources,
+    layer_sources,
     mapping_of,
     statement_path,
     vocabulary_of,
@@ -557,7 +557,7 @@ async def resolve_things(store: Files, catalog: Path, work: Path, spill: Path, l
     dates: dict[str, list[str]] = {}
     flags: dict[str, list[Flag]] = {}
     conditions: dict[str, list[str]] = {}
-    for source in mapped_sources(catalog):
+    for source in layer_sources(catalog, rows):
         if source in catalogue.withdrawn or not await out.exists(statement_path(source)):
             continue
         sources.append(source)

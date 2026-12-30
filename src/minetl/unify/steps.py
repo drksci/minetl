@@ -67,10 +67,10 @@ from minetl.unify.changes import Change, lay
 from minetl.unify.changes import read as read_changes
 from minetl.unify.held import literal
 from minetl.unify.map import box_of, map_table
-from minetl.unify.mapping import FILE, FIXED_TERM, MappingError, SourceMapping, TableMapping, load_mapping, parsed_query
+from minetl.unify.mapping import FILE, FIXED_TERM, MappingError, SourceMapping, TableMapping, parsed_query
 from minetl.unify.model import Enum, Kind, Ontology, Property, Term, load, named
 from minetl.unify.select import time_limited
-from minetl.unify.trial import Inputs, Table, completed, mapped
+from minetl.unify.trial import Inputs, Table, completed, live, mapped, persons
 from minetl.unify.vocabulary import DEFINITIONS
 
 Log = Callable[[str], None]
@@ -104,6 +104,12 @@ class Mapped:
 def mapped_sources(catalog: Path) -> list[str]:
     """The sources that have a mapping folder."""
     return sorted(p.parent.name for p in (catalog / "mappings").glob(f"*/{FILE}"))
+
+
+def layer_sources(catalog: Path, rows: Sequence[Change]) -> list[str]:
+    """The sources of the layer: those with a mapping folder, and those that an applied `change` row maps."""
+    mapped = {r.subject.partition(":")[0] for r in live(rows) if r.operation is ChangeOperation.MAP}
+    return sorted(mapped | set(mapped_sources(catalog)))
 
 
 def layer_files(work: Path) -> Files:
@@ -396,7 +402,7 @@ async def mapping_of(
         if r.subject.startswith(f"{source}:") and r.operation in (ChangeOperation.MAP, ChangeOperation.UNDO)
     ]
     if not any(r.operation is ChangeOperation.MAP and r.state is ChangeState.APPLIED for r in mine):
-        return load_mapping(catalog, source), []
+        return persons(catalog, source), []
     tables: list[Table] = []
     for name in sorted({table_resource(p) for p in await store.list(tables_prefix(source))}):
         files = tuple(
@@ -423,7 +429,7 @@ async def map_sources(
     out, done = layer_files(work), Mapped()
     done.failed.update({f"change/{i}": "cannot be laid" for i in refused})
     staged = work / LAYER / STATE
-    await _forget(out, staged, set(mapped_sources(catalog)) - catalogue.withdrawn)
+    await _forget(out, staged, set(layer_sources(catalog, changes)) - catalogue.withdrawn)
     for source in sources:
         if source in catalogue.withdrawn:
             continue

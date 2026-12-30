@@ -16,7 +16,8 @@
     errata [--file <csv>]      what would become of each erratum of the list in use, or of a local copy; writes nothing
     errata draft <source> <table> <key column> <key> <column>   a row for that cell, its guard filled in
     verify [source]            read a published source, or without one the facets, back anonymously and check it
-    unify [--only <source>...] map the stored tables of the sources that have a mapping folder, as `statement`;
+    unify [--only <source>...] map the stored tables of the sources that have a mapping, as `statement`, after trying
+                               what the answers on record propose (`change` rows);
                                decodes a table again first where an older version decoded it; publishes nothing
     ask [source...]            what the columns mean: takes in the answers there are, asks what is open, says what is
                                left (--dry-run: counts only); who answers is set in `catalog/unify.yaml`
@@ -48,6 +49,7 @@ import yaml
 
 from minetl.connectors import registry
 from minetl.connectors.ports import Backoff, ConnectorSpec, HttpClient
+from minetl.contracts.errors import ContractError
 from minetl.contracts.states import BuildStage
 from minetl.contracts.types import ErrorClass
 from minetl.core.errors import ChangedShapeError, MinetlError
@@ -87,6 +89,7 @@ from minetl.services.hf import client
 from minetl.services.http import BrowserSession, Client, Pace
 from minetl.store.files import FsFiles
 from minetl.unify import ask as unify_ask
+from minetl.unify import loop as unify_loop
 from minetl.unify import steps as unify_steps
 from minetl.unify import things as unify_things
 from minetl.unify.calls import CallBook
@@ -358,6 +361,7 @@ def ask(
             book,
             typer.echo,
             is_dry=dry_run,
+            gaps=unify_loop.asked_gaps(root),
         )
     for line in unify_ask.lines(done, settings):
         typer.echo(line)
@@ -367,10 +371,8 @@ def ask(
 SPILL = "spill-unify"  # DuckDB's folder of `unify`, on the store's disk
 
 
-async def _unify(
-    files: FsFiles, catalog: Path, sources: list[str], work: Path, spill: Path
-) -> tuple[unify_steps.Mapped, unify_things.LayerRun]:
-    """Decode again what an older version decoded, from the stored originals, then map."""
+async def _decode(files: FsFiles, catalog: Path, sources: list[str], work: Path) -> dict[str, str]:
+    """Decode again what an older version decoded, from the stored originals: by source, why one could not be."""
     raw, undecoded = StoreRaw(files, work / FETCH), dict[str, str]()
 
     def say(line: str) -> None:
@@ -385,6 +387,13 @@ async def _unify(
             continue
         if report.failure is not None:
             undecoded[source] = f"not decoded: {type(report.failure).__name__}"
+    return undecoded
+
+
+async def _layer(
+    files: FsFiles, catalog: Path, sources: list[str], work: Path, spill: Path, undecoded: dict[str, str]
+) -> tuple[unify_steps.Mapped, unify_things.LayerRun]:
+    """Map, resolve into things and write the run's row."""
     started = datetime.now(UTC)
     done = await unify_steps.map_sources(files, catalog, sources, work, spill, typer.echo)
     done.failed = undecoded | done.failed
@@ -403,31 +412,43 @@ def unify(
     catalog: Catalog = Path("catalog"),
     work: Work = DEFAULT_WORK,
 ) -> None:
-    """Map the stored tables of the sources that have a mapping folder, and resolve all of them into things.
+    """Map the stored tables of the sources that have a mapping, and resolve all of them into things.
+
+    Before it maps, it tries the applied changes again, and those that the answers on record propose, and keeps them as
+    `change` rows in `catalog/unify/changes.parquet`. It asks nobody anything.
 
     It writes `statement`, `link`, `member`, `cell`, the kinds' tables and `check`. Nothing is published.
 
     Without a source it maps all of them. A table is mapped again only when something that its rows depend on has
     changed. Exits 1 when a source or a table could not be done."""
     named = [name for given in (*(only or ()), *(sources or ())) for name in given.split(",") if name]
-    mapped = unify_steps.mapped_sources(catalog)
-    if unknown := set(named) - set(mapped):
-        raise typer.BadParameter(f"no mapping folder: {', '.join(sorted(unknown))}")
     root = _root(store)
+    if unknown := set(named) - set(unify_loop.loop_sources(catalog, root)):
+        raise typer.BadParameter(f"no mapping folder, and no answer on record: {', '.join(sorted(unknown))}")
     with only_run(root) as is_ours:
         if not is_ours:
             typer.echo("another run is working; nothing done")
             return
         spill = root / SPILL
         shutil.rmtree(spill, ignore_errors=True)  # what a killed run left
+        files, wanted = FsFiles(store), list(dict.fromkeys(named)) or unify_loop.loop_sources(catalog, root)
         try:
-            done, row = asyncio.run(_unify(FsFiles(store), catalog, list(dict.fromkeys(named)) or mapped, work, spill))
+            undecoded = asyncio.run(_decode(files, catalog, wanted, work))
+            looped = unify_loop.run_loop(files, catalog, wanted, root, work, spill, typer.echo)
+            layer = set(unify_steps.layer_sources(catalog, unify_steps.changes_of(catalog)))
+            mapped = [s for s in wanted if s in layer]
+            done, row = asyncio.run(_layer(files, catalog, mapped, work, spill, undecoded))
+        except ContractError as exc:  # another run's rows, or a column that cannot be profiled
+            typer.echo(str(exc), err=True)
+            raise typer.Exit(1) from None
         finally:
             shutil.rmtree(spill, ignore_errors=True)
     for source, rows in done.written.items():
         said = f"rows={rows}" if rows else "removed, it says nothing"
         typer.echo(f"{unify_steps.statement_path(source)}: {said}")
     typer.echo(f"{done.tables} tables mapped, {row.areas_chosen} areas chosen")
+    for line in unify_loop.lines(looped) if looped else []:
+        typer.echo(line)
     for name, why in row.failed.items():
         typer.echo(f"  {name}: {why}" + ("; last rows kept" if name in done.kept else ""), err=True)
     raise typer.Exit(1 if row.failed else 0)
