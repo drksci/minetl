@@ -139,6 +139,13 @@ class FoundBy(Named):
     LABEL = "label"
 
 
+class RefKind(Named):
+    """The kind of thing that a reader's finding refers to: a class of the vocabulary."""
+
+    PLACE = "place"
+    TENURE = "tenure"
+
+
 class ReaderName(Named):
     """A reader of free text (`unify/readers.py`), as a mapping names it."""
 

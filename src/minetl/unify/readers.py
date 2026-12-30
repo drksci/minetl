@@ -13,7 +13,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from minetl.core.measure import _AXIS, _DIM, LENGTH_TO_M, parse_dimensions  # pyright: ignore[reportPrivateUsage]: for the quote
-from minetl.unify.names import ReaderName
+from minetl.unify.names import ReaderName, RefKind
 
 
 @dataclass(frozen=True)
@@ -153,7 +153,9 @@ def _old_tenure(text: str, _kind: str | None) -> list[Finding]:
             key = f"{found.group(1)}-{number}".lower()
             out.setdefault(
                 key,
-                Finding("historic_tenure_ref", found.group(0), ref_kind="tenure", ref_space=_OLD_TITLES, ref_key=key),
+                Finding(
+                    "historic_tenure_ref", found.group(0), ref_kind=RefKind.TENURE, ref_space=_OLD_TITLES, ref_key=key
+                ),
             )
     return list(out.values())
 
@@ -175,7 +177,7 @@ def _mining_field(text: str, kind: str | None) -> list[Finding]:
     if not key:
         return []
     of, space = _PLACES[kind]
-    return [Finding("site_place", name, ref_kind="place", ref_space=space, ref_key=key, of=of)]
+    return [Finding("site_place", name, ref_kind=RefKind.PLACE, ref_space=space, ref_key=key, of=of)]
 
 
 _ADDRESS = re.compile(r"(?:https?://)?(?:www\.)?[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+(?:/\S*)?", re.IGNORECASE)
