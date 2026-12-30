@@ -25,23 +25,26 @@ from minetl.contracts.metadata import META_CONTENT
 from minetl.contracts.paths import table_resource, tables_prefix
 from minetl.contracts.types import ChangeOperation, ChangeState
 from minetl.runner.catalogue import Catalogue
-from minetl.store.files import Files
+from minetl.store.files import Files, FsFiles
 from minetl.store.tables import part_paths
-from minetl.unify.answers import Agreed, agreed, precision, scores
+from minetl.unify.answers import Agreed, Score, agreed, precision, scores
+from minetl.unify.areas import in_child
 from minetl.unify.ask import about, measure, profiles
 from minetl.unify.calls import Call, CallBook
 from minetl.unify.changes import Change, write
 from minetl.unify.choose import ID_SCHEMA
 from minetl.unify.columns import Column
+from minetl.unify.facts import KEY_SPACES
 from minetl.unify.gaps import Gap, gaps, stale
 from minetl.unify.map import map_table
 from minetl.unify.matching import members_of
 from minetl.unify.names import CallState, QuestionKind
 from minetl.unify.opening import Opening
+from minetl.unify.profile import stated
 from minetl.unify.settings import FILE as SETTINGS_FILE
 from minetl.unify.settings import Settings
 from minetl.unify.steps import CHANGES, LAYER, MAP, changes_of, duckdb_config, layer_sources, mapped_sources
-from minetl.unify.trial import Inputs, Layer, Proposal, Table, build, live, retry, settle
+from minetl.unify.trial import BOUNDS, Golden, Inputs, Layer, Proposal, Table, build, live, retry, settle
 from minetl.unify.vocabulary import DEFINITIONS, Vocabulary, present
 
 Log = Callable[[str], None]
@@ -49,6 +52,9 @@ GAPS = "gaps.json"  # in the store's root: the words that the built layer lacks 
 STATE = "loop.json"  # in the layer's work folder: what the last loop read, and what it said
 _UNDO_RUN = "-undo"  # after a run's id: the run of the rows that take back and try again
 _DRAFTS = (QuestionKind.TABLE, QuestionKind.CODE)  # the kinds whose answers give proposals
+# the golden facts that every trial is given. None are kept where the package can read them: they stand with the tests
+GOLDEN: Golden | None = None
+Measure = Callable[[dict[str, Score]], dict[str, float]]  # `answers.precision`
 
 
 class MovedError(ContractError):
@@ -120,29 +126,34 @@ async def _tables(files: Files, catalogue: Catalogue, sources: Sequence[str]) ->
     return out
 
 
-def _read(catalog: Path, sources: Sequence[str], tables: Sequence[Table], calls: Sequence[Call]) -> str:
-    """A name for all that the loop reads."""
+def _seen(catalog: Path, sources: Sequence[str], tables: Sequence[Table], calls: Sequence[Call]) -> dict[str, object]:
+    """All that the loop reads. Of a stored table: its rows' hash, and what its publisher says of each column."""
 
-    def part(path: Path) -> str:
-        meta = pq.read_schema(path).metadata or {}
-        return meta.get(META_CONTENT.encode(), b"").decode() or _digest(path)
+    def part(path: Path) -> list[object]:
+        schema = pq.read_schema(path)
+        meta = schema.metadata or {}
+        rows = meta.get(META_CONTENT.encode(), b"").decode() or _digest(path)
+        return [rows, [[f.name, str(f.type), asdict(stated(f))] for f in schema]]
 
-    folders = sorted(p for p in (catalog / "mappings").glob("*/*") if p.is_file())
     listed = [
-        catalog / DEFINITIONS,
         *sorted((catalog / DEFINITIONS).parent.rglob("*.yaml")),
         catalog / SETTINGS_FILE,
-        catalog / CHANGES,
-        *folders,
+        catalog / KEY_SPACES,
+        *sorted((catalog / "sources").rglob("*.yaml")),
+        *sorted(p for p in (catalog / "mappings").glob("*/*") if p.is_file()),
     ]
-    said = {
+    return {
+        "changes": _digest(catalog / CHANGES),
         "files": [(str(p.relative_to(catalog)), _digest(p)) for p in listed],
         "tables": [(t.source, t.name, t.licence, [part(f) for f in t.files]) for t in tables],
         "calls": sorted(c.id for c in calls if c.state == CallState.ANSWERED),
-        "map": MAP.version,
+        "versions": [MAP.version, BOUNDS],
         "sources": sorted(sources),
     }
-    return sha256(json.dumps(said, sort_keys=True).encode()).hexdigest()
+
+
+def _name(seen: dict[str, object]) -> str:
+    return sha256(json.dumps(seen, sort_keys=True, default=str).encode()).hexdigest()
 
 
 def _lists(catalog: Path) -> Vocabulary:
@@ -173,6 +184,8 @@ def run_loop(
     spill: Path,
     log: Log,
     now: datetime | None = None,
+    measured_by: Measure | None = None,
+    golden: Golden | None = None,
 ) -> Looped | None:
     """The loop, which proposes about the stored tables of `sources`. What is applied is tried over every table of the
     layer, whichever are asked for. The `change` rows are written whole, once, or not at all. None
@@ -183,14 +196,14 @@ def run_loop(
     is_answered = any(c.state == CallState.ANSWERED and c.kind in _DRAFTS for c in book.calls)
     if not is_answered and not rows_live:
         return None
-    before = _digest(catalog / CHANGES)
     catalogue = Catalogue(catalog)
     of_layer = set(sources) | set(layer_sources(catalog, stored))
     tables = asyncio.run(_tables(files, catalogue, sorted(of_layer - catalogue.withdrawn)))
+    # named before the work: what is edited while it runs is new to the next one
+    seen = _seen(catalog, sources, tables, book.calls)
+    before = seen["changes"]
     state = work / LAYER / STATE
-    if state.is_file() and (held := _State.model_validate_json(state.read_bytes())).read == _read(
-        catalog, sources, tables, book.calls
-    ):
+    if state.is_file() and (held := _State.model_validate_json(state.read_bytes())).read == _name(seen):
         return replace(held.said, applied=0, waiting=0, refused=0, undone=[])
 
     mapped = {r.subject.partition(":")[0] for r in rows_live if r.operation is ChangeOperation.MAP}
@@ -226,15 +239,8 @@ def run_loop(
             join=join,
             config=config,
             completes=True,
+            golden=golden or GOLDEN,
         )
-        changed = stale(rows_live, columns)
-        again = {s.row: s.profile for s in changed if s.profile is not None}
-        retried = retry(inputs, stored, again, run + _UNDO_RUN, now)
-        rows: list[Change] = [*stored, *retried.rows]
-        inputs = replace(inputs, tables=tuple(t for t in tables if (t.source, t.name) not in retried.blocked))
-        spaces = [s.name for s in catalogue.key_spaces]
-        layer = build(inputs, rows)
-        proposals: list[Proposal] = []
         asking: Callable[[Sequence[Gap]], Opening] | None = None
         if is_answered:  # with no answer on record there is nothing to propose, and no list is read
             described, lists = about(catalogue, asked), _lists(catalog)
@@ -243,15 +249,28 @@ def run_loop(
                 return Opening(columns, described, lists, settings, book.calls, found)
 
             asking = opened
-            first = opened(gaps(inputs.tables, layer, spaces, config, changed))
+            said = opened([])  # what the answers say a column means is read of no gap
+            inputs = replace(
+                inputs,
+                meant={at: {c.name: [n for n, _ in said.meant(c)] for c in of} for at, of in said.tables.items()},
+            )
+        changed = stale(rows_live, columns)
+        again = {s.row: s.profile for s in changed if s.profile is not None}
+        retried = retry(inputs, stored, again, run + _UNDO_RUN, now)
+        rows: list[Change] = [*stored, *retried.rows]
+        inputs = replace(inputs, tables=tuple(t for t in tables if (t.source, t.name) not in retried.blocked))
+        spaces = [s.name for s in catalogue.key_spaces]
+        layer = build(inputs, rows)
+        proposals: list[Proposal] = []
+        if asking:
+            first = asking(gaps(inputs.tables, layer, spaces, config, changed))
             found = agreed(first, catalog)
             proposals = _in_scope(found, [t for t in inputs.tables if t.source in sources])
             done.queries = dict(sorted(found.queries.items()))
-            counted = scores(first, catalog, left_out=found.sources)
+            counted = scores(first, catalog, left_out=found.unsaid)
             for name, of in counted.items():
                 log(f"precision {name}: {of.right} of {of.scored}")
-            meant = {at: {c.name: [name for name, _ in first.meant(c)] for c in of} for at, of in first.tables.items()}
-            inputs = replace(inputs, precision=precision(counted), meant=meant)
+            inputs = replace(inputs, precision=(measured_by or precision)(counted))
         settled = settle(proposals, inputs=inputs, stored=rows, run=run, now=now)
         new = [*retried.rows, *settled.rows]
         left = gaps(inputs.tables, settled.layer, spaces, config)
@@ -261,6 +280,7 @@ def run_loop(
         if _digest(catalog / CHANGES) != before:
             raise MovedError("another run has written `change` rows since this one read them; nothing is written")
         write([*stored, *new], catalog / CHANGES)
+        seen["changes"] = _digest(catalog / CHANGES)
     _replace_file(root / GAPS, json.dumps([asdict(g) for g in left if g.value is not None and g.column is not None]))
 
     by_id = {r.id: r for r in rows}
@@ -273,8 +293,39 @@ def run_loop(
         if r.operation is ChangeOperation.UNDO and r.reverses in by_id
     ]
     done.persons = [f"{subject} ({', '.join(bounds)})" for subject, bounds in sorted(retried.persons.items())]
-    read = _read(catalog, sources, tables, book.calls)
-    _replace_file(state, _State(read=read, said=done).model_dump_json())
+    _replace_file(state, _State(read=_name(seen), said=done).model_dump_json())
+    return done
+
+
+def _looped(
+    store: str,
+    catalog: Path,
+    sources: Sequence[str],
+    root: Path,
+    work: Path,
+    spill: Path,
+    measured_by: Measure,
+    golden: Golden | None,
+) -> tuple[Looped | None, list[str], str]:
+    """`run_loop` with what it logs, and why it refused, to hand back to another process."""
+    said: list[str] = []
+    try:
+        done = run_loop(FsFiles(store), catalog, sources, root, work, spill, said.append, None, measured_by, golden)
+    except ContractError as error:
+        return None, said, str(error)
+    return done, said, ""
+
+
+def apart(
+    store: str, catalog: Path, sources: Sequence[str], root: Path, work: Path, spill: Path, log: Log
+) -> Looped | None:
+    """`run_loop` in a process of its own, so that its memory is gone before the tables are mapped."""
+    (done, said, refused), peak = in_child(_looped, store, catalog, sources, root, work, spill, precision, GOLDEN)
+    for line in said:
+        log(line)
+    log(f"changes: peak {peak / 1e9:.2f} GB")
+    if refused:
+        raise ContractError(refused)
     return done
 
 

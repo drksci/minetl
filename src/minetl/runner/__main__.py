@@ -371,6 +371,17 @@ def ask(
 SPILL = "spill-unify"  # DuckDB's folder of `unify`, on the store's disk
 
 
+def _reason(error: Exception) -> str:
+    """What may be said of a failure: our own words and the name of a missing program or file; else its class alone,
+    as another message may quote a publisher's values."""
+    name = type(error).__name__
+    if isinstance(error, MinetlError | ContractError):
+        return f"{name}: {error}"
+    if isinstance(error, OSError) and error.filename:
+        return f"{name}: {error.strerror} `{error.filename}`"
+    return name
+
+
 async def _decode(files: FsFiles, catalog: Path, sources: list[str], work: Path) -> dict[str, str]:
     """Decode again what an older version decoded, from the stored originals: by source, why one could not be."""
     raw, undecoded = StoreRaw(files, work / FETCH), dict[str, str]()
@@ -383,10 +394,10 @@ async def _decode(files: FsFiles, catalog: Path, sources: list[str], work: Path)
         try:
             report = await build(files, raw, work, catalog, [source], stages=(BuildStage.TABLES,), log=say)
         except Exception as exc:
-            undecoded[source] = f"not decoded: {type(exc).__name__}"
+            undecoded[source] = f"not decoded: {_reason(exc)}"
             continue
         if report.failure is not None:
-            undecoded[source] = f"not decoded: {type(report.failure).__name__}"
+            undecoded[source] = f"not decoded: {_reason(report.failure)}"
     return undecoded
 
 
@@ -396,7 +407,8 @@ async def _layer(
     """Map, resolve into things and write the run's row."""
     started = datetime.now(UTC)
     done = await unify_steps.map_sources(files, catalog, sources, work, spill, typer.echo)
-    done.failed = undecoded | done.failed
+    of = {name: undecoded.get(name.partition("/")[0]) for name in done.failed}
+    done.failed = undecoded | {name: f"{why}; {of[name]}" if of[name] else why for name, why in done.failed.items()}
     things = await unify_things.resolve_things(files, catalog, work, spill, typer.echo)
     ended = datetime.now(UTC)
     run = f"urn:minetl:run:run/{started:%Y-%m-%dt%H%M%Sz}"
@@ -434,7 +446,13 @@ def unify(
         files, wanted = FsFiles(store), list(dict.fromkeys(named)) or unify_loop.loop_sources(catalog, root)
         try:
             undecoded = asyncio.run(_decode(files, catalog, wanted, work))
-            looped = unify_loop.run_loop(files, catalog, wanted, root, work, spill, typer.echo)
+            try:
+                looped = unify_loop.apart(store, catalog, wanted, root, work, spill, typer.echo)
+            except ContractError:
+                raise
+            except Exception as exc:  # the run's own fault: no memory, no time, no disk
+                typer.echo(f"the loop stopped, and no row is changed: {_reason(exc)}", err=True)
+                raise typer.Exit(1) from None
             layer = set(unify_steps.layer_sources(catalog, unify_steps.changes_of(catalog)))
             mapped = [s for s in wanted if s in layer]
             done, row = asyncio.run(_layer(files, catalog, mapped, work, spill, undecoded))

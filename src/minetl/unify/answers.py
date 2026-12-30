@@ -47,6 +47,7 @@ class Agreed:
     unsayable: int  # agreed, and no proposal can hold it: a query, or a property with no list or kind to range over
     sources: frozenset[str]  # of the proposals about what no person has said: the bar decides these
     queries: Mapping[str, int]  # by `source:table`, the queries that a draft needs and no proposal can hold
+    unsaid: frozenset[str]  # `source:table.column` of each column that a proposal is about and no person has said
 
 
 @dataclass(frozen=True)
@@ -108,6 +109,7 @@ class _Found:
         self.persons = cache(partial(_persons, catalog))  # read once a source
         self.proposals: list[Proposal] = []
         self.sources: set[str] = set()
+        self.unsaid: set[str] = set()
         self.differing = opening.differing
         self.unsayable = 0
         self.queries: dict[str, int] = {}
@@ -124,8 +126,9 @@ class _Found:
         by: Call,
         profile: str | None,
         source: str | None,
+        column: str | None = None,
     ) -> None:
-        """One proposal; `source` is named where no person has said this."""
+        """One proposal; `source` is named where no person has said this, and its `column` where it is of one."""
         self.proposals.append(
             Proposal(
                 operation=operation,
@@ -140,6 +143,8 @@ class _Found:
         )
         if source is not None:
             self.sources.add(source)
+            if column is not None:
+                self.unsaid.add(column)
 
     def _calls(self, kind: QuestionKind, cover: str) -> list[tuple[Call, int]]:
         record = self.opening.record
@@ -196,6 +201,7 @@ class _Found:
                 first,
                 by_name[column].key,
                 None if _said_of(held, column) else source,
+                f"{source}:{name}.{column}",
             )
 
     def _names(
@@ -237,6 +243,7 @@ class _Found:
                 first,
                 word.column.key,
                 None if is_said else source,
+                f"{source}:{name}.{column}",
             )
             if row.is_new and row.term is not None:
                 new = next(t for t in answer["new_terms"] if t["code"] == row.term)
@@ -272,6 +279,7 @@ class _Found:
         evidence = {"calls": sorted(calls), "columns": len(columns), "sources": len(sources)}
         self.propose(ChangeOperation.ADD, subject, after, why, evidence, by, None, None)
         self.sources |= sources
+        self.unsaid |= {f"{source}:{table}.{column}" for source, table, column in columns}
 
 
 def agreed(opening: Opening, catalog: Path) -> Agreed:
@@ -283,7 +291,8 @@ def agreed(opening: Opening, catalog: Path) -> Agreed:
     found.words()
     found.properties()
     proposals = sorted(found.proposals, key=lambda p: (p.operation, p.subject))
-    return Agreed(proposals, found.differing, found.unsayable, frozenset(found.sources), found.queries)
+    sources, unsaid = frozenset(found.sources), frozenset(found.unsaid)
+    return Agreed(proposals, found.differing, found.unsayable, sources, found.queries, unsaid)
 
 
 # ---- precision
@@ -297,7 +306,8 @@ def _meaning(row: ColumnRow) -> tuple[object, ...]:
 
 def scores(opening: Opening, catalog: Path, left_out: Collection[str] = ()) -> dict[str, Score]:
     """By author, the rows of columns and words that a person has written too, and how many say the same. No answer
-    about a source of `left_out` counts: give it the sources of what the figure is to decide (`Agreed.sources`).
+    about what `left_out` names counts, a source or one of its columns: give it the columns of what the figure is to
+    decide (`Agreed.unsaid`).
 
     A column's row is right when a person's row for that column, of a record of the same kind, means the same; it is
     wrong when a person set the column aside. A word's is right when a person's code row for it gives the same term, or
@@ -323,6 +333,8 @@ def scores(opening: Opening, catalog: Path, left_out: Collection[str] = ()) -> d
                 continue
             draft = mapping_of(name, at[0].answer or {})[0]
             for kind, column, row in _rows(draft):
+                if f"{source}:{name}.{column}" in left_out:
+                    continue
                 theirs = [(k, r) for k, n, r in _rows(held) if n == column]
                 if theirs:
                     count(at[0], any(k == kind and _meaning(r) == _meaning(row) for k, r in theirs))
@@ -330,7 +342,7 @@ def scores(opening: Opening, catalog: Path, left_out: Collection[str] = ()) -> d
                     count(at[0], False)
     for word in opening.words:
         source = word.column.source
-        if source not in persons:
+        if source not in persons or f"{source}:{word.column.table}.{word.column.name}" in left_out:
             continue
         theirs_ = _words_of(persons[source], word.column.table, word.column.name, word.value, word.vocabulary)
         if not theirs_:

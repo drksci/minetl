@@ -81,6 +81,8 @@ def _measured(counted: dict[str, Score]) -> dict[str, float]:
 def world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> World:
     """A source whose questions are all answered, by authors that are over the bar."""
     monkeypatch.setattr(command, "providers_of", _answering)
+    # the loop runs here, not in its own process, so that a test can stand in for a part of it
+    monkeypatch.setattr(loop, "in_child", lambda fn, *given: (fn(*given), 0))
     monkeypatch.setattr(loop, "precision", _measured)
     out = World(tmp_path)
     for _ in range(8):
