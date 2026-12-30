@@ -161,3 +161,14 @@ def test_the_schema_of_a_table_that_is_not_built_is_not_published(monkeypatch: p
     monkeypatch.setattr(docs_json, "BUILT", frozenset({UnifyTable.LINK}))
     assert "schemas/link.json" in docs_json.documents("drksci/minetl-facets", {})
     assert "link" in {r["name"] for r in docs_json.records()}
+
+
+def test_a_column_that_says_two_parts_of_one_property_has_two_mapping_rows():
+    row = {
+        "subject_id": "au_qld_minocc/sites/DEPTH",
+        "block": 0,
+        "predicate_id": "skos:exactMatch",
+        "object_id": "depth",
+    }
+    ids = {unify_id(UnifyTable.MAPPING, row | own) for own in ({}, {"part": "from"}, {"part": "to"}, {"of": "SHAFT"})}
+    assert len(ids) == 4

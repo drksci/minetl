@@ -153,7 +153,7 @@ _SURROGATE = re.compile(r"[\ud800-\udfff]")
 UNIFY_KEYS: Mapping[UnifyTable, tuple[str, ...]] = {
     UnifyTable.LINK: ("from_id", "relation", "of", "to_id", "reference", "method"),
     UnifyTable.CELL: ("thing_id", "property", "of", "statement_id"),
-    UnifyTable.MAPPING: ("subject_id", "block", "predicate_id", "object_id"),
+    UnifyTable.MAPPING: ("subject_id", "block", "predicate_id", "object_id", "of", "part"),
     UnifyTable.CHECK: ("name", "subject"),
 }
 

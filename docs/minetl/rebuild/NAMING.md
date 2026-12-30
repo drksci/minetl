@@ -113,7 +113,7 @@ timestamp, a run, a machine path, a version or a scope.
 | `snapshot_id` | first 26 base32 characters of SHA-256 of `{source, parent, units: [[unit_id, sha256]…], params}`, units sorted by id |
 | `cell_id` | `<facet>/<id>/<property>` |
 | `record_id` | `urn:minetl:<kind>:<key space>/<key>`: one publisher's row about one thing. A key of several columns is its parts joined by `\|`. In the key, U+0000 to U+0020, `#`, `%`, `/`, `?`, `@`, `\|`, U+007F to U+00A0, U+1680, U+2000 to U+200F, U+2028 to U+202F, U+205F to U+206F, U+3000 and U+FEFF are percent-encoded as UTF-8, a set that no version of Unicode changes; everything else is as served, and a lone surrogate is refused. A key space may be a document's id, which holds `/`, so the key is what follows the last `/` |
-| `unify_id` | the `id` of a row of `link`, `cell`, `mapping` or `check`: SHA-256 of canonical JSON of its key columns, one with no value as null. `link`: `from_id`, `relation`, `of`, `to_id`, `reference`, `method`; `cell`: `thing_id`, `property`, `of`, `statement_id`; `mapping`: `subject_id`, `block`, `predicate_id`, `object_id`; `check`: `name`, `subject` |
+| `unify_id` | the `id` of a row of `link`, `cell`, `mapping` or `check`: SHA-256 of canonical JSON of its key columns, one with no value as null. `link`: `from_id`, `relation`, `of`, `to_id`, `reference`, `method`; `cell`: `thing_id`, `property`, `of`, `statement_id`; `mapping`: `subject_id`, `block`, `predicate_id`, `object_id`, `of`, `part`; `check`: `name`, `subject` |
 
 - Canonical JSON is RFC 8785. base32 is RFC 4648, lower case, unpadded. Only SHA-256 is used: it is what
   Web Crypto provides.
