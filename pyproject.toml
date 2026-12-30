@@ -53,6 +53,7 @@ streams = [
 ]
 dev = [
     "pytest>=8",
+    "pytest-xdist==3.8.0",
     "ruff>=0.8",
     "pyright>=1.1.390",
     "pyarrow-stubs>=26.0.1.20261221",
