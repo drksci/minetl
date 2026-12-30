@@ -380,7 +380,22 @@ text:
       columns:
         kind: {by: label, codes: au_qld_minocc_db.text_kind}
         publisher_kind: {part: note, with: text}  # two of its kinds can be one of ours
-        text: {is: narrative, of: kind, readers: [depth_phrase_v1, location_note_v1, mining_field_v1, old_tenure_v1, url_v1]}
+        text:
+          is: narrative
+          of: kind
+          readers:
+            - {read: depth_phrase_v1, kinds: [MINERAL OCCURRENCE REMARKS, OTHER REMARKS, MINE WORKINGS COMMENTS, HISTORICAL INFORMATION ABOUT SITE]}
+            - {read: location_note_v1, kinds: [LOCATION ACCURACY (MINOCC)]}
+            - read: mining_field_v1
+              places:
+                HISTORIC MINING FIELD: {of: MINING_FIELD, key_space: au_qld_minocc_db.mining_field_name}
+                STREAM NAME: {of: DRAINAGE, key_space: au_qld_minocc_db.drainage_name}
+                DRAINAGE SYSTEM NAME: {of: DRAINAGE, key_space: au_qld_minocc_db.drainage_name}
+            - read: old_tenure_v1
+              kinds: [OLD MINING TENURE INFORMATION]
+              key_space: au_qld_minocc_db.old_tenure
+              districts: [CHRT, RAVE, GYMP, BOWE, INGH, HERB, CLERM, CLER, WARW, CACR, STAN, CLON, CHR]
+            - {read: url_v1, kinds: [WEB PAGE ADDRESS]}
 
 biblio:
   lang: en

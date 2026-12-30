@@ -140,6 +140,24 @@ class FoundBy(Named):
     LABEL = "label"
 
 
+class RefKind(Named):
+    """The kind of thing that a reader's finding refers to: a class of the vocabulary."""
+
+    PLACE = "place"
+    TENURE = "tenure"
+
+
+class ReaderName(Named):
+    """A reader of free text (`unify/readers.py`), as a mapping names it."""
+
+    DIMENSIONS = "dimensions_v1"
+    DEPTH_PHRASE = "depth_phrase_v1"
+    LOCATION_NOTE = "location_note_v1"
+    MINING_FIELD = "mining_field_v1"
+    OLD_TENURE = "old_tenure_v1"
+    URL = "url_v1"
+
+
 class ValueType(Named):
     """The type of a property's values."""
 
