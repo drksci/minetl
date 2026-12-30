@@ -149,6 +149,12 @@ holds it.**
 `licence` is the recorded licence, or `LicenseRef-minetl-not-stated` where none is recorded (D177); it grants nothing.
 Base-facet rows also carry `unit_id`. A property that can be missing has a sibling `<property>_missing`.
 
+A kind's table of the unify layer has `id`, then a column for each property of the vocabulary, then what is said beside
+them: `<property>_qualifier` for a number or a date ("at least", "about"), `<property>_unit` for a quantity to which the
+vocabulary fixes no unit, `position_accuracy_m`, and `<property>_missing`. A list holds the best value first by the order
+of the choice; a list of a property that is `of` a term is ordered by term first; its qualifiers and units are lists in
+the same order. A period is one string of ISO 8601-2: `1902/1905`, `../1905`, or its start alone.
+
 `id` is the one name for a facet's own identity: `site.id`, `statement.id`, never `site.site_id`. The name
 `site_id` belongs on other facets, where it is the relation to a site. A facet whose identity is several
 columns keeps them and gains `id`, their values joined by `|`. One identity column is optional:

@@ -33,6 +33,7 @@ from minetl.contracts.statement import STATEMENT_SCHEMA, Evidence, Invalid
 from minetl.contracts.types import MappingOrigin, Origin
 from minetl.core.measure import LENGTH_TO_M
 from minetl.sources.catalogue import BBox, country_bbox
+from minetl.unify.held import is_flag, is_whole, timestamp
 from minetl.unify.mapping import (
     FIXED_TERM,
     CodeRow,
@@ -42,7 +43,7 @@ from minetl.unify.mapping import (
     check_columns,
     query_reads,
 )
-from minetl.unify.model import NUMBERS, TIMES, YEAR, Ontology, Property, named
+from minetl.unify.model import Ontology, named
 from minetl.unify.names import ValueType
 from minetl.unify.select import identified, open_table, quoted, select_of, shape
 
@@ -56,7 +57,6 @@ ONE = "1"  # the unit of a count
 # the most that a share can be, by the unit that says it: more is more than the whole
 SHARE_MAXIMA = {"%": 100.0, "[ppth]": 1e3, "[ppm]": 1e6, "g/t": 1e6, "[ppb]": 1e9}
 _UCUM_LENGTHS = {"m": "M", "km": "KM", "[ft_i]": "FT"}  # a UCUM code -> `core.measure`'s word for it
-_DATE_FORM = r"^\d{4}(-\d{2}(-\d{2})?)?$"
 
 
 class _Role:
@@ -131,30 +131,6 @@ def _drop(con: duckdb.DuckDBPyConnection, *tables: str) -> None:
         con.execute(f"DROP TABLE {table}")
 
 
-def _type_of(ontology: Ontology, said: Property) -> ValueType:
-    name = said.range or ontology.default_range
-    while True:
-        if name in ontology.enums:
-            return ValueType.TERM
-        if name in ontology.classes:
-            return ValueType.RELATION
-        if name == YEAR or name in TIMES:
-            return ValueType.TIME
-        if name == ValueType.GEOMETRY:
-            return ValueType.GEOMETRY
-        if name == ValueType.NAME:
-            return ValueType.NAME
-        if name == "boolean":
-            return ValueType.FLAG
-        if name == "integer":
-            return ValueType.COUNT
-        if name in NUMBERS:
-            return ValueType.QUANTITY
-        if name not in ontology.types:
-            return ValueType.TEXT
-        name = ontology.types[name].typeof
-
-
 _PROPERTY_COLUMNS = pa.schema(
     [
         ("kind", pa.string()),
@@ -180,7 +156,7 @@ def _properties(con: duckdb.DuckDBPyConnection, ontology: Ontology) -> None:
                 {
                     "kind": kind,
                     "property": name,
-                    "ptype": _type_of(ontology, said),
+                    "ptype": ValueType.TIME if ontology.is_year(said) else ontology.value_type(said),
                     "list": range_ if range_ in ontology.enums else None,
                     "of_list": said.annotations.of,
                     "unit": said.unit.ucum_code if said.unit else None,
@@ -577,12 +553,8 @@ def _checked(con: duckdb.DuckDBPyConnection, fetch_year: int) -> None:
     geometry, text = _text(ValueType.GEOMETRY), _text(ValueType.TEXT)
     count, flag = _text(ValueType.COUNT), _text(ValueType.FLAG)
 
-    def is_date(x: str) -> str:
-        full = f"{x} || CASE length({x}) WHEN 4 THEN '-01-01' WHEN 7 THEN '-01' ELSE '' END"
-        return f"(regexp_matches({x}, {_text(_DATE_FORM)}) AND try_cast({full} AS DATE) IS NOT NULL)"
-
     def year(x: str) -> str:
-        return f"try_cast(left({x}, 4) AS INTEGER)"
+        return f"year({timestamp(x)})"
 
     def listed(column: str, of: str) -> str:
         return (
@@ -611,10 +583,10 @@ def _checked(con: duckdb.DuckDBPyConnection, fetch_year: int) -> None:
         (f"s.vtype = {quantity} AND s.is_no_unit", Invalid.NOT_A_UNIT),
         (f"s.vtype = {quantity} AND s.source_unit IS NULL", Invalid.NO_UNIT),
         (f"s.vtype = {quantity} AND s.is_unconverted", Invalid.UNIT_NOT_CONVERTED),
-        (f"s.vtype = {quantity} AND p.ptype = {count} AND s.value <> floor(s.value)", Invalid.NOT_A_WHOLE_NUMBER),
+        (f"s.vtype = {quantity} AND p.ptype = {count} AND NOT ({is_whole('s.value')})", Invalid.NOT_A_WHOLE_NUMBER),
         (
-            f"s.vtype = {time} AND (s.starts IS NOT NULL AND NOT {is_date('s.starts')}"
-            f" OR s.ends IS NOT NULL AND NOT {is_date('s.ends')})",
+            f"s.vtype = {time} AND (s.starts IS NOT NULL AND {timestamp('s.starts')} IS NULL"
+            f" OR s.ends IS NOT NULL AND {timestamp('s.ends')} IS NULL)",
             Invalid.NOT_A_DATE,
         ),
         (
@@ -626,7 +598,7 @@ def _checked(con: duckdb.DuckDBPyConnection, fetch_year: int) -> None:
             f"s.vtype = {time} AND greatest({year('s.starts')}, {year('s.ends')}) > {fetch_year}",
             Invalid.AFTER_THE_FETCH,
         ),
-        (f"s.vtype = {term} AND p.ptype = {flag} AND s.term NOT IN ('true', 'false')", Invalid.NOT_A_FLAG),
+        (f"s.vtype = {term} AND p.ptype = {flag} AND NOT {is_flag('s.term')}", Invalid.NOT_A_FLAG),
         (f"s.vtype = {text} AND p.ptype = {flag}", Invalid.NOT_A_FLAG),
         (f"s.vtype = {term} AND {listed('term', 'list')}", Invalid.NOT_A_TERM),
         (listed('"of"', "of_list"), Invalid.NOT_A_TERM),

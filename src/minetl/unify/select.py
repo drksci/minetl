@@ -23,7 +23,7 @@ from minetl.unify.mapping import (
     Record,
     check_query,
 )
-from minetl.unify.model import NUMBERS, TIMES, YEAR
+from minetl.unify.model import NUMBERS, TIMES, YEAR_TYPE
 from minetl.unify.names import ColumnPart, ValueType
 
 RESULT = "Q"  # what a block's query gave
@@ -143,7 +143,7 @@ def _fields(given: Mapping[str, str]) -> str:
 def _type_of(range_: str | None) -> ValueType:
     if range_ is None or range_ in TEXTS:
         return ValueType.TEXT
-    if range_ == YEAR or range_ in TIMES:
+    if range_ == YEAR_TYPE or range_ in TIMES:
         return ValueType.TIME
     return ValueType.QUANTITY if range_ in NUMBERS else ValueType.TERM
 
