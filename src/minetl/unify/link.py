@@ -20,6 +20,7 @@ licence. That a row under a share-alike licence goes to that source's own files 
 
 from __future__ import annotations
 
+import threading
 import unicodedata
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
@@ -45,6 +46,7 @@ NAME_NOISE = "unify/name_noise.yaml"  # in the catalogue
 DISJOINT_FACTOR = 0.5
 _M_PER_DEGREE = 111_320.0
 _BATCH = 100_000
+_FUNCTION_LOCK = threading.Lock()
 
 
 class LinkRelation(Named):
@@ -164,8 +166,9 @@ def name_keys(con: duckdb.DuckDBPyConnection, names: Rows, noise: Mapping[str, W
     letter is left beyond noise and the words that name nothing: a number or a kind of place names no one thing.
     `lang` is a BCP 47 tag, of which the first part is read.
     """
-    if not con.execute("SELECT 1 FROM duckdb_functions() WHERE function_name = 'minetl_fold'").fetchall():
-        con.create_function("minetl_fold", _folded, [VARCHAR], VARCHAR, type=ARROW)
+    with _FUNCTION_LOCK:  # a function is of the database: two calls must not both create it
+        if not con.execute("SELECT 1 FROM duckdb_functions() WHERE function_name = 'minetl_fold'").fetchall():
+            con.create_function("minetl_fold", _folded, [VARCHAR], VARCHAR, type=ARROW)
     said = sorted(noise.items())
     con.register("link_name_rows", names)
     con.register(

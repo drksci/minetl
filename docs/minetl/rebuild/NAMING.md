@@ -68,7 +68,8 @@ ontology's names keeps the S1 comparison a plain equality with no mapping table.
   replaced by commit; an earlier table is addressed by its commit and can be rebuilt from raw and its snapshot.
 - A snapshot packs only the bodies its parent does not hold. Each unit's `pack` is the stem of the pack file
   that has its body (the parent's or an older one for an unchanged body), and is empty for a body in its own file.
-- **Partition** is the source id for a base facet, `h3r<res>-<cell>` for a derived spatial facet, `all`
+- **Partition** is the source id for a base facet, `h3r<res>-<cell>` for a derived spatial facet, a country's
+  two lower-case letters for an area of the unify layer (`cell` and the kinds' tables), `all`
   for a small global one. Reserved: `t<period>` (`t2026-12`) and two levels. Never `key=value`.
 - The catalogue itself is published as facets: `catalog_source`, `catalog_resource`, `catalog_facet`,
   `catalog_property`, `catalog_mapping`, and `catalog_stat` (measured per commit).

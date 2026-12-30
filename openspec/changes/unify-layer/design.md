@@ -1281,6 +1281,9 @@ CocoIndex runs every step. What is claimed of it is marked.
   code are never taken for rows of the new one.
 - **The first build** decodes every source again from the stored originals: that changes the bytes of the table files
   and no id, so the next cycle publishes those sources anew.
+- **Until H3 is a dependency, an area is a country** (task 2.8b). Records are paired within their country, and there is
+  no margin; a record of a table with no country is in the area `all`. Splitting a country by coarse H3 cell, and
+  sorting an area's files by a fine one with a box column, wait for the library.
 - **A thing's area** is the area of its first record's position, so it does not move when a member is added. A
   thing whose first record has no position (157 sites today) is in the area `none` of its country. A thing whose
   members lie in two areas is whole in the first record's.

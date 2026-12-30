@@ -77,6 +77,10 @@ SHARED = ("types", "classes", "enums")  # what an include adds to
 TERMS_NAMED_BY = {"group": "commodity_group", "realm": "working_realm"}  # a term's annotation, and the list it is of
 
 
+# what an area's files add to a kind's table; DuckDB names columns without case
+AREA_COLUMNS = ("bbox", "h3", "sources")
+
+
 class Choose(Named):
     """Which of several values of a property is shown; with none said, the order of statements alone decides."""
 
@@ -266,7 +270,8 @@ class Ontology(_Part):
                     faults.append(f"{kind}.{name}: a computed property has both from and expression")
                 elif ours.expression is not None and (why := self._unbound(holder, said)):
                     faults.append(f"{kind}.{name}: expression {why}")
-            taken = {c.casefold(): "a common column" for c in BASE_COLUMNS}  # DuckDB names columns without case
+            # and those of an area's files: the box, the H3 cell, and the sources of a thing of several
+            taken = {c.casefold(): "a common column" for c in (*BASE_COLUMNS, *AREA_COLUMNS)}
             for column in self.columns(kind):
                 of = f"of `{column.property}`"
                 if (other := taken.setdefault(column.name.casefold(), of)) != of:

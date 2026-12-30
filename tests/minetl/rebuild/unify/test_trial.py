@@ -642,3 +642,33 @@ def test_a_code_row_of_a_model_may_not_give_a_judgement_term(tmp_path: Path) -> 
 )
 def test_the_first_filter_of_wording(said: str, claimed: bool) -> None:
     assert claims(said) is claimed
+
+
+def _by_note(tmp_path: Path) -> Callable[[Layer], Path]:
+    """A join under which the records that have one `note` are one thing."""
+
+    def join(layer: Layer) -> Path:
+        first: dict[str, str] = {}
+        members: dict[str, str] = {}
+        for row in sorted(read_statements(layer).to_pylist(), key=lambda r: r["record_id"]):
+            if row["property"] == "note":
+                members[row["record_id"]] = first.setdefault(row["text"], row["record_id"])
+            else:
+                members.setdefault(row["record_id"], row["record_id"])
+        path = tmp_path / f"members-{len(list(tmp_path.glob('members-*')))}.parquet"
+        pq.write_table(pa.table({"id": list(members), "thing_id": list(members.values())}), path)
+        return path
+
+    return join
+
+
+@pytest.mark.parametrize(("pairs", "state"), [(1, ChangeState.APPLIED), (2, ChangeState.WAITING)])
+def test_a_change_that_joins_too_many_things_waits(tmp_path: Path, pairs: int, state: ChangeState) -> None:
+    notes = [f"n{i // 2}" if i < 2 * pairs else f"own{i}" for i in range(2000)]
+    given = inputs(tmp_path, {"NAME": ["a"] * 2000, "NOTE": notes}, join=_by_note(tmp_path))
+    first = run(given, [facts(), column("NAME", "name")])
+    done = run(given, [column("NOTE", "note")], first, "run-2")
+    assert states(done) == [("NOTE", state)]
+    found = figures(done, ".NOTE")
+    assert (found["joined"], found["split"], found["membership"]) == (pairs, 0, {SOURCE: 2 * pairs})
+    assert failed(done, ".NOTE") == ([] if state is ChangeState.APPLIED else [Bound.MEMBERSHIP])
