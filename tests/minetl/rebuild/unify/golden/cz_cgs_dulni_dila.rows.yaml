@@ -1,0 +1,166 @@
+# The columns of cz_cgs_dulni_dila as stored, and the rows that its golden facts cite, as served. The values of
+# `spravce` are left out: they may name a person.
+# (CC BY 4.0) Czech Geological Survey
+columns:
+  objectid: BIGINT
+  id_dd: INTEGER
+  id_sdd: DOUBLE
+  cislo_oznameni: VARCHAR
+  nazev_dila: VARCHAR
+  kategorie_dila: VARCHAR
+  druh_dila: VARCHAR
+  profil_dila: VARCHAR
+  rozmery_usti: VARCHAR
+  hloubka_delka_dila: DOUBLE
+  ukonceni_provozu: VARCHAR
+  oznameno_rok: SMALLINT
+  surovina: VARCHAR
+  spravce: VARCHAR
+  y_sour: DOUBLE
+  x_sour: DOUBLE
+  z_sour: DOUBLE
+  katastr_nazev: VARCHAR
+  katastr_cislo: INTEGER
+  okres_nazev: VARCHAR
+  kraj_nazev: VARCHAR
+  mapa_zm50: VARCHAR
+  cis_podd_uzemi: INTEGER
+  sidlo_obu: VARCHAR
+  signatury: VARCHAR
+  datum_zmen: TIMESTAMP WITH TIME ZONE
+  geometry_wkb: BLOB
+rows:
+- objectid: 451
+  id_dd: 29
+  id_sdd: 298.0
+  cislo_oznameni: '299'
+  nazev_dila: Hrad - Zámecká štola
+  kategorie_dila: Staré důlní dílo
+  druh_dila: Štola
+  profil_dila: Jiný
+  rozmery_usti: 1,7x0,8
+  hloubka_delka_dila: 21.0
+  ukonceni_provozu: do 19. století
+  oznameno_rok: 1996
+  surovina: Polymetalické rudy
+  y_sour: 687182.85
+  x_sour: 1094207.54
+  z_sour: 351.0
+  katastr_nazev: Ledeč nad Sázavou
+  katastr_cislo: 679712
+  okres_nazev: Havlíčkův Brod
+  kraj_nazev: Kraj Vysočina
+  mapa_zm50: '2312'
+  cis_podd_uzemi: 2665
+  sidlo_obu: Hradec Králové
+  signatury: GF P108670-GF P108792-GF P156545
+  geometry_wkb: 0101000000403333b39df824c1a0703d8a3fb230c1
+- objectid: 27867
+  id_dd: 253
+  nazev_dila: Petr 6
+  kategorie_dila: Opuštěné důlní dílo
+  druh_dila: Jáma
+  profil_dila: Kruhový
+  rozmery_usti: '4'
+  hloubka_delka_dila: 245.8
+  ukonceni_provozu: po r. 1945
+  surovina: Uhlí černé
+  y_sour: 623235.0
+  x_sour: 1005520.0
+  z_sour: 509.49
+  katastr_nazev: Starý Sedloňov
+  katastr_cislo: 691747
+  okres_nazev: Trutnov
+  kraj_nazev: Královéhradecký kraj
+  mapa_zm50: '0433'
+  cis_podd_uzemi: 3493
+  sidlo_obu: Hradec Králové
+  signatury: GF P088333-GF P136499
+  datum_zmen: '2019-05-30 14:49:00+00:00'
+  geometry_wkb: 010100000000000000060523c100000000a0af2ec1
+- objectid: 15565
+  id_dd: 5539
+  nazev_dila: Komín A2-0/p-15
+  kategorie_dila: Opuštěné důlní dílo
+  druh_dila: Komín
+  hloubka_delka_dila: 21.0
+  ukonceni_provozu: po r. 1945
+  surovina: Radioaktivní suroviny
+  y_sour: 850909.0
+  x_sour: 995336.0
+  z_sour: 851.2
+  katastr_nazev: Abertamy
+  katastr_cislo: 600016
+  okres_nazev: Karlovy Vary
+  kraj_nazev: Karlovarský kraj
+  mapa_zm50: '1121'
+  cis_podd_uzemi: 511
+  sidlo_obu: Sokolov
+  datum_zmen: '2021-02-17 19:23:00+00:00'
+  geometry_wkb: 010100000000000000baf729c10000000010602ec1
+- objectid: 9954
+  id_dd: 10622
+  id_sdd: 1474.0
+  cislo_oznameni: '1457'
+  nazev_dila: Kutací (N3)
+  kategorie_dila: Opuštěné důlní dílo
+  druh_dila: Jáma
+  profil_dila: Nezjištěný
+  ukonceni_provozu: do 19. století
+  oznameno_rok: 2004
+  surovina: Uhlí černé
+  y_sour: 468180.0
+  x_sour: 1101184.0
+  z_sour: 0.0
+  katastr_nazev: Slezská Ostrava
+  katastr_cislo: 714828
+  okres_nazev: Ostrava-město
+  kraj_nazev: Moravskoslezský kraj
+  mapa_zm50: '1543'
+  cis_podd_uzemi: 5451
+  sidlo_obu: Ostrava
+  signatury: GF P119411
+  geometry_wkb: 01010000000000000050931cc10000000080cd30c1
+- objectid: 19161
+  id_dd: 29318
+  nazev_dila: Větrní šachtice Anna
+  kategorie_dila: Opuštěné důlní dílo
+  druh_dila: Šachtice
+  hloubka_delka_dila: 0.1
+  ukonceni_provozu: po r. 1945
+  surovina: Uhlí černé
+  y_sour: 775350.0
+  x_sour: 1022370.0
+  z_sour: 333.19
+  katastr_nazev: Hřešice
+  katastr_cislo: 648965
+  okres_nazev: Kladno
+  kraj_nazev: Středočeský kraj
+  mapa_zm50: '1212'
+  cis_podd_uzemi: 1689
+  sidlo_obu: Praha
+  geometry_wkb: 0101000000000000006ca927c10000000044332fc1
+- objectid: 29780
+  id_dd: 29536
+  id_sdd: 2709.0
+  cislo_oznameni: '2576'
+  nazev_dila: propad Jílové u Prahy-Radlík (vrt V 9)
+  kategorie_dila: Není důlní dílo
+  druh_dila: Vrt
+  profil_dila: Kruhový
+  hloubka_delka_dila: 23.0
+  oznameno_rok: 2013
+  surovina: neuvedeno
+  y_sour: 740207.99
+  x_sour: 1062925.92
+  z_sour: 424.42
+  katastr_nazev: Libeř
+  katastr_cislo: 682560
+  okres_nazev: Praha-západ
+  kraj_nazev: Středočeský kraj
+  mapa_zm50: '1242'
+  cis_podd_uzemi: 2205
+  sidlo_obu: Praha
+  signatury: GF FZ005151-GF P147736-GF P147749
+  datum_zmen: '2016-08-16 19:21:00+00:00'
+  geometry_wkb: 0101000000a047e1fadf9626c1c01e85eb0d3830c1
