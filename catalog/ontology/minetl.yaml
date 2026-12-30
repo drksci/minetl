@@ -1,0 +1,285 @@
+# The vocabulary of the unify layer: what a person has written or pinned, and what has been adopted (design section 3 of
+# openspec/changes/unify-layer). LinkML's shape, read as plain YAML by src/minetl/unify/model.py. A kind is a class and
+# its properties are the class's attributes; a list of terms is an enum, in minetl/terms.yaml. Our annotations:
+# `choose`, `tolerance` (a position's is in metres), `applies`, `judgement`, `pinned`.
+id: https://github.com/drksci/minetl/ontology/minetl
+name: minetl
+prefixes: {linkml: 'https://w3id.org/linkml/', minetl: 'https://github.com/drksci/minetl/ontology/'}
+default_prefix: minetl
+default_range: string
+imports: ['linkml:types', minetl/terms]
+types:
+  geometry: {typeof: string, uri: 'xsd:string', description: 'A point, line or area.'}
+classes:
+  site:
+    description: A mine, prospect or mineral occurrence; a group of mines is a site of kind group.
+    attributes:
+      name: {title: Name, range: string}
+      alt_names:
+        title: Other names
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+      status: {title: Status, range: site_status}
+      working_type: {title: Working type, range: string}
+      commodity_codes:
+        title: Commodities
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+      primary_commodity_code: {title: Primary commodity, range: string}
+      position:
+        title: Position
+        range: geometry
+        annotations: {tolerance: 10}
+      discovery_year:
+        title: Discovery year
+        range: integer
+        annotations: {choose: smallest}
+      has_production:
+        title: Recorded production
+        range: boolean
+        annotations: {choose: largest}
+      has_resource:
+        title: Recorded resource
+        range: boolean
+        annotations: {choose: largest}
+      depth_m:
+        title: Depth
+        range: float
+        unit: {ucum_code: m}
+        annotations: {choose: largest}
+      length_m:
+        title: Length of workings
+        range: float
+        unit: {ucum_code: m}
+        annotations: {choose: largest}
+      width_m:
+        title: Width of workings
+        range: float
+        unit: {ucum_code: m}
+        annotations: {choose: largest}
+      description: {title: Description, range: string}
+      country: {title: Country, range: string}
+      admin1: {title: Region, range: string}
+      admin1_reported: {range: string}
+      site_kind: {title: Kind of site, range: site_kind}
+      commodity:
+        title: Commodities (harmonised)
+        range: commodity
+        multivalued: true
+        annotations: {choose: every}
+      commodity_groups: {title: Commodity groups, range: commodity_group, multivalued: true}
+      working_types:
+        title: Kinds of workings
+        range: working_type
+        multivalued: true
+        annotations: {choose: every}
+      working_realms: {title: Realms of workings, range: working_realm, multivalued: true}
+      size_class: {title: Size class, range: size_class}
+      size_basis: {title: Size graded by, range: string}
+      era: {title: Era, range: mining_era}
+      primary_commodity: {title: Main commodity, range: commodity}
+      commodity_size_class: {title: Size class by commodity, range: size_class, multivalued: true}
+      main_commodity_size:
+        title: Main commodity size (contained)
+        range: float
+        unit: {ucum_code: t}
+      exploration_status: {title: Exploration status, range: exploration_status}
+      working_presence: {range: working_presence, multivalued: true}
+      working_count:
+        range: integer
+        multivalued: true
+        unit: {ucum_code: '1'}
+        annotations: {choose: largest}
+      first_worked_year:
+        title: First worked
+        range: integer
+        annotations: {choose: smallest}
+      last_worked_year:
+        title: Last worked
+        range: integer
+        annotations: {choose: largest}
+      production_total: {range: float}
+      exposure_type: {title: Exposure, range: string}
+      site_group:
+        title: Publisher grouping
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+      locality: {title: Locality, range: string}
+      location_method: {title: Location method, range: location_method}
+      field_checked: {title: Field checked, range: boolean}
+      record_updated:
+        title: Record last updated
+        range: date
+        annotations: {choose: largest}
+      record_created:
+        title: Record created
+        range: date
+        annotations: {choose: smallest}
+      in_current_release:
+        title: In the current release
+        range: boolean
+        annotations: {choose: largest}
+      host_unit:
+        title: Host units
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+      host_age:
+        title: Host rock ages
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+      host_lithology:
+        title: Host rock
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+      deposit_model:
+        title: Deposit model
+        range: deposit_type
+        multivalued: true
+        annotations: {choose: every}
+      deposit_model_detail:
+        title: Deposit model (detailed)
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+      mineralisation_age:
+        title: Mineralisation age
+        range: date
+        multivalued: true
+        annotations: {choose: every}
+      ore_mineral:
+        title: Ore minerals
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+      ore_observation:
+        title: Ore observations
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+      deposit_form:
+        title: Deposit form
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+      deposit_expression:
+        title: Deposit expression
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+      alteration:
+        title: Alteration
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+      orientation:
+        range: float
+        multivalued: true
+        unit: {ucum_code: deg}
+      narrative:
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+      web_link:
+        title: Web links
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+      historic_tenure_ref: {range: tenure}
+      document_count: {title: Documents, range: integer}
+  working:
+    description: 'One physical feature of mining: a shaft, adit, pit, dump or opening.'
+    attributes:
+      feature_type: {title: Feature type, range: string}
+      remediation_status: {title: Remediation, range: remediation_status}
+      depth_m:
+        title: Depth
+        range: float
+        unit: {ucum_code: m}
+      position:
+        title: Position
+        range: geometry
+        annotations: {tolerance: 10}
+      site_link: {title: Site, range: site}
+      working_type: {range: working_type}
+      working_name: {range: string, multivalued: true}
+      working_direction: {range: string}
+      rehabilitation_year: {range: integer}
+      rehabilitation_method: {range: string, multivalued: true}
+      commodity: {range: commodity, multivalued: true}
+      working_ref: {range: string}
+      mine_seam: {range: string}
+      vent_position: {range: geometry}
+      remediation_area: {range: geometry}
+      tailings_containment: {range: string}
+      vent_construction: {range: string}
+      area_m2:
+        range: float
+        unit: {ucum_code: m2}
+      depth_min_m:
+        title: Depth (lower bound)
+        range: float
+        unit: {ucum_code: m}
+      depth_max_m:
+        title: Depth (upper bound)
+        range: float
+        unit: {ucum_code: m}
+      country: {title: Country, range: string}
+      admin1: {title: Region, range: string}
+  document:
+    description: A report, plan, map, article or image set, with its files.
+    attributes:
+      title: {range: string}
+      year: {range: date}
+      authors: {range: string}
+      citation_source: {range: string}
+      document_type: {range: document_type}
+  place:
+    description: 'A named area or point that is not a mine: town, region, country, mining field, map sheet, basin.'
+    attributes:
+      place_geometry: {range: geometry}
+      program_class: {range: string}
+      program_status: {range: string}
+      commodity: {range: commodity, multivalued: true}
+      place_name: {range: string}
+      place_kind: {range: place_kind}
+  party:
+    description: A person or body with a role.
+    attributes:
+      party_name: {range: string}
+      party_kind: {range: party_kind}
+  tenure:
+    description: A title to mine or explore.
+    attributes:
+      tenure_type: {range: tenure_type}
+      tenure_number: {range: string}
+      locality: {range: string}
+  event:
+    description: 'Something dated that happened or was measured at a site: production, a resource estimate, exploration.'
+    attributes:
+      activity_type: {range: activity_type}
+      period: {range: date}
+      ore_type: {range: ore_type}
+      ore_amount:
+        range: float
+        unit: {ucum_code: t}
+      commodity_amount: {range: float, multivalued: true}
+      product_form: {range: product_form, multivalued: true}
+      recovered_grade: {range: float, multivalued: true}
+      sequence: {range: integer}
+      mine_life_flag: {range: boolean}
+      activity_name: {range: string}
+      activity_note: {range: string, multivalued: true}
+      category: {range: measure_category}
+      reporting_code: {range: reporting_code}
+      as_at_year: {range: integer}
+      ore_tonnage:
+        range: float
+        unit: {ucum_code: t}
+      grade: {range: float, multivalued: true}
+      size_class: {range: size_class}
