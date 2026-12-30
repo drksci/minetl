@@ -345,7 +345,7 @@ class Api:
         if stopped != WHOLE[self.name] or details.get("refusal"):
             why = ": ".join(str(w) for w in (stopped, details.get("refusal_category")) if w)
             state = CallState.DECLINED if details.get("refusal") else None
-            state = state or _STATES.get(response.finish_reason, CallState.INVALID)
+            state = state or _STATES.get(response.finish_reason or "", CallState.INVALID)
             return call.ended(state, reason=why, **found)
         if not is_the_model:  # a score belongs to one model
             return call.ended(CallState.INVALID, reason=f"another model answered than {call.model}", **found)

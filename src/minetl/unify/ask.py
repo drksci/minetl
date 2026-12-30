@@ -216,7 +216,7 @@ class _Keeper:
 def _waiting(book: CallBook, settings: Settings, providers: Mapping[str, Provider]) -> dict[str, list[Call]]:
     found: dict[str, list[Call]] = {}
     for call in book.calls:
-        if call.state == CallState.ASKED and (at := settings.endpoint_of(call)) in providers:
+        if call.state == CallState.ASKED and (at := settings.endpoint_of(call)) is not None and at in providers:
             found.setdefault(at, []).append(call)
     return found
 
