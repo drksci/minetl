@@ -27,7 +27,8 @@ from minetl.runner.report_files import OCR_TEXT, REPORT_MAIN
 pytestmark = pytest.mark.fast
 
 SRC = Path(__file__).resolve().parents[3] / "src" / "minetl"
-PACKAGES = ("connectors", "contracts", "store", "landing", "producers", "engine", "runner", "harness")
+PACKAGES = ("connectors", "contracts", "store", "landing", "producers", "engine", "runner", "harness", "unify")
+UNIFY = "unify/"
 ENUM_BASES = {"StrEnum", "Named"}
 # keyword arguments whose strings are names of things (a producer's id, columns), never one of these values
 NAMING = {"id", "optional_id", "unhashed", "layer_in_query", "layers_option", "part_option"}
@@ -148,10 +149,12 @@ def bare(path: str, tree: ast.Module, values: Mapping[str, set[str]], named: fro
 
 def test_no_bare_string_stands_for_a_declared_value_and_runner_names_no_kind() -> None:
     modules = list(_modules())
-    values = declared(tree for _, tree in modules)
+    values = declared(tree for path, tree in modules if not path.startswith(UNIFY))
+    # `unify` names what is said of a publisher's column (`name`, `text`, `from`): elsewhere those words mean others
+    of_unify = declared(tree for _, tree in modules)
     found: dict[tuple[str, str, str], str] = {}
     for path, tree in modules:
-        found |= bare(path, tree, values, kinds())
+        found |= bare(path, tree, of_unify if path.startswith(UNIFY) else values, kinds())
     assert not (new := {k: v for k, v in found.items() if k not in EXCEPTIONS}), "\n".join(
         f"{path}, {why}" for (path, _, _), why in sorted(new.items())
     )

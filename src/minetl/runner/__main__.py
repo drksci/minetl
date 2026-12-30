@@ -16,6 +16,8 @@
     errata [--file <csv>]      what would become of each erratum of the list in use, or of a local copy; writes nothing
     errata draft <source> <table> <key column> <key> <column>   a row for that cell, its guard filled in
     verify [source]            read a published source, or without one the facets, back anonymously and check it
+    ask [source...]            what the columns mean: takes in the answers there are, asks what is open, says what is
+                               left (--dry-run: counts only); who answers is set in `catalog/unify.yaml`
     withdraw <source> --reason "..."   what taking the source down would remove; with --confirm, delete it from both
                                datasets, after its entry says that no run is to publish it again
     probe <url>                one request to an address by hand; a host that keeps failing is left alone for a day
@@ -32,6 +34,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+from contextlib import nullcontext
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
@@ -77,6 +80,11 @@ from minetl.services.browser import SessionBrowser
 from minetl.services.hf import client
 from minetl.services.http import BrowserSession, Client, Pace
 from minetl.store.files import FsFiles
+from minetl.unify import ask as unify_ask
+from minetl.unify.calls import CallBook
+from minetl.unify.providers import provider_of
+from minetl.unify.settings import Settings
+from minetl.unify.vocabulary import present
 
 # A traceback that printed local variables could print the Hub token.
 app = typer.Typer(no_args_is_help=True, add_completion=False, pretty_exceptions_show_locals=False)
@@ -299,6 +307,52 @@ def _rehearse(store: str, catalog: Path, sources: list[str], accept: frozenset[s
         raise typer.Exit(1) from None
     if not is_ok:
         raise typer.Exit(1)
+
+
+@app.command()
+def ask(
+    sources: Annotated[list[str] | None, typer.Argument()] = None,
+    store: Store = DEFAULT_STORE,
+    catalog: Catalog = Path("catalog"),
+    work: Work = DEFAULT_WORK,
+    pack: Annotated[Path, typer.Option(help="the folder of questions and answers of the provider `session`")] = Path(
+        "out/pack"
+    ),
+    dry_run: Annotated[bool, typer.Option("--dry-run", help="count what is open; ask and take in nothing")] = False,
+) -> None:
+    """Ask what the stored columns mean, and take in the answers that have come.
+
+    Without a source it asks about every stored one. Answers are kept in the store's root and are not asked again."""
+    known = all_sources(catalog)
+    if unknown := set(sources or ()) - set(known):
+        raise typer.BadParameter(f"not in the catalogue: {', '.join(sorted(unknown))}")
+    settings, entries, root = Settings.load(catalog), Catalogue(catalog), _root(store)
+    # two locks: the store is held while it is read, and not while a provider takes its time to answer
+    with nullcontext(True) if dry_run else only_run(root / unify_ask.ASKING) as is_alone:
+        with nullcontext(is_alone) if dry_run or not is_alone else only_run(root) as is_ours:
+            if not is_ours:
+                typer.echo("another run is working; nothing done")
+                return
+            files, wanted = FsFiles(store), sources or list(known)
+            steps = asyncio.run(unify_ask.measure(files, entries, wanted, settings, work, typer.echo))
+            measured = unify_ask.profiles(steps, typer.echo)
+        typer.echo(f"profiles made={measured.made} columns={len(measured.columns)} failed={len(measured.failed)}")
+        for table, why in measured.failed.items():
+            typer.echo(f"  {table}: {why}", err=True)
+        book = CallBook(root)
+        done = unify_ask.ask(
+            measured.columns,
+            unify_ask.about(entries, sorted(steps)),
+            present(catalog),
+            settings,
+            provider_of(settings, catalog, pack),
+            book,
+            typer.echo,
+            is_dry=dry_run,
+        )
+    for line in unify_ask.lines(done, settings):
+        typer.echo(line)
+    raise typer.Exit(1 if done.stopped or measured.failed else 0)
 
 
 @app.command()
