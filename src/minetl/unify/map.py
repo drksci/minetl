@@ -118,7 +118,7 @@ def map_table(
         reads = _said(con, mapping, said, ontology)
         _codes(con, mapping, said, ontology)
         _coded(con, mapping.source)
-        _read(con, said, ontology)
+        _read(con, mapping.source, said, ontology)
         _applied(con, ontology)
         _units(con)
         _placed(con, crs.pop(), box)
@@ -435,13 +435,14 @@ _FOUND = pa.schema(
         ("ref_kind", pa.string()),
         ("ref_space", pa.string()),
         ("ref_key", pa.string()),
+        ("of", pa.string()),
         ("qualifier", pa.string()),
         ("confidence", pa.float64()),
     ]
 )
 
 
-def _read(con: duckdb.DuckDBPyConnection, table: TableMapping, ontology: Ontology) -> None:
+def _read(con: duckdb.DuckDBPyConnection, source: str, table: TableMapping, ontology: Ontology) -> None:
     """What the readers of the table's columns find in their texts, added to `_coded` as statements to be converted
     and checked as any other. A property that the record's kind does not have is said of the record's site."""
     con.execute("ALTER TABLE _coded ADD COLUMN reader VARCHAR")
@@ -482,7 +483,8 @@ def _read(con: duckdb.DuckDBPyConnection, table: TableMapping, ontology: Ontolog
                                 "value_text": finding.text,
                                 "term": finding.term,
                                 "ref_kind": finding.ref_kind,
-                                "ref_space": finding.ref_space,
+                                "ref_space": finding.ref_space and f"{source}.{finding.ref_space}",  # the source's own
+                                "of": finding.of,
                                 "ref_key": finding.ref_key,
                                 "qualifier": finding.qualifier,
                                 "confidence": finding.confidence,
@@ -498,7 +500,7 @@ def _read(con: duckdb.DuckDBPyConnection, table: TableMapping, ontology: Ontolog
         f" CASE WHEN {of_site} THEN a.ref_space ELSE c.key_space END AS key_space,"
         f" CASE WHEN {of_site} THEN [a.ref_key] ELSE c.key END AS key,"
         " c._row, c.item, c.col, f.place, f.property, f.vtype, f.number, f.unit, f.value_text AS text, f.term,"
-        " f.ref_kind, f.ref_space, f.ref_key, f.qualifier, f.quote AS said, f.quote AS word, f.quote, f.reader,"
+        ' f.ref_kind, f.ref_space, f.ref_key, f."of", f.qualifier, f.quote AS said, f.quote AS word, f.quote, f.reader,'
         " least(c.sure, f.confidence) AS sure, c.code_origin"
         " FROM _coded c JOIN _found f ON f.block = c.block AND f.col = c.col AND f.whole = c.text"
         " AND f.publisher_kind IS NOT DISTINCT FROM c.of_word"

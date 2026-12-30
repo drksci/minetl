@@ -122,3 +122,6 @@
 - {table: workings, row: 1, property: working_presence, record: "urn:minetl:site:au_qld_minocc/13915", column: GULLY_RAKING, says: "a gully was raked, which is no dredging", value: {word: "true", term: PRESENT, of: ALLUVIAL, note: "column_present: GULLY_RAKING"}}
 - {table: text, row: 7, property: narrative, record: "urn:minetl:site:au_qld_minocc/40137", column: TEXT, says: "a piece longer than the cut is not a cut one", value: {text: "No. 3 North'. Rands (1889)", contains: true, note: "publisher_kind: SUMMARY COMMENTS"}}
 - {table: host_rock, row: 0, property: host_age, record: "urn:minetl:site:au_qld_minocc/43621", column: Host Rock 1, says: "the host is Palaeoproterozoic", value: {text: PALAEOPROTEROZOIC}}
+
+# What the readers find in the texts
+- {table: text, row: 10, property: depth_m, record: "urn:minetl:site:au_qld_minocc/541937", column: TEXT, says: "a tunnel 7.9 m deep", value: {number: 7.9, unit: m}}

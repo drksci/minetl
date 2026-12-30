@@ -8,10 +8,11 @@ ordering and overlap rules a DuckDB pattern (RE2) does not hold.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from minetl.core.measure import _AXIS, _DIM, parse_dimensions  # pyright: ignore[reportPrivateUsage]: for the quote
+from minetl.core.measure import _AXIS, _DIM, LENGTH_TO_M, parse_dimensions  # pyright: ignore[reportPrivateUsage]: for the quote
 from minetl.unify.names import ReaderName
 
 
@@ -28,6 +29,7 @@ class Finding:
     ref_kind: str | None = None
     ref_space: str | None = None
     ref_key: str | None = None
+    of: str | None = None  # a term of a list: what the value is of
     qualifier: str | None = None
     confidence: float = 1.0
 
@@ -72,6 +74,46 @@ def _dimensions(text: str, _kind: str | None) -> list[Finding]:
     return out
 
 
+# depth_phrase_v1, location_note_v1, old_tenure_v1, mining_field_v1 and url_v1 were AMA's `rules/text.py`, deleted
+# with it (commit 40187f4d) and in no module that stays: their patterns are here. The frozen pipeline never ran them.
+_DEPTHS = (
+    re.compile(r"(\d+(?:\.\d+)?)\s*(M|METRES?|METERS?|FT|FEET|')?\s*(?:DEEP|IN\s+DEPTH)\b", re.IGNORECASE),
+    re.compile(r"\bDEPTH\s+OF\s*(\d+(?:\.\d+)?)\s*(M|METRES?|FT|FEET)?", re.IGNORECASE),
+)
+_FEET = ("FT", "FEET", "'")
+_NEGATED = re.compile(r"\b(?:NOT|NEVER)\s+$", re.IGNORECASE)
+_DATES = range(1800, 2031)  # a whole number here with no unit is a year, and no depth
+_NARRATIVE = 0.6  # a depth in a narrative may be a drillhole's or an orebody's
+
+
+def _depth_phrase(text: str, _kind: str | None) -> list[Finding]:
+    """The greatest depth that the text states; no unit is metres."""
+    best: tuple[float, str] | None = None
+    for pattern in _DEPTHS:
+        for found in pattern.finditer(text):
+            value, unit = float(found.group(1)), (found.group(2) or "").upper()
+            metres = value * LENGTH_TO_M["FT"] if unit in _FEET else value
+            dated = not unit and value.is_integer() and int(value) in _DATES
+            if dated or metres > _MOST_M["depth_m"] or _NEGATED.search(text[: found.start()]):
+                continue
+            if best is None or metres > best[0]:
+                best = (metres, found.group(0))
+    if best is None:
+        return []
+    return [Finding("depth_m", best[1], number=best[0], unit="m", confidence=_NARRATIVE)]
+
+
+_NARRATIVES = frozenset(  # the kinds of `Text` that the frozen mapping allows a depth phrase in
+    {
+        "MINERAL OCCURRENCE REMARKS",
+        "OTHER REMARKS",
+        "MINE WORKINGS COMMENTS",
+        "HISTORICAL INFORMATION ABOUT SITE",
+    }
+)
+
+
 READERS: dict[ReaderName, Reader] = {
     ReaderName.DIMENSIONS: Reader(_dimensions, frozenset(_MOST_M)),
+    ReaderName.DEPTH_PHRASE: Reader(_depth_phrase, frozenset({"depth_m"}), _NARRATIVES),
 }

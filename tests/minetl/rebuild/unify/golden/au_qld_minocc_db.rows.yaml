@@ -792,6 +792,30 @@ text:
     Type of Text: SUMMARY COMMENTS
     TEXT: Rands (1889) described the Phoenix reef at the 152m level (in the 'Phoenix Slates') as three branches, 7m apart.
       The east and west branches were generally narrow; the middle reef at the level was about 150mm wide and subeconomic.
+  - SITE_NO: 541937
+    MAIN_OCCUR_NAME: UNNAMED 217825
+    Type of Text: MINE WORKINGS COMMENTS
+    TEXT: TUNNEL 7.9M DEEP
+  - SITE_NO: 45097
+    MAIN_OCCUR_NAME: CECCHI'S HILL
+    Type of Text: LOCATION ACCURACY (MINOCC)
+    TEXT: GPS/50m
+  - SITE_NO: 480939
+    MAIN_OCCUR_NAME: SEXTON
+    Type of Text: LOCATION ACCURACY (MINOCC)
+    TEXT: Site has not been field checked.
+  - SITE_NO: 480518
+    MAIN_OCCUR_NAME: HIGH TOP
+    Type of Text: HISTORIC MINING FIELD
+    TEXT: Cracow Goldfield
+  - SITE_NO: 506248
+    MAIN_OCCUR_NAME: MOUNT BIRNIE
+    Type of Text: OLD MINING TENURE INFORMATION
+    TEXT: ML 686, 742, 743, 744; ML 5650 and ML 5665 (St Mungo No.4)
+  - SITE_NO: 493530
+    MAIN_OCCUR_NAME: RUSTY KNOB
+    Type of Text: HISTORIC MINING FIELD
+    TEXT: Could be part of the Mount Spencer Field.
 biblio:
   columns:
     SITE_NO: BIGINT

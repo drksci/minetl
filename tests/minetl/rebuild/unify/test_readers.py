@@ -41,3 +41,19 @@ def test_dimensions(text: str, said: Said) -> None:
 def test_a_finding_quotes_the_words_it_was_read_from() -> None:
     [found] = READERS[ReaderName.DIMENSIONS].read("shaft, 36.6m deep, timbered", None)
     assert found.quote == "36.6m deep"
+
+
+@pytest.mark.parametrize(
+    ("text", "said"),
+    [
+        ("shaft 120m deep and a winze 20 feet deep", [("depth_m", 120.0, None)]),  # the greatest
+        ("a depth of 66 ft", [("depth_m", pytest.approx(66 * 0.3048), None)]),
+        ("shaft 40' deep", [("depth_m", pytest.approx(40 * 0.3048), None)]),
+        ("40 m wide", []),  # a width is no depth
+        ("IN 1902 DEEP LEADS WERE WORKED", []),  # a number that is a date
+        ("the shaft is not 30 m deep", []),
+        ("3000 m deep", []),  # a slip
+    ],
+)
+def test_depth_phrase(text: str, said: Said) -> None:
+    assert _said(ReaderName.DEPTH_PHRASE, text) == said
