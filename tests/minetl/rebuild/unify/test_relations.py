@@ -26,7 +26,7 @@ pytestmark = pytest.mark.fast
 N = 60
 A, B = "xx_example_a", "xx_example_b"
 MINES = {
-    "no": [500 + 7 * i for i in range(N)],
+    "no": [500 + 7 * i + i % 3 for i in range(N)],
     "mine": [f"Mine {i}" for i in range(N)],
     "lat": [-20 - i / 7 for i in range(N)],
     "state": ["QLD"] * (N - 1) + ["NSW"],
@@ -153,16 +153,80 @@ def _declaring(table: pa.Table, column: str, codes: dict[str, str]) -> pa.Table:
     return table.cast(table.schema.set(at, table.schema.field(at).with_metadata({FIELD_CODES: said})))
 
 
+def _declared(tmp_path: Path, codes: dict[str, str], said: list[str]) -> list[tuple[str, str]]:
+    """What is said of `K`, whose declared codes stand beside `said`, four rows a code."""
+    keys = list(codes)
+    column = [keys[i % len(keys)] for i in range(N)]
+    table = _declaring(pa.table({"K": column, "said": said}), "K", codes)
+    rows = relations_of(A, {"t": [write(table, tmp_path / "t.parquet")]}).to_pylist()
+    return [(r["column"], r["relation"]) for r in rows if r["relation"] != Relation.NEAR]
+
+
 @pytest.mark.parametrize("is_wrong", [False, True])
-def test_a_code_that_the_publisher_declares_needs_no_name_and_no_number_of_values(
-    tmp_path: Path, is_wrong: bool
-) -> None:
-    said = ["Open cut", "Shaft"] * (N // 2)
+def test_a_code_that_the_publisher_declares_needs_no_name(tmp_path: Path, is_wrong: bool) -> None:
+    codes = {str(i): f"Kind {i}" for i in range(12)}
+    said = [f"Kind {i % 12}" for i in range(N)]
     if is_wrong:
         said[3] = "Adit"
-    table = _declaring(pa.table({"K": [1, 2] * (N // 2), "said": said}), "K", {"1": "Open cut", "2": "Shaft"})
-    rows = relations_of(A, {"t": [write(table, tmp_path / "t.parquet")]}).to_pylist()
-    assert [(r["column"], r["relation"]) for r in rows] == ([] if is_wrong else [("K", Relation.CODE_OF)])
+    assert _declared(tmp_path, codes, said) == ([] if is_wrong else [("K", Relation.CODE_OF)])
+
+
+@pytest.mark.parametrize(
+    "codes",
+    [
+        {"1": "Yes", "0": "No"},  # too few to tell
+        {str(i): f"Kind {i}" for i in range(9)},
+        {f"Kind {i}": f"Kind {i}" for i in range(12)},  # each its own label: any column with the same words passes
+        {**{f"Kind {i}": f"Kind {i}" for i in range(9)}, **{str(i): f"Other {i}" for i in range(3)}},
+    ],
+)
+def test_declared_codes_that_show_too_little_set_nothing_aside(tmp_path: Path, codes: dict[str, str]) -> None:
+    names = list(codes.values())
+    assert _declared(tmp_path, codes, [names[i % len(names)] for i in range(N)]) == []
+
+
+def _coded(rows: int, k: int, code: str = "MINE_CODE", label: str = "MINE") -> dict[str, list[Any]]:
+    return {code: [f"C{i % k}x" for i in range(rows)], label: [f"Mine {i % k}" for i in range(rows)]}
+
+
+def test_a_column_that_tables_are_joined_on_is_no_code(tmp_path: Path) -> None:
+    mines = {"CODE": [f"C{i}x" for i in range(30)], "LAT": [-20 - i / 7 for i in range(30)]}
+    production = {**_coded(300, 30), "T": [i * 1.5 for i in range(300)]}
+    assert _relations(tmp_path, production=production)["production.MINE_CODE"]["relation"] == Relation.CODE_OF
+    found = _relations(tmp_path, production=production, mines=mines)
+    assert found["production.MINE_CODE"]["relation"] == Relation.NEAR
+
+
+def test_a_column_with_hardly_two_rows_a_value_is_no_code(tmp_path: Path) -> None:
+    """Two to one, over half of its values: the rows are all but named by it."""
+    at = [i % 40 for i in range(60)]
+    table = {"SITE_CODE": [f"C{i}" for i in at], "SITE_NAME": [f"Name {i}" for i in at]}
+    found = _relations(tmp_path, t=table)
+    assert {r["relation"] for r in found.values()} == {Relation.NEAR}
+
+
+@pytest.mark.parametrize(
+    ("code", "label", "is_one"),
+    [("COMMODITY_CODE_1", "COMMODITY_2", False), ("COMMODITY_CODE_1", "COMMODITY_1", True)],
+)
+def test_a_number_in_a_name_is_one_of_its_words(tmp_path: Path, code: str, label: str, is_one: bool) -> None:
+    found = _relations(tmp_path, t=_coded(N, 12, code, label))
+    assert (found[f"t.{code}"]["relation"] == Relation.CODE_OF) is is_one
+
+
+@pytest.mark.parametrize("step", [3, 10, 100])
+def test_numbers_that_go_up_in_steps_are_a_run(tmp_path: Path, step: int) -> None:
+    """Two sequences that have nothing to do with each other hold each other's numbers."""
+    mines = {"GRID_REF": [step * i + 1 for i in range(N)], "NO": [step * i + 1 for i in range(N)]}
+    papers = {"PAPER_NO": [step * i + 1 for i in range(2 * N)], "SHELF_NO": [step * i + 1 for i in range(2 * N)]}
+    found = _relations(tmp_path, mines=mines, papers=papers)
+    assert not {r["relation"] for r in found.values()} & {Relation.REPEATED, Relation.CODE_OF}
+
+
+@pytest.mark.parametrize("kind", [int, str])
+def test_ids_of_64_bits_are_compared(tmp_path: Path, kind: type) -> None:
+    ids = [-(2**63), 2**63 - 1, *(i * 10**17 + i % 3 for i in range(N - 2))]
+    _relations(tmp_path, t={"H": [kind(v) for v in ids], "B": list(range(N))})
 
 
 def test_numbers_that_only_count_rows_join_nothing_and_repeat_nothing(tmp_path: Path) -> None:
@@ -210,7 +274,7 @@ def test_a_blank_where_the_other_is_filled_keeps_a_column(tmp_path: Path) -> Non
     """The date of closing of a few mines, beside the last visit of every one."""
     m = 400
     days = [f"{1800 + i % 200}-{i % 12 + 1:02d}-{i % 28 + 1:02d}" for i in range(m)]
-    mines = {"no": [1000 + 3 * i for i in range(m)], "last_visit": days, "name": [f"m{i}" for i in range(m)]}
+    mines = {"no": [1000 + 3 * i + i % 3 for i in range(m)], "last_visit": days, "name": [f"m{i}" for i in range(m)]}
     status = {"mine_no": mines["no"], "closed_on": [d if i < 25 else None for i, d in enumerate(days)]}
     found = _relations(tmp_path, mines=mines, status=status)
     assert found["status.closed_on"]["relation"] == Relation.NEAR

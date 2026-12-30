@@ -759,16 +759,17 @@ memoised on the content hashes of all the source's tables, and it keeps counts a
 | `relation` | Holds when | Then |
 |---|---|---|
 | `repeated` | two tables join on a key; **every filled row of the repeat joins, and agrees, and where one is blank the other is**; at least 20 different values agree; the column is no run of whole numbers | set aside, naming the column it repeats |
-| `code_of` | the publisher declares the codes, and the label beside each is the declared one on every row; **or** the two are one to one, over 10 to 400 different pairs of which at least half are on more than one row, neither is a date or a measure, **and the one is named as the code of the other** | the label is asked about. The code is set aside, naming its label, and is used by the `code` question |
+| `code_of` | the code classifies (10 to 400 different values, two rows a value or more on average, no table joined on it), and either the publisher declares the codes, at least 10 of them differ from their labels, and the label beside each is the declared one on every row; **or** the two are one to one, over pairs of which at least half are on more than one row, neither is a date or a measure, **and the one is named as the code of the other** | the label is asked about. The code is set aside, naming its label, and is used by the `code` question |
 | `near` | a pair misses one of those bounds, and most of its rows agree; two measures never differ by more than a hundredth of their range; or two columns are one to one and nothing says that one is a code | both are asked about, with the count, the greatest difference or `one_to_one` as evidence |
 
 - **Named as a code** means: the name has a word for code (`code`, `cod`, `codigo`, `kod`, `cd`), the label's has none, and
   without those words and the words for a label (`name`, `desc`, `text` and the like) both names have the same words, one at
-  least: `STATUS_CODE` of `STATUS` or of `StatusDesc`. One to one alone proves nothing: in ten years of twelve mines the
+  least, a number being a word: `STATUS_CODE` of `STATUS` or of `StatusDesc`. One to one alone proves nothing: in ten years of twelve mines the
   owner, the year of opening and the depth all go one to one with the mine's name, and each is a fact of its own.
-- **A run** is a column of whole numbers that holds at least half of all those between its ends, the outer twentieth of its
-  values at each end left out: an object id, a year, a count. Two runs hold each other's values by chance, so nothing is
-  joined on one, and none is a repeat. A number of sites with wide gaps is none.
+- **A run** is a column of whole numbers that holds at least half of all the steps between its ends, the outer twentieth of its
+  values at each end left out, a step being the greatest common divisor of how far the numbers lie apart: an object id, ids
+  in tens, a year, a count. Two runs hold each other's values by chance, so nothing is
+  joined on one, and none is a repeat. A number of sites with wide, uneven gaps is none.
 - **Columns that a reader added** (`minetl.added`) are neither compared nor asked about: what they hold is known.
 
 - **The key** of a join is a column that is filled and unique in one table, and whose values hold nearly all those of the

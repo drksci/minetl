@@ -96,7 +96,7 @@ The kinds, properties, terms, groups of columns, matches to standards, table fac
 - **THEN** it is that property for the whole table, and is not set aside as `constant`
 
 ### Requirement: Repeats are measured before anything is asked
-The columns of one source SHALL be compared before any is asked about. A column SHALL be set aside only as `repeated`, when it is filled on the same rows as a column of a table joined to it on a key and equals it there, or as `code_of`, when the publisher declares or names it as the code of a label beside it. The other column SHALL be named, and no question SHALL ask about a column so set aside.
+The columns of one source SHALL be compared before any is asked about. A column SHALL be set aside only as `repeated`, when it is filled on the same rows as a column of a table joined to it on a key and equals it there, or as `code_of`, when the publisher declares or names it as the code of a label beside it and it classifies rows: ten to 400 different values with at least two rows to a value on average, in a column that no table is joined on. A key, or a column that is nearly one, SHALL NOT be set aside as `code_of`. A declaration SHALL count only over ten codes that differ from their labels. A number in a name is one of its words. The other column SHALL be named, and no question SHALL ask about a column so set aside.
 
 #### Scenario: A repeat
 - **WHEN** a column holds, on every row, the value that a column of another table holds for the same key, and is blank where that is blank
@@ -107,8 +107,16 @@ The columns of one source SHALL be compared before any is asked about. A column 
 - **THEN** the column is asked about, with the count of rows that agree as evidence
 
 #### Scenario: A code beside its label
-- **WHEN** the publisher declares what the values of a column mean and another column says just that; or two columns are one to one over values that recur, and the name of one is the name of the other with a word for code
+- **WHEN** a column sorts rows into ten or more classes, and either the publisher declares what its values mean and another column says just that; or the two are one to one and the name of one is the name of the other with a word for code
 - **THEN** the label is asked about, and the code is set aside as `code_of`, naming the label
+
+#### Scenario: A code that identifies
+- **WHEN** a column named or declared as a code is unique or nearly unique in its table, or tables are joined on it
+- **THEN** it is asked about
+
+#### Scenario: A declaration that shows too little
+- **WHEN** fewer than ten declared codes differ from their labels, such as two flags that share the list Yes and No
+- **THEN** neither is set aside by the declaration
 
 #### Scenario: One to one, and no code
 - **WHEN** two columns are one to one, and neither a declaration nor a name says that one is the code of the other

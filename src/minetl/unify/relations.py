@@ -12,7 +12,7 @@ import json
 import re
 import tempfile
 from collections import Counter
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import batched, combinations
 from pathlib import Path
@@ -33,7 +33,7 @@ from minetl.unify.names import Relation
 
 FACET = "relations"
 RELATIONS = ProducerSpec(
-    id="relations", version=2, outputs=(Output(FACET, id=("relation_id",), origin=Origin.DERIVED),)
+    id="relations", version=3, outputs=(Output(FACET, id=("relation_id",), origin=Origin.DERIVED),)
 )  # fmt: skip
 SCHEMA = pa.schema(
     [
@@ -49,10 +49,10 @@ SCHEMA = pa.schema(
     ]
 )
 REPEATS = 20  # different values that have to agree: fewer agree under a false join too
-PAIRS = 10  # different pairs of a code and its label
+PAIRS = 10  # different pairs of a code and its label; of declared ones, those whose code says something else
 CODES = 400  # more different values than this are names or numbers of records, not codes
 KEY_SHARE = 0.9  # of a column's values that a key has to hold, for the two to be joined
-RUN = 0.5  # of the whole numbers between the ends of a column that it holds: so full a count joins any other
+RUN = 0.5  # of the steps between the ends of a column of whole numbers that it holds: so full a count joins any other
 TAIL = 0.05  # of the values at each end that are left out of that: one odd number does not hide a count
 APART = 0.01  # of a measure's range: two that never differ by more are shown as near
 SHOWN = 3  # near columns kept of one column
@@ -61,7 +61,7 @@ _AT_ONCE = 40  # pairs counted in one query
 _WHOLE = {"TINYINT", "SMALLINT", "INTEGER", "BIGINT", "HUGEINT", "UTINYINT", "USMALLINT", "UINTEGER", "UBIGINT"}
 _AS_TEXT = ("DATE", "TIME", "BOOLEAN")
 _NOT_A_CODE = r"[+-]?\d+[.,]\d+|\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}.*"  # a decimal, or a date
-_WORDS = re.compile(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])")
+_WORDS = re.compile(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])|\d+")
 # what publishers add to a name to say that a column holds a code, or its label
 _CODE_WORDS = {"code", "codes", "cod", "codigo", "kod", "cd"}
 _LABEL_WORDS = {
@@ -78,7 +78,7 @@ class _Column:
     text: str  # SQL: the value as text, alike for equal text and for equal numbers
     is_float: bool
     is_plain: bool  # text or a whole number: what a key or a code is written as
-    is_run: bool  # whole numbers, most of them one after another: an object id, a year, a count
+    is_run: bool  # whole numbers, most of them one step after another: an object id, a year, a count
     filled: int
     distinct: int
     length: float
@@ -152,15 +152,17 @@ class _Source:
             f" FROM (SELECT {text} AS v FROM {view})"
         )
         is_plain = (kind == "VARCHAR" or kind in _WHOLE) and not odd
-        numbers = (
-            f"(SELECT DISTINCT TRY_CAST(v AS BIGINT) AS n FROM (SELECT {text} AS v FROM {view})"
-            f" WHERE regexp_full_match(v, '[+-]?\\d+'))"
+        numbers = (  # no more digits than a 64-bit id has, as HUGEINT: what lies between two of them can be counted
+            f"(SELECT DISTINCT CAST(v AS HUGEINT) AS n FROM (SELECT {text} AS v FROM {view})"
+            f" WHERE regexp_full_match(v, '[+-]?\\d{{1,20}}'))"
         )
-        wholes, held, width = self._one(
-            f"SELECT count(n), count(n) FILTER (n BETWEEN least AND most), any_value(most - least + 1) FROM {numbers},"
+        # the step is the greatest common divisor of how far the numbers lie apart: ids in tens count like ids in ones
+        wholes, held, width, step = self._one(
+            f"SELECT count(n), count(n) FILTER (n BETWEEN least AND most), any_value(most - least),"
+            f" list_reduce(list(n - least) FILTER (n BETWEEN least AND most), lambda a, b: gcd(a, b)) FROM {numbers},"
             f" (SELECT quantile_disc(n, {TAIL}) AS least, quantile_disc(n, {1 - TAIL}) AS most FROM {numbers})"
         )
-        is_run = 2 * wholes > distinct > 1 and held >= RUN * width
+        is_run = 2 * wholes > distinct > 1 and held >= RUN * (int(width) // int(step or 1) + 1)
         self.columns.append(
             _Column(table, name, at, text, is_float, is_plain, is_run, filled, distinct, length or 0, low, high)
         )
@@ -217,14 +219,16 @@ class _Source:
         return pairs == a.distinct == b.distinct and again * 2 >= pairs and same < pairs
 
     def is_declared(self, code: _Column, label: _Column) -> bool:
-        """Whether the label is, on every row, what the publisher declares that the code means."""
+        """Whether the label is, on every row, what the publisher declares that the code means, over enough codes to
+        tell. A code that is its own label shows nothing: any column with the same words would pass."""
         if not (codes := self.codes.get(code)):
             return False
         pairs = self._con.execute(
             f"SELECT DISTINCT {code.text} AS a, {label.text} AS b FROM {self._views[code.table]}"
             f" WHERE a IS NOT NULL OR b IS NOT NULL LIMIT {len(codes) + 1}"
         ).fetchall()
-        return len(pairs) <= len(codes) and all(b is not None and codes.get(a) == b for a, b in pairs)
+        is_as_declared = len(pairs) <= len(codes) and all(b is not None and codes.get(a) == b for a, b in pairs)
+        return is_as_declared and sum(a != b for a, b in pairs) >= PAIRS
 
 
 def _publishers(paths: Sequence[Path]) -> dict[str, dict[str, str]]:
@@ -262,15 +266,23 @@ def _is_near_in_range(a: _Column, b: _Column) -> bool:
     return b.high > b.low and a.low >= b.low - spare and a.high <= b.high + spare
 
 
-def _joins(source: _Source, shared: Mapping[tuple[int, int], int]) -> Iterable[tuple[_Column, _Column]]:
-    """Each column with a key of another table that holds nearly all its values."""
+def _joins(
+    source: _Source, shared: Mapping[tuple[int, int], int], least: int = REPEATS
+) -> Iterable[tuple[_Column, _Column]]:
+    """Each column of at least `least` values with a key of another table that holds nearly all of them."""
     keys = [c for c in source.columns if c.is_plain and not c.is_run and c.distinct == source.rows[c.table] >= REPEATS]
     for column in source.columns:
-        if not column.is_plain or column.is_run or column.distinct < REPEATS:
+        if not column.is_plain or column.is_run or column.distinct < least:
             continue
         for key in keys:
             if key.table != column.table and shared.get((column.at, key.at), 0) >= KEY_SHARE * column.distinct:
                 yield column, key
+
+
+def _is_classifying(column: _Column, joined: Collection[_Column]) -> bool:
+    """Whether a column can be a code: it sorts rows into a few classes. A key or a column that is nearly one, with
+    hardly two rows a value, identifies its records, and so does a column that tables are joined on."""
+    return column not in joined and PAIRS <= column.distinct <= CODES and 2 * column.distinct <= column.filled
 
 
 @dataclass
@@ -285,6 +297,7 @@ def _measured(source: _Source) -> _Found:
     """Every pair that was compared, each code with its label, and what the tables were joined on. Two tables are
     joined on one key: the one that shows the most repeats, then the shorter, as a number is beside a name."""
     shared, tables = source.shared(), dict[str, list[_Column]]()
+    joined = {c for pair in _joins(source, shared, PAIRS) for c in pair}
     for column in source.columns:
         if column.distinct > 1:
             tables.setdefault(column.table, []).append(column)
@@ -312,12 +325,13 @@ def _measured(source: _Source) -> _Found:
         asked = [(a, b) for x, y in combinations(columns, 2) for a, b in ((x, y), (y, x)) if may_be_near(a, b)]
         found.pairs += source.compared(asked, None)
         for a, b in combinations(columns, 2):
-            if declared := [(x, y) for x, y in ((a, b), (b, a)) if source.is_declared(x, y)]:
+            either = [(x, y) for x, y in ((a, b), (b, a)) if _is_classifying(x, joined)]
+            if declared := [(x, y) for x, y in either if source.is_declared(x, y)]:
                 found.codes.append(declared[0])
                 continue
             alike = a.distinct == b.distinct and a.filled == b.filled and PAIRS <= a.distinct <= CODES
             if alike and a.is_plain and b.is_plain and source.is_one_to_one(a, b):
-                named = [(x, y) for x, y in ((a, b), (b, a)) if _is_code_by_name(x.name, y.name)]
+                named = [(x, y) for x, y in either if _is_code_by_name(x.name, y.name)]
                 found.codes += named
                 found.together += [] if named else [(a, b), (b, a)]
     return found
