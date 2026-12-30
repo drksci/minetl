@@ -129,6 +129,9 @@ class Settings(_Part):
     def _every_kind(self) -> Settings:
         if missing := set(QuestionKind) - set(self.questions):
             raise ValueError(f"no model is set for: {', '.join(sorted(missing))}")
+        one_look = {kind for kind, asking in self.questions.items() if asking.second is None}
+        if alone := one_look - {QuestionKind.WORDING}:
+            raise ValueError(f"a second look is needed for: {', '.join(sorted(alone))}")
         if unsure := set(LinkMethod) - set(self.confidence):
             raise ValueError(f"no confidence is set for: {', '.join(sorted(unsure))}")
         return self

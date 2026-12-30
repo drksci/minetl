@@ -9,9 +9,10 @@ A `map` row's `subject` is `<source>:<table>`, with `after` the facts of the tab
 `<source>:<table>.<column>`, with `after` the column's row; or `<source>:<table>.<column>=<value>`, a code row, with
 `after` its `term` and `vocabulary`.
 
-A person's row (`curated`) comes before any other, and waits only if it cannot be laid or built. Not here: the bounds
-on a table's facts (task 2.3a), whether sites are joined or split (the join is not built), and the other operations
-(tasks 2.5, 4.1).
+A person's row (`curated`) comes before any other, and waits only if it cannot be laid or built. A row that rests on
+a model is applied only while its proposer is at the bar, and what states a table's facts is held to their bounds
+(`facts.py`); a key that fails its own is replaced by the row's own hash. Not here: whether sites are joined or split
+(the join is not built), and the other operations (tasks 2.5, 4.1).
 """
 
 # (pyarrow ships partial types)
@@ -23,7 +24,7 @@ import hashlib
 import json
 import tempfile
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from itertools import groupby
 from pathlib import Path
@@ -40,6 +41,7 @@ from minetl.contracts.records import Erratum
 from minetl.contracts.statement import STATEMENT_SCHEMA
 from minetl.contracts.states import Named
 from minetl.contracts.types import ChangeOperation, ChangeState, MappingOrigin
+from minetl.unify import facts
 from minetl.unify.changes import Change, in_order, lay
 from minetl.unify.choose import (
     ID_SCHEMA,
@@ -74,6 +76,7 @@ from minetl.unify.wording import claims
 PARSED = 0.98  # of a column's filled cells give a value that parses and lies in the property's range
 SHOWN = 0.001  # of a source's things may show another value, since a person last mapped the source
 CONTRADICTED = 0.05  # of the things where both speak
+PRECISION = 0.95  # the bar: of what a proposer says, against what a person has written
 # the longest text of ours; the design states no figure
 NAME_LENGTH, LABEL_LENGTH, REASON_LENGTH, TEXT_LENGTH = 64, 80, 300, 500
 _LABELS = frozenset({"title", "aliases"})  # LinkML's keys
@@ -110,6 +113,7 @@ class Bound(Named):
     STATED = "stated"  # an `add` that no source states
     COVERAGE = "coverage"
     GOLDEN = "golden"
+    BELOW_BAR = "below_bar"  # its proposer is not measured at `PRECISION`
 
 
 _HARD = (Bound.LAYS, Bound.FITS)  # what a person's row waits on too
@@ -166,7 +170,8 @@ Golden = Callable[[Mapping[_TableKey, Path]], Sequence[str]]
 class Inputs:
     """What a trial reads beside the rows. `work` is a folder for the files it builds. `baseline` is the stored
     statement file of each table as the stored rows give it; without it they are built. `members` is the join's file
-    (`id`, `thing_id`); a record with none is a thing of its own."""
+    (`id`, `thing_id`); a record with none is a thing of its own. `precision` is each proposer's, by its author: one
+    that is not there is below the bar. `meant` is what the vocabulary's answers say each column of a table means."""
 
     file: Path  # the vocabulary
     catalog: Path
@@ -177,6 +182,8 @@ class Inputs:
     golden: Golden | None = None
     members: Path | None = None
     config: Mapping[str, str | int] | None = None
+    precision: Mapping[str, float] = field(default_factory=lambda: {})
+    meant: Mapping[_TableKey, Mapping[str, Sequence[str]]] | None = None
 
 
 @dataclass(frozen=True)
@@ -191,7 +198,7 @@ class Layer:
 
 @dataclass(frozen=True)
 class Failure:
-    bound: Bound
+    bound: Bound | facts.FactBound
     why: str
     rows: tuple[str, ...] = ()  # the ids of the rows it is about; none named means any
 
@@ -406,6 +413,14 @@ def _completed(mapping: SourceMapping, table: Table, config: Mapping[str, str | 
     said = mapping.tables.get(table.name)
     if said is None or not isinstance(said.aside, dict) or not any(of == table.name for of, _ in mapping.origins):
         return mapping
+    left = {name: Aside.NOT_UNDERSTOOD for name in unread_columns(mapping, table, config)}
+    whole = TableMapping.model_validate(dict(said) | {"aside": {**left, **said.aside}})
+    return replace(mapping, tables={**mapping.tables, table.name: whole})
+
+
+def unread_columns(mapping: SourceMapping, table: Table, config: Mapping[str, str | int] | None = None) -> list[str]:
+    """The stored columns that no block of the table's mapping reads."""
+    said = mapping.tables[table.name]
     read: set[str] = set()
     with open_table(table.files, config) as con:
         stored = [name for name, *_ in con.execute("DESCRIBE T").fetchall()]
@@ -415,9 +430,7 @@ def _completed(mapping: SourceMapping, table: Table, config: Mapping[str, str | 
                 read |= {c.lower() for c in set(block.columns) | set(block.record.key) | of}
             else:
                 read |= query_reads(con, mapping.queries[block.query])
-    left = {name: Aside.NOT_UNDERSTOOD for name in stored if name.lower() not in read and name not in (ROW, ORD)}
-    whole = TableMapping.model_validate(dict(said) | {"aside": {**left, **said.aside}})
-    return replace(mapping, tables={**mapping.tables, table.name: whole})
+    return [name for name in stored if name.lower() not in read and name not in (ROW, ORD)]
 
 
 def build(inputs: Inputs, rows: Sequence[Change], base: Layer | None = None) -> Layer:
@@ -553,9 +566,9 @@ def _texts(row: Proposal, known: _Known) -> Iterable[tuple[str, str, int]]:
         if text not in theirs:
             yield where, text, NAME_LENGTH
     yield "reason", row.reason, REASON_LENGTH
-    for field, text in (("author", row.author), ("profile", row.profile)):
+    for of, text in (("author", row.author), ("profile", row.profile)):
         if text is not None:
-            yield field, text, TEXT_LENGTH
+            yield of, text, TEXT_LENGTH
     for _, text in _strings(_parsed(row.evidence), "evidence"):
         yield "evidence", text, TEXT_LENGTH
     for key, text in _strings(said):
@@ -791,6 +804,103 @@ def _shown_before(stored: Sequence[Change], source: str) -> int:
     return sum(total.values())
 
 
+# --- the bounds on a table's facts, and on the proposer -----------------------------------------------------------
+
+
+def _source_files(inputs: Inputs, source: str) -> dict[str, tuple[Path, ...]]:
+    return {t.name: t.files for t in inputs.tables if t.source == source}
+
+
+def _fact_failures(
+    inputs: Inputs, after: Layer, rows: Sequence[Change], columns: Mapping[_TableKey, frozenset[str]]
+) -> list[Failure]:
+    """The bounds on the facts of each table that `rows` say a column or the facts of. A failure names the rows of
+    that column, else the row of the facts, else all the table's."""
+    of_table: dict[_TableKey, list[tuple[Change, str | None]]] = {}
+    for row in rows:
+        if row.operation is ChangeOperation.MAP:
+            at = _subject(row.subject, columns)
+            if at.value is None:
+                of_table.setdefault((at.source, at.table), []).append((row, at.column))
+    out: list[Failure] = []
+    for (source, table), said in sorted(of_table.items()):
+        found = facts.misses(
+            catalog=inputs.catalog,
+            source=source,
+            table=table,
+            mapping=after.mappings[source],
+            files=_source_files(inputs, source),
+            statements=after.statements,
+            meant=None if inputs.meant is None else inputs.meant.get((source, table), {}),
+            config=inputs.config,
+        )
+        for miss in found:
+            named = [r.id for r, column in said if column == miss.column]
+            named = named or [r.id for r, column in said if column is None] or [r.id for r, _ in said]
+            out.append(Failure(miss.bound, f"{source}:{table}: {miss.why}", tuple(named)))
+    return out
+
+
+def _is_below_bar(row: Proposal, inputs: Inputs) -> bool:
+    # `not >=`: a precision that is no number is below the bar
+    return row.origin is not MappingOrigin.CURATED and not inputs.precision.get(row.author, 0.0) >= PRECISION
+
+
+def _with_run_facts(
+    proposals: Sequence[Proposal], baseline: Layer, columns: Mapping[_TableKey, frozenset[str]]
+) -> dict[str, SourceMapping]:
+    """The baseline's mappings with the table facts of the run laid over them: a register and its detail table that
+    arrive together are read together."""
+    mappings = dict(baseline.mappings)
+    for row in proposals:
+        if row.operation is not ChangeOperation.MAP:
+            continue
+        try:
+            at = _subject(row.subject, columns)
+            if at.column is None:
+                mappings[at.source] = _laid(mappings[at.source], at, row.after, row.origin)
+        except (ValueError, KeyError, RecursionError):
+            continue  # the trial says what is wrong with it
+    return mappings
+
+
+def _keyed(
+    row: Proposal,
+    inputs: Inputs,
+    mappings: Mapping[str, SourceMapping],
+    columns: Mapping[_TableKey, frozenset[str]],
+) -> Proposal:
+    """A table's facts as proposed, save that a key which fails its bound is the row's own hash: the table is then
+    keyless. A person's key is left as written."""
+    if row.operation is not ChangeOperation.MAP or row.origin is MappingOrigin.CURATED:
+        return row
+    try:
+        at = _subject(row.subject, columns)
+        if at.column is not None:
+            return row
+        mapping = _laid(mappings[at.source], at, row.after, row.origin)
+        found = facts.key_misses(
+            at.source,
+            at.table,
+            mapping,
+            _source_files(inputs, at.source),
+            facts.key_space_sources(inputs.catalog),
+            inputs.config,
+        )
+        if not found:
+            return row
+        said = json.loads(row.after or "null")
+        for miss in found:
+            assert miss.block is not None
+            said["blocks"][miss.block]["record"]["key"] = [ROW]
+    except (ValueError, KeyError, IndexError, TypeError, RecursionError, duckdb.Error):
+        return row  # the trial says what is wrong with it
+    return row.model_copy(update={"after": json.dumps(said, sort_keys=True, ensure_ascii=False)})
+
+
+# --- the trial itself ---------------------------------------------------------------------------------------------
+
+
 def trial(
     inputs: Inputs, baseline: Layer, after: Layer, rows: Sequence[Change], stored: Sequence[Change] = ()
 ) -> Trial:
@@ -923,6 +1033,7 @@ def trial(
             if differ > CONTRADICTED * both:
                 why = f"{mid}: another value on {differ} of {both} things"
                 failures.append(Failure(Bound.CONTRADICTS, why, tuple(sorted(ids[mid]))))
+    failures += _fact_failures(inputs, after, rows, columns)
     broken: list[str] = []
     if inputs.golden is not None:
         try:
@@ -1044,6 +1155,8 @@ def settle(
     baseline = build(inputs, stored)
     columns = _stored_columns(inputs.tables)
     known = _Known(columns, frozenset(_vocabulary_names(baseline.ontology)), inputs.tables)
+    arriving = _with_run_facts(proposals, baseline, columns)
+    proposals = [_keyed(p, inputs, arriving, columns) for p in proposals]
     seen = {str(json.loads(c.trial).get(_KEY_FIGURE)) for c in stored if c.trial}
 
     # what the run would add, so that a row that names it is read with it
@@ -1102,8 +1215,10 @@ def settle(
         if added_already or (stands and rank >= _RANK[proposal.origin]):
             continue
         named = {text for _, text in _strings(_parsed(proposal.after))} | {proposal.subject.split(".")[-1]}
+        below = _is_below_bar(proposal, inputs)
         keys[row.id] = _hash(
             [of, proposal.profile, proposal.origin, there, {k: names[k] for k in sorted(named & names.keys())}]
+            + [Bound.BELOW_BAR] * below  # it comes back when its proposer reaches the bar
         )
         if not person and keys[row.id] in seen:
             continue
@@ -1112,6 +1227,10 @@ def settle(
             if rank == _RANK[MappingOrigin.CURATED] and not person:
                 close(row, ChangeState.WAITING, {}, [Failure(Bound.PERSON, "a person's row stands")])
                 continue
+        if below:
+            why = f"its proposer is not measured at {PRECISION} or more"
+            close(row, ChangeState.WAITING, {}, [Failure(Bound.BELOW_BAR, why)])
+            continue
         open_.append(row)
         candidates.append((n, proposal, row.id))
 

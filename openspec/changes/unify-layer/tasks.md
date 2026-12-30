@@ -67,7 +67,8 @@ Built before the rest of group 1: [plan.md](plan.md) has the order, the files of
     short piece keeps its space; over the stored table, a cut word counts as broken when the joined word stands whole
     elsewhere and a half does not, and as glued the other way round: broken falls, and glued rises by less. Counts only.
 - [x] 2.2 Every stored column is set aside, has a row in a block with no query, or is read by a query; every column a query gives has a row; an unknown key fails. Check: a test for each, and one for a table of two blocks that says no column twice.
-- [ ] 2.3a Gaps and the bounds on a table's facts: kind, key, key space, language, country, distance (design section 5). The key bound holds only where a block's rows are its records. Check: a fixture for each bound, passing and failing; a table whose rows speak of another record is not called keyless.
+- [x] 2.3a Gaps and the bounds on a table's facts: kind, key, key space, language, country, distance (design section 5). The key bound holds only where a block's rows are its records. Check: a fixture for each bound, passing and failing; a table whose rows speak of another record is not called keyless.
+- [ ] 2.3c Agreed answers become proposals, and the precision of a proposer is scored on the curated mappings with the source left out and handed to the bar by its exact author. Check: a proposal for each agreed row and code, none for what differs.
 - [ ] 2.3b (lead) The unseen source is named here before the run, and the four are run. Check: the first success criterion of the proposal; the unseen source is mapped by the run, or its `change` rows say why not.
 - [x] 2.4a `change` rows are read, written and laid over the file. Check: a property added by an applied row has its column after the next build with no file edited.
 - [x] 2.4b `trial` and `settle` for `map` and `add`; the baseline is the file and the applied changes. Changes to one table are tried as one, then the run's set once. Check: a rebuild from nothing, with the engine's state deleted, gives the same tables and decides no change again; two columns that each pass and contradict each other are not both applied.
@@ -79,7 +80,7 @@ Built before the rest of group 1: [plan.md](plan.md) has the order, the files of
 - [x] 2.8a The command `unify --only`; map is a step for each table, memoised on what it reads, and `statement` is written whole. Check: a changed code row redoes one table; a second run maps none.
 - [ ] 2.8b Pairs, the join, the staging by area, the choice and `check` as steps; the area files are written whole. Check: a changed code row redoes one table and its areas (run row counts); a second run does nothing.
 - 2.9 moved to `unify-inputs` (`catalog/key_spaces.yaml`), which task 2.6b needs.
-- [ ] 2.10 A column whose type changed is a gap again, and its table keeps its last statements until the row is tried. Check: a fixture changes a column from a number to text.
+- [ ] 2.10 A column whose profile changed (type, description, unit or codes) is a gap again, and its table keeps its last statements until the row is tried. Check: a fixture changes a column from a number to text.
 
 ## 3. Every mapped source, and parity
 

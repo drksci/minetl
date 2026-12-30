@@ -52,6 +52,11 @@ VOCABULARY: dict[str, Any] = {
 FACTS = {"blocks": [{"record": {"kind": "site", "key_space": SOURCE, "key": "ID"}}]}
 
 
+def names(rows: int) -> list[str]:
+    """What a column taken as `name` holds: it has to read as names (design section 5)."""
+    return [f"Mine {i}" for i in range(rows)]
+
+
 def inputs(tmp_path: Path, columns: dict[str, Any], person: dict[str, Any] | None = None, **said: Any) -> Inputs:
     """One stored table, `data`, and the person's mapping of `person`'s columns."""
     file = tmp_path / "v.yaml"
@@ -67,7 +72,7 @@ def inputs(tmp_path: Path, columns: dict[str, Any], person: dict[str, Any] | Non
         unjudged = {name: "not_understood" for name in columns if name not in person}
         (folder / "mapping.yaml").write_text(yaml.safe_dump({"data": {"blocks": [block], "aside": unjudged}}))
     table = Table(SOURCE, "data", (part,), "CC-BY-4.0")
-    given: dict[str, Any] = {"map_table": map_table, "work": tmp_path / "work"} | said
+    given: dict[str, Any] = {"map_table": map_table, "work": tmp_path / "work", "precision": {"a model": 1.0}} | said
     return Inputs(file=file, catalog=tmp_path / "catalog", tables=(table,), **given)
 
 
@@ -124,7 +129,7 @@ def statements(done: Settled) -> pa.Table:
 
 
 def test_a_new_table_is_mapped_and_its_figures_are_in_each_row(tmp_path: Path) -> None:
-    given = inputs(tmp_path, {"NAME": ["a", "b"], "DEPTH": ["1", "2"]})
+    given = inputs(tmp_path, {"NAME": names(2), "DEPTH": ["1", "2"]})
     done = run(given, [facts(), column("NAME", "name"), column("DEPTH", "depth")])
     assert [state for _, state in states(done)] == [ChangeState.APPLIED] * 3
     assert statements(done).num_rows == 4
@@ -142,7 +147,7 @@ def test_a_new_table_is_mapped_and_its_figures_are_in_each_row(tmp_path: Path) -
 
 @pytest.mark.parametrize(("bad", "state"), [(1, ChangeState.APPLIED), (2, ChangeState.WAITING)])
 def test_a_column_of_which_too_little_parses_waits(tmp_path: Path, bad: int, state: ChangeState) -> None:
-    given = inputs(tmp_path, {"NAME": ["a"] * 50, "DEPTH": ["x"] * bad + ["1"] * (50 - bad)})
+    given = inputs(tmp_path, {"NAME": names(50), "DEPTH": ["x"] * bad + ["1"] * (50 - bad)})
     done = run(given, [facts(), column("NAME", "name"), column("DEPTH", "depth")])
     assert states(done)[1:] == [("NAME", ChangeState.APPLIED), ("DEPTH", state)]
     assert failed(done, ".DEPTH") == ([] if state is ChangeState.APPLIED else [Bound.PARSED])
@@ -153,7 +158,7 @@ def test_a_replacement_that_changes_a_shown_value_on_too_many_things_waits(
     tmp_path: Path, filled: int, state: ChangeState
 ) -> None:
     notes = ["x"] * filled + [None] * (1000 - filled)
-    given = inputs(tmp_path, {"NAME": ["a"] * 1000, "NOTE": notes})
+    given = inputs(tmp_path, {"NAME": names(1000), "NOTE": notes})
     first = run(given, [facts(), column("NAME", "name"), column("NOTE", "note")])
     done = run(given, [column("NOTE", "remark")], first, "run-2")
     assert states(done) == [("NOTE", state)]
@@ -201,7 +206,7 @@ def test_a_mapping_that_loses_meaning_waits(tmp_path: Path) -> None:
 def test_a_column_that_the_table_cannot_be_built_with_waits_and_the_rest_go_live(
     tmp_path: Path, subject: tuple[str, str]
 ) -> None:
-    given = inputs(tmp_path, {"NAME": ["a"], "NOTE": ["x"]})
+    given = inputs(tmp_path, {"NAME": names(1), "NOTE": ["x"]})
     done = run(given, [facts(), column("NAME", "name"), column(*subject)])
     assert states(done)[1:] == [("NAME", ChangeState.APPLIED), (subject[0], ChangeState.WAITING)]
     assert failed(done, subject[0]) == [Bound.FITS]
@@ -212,7 +217,7 @@ def test_a_golden_fact_that_would_no_longer_hold_stops_a_change(tmp_path: Path) 
         found = pq.read_table(statements[SOURCE, "data"])["property"].to_pylist()
         return ["no note"] if "note" in found else []
 
-    given = inputs(tmp_path, {"NAME": ["a"], "NOTE": ["x"]}, golden=golden)
+    given = inputs(tmp_path, {"NAME": names(1), "NOTE": ["x"]}, golden=golden)
     done = run(given, [facts(), column("NAME", "name"), column("NOTE", "note")])
     assert states(done)[1:] == [("NAME", ChangeState.APPLIED), ("NOTE", ChangeState.WAITING)]
     assert failed(done, ".NOTE") == [Bound.GOLDEN]
@@ -424,7 +429,7 @@ def test_another_unit_changes_what_is_shown(tmp_path: Path) -> None:
     [(["x"] * 90 + ["y"], {"is": "note", "nothing": ["x"]}), ([None] * 3, {"is": "note"})],
 )
 def test_a_column_is_judged_by_its_filled_cells(tmp_path: Path, values: list[Any], row: dict[str, Any]) -> None:
-    given = inputs(tmp_path, {"NOTE": pa.array(values, pa.string()), "NAME": ["a"] * len(values)})
+    given = inputs(tmp_path, {"NOTE": pa.array(values, pa.string()), "NAME": names(len(values))})
     done = run(given, [facts(), column("NAME", "name"), column("NOTE", row)])
     assert states(done)[2] == ("NOTE", ChangeState.WAITING)
     assert failed(done, ".NOTE") == [Bound.PARSED]
@@ -543,14 +548,14 @@ def test_the_order_of_proposals_picks_no_winner(tmp_path: Path, order: tuple[str
 
 
 def test_an_add_is_shown_only_where_there_was_nothing(tmp_path: Path) -> None:
-    given = inputs(tmp_path, {"NOTE": ["x"] + [None] * 999, "NAME": ["a"] * 1000})
+    given = inputs(tmp_path, {"NOTE": ["x"] + [None] * 999, "NAME": names(1000)})
     first = run(given, [facts(), column("NAME", "name"), column("NOTE", "note")])
     done = run(given, [add("hue"), column("NOTE", "hue")], first, "run-2")
     assert Bound.ADD_SHOWN in failed(done, ".NOTE")
 
 
 def test_what_a_source_shows_adds_up_since_the_last_persons_row(tmp_path: Path) -> None:
-    sparse = {"A": ["x"] + [None] * 999, "B": [None, "y"] + [None] * 998, "NAME": ["a"] * 1000}
+    sparse = {"A": ["x"] + [None] * 999, "B": [None, "y"] + [None] * 998, "NAME": names(1000)}
     given = inputs(tmp_path, sparse)
     stored: list[Any] = []
     then(given, stored, [facts(), column("NAME", "name"), column("A", "note"), column("B", "note")], "r1")
@@ -577,7 +582,7 @@ def test_every_row_that_a_failure_names_is_dropped_at_once(tmp_path: Path) -> No
         calls.append(kwargs["table"])
         return map_table(*args, **kwargs)
 
-    given = inputs(tmp_path, {name: ["x"] for name in ("A", "B", "C")} | {"NAME": ["a"]}, map_table=counted)
+    given = inputs(tmp_path, {name: ["x"] for name in ("A", "B", "C")} | {"NAME": names(1)}, map_table=counted)
     run(given, [facts(), column("NAME", "name"), *(column(n, "depth") for n in ("A", "B", "C"))])
     assert len(calls) == 2  # as proposed, and without the three
 

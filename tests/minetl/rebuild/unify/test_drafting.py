@@ -330,7 +330,7 @@ def test_the_words_of_a_column_are_asked_once_a_table_says_that_they_are_terms(t
         "v1": {"value": "Adit", "rows": 20},
         "v2": {"value": "Shaft", "rows": 20},
     }
-    _run(tmp_path, columns)
+    _run(tmp_path, columns, runs=2)  # the codes, and then our own words in the answers
     assert not _open(tmp_path, columns).questions()
     assert not _run(tmp_path, columns).sent
     found = _open(tmp_path, columns)
