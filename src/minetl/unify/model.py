@@ -192,8 +192,10 @@ class Ontology(_Part):
             return f"names no property: `{predicate}`"
         if unknown := columns - holder.attributes.keys():
             return f"names no property: {', '.join(sorted(unknown))}"
-        lists = [self.enums.get(holder.attributes[c].range or "") for c in columns]
-        terms = {code for listed in lists if listed for code in listed.permissible_values}
+        if unlisted := {c for c in columns if (holder.attributes[c].range or "") not in self.enums}:
+            return f"compares a property that has no list of terms: {', '.join(sorted(unlisted))}"
+        lists = [self.enums[holder.attributes[c].range or ""] for c in columns]
+        terms = {code for listed in lists for code in listed.permissible_values}
         if unknown := words - terms:
             return f"names no term: {', '.join(sorted(unknown))}"
         return None

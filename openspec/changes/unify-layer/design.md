@@ -1081,6 +1081,13 @@ QUALIFY row_number() OVER (PARTITION BY thing_id, property, of ORDER BY
   within the larger of their stated accuracies: 36.6 m and 36.58 m do not disagree (today's rule allows 10 m and six
   digits; the tolerances start from those). More than one value is a disagreement; `site_conflict` is the view
   `value_count > 1`.
+  - Values are taken in the order of choice, and one that is near none already taken is a new value.
+  - `UNKNOWN` is a reason, never a value.
+  - `said_count` counts the valid statements with a value for one thing, property and `of`, and `value_count` the
+    distinct values among them; invalid and `UNKNOWN` statements are in neither.
+  - References to two records of one thing are one value.
+  - A position's `tolerance` applies only where neither position states an accuracy.
+  - A flag is written to `term`, as `true` or `false`.
 - **Each kind's table** has `id`, one column for each property, `<property>_missing` where it can be missing,
   `<property>_qualifier` where the property can be "at least" or "about" (a site that says 5 m when the source said
   "at least 5 m" would mislead), `position_accuracy_m`, `country`, `region`, and the common columns. A property with
@@ -1095,6 +1102,8 @@ QUALIFY row_number() OVER (PARTITION BY thing_id, property, of ORDER BY
 | `pending`, `error` | a rule asks: not done yet, or the attempt failed |
 | `invalid` | it was stated and failed a check; the statement is kept and marked |
 | `not_fillable` | no source says and no producer could |
+
+Until task 6.1b a plain gap is `not_asked`, never empty and never `not_fillable`.
 
 **Errata** (ADR 0010 stands). `replace` and `clear` are laid over the table before it is mapped, so the corrected
 statement has origin `curated`, the erratum's id, and the publisher's value in `said`. `exclude` keeps the record's

@@ -10,8 +10,9 @@ their stated accuracies, or within the `tolerance` where neither states one. Nea
 36.6 at 0.1), so the values are taken in the order above: each that is near none taken before it is another value. So
 the shown value stands for its own neighbours, and no two counted values are near each other.
 
-Both functions give the things of the `members` they are handed, so a slice of things is a slice of `members`. The
-caller sets the memory limit and the spill folder of the connection.
+Both functions give the things of the `members` they are handed, so a slice of things is a slice of `members`; a
+reference is followed through `targets`, which is never cut to the slice. The caller sets the memory limit and the
+spill folder of the connection.
 """
 
 # (shapely and pyarrow ship partial types)
@@ -19,11 +20,13 @@ caller sets the memory limit and the spill folder of the connection.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+import threading
+from collections.abc import Iterator, Sequence
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 import duckdb
+import numpy as np
 import pyarrow as pa
 import shapely
 from duckdb.func import ARROW
@@ -99,14 +102,17 @@ _POINT_BYTES = 37  # the longest WKB of one point, with two more axes; only a po
 _POINT = "STRUCT(lon DOUBLE, lat DOUBLE)"
 _GROUP = 'thing_id, property, "of"'
 
-# A `pyarrow.Table` or dataset, or a list of Parquet files. DuckDB reads files within its memory limit; a dataset's
-# scan holds batches of its own outside it.
-Rows = Any
+# Parquet files, which DuckDB reads within its memory limit, or a table, for tests and small inputs.
+Rows = pa.Table | Sequence[Path]
+
+_ID_SCHEMA = pa.schema([("id", pa.string()), ("thing_id", pa.string())])  # of `members` and of `targets`
+_FUNCTION_LOCK = threading.Lock()  # a function is of the database: two calls must not both create it
 
 
 def _points(values: Any) -> pa.Array:
     """The longitude and latitude of each WKB point; neither for any other geometry."""
     shapes = shapely.from_wkb(values.to_numpy(zero_copy_only=False), on_invalid="ignore")
+    shapes = np.where(shapely.is_empty(shapes), None, shapes)  # pyright: ignore[reportArgumentType, reportCallIssue]  # an empty point has no coordinate to ask for
     lon, lat = (pa.array(axis, from_pandas=True) for axis in (shapely.get_x(shapes), shapely.get_y(shapes)))
     return pa.StructArray.from_arrays([lon, lat], ["lon", "lat"])
 
@@ -121,26 +127,38 @@ def _rules(ontology: Ontology) -> pa.Table:
     return pa.Table.from_pylist(rows, _RULE_SCHEMA)
 
 
-def _view(con: duckdb.DuckDBPyConnection, name: str, rows: Rows) -> None:
-    if isinstance(rows, list):
-        files = ", ".join("'" + str(f).replace("'", "''") + "'" for f in cast("list[Path]", rows))
-        con.execute(f"CREATE OR REPLACE TEMP VIEW {name} AS SELECT * FROM read_parquet([{files}])")
-    else:
+def _view(con: duckdb.DuckDBPyConnection, name: str, rows: Rows, schema: pa.Schema) -> None:
+    """`rows` as the view `name`; no file at all is an empty table of `schema`."""
+    if isinstance(rows, pa.Table):
         con.register(name, rows)
+    elif not rows:
+        con.register(name, schema.empty_table())
+    else:
+        files = ", ".join(_text(str(f)) for f in rows)
+        con.execute(f"CREATE OR REPLACE TEMP VIEW {name} AS SELECT * FROM read_parquet([{files}])")
 
 
-def _register(con: duckdb.DuckDBPyConnection, ontology: Ontology, statements: Rows, members: Rows) -> None:
-    _view(con, "choose_statements", statements)
-    _view(con, "choose_members", members)
-    con.register("choose_rules", _rules(ontology))
-    if not con.execute("SELECT 1 FROM duckdb_functions() WHERE function_name = 'minetl_point'").fetchall():
-        con.create_function("minetl_point", _points, [BLOB], _POINT, type=ARROW)  # pyright: ignore[reportArgumentType]
+def _register(con: duckdb.DuckDBPyConnection, statements: Rows, members: Rows) -> None:
+    _view(con, "choose_statements", statements, STATEMENT_SCHEMA)
+    _view(con, "choose_members", members, _ID_SCHEMA)
 
 
-# a value as a number, for `largest` and `smallest`: a number, a flag, or the start of a period
+def _text(value: str) -> str:
+    """A string constant of SQL."""
+    return "'" + value.replace("'", "''") + "'"
+
+
+def _column(name: str) -> str:
+    """A column's name in SQL."""
+    return '"' + name.replace('"', '""') + '"'
+
+
+# a value as a number, for `largest` and `smallest`: a number, a flag, or the start of a period, where a year or a
+# month stands for its first day
 _ORDINAL = """coalesce(s.number,
-    CASE lower(coalesce(s.term, s.text)) WHEN 'true' THEN 1 WHEN 'false' THEN 0 END,
-    epoch(TRY_CAST(s.starts AS TIMESTAMP)))"""
+    CASE s.term WHEN 'true' THEN 1 WHEN 'false' THEN 0 END,
+    epoch(TRY_CAST(s.starts || CASE length(s.starts) WHEN 4 THEN '-01-01' WHEN 7 THEN '-01' ELSE '' END
+                   AS TIMESTAMP)))"""
 
 _RANK = f"""CASE
     WHEN s.origin = '{Origin.CURATED}' THEN 1
@@ -171,9 +189,13 @@ _VALUES = f"""
                CASE r.how WHEN '{Choose.LARGEST}' THEN -({_ORDINAL}) WHEN '{Choose.SMALLEST}' THEN {_ORDINAL}
                     ELSE 0 END AS choose_key,
                s.as_at
-        FROM choose_statements s
+        FROM (
+            SELECT * REPLACE (CASE WHEN isfinite(number) THEN number END AS number,
+                              CASE WHEN isfinite(accuracy_m) THEN accuracy_m END AS accuracy_m)
+            FROM choose_statements
+        ) s
         JOIN choose_members m ON m.id = s.record_id
-        LEFT JOIN choose_members t ON t.id = s.ref_id
+        LEFT JOIN choose_targets t ON t.id = s.ref_id
         LEFT JOIN choose_rules r ON r.kind = s.kind AND r.property = s.property
         WHERE s.is_invalid IS NOT TRUE AND s.term IS DISTINCT FROM '{UNKNOWN_TERM}'
     ),
@@ -237,19 +259,25 @@ _CELLS = f"""
 
 
 def cells(
-    con: duckdb.DuckDBPyConnection, ontology: Ontology, *, statements: Rows, members: Rows
+    con: duckdb.DuckDBPyConnection, ontology: Ontology, *, statements: Rows, members: Rows, targets: Rows
 ) -> pa.RecordBatchReader:
     """The `cell` rows, ordered by thing, property, `of` and statement; the common columns are the engine's to stamp.
 
     - `statements`: the columns of `STATEMENT_SCHEMA`. Those of a record that `members` does not have take no part,
       nor do those marked `is_invalid`, those of the term `UNKNOWN_TERM` and those with no value. A source whose
       licence keeps it out of the choice is left out by the caller.
-    - `members`: `id` (the record's), `thing_id`.
+    - `members`: `id` (the record's), `thing_id`, of the records whose things are chosen for.
+    - `targets`: the same columns, of every record that a statement refers to, whatever its thing.
 
     A property of `choose: every` has a row for each value; any other has one, by the first statement in the order.
     """
     con = con.cursor()
-    _register(con, ontology, statements, members)
+    _register(con, statements, members)
+    _view(con, "choose_targets", targets, _ID_SCHEMA)
+    con.register("choose_rules", _rules(ontology))
+    with _FUNCTION_LOCK:
+        if not con.execute("SELECT 1 FROM duckdb_functions() WHERE function_name = 'minetl_point'").fetchall():
+            con.create_function("minetl_point", _points, [BLOB], _POINT, type=ARROW)  # pyright: ignore[reportArgumentType]
     con.execute(_VALUES)
     con.execute(_COVERED)
     reader = con.sql(_CELLS).to_arrow_reader(_BATCH)
@@ -272,17 +300,20 @@ def _not_applicable(ontology: Ontology) -> Iterator[str]:
         for name, said in holder.attributes.items():
             if (predicate := said.annotations.applies) is None:
                 continue
-            columns = sorted(named(predicate)[0])
-            shown = [
-                f"(SELECT c.thing_id, s.term AS {column} FROM choose_cells c "
-                f"JOIN choose_statements s ON s.id = c.statement_id "
-                f"WHERE c.property = '{column}' AND s.kind = '{kind}')"
-                for column in columns
-            ]
+            shown: list[str] = []
+            for column in sorted(named(predicate)[0]):
+                # only a term of the property's list says what a thing is: a publisher's unjudged word does not
+                listed = ontology.enums[holder.attributes[column].range or ""].permissible_values
+                terms = ", ".join(map(_text, listed))
+                shown.append(
+                    f"(SELECT c.thing_id, CASE WHEN s.term IN ({terms}) THEN s.term END AS {_column(column)} "
+                    f"FROM choose_cells c JOIN choose_statements s ON s.id = c.statement_id "
+                    f"WHERE c.property = {_text(column)} AND s.kind = {_text(kind)})"
+                )
             things = " UNION ".join(f"SELECT thing_id FROM {one}" for one in shown)
             joins = " ".join(f"LEFT JOIN {one} AS t{i} USING (thing_id)" for i, one in enumerate(shown))
             yield (
-                f"SELECT thing_id, '{name}' AS property, 2 AS place, '{Missing.NOT_APPLICABLE}' AS missing "
+                f"SELECT thing_id, {_text(name)} AS property, 2 AS place, '{Missing.NOT_APPLICABLE}' AS missing "
                 f"FROM ({things}) {joins} GROUP BY thing_id HAVING NOT bool_or({predicate})"
             )
 
@@ -297,12 +328,12 @@ def reasons(
     - `not_applicable`: the property's `applies` is false of the thing;
     - `unknown`: a publisher says that it is not known.
 
-    A property with no row here and no cell has a reason that needs the rules (tasks 6.1a, 6.1b): `not_asked`,
-    `pending`, `error` or `not_fillable`.
+    A property with no row here and no cell is a plain gap: `not_asked` in the kinds' tables until the rules of task
+    6.1b say `pending`, `error` or `not_fillable`.
     """
     con = con.cursor()
-    _register(con, ontology, statements, members)
-    _view(con, "choose_cells", cells)
+    _register(con, statements, members)
+    _view(con, "choose_cells", cells, CELL_SCHEMA)
     stated = f"""
         SELECT m.thing_id, s.property,
                CASE WHEN s.is_invalid THEN 1 ELSE 3 END AS place,

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import random
+import threading
 from collections.abc import Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -16,7 +18,7 @@ import shapely
 from minetl.contracts.keys import record_id, unify_id
 from minetl.contracts.types import MappingOrigin, Missing, Origin, UnifyTable
 from minetl.unify.choose import CELL_SCHEMA, STATEMENT_SCHEMA, UNKNOWN_TERM, cells, reasons
-from minetl.unify.model import load
+from minetl.unify.model import Ontology, load
 
 pytestmark = pytest.mark.fast
 
@@ -50,16 +52,26 @@ def point(metres_north: float) -> bytes:
     return shapely.to_wkb(shapely.Point(145.0, -17.0 + metres_north * _M), byte_order=1)
 
 
+def members_of(things: Mapping[str, str]) -> pa.Table:
+    return pa.table(
+        {"id": pa.array(list(things), pa.string()), "thing_id": pa.array(list(things.values()), pa.string())}
+    )
+
+
 def chosen(
-    statements: Sequence[Row], things: Mapping[str, str] | None = None
+    statements: Sequence[Row],
+    things: Mapping[str, str] | None = None,
+    targets: Mapping[str, str] | None = None,
+    ontology: Ontology = ONTOLOGY,
 ) -> tuple[list[Row], dict[tuple[str, str], str]]:
     """The cells and the reasons of `statements`; `things` says which record is of which thing, else each is its own."""
     things = things or {s["record_id"]: s["record_id"] for s in statements}
     table = pa.Table.from_pylist(list(statements), STATEMENT_SCHEMA)
-    members = pa.table({"id": list(things), "thing_id": list(things.values())})
+    members = members_of(things)
+    referred = members_of(things if targets is None else targets)
     with duckdb.connect() as con:
-        shown = cells(con, ONTOLOGY, statements=table, members=members).read_all()
-        why = reasons(con, ONTOLOGY, statements=table, members=members, cells=shown).read_all()
+        shown = cells(con, ontology, statements=table, members=members, targets=referred).read_all()
+        why = reasons(con, ontology, statements=table, members=members, cells=shown).read_all()
     assert shown.schema == CELL_SCHEMA
     return shown.to_pylist(), {(r["thing_id"], r["property"]): r["missing"] for r in why.to_pylist()}
 
@@ -286,10 +298,107 @@ def test_the_input_order_changes_nothing() -> None:
 
 def test_files_give_the_rows_that_tables_give(tmp_path: Path) -> None:
     table = pa.Table.from_pylist(LADY_JANE, STATEMENT_SCHEMA)
-    members = pa.table({"id": list(BOTH), "thing_id": list(BOTH.values())})
+    members = members_of(BOTH)
     pq.write_table(table, tmp_path / "statements.parquet")
     pq.write_table(members, tmp_path / "members.parquet")
     with duckdb.connect() as con:
-        held = cells(con, ONTOLOGY, statements=table, members=members).read_all()
-        files = [tmp_path / "statements.parquet"], [tmp_path / "members.parquet"]
-        assert cells(con, ONTOLOGY, statements=files[0], members=files[1]).read_all() == held
+        held = cells(con, ONTOLOGY, statements=table, members=members, targets=members).read_all()
+        written = [tmp_path / "members.parquet"]
+        read = cells(con, ONTOLOGY, statements=[tmp_path / "statements.parquet"], members=written, targets=written)
+        assert read.read_all() == held
+
+
+def test_no_file_gives_no_row() -> None:
+    with duckdb.connect() as con:
+        shown = cells(con, ONTOLOGY, statements=[], members=[], targets=[]).read_all()
+        assert (shown.schema, shown.num_rows) == (CELL_SCHEMA, 0)
+        assert reasons(con, ONTOLOGY, statements=[], members=[], cells=[]).read_all().num_rows == 0
+
+
+def test_calls_at_once_on_one_connection() -> None:
+    table = pa.Table.from_pylist(LADY_JANE, STATEMENT_SCHEMA)
+    members = members_of(BOTH)
+    for _ in range(5):
+        with duckdb.connect() as con:
+            start = threading.Barrier(4)
+
+            def choose(start: threading.Barrier = start) -> int:
+                start.wait()
+                return cells(con, ONTOLOGY, statements=table, members=members, targets=members).read_all().num_rows
+
+            with ThreadPoolExecutor(4) as pool:
+                assert [f.result() for f in [pool.submit(choose) for _ in range(4)]] == [3] * 4
+
+
+@pytest.mark.parametrize("prop", ["working_document", "site_link"])
+def test_a_slice_gives_the_cells_of_the_whole(prop: str) -> None:
+    """Two records of one thing that the slice does not hold are still one thing when referred to."""
+    working = record_id("working", "xx_example_shafts", "1")
+    stated = [said(working, prop, ref_id=SURVEY), said(working, prop, ref_id=REGISTER)]
+    everything = {**BOTH, working: working}
+    whole = chosen(stated, everything)
+    assert chosen(stated, {working: working}, everything) == whole
+    assert [(r["said_count"], r["value_count"]) for r in whole[0]] == [(2, 1)]
+
+
+def test_an_unjudged_word_says_nothing_of_what_applies() -> None:
+    assert chosen([said(WORKING, "working_type", term="xx:sachta")])[1] == {}
+
+
+@pytest.mark.parametrize("term", ["OTHER", "UNDERGROUND_UNSPECIFIED", "SURFACE_UNSPECIFIED", "ESCAPEWAY"])
+def test_a_type_that_says_little_may_have_a_depth_or_a_length(term: str) -> None:
+    assert chosen([said(WORKING, "working_type", term=term)])[1] == {}
+
+
+@pytest.mark.parametrize(
+    "term", ["DECLINE", "DRIVE", "TUNNEL", "CROSSCUT", "LEVEL", "DRIFT", "HAULAGE", "ACCESS", "EXPLORATORY"]
+)
+def test_what_is_driven_along_has_a_length(term: str) -> None:
+    assert (WORKING, "length_m") not in chosen([said(WORKING, "working_type", term=term)])[1]
+
+
+def test_an_empty_point_stops_nothing() -> None:
+    empty = shapely.to_wkb(shapely.Point(), byte_order=1)
+    stated = [said(SURVEY, "position", geometry_wkb=empty), said(REGISTER, "position", geometry_wkb=point(0))]
+    assert one(stated, "position", BOTH)["value_count"] == 2
+
+
+@pytest.mark.parametrize(("earlier", "later"), [("1871", "1902"), ("1902-03", "1902-11"), ("1902", "1902-03-01")])
+def test_partial_dates_have_an_order(earlier: str, later: str) -> None:
+    first = said(SURVEY, "discovery_year", starts=earlier, confidence=0.5)
+    assert one([first, said(SURVEY, "discovery_year", starts=later)], "discovery_year")["statement_id"] == first["id"]
+
+
+@pytest.mark.parametrize("number", [float("inf"), float("-inf"), float("nan")])
+def test_a_number_that_is_not_finite_is_no_value(number: float) -> None:
+    stated = [said(SURVEY, "depth_m", number=number), said(REGISTER, "depth_m", number=4.0)]
+    row = one(stated, "depth_m", BOTH)
+    assert (row["statement_id"], row["said_count"], row["value_count"]) == (stated[1]["id"], 1, 1)
+
+
+def test_an_accuracy_that_is_not_finite_is_none() -> None:
+    stated = [
+        said(SURVEY, "position", geometry_wkb=point(0), accuracy_m=float("nan")),
+        said(REGISTER, "position", geometry_wkb=point(500), accuracy_m=float("inf")),
+    ]
+    assert one(stated, "position", BOTH)["value_count"] == 2
+
+
+def test_an_apostrophe_in_a_name() -> None:
+    ontology = Ontology.model_validate(
+        {
+            "id": "x",
+            "name": "x",
+            "classes": {
+                "working": {
+                    "attributes": {
+                        "colour_of": {"range": "colour"},
+                        "digger's_depth": {"range": "float", "annotations": {"applies": "colour_of IN ('RED')"}},
+                    }
+                }
+            },
+            "enums": {"colour": {"permissible_values": {"RED": {}, "BLUE": {}}}},
+        }
+    )
+    why = chosen([said(WORKING, "colour_of", term="BLUE")], ontology=ontology)[1]
+    assert why == {(WORKING, "digger's_depth"): Missing.NOT_APPLICABLE}
