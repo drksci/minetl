@@ -88,7 +88,14 @@ def test_a_shape_keeps_digits_and_marks_and_no_letter() -> None:
 
 @pytest.mark.parametrize(
     ("column", "alias"),
-    [("COMPANIES", None), ("OWNERS", None), ("COL7", "Mine operators"), ("PROPIETARIOS", None)],
+    [
+        ("COMPANIES", None),
+        ("OWNERS", None),
+        ("COL7", "Mine operators"),
+        ("PROPIETARIOS", None),
+        ("Titulares", None),
+        ("operadores", None),
+    ],
 )
 def test_a_word_in_the_plural_names_people_too(column: str, alias: str | None) -> None:
     assert names_people(column, Stated(alias=alias), SETTINGS.people)
