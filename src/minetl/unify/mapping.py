@@ -91,6 +91,7 @@ class TableMapping(_Closed):
     lang: str | None = None
     country: str | None = None
     distance_m: float | None = Field(default=None, ge=0)
+    copied_m: float | None = Field(default=None, ge=0)
     aside: dict[str, Aside] | Literal[Aside.OUT_OF_SCOPE] = {}
     blocks: list[Block] = []
 
@@ -99,7 +100,7 @@ class TableMapping(_Closed):
         if isinstance(self.aside, dict):
             if columns := [c for c, why in self.aside.items() if why == Aside.OUT_OF_SCOPE]:
                 raise ValueError(f"{Aside.OUT_OF_SCOPE} is said of a whole table, never of a column: {columns}")
-        elif self.blocks or self.lang or self.country or self.distance_m is not None:
+        elif self.blocks or self.lang or self.country or self.distance_m is not None or self.copied_m is not None:
             raise ValueError(f"a table that is {Aside.OUT_OF_SCOPE} says nothing else")
         return self
 
