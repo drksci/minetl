@@ -104,11 +104,12 @@ def _depth_phrase(text: str, _kind: str | None) -> list[Finding]:
 
 
 _ACCURACY = re.compile(r"^\s*(?P<method>[^/]+?)\s*/\s*\d+(?:\.\d+)?\s*(?:M|KM)\b\.?\s*$", re.IGNORECASE)
-_UNCHECKED = re.compile(r"NOT\s+BEEN\s+FIELD[-\s]+CHECKED", re.IGNORECASE)
+_UNCHECKED = re.compile(r"\bNOT(?:\s+BEEN)?\s+FIELD[-\s]+CHECKED?\b", re.IGNORECASE)
+_VISITED = re.compile(r"\bFIELD[-\s]+(?:INSPECTION|CHECK)", re.IGNORECASE)  # "field" alone is a sheet or a season
+_NOT = re.compile(r"\bNOT?\b", re.IGNORECASE)
 _CITATION = re.compile(r"\(\d{4}[A-Z]?\)|CR\s*\d+", re.IGNORECASE)
 _METHODS = (  # the first whose words are all in the method's text
     ("GPS", ("GPS",)),
-    ("FIELD_INSPECTION", ("FIELD",)),
     ("AIR_PHOTO", ("AIR", "PHOTO")),
     ("LEASE_PLAN", ("LEASE",)),
     ("LEASE_PLAN", ("PLAN",)),
@@ -118,6 +119,8 @@ _METHODS = (  # the first whose words are all in the method's text
 
 def _method(words: str) -> str:
     upper = words.upper()
+    if _VISITED.search(words) and not _NOT.search(words):
+        return "FIELD_INSPECTION"
     for term, wanted in _METHODS:
         if all(word in upper for word in wanted):
             return term

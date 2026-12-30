@@ -229,6 +229,13 @@ def test_the_propertys_rule_comes_before_confidence(prop: str, wins: Row, loses:
     assert one([first, said(SURVEY, prop, **loses)], prop)["statement_id"] == first["id"]
 
 
+def test_of_derived_depths_the_surer_comes_before_the_larger() -> None:
+    """What the dimension text of the extent of the workings gives is not replaced by a larger one in a narrative."""
+    extent = said(SURVEY, "depth_m", number=5.0, origin=Origin.DERIVED)
+    narrative = said(SURVEY, "depth_m", number=100.0, origin=Origin.DERIVED, confidence=0.6)
+    assert one([narrative, extent], "depth_m")["statement_id"] == extent["id"]
+
+
 def test_then_confidence_then_as_at_then_the_id() -> None:
     sure = said(SURVEY, "name", text="a", id="z")
     newer = said(REGISTER, "name", text="b", id="y", confidence=0.9)

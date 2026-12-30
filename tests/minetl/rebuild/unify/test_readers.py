@@ -65,6 +65,13 @@ def test_depth_phrase(text: str, said: Said) -> None:
     ("text", "said"),
     [
         ("Field inspection/100m.", [("location_method", "FIELD_INSPECTION", None)]),
+        ("FIELD CHECK/100m", [("location_method", "FIELD_INSPECTION", None)]),
+        # a field sheet, a place's name and a season are no visit
+        ("Dry River2mile Field Sheet/1000m.", [("location_method", "OTHER", None)]),
+        ("Field compilation sheet 7860(6) (1986) / 100 m.", [("location_method", "PUBLISHED_REPORT", None)]),
+        ("Greenfield (1911)/100m", [("location_method", "PUBLISHED_REPORT", None)]),
+        ("Site was not field checked.", [("field_checked", "false", None)]),
+        ("Mine not field checked.", [("field_checked", "false", None)]),
         ("CR18273/100m.", [("location_method", "PUBLISHED_REPORT", None)]),
         ("NOT BEEN FIELD-CHECKED", [("field_checked", "false", None)]),
         ("FIELD CHECKED IN 2003", []),
