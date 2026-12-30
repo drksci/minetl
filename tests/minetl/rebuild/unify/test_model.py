@@ -242,7 +242,7 @@ def test_what_the_first_mappings_name_of_kinds_yaml_and_the_design_is_in_the_fil
     classes = load(FILE).classes
     wanted = {
         "site": "site_document site_place site_tenure tenure_party same_as",
-        "working": "site_working working_document working_place length_m extent_m elevation_m legal_category"
+        "working": "site_link working_document working_place length_m extent_m elevation_m legal_category"
         " working_status opening_profile",
         "event": "event_type site activity_party activity_tenure measure_document",
     }

@@ -491,8 +491,6 @@ classes:
         description: The most that the depth of the working can be.
       country: {title: Country, range: string, description: The country that the working is in.}
       admin1: {title: Region, range: string, description: The first-level region of the country that the working is in.}
-      site_working: {title: Site of the working, range: site, description: The site that the publisher says the working
-          is part of.}
       working_document:
         title: Plans and documents
         range: document
