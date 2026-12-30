@@ -84,8 +84,20 @@ The kinds, properties, terms, groups of columns, matches to standards, table fac
 - **THEN** it shows the same evidence and neither the first answer nor what the first answer added to the vocabulary
 
 #### Scenario: Two looks place a property differently
-- **WHEN** the looks at a `change` question leave a new property at different ids, or a look moves two properties of different questions to each other's names
+- **WHEN** one look ends a new property with other properties, or at another listed one, than the other look does, or the first look moves it to a name that it empties in another question
 - **THEN** it is counted as disputed, and no column has it until that is settled
+
+#### Scenario: Two looks differ only in the name
+- **WHEN** both looks end the same properties together under different new ids
+- **THEN** they agree, and the first look's id is used
+
+#### Scenario: Every question is refused
+- **WHEN** every question of a run is refused, and none like it was ever answered with that model and effort
+- **THEN** the run stops, says why and counts no try; and another model or effort reopens a question that rests
+
+#### Scenario: A last line is cut short
+- **WHEN** a killed run leaves half a last line in the record or the ledger
+- **THEN** the next run drops it and says so; any other unreadable line stops paid calls
 
 #### Scenario: Two operations end at one id
 - **WHEN** a `change` answer keeps, merges, renames, splits or moves two properties to one id, or moves one to a listed id other than by a merge
@@ -139,7 +151,7 @@ The columns of one source SHALL be compared before any is asked about. A column 
 - **THEN** they are compared again, and a column that no longer agrees on every row is asked about
 
 ### Requirement: Only a classifying value is a code
-A column SHALL be set aside as `code_of` only when it sorts rows into classes: ten to 400 different values with at least two rows to a value on average, in a column that no table is joined on. A key, or a column that is nearly one, SHALL NOT be. A declaration SHALL count only over ten codes that differ from their labels. A number in a name SHALL be one of its words.
+A column SHALL be set aside as `code_of` only when it sorts rows into classes: ten to 400 different values with at least two rows to a value on average, in a column that no table is joined on. A key, or a column that is nearly one, SHALL NOT be. A declaration SHALL count only when at least ten codes differ from their labels. A number in a name SHALL be one of its words.
 
 #### Scenario: A code that identifies
 - **WHEN** a column named or declared as a code is unique or nearly unique in its table, or tables are joined on it

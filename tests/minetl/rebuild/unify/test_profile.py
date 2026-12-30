@@ -84,3 +84,11 @@ def test_a_profile_has_what_the_publisher_says_and_no_column_that_a_reader_added
 
 def test_a_shape_keeps_digits_and_marks_and_no_letter() -> None:
     assert shape("Shaft No 12/B") == "Aa Aa 99/A"
+
+
+@pytest.mark.parametrize(
+    ("column", "alias"),
+    [("COMPANIES", None), ("OWNERS", None), ("COL7", "Mine operators"), ("PROPIETARIOS", None)],
+)
+def test_a_word_in_the_plural_names_people_too(column: str, alias: str | None) -> None:
+    assert names_people(column, Stated(alias=alias), SETTINGS.people)

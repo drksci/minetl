@@ -804,7 +804,7 @@ This is the one case where a rule says what a column is, and it says only that a
 | `standard` | the match of a property to the landed standards, with the definition quoted | a property has no match, and a standard is landed (task 1.1) | 20 properties |
 | `table` | what a row is, its key, key space, language, country; each column's row; a shape query | all the table's columns have a property proposed | one table |
 | `code` | the term each value means; new terms | the table's answer says a column holds terms | 120 values |
-| `change` | which new properties are one, and which are two; which of two answers is right about a column | every column asked about has its answers | up to 60 properties of one kind |
+| `change` | which new properties are one, and which are two; which of two answers is right about a column | every column asked about has its answers, or rests | up to 60 properties of one kind |
 
 - An answer to each part has a reason, a confidence, and the ids of the evidence it rests on. `not_understood` is an
   answer, and is recorded like one.
@@ -832,8 +832,7 @@ This is the one case where a rule says what a column is, and it says only that a
   the others. When all are in, a `change` question holds every new property of one kind, from every answer and both
   looks, beside the listed ones, and one answer merges, splits or keeps them. Tables are asked about only after that.
 - **A property has one place.** No two operations of an answer may end at one id, and only a merge may end at a listed one.
-  The questions of two kinds do not see each other, and each has two looks. So a property is settled only when both looks
-  leave it at the same id, and none moves it to a name that the same look empties elsewhere. Otherwise it is **disputed**:
+  The questions of two kinds do not see each other, and each has two looks. So a property is settled when both looks end the same properties together, and at the same listed one if any. The name is no part of it: the first look's is used. It is not settled if the first look moves it to a name that it empties elsewhere. Otherwise it is **disputed**:
   `ask` counts it, and no column has it. A choice between two answers about a column is settled likewise, or when both
   choices come to the same property. In round two the looks moved a report's reference in opposite directions, and the
   program followed the first look and said nothing of the second.
@@ -869,11 +868,12 @@ address and the key come from the settings alone: what the environment says of a
 
 **The caps are the owner's, not a store's.** What was spent is in one ledger, with one lock, at a fixed place outside any
 store (`cap.ledger`; by default the user's state folder). A store that has paid and finds the ledger missing, or holding less,
-asks nothing. The spend limit of the Console is the second guard: the ledger does not know another machine.
+asks nothing. A call's id is unique across stores. A last line cut short is dropped and said. The spend limit of the Console is the second guard: the ledger does not know another machine.
 
 | What comes of a paid call | Costs | A try | Then |
 |---|---|---|---|
 | 400, 413, 422: the question is refused | nothing | yes | the next is asked |
+| every question of a run refused, none like it ever answered with that model and effort | nothing | no | the run stops |
 | 400 of a spend limit, any other 4xx, 529 | nothing | no | the run stops |
 | any other failure: 5xx, a dropped connection, an error within the reply | the most it can cost | yes | the run stops |
 | a reply that cannot be read, or fails its checks | what it cost, or the most where that is not said | yes | the next is asked |

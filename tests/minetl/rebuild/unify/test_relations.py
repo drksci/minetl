@@ -335,3 +335,13 @@ def test_a_source_whose_columns_could_not_be_compared_is_not_asked_about(tmp_pat
     steps = [broken, profile_step(A, "mines", 0, [path], SETTINGS, None)]
     measured = profiles({A: (steps, Engine(tmp_path / "work", "profile"))}, lambda _: None)
     assert measured.columns == [] and list(measured.failed) == ["relations xx_example_a#0"]
+
+
+@pytest.mark.parametrize(("others", "is_code"), [(30, False), (300, True)])
+def test_a_run_that_shares_another_tables_unique_run_is_joined_on(tmp_path: Path, others: int, is_code: bool) -> None:
+    """Numbers that count may be a key and its reference. A few of a long count are not."""
+    at = [i % 30 for i in range(300)]
+    production = {"MINE_CODE": [1 + i for i in at], "MINE": [f"Mine {i}" for i in at]}
+    mines = {"CODE": list(range(1, others + 1)), "LAT": [-20 - i / 7 for i in range(others)]}
+    found = _relations(tmp_path, production=production, mines=mines)
+    assert found["production.MINE_CODE"]["relation"] == (Relation.CODE_OF if is_code else Relation.NEAR)
