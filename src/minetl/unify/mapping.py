@@ -5,12 +5,14 @@ blocks name beside it."""
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal, cast
 
+import duckdb
 import yaml
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, TypeAdapter, model_validator
 
@@ -18,6 +20,8 @@ from minetl.unify.model import read_yaml
 from minetl.unify.names import Aside, ColumnPart, FoundBy
 
 FILE = "mapping.yaml"
+VIEW = "T"  # the stored table, as a query sees it
+ROW, ORD, ITEM = "_row", "_ord", "item"  # the row's hash, its number in file order, and which of a row's results
 FIXED_TERM = re.compile(r"[a-z_]+\.[A-Za-z0-9_]+")  # a term written with its list; a bare `of` is a column
 
 
@@ -122,6 +126,8 @@ def load_mapping(catalog: Path, source: str) -> SourceMapping:
         tables = _TABLES.validate_python(read_yaml(path))
         names = {b.query for t in tables.values() for b in t.blocks if b.query is not None}
         queries = {name: (folder / name).read_text() for name in sorted(names)}
+        for sql in queries.values():
+            query_reads(sql)
     except (OSError, yaml.YAMLError, ValueError) as error:
         raise MappingError(f"{path}: {error}") from error
     return SourceMapping(source, tables, queries)
@@ -139,3 +145,42 @@ def check_names(block: Block, columns: Collection[str]) -> None:
         raise MappingError(
             f"`of`, `with` or `names` names no column (a term is written with its list): {sorted(unknown)}"
         )
+
+
+def query_reads(sql: str) -> set[str]:
+    """The names of the columns a query reads, lower-cased, by DuckDB's own parser (design section 4). Refused unless
+    it is one SELECT of the view `T`: no other table, and no function that stands for one (a file or a URL)."""
+    with duckdb.connect() as parser:  # its own, as in `model`
+        try:
+            statements = parser.extract_statements(sql)
+        except duckdb.Error as error:
+            raise MappingError(f"the query does not parse: {error}") from error
+        if len(statements) != 1 or statements[0].type != duckdb.StatementType.SELECT:
+            raise MappingError("a query is one SELECT")
+        rows = parser.execute("SELECT json_serialize_sql(?)", [sql]).fetchall()
+    tree: dict[str, Any] = json.loads(rows[0][0])
+    if tree["error"]:
+        raise MappingError(f"a query is one SELECT: {tree.get('error_message')}")
+    reads: set[str] = set()
+    tables: list[tuple[str, str]] = []
+    own = {VIEW.lower()}
+    nodes: list[object] = [tree]
+    while nodes:
+        node = nodes.pop()
+        if isinstance(node, list):
+            nodes += cast("list[object]", node)
+        elif isinstance(node, dict):
+            said = cast("dict[str, Any]", node)
+            if said.get("class") == "COLUMN_REF":
+                reads.add(said["column_names"][-1].lower())
+            elif said.get("type") in ("TABLE_FUNCTION", "SHOW_REF"):
+                raise MappingError(f"a query reads `{VIEW}` alone, not {said['type']}")
+            elif said.get("type") == "BASE_TABLE":
+                outside = said["schema_name"] or said["catalog_name"]
+                tables.append((said["table_name"], f"{outside}.{said['table_name']}" if outside else ""))
+            if cte := said.get("cte_map"):
+                own.update(entry["key"].lower() for entry in cte["map"])
+            nodes += said.values()
+    if other := [full or name for name, full in tables if full or name.lower() not in own]:
+        raise MappingError(f"a query reads `{VIEW}` alone, not {sorted(other)}")
+    return reads
