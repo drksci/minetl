@@ -39,7 +39,7 @@ An erratum that fits SHALL be laid over a copy of the stored table before it is 
 - **THEN** they are two sites, and the refused pair is kept with the erratum as its reason
 
 ### Requirement: Every use is published
-Each use of an erratum on a record or a column SHALL be a row of the published table `erratum_use` that gives the erratum, the record, the column, the value served, the value used, the state, and the snapshots of the list and of the source. Errata that were not used SHALL be in it with their state.
+Each use of an erratum on a record or a column SHALL be a row of the published table `erratum_use` that gives the erratum, the record, the column, the value served, the value used, the state, and the snapshots of the shadow and of the source. Errata that were not used SHALL be in it with their state.
 
 #### Scenario: From a value to its source
 - **WHEN** a reader takes a corrected value of a site
@@ -57,16 +57,16 @@ A change to the errata of one table SHALL NOT cause another table's statements t
 - **THEN** the statements of the other table are not produced again
 
 ### Requirement: Nothing is published half corrected
-When a table has an erratum in the state `conflict`, that table's statements SHALL NOT be replaced. When no good list of errata is stored, no table SHALL be mapped. In each case the last good statements SHALL stay and `run` SHALL say why.
+When a table has an erratum in the state `conflict`, that table's statements SHALL NOT be replaced. A source that has no shadow SHALL be mapped from the publisher's values. A shadow that cannot be read SHALL hold the tables of its own source and no other. Where a table is held, its last good statements SHALL stay and `run` SHALL say why.
 
 #### Scenario: A conflict
 - **WHEN** two errata on one cell conflict and the layer is run
 - **THEN** that table's published statements stay as they were, the other tables are published, and the run names both errata
 
-#### Scenario: No list
-- **WHEN** no list of errata has been landed
-- **THEN** no table is mapped, and the run says that the list is missing
+#### Scenario: No shadow
+- **WHEN** a source has no shadow
+- **THEN** its tables are mapped from the publisher's values
 
-#### Scenario: An empty list
-- **WHEN** the list has its header and no rows
-- **THEN** the tables are mapped from the publishers' values
+#### Scenario: A shadow that cannot be read
+- **WHEN** the stored table of one source's shadow cannot be read
+- **THEN** the statements of that source stay as they were, every other source is mapped, and the run names the shadow
