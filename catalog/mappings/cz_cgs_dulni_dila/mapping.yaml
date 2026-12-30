@@ -1,0 +1,38 @@
+# Czech Geological Survey, register of mine workings reaching the surface, one row a working.
+data:
+  lang: cs
+  country: CZ
+  aside:
+    objectid: system
+    id_sdd: system  # the row's number in the publisher's layer of notified workings
+    y_sour: projection  # the S-JTSK coordinates of the point
+    x_sour: projection
+    # Understood in part or in full, and no property of a working holds them
+    rozmery_usti: not_understood  # size of the mouth, as `9` or `2x1,5`: no unit and no property
+    ukonceni_provozu: not_understood  # when work ended, as a period in words
+    oznameno_rok: not_understood  # the year the working was notified
+    spravce: not_understood  # the custodian; some are people
+    sidlo_obu: not_understood  # the seat of the mining authority
+    datum_zmen: not_understood  # when the record was last changed
+  blocks:
+    - record: {kind: working, key_space: cz_cgs_dulni_dila, key: id_dd}
+      columns:
+        nazev_dila: working_name
+        cislo_oznameni: working_ref  # the number of the notification
+        druh_dila: {is: working_type, by: label}
+        kategorie_dila: {is: legal_category, by: label}
+        profil_dila: {is: opening_profile, by: label}
+        surovina: {is: commodity, by: label}
+        hloubka_delka_dila: {is: [depth_m, length_m, extent_m], unit: m}  # depth or length; taken as metres
+        z_sour: {is: elevation_m, unit: m, nothing: [0]}
+        geometry_wkb: position  # served in EPSG:5514, the catalogue entry's `crs`
+        katastr_cislo: {is: working_place, to: {kind: place, key_space: cz_katastr}}
+        katastr_nazev: {part: label, with: katastr_cislo}
+        okres_nazev: {is: working_place, of: place_kind.ADMIN2, to: {kind: place, key_space: cz_okres}}
+        kraj_nazev: admin1
+        mapa_zm50: {is: working_place, of: place_kind.MAP_SHEET, to: {kind: place, key_space: cz_zm50}}
+        cis_podd_uzemi: {is: working_place, to: {kind: place, key_space: cz_cgs_poddolovana_uzemi}}
+        signatury: {is: working_document, split: '-', to: {kind: document, key_space: cz_cgs_geofond}}
+    - record: {kind: working, key_space: cz_cgs_dulni_dila, key: id_dd}  # the category also says the status
+      columns:
+        kategorie_dila: {is: working_status, by: label}

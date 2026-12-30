@@ -1,0 +1,28 @@
+# Golden facts of cz_cgs_dulni_dila (design section 3): each read from a stored row, none from a mapping's output.
+# No code of this source has a term row yet, so a fact gives the publisher's word. A position is as served, in
+# EPSG:5514. The register's dates are in columns that no property holds yet, so no date is among the facts.
+- {record: cz_cgs_dulni_dila/253, column: nazev_dila, says: "the working is named Petr 6", value: {text: Petr 6}}
+- {record: cz_cgs_dulni_dila/253, column: druh_dila, says: "it is a shaft", value: {word: Jáma}}
+- {record: cz_cgs_dulni_dila/253, column: hloubka_delka_dila, says: "a shaft 245.8 m deep", value: {number: 245.8, unit: m}}
+- {record: cz_cgs_dulni_dila/253, column: z_sour, says: "its collar is at 509.49 m", value: {number: 509.49, unit: m}}
+- {record: cz_cgs_dulni_dila/253, column: geometry_wkb, says: "it is at this point", value: {x: -623235.0, y: -1005520.0, crs: "EPSG:5514"}}
+- {record: cz_cgs_dulni_dila/253, column: surovina, says: "it was for black coal", value: {word: Uhlí černé}}
+- {record: cz_cgs_dulni_dila/253, column: katastr_cislo, says: "it is in the cadastral territory numbered 691747", value: {ref: "691747"}}
+- {record: cz_cgs_dulni_dila/253, column: mapa_zm50, says: "it is on the 1:50,000 map sheet 0433", value: {ref: "0433"}}
+- {record: cz_cgs_dulni_dila/253, column: signatury, says: "the archive report GF P136499 is about it", value: {ref: GF P136499}}
+- {record: cz_cgs_dulni_dila/253, column: cis_podd_uzemi, says: "it lies in the undermined area numbered 3493", value: {ref: "3493"}}
+- {record: cz_cgs_dulni_dila/253, column: kraj_nazev, says: "it is in the Hradec Králové region", value: {text: Královéhradecký kraj}}
+- {record: cz_cgs_dulni_dila/29, column: cislo_oznameni, says: "it was notified under the number 299", value: {text: "299"}}
+- {record: cz_cgs_dulni_dila/29, column: hloubka_delka_dila, says: "an adit 21 m long", value: {number: 21, unit: m}}
+- {record: cz_cgs_dulni_dila/29, column: kategorie_dila, says: "the law counts it as an old mine working", value: {word: Staré důlní dílo}}
+- {record: cz_cgs_dulni_dila/29, column: okres_nazev, says: "it is in the Havlíčkův Brod district", value: {ref: Havlíčkův Brod}}
+- {record: cz_cgs_dulni_dila/5539, column: druh_dila, says: "it is a raise", value: {word: Komín}}
+- {record: cz_cgs_dulni_dila/5539, column: profil_dila, says: "no shape of the opening is stated", value: null}
+- {record: cz_cgs_dulni_dila/10622, column: z_sour, says: "no height is known: the register writes 0", value: null}
+- {record: cz_cgs_dulni_dila/29318, column: hloubka_delka_dila, says: "a small shaft given as 0.1 m deep", value: {number: 0.1, unit: m}}
+- {record: cz_cgs_dulni_dila/29318, column: cislo_oznameni, says: "it has no notification number", value: null}
+- {record: cz_cgs_dulni_dila/29536, column: surovina, says: "no commodity is stated", value: {word: neuvedeno, term: null}}
+- {record: cz_cgs_dulni_dila/29536, column: kategorie_dila, says: "the register finds that it is not a mine working", value: {word: Není důlní dílo}}
+- same: [cz_cgs_dulni_dila.geometry_wkb, au_qld_minocc.latitude]  # where the thing is
+- different: [cz_cgs_dulni_dila.hloubka_delka_dila, cz_cgs_dulni_dila.z_sour]  # a depth and a height above sea
+- different: [cz_cgs_dulni_dila.nazev_dila, au_qld_minocc.occur_name]  # the name of one working, and of a site

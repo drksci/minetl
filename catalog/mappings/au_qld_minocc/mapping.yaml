@@ -1,0 +1,46 @@
+# Queensland Mines and mineral occurrences (MiningResources layer 12), one row a site.
+data:
+  lang: en
+  country: au-qld
+  aside:
+    objectid: system
+    geometry_wkb: repeated  # the point of `latitude` and `longitude`
+    zone: projection  # the MGA grid reference of the same point
+    easting: projection
+    northing: projection
+    site_type: constant
+    contact: constant  # one address on every row
+  blocks:
+    - record: {kind: site, key_space: au_qld_minocc, key: site_no}
+      point_is: SITE_CENTRE
+      columns:
+        occur_name: name
+        site_locality: locality
+        loc_method: {is: location_method, by: label}
+        latitude: {is: position, part: lat}
+        longitude: {part: lon, with: latitude}
+        loc_accuracy: {part: accuracy, with: latitude}  # taken as metres: the layer states no unit
+        sheet_100_no: {is: site_place, of: place_kind.MAP_SHEET, to: {kind: place, key_space: au_qld_sheets_100k}}
+        sheet_100_name: {part: label, with: sheet_100_no}
+        date_current: record_updated
+        date_recorded: record_created
+        group_code: site_group
+        group_name: {part: label, with: group_code}
+        mine_status: {is: status, by: label}
+        explore_status: {is: exploration_status, by: label}
+        exposure_type: exposure_type
+        work_extent: {is: narrative, of: text_kind.WORK_EXTENT, readers: [dimensions_v1]}
+        work_extent_comments: description
+        deposit_size: {is: size_class, by: label}
+        main_commodity_code: {is: primary_commodity, by: code}
+        main_commodity: {part: label, with: main_commodity_code}
+        main_occur_size: {is: commodity_size_class, of: main_commodity_code, by: label}
+        main_occur_size_def: {part: note, with: main_occur_size}  # the tonnes that the class stands for
+    - record: {kind: site, key_space: au_qld_minocc, key: site_no}  # the status also says mine or occurrence
+      columns:
+        mine_status: {is: site_kind, by: label}
+    - query: data.commodities.sql
+      record: {kind: site, key_space: au_qld_minocc, key: site_no}
+      columns:
+        code: {is: commodity, by: code}
+        mark: {is: commodity_size_class, of: code, by: code}

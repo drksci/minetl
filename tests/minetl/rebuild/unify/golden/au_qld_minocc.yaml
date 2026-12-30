@@ -1,0 +1,25 @@
+# Golden facts of au_qld_minocc (design section 3): each read from a stored row, none from a mapping's output.
+# `by_reader`: the value is in a text, and a reader states it, not the mapping.
+- {record: au_qld_minocc/41087, column: occur_name, says: "it is named Teebar Copper Mine, main lode", value: {text: "TEEBAR COPPER MINE - MAIN LODE"}}
+- {record: au_qld_minocc/41087, column: latitude, says: "it is at this point, to within 10 m", value: {lat: -25.611376, lon: 152.218208, accuracy_m: 10}}
+- {record: au_qld_minocc/41087, column: work_extent, says: "the extent of its workings is put in these words", value: {text: "450M LONG X 10M WIDE X 36.6M DEEP"}}
+- {record: au_qld_minocc/41087, column: work_extent, says: "workings 36.6 m deep", value: {number: 36.6, unit: m, by_reader: dimensions_v1}}
+- {record: au_qld_minocc/41087, column: date_recorded, says: "the record was made on 7 June 1988", value: {date: "1988-06-07"}}
+- {record: au_qld_minocc/41087, column: date_current, says: "the record is current to 3 August 2005", value: {date: "2005-08-03"}}
+- {record: au_qld_minocc/41087, column: sheet_100_no, says: "it is on the 1:100,000 map sheet 9346", value: {ref: "9346"}}
+- {record: au_qld_minocc/41087, column: loc_method, says: "the point was taken with a GPS", value: {word: "GPS OBSERVATION (AMG-66)", term: GPS}}
+- {record: au_qld_minocc/36069, column: main_commodity_code, says: "the main commodity is antimony", value: {word: Sb, term: SB}}
+- {record: au_qld_minocc/36069, column: all_commodities, says: "indium is one of its commodities", value: {word: In, term: IN}}
+- {record: au_qld_minocc/36069, column: all_commodities, says: "the size of the indium is marked as not known", value: {word: unk, term: null}}
+- {record: au_qld_minocc/36069, column: deposit_size, says: "the deposit is small", value: {word: SMALL, term: "2"}}
+- {record: au_qld_minocc/532403, column: latitude, says: "it is at this point, and no accuracy is stated", value: {lat: -27.428344, lon: 144.60564, accuracy_m: null}}
+- {record: au_qld_minocc/532403, column: work_extent, says: "of the workings it says only backfill", value: {text: BACKFILL}}
+- {record: au_qld_minocc/38268, column: mine_status, says: "it was under care and maintenance when recorded", value: {word: CARE AND MAINTENANCE, term: CARE_MAINTENANCE}}
+- {record: au_qld_minocc/38268, column: work_extent, says: "no extent of workings is stated", value: null}
+- {record: au_qld_minocc/38268, column: group_code, says: "the publisher groups it under QMIN, major mine", value: {text: QMIN}}
+- {record: au_qld_minocc/38268, column: work_extent_comments, says: "a note on the workings", value: {text: "Operations cancelled to produce 150 000t per annum of high quality kaolin."}}
+- {record: au_qld_minocc/36112, column: explore_status, says: "it was an active prospect when recorded", value: {word: ACTIVE PROSPECT, term: ACTIVE}}
+- {record: au_qld_minocc/36112, column: exposure_type, says: "the exposure is given as mine", value: {text: MINE}}
+- {record: au_qld_minocc/36112, column: work_extent, says: "workings 15 m deep", value: {number: 15, unit: m, by_reader: dimensions_v1}}
+- same: [au_qld_minocc.all_commodities, cz_cgs_dulni_dila.surovina]  # what there is of value at the place
+- different: [au_qld_minocc.date_recorded, au_qld_minocc.date_current]
