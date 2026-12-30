@@ -50,8 +50,7 @@ def stated(rule: str, target: str | None = None) -> tuple[str, str, str]:
     """The value of a statement `s` as its property holds it, by the row `rule` of the property's rules: what is text,
     a term or a flag; a number; a geometry. All three are null where the column cannot hold what was said. `target` is
     the row of the record that a reference names."""
-    number = f"""CASE WHEN isfinite(s.number) AND ({rule}.unit IS NULL OR s.unit IS NULL OR s.unit = {rule}.unit)
-        THEN s.number
+    number = f"""CASE WHEN isfinite(s.number) AND ({rule}.unit IS NULL OR s.unit = {rule}.unit) THEN s.number
         WHEN {rule}.is_year AND s.number IS NULL THEN year({timestamp(_end(rule))}) END"""
     thing = f"{target}.thing_id, " if target else ""
     text = f"""CASE {rule}.type
@@ -73,6 +72,12 @@ def stated(rule: str, target: str | None = None) -> tuple[str, str, str]:
 def _end(rule: str) -> str:
     """The date of a period that stands for a year: its end where the largest is taken, else its start."""
     return f"CASE WHEN {rule}.how = 'largest' THEN coalesce(s.ends, s.starts) ELSE coalesce(s.starts, s.ends) END"
+
+
+def holds(rule: str) -> str:
+    """Whether the column of its property, by the row `rule`, can hold a statement `s`; a property with no row has no
+    column to keep it out of."""
+    return f"({rule}.type IS NULL OR {' OR '.join(f'({value}) IS NOT NULL' for value in stated(rule))})"
 
 
 def qualifier(rule: str) -> str:

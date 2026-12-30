@@ -52,6 +52,7 @@ class Evidence:
     KEY: Final = "key"
     COLUMNS: Final = "columns"  # the stored columns that the value was read from
     INVALID: Final = "invalid"  # an `Invalid`
+    GAP: Final = "gap"  # a `Gap`: not the publisher's fault, and no mark of invalid
     AS_SERVED: Final = "as_served"  # a number before its unit was converted
     UNIT_AS_SERVED: Final = "unit_as_served"
     APPLIES: Final = "applies"  # false: the vocabulary says that the property does not apply to this record
@@ -73,8 +74,6 @@ class Invalid(Named):
     NEGATIVE_ACCURACY = "negative_accuracy"
     NOT_A_NUMBER = "not_a_number"
     NOT_A_UNIT = "not_a_unit"
-    NO_UNIT = "no_unit"
-    UNIT_NOT_CONVERTED = "unit_not_converted"
     NOT_A_WHOLE_NUMBER = "not_a_whole_number"
     NOT_A_DATE = "not_a_date"
     ENDS_BEFORE_IT_STARTS = "ends_before_it_starts"
@@ -84,3 +83,11 @@ class Invalid(Named):
     BELOW_MINIMUM = "below_minimum"
     ABOVE_MAXIMUM = "above_maximum"
     NOT_THE_PATTERN = "not_the_pattern"
+    NOT_OF_THE_TYPE = "not_of_the_type"  # nothing else is wrong, and the property's column cannot hold it
+
+
+class Gap(Named):
+    """Why a number is in no column of its property's unit: what the mapping or the layer lacks, to be counted."""
+
+    NO_UNIT = "no_unit"  # the mapping gives none
+    UNIT_NOT_CONVERTED = "unit_not_converted"

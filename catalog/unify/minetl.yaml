@@ -2,7 +2,7 @@
 # openspec/changes/unify-layer). LinkML's shape, read as plain YAML by src/minetl/unify/model.py. A kind is a class and
 # its properties are the class's attributes; a list of terms is an enum, in minetl/terms.yaml. Our annotations:
 # `choose`, `tolerance` (a position's is in metres), `applies`, `of` (the list that a value is about), `required`,
-# `from` and `expression` (a computed property) and `pinned`; LinkML's `minimum_value`, `maximum_value` and `pattern`,
+# `from` and `expression` (a computed property), `past` (it records what has happened) and `pinned`; LinkML's `minimum_value`, `maximum_value` and `pattern`,
 # only where a value outside is impossible; on a term `judgement`, `group`, `realm`, `from_year`,
 # `to_year`, `summable` and `pinned`.
 id: https://github.com/drksci/minetl/ontology/minetl
@@ -145,7 +145,7 @@ classes:
       discovery_year:
         title: Discovery year
         range: year
-        annotations: {choose: smallest}
+        annotations: {past: true, choose: smallest}
         description: The year in which the deposit was found.
         in_subset: [asked]
       depth_m:
@@ -281,8 +281,6 @@ classes:
         description: A change of the rock around the ore, by its type or mineral.
         in_subset: [asked]
       orientation:
-        minimum_value: 0
-        maximum_value: 360
         range: float
         multivalued: true
         unit: {ucum_code: deg}
@@ -314,14 +312,14 @@ classes:
       record_updated:
         title: Record last updated
         range: date
-        annotations: {choose: largest}
+        annotations: {past: true, choose: largest}
         description: The date on which the publisher last changed the record, or to which its data are current. Kept,
           and not bookkeeping.
         in_subset: [asked]
       record_created:
         title: Record created
         range: date
-        annotations: {choose: smallest}
+        annotations: {past: true, choose: smallest}
         description: The date on which the publisher made the record. Kept, and not bookkeeping.
         in_subset: [asked]
       admin1_reported: {range: string, description: 'The first-level region of the country, as the publisher writes it.'}
@@ -347,12 +345,12 @@ classes:
       first_worked_year:
         title: First worked
         range: year
-        annotations: {choose: smallest}
+        annotations: {past: true, choose: smallest}
         description: The first year in which the site is recorded as worked.
       last_worked_year:
         title: Last worked
         range: year
-        annotations: {choose: largest}
+        annotations: {past: true, choose: largest}
         description: The last year in which the site is recorded as worked.
       production_total:
         range: float
@@ -603,7 +601,7 @@ classes:
       notified_year:
         title: Year notified
         range: year
-        annotations: {choose: smallest}
+        annotations: {past: true, choose: smallest}
         description: 'The year in which the working was reported to the body that keeps the register.'
       custodian:
         title: Custodian
@@ -616,7 +614,7 @@ classes:
       record_updated:
         title: Record last updated
         range: date
-        annotations: {choose: largest}
+        annotations: {past: true, choose: largest}
         description: 'The date on which the publisher last changed the record, or to which its data are current.'
   event:
     description: 'Something dated that happened or was measured at a site: production, a resource estimate, exploration.'
@@ -684,6 +682,7 @@ classes:
         description: The code by which a resource or reserve was reported.
         in_subset: [asked]
       as_at_year:
+        annotations: {past: true}
         range: year
         description: The year for which a resource or reserve was stated.
         in_subset: [asked]
@@ -776,6 +775,7 @@ classes:
         description: The title of a report, map, article or other document.
         in_subset: [asked]
       year:
+        annotations: {past: true}
         range: year
         description: The year in which the document was published or finished.
         in_subset: [asked]
@@ -874,6 +874,7 @@ classes:
         range: boolean
         description: 'Whether the publisher records the stream as flowing all year.'
       publication_year:
+        annotations: {past: true}
         title: Year published
         range: year
         description: 'The year in which the map of the place was published.'
@@ -903,6 +904,7 @@ classes:
         annotations: {choose: every}
         description: 'The address of a page about the place.'
       survey_year:
+        annotations: {past: true}
         title: Year of survey
         range: year
         description: 'The year in which the data of the place were captured.'

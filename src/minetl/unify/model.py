@@ -117,6 +117,7 @@ class Annotations(_Part):
     from_: tuple[str, ...] = Field(default=(), alias="from")  # the properties a computed one is worked out from
     expression: str | None = None
     pinned: bool = False
+    past: bool = False  # it records what has happened: a date or a year of it is not after that of the fetch
 
 
 class TermAnnotations(_Part):

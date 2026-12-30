@@ -5,9 +5,8 @@ a unit is converted, a geometry is brought to longitude and latitude, and every 
 what its property states. A value that fails is kept as stated, marked `is_invalid`, with why in `evidence`: nothing is
 dropped and nothing is mended (D176).
 
-Units: the converter is `core.measure`'s lengths. The unit library of the design (`pint` with `ucumvert`) is not a
-dependency yet, so a unit of another dimension that differs from the property's is kept as served and marked
-`unit_not_converted`.
+Units: a short table of factors, by UCUM code. A number in a unit that is not in it is kept as served, with a gap
+said in its evidence, as is one for which the mapping gives no unit.
 """
 
 # (shapely, pyproj and pyarrow ship partial types)
@@ -15,8 +14,9 @@ dependency yet, so a unit of another dimension that differs from the property's 
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable, Mapping, Sequence
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -25,17 +25,20 @@ import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
 import shapely
+import yaml
 from pyproj import CRS, Transformer
 
 from minetl.contracts.metadata import META_CRS, META_FETCHED
 from minetl.contracts.records import Erratum
-from minetl.contracts.statement import STATEMENT_SCHEMA, Evidence, Invalid
+from minetl.contracts.statement import STATEMENT_SCHEMA, Evidence, Gap, Invalid
 from minetl.contracts.types import MappingOrigin, Origin
 from minetl.core.measure import LENGTH_TO_M
 from minetl.sources.catalogue import BBox, country_bbox
-from minetl.unify.held import is_flag, is_whole, timestamp
+from minetl.unify.choose import rules
+from minetl.unify.held import holds, is_flag, is_whole, timestamp
 from minetl.unify.mapping import (
     FIXED_TERM,
+    Block,
     CodeRow,
     MappingError,
     SourceMapping,
@@ -49,14 +52,20 @@ from minetl.unify.select import identified, open_table, quoted, select_of, shape
 
 PRESENCE = ("working_presence", "working_count")  # never stated of a word that has no term
 RAW = "_raw"  # ends the property under which a word with no term is kept
-UNIT_LIST = "unit"  # the object vocabulary of the code rows of a unit column
-NAMES_LIST = "property"  # and of a column that names properties
 FLAGS = ("true", "false")
 WGS84 = "EPSG:4326"
 ONE = "1"  # the unit of a count
+BOXES = "unify/countries.yaml"  # a country's box that only the layer reads: code -> box
 # the most that a share can be, by the unit that says it: more is more than the whole
 SHARE_MAXIMA = {"%": 100.0, "[ppth]": 1e3, "[ppm]": 1e6, "g/t": 1e6, "[ppb]": 1e9}
-_UCUM_LENGTHS = {"m": "M", "km": "KM", "[ft_i]": "FT"}  # a UCUM code -> `core.measure`'s word for it
+CRS_COLUMN = "crs"  # where a connector writes each row's own (`connectors/rasters.py`)
+# the units that a number is converted between: for each dimension, a UCUM code -> how many of its first
+_FACTORS: tuple[dict[str, float], ...] = (
+    {"m": 1.0, "km": 1e3, "[ft_i]": 0.3048},
+    {"m2": 1.0, "km2": 1e6, "har": 1e4},
+    {"t": 1.0, "kg": 1e-3, "g": 1e-6},
+)
+_LENGTH_CODES = {"M": "m", "KM": "km", "FT": "[ft_i]"}  # `core.measure`'s word for a length -> its UCUM code
 
 
 class _Role:
@@ -97,10 +106,11 @@ def map_table(
     fetched = max(datetime.fromisoformat(m[META_FETCHED.encode()].decode()) for m in metas)
     crs = {m.get(META_CRS.encode(), b"").decode() for m in metas}
     if len(crs) > 1:
-        raise MappingError(f"{table}: the parts of the table are in several CRS: {sorted(crs)}")
-    box = country_bbox(catalog, said.country.split("-")[0].upper()) if said.country else None
+        raise MappingError(f"{table}: a table has one CRS, and its parts are in several: {sorted(crs)}")
+    box = _box(catalog, said.country.split("-")[0].upper()) if said.country else None
     with open_table(files, config) as con:
         check_columns(con, said, mapping.queries, files)
+        _one_crs(con, table)
         _properties(con, ontology)
         reads = _said(con, mapping, said, ontology)
         _codes(con, mapping, said, ontology)
@@ -108,9 +118,11 @@ def map_table(
         _applied(con, ontology)
         _units(con)
         _placed(con, crs.pop(), box)
-        _checked(con, fetched.year)
+        _checked(con, fetched.date())
         selects = [
-            identified(f"SELECT * FROM _checked WHERE block = {n}", block.record, f"{mapping.source}:{table}:{n}")
+            identified(
+                f"SELECT * FROM _checked WHERE block = {n}", block.record, _block_name(mapping.source, table, block)
+            )
             for n, block in enumerate(said.blocks)
         ]
         con.execute(f"CREATE TEMP TABLE _identified AS {' UNION ALL BY NAME '.join(f'({s})' for s in selects)}")
@@ -119,10 +131,28 @@ def map_table(
         if ids != distinct:
             raise MappingError(f"{table}: {ids - distinct} statements have the id of another")
         con.register("_reads", reads)
+        con.register("_rules", rules(ontology))
         out = con.sql(
             _out(mapping.source, table, licence, fetched.isoformat()),
         ).to_arrow_table()
     return out.cast(STATEMENT_SCHEMA)
+
+
+def _box(catalog: Path, country: str) -> BBox | None:
+    """The box of a country for the layer: its own, else the catalogue's. The frozen pipeline admits sources by the
+    catalogue's (`sources/extract.py`), so a box that only the layer needs is not added there."""
+    own = yaml.safe_load((catalog / BOXES).read_text()) if (catalog / BOXES).is_file() else {}
+    return tuple(own[country]) if country in own else country_bbox(catalog, country)
+
+
+def _one_crs(con: duckdb.DuckDBPyConnection, table: str) -> None:
+    """A table has one CRS: nothing is brought to degrees by a CRS that differs from row to row."""
+    if CRS_COLUMN not in {name for name, *_ in con.execute("DESCRIBE T").fetchall()}:
+        return
+    found = con.execute(f"SELECT DISTINCT {CRS_COLUMN} FROM T WHERE {CRS_COLUMN} IS NOT NULL").fetchall()
+    if len(found) > 1:
+        several = sorted(str(crs) for (crs,) in found)
+        raise MappingError(f"{table}: a table has one CRS, and its rows are in several: {several}")
 
 
 def _drop(con: duckdb.DuckDBPyConnection, *tables: str) -> None:
@@ -142,8 +172,15 @@ _PROPERTY_COLUMNS = pa.schema(
         ("minimum", pa.float64()),
         ("maximum", pa.float64()),
         ("pattern", pa.string()),
+        ("past", pa.bool_()),
     ]
 )
+
+
+def _block_name(source: str, table: str, block: Block) -> str:
+    """What a block is, for the ids of its statements: its query and its record, never its place among the others."""
+    record = block.record
+    return json.dumps([source, table, block.query, record.kind, record.key_space, record.key])
 
 
 def _properties(con: duckdb.DuckDBPyConnection, ontology: Ontology) -> None:
@@ -163,6 +200,7 @@ def _properties(con: duckdb.DuckDBPyConnection, ontology: Ontology) -> None:
                     "minimum": said.minimum_value,
                     "maximum": said.maximum_value,
                     "pattern": said.pattern,
+                    "past": said.annotations.past,
                 }
             )
     con.register("_property", pa.Table.from_pylist(rows, _PROPERTY_COLUMNS))
@@ -235,20 +273,26 @@ def _codes(con: duckdb.DuckDBPyConnection, mapping: SourceMapping, table: TableM
             else:  # the words of a unit, in a column of their own or written after the number
                 roles = [_Role.UNIT]
             _fits(ontology, block.record.kind, col, row.is_, rows)
+            if row.names:
+                named_ = {c.term for c in rows if c.term is not None}
+                if unknown := named_ - ontology.classes[block.record.kind].attributes.keys():
+                    raise MappingError(f"{col}: its codes name no property of {block.record.kind}: {sorted(unknown)}")
             # two values that differ by case alone are matched exactly; every other without regard to it
             lowered: dict[str, set[str]] = {}
             for c in rows:
                 lowered.setdefault(c.value.lower(), set()).add(c.value)
-            seen: set[tuple[str, str | None]] = set()
+            seen: dict[tuple[str, str | None], str | None] = {}
             for c in rows:
                 exact = len(lowered[c.value.lower()]) > 1
                 once = (c.value if exact else c.value.lower(), c.vocabulary)
-                if once in seen:
-                    continue
-                seen.add(once)
                 term = c.term
                 if term is not None and c.vocabulary in lists:
                     term = lists[c.vocabulary].get(term.lower(), term)
+                if once in seen:
+                    if seen[once] != term:
+                        raise MappingError(f"{col}: `{c.value}` has two terms in the list {c.vocabulary}")
+                    continue
+                seen[once] = term
                 for role in roles:
                     out.append(
                         {
@@ -416,23 +460,27 @@ def _applied(con: duckdb.DuckDBPyConnection, ontology: Ontology) -> None:
     _drop(con, "_coded", *(table for _, _, table in truths))
 
 
-def _length(unit: str | None) -> float | None:
-    return None if unit is None or unit not in _UCUM_LENGTHS else LENGTH_TO_M[_UCUM_LENGTHS[unit]]
+def _factor(source: str, target: str) -> float | None:
+    """How many of `target` one of `source` is; none where the table has no dimension with both."""
+    return next((units[source] / units[target] for units in _FACTORS if source in units and target in units), None)
 
 
 def _units(con: duckdb.DuckDBPyConnection) -> None:
     """The unit of each quantity, converted to its property's, as `_converted`. A unit is what a code row says, the
     property's or the row's own, or a length that `core.measure` knows by its word."""
     words = {
-        w: ucum for ucum, key in _UCUM_LENGTHS.items() for w, m in LENGTH_TO_M.items() if w and m == LENGTH_TO_M[key]
-    }
-    con.register("_length_word", pa.table({"word": list(words), "ucum": list(words.values())}))
+        word: code
+        for name, code in _LENGTH_CODES.items()
+        for word, metres in LENGTH_TO_M.items()
+        if word and metres == LENGTH_TO_M[name]
+    } | {"KM2": "km2", "HA": "har", "KG": "kg"}
+    con.register("_unit_word", pa.table({"word": list(words), "ucum": list(words.values())}))
     quantity, count = _text(ValueType.QUANTITY), _text(ValueType.COUNT)
 
     def known(word: str, code: str) -> str:
         return (
             f"CASE WHEN {word} IS NULL THEN NULL ELSE coalesce({code}.term, CASE WHEN {word} IN (s.unit, p.unit)"
-            f" THEN {word} END, (SELECT ucum FROM _length_word w WHERE w.word = upper({word}))) END"
+            f" THEN {word} END, (SELECT ucum FROM _unit_word w WHERE w.word = upper({word}))) END"
         )
 
     unit_word, rest = known("s.unit_word", "u"), known("s.rest", "r")
@@ -454,9 +502,8 @@ def _units(con: duckdb.DuckDBPyConnection) -> None:
     ).fetchall()
     factors = []
     for source, target in pairs:
-        out, into = _length(source), _length(target)
-        if out is not None and into is not None:
-            factors.append({"source_unit": source, "target_unit": target, "factor": out / into})
+        if (factor := _factor(source, target)) is not None:
+            factors.append({"source_unit": source, "target_unit": target, "factor": factor})
     schema = pa.schema([("source_unit", pa.string()), ("target_unit", pa.string()), ("factor", pa.float64())])
     con.register("_factor", pa.Table.from_pylist(factors, schema))
     con.execute(
@@ -547,8 +594,9 @@ def _placed(con: duckdb.DuckDBPyConnection, crs: str, box: BBox | None) -> None:
     _drop(con, "_numbered")
 
 
-def _checked(con: duckdb.DuckDBPyConnection, fetch_year: int) -> None:
-    """Every value checked by its type and its property, as `_checked`, with the first fault of each."""
+def _checked(con: duckdb.DuckDBPyConnection, fetched: date) -> None:
+    """Every value checked by its type and its property, as `_checked`, with the first fault of each; and `gap` where
+    a number has no unit that its property's column takes, which is no fault of the value."""
     quantity, time, term = _text(ValueType.QUANTITY), _text(ValueType.TIME), _text(ValueType.TERM)
     geometry, text = _text(ValueType.GEOMETRY), _text(ValueType.TEXT)
     count, flag = _text(ValueType.COUNT), _text(ValueType.FLAG)
@@ -562,9 +610,17 @@ def _checked(con: duckdb.DuckDBPyConnection, fetch_year: int) -> None:
             f" AND NOT EXISTS (SELECT 1 FROM _term t WHERE t.list = p.{of} AND t.term = s.{column})"
         )
 
+    gap = (
+        f"CASE WHEN s.vtype = {quantity} AND p.ptype IN ({quantity}, {count}) AND s.value IS NOT NULL"
+        f" AND NOT s.is_no_unit THEN CASE WHEN s.source_unit IS NULL THEN {_text(Gap.NO_UNIT)}"
+        f" WHEN s.is_unconverted THEN {_text(Gap.UNIT_NOT_CONVERTED)} END END"
+    )
+    # a day of grace: the publisher's day may be ahead of ours
+    latest = f"DATE {_text((fetched + timedelta(days=1)).isoformat())}"
+
     def bounded(op: str, limit: str) -> str:
         return (
-            f"s.vtype = {quantity} AND s.value {op} p.{limit}"
+            f"s.vtype = {quantity} AND ({gap}) IS NULL AND s.value {op} p.{limit}"
             f" OR s.vtype = {time} AND ({year('s.starts')} {op} p.{limit} OR {year('s.ends')} {op} p.{limit})"
         )
 
@@ -581,8 +637,6 @@ def _checked(con: duckdb.DuckDBPyConnection, fetch_year: int) -> None:
         ),
         (f"s.vtype = {quantity} AND s.value IS NULL", Invalid.NOT_A_NUMBER),
         (f"s.vtype = {quantity} AND s.is_no_unit", Invalid.NOT_A_UNIT),
-        (f"s.vtype = {quantity} AND s.source_unit IS NULL", Invalid.NO_UNIT),
-        (f"s.vtype = {quantity} AND s.is_unconverted", Invalid.UNIT_NOT_CONVERTED),
         (f"s.vtype = {quantity} AND p.ptype = {count} AND NOT ({is_whole('s.value')})", Invalid.NOT_A_WHOLE_NUMBER),
         (
             f"s.vtype = {time} AND (s.starts IS NOT NULL AND {timestamp('s.starts')} IS NULL"
@@ -595,7 +649,9 @@ def _checked(con: duckdb.DuckDBPyConnection, fetch_year: int) -> None:
             Invalid.ENDS_BEFORE_IT_STARTS,
         ),
         (
-            f"s.vtype = {time} AND greatest({year('s.starts')}, {year('s.ends')}) > {fetch_year}",
+            f"p.past AND (s.vtype = {time}"
+            f" AND greatest({timestamp('s.starts')}, {timestamp('s.ends')})::DATE > {latest}"
+            f" OR s.vtype = {quantity} AND s.value > {fetched.year})",
             Invalid.AFTER_THE_FETCH,
         ),
         (f"s.vtype = {term} AND p.ptype = {flag} AND NOT {is_flag('s.term')}", Invalid.NOT_A_FLAG),
@@ -612,7 +668,7 @@ def _checked(con: duckdb.DuckDBPyConnection, fetch_year: int) -> None:
     ]
     cases = " ".join(f"WHEN {when} THEN {_text(why) if isinstance(why, Invalid) else why}" for when, why in faults)
     con.execute(
-        f"CREATE TEMP TABLE _checked AS SELECT s.*, CASE {cases} END AS fault"
+        f"CREATE TEMP TABLE _checked AS SELECT s.*, CASE {cases} END AS fault, {gap} AS gap"
         " FROM _placed s LEFT JOIN _property p ON p.kind = s.kind AND p.property = s.property"
     )
     _drop(con, "_placed")
@@ -627,6 +683,7 @@ def _out(source: str, table: str, licence: str, fetched: str) -> str:
         Evidence.KEY: "s.key",
         Evidence.COLUMNS: "r.columns",
         Evidence.INVALID: "s.fault",
+        Evidence.GAP: "s.gap",
         Evidence.AS_SERVED: f"CASE WHEN s.vtype = {quantity} AND s.is_converted THEN s.number END",
         Evidence.UNIT_AS_SERVED: f"CASE WHEN s.vtype = {quantity} AND s.is_converted THEN s.source_unit END",
         Evidence.APPLIES: "CASE WHEN s.is_outside THEN FALSE END",
@@ -637,7 +694,7 @@ def _out(source: str, table: str, licence: str, fetched: str) -> str:
     }
     pairs = ", ".join(f"{_text(key)}, {value}" for key, value in evidence.items())
     # a key with no value is left out
-    json = f"CAST(json_merge_patch('{{}}', json_object({pairs})) AS VARCHAR)"
+    evidence_sql = f"CAST(json_merge_patch('{{}}', json_object({pairs})) AS VARCHAR)"
     given = {
         "id": "s.statement_id",
         "record_id": "s.record_id",
@@ -659,7 +716,7 @@ def _out(source: str, table: str, licence: str, fetched: str) -> str:
         "confidence": "s.sure",
         "mapping_id": f"{_text(f'{source}:{table}')} || coalesce('.' || s.col, '')",
         "row": "s._row",
-        "evidence": json,
+        "evidence": evidence_sql,
         "erratum_id": "CAST(NULL AS VARCHAR)",
         "accuracy_m": "s.accuracy_m + 0.0",
         "is_invalid": "s.fault IS NOT NULL",
@@ -668,7 +725,16 @@ def _out(source: str, table: str, licence: str, fetched: str) -> str:
         "as_at": _text(fetched),
     }
     columns = ", ".join(f"{given[name]} AS {quoted(name)}" for name in STATEMENT_SCHEMA.names)
+    made = (
+        f"SELECT {columns}, s.gap AS _gap FROM _identified s LEFT JOIN _reads r ON r.block = s.block AND r.col = s.col"
+    )
+    # last, over the row as it is written: what has no other fault and no gap, and its column cannot hold
+    unheld = f"NOT s.is_invalid AND s._gap IS NULL AND NOT {holds('r')}"
+    marked = _text(json.dumps({Evidence.INVALID: Invalid.NOT_OF_THE_TYPE}))
     return (
-        f"SELECT {columns} FROM _identified s LEFT JOIN _reads r ON r.block = s.block AND r.col = s.col"
-        ' ORDER BY record_id, "property", id'
+        "SELECT s.* EXCLUDE (_gap) REPLACE ("
+        f"CASE WHEN {unheld} THEN CAST(json_merge_patch(s.evidence, {marked}) AS VARCHAR) ELSE s.evidence END"
+        f" AS evidence, s.is_invalid OR coalesce({unheld}, FALSE) AS is_invalid)"
+        f" FROM ({made}) s LEFT JOIN _rules r ON r.kind = s.kind AND r.property = s.property"
+        ' ORDER BY s.record_id, s."property", s.id'
     )

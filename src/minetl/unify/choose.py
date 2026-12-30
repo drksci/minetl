@@ -37,7 +37,7 @@ from minetl.contracts.keys import UNIFY_KEYS
 from minetl.contracts.statement import STATEMENT_SCHEMA
 from minetl.contracts.types import MappingOrigin, Missing, UnifyTable
 from minetl.engine.stamp import row_hashes
-from minetl.unify.held import literal, stated, timestamp
+from minetl.unify.held import holds, literal, timestamp
 from minetl.unify.model import Choose, Ontology, named
 
 CELL_SCHEMA = pa.schema(
@@ -175,7 +175,7 @@ _VALUE = """CASE
 # whether a statement `s` says anything, and whether the column of its property, by the rules `r`, can hold it
 _SAYS = """(coalesce(CAST(s.number AS VARCHAR), s.term, s.text, s.ref_id, s.starts, s.ends) IS NOT NULL
     OR s.geometry_wkb IS NOT NULL)"""
-_HELD = f"(r.type IS NULL OR {' OR '.join(f'({value}) IS NOT NULL' for value in stated('r'))})"
+_HELD = holds("r")
 
 # every different value once, by its first statement in the order: `n` is its place there
 _VALUES = f"""

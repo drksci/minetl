@@ -89,6 +89,7 @@ def test_an_included_enum_and_our_annotations_are_read(tmp_path: Path) -> None:
         "from": ["paint"],
         "expression": "paint",
         "pinned": True,
+        "past": True,
     }
     read = load(_write(tmp_path, {"paint": {"range": "colour", "annotations": said}}))
     annotations = read.classes["site"].attributes["paint"].annotations

@@ -23,6 +23,12 @@ from minetl.unify.model import Ontology, load
 pytestmark = pytest.mark.fast
 
 ONTOLOGY = load(Path(__file__).resolve().parents[4] / "catalog" / "unify" / "minetl.yaml")
+UNITS = {
+    name: said.unit.ucum_code
+    for holder in ONTOLOGY.classes.values()
+    for name, said in holder.attributes.items()
+    if said.unit
+}
 SURVEY = record_id("site", "xx_example_survey", "4417")
 REGISTER = record_id("site", "xx_example_register", "M-0093")
 NOVEMBER, DECEMBER = "2026-11-02T00:00:00Z", "2026-12-10T00:00:00Z"
@@ -32,7 +38,8 @@ Row = dict[str, Any]
 
 
 def said(record: str, prop: str, **value: Any) -> Row:
-    """A statement; its id says its record, property and value, so that no two here share one."""
+    """A statement; its id says its record, property and value, so that no two here share one. A number is said with
+    its property's unit unless the test says another, as the writer writes it: one with no unit is in no column."""
     row: Row = {
         "record_id": record,
         "kind": record.split(":")[2],
@@ -44,6 +51,8 @@ def said(record: str, prop: str, **value: Any) -> Row:
         "source": record.split(":")[3].split("/")[0],
         **value,
     }
+    if "number" in value and prop in UNITS:
+        row.setdefault("unit", UNITS[prop])
     row.setdefault("id", f"{record}|{prop}|{sorted((k, str(v)) for k, v in value.items())}")
     return row
 

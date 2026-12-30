@@ -1,0 +1,3 @@
+# Boxes of countries that only the unify layer checks a position against; every other comes from catalog/countries.yaml.
+# lon_min, lat_min, lon_max, lat_max; a sanity check, not a border.
+CZ: [12.0, 48.5, 18.9, 51.1]

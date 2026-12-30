@@ -294,7 +294,7 @@ def _column(
 
 def identified(statements: str, record: Record, mapping: str) -> str:
     """`statements` with `record_id` and `statement_id`, once `property` and `of` are what they will be. `mapping`
-    names the block: its source, table and number."""
+    names the block: its source, table and what the block says it is, so that no other block's place changes an id."""
     rid = f"minetl_record_id({_value(record.kind)}, {_value(record.key_space)}, key)"
     said = ["property", quoted("of"), _value(mapping), "col", ROW, f"CAST({ITEM} AS VARCHAR)", "CAST(place AS VARCHAR)"]
     hashed = ", ".join([rid, *said])

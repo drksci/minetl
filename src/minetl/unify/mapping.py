@@ -134,6 +134,19 @@ class TableMapping(_Closed):
     blocks: list[Block] = []
 
     @model_validator(mode="after")
+    def _nothing_is_said_twice(self) -> TableMapping:
+        """Blocks of one query and record share the ids of their statements, so no column is one property in two."""
+        said: Counter[tuple[object, ...]] = Counter()
+        for block in self.blocks:
+            record = block.record
+            of = (block.query, record.kind, record.key_space, str(record.key))
+            said.update({(*of, column, p) for column, row in block.columns.items() for p in row.is_})
+            said.update((*of, None, p) for p in block.constant)
+        if twice := sorted(f"{column or 'constant'} as {p}" for (*_, column, p), n in said.items() if n > 1):
+            raise ValueError(f"said twice in blocks of one query and record: {twice}")
+        return self
+
+    @model_validator(mode="after")
     def _scope_is_the_whole_table(self) -> TableMapping:
         if isinstance(self.aside, dict):
             if columns := [c for c, why in self.aside.items() if why == Aside.OUT_OF_SCOPE]:

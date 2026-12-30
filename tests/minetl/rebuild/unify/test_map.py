@@ -10,6 +10,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
+import duckdb
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
@@ -20,7 +21,10 @@ from minetl.contracts.keys import record_id
 from minetl.contracts.metadata import META_CRS, META_FETCHED, META_GEO
 from minetl.contracts.records import SCHEMA_FOLDER
 from minetl.contracts.rows import row_faults
-from minetl.contracts.statement import STATEMENT_SCHEMA, Evidence, Invalid
+from minetl.contracts.statement import STATEMENT_SCHEMA, Evidence, Gap, Invalid
+from minetl.sources.catalogue import country_bbox
+from minetl.unify.choose import rules
+from minetl.unify.held import stated
 from minetl.unify.map import map_table
 from minetl.unify.mapping import CodeRow, MappingError, SourceMapping, TableMapping, load_mapping
 from minetl.unify.model import Ontology, load
@@ -55,15 +59,18 @@ classes:
       length_m: {range: float, unit: {ucum_code: m}, minimum_value: 0, annotations: {applies: "kind = 'ADIT'"}}
       extent_m: {range: float, unit: {ucum_code: m}}
       mass: {range: float, unit: {ucum_code: t}}
+      area: {range: float, unit: {ucum_code: m2}}
       amount: {range: float}
       bearing: {range: float, unit: {ucum_code: deg}, minimum_value: 0, maximum_value: 360}
       grade: {range: float, minimum_value: 0}
       working_count: {range: integer, unit: {ucum_code: '1'}, minimum_value: 0, annotations: {of: kind_of}}
       working_presence: {range: boolean, annotations: {of: kind_of}}
       flag: {range: boolean}
-      found_year: {range: year, minimum_value: 1500}
-      updated: {range: date}
+      found_year: {range: year, minimum_value: 1500, annotations: {past: true}}
+      updated: {range: date, annotations: {past: true}}
       period: {range: date}
+      title: {range: name}
+      ahead_year: {range: year}
       metal: {range: metal}
       metal_size: {range: size, annotations: {of: metal}}
       position: {range: geometry}
@@ -166,11 +173,8 @@ VALUES: list[tuple[str, Any, dict[str, Any], Invalid | None]] = [
     ("bearing", "361", {"unit": "deg"}, Invalid.ABOVE_MAXIMUM),
     # a unit
     ("extent_m", "5 m", {}, None),
-    ("extent_m", "5", {}, Invalid.NO_UNIT),
     ("extent_m", "5 zz", {"unit": "m"}, Invalid.NOT_A_UNIT),
     ("extent_m", "10-20", {"unit": "m"}, Invalid.NOT_A_UNIT),
-    ("mass", "5", {"unit": "kg"}, Invalid.UNIT_NOT_CONVERTED),
-    ("amount", "5", {}, Invalid.NO_UNIT),
     ("amount", "5", {"unit": "kg"}, None),
     # a share keeps to what its unit allows
     ("grade", "100", {"unit": "%"}, None),
@@ -195,6 +199,13 @@ VALUES: list[tuple[str, Any, dict[str, Any], Invalid | None]] = [
     ("updated", "2016-02-30", {}, Invalid.NOT_A_DATE),
     ("updated", "16/08/2016", {}, Invalid.NOT_A_DATE),
     ("updated", "2099-01-01", {}, Invalid.AFTER_THE_FETCH),
+    # the day, where it is stated; a day of grace for the publisher's time zone
+    ("updated", "2026-05-02", {}, None),
+    ("updated", "2026-05-03", {}, Invalid.AFTER_THE_FETCH),
+    ("updated", "2026-12", {}, Invalid.AFTER_THE_FETCH),
+    # what does not record the past may lie ahead
+    ("period", "2099-01-01", {}, None),
+    ("ahead_year", "2099", {}, None),
     # a geometry is one
     ("outline", "a field", {}, Invalid.NOT_A_GEOMETRY),
 ]
@@ -520,3 +531,122 @@ def test_the_schema_of_statement_has_its_columns_and_those_of_every_row(mapped: 
 def test_the_mappings_of_both_sources_name_their_codes() -> None:
     for source in ("au_qld_minocc", "cz_cgs_dulni_dila"):
         assert load_mapping(CATALOG, source).codes
+
+
+# ---- what the column of a property can hold
+
+SHAPES: dict[str, tuple[Any, dict[str, Any]]] = {
+    "text": ("Lady Jane", {}),
+    "term": ("Sump", {"by": "label"}),
+    "quantity": ("3", {"unit": "m"}),
+    "time": ("1996", {}),
+    "geometry": (_wkb(shapely.Point(148.0, -23.5)), {}),
+    "relation": ("12", {"to": {"kind": "place", "key_space": "xx_places"}}),
+}
+HELD_AS = ("title", "note", "kind", "extent_m", "working_count", "flag", "ahead_year", "updated", "outline", "within")
+
+
+@pytest.mark.parametrize("shape", SHAPES)
+@pytest.mark.parametrize("prop", HELD_AS)
+def test_a_value_is_valid_exactly_where_its_column_can_hold_it(
+    mapped: Mapped, ontology: Ontology, prop: str, shape: str
+) -> None:
+    value, more = SHAPES[shape]
+    column = pa.array([value], pa.binary()) if isinstance(value, bytes) else [value]
+    found = mapped({"v": column}, {"v": {"is": prop, **more}}, crs="EPSG:4326")
+    with duckdb.connect() as con:
+        con.register("s", pa.Table.from_pylist(found, STATEMENT_SCHEMA))
+        con.register("r", rules(ontology))
+        forms = ", ".join(f"CAST(({form}) AS VARCHAR)" for form in stated("r"))
+        query = f"SELECT coalesce({forms}) IS NOT NULL FROM s JOIN r USING (kind, property)"
+        held = con.execute(query).fetchall()
+    for row, (can,) in zip(found, held, strict=True):
+        gap = json.loads(row["evidence"]).get(Evidence.GAP)
+        assert row["is_invalid"] == (not can and gap is None), (why(row), gap)
+
+
+@pytest.mark.parametrize(
+    ("value", "more", "prop", "gap"),
+    [
+        ("5", {}, "extent_m", Gap.NO_UNIT),
+        ("-5", {}, "amount", Gap.NO_UNIT),
+        ("5", {"unit": "[lb_av]"}, "mass", Gap.UNIT_NOT_CONVERTED),
+        ("500", {"unit": "km2"}, "bearing", Gap.UNIT_NOT_CONVERTED),
+    ],
+)
+def test_a_unit_the_mapping_lacks_or_we_do_not_convert_is_a_gap_and_no_fault(
+    mapped: Mapped, ontology: Ontology, value: str, more: dict[str, Any], prop: str, gap: Gap
+) -> None:
+    (row,) = mapped({"v": [value]}, {"v": {"is": prop, **more}})
+    assert (json.loads(row["evidence"]).get(Evidence.GAP), why(row), row["is_invalid"]) == (gap, None, False)
+    if ontology.classes["site"].attributes[prop].unit is not None:  # kept out of a column of another unit
+        with duckdb.connect() as con:
+            con.register("s", pa.Table.from_pylist([row], STATEMENT_SCHEMA))
+            con.register("r", rules(ontology))
+            query = f"SELECT {stated('r')[1]} FROM s JOIN r USING (kind, property)"
+            assert con.execute(query).fetchall() == [(None,)]
+
+
+def test_a_names_row_that_names_no_property_is_refused(mapped: Mapped) -> None:
+    rows = {"w": {"names": "v", "codes": "n"}, "v": {"by": "label"}}
+    with pytest.raises(MappingError, match="no property"):
+        mapped({"w": ["Depth"], "v": ["3"]}, rows, codes={"n": [("Depth", "nothing")]}, vocabulary={"n": "property"})
+
+
+def test_a_word_with_two_terms_of_one_list_is_refused(mapped: Mapped) -> None:
+    with pytest.raises(MappingError, match="two terms"):
+        mapped(
+            {"k": ["Hole"]},
+            {"k": {"is": "kind", "by": "label", "codes": ["k", "j"]}},
+            codes={"k": [("Hole", "SHAFT")], "j": [("Hole", "ADIT")]},
+            vocabulary={"k": "kind_of", "j": "kind_of"},
+        )
+
+
+def test_a_block_put_before_others_changes_no_id(mapped: Mapped) -> None:
+    note = {"record": RECORD, "columns": {"n": "note"}}
+    name = {"record": RECORD, "columns": {"m": "name"}}
+    was = mapped({"n": ["a"], "m": ["B"]}, {}, blocks=[note, name])
+    now = mapped({"n": ["a"], "m": ["B"]}, {}, blocks=[name, note])
+    assert {r["id"] for r in was} == {r["id"] for r in now}
+
+
+def test_the_frozen_pipeline_reads_no_box_that_unify_added() -> None:
+    assert country_bbox(CATALOG, "CZ") is None
+    assert country_bbox(CATALOG, "AU") == (96.0, -55.0, 168.0, -8.0)
+
+
+def test_an_orientation_has_no_bound_of_its_own() -> None:
+    said = load(CATALOG / "unify" / "minetl.yaml").classes["site"].attributes["orientation"]
+    assert (said.minimum_value, said.maximum_value) == (None, None)
+
+
+def test_the_properties_that_record_the_past_are_marked() -> None:
+    ontology = load(CATALOG / "unify" / "minetl.yaml")
+    past = {f"{k}.{n}" for k, h in ontology.classes.items() for n, p in h.attributes.items() if p.annotations.past}
+    assert {"site.record_updated", "site.last_worked_year", "event.as_at_year"} <= past
+    assert not {"event.period", "working.rehabilitation_year"} & past
+
+
+@pytest.mark.parametrize(
+    ("value", "unit", "prop", "number"),
+    [("5000", "kg", "mass", 5.0), ("2", "km2", "area", 2e6), ("3", "har", "area", 3e4), ("7 ha", None, "area", 7e4)],
+)
+def test_a_unit_of_the_table_of_factors_is_converted(
+    mapped: Mapped, value: str, unit: str | None, prop: str, number: float
+) -> None:
+    (row,) = mapped({"v": [value]}, {"v": {"is": prop} | ({"unit": unit} if unit else {})})
+    assert (row["number"], row["is_invalid"]) == (number, False)
+
+
+def test_two_blocks_of_one_query_and_record_may_not_state_a_column_as_one_property_twice() -> None:
+    block = {"record": RECORD, "columns": {"n": "note"}}
+    with pytest.raises(ValueError, match="said twice"):
+        TableMapping.model_validate({"blocks": [block, block]})
+
+
+def test_a_crs_that_differs_by_row_is_refused(mapped: Mapped) -> None:
+    point = _wkb(shapely.Point(148.0, -23.5))
+    columns = {"id": [1, 2], "g": pa.array([point, point], pa.binary()), "crs": ["EPSG:4326", "EPSG:5514"]}
+    with pytest.raises(MappingError, match="CRS"):
+        mapped(columns, {"g": "position"}, aside=["crs"])
