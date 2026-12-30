@@ -36,7 +36,6 @@ NOT_DATA = (
     "catalog/enrich/",
     "catalog/unify.yaml",
     "catalog/unify/",
-    "catalog/unify_definitions.yaml",
     "catalog/minetl/prompts/",
     "catalog/minetl/budgets.yaml",
     "catalog/minetl/prices.yaml",

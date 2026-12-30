@@ -135,3 +135,8 @@ def test_no_definition_says_that_a_mine_is_safe_open_or_accessible() -> None:
         if not said.startswith("The publisher records ") and _CLAIM.search(_NAMES.sub("", said))
     ]
     assert found == []
+
+
+def test_every_property_has_a_definition() -> None:
+    classes = load(FILE).classes.items()
+    assert [f"{kind}.{name}" for kind, c in classes for name, a in c.attributes.items() if not a.description] == []

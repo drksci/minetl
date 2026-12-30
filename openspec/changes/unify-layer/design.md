@@ -817,7 +817,8 @@ This is the one case where a rule says what a column is, and it says only that a
   `record_updated`. In round one neither was in the lists, because the registry marks them as bookkeeping, and both looks set
   such columns aside. `system` is now only the server's own ids and bookkeeping, such as an object id or a shape's length.
 - **Every listed property has one line of definition, and every list shows its terms:** the first 12 and how many there are. The
-  lines are in `catalog/unify_definitions.yaml`, in our own words until the standards are landed (task 1.1). They are written from the files of terms in `catalog/ontology` and the standards, never from a mapping, and not from
+  lines are in `catalog/unify/minetl.yaml`, in our own words until the standards are landed (task 1.1). They are
+  written from the files of terms in `catalog/ontology` and the standards, never from a mapping, and not from
   `docs/minetl/ONTOLOGY.md`, whose decisions name publishers and their columns.
 - **Areas and roles.** A map sheet, a municipality or a cadastral area is a `place` with a `place_kind`, and the column on
   a site's row says that the site is within it. A person or body is a `party`, and its role is a `party_role` on its

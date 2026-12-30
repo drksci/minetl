@@ -68,6 +68,7 @@ class _Element(_Part):
     exact_mappings: tuple[str, ...] = ()
     close_mappings: tuple[str, ...] = ()
     broad_mappings: tuple[str, ...] = ()
+    in_subset: tuple[str, ...] = ()
     annotations: Annotations = Annotations()
 
 
@@ -98,6 +99,10 @@ class Type(_Element):
     uri: str | None = None
 
 
+class Subset(_Element):
+    pass
+
+
 class Ontology(_Part):
     """The file with what it includes, as one."""
 
@@ -107,6 +112,7 @@ class Ontology(_Part):
     default_prefix: str | None = None
     default_range: str = "string"
     imports: tuple[str, ...] = ()
+    subsets: dict[str, Subset] = Field(default_factory=lambda: {})
     types: dict[str, Type] = Field(default_factory=lambda: {})
     classes: dict[str, Kind] = Field(default_factory=lambda: {})
     enums: dict[str, Enum] = Field(default_factory=lambda: {})
