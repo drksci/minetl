@@ -147,7 +147,7 @@ Group 0, and the two changes built with this one.
 | 5.1 | `document` mapped by rows; `file` points to a `blob_origin` | `catalog/mappings/<source>/`, `unify/map.py` | L1, 3.1 | as the task says | group 4 |
 | 5.2 | `piece`; `chunk` becomes its kind `passage` | `unify/piece.py`, `producers/{chunk,text}.py` | 5.1 | as the task says | group 4 |
 | 5.3 | `site_document` and `document_extent` become `link` rows and a property | `unify/link.py`, `producers/{resolve,extent}.py` | 5.2 | the same counts by method | 5.4 |
-| 5.4 | A statement read from a document | `unify/map.py`, `unify/choose.py` | 5.2 | as the task says | 5.3 |
+| 5.4 | A statement read from a document. Whatever asks a model goes by the steps of the change `model-tiers`, built first | `unify/map.py`, `unify/choose.py` | 5.2 | as the task says | 5.3 |
 | 6.1a | `catalog/rules.yaml` and its loader: scope, fields, mode, budget; no `trigger` | `unify/rules.py`, `catalog/rules.yaml` | 2.0 | a rule with `trigger` is refused | anything |
 | 6.1b | The reconciler and `attempt`; a plain gap may then be `pending`, `error` or `not_fillable` | `unify/rules.py`, `unify/steps.py` | 6.1a, 2.8b | as the task says | group 5 |
 | 6.2 | Nothing on the reading side can write | an architecture test | 6.1b | the test | |
