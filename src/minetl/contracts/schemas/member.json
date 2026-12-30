@@ -1,12 +1,12 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "member",
- "description": "The thing that one record belongs to, a row of `member`. `id` is the thing's, the id of its first record; the row is that of `record_id`.",
+ "description": "The thing that one record belongs to, a row of `member`. `id` is the record's; `thing_id` is the id of the thing's first record.",
  "type": "object",
  "additionalProperties": false,
  "required": [
-  "record_id",
   "id",
+  "thing_id",
   "method",
   "row_hash",
   "origin",
@@ -15,11 +15,11 @@
   "input_hash"
  ],
  "properties": {
-  "record_id": {
+  "id": {
    "type": "string",
    "pattern": "^urn:minetl:"
   },
-  "id": {
+  "thing_id": {
    "type": "string",
    "pattern": "^urn:minetl:"
   },

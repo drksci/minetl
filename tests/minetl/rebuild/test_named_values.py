@@ -54,6 +54,8 @@ EXCEPTIONS: dict[tuple[str, str, str], str] = {
     ("producers/resolve.py", "rows", "stated"): "how a mention was matched to a site, not how a key is known",
     ("connectors/gml.py", "gml_page", "member"): "an element of GML, not the unify table",
     ("runner/catalog_tables.py", "catalog_tables", "statement"): "the facet `statement` of today, not the unify table",
+    ("runner/__main__.py", "add_command", "add"): "the command `add`, not a change's operation",
+    ("runner/add.py", "_draft", "add"): "the command `add`, not a change's operation",
 }  # fmt: skip
 
 

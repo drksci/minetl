@@ -112,7 +112,8 @@ timestamp, a run, a machine path, a version or a scope.
 | `params_hash` | SHA-256 of the resolved parameters |
 | `snapshot_id` | first 26 base32 characters of SHA-256 of `{source, parent, units: [[unit_id, sha256]…], params}`, units sorted by id |
 | `cell_id` | `<facet>/<id>/<property>` |
-| `record_id` | `urn:minetl:<kind>:<key space>/<key>`: one publisher's row about one thing. A key of several columns is its parts joined by `\|`. In the key, `%`, `/`, `@`, `\|`, whitespace and unprintable characters are percent-encoded as UTF-8; everything else is as served. A key space may be a document's id, which holds `/`, so the key is what follows the last `/` |
+| `record_id` | `urn:minetl:<kind>:<key space>/<key>`: one publisher's row about one thing. A key of several columns is its parts joined by `\|`. In the key, U+0000 to U+0020, `#`, `%`, `/`, `?`, `@`, `\|`, U+007F to U+00A0, U+1680, U+2000 to U+200F, U+2028 to U+202F, U+205F to U+206F, U+3000 and U+FEFF are percent-encoded as UTF-8, a set that no version of Unicode changes; everything else is as served, and a lone surrogate is refused. A key space may be a document's id, which holds `/`, so the key is what follows the last `/` |
+| `unify_id` | the `id` of a row of `link`, `cell`, `mapping` or `check`: SHA-256 of canonical JSON of its key columns, one with no value as null. `link`: `from_id`, `relation`, `of`, `to_id`, `reference`, `method`; `cell`: `thing_id`, `property`, `of`, `statement_id`; `mapping`: `subject_id`, `block`, `predicate_id`, `object_id`; `check`: `name`, `subject` |
 
 - Canonical JSON is RFC 8785. base32 is RFC 4648, lower case, unpadded. Only SHA-256 is used: it is what
   Web Crypto provides.
@@ -190,6 +191,8 @@ A property also has a **content type** when its value is content to render: a me
 | `mapping_origin` (who gave a column its meaning) | `curated`, `derived`, `inferred` |
 | `missing` | `unknown` (the publisher says that it is not known), `not_applicable` (the property does not apply to the record), `not_asked`, `pending`, `error`, `invalid`, `not_fillable` |
 | `unify_table` | `statement`, `link`, `member`, `cell`, `change`, `check`, `mapping`, `property`, `term` |
+| `change_operation` | `map`, `add`, `rename`, `merge`, `split`, `restructure`, `choose`, `undo` |
+| `change_state` | `applied`, `waiting`, `refused`, `undone`, `adopted` |
 | resource `kind` | `table`, `files`, `raster`, `service` |
 | `storage` | `keep`, `reference`, `never` (a mode per resource; when unsure, `keep`; see PLAN.md section 1b) |
 | `completion` | `all`, `metadata`, `sample` (how much a backfill fetches; PLAN.md section 1b) |
@@ -212,17 +215,18 @@ From S2 each has a JSON Schema in `src/minetl/contracts/schemas/`, published und
 | erratum | `id`, `source`, `table`, `key_column`, `key`, `column`, `op`, `match_column`, `match_value`, `value`, `reason`, `evidence`, `author`, `written_on` (`contracts/records.py`). A blank cell is one not given. A cell is written as text in its column's own type, a geometry as WKT in the table's CRS; a `match_value` over 200 characters as `sha256:<hex>` of its UTF-8 text, or of a geometry's stored bytes |
 | inference call (later) | `call_id`, `task`, `model`, `prompt_version`, `input_hash`, `lessons_hash`, `lesson_ids`, `output`, `usage`, `cost_usd`, `status` |
 | claim (later) | `cell_id`, `priority`, `deadline_at`, `payer`, `count`, `first_at` |
-| link | `from_id`, `relation`, `to_id`, `method`, `confidence`, `distance_m`, `origin`, `evidence`, `used`, `unused_reason` |
-| member | `record_id`, `id`, `method`, `link_id` |
-| cell | `id`, `property`, `of`, `statement_id`, `origin`, `mapping_origin`, `confidence`, `said_count`, `value_count` |
-| change | `id`, `at`, `run`, `commit`, `operation`, `subject`, `before`, `after`, `reason`, `evidence`, `trial`, `origin` (the values of `mapping_origin`), `author`, `profile`, `state`, `reverses` |
+| link | `id`, `from_id`, `relation`, `of`, `to_id`, `reference` (the publisher's text), `method`, `confidence`, `distance_m`, `origin`, `evidence`, `used`, `unused_reason`, `link_level` |
+| member | `id` (the record's), `thing_id`, `method`, `link_id` |
+| cell | `id`, `thing_id`, `property`, `of`, `statement_id`, `origin`, `mapping_origin`, `confidence`, `said_count`, `value_count` |
+| change | `id`, `at`, `run`, `commit` (filled only when a later commit is made anyway), `operation`, `subject`, `before`, `after`, `reason`, `evidence`, `trial`, `origin` (the values of `mapping_origin`), `author`, `profile`, `state`, `reverses` |
 | check | `id`, `name`, `subject`, `figure`, `bound`, `is_met` |
-| mapping | SSSOM's `subject_id`, `predicate_id`, `object_id`, `mapping_justification`, `confidence`, `author_id`, `mapping_tool`, `comment`; a column's facts `of`, `part`, `with`, `names`, `to`, `by`, `unit`, `nothing`, `split`, `readers`, `aside`; `profile`, `origin` (the values of `mapping_origin`) |
-| property | `kind`, `name`, `definition`, `type`, `unit`, `range`, `is_many`, `required`, `choose`, `tolerance`, `applies`, `pinned`, `column_count`, `table_count`, `source_count`, `publisher_count`, `country_count` |
-| term | `vocabulary`, `code`, `label`, `definition`, `judgement`, `pinned`, `column_count`, `table_count`, `source_count`, `publisher_count`, `country_count` |
+| mapping | SSSOM's `subject_id`, `predicate_id`, `object_id`, `mapping_justification`, `confidence`, `author_id`, `mapping_tool`, `comment`; a column's facts `of`, `part`, `with`, `names`, `to`, `by`, `unit`, `nothing`, `split`, `readers`, `aside`; `id`, `block`, `order`, `pinned`, `repeats`; a table's or block's facts `lang`, `country`, `distance_m`, `kind`, `key_space`, `key`, `compiles`, `query`, `point_is`; `constant`; `profile`, `origin` (the values of `mapping_origin`) |
+| property | `kind`, `name`, `definition`, `type`, `unit`, `range`, `is_many`, `required`, `choose`, `tolerance`, `applies`, `from`, `expression`, `pinned`, `column_count`, `table_count`, `source_count`, `publisher_count`, `country_count`, `filled_share` |
+| term | `vocabulary`, `code`, `label`, `definition`, `judgement`, `pinned`, `column_count`, `table_count`, `source_count`, `publisher_count`, `country_count`, `filled_share` |
 
 The rows of the unify tables (`link` to `term` above) also carry the columns of section 4, which their schemas list.
-In `member` and `cell`, `id` is not the row's own identity but the thing's, the id of its first record.
+`id` is the row's own, as in section 4: in `member` the record's; in `link`, `cell`, `mapping` and `check` the
+`unify_id` of section 3. The thing is `thing_id`.
 
 ## 8. Conformance vectors
 

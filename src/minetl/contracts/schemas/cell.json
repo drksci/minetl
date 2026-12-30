@@ -1,15 +1,14 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "cell",
- "description": "Which statement a shown value came from, a row of `cell`. `id` is the thing's; the row is that of `id`, `property` and `of`.",
+ "description": "Which statement a shown value came from, a row of `cell`. A property that takes every value has a row for each; a computed value has no statement, and one read from a document no column mapping.",
  "type": "object",
  "additionalProperties": false,
  "required": [
   "id",
+  "thing_id",
   "property",
-  "statement_id",
   "origin",
-  "mapping_origin",
   "confidence",
   "said_count",
   "value_count",
@@ -20,6 +19,10 @@
  ],
  "properties": {
   "id": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "thing_id": {
    "type": "string",
    "pattern": "^urn:minetl:"
   },
@@ -57,7 +60,7 @@
   },
   "said_count": {
    "type": "integer",
-   "minimum": 1
+   "minimum": 0
   },
   "value_count": {
    "type": "integer",

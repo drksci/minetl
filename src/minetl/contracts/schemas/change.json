@@ -38,8 +38,16 @@
    "minLength": 1
   },
   "operation": {
-   "type": "string",
-   "minLength": 1
+   "enum": [
+    "map",
+    "add",
+    "rename",
+    "merge",
+    "split",
+    "restructure",
+    "choose",
+    "undo"
+   ]
   },
   "subject": {
    "type": "string",
@@ -81,8 +89,13 @@
    "minLength": 1
   },
   "state": {
-   "type": "string",
-   "minLength": 1
+   "enum": [
+    "applied",
+    "waiting",
+    "refused",
+    "undone",
+    "adopted"
+   ]
   },
   "reverses": {
    "type": "string",

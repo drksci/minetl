@@ -10,6 +10,7 @@ import base64
 import hashlib
 import json
 import math
+import re
 from collections.abc import Iterable, Mapping, Sequence
 from datetime import date, datetime
 from decimal import Decimal
@@ -17,6 +18,7 @@ from typing import Any, cast
 
 from minetl.contracts.errors import ContractError
 from minetl.contracts.names import check_name, check_sha256, check_source_id
+from minetl.contracts.types import UnifyTable
 
 JSON = None | bool | int | float | str | Sequence[Any] | Mapping[str, Any]
 
@@ -141,14 +143,26 @@ def row_hash(row: Mapping[str, Any]) -> str:
     return sha256_hex(jcs(plain(row)))
 
 
+# what a record id percent-encodes: a fixed set, so that no version of Unicode changes an id. In a key: the controls,
+# every space and invisible mark, and what would end a part, a key or the URN
+_ENCODED = re.compile(r"[\x00-\x20#%/?@|\x7f-\xa0\u1680\u2000-\u200f\u2028-\u202f\u205f-\u206f\u3000\ufeff]")
+_NOT_IN_KEY_SPACE = re.compile(r"[\x00-\x20@\x7f-\xa0\u1680\u2000-\u200f\u2028-\u202f\u205f-\u206f\u3000\ufeff]")
+_SURROGATE = re.compile(r"[\ud800-\udfff]")
+
+# the columns that say which row of a unify table this is: its `id` is their hash
+UNIFY_KEYS: Mapping[UnifyTable, tuple[str, ...]] = {
+    UnifyTable.LINK: ("from_id", "relation", "of", "to_id", "reference", "method"),
+    UnifyTable.CELL: ("thing_id", "property", "of", "statement_id"),
+    UnifyTable.MAPPING: ("subject_id", "block", "predicate_id", "object_id"),
+    UnifyTable.CHECK: ("name", "subject"),
+}
+
+
 def _key_part(part: str) -> str:
-    """A publisher's key as one part of a URN: what would end a part, a key or the URN is percent-encoded, as UTF-8."""
+    """A publisher's key as one part of a URN, what `_ENCODED` names percent-encoded as UTF-8."""
     if not part:
         raise ContractError("a record id needs a key with no empty part")
-    return "".join(
-        "".join(f"%{b:02X}" for b in c.encode()) if c in "%/@|" or c.isspace() or not c.isprintable() else c
-        for c in part
-    )
+    return _ENCODED.sub(lambda c: "".join(f"%{b:02X}" for b in c[0].encode()), part)
 
 
 def record_id(kind: str, key_space: str, *key: str) -> str:
@@ -156,9 +170,20 @@ def record_id(kind: str, key_space: str, *key: str) -> str:
     parts joined by `|`. A key space may hold `/` (a document is one), so the key never does."""
     if not key:
         raise ContractError("a record id needs a key")
-    if not key_space or key_space.strip("/") != key_space or any(c.isspace() or c == "@" for c in key_space):
-        raise ContractError(f"key space {key_space!r} is empty, holds whitespace or '@', or starts or ends with '/'")
+    if any(_SURROGATE.search(text) for text in (key_space, *key)):
+        raise ContractError("a lone surrogate is not text and has no record id")
+    if not key_space or key_space.strip("/") != key_space or _NOT_IN_KEY_SPACE.search(key_space):
+        raise ContractError(f"key space {key_space!r} is empty, holds a space or '@', or starts or ends with '/'")
     return f"urn:minetl:{check_name(kind, 'kind')}:{key_space}/{'|'.join(map(_key_part, key))}"
+
+
+def unify_id(table: str, row: Mapping[str, Any]) -> str:
+    """The `id` of a row of `link`, `cell`, `mapping` or `check`: SHA-256 of its key columns as canonical JSON, a
+    column with no value as null."""
+    columns = UNIFY_KEYS.get(cast("UnifyTable", table))
+    if columns is None:
+        raise ContractError(f"the id of a row of {table!r} is not the hash of its columns")
+    return row_hash({c: row.get(c) for c in columns})
 
 
 def cell_id(facet: str, id: str, property: str) -> str:

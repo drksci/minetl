@@ -120,3 +120,26 @@ class UnifyTable(StrEnum):
     MAPPING = "mapping"
     PROPERTY = "property"
     TERM = "term"
+
+
+class ChangeOperation(StrEnum):
+    """What a change does to the vocabulary or to a mapping."""
+
+    MAP = "map"
+    ADD = "add"
+    RENAME = "rename"
+    MERGE = "merge"
+    SPLIT = "split"
+    RESTRUCTURE = "restructure"
+    CHOOSE = "choose"
+    UNDO = "undo"
+
+
+class ChangeState(StrEnum):
+    """What became of a change."""
+
+    APPLIED = "applied"
+    WAITING = "waiting"
+    REFUSED = "refused"
+    UNDONE = "undone"
+    ADOPTED = "adopted"

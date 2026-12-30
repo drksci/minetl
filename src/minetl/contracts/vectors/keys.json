@@ -73,5 +73,12 @@
  {"fn": "record_id", "name": "rejects an empty part", "input": ["site", "au_qld_minocc", ""], "error": true},
  {"fn": "record_id", "name": "rejects an empty key space", "input": ["site", "", "1"], "error": true},
  {"fn": "record_id", "name": "rejects a key space that ends in a slash", "input": ["site", "au_qld_minocc/", "1"], "error": true},
- {"fn": "record_id", "name": "rejects a kind that is no name", "input": ["Site", "au_qld_minocc", "1"], "error": true}
+ {"fn": "record_id", "name": "rejects a kind that is no name", "input": ["Site", "au_qld_minocc", "1"], "error": true},
+ {"fn": "record_id", "name": "colons, a question mark and a hash", "input": ["site", "au_qld_minocc", "a:b?c#d"], "expected": "urn:minetl:site:au_qld_minocc/a:b%3Fc%23d"},
+ {"fn": "record_id", "name": "other scripts are kept, a wide space is not", "input": ["site", "au_qld_minocc", "\u91d1\u5c71\u3000\u0428\u0430\u0445\u0442\u0430"], "expected": "urn:minetl:site:au_qld_minocc/\u91d1\u5c71%E3%80%80\u0428\u0430\u0445\u0442\u0430"},
+ {"fn": "record_id", "name": "rejects a lone surrogate", "input": ["site", "au_qld_minocc", "a\ud800"], "error": true},
+ {"fn": "unify_id", "name": "a check", "input": ["check", {"name": "coverage", "subject": "au_qld_minocc", "figure": 1}], "expected": "cbb2db88d3a4181e7f19d4bf7e7781cc22a61b458c460a4605233f3d1aac8f92"},
+ {"fn": "unify_id", "name": "a check of no subject", "input": ["check", {"name": "coverage"}], "expected": "896c21d4292a79ad1db16972b59ebc69f4472f03d599cfa2ce5552032087be6f"},
+ {"fn": "unify_id", "name": "a cell with no statement", "input": ["cell", {"thing_id": "urn:minetl:site:a/1", "property": "area_m2"}], "expected": "18b6c450f95231e8cf454601774f254414404d90dcacd546aab172f98840503b"},
+ {"fn": "unify_id", "name": "rejects a table keyed otherwise", "input": ["member", {}], "error": true}
 ]

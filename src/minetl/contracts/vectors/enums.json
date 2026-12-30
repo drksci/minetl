@@ -10,5 +10,7 @@
  "ErratumOp": ["replace", "clear", "exclude", "link", "unlink", "note"],
  "ErratumRelation": ["same_as", "part_of", "site_document"],
  "ErratumState": ["applied", "recorded", "adopted", "stale", "unmatched", "conflict"],
- "UnifyTable": ["statement", "link", "member", "cell", "change", "check", "mapping", "property", "term"]
+ "UnifyTable": ["statement", "link", "member", "cell", "change", "check", "mapping", "property", "term"],
+ "ChangeOperation": ["map", "add", "rename", "merge", "split", "restructure", "choose", "undo"],
+ "ChangeState": ["applied", "waiting", "refused", "undone", "adopted"]
 }

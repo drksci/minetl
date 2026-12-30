@@ -1,22 +1,23 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "mapping",
- "description": "What a column, a code or a property means, a row of `mapping` in SSSOM's columns, with minetl's facts of a column as extension columns. A blank cell is a property left out.",
+ "description": "What a column, a code or a property means, or what a table or a block says of its rows, a row of `mapping` in SSSOM's columns with minetl's facts as extension columns. A column may be one that a query gives. A blank cell is a property left out.",
  "type": "object",
  "additionalProperties": false,
  "required": [
-  "subject_id",
-  "predicate_id",
-  "object_id",
-  "mapping_justification",
-  "origin",
   "id",
+  "subject_id",
+  "origin",
   "row_hash",
   "producer",
   "producer_version",
   "input_hash"
  ],
  "properties": {
+  "id": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
   "subject_id": {
    "type": "string",
    "minLength": 1
@@ -120,6 +121,63 @@
     "out_of_scope"
    ]
   },
+  "block": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "order": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "pinned": {
+   "type": "boolean"
+  },
+  "repeats": {
+   "type": "string",
+   "minLength": 1
+  },
+  "lang": {
+   "type": "string",
+   "minLength": 1
+  },
+  "country": {
+   "type": "string",
+   "minLength": 1
+  },
+  "distance_m": {
+   "type": "number",
+   "minimum": 0
+  },
+  "kind": {
+   "type": "string",
+   "minLength": 1
+  },
+  "key_space": {
+   "type": "string",
+   "minLength": 1
+  },
+  "key": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "compiles": {
+   "type": "boolean"
+  },
+  "query": {
+   "type": "string",
+   "minLength": 1
+  },
+  "point_is": {
+   "type": "string",
+   "minLength": 1
+  },
+  "constant": {
+   "type": "string",
+   "minLength": 1
+  },
   "profile": {
    "type": "string",
    "minLength": 1
@@ -130,10 +188,6 @@
     "derived",
     "inferred"
    ]
-  },
-  "id": {
-   "type": "string",
-   "minLength": 1
   },
   "row_hash": {
    "type": "string",
