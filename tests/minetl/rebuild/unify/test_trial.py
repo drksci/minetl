@@ -66,6 +66,7 @@ def inputs(tmp_path: Path, columns: dict[str, Any], person: dict[str, Any] | Non
     stored = pa.table({"ID": [str(i) for i in range(rows)], **columns, SOURCE_ROW_HASH: [f"r{i}" for i in range(rows)]})
     pq.write_table(stored.replace_schema_metadata({META_FETCHED: "2026-12-01T00:00:00+00:00"}), part)
     if person is not None:
+        person = {name: {"is": "depth", "unit": "m"} if row == "depth" else row for name, row in person.items()}
         folder = tmp_path / "catalog" / "mappings" / SOURCE
         folder.mkdir(parents=True)
         block = FACTS["blocks"][0] | {"columns": person}
@@ -94,7 +95,8 @@ def facts() -> Proposal:
 
 
 def column(name: str, is_: str | dict[str, Any], **said: Any) -> Proposal:
-    return proposal(f"{SOURCE}:data.{name}", is_ if isinstance(is_, dict) else {"is": is_}, **said)
+    row = is_ if isinstance(is_, dict) else {"is": is_} | ({"unit": "m"} if is_ == "depth" else {})
+    return proposal(f"{SOURCE}:data.{name}", row, **said)
 
 
 def add(name: str, definition: dict[str, Any] | None = None, **said: Any) -> Proposal:
@@ -440,7 +442,7 @@ def test_a_column_is_held_against_every_live_column(tmp_path: Path) -> None:
     first = run(given, [facts(), column("A", "depth")])
     done = run(given, [column("B", "depth")], first, "run-2")
     assert states(done) == [("B", ChangeState.WAITING)]
-    assert failed(done, ".B") == [Bound.CONTRADICTS]
+    assert Bound.CONTRADICTS in failed(done, ".B")  # its values are metres too, so it would also change what is shown
 
 
 CLAIM = "the mine is open"
