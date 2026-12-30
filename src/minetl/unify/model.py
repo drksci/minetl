@@ -8,7 +8,7 @@ import json
 from collections.abc import Collection, Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, cast
+from typing import Annotated, Any, cast
 
 import duckdb
 import yaml
@@ -110,7 +110,7 @@ class Annotations(_Part):
     """Our additions to LinkML, on a property."""
 
     choose: Choose | None = None
-    tolerance: float | None = Field(default=None, ge=0)
+    tolerance: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     applies: str | None = None
     of: str | None = None  # the list of terms that each value is about one of
     required: bool = False
@@ -145,8 +145,11 @@ class Term(_Element):
     annotations: TermAnnotations = TermAnnotations()
 
 
+TermCode = Annotated[str, Field(pattern=r"^[A-Z0-9_]+$", max_length=64)]
+
+
 class Enum(_Element):
-    permissible_values: dict[str, Term]
+    permissible_values: dict[TermCode, Term]
 
 
 class Unit(_Part):
@@ -189,7 +192,10 @@ class Ontology(_Part):
 
     @model_validator(mode="after")
     def _ranges(self) -> Ontology:
-        known = LINKML_TYPES | self.types.keys() | self.classes.keys() | self.enums.keys()
+        names = [*LINKML_TYPES, *self.types, *self.classes, *self.enums]
+        if shared := sorted({name for name in names if names.count(name) > 1}):
+            raise ValueError(f"one name for two of the types, kinds and lists: {', '.join(f'`{n}`' for n in shared)}")
+        known = set(names)
         unknown = [
             f"{kind}.{name}: range `{said.range}`"
             for kind, holder in self.classes.items()
@@ -376,7 +382,18 @@ class Ontology(_Part):
         terms = {code for listed in lists for code in listed.permissible_values}
         if unknown := words - terms:
             return f"names no term: {', '.join(sorted(unknown))}"
-        return None
+        return _no_condition(predicate, columns)
+
+
+def _no_condition(predicate: str, columns: Collection[str]) -> str | None:
+    """Why `predicate` does not say true or false of a row of terms, which the choice hands it as text."""
+    row = ", ".join(f'CAST(NULL AS VARCHAR) AS "{c.replace(chr(34), chr(34) * 2)}"' for c in columns)
+    with duckdb.connect() as empty:
+        try:
+            said = str(empty.sql(f"SELECT TRY(({predicate}\n)) FROM (SELECT {row}) LIMIT 0").types[0])
+        except duckdb.Error as error:
+            return f"does not bind: {str(error).splitlines()[0]}"
+    return None if said == "BOOLEAN" else f"is {said}, not true or false"
 
 
 def _parsed(sql: str) -> dict[str, Any]:
@@ -463,8 +480,13 @@ def read_yaml(file: Path) -> dict[str, Any]:
 
 
 def load(file: Path) -> Ontology:
-    """The vocabulary of `file`. An import is a file beside it, named without `.yaml`, whose types, classes and enums
-    are added; a name that two of them give is refused."""
+    """The vocabulary of `file`."""
+    return Ontology.model_validate(read_whole(file))
+
+
+def read_whole(file: Path) -> dict[str, Any]:
+    """`file` with what it includes, as one and not yet checked. An import is a file beside it, named without `.yaml`,
+    whose types, classes and enums are added; a name that two of them give is refused."""
     whole = read_yaml(file)
     for name in whole.get("imports", ()):
         if name.startswith(BUILTIN):
@@ -478,4 +500,4 @@ def load(file: Path) -> Ontology:
             if twice := have.keys() & added.keys():
                 raise ValueError(f"{name}.yaml: {section} given twice: {', '.join(sorted(twice))}")
             have.update(added)
-    return Ontology.model_validate(whole)
+    return whole

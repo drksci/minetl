@@ -347,7 +347,7 @@ def _not_applicable(ontology: Ontology) -> Iterator[str]:
             joins = " ".join(f"LEFT JOIN {one} AS t{i} USING (thing_id)" for i, one in enumerate(shown))
             yield (
                 f"SELECT thing_id, {literal(name)} AS property, 2 AS place, '{Missing.NOT_APPLICABLE}' AS missing "
-                f"FROM ({things}) {joins} GROUP BY thing_id HAVING NOT bool_or({predicate}\n)"
+                f"FROM ({things}) {joins} GROUP BY thing_id HAVING NOT bool_or(TRY(({predicate}\n)))"
             )
 
 
