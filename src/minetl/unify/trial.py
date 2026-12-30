@@ -1048,12 +1048,19 @@ def trial(
         shown: dict[str, int] = {}
         things: dict[str, int] = {}
         membership: dict[str, int] = {}
-        for source in sorted({s for s, _ in touched}):
-            of_source = (
+
+        def of_source(source: str) -> str:
+            return (
                 "SELECT DISTINCT thing_id FROM member WHERE id IN (SELECT record_id FROM old WHERE source ="
                 f" {literal(source)} UNION SELECT record_id FROM new WHERE source = {literal(source)})"
             )
-            things[source] = _count(con, f"SELECT count(*) FROM ({of_source})")
+
+        # a source's things may be joined by another's rows: every source with a record in one of them is bounded
+        joins = con.execute(
+            "SELECT DISTINCT source FROM old WHERE record_id IN (SELECT id FROM affected) ORDER BY 1"
+        ).fetchall()
+        for source in sorted({s for s, _ in touched} | {str(s) for (s,) in joins}):
+            things[source] = _count(con, f"SELECT count(*) FROM ({of_source(source)})")
             membership[source] = _count(
                 con,
                 "SELECT count(DISTINCT thing_id) FROM affected WHERE id IN (SELECT record_id FROM old WHERE source ="
@@ -1063,7 +1070,10 @@ def trial(
             if membership[source] and earlier + membership[source] > SHOWN * things[source]:
                 why = f"{membership[source]} of {things[source]} things are joined or split, and {earlier} before"
                 failures.append(Failure(Bound.MEMBERSHIP, why, tuple(sorted(r.id for r in maps))))
-            shown[source] = _count(con, f"SELECT count(DISTINCT thing) FROM changed WHERE thing IN ({of_source})")
+        for source in sorted({s for s, _ in touched}):
+            shown[source] = _count(
+                con, f"SELECT count(DISTINCT thing) FROM changed WHERE thing IN ({of_source(source)})"
+            )
             before = _shown_before(stored, source)
             if shown[source] and before + shown[source] > SHOWN * things[source]:
                 altered = {str(p).split(".", 1)[1] for (p,) in con.execute("SELECT property FROM changed").fetchall()}

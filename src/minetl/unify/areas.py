@@ -12,9 +12,10 @@ from __future__ import annotations
 
 import hashlib
 import multiprocessing
+import os
 import resource
-import shutil
 import sys
+import threading
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -32,7 +33,7 @@ from minetl.contracts.types import UnifyTable
 from minetl.core.arrow import write_parquet
 from minetl.core.errors import MinetlError
 from minetl.unify.choose import CELL_ORDER, CELL_SCHEMA, cells
-from minetl.unify.held import literal
+from minetl.unify.held import files_of, literal
 from minetl.unify.kinds import KIND_ORDER, kind_schema, kind_table
 from minetl.unify.link import _RANK  # pyright: ignore[reportPrivateUsage]
 from minetl.unify.matching import connect, file_sha, written
@@ -42,6 +43,10 @@ from minetl.unify.slices import slice_count, slice_members, together
 
 # what a kind's table says of where its thing's values are from, after the vocabulary's columns
 SOURCES_SCHEMA = pa.schema([("sources", pa.list_(pa.string())), ("source", pa.string()), ("licence", pa.string())])
+_STAMPED = "input_hash"  # the statement column that names the inputs of the step that made a row
+# the files of a bucket
+STATEMENTS = "statements.parquet"
+MEMBERS = "members.parquet"
 CHECK_SCHEMA = pa.schema(
     [
         ("id", pa.string()),
@@ -84,56 +89,49 @@ def _guarded(fn: Callable[..., Any], args: tuple[Any, ...]) -> tuple[bool, Any, 
         return False, type(error).__name__, own_peak()
 
 
+def _end_with_the_run() -> None:
+    """End this process when the one that asked for it is gone: a killed run's step must not go on writing."""
+    if (parent := multiprocessing.parent_process()) is not None:
+        threading.Thread(target=lambda: (parent.join(), os._exit(1)), daemon=True).start()
+
+
 def in_child(fn: Callable[..., Any], *args: Any) -> tuple[Any, int]:
     """`fn(*args)` in a new process: its result and that process's peak memory in bytes."""
     context = multiprocessing.get_context("forkserver")
     context.set_forkserver_preload([__name__])
-    with ProcessPoolExecutor(max_workers=1, mp_context=context) as pool:
+    with ProcessPoolExecutor(max_workers=1, mp_context=context, initializer=_end_with_the_run) as pool:
         ok, result, peak = pool.submit(_guarded, fn, args).result()
     if not ok:
         raise StepError(result)
     return result, peak
 
 
-def _files(paths: Sequence[Path]) -> str:
-    return f"read_parquet([{', '.join(literal(str(p)) for p in paths)}])"
-
-
-def swap(new: Path, folder: Path) -> None:
-    """`new` in place of `folder`."""
-    old = folder.with_name(f"{folder.name}.old")
-    shutil.rmtree(old, ignore_errors=True)
-    if folder.exists():
-        folder.rename(old)
-    new.rename(folder)
-    shutil.rmtree(old, ignore_errors=True)
-
-
 def bucket(statements: Path, own: Path, folder: Path, config: Mapping[str, Any], seconds: float) -> dict[str, Any]:
     """The statements of one source by the area of each thing, and its members there: `<folder>/<area>/statements`
     and `members`. `own` holds `id, thing_id, area` of the records that the source speaks of. A statement of a record
-    that makes no thing is in no area. `area -> (hash of the statements, hash of the members)`."""
-    new = folder.with_name(f"{folder.name}.new")
-    shutil.rmtree(new, ignore_errors=True)
-    new.mkdir(parents=True)
+    that makes no thing is in no area. The input hash of the step that made a statement is left out: the choice reads
+    none, and the same statements give the same file. `area -> (hash of the statements, hash of the members, the kinds
+    of its members)`."""
     with connect(config) as con, time_limited(con, seconds):
-        con.execute(f"CREATE TEMP TABLE own AS SELECT * FROM {_files([own])}")
+        con.execute(f"CREATE TEMP TABLE own AS SELECT * FROM {files_of([own])}")
         areas = [str(a) for (a,) in con.execute("SELECT DISTINCT area FROM own ORDER BY area").fetchall()]
         out: dict[str, Any] = {}
         for area in areas:
             held = written(
                 con,
-                f"SELECT s.* FROM {_files([statements])} s SEMI JOIN (SELECT id FROM own WHERE area ="
-                f' {literal(area)}) o ON o.id = s.record_id ORDER BY record_id, "property", s.id',
-                new / area / "statements.parquet",
+                f"SELECT s.* EXCLUDE ({_STAMPED}) FROM {files_of([statements])} s SEMI JOIN (SELECT id FROM own"
+                f' WHERE area = {literal(area)}) o ON o.id = s.record_id ORDER BY record_id, "property", s.id',
+                folder / area / STATEMENTS,
             )
             members = written(
                 con,
                 f"SELECT id, thing_id FROM own WHERE area = {literal(area)} ORDER BY id",
-                new / area / "members.parquet",
+                folder / area / MEMBERS,
             )
-            out[area] = (held, members)
-    swap(new, folder)
+            kinds = con.execute(
+                f"SELECT DISTINCT split_part(id, ':', 3) FROM own WHERE area = {literal(area)} ORDER BY 1"
+            ).fetchall()
+            out[area] = (held, members, [str(kind) for (kind,) in kinds])
     return out
 
 
@@ -142,7 +140,7 @@ def targets_of(statements: Sequence[Path], member: Path, out: Path, config: Mapp
     with connect(config) as con, time_limited(con, seconds):
         return written(
             con,
-            f"SELECT id, thing_id FROM {_files([member])} SEMI JOIN (SELECT ref_id AS id FROM {_files(statements)}"
+            f"SELECT id, thing_id FROM {files_of([member])} SEMI JOIN (SELECT ref_id AS id FROM {files_of(statements)}"
             " WHERE ref_id IS NOT NULL) USING (id) ORDER BY id",
             out,
         )
@@ -195,11 +193,11 @@ def choose_slice(
                    max({{'rank': {_RANK}, 'licence': licence}}).licence AS licence
             FROM (
                 SELECT m.thing_id, s.source, s.licence, coalesce(c.conditions, []) AS conditions
-                FROM {_files(statements)} s JOIN {_files([mine])} m ON m.id = s.record_id
+                FROM {files_of(statements)} s JOIN {files_of([mine])} m ON m.id = s.record_id
                 LEFT JOIN conditions c USING (source)
             ) GROUP BY thing_id
         """)
-        found = con.execute(f"SELECT DISTINCT split_part(id, ':', 3) FROM {_files([mine])} ORDER BY 1").fetchall()
+        found = con.execute(f"SELECT DISTINCT split_part(id, ':', 3) FROM {files_of([mine])} ORDER BY 1").fetchall()
         kinds = [str(k) for (k,) in found if str(k) in ontology.classes]
         for kind in kinds:
             plain = folder / f"plain-{number}.parquet"
@@ -212,7 +210,7 @@ def choose_slice(
             )
             written(
                 con,
-                f"SELECT k.*, t.sources, t.source, t.licence FROM {_files([plain])} k"
+                f"SELECT k.*, t.sources, t.source, t.licence FROM {files_of([plain])} k"
                 ' LEFT JOIN thing_sources t ON t.thing_id = k."id" ORDER BY k."id"',
                 folder / f"{kind}-{number}.parquet",
                 _sources_schema(ontology, kind),
@@ -244,10 +242,8 @@ def assemble(
     seconds: float,
 ) -> dict[str, Made]:
     """An area's files from those of its slices, one slice's too, so that their bytes follow from their rows alone.
-    `out` is `facet -> file` for `cell` and every kind: a facet with no rows has no file. Each file is written beside
-    its place and moved there when all are written."""
+    `out` is `facet -> file` for `cell` and every kind: a facet with no rows has no file."""
     made: dict[str, Made] = {}
-    parts: dict[str, Path] = {}
     with connect(config) as con, time_limited(con, seconds):
         for facet, path in out.items():
             found = [folder / f"{facet}-{n}.parquet" for n in range(slices)]
@@ -257,27 +253,20 @@ def assemble(
             schema, order = (
                 (CELL_SCHEMA, CELL_ORDER) if facet == cell_facet else (_sources_schema(ontology, facet), KIND_ORDER)
             )
-            path.parent.mkdir(parents=True, exist_ok=True)
-            part = path.with_name(f"{path.name}.part")
             content, rows = _content(con, found)
             if not rows:
                 continue
+            path.parent.mkdir(parents=True, exist_ok=True)
             reader = together(con, found, schema, order)
-            write_parquet(part, schema, reader, {**meta, META_CONTENT: content}, row_group_size=ROW_GROUP_ROWS)
-            parts[facet] = part
-            made[facet] = Made(file_sha(part), rows)
-    for facet, path in out.items():
-        if facet in parts:
-            parts[facet].replace(path)
-        else:
-            path.unlink(missing_ok=True)
+            write_parquet(path, schema, reader, {**meta, META_CONTENT: content}, row_group_size=ROW_GROUP_ROWS)
+            made[facet] = Made(file_sha(path), rows)
     return made
 
 
 def _content(con: duckdb.DuckDBPyConnection, found: Sequence[Path]) -> tuple[str, int]:
     """A hash of the rows that does not hang on how they were cut into slices, and their number."""
     [(total, count)] = con.execute(
-        f"SELECT coalesce(sum(hash(r)::HUGEINT), 0), count(*) FROM {_files(found)} r"
+        f"SELECT coalesce(sum(hash(r)::HUGEINT), 0), count(*) FROM {files_of(found)} r"
     ).fetchall()
     return hashlib.sha256(f"{count}-{total}".encode()).hexdigest(), int(count)
 
@@ -307,30 +296,28 @@ def check(
         for source, path in sorted(statements.items()):
             [(repeated, terms)] = con.execute(
                 f"SELECT count(id) - count(DISTINCT id), count(*) FILTER (json_extract_string(evidence,"
-                f" {literal(f'$.{Evidence.INVALID}')}) = {not_a_term}) FROM {_files([path])}"
+                f" {literal(f'$.{Evidence.INVALID}')}) = {not_a_term}) FROM {files_of([path])}"
             ).fetchall()
             row(CheckName.STATEMENT_IDS_REPEATED, source, repeated, 0)
             row(CheckName.TERMS_NOT_IN_VOCABULARY, source, terms, 0)
         for source, files in sorted(records.items()):
             [(lost,)] = con.execute(
-                f"SELECT count(DISTINCT record_id) FROM {_files(files)} r"
-                f" ANTI JOIN {_files([member])} m ON m.id = r.record_id"
+                f"SELECT count(DISTINCT record_id) FROM {files_of(files)} r"
+                f" ANTI JOIN {files_of([member])} m ON m.id = r.record_id"
             ).fetchall()
             row(CheckName.RECORDS_WITH_NO_THING, source, lost)
         counted = (
             (
                 CheckName.THINGS,
-                f"SELECT split_part(thing_id, ':', 3), count(DISTINCT thing_id) FROM {_files([member])}",
+                f"SELECT split_part(thing_id, ':', 3), count(DISTINCT thing_id) FROM {files_of([member])}",
             ),
-            (CheckName.LINKS_USED, f"SELECT method, count(*) FROM {_files([link])} WHERE used"),
-            (CheckName.LINKS_UNUSED, f"SELECT unused_reason, count(*) FROM {_files([link])} WHERE NOT used"),
+            (CheckName.LINKS_USED, f"SELECT method, count(*) FROM {files_of([link])} WHERE used"),
+            (CheckName.LINKS_UNUSED, f"SELECT unused_reason, count(*) FROM {files_of([link])} WHERE NOT used"),
         )
         for name, query in counted:
             for subject, figure in con.execute(f"{query} GROUP BY 1 ORDER BY 1").fetchall():
                 row(name, str(subject), figure)
     table = pa.Table.from_pylist(rows, CHECK_SCHEMA)
     out.parent.mkdir(parents=True, exist_ok=True)
-    part = out.with_name(f"{out.name}.part")
-    write_parquet(part, CHECK_SCHEMA, table.to_batches(), {**meta}, row_group_size=ROW_GROUP_ROWS)
-    part.replace(out)
+    write_parquet(out, CHECK_SCHEMA, table.to_batches(), {**meta}, row_group_size=ROW_GROUP_ROWS)
     return Made(file_sha(out), len(rows))

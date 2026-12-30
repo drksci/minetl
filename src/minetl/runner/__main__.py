@@ -88,6 +88,7 @@ from minetl.services.http import BrowserSession, Client, Pace
 from minetl.store.files import FsFiles
 from minetl.unify import ask as unify_ask
 from minetl.unify import steps as unify_steps
+from minetl.unify import things as unify_things
 from minetl.unify.calls import CallBook
 from minetl.unify.providers import providers_of
 from minetl.unify.settings import Settings
@@ -368,7 +369,7 @@ SPILL = "spill-unify"  # DuckDB's folder of `unify`, on the store's disk
 
 async def _unify(
     files: FsFiles, catalog: Path, sources: list[str], work: Path, spill: Path
-) -> tuple[unify_steps.Mapped, unify_steps.LayerRun]:
+) -> tuple[unify_steps.Mapped, unify_things.LayerRun]:
     """Decode again what an older version decoded, from the stored originals, then map."""
     raw, undecoded = StoreRaw(files, work / FETCH), dict[str, str]()
 
@@ -387,10 +388,10 @@ async def _unify(
     started = datetime.now(UTC)
     done = await unify_steps.map_sources(files, catalog, sources, work, spill, typer.echo)
     done.failed = undecoded | done.failed
-    things = await unify_steps.resolve_things(files, catalog, work, spill, typer.echo)
+    things = await unify_things.resolve_things(files, catalog, work, spill, typer.echo)
     ended = datetime.now(UTC)
     run = f"urn:minetl:run:run/{started:%Y-%m-%dt%H%M%Sz}"
-    row = unify_steps.run_row(work, run, started.isoformat(), ended.isoformat(), done, things)
+    row = unify_things.run_row(work, run, started.isoformat(), ended.isoformat(), done, things)
     return done, row
 
 

@@ -1,8 +1,8 @@
 """From statements to things (design section 6): what of a statement matching reads, the pairs of it, and the join.
 
 Each function reads and writes files, so that it runs as a step of its own (`unify/steps.py`), and `members_of` runs
-them one after another over the files of a trial. Records are paired within their country: the design's coarse H3
-cell inside a country needs a library that is no dependency of ours, so an area is a country.
+them one after another over the files of a trial. All records are paired in one step. A thing's area is a country: the
+design's H3 cell inside a country needs a library that is no dependency of ours.
 """
 
 # (pyarrow ships partial types)
@@ -26,7 +26,7 @@ from minetl.contracts.statement import Evidence
 from minetl.core.arrow import write_parquet
 from minetl.runner.catalogue import Catalogue
 from minetl.unify.choose import point_function
-from minetl.unify.held import literal
+from minetl.unify.held import files_of, literal
 from minetl.unify.join import join
 from minetl.unify.link import LINK_SCHEMA, LinkRelation, load_noise, near_links, said_links
 from minetl.unify.mapping import ROW, SourceMapping
@@ -125,24 +125,12 @@ def file_sha(path: Path) -> str:
 
 
 def written(con: duckdb.DuckDBPyConnection, query: str, path: Path, schema: pa.Schema | None = None) -> str:
-    """The rows of `query` as the file `path`, a row group at a time, and its hash: the same rows, the same bytes. The
-    file is there whole or not at all."""
+    """The rows of `query` as the file `path`, a row group at a time, and its hash: the same rows, the same bytes."""
     reader = cast("pa.RecordBatchReader", con.sql(query).to_arrow_reader(ROW_GROUP_ROWS))
     schema = schema or reader.schema
     path.parent.mkdir(parents=True, exist_ok=True)
-    part = path.with_name(f"{path.name}.part")
-    write_parquet(part, schema, (b.cast(schema) for b in reader), {}, row_group_size=ROW_GROUP_ROWS)
-    return placed(part, path)
-
-
-def placed(part: Path, path: Path) -> str:
-    """Put the file `part` at `path`, unless the same bytes are there already, and give their hash."""
-    found = file_sha(part)
-    if path.is_file() and file_sha(path) == found:
-        part.unlink()
-    else:
-        part.replace(path)
-    return found
+    write_parquet(path, schema, (b.cast(schema) for b in reader), {}, row_group_size=ROW_GROUP_ROWS)
+    return file_sha(path)
 
 
 def connect(config: Mapping[str, Any]) -> duckdb.DuckDBPyConnection:
@@ -150,10 +138,6 @@ def connect(config: Mapping[str, Any]) -> duckdb.DuckDBPyConnection:
     con.execute("SET enable_geoparquet_conversion = false")
     con.execute("SET enable_progress_bar = false")
     return con
-
-
-def _files(paths: Sequence[Path]) -> str:
-    return f"read_parquet([{', '.join(literal(str(p)) for p in paths)}])"
 
 
 def extract(
@@ -177,7 +161,7 @@ def extract(
             SELECT s.record_id, s.source, s.licence, s.id, s.property, s."of", s.text, s.term, s.ref_id, s.said,
                    s.geometry_wkb, s.is_invalid IS NOT TRUE AS is_sound, f.area, f.lang, f.distance_m, f.copied_m,
                    f.compiles, f.lists, f.keyless, f."table"
-            FROM {_files(statements)} s
+            FROM {files_of(statements)} s
             JOIN flags f ON f.source = s.source AND f.kind = s.kind
               AND f."table" = json_extract_string(s.evidence, {literal(f"$.{Evidence.TABLE}")})
               AND f.key_space = regexp_extract(s.record_id, '^urn:minetl:[^:]+:(.*)/[^/]*$', 1)
@@ -243,9 +227,7 @@ def _dataset(paths: Sequence[Path]) -> ds.Dataset:
 
 def _link_file(reader: pa.RecordBatchReader, path: Path) -> str:
     path.parent.mkdir(parents=True, exist_ok=True)
-    part = path.with_name(f"{path.name}.part")
-    write_parquet(part, LINK_SCHEMA, reader, {}, row_group_size=ROW_GROUP_ROWS)
-    part.replace(path)
+    write_parquet(path, LINK_SCHEMA, reader, {}, row_group_size=ROW_GROUP_ROWS)
     return file_sha(path)
 
 
@@ -279,7 +261,8 @@ def near_pairs(
     config: Mapping[str, Any],
     seconds: float,
 ) -> str:
-    """The pairs that place and name give, of the records of one area."""
+    """The pairs that place and name give, of all records: two that sources place in different countries are paired
+    once, and one with no country meets those near it."""
     with connect(config) as con, time_limited(con, seconds):
         found = near_links(
             con,
@@ -322,7 +305,7 @@ def join_pairs(
             written(con, "SELECT * FROM links", link, LINK_SCHEMA),
         )
         areas = " UNION ALL ".join(
-            f"SELECT record_id, {literal(area)} AS area, {literal(source)} AS source FROM {_files(files)}"
+            f"SELECT record_id, {literal(area)} AS area, {literal(source)} AS source FROM {files_of(files)}"
             for area, of in records.items()
             for source, files in of.items()
         )
@@ -376,18 +359,18 @@ def members_of(
         config,
         seconds,
     )
-    for area, of in sorted(files.items()):
-        pairs.append(folder / "pairs" / f"{area}.parquet")
-        near_pairs(
-            of[Matched.RECORDS],
-            of[Matched.NAMES],
-            of[Matched.COMMODITIES],
-            catalog,
-            confidence,
-            pairs[-1],
-            config,
-            seconds,
-        )
+    pairs.append(folder / "pairs" / "near.parquet")
+    of_name = {name: [f for of in files.values() for f in of[name]] for name in Matched.ALL}
+    near_pairs(
+        of_name[Matched.RECORDS],
+        of_name[Matched.NAMES],
+        of_name[Matched.COMMODITIES],
+        catalog,
+        confidence,
+        pairs[-1],
+        config,
+        seconds,
+    )
     key_spaces = {k.name: k.source for k in catalogue.key_spaces}
     member = folder / "member.parquet"
     join_pairs(records, pairs, key_spaces, member, folder / "link.parquet", folder / "own", config, seconds)

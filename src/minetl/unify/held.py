@@ -3,7 +3,8 @@ that fails it, for the reasons, which call it `invalid`, for the tables, and for
 
 from __future__ import annotations
 
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
+from pathlib import Path
 
 from minetl.unify.names import ValueType
 
@@ -15,6 +16,11 @@ _DATE = "^[0-9]{4}(-[0-9]{2}(-[0-9]{2}([T ].*)?)?)?$"
 def literal(value: str) -> str:
     """A string constant of SQL."""
     return "'" + value.replace("'", "''") + "'"
+
+
+def files_of(paths: Sequence[Path]) -> str:
+    """The rows of those Parquet files, as SQL reads them."""
+    return f"read_parquet([{', '.join(literal(str(p)) for p in paths)}])"
 
 
 def timestamp(date: str) -> str:

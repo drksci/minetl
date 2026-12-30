@@ -6,9 +6,13 @@
 from __future__ import annotations
 
 import ast
+import asyncio
 import json
 import os
 import shutil
+import subprocess
+import sys
+import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -25,7 +29,8 @@ from minetl.contracts import record_id
 from minetl.contracts.errors import ContractError
 from minetl.contracts.names import check_partition
 from minetl.contracts.types import ChangeOperation, ChangeState, MappingOrigin, UnifyTable
-from minetl.unify import areas, matching, steps
+from minetl.store.files import FsFiles
+from minetl.unify import areas, matching, slices, steps, things
 from minetl.unify.changes import Change, write
 from minetl.unify.link import load_noise, name_keys
 from minetl.unify.mapping import load_mapping
@@ -94,7 +99,8 @@ class Sites(World):
         self.table(
             A, "one", _rows(["Lone Star", "Old Hat", "Far Away"], [1.0, 2.0, 3.0], kind=["Shaft", "Adit", "Adit"])
         )
-        self.table(B, "data", _rows(["Lone Star"], [1.0]))
+        self.north = 1.0 if other == "XX" else 8.0  # B's site is A's first one only where they share a country
+        self.table(B, "data", _rows(["Lone Star"], [self.north]))
 
     def out(self, *parts: str) -> Path:
         return self.work.joinpath("unify", *parts)
@@ -103,7 +109,7 @@ class Sites(World):
         return self.out("facets", facet, partition, "part-00000.parquet")
 
     def row(self) -> dict[str, Any]:
-        return json.loads(self.out(steps.RUNS).read_text().splitlines()[-1])
+        return json.loads(self.out(things.RUNS).read_text().splitlines()[-1])
 
     def counts(self) -> dict[str, int]:
         return {step: figures["ran"] for step, figures in self.row()["steps"].items() if figures["ran"]}
@@ -140,7 +146,7 @@ def test_a_run_makes_things_cells_and_tables_by_area_and_its_row(sites: Sites) -
     assert not [c for c in checks if c["is_met"] is False]
     row = sites.row()
     assert row["status"] == "ok" and row["tables_mapped"] == 2 and row["areas_chosen"] == 2 and not row["failed"]
-    assert all(row["steps"][step]["peak_memory_bytes"] > 0 for step in steps.LayerStep)
+    assert all(row["steps"][step]["peak_memory_bytes"] > 0 for step in things.LayerStep)
 
 
 def test_a_second_run_does_nothing(sites: Sites) -> None:
@@ -156,7 +162,7 @@ def test_a_changed_code_row_redoes_its_table_and_its_areas_only(sites: Sites) ->
     before = sites.bytes()
     sites.edit(f"mappings/{A}/kinds.sssom.tsv", "amaterm:kind_of/ADIT", "amaterm:kind_of/SHAFT")
     _run(sites)
-    assert sites.counts() == {"map": 1, "match": 1, "bucket": 1, "choose": 1, "check": 1}
+    assert sites.counts() == {"map": 1, "match": 1, "bucket": 1, "targets": 1, "choose": 1, "check": 1}
     after = sites.bytes()
     assert {path for path in after if after[path] != before[path]} >= {"facets/site/xx/part-00000.parquet"}
     assert all(after[path] == before[path] for path in after if "/yy/" in path)
@@ -190,7 +196,7 @@ def test_the_same_bytes_with_one_slice_and_with_three(sites: Sites, monkeypatch:
     _run(sites)
     one = sites.bytes()
     shutil.rmtree(sites.out())
-    monkeypatch.setattr(steps, "SLICE_THINGS", 1)
+    monkeypatch.setattr(things, "SLICE_THINGS", 1)
     _run(sites)
     assert sites.bytes() == one
 
@@ -203,22 +209,22 @@ def test_a_failed_area_keeps_its_last_files_and_stops_no_other(sites: Sites, mon
     _run(sites)
     before = sites.bytes()
     sites.table(A, "one", _rows(["Lone Star", "New Hat"], [1.0, 2.0], kind=["Shaft", "Adit"]))
-    sites.table(B, "data", _rows(["Lone Moon"], [1.0]))
-    real = steps.in_child
+    sites.table(B, "data", _rows(["Lone Moon"], [8.0]))
+    real = things.in_child
 
     def failing(fn: Callable[..., Any], *args: Any) -> Any:
         if fn is areas.assemble and _area_of(args) == "xx":
             raise areas.StepError("made to fail")
         return real(fn, *args)
 
-    monkeypatch.setattr(steps, "in_child", failing)
+    monkeypatch.setattr(things, "in_child", failing)
     code, output = sites.command()
     assert code == 1 and "choose/xx: made to fail" in output
     assert sites.row()["status"] == "failed" and "choose/xx" in sites.row()["failed"]
     after = sites.bytes()
     assert after["facets/site/xx/part-00000.parquet"] == before["facets/site/xx/part-00000.parquet"]
     assert after["facets/site/yy/part-00000.parquet"] != before["facets/site/yy/part-00000.parquet"]
-    monkeypatch.setattr(steps, "in_child", real)
+    monkeypatch.setattr(things, "in_child", real)
     _run(sites)
     assert sites.counts() == {"choose": 1, "check": 1}
     assert pq.read_table(sites.facet("site", "xx")).num_rows == 2
@@ -237,20 +243,20 @@ def test_a_killed_step_leaves_the_last_files_whole(sites: Sites, monkeypatch: py
     _run(sites)
     before = sites.bytes()
     sites.table(A, "one", _rows(["Lone Star", "New Hat"], [1.0, 2.0], kind=["Shaft", "Adit"]))
-    real = steps.assemble
-    monkeypatch.setattr(steps, "assemble", _killed)
+    real = things.assemble
+    monkeypatch.setattr(things, "assemble", _killed)
     code, output = sites.command()
     assert code == 1 and "choose/xx: BrokenProcessPool" in output
     assert {p: b for p, b in sites.bytes().items() if "/site/" in p} == {
         p: b for p, b in before.items() if "/site/" in p
     }
-    monkeypatch.setattr(steps, "assemble", real)
+    monkeypatch.setattr(things, "assemble", real)
     _run(sites)
     assert pq.read_table(sites.facet("site", "xx")).num_rows == 2
 
 
 def test_an_applied_change_row_is_laid_over_the_mapping_and_the_vocabulary(sites: Sites) -> None:
-    sites.table(B, "data", _rows(["Lone Star"], [1.0], extra=["wet"]))
+    sites.table(B, "data", _rows(["Lone Star"], [8.0], extra=["wet"]))
     common: dict[str, Any] = {
         "at": "2026-12-01T00:00:00+00:00",
         "run": "run-1",
@@ -304,7 +310,7 @@ def test_a_country_is_a_partition() -> None:
         check_partition("AU")
 
 
-@pytest.mark.parametrize("module", [steps, areas, matching])
+@pytest.mark.parametrize("module", [steps, things, areas, matching])
 def test_every_connection_of_a_step_has_its_memory_limit_and_spill_folder(module: ModuleType, tmp_path: Path) -> None:
     source = Path(module.__file__ or "").read_text()
     calls = [
@@ -315,3 +321,151 @@ def test_every_connection_of_a_step_has_its_memory_limit_and_spill_folder(module
     # `connect` of `matching` is given the step's config, and so is every other
     assert all([keyword.arg for keyword in call.keywords] == ["config"] for call in calls)
     assert {"memory_limit", "temp_directory"} <= steps.duckdb_config(tmp_path).keys()
+
+
+def test_the_spill_folder_is_there_before_a_step_needs_it(sites: Sites, tmp_path: Path) -> None:
+    _run(sites)
+    spill = tmp_path / "not-yet" / "spill"
+    store = FsFiles(sites.store.as_uri())
+    done = asyncio.run(things.resolve_things(store, sites.catalog, sites.work, spill))
+    assert not done.failed and spill.is_dir()
+
+
+def test_a_later_fetch_of_the_same_rows_is_in_what_the_choice_reads(sites: Sites) -> None:
+    _run(sites)
+    again = _rows(["Lone Star", "Old Hat", "Far Away"], [1.0, 2.0, 3.0], kind=["Shaft", "Adit", "Adit"])
+    sites.table(A, "one", again, fetched="2027-06-01T00:00:00+00:00")
+    _run(sites)
+    assert sites.counts().keys() >= {"bucket", "choose"}
+    held = pq.read_table(sites.out("staging", "bucket", A, "xx", "statements.parquet"), columns=["as_at"])
+    assert {str(d)[:4] for d in held.column("as_at").to_pylist()} == {"2027"}
+
+
+def test_no_file_of_a_bucket_says_which_inputs_made_a_row(sites: Sites) -> None:
+    _run(sites)
+    assert "input_hash" not in pq.read_schema(sites.out("staging", "bucket", A, "xx", "statements.parquet")).names
+
+
+def _twins(sites: Sites, other: str | None) -> None:
+    """Both sources speak of the records 1 and 2 of A, which have one name and position."""
+    record = {"kind": "site", "key_space": A, "key": "id"}
+    said: dict[str, Any] = {"distance_m": 100, "blocks": [{"record": record, "columns": _PLACE}]}
+    sites.mapping(B, {"data": said | ({"country": other} if other else {})})
+    sites.table(B, "data", _rows(["Twin", "Twin"], [1.0, 1.0]))
+    sites.table(A, "one", _rows(["Twin", "Twin"], [1.0, 1.0], kind=["Shaft", "Shaft"]))
+
+
+def test_two_sources_that_place_records_in_two_countries_stop_no_join(sites: Sites) -> None:
+    _twins(sites, "YY")
+    _run(sites)
+    assert pq.read_table(sites.facet(UnifyTable.MEMBER)).num_rows == 2
+
+
+def test_a_source_with_no_country_meets_the_others_by_place(sites: Sites) -> None:
+    record = {"kind": "site", "key_space": B, "key": "id"}
+    sites.mapping(B, {"data": {"distance_m": 100, "blocks": [{"record": record, "columns": _PLACE}]}})
+    sites.table(B, "data", _rows(["Lone Star"], [1.0]))
+    _run(sites)
+    members = {m["id"]: m["thing_id"] for m in pq.read_table(sites.facet(UnifyTable.MEMBER)).to_pylist()}
+    assert members[record_id("site", B, "1")] == members[record_id("site", A, "1")]
+
+
+def test_a_withdrawn_sources_areas_go_although_an_area_fails(sites: Sites, monkeypatch: pytest.MonkeyPatch) -> None:
+    _run(sites)
+    shutil.rmtree(sites.catalog / "mappings" / B)
+    sites.table(A, "one", _rows(["Lone Star", "New Hat"], [1.0, 2.0], kind=["Shaft", "Adit"]))
+    real = things.in_child
+
+    def failing(fn: Callable[..., Any], *args: Any) -> Any:
+        if fn is areas.assemble and _area_of(args) == "xx":
+            raise areas.StepError("made to fail")
+        return real(fn, *args)
+
+    monkeypatch.setattr(things, "in_child", failing)
+    code, output = sites.command()
+    assert code == 1 and "choose/xx: made to fail" in output
+    assert not sites.facet("site", "yy").exists() and not sites.facet(UnifyTable.CELL, "yy").exists()
+    assert sites.facet("site", "xx").exists()
+
+
+def test_sources_that_all_leave_and_come_back_make_their_files_again(sites: Sites) -> None:
+    _run(sites)
+    before = sites.bytes()
+    kept = sites.root / "kept"
+    shutil.move(sites.catalog / "mappings", kept)
+    (sites.catalog / "mappings").mkdir()
+    asyncio.run(things.resolve_things(FsFiles(sites.store.as_uri()), sites.catalog, sites.work, sites.root / "spill"))
+    assert not [p for p in sites.bytes() if "/statement/" not in p]
+    shutil.rmtree(sites.catalog / "mappings")
+    shutil.move(kept, sites.catalog / "mappings")
+    _run(sites)
+    assert sites.bytes().keys() == before.keys()
+
+
+def test_a_lost_file_is_made_again(sites: Sites) -> None:
+    _run(sites)
+    before = sites.bytes()
+    sites.facet("site", "xx").unlink()
+    sites.facet(UnifyTable.MEMBER).unlink()
+    _run(sites)
+    assert sites.row()["status"] == "ok"
+    assert sites.bytes() == before
+
+
+def _noting(started: list[str]) -> Callable[..., Any]:
+    def noted(fn: Callable[..., Any], *args: Any) -> None:
+        started.append(fn.__name__)
+
+    return noted
+
+
+def test_a_run_over_nothing_new_starts_no_process(sites: Sites, monkeypatch: pytest.MonkeyPatch) -> None:
+    _run(sites)
+    started: list[str] = []
+    monkeypatch.setattr(things, "in_child", _noting(started))
+    _run(sites)
+    assert started == []
+
+
+def test_a_slice_is_no_larger_than_was_measured_to_fit() -> None:
+    assert slices.SLICE_THINGS == 45_000
+
+
+def _slow(pid: Path) -> None:  # pyright: ignore[reportUnusedFunction]
+    pid.with_suffix(".part").write_text(str(os.getpid()))
+    pid.with_suffix(".part").replace(pid)
+    time.sleep(60)
+
+
+def _running(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+def test_the_child_of_a_killed_run_ends_with_it(tmp_path: Path) -> None:
+    pid, root = tmp_path / "pid", Path(__file__).parents[4]
+    code = (
+        "from pathlib import Path\nfrom minetl.unify import areas\n"
+        "from tests.minetl.rebuild.unify.test_things import _slow\n"
+        f"areas.in_child(_slow, Path({str(pid)!r}))"
+    )
+    env = {**os.environ, "PYTHONPATH": f"{root / 'src'}{os.pathsep}{root}"}
+    parent = subprocess.Popen([sys.executable, "-c", code], cwd=root, env=env)
+    for _ in range(600):
+        if pid.exists():
+            break
+        time.sleep(0.1)
+    child = int(pid.read_text())
+    parent.kill()
+    parent.wait()
+    for _ in range(100):
+        if not _running(child):
+            break
+        time.sleep(0.1)
+    left = _running(child)
+    if left:
+        os.kill(child, 9)
+    assert not left

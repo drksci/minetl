@@ -565,3 +565,8 @@ def test_the_file_is_written_as_a_stream_with_the_bytes_of_the_whole_table(
     assert pq.read_metadata(world.file(B)).num_row_groups == -(-found.num_rows // 3)
     meta = {k.decode(): v.decode() for k, v in (found.schema.metadata or {}).items() if not k.startswith(b"ARROW")}
     assert world.file(B).read_bytes() == parquet_bytes(found, meta, row_group_size=3)
+
+
+@pytest.mark.filterwarnings("error:Arrow output on a DB-API result")
+def test_the_rows_of_a_source_are_read_without_a_copy_of_them_all(world: World) -> None:
+    world.run()

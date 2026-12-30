@@ -677,3 +677,31 @@ def test_a_change_that_joins_too_many_things_waits(tmp_path: Path, pairs: int, s
     found = figures(done, ".NOTE")
     assert (found["joined"], found["split"], found["membership"]) == (pairs, 0, {SOURCE: 2 * pairs})
     assert failed(done, ".NOTE") == ([] if state is ChangeState.APPLIED else [Bound.MEMBERSHIP])
+
+
+def test_a_new_source_that_joins_anothers_things_is_bounded_by_them(tmp_path: Path) -> None:
+    given = inputs(tmp_path, {"NAME": names(2000)})
+    other = "xx_other"
+    part = tmp_path / "other.parquet"
+    stored = pa.table({"ID": ["0"], "NAME": ["Mine 0"], SOURCE_ROW_HASH: ["r0"]})
+    pq.write_table(stored.replace_schema_metadata({META_FETCHED: "2026-12-01T00:00:00+00:00"}), part)
+
+    def join(layer: Layer) -> Path:
+        rows = [r for path in layer.statements.values() for r in pq.read_table(path).to_pylist()]
+        mine = sorted({r["record_id"] for r in rows if r["source"] == SOURCE})
+        members = {r: r for r in mine}
+        if any(r["source"] == other for r in rows):  # the other source's record bridges ten pairs of things
+            members |= {mine[2 * i + 1]: mine[2 * i] for i in range(10)}
+        path = tmp_path / f"members-{len(list(tmp_path.glob('members-*')))}.parquet"
+        pq.write_table(pa.table({"id": list(members), "thing_id": list(members.values())}), path)
+        return path
+
+    both = replace(given, tables=(*given.tables, Table(other, "data", (part,), "CC-BY-4.0")), join=join)
+    first = run(both, [facts(), column("NAME", "name")])
+    new = [
+        proposal(f"{other}:data", FACTS),
+        proposal(f"{other}:data.NAME", {"is": "name"}),
+    ]
+    done = run(both, new, first, "run-2")
+    assert {state for _, state in states(done)} == {ChangeState.WAITING}
+    assert Bound.MEMBERSHIP in failed(done, ".NAME")
