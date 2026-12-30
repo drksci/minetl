@@ -95,6 +95,17 @@ L1 unify-inputs ─┤               ├─ 2.1d, 2.1e ───┘        ├�
 
 In a query a number is never cast to text. `rehab_yr` holds years of one digit.
 
+### Before any model's row goes live
+
+| Task | What it must bring |
+|---|---|
+| 2.3a | the bounds on a table's facts, the proposer's bar, and the second look, of the wording too |
+| 2.8b | the real `members`, and the bounds on membership and on things joined and split |
+| 1.6 | the other golden measures |
+| 2.5 | `undo`, trial again, and refusing a baseline that another run has moved |
+| 4.2 | a model may not map onto a pinned property |
+| 4.3 | one commit |
+
 ## 4. Beside the path
 
 Group 1, in the files of `unify-ai`. None is needed for the first loop but 1.0t above.

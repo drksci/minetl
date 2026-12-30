@@ -701,6 +701,14 @@ waits for it to be read.
 **A person is asked for three things only:** money beyond a limit; a term that judges access or safety; a change to
 something pinned.
 
+### What a row may say, and when it comes back
+
+- **Every text of a `change` row is checked** (reason, evidence, author, profile, subject and `after`), save the publisher's own names and values, and a row refused for its wording is published with no more of its subject than the part above what was refused.
+- **A person's row waits only if it cannot be laid or built**; any other proposal that was stored comes back only when its profile, the elements of the baseline that it names or its author's rank changes, and a refusal is known by its hash.
+- **A mapping says who gave each column and code its meaning**, and `map_table` alone stamps `mapping_origin` from it.
+- **What a source shows adds up** from the last run in which a person mapped it (of a property that keeps every value only a lost value counts), and proposals are sorted before the trial, so their order picks no winner.
+- **The wording check is a first filter, of words** (the text normalised; English and the sources' languages; our own words in Latin letters), and the second look judges the meaning.
+
 ### Repeatable
 
 The first version tried a proposal against the layer as it stood, so what was accepted depended on the order of
