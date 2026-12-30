@@ -84,3 +84,16 @@ def test_location_note(text: str, said: Said) -> None:
 )
 def test_old_tenure(text: str, titles: list[str]) -> None:
     assert [key for _, key, _ in _said(ReaderName.OLD_TENURE, text)] == titles
+
+
+@pytest.mark.parametrize(
+    ("text", "kind", "said"),
+    [
+        ("CRACOW GOLDFIELD.", "HISTORIC MINING FIELD", [("site_place", "cracow-goldfield", None)]),
+        ("Orange Creek", "STREAM NAME", [("site_place", "orange-creek", None)]),
+        ("Could be part of the Mount Spencer Field.", "HISTORIC MINING FIELD", []),  # a sentence names nothing
+        ("Orange Creek", "MINERAL OCCURRENCE REMARKS", []),
+    ],
+)
+def test_mining_field(text: str, kind: str, said: Said) -> None:
+    assert _said(ReaderName.MINING_FIELD, text, kind) == said

@@ -158,6 +158,26 @@ def _old_tenure(text: str, _kind: str | None) -> list[Finding]:
     return list(out.values())
 
 
+_NAME_WORDS = 6  # a name is short; more is a sentence about the place, and names nothing by itself
+_PLACES = {  # by the publisher's kind of the text: the kind of place, and its key space
+    "HISTORIC MINING FIELD": ("MINING_FIELD", "mining_field_name"),
+    "STREAM NAME": ("DRAINAGE", "drainage_name"),
+    "DRAINAGE SYSTEM NAME": ("DRAINAGE", "drainage_name"),
+}
+
+
+def _mining_field(text: str, kind: str | None) -> list[Finding]:
+    """The place that a text of one name is: a mining field, or the stream of a text that the publisher says is one."""
+    name = text.strip().rstrip(".").strip()
+    if kind not in _PLACES or not name or len(name.split()) > _NAME_WORDS:
+        return []
+    key = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+    if not key:
+        return []
+    of, space = _PLACES[kind]
+    return [Finding("site_place", name, ref_kind="place", ref_space=space, ref_key=key, of=of)]
+
+
 _NARRATIVES = frozenset(  # the kinds of `Text` that the frozen mapping allows a depth phrase in
     {
         "MINERAL OCCURRENCE REMARKS",
@@ -177,4 +197,5 @@ READERS: dict[ReaderName, Reader] = {
     ReaderName.OLD_TENURE: Reader(
         _old_tenure, frozenset({"historic_tenure_ref"}), frozenset({"OLD MINING TENURE INFORMATION"})
     ),
+    ReaderName.MINING_FIELD: Reader(_mining_field, frozenset({"site_place"}), frozenset(_PLACES)),
 }

@@ -52,3 +52,5 @@
 - {key_space: minocc-br, source: au_qld_minocc_db}
 - {key_space: qdex, source: au_qld_minocc_db}
 - {key_space: au_qld_minocc_db.old_tenure, source: au_qld_minocc_db}
+- {key_space: au_qld_minocc_db.mining_field_name, source: au_qld_minocc_db}
+- {key_space: au_qld_minocc_db.drainage_name, source: au_qld_minocc_db}
