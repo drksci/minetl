@@ -4,9 +4,11 @@ enum."""
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any, cast
 
+import duckdb
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -37,6 +39,9 @@ LINKML_TYPES = frozenset(
     }
 )
 BUILTIN = "linkml:"
+NUMBERS = frozenset({"decimal", "double", "float", "integer"})
+INCLUDABLE = frozenset({"id", "name", "prefixes", "default_prefix", "types", "classes", "enums"})
+SHARED = ("types", "classes", "enums")  # what an include adds to
 
 
 class Choose(Named):
@@ -81,7 +86,7 @@ class Enum(_Element):
 
 
 class Unit(_Part):
-    ucum_code: str
+    ucum_code: str = Field(pattern=r"\S")
 
 
 class Property(_Element):
@@ -132,9 +137,74 @@ class Ontology(_Part):
             raise ValueError(f"no enum, kind or type of that name: {'; '.join(unknown)}")
         return self
 
+    @model_validator(mode="after")
+    def _units_and_applies(self) -> Ontology:
+        faults: list[str] = []
+        for kind, holder in self.classes.items():
+            for name, said in holder.attributes.items():
+                if said.unit and self._base(said.range or self.default_range) not in NUMBERS:
+                    faults.append(f"{kind}.{name}: a unit, and no number")
+                if (predicate := said.annotations.applies) is not None and (why := self._unread(holder, predicate)):
+                    faults.append(f"{kind}.{name}: applies {why}")
+        if faults:
+            raise ValueError("; ".join(faults))
+        return self
+
+    def _base(self, range_: str) -> str:
+        seen: set[str] = set()
+        while range_ in self.types and range_ not in seen:
+            seen.add(range_)
+            range_ = self.types[range_].typeof
+        return range_
+
+    def _unread(self, holder: Kind, predicate: str) -> str | None:
+        """Why `predicate` is not one over the record's own terms: it names properties of the kind, and every word it
+        compares them with is a term of one of their lists."""
+        columns, words = _named(predicate)
+        if not columns:
+            return f"names no property: `{predicate}`"
+        if unknown := columns - holder.attributes.keys():
+            return f"names no property: {', '.join(sorted(unknown))}"
+        lists = [self.enums.get(holder.attributes[c].range or "") for c in columns]
+        terms = {code for listed in lists if listed for code in listed.permissible_values}
+        if unknown := words - terms:
+            return f"names no term: {', '.join(sorted(unknown))}"
+        return None
+
+
+def _named(predicate: str) -> tuple[set[str], set[str]]:
+    """The columns and the text constants of an SQL predicate, by DuckDB's own parser; none if it is not one."""
+    row = duckdb.execute("SELECT json_serialize_sql(?)", [f"SELECT 1 WHERE {predicate}"]).fetchone()
+    tree: dict[str, Any] = json.loads(row[0]) if row else {"error": True}
+    columns: set[str] = set()
+    words: set[str] = set()
+    nodes: list[object] = [] if tree["error"] or len(tree["statements"]) != 1 else [tree]
+    while nodes:
+        node = nodes.pop()
+        if isinstance(node, list):
+            nodes += cast("list[object]", node)
+        elif isinstance(node, dict):
+            said = cast("dict[str, Any]", node)
+            if said.get("class") == "COLUMN_REF":
+                columns.add(said["column_names"][-1])
+            elif said.get("class") == "CONSTANT" and said["literal"]["kind"] == "STRING":
+                words.add(said["literal"]["text"])
+            nodes += said.values()
+    return columns, words
+
+
+class _OneOfEach(yaml.CSafeLoader):
+    """YAML that says a key once: a second one would silently replace the first."""
+
+    def construct_mapping(self, node: yaml.MappingNode, deep: bool = False) -> dict[Any, Any]:
+        keys = [str(cast("object", self.construct_object(key, deep=True))) for key, _ in node.value]
+        if twice := {key for key in keys if keys.count(key) > 1}:
+            raise ValueError(f"given twice in one file: {', '.join(sorted(twice))}, line {node.start_mark.line + 1}")
+        return super().construct_mapping(node, deep)
+
 
 def _read(file: Path) -> dict[str, Any]:
-    return cast("dict[str, Any]", yaml.load(file.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader))
+    return cast("dict[str, Any]", yaml.load(file.read_text(encoding="utf-8"), Loader=_OneOfEach))
 
 
 def load(file: Path) -> Ontology:
@@ -145,7 +215,9 @@ def load(file: Path) -> Ontology:
         if name.startswith(BUILTIN):
             continue
         included = _read(file.parent / f"{name}.yaml")
-        for section in ("types", "classes", "enums"):
+        if unread := included.keys() - INCLUDABLE:
+            raise ValueError(f"{name}.yaml: an include has no section {', '.join(sorted(unread))}")
+        for section in SHARED:
             have = whole.setdefault(section, {})
             added = included.get(section, {})
             if twice := have.keys() & added.keys():

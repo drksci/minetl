@@ -80,7 +80,7 @@ def test_a_range_that_names_no_enum_is_refused_and_named(tmp_path: Path) -> None
 
 
 def test_an_included_enum_and_the_five_annotations_are_read(tmp_path: Path) -> None:
-    said = {"choose": "largest", "tolerance": 0.1, "applies": "x = 1", "judgement": True, "pinned": True}
+    said = {"choose": "largest", "tolerance": 0.1, "applies": "paint IN ('RED')", "judgement": True, "pinned": True}
     read = load(_write(tmp_path, {"paint": {"range": "colour", "annotations": said}}))
     annotations = read.classes["site"].attributes["paint"].annotations
     assert annotations.model_dump() == said | {"choose": Choose.LARGEST}
@@ -140,3 +140,45 @@ def test_no_definition_says_that_a_mine_is_safe_open_or_accessible() -> None:
 def test_every_property_has_a_definition() -> None:
     classes = load(FILE).classes.items()
     assert [f"{kind}.{name}" for kind, c in classes for name, a in c.attributes.items() if not a.description] == []
+
+
+def test_a_key_given_twice_in_one_file_is_refused(tmp_path: Path) -> None:
+    file = _write(tmp_path, {})
+    file.write_text(file.read_text() + "name: u\n")
+    with pytest.raises(ValueError, match="given twice in one file: name"):
+        load(file)
+
+
+def test_a_section_an_include_may_not_have_is_refused(tmp_path: Path) -> None:
+    file = _write(tmp_path, {})
+    (tmp_path / "lists.yaml").write_text("enum: {}\n")
+    with pytest.raises(ValueError, match="no section enum"):
+        load(file)
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        {"range": "float", "unit": {"ucum_code": " "}},
+        {"range": "string", "unit": {"ucum_code": "m"}},
+        {"range": "colour", "unit": {"ucum_code": "m"}},
+    ],
+)
+def test_a_unit_that_is_blank_or_on_no_number_is_refused(tmp_path: Path, said: dict[str, Any]) -> None:
+    with pytest.raises(ValueError, match=r"unit|pattern"):
+        load(_write(tmp_path, {"paint": said}))
+
+
+@pytest.mark.parametrize(
+    ("predicate", "why"),
+    [
+        ("shade IN ('RED')", "names no property: shade"),
+        ("paint IN ('BLUE')", "names no term: BLUE"),
+        ("true", "names no property"),
+        ("paint IN (", "names no property"),
+    ],
+)
+def test_an_applies_that_names_no_property_or_term_is_refused(tmp_path: Path, predicate: str, why: str) -> None:
+    said = {"paint": {"range": "colour"}, "depth": {"range": "float", "annotations": {"applies": predicate}}}
+    with pytest.raises(ValueError, match=why):
+        load(_write(tmp_path, said))
