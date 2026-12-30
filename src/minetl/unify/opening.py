@@ -246,7 +246,8 @@ class Opening:
         return found, disputes
 
     def _change(self) -> Iterator[Question]:
-        if not self.record.is_done(QuestionKind.VOCABULARY, (c.key for c in self.columns)):
+        resting = {cover for kind, _, cover in self.record.resting if kind == QuestionKind.VOCABULARY}
+        if not self.record.is_done(QuestionKind.VOCABULARY, {c.key for c in self.columns} - resting):
             return
         candidates, disputes = self._candidates
         groups: dict[str, tuple[list[Proposed], list[Dispute]]] = {}

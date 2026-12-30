@@ -20,17 +20,19 @@ from minetl.runner.fill import only_run
 from minetl.unify import questions
 from minetl.unify.ask import SPEND_LIMIT, Asked, ask, lines
 from minetl.unify.calls import CallBook
+from minetl.unify.columns import Column
 from minetl.unify.names import CallState, Look, ProviderName, QuestionKind
 from minetl.unify.opening import Opening
 from minetl.unify.providers import provider_of
 from minetl.unify.providers.anthropic import COUNT_MARGIN, Anthropic
 from minetl.unify.providers.port import Provider, StopAskingError
 from minetl.unify.providers.session import Session
+from minetl.unify.questions import blocks
 from minetl.unify.settings import FILE, Settings
 from minetl.unify.spending import Spending
 from minetl.unify.vocabulary import present
 from minetl.usage.pricebook import PriceBook
-from rebuild.unify.fixtures import ABOUT, CATALOG, SETTINGS, Answering, answer, profiled
+from rebuild.unify.fixtures import ABOUT, CATALOG, SETTINGS, SHAFTS, Answering, answer, profiled
 
 pytestmark = pytest.mark.fast
 LISTS = present(CATALOG)
@@ -261,6 +263,7 @@ class Fake:
         self.batch_status, self.has_results = 200, True
         self.names: str | None = None  # the model as a reply names it, else as asked
         self.is_invalid = False  # whether every request of a batch ends as one that is not taken
+        self.bad: str | None = None  # the evidence of the one question that is always refused
         self.spoil: Callable[[str], str] = str  # what becomes of the text of a reply
         self.breaks: Breaks | None = None  # how a reply that began goes wrong
         self.requests: list[tuple[str, dict[str, Any]]] = []
@@ -273,8 +276,6 @@ class Fake:
     def message(self, params: Mapping[str, Any]) -> dict[str, Any]:
         found = [c for c in CallBook(self.root).calls if c.state == CallState.ASKED]
         evidence = params["messages"][0]["content"][1]["text"]
-        from minetl.unify.questions import blocks
-
         call = next(c for c in found if blocks(c.question)[1] == evidence)
         text = self.spoil(json.dumps(answer(call.question))) if self.stop == "end_turn" else '{"columns": ['
         usage = {
@@ -343,6 +344,8 @@ def fake(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Fake]:
             api.requests.append((path, body))
             if path.endswith("count_tokens"):
                 return self._give(json.dumps({"input_tokens": api.counted}).encode())
+            if api.bad and body["messages"][0]["content"][1]["text"] == api.bad:
+                return self._error(400)
             if api.status != 200 and not api.refuses:
                 return self._error(api.status)
             if api.status != 200:
@@ -528,6 +531,40 @@ def test_a_batch_whose_every_request_is_refused_counts_no_try(tmp_path: Path, fa
     fake.is_ended, fake.is_invalid = True, True
     done = _ask(tmp_path, _provider(fake, _batched()), _batched())
     assert done.stopped and "every question was refused" in done.stopped and not done.resting
+
+
+def _bad(root: Path, settings: Settings, at: int, columns: list[Column]) -> str:
+    """The evidence of one of the `vocabulary` questions that `columns` open."""
+    found = Opening(columns, ABOUT, LISTS, settings, []).questions()
+    return blocks([q for q in found if q.look == Look.FIRST][at])[1]
+
+
+def _rests_and_the_rest_goes_on(root: Path, fake: Fake, settings: Settings) -> None:
+    done = [_ask(root, _provider(fake, settings), settings) for _ in range(PAID.tries + 2)]
+    assert all(d.stopped is None for d in done) and done[-1].resting and not done[-1].waiting
+    calls = CallBook(root).calls
+    assert [c for c in calls if c.kind == QuestionKind.CHANGE and c.state == CallState.ANSWERED]
+    assert len([c for c in calls if c.state == CallState.REFUSED]) == 2 * PAID.tries  # both looks, and no more
+
+
+@pytest.mark.parametrize("at", [0, 1, 2], ids=["first", "middle", "last"])
+def test_one_question_that_is_always_refused_rests_and_blocks_no_other(tmp_path: Path, fake: Fake, at: int) -> None:
+    size = yaml.safe_load((CATALOG / FILE).read_text())["size"]
+    settings = _changed(provider="anthropic", size={**size, "columns": 3})
+    columns = profiled(tmp_path)
+    assert len(Opening(columns, ABOUT, LISTS, settings, []).questions()) == 6  # three, each with two looks
+    fake.bad = _bad(tmp_path, settings, at, columns)
+    _rests_and_the_rest_goes_on(tmp_path, fake, settings)
+
+
+def test_a_question_that_is_refused_alone_after_others_were_answered_rests(tmp_path: Path, fake: Fake) -> None:
+    """One table is answered first. The question of the other is then the only one of its run."""
+    every = profiled(tmp_path)
+    shafts = [c for c in every if c.source == SHAFTS]
+    ask(shafts, ABOUT, LISTS, PAID, _provider(fake), CallBook(tmp_path), lambda _: None)
+    pits = [c for c in every if c.source != SHAFTS]
+    fake.bad = _bad(tmp_path, PAID, 0, pits)
+    _rests_and_the_rest_goes_on(tmp_path, fake, PAID)
 
 
 @pytest.mark.parametrize("changed", ["model", "effort"])

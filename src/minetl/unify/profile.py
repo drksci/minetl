@@ -33,7 +33,7 @@ from minetl.unify.settings import Settings
 
 FACET = "profile"
 PROFILE = ProducerSpec(
-    id="profile", version=2, outputs=(Output(FACET, id=("profile_id",), origin=Origin.DERIVED),)
+    id="profile", version=3, outputs=(Output(FACET, id=("profile_id",), origin=Origin.DERIVED),)
 )  # fmt: skip
 SCHEMA = pa.schema(
     [
@@ -91,7 +91,9 @@ def _tokens(text: str) -> set[str]:
 
 def names_people(column: str, stated: Stated, people: Iterable[str]) -> bool:
     """Whether a word of the column's name or alias is one that says whose name it holds."""
-    return bool({fold(p) for p in people} & (_tokens(column) | _tokens(stated.alias or "")))
+    words = _tokens(column) | _tokens(stated.alias or "")
+    words |= {w.removesuffix("s") for w in words} | {w.removesuffix("ies") + "y" for w in words if w.endswith("ies")}
+    return bool({fold(p) for p in people} & words)
 
 
 def stated(field: pa.Field) -> Stated:

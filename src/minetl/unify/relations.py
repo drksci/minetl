@@ -33,7 +33,7 @@ from minetl.unify.names import Relation
 
 FACET = "relations"
 RELATIONS = ProducerSpec(
-    id="relations", version=3, outputs=(Output(FACET, id=("relation_id",), origin=Origin.DERIVED),)
+    id="relations", version=4, outputs=(Output(FACET, id=("relation_id",), origin=Origin.DERIVED),)
 )  # fmt: skip
 SCHEMA = pa.schema(
     [
@@ -298,6 +298,15 @@ def _measured(source: _Source) -> _Found:
     joined on one key: the one that shows the most repeats, then the shorter, as a number is beside a name."""
     shared, tables = source.shared(), dict[str, list[_Column]]()
     joined = {c for pair in _joins(source, shared, PAIRS) for c in pair}
+    counts = [c for c in source.columns if c.is_run]  # two that hold the same numbers may be a key and its reference
+    joined |= {
+        c
+        for c in counts
+        for k in counts
+        if k.table != c.table
+        and k.distinct == source.rows[k.table] >= REPEATS
+        and shared.get((c.at, k.at), 0) >= KEY_SHARE * max(c.distinct, k.distinct)
+    }
     for column in source.columns:
         if column.distinct > 1:
             tables.setdefault(column.table, []).append(column)

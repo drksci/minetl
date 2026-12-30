@@ -175,13 +175,24 @@ class _Keeper:
         else:
             self._is_heard = True
 
+    def _was_answered_as(self, call: Call) -> bool:
+        """Whether a question of its kind and look was ever answered with its model and effort: then those are not at
+        fault, and the refusal is of the question."""
+        return any(
+            c.state == CallState.ANSWERED
+            and (c.kind, c.look, c.effort) == (call.kind, call.look, call.effort)
+            and (c.model or "").startswith(call.model or "")
+            for c in self.book.calls
+        )
+
     def excuse(self) -> None:
         """When every question since the last time was refused, the fault is taken to be in what all of them share,
         such as a setting: the run stops, and no call is a try."""
-        if self._refused and not self._is_heard:
-            self.book.write([c.model_copy(update={"state": CallState.BROKEN}) for c in self._refused])  # free: no try
+        shared = [] if self._is_heard else [c for c in self._refused if not self._was_answered_as(c)]
+        if shared:
+            self.book.write([c.model_copy(update={"state": CallState.BROKEN}) for c in shared])  # free: no try
             self._done.stopped = self._done.stopped or (
-                f"every question was refused: {self._refused[0].reason}. No try is counted; put right what refuses them"
+                f"every question was refused: {shared[0].reason}. No try is counted; put right what refuses them"
             )
         self._refused, self._is_heard = [], False
 
