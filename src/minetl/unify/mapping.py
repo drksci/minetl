@@ -13,7 +13,7 @@ import threading
 from collections import Counter
 from collections.abc import Generator, Mapping, Sequence
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Annotated, Any, Literal, cast
 
@@ -23,6 +23,7 @@ import pyarrow.parquet as pq
 import yaml
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, TypeAdapter, model_validator
 
+from minetl.contracts.types import MappingOrigin
 from minetl.core.arrow import is_added
 from minetl.unify.model import read_yaml
 from minetl.unify.names import Aside, ColumnPart, FoundBy
@@ -172,6 +173,7 @@ class CodeRow:
     term: str | None  # None: judged to name nothing of the list (`sssom:NoTermFound`)
     vocabulary: str | None  # None: with no term
     confidence: float
+    origin: MappingOrigin | None = None  # who gave it, where not the column's row did
 
 
 @dataclass(frozen=True)
@@ -180,9 +182,16 @@ class SourceMapping:
     tables: dict[str, TableMapping]
     queries: dict[str, str]  # the SQL of each file a block names
     codes: dict[str, tuple[CodeRow, ...]]  # the rows of each file a column names
+    # who gave a column its meaning, where not a person, by (table, column); the column "" is a block's constants
+    origins: dict[tuple[str, str], MappingOrigin] = field(default_factory=lambda: {})
 
 
 _TABLES = TypeAdapter(dict[str, TableMapping])
+
+
+def read_tables(path: Path) -> dict[str, TableMapping]:
+    """The tables of a `mapping.yaml`, without the files it names."""
+    return _TABLES.validate_python(read_yaml(path))
 
 
 def load_mapping(catalog: Path, source: str) -> SourceMapping:
@@ -190,7 +199,7 @@ def load_mapping(catalog: Path, source: str) -> SourceMapping:
     folder = catalog / "mappings" / source
     path = folder / FILE
     try:
-        tables = _TABLES.validate_python(read_yaml(path))
+        tables = read_tables(path)
         names = {b.query for t in tables.values() for b in t.blocks if b.query is not None}
         queries = {name: (folder / name).read_text() for name in sorted(names)}
         for sql in queries.values():
@@ -261,6 +270,21 @@ def check_query(sql: str) -> set[str]:
     called: set[str] = set()
     _check_node(tree, frozenset({VIEW.lower()}), unstable, called)
     return called
+
+
+def parsed_query(sql: str) -> str:
+    """A query as DuckDB reads it, without the places of its words: a comment or a space changes nothing."""
+
+    def placeless(node: object) -> object:
+        if isinstance(node, list):
+            return [placeless(each) for each in cast("list[object]", node)]
+        if isinstance(node, dict):
+            return {k: placeless(v) for k, v in cast("dict[str, object]", node).items() if k != "query_location"}
+        return node
+
+    with duckdb.connect() as parser:
+        tree = parser.execute("SELECT json_serialize_sql(?)", [sql]).fetchall()[0][0]
+    return json.dumps(placeless(json.loads(tree)), sort_keys=True)
 
 
 def _check_node(node: object, tables: frozenset[str], unstable: set[str], called: set[str]) -> None:

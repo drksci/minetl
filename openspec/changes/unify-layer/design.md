@@ -701,6 +701,14 @@ waits for it to be read.
 **A person is asked for three things only:** money beyond a limit; a term that judges access or safety; a change to
 something pinned.
 
+### What a row may say, and when it comes back
+
+- **Every text of a `change` row is checked** (reason, evidence, author, profile, subject and `after`), save the publisher's own names and values, and a row refused for its wording is published with no more of its subject than the part above what was refused.
+- **A person's row waits only if it cannot be laid or built**; any other proposal that was stored comes back only when its profile, the elements of the baseline that it names or its author's rank changes, and a refusal is known by its hash.
+- **A mapping says who gave each column and code its meaning**, and `map_table` alone stamps `mapping_origin` from it.
+- **What a source shows adds up** from the last run in which a person mapped it (of a property that keeps every value only a lost value counts), and proposals are sorted before the trial, so their order picks no winner.
+- **The wording check is a first filter, of words** (the text normalised; English and the sources' languages; our own words in Latin letters), and the second look judges the meaning.
+
 ### Repeatable
 
 The first version tried a proposal against the layer as it stood, so what was accepted depended on the order of
@@ -708,6 +716,8 @@ runs; and it keyed a recorded answer by the sample and the vocabulary, so adding
 
 - **Accepted once.** An applied change is a `change` row in the repository. A build reads the applied rows as an input,
   like errata, and does not decide them again. It tries them again (above) only to take one back.
+  They are kept under `catalog/unify/`: task 2.4b writes them there, and task 2.8b lays them over the vocabulary with
+  `changes.lay` in place of `load`.
 - **The baseline of a trial** is the layer built from the person's rows and the changes already applied, in their
   order. So a trial's result is a function of the stored tables, the file and the applied rows, and of nothing else.
 - **The key of a recorded answer** is the question's kind and version, which look it is, and for each column it covers the
@@ -1268,6 +1278,10 @@ CocoIndex runs every step. What is claimed of it is marked.
   context values marked `detect_change`). The map step is given only the rows and terms it reads. `bucket` is given
   only the member rows of its own source's records, so one join elsewhere does not redo every source (the first
   version gave it all of `member`).
+- **Every step's key holds the version of the step that made its input,** so rows kept from an older version of the
+  code are never taken for rows of the new one.
+- **The first build** decodes every source again from the stored originals: that changes the bytes of the table files
+  and no id, so the next cycle publishes those sources anew.
 - **A thing's area** is the area of its first record's position, so it does not move when a member is added. A
   thing whose first record has no position (157 sites today) is in the area `none` of its country. A thing whose
   members lie in two areas is whole in the first record's.

@@ -26,6 +26,8 @@ from minetl.core.ids import source_id_to_path
 from minetl.sources.catalogue import SourceEntry, entry_hash
 from minetl.sources.crosswalk import Vocabularies
 from minetl.sources.study import load_study_area
+from minetl.unify.mapping import FILE as MAPPING_FILE
+from minetl.unify.mapping import read_tables
 
 KEY_SPACES = "key_spaces.yaml"  # a line a key space, in the order they joined: its number is its line
 _LOADER: Any = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
@@ -249,6 +251,14 @@ class Catalogue:
                 raise ChangedShapeError(
                     f"mapping {path.name}: the key space {', '.join(sorted(unlisted))} has no line in {KEY_SPACES};"
                     " add it at the end"
+                )
+        # of a mapping folder, the key spaces of records: what `join` numbers. A relation's `to` names no record here.
+        for path in sorted((self.root / "mappings").glob(f"*/{MAPPING_FILE}")):
+            said = {b.record.key_space for t in read_tables(path).values() for b in t.blocks}
+            if unlisted := said - out.keys():
+                raise ChangedShapeError(
+                    f"mapping {path.parent.name}: the key space {', '.join(sorted(unlisted))} has no line in"
+                    f" {KEY_SPACES}; add it at the end"
                 )
         return tuple(out.values())
 
