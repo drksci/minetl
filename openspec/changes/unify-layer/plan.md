@@ -102,8 +102,8 @@ In a query a number is never cast to text. `rehab_yr` holds years of one digit.
 |---|---|
 | 2.3a | the bounds on a table's facts, the proposer's bar, and the second look, of the wording too |
 | 2.8b | the real `members`, and the bounds on membership and on things joined and split |
-| 1.6 | the other golden measures |
-| 2.5 | `undo`, trial again, and refusing a baseline that another run has moved |
+| 1.6 | the other golden measures; `check` has no golden rows yet |
+| 2.5 | `undo`, trial again, and refusing a baseline that another run has moved; `members_of` is handed to `Inputs.join` |
 | 4.2 | a model may not map onto a pinned property |
 | 4.3 | one commit |
 
@@ -149,7 +149,7 @@ Group 0, and the two changes built with this one.
 | 3.4 | The checks of section 11 as rows of `check`, the guard on lost records among them | `unify/checks.py` | 2.8b | a failing fixture each | 3.1 to 3.3 |
 | 3.5 | `unify --compare-edition 13`, and the list of wanted differences. 3,926 tenure keys differ from the frozen ones by design (they are the publisher's codes, under `au_qld_tenure`) | `unify/compare.py`, `PARITY.md` | 3.1 to 3.4, 3.1r | `unexplained differences: 0` | 3.6 |
 | 3.6 | Precision and recall of each matching method and each proposer in `check`, and on the cards | `unify/checks.py`, `runner/cards.py` | 3.4, 1.3 | as the task says | 3.5 |
-| 3.7 | Delete `runner/compact.py`, the alias and conflict tables, `producers/{statement,site,resolve}.py` and their wiring. The document producers stay until group 5. **See section 6** | those, `runner/{run,cycle}.py`, `facets.yaml` | 3.5 | no import of them remains | |
+| 3.7 | Delete `runner/compact.py`, the alias and conflict tables, `producers/{statement,site,resolve}.py` and their wiring. The document producers stay until group 5. **See section 6** | those, `runner/{run,cycle}.py`, `facets.yaml` | 3.5 | no import of them remains. A row is written at the start of a run, and only a finished run is published, since a killed one leaves files of two runs; the published files have the common row columns | |
 | 3.8 | A source under a binding licence | `unify/steps.py`, `unify/choose.py` | 2.8b | as the task says | 3.1 to 3.4 |
 | 3.9 | Held for the cutover | | the owner | | |
 | 4.1a to 4.1e | `rename`, `merge`, `split`, `restructure`, `choose`: one pull request each, in that order. `rename` also rewrites `range`, `of`, `from`, SQL and mappings, and needs an order within a run | `unify/trial.py` | 2.5 | a fixture that passes and one that fails | group 5 |

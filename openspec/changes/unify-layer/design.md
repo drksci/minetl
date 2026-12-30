@@ -694,7 +694,8 @@ Every change is tried the same way: the tables it touches are built to one side,
 
 And for every one of them: **coverage does not fall, no measure whose wanted value is "none" rises (two properties
 that are the same; one that mixes two; one that no source states), every golden fact and pair holds, and the tables
-that feed matching (`name`, `position`, keys) change no membership beyond the bound of `map`.** The other measures
+that feed matching (`name`, `position`, keys) change no membership beyond the bound of `map`.** A join counts as two
+things in the 1 in 1,000. The other measures
 (the share matched to a standard, properties of one publisher only, the tenth left out) stop nothing: a new
 property that one publisher states and no standard has would otherwise always be refused. They are worked out once a
 run and published, and a fall is shown in the digest. A change that fails is not
@@ -1137,7 +1138,8 @@ narrative does not replace the one of the dimension text.
   It replaces `survivorship` and the one priority a source (row 20). A source that compiles others is given a lower
   default confidence in its mapping, which is what the old priority meant.
 - **A computed property** names its inputs and a SQL expression (`from: [length_m, width_m]`). It is worked out after
-  the choice, in the same step, so it is made again whenever an input changes (row 49).
+  the choice, in the same step, so it is made again whenever an input changes (row 49). Computed `cell` rows wait for the
+  first expression.
 - `cell` (partition: the area): `id`, `thing_id`, `property`, `of`, `statement_id`, `origin`, `mapping_origin`,
   `confidence`, `said_count`, `value_count`; `statement_id` and `mapping_origin` may be empty. The `id` of a `link`,
   `cell`, `mapping` or `check` row is the hash of its key columns (`NAMING.md` section 3). **Two numbers within the property's `tolerance` are one value**, and two positions
@@ -1312,6 +1314,8 @@ CocoIndex runs every step. What is claimed of it is marked.
   code are never taken for rows of the new one.
 - **The first build** decodes every source again from the stored originals: that changes the bytes of the table files
   and no id, so the next cycle publishes those sources anew.
+- **H3 waits until an area needs it.** Until then an area is a country (task 2.8b): the records of all sources are
+  paired in one step, a record of a table with no country is in the area `all`, and there is no box column.
 - **A thing's area** is the area of its first record's position, so it does not move when a member is added. A
   thing whose first record has no position (157 sites today) is in the area `none` of its country. A thing whose
   members lie in two areas is whole in the first record's.
@@ -1350,8 +1354,8 @@ CocoIndex runs every step. What is claimed of it is marked.
 - **Choosing is by slice inside an area** (settled after milestone 0; the change `choose-in-slices`, approved by the
   architect). Memory follows the number of things chosen at once, and nothing bounds the things of an area: 450,000
   took 4.05 GB, and 1,000,000 starved the iMac. A slice is the things of one area whose id hashes to it, at most
-  about 250,000. An area under that is one slice, which is every area of today (the densest holds 6,394 sites). A
-  larger one is chosen slice by slice, each in a process of its own, and its rows are then put together, sorted and
+  45,000 (the real rows of Queensland, six times over, took 2.46 GB and 725 s at 128,334 things, and 2.03 GB at
+  45,000). An area under that is one slice. A larger one is chosen slice by slice, each in a process of its own, and its rows are then put together, sorted and
   written as the area's files. **The area stays the unit of files and of what a change redoes;** a slice is a work
   file that no reader sees. Slices over the whole layer in place of areas were weighed and set aside: ids spread
   evenly, so any change would touch nearly every slice, and every published file would cover the world.
@@ -1368,7 +1372,7 @@ CocoIndex runs every step. What is claimed of it is marked.
 |---|---|---|
 | map | DuckDB, a part at a time; a billion statements are about 1,000 parts | 21,380 records in 0.23 s, measured; parts of a million rows are an assumption (E2) |
 | join | about a minute for 10 million records | the ordered join with refusals took 6.8 s for 1 million records and 600,000 pairs, in plain Python *(review)*; ten times that is an assumption (E3). The first version's "three seconds" was SciPy's connected components with no order and no refusal, which is not this join. On real data: 163,682 records in 14 key spaces gave 145,234 sites in 1.7 s under 400 MB *(review)* |
-| choose | a slice at a time: at most about 250,000 things, under 2.2 GB | measured (E2, section 16): 1,000,000 things in 4 slices, 86 s and 15 s to put together |
+| choose | a slice at a time: at most about 45,000 things | 128,334 of Queensland's in one slice took 2.46 GB and 725 s of the 900; at 45,000, 2.03 GB and at most 281 s (task 2.8b) |
 | files | `statement` by source and part; `cell` and the kinds by area, sorted by a fine H3 cell with a box column (row 38) | as `PLAN.md` promised and never built |
 
 No file is written for a source that says nothing (row 39). Everything is stored; `site_conflict` and a few joins are

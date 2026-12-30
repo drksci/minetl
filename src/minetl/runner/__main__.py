@@ -88,6 +88,7 @@ from minetl.services.http import BrowserSession, Client, Pace
 from minetl.store.files import FsFiles
 from minetl.unify import ask as unify_ask
 from minetl.unify import steps as unify_steps
+from minetl.unify import things as unify_things
 from minetl.unify.calls import CallBook
 from minetl.unify.providers import providers_of
 from minetl.unify.settings import Settings
@@ -366,7 +367,9 @@ def ask(
 SPILL = "spill-unify"  # DuckDB's folder of `unify`, on the store's disk
 
 
-async def _unify(files: FsFiles, catalog: Path, sources: list[str], work: Path, spill: Path) -> unify_steps.Mapped:
+async def _unify(
+    files: FsFiles, catalog: Path, sources: list[str], work: Path, spill: Path
+) -> tuple[unify_steps.Mapped, unify_things.LayerRun]:
     """Decode again what an older version decoded, from the stored originals, then map."""
     raw, undecoded = StoreRaw(files, work / FETCH), dict[str, str]()
 
@@ -382,9 +385,14 @@ async def _unify(files: FsFiles, catalog: Path, sources: list[str], work: Path, 
             continue
         if report.failure is not None:
             undecoded[source] = f"not decoded: {type(report.failure).__name__}"
+    started = datetime.now(UTC)
     done = await unify_steps.map_sources(files, catalog, sources, work, spill, typer.echo)
     done.failed = undecoded | done.failed
-    return done
+    things = await unify_things.resolve_things(files, catalog, work, spill, typer.echo)
+    ended = datetime.now(UTC)
+    run = f"urn:minetl:run:run/{started:%Y-%m-%dt%H%M%Sz}"
+    row = unify_things.run_row(work, run, started.isoformat(), ended.isoformat(), done, things)
+    return done, row
 
 
 @app.command()
@@ -395,7 +403,9 @@ def unify(
     catalog: Catalog = Path("catalog"),
     work: Work = DEFAULT_WORK,
 ) -> None:
-    """Map the stored tables of the sources that have a mapping folder, as `statement`. Nothing is published.
+    """Map the stored tables of the sources that have a mapping folder, and resolve all of them into things.
+
+    It writes `statement`, `link`, `member`, `cell`, the kinds' tables and `check`. Nothing is published.
 
     Without a source it maps all of them. A table is mapped again only when something that its rows depend on has
     changed. Exits 1 when a source or a table could not be done."""
@@ -411,16 +421,16 @@ def unify(
         spill = root / SPILL
         shutil.rmtree(spill, ignore_errors=True)  # what a killed run left
         try:
-            done = asyncio.run(_unify(FsFiles(store), catalog, list(dict.fromkeys(named)) or mapped, work, spill))
+            done, row = asyncio.run(_unify(FsFiles(store), catalog, list(dict.fromkeys(named)) or mapped, work, spill))
         finally:
             shutil.rmtree(spill, ignore_errors=True)
     for source, rows in done.written.items():
         said = f"rows={rows}" if rows else "removed, it says nothing"
         typer.echo(f"{unify_steps.statement_path(source)}: {said}")
-    typer.echo(f"{done.tables} tables mapped")
-    for name, why in done.failed.items():
+    typer.echo(f"{done.tables} tables mapped, {row.areas_chosen} areas chosen")
+    for name, why in row.failed.items():
         typer.echo(f"  {name}: {why}" + ("; last rows kept" if name in done.kept else ""), err=True)
-    raise typer.Exit(1 if done.failed else 0)
+    raise typer.Exit(1 if row.failed else 0)
 
 
 @app.command()

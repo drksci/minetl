@@ -14,7 +14,7 @@ the iMac until macOS restarted it. The limit on a step of ours there is now 3 GB
 
 ## What Changes
 
-- `choose` runs over a **slice** of things: those whose id hashes to it, at most about 250,000 things. One slice after
+- `choose` runs over a **slice** of things: those whose id hashes to it, at most 45,000 things. One slice after
   another, each in a process of its own.
 - The area stays the unit of the files and of what a change redoes. An area under the limit is one slice, so nothing
   changes for it. A larger one is chosen in slices and then **put together**: its rows are read from the slices, sorted
@@ -42,6 +42,9 @@ today's statements, 17.5 a thing.
 
 At 250,000 things, two slices give the same rows as one: 3,294,512 cells and 250,000 sites, no row only on one side
 (lists compared without their order). At 450,000 and 1,000,000 the counts add up; the values were not compared.
+
+With the real rows of Queensland, copied six times (31 December), 128,334 things in one slice took 2.46 GB and 725 s, and
+45,000 took 2.03 GB: real things hold more than the synthetic ones, so the limit is 45,000.
 
 Not measured: sorting by H3 (the trial sorted by latitude and longitude), a real area, and more than 1,000,000 things.
 

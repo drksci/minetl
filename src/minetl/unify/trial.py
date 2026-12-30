@@ -108,6 +108,7 @@ class Bound(Named):
     PARSED = "parsed"
     SHOWN = "shown_changes"
     CONTRADICTS = "contradicts"
+    MEMBERSHIP = "membership"  # too many things joined or split
     MOVED = "moved"  # an `add` touched a value that had a meaning
     ADD_SHOWN = "add_shown"  # an `add` changed what was shown
     STATED = "stated"  # an `add` that no source states
@@ -170,8 +171,10 @@ Golden = Callable[[Mapping[_TableKey, Path]], Sequence[str]]
 class Inputs:
     """What a trial reads beside the rows. `work` is a folder for the files it builds. `baseline` is the stored
     statement file of each table as the stored rows give it; without it they are built. `members` is the join's file
-    (`id`, `thing_id`); a record with none is a thing of its own. `precision` is each proposer's, by its author: one
-    that is not there is below the bar. `meant` is what the vocabulary's answers say each column of a table means."""
+    (`id`, `thing_id`); a record with none is a thing of its own. `join` gives that file for a layer
+    (`matching.members_of`): with it the things that the rows join and split are counted and bounded, and without it
+    every record stays where it is. `precision` is each proposer's, by its author: one that is not there is below the
+    bar. `meant` is what the vocabulary's answers say each column of a table means."""
 
     file: Path  # the vocabulary
     catalog: Path
@@ -181,6 +184,7 @@ class Inputs:
     baseline: Mapping[_TableKey, Path] | None = None
     golden: Golden | None = None
     members: Path | None = None
+    join: Callable[[Layer], Path] | None = None
     config: Mapping[str, str | int] | None = None
     precision: Mapping[str, float] = field(default_factory=lambda: {})
     meant: Mapping[_TableKey, Mapping[str, Sequence[str]]] | None = None
@@ -407,7 +411,7 @@ def _of_table(mapping: SourceMapping, table: str) -> tuple[object, ...]:
     )
 
 
-def _completed(mapping: SourceMapping, table: Table, config: Mapping[str, str | int] | None) -> SourceMapping:
+def completed(mapping: SourceMapping, table: Table, config: Mapping[str, str | int] | None) -> SourceMapping:
     """`mapping` with each stored column that nothing of the table reads set aside as not understood, where `change`
     rows map the table: a column with no row yet, or whose row was left out, is a gap and no fault of the others."""
     said = mapping.tables.get(table.name)
@@ -461,7 +465,7 @@ def build(inputs: Inputs, rows: Sequence[Change], base: Layer | None = None) -> 
                 made = inputs.map_table(
                     table.files,
                     catalog=inputs.catalog,
-                    mapping=_completed(mapping, table, inputs.config),
+                    mapping=completed(mapping, table, inputs.config),
                     table=table.name,
                     ontology=laid.ontology,
                     licence=table.licence,
@@ -692,14 +696,34 @@ def _filled(inputs: Inputs, after: Layer, key: _TableKey, column: str) -> int:
         return _count(con, f"SELECT count(*) FROM ({' UNION '.join(selects)})")
 
 
-def _members(con: duckdb.DuckDBPyConnection, inputs: Inputs) -> None:
-    """`member`: `id` and `thing_id` of every record that a statement speaks of or names."""
-    view(con, "joined", ID_SCHEMA.empty_table() if inputs.members is None else [inputs.members], ID_SCHEMA)
+def _members(con: duckdb.DuckDBPyConnection, name: str, members: Path | None) -> None:
+    """`name`: `id` and `thing_id`, as `members` gives them, of every record that a statement speaks of or names."""
+    view(con, f"joined_{name}", ID_SCHEMA.empty_table() if members is None else [members], ID_SCHEMA)
     con.execute(
-        "CREATE TEMP TABLE member AS SELECT r.id, coalesce(j.thing_id, r.id) AS thing_id FROM"
+        f"CREATE TEMP TABLE {name} AS SELECT r.id, coalesce(j.thing_id, r.id) AS thing_id FROM"
         " (SELECT record_id AS id FROM old UNION SELECT ref_id FROM old UNION SELECT record_id FROM new"
-        " UNION SELECT ref_id FROM new) r LEFT JOIN joined j USING (id) WHERE r.id IS NOT NULL"
+        f" UNION SELECT ref_id FROM new) r LEFT JOIN joined_{name} j USING (id) WHERE r.id IS NOT NULL"
     )
+
+
+def _moved_apart(con: duckdb.DuckDBPyConnection) -> tuple[int, int]:
+    """Of `member` and `member_now`, both over the records that are there before and after: the things that are made
+    of several that stood apart, and those that are cut into several. `affected` is left: each record that was in a
+    thing of either sort, or in a thing that lost a record."""
+    con.execute(
+        "CREATE TEMP TABLE both_ways AS SELECT a.id, a.thing_id AS was, b.thing_id AS now"
+        " FROM member a JOIN member_now b USING (id)"
+        " WHERE a.id IN (SELECT record_id FROM old) AND a.id IN (SELECT record_id FROM new)"
+    )
+    joined = "SELECT now FROM both_ways GROUP BY now HAVING count(DISTINCT was) > 1"
+    split = "SELECT was FROM both_ways GROUP BY was HAVING count(DISTINCT now) > 1"
+    con.execute(
+        f"CREATE TEMP TABLE affected AS SELECT id, thing_id FROM member WHERE thing_id IN ({split}"
+        f" UNION SELECT was FROM both_ways WHERE now IN ({joined})"
+        " UNION SELECT thing_id FROM member WHERE id IN (SELECT record_id FROM old)"
+        " AND id NOT IN (SELECT record_id FROM new))"
+    )
+    return _count(con, f"SELECT count(*) FROM ({joined})"), _count(con, f"SELECT count(*) FROM ({split})")
 
 
 def _written(reader: pa.RecordBatchReader, path: Path) -> Path:
@@ -766,8 +790,8 @@ def _contradictions(
     con.execute(
         "CREATE TEMP TABLE spoken AS SELECT m.thing_id, s.kind, s.property, s.mapping_id, s.id, s.number, s.unit,"
         f" s.accuracy_m, p.tolerance, {VALUE_KEY} AS value_key, minetl_point(s.geometry_wkb) AS at"
-        " FROM new s JOIN plain p USING (kind, property) JOIN member m ON m.id = s.record_id"
-        " LEFT JOIN member t ON t.id = s.ref_id"
+        " FROM new s JOIN plain p USING (kind, property) JOIN member_now m ON m.id = s.record_id"
+        " LEFT JOIN member_now t ON t.id = s.ref_id"
         f" WHERE s.is_invalid IS NOT TRUE AND s.term IS DISTINCT FROM {literal(UNKNOWN_TERM)}"
     )
     near = (
@@ -790,7 +814,7 @@ def _contradictions(
     return {str(column): (int(both), int(differ)) for column, both, differ in found}
 
 
-def _shown_before(stored: Sequence[Change], source: str) -> int:
+def _shown_before(stored: Sequence[Change], source: str, figure: str = "shown") -> int:
     """The things of `source` that other rows have shown another value on since a person last mapped it."""
     total: dict[str, int] = {}
     for row in in_order(stored):
@@ -799,7 +823,7 @@ def _shown_before(stored: Sequence[Change], source: str) -> int:
         if row.origin is MappingOrigin.CURATED and row.subject.startswith(f"{source}:"):
             total.clear()
         elif row.trial:
-            n = int(json.loads(row.trial).get("shown", {}).get(source, 0))
+            n = int(json.loads(row.trial).get(figure, {}).get(source, 0))
             total[row.run] = max(n, total.get(row.run, 0))  # the rows of a run carry one figure
     return sum(total.values())
 
@@ -992,26 +1016,64 @@ def trial(
                 failures.append(Failure(Bound.MOVED, why, tuple(sorted(naming))))
             con.execute("CREATE TEMP TABLE IF NOT EXISTS adds (row VARCHAR, record VARCHAR)")
             con.execute(f"INSERT INTO adds SELECT {literal(row)}, record_id FROM new WHERE {of_kind}")
-        _members(con, inputs)
+        before_members = inputs.members
+        now_members = inputs.members
+        if inputs.join is not None:
+            before_members = inputs.join(baseline) if before_members is None else before_members
+            now_members = inputs.join(after)
+        _members(con, "member", before_members)
+        _members(con, "member_now", now_members)
+        joined, split = _moved_apart(con)
+        # the records whose things, before or after, hold one of a touched table: those are shown before and after
         con.execute(
-            "COPY (SELECT * FROM member WHERE thing_id IN (SELECT thing_id FROM member WHERE id IN"
-            " (SELECT record_id FROM old_touched UNION SELECT record_id FROM new_touched)) ORDER BY id)"
-            f" TO {literal(str(folder / 'near.parquet'))} (FORMAT parquet)"
+            "CREATE TEMP TABLE touching AS SELECT record_id AS id FROM old_touched"
+            " UNION SELECT record_id FROM new_touched"
         )
-        near = folder / "near.parquet"
+        for _ in range(2):
+            con.execute(
+                "CREATE OR REPLACE TEMP TABLE touching AS SELECT id FROM touching UNION SELECT id FROM member"
+                " WHERE thing_id IN (SELECT thing_id FROM member JOIN touching USING (id)) UNION SELECT id FROM"
+                " member_now WHERE thing_id IN (SELECT thing_id FROM member_now JOIN touching USING (id))"
+            )
+        near, near_now = folder / "near.parquet", folder / "near-now.parquet"
+        for table, path in (("member", near), ("member_now", near_now)):
+            con.execute(
+                f"COPY (SELECT * FROM {table} SEMI JOIN touching USING (id) ORDER BY id)"
+                f" TO {literal(str(path))} (FORMAT parquet)"
+            )
         view(con, "near", [near], ID_SCHEMA)
         _shown(con, baseline.ontology, [baseline.statements[k] for k in keys], near, "was", folder)
-        _shown(con, after.ontology, [after.statements[k] for k in keys], near, "is_now", folder)
+        _shown(con, after.ontology, [after.statements[k] for k in keys], near_now, "is_now", folder)
         con.execute("CREATE TEMP TABLE changed AS SELECT DISTINCT thing, property FROM (FROM was EXCEPT FROM is_now)")
         shown: dict[str, int] = {}
         things: dict[str, int] = {}
-        for source in sorted({s for s, _ in touched}):
-            of_source = (
+        membership: dict[str, int] = {}
+
+        def of_source(source: str) -> str:
+            return (
                 "SELECT DISTINCT thing_id FROM member WHERE id IN (SELECT record_id FROM old WHERE source ="
                 f" {literal(source)} UNION SELECT record_id FROM new WHERE source = {literal(source)})"
             )
-            things[source] = _count(con, f"SELECT count(*) FROM ({of_source})")
-            shown[source] = _count(con, f"SELECT count(DISTINCT thing) FROM changed WHERE thing IN ({of_source})")
+
+        # a source's things may be joined by another's rows: every source with a record in one of them is bounded
+        joins = con.execute(
+            "SELECT DISTINCT source FROM old WHERE record_id IN (SELECT id FROM affected) ORDER BY 1"
+        ).fetchall()
+        for source in sorted({s for s, _ in touched} | {str(s) for (s,) in joins}):
+            things[source] = _count(con, f"SELECT count(*) FROM ({of_source(source)})")
+            membership[source] = _count(
+                con,
+                "SELECT count(DISTINCT thing_id) FROM affected WHERE id IN (SELECT record_id FROM old WHERE source ="
+                f" {literal(source)})",
+            )
+            earlier = _shown_before(stored, source, "membership")
+            if membership[source] and earlier + membership[source] > SHOWN * things[source]:
+                why = f"{membership[source]} of {things[source]} things are joined or split, and {earlier} before"
+                failures.append(Failure(Bound.MEMBERSHIP, why, tuple(sorted(r.id for r in maps))))
+        for source in sorted({s for s, _ in touched}):
+            shown[source] = _count(
+                con, f"SELECT count(DISTINCT thing) FROM changed WHERE thing IN ({of_source(source)})"
+            )
             before = _shown_before(stored, source)
             if shown[source] and before + shown[source] > SHOWN * things[source]:
                 altered = {str(p).split(".", 1)[1] for (p,) in con.execute("SELECT property FROM changed").fetchall()}
@@ -1047,6 +1109,9 @@ def trial(
         "moved": moved,
         "shown": shown,
         "things": things,
+        "joined": joined,
+        "split": split,
+        "membership": membership,
         "coverage": {"before": covered[0], "after": covered[1]},
         "columns": per_column,
         "golden_broken": broken,
