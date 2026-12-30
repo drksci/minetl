@@ -39,7 +39,8 @@ context: |
   - Every name, path and key comes from minetl.contracts and is covered by a conformance vector.
   - Fetching runs inside CocoIndex components (ADR 0009); every request passes landing's one getter and the shared HTTP
     client, and landing's commit alone writes the store. Only engine imports cocoindex. Only store knows Hugging Face.
-  - Procedural for every record first; model calls are selective, later and behind fill rules.
+  - Values of a record are worked out by rules first; model calls for them are selective, later and behind fill rules.
+    The mappings and the vocabulary of Unify are the exception: AI proposes them, inside bounds (owner, 2026-12-28).
   - A refused request goes through the access ladder of D83. A block stands unless the owner decides otherwise for that
     source (D175). No CAPTCHA solving, no login, no credentials from a site's code.
   - Public data is published as the publisher served it, never redacted or filtered (D176).

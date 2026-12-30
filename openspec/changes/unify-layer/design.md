@@ -556,7 +556,7 @@ the table of codes, five helpers), with no blocks, no check of the file and no e
 | `map_table`: errata laid over, codes joined, units, `applies` | 50 | the calls; the work is DuckDB's and the unit library's |
 | **all** | **about 440** | an estimate, from code that ran |
 
-**The owner agreed to about 440 lines on 2026-12-29.** What would make it smaller is a shorter list, and
+**The owner agreed on 2026-12-29 to our writing this part ourselves**, at an estimate of about 440 lines; the count is no limit. What would make it smaller is a shorter list, and
 each fact left is used by many tables. The framework's way is a plain function a source: 36 of them today, more
 lines in all and no rows to show. linkml-map, LinkML's own mapping language, was looked at and set aside: its model
 is not stable and its SQL backend handles renames only.
