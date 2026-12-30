@@ -21,7 +21,7 @@ import asyncio
 import io
 import json
 import os
-from collections.abc import Callable, Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
@@ -69,7 +69,7 @@ from minetl.runner import derived
 from minetl.runner import report_files as _report_files  # noqa: F401  # pyright: ignore[reportUnusedImport]  registers the kind
 from minetl.runner.catalogue import Catalogue, SourcePlan, is_on_demand
 from minetl.runner.compact import Compacted, compact, published_path
-from minetl.runner.derived.reader import Reader, Registered
+from minetl.runner.derived.reader import Offer, Reader, Registered
 from minetl.runner.holds import columns
 from minetl.runner.runlog import history, store_root
 from minetl.store.files import Files
@@ -193,9 +193,10 @@ class StorePublished:
 class StoreReader:
     """`derived.reader.Reader` over the store. Nothing of a source that is withdrawn is read."""
 
-    def __init__(self, store: Files, catalogue: Catalogue) -> None:
+    def __init__(self, store: Files, catalogue: Catalogue, raw: Raw | None = None) -> None:
         self.catalogue = catalogue
         self._store = store
+        self._raw = raw
 
     async def facet(self, name: str) -> Mapping[str, Sequence[str]]:
         out: dict[str, list[str]] = {}
@@ -212,6 +213,18 @@ class StoreReader:
 
     async def table(self, path: str, columns: Sequence[str] | None = None) -> pa.Table:
         return await _table(self._store, path, columns)
+
+    async def held(self, source: str) -> Sequence[UnitRecord]:
+        if self._raw is None:
+            raise ValueError("this reader was given no `Raw` to read snapshots from")
+        return [u for snapshot in await self._raw.chain(source) for u in snapshot.stored]
+
+    async def offered(self, source: str) -> Iterable[Offer]:
+        none: Any = NoNetwork()
+        collection = collection_of(self.catalogue.source(source).entry.spec, none, none, self._store)
+        if collection is None:
+            return ()
+        return (Offer(unit_id, urls, marker) for unit_id, urls, marker in await collection.offered())
 
     async def history(self) -> Sequence[RunRow]:
         return history(store_root(self._store))
@@ -466,7 +479,7 @@ async def run(
 
     async def derive() -> None:
         """The sites, then the declared producers. Whatever reads one that built nothing is left as it is."""
-        reader = StoreReader(store, catalogue)
+        reader = StoreReader(store, catalogue, raw)
         seen, failed = {STATEMENT.id}, set[str]()
         for entry in (Registered(SITE, (STATEMENT.id,), site_steps), *derived.REGISTRY):
             producer = entry.spec.id

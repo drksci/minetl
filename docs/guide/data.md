@@ -65,8 +65,12 @@ The same works from Python with `duckdb.sql(…).df()`. A source's own table is 
 | `site` | one mine, prospect or mineral occurrence, with the best-ranked value of each attribute |
 | `site_member`, `site_alias`, `site_conflict` | which records make up a site, its other ids, and where sources disagree |
 | `document`, `chunk` | a report's text, and a passage of it |
+| `blob` | one stored file that was found through a publisher's list, known by its SHA-256 |
+| `blob_origin` | one address at which such a list offers a file, with its SHA-256 once fetched |
 | `run` | one attempt on a source |
 | `catalog_*` | the sources, tables, columns, mappings and connectors, described as data |
+
+The same file at two addresses is one `blob` and two rows of `blob_origin`. An address that has not been fetched has no SHA-256, and a file's other addresses are not fetched. A single file that a source downloads by its own address, and the assets of a STAC item, have no rows in these two tables.
 
 ## Lineage
 
@@ -98,7 +102,7 @@ gains it when its source is next decoded.
 | `minetl.key_column` | file metadata | the column that tells one row from another |
 | `minetl.key_from` | file metadata | `stated` by the publisher, `found` by minetl, or `none` |
 | `minetl.added` | metadata of a column | minetl added this column; every other is the publisher's |
-| `alias`, `description`, `codes` | metadata of a column | the publisher's own words for it, where its service gives them |
+| `alias`, `description`, `codes` | metadata of a column | the publisher's own words for it, where its service or its file gives them |
 
 ## Versions
 

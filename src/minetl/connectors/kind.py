@@ -12,7 +12,7 @@ from stored bodies, with no request). `mark`, the change marker, is optional. Fi
 5. a kind imports no engine, writes to no store and reads no `storage`.
 
 `walk` (`drive.py`) is the loop over a kind. The other methods here have defaults, for a protocol that has no such
-thing: `total`, `aux`, `key_column`, `crs`, `described`, `left_out_of`, `remember` and `licences`.
+thing: `total`, `aux`, `key_column`, `crs`, `described`, `offered`, `left_out_of`, `remember` and `licences`.
 """
 
 from __future__ import annotations
@@ -130,6 +130,9 @@ class Kind(Bridged, ABC):
     is_whole: ClassVar[bool] = True  # every unit, or no snapshot
     spools: ClassVar[bool] = False  # its bodies can be files on disk
     at_types: ClassVar[tuple[type, ...]] = ()  # the classes `Unit.at` is made of, so that a next unit can be kept
+    describes_from_pages: ClassVar[bool] = False  # `described` reads the pages too, not the `aux` bodies alone
+    lists_files: ClassVar[tuple[str, ...]] = ()  # the resources whose rows are files the publisher offers
+    offered_columns: ClassVar[tuple[str, ...]] = ("url",)  # what `offered` reads of them
 
     def __init__(self, spec: ConnectorSpec, options: Any, context: ConnectorContext) -> None:
         self.spec, self.options, self.context = spec, options, context
@@ -183,8 +186,14 @@ class Kind(Bridged, ABC):
         return self.spec.crs or self.traits.standard_crs or None
 
     def described(self, table: str, bodies: Sequence[Body]) -> Mapping[str, Mapping[str, str]]:
-        """Column -> what the publisher says of it (`ports.FIELD_*`), from the `aux` bodies."""
+        """Column -> what the publisher says of it (`ports.FIELD_*`), from the `aux` bodies, or with
+        `describes_from_pages` from all of them."""
         return {}
+
+    @classmethod
+    def offered(cls, table: pa.Table) -> pa.Table:
+        """`url` and `marker` of each address a table of `lists_files` offers a file at."""
+        return pa.table({"url": table["url"].cast(pa.string()), "marker": pa.nulls(table.num_rows, pa.string())})
 
     def left_out_of(self, bodies: Sequence[Body]) -> Mapping[str, tuple[str, ...]]:
         """Table -> the publisher's fields it will not have, from the `aux` bodies."""

@@ -92,6 +92,7 @@ class KmlLinks(Kind):
     traits = Traits(storage=(Storage.REFERENCE, Storage.NEVER), is_listing=True)
     Options = KmlLinksOptions
     options: KmlLinksOptions
+    lists_files = (DATA,)
 
     def _follow(self, get: Get) -> list[str]:
         """The addresses of the documents."""

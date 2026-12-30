@@ -27,6 +27,7 @@ from minetl.sources.catalogue import SourceEntry, entry_hash
 from minetl.sources.crosswalk import Vocabularies
 from minetl.sources.study import load_study_area
 
+KEY_SPACES = "key_spaces.yaml"  # a line a key space, in the order they joined: its number is its line
 _LOADER: Any = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 _UNNAMED = re.compile(r"unknown|unclear|confirm|per[ -](item|dataset)", re.I)
 
@@ -107,6 +108,43 @@ def document(path: Path) -> Any:
 
 def _sha(path: Path) -> str:
     return hashlib.sha256(_bytes(path)).hexdigest()
+
+
+@dataclass(frozen=True)
+class KeySpace:
+    """One publisher's numbering of its records, and the one source that is its own."""
+
+    name: str
+    source: str
+
+
+def key_spaces_of(mapping: Mapping[str, Any], source_id: str) -> set[str]:
+    """The key spaces a mapping names: those it declares, those a row or a relation says, and the source's own for
+    rows that name none. A mapping with no `tables` reads one table of its source."""
+    found = set(cast("Mapping[str, Any]", mapping.get("namespaces") or {}))
+    tables = cast("Mapping[str, Mapping[str, Any]] | None", mapping.get("tables"))
+    if tables is None:
+        found.add(source_id)
+    for spec in (tables or {}).values():
+        row = cast("Mapping[str, Any] | None", spec.get("row"))
+        if row and "subject" not in row and not row.get("namespace"):  # a row with a subject is about another record
+            found.add(source_id)
+    todo: list[Any] = [mapping]
+    while todo:
+        at = todo.pop()
+        if isinstance(at, list):
+            todo += cast("list[Any]", at)
+            continue
+        if not isinstance(at, Mapping):
+            continue
+        for key, value in cast("Mapping[object, Any]", at).items():
+            if key == "namespace" and isinstance(value, str):
+                found.add(value)
+            elif key == "namespaces" and isinstance(value, list):
+                found.update(str(v) for v in cast("list[Any]", value))
+            else:
+                todo.append(value)
+    return found
 
 
 @dataclass(frozen=True)
@@ -193,6 +231,26 @@ class Catalogue:
     def withdrawn(self) -> frozenset[str]:
         """The sources that are marked to be taken down (`is_withdrawn`)."""
         return frozenset(s for s, entry in self.entries.items() if is_withdrawn(entry))
+
+    @cached_property
+    def key_spaces(self) -> tuple[KeySpace, ...]:
+        """The key spaces in their order (`key_spaces.yaml`). Refused: two lines for one, an own source that the
+        catalogue has no entry of, and a key space that a mapping names and no line lists."""
+        out: dict[str, KeySpace] = {}
+        for line in cast("list[dict[str, str]]", document(self.root / KEY_SPACES) or []):
+            space = KeySpace(str(line["key_space"]), str(line["source"]))
+            if space.name in out:
+                raise ChangedShapeError(f"{KEY_SPACES}: two lines for the key space {space.name}")
+            if space.source not in self.entries:
+                raise ChangedShapeError(f"{KEY_SPACES}: {space.name}: no catalogue entry for {space.source}")
+            out[space.name] = space
+        for path in sorted((self.root / "mappings").glob("*.yaml")):
+            if unlisted := key_spaces_of(cast("dict[str, Any]", document(path)), path.stem) - out.keys():
+                raise ChangedShapeError(
+                    f"mapping {path.name}: the key space {', '.join(sorted(unlisted))} has no line in {KEY_SPACES};"
+                    " add it at the end"
+                )
+        return tuple(out.values())
 
     def _country_file(self, source_id: str) -> Path:
         return self.root / "sources" / f"{source_id.split('_', 1)[0]}.yaml"

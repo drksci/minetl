@@ -385,6 +385,7 @@ class ConnectorAdapter:
             return {}
         kind = self._kind(Replay({}))
         beside = list(self._stored(kind, [(u, b) for u, b in bodies if u.part == AUX]))
+        words = list(self._stored(kind, bodies)) if kind.describes_from_pages else beside
         out: dict[str, About] = {}
         for name, table in tables.items():
             geometry = geometry_column(table.schema)
@@ -395,7 +396,7 @@ class ConnectorAdapter:
                 geometry=geometry,
                 crs=crs,
                 key_column=kind.key_column(name, table, beside),
-                fields=kind.described(name, beside),
+                fields=kind.described(name, words),
             )
         return out
 

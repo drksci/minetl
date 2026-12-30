@@ -10,7 +10,7 @@ Where a stored answer of a publisher gives a column a label, a description or co
 - **THEN** the decoded table carries the description, and no request is made for it
 
 ### Requirement: A file and where it is offered
-Each content SHALL be one row of `blob`, and each place a publisher offers a file SHALL be one row of `blob_origin`, with the SHA-256 of its content once it has been fetched.
+Each content of a file found through a listing SHALL be one row of `blob`, and each address at which a listing offers a file SHALL be one row of `blob_origin`. The first address of a file SHALL have the SHA-256 of its content once it has been fetched; an alternate address is not fetched and has none. A single file that a source downloads by its own address, and the assets of a STAC item, SHALL have neither until something needs them.
 
 #### Scenario: One file under two listings
 - **WHEN** two listings offer the same bytes and both have been fetched

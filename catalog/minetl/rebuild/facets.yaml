@@ -44,6 +44,15 @@ facets:
     caveats: >-
       The rows are published with a commit that changed something else, so the newest of them says how old they are.
       What happened later is not here. Rows of the source `site` are the facets stage, not a source.
+  blob:
+    title: Files by content
+    summary: One row is the content of a file found through a listing and stored, known by its SHA-256
+  blob_origin:
+    title: Where files are offered
+    summary: One row is one address at which a listing offers a file, with its SHA-256 once it has been fetched
+    caveats: >-
+      An address with no SHA-256 has not been fetched. An alternate address of a file is not fetched, so it has none. A
+      single file that a source downloads by its own address, and the assets of a STAC item, are not listed here
 properties:
   id: {summary: The identity of the row in its facet}
   alias_kind: {summary: What kind of other id this is, values: [native, future, retired]}
@@ -156,7 +165,7 @@ properties:
   changed_unit_count: {summary: Parts that were new or had changed}
   held_unit_count: {summary: Parts held back}
   row_count: {summary: Rows decoded}
-  byte_count: {summary: Bytes of the parts}
+  byte_count: {summary: "The number of bytes: of a file, or of what an attempt read"}
   request_count: {summary: Requests made of the publisher}
   retry_count: {summary: Requests made again}
   cpu_seconds: {summary: "Processor time, in seconds, where it was measured"}
@@ -165,3 +174,8 @@ properties:
   cost_usd: {summary: Money spent on the attempt, unit: USD}
   snapshot_id: {summary: The snapshot of the source the attempt left}
   edition: {summary: The publisher's edition, where it names one}
+  sha256: {summary: "The SHA-256 of the file's bytes; empty on an address that was not fetched, as alternate addresses are not"}
+  media_type: {summary: The media type of the file, as it was asked for}
+  storage: {summary: "What is kept of the file", values: [keep, reference, never]}
+  url: {summary: The address the publisher offers the file at}
+  marker: {summary: "What the listing says changes when the file does, when it says"}
