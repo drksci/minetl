@@ -99,7 +99,8 @@ service, or a transformer; (2) the satellite set as a source read at sites; (3) 
 
 **Answers, 2026-12-31.** (3) The owner agreed that `clue` and `resolve` are our own, on DuckDB; task 6.3 writes the ADR.
 The architect ruled on the rest, as recommended: (1) no text vectors until words measurably miss, and then a local model
-or a paid service is the owner's to choose; (2) the satellite set is read at sites, last, and only proposes; (4) no
+or a paid service is the owner's to choose; (2) the
+satellite set was an example of what an embedding can be and is not planned; (4) no
 published full-text index now. The seven parts of the page that have no home (design, decision 13) are not taken in here.
 
 ## Capabilities

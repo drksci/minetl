@@ -604,7 +604,9 @@ installs it as a declared dependency and measures it; `unify-layer`'s experiment
 The price is one provider's list price for its cheapest model, read on its pricing page on 31 December 2026. A static
 local model costs nothing to run; its speed on the iMac is not measured.
 
-### 16. The satellite set
+### 16. The satellite set: an example, not planned
+
+Nothing here is a task. It is kept to show that a publisher's vectors fit `vector` as one more space.
 
 AlphaEarth Foundations Satellite Embedding, version 1, annual. Read from the publisher's page, the registry page of the free copy, and the page of
 that copy's host. Nothing was downloaded.
@@ -613,7 +615,7 @@ that copy's host. Nothing was downloaded.
 |---|---|
 | Licence | CC-BY 4.0 |
 | Credit, as its pages ask | "The AlphaEarth Foundations Satellite Embedding dataset is produced by Google and Google DeepMind." The free copy's registry page adds the date of access and its own address |
-| Years | 2017 to 2025 by the publisher's page and by the host of the free copy. The registry page of the free copy says 2018 to 2024: the two disagree, and task 5.3 reads the listing |
+| Years | 2017 to 2025 by the publisher's page and by the host of the free copy. The registry page of the free copy says 2018 to 2024: the two disagree, and its own listing would settle it |
 | Form | Cloud Optimized GeoTIFF, 8,192 by 8,192 squares of 10 m, 64 channels of signed 8-bit numbers, one UTM zone a folder; -128 is no data. The numbers are turned back by `(v / 127.5)² × sign(v)`, and a vector then has length 1 |
 | An index | `aef_index.parquet`: each file's footprint, zone and year |
 | The free copy | hosted by a third party, "not officially supported" by the publisher; its files are stored bottom-up, and its page says to read them through the `.vrt` beside each |

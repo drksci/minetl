@@ -39,9 +39,7 @@ money. **Needs** names what must be merged first; where it names nothing, `unify
 
 - [ ] 5.1 `vector` in `contracts` and `facets.yaml`, a partition a space; whether a partition may have its own element type, tried. Check: a fixture space of four numbers is written, read with its cast, and its ten nearest are right; a query across two spaces is refused.
 - [ ] 5.2 A text space, as the owner answers question 1: the embedder behind CocoIndex's `Embedder` protocol, memoised, under a rule with a budget where it is metered. Check: a second run embeds nothing; a changed passage embeds one; `docs/COSTS.md` has its row. **Needs** the owner's answer.
-- [ ] 5.3 The satellite set's catalogue entry: the free copy's address, its licence and credit as stated, the years as its own listing gives them. Check: `check` passes through our client; the block size of one file's header is recorded; nothing but the index and one header is read. **Needs** the owner's answer to question 2.
-- [ ] 5.4 Ground vectors read at the positions of one country's sites, stored as served, and `vector` rows of their space. Check: a second run fetches nothing; a moved site reads one window; the card gives the credit and says what the vectors do not say.
-- [ ] 5.5 What a space adds: the golden questions that `words` missed, at the same budget. Check: the figure as a row of `check`; a space that adds nothing is not declared on any property.
+- [ ] 5.3 What a space adds: the golden questions that `words` missed, at the same budget. Check: the figure as a row of `check`; a space that adds nothing is not declared on any property.
 
 ## 6. Joining up
 
