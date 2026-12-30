@@ -33,7 +33,7 @@ from minetl.unify.calls import Call, CallBook
 from minetl.unify.changes import Change, write
 from minetl.unify.choose import ID_SCHEMA
 from minetl.unify.columns import Column
-from minetl.unify.gaps import Gap, gaps
+from minetl.unify.gaps import Gap, gaps, stale
 from minetl.unify.map import map_table
 from minetl.unify.matching import members_of
 from minetl.unify.names import CallState, QuestionKind
@@ -227,7 +227,9 @@ def run_loop(
             config=config,
             completes=True,
         )
-        retried = retry(inputs, stored, {}, run + _UNDO_RUN, now)
+        changed = stale(rows_live, columns)
+        again = {s.row: s.profile for s in changed if s.profile is not None}
+        retried = retry(inputs, stored, again, run + _UNDO_RUN, now)
         rows: list[Change] = [*stored, *retried.rows]
         inputs = replace(inputs, tables=tuple(t for t in tables if (t.source, t.name) not in retried.blocked))
         spaces = [s.name for s in catalogue.key_spaces]
@@ -241,7 +243,7 @@ def run_loop(
                 return Opening(columns, described, lists, settings, book.calls, found)
 
             asking = opened
-            first = opened(gaps(inputs.tables, layer, spaces, config))
+            first = opened(gaps(inputs.tables, layer, spaces, config, changed))
             found = agreed(first, catalog)
             proposals = _in_scope(found, [t for t in inputs.tables if t.source in sources])
             done.queries = dict(sorted(found.queries.items()))

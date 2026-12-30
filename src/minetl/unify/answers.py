@@ -17,10 +17,11 @@ from typing import Any
 from minetl.contracts.types import ChangeOperation, MappingOrigin
 from minetl.unify.calls import Call
 from minetl.unify.changes import property_subject, term_subject
+from minetl.unify.columns import table_key
 from minetl.unify.mapping import FILE, ColumnRow, SourceMapping, TableMapping, load_mapping
 from minetl.unify.model import FLAGS, GEOMETRY_TYPE, NAME_TYPE, WHOLE
 from minetl.unify.names import Aside, CodeMeaning, QuestionKind, ValueType
-from minetl.unify.opening import Opening, table_key
+from minetl.unify.opening import Opening
 from minetl.unify.questions import VERSIONS, mapping_of
 from minetl.unify.trial import REASON_LENGTH, Proposal
 

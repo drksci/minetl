@@ -24,7 +24,7 @@ from typing import Any, cast
 
 from minetl.contracts.keys import params_hash
 from minetl.unify.calls import Call
-from minetl.unify.columns import Column
+from minetl.unify.columns import Column, table_key
 from minetl.unify.facts import primary
 from minetl.unify.gaps import PROPERTIES_OF, Gap, GapKind
 from minetl.unify.map import can_convert
@@ -128,11 +128,6 @@ def _is_nothing(value: str, nothing: Sequence[str | float]) -> bool:
     except ValueError:
         return False
     return number in [v for v in nothing if not isinstance(v, str)]
-
-
-def table_key(columns: Sequence[Column]) -> str:
-    """A table as its publisher describes its columns: what a `table` question is known by."""
-    return params_hash(sorted(c.key for c in columns))
 
 
 @dataclass(frozen=True)

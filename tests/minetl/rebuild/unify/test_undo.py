@@ -1,5 +1,5 @@
 """`undo`: what no longer passes is taken back, and what was built on it is tried again
-(`openspec/changes/unify-layer`, task 2.5)."""
+(`openspec/changes/unify-layer`, tasks 2.5 and 2.10)."""
 
 from __future__ import annotations
 
@@ -10,6 +10,8 @@ import pytest
 
 from minetl.contracts.types import ChangeOperation, ChangeState, MappingOrigin
 from minetl.unify.changes import Change
+from minetl.unify.columns import Column
+from minetl.unify.gaps import GapKind, gaps, stale
 from minetl.unify.trial import ENGINE, Bound, Inputs, Retried, Settled, build, live, retry
 from rebuild.unify.test_trial import NOW, SOURCE, add, column, facts, inputs, names, proposal, read_statements, run
 
@@ -115,6 +117,42 @@ def test_a_column_that_is_gone_takes_its_row_with_it(tmp_path: Path) -> None:
     found = _retry(later, done)
     assert _undone(found) == ["DEPTH"]
     assert _properties(later, [*done.rows, *found.rows]) == {"name"}
+
+
+def _columns(types: dict[str, str]) -> list[Column]:
+    return [
+        Column(SOURCE, "data", name, {"type": type_, "alias": None, "description": None, "unit": None}, ())
+        for name, type_ in types.items()
+    ]
+
+
+def test_a_column_that_turns_from_a_number_to_text_is_a_gap_and_is_tried(tmp_path: Path) -> None:
+    was, now = _columns({"ID": "string", "DEPTH": "double"}), _columns({"ID": "string", "DEPTH": "string"})
+    given = inputs(tmp_path, {"DEPTH": [1.0, 2.0]})
+    done = run(given, [facts(), column("DEPTH", "depth", profile=was[1].key)])
+    assert stale(live(done.rows), was) == []
+    [changed] = stale(live(done.rows), now)
+    assert (changed.column, changed.profile) == ("DEPTH", now[1].key)
+    later = inputs(_new(tmp_path, "now"), {"DEPTH": ["deep", "shallow"]})
+    layer = build(later, [])
+    assert next((g.kind, g.column) for g in gaps(later.tables, layer, None, changed=[changed])) == (
+        GapKind.CHANGED,
+        "DEPTH",
+    )
+    found = retry(later, done.rows, {changed.row: now[1].key}, "again", NOW)
+    assert _undone(found) == ["DEPTH"] and len(found.rows) == 1
+
+
+def test_a_row_that_passes_on_a_changed_column_is_written_again_with_its_profile(tmp_path: Path) -> None:
+    was, now = _columns({"ID": "string", "DEPTH": "double"}), _columns({"ID": "string", "DEPTH": "string"})
+    given = inputs(tmp_path, {"DEPTH": [1.0, 2.0]})
+    done = run(given, [facts(), column("DEPTH", "depth", profile=was[1].key)])
+    later = inputs(_new(tmp_path, "now"), {"DEPTH": ["1", "2"]})
+    [changed] = stale(live(done.rows), now)
+    found = retry(later, done.rows, {changed.row: now[1].key}, "again", NOW)
+    [row] = found.rows
+    assert (row.operation, row.state, row.profile) == (ChangeOperation.MAP, ChangeState.APPLIED, now[1].key)
+    assert stale(live([*done.rows, *found.rows]), now) == []
 
 
 def test_an_add_that_was_undone_can_be_proposed_when_its_column_changes(tmp_path: Path) -> None:
