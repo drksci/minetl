@@ -8,7 +8,8 @@ approved to build. Design: [design.md](design.md).
 
 **After sprint 4** (`docs/minetl/rebuild/SPRINTS.md`): nothing here is in a sprint. Moved here on 2026-12-23:
 embeddings (`chunk_embedding`, the `Embedder` port and batched producers, from S4) until the query side that reads
-them is built. `site_profile` (#255) and the other tables only the app reads were moved here too, and moved out
+them is built; since 2026-12-28 no local model is planned for them (`unify-layer` design section 3), so which model
+makes them is open. `site_profile` (#255) and the other tables only the app reads were moved here too, and moved out
 again by the review of sprint 2: they are S9 (`s9-app-tables`), sprints 3 and 4.
 
 ## What Changes
@@ -18,13 +19,14 @@ again by the review of sprint 2: they are S9 (`s9-app-tables`), sprints 3 and 4.
   disjoint work without coordination; saved engine state per partition to spare a rebuild; the one image
   launched on Hugging Face Jobs or Cloud Run. The publish check from S2 already makes this safe.
 
-**Spending** (since 2026-12-28 designed with the unify layer; `docs/guide/polyfill.md`, "Rules")
-- Rules as data (trigger, scope in SQL, properties, limits) as the only thing that spends; claims
-  deduplicated by cell, taken in through a Worker writing D1; lanes with budgets.
+**Spending: moved out, 2026-12-30.** Rules are `unify-layer`'s (design section 9, tasks 6.1 and 6.2): scope, fields, mode
+and budget, worked out again on each run. Struck here because each contradicts a decision: a rule's `trigger` (the owner,
+2026-12-28), and claims taken in through a Worker writing D1 with lanes of budgets (no queue and no service that must
+stay up, `openspec/config.yaml`; a request is a row, D182 and D191).
 
 **Inference**
-- The inference port with a record per call; lessons as data on a scope path; a new lesson never re-buys
-  old results (design section 16.4).
+- A record of every call is built with `unify-layer` (`calls.jsonl`, design section 5). Left here: lessons as data on a
+  scope path; a new lesson never re-buys old results (design section 16.4).
 
 **Blobs and delivery**
 - Typed blobs at scale (packs for small ones); generated TypeScript types and a GraphQL schema from the
