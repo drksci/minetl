@@ -722,7 +722,11 @@ each on the new baseline in the same run, and those that fail wait. One commit h
 gaps, the proposals of the answers on record, the scores, the trial, the `change` rows written whole, then the map and
 the steps after it. It does so only where there is a `table` or `code` answer on record or an applied change, and only
 when something it reads has changed. It asks nobody: the words that the gaps name go to `gaps.json` in the store's
-root, which `ask` reads. The rows are tried again a table at a time, each group of them against the layer without it; a bound that fails without them too is not theirs.
+root, which `ask` reads. The applied rows are tried again run by run,
+in the order they were applied, each run on what the earlier runs applied and still passes; a bound that fails without
+them too is not theirs. The bounds carry a version, and a new one tries every applied row again. A row is undone only
+for a fault of its own (`ValueError`, `KeyError`, `ContractError`, `RecursionError`, DuckDB's programming and data
+errors); no memory, no time or no disk stops the loop, which then changes no row.
 A row that a person wrote is never undone: the run says what it fails. A row whose column has another profile is
 tried like the others and, if it passes, written again with the new profile; its table's statements are the last ones
 until then, because nothing is mapped before the trial. Where another run has written `changes.parquet` in between,

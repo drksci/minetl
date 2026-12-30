@@ -1273,6 +1273,17 @@ def _added_already(row: Proposal, stored: Sequence[Change]) -> bool:
     )
 
 
+def _said_last(row: Proposal, stored: Sequence[Change]) -> bool:
+    """Whether the applied row that says a column or the facts of a table last says what `row` does, at its rank or
+    above. A table's facts stand so, though the columns that were applied on them have made its mapping another."""
+    if row.operation is not ChangeOperation.MAP:
+        return False
+    of = [c for c in live(stored) if (c.operation, c.subject) == (row.operation, row.subject)]
+    if not of or _RANK[of[-1].origin] < _RANK[row.origin]:
+        return False
+    return _parsed(of[-1].after) == _parsed(row.after)
+
+
 def _standing(baseline: Layer, row: Proposal, columns: Mapping[_TableKey, frozenset[str]]) -> tuple[bool, int, str]:
     """Whether what a row says stands already, the rank of who said what stands of its subject (0: nobody), and what
     stands there."""
@@ -1384,7 +1395,7 @@ def settle(
             continue
         stands, rank, there = _standing(baseline, proposal, columns)
         added_already = proposal.operation is ChangeOperation.ADD and _added_already(proposal, stored)
-        if added_already or (stands and rank >= _RANK[proposal.origin]):
+        if added_already or (stands and rank >= _RANK[proposal.origin]) or _said_last(proposal, stored):
             continue
         named = {text for _, text in _strings(_parsed(proposal.after))} | {proposal.subject.split(".")[-1]}
         below = _is_below_bar(proposal, inputs)

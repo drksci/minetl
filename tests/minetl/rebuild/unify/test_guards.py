@@ -17,7 +17,7 @@ from minetl.contracts.types import ChangeOperation, ChangeState
 from minetl.core.errors import ChangedShapeError
 from minetl.unify.changes import Change
 from minetl.unify.profile import FIELD_DESCRIPTION
-from minetl.unify.trial import Bound, Inputs, Layer, Table, retry
+from minetl.unify.trial import Bound, Inputs, Layer, Settled, Table, retry
 from rebuild.unify.test_trial import (
     FACTS,
     NOW,
@@ -151,3 +151,13 @@ def test_a_term_that_is_later_marked_a_judgement_is_undone(tmp_path: Path) -> No
     found = retry(given, done.rows, {}, "again", NOW)
     [undo] = found.rows
     assert undo.subject.endswith("=old") and Bound.BARRED in (undo.trial or "")
+
+
+def test_facts_that_were_applied_are_no_news_once_a_column_stands_on_them(tmp_path: Path) -> None:
+    given = inputs(tmp_path, {"NOTE": ["x"]})
+    whole = {"blocks": [FACTS["blocks"][0]], "aside": {"NOTE": "not_understood"}}
+    first = run(given, [proposal(f"{SOURCE}:data", whole)])
+    done = run(given, [column("NOTE", "note")], first, "run-2")
+    both = Settled((*first.rows, *done.rows), done.layer)
+    assert [s for _, s in states(done)] == [ChangeState.APPLIED]
+    assert run(given, [proposal(f"{SOURCE}:data", whole)], both, "run-3").rows == ()
