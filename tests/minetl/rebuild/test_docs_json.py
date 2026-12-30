@@ -76,7 +76,7 @@ def test_every_command_and_enumeration_is_named() -> None:
     }
     assert "--offline" in {o["name"] for o in commands["run"]["options"]}
     enums = {e["name"]: e["values"] for e in docs_json.enums()}
-    assert enums["origin"] == ["source", "derived", "inferred"]
+    assert enums["origin"] == ["source", "derived", "inferred", "curated"]
     assert len(enums) == sum(isinstance(v, type) and v.__module__ == types.__name__ for v in vars(types).values())
 
 
