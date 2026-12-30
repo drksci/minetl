@@ -117,6 +117,7 @@ class Annotations(_Part):
     from_: tuple[str, ...] = Field(default=(), alias="from")  # the properties a computed one is worked out from
     expression: str | None = None
     pinned: bool = False
+    past: bool = False  # it records what has happened: a date or a year of it is not after that of the fetch
 
 
 class TermAnnotations(_Part):
@@ -160,6 +161,9 @@ class Property(_Element):
     range: str | None = None
     multivalued: bool = False
     unit: Unit | None = None
+    minimum_value: float | None = None  # LinkML's own words, each said of every value; both bounds are a value
+    maximum_value: float | None = None
+    pattern: str | None = None  # searched for, as JSON Schema does: anchored where it has to be the whole text
     annotations: Annotations = Annotations()
 
 
@@ -216,6 +220,7 @@ class Ontology(_Part):
                 if said.unit and self._base(said.range or self.default_range) not in NUMBERS:
                     faults.append(f"{kind}.{name}: a unit, and no number")
                 ours = said.annotations
+                faults += [f"{kind}.{name}: {why}" for why in self._unbounded(said)]
                 if ours.applies is not None and (why := self._unread(holder, ours.applies)):
                     faults.append(f"{kind}.{name}: applies {why}")
                 if ours.of is not None and ours.of not in self.enums:
@@ -231,6 +236,25 @@ class Ontology(_Part):
         if faults:
             raise ValueError("; ".join(faults))
         return self
+
+    def _unbounded(self, said: Property) -> Iterator[str]:
+        """Why a bound of a property is not one on its values."""
+        held = self.value_type(said)
+        low, high = said.minimum_value, said.maximum_value
+        if (low is not None or high is not None) and held not in (ValueType.QUANTITY, ValueType.COUNT):
+            yield "a bound, and no number or year"
+        if low is not None and high is not None and low > high:
+            yield "minimum_value is above maximum_value"
+        if said.pattern is None:
+            return
+        if held not in (ValueType.TEXT, ValueType.NAME):
+            yield "a pattern, and no text"
+            return
+        with duckdb.connect() as parser:
+            try:
+                parser.execute("SELECT regexp_matches('', ?)", [said.pattern]).fetchall()
+            except duckdb.Error:
+                yield "its pattern is no regular expression"
 
     @model_validator(mode="after")
     def _computed_and_columns(self) -> Ontology:

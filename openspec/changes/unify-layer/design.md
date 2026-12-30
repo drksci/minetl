@@ -553,7 +553,7 @@ the table of codes, five helpers), with no blocks, no check of the file and no e
 | `select_of`: the query of a block | 260 | the runner's 225, less what was dropped (the `_raw` row, the level, the case flag), plus `label`, the block's key and `item` |
 | the pydantic model of the closed list, and the loader that refuses an unknown key | 90 | 19 keys, 10 parts, 8 reasons |
 | the check that every column is read | 40 | the parser's list against the rows |
-| `map_table`: errata laid over, codes joined, units, `applies` | 50 | the calls; the work is DuckDB's and the unit library's |
+| `map_table`: errata laid over, codes joined, units, `applies` | 50 | the calls; the work is DuckDB's and the table of factors' |
 | **all** | **about 440** | an estimate, from code that ran |
 
 **The owner agreed on 2026-12-29 to our writing this part ourselves**, at an estimate of about 440 lines; the count is no limit. What would make it smaller is a shorter list, and
@@ -1057,7 +1057,15 @@ publisher's own text), `origin`, `mapping_origin`, `confidence`, `mapping_id`, `
 column; or file, page, box and quote), `erratum_id`, `accuracy_m`, `is_invalid`, and the common columns.
 `as_at`: the stored table's `minetl.fetched_at`; not part of `row_hash`.
 
-**A statement's id** is the hash of record, property, `of`, mapping row, the source row (its key, or its hash where
+A value that records what has happened (the vocabulary's `past`) and is dated after the fetch, by the day where one
+is stated and with a day of grace for time zones, is `invalid`; a period, a rehabilitation or an expiry may lie ahead.
+A number with no unit in the mapping, or in a unit that is not converted yet, is no fault of the publisher's: it is not
+`invalid`, its `evidence` says which `gap` it is, and no column of a property with a unit takes it. A table has one CRS,
+and one that differs by row is refused. The geometry as served stays in the stored table; the statement holds it in
+WGS 84.
+
+**A statement's id** is the hash of record, property, `of`, mapping row (the column, and its block by the block's query
+and record, never by its place), the source row (its key, or its hash where
 it has none), the shape query's `item` number where there is one, and the value's place in a list. The first version left out the row and `of`, and the review counted
 the cost on `au_qld_minocc_db`: 76,264 values of `OreObs` fell on at most 26,047 ids, and of the 37,467 working flags
 at 15,578 sites, 21,889 were hidden by the choice. Now two rows that say two things are two statements, and a count
@@ -1373,7 +1381,7 @@ touches this layer, and where it goes:
 | column mappings | SSSOM's columns for publishing; a plain function in CocoIndex | rows, and the writer of their query | about 440 lines, agreed 2026-12-29; 444 measured (section 16) |
 | reshaping a table; running a mapping | DuckDB SQL | none | no |
 | grouping columns | a model's answer, in the provider's structured output | the class of a column's values, which sorts the questions | no |
-| units | UCUM codes; `pint` reads them through `ucumvert` *(review; not tried here)* | none intended; today `core/measure.py`, 91 lines | no |
+| units | UCUM codes; a short table of factors converts those the mappings name | none intended; today `core/measure.py`, 91 lines | no |
 | provenance | PROV-O terms behind short column names; W3C Web Annotation selectors for page and box | none | no |
 | incremental work, memo, deletion, isolation | CocoIndex | none | no |
 | matching | none fits (`resolve_entities`: names only; Splink: probabilities) | the rules and the ordered join | architect, by ADR (findings, decision 3) |
@@ -1473,7 +1481,7 @@ entries, under their own licences, recorded as stated.
 | | how many stored tables have no key | count | with E1 |
 | | matching across a border, and with documents as records | golden pairs from two neighbouring countries | with milestone 3 |
 
-E5 (a unit library that reads UCUM) has the review's answer: `ucumvert` with `pint`. Done in the first version,
+E5 (a unit library that reads UCUM) is answered: none for now, a short table of factors. Done in the first version,
 read-only, counts only (28 December, the store's own tables): the name rule's score; the known names among unmapped
 columns; a row as a query against the built statements; the parser's list of columns; the Czech name keys and the
 split of depth and length; SciPy's components at 10 million.
