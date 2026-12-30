@@ -387,6 +387,22 @@ classes:
         multivalued: true
         description: Another record that the publisher says is this site.
         annotations: {choose: every}
+      identifier:
+        title: Identifier
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+        description: 'A number or code by which another register or list knows the record.'
+      source_reference:
+        title: Taken from
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+        description: 'The publication, map or database that the publisher says the record was taken from.'
+      source_feature_name:
+        title: Name in the publisher's service
+        range: name
+        description: 'The name or web identifier by which the publisher''s service knows the record, which is not the name of the place.'
   working:
     description: 'One physical feature of mining: a shaft, adit, pit, dump or opening.'
     attributes:
@@ -530,6 +546,48 @@ classes:
           records it.'}
       opening_profile: {title: Opening profile, range: opening_profile, description: The shape of the cross-section of
           the opening.}
+      description:
+        title: Description
+        range: string
+        description: 'One general description of the working, in free text of no stated kind.'
+      reef:
+        title: Reef
+        range: name
+        description: 'The reef or lode that the working was sunk on, by name.'
+      source_dataset:
+        title: Source data set
+        range: string
+        description: 'The set of data that the publisher took the record from.'
+      statements_subject:
+        title: About the working
+        range: working
+        description: 'Another record of a working: what this row says is about that one.'
+      opening_size:
+        title: Size of the mouth
+        range: string
+        description: 'The dimensions of the mouth of the working, as the publisher writes them.'
+      operation_ended:
+        title: End of operation
+        range: string
+        description: 'When work at the working ended, as the publisher writes it: a year or a period in words.'
+      notified:
+        title: Year notified
+        range: year
+        annotations: {choose: smallest}
+        description: 'The year in which the working was reported to the body that keeps the register.'
+      custodian:
+        title: Custodian
+        range: party
+        description: 'The person or body that the publisher names as looking after the working.'
+      authority_seat:
+        title: Seat of the mining authority
+        range: string
+        description: 'The town where the mining authority for the working has its office.'
+      record_updated:
+        title: Record last updated
+        range: date
+        annotations: {choose: largest}
+        description: 'The date on which the publisher last changed the record, or to which its data are current.'
   event:
     description: 'Something dated that happened or was measured at a site: production, a resource estimate, exploration.'
     attributes:
@@ -633,6 +691,18 @@ classes:
         multivalued: true
         description: A document that the figure is taken from.
         annotations: {choose: every}
+      deposit_part:
+        title: Part of the deposit
+        range: name
+        description: 'The part of a deposit that a figure is of, such as a lode, a kind of ore or a named body.'
+      period_type:
+        title: Kind of period
+        range: period_type
+        description: 'What the time of a figure means, such as one year, a stated interval or a total.'
+      summary_of:
+        title: Total of
+        range: activity_type
+        description: 'The kind of activity whose figures a total adds up.'
   party:
     description: A person or body with a role.
     attributes:
@@ -718,3 +788,89 @@ classes:
         range: string
         description: How far a public programme has gone in the place.
         in_subset: [asked]
+      identifier:
+        title: Identifier
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+        description: 'A number or code by which the area or point is known.'
+      area_m2:
+        title: Area
+        range: float
+        unit: {ucum_code: m2}
+        description: 'The area of the place, as the publisher gives it.'
+      basin:
+        title: Drainage basin
+        range: string
+        description: 'The drainage basin that the place lies in, by name.'
+      completed:
+        title: Completed
+        range: boolean
+        description: 'Whether the publisher records the work that the place is the outline of as finished.'
+      conditions_of_use:
+        title: Conditions of use
+        range: string
+        description: 'What the publisher says about using the map or data of the place.'
+      download_link:
+        title: Download
+        range: string
+        description: 'The address from which the map or data of the place is downloaded.'
+      feature_type:
+        title: Feature type
+        range: string
+        description: 'The class that the publisher gives the feature, beside its kind of place.'
+      function:
+        title: Function
+        range: string
+        description: 'What the feature does, such as a natural watercourse or a culvert.'
+      hierarchy:
+        title: Rank of the stream
+        range: string
+        description: 'Whether the publisher ranks the stream as a major or a minor one.'
+      locality:
+        title: Locality
+        range: string
+        description: 'Where the place is, or what area it covers, in words.'
+      next_down_id:
+        title: Next stream downstream
+        range: name
+        description: 'The number of the stream segment that this one flows into.'
+      perennial:
+        title: Perennial
+        range: string
+        description: 'Whether the publisher records the stream as flowing all year.'
+      publication_date:
+        title: Year published
+        range: year
+        description: 'The year in which the map of the place was published.'
+      scale_denominator:
+        title: Map scale
+        range: integer
+        unit: {ucum_code: '1'}
+        description: 'The number that the scale of the map divides by: 100000 for a map at 1:100,000.'
+      series:
+        title: Map series
+        range: string
+        description: 'The series of maps that the sheet belongs to.'
+      status:
+        title: Status
+        range: string
+        description: 'Whether a station or other fixture at the place was in service, as the publisher recorded it.'
+      stream_order:
+        title: Stream order
+        range: integer
+        description: 'The order of the stream in the network: 1 for a headwater, higher downstream.'
+      web_link:
+        title: Web links
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+        description: 'The address of a page about the place.'
+      year:
+        title: Year of survey
+        range: year
+        description: 'The year in which the data of the place were captured.'
+      zone:
+        title: Map zone
+        range: name
+        description: 'The number of the map grid zone that the sheet lies in.'

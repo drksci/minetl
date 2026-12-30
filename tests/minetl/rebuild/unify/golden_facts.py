@@ -30,6 +30,7 @@ class Value(_Closed):
     number: float | None = None
     unit: str | None = None
     date: dt.date | None = None
+    year: int | None = None
     word: str | None = None
     term: str | None = None
     ref: str | None = None
@@ -46,7 +47,7 @@ class Value(_Closed):
         for together in (("number", "unit"), ("lat", "lon"), ("x", "y", "crs")):
             if len({getattr(self, name) is None for name in together}) > 1:
                 raise ValueError(f"given together or not at all: {together}")
-        if all(getattr(self, n) is None for n in ("text", "number", "date", "word", "ref", "lat", "x")):
+        if all(getattr(self, n) is None for n in ("text", "number", "date", "year", "word", "ref", "lat", "x")):
             raise ValueError("the value says nothing")
         return self
 

@@ -1,8 +1,8 @@
 # Golden facts of cz_cgs_dulni_dila (design section 3): each read from a stored row, none from a mapping's output.
-# No code of this source has a term row yet, so a fact gives the publisher's word. A position is as served, in
-# EPSG:5514. The register's dates are in columns that no property holds yet, so no date is among the facts.
+# Only the kinds of working have term rows, so elsewhere a fact gives the publisher's word. A position is as
+# served, in EPSG:5514.
 - {record: cz_cgs_dulni_dila/253, column: nazev_dila, says: "the working is named Petr 6", value: {text: Petr 6}}
-- {record: cz_cgs_dulni_dila/253, column: druh_dila, says: "it is a shaft", value: {word: Jáma}}
+- {record: cz_cgs_dulni_dila/253, column: druh_dila, says: "it is a shaft", value: {word: Jáma, term: SHAFT}}
 - {record: cz_cgs_dulni_dila/253, column: hloubka_delka_dila, says: "a shaft 245.8 m deep", value: {number: 245.8, unit: m}}
 - {record: cz_cgs_dulni_dila/253, column: z_sour, says: "its collar is at 509.49 m", value: {number: 509.49, unit: m}}
 - {record: cz_cgs_dulni_dila/253, column: geometry_wkb, says: "it is at this point", value: {x: -623235.0, y: -1005520.0, crs: "EPSG:5514"}}
@@ -16,13 +16,15 @@
 - {record: cz_cgs_dulni_dila/29, column: hloubka_delka_dila, says: "an adit 21 m long", value: {number: 21, unit: m}}
 - {record: cz_cgs_dulni_dila/29, column: kategorie_dila, says: "the law counts it as an old mine working", value: {word: Staré důlní dílo}}
 - {record: cz_cgs_dulni_dila/29, column: okres_nazev, says: "it is in the Havlíčkův Brod district", value: {ref: Havlíčkův Brod}}
-- {record: cz_cgs_dulni_dila/5539, column: druh_dila, says: "it is a raise", value: {word: Komín}}
+- {record: cz_cgs_dulni_dila/5539, column: druh_dila, says: "it is a raise", value: {word: Komín, term: RAISE}}
 - {record: cz_cgs_dulni_dila/5539, column: profil_dila, says: "no shape of the opening is stated", value: null}
 - {record: cz_cgs_dulni_dila/10622, column: z_sour, says: "no height is known: the register writes 0", value: null}
 - {record: cz_cgs_dulni_dila/29318, column: hloubka_delka_dila, says: "a small shaft given as 0.1 m deep", value: {number: 0.1, unit: m}}
 - {record: cz_cgs_dulni_dila/29318, column: cislo_oznameni, says: "it has no notification number", value: null}
 - {record: cz_cgs_dulni_dila/29536, column: surovina, says: "no commodity is stated", value: {word: neuvedeno, term: null}}
 - {record: cz_cgs_dulni_dila/29536, column: kategorie_dila, says: "the register finds that it is not a mine working", value: {word: Není důlní dílo}}
+- {record: cz_cgs_dulni_dila/29536, column: datum_zmen, says: "the record was last changed on 16 August 2016 (UTC)", value: {date: "2016-08-16"}}
+- {record: cz_cgs_dulni_dila/29, column: oznameno_rok, says: "it was notified in 1996", value: {year: 1996}}
 - same: [cz_cgs_dulni_dila.geometry_wkb, au_qld_minocc.latitude]  # where the thing is
 - different: [cz_cgs_dulni_dila.hloubka_delka_dila, cz_cgs_dulni_dila.z_sour]  # a depth and a height above sea
 - different: [cz_cgs_dulni_dila.nazev_dila, au_qld_minocc.occur_name]  # the name of one working, and of a site

@@ -53,7 +53,7 @@ L1 unify-inputs ─┤               ├─ 2.1d, 2.1e ───┘        ├�
 | 2.1a | The closed list as a pydantic model, and the loader of a source's mapping and its queries under `catalog/mappings/<source>/`. Today's `catalog/mappings/<source>.yaml` stay for the frozen pipeline | `unify/mapping.py`, `unify/names.py` | `unify-ai`, 2.0 | an unknown key fails and names it; a bare `of` that is no column is refused; `out_of_scope` on a column is refused; `Location` of section 4 loads as two blocks; `test_mappings.py` passes unchanged | 2.6a, 2.7a, 1.1 |
 | 2.1b | `select_of`: the query of a block, with the view `_row` and `_ord`, `item`, and what the writer always does | `unify/select.py` | 2.1a | a test for each key and part of the list; two rows that say two things have two statement ids (`Host_Rock`); a key served as a decimal is the whole number | 2.2, 2.1d, 2.6b, 2.7b |
 | 2.2 | Every stored column is set aside, has a row, or is read by a query; every column a query gives has a row | `unify/mapping.py` | 2.1a | a test for each, and for a table of two blocks that says no column twice | 2.1b, 2.1d |
-| 2.1c | `map_table`: codes joined, units, `applies` among several `is`; it takes errata as an argument and applies none yet (3.2). It owns the statement schema in `contracts` and deletes the copy in `choose.py`; it never states empty text, always writes the unit, writes -0 as 0, and marks a non-finite number and an empty geometry invalid | `unify/map.py` | 2.1b, 1.5a | on fixtures: the first `is` that applies, a judged word kept as text, a unit converted with the publisher's text in `said`. **Then count 2.1a to 2.1c and 2.2 as section 16 counts: over 500 lines, stop and ask the owner** | 2.1e, 2.6b, 2.7b |
+| 2.1c | `map_table`: codes joined, units, `applies` among several `is`; it takes errata as an argument and applies none yet (3.2). It owns the statement schema in `contracts` and deletes the copy in `choose.py`; it never states empty text, always writes the unit, writes -0 as 0, and marks a non-finite number and an empty geometry invalid. A geometry is reprojected from the CRS that the stored table's own metadata states (`cz_cgs_dulni_dila` serves EPSG:5514) | `unify/map.py` | 2.1b, 1.5a | on fixtures: the first `is` that applies, a judged word kept as text, a unit converted with the publisher's text in `said`. **Then count 2.1a to 2.1c and 2.2 as section 16 counts: over 500 lines, stop and ask the owner** | 2.1e, 2.6b, 2.7b |
 | 2.1d | The mappings of `au_qld_minocc` and `cz_cgs_dulni_dila` as blocks, from `rows-final`, with their golden facts. A working's site is `site_link`, the vocabulary's one name for what those rows call `site_working` | `catalog/mappings/{au_qld_minocc,cz_cgs_dulni_dila}/`, `tests/…/unify/golden/` | 2.1a | both load; after 2.1c, the golden facts and the counts of section 4 | 2.1b, 2.2 |
 | 2.1e | The 19 tables of `au_qld_minocc_db` as blocks and queries, from `rows-final`; `Text` joined as task 2.1 says | `catalog/mappings/au_qld_minocc_db/`, its golden facts | 2.1d, 2.1c | golden facts; `OreObs` gives a statement for every value; the counts of broken and glued words | 2.8a |
 | 2.6a | Pairs as `link` rows: `erratum`, `stated`, `place_name`, `place`; the name key and `name_noise` | `unify/link.py`, `catalog/unify/name_noise.yaml` | 2.0 | golden pairs; "Lady Jane Gold" and "Lady Jane Copper" keep two keys; a Czech name keeps a key unless it names nothing (noise or digits alone, or said to be unnamed) | 2.1a to 2.1e, 2.7a |
@@ -70,6 +70,25 @@ L1 unify-inputs ─┤               ├─ 2.1d, 2.1e ───┘        ├�
 | 2.3a | Gaps: a table with no facts, a column with no row, a code with no term; the bounds on a table's facts. The key bound holds only where a block's rows are its records (milestone 0) | `unify/gaps.py` | 1.0t, 2.4a | a fixture for each bound, passing and failing; a table whose rows speak of another record is not called keyless | 2.4b, 2.5 |
 | 2.3b | (lead, in a session) The unseen source is named in `tasks.md` before the run, its questions are answered by the session, and `unify --only` is run on the four | no code | 2.3a, 2.5, 2.1e | the first success criterion of the proposal; the unseen source is mapped, or its `change` rows say why not | |
 | 2.10 | A column whose type changed is a gap again, and its table keeps its last statements | `unify/gaps.py` | 2.3a | task 2.10's check | 2.5 |
+
+**Names in the mappings to come** (row 2.1e, and 3.1), where the kept mappings of `rows-final` say otherwise:
+
+| In the kept mappings | Written as |
+|---|---|
+| event `activity_period` | `period` |
+| working `name`; `site_working`, `site_native_ref` | `working_name`; `site_link` |
+| site `text`, `work_extent` | `narrative` (`work_extent` of `text_kind.WORK_EXTENT`) |
+| site `authors`, `title`, `year`, `citation_source` | properties of a document, in a block of its own |
+| place `albers_area_m2`, `sqkm` | `area_m2`, with the column's unit |
+| place `map_scale`; `mapping_series`; `station_url`; `location` | `scale_denominator`; `series`; `web_link`; `locality` |
+| place `code`, `aus_hydro_id`, `con_cat_id`, `basin_number`, `sub_number` | `identifier` |
+| place `link_level`, working `coord_crs_src` | no row |
+| `sheet_100_name` | points at `sheet_100_no_key`, within that query |
+| `Production.End Year` | no row: the query of the dates reads it |
+| a table's name | its stored name (`layer_12`, `location`) |
+| `Text` | orders by `_ord` |
+
+In a query a number is never cast to text. `rehab_yr` holds years of one digit.
 
 ## 4. Beside the path
 

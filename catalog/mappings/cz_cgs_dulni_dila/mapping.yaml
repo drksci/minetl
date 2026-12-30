@@ -7,19 +7,18 @@ data:
     id_sdd: system  # the row's number in the publisher's layer of notified workings
     y_sour: projection  # the S-JTSK coordinates of the point
     x_sour: projection
-    # Understood in part or in full, and no property of a working holds them
-    rozmery_usti: not_understood  # size of the mouth, as `9` or `2x1,5`: no unit and no property
-    ukonceni_provozu: not_understood  # when work ended, as a period in words
-    oznameno_rok: not_understood  # the year the working was notified
-    spravce: not_understood  # the custodian; some are people
-    sidlo_obu: not_understood  # the seat of the mining authority
-    datum_zmen: not_understood  # when the record was last changed
+    spravce: not_understood  # the custodian (`custodian`), left out: some of its values name private people
   blocks:
     - record: {kind: working, key_space: cz_cgs_dulni_dila, key: id_dd}
       columns:
         nazev_dila: working_name
+        rozmery_usti: opening_size  # no unit is stated
+        ukonceni_provozu: operation_ended  # a period in words
+        oznameno_rok: notified
+        sidlo_obu: authority_seat
+        datum_zmen: record_updated
         cislo_oznameni: working_ref  # the number of the notification
-        druh_dila: {is: working_type, by: label}
+        druh_dila: {is: working_type, by: label}  # catalog/crosswalks/cz_cgs_dulni_dila.working_type.sssom.tsv
         kategorie_dila: {is: legal_category, by: label}
         profil_dila: {is: opening_profile, by: label}
         surovina: {is: commodity, by: label}
