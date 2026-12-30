@@ -6,6 +6,7 @@ from __future__ import annotations
 import shutil
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -77,12 +78,16 @@ def _measured(counted: dict[str, Score]) -> dict[str, float]:
     return dict.fromkeys(counted, 1.0) | {f"session:m/first/{kind}:1": 1.0 for kind in ("table", "code")}
 
 
+def _here(fn: Callable[..., Any], *given: Any) -> tuple[Any, int]:
+    return fn(*given), 0
+
+
 @pytest.fixture
 def world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> World:
     """A source whose questions are all answered, by authors that are over the bar."""
     monkeypatch.setattr(command, "providers_of", _answering)
     # the loop runs here, not in its own process, so that a test can stand in for a part of it
-    monkeypatch.setattr(loop, "in_child", lambda fn, *given: (fn(*given), 0))
+    monkeypatch.setattr(loop, "in_child", _here)
     monkeypatch.setattr(loop, "precision", _measured)
     out = World(tmp_path)
     for _ in range(8):
