@@ -314,13 +314,17 @@ Records SHALL be joined into things by declared rules applied in a total order; 
 - **WHEN** place and name would join two records of one key space
 - **THEN** they are not joined, and the pair is kept with the reason
 
+#### Scenario: A compiling list numbers parts apart
+- **WHEN** two records of a compiling source each match one register's site
+- **THEN** both join it
+
 #### Scenario: A correction joins them
 - **WHEN** an erratum says two records of one key space are the same
 - **THEN** they are joined
 
 #### Scenario: A source is added
 - **WHEN** a source is added to a built layer
-- **THEN** no id that existed changes, unless a record of the new source is stated to be the same as records of two sites
+- **THEN** no id that existed changes, unless a record of the new source is stated to be the same as records of two sites; a thing known only by a row's hash has no lasting id
 
 #### Scenario: An id after a merge
 - **WHEN** two sites become one

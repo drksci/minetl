@@ -1,0 +1,169 @@
+# The columns of au_qld_minocc as stored, and the rows that its golden facts cite, as served. The values of
+# `contact` are left out: they may name a person.
+# © State of Queensland, CC BY 4.0
+columns:
+  objectid: BIGINT
+  site_no: INTEGER
+  occur_name: VARCHAR
+  site_locality: VARCHAR
+  loc_method: VARCHAR
+  loc_accuracy: INTEGER
+  sheet_100_no: SMALLINT
+  sheet_100_name: VARCHAR
+  latitude: DOUBLE
+  longitude: DOUBLE
+  zone: SMALLINT
+  easting: INTEGER
+  northing: INTEGER
+  date_current: TIMESTAMP WITH TIME ZONE
+  date_recorded: TIMESTAMP WITH TIME ZONE
+  site_type: VARCHAR
+  group_code: VARCHAR
+  group_name: VARCHAR
+  mine_status: VARCHAR
+  explore_status: VARCHAR
+  exposure_type: VARCHAR
+  work_extent: VARCHAR
+  work_extent_comments: VARCHAR
+  deposit_size: VARCHAR
+  main_commodity: VARCHAR
+  main_commodity_code: VARCHAR
+  main_occur_size: VARCHAR
+  main_occur_size_def: VARCHAR
+  all_commodities: VARCHAR
+  contact: VARCHAR
+  geometry_wkb: BLOB
+rows:
+- objectid: 2748
+  site_no: 36069
+  occur_name: BLACK SPARKLE
+  site_locality: 4.8 KM SSE OF IRVINEBANK.
+  loc_method: TOPOGRAPHIC MAP (SCALE UNSPECIFIED)
+  loc_accuracy: 200
+  sheet_100_no: 7963
+  sheet_100_name: ATHERTON
+  latitude: -17.469877
+  longitude: 145.215583
+  zone: 55
+  easting: 310515
+  northing: 8067577
+  date_current: '2006-11-27 00:00:00+00:00'
+  date_recorded: '1999-08-03 00:00:00+00:00'
+  site_type: MINERAL OCCURRENCE - GEOLOGICAL DATA ADDITIONAL
+  mine_status: ABANDONED MINE
+  exposure_type: MINE
+  work_extent: 6 LONG, 2 WIDE AND 9 DEEP.
+  deposit_size: SMALL
+  main_commodity: ANTIMONY
+  main_commodity_code: Sb
+  main_occur_size: SMALL
+  main_occur_size_def: 50 - 5 000 TONNES
+  all_commodities: Sb(s);Sn(vs);Au(vs);In(unk)
+  geometry_wkb: 01010000008fbb8afde5266240cfc09cbb4a7831c0
+- objectid: 3713
+  site_no: 36112
+  occur_name: CARBONATE CREEK
+  site_locality: 8.4 KM S OF DIMBULAH.
+  loc_method: TOPOGRAPHIC MAP (SCALE UNSPECIFIED)
+  loc_accuracy: 200
+  sheet_100_no: 7963
+  sheet_100_name: ATHERTON
+  latitude: -17.224941
+  longitude: 145.108888
+  zone: 55
+  easting: 298915
+  northing: 8094577
+  date_current: '2018-07-10 00:00:00+00:00'
+  date_recorded: '1988-09-14 00:00:00+00:00'
+  site_type: MINERAL OCCURRENCE - GEOLOGICAL DATA ADDITIONAL
+  mine_status: OPERATING MINE
+  explore_status: ACTIVE PROSPECT
+  exposure_type: MINE
+  work_extent: 25 LONG, 5 WIDE AND 15 DEEP
+  deposit_size: VERY SMALL
+  main_commodity: COPPER
+  main_commodity_code: Cu
+  main_occur_size: VERY SMALL
+  main_occur_size_def: <500 TONNES
+  all_commodities: Cu(vs);W(vs)
+  geometry_wkb: 0101000000d74213f37b23624072e59399963931c0
+- objectid: 555
+  site_no: 38268
+  occur_name: SKARDON RIVER
+  site_locality: 83KM NORTH OF WEIPA, 630KM NW OF CAIRNS.
+  loc_method: BASED ON DEPARTMENTAL TENURE LOCATION SYSTEM
+  loc_accuracy: 300
+  sheet_100_no: 7274
+  sheet_100_name: MAPOON
+  latitude: -11.878688
+  longitude: 141.986313
+  zone: 54
+  easting: 607421
+  northing: 8686670
+  date_current: '2018-07-09 00:00:00+00:00'
+  date_recorded: '1999-08-04 00:00:00+00:00'
+  site_type: MINERAL OCCURRENCE - GEOLOGICAL DATA ADDITIONAL
+  group_code: QMIN
+  group_name: MAJOR MINE
+  mine_status: CARE AND MAINTENANCE
+  explore_status: ACTIVE PROSPECT
+  exposure_type: MINE
+  work_extent_comments: Operations cancelled to produce 150 000t per annum of high quality kaolin.
+  deposit_size: MEDIUM
+  main_commodity: KAOLIN / KAOLINITE
+  main_commodity_code: Kao
+  main_occur_size: MEDIUM
+  main_occur_size_def: 200 000 - 20 000 000 TONNES
+  all_commodities: Kao(m);Bx(s)
+  geometry_wkb: 0101000000ea6745cf8fbf61404f51da27e5c127c0
+- objectid: 5224
+  site_no: 41087
+  occur_name: TEEBAR COPPER MINE - MAIN LODE
+  site_locality: 20.6KM ESE OF BIGGENDEN
+  loc_method: GPS OBSERVATION (AMG-66)
+  loc_accuracy: 10
+  sheet_100_no: 9346
+  sheet_100_name: BIGGENDEN
+  latitude: -25.611376
+  longitude: 152.218208
+  zone: 56
+  easting: 421502
+  northing: 7167121
+  date_current: '2005-08-03 00:00:00+00:00'
+  date_recorded: '1988-06-07 00:00:00+00:00'
+  site_type: MINERAL OCCURRENCE - GEOLOGICAL DATA ADDITIONAL
+  mine_status: ABANDONED MINE
+  exposure_type: MINE
+  work_extent: 450M LONG X 10M WIDE X 36.6M DEEP
+  deposit_size: VERY SMALL
+  main_commodity: COPPER
+  main_commodity_code: Cu
+  main_occur_size: VERY SMALL
+  main_occur_size_def: <500 TONNES
+  all_commodities: Cu(vs);Au(vs)
+  geometry_wkb: 01010000000f939881fb06634002b371fb839c39c0
+- objectid: 14259
+  site_no: 532403
+  occur_name: UNNAMED 633638
+  site_locality: SHEEP STATION CREEK
+  loc_method: GPS OBSERVATION (AMG-66)
+  sheet_100_no: 7843
+  sheet_100_name: BEECHAL
+  latitude: -27.428344
+  longitude: 144.60564
+  zone: 55
+  easting: 263309
+  northing: 6963841
+  date_current: '2002-07-24 00:00:00+00:00'
+  date_recorded: '2002-07-24 00:00:00+00:00'
+  site_type: MINERAL OCCURRENCE - GEOLOGICAL DATA ADDITIONAL
+  mine_status: ABANDONED MINE
+  exposure_type: MINE
+  work_extent: BACKFILL
+  deposit_size: VERY SMALL
+  main_commodity: OPAL
+  main_commodity_code: Op
+  main_occur_size: VERY SMALL
+  main_occur_size_def: <0.1 TONNES
+  all_commodities: Op(vs)
+  geometry_wkb: 0101000000942f285961136240469fe8cda86d3bc0

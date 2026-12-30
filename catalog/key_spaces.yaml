@@ -1,15 +1,14 @@
 # The key spaces, in the order they joined: a line each, with the one source that is its own. A key space is
 # one publisher's numbering of its records; its number is its line. A new one is added at the end, by the
-# change that maps its source; no line moves or goes. First order: the day the own source's entry was first
-# committed, then the source id.
+# change that maps its source; from the first publication on, no line moves or goes. First order: the day the own
+# source's entry was first committed, then the source id; then, once, before anything was published
+# (`key-space-order`): the compiling lists after the registers, and South Australia's register, not yet loaded,
+# after them.
 - {key_space: au_act_minocc, source: au_act_minocc}
-- {key_space: au_nat_eno, source: au_nat_deposits}
 - {key_space: au_nsw_mineview, source: au_nsw_mineview}
 - {key_space: au_nt_modat, source: au_nt_modat}
 - {key_space: au_qld_minocc, source: au_qld_minocc}
-- {key_space: au_sa_mindep, source: au_sa_mindep}
 - {key_space: au_tas_minocc, source: au_tas_minocc}
-- {key_space: au_vic_mineralp, source: au_vic_mineralp}
 - {key_space: au_vic_minsite, source: au_vic_minsite}
 - {key_space: au_wa_minedex, source: au_wa_minedex}
 - {key_space: au_qld_abandonedmines, source: au_qld_abandonedmines}
@@ -40,3 +39,6 @@
 - {key_space: au_vic_former_mining, source: au_vic_former_mining}
 - {key_space: cz_cgs_dulni_dila, source: cz_cgs_dulni_dila}
 - {key_space: us_usgs_usmin, source: us_usgs_usmin}
+- {key_space: au_nat_eno, source: au_nat_occurrences}
+- {key_space: au_vic_mineralp, source: au_vic_mineralp}
+- {key_space: au_sa_mindep, source: au_sa_mindep}
