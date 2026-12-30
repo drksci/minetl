@@ -463,8 +463,13 @@ def read_yaml(file: Path) -> dict[str, Any]:
 
 
 def load(file: Path) -> Ontology:
-    """The vocabulary of `file`. An import is a file beside it, named without `.yaml`, whose types, classes and enums
-    are added; a name that two of them give is refused."""
+    """The vocabulary of `file`."""
+    return Ontology.model_validate(read_whole(file))
+
+
+def read_whole(file: Path) -> dict[str, Any]:
+    """`file` with what it includes, as one and not yet checked. An import is a file beside it, named without `.yaml`,
+    whose types, classes and enums are added; a name that two of them give is refused."""
     whole = read_yaml(file)
     for name in whole.get("imports", ()):
         if name.startswith(BUILTIN):
@@ -478,4 +483,4 @@ def load(file: Path) -> Ontology:
             if twice := have.keys() & added.keys():
                 raise ValueError(f"{name}.yaml: {section} given twice: {', '.join(sorted(twice))}")
             have.update(added)
-    return Ontology.model_validate(whole)
+    return whole
