@@ -349,7 +349,11 @@ class Opening:
             return name
         for other, places in self._placed.items():
             there, first, _ = places[Look.FIRST]
-            if other != key and name in {n for n, _ in there} and name not in (first.shown or {})["lists"]["properties"]:
+            if (
+                other != key
+                and name in {n for n, _ in there}
+                and name not in (first.shown or {})["lists"]["properties"]
+            ):
                 return self._ends(other, look)[0]
         return name
 

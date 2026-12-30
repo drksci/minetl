@@ -439,7 +439,7 @@ class Saying(Answering):
                 op, into = self.into[call.look]
                 of = list((call.shown or {})["evidence"]["candidates"])
                 listed = (call.shown or {})["lists"]["properties"]
-                rows = [(op, of, into)] if op == ChangeOp.MERGE else [(op, [c], [n]) for c, n in zip(of, into)]
+                rows = [(op, of, into)] if op == ChangeOp.MERGE else [(op, [c], [n]) for c, n in zip(of, into, strict=True)]
                 said["operations"] = [
                     {"op": o, "candidates": c, "into": i, "condition": None, "why": "w", "confidence": 1}
                     for o, c, i in rows
