@@ -53,6 +53,14 @@ def _routes(endpoint: str = "claude") -> dict[str, Any]:
     return {str(kind): {"first": dict(first), "second": {**first, "effort": "xhigh"}} for kind in QuestionKind}
 
 
+def _one_look(settings: Settings) -> Settings:
+    """`settings` with no second look at `vocabulary`, which a file may no longer say (only `wording` has one look):
+    what the engine does with a look that is off is still held."""
+    kind = QuestionKind.VOCABULARY
+    one = settings.questions[kind].model_copy(update={"second": None})
+    return settings.model_copy(update={"questions": {**settings.questions, kind: one}})
+
+
 def _changed(**said: Any) -> Settings:
     raw = yaml.safe_load((CATALOG / FILE).read_text())
     if said.pop("is_paid", False):
@@ -676,8 +684,7 @@ def test_a_reply_that_breaks_off_is_counted_at_the_most_it_can_have_cost(
 
 def test_a_second_look_is_asked_only_of_a_first_that_is_answered_or_waits(tmp_path: Path, fake: Fake) -> None:
     raw = _routes()
-    one = {**raw, "vocabulary": {**raw["vocabulary"], "second": None}}
-    alone = _changed(questions=one, tries=1)
+    alone = _one_look(_changed(questions=raw, tries=1))
     fake.stop = "refusal"
     _ask(tmp_path, _provider(fake, alone), alone)
     both = _changed(is_paid=True, tries=1)
@@ -916,9 +923,7 @@ def test_a_waiting_batch_whose_routes_moved_away_is_still_settled_in_the_ledger(
 def test_a_paid_batch_answer_is_taken_after_its_look_was_turned_off(tmp_path: Path, fake: Fake) -> None:
     settings = _batched()
     _ask(tmp_path, _provider(fake, settings), settings)
-    raw = settings.model_dump(exclude_unset=True)
-    raw["questions"][QuestionKind.VOCABULARY]["second"] = None
-    alone = Settings.model_validate(raw)
+    alone = _one_look(settings)
     _ask(tmp_path, _provider(fake, alone), alone)
     assert [c.state for c in CallBook(tmp_path).calls[:2]] == [CallState.ANSWERED] * 2
 

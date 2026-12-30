@@ -633,6 +633,18 @@ with its columns, as one question, and tried like anything else.
 The first version's "no site id moves" is gone: a new source that joined nothing would be useless. The rule is the
 last row, and section 6's rule on ids.
 
+**What the bounds take as their figures** (task 2.3a). Names: 98% of the filled cells have 2 to 120 characters, and
+more than half hold a letter and more than half of the records with a name have their own (the names of the curated
+mappings are 87 to 93% distinct and over 99% lettered). A key space: 90% of those compared agree, and where nothing can
+be compared another table of the source in that key space has to agree. A kind: more than half of its columns with a
+meaning. `distance_m` and `copied_m`: at most 250 m, which is the catalogue's. A point that no system places, and a
+point of a table that states no country, is in no country. The points bound does not see a shift of a datum within the
+country (AGD66 read as WGS 84 is some 200 m off), so the system of a table has to come from its publisher.
+
+**Where the two looks differ.** A disagreement on a column sets aside that column and what depends on it, and one on the
+table's facts (country and language read as the bounds read them) stops the table. A disagreement is reported and comes
+back only when its evidence changes. A changed profile (type, description, unit or codes) is a gap, built in task 2.10.
+
 ### Proposers
 
 | Evidence laid before the model, strongest first | Is |
@@ -651,6 +663,13 @@ whatever `derive` has since called it. A
 proposer's change is applied by itself only while its measured precision is 0.95 or more, the trial passes, and a
 second look agrees. Below the bar its changes are kept as candidates: shown, not used, and counted as *not
 understood* in coverage. Names alone score 0.58, so the loop cannot rest on them.
+
+**What is scored so far** (`unify/answers.py`, task 2.3c): the rows of `table` answers and the words of `code` answers,
+by author (provider, model, look, question version). A column's row is right when a person's row for it, of a record of
+the same kind, says the same properties, `of`, `part`, `with`, `names`, unit and kind of related thing, and wrong when the
+person set the column aside; a word's when the person's code row gives the same term, or none. A property is compared by
+its name, as a `table` question lists it: scoring by group is not built. An author with fewer than 59 scored answers has
+no precision: a proposer under 0.95 gets 59 of 59 right less than one time in twenty.
 
 ### What may change, and when it goes live
 
