@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Any, Literal, cast
@@ -184,3 +184,30 @@ def query_reads(sql: str) -> set[str]:
     if other := [full or name for name, full in tables if full or name.lower() not in own]:
         raise MappingError(f"a query reads `{VIEW}` alone, not {sorted(other)}")
     return reads
+
+
+def check_columns(con: duckdb.DuckDBPyConnection, table: TableMapping, queries: Mapping[str, str]) -> None:
+    """Every stored column is set aside, has a row in a block with no query, or is read by a query; every column a
+    query gives has a row (design section 4). `con` sees the stored table as `T`."""
+    if not isinstance(table.aside, dict):
+        return
+    stored = [c for c in con.sql(f"FROM {VIEW}").columns if c not in (ROW, ORD)]
+    read = {c.lower() for c in table.aside}
+    for block in table.blocks:
+        named = {r.of for r in block.columns.values() if r.of is not None and not FIXED_TERM.fullmatch(r.of)}
+        meant = set(block.columns) | set(block.record.key) | named
+        if block.query is None:
+            given = {*stored, ROW}
+            read |= {c.lower() for c in meant}
+        else:
+            read |= query_reads(queries[block.query])
+            given = set(con.sql(queries[block.query]).columns)
+            if ROW not in given:
+                raise MappingError(f"{block.query}: does not give `{ROW}`")
+            if unsaid := given - meant - {ROW, ORD, ITEM}:
+                raise MappingError(f"{block.query}: columns with no row: {sorted(unsaid)}")
+        check_names(block, given)
+        if absent := meant - given:
+            raise MappingError(f"{block.query or 'rows'}: names columns that are not there: {sorted(absent)}")
+    if left := [c for c in stored if c.lower() not in read]:
+        raise MappingError(f"columns with no row, not set aside and not read by a query: {sorted(left)}")
