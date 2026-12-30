@@ -1,0 +1,130 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "property",
+ "description": "One property of the vocabulary, a row of `property`, with the evidence it rests on. A blank cell is a property left out.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "kind",
+  "name",
+  "definition",
+  "type",
+  "column_count",
+  "table_count",
+  "source_count",
+  "publisher_count",
+  "country_count",
+  "id",
+  "row_hash",
+  "origin",
+  "producer",
+  "producer_version",
+  "input_hash"
+ ],
+ "properties": {
+  "kind": {
+   "type": "string",
+   "minLength": 1
+  },
+  "name": {
+   "type": "string",
+   "minLength": 1
+  },
+  "definition": {
+   "type": "string",
+   "minLength": 1
+  },
+  "type": {
+   "type": "string",
+   "minLength": 1
+  },
+  "unit": {
+   "type": "string",
+   "minLength": 1
+  },
+  "range": {
+   "type": "string",
+   "minLength": 1
+  },
+  "is_many": {
+   "type": "boolean"
+  },
+  "required": {
+   "type": "boolean"
+  },
+  "choose": {
+   "enum": [
+    "largest",
+    "smallest",
+    "every"
+   ]
+  },
+  "tolerance": {
+   "type": "number",
+   "minimum": 0
+  },
+  "applies": {
+   "type": "string",
+   "minLength": 1
+  },
+  "pinned": {
+   "type": "boolean"
+  },
+  "column_count": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "table_count": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "source_count": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "publisher_count": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "country_count": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "row_hash": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "source": {
+   "type": "string",
+   "pattern": "^[a-z]{2}(_[a-z0-9]+){2,}$"
+  },
+  "licence": {
+   "type": "string",
+   "minLength": 1
+  },
+  "origin": {
+   "enum": [
+    "source",
+    "derived",
+    "inferred",
+    "curated"
+   ]
+  },
+  "producer": {
+   "type": "string",
+   "minLength": 1
+  },
+  "producer_version": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "input_hash": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  }
+ }
+}

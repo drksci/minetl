@@ -141,6 +141,26 @@ def row_hash(row: Mapping[str, Any]) -> str:
     return sha256_hex(jcs(plain(row)))
 
 
+def _key_part(part: str) -> str:
+    """A publisher's key as one part of a URN: what would end a part, a key or the URN is percent-encoded, as UTF-8."""
+    if not part:
+        raise ContractError("a record id needs a key with no empty part")
+    return "".join(
+        "".join(f"%{b:02X}" for b in c.encode()) if c in "%/@|" or c.isspace() or not c.isprintable() else c
+        for c in part
+    )
+
+
+def record_id(kind: str, key_space: str, *key: str) -> str:
+    """`urn:minetl:<kind>:<key space>/<key>`: one publisher's row about one thing. A key of several columns is its
+    parts joined by `|`. A key space may hold `/` (a document is one), so the key never does."""
+    if not key:
+        raise ContractError("a record id needs a key")
+    if not key_space or key_space.strip("/") != key_space or any(c.isspace() or c == "@" for c in key_space):
+        raise ContractError(f"key space {key_space!r} is empty, holds whitespace or '@', or starts or ends with '/'")
+    return f"urn:minetl:{check_name(kind, 'kind')}:{key_space}/{'|'.join(map(_key_part, key))}"
+
+
 def cell_id(facet: str, id: str, property: str) -> str:
     """`<facet>/<id>/<property>`."""
     if not id:

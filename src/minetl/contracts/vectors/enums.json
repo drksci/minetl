@@ -1,6 +1,7 @@
 {
- "Origin": ["source", "derived", "inferred"],
- "Missing": ["not_asked", "pending", "error", "invalid", "not_fillable"],
+ "Origin": ["source", "derived", "inferred", "curated"],
+ "MappingOrigin": ["curated", "derived", "inferred"],
+ "Missing": ["unknown", "not_applicable", "not_asked", "pending", "error", "invalid", "not_fillable"],
  "UnitStatus": ["landed", "unchanged", "quarantined", "gone"],
  "ResourceKind": ["table", "files", "raster", "service"],
  "Storage": ["keep", "reference", "never"],
@@ -8,5 +9,6 @@
  "ErrorClass": ["transient", "refused", "resource", "invalid", "changed_shape"],
  "ErratumOp": ["replace", "clear", "exclude", "link", "unlink", "note"],
  "ErratumRelation": ["same_as", "part_of", "site_document"],
- "ErratumState": ["applied", "recorded", "adopted", "stale", "unmatched", "conflict"]
+ "ErratumState": ["applied", "recorded", "adopted", "stale", "unmatched", "conflict"],
+ "UnifyTable": ["statement", "link", "member", "cell", "change", "check", "mapping", "property", "term"]
 }

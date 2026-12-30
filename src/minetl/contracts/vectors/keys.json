@@ -64,5 +64,14 @@
  {"fn": "plain", "name": "an integer beyond 2^53 is text", "input": [{"$integer": "-9007199254740993"}], "expected": "-9007199254740993"},
  {"fn": "plain", "name": "an integer of 2^53 is a number", "input": [{"$integer": "9007199254740992"}], "expected": 9007199254740992},
  {"fn": "plain", "name": "what JSON holds is itself", "input": [[null, true, false, 7, 1.5, "a"]], "expected": [null, true, false, 7, 1.5, "a"]},
- {"fn": "plain", "name": "the cells in a list and in a struct", "input": [{"a": [{"$decimal": "0.10"}], "b": {"c": {"$bytes": "ff"}}}], "expected": {"a": ["0.10"], "b": {"c": "ff"}}}
+ {"fn": "plain", "name": "the cells in a list and in a struct", "input": [{"a": [{"$decimal": "0.10"}], "b": {"c": {"$bytes": "ff"}}}], "expected": {"a": ["0.10"], "b": {"c": "ff"}}},
+ {"fn": "record_id", "name": "a publisher's record", "input": ["site", "au_qld_minocc", "36271"], "expected": "urn:minetl:site:au_qld_minocc/36271"},
+ {"fn": "record_id", "name": "a key of two columns", "input": ["event", "au_qld_minocc_db.production", "17", "2"], "expected": "urn:minetl:event:au_qld_minocc_db.production/17|2"},
+ {"fn": "record_id", "name": "a key is kept as served but for what would end it", "input": ["working", "cz_cgs_dulni_dila", "Č 1/2|a@b%\t "], "expected": "urn:minetl:working:cz_cgs_dulni_dila/Č%201%2F2%7Ca%40b%25%09%C2%A0"},
+ {"fn": "record_id", "name": "a document's own thing", "input": ["working", "urn:minetl:document:au/qld/gsq-reports/cr015690", "No. 2 shaft"], "expected": "urn:minetl:working:urn:minetl:document:au/qld/gsq-reports/cr015690/No.%202%20shaft"},
+ {"fn": "record_id", "name": "rejects no key", "input": ["site", "au_qld_minocc"], "error": true},
+ {"fn": "record_id", "name": "rejects an empty part", "input": ["site", "au_qld_minocc", ""], "error": true},
+ {"fn": "record_id", "name": "rejects an empty key space", "input": ["site", "", "1"], "error": true},
+ {"fn": "record_id", "name": "rejects a key space that ends in a slash", "input": ["site", "au_qld_minocc/", "1"], "error": true},
+ {"fn": "record_id", "name": "rejects a kind that is no name", "input": ["Site", "au_qld_minocc", "1"], "error": true}
 ]
