@@ -3,7 +3,8 @@ queued.
 
 `vocabulary` asks of every column but the empty ones and those that a join found to say again what another column says.
 Once each is answered, by both looks, `change` makes one vocabulary of the properties that different answers proposed.
-A property has one place in it when both looks at `change` put it there. Else it is disputed: counted, and not used.
+A property has one place in it when both looks at `change` put it with the same others, and the first look names that
+place. Else it is disputed: counted, and not used.
 """
 
 from __future__ import annotations
@@ -289,7 +290,7 @@ class Opening:
         said = {"meaning": side.meaning, "properties": of, "decided_by": side.decided_by, "about": side.about}
         return {k: v for k, v in said.items() if v}
 
-    def _place(self, given: Proposed, look: Look) -> tuple[list[Settled], Call] | None:
+    def _place(self, given: Proposed, look: Look) -> tuple[list[Settled], Call, ChangeOp] | None:
         """Where the `change` answer of a look leaves a candidate, or None when it has no answer yet."""
         found = self.record.answered.get((QuestionKind.CHANGE, look), {}).get(given.key)
         if found is None:
@@ -297,43 +298,92 @@ class Opening:
         call, n = found
         shown, answer = call.shown or {}, call.answer or {}
         operation = next(r for r in answer["operations"] if f"p{n + 1}" in r["candidates"])
-        if operation["op"] in (ChangeOp.KEEP, ChangeOp.NOT_UNDERSTOOD):
-            return [(given.name, given.said)], call
+        op = ChangeOp(operation["op"])
+        if op in (ChangeOp.KEEP, ChangeOp.NOT_UNDERSTOOD):
+            return [(given.name, given.said)], call, op
         # what a name can stand for, the nearest last: another candidate, one of these, one that is listed, a new one
         candidates = shown["evidence"]["candidates"]
         known: Json = {p["property"]: p for p in candidates.values()}
         known |= {candidates[c]["property"]: candidates[c] for c in operation["candidates"]}
         known |= shown["lists"]["properties"]
         known |= {p["id"]: p for p in answer["new_properties"]}
-        return [
-            (name, {k: v for k, v in known.get(name, given.said).items() if k in _SAID and v is not None})
-            for name in operation["into"]
-        ], call
+        return (
+            [
+                (name, {k: v for k, v in known.get(name, given.said).items() if k in _SAID and v is not None})
+                for name in operation["into"]
+            ],
+            call,
+            op,
+        )
 
-    def _is_left(self, name: str, given: Proposed, call: Call, look: Look) -> bool:
-        """Whether a candidate goes to the name of another that the same look, in another question, takes from there.
-        The two questions did not see each other, so the two may have changed places."""
+    @cached_property
+    def _placed(self) -> dict[str, dict[Look, tuple[list[Settled], Call, ChangeOp]]]:
+        """By candidate, where each look leaves it: those that every look has answered."""
+        looks = self.record.looks(QuestionKind.CHANGE)
+        found = {key: {look: self._place(p, look) for look in looks} for key, (p, _) in self._candidates[0].items()}
+        return {key: places for key, places in found.items() if all(places.values())}  # type: ignore[misc]
+
+    def _ends(self, key: str, look: Look) -> list[str]:
+        """The ids that a look ends a candidate at. A name that was settled before, and that the question therefore
+        showed as listed, is the first look's: each look reads it as where it left the property that had the name."""
+        there, call, op = self._placed[key][look]
+        ids = [name for name, _ in there]
+        if op == ChangeOp.NOT_UNDERSTOOD:  # two of one name that nobody understood are not thereby one
+            name = self._candidates[0][key][0].name
+            if any(p.name == name and p.key != key for p, _ in self._candidates[0].values()):
+                return [f"{name}#{key}"]
+        if look == Look.FIRST:
+            return ids
+        return [self._as_said_by(name, key, call, look) for name in ids]
+
+    def _as_said_by(self, name: str, key: str, call: Call, look: Look) -> str:
+        if name in self._lists.properties or name not in (call.shown or {})["lists"]["properties"]:
+            return name
+        for other, places in self._placed.items():
+            there, first, _ = places[Look.FIRST]
+            if other != key and name in {n for n, _ in there} and name not in (first.shown or {})["lists"]["properties"]:
+                return self._ends(other, look)[0]
+        return name
+
+    @cached_property
+    def _together(self) -> dict[Look, dict[str, list[list[str]]]]:
+        """By look and candidate, who it ends with: for each of its ids, the candidates that end there, and the id if it
+        is a listed one. What a new id is called is no part of it."""
+        out: dict[Look, dict[str, list[list[str]]]] = {}
+        for look in self.record.looks(QuestionKind.CHANGE):
+            ends = {key: self._ends(key, look) for key in self._placed}
+            there: dict[str, list[str]] = {}
+            for key, ids in ends.items():
+                for name in ids:
+                    there.setdefault(name, [name] if name in self._lists.properties else []).append(key)
+            out[look] = {key: sorted(sorted(there[name]) for name in ids) for key, ids in ends.items()}
+        return out
+
+    def _is_left(self, name: str, given: Proposed, call: Call) -> bool:
+        """Whether a candidate goes to the name of another that the first look, whose names are used, takes from there
+        in another question. The two questions did not see each other, so the two may have changed places."""
         for other, _ in self._candidates[0].values():
-            if other.name == name and other.key != given.key and (place := self._place(other, look)):
-                there, its_call = place
+            if other.name == name and other.key != given.key and (place := self._place(other, Look.FIRST)):
+                there, its_call, _ = place
                 if its_call.id != call.id and name not in {n for n, _ in there}:
                     return True
         return False
 
     def _settled(self, given: Proposed | str) -> list[Settled] | None:
-        """The properties, with what is said of each, that stand for one after the `change` answers. None when the looks
-        leave it in different places, or a look moves it to a place that it empties: a dispute, and nothing is used."""
+        """The properties, with what is said of each, that stand for one after the `change` answers. The looks agree on
+        which properties end together, and the id is then the first look's. None when they do not, or when the first
+        look moves it to a place that it empties: a dispute, and nothing is used."""
         if isinstance(given, str):
             return [(given, self._lists.properties.get(given, {}))]
-        looks = self.record.looks(QuestionKind.CHANGE)
-        places = {look: place for look in looks if (place := self._place(given, look)) is not None}
-        if len(places) < len(looks):
+        if (places := self._placed.get(given.key)) is None:
             return [(given.name, given.said)]
-        if len({tuple(sorted(n for n, _ in there)) for there, _ in places.values()}) > 1:
+        first = self._together[Look.FIRST][given.key]
+        if any(together[given.key] != first for together in self._together.values()):
             return None
-        if any(self._is_left(n, given, call, look) for look, (there, call) in places.items() for n, _ in there):
+        there, call, _ = places[Look.FIRST]
+        if any(self._is_left(name, given, call) for name, _ in there):
             return None
-        return places[Look.FIRST][0]
+        return there
 
     @property
     def disputed(self) -> int:
@@ -345,8 +395,7 @@ class Opening:
 
     def _settled_before(self) -> Json:
         """The new properties that earlier `change` answers settled: a later one is compared with them."""
-        looks = self.record.looks(QuestionKind.CHANGE)
-        kept = (p for p, _ in self._candidates[0].values() if all(self._place(p, look) for look in looks))
+        kept = (p for p, _ in self._candidates[0].values() if p.key in self._placed)
         return {name: dict(said) for p in kept for name, said in self._settled(p) or ()}
 
     def meant(self, column: Column) -> list[Settled]:

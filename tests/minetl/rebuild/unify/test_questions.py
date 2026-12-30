@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
@@ -15,6 +15,7 @@ import yaml
 
 from minetl.unify.ask import ask
 from minetl.unify.calls import Call, CallBook
+from minetl.unify.columns import Column
 from minetl.unify.names import Basis, CallState, ChangeOp, Look, Meaning, QuestionKind
 from minetl.unify.opening import Opening
 from minetl.unify.parts import Question
@@ -360,9 +361,15 @@ def test_a_property_that_both_looks_move_to_one_place_ends_there(tmp_path: Path)
     assert _depth(opening) == ["working.ref"] and opening.disputed == 0
 
 
-def test_a_property_that_the_looks_move_in_opposite_directions_is_disputed_and_in_neither_place(tmp_path: Path) -> None:
+def test_two_properties_that_both_looks_make_one_are_one_under_the_first_looks_name(tmp_path: Path) -> None:
+    """Though each look moved the other of the two."""
     opening = _moved(tmp_path, {Look.FIRST: {"site.ref": "working.ref"}, Look.SECOND: {"working.ref": "site.ref"}})
-    assert _depth(opening) == [] and opening.disputed == 2  # both properties; the column comes to nothing either way
+    assert _depth(opening) == ["working.ref"] and opening.disputed == 0
+
+
+def test_two_properties_that_one_look_makes_one_and_the_other_keeps_apart_are_disputed(tmp_path: Path) -> None:
+    opening = _moved(tmp_path, {Look.FIRST: {"site.ref": "working.ref"}, Look.SECOND: {}})
+    assert _depth(opening) == [] and opening.disputed == 2
 
 
 def test_two_properties_that_change_places_in_two_questions_are_disputed(tmp_path: Path) -> None:
@@ -412,3 +419,79 @@ def test_a_schema_is_one_that_structured_outputs_accept(kind: QuestionKind) -> N
             assert node["additionalProperties"] is False and node["required"] == list(node["properties"])
         assert not {"minimum", "maximum", "maxItems", "oneOf", "not", "pattern"} & node.keys()
     assert sum("anyOf" in n for n in nodes) <= 16
+
+
+# ---- the names that the looks give
+
+
+class Saying(Answering):
+    """A provider whose looks end the two depths as `into` says, and define it first as `depth` says."""
+
+    def __init__(self, into: dict[Look, tuple[ChangeOp, list[str]]], depth: dict[Look, str] | None = None) -> None:
+        super().__init__()
+        self.into, self.depth = into, depth or {Look.FIRST: "working.depth_b", Look.SECOND: "working.depth_a"}
+
+    def send(self, calls: Sequence[Call]) -> list[Call]:
+        out: list[Call] = []
+        for call in calls:
+            said = answer(call.question, self.depth[call.look])
+            if call.kind == QuestionKind.CHANGE:
+                op, into = self.into[call.look]
+                of = list((call.shown or {})["evidence"]["candidates"])
+                listed = (call.shown or {})["lists"]["properties"]
+                rows = [(op, of, into)] if op == ChangeOp.MERGE else [(op, [c], [n]) for c, n in zip(of, into)]
+                said["operations"] = [
+                    {"op": o, "candidates": c, "into": i, "condition": None, "why": "w", "confidence": 1}
+                    for o, c, i in rows
+                ]
+                said["new_properties"] = [property_(n, "How deep it is") for n in into if n not in listed]
+            assert read_answer(call.question, json.dumps(said))[1] == []
+            out.append(call.ended(CallState.ANSWERED, model="m", answer=said))
+        return out
+
+
+def _run(root: Path, provider: Answering, columns: list[Column]) -> Opening:
+    for _ in range(2):
+        ask(columns, ABOUT, LISTS, SETTINGS, provider, CallBook(root), lambda _: None)
+    return Opening(columns, ABOUT, LISTS, SETTINGS, CallBook(root).calls)
+
+
+def _named(opening: Opening) -> set[str]:
+    return {n for c in opening.columns if c.name in ("DEPTH", "profondeur") for n, _ in opening.meant(c)}
+
+
+@pytest.mark.parametrize(
+    "into",
+    [
+        {Look.FIRST: ["working.depth_b"], Look.SECOND: ["working.depth_a"]},  # each keeps another of the two names
+        {Look.FIRST: ["working.shaft_depth"], Look.SECOND: ["working.total_depth"]},  # each a new name
+    ],
+)
+def test_looks_that_merge_the_same_agree_whatever_they_call_it(tmp_path: Path, into: dict[Look, list[str]]) -> None:
+    provider = Saying({look: (ChangeOp.MERGE, names) for look, names in into.items()})
+    opening = _run(tmp_path, provider, profiled(tmp_path))
+    assert _named(opening) == set(into[Look.FIRST]) and opening.disputed == 0
+
+
+def test_looks_that_give_one_property_two_new_names_agree(tmp_path: Path) -> None:
+    provider = Saying(
+        {
+            Look.FIRST: (ChangeOp.RENAME, ["working.shaft_depth"]),
+            Look.SECOND: (ChangeOp.RENAME, ["working.total_depth"]),
+        },
+        {Look.FIRST: "working.depth_a", Look.SECOND: "working.depth_a"},
+    )
+    opening = _run(tmp_path, provider, profiled(tmp_path))
+    assert _named(opening) == {"working.shaft_depth"} and opening.disputed == 0
+
+
+def test_a_name_that_was_settled_before_stands_for_what_each_look_put_under_it(tmp_path: Path) -> None:
+    """The second look called the property `depth_a` and is then shown the first look's `depth_b` as settled."""
+    every = profiled(tmp_path)
+    merged = (ChangeOp.MERGE, ["working.depth_b"])
+    provider = Saying({Look.FIRST: merged, Look.SECOND: (ChangeOp.MERGE, ["working.depth_a"])})
+    _run(tmp_path, provider, [c for c in every if c.source == SHAFTS])
+    provider.depth = {Look.FIRST: "working.reach", Look.SECOND: "working.reach"}
+    provider.into = {Look.FIRST: merged, Look.SECOND: merged}
+    opening = _run(tmp_path, provider, every)
+    assert _named(opening) == {"working.depth_b"} and opening.disputed == 0
