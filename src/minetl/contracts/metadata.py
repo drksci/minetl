@@ -8,6 +8,7 @@ META_KIND = "minetl.kind"
 META_FETCHED = "minetl.fetched_at"
 META_SNAPSHOT = "minetl.snapshot"
 META_SOURCES = "minetl.sources"  # source -> content hash of the statements a derived facet was built from
+META_STEPS = "minetl.steps"  # source table -> input hash of the step whose rows a file of several steps holds
 META_COLUMNS = "minetl.columns"  # mapping table -> column -> type, of the columns the statements were read from
 META_PREVIOUS = "minetl.previous"  # content hashes of the earlier rows `site` read as memory
 META_BASE = "minetl.base_hash"  # `site`'s input hash without those rows

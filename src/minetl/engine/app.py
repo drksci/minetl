@@ -55,14 +55,20 @@ class Step:
     unit_id: str | None = None
     metadata: Mapping[str, str] = field(default_factory=lambda: {}, compare=False)  # extra file metadata
     part: int = 0  # which part of the partition it writes; steps of one partition differ in it
+    piece: str = ""  # or the named piece of the partition that it makes, as a table of a source
+
+    @property
+    def key(self) -> tuple[str, str, int | str]:
+        """What tells it from every other step of a stage."""
+        return self.producer.id, self.partition, self.piece or self.part
 
     @property
     def writes(self) -> tuple[Output, ...]:
         return self.producer.outputs
 
     def __coco_memo_key__(self) -> object:
-        part = (self.part,) if self.part else ()
-        return (self.producer.id, self.producer.version, self.partition, self.input_hash, *part)
+        more = tuple(x for x in (self.part, self.piece) if x)
+        return (self.producer.id, self.producer.version, self.partition, self.input_hash, *more)
 
     def staged_files(self, root: Path) -> list[tuple[Output, Path]]:
         """This step's staging files under `root`. A step that declares no outputs (a decode: its tables are whatever
@@ -96,9 +102,7 @@ class Counts:
     reused: dict[str, int] = field(default_factory=lambda: {})  # producer id -> steps staged from published bytes
     rows: dict[str, int] = field(default_factory=lambda: {})  # output name -> rows written by calls of this run
     error: Exception | None = None  # the engine itself failed: nothing of the stage is published
-    failed: dict[tuple[str, str, int], Exception] = field(
-        default_factory=lambda: {}
-    )  # (producer, partition, part) -> why
+    failed: dict[tuple[str, str, int | str], Exception] = field(default_factory=lambda: {})  # `Step.key` -> why
 
     @property
     def total_calls(self) -> int:
@@ -173,7 +177,7 @@ async def _step(step: Step, target: localfs.DirTarget) -> None:  # pyright: igno
         for name, data in files.items():
             target.declare_file(filename=Path(name), content=data, create_parent_dirs=True)
     except Exception as exc:  # one step's failure is its own: the other steps of the stage go on and are published
-        counts.failed[(step.producer.id, step.partition, step.part)] = exc
+        counts.failed[step.key] = exc
         raise
 
 
@@ -182,8 +186,9 @@ async def _main(steps: Sequence[Step], one_at_a_time: bool) -> None:
     target = await localfs.mount_dir_target(_FILES)
     for step in steps:
         # the part is always in the path: a path cannot be both a component and the parent of one
+        piece = (step.piece,) if step.piece else ()
         handle = await coco.mount(
-            coco.component_subpath(step.producer.id, step.partition, step.part), _step, step, target
+            coco.component_subpath(step.producer.id, step.partition, step.part, *piece), _step, step, target
         )
         if one_at_a_time:  # the gate: ready once the step's files are written, or it has failed or been cancelled
             await handle.ready()
@@ -267,7 +272,7 @@ class Engine:
     ) -> Counts:
         """`log` is told of each step as it is done, with its counts. With `one_at_a_time` a step is loaded only when
         the one before it has written its files, so the stage holds one step's inputs and rows."""
-        keys = [(s.producer.id, s.partition, s.part) for s in steps]
+        keys = [s.key for s in steps]
         if len(set(keys)) != len(keys):
             raise ValueError(f"stage {self.name}: a producer is asked for the same partition twice")
         for _ in range(2):

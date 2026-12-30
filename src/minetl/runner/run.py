@@ -467,7 +467,7 @@ async def run(
         if steps:  # no engine to start for nothing
             engine = Engine(folder or work / name, name)
             counts = await asyncio.to_thread(engine.update, steps, published, log, one_at_a_time=one_at_a_time)
-            good = [s for s in steps if (s.producer.id, s.partition, s.part) not in counts.failed]
+            good = [s for s in steps if s.key not in counts.failed]
             files = [] if counts.error else await compact(engine.files, good, store, whole)
         report.stages.append(StageReport(name, len(steps), counts, files))
         log(report.lines()[-1])
