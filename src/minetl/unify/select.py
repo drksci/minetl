@@ -21,16 +21,17 @@ from minetl.unify.mapping import (
     ColumnRow,
     MappingError,
     Record,
-    query_reads,
+    check_query,
 )
 from minetl.unify.model import NUMBERS
 from minetl.unify.names import ColumnPart, ValueType
 
 RESULT = "Q"  # what a block's query gave
+_CONSTANT = "_constant"  # the column that a constant of a block is read as
 TIMES = frozenset({"year", "date", "datetime", "date_or_datetime"})  # the vocabulary's ranges that are periods
 TEXTS = frozenset({"string", "name", "boolean"})
 _TEXT = (
-    f"{ROW} col property names_col named of of_col of_word vtype said word text term unit unit_word unit_col"
+    f"{ROW} col property names_col named of of_col of_word vtype said word text term unit unit_word unit_col rest"
     " qualifier zone point_is ref_kind ref_space ref_key starts ends label note"
 )
 FIELDS = {  # what every select gives, so that `map_table` can name any of them
@@ -40,7 +41,8 @@ FIELDS = {  # what every select gives, so that `map_table` can name any of them
     **dict.fromkeys(("number", "lat", "lon", "accuracy_m"), "DOUBLE"),
     "geometry": "BLOB",
 }
-_NUMBER = r"^-?\d[\d,]*(\.\d+)?([eE]-?\d+)?"
+_NUMBER = r"^[+-]?((\d{1,3}(,\d{3})+|\d+)(\.\d+)?|\.\d+)([eE][+-]?\d+)?"  # a comma parts thousands
+_ISO = r"^(\d{4}-\d{2}-\d{2})[ T]\d{2}:\d{2}.*$"  # a timestamp, of which the date is kept
 
 
 def quoted(text: str, mark: str = '"') -> str:
@@ -78,17 +80,12 @@ def _record_id(kind: str, key_space: str, key: list[str]) -> str:
     return record_id(kind, key_space, *key)
 
 
-def table_columns(con: duckdb.DuckDBPyConnection, relation: str) -> dict[str, str]:
-    """The columns of `T`, or of a query's result, with their types."""
-    return {str(r[0]): str(r[1]) for r in con.execute(f"DESCRIBE {quoted(relation)}").fetchall()}
-
-
 def shape(con: duckdb.DuckDBPyConnection, block: Block, queries: Mapping[str, str]) -> str:
     """The relation a block's rows are of: `T`, or the result of its query."""
     if block.query is None:
         return VIEW
     sql = queries[block.query]
-    query_reads(sql)
+    check_query(sql)
     con.execute(f"CREATE OR REPLACE TEMP TABLE {RESULT} AS {sql}")
     return RESULT
 
@@ -118,8 +115,8 @@ def _number(expr: str) -> str:
     return f"try_cast(replace(regexp_extract({expr}, {_value(_NUMBER)}), ',', '') AS DOUBLE)"
 
 
-def _unit_word(expr: str) -> str:
-    return rf"nullif(trim(regexp_extract({expr}, {_value(_NUMBER + r'\s*(.*)$')}, 3)), '')"
+def _date(expr: str) -> str:
+    return rf"regexp_replace({expr}, {_value(_ISO)}, '\1')"
 
 
 def _stated(value: str, nothing: Sequence[str | float]) -> list[str]:
@@ -135,6 +132,10 @@ def _stated(value: str, nothing: Sequence[str | float]) -> list[str]:
     return out
 
 
+def _only(value: str, nothing: Sequence[str | float]) -> str:
+    return f"CASE WHEN {' AND '.join(_stated(value, nothing))} THEN {value} END"
+
+
 def _fields(given: Mapping[str, str]) -> str:
     return ", ".join(f"{expr} AS {quoted(name)}" for name, expr in given.items())
 
@@ -147,9 +148,14 @@ def _type_of(range_: str | None) -> ValueType:
     return ValueType.QUANTITY if range_ in NUMBERS else ValueType.TERM
 
 
-def select_of(block: Block, relation: str, columns: Mapping[str, str], ranges: Mapping[str, str]) -> str:
-    """One SELECT for each row of the block that states something, and one for each constant. `columns` are those of
-    `relation` with their types; `ranges` the vocabulary's range of each property of the record's kind."""
+def select_of(con: duckdb.DuckDBPyConnection, block: Block, relation: str, ranges: Mapping[str, str]) -> str:
+    """One SELECT for each row of the block that states something, and one for each constant. `relation` is what
+    `shape` gave for the block; `ranges` the vocabulary's range of each property of the record's kind.
+
+    A fact is given once: identical stored rows, which have one hash, are one statement. That takes a `DISTINCT`, left
+    out for a block with no query over a table with no two equal rows; elsewhere it is what the memory grows with."""
+    columns = {str(r[0]): str(r[1]) for r in con.execute(f"DESCRIBE {quoted(relation)}").fetchall()}
+    unequal = con.execute(f"SELECT count(*) = count(DISTINCT {ROW}) FROM {VIEW}").fetchall()[0][0]
     parts: dict[str, dict[ColumnPart, list[str]]] = {}
     for name, row in block.columns.items():
         if row.part and row.with_:
@@ -167,18 +173,15 @@ def select_of(block: Block, relation: str, columns: Mapping[str, str], ranges: M
             )
             selects.append(f"SELECT {_fields({**head, **given})} FROM {inner} AS s WHERE {' AND '.join(where)}")
     for prop, constant in block.constant.items():
-        said, kind = _value(constant), _type_of(ranges.get(prop))
-        word = _whole(said)
-        given = {"property": _value(prop), "said": said, "word": word}
-        if kind is ValueType.QUANTITY:
-            given |= {"vtype": _value(ValueType.QUANTITY), "number": _number(word)}
-        elif kind is ValueType.TEXT:
-            given |= {"vtype": _value(ValueType.TEXT), "text": word}
-        else:
-            given |= {"vtype": _value(ValueType.TERM), "term": word}
-        selects.append(f"SELECT {_fields({**head, **given})} FROM {keyed} AS s")
+        source = f"(SELECT *, {_value(constant)} AS {_CONSTANT} FROM {keyed} AS s)"
+        row, known = ColumnRow.model_validate(prop), {**columns, _CONSTANT: "VARCHAR"}
+        given, inner, where = _column(block, _CONSTANT, row, {}, None, known, ranges, source)
+        if _type_of(ranges.get(prop)) is ValueType.TERM:  # our own term, not the publisher's word for one
+            given |= {"vtype": _value(ValueType.TERM), "term": given.pop("text")}
+        given |= {"col": "NULL"}
+        selects.append(f"SELECT {_fields({**head, **given})} FROM {inner} AS s WHERE {' AND '.join(where)}")
     union = " UNION ALL BY NAME ".join(f"({s})" for s in selects)
-    return f"SELECT DISTINCT * FROM ({union})"  # a query may give one fact on several rows, and two stored rows one
+    return f"SELECT {'' if block.query is None and unequal else 'DISTINCT '}* FROM ({union})"
 
 
 def _column(
@@ -206,9 +209,14 @@ def _column(
         given["place"] = "s._place"
     given |= {"said": said, "word": word}
 
-    def part(of: ColumnPart) -> str | None:
+    def held(column: str, key: bool = False) -> str:
+        """The value of a column that is a part of this one, with what its own row says is nothing."""
+        value = _word(f"s.{quoted(column)}") if key else _said(column, columns)
+        return _only(value, block.columns[column].nothing)
+
+    def part(of: ColumnPart, key: bool = False) -> str | None:
         found = parts.get(of)
-        return _said(found[0], columns) if found else None
+        return held(found[0], key) if found else None
 
     if namer:  # a table of type and value: the property is what `map_table` finds the other column's word to name
         given |= {"names_col": _value(namer), "named": _word(f"s.{quoted(namer)}")}
@@ -233,47 +241,51 @@ def _column(
         given["geometry"] = cell
     elif row.part is ColumnPart.LAT:
         vtype = ValueType.GEOMETRY
-        if ColumnPart.LON not in parts:
+        lon = part(ColumnPart.LON, key=True)
+        if lon is None:
             raise MappingError(f"a latitude with no longitude: {name!r}")
-        lon = _word(f"s.{quoted(parts[ColumnPart.LON][0])}")
-        given |= {"lat": _number(word), "lon": _number(lon)}
-        where += [f"{_number(word)} IS NOT NULL", f"{_number(lon)} IS NOT NULL"]
+        point = {"lat": f"try_cast({word} AS DOUBLE)", "lon": f"try_cast({lon} AS DOUBLE)"}  # the whole cell
+        given |= point
+        where += [f"{value} IS NOT NULL" for value in point.values()]
     elif row.part is ColumnPart.FROM:
         vtype = ValueType.TIME
-        ends = parts.get(ColumnPart.TO)
-        end = _word(f"s.{quoted(ends[0])}") if ends else "NULL"
-        given |= {"starts": word, "ends": end}
-        where = [f"({word} IS NOT NULL OR {end} IS NOT NULL)"]  # a period with only an end is one
+        start, end = _only(_date(word), row.nothing), part(ColumnPart.TO, key=True) or "NULL"
+        given["starts"] = start
+        where = [f"({start} IS NOT NULL OR {end} IS NOT NULL)"]  # a period with only an end is one
     elif row.by:
         vtype = ValueType.TERM
     elif kind is ValueType.QUANTITY or row.unit or ColumnPart.UNIT in parts:
         vtype = ValueType.QUANTITY  # text with no number is stated still, for `map_table` to mark invalid
         units = parts.get(ColumnPart.UNIT)
-        written = _word(f"s.{quoted(units[0])}") if units else _unit_word(word)
-        given |= {"number": _number(word), "unit_word": written, "unit_col": _value(units[0] if units else name)}
+        rest = f"nullif(trim(regexp_replace({word}, {_value(_NUMBER)}, '')), '')"  # what follows the number
+        given |= {"number": _number(word), "rest": rest, "unit_col": _value(units[0] if units else name)}
+        if units:
+            given["unit_word"] = held(units[0], key=True)
         if row.unit:
             given["unit"] = _value(row.unit)
     elif kind is ValueType.TIME:
         vtype = ValueType.TIME
-        given |= {"starts": f"{word}[:10]", "ends": f"{word}[:10]"}
+        given |= {"starts": _date(word), "ends": _date(word)}
     else:
         vtype = ValueType.TEXT
         given["text"] = said
     given["vtype"] = _value(vtype)
 
-    for of, field in ((ColumnPart.QUALIFIER, "qualifier"), (ColumnPart.ZONE, "zone"), (ColumnPart.LABEL, "label")):
-        if expr := part(of):
-            given[field] = expr
-    if vtype is not ValueType.TIME:
-        for of, field in ((ColumnPart.FROM, "starts"), (ColumnPart.TO, "ends")):
-            if found := parts.get(of):
-                given[field] = _word(f"s.{quoted(found[0])}")
+    for of, field, key in (  # a key is read as a code or a number is, and may be a date; the rest is text
+        (ColumnPart.QUALIFIER, "qualifier", False),
+        (ColumnPart.ZONE, "zone", False),
+        (ColumnPart.LABEL, "label", False),
+        (ColumnPart.FROM, "starts", True),
+        (ColumnPart.TO, "ends", True),
+    ):
+        if expr := part(of, key):
+            given[field] = _date(expr) if key else expr
     if found := parts.get(ColumnPart.ACCURACY):
         number = _number(_word(f"s.{quoted(found[0])}"))  # `nothing` is said of the number: "0 metres" is 0
         stated = " AND ".join(_stated(f"CAST({number} AS VARCHAR)", block.columns[found[0]].nothing))
         given["accuracy_m"] = f"CASE WHEN {stated} THEN {number} END"
     if found := parts.get(ColumnPart.NOTE):
-        notes = ", ".join(f"{_value(c + ': ')} || {_said(c, columns)}" for c in found)
+        notes = ", ".join(f"{_value(c + ': ')} || {held(c)}" for c in found)
         given["note"] = f"nullif(concat_ws('; ', {notes}), '')"
     if vtype is ValueType.GEOMETRY and block.point_is:
         given["point_is"] = _value(block.point_is)
