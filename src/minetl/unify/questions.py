@@ -111,7 +111,7 @@ Give one entry in `columns` for every column id (`c1`, `c2`, ...), in order. `me
 - `property`: a listed property has this meaning. Put its id in `properties`. The meaning must be the same, not near:
   the depth of a shaft is not the depth of an orebody, and the name of a deposit is not the name of the site. If the
   definition does not settle it, lower your confidence. A column that is one part of a value, such as a latitude, a
-  unit or a start date, means the property that it is a part of.
+  stated accuracy, a unit or a start date, means the property that it is a part of.
 - `new_property`: no listed property has it. Define it in `new_properties` and put its id in `properties`. Columns with
   one meaning share one property, across publishers and languages. Define what a publisher states, not what could be
   worked out.
@@ -128,7 +128,7 @@ Give one entry in `columns` for every column id (`c1`, `c2`, ...), in order. `me
 `properties` is empty, and `decided_by` and `aside` are null, where they do not apply.
 
 - A column with one value on every row is no exception: if the value means something of the records, such as one
-  accuracy, one country or one commodity for all, answer with that property. It then holds for the whole table.
+  country or one commodity for all, answer with that property. It then holds for the whole table.
 - The date on which the publisher made or changed a record, or to which its data are current, is a property of the
   record. It is never `system`.
 - A map sheet, a municipality, a district, a mining field or a cadastral area is a `place`, whatever the table is about:

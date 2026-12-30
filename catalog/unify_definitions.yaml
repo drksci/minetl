@@ -11,7 +11,7 @@ site.alt_names: Another name of the site beside its main one, such as a former, 
 site.site_kind: "What kind of thing the site is: an occurrence, a prospect, a deposit, a mine, a group of mines."
 site.status: Whether the site was being worked, had stopped or was never worked, when the publisher recorded it.
 site.exploration_status: How far exploration of the site has gone.
-site.position: Where the site is, as a point. A latitude, a longitude, an easting, a northing or a zone is a part of it.
+site.position: Where the site is, as a point. A latitude, a longitude, an easting, a northing, a zone or the stated accuracy of the position is a part of it.
 site.location_method: How the position was found, such as by survey, by satellite or from a map.
 site.field_checked: Whether somebody visited the site to check the record.
 site.locality: Where the site is, in words, such as a distance and direction from a town.

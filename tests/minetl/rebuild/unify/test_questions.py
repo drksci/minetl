@@ -495,3 +495,9 @@ def test_a_name_that_was_settled_before_stands_for_what_each_look_put_under_it(t
     provider.into = {Look.FIRST: merged, Look.SECOND: merged}
     opening = _run(tmp_path, provider, every)
     assert _named(opening) == {"working.depth_b"} and opening.disputed == 0
+
+
+def test_the_stated_accuracy_of_a_position_is_a_part_of_it_and_no_property() -> None:
+    assert "accuracy of the position is a part of it" in LISTS.properties["site.position"]["definition"]
+    assert not [p for p in LISTS.properties if "accuracy" in p]
+    assert "accuracy, a unit" in " ".join(instructions(QuestionKind.VOCABULARY).split())
