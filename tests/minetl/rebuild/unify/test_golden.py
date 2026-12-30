@@ -145,7 +145,7 @@ def test_each_fact_gives_exactly_one_statement(mapped: tuple[str, list[Any]]) ->
 
 
 # the rows that the golden tables give under this version of the mapping code
-PINNED = (1, "22f54bd5e0640c902038c1cccfa86f6626070185559bb32d8b37e7b0d3b6e07f")
+PINNED = (2, "72b2216d05c05fdd2f440c2f5f7458a7ed75193709c533b3511d8e19260cca42")
 
 
 def test_other_rows_of_the_golden_tables_need_a_new_version_of_the_mapping_code(tmp_path: Path) -> None:

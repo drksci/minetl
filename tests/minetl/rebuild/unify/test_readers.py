@@ -1,0 +1,43 @@
+"""The readers of free text (task 3.1r): what each reads out of a text, and what it must not."""
+
+from __future__ import annotations
+
+import pytest
+
+from minetl.unify.names import ReaderName
+from minetl.unify.readers import READERS
+
+pytestmark = pytest.mark.fast
+
+Said = list[tuple[str, float | str | None, str | None]]
+
+
+def _said(name: ReaderName, text: str, kind: str | None = None) -> Said:
+    found = READERS[name].read(text, kind)
+    return [
+        (f.property, f.number if f.number is not None else f.ref_key or f.term or f.text, f.qualifier) for f in found
+    ]
+
+
+@pytest.mark.parametrize(
+    ("text", "said"),
+    [
+        (
+            "12 LONG, 3 WIDE AND >5 DEEP",
+            [("length_m", 12.0, None), ("width_m", 3.0, None), ("depth_m", 5.0, "at least")],
+        ),
+        ("10 FT DEEP", [("depth_m", pytest.approx(3.048), None)]),
+        ("ABOUT 3-6 M DEEP", [("depth_m", 6.0, "range")]),
+        ("50 M WIDE", [("width_m", 50.0, None)]),  # a width is no depth
+        ("8 KM DEEP", []),  # a slip: deeper than any working
+        ("OPENED 1902, BACKFILLED", []),  # a number that is a date
+        ("NOT DEEP", []),
+    ],
+)
+def test_dimensions(text: str, said: Said) -> None:
+    assert _said(ReaderName.DIMENSIONS, text) == said
+
+
+def test_a_finding_quotes_the_words_it_was_read_from() -> None:
+    [found] = READERS[ReaderName.DIMENSIONS].read("shaft, 36.6m deep, timbered", None)
+    assert found.quote == "36.6m deep"

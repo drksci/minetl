@@ -11,7 +11,9 @@
 - {table: location, row: 1, property: site_place, record: "urn:minetl:site:au_qld_minocc/43621", column: FIELD_ID, says: "it is in the mining field coded MTISA", value: {ref: au_qld_minocc_db.mining_field/MTISA}}
 - {table: location, row: 1, property: site_place, record: "urn:minetl:site:au_qld_minocc/43621", column: "Map Name (100,000)", says: "it is on the Cloncurry sheet", value: {ref: au_qld_minocc_db.map_sheet/CLONCURRY}}
 - {table: location, row: 1, property: narrative, record: "urn:minetl:site:au_qld_minocc/43621", column: WORK_EXTENT, says: "the extent of its workings is put in these words", value: {text: "100M LONG X 30M WIDE X 17M DEEP"}}
-- {table: location, row: 1, property: depth_m, record: "urn:minetl:site:au_qld_minocc/43621", column: WORK_EXTENT, says: "workings 17 m deep", value: {number: 17, unit: m, by_reader: dimensions_v1}}
+- {table: location, row: 1, property: depth_m, record: "urn:minetl:site:au_qld_minocc/43621", column: WORK_EXTENT, says: "workings 17 m deep", value: {number: 17, unit: m}}
+- {table: location, row: 1, property: length_m, record: "urn:minetl:site:au_qld_minocc/43621", column: WORK_EXTENT, says: "workings 100 m long", value: {number: 100, unit: m}}
+- {table: location, row: 1, property: width_m, record: "urn:minetl:site:au_qld_minocc/43621", column: WORK_EXTENT, says: "workings 30 m wide", value: {number: 30, unit: m}}
 - {table: location, row: 0, property: main_commodity_size, record: "urn:minetl:site:au_qld_minocc/38732", column: Main Commodity Size, says: "less than 0.5 tonnes of gold", value: {number: 0.5, unit: t, qualifier: "<"}}
 
 # Workings

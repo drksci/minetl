@@ -57,13 +57,14 @@ from minetl.store.tables import part_paths
 from minetl.unify.map import box_of, map_table
 from minetl.unify.mapping import FILE, FIXED_TERM, MappingError, SourceMapping, TableMapping, load_mapping, parsed_query
 from minetl.unify.model import Enum, Kind, Ontology, Property, Term, load, named
+from minetl.unify.readers import READERS
 from minetl.unify.select import time_limited
 from minetl.unify.vocabulary import DEFINITIONS
 
 Log = Callable[[str], None]
 STATEMENT = Output(UnifyTable.STATEMENT, id=("id",), unhashed=("as_at",))
 # its version is that of the mapping code: raise it when `map_table` or what it calls gives other rows
-MAP = ProducerSpec(id="map", version=1, outputs=(STATEMENT,))
+MAP = ProducerSpec(id="map", version=2, outputs=(STATEMENT,))
 LAYER = "unify"  # the layer's folder in the work folder
 STATE = "steps"  # beside the files, the engines' staging and state: a folder a source
 MEMORY_LIMIT = "1GB"  # of DuckDB, for each step: 1.28 million statements then peaked at 2.3 GB (plan, row 2.8a)
@@ -119,6 +120,7 @@ def used_vocabulary(ontology: Ontology, said: TableMapping, mapping: SourceMappi
         for row in block.columns.values():
             codes = [c for stem in row.codes for c in mapping.codes[stem]]
             names.update(row.is_)
+            names.update(p for r in row.readers if r in READERS for p in READERS[r].states)
             lists.update(c.vocabulary for c in codes if c.vocabulary)
             if row.names:
                 names.update(c.term for c in codes if c.term)

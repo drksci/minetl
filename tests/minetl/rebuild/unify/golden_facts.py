@@ -29,7 +29,7 @@ class Value(_Closed):
     text: str | None = None
     number: float | None = None
     unit: str | None = None
-    measures: Literal["depth", "length"] | None = None  # which size a number is
+    measures: Literal["depth", "length", "width"] | None = None  # which size a number is
     date: dt.date | None = None
     year: int | None = None
     word: str | None = None

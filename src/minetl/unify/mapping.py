@@ -26,7 +26,7 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, TypeAdapter,
 from minetl.contracts.types import MappingOrigin
 from minetl.core.arrow import is_added
 from minetl.unify.model import read_yaml
-from minetl.unify.names import Aside, ColumnPart, FoundBy
+from minetl.unify.names import Aside, ColumnPart, FoundBy, ReaderName
 
 FILE = "mapping.yaml"
 VIEW = "T"  # the stored table, as a query sees it
@@ -91,7 +91,7 @@ class ColumnRow(_Closed):
     unit: str | None = None
     nothing: list[str | float] = []
     split: str | None = None
-    readers: list[str] = []
+    readers: list[ReaderName] = []
     codes: Names = []  # files of code rows, by stem, beside the mapping or in `catalog/crosswalks/`
 
     @model_validator(mode="before")

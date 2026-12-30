@@ -317,10 +317,13 @@ def _column(
     return given, source, where
 
 
-def identified(statements: str, record: Record, mapping: str) -> str:
-    """`statements` with `record_id` and `statement_id`, once `property` and `of` are what they will be. `mapping`
+def identified(statements: str, record: Record | None, mapping: str) -> str:
+    """`statements`, which name their `kind` and `key_space`, with `record_id` and `statement_id`, once `property` and
+    `of` are what they will be. With no `record`, each row names its own `kind` and `key_space`: a reader may speak of
+    the record's site. `mapping`
     names the block: its source, table and what the block says it is, so that no other block's place changes an id."""
-    rid = f"minetl_record_id({_value(record.kind)}, {_value(record.key_space)}, key)"
+    named_ = ("kind", "key_space") if record is None else (_value(record.kind), _value(record.key_space))
+    rid = f"minetl_record_id({named_[0]}, {named_[1]}, key)"
     said = ["property", quoted("of"), _value(mapping), "col", ROW, f"CAST({ITEM} AS VARCHAR)", "CAST(place AS VARCHAR)"]
     hashed = ", ".join([rid, *said])
     return (
