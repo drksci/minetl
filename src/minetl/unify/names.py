@@ -25,6 +25,8 @@ class QuestionKind(Named):
 
     VOCABULARY = "vocabulary"
     CHANGE = "change"
+    TABLE = "table"  # the draft of one table's mapping
+    CODE = "code"  # which term each of a publisher's words means
 
 
 class Look(Named):
@@ -149,6 +151,15 @@ class ValueType(Named):
     TIME = "time"
     GEOMETRY = "geometry"
     RELATION = "relation"
+
+
+class CodeMeaning(Named):
+    """What a `code` answer says of a word."""
+
+    TERM = "term"  # a listed one
+    NEW_TERM = "new_term"  # one that the answer defines
+    NO_TERM = "no_term"  # it names nothing of the list
+    NOT_UNDERSTOOD = "not_understood"
 
 
 class ChangeOp(Named):

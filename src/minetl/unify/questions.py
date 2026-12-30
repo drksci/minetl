@@ -12,13 +12,33 @@ from __future__ import annotations
 
 import json
 import re
+import tempfile
+import threading
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, cast
 
+import duckdb
 import jsonschema
+import pyarrow as pa
+import pyarrow.parquet as pq
+from pydantic import ValidationError
 
+from minetl.contracts.columns import SOURCE_ROW_HASH
 from minetl.unify.calls import json_of
-from minetl.unify.names import Aside, ChangeOp, Meaning, QuestionKind, ValueType
+from minetl.unify.mapping import FIXED_TERM, MappingError, TableMapping, check_columns
+from minetl.unify.model import GEOMETRY_TYPE, NAME_TYPE
+from minetl.unify.names import (
+    Aside,
+    ChangeOp,
+    CodeMeaning,
+    ColumnPart,
+    FoundBy,
+    Meaning,
+    QuestionKind,
+    ValueType,
+)
 from minetl.unify.parts import (
     MAYBE,
     RESTS_ON,
@@ -34,9 +54,15 @@ from minetl.unify.parts import (
     repeated,
     rests,
 )
+from minetl.unify.select import open_table, select_of, shape
 
 # Raise one when its question changes so much that the old answers no longer answer it: all are then asked again.
-VERSIONS = {QuestionKind.VOCABULARY: 3, QuestionKind.CHANGE: 3}
+VERSIONS = {QuestionKind.VOCABULARY: 3, QuestionKind.CHANGE: 3, QuestionKind.TABLE: 1, QuestionKind.CODE: 1}
+POINT_TERMS = "geometry_represents"  # the list of what a point can stand for
+TERM_CODE = re.compile(r"[A-Z][A-Z0-9_]*")
+# for running a drafted query on no rows: one that does not end is stopped
+_SECONDS = 10.0
+_LIMITS = {"memory_limit": "1GB", "max_temp_directory_size": "1GB"}
 PROPERTY_ID = re.compile(r"[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*")
 NAME = re.compile(r"[a-z][a-z0-9_]*")
 # how many properties each meaning names: the least and the most
@@ -86,6 +112,51 @@ SCHEMAS: dict[QuestionKind, Json] = {
         new_properties=list_of(_NEW_PROPERTY),
     ),
 }
+
+_NUMBER: Json = {"type": "number"}
+_EACH = {"why": TEXT, "rests_on": RESTS_ON, "confidence": SURE}
+
+# The mapping's own form (`mapping.TableMapping`), with lists where it has names as keys, which structured outputs
+# cannot say. Two of its keys are not asked: `readers` and the files of code rows are a person's to give.
+_COLUMN = object_of(
+    column=TEXT,
+    **{"is": list_of(TEXT)},
+    of=MAYBE,
+    part=or_null(one_of(ColumnPart)),
+    **{"with": MAYBE},
+    names=MAYBE,
+    to=or_null(object_of(kind=TEXT, key_space=TEXT)),
+    by=or_null(one_of(FoundBy)),
+    unit=MAYBE,
+    nothing=list_of({"anyOf": [TEXT, _NUMBER]}),
+    split=MAYBE,
+    **_EACH,
+)
+_BLOCK = object_of(
+    query=MAYBE,  # the SQL itself
+    record=object_of(
+        kind=TEXT, key_space=TEXT, key=list_of(TEXT), compiles={"type": "boolean"}, lists={"type": "boolean"}
+    ),
+    point_is=MAYBE,
+    constant=list_of(object_of(property=TEXT, value=TEXT)),
+    columns=list_of(_COLUMN),
+)
+
+SCHEMAS[QuestionKind.TABLE] = object_of(
+    out_of_scope={"type": "boolean"},
+    lang=MAYBE,
+    country=MAYBE,
+    distance_m=or_null(_NUMBER),
+    copied_m=or_null(_NUMBER),
+    aside=list_of(object_of(column=TEXT, reason=one_of(a for a in Aside if a != Aside.OUT_OF_SCOPE), **_EACH)),
+    blocks=list_of(_BLOCK),
+    why=TEXT,
+    confidence=SURE,
+)
+SCHEMAS[QuestionKind.CODE] = object_of(
+    values=list_of(object_of(value=TEXT, meaning=one_of(CodeMeaning), term=MAYBE, **_EACH)),
+    new_terms=list_of(object_of(code=TEXT, label=TEXT, definition=TEXT, why=TEXT, confidence=SURE)),
+)
 
 # ---- the instructions
 
@@ -172,6 +243,55 @@ A property id has the form `<kind>.<name>`. One in `into` that is neither listed
 Two different properties can have one name: go by the definition and the columns. A dispute (`d1`, ...) is a column that
 two answers gave different meanings, which are its `sides`. Give each dispute one entry in `choices`, with the number of
 the side that is right (`s1`, `s2`), or null if neither is.""",
+    QuestionKind.TABLE: """Draft the mapping of one table: what a row of it is, and what each column says. The evidence
+shows the table and its columns, with the meaning that earlier answers gave each. That meaning is evidence, not a rule.
+
+A table outside the subject of the lists has `out_of_scope` true, with no `aside` and no `blocks`. Else:
+- `lang` is the language of its text (ISO 639-1), `country` where its points must lie (ISO 3166, such as `au-qld`);
+  null where the evidence does not say. `distance_m` is how near another record of an equal name must lie to be the same
+  thing, and `copied_m` how near any record must, of a table that copies positions; else null.
+- Every column of the evidence stands in `aside`, or in `columns` of a block with no query, or is read by the query of
+  a block. None is left out.
+- `aside` is a column that says nothing more: `system`, `constant`, `repeated`, `projection`, `code_of`, `empty`, or
+  `not_understood` if the evidence does not settle what it says.
+- A block is rows of the mapping about one kind of record. One block with no query holds the plain columns. A table
+  that also holds a list in a cell, or another kind of record beside the first, has a further block for it. No two
+  blocks state the same thing.
+- `record.kind` is a listed kind. `record.key` names the columns that identify the record; write `_row`, the row's own
+  hash, where none does. `record.key_space` is one publisher's numbering of its records: a listed one if the keys are
+  its keys, else the name of this source, or of the register that the column's values number. `lists` is true if this
+  table is the publisher's own list of those records, `compiles` if it gathers the records of others.
+- `point_is` is a code of the list geometry_represents, or null. `constant` is a property with one value for every row
+  of the block.
+
+A row of `columns`:
+- `is`: the property's name in the record's kind, without the kind. Several if the kind of record decides which holds:
+  the first whose `applies` holds is used, so one with none stands last. Empty if the column is only a `part`.
+- `of`: what the value is about: a listed term as `<list>.<CODE>`, or another column of the block.
+- `part` and `with`: the column is one part of the value of the column named in `with`: lat, lon, zone, from, to, unit,
+  qualifier, accuracy, note, or label (the publisher's own name for the term or record that the other column holds).
+- `names`: the values of this column name the property of the column given.
+- `to`: the value is a key of another record, of this kind and key space.
+- `by`: the value is a term, found by the publisher's `code` or `label`.
+- `unit`: a UCUM unit, only if the evidence supports it. `nothing`: values that mean no value; write a number as a
+  number. `split`: the pattern that cuts a list in one cell.
+Say null, or an empty list, for what does not apply.
+
+`query` is for a shape that rows cannot say: one DuckDB SELECT over the table `T`, which is this table, with `_row`
+(the row's hash) and `_ord` (its number in the file). It may unpivot, split a cell, join rows of `T`, cast, and build a
+key from the publisher's own words. It reads nothing but `T`, gives the same result every time, and names no property
+or term of ours. It gives the key columns of its record, `_row`, a column `item` that numbers the results of one row
+where there are several, and the columns that its block's rows say the meaning of. A query is not used where rows
+are enough.""",
+    QuestionKind.CODE: """Say which term of the listed list each of a publisher's words means, for one column.
+
+Give one entry in `values` for every value id (`v1`, `v2`, ...). `meaning` is one of:
+- `term`: it means a listed term. Put its code in `term`. The meaning must be the same, not near.
+- `new_term`: it means something of this list's subject that no term has. Define it in `new_terms` and put its code in
+  `term`: capitals, digits and underscores. Words with one meaning share one term.
+- `no_term`: it names nothing of this list.
+- `not_understood`: the evidence does not settle it.
+`term` is null for the last two.""",
 }
 
 
@@ -294,9 +414,241 @@ def _check_change(question: Question, answer: Json) -> list[str]:
     return out
 
 
+# ---- the table
+
+
+def mapping_of(table: str, answer: Json) -> tuple[TableMapping, dict[str, str]]:
+    """A `table` answer as the mapping that is stored, and the SQL of each query file that it names. Whatever an answer
+    leaves null or empty is not said. `ValueError` where it does not load."""
+    out: Json = {k: answer[k] for k in ("lang", "country", "distance_m", "copied_m") if answer[k] is not None}
+    queries: dict[str, str] = {}
+    if answer["aside"]:
+        out["aside"] = {r["column"]: r["reason"] for r in answer["aside"]}
+    blocks: list[Json] = []
+    for number, block in enumerate(answer["blocks"], 1):
+        said: Json = {"record": block["record"]}
+        if block["query"] is not None:
+            said["query"] = f"{table}.{number}.sql"
+            queries[said["query"]] = block["query"]
+        if block["point_is"] is not None:
+            said["point_is"] = block["point_is"]
+        if block["constant"]:
+            said["constant"] = {r["property"]: r["value"] for r in block["constant"]}
+        said["columns"] = {
+            r["column"]: {k: v for k, v in r.items() if k not in ("column", *_EACH) and v not in (None, [])}
+            for r in block["columns"]
+        }
+        blocks.append(said)
+    if blocks:
+        out["blocks"] = blocks
+    if answer["out_of_scope"]:
+        if answer["aside"]:
+            raise ValueError(f"a table that is {Aside.OUT_OF_SCOPE} says nothing of its columns")
+        out["aside"] = Aside.OUT_OF_SCOPE
+    return TableMapping.model_validate(out), queries
+
+
+def _twice(table: str, answer: Json) -> list[str]:
+    """What an answer says twice, which a mapping, keyed by name, would silently keep once."""
+    said = {f"{table}: aside": [r["column"] for r in answer["aside"]]}
+    for n, block in enumerate(answer["blocks"], 1):
+        said[f"block {n}: column"] = [r["column"] for r in block["columns"]]
+        said[f"block {n}: constant"] = [r["property"] for r in block["constant"]]
+    return [f"{at} {name}: said twice" for at, names in said.items() for name in repeated(names)]
+
+
+def _is_listed(term: str, lists: Json) -> bool:
+    name, _, code = term.partition(".")
+    return code in lists["terms"].get(name, ())
+
+
+def _names_of(table: TableMapping, lists: Json) -> list[str]:
+    """Every kind, property and term that a mapping names and that was not shown."""
+    out: list[str] = []
+    for block in table.blocks:
+        kind = block.record.kind
+        if kind not in lists["kinds"]:
+            out.append(f"{kind}: no kind of that name")
+            continue
+        of_kind = cast("Json", lists["properties"].get(kind, {}))
+        named = [p for r in block.columns.values() for p in r.is_] + list(block.constant)
+        out += [f"{p}: no property of a {kind}" for p in named if p not in of_kind]
+        out += [
+            f"{r.to.kind}: no kind of that name"
+            for r in block.columns.values()
+            if r.to and r.to.kind not in lists["kinds"]
+        ]
+        out += [
+            f"{r.of}: no such term"
+            for r in block.columns.values()
+            if r.of is not None and FIXED_TERM.fullmatch(r.of) and not _is_listed(r.of, lists)
+        ]
+        for prop, value in block.constant.items():
+            listed = of_kind.get(prop, {}).get("list")
+            if listed in lists["terms"] and value not in lists["terms"][listed]:
+                out.append(f"{value}: no term of {listed}")
+        if block.point_is is not None and block.point_is not in lists["terms"].get(POINT_TERMS, ()):
+            out.append(f"{block.point_is}: no term of {POINT_TERMS}")
+    return out
+
+
+def _ranges(properties: Json) -> dict[str, str]:
+    """The range of each shown property, in the words that `select_of` reads a vocabulary's by."""
+    plain = {
+        ValueType.NAME: NAME_TYPE,
+        ValueType.TEXT: "string",
+        ValueType.QUANTITY: "decimal",
+        ValueType.COUNT: "integer",
+        ValueType.FLAG: "boolean",
+        ValueType.TIME: "date",
+        ValueType.GEOMETRY: GEOMETRY_TYPE,
+    }
+    return {
+        name: plain.get(ValueType(said["type"])) or said.get("list") or said.get("to") or str(said["type"])
+        for name, said in properties.items()
+    }
+
+
+def _parts(text: str) -> list[str]:
+    """The fields of a struct's type: cut at the commas that are not inside another type."""
+    out, depth, start = list[str](), 0, 0
+    for at, c in enumerate(text):
+        depth += (c in "<([") - (c in ">)]")
+        if c == "," and not depth:
+            out.append(text[start:at])
+            start = at + 1
+    return [*out, text[start:]]
+
+
+def _arrow(text: str) -> pa.DataType:
+    """A type as a profile writes it."""
+    text = text.strip().removesuffix(" not null")
+    if found := re.fullmatch(r"(large_)?list<[^:]+: (.*)>", text):
+        return (pa.large_list if found[1] else pa.list_)(_arrow(found[2]))
+    if found := re.fullmatch(r"struct<(.*)>", text):
+        return pa.struct([(n.strip(), _arrow(t)) for n, _, t in (p.partition(": ") for p in _parts(found[1]))])
+    if found := re.fullmatch(r"timestamp\[(\w+)(?:, tz=(.*))?\]", text):
+        return pa.timestamp(cast("Any", found[1]), tz=found[2])
+    if found := re.fullmatch(r"decimal128\((\d+), (-?\d+)\)", text):
+        return pa.decimal128(int(found[1]), int(found[2]))
+    return pa.type_for_alias(text)
+
+
+def _on_no_rows(columns: Sequence[Json], table: TableMapping, queries: Mapping[str, str], lists: Json) -> list[str]:
+    """The checks of `mapping` and `select` over a table of the stored table's columns and no row: every column is
+    accounted for, and every query and block can be run."""
+    schema = pa.schema([*((c["name"], _arrow(c["type"])) for c in columns), (SOURCE_ROW_HASH, pa.string())])
+    with tempfile.TemporaryDirectory() as folder:
+        empty = Path(folder) / "empty.parquet"
+        pq.write_table(schema.empty_table(), empty)
+        with open_table([empty], {**_LIMITS, "temp_directory": folder}) as con:
+            stop = threading.Timer(_SECONDS, con.interrupt)
+            stop.start()
+            try:
+                check_columns(con, table, queries, [empty])
+                for block in table.blocks:
+                    relation = shape(con, block, queries)
+                    ranges = _ranges(lists["properties"].get(block.record.kind, {}))
+                    con.execute(select_of(con, block, relation, ranges)).fetchall()
+            except (MappingError, duckdb.Error) as error:
+                return [f"does not run on an empty table: {str(error)[:300]}"]
+            finally:
+                stop.cancel()
+    return []
+
+
+def _check_table(question: Question, answer: Json) -> list[str]:
+    lists, evidence = question.shown["lists"], question.shown["evidence"]
+    name = str(evidence["table"]["name"])
+    shown = {str(c["name"]): c for c in evidence["columns"]}
+    if out := _twice(name, answer):
+        return out
+    try:
+        table, queries = mapping_of(name, answer)
+    except ValidationError as error:
+        return [f"does not load as a mapping: {'.'.join(map(str, e['loc']))}: {e['msg'][:200]}" for e in error.errors()]
+    except ValueError as error:
+        return [f"does not load as a mapping: {str(error)[:200]}"]
+    aside = table.aside if isinstance(table.aside, dict) else {}
+    out = [f"{c}: set aside, and no column of the table" for c in aside if c not in shown]
+    plain = {c for b in table.blocks if b.query is None for c in b.columns}
+    out += [f"{c}: set aside, and has a row" for c in aside if c in plain]
+    rows = [*answer["aside"], *(r for b in answer["blocks"] for r in b["columns"])]
+    for row in rows:
+        if row.get("reason") != Aside.NOT_UNDERSTOOD and not row["rests_on"]:
+            out.append(f"{row['column']}: rests on nothing")
+        if row["column"] in shown:  # a column that a query gives has no evidence of its own
+            out += rests(row, shown[row["column"]])
+    out += _names_of(table, lists)
+    return out or _on_no_rows(evidence["columns"], table, queries, lists)
+
+
+# ---- the codes
+
+
+@dataclass(frozen=True)
+class Coded:
+    """What a `code` answer says one word of a column is: a row of its code rows."""
+
+    column: str
+    value: str
+    vocabulary: str
+    term: str | None  # None: it names nothing of the list
+    confidence: float
+    is_new: bool  # a term that the answer defines, and that no list has yet
+
+
+def code_rows(question: Question, answer: Json) -> list[Coded]:
+    """The words that a `code` answer judged. One that it did not understand has no row, and stays to be judged."""
+    evidence = question.shown["evidence"]
+    return [
+        Coded(
+            column=str(evidence["column"]["name"]),
+            value=str(evidence["values"][row["value"]]["value"]),
+            vocabulary=str(question.shown["lists"]["list"]),
+            term=row["term"],
+            confidence=float(row["confidence"]),
+            is_new=row["meaning"] == CodeMeaning.NEW_TERM,
+        )
+        for row in answer["values"]
+        if row["meaning"] != CodeMeaning.NOT_UNDERSTOOD
+    ]
+
+
+def _check_code(question: Question, answer: Json) -> list[str]:
+    lists, evidence = question.shown["lists"], question.shown["evidence"]
+    values, listed = cast("Json", evidence["values"]), cast("Json", lists["terms"])
+    new = [str(t["code"]) for t in answer["new_terms"]]
+    out = each_once([r["value"] for r in answer["values"]], values)
+    out += [f"{c}: defined twice" for c in repeated(new)]
+    for term in answer["new_terms"]:
+        if not TERM_CODE.fullmatch(term["code"]):
+            out.append(f"{term['code']}: not a code in capitals, digits and underscores")
+        if term["code"] in listed:
+            out.append(f"{term['code']}: is already listed")
+        if not str(term["definition"]).strip():
+            out.append(f"{term['code']}: has no definition")
+    used: set[str] = set()
+    for row in answer["values"]:
+        meaning, term, at = CodeMeaning(row["meaning"]), row["term"], row["value"]
+        if meaning == CodeMeaning.TERM and term not in listed:
+            out.append(f"{at}: {term} is not a term of {lists['list']}")
+        elif meaning == CodeMeaning.NEW_TERM and term not in new:
+            out.append(f"{at}: {term} is not defined in the answer")
+        elif meaning in (CodeMeaning.NO_TERM, CodeMeaning.NOT_UNDERSTOOD) and term is not None:
+            out.append(f"{at}: {meaning} has no term")
+        elif meaning == CodeMeaning.NEW_TERM:
+            used.add(str(term))
+        if meaning != CodeMeaning.NOT_UNDERSTOOD and not row["rests_on"]:
+            out.append(f"{at}: rests on nothing")
+    return out + [f"{c}: defined, and no value means it" for c in sorted(set(new) - used)]
+
+
 CHECKS: dict[QuestionKind, Callable[[Question, Json], list[str]]] = {
     QuestionKind.VOCABULARY: _check_vocabulary,
     QuestionKind.CHANGE: _check_change,
+    QuestionKind.TABLE: _check_table,
+    QuestionKind.CODE: _check_code,
 }
 
 
