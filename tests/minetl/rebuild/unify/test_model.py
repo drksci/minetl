@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 import shutil
 import time
 from collections.abc import Iterator
@@ -17,6 +16,7 @@ from minetl.jobs.harmonise import catalogue_digest, source_catalogue_digest
 from minetl.runner import publish_facets
 from minetl.runner.catalogue import Catalogue
 from minetl.unify.model import Choose, load
+from minetl.unify.wording import claims
 
 CATALOG = Path(__file__).parents[4] / "catalog"
 FILE = CATALOG / "unify" / "minetl.yaml"
@@ -122,12 +122,6 @@ def _frozen_hashes(catalog: Path) -> tuple[str, ...]:
     )
 
 
-# A definition of ours may not say or imply that a mine is safe, open or accessible. The names of types of working are
-# not such a claim, and what a publisher records is said to be the publisher's.
-_CLAIM = re.compile(r"\b(safe|safely|safety|access|accessible|accessibility|open)\b", re.IGNORECASE)
-_NAMES = re.compile(r"\bopen[ -](pit|cut|stope)s?\b", re.IGNORECASE)
-
-
 def _descriptions(said: Any) -> Iterator[str]:
     if isinstance(said, dict):
         for key, value in cast("dict[str, Any]", said).items():
@@ -141,7 +135,7 @@ def test_no_definition_says_that_a_mine_is_safe_open_or_accessible() -> None:
     found = [
         said
         for said in _descriptions(load(FILE).model_dump())
-        if not said.startswith("The publisher records ") and _CLAIM.search(_NAMES.sub("", said))
+        if claims(said, by_person=True)  # the file is a person's
     ]
     assert found == []
 
