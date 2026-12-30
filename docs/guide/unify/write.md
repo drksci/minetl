@@ -11,8 +11,8 @@ The unify layer writes the tables below. Every other one can be made again from 
 | `statement` | one thing one record says: record, property, value, unit, origin, and the row it came from | source |
 | `link` | two records that may be the same thing, with the evidence and the decision | map area |
 | `member` | which thing a record belongs to | - |
-| `cell` | the value shown for one property of one thing, or the reason there is none | map area |
-| `house`, `document` … | one thing, with its shown values as columns | map area |
+| `cell` | the value shown for one property of one thing | map area |
+| `house`, `document` … | one thing, with its shown values as columns, and in `<property>_missing` the reason there is none | map area |
 | `mapping`, `property`, `term` | the shared words, and how each column maps to them | - |
 | `change` | one change to the shared words, with its evidence and its effect | - |
 

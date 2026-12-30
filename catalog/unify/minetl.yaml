@@ -1,0 +1,720 @@
+# The vocabulary of the unify layer: what a person has written or pinned, and what has been adopted (design section 3 of
+# openspec/changes/unify-layer). LinkML's shape, read as plain YAML by src/minetl/unify/model.py. A kind is a class and
+# its properties are the class's attributes; a list of terms is an enum, in minetl/terms.yaml. Our annotations:
+# `choose`, `tolerance` (a position's is in metres), `applies`, `of` (the list that a value is about), `required`,
+# `from` and `expression` (a computed property) and `pinned`; on a term `judgement`, `group`, `realm`, `from_year`,
+# `to_year`, `summable` and `pinned`.
+id: https://github.com/drksci/minetl/ontology/minetl
+name: minetl
+prefixes: {linkml: 'https://w3id.org/linkml/', minetl: 'https://github.com/drksci/minetl/ontology/'}
+default_prefix: minetl
+default_range: string
+imports: ['linkml:types', minetl/terms]
+subsets:
+  asked: {description: The properties that a question of the layer lists.}
+types:
+  geometry: {typeof: string, uri: 'xsd:string', description: 'A point, line or area.'}
+  name: {typeof: string, uri: 'xsd:string', description: 'A name, or a number or code something is known by.'}
+  year: {typeof: integer, uri: 'xsd:integer', description: A calendar year.}
+classes:
+  site:
+    description: A mine, prospect or mineral occurrence; a group of mines is a site of kind group.
+    attributes:
+      name:
+        title: Name
+        range: name
+        description: The name of the mine, prospect or occurrence itself. Not the name of a deposit in it, a company,
+          a place or a report, and not another name that the site has beside this one.
+        in_subset: [asked]
+      alt_names:
+        title: Other names
+        range: name
+        multivalued: true
+        annotations: {choose: every}
+        description: Another name of the site beside its main one, such as a former, a local or an alternative name. One
+          cell can hold several.
+        in_subset: [asked]
+      site_kind:
+        title: Kind of site
+        range: site_kind
+        description: 'What kind of thing the site is: an occurrence, a prospect, a deposit, a mine, a group of mines.'
+        in_subset: [asked]
+      status:
+        title: Status
+        range: site_status
+        description: Whether the site was being worked, had stopped or was never worked, when the publisher recorded it.
+        in_subset: [asked]
+      exploration_status:
+        title: Exploration status
+        range: exploration_status
+        description: How far exploration of the site has gone.
+        in_subset: [asked]
+      position:
+        title: Position
+        range: geometry
+        annotations: {tolerance: 10}
+        description: Where the site is, as a point. A latitude, a longitude, an easting, a northing, a zone or the stated
+          accuracy of the position is a part of it.
+        in_subset: [asked]
+      location_method:
+        title: Location method
+        range: location_method
+        description: How the position was found, such as by survey, by satellite or from a map.
+        in_subset: [asked]
+      field_checked:
+        title: Field checked
+        range: boolean
+        description: Whether somebody visited the site to check the record.
+        in_subset: [asked]
+      locality:
+        title: Locality
+        range: string
+        description: Where the site is, in words, such as a distance and direction from a town.
+        in_subset: [asked]
+      country:
+        title: Country
+        range: string
+        description: The country that the site is in.
+        in_subset: [asked]
+      admin1:
+        title: Region
+        range: string
+        description: The first-level region of the country that the site is in, such as a state or province.
+        in_subset: [asked]
+      commodity:
+        title: Commodities (harmonised)
+        range: commodity
+        multivalued: true
+        annotations: {choose: every}
+        description: A mineral, metal or material that the site holds or gave, whatever its importance.
+        in_subset: [asked]
+      commodity_codes:
+        title: Commodities
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+        description: The commodities of the site, together in one cell as the publisher's codes.
+        in_subset: [asked]
+      primary_commodity:
+        title: Main commodity
+        range: commodity
+        description: The commodity that matters most at the site.
+        in_subset: [asked]
+      primary_commodity_code:
+        title: Primary commodity
+        range: string
+        description: The publisher's code of the commodity that matters most at the site.
+        in_subset: [asked]
+      size_class:
+        title: Size class
+        range: size_class
+        description: How large the deposit is, in classes such as small, medium and large.
+        in_subset: [asked]
+      size_basis:
+        title: Size graded by
+        range: string
+        description: What the class of size was graded by, such as production or resources.
+        in_subset: [asked]
+      commodity_size_class:
+        title: Size class by commodity
+        range: size_class
+        multivalued: true
+        annotations: {choose: every, of: commodity}
+        description: How large the deposit is for one of its commodities, in classes.
+        in_subset: [asked]
+      main_commodity_size:
+        title: Main commodity size (contained)
+        range: float
+        unit: {ucum_code: t}
+        description: The amount of the main commodity contained in the deposit.
+        in_subset: [asked]
+      has_production:
+        title: Recorded production
+        range: boolean
+        annotations: {choose: largest}
+        description: Whether anything was ever produced at the site.
+        in_subset: [asked]
+      has_resource:
+        title: Recorded resource
+        range: boolean
+        annotations: {choose: largest}
+        description: Whether a mineral resource or reserve was ever estimated for the site.
+        in_subset: [asked]
+      discovery_year:
+        title: Discovery year
+        range: year
+        annotations: {choose: smallest}
+        description: The year in which the deposit was found.
+        in_subset: [asked]
+      depth_m:
+        title: Depth
+        range: float
+        unit: {ucum_code: m}
+        annotations: {choose: largest, tolerance: 0.1}
+        description: The depth of the site's workings, for the site as a whole.
+        in_subset: [asked]
+      length_m:
+        title: Length of workings
+        range: float
+        unit: {ucum_code: m}
+        annotations: {choose: largest, tolerance: 0.1}
+        description: The length of the site's workings, for the site as a whole.
+        in_subset: [asked]
+      width_m:
+        title: Width of workings
+        range: float
+        unit: {ucum_code: m}
+        annotations: {choose: largest, tolerance: 0.1}
+        description: The width of the site's workings, for the site as a whole.
+        in_subset: [asked]
+      working_type:
+        title: Working type
+        range: string
+        description: What workings the site has, in the publisher's words.
+        in_subset: [asked]
+      working_presence:
+        range: working_presence
+        multivalued: true
+        annotations: {choose: every, of: working_type}
+        description: Whether the site has workings of a stated type.
+        in_subset: [asked]
+      working_count:
+        range: integer
+        multivalued: true
+        unit: {ucum_code: '1'}
+        annotations: {choose: largest, of: working_type}
+        description: How many workings of a stated type the site has.
+        in_subset: [asked]
+      exposure_type:
+        title: Exposure
+        range: string
+        description: How the mineralisation is seen, such as at the surface, in a drill hole or underground.
+        in_subset: [asked]
+      site_group:
+        title: Publisher grouping
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+        description: The group to which the publisher assigns the site.
+        in_subset: [asked]
+      host_unit:
+        title: Host units
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+        description: The named rock unit or formation that holds the mineralisation.
+        in_subset: [asked]
+      host_age:
+        title: Host rock ages
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+        description: The geological age of the rock that holds the mineralisation.
+        in_subset: [asked]
+      host_lithology:
+        title: Host rock
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+        description: The type of rock that holds the mineralisation.
+        in_subset: [asked]
+      deposit_model:
+        title: Deposit model
+        range: deposit_type
+        multivalued: true
+        annotations: {choose: every}
+        description: The general genetic type of the deposit, such as porphyry or vein.
+        in_subset: [asked]
+      deposit_model_detail:
+        title: Deposit model (detailed)
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+        description: The detailed genetic type of the deposit, under a general one.
+        in_subset: [asked]
+      deposit_form:
+        title: Deposit form
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+        description: The shape of the orebody, such as a vein, a lens or a pipe.
+        in_subset: [asked]
+      deposit_expression:
+        title: Deposit expression
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+        description: What shows the deposit at the surface or in surveys, such as a gossan or an anomaly.
+        in_subset: [asked]
+      mineralisation_age:
+        title: Mineralisation age
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+        description: The geological age of the mineralisation itself, not of its host.
+        in_subset: [asked]
+      ore_mineral:
+        title: Ore minerals
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+        description: A mineral of the ore.
+        in_subset: [asked]
+      ore_observation:
+        title: Ore observations
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+        description: A thing observed of the ore, such as its texture, structure or grain.
+        in_subset: [asked]
+      alteration:
+        title: Alteration
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+        description: A change of the rock around the ore, by its type or mineral.
+        in_subset: [asked]
+      orientation:
+        range: float
+        multivalued: true
+        unit: {ucum_code: deg}
+        annotations: {choose: every}
+        description: A direction or an angle of the orebody or its structure, such as its strike, dip or plunge.
+        in_subset: [asked]
+      narrative:
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+        description: Free text about the site, of a stated kind such as geology, history or workings.
+        in_subset: [asked]
+      description:
+        title: Description
+        range: string
+        description: One general description of the site, in free text of no stated kind.
+        in_subset: [asked]
+      web_link:
+        title: Web links
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+        description: The address of a page about the site.
+        in_subset: [asked]
+      historic_tenure_ref:
+        range: tenure
+        description: The number or name of a former title that the site was worked under.
+        in_subset: [asked]
+      record_updated:
+        title: Record last updated
+        range: date
+        annotations: {choose: largest}
+        description: The date on which the publisher last changed the record, or to which its data are current. Kept,
+          and not bookkeeping.
+        in_subset: [asked]
+      record_created:
+        title: Record created
+        range: date
+        annotations: {choose: smallest}
+        description: The date on which the publisher made the record. Kept, and not bookkeeping.
+        in_subset: [asked]
+      admin1_reported: {range: string, description: 'The first-level region of the country, as the publisher writes it.'}
+      commodity_groups:
+        title: Commodity groups
+        range: commodity_group
+        multivalued: true
+        annotations: {choose: every}
+        description: The groups of the commodities of the site, worked out from them.
+      working_types:
+        title: Kinds of workings
+        range: working_type
+        multivalued: true
+        annotations: {choose: every}
+        description: The kinds of working of the site, gathered from what is said of it and of its workings.
+      working_realms:
+        title: Realms of workings
+        range: working_realm
+        multivalued: true
+        annotations: {choose: every}
+        description: Where the kinds of working of the site lie, such as underground or surface.
+      era: {title: Era, range: mining_era, description: 'The era of mining, worked out from the discovery year.'}
+      first_worked_year:
+        title: First worked
+        range: year
+        annotations: {choose: smallest}
+        description: The first year in which the site is recorded as worked.
+      last_worked_year:
+        title: Last worked
+        range: year
+        annotations: {choose: largest}
+        description: The last year in which the site is recorded as worked.
+      production_total:
+        range: float
+        multivalued: true
+        annotations: {choose: every, of: commodity}
+        description: The sum of a commodity produced at the site, over the periods that can be added.
+      in_current_release:
+        title: In the current release
+        range: boolean
+        annotations: {choose: largest}
+        description: Whether the newest release of the publisher holds the record.
+      document_count: {title: Documents, range: integer, description: How many documents are linked to the site.}
+      site_document:
+        title: Documents cited
+        range: document
+        multivalued: true
+        description: A document that the row of the site cites or that reports on it.
+        annotations: {choose: every}
+      site_place:
+        title: Places
+        range: place
+        multivalued: true
+        description: A named place that the site is in, such as a mining field or a map sheet.
+        annotations: {choose: every}
+      site_tenure:
+        title: Titles
+        range: tenure
+        multivalued: true
+        description: A title to mine or explore that covers the site.
+        annotations: {choose: every}
+      tenure_party:
+        title: Title holders
+        range: party
+        multivalued: true
+        description: A person or body that holds a title over the site.
+        annotations: {choose: every}
+      same_as:
+        title: Same as
+        range: site
+        multivalued: true
+        description: Another record that the publisher says is this site.
+        annotations: {choose: every}
+  working:
+    description: 'One physical feature of mining: a shaft, adit, pit, dump or opening.'
+    attributes:
+      working_name:
+        range: name
+        multivalued: true
+        annotations: {choose: every}
+        description: The name of one working, such as a named shaft.
+        in_subset: [asked]
+      working_ref:
+        range: string
+        description: The publisher's own number or label of one working, that other texts cite.
+        in_subset: [asked]
+      working_type:
+        range: working_type
+        description: What the working is, such as a shaft, an adit, a pit or a dump.
+        in_subset: [asked]
+      feature_type:
+        title: Feature type
+        range: string
+        description: The general class of the working, over its type.
+        in_subset: [asked]
+      position:
+        title: Position
+        range: geometry
+        annotations: {tolerance: 10}
+        description: Where the working is, as a point. A coordinate or a zone is a part of it.
+        in_subset: [asked]
+      depth_m:
+        title: Depth
+        range: float
+        unit: {ucum_code: m}
+        annotations: {tolerance: 0.1, applies: 'working_type IN (''SHAFT'', ''SHALLOW_SHAFT'', ''PRODUCTION_SHAFT'', ''SERVICE_SHAFT'',
+            ''VENTILATION_SHAFT'', ''EMERGENCY_SHAFT'', ''VENT_SHAFT'', ''WINZE'', ''RAISE'', ''VENT_RAISE'', ''DRILLHOLE'',
+            ''OTHER'', ''UNKNOWN'', ''UNDERGROUND_UNSPECIFIED'', ''SURFACE_UNSPECIFIED'', ''ESCAPEWAY'',
+            ''ORE_PASS'', ''WASTE_PASS'', ''MANWAY'', ''TRENCH'', ''COSTEAN'')'}
+        description: How deep the working is.
+        in_subset: [asked]
+      working_direction:
+        range: string
+        description: The direction in which the working runs.
+        in_subset: [asked]
+      mine_seam:
+        range: string
+        description: The seam or mine whose working it is, by name.
+        in_subset: [asked]
+      commodity:
+        range: commodity
+        multivalued: true
+        annotations: {choose: every}
+        description: What was mined through the working.
+        in_subset: [asked]
+      site_link:
+        title: Site
+        range: site
+        description: The site that the working belongs to.
+        in_subset: [asked]
+      remediation_status:
+        title: Remediation
+        range: remediation_status
+        description: Whether the working was treated, and how far.
+        in_subset: [asked]
+      rehabilitation_year:
+        range: year
+        description: The year in which the working was treated.
+        in_subset: [asked]
+      rehabilitation_method:
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+        description: How the working was treated, such as filled, capped or fenced.
+        in_subset: [asked]
+      remediation_area:
+        range: geometry
+        description: The outline of the ground that was treated.
+        in_subset: [asked]
+      tailings_containment:
+        range: string
+        description: How the tailings are held.
+        in_subset: [asked]
+      vent_position:
+        range: geometry
+        description: Where a ventilation opening of the working is.
+        in_subset: [asked]
+      vent_construction:
+        range: string
+        description: How a ventilation opening of the working is built.
+        in_subset: [asked]
+      area_m2:
+        range: float
+        unit: {ucum_code: m2}
+        description: The area of the outline of the working, worked out from its geometry.
+      depth_min_m:
+        title: Depth (lower bound)
+        range: float
+        unit: {ucum_code: m}
+        annotations: {tolerance: 0.1}
+        description: The least that the depth of the working can be.
+      depth_max_m:
+        title: Depth (upper bound)
+        range: float
+        unit: {ucum_code: m}
+        annotations: {tolerance: 0.1}
+        description: The most that the depth of the working can be.
+      country: {title: Country, range: string, description: The country that the working is in.}
+      admin1: {title: Region, range: string, description: The first-level region of the country that the working is in.}
+      working_document:
+        title: Plans and documents
+        range: document
+        multivalued: true
+        description: A plan or other document of the working.
+        annotations: {choose: every}
+      working_place:
+        title: Places
+        range: place
+        multivalued: true
+        description: A named place that the working is in.
+        annotations: {choose: every}
+      length_m:
+        title: Length
+        range: float
+        unit: {ucum_code: m}
+        description: How long the working is.
+        annotations: {tolerance: 0.1, applies: 'working_type IN (''ADIT'', ''INCLINE'',
+            ''DECLINE'', ''DRIVE'', ''TUNNEL'', ''CROSSCUT'', ''LEVEL'', ''DRIFT'', ''HAULAGE'', ''ACCESS'', ''EXPLORATORY'',
+            ''OTHER'', ''UNKNOWN'', ''UNDERGROUND_UNSPECIFIED'', ''SURFACE_UNSPECIFIED'', ''ESCAPEWAY'', ''TRENCH'', ''COSTEAN'')'}
+      extent_m:
+        title: Extent
+        range: float
+        unit: {ucum_code: m}
+        description: A size of the working whose direction the publisher does not say.
+        annotations: {tolerance: 0.1}
+      elevation_m:
+        title: Elevation
+        range: float
+        unit: {ucum_code: m}
+        description: The height of the collar of the working above the publisher's datum.
+      legal_category: {title: Legal category, range: legal_category, description: The category that the law of the country
+          gives the working.}
+      working_status: {title: Status, range: working_status, description: 'The state of the working, as the publisher
+          records it.'}
+      opening_profile: {title: Opening profile, range: opening_profile, description: The shape of the cross-section of
+          the opening.}
+  event:
+    description: 'Something dated that happened or was measured at a site: production, a resource estimate, exploration.'
+    attributes:
+      activity_type:
+        range: activity_type
+        description: What was done, such as production, exploration or processing.
+        in_subset: [asked]
+      activity_name:
+        range: name
+        description: The name given to the activity.
+        in_subset: [asked]
+      activity_note:
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+        description: Free text about the activity.
+        in_subset: [asked]
+      period:
+        range: date
+        description: When it happened. A start, an end or a year is a part of it.
+        in_subset: [asked]
+      sequence:
+        range: integer
+        description: The number of the activity in the order of those of one site.
+        in_subset: [asked]
+      mine_life_flag:
+        range: boolean
+        description: Whether the figure is of the whole life of the mine and not of one period.
+        in_subset: [asked]
+      ore_type:
+        range: ore_type
+        description: What kind of ore or material was won, such as from a lode or alluvial.
+        in_subset: [asked]
+      ore_amount:
+        range: float
+        unit: {ucum_code: t}
+        description: How much ore was won or treated in the period.
+        in_subset: [asked]
+      commodity_amount:
+        range: float
+        multivalued: true
+        annotations: {choose: every, of: commodity}
+        description: How much of a commodity was produced, or is contained in a resource. Its unit is a part of it.
+        in_subset: [asked]
+      product_form:
+        range: product_form
+        multivalued: true
+        annotations: {choose: every, of: commodity}
+        description: The form in which the product was sold or counted, such as bullion or concentrate.
+        in_subset: [asked]
+      recovered_grade:
+        range: float
+        multivalued: true
+        annotations: {choose: every, of: commodity}
+        description: The grade worked out from what was recovered, not measured in the ground.
+        in_subset: [asked]
+      category:
+        range: measure_category
+        description: The category of a resource or reserve, such as measured, indicated, inferred or proved.
+        in_subset: [asked]
+      reporting_code:
+        range: reporting_code
+        description: The code by which a resource or reserve was reported.
+        in_subset: [asked]
+      as_at_year:
+        range: year
+        description: The year for which a resource or reserve was stated.
+        in_subset: [asked]
+      ore_tonnage:
+        range: float
+        unit: {ucum_code: t}
+        description: The tonnage of a resource or reserve in the ground.
+        in_subset: [asked]
+      grade:
+        range: float
+        multivalued: true
+        annotations: {choose: every, of: commodity}
+        description: The grade of a resource or reserve in the ground.
+        in_subset: [asked]
+      size_class:
+        range: size_class
+        description: The class of size of the amount stated.
+        in_subset: [asked]
+      event_type: {title: Type of event, range: activity_type, description: What kind of event it is.}
+      site: {title: Site, range: site, description: The site at which it happened.}
+      activity_party:
+        title: Parties
+        range: party
+        multivalued: true
+        description: A person or body that took part, such as an explorer.
+        annotations: {choose: every}
+      activity_tenure:
+        title: Titles
+        range: tenure
+        multivalued: true
+        description: A title under which it was done.
+        annotations: {choose: every}
+      measure_document:
+        title: Sources
+        range: document
+        multivalued: true
+        description: A document that the figure is taken from.
+        annotations: {choose: every}
+  party:
+    description: A person or body with a role.
+    attributes:
+      party_name:
+        range: name
+        description: 'The name of a person or body with a role: owner, operator, holder, author. The role is said in `about`.'
+        in_subset: [asked]
+      party_kind:
+        range: party_kind
+        description: Whether the party is a person, a company or a public body.
+        in_subset: [asked]
+  tenure:
+    description: A title to mine or explore.
+    attributes:
+      tenure_number:
+        range: string
+        description: The number by which the title is known.
+        in_subset: [asked]
+      tenure_type:
+        range: tenure_type
+        description: What kind of title it is, such as a mining lease or an exploration permit.
+        in_subset: [asked]
+      locality:
+        range: string
+        description: Where the title is, in words.
+        in_subset: [asked]
+  document:
+    description: A report, plan, map, article or image set, with its files.
+    attributes:
+      report_reference:
+        title: Report reference
+        range: name
+        description: The number or code by which a report or other document is known. It is the document's, also where
+          the row of a site cites it.
+        in_subset: [asked]
+      title:
+        range: string
+        description: The title of a report, map, article or other document.
+        in_subset: [asked]
+      year:
+        range: year
+        description: The year in which the document was published or finished.
+        in_subset: [asked]
+      authors:
+        range: string
+        description: Who wrote the document.
+        in_subset: [asked]
+      citation_source:
+        range: string
+        description: The journal, series or body that the document appeared in or was filed with.
+        in_subset: [asked]
+      document_type:
+        range: document_type
+        description: What kind of document it is, such as a report, a map or an article.
+        in_subset: [asked]
+  place:
+    description: 'A named area or point that is not a mine: town, region, country, mining field, map sheet, basin.'
+    attributes:
+      place_name:
+        range: name
+        description: 'The name or number of an area or point that is not a mine: a mining field, a map sheet, a municipality,
+          a cadastral area. The kind is said in `about`.'
+        in_subset: [asked]
+      place_kind:
+        range: place_kind
+        description: What kind of place it is.
+        in_subset: [asked]
+      place_geometry:
+        range: geometry
+        description: The outline or point of the place.
+        in_subset: [asked]
+      commodity:
+        range: commodity
+        multivalued: true
+        annotations: {choose: every}
+        description: What is or was mined in the place.
+        in_subset: [asked]
+      program_class:
+        range: string
+        description: The class that a public programme gives the place.
+        in_subset: [asked]
+      program_status:
+        range: string
+        description: How far a public programme has gone in the place.
+        in_subset: [asked]

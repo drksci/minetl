@@ -52,6 +52,8 @@ def test_a_merge_that_cannot_change_data_starts_nothing() -> None:
 
 def test_the_rebuilds_own_packages_start_nothing_and_no_live_code_names_them() -> None:
     assert not affects_data([f"src/minetl/{package}/x.py" for package in REBUILD])
+    assert not affects_data(["catalog/mappings/xx_example_a/mapping.yaml"])  # the rebuild's: the Job reads the file
+    assert affects_data(["catalog/mappings/xx_example_a.yaml"])
     for shared in ("connectors", "core", "services", "sources", "registry"):
         assert affects_data([f"src/minetl/{shared}/x.py"])
     named = re.compile(rf"minetl(\.|/| import .*\b)({'|'.join(REBUILD)})\b")
