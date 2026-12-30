@@ -18,7 +18,6 @@ class Price(BaseModel):
     meter: str
     model: str | None = None
     per: float = 1.0
-    above_prompt_tokens: float = 0  # the price of a request whose prompt is longer than this
     usd: float
 
 
@@ -36,16 +35,14 @@ class PriceBook(BaseModel):
         book = cls.model_validate({**raw, "sha256": digest(raw)})  # pyright: ignore[reportArgumentType]
         return book
 
-    def price_of(self, meter: str, model: str | None, *, prompt_tokens: float = 0) -> Price | None:
+    def price_of(self, meter: str, model: str | None) -> Price | None:
         exact = [p for p in self.prices if p.meter == meter and p.model == model and model is not None]
-        exact = [p for p in exact if not p.above_prompt_tokens or prompt_tokens > p.above_prompt_tokens]
-        exact.sort(key=lambda p: -p.above_prompt_tokens)
         fallback = [p for p in self.prices if p.meter == meter and p.model is None]
         found = exact or fallback
         return found[0] if found else None
 
-    def cost(self, meter: str, quantity: float, model: str | None, *, prompt_tokens: float = 0) -> Decimal | None:
-        price = self.price_of(meter, model, prompt_tokens=prompt_tokens)
+    def cost(self, meter: str, quantity: float, model: str | None) -> Decimal | None:
+        price = self.price_of(meter, model)
         if price is None:
             return None
         return Decimal(str(quantity)) / Decimal(str(price.per)) * Decimal(str(price.usd))

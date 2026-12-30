@@ -65,7 +65,8 @@ class Settings(_Part):
     anthropic: Anthropic
     cap: Cap
     tries: int = Field(ge=1)
-    max_input_tokens: int = Field(ge=1000, le=100_000)
+    # with the margin of the count, under the 100,000 above which Haiku 5.5 costs more
+    max_input_tokens: int = Field(ge=1000, le=90_000)
     questions: dict[QuestionKind, Asking]
     size: Size
     profile: Profiling

@@ -104,9 +104,8 @@ class Anthropic:
 
     # ---- what it costs
 
-    def _usd(self, meter: str, tokens: Decimal | int, model: str, prompt: Decimal | int) -> Decimal:
-        """The price depends on the length of the whole prompt, what is cached included."""
-        cost = self._prices.cost(meter, float(tokens), model, prompt_tokens=float(prompt))
+    def _usd(self, meter: str, tokens: Decimal | int, model: str) -> Decimal:
+        cost = self._prices.cost(meter, float(tokens), model)
         if cost is None:
             raise StopAskingError(f"catalog/minetl/prices.yaml has no price of {meter} for {model}")
         return cost
@@ -129,8 +128,8 @@ class Anthropic:
         is_batch = self.goes_together(call)
         dearest = CACHE_WRITE_1H if is_batch else CACHE_WRITE
         prompt = counted * COUNT_MARGIN
-        cost = self._usd(dearest, prompt, params["model"], prompt)
-        cost += self._usd(OUTPUT, params["max_tokens"], params["model"], prompt)
+        cost = self._usd(dearest, prompt, params["model"])
+        cost += self._usd(OUTPUT, params["max_tokens"], params["model"])
         return cost * BATCH_SHARE if is_batch else cost
 
     def _read(self, call: Call, message: Message) -> Call:
@@ -150,10 +149,9 @@ class Anthropic:
         written = usage.cache_creation_input_tokens or 0
         long = usage.cache_creation.ephemeral_1h_input_tokens if usage.cache_creation else 0
         read = usage.cache_read_input_tokens or 0
-        prompt = usage.input_tokens + written + read
         meters = {INPUT: usage.input_tokens, OUTPUT: usage.output_tokens, CACHE_READ: read}
         meters |= {CACHE_WRITE: written - long, CACHE_WRITE_1H: long}
-        cost = sum((self._usd(meter, n, model, prompt) for meter, n in meters.items()), Decimal(0))
+        cost = sum((self._usd(meter, n, model) for meter, n in meters.items()), Decimal(0))
         text = "".join(block.text for block in message.content if isinstance(block, TextBlock))
         # what cannot be written down would lose the record of its cost
         text = text.encode(errors="backslashreplace").decode()

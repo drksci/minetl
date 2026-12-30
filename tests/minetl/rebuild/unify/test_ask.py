@@ -23,7 +23,7 @@ from minetl.unify.calls import CallBook
 from minetl.unify.names import CallState, Look, ProviderName, QuestionKind
 from minetl.unify.opening import Opening
 from minetl.unify.providers import provider_of
-from minetl.unify.providers.anthropic import Anthropic
+from minetl.unify.providers.anthropic import COUNT_MARGIN, Anthropic
 from minetl.unify.providers.port import Provider, StopAskingError
 from minetl.unify.providers.session import Session
 from minetl.unify.settings import FILE, Settings
@@ -732,27 +732,15 @@ def test_a_session_costs_nothing_and_needs_no_ledger(tmp_path: Path, monkeypatch
     assert not (tmp_path / "state").exists()
 
 
-def test_a_long_prompt_of_haiku_is_priced_at_the_higher_rate(tmp_path: Path, fake: Fake) -> None:
-    """The count is an estimate: one of 95,000 can be a prompt above 100,000."""
-    call = CallBook(tmp_path).calls
+def test_no_question_that_is_sent_can_be_priced_as_a_long_prompt(tmp_path: Path, fake: Fake) -> None:
+    """Haiku 5.5 costs more above 100,000 tokens, and the count that limits a question is an estimate."""
+    with pytest.raises(ValueError, match="max_input_tokens"):
+        _changed(max_input_tokens=90_001)
+    longest = _changed(provider="anthropic", max_input_tokens=90_000)
     _ask(tmp_path, _provider(fake), PAID)
-    call = CallBook(tmp_path).calls[0]
-    long = _changed(provider="anthropic", max_input_tokens=100_000)
     fake.counted = 90_000
-    low = _provider(fake, long).most(call)
-    fake.counted = 95_000
-    high = _provider(fake, long).most(call)
-    assert low == (99_000 * Decimal("0.125") + 32000 * Decimal("0.5")) / 1_000_000
-    assert high == (104_500 * Decimal("0.625") + 32000 * Decimal("2.5")) / 1_000_000
-    usage = {"input_tokens": 1000, "cache_read_input_tokens": 60_000, "cache_creation_input_tokens": 40_000}
-    message = anthropic.types.Message.model_validate(
-        {
-            "id": "m", "type": "message", "role": "assistant", "model": "claude-haiku-5-5", "stop_reason": "end_turn",
-            "content": [], "usage": {**usage, "output_tokens": 10},
-        }
-    )  # fmt: skip
-    real = _provider(fake, long)._read(call, message)  # pyright: ignore[reportPrivateUsage]
-    assert real.cost_usd == Decimal("0.028525")  # 1,000 at 0.50, 60,000 at 0.05, 40,000 at 0.625, 10 at 2.50
+    most = _provider(fake, longest).most(CallBook(tmp_path).calls[0])
+    assert 90_000 * COUNT_MARGIN < 100_000 and most == (99_000 * Decimal("0.125") + 32000 * Decimal("0.5")) / 1_000_000
 
 
 def test_a_paid_reply_however_spoilt_does_not_stop_the_next(tmp_path: Path, fake: Fake) -> None:
