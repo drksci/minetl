@@ -62,6 +62,12 @@ def test_location_loads_as_two_blocks(tmp_path: Path) -> None:
     assert listed.query is not None and mapping.queries == {listed.query: QUERY}
 
 
+def test_a_record_may_say_that_its_table_lists_the_key_space(tmp_path: Path) -> None:
+    mapping = load(tmp_path, table(blocks=[{"record": {**SITE, "lists": True}}]))
+    assert mapping.tables["data"].blocks[0].record.lists
+    assert not any(b.record.lists for b in load(tmp_path, LOCATION).tables["Location"].blocks)
+
+
 @pytest.mark.parametrize(
     "text",
     [

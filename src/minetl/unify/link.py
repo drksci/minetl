@@ -62,6 +62,7 @@ class UnusedReason(Named):
     UNLINKED = "unlinked"  # an `unlink` forbids the pair, or the things it would join
     SELF = "self"  # it names one record twice
     NO_THING = "no_thing"  # a record it names makes no thing: its key space's own source does not hold it
+    TWO_KINDS = "two_kinds"  # `same` between records of two kinds
     SAME_KEY_SPACE = "same_key_space"  # a rule's: it would put two records of one key space into one thing
     TWO_THINGS = "two_things"  # a rule's: it would be the only tie between two things that stand apart
 

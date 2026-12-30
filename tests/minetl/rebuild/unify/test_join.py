@@ -39,7 +39,11 @@ from tests.minetl.rebuild.unify.test_link import (
     table,
 )
 
-JOINED = RECORDS.append(pa.field("compiles", pa.bool_())).append(pa.field("keyless", pa.bool_()))
+JOINED = (
+    RECORDS.append(pa.field("compiles", pa.bool_()))
+    .append(pa.field("keyless", pa.bool_()))
+    .append(pa.field("lists", pa.bool_()))
+)
 NAME = "Lady Jane"
 
 
@@ -61,8 +65,11 @@ def one(n: int, key: str = "1") -> str:
 SPACES = {space(n): space(n) for n in range(1, 13)}  # each its own source's, in the order they joined
 
 
-def rec(record: str, north_m: float = 0, *, compiles: bool = False, keyless: bool = False, **how: Any):
-    return {**at(record, north_m, **how), "compiles": compiles, "keyless": keyless}
+def rec(
+    record: str, north_m: float = 0, *, compiles: bool = False, keyless: bool = False, lists: bool = False, **how: Any
+):
+    said = {"compiles": compiles, "keyless": keyless, "lists": lists}
+    return {**at(record, north_m, **how), **said}
 
 
 @dataclass
@@ -294,6 +301,8 @@ def test_a_compiled_record_joins_one_site_and_compiles_the_others(
     for other in (second, third):
         row = built.link(listed, other)
         assert (row["relation"], row["used"], row["unused_reason"]) == (LinkRelation.COMPILES, True, None)
+        assert (row["from_id"], row["to_id"]) == (listed, other)  # from the record that compiles
+        assert row["id"] == unify_id(UnifyTable.LINK, row)
 
 
 def test_two_national_lists_do_not_weld_two_registers(con: duckdb.DuckDBPyConnection) -> None:
@@ -317,6 +326,69 @@ def test_a_compiled_record_that_an_unlink_keeps_from_a_site_does_not_compile_it(
     built = build(con, records, errata=[erratum("no", ErratumOp.UNLINK, listed, one(4))])
     row = built.link(listed, one(4))
     assert (row["relation"], row["used"], row["unused_reason"]) == (LinkRelation.SAME, False, UnusedReason.UNLINKED)
+
+
+def test_a_table_that_lists_a_key_space_makes_things_as_its_own_source_does(con: duckdb.DuckDBPyConnection) -> None:
+    only = {**rec(one(1, "only"), 5000, lists=True), "source": space(2)}
+    also = {**rec(one(1), lists=True), "source": space(3)}
+    built = build(con, [rec(one(1)), also, only])
+    assert built.things == {one(1): one(1), one(1, "only"): one(1, "only")}
+    assert {m["id"]: m["source"] for m in built.members} == {one(1): space(1), one(1, "only"): space(2)}
+
+
+def test_a_compiling_list_may_number_apart_what_a_register_numbers_as_one(con: duckdb.DuckDBPyConnection) -> None:
+    deposit, zone, mine = one(9, "deposit"), one(9, "zone"), one(3)
+    built = build(con, [rec(deposit, 0, compiles=True), rec(zone, 30, compiles=True), rec(mine, 10)])
+    assert built.together(deposit, zone, mine)
+    assert built.link(deposit, zone)["unused_reason"] == UnusedReason.SAME_KEY_SPACE
+
+
+def test_a_correction_is_not_welded_to_what_a_rule_would_choose(con: duckdb.DuckDBPyConnection) -> None:
+    listed, wrong, right = one(5), one(1), one(2)
+    records = [rec(listed, 0), rec(wrong, 10), rec(right, 5000)]
+    built = build(con, records, errata=[erratum("e1", ErratumOp.LINK, listed, right)])
+    assert built.together(listed, right)
+    assert not built.together(listed, wrong)
+
+
+@pytest.mark.parametrize("turned", [False, True])
+def test_an_unlink_of_compiles_keeps_the_link_from_being_made(con: duckdb.DuckDBPyConnection, turned: bool) -> None:
+    listed, near_, other = one(9), one(3), one(4)
+    records = [rec(listed, 0, compiles=True), rec(near_, 40), rec(other, -60)]
+    ends = (other, listed) if turned else (listed, other)
+    no = {**erratum("no", ErratumOp.UNLINK, *ends), "relation": LinkRelation.COMPILES}
+    built = build(con, records, errata=[no])
+    row = built.link(listed, other)
+    assert (row["relation"], row["used"], row["unused_reason"]) == (LinkRelation.SAME, False, UnusedReason.UNLINKED)
+
+
+@pytest.mark.parametrize("how", ["statement", "correction"])
+def test_same_between_records_of_two_kinds_is_not_used(con: duckdb.DuckDBPyConnection, how: str) -> None:
+    site, working = one(1), record_id("working", space(2), "1")
+    built = build(
+        con,
+        [rec(site), rec(working, 5000)],
+        references=[says(site, working)] if how == "statement" else [],
+        errata=[erratum("e1", ErratumOp.LINK, site, working)] if how == "correction" else [],
+    )
+    assert not built.together(site, working)
+    assert built.link(site, working)["unused_reason"] == UnusedReason.TWO_KINDS
+
+
+def test_a_pair_given_twice_is_refused(con: duckdb.DuckDBPyConnection) -> None:
+    records = [rec(one(1)), rec(one(2))]
+    pairs = near_links(
+        con,
+        records=table(RECORDS, records),
+        names=table(NAMES, [named(r, NAME) for r in (one(1), one(2))]),
+        commodities=table(COMMODITIES, []),
+        errata=table(ERRATA, []),
+        noise=NOISE,
+        confidence=CONFIDENCE,
+    ).read_all()
+    twice = pa.concat_tables([pairs, pairs])
+    with pytest.raises(ChangedShapeError, match="twice"):
+        join(con, records=table(JOINED, records), pairs=twice, key_spaces=SPACES)
 
 
 # ---- order and growth
