@@ -52,6 +52,10 @@ questions:
     first: {endpoint: session}
     second: {endpoint: session}
 
+  wording:                      # whether our own words say a mine is open, safe or accessible: one judge, not the writer
+    first: {endpoint: session}
+    second: null
+
 size:                           # how much one question holds
   columns: 45                   # of a vocabulary question
   candidates: 60                # properties of one kind that a change question compares

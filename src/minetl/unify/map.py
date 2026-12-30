@@ -582,6 +582,14 @@ def _factor(source: str, target: str) -> float | None:
     return next((units[source] / units[target] for units in _FACTORS if source in units and target in units), None)
 
 
+def can_convert(word: str, unit: str) -> bool:
+    """Whether a number in the unit that a publisher writes as `word` can be one of `unit` (UCUM): true where `word`
+    is not known."""
+    known = {code for units in _FACTORS for code in units}
+    code = word if word in known else _LENGTH_CODES.get(word.strip().upper())
+    return code is None or code == unit or _factor(code, unit) is not None
+
+
 def _units(con: duckdb.DuckDBPyConnection) -> None:
     """The unit of each quantity, converted to its property's, as `_converted`. A unit is what a code row says, the
     property's or the row's own, or a length that `core.measure` knows by its word."""
