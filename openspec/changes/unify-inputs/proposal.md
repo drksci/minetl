@@ -54,5 +54,5 @@ None.
 ## Impact
 
 `src/minetl/{connectors,contracts,producers,runner,store}/**`, `catalog/key_spaces.yaml`, `tests/minetl/rebuild/**`,
-`docs/guide/**`, `docs/minetl/rebuild/{NAMING,GLOSSARY}.md`. `parse` is not touched (D172). Owner decisions touched,
+`docs/guide/**`, `docs/minetl/rebuild/NAMING.md`. `parse` is not touched (D172). Owner decisions touched,
 none contradicted: D79, D174, D176.
