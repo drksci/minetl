@@ -12,8 +12,9 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 import yaml
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, TypeAdapter, ValidationError, model_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, TypeAdapter, model_validator
 
+from minetl.unify.model import read_yaml
 from minetl.unify.names import Aside, ColumnPart, FoundBy
 
 FILE = "mapping.yaml"
@@ -118,10 +119,10 @@ def load_mapping(catalog: Path, source: str) -> SourceMapping:
     folder = catalog / "mappings" / source
     path = folder / FILE
     try:
-        tables = _TABLES.validate_python(yaml.safe_load(path.read_text()))
+        tables = _TABLES.validate_python(read_yaml(path))
         names = {b.query for t in tables.values() for b in t.blocks if b.query is not None}
         queries = {name: (folder / name).read_text() for name in sorted(names)}
-    except (OSError, yaml.YAMLError, ValidationError) as error:
+    except (OSError, yaml.YAMLError, ValueError) as error:
         raise MappingError(f"{path}: {error}") from error
     return SourceMapping(source, tables, queries)
 

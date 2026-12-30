@@ -43,6 +43,9 @@ NOT_DATA = (
     "catalog/minetl/facets/dossier/",
 )
 
+# A mapping of the rebuild is a folder; the Job reads the files beside them.
+_REBUILD_MAPPING = re.compile(r"catalog/mappings/[^/]+/")
+
 _OUTCOME = re.compile(r"^ingest (\w+); edition (\S+); published=(True|False)$")
 _SECRETS = (
     re.compile(r"\bhf_[A-Za-z0-9]{8,}"),
@@ -68,7 +71,13 @@ def _write(path: Path, data: dict[str, Any]) -> None:
 
 
 def affects_data(paths: Sequence[str]) -> bool:
-    return any(p.startswith(DATA_PATHS) and not p.startswith(NOT_DATA) and not p.endswith(".md") for p in paths)
+    return any(
+        p.startswith(DATA_PATHS)
+        and not p.startswith(NOT_DATA)
+        and not _REBUILD_MAPPING.match(p)
+        and not p.endswith(".md")
+        for p in paths
+    )
 
 
 def data_changed(built: str, main: str, *, repo: Path) -> bool:

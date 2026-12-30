@@ -231,18 +231,19 @@ class _OneOfEach(yaml.CSafeLoader):
         return super().construct_mapping(node, deep)
 
 
-def _read(file: Path) -> dict[str, Any]:
+def read_yaml(file: Path) -> dict[str, Any]:
+    """A file a person wrote, refused with a `ValueError` where a key is given twice."""
     return cast("dict[str, Any]", yaml.load(file.read_text(encoding="utf-8"), Loader=_OneOfEach))
 
 
 def load(file: Path) -> Ontology:
     """The vocabulary of `file`. An import is a file beside it, named without `.yaml`, whose types, classes and enums
     are added; a name that two of them give is refused."""
-    whole = _read(file)
+    whole = read_yaml(file)
     for name in whole.get("imports", ()):
         if name.startswith(BUILTIN):
             continue
-        included = _read(file.parent / f"{name}.yaml")
+        included = read_yaml(file.parent / f"{name}.yaml")
         if unread := included.keys() - INCLUDABLE:
             raise ValueError(f"{name}.yaml: an include has no section {', '.join(sorted(unread))}")
         for section in SHARED:

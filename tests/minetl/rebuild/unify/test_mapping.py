@@ -119,3 +119,9 @@ def test_the_names_are_those_of_the_published_mapping_table() -> None:
     columns = json.loads(SCHEMA.read_text())["properties"]
     for name, names in (("part", ColumnPart), ("by", FoundBy), ("aside", Aside)):
         assert set(columns[name]["enum"]) == set(names)
+
+
+def test_a_column_that_is_said_twice_is_refused(tmp_path: Path) -> None:
+    text = LOCATION.replace("        Mine Name: name\n", "        Mine Name: name\n        Mine Name: other_name\n")
+    with pytest.raises(MappingError, match=r"given twice.*Mine Name"):
+        load(tmp_path, text)
