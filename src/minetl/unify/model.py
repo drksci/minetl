@@ -5,6 +5,8 @@ enum."""
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
 
@@ -12,7 +14,9 @@ import duckdb
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from minetl.contracts import BASE_COLUMNS
 from minetl.contracts.states import Named
+from minetl.unify.names import ValueType
 
 # LinkML's own types (`linkml:types`), which a file imports rather than declares.
 LINKML_TYPES = frozenset(
@@ -40,6 +44,31 @@ LINKML_TYPES = frozenset(
 )
 BUILTIN = "linkml:"
 NUMBERS = frozenset({"decimal", "double", "float", "integer"})
+WHOLE = "integer"
+FLAGS = "boolean"
+TIMES = frozenset({"date", "date_or_datetime", "datetime", "time"})
+# types that the vocabulary file declares, and that the layer treats by name
+GEOMETRY_TYPE = "geometry"
+NAME_TYPE = "name"
+YEAR_TYPE = "year"
+POSITION = "position"  # the property whose stated accuracy a kind's table holds beside it
+# What the expression of a computed property may be made of, as DuckDB's parser names it. The file may be written by a
+# model, so what is not listed is refused: no query, no star, no parameter, and no function that reads anything.
+_EXPRESSION_CLASSES = frozenset(
+    "BETWEEN CASE CAST COLUMN_REF COMPARISON CONJUNCTION CONSTANT FUNCTION LAMBDA OPERATOR TYPE".split()  # noqa: SIM905
+)
+_ARROW_LAMBDA = "SINGLE_ARROW"
+# read as words: a list of them would be a hundred lines
+_FUNCTION_WORDS = """
++ - * / // % ^ ** || ~~ !~~ ~~* !~~*
+abs round floor ceil trunc sign sqrt pow power exp ln log log10 log2 pi radians degrees sin cos tan asin acos atan atan2
+greatest least nullif lower upper trim length len strlen concat concat_ws contains starts_with ends_with substr
+substring replace regexp_matches regexp_extract array_to_string list_value list_pack struct_pack struct_extract
+list_extract list_transform list_apply list_filter list_reduce list_contains list_has_any list_has_all list_position
+list_concat list_distinct list_unique list_sort list_reverse_sort list_sum list_avg list_min list_max list_count
+list_aggregate flatten
+"""
+EXPRESSION_FUNCTIONS = frozenset(_FUNCTION_WORDS.split())
 INCLUDABLE = frozenset({"id", "name", "prefixes", "default_prefix", "types", "classes", "enums"})
 SHARED = ("types", "classes", "enums")  # what an include adds to
 TERMS_NAMED_BY = {"group": "commodity_group", "realm": "working_realm"}  # a term's annotation, and the list it is of
@@ -51,6 +80,23 @@ class Choose(Named):
     LARGEST = "largest"
     SMALLEST = "smallest"
     EVERY = "every"
+
+
+class ColumnRole(Named):
+    """What a column of a kind's table says of its property."""
+
+    VALUE = "value"
+    QUALIFIER = "qualifier"
+    UNIT = "unit"
+    ACCURACY = "accuracy"
+    MISSING = "missing"
+
+
+@dataclass(frozen=True)
+class KindColumn:
+    name: str
+    property: str
+    role: ColumnRole
 
 
 class _Part(BaseModel):
@@ -177,12 +223,97 @@ class Ontology(_Part):
             raise ValueError("; ".join(faults))
         return self
 
+    @model_validator(mode="after")
+    def _computed_and_columns(self) -> Ontology:
+        faults: list[str] = []
+        for kind, holder in self.classes.items():
+            for name, said in holder.attributes.items():
+                ours = said.annotations
+                if bool(ours.from_) != (ours.expression is not None):
+                    faults.append(f"{kind}.{name}: a computed property has both from and expression")
+                elif ours.expression is not None and (why := _refused(ours.expression, ours.from_)):
+                    faults.append(f"{kind}.{name}: expression {why}")
+            taken = {c.casefold(): "a common column" for c in BASE_COLUMNS}  # DuckDB names columns without case
+            for column in self.columns(kind):
+                of = f"of `{column.property}`"
+                if (other := taken.setdefault(column.name.casefold(), of)) != of:
+                    faults.append(f"{kind}: two columns named `{column.name}`, {other} and {of}")
+            try:
+                self.computed(kind)
+            except ValueError as error:
+                faults.append(str(error))
+        if faults:
+            raise ValueError("; ".join(faults))
+        return self
+
+    def _chain(self, range_: str) -> list[str]:
+        """A range and the types it is a type of, the last its base."""
+        chain = [range_]
+        while chain[-1] in self.types and self.types[chain[-1]].typeof not in chain:
+            chain.append(self.types[chain[-1]].typeof)
+        return chain
+
     def _base(self, range_: str) -> str:
-        seen: set[str] = set()
-        while range_ in self.types and range_ not in seen:
-            seen.add(range_)
-            range_ = self.types[range_].typeof
-        return range_
+        return self._chain(range_)[-1]
+
+    def value_type(self, said: Property) -> ValueType:
+        range_ = said.range or self.default_range
+        if range_ in self.enums:
+            return ValueType.TERM
+        if range_ in self.classes:
+            return ValueType.RELATION
+        chain = self._chain(range_)
+        if GEOMETRY_TYPE in chain:
+            return ValueType.GEOMETRY
+        if NAME_TYPE in chain:
+            return ValueType.NAME
+        base = chain[-1]
+        if base == FLAGS:
+            return ValueType.FLAG
+        if base == WHOLE:
+            return ValueType.COUNT
+        if base in NUMBERS:
+            return ValueType.QUANTITY
+        return ValueType.TIME if base in TIMES else ValueType.TEXT
+
+    def is_year(self, said: Property) -> bool:
+        return YEAR_TYPE in self._chain(said.range or self.default_range)
+
+    def is_list(self, said: Property) -> bool:
+        """Whether a thing has several values of it: every value, or one for each term it is `of`."""
+        return said.annotations.choose is Choose.EVERY or said.annotations.of is not None
+
+    def columns(self, kind: str) -> tuple[KindColumn, ...]:
+        """The columns of a kind's table after its `id`, in the order of the vocabulary."""
+        out: list[KindColumn] = []
+        for name, said in self.classes[kind].attributes.items():
+            held = self.value_type(said)
+            out.append(KindColumn(name, name, ColumnRole.VALUE))
+            if held in (ValueType.QUANTITY, ValueType.COUNT, ValueType.TIME):  # what can be "at least" or "about"
+                out.append(KindColumn(f"{name}_{ColumnRole.QUALIFIER}", name, ColumnRole.QUALIFIER))
+            if held is ValueType.QUANTITY and said.unit is None:  # the unit differs from value to value
+                out.append(KindColumn(f"{name}_{ColumnRole.UNIT}", name, ColumnRole.UNIT))
+            if name == POSITION and held is ValueType.GEOMETRY:
+                out.append(KindColumn(f"{name}_{ColumnRole.ACCURACY}_m", name, ColumnRole.ACCURACY))
+            out.append(KindColumn(f"{name}_{ColumnRole.MISSING}", name, ColumnRole.MISSING))
+        return tuple(out)
+
+    def computed(self, kind: str) -> tuple[tuple[str, ...], ...]:
+        """The computed properties of a kind, in rounds: each is worked out after those that it reads."""
+        inputs = {
+            name: set(said.annotations.from_) - {name}
+            for name, said in self.classes[kind].attributes.items()
+            if said.annotations.expression is not None
+        }
+        rounds: list[tuple[str, ...]] = []
+        while inputs:
+            ready = tuple(name for name, read in inputs.items() if not read & inputs.keys())
+            if not ready:
+                raise ValueError(f"{kind}: computed from one another: {', '.join(sorted(inputs))}")
+            rounds.append(ready)
+            for name in ready:
+                del inputs[name]
+        return tuple(rounds)
 
     def _unread(self, holder: Kind, predicate: str) -> str | None:
         """Why `predicate` is not one over the record's own terms: it names properties of the kind, and every word it
@@ -201,11 +332,67 @@ class Ontology(_Part):
         return None
 
 
+def _parsed(sql: str) -> dict[str, Any]:
+    """`sql` as DuckDB's own parser reads it."""
+    with duckdb.connect() as parser:  # its own: a result left unread on the shared one would stop the next user of it
+        rows = parser.execute("SELECT json_serialize_sql(?)", [sql]).fetchall()
+    return cast("dict[str, Any]", json.loads(rows[0][0]))
+
+
+def _bare(tree: dict[str, Any]) -> dict[str, Any] | None:
+    """The one selected expression of a query that has nothing else, or None."""
+    if tree["error"] or len(tree["statements"]) != 1:
+        return None
+    node = dict(tree["statements"][0]["node"])
+    selected = node.pop("select_list", [])
+    empty = dict(_parsed("SELECT 1")["statements"][0]["node"])
+    del empty["select_list"]
+    return selected[0] if node == empty and len(selected) == 1 else None
+
+
+def _refused(expression: str, inputs: Sequence[str]) -> str | None:
+    """Why `expression` is not one expression over `inputs` that reads nothing else."""
+    if (root := _bare(_parsed(f"SELECT {expression}"))) is None:
+        return f"is not one expression: `{expression}`"
+    nodes: list[tuple[object, frozenset[str]]] = [(root, frozenset(inputs))]
+    while nodes:
+        node, names = nodes.pop()
+        if isinstance(node, list):
+            nodes += [(each, names) for each in cast("list[object]", node)]
+        if not isinstance(node, dict):
+            continue
+        said = cast("dict[str, Any]", node)
+        of = said.get("class")
+        if of is not None and of not in _EXPRESSION_CLASSES:
+            return f"may not hold a {str(of).lower()}"
+        if of == "COLUMN_REF" and said["column_names"][0] not in names:
+            return f"reads `{'.'.join(said['column_names'])}`, which from does not name"
+        if of == "FUNCTION":
+            function = said["function_name"]
+            if function.lower() not in EXPRESSION_FUNCTIONS or len(said["qualified_name"]["path"]) != 1:
+                return f"may not call `{function}`"
+        if of == "LAMBDA":
+            if said.get("syntax_type") == _ARROW_LAMBDA:  # DuckDB no longer binds it
+                return "holds `->`: a lambda is written `lambda x: ...`"
+            held: list[object] = [said["lhs"]]
+            own: set[str] = set()
+            while held:  # one name, or a row of them
+                part = held.pop()
+                if isinstance(part, list):
+                    held += cast("list[object]", part)
+                elif isinstance(part, dict):
+                    one = cast("dict[str, Any]", part)
+                    own.update(one.get("column_names", ()))
+                    held += one.values()
+            nodes.append((said["expr"], names | own))
+            continue
+        nodes += [(each, names) for each in said.values()]
+    return None
+
+
 def named(predicate: str) -> tuple[set[str], set[str]]:
     """The columns and the text constants of an SQL predicate, by DuckDB's own parser; none if it is not one."""
-    with duckdb.connect() as parser:  # its own: a result left unread on the shared one would stop the next user of it
-        rows = parser.execute("SELECT json_serialize_sql(?)", [f"SELECT 1 WHERE {predicate}"]).fetchall()
-    tree: dict[str, Any] = json.loads(rows[0][0])
+    tree = _parsed(f"SELECT 1 WHERE {predicate}")
     columns: set[str] = set()
     words: set[str] = set()
     nodes: list[object] = [] if tree["error"] or len(tree["statements"]) != 1 else [tree]

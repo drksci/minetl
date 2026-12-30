@@ -105,7 +105,7 @@ _GROUP = 'thing_id, property, "of"'
 # Parquet files, which DuckDB reads within its memory limit, or a table, for tests and small inputs.
 Rows = pa.Table | Sequence[Path]
 
-_ID_SCHEMA = pa.schema([("id", pa.string()), ("thing_id", pa.string())])  # of `members` and of `targets`
+ID_SCHEMA = pa.schema([("id", pa.string()), ("thing_id", pa.string())])  # of `members` and of `targets`
 _FUNCTION_LOCK = threading.Lock()  # a function is of the database: two calls must not both create it
 
 
@@ -127,45 +127,54 @@ def _rules(ontology: Ontology) -> pa.Table:
     return pa.Table.from_pylist(rows, _RULE_SCHEMA)
 
 
-def _view(con: duckdb.DuckDBPyConnection, name: str, rows: Rows, schema: pa.Schema) -> None:
+def view(con: duckdb.DuckDBPyConnection, name: str, rows: Rows, schema: pa.Schema) -> None:
     """`rows` as the view `name`; no file at all is an empty table of `schema`."""
     if isinstance(rows, pa.Table):
         con.register(name, rows)
     elif not rows:
         con.register(name, schema.empty_table())
     else:
-        files = ", ".join(_text(str(f)) for f in rows)
+        files = ", ".join(literal(str(f)) for f in rows)
         con.execute(f"CREATE OR REPLACE TEMP VIEW {name} AS SELECT * FROM read_parquet([{files}])")
 
 
-def _register(con: duckdb.DuckDBPyConnection, statements: Rows, members: Rows) -> None:
-    _view(con, "choose_statements", statements, STATEMENT_SCHEMA)
-    _view(con, "choose_members", members, _ID_SCHEMA)
+def register(con: duckdb.DuckDBPyConnection, statements: Rows, members: Rows) -> None:
+    view(con, "choose_statements", statements, STATEMENT_SCHEMA)
+    view(con, "choose_members", members, ID_SCHEMA)
 
 
-def _text(value: str) -> str:
+def literal(value: str) -> str:
     """A string constant of SQL."""
     return "'" + value.replace("'", "''") + "'"
 
 
-def _column(name: str) -> str:
+def quoted(name: str) -> str:
     """A column's name in SQL."""
     return '"' + name.replace('"', '""') + '"'
 
 
 # a value as a number, for `largest` and `smallest`: a number, a flag, or the start of a period, where a year or a
 # month stands for its first day
-_ORDINAL = """coalesce(s.number,
+ORDINAL = """coalesce(s.number,
     CASE s.term WHEN 'true' THEN 1 WHEN 'false' THEN 0 END,
     epoch(TRY_CAST(s.starts || CASE length(s.starts) WHEN 4 THEN '-01-01' WHEN 7 THEN '-01' ELSE '' END
                    AS TIMESTAMP)))"""
 
-_RANK = f"""CASE
+RANK = f"""CASE
     WHEN s.origin = '{Origin.CURATED}' THEN 1
     WHEN s.origin = '{Origin.SOURCE}' AND s.mapping_origin = '{MappingOrigin.CURATED}' THEN 2
     WHEN s.origin = '{Origin.SOURCE}' THEN 3
     WHEN s.origin = '{Origin.DERIVED}' THEN 4
     ELSE 5 END"""
+
+
+def choose_key(how: str) -> str:
+    """The sort key that a property's `choose`, the SQL expression `how`, gives a statement `s`."""
+    return f"CASE {how} WHEN '{Choose.LARGEST}' THEN -({ORDINAL}) WHEN '{Choose.SMALLEST}' THEN {ORDINAL} ELSE 0 END"
+
+
+# the order of the statements of one value's group, over the columns `rank` and `choose_key`; it is total
+ORDER = "rank, choose_key, confidence DESC NULLS LAST, as_at DESC NULLS LAST, statement_id"
 
 # what makes two statements say the very same value; a reference says a thing, whichever of its records it names
 _VALUE = """CASE
@@ -185,9 +194,8 @@ _VALUES = f"""
                s.source, s.licence, s.number, s.unit, s.accuracy_m, r.how, r.tolerance,
                CASE WHEN octet_length(s.geometry_wkb) <= {_POINT_BYTES} THEN s.geometry_wkb END AS point_wkb,
                {_VALUE} AS value_key,
-               {_RANK} AS rank,
-               CASE r.how WHEN '{Choose.LARGEST}' THEN -({_ORDINAL}) WHEN '{Choose.SMALLEST}' THEN {_ORDINAL}
-                    ELSE 0 END AS choose_key,
+               {RANK} AS rank,
+               {choose_key("r.how")} AS choose_key,
                s.as_at
         FROM (
             SELECT * REPLACE (CASE WHEN isfinite(number) THEN number END AS number,
@@ -201,8 +209,7 @@ _VALUES = f"""
     ),
     ordered AS (
         SELECT * EXCLUDE (rank, choose_key, as_at),
-               row_number() OVER (PARTITION BY {_GROUP} ORDER BY rank, choose_key, confidence DESC NULLS LAST,
-                                  as_at DESC NULLS LAST, statement_id, value_key) AS n,
+               row_number() OVER (PARTITION BY {_GROUP} ORDER BY {ORDER}, value_key) AS n,
                count(*) OVER (PARTITION BY {_GROUP}) AS said_count
         FROM said WHERE value_key IS NOT NULL
     )
@@ -272,8 +279,8 @@ def cells(
     A property of `choose: every` has a row for each value; any other has one, by the first statement in the order.
     """
     con = con.cursor()
-    _register(con, statements, members)
-    _view(con, "choose_targets", targets, _ID_SCHEMA)
+    register(con, statements, members)
+    view(con, "choose_targets", targets, ID_SCHEMA)
     con.register("choose_rules", _rules(ontology))
     with _FUNCTION_LOCK:
         if not con.execute("SELECT 1 FROM duckdb_functions() WHERE function_name = 'minetl_point'").fetchall():
@@ -304,16 +311,16 @@ def _not_applicable(ontology: Ontology) -> Iterator[str]:
             for column in sorted(named(predicate)[0]):
                 # only a term of the property's list says what a thing is: a publisher's unjudged word does not
                 listed = ontology.enums[holder.attributes[column].range or ""].permissible_values
-                terms = ", ".join(map(_text, listed))
+                terms = ", ".join(map(literal, listed))
                 shown.append(
-                    f"(SELECT c.thing_id, CASE WHEN s.term IN ({terms}) THEN s.term END AS {_column(column)} "
+                    f"(SELECT c.thing_id, CASE WHEN s.term IN ({terms}) THEN s.term END AS {quoted(column)} "
                     f"FROM choose_cells c JOIN choose_statements s ON s.id = c.statement_id "
-                    f"WHERE c.property = {_text(column)} AND s.kind = {_text(kind)})"
+                    f"WHERE c.property = {literal(column)} AND s.kind = {literal(kind)})"
                 )
             things = " UNION ".join(f"SELECT thing_id FROM {one}" for one in shown)
             joins = " ".join(f"LEFT JOIN {one} AS t{i} USING (thing_id)" for i, one in enumerate(shown))
             yield (
-                f"SELECT thing_id, {_text(name)} AS property, 2 AS place, '{Missing.NOT_APPLICABLE}' AS missing "
+                f"SELECT thing_id, {literal(name)} AS property, 2 AS place, '{Missing.NOT_APPLICABLE}' AS missing "
                 f"FROM ({things}) {joins} GROUP BY thing_id HAVING NOT bool_or({predicate})"
             )
 
@@ -332,8 +339,8 @@ def reasons(
     6.1b say `pending`, `error` or `not_fillable`.
     """
     con = con.cursor()
-    _register(con, statements, members)
-    _view(con, "choose_cells", cells, CELL_SCHEMA)
+    register(con, statements, members)
+    view(con, "choose_cells", cells, CELL_SCHEMA)
     stated = f"""
         SELECT m.thing_id, s.property,
                CASE WHEN s.is_invalid THEN 1 ELSE 3 END AS place,
