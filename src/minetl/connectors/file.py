@@ -118,7 +118,7 @@ class FileOptions(FormatOptions):
     member: str | tuple[str, ...] | None = None
     """The file of the zip; mdb (its first database), shapefile and gdb (all) need none, and the last two take many."""
     pin: Pin | None = None
-    """Read the owner's pinned copy from the staging store instead of asking the publisher."""
+    """Read a pinned copy, obtained by hand, from the staging store instead of asking the publisher."""
     position: Position | None = None
     """Where the point of a csv row is, for `geometry_wkb`."""
     tables: Mapping[str, OsmTable] = {}

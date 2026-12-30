@@ -1,44 +1,41 @@
-// Where each document is on the site. Every Markdown file under docs/ has a page; what is not a document (code, settings,
-// a proposal under way) is linked to on GitHub.
+// What is on the site: the guide, and nothing else.
 
 export const SITE = 'https://drksci.github.io';
 export const BASE = '/minetl';
 export const REPO = 'https://github.com/drksci/minetl';
 
-/** Folders of docs/ -> part of the site. The first that fits is taken; a new file needs no line here. */
-export const PARTS = [
-	{ from: 'docs/minetl/rebuild/adr/', to: 'decisions' },
-	{ from: 'docs/minetl/rebuild/', to: 'plans' },
-	{ from: 'docs/minetl/', to: 'legacy' },
-	{ from: 'docs/research/', to: 'studies' },
-	{ from: 'docs/ontology-proposed/', to: 'studies' },
-	{ from: 'docs/', to: 'records' },
+/** A section of the menu. Its name leads to its overview; `pages` are `docs/guide/<page>.md`, in the order of the menu.
+ * What is a draft as a whole says so once, at its name. */
+export const SECTIONS = [
+	{ label: 'Start', pages: ['why', 'concepts', 'architecture'] },
+	{
+		label: 'Examples',
+		overview: 'examples',
+		pages: ['twins', 'versions', 'newcomer', 'flood', 'acme', 'mine', 'slip', 'reports', 'basins', 'publisher', 'gap', 'typo'].map((p) => `examples/${p}`),
+	},
+	{ label: 'Source', overview: 'source', pages: ['pull', 'read', 'write', 'store', 'errata'] },
+	{ label: 'Unify', overview: 'unify', draft: true, pages: ['unify/read', 'unify/write', 'model', 'map', 'match', 'polyfill', 'ripple'] },
+	{ label: 'API', overview: 'api', draft: true, pages: ['api/read', 'api/write', 'cache'] },
+	{ label: 'Operate', overview: 'operate', pages: ['runs', 'withdrawal', 'settings', 'cli'] },
+	{ label: 'Extend', overview: 'extend', pages: ['catalogue', 'connectors', 'plugins', 'interface'] },
+	{ label: 'Reference', overview: 'reference', pages: ['data', 'principles', 'roadmap', 'glossary', 'contributing'] },
 ];
+const DRAFTS = new Set(['store', 'errata']);
 
-/** `docs/guide/<file>.md`, in the order of the menu. */
-export const GUIDE = [
-	{ file: 'concepts', section: 'start' },
-	{ file: 'data', section: 'start' },
-	{ file: 'sources', section: 'start' },
-	{ file: 'architecture', section: 'design' },
-	{ file: 'pipeline', section: 'design' },
-	{ file: 'policies', section: 'design' },
-	{ file: 'unify', section: 'design' },
-	{ file: 'fetching', section: 'design' },
-	{ file: 'checks', section: 'design' },
-	{ file: 'publishing', section: 'design' },
-	{ file: 'schema', section: 'design' },
-	{ file: 'principles', section: 'design' },
-	{ file: 'cli', section: 'use' },
-	{ file: 'runs', section: 'use' },
-	{ file: 'settings', section: 'use' },
-	{ file: 'corrections', section: 'use' },
-	{ file: 'catalogue', section: 'extend' },
-	{ file: 'connectors', section: 'extend' },
-	{ file: 'plugins', section: 'extend' },
-	{ file: 'roadmap', section: 'project' },
-	{ file: 'glossary', section: 'project' },
-];
+/** Every page of `docs/guide`, with its section. `contributing` is a file of the repository itself. */
+export const GUIDE = SECTIONS.flatMap(({ label, overview, draft, pages }) =>
+	[...(overview ? [overview] : []), ...pages]
+		.filter((file) => file !== 'contributing')
+		.map((file) => ({ file, section: label, isOverview: file === overview, draft: draft || DRAFTS.has(file) })),
+);
 
-export const section = (/** @type {string} */ name) =>
-	GUIDE.filter((p) => p.section === name).map((p) => ({ slug: `guide/${p.file}` }));
+const BADGE = /** @type {const} */ ({ text: 'Draft', variant: 'caution' });
+
+/** The menu, as Starlight reads it. The first entry of a section is its overview, and is drawn as its name (Sidebar.astro). */
+export const MENU = SECTIONS.map(({ label, overview, draft, pages }) => ({
+	label,
+	items: [
+		overview ? { slug: `guide/${overview}`, ...(draft ? { badge: BADGE } : {}) } : { label: 'Start', link: '/' },
+		...pages.map((file) => ({ slug: `guide/${file}`, ...(DRAFTS.has(file) ? { badge: BADGE } : {}) })),
+	],
+}));

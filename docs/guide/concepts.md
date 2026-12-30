@@ -1,68 +1,82 @@
 # Concepts
 
-Governments publish a great deal about mines, each agency in its own way. minetl brings it together in two layers.
+minetl turns the lists of many offices into one table, and every value in it says where it came from. You describe the lists. The table is worked out from them:
 
-```mermaid
-flowchart LR
-    publishers["Publishers"] --> source["<b>Source</b><br/>what each one said"] --> unify["<b>Unify</b><br/>one vocabulary,<br/>one record a site"]
-```
+**Table = F(published lists)**
 
-| | Source | Unify |
-|---|---|---|
-| Holds | what each publisher served, and it as tables | the same facts on one model |
-| Words and units | the publisher's own | shared by all |
-| One mine in three registers | three rows, in three tables | one site, with what each said |
-| Changes a value | never | converts it, in a table of its own, and names the source |
-| Dataset | [`minetl-source`](https://huggingface.co/datasets/drksci/minetl-source) | [`minetl-facets`](https://huggingface.co/datasets/drksci/minetl-facets) |
-| State | built | a first version, [being redesigned](roadmap.md) |
+When a list changes, or the way it is understood does, only what depends on it is worked out again. This page follows one number, the ghosts of Raven Hall, from an office's list to
+the answer. The county is [made up](examples.md).
 
-Use the source layer for one publisher's data as it is, and the unify layer to ask one question of them all.
+<!-- figure: layers -->
 
 ## Source
 
-Each thing a publisher offers is a **source**. A **connector** knows how to read one kind of server, so many sources share one.
+A **source** is one list that an office publishes. You describe it in an entry, which says where it is and how to read it:
 
-```mermaid
-flowchart LR
-    a["Queensland"] --> arcgis["<b>One connector</b>"]
-    b["Ontario"] --> arcgis
-    c["Ireland"] --> arcgis
-    arcgis --> tables[("A table for each")]
+```yaml "kind: file"
+xx_town_hall:
+  country: XX
+  url: https://townhall.acme.example/town_hall.csv
+  kind: file
+  options: {format: csv}
 ```
 
-What arrives is stored exactly as it was served. Tables are made from that copy, so they can always be made again.
+`kind` names a **connector**, the code that speaks one protocol. There are connectors for 11 kinds of service, from a CSV file to a map server, so most sources need an entry and no code. [Catalogue](catalogue.md), [connectors](connectors.md)
 
-```mermaid
-flowchart LR
-    served["As served"] -->|kept for good| copy[("<b>Our copy</b>")] -->|made again<br/>at any time| table["Table"]
+## Snapshot
+
+A **snapshot** is the record of one fetch. The bytes are kept exactly as the office served them, under their SHA-256, and are never changed:
+
+```text title="town_hall.csv, 4cef3028…" "RAVEN HALL,3"
+HOUSE_NO,HOUSE_NM,GHOST_CT,HT_FT,STATUS,LON,LAT
+1,RAVEN HALL,3,30,HAUNTED,0.00100,0.00200
 ```
 
-## Unify
+The next fetch adds a snapshot beside this one. Everything that follows is made from the bytes, so it can be deleted and made again, and no mistake above this line is final. The price is that the
+data is stored twice. [Source](source.md)
 
-A **mapping** says what each publisher's column means in the shared vocabulary: `DEPTH_FT` is a depth, in feet.
+## Statement
 
-```mermaid
-flowchart LR
-    one["DEPTH_FT<br/>138"] --> depth["<b>depth_m</b>"]
-    two["depth<br/>45 m"] --> depth
+A **statement** is one fact, with the office that said it. The Town Hall has a column for ghosts, and the Tourist Board hides its number in a sentence. As statements, the two can be compared:
+
+| About | Says | Said by | Where |
+|---|---|---|---|
+| house 1 | `ghosts` 3 | Town Hall | `GHOST_CT` |
+| house 1 | `ghosts` 13 | Tourist Board | `about`: “13 ghosts, best seen at midnight” |
+
+`ghosts` is a shared word, and the set of shared words is the **model**. Nobody designs it first. An AI proposes what each new column means, a test decides whether that is used, and a column that is not understood is shown as a
+gap. *Being built: today's meanings were written by hand.* [Model](model.md), [map](map.md)
+
+<!-- figure: vocabulary -->
+
+## Match
+
+A **match** says that records of two offices describe one house, and why: here, 11 metres apart and the same name. Their statements then belong together. A fixed order picks the answer to show, and the
+other is kept beside it. From the answer you can go back to the byte. [Match](match.md)
+
+<!-- figure: trace -->
+
+## Polyfill
+
+A **polyfill** finds a value that no list has, when somebody asks for it. The Old Mill's ghosts are only in a scanned letter, so the first question costs a fetch and a reading, and the next one costs nothing:
+
+```graphql "budget: 3"
+query { house(id: 3, budget: 3) { name ghosts } }
 ```
 
-Then records of the same mine become one **site**. Where sources disagree, each answer is kept.
+The Ghost Society has 1,000 letters. To scan them all first and have an AI read them would take a budget of 9,000. If people ask about 40 houses, with a letter each, it takes 360. A value found this way says how it was found, so an
+application can refuse it. *Designed, not built.* [Polyfill](polyfill.md), [API](api.md)
 
-```mermaid
-flowchart LR
-    one["Agency A:<br/>42 m deep"] --> site["<b>One site</b>"]
-    two["Agency B:<br/>45 m deep"] --> site
-    site --> both["Best value,<br/>and both answers"]
-```
+## Ripple
 
-## Trace
+A **ripple** is what an update sets off. Each step remembers what it was made from, so when the Town Hall corrects one number, its table and the houses of that county are made again, and nothing else. The same
+holds when the meaning of a column changes. *Built for the source layer, and coarser than this in the unify layer today.* [Ripple](ripple.md)
 
-Any unified value can be followed back to the publisher that said it, and to the very bytes they sent.
+<!-- figure: change -->
 
-```mermaid
-flowchart LR
-    value["<b>A value</b>"] --> record["The record"] --> bytes["The bytes<br/>served"] --> who["The publisher"]
-```
+## Stream
 
-Next: [use the data](data.md), see the [architecture](architecture.md), or look a word up in the [glossary](glossary.md).
+A **stream** passes work on as soon as there is some, instead of waiting for all of it. Four servers are asked at once, and a source that is done is decoded while the others are still being fetched. From end to end it goes page by page:
+a page becomes rows while the next is on its way, and an answer arrives with what is known, then fills in. *Asking and decoding side by side is built. Page by page is a draft.* [Read](read.md#streaming), [API](api/write.md#loading)
+
+<!-- figure: stream -->

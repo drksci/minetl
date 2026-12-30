@@ -1,39 +1,42 @@
 # Roadmap
 
-minetl is rebuilt one layer at a time. Parts of later layers were built early and are on hold; from here on, a layer
-is specified, reviewed, built and proven before the next one starts.
+What works today, what is being built, and what comes after. The source layer works, and two additions to it are designed: other public stores, and errata. The unify layer has a first version, made
+before its design was settled, and is being replaced by the one this guide describes.
 
-```mermaid
-flowchart LR
-    one["<b>1. Source layer</b><br/>fetch, keep, decode"] --> two["<b>2. Unify layer</b><br/>one vocabulary, one site"]
-    two --> three["<b>3. Documents</b><br/>and tables for the atlas"]
-    three --> four["<b>4. Cutover</b><br/>the live site moves over"]
-```
+<!-- figure: roadmap -->
 
-| Step | State | Done when |
+There are no dates. A part is finished when its checks pass, and a page of this guide loses its Draft mark when what it describes
+is built.
+
+## Built
+
+| Part | Proven by | Read on |
 |---|---|---|
-| 1. Source layer | **built** (25 December 2026) | every catalogued source is read, or says why not |
-| Standard cards on both datasets | **under way** | each published source and table has a card in one layout |
-| 2. Unify layer | **agreed** (28 December 2026), being built | every shared value is made by the new design, and can be followed back |
-| 3. Documents and atlas tables | on hold until 2 is done | the rebuild gives all the live site shows, in the same detail |
-| 4. Cutover | not started | the live site reads the rebuild, and the current pipeline is deleted |
+| The source layer: every catalogued source is read, or says why not | `status`, which puts each source in one state | [Architecture](architecture.md#pipeline) |
+| Connectors for the protocols that publishers use | one contract suite that every connector passes, with no network | [Connectors](connectors.md) |
+| Incremental, resumable runs | a killed run goes on where it stopped; bytes that did not change make nothing again | [Read](read.md#resume) |
+| Checks, holds and quarantine | the last good copy stays until a better one has passed | [Write](write.md#checks) |
+| Two public datasets, with a card for each source | `verify` reads the published bytes back and compares them | [Data](data.md) |
+| A first version of the unified tables | published in `minetl-facets` | [Data](data.md#unify) |
 
-The design of step 2 is in [Unify](unify.md). It takes in the [rules](policies.md#rules) that decide
-what is filled for which records.
+## Building
 
-Beside these steps, the lake is getting more places to be. Hugging Face, which the live minetl uses, becomes one
-option, beside a folder and S3 storage. That is in design.
+| Part | Done when | Read on |
+|---|---|---|
+| The unify layer | every unified value is made by the new design, and can be followed back to its publisher | [Model](model.md) (draft) |
+| A public store that is not only Hugging Face | the same run publishes to a folder or an S3 bucket by changing one setting | [Store](store.md) (draft) |
 
-There are no dates: a step ends when its checks pass. Scheduled runs are not decided yet; until then a run is started by hand.
+## Draft
 
-## Process
+These are designed, and described where they belong. Each section there is marked Draft, and says what happens today.
 
-```mermaid
-flowchart TB
-    idea["Proposal<br/><i>why, and what</i>"] --> spec["Requirements<br/><i>with scenarios</i>"] --> review{"Approved?"}
-    review -->|yes| build["Built, with tests"] --> audit["Checked by someone<br/>who did not build it"] --> archive["Requirements<br/>come into force"]
-    review -->|no| idea
-```
+| Part | Read on |
+|---|---|
+| Streaming, page by page, into the tables and out to an application | [Read](read.md#streaming), [API](api/write.md#loading) |
+| Polyfills: from formulas, documents and AI, lazy, sync or async, by rule | [Polyfill](polyfill.md) |
+| An API over the unified tables | [API](api.md) |
+| Corrections that take effect | [Errata](errata.md) |
+| Tables split by area | [Write](write.md#partitions) |
+| Schedules, several computers, and tracing | [Runs](runs.md#schedule) |
 
-Proposals and their tasks are in [`openspec/changes`](../../openspec/changes), and the requirements in force are in
-[`openspec/specs`](../../openspec/specs). That is the only list of work, so nothing has to be kept in step with it.
+How a part gets from an idea to "built" is in [contributing](../../CONTRIBUTING.md).

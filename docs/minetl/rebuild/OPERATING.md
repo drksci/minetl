@@ -1,12 +1,12 @@
 # Operating the rebuild
 
 How the work is run, where it stands, and how a new session picks it up. The lead keeps the state table below true
-in the same pull request as any merge that changes it. The design is [PLAN.md](PLAN.md); the tasks are
+in the same pull request as any merge that changes it. The design is in [the guide](../../guide/README.md) and the open changes; the tasks are
 `openspec/changes/`; this page is the method, the order of work and the state.
 
 ## Starting a session, or taking one over
 
-1. Read `AGENTS.md`, `openspec/config.yaml`, [PLAN.md](PLAN.md) sections 1 to 6 and 17, [NAMING.md](NAMING.md),
+1. Read `AGENTS.md`, `openspec/config.yaml`, [the guide](../../guide/README.md), [NAMING.md](NAMING.md),
    and this page. Not a summary of them.
 2. Load the skill of every framework the task touches before designing, specifying or reviewing with it: `cocoindex` (project skill, `.claude/skills/cocoindex`, from the CocoIndex repository), `hf-cli`, and `wrangler` for Cloudflare. A spec that says what a framework cannot do cites the skill or the framework's documentation for it, not memory.
 3. Read the state table below and `openspec list`. Do not rely on what a previous session remembered.
@@ -35,7 +35,7 @@ without that approval; their code is on `main` and their data is public, and non
 **The circuit breaker.** Work stops, and the owner is asked, the moment any of these is true:
 
 - the task belongs to a layer that is not approved (the table below says which are);
-- a plan, ruling or task contradicts a decision in `openspec/config.yaml` or PLAN.md section 17;
+- a plan, ruling or task contradicts a decision in `openspec/config.yaml`;
 - the next task would be built on a layer that is not closed.
 
 **Owner, 2026-12-24: the lead does everything except spending and deploys.** The goal is parity: the rebuild
@@ -51,8 +51,8 @@ and its date in the change's `proposal.md`, and reports it. A passing test or a 
 | later | S3, S6 | **no** | specified only |
 
 A layer is **closed** when every task of it is ticked by a check that was run (not by a pull request's claim), its
-commands have been run on the real store with what they printed in [MEASUREMENTS.md](MEASUREMENTS.md), the architect
-has reviewed it against its spec and PLAN.md, and the owner has been shown the result. An open task is finished, or
+commands have been run on the real store with what they printed in the change, the architect
+has reviewed it against its spec, and the owner has been shown the result. An open task is finished, or
 moved out by a written ruling; it is never left behind.
 
 ## Milestones of layer 1
@@ -93,7 +93,7 @@ written here in the same merge. Until then it is **OPEN**. M1's tasks are in
 | | Milestone | Tasks | Requirements | State | Proof, or what is left |
 |---|---|---|---|---|---|
 | M1 | A source is fetched, stored as served and decoded into its tables | 1.1 to 1.6, 2.1 to 2.4, 3.2, 3.3, 4.3, 6.1 to 6.3 of `s1-first-table`; `source-layer-defects` 1.1 to 4.2 | `openspec/specs/landing`, `openspec/specs/naming-and-contracts` | **PASSED** 2026-12-24: independent audits at `dadafaf7`, `57b6a917` and `79796e50`, their findings put right, then the architect's drift check | `source-layer-defects/tasks.md` names the test of each task; the fast tier on the merged tree of #349: 1422 passed, 1 expected failure. It was marked passed on 2026-12-24 in error, before the check below. Task 4.2 (`run --pin`, `add <source>`) is not to be built |
-| M2 | Every kind of connector is proven, or says why not | SPRINTS.md 3.8, `source-coverage` 1.5 and 1.6 | `openspec/specs/harness` | **PASSED** 2026-12-24 | `test_adapter_kinds.py` runs every kind through the contract suite with no network, on the recorded answers of a real publisher (`tests/pins`) or, for want of one, on a written body with the reason. The guide, "How each is proven", says which, and the suite holds it to that |
+| M2 | Every kind of connector is proven, or says why not | [SPRINTS](https://github.com/drksci/minetl/blob/cf023cc2/docs/minetl/rebuild/SPRINTS.md) 3.8, `source-coverage` 1.5 and 1.6 | `openspec/specs/harness` | **PASSED** 2026-12-24 | `test_adapter_kinds.py` runs every kind through the contract suite with no network, on the recorded answers of a real publisher (`tests/pins`) or, for want of one, on a written body with the reason. The guide, "How each is proven", says which, and the suite holds it to that |
 | M3 | A run cannot fill the disk, and its work folder can be deleted | `s2-first-publish/tasks.md` 2.1, 2.3 | `s2-first-publish/specs/landing` | **PASSED** 2026-12-24 | `test_large_bodies.py`, `test_cycle.py` (#305) |
 | M4 | The sources that failed on our side work, through options and the common adapters | `source-fixes` 1.1 to 1.8 | `openspec/specs/landing`, `openspec/specs/naming-and-contracts` | **PASSED** 2026-12-24: independent audits at `dadafaf7`, `57b6a917` and `79796e50`, their findings put right, then the architect's drift check | #308 to #310: 1033 passed. Archived. The Norwegian service of 1.6 answered 503 to a last `check` on 2026-12-24 at 14:55 AEST: its entry is `down` with that date, which is a finished state |
 | M5 | A refused source is tried in a browser; one session a host; each blocked source is tested once | `browser-access` 1.1 to 1.3, 2.1 to 2.3 | `openspec/specs/landing` | **PASSED** 2026-12-24: independent audits at `dadafaf7`, `57b6a917` and `79796e50`, their findings put right, then the architect's drift check | `test_browser_step.py`: 12 passed with the real script and Chrome on the iMac. The gate skips 4 of them unless it is given `NODE_PATH`, as `run.sh` is (below). One pass of `probe --compare` on 13 sources (#314): none became fetchable |
@@ -109,7 +109,7 @@ written here in the same merge. Until then it is **OPEN**. M1's tasks are in
 
 **Layer 1 is closed: the architect's statement, 2026-12-25.** Every task of it is ticked by a check that was run. The
 gate passed on `98217d28`, 2,042 tests. What was run on the real store with that code is in
-[MEASUREMENTS.md](MEASUREMENTS.md). Its requirements are in force in `openspec/specs/`, and each difference from the
+[the measurements of that day](https://github.com/drksci/minetl/blob/cf023cc2/docs/minetl/rebuild/MEASUREMENTS.md). Its requirements are in force in `openspec/specs/`, and each difference from the
 design is a row of the table below. A source is fetched as served, stored, decoded into its own tables and asked again
 when it is due, with nobody watching; one that fails says why and costs no other source.
 
@@ -138,7 +138,7 @@ Most of "partly" and "stale" was text that the code had outgrown, and is correct
 `source-layer-defects`, now built and archived.
 
 **The drift check, at every milestone and before a layer closes.** The architect reads what was built against
-`openspec/config.yaml` (the owner's decisions), [PLAN.md](PLAN.md) sections 1 to 6 and 17, and the specs of the
+`openspec/config.yaml` (the owner's decisions), [the guide](../../guide/README.md), and the specs of the
 milestone, with the framework's skill loaded, and writes the result here: each difference is either put right, or
 written into the spec with the owner's agreement, or listed below as open. A milestone with an unlisted difference
 is not passed.
@@ -226,6 +226,8 @@ What a publisher's server did that our side cannot mend. Nothing is changed for 
 2. One worker, one branch, one worktree on the iMac. It changes code, tests, the spec text and these documents together.
 3. The lead reads the diff against the spec, then runs the whole fast tier on the merged tree (`gate`, below). A test
    is changed only when the design changed, and the pull request says so.
+   A change to documents only (the guide, its site, the specs, and `minetl.runner.guide` that writes parts of the guide) does
+   not run the gate: the tests of the guide, `openspec validate` and the site's build are enough (owner, 2026-12-29).
 4. Merge. If it changes a state above, this page changes in the same merge.
 5. At the end of a sprint the lead runs the milestone on the real store and the architect reviews; then the rung closes.
 

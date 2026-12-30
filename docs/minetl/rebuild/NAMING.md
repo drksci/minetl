@@ -6,8 +6,7 @@ publishers with their cards. The other cards and schemas are specified, not buil
 Every name, path and key in the rebuild is produced by one module, `minetl.contracts`, and nowhere else.
 The module is pure (no I/O, no clock, no environment), so the same rules can be implemented in TypeScript
 for the edge. The two are held together by **conformance vectors**: JSON files of input and expected
-output that both must pass. Words are defined in [GLOSSARY.md](GLOSSARY.md); everything here is shown in
-use in [EXAMPLE.md](EXAMPLE.md).
+output that both must pass. Words are defined in the [glossary](../../guide/glossary.md).
 
 ## 1. Rules for forming a name
 
@@ -73,8 +72,7 @@ ontology's names keeps the S1 comparison a plain equality with no mapping table.
   for a small global one. Reserved: `t<period>` (`t2026-12`) and two levels. Never `key=value`.
 - The catalogue itself is published as facets: `catalog_source`, `catalog_resource`, `catalog_facet`,
   `catalog_property`, `catalog_mapping`, and `catalog_stat` (measured per commit).
-- Small blobs in bulk (crops, thumbnails) are rows of a facet with a bytes column, not files (PLAN.md
-  section 2a).
+- Small blobs in bulk (crops, thumbnails) are rows of a facet with a bytes column, not files.
 
 ### There is no application state
 

@@ -1,0 +1,4 @@
+{"type": "FeatureCollection", "features": [
+  {"type": "Feature", "properties": {"ref": "T7", "title": "Raven Hall (Haunted!)", "about": "13 ghosts, best seen at midnight"}, "geometry": {"type": "Point", "coordinates": [0.0011, 0.002]}},
+  {"type": "Feature", "properties": {"ref": "T9", "title": "Gloom Cottage", "about": "Bring a torch"}, "geometry": {"type": "Point", "coordinates": [0.009, 0.004]}}
+]}

@@ -21,6 +21,7 @@ import minetl.runner.report_files  # noqa: F401  # pyright: ignore[reportUnusedI
 from minetl.connectors import registry
 from minetl.contracts import table_path
 from minetl.contracts.metadata import META_SNAPSHOT
+from minetl.contracts.names import check_source_id
 from minetl.core.errors import OptionsError, TransientError
 from minetl.core.http import FetchConfig, HttpResponse
 from minetl.harness.adapter_contract import assert_adapter_contract
@@ -123,8 +124,8 @@ def test_the_files_example_passes_the_contract(tmp_path: Path) -> None:
 
 SHOWN = [
     (page.name, block)
-    for page in sorted((ROOT / guide.GUIDE).glob("*.md"))
-    for block in re.findall(r"^```yaml\n(.*?)^```", page.read_text(), re.M | re.S)
+    for page in sorted((ROOT / guide.GUIDE).rglob("*.md"))
+    for block in re.findall(r"^```yaml[^\n]*\n(.*?)^```", page.read_text(), re.M | re.S)
 ]
 
 
@@ -136,13 +137,14 @@ def test_every_yaml_block_of_the_guide_is_accepted(page: str, block: str) -> Non
         return
     for source, entry in shown.items():
         assert not unknown_keys(entry), f"{page}: {source}"
+        check_source_id(source)
         read = Catalogue(ROOT / "catalog")._with_envelopes(entry)  # pyright: ignore[reportPrivateUsage]
         spec = SourceEntry.model_validate({**read, "source_id": source}).spec
         connector(spec, Served(b""))  # its options are checked by its connector
 
 
 def test_the_guide_shows_the_shape_and_words_of_every_part_of_the_base_class() -> None:
-    page = (ROOT / guide.GUIDE / "plugins.md").read_text()
+    page = (ROOT / guide.GUIDE / "interface.md").read_text()
     for cls, words in guide.MEMBERS.items():
         assert words.keys() == guide.members(cls), cls.__name__
         assert all(f"| `{name}" in page for name in words)

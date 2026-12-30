@@ -1,0 +1,4 @@
+house | records | metres apart | ghosts | said by | also said
+RAVEN HALL | 2 | 11 | 3 | Town Hall | 13, by the Tourist Board
+GLOOM COTTAGE | 2 | 0 | 13 | Town Hall | -
+OLD MILL | 1 | - | - | - | -

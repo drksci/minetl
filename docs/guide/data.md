@@ -1,136 +1,132 @@
 # Data
 
-Every table is Parquet on Hugging Face. It can be read without an account and without installing minetl.
+minetl is used for public records of mine sites. Two datasets hold the result, as Parquet files on Hugging Face. They can be read without an
+account, and without installing minetl.
 
-> Old mine workings are dangerous and recorded positions can be wrong. This data is not for navigation or safety decisions,
-> and a record says nothing about whether a site may be entered.
+> Old mine workings are dangerous and recorded positions can be wrong. This data is not for navigation or safety decisions, and a
+> record says nothing about whether a site may be entered.
 
-## Datasets
+<!-- figure: datasets -->
 
-```mermaid
-flowchart TB
-    want{"What do you need?"}
-    want -->|"what one publisher says,<br/>in its own words"| source[("<b>minetl-source</b>")]
-    want -->|"one record a mine,<br/>across publishers"| facets[("<b>minetl-facets</b>")]
-    source --> tables["<b>tables/</b><br/>rows, ready to query"]
-    source --> raw["<b>raw/</b><br/>the very bytes served"]
-    facets --> site["<b>facets/site</b><br/>best value of each attribute"]
-    facets --> statement["<b>facets/statement</b><br/>what every source says"]
-```
+**Coverage:** the source tables hold what each publisher in the catalogue has given so far, in many countries. The joined tables cover Australia only; other
+countries follow as their columns are mapped. The counts of today are on the cards: [`minetl-source`](https://huggingface.co/datasets/drksci/minetl-source) and
+[`minetl-facets`](https://huggingface.co/datasets/drksci/minetl-facets). The [atlas](https://drksci.com/dossier/minetl) still shows an earlier edition, so its counts are lower.
 
-The shared tables in `minetl-facets` are a first version. **Their design is under review and will change.** The source tables change
-when their publisher does, or when minetl changes how it reads them.
+## Queries
 
-The pipeline that feeds the live site publishes these, until the [cutover](roadmap.md):
-
-| Dataset | Holds |
-|---|---|
-| [`drksci/minetl`](https://huggingface.co/datasets/drksci/minetl) | the registry: one record a site, its other names, and where sources disagree |
-| [`drksci/minetl-sources`](https://huggingface.co/datasets/drksci/minetl-sources) | the current pipeline's copy of the sources, and the same values in minetl's schema |
-| [`drksci/minetl-derived`](https://huggingface.co/datasets/drksci/minetl-derived) | tables worked out from the sources and the registry, one folder a facet |
-| [`drksci/minetl-osm`](https://huggingface.co/datasets/drksci/minetl-osm) | places from OpenStreetMap and what rests on them, under the ODbL |
-
-## DuckDB
-
-Find a source:
+[DuckDB](https://duckdb.org) reads the files over the web:
 
 ```sql
-SELECT id, title, publisher, licence
-FROM 'hf://datasets/drksci/minetl-facets/facets/catalog_source/all/*.parquet'
-WHERE country = 'Australia' AND title ILIKE '%mine%';
-```
-
-Read one publisher's table, in its own columns:
-
-```sql
-SELECT "OCCURRENCE_NAME", "COMMODITY_NAMES", "ACCURACY_M"
-FROM 'hf://datasets/drksci/minetl-source/tables/au_act_minocc/data/part-*.parquet'
-LIMIT 10;
-```
-
-See how many sources record each site, and where they disagree:
-
-```sql
-SELECT name, len(sources) AS n_sources, conflict_attributes
+SELECT name, status, lon, lat
 FROM 'hf://datasets/drksci/minetl-facets/facets/site/all/*.parquet'
-WHERE n_conflicts > 0
-ORDER BY n_sources DESC
+WHERE name IS NOT NULL
 LIMIT 10;
 ```
 
-`site` and `statement` are large: a query over the web can take a minute. Download the files to ask many questions.
+**Which sites are near a place?** Here, a box around Bendigo in Australia:
 
-## Metadata
+```sql "BETWEEN 144.2 AND 144.4" "BETWEEN -36.9 AND -36.7"
+SELECT name, status, sources, lon, lat
+FROM 'hf://datasets/drksci/minetl-facets/facets/site/all/*.parquet'
+WHERE lon BETWEEN 144.2 AND 144.4 AND lat BETWEEN -36.9 AND -36.7;
+```
 
-Each file of `minetl-source` carries, beside the publisher's columns:
+**Where do sources disagree?** For each attribute, the number of sites on which two sources say different things:
 
-| Name | Where | Says |
+```sql "cross_source"
+SELECT attribute, count(*) AS sites
+FROM 'hf://datasets/drksci/minetl-facets/facets/site_conflict/**/*.parquet'
+WHERE cross_source
+GROUP BY attribute ORDER BY sites DESC;
+```
+
+The same works from Python with `duckdb.sql(…).df()`. A source's own table is at
+`hf://datasets/drksci/minetl-source/tables/<source>/data/part-*.parquet`.
+
+## Source
+
+`minetl-source` has three folders for each source. Source data is never altered: no correction, no redaction, no filtering.
+
+| Path in `minetl-source` | Holds | Changes |
 |---|---|---|
-| `minetl.crs` | file metadata | the coordinate system of the geometry, as `EPSG:4283`. Absent when it is not known, or when each row states its own |
-| `geo` | file metadata | the same in the GeoParquet standard, which DuckDB, GDAL and GeoPandas read by themselves |
-| `minetl.key_column` | file metadata | the column that tells one row from another |
-| `minetl.key_from` | file metadata | `stated` by the publisher's service, `found` by minetl to be filled and distinct on every row, or `none` |
-| `minetl_row_hash` | last column | a hash of the row's filled cells, the same for as long as the row says the same. Two equal rows have one hash |
-| `minetl.added` | metadata of a column | minetl added this column; every other is the publisher's |
-| `alias`, `description`, `codes` | metadata of a column | the publisher's own words for it, where its service gives them |
+| `raw/<source>/` | each response body as served, small ones packed together | only added to |
+| `snapshots/<source>/<id>.json` | one fetch: every page or file, its hash, size and place | only added to |
+| `tables/<source>/<table>/` | the decoded table, in Parquet | replaced when the source changes |
 
-A `found` key is what the rows show today. The publisher has promised nothing, and a later fetch can break it.
+<!-- figure: stored -->
 
-```sql
-SELECT decode(key) AS name, decode(value) AS says
-FROM parquet_kv_metadata('hf://datasets/drksci/minetl-source/tables/au_act_minocc/data/part-00000.parquet')
-WHERE decode(key) LIKE 'minetl.%';
-```
+## Unify
 
-DuckDB gives `geometry_wkb` as a `GEOMETRY` with its coordinate system. For the bytes, write `ST_AsWKB(geometry_wkb)`.
-The rows are in the order the publisher served, or by the id of its service; `file_row_number` numbers them. DuckDB does not
-show the metadata of a column: read it with `pyarrow.parquet.read_schema`. The card of each source shows all of this.
+`minetl-facets` holds the unified tables. What is published is a first version, and the [design that replaces it](unify.md) is being built.
 
-The tables get these one by one, as each source is next decoded.
-
-## Python
-
-```python
-import duckdb
-
-SITES = "hf://datasets/drksci/minetl-facets/facets/site/all/*.parquet"
-sites = duckdb.sql(f"SELECT id, name, lon, lat, coord_accuracy_m FROM '{SITES}' WHERE name IS NOT NULL").df()
-```
-
-pandas and Polars read the same `hf://` paths once `huggingface_hub` is installed.
+| Table | One row is |
+|---|---|
+| `statement` | one value that a source states about a site, with the record and column it came from |
+| `site` | one mine, prospect or mineral occurrence, with the best-ranked value of each attribute |
+| `site_member`, `site_alias`, `site_conflict` | which records make up a site, its other ids, and where sources disagree |
+| `document`, `chunk` | a report's text, and a passage of it |
+| `run` | one attempt on a source |
+| `catalog_*` | the sources, tables, columns, mappings and connectors, described as data |
 
 ## Lineage
 
-In `site`, each attribute has companions that say where its value came from:
+Each attribute of `site` has companion columns that say where its value came from, so any value can be traced back to the bytes a publisher served.
+Take one called `depth_m`:
 
-| Column | Says |
-|---|---|
-| `depth_m` | the value |
-| `depth_m__source_id` | the source that gave it |
-| `depth_m__origin` | whether the source said it, or minetl derived or inferred it |
-| `depth_m__n_values` | how many statements gave a value |
-| `depth_m__statement_id` | the row of `statement` with the record and column it was read from |
+| Column | Type | Says |
+|---|---|---|
+| `depth_m` | double | the value |
+| `depth_m__source_id` | string | the source that gave it |
+| `depth_m__origin` | string | `source`, `curated`, `derived` or `inferred`: [what they mean](polyfill.md#provenance) |
+| `depth_m__confidence` | double | how sure that is, from 0 to 1 |
+| `depth_m__n_values` | integer | how many statements gave a value |
+| `depth_m__statement_id` | string | the row of `statement` it was read from |
 
-```mermaid
-flowchart LR
-    site["<b>site</b><br/>depth_m"] -->|statement_id| statement["<b>statement</b><br/>value, record, column"]
-    statement -->|record| table["<b>source table</b><br/>the publisher's row"]
-    table -->|snapshot| raw["<b>raw</b><br/>the bytes served"]
-```
+<!-- figure: trace -->
+
+## Metadata
+
+A source table has the publisher's columns, and a little that minetl adds so that the file explains itself. A table published before this was added
+gains it when its source is next decoded.
+
+| Name | Where | Says |
+|---|---|---|
+| `geometry_wkb` | a column | the geometry as WKB (well-known binary), whatever form the publisher used |
+| `minetl_row_hash` | last column | a hash of the row's filled cells, the same for as long as the row says the same |
+| `minetl.crs` | file metadata | the coordinate reference system of the geometry, as an EPSG code |
+| `geo` | file metadata | the same in the [GeoParquet](https://geoparquet.org) standard, which DuckDB, GDAL and GeoPandas read |
+| `minetl.key_column` | file metadata | the column that tells one row from another |
+| `minetl.key_from` | file metadata | `stated` by the publisher, `found` by minetl, or `none` |
+| `minetl.added` | metadata of a column | minetl added this column; every other is the publisher's |
+| `alias`, `description`, `codes` | metadata of a column | the publisher's own words for it, where its service gives them |
 
 ## Versions
 
-The datasets change in place. For work that has to be repeatable, name a commit from the dataset's history in place of the
-moving `main`:
+The datasets change in place: a version is a commit. For work that has to be repeatable, name a commit from the dataset's history, as in
+`hf://datasets/drksci/minetl-source@<commit>/…`.
 
-```sql
-SELECT count(*)
-FROM 'hf://datasets/drksci/minetl-source@<commit>/tables/au_act_minocc/data/part-*.parquet';
-```
+## Cards
+
+Every source and every unified table has a dataset card: what it is, whose it is and its licence, its columns with how full each is, a query to
+run, and how to cite it. Cards are written from the files, so a number on a card is measured, never typed.
 
 ## Licences
 
-Each source keeps its publisher's licence, named in `licence` and `attribution`. Credit the publisher first, then minetl
-([CITATION.cff](../../CITATION.cff)). Where no licence is stated, minetl says so and does not guess: ask the publisher before
-relying on it. Publishers who want something changed or taken down can
-[open an issue](https://github.com/drksci/minetl/issues/new/choose).
+Each source keeps its publisher's licence, named on its card and in the columns `licence` and `attribution`. Credit the publisher first, then minetl
+([CITATION.cff](../../CITATION.cff)). Where no licence is stated, minetl says so and does not guess.
+
+## Questions
+
+**May I use it commercially?** That is for each publisher to say. Many allow it with credit, some forbid it, and for some no licence is stated.
+Look at the card of each source you use.
+
+**How accurate is it?** As accurate as the publishers' records, and the joins between them: [how they are made](match.md#today). Where a publisher says how far a position may be out, that is kept in
+`coord_accuracy_m`. Plain slips are kept too, so look at the extremes of a column before you use it.
+
+**Did an AI write any of this?** Not in the published table of sites. Every value was stated by a publisher, or read from the publisher's words by a
+rule. A model's answer would say `inferred`.
+
+**A record is wrong.** [Tell us](https://github.com/drksci/minetl/issues/new?template=record.yml), and tell the publisher, whose record it is.
+
+**This is my agency's data.** [Say what should change](https://github.com/drksci/minetl/issues/new?template=publisher.yml). A source is taken
+down when its publisher objects.

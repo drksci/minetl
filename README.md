@@ -14,16 +14,19 @@
 
 <p align="center">
   <a href="https://drksci.github.io/minetl/"><strong>Documentation</strong></a> ·
+  <a href="https://drksci.github.io/minetl/#run">Run it</a> ·
+  <a href="https://drksci.github.io/minetl/guide/why/">Why</a> ·
+  <a href="https://drksci.github.io/minetl/guide/examples/">Examples</a> ·
   <a href="https://drksci.github.io/minetl/guide/data/">Data</a> ·
-  <a href="https://drksci.github.io/minetl/guide/sources/">Sources</a> ·
+  <a href="https://drksci.com/dossier/minetl">Live</a> ·
   <a href="https://drksci.github.io/minetl/guide/architecture/">Architecture</a> ·
   <a href="https://drksci.github.io/minetl/guide/roadmap/">Roadmap</a>
 </p>
 
 <p align="center">
-  <a href="https://huggingface.co/datasets/drksci/minetl-source"><img src="https://img.shields.io/badge/data-Hugging%20Face-009488?labelColor=0c0c0b&style=flat-square" alt="Data on Hugging Face"></a>
-  <a href="https://github.com/drksci/minetl/actions/workflows/docs.yml"><img src="https://img.shields.io/github/actions/workflow/status/drksci/minetl/docs.yml?branch=main&label=docs&color=009488&labelColor=0c0c0b&style=flat-square" alt="Documentation checks"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-009488?labelColor=0c0c0b&style=flat-square" alt="Code: MIT"></a>
+  <a href="https://huggingface.co/datasets/drksci/minetl-source"><img src="https://img.shields.io/badge/data-Hugging%20Face-f2b600?labelColor=0c0c0b&style=flat-square" alt="Data on Hugging Face"></a>
+  <a href="https://github.com/drksci/minetl/actions/workflows/docs.yml"><img src="https://img.shields.io/github/actions/workflow/status/drksci/minetl/docs.yml?branch=main&label=docs&color=f2b600&labelColor=0c0c0b&style=flat-square" alt="Documentation checks"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-f2b600?labelColor=0c0c0b&style=flat-square" alt="Code: MIT"></a>
 </p>
 
 <p align="center">
@@ -56,7 +59,7 @@ LIMIT 10;
 - **Changes nothing.** Every answer is kept byte for byte. What minetl adds is in tables of its own.
 - **Shows its sources.** Any value can be followed back to the record, and the bytes, that said it.
 - **Asks politely.** One request at a time to a host, with pauses, and never past a login or a CAPTCHA.
-- **Admits its gaps.** A source it cannot read is [listed](https://drksci.github.io/minetl/guide/sources/), with the reason.
+- **Admits its gaps.** A source it cannot read is [listed](catalog/sources), with the [reason](https://drksci.github.io/minetl/guide/catalogue/#reasons).
 
 ## Data
 

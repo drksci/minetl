@@ -19,7 +19,7 @@ from this change, and its measurement wants the iMac to itself.
 ## 3. Measurement and close
 
 - [ ] 3.1 Counters. Verify: each selected PDF is opened once; an unselected PDF is never opened; a second run opens none.
-- [ ] 3.2 Run on the iMac in the container; write seconds per page for layout and OCR and peak memory to `MEASUREMENTS.md`.
+- [ ] 3.2 Run on the iMac in the container; write seconds per page for layout and OCR and peak memory to `measurements.md` of this change.
 - [ ] 3.3 Stop Colima; prune only images tagged `minetl`. Verify: `colima status` stopped.
-- [ ] 3.4 Update `PLAN.md` section 10, the facet summaries and the specs. Verify: `openspec validate --all --strict`.
+- [ ] 3.4 Update the change's design, the facet summaries and the specs. Verify: `openspec validate --all --strict`.
 - [ ] 3.5 Run `uv run pytest -q` once and write the result in the pull request.
