@@ -288,7 +288,7 @@ def test_one_session_runs_a_hosts_check_once_and_keeps_its_cookie(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     Publisher.seen = []
-    with serving() as host, SessionBrowser(SCRIPT, settle_s=5) as session:
+    with serving() as host, SessionBrowser(SCRIPT) as session:
         http = client(cast("Any", Refusing()), session=session)
         urls = [f"{host}/download/{n}" for n in range(9)] + [f"{host}/query?where=1%3D1&n=9"]
         raw = store(tmp_path)

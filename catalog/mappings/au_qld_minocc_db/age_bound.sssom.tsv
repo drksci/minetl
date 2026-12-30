@@ -1,0 +1,7 @@
+# oremin_age.ages.sql: which end of an age a figure is. The words are ours, of the publisher's columns `From ...` and `To ...`.
+# curie_map:
+#   qldage: https://github.com/drksci/ama/blob/main/catalog/mappings/au_qld_minocc_db/age_bound.sssom.tsv#
+#   amaterm: ama://term/
+subject_id	subject_label	predicate_id	object_id	mapping_justification
+qldage:from	from	skos:exactMatch	amaterm:age_bound/from	semapv:ManualMappingCuration
+qldage:to	to	skos:exactMatch	amaterm:age_bound/to	semapv:ManualMappingCuration

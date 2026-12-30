@@ -1,0 +1,4 @@
+# What the query of Workings says of a cell: there is one, or it is stated that there is none.
+subject_id	subject_label	predicate_id	object_id	mapping_justification
+qldpres:true	true	skos:exactMatch	amaterm:working_presence/present	semapv:ManualMappingCuration
+qldpres:false	false	skos:exactMatch	amaterm:working_presence/absent	semapv:ManualMappingCuration

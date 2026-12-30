@@ -1,0 +1,465 @@
+# Queensland's mineral occurrence database (MINOCC 2017, 19 tables), by its stored table names. The sites are those of
+# au_qld_minocc. `country` places the points of `location`, the one table that has them.
+location:
+  lang: en
+  country: au-qld
+  aside:
+    MGA_ZONE: projection  # the MGA grid reference of the same point
+    EASTING94: projection
+    NORTHING94: projection
+    Size Order: code_of  # 1 to 5, the class of `Deposit Size`
+  blocks:
+    - record: {kind: site, key_space: au_qld_minocc, key: SITE_NO, lists: true}
+      point_is: SITE_CENTRE
+      columns:
+        Mine Name: name
+        LAT94: {is: position, part: lat}
+        long94: {part: lon, with: LAT94}
+        Location Accuracy (m): {part: accuracy, with: LAT94}
+        LOCALITY: {is: locality, of: text_kind.LOCALITY}
+        Mine Status: {is: status, by: label, codes: au_qld_minocc.mine_status}
+        Exploration Status: {is: exploration_status, by: label, codes: au_qld_minocc.exploration_status}
+        Deposit Size: {is: size_class, by: label, codes: au_qld_minocc.deposit_size}
+        Data Date: record_updated
+        Main Commodity: {is: primary_commodity, by: label, codes: main_commodity}
+        FIELD_ID: {is: site_place, of: place_kind.MINING_FIELD, to: {kind: place, key_space: au_qld_minocc_db.mining_field}}
+        Map Name (100,000): {is: site_place, of: place_kind.MAP_SHEET, to: {kind: place, key_space: au_qld_minocc_db.map_sheet}}
+        WORK_EXTENT: {is: narrative, of: text_kind.WORK_EXTENT, readers: [dimensions_v1]}
+        WORK_EXTENT_COMMENTS: {is: description, of: text_kind.WORKINGS, readers: [depth_phrase_v1]}
+    - query: location.bands.sql
+      record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
+      columns:
+        amount: {is: main_commodity_size}
+        qualifier: {part: qualifier, with: amount}
+        unit: {part: unit, with: amount, codes: units}
+        written: {part: label, with: amount}
+        low: {is: main_commodity_size_min}
+        low_unit: {part: unit, with: low, codes: units}
+        low_written: {part: label, with: low}
+        high: {is: main_commodity_size_max}
+        high_unit: {part: unit, with: high, codes: units}
+        high_written: {part: label, with: high}
+    - query: location.commodities.sql
+      record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
+      columns:
+        code: {is: commodity, by: code, codes: au_qld_minocc.commodity_code}
+        word: {part: label, with: code}
+
+workings:
+  lang: en
+  aside:
+    Mine Name: repeated
+    LAT94: repeated
+    long94: repeated
+    MGA_ZONE: projection
+    EASTING94: projection
+    NORTHING94: projection
+    OCCUR_SIZE_CODE: code_of
+    SIZE_ORDER: code_of
+    SITE_LOCALITY: repeated
+    MINE_STATUS_CODE: code_of
+    EXPLORE_STATUS_CODE: code_of
+    WORK_EXTENT: repeated
+    WORK_EXTENT_COMMENTS: repeated
+    LOC_ACCURACY: repeated
+  blocks:
+    - query: workings.sql
+      record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
+      columns:
+        type: {by: label, codes: au_qld_minocc_db.working_column}
+        present: {is: working_presence, by: label, of: type, codes: working_presence}
+        column_present: {part: note, with: present}  # the publisher's column: two are one term of ours
+        column_count: {part: note, with: count}
+        written: {part: label, with: present}
+        count: {is: working_count, of: type, unit: '1'}
+
+oreobs:
+  lang: en
+  aside:
+    Mine Name: empty
+    LAT94: repeated
+    long94: repeated
+    MGA_ZONE: projection
+    EASTING94: projection
+    NORTHING94: projection
+  blocks:
+    - record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
+      columns:
+        Observation Type: {names: VALUE, codes: observation_type}
+        VALUE: {by: label, of: Observation Type}
+        Ore Rock Name: {part: note, with: VALUE}
+        QUALIFIER: {part: note, with: VALUE}
+        COMMENTS: {is: narrative, of: text_kind.COMMENT}
+
+orebodyobs:
+  lang: en
+  aside:
+    Mine Name: repeated
+    LAT94: repeated
+    long94: repeated
+    MGA_ZONE: projection
+    EASTING94: projection
+    NORTHING94: projection
+  blocks:
+    - record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
+      columns:
+        Observation type: {names: VALUE, codes: observation_type}
+        VALUE: {by: label, of: Observation type}
+        QUALIFIER: {part: note, with: VALUE}
+        COMMENTS: {is: narrative, of: text_kind.COMMENT}
+
+orebodyorient:
+  lang: en
+  aside:
+    Mine Name: repeated
+    LAT94: repeated
+    long94: repeated
+    MGA_ZONE: projection
+    EASTING94: projection
+    NORTHING94: projection
+  blocks:
+    - record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
+      columns:
+        Structural Type: {by: label, codes: structure_kind}  # what the angles beside it were measured on
+        DIP: {is: dip, unit: deg, of: Structural Type}
+        Dip Azimuth: {is: dip_azimuth, unit: deg, of: Structural Type}
+        STRIKE: {is: strike, unit: deg, of: Structural Type}
+
+oremin_age:
+  lang: en
+  aside:
+    Mine Name: repeated
+    OCCUR_SIZE_CODE: code_of
+    LAT94: repeated
+    long94: repeated
+    MGA_ZONE: projection
+    EASTING94: projection
+    NORTHING94: projection
+  blocks:
+    - record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
+      columns:
+        ORE: {part: note, with: Ore Mineralogy}
+        Ore Mineralogy: {is: narrative, of: text_kind.REMARKS}
+    - query: oremin_age.ages.sql
+      record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
+      columns:
+        age: {is: mineralisation_age, by: label, of: bound}
+        ma: {is: mineralisation_age_ma, unit: Ma, of: bound}
+        bound: {by: label, codes: age_bound}
+
+host_rock:
+  lang: en
+  aside:
+    Mine Name: repeated
+    LAT94: repeated
+    long94: repeated
+    MGA_ZONE: projection
+    EASTING94: projection
+    NORTHING94: projection
+  blocks:
+    - query: host_rock.sql
+      record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
+      columns:
+        unit: {is: host_unit}
+        age: {is: host_age}
+        lithology: {is: host_lithology}
+
+gen_model:
+  lang: en
+  aside:
+    NAME: repeated
+    LAT94: repeated
+    long94: repeated
+    MGA_ZONE: projection
+    EASTING94: projection
+    NORTHING94: projection
+    Deposit Size: repeated
+  blocks:
+    - record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
+      columns:
+        General Deposit Model: {is: deposit_model, by: label, codes: au_qld_minocc_db.general_deposit_model}
+        COMMENTS: {is: narrative, of: text_kind.COMMENT}
+    - query: model.references_br.sql
+      record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
+      columns:
+        reference: {is: site_document, of: role.REFERENCE_FOR_MODEL, to: {kind: document, key_space: minocc-br}}
+        written: {part: label, with: reference}
+    - query: model.references_erms.sql
+      record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
+      columns:
+        reference: {is: site_document, of: role.REFERENCE_FOR_MODEL, to: {kind: document, key_space: erms}}
+        written: {part: label, with: reference}
+
+det_model:
+  lang: en
+  aside:
+    NAME: repeated
+    Deposit Size: repeated
+    LAT94: repeated
+    long94: repeated
+    MGA_ZONE: projection
+    EASTING94: projection
+    NORTHING94: projection
+  blocks:
+    - record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
+      columns:
+        Detailed Deposit Model: {is: deposit_model_detail, by: label}
+        COMMENTS: {is: narrative, of: text_kind.COMMENT}
+    - query: model.references_br.sql
+      record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
+      columns:
+        reference: {is: site_document, of: role.REFERENCE_FOR_MODEL, to: {kind: document, key_space: minocc-br}}
+        written: {part: label, with: reference}
+    - query: model.references_erms.sql
+      record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
+      columns:
+        reference: {is: site_document, of: role.REFERENCE_FOR_MODEL, to: {kind: document, key_space: erms}}
+        written: {part: label, with: reference}
+
+explorer:
+  lang: en
+  aside:
+    NAME: repeated
+    LAT94: repeated
+    long94: repeated
+    MGA_ZONE: projection
+    EASTING94: projection
+    NORTHING94: projection
+  blocks:
+    - record: {kind: event, key_space: au_qld_minocc_db.explorer, key: _row}
+      constant: {event_type: EXPLORATION}
+      columns:
+        SITE_NO: {is: site, to: {kind: site, key_space: au_qld_minocc}}
+        Start_Year: {is: period, part: from}
+        End_Year: {part: to, with: Start_Year}
+        COMMENTS: {is: activity_note, of: text_kind.COMMENT}
+    - query: explorer.references.sql
+      record: {kind: event, key_space: au_qld_minocc_db.explorer, key: _row}
+      columns:
+        tenure_type: {by: label, codes: au_qld_minocc_db.tenure_prefix}
+        tenure: {is: activity_tenure, of: tenure_type, to: {kind: tenure, key_space: au_qld_tenure}}
+        tenure_written: {part: label, with: tenure}
+        company: {is: activity_party, of: party_role.EXPLORER, to: {kind: party, key_space: party}}
+        company_written: {part: label, with: company}
+
+minehist:
+  lang: en
+  aside:
+    LAT94: repeated
+    long94: repeated
+    MGA_ZONE: projection
+    EASTING94: projection
+    NORTHING94: projection
+    Sheet name (100,000): repeated
+  blocks:
+    - record: {kind: event, key_space: au_qld_minocc_db.minehist, key: _row}
+      constant: {event_type: MINING_PERIOD}
+      columns:
+        SITE_NO: {is: site, to: {kind: site, key_space: au_qld_minocc}}
+        Sequence Number: sequence
+        Deposit Name: activity_name
+        MINE_LIFE: {is: mine_life_flag, by: label, codes: mine_life}
+        Start Year: {is: period, part: from}
+        End Year: {part: to, with: Start Year}
+        COMMENTS: {is: activity_note, of: text_kind.HISTORY, readers: [depth_phrase_v1]}
+
+production:
+  lang: en
+  aside:
+    Mine Name: repeated
+    long94: repeated
+    LAT94: repeated
+    MGA_ZONE: projection
+    EASTING94: projection
+    NORTHING94: projection
+  blocks:
+    - record: {kind: event, key_space: au_qld_minocc_db.production, key: _row}
+      constant: {event_type: PRODUCTION}
+      columns:
+        SITE_NO: {is: site, to: {kind: site, key_space: au_qld_minocc}}
+        Ore Type: {is: ore_type, by: label, codes: au_qld_minocc_db.ore_type}
+        COMMENTS: {is: activity_note, of: text_kind.COMMENT}
+    - query: production.dates.sql
+      record: {kind: event, key_space: au_qld_minocc_db.production, key: _row}
+      columns:
+        starts: {is: period, part: from}
+        ends: {part: to, with: starts}
+    - query: production.ore.sql
+      record: {kind: event, key_space: au_qld_minocc_db.production, key: _row}
+      columns:
+        tonnes: {is: ore_amount}
+        tonnes_unit: {part: unit, with: tonnes, codes: units}
+        volume: {is: ore_volume}
+        volume_unit: {part: unit, with: volume, codes: units}
+    - query: production.items.sql  # one record an item of the memo
+      record: {kind: event, key_space: au_qld_minocc_db.production_item, key: [_row, item]}
+      constant: {event_type: PRODUCTION}
+      columns:
+        starts: {is: period, part: from}
+        ends: {part: to, with: starts}
+        SITE_NO: {is: site, to: {kind: site, key_space: au_qld_minocc}}
+        commodity: {by: label, codes: au_qld_minocc_db.production_commodity}
+        named: {is: commodity, by: label, codes: au_qld_minocc_db.production_commodity}
+        amount: {is: commodity_amount, of: commodity}
+        unit: {part: unit, with: amount, codes: units}
+        grade: {is: recovered_grade, of: commodity}
+        grade_unit: {part: unit, with: grade, codes: units}
+        form: {is: product_form, by: label, of: commodity, codes: au_qld_minocc_db.product_form}
+
+resources:
+  lang: en
+  aside:
+    Mine Name: repeated
+    OCCUR_SIZE_CODE: code_of
+    LAT94: repeated
+    long94: repeated
+    MGA_ZONE: projection
+    EASTING94: projection
+    NORTHING94: projection
+  blocks:
+    - record: {kind: event, key_space: au_qld_minocc_db.resources, key: _row}
+      columns:
+        SITE_NO: {is: site, to: {kind: site, key_space: au_qld_minocc}}
+        Resource Name: deposit_part
+        Reference Year: as_at_year
+    - query: resources.references_br.sql
+      record: {kind: event, key_space: au_qld_minocc_db.resources, key: _row}
+      columns:
+        reference: {is: measure_document, to: {kind: document, key_space: minocc-br}}
+        written: {part: label, with: reference}
+    - query: resources.references_erms.sql
+      record: {kind: event, key_space: au_qld_minocc_db.resources, key: _row}
+      columns:
+        reference: {is: measure_document, to: {kind: document, key_space: erms}}
+        written: {part: label, with: reference}
+    - query: resources.ore.sql
+      record: {kind: event, key_space: au_qld_minocc_db.resources, key: _row}
+      columns:
+        category: {is: category, by: label, codes: au_qld_minocc_db.resource_category}
+        tonnes: {is: ore_tonnage}
+        tonnes_unit: {part: unit, with: tonnes, codes: units}
+        volume: {is: ore_volume}
+        volume_unit: {part: unit, with: volume, codes: units}
+    - query: resources.tonnage.sql
+      record: {kind: event, key_space: au_qld_minocc_db.resources, key: _row}
+      columns:
+        commodity: {by: label, codes: au_qld_minocc_db.production_commodity}
+        named: {is: commodity, by: label, codes: au_qld_minocc_db.production_commodity}
+        amount: {is: commodity_amount, of: commodity}
+        unit: {part: unit, with: amount, codes: units}
+    - query: resources.grade.sql
+      record: {kind: event, key_space: au_qld_minocc_db.resources, key: _row}
+      columns:
+        commodity: {by: label, codes: [au_qld_minocc_db.grade_code, au_qld_minocc.commodity_code]}
+        named: {is: commodity, by: label, codes: [au_qld_minocc_db.grade_code, au_qld_minocc.commodity_code]}
+        amount: {is: grade, of: commodity}
+        unit: {part: unit, with: amount, codes: units}
+
+tenure:
+  lang: en
+  aside:
+    MIne Name: repeated
+    SITE_LOCALITY: repeated
+  blocks:
+    - query: tenure.sql
+      record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
+      columns:
+        type: {by: label, codes: au_qld_minocc_db.tenure_type}
+        reference: {is: site_tenure, of: type, to: {kind: tenure, key_space: au_qld_tenure}}
+        written: {part: label, with: reference}
+        holder: {is: tenure_party, of: party_role.TENURE_HOLDER, to: {kind: party, key_space: party}}
+        holder_written: {part: label, with: holder}
+
+text:
+  lang: en
+  aside:
+    MAIN_OCCUR_NAME: repeated
+  blocks:
+    - query: text.sql
+      record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
+      columns:
+        kind: {by: label, codes: au_qld_minocc_db.text_kind}
+        publisher_kind: {part: note, with: text}  # two of its kinds can be one of ours
+        text: {is: narrative, of: kind, readers: [depth_phrase_v1, location_note_v1, mining_field_v1, old_tenure_v1, url_v1]}
+
+biblio:
+  lang: en
+  blocks:
+    - query: biblio.citations.sql
+      record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
+      columns:
+        reference: {is: site_document, of: role.CITED_BY, to: {kind: document, key_space: minocc-br}}
+        written: {part: label, with: reference}
+    - query: biblio.documents.sql  # what a row says of the report itself
+      record: {kind: document, key_space: minocc-br, key: reference}
+      columns:
+        AUTHOR: authors
+        YEAR: year
+        TITLE: title
+        SOURCE: citation_source
+
+company_reports:
+  lang: en
+  aside:
+    CR number: repeated  # `REFERENCE` is "CR " and this number
+  blocks:
+    - query: company_reports.citations.sql
+      record: {kind: site, key_space: au_qld_minocc, key: SITE_NO}
+      columns:
+        reference: {is: site_document, of: role.REPORT_ON, to: {kind: document, key_space: qdex}}
+        written: {part: label, with: reference}
+    - query: company_reports.documents.sql
+      record: {kind: document, key_space: qdex, key: reference}
+      constant: {document_type: COMPANY_REPORT}
+
+total_ores_prod:
+  lang: en
+  aside:
+    MINE_NAME: repeated
+    OCCUR_SIZE_CODE: code_of
+    SIZE_ORDER: code_of
+    LAT94: repeated
+    long94: repeated
+    MGA_ZONE: projection
+    EASTING94: projection
+    NORTHING94: projection
+    Ore Amount: repeated  # `ORE` as text
+    Commodity total: repeated  # the amounts as text
+  blocks:
+    - record: {kind: event, key_space: au_qld_minocc_db.total_ores_prod, key: _row}
+      constant: {event_type: PRODUCTION, period_type: SUMMARY_TOTAL, summary_of: PRODUCTION}
+      columns:
+        SITE_NO: {is: site, to: {kind: site, key_space: au_qld_minocc}}
+        ORE: {is: ore_amount, unit: t}
+    - query: total_ores_prod.amounts.sql
+      record: {kind: event, key_space: au_qld_minocc_db.total_ores_prod, key: _row}
+      columns:
+        what: {by: code, codes: total_commodity}
+        amount: {is: commodity_amount, of: what}
+        unit: {part: unit, with: amount, codes: units}
+        form: {is: product_form, by: code, of: what, codes: total_form}
+
+total_alluvial_prod:
+  lang: en
+  aside:
+    Mine Name: repeated
+    LAT94: repeated
+    long94: repeated
+    MGA_ZONE: projection
+    EASTING94: projection
+    NORTHING94: projection
+    Ore Amount: repeated
+    Commodity Total: repeated
+  blocks:
+    - record: {kind: event, key_space: au_qld_minocc_db.total_alluvial_prod, key: _row}
+      constant: {event_type: PRODUCTION, period_type: SUMMARY_TOTAL, summary_of: PRODUCTION, ore_type: ALLUVIAL}
+      columns:
+        SITE_NO: {is: site, to: {kind: site, key_space: au_qld_minocc}}
+        ORE: {is: ore_volume, unit: m3}
+    - query: total_alluvial_prod.amounts.sql
+      record: {kind: event, key_space: au_qld_minocc_db.total_alluvial_prod, key: _row}
+      columns:
+        what: {by: code, codes: total_commodity}
+        amount: {is: commodity_amount, of: what}
+        unit: {part: unit, with: amount, codes: units}
+        form: {is: product_form, by: code, of: what, codes: total_form}

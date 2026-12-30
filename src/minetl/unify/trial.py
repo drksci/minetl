@@ -568,12 +568,11 @@ def _texts(row: Proposal, known: _Known) -> Iterable[tuple[str, str, int]]:
 
 
 def _judgements(ontology: Ontology) -> set[str]:
-    """The terms that judge access or safety, by code and by `list.code`, without regard to case."""
+    """The judgement terms of every list, by code and by `list.code`, without regard to case."""
     return {
         each.casefold()
-        for listed, enum in ontology.enums.items()
-        for code, term in enum.permissible_values.items()
-        if term.annotations.judgement
+        for listed in ontology.enums
+        for code in ontology.judgements(listed)
         for each in (code, f"{listed}.{code}")
     }
 

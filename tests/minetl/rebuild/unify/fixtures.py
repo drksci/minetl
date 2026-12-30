@@ -15,7 +15,18 @@ from minetl.contracts.metadata import META_CONTENT
 from minetl.engine.stamp import hashed
 from minetl.unify.calls import Call
 from minetl.unify.columns import Column, read_columns
-from minetl.unify.names import Basis, CallState, ChangeOp, Look, Meaning, ProviderName, QuestionKind, ValueType
+from minetl.unify.names import (
+    Aside,
+    Basis,
+    CallState,
+    ChangeOp,
+    CodeMeaning,
+    Look,
+    Meaning,
+    ProviderName,
+    QuestionKind,
+    ValueType,
+)
 from minetl.unify.opening import About
 from minetl.unify.parts import Question
 from minetl.unify.profile import profile_table
@@ -108,9 +119,59 @@ def _change(question: Question) -> dict[str, Any]:
     }
 
 
+_SURE = {"why": "w", "rests_on": [Basis.NAME], "confidence": 0.9}
+
+
+def row(column: str, *properties: str, **said: Any) -> dict[str, Any]:
+    """One row of a block of a `table` answer."""
+    none = dict.fromkeys(("of", "part", "with", "names", "to", "by", "unit", "split"))
+    return {"column": column, **none, "is": list(properties), "nothing": [], **_SURE, **said}
+
+
+def block(kind: str, key_space: str, key: list[str], *rows: dict[str, Any], query: str | None = None) -> dict[str, Any]:
+    record = {"kind": kind, "key_space": key_space, "key": key, "compiles": False, "lists": False}
+    return {"query": query, "record": record, "point_is": None, "constant": [], "columns": list(rows)}
+
+
+def mapping(*blocks: dict[str, Any], **aside: str) -> dict[str, Any]:
+    """A `table` answer: its blocks, and the columns set aside with the reason."""
+    out = {"out_of_scope": False, "lang": "en", "country": None, "distance_m": None, "copied_m": None}
+    rows = [{"column": c, "reason": why, **_SURE} for c, why in aside.items()]
+    return {**out, "aside": rows, "blocks": list(blocks), "why": "w", "confidence": 0.9}
+
+
+def _table(question: Question) -> dict[str, Any]:
+    """A working for each row, by its first column: a column with a proposed property has a row for it, and nothing
+    else is understood."""
+    evidence = question.shown["evidence"]
+    key, *rest = [c["name"] for c in evidence["columns"]]
+    listed = question.shown["lists"]["properties"]["working"]
+    proposed = {c["name"]: c.get("proposed", {}).get("properties", []) for c in evidence["columns"]}
+    rows: list[dict[str, Any]] = []
+    for name in rest:
+        for kind, _, short in (p.partition(".") for p in proposed[name][:1]):
+            assert kind == "working"
+            rows.append(row(name, short, by="label" if "list" in listed[short] else None))
+    aside = {c: Aside.NOT_UNDERSTOOD for c in rest if not proposed[c]}
+    return mapping(block("working", evidence["table"]["source"], [key], *rows), **aside)
+
+
+def _code(question: Question) -> dict[str, Any]:
+    said = {"meaning": CodeMeaning.NO_TERM, "term": None, **_SURE}
+    return {"values": [{"value": v, **said} for v in question.shown["evidence"]["values"]], "new_terms": []}
+
+
 def answer(question: Question, depth: str = "working.depth_a") -> dict[str, Any]:
     """An answer that passes, to any question that the two tables open."""
-    said = _vocabulary(question, depth) if question.kind == QuestionKind.VOCABULARY else _change(question)
+    match question.kind:
+        case QuestionKind.VOCABULARY:
+            said = _vocabulary(question, depth)
+        case QuestionKind.CHANGE:
+            said = _change(question)
+        case QuestionKind.TABLE:
+            said = _table(question)
+        case QuestionKind.CODE:
+            said = _code(question)
     return json.loads(json.dumps(said))
 
 

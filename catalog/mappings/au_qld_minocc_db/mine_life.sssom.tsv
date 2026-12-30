@@ -1,0 +1,4 @@
+# MineHist MINE_LIFE: yes or no.
+subject_id	subject_label	predicate_id	object_id	mapping_justification
+qldlife:y	Y	skos:exactMatch	amaterm:flag/true	semapv:ManualMappingCuration
+qldlife:n	N	skos:exactMatch	amaterm:flag/false	semapv:ManualMappingCuration

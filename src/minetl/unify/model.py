@@ -198,6 +198,11 @@ class Ontology(_Part):
     classes: dict[str, Kind] = Field(default_factory=lambda: {})
     enums: dict[str, Enum] = Field(default_factory=lambda: {})
 
+    def judgements(self, listed: str) -> frozenset[str]:
+        """The terms of a list that judge access or safety: a person writes them, and nothing of ours proposes one."""
+        terms = self.enums[listed].permissible_values
+        return frozenset(code for code, term in terms.items() if term.annotations.judgement)
+
     @model_validator(mode="after")
     def _ranges(self) -> Ontology:
         names = [*LINKML_TYPES, *self.types, *self.classes, *self.enums]

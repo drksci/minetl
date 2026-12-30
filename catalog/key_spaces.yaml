@@ -42,3 +42,12 @@
 - {key_space: au_nat_eno, source: au_nat_occurrences}
 - {key_space: au_vic_mineralp, source: au_vic_mineralp}
 - {key_space: au_sa_mindep, source: au_sa_mindep}
+- {key_space: au_qld_minocc_db.explorer, source: au_qld_minocc_db}
+- {key_space: au_qld_minocc_db.minehist, source: au_qld_minocc_db}
+- {key_space: au_qld_minocc_db.production, source: au_qld_minocc_db}
+- {key_space: au_qld_minocc_db.production_item, source: au_qld_minocc_db}
+- {key_space: au_qld_minocc_db.resources, source: au_qld_minocc_db}
+- {key_space: au_qld_minocc_db.total_ores_prod, source: au_qld_minocc_db}
+- {key_space: au_qld_minocc_db.total_alluvial_prod, source: au_qld_minocc_db}
+- {key_space: minocc-br, source: au_qld_minocc_db}
+- {key_space: qdex, source: au_qld_minocc_db}
