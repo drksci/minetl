@@ -59,7 +59,7 @@ Built before the rest of group 1: [plan.md](plan.md) has the order, the files of
 - [x] 2.1b `select_of`, a block at a time: a query sees the stored table with `_row` and `_ord` (the order of the file; no stored column), and gives its `item` number; the part `label`; what the writer always does (design section 4). Check: a test for each key and part; two rows that say two things have two statement ids.
 - [x] 2.1c `map_table`: codes, units, and `applies`, the first that holds; each value checked by its type and by the bounds its property states. Check: a fixture for each, and a right and a wrong value for every type and bound.
 - [x] 2.1d The mappings of `au_qld_minocc` and `cz_cgs_dulni_dila` as blocks. Check: their golden facts; the counts of design section 4.
-- [ ] 2.1e The mapping of `au_qld_minocc_db` as blocks and queries. Check: its golden facts; `OreObs` gives a statement for every value; the counts of `Text` below.
+- [x] 2.1e The mapping of `au_qld_minocc_db` as blocks and queries. Check: its golden facts; `OreObs` gives a statement for every value; the counts of `Text` below.
   - `Text` of `au_qld_minocc_db` is cut at 254 characters in the middle of a word, and today's rule (`text_join_v1`)
     puts a space there. Measured (review R4): of 6,202 cuts between two letters in full rows, 5,118 make a known word
     only when joined with nothing, in up to 7,407 sites; in shorter rows 1,060 need the space. The query joins with
@@ -84,6 +84,7 @@ Built before the rest of group 1: [plan.md](plan.md) has the order, the files of
 ## 3. Every mapped source, and parity
 
 - [ ] 3.1 The other mappings as rows and queries, in the three parts of [plan.md](plan.md). Check: a golden fact each.
+- [ ] 3.1r The readers that take depth, length and width out of text, as the mappings name them ([plan.md](plan.md), row 3.1r), before 3.5 and the cutover. Check: a golden fact each.
 - [ ] 3.2a Errata of a record applied in `map_table`, read from the shadow of the table's source (`errata-sources`); `erratum_use`. Check: the scenarios of the `errata` delta but "About a column".
 - [ ] 3.2b An erratum about a column. Check: "About a column"; it outranks the loop's row.
 - [ ] 3.3 Workings, places and their links are kept (O8, O9); a compiled source joins one site and links to the rest. Check: counts against the frozen edition; a fixture with a national list.

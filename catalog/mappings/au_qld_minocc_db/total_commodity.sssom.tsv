@@ -1,0 +1,9 @@
+# The commodity of each column of the publisher's totals; CST is cassiterite, tin ore.
+subject_id	subject_label	predicate_id	object_id	mapping_justification
+qldtot:au	AU	skos:exactMatch	amaterm:commodity/au	semapv:ManualMappingCuration
+qldtot:ag	AG	skos:exactMatch	amaterm:commodity/ag	semapv:ManualMappingCuration
+qldtot:cu	CU	skos:exactMatch	amaterm:commodity/cu	semapv:ManualMappingCuration
+qldtot:pb	PB	skos:exactMatch	amaterm:commodity/pb	semapv:ManualMappingCuration
+qldtot:zn	ZN	skos:exactMatch	amaterm:commodity/zn	semapv:ManualMappingCuration
+qldtot:co	CO	skos:exactMatch	amaterm:commodity/co	semapv:ManualMappingCuration
+qldtot:cst	CST	skos:exactMatch	amaterm:commodity/sn	semapv:ManualMappingCuration

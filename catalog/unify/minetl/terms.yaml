@@ -874,14 +874,33 @@ enums:
       PROSPECTING_TITLE: {title: Prospecting title, description: 'Prospecting area, prospecting permit'}
       OTHER: {title: Other}
       UNKNOWN: {title: Unknown}
-  orientation_kind:
-    title: Orientation kind
-    description: What a direction or an angle of an orebody or its structure is
+  structure_kind:
+    title: Structure
+    description: What a direction or an angle was measured on
     permissible_values:
-      DIP: {title: Dip, description: The angle of a plane below the horizontal}
-      DIP_AZIMUTH: {title: Dip azimuth, description: The compass direction towards which a plane dips}
-      STRIKE: {title: Strike, description: The compass direction of a horizontal line on a plane}
-      PLUNGE: {title: Plunge, description: The angle of a line below the horizontal}
+      OREBODY: {title: Orebody}
+      MINE_WORKINGS: {title: Alignment of mine workings}
+      VEIN: {title: Vein}
+      SHEAR_ZONE: {title: Shear zone}
+      FAULT: {title: Fault}
+      BEDDING: {title: Bedding}
+      JOINT: {title: Joint}
+      CLEAVAGE: {title: Cleavage or foliation}
+      DYKE: {title: Dyke}
+      IGNEOUS_CONTACT: {title: Igneous contact}
+  age_bound:
+    title: Age bound
+    description: Which end of a span of geological time an age is
+    permissible_values:
+      FROM: {title: From}
+      TO: {title: To}
+  role:
+    title: Role of a document
+    description: Why a record names a document
+    permissible_values:
+      CITED_BY: {title: Cited, description: The record cites the document.}
+      REPORT_ON: {title: Report on the site, description: The document reports on the site.}
+      REFERENCE_FOR_MODEL: {title: Reference for the deposit model, description: The document that a deposit model is taken from.}
   text_kind:
     title: Text kind
     description: What a narrative text is about; decides its extraction facets

@@ -1,0 +1,34 @@
+# OreObs and OrebodyObs: the property that each type of observation is.
+subject_id	subject_label	predicate_id	object_id	mapping_justification
+qldobs:alteration	ALTERATION	skos:exactMatch	amaterm:property/alteration	semapv:ManualMappingCuration
+qldobs:auger-hole-description	AUGER HOLE DESCRIPTION	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:coherance	COHERANCE	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:colour	COLOUR	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:components	COMPONENTS	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:composition	COMPOSITION	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:depths-of-supergene-alteration	DEPTHS OF SUPERGENE ALTERATION	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:fabric	FABRIC	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:fossils	FOSSILS	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:geochemical-signature	GEOCHEMICAL SIGNATURE	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:geophysical-observations	GEOPHYSICAL OBSERVATIONS	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:grain-shape	GRAIN SHAPE	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:grainsize	GRAINSIZE	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:igneous-structures	IGNEOUS STRUCTURES	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:internal-sequences	INTERNAL SEQUENCES	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:magnetism	MAGNETISM	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:metamorphism	METAMORPHISM	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:mineral-deposit-expression	MINERAL DEPOSIT EXPRESSION	skos:exactMatch	amaterm:property/deposit_expression	semapv:ManualMappingCuration
+qldobs:mineral-deposit-form	MINERAL DEPOSIT FORM	skos:exactMatch	amaterm:property/deposit_form	semapv:ManualMappingCuration
+qldobs:minerals	MINERALS	skos:exactMatch	amaterm:property/ore_mineral	semapv:ManualMappingCuration
+qldobs:miscellaneous-observations	MISCELLANEOUS OBSERVATIONS	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:ore-textures	ORE TEXTURES	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:photographic-details	PHOTOGRAPHIC DETAILS	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:quartz-textures	QUARTZ TEXTURES	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:regolith-observations	REGOLITH OBSERVATIONS	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:rock-classification	ROCK CLASSIFICATION	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:sedimentary-lithofacies	SEDIMENTARY LITHOFACIES	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:sedimentary-structures	SEDIMENTARY STRUCTURES	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:shape-of-object	SHAPE OF OBJECT	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:tectonic-structures	TECTONIC STRUCTURES	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:textures	TEXTURES	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration
+qldobs:weathering-features	WEATHERING FEATURES	skos:broadMatch	amaterm:property/ore_observation	semapv:ManualMappingCuration

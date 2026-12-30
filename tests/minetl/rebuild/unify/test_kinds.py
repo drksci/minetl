@@ -125,12 +125,12 @@ def test_at_least_keeps_its_qualifier() -> None:
 
 def test_a_list_has_its_qualifiers_beside_it_in_its_order() -> None:
     stated = [
-        said(SURVEY, "orientation", of="DIP", number=90.0, confidence=1.0),
-        said(SURVEY, "orientation", of="DIP", number=45.0, qualifier="about", confidence=0.5),
+        said(SURVEY, "dip", of="FAULT", number=90.0, confidence=1.0),
+        said(SURVEY, "dip", of="FAULT", number=45.0, qualifier="about", confidence=0.5),
     ]
     [row] = table(stated).values()
-    assert row["orientation"] == [{"of": "DIP", "value": 90.0}, {"of": "DIP", "value": 45.0}]
-    assert row["orientation_qualifier"] == [None, "about"]
+    assert row["dip"] == [{"of": "FAULT", "value": 90.0}, {"of": "FAULT", "value": 45.0}]
+    assert row["dip_qualifier"] == [None, "about"]
 
 
 def test_every_is_a_list_of_the_different_values() -> None:
@@ -454,10 +454,10 @@ def test_a_year_for_a_period_is_its_end_where_the_largest_is_taken() -> None:
 
 
 def test_what_a_text_and_a_direction_are_about_is_kept() -> None:
-    stated = [said(SURVEY, "narrative", text="t", of="HISTORY"), said(SURVEY, "orientation", number=40.0, of="DIP")]
+    stated = [said(SURVEY, "narrative", text="t", of="HISTORY"), said(SURVEY, "dip", number=40.0, of="FAULT")]
     [row] = table(stated).values()
     assert row["narrative"] == [{"of": "HISTORY", "value": "t"}]
-    assert row["orientation"] == [{"of": "DIP", "value": 40.0}]
+    assert row["dip"] == [{"of": "FAULT", "value": 40.0}]
 
 
 def test_every_value_comes_before_what_is_said_beside_them() -> None:

@@ -13,7 +13,6 @@ from typing import Any, cast
 import yaml
 
 from minetl.unify.model import Ontology, load
-from minetl.unify.names import ValueType
 
 # The kinds to start from (design section 2), and what the registry of attributes still calls them.
 KINDS = {
@@ -78,8 +77,9 @@ def present(catalog: Path) -> Vocabulary:
             name = f"{kind}.{short}"
             row = rows.get(name)
             said: dict[str, Any] = {"definition": listed.description}
-            if row is None:  # its range is one of the types of a property
-                said = {"label": listed.title, **said, "type": ValueType(listed.range)}
+            if row is None:
+                unit = listed.unit.ucum_code if listed.unit else None
+                said = {"label": listed.title, **said, "type": ontology.value_type(listed), "unit": unit}
             else:
                 said = {
                     "label": cast("dict[str, Any]", row.get("gold") or {}).get("label"),
