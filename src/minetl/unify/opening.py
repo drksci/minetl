@@ -675,13 +675,13 @@ class Opening:
     def mapped(self, source: str, table: str) -> tuple[TableMapping, dict[str, str]] | None:
         """What both looks say alike of a table's mapping, with the SQL of its queries. None while a look has not
         answered, where they differ on the table's facts, and until the first look's words are judged clean."""
-        if (found := self._drafted_by(source, table)) is None:
+        if (found := self.drafted(source, table)) is None:
             return None
         key = table_key(self._beside[source, table])
         call, _ = self.record.answered[QuestionKind.TABLE, Look.FIRST][key]
         return found if self.is_worded(_prose(call)) else None
 
-    def _drafted_by(self, source: str, table: str) -> tuple[TableMapping, dict[str, str]] | None:
+    def drafted(self, source: str, table: str) -> tuple[TableMapping, dict[str, str]] | None:
         """`mapped` whatever its words say: what the codes of a table are asked about."""
         columns = self._beside.get((source, table))
         if columns is None or not self.record.is_done(QuestionKind.TABLE, [table_key(columns)]):
@@ -705,7 +705,7 @@ class Opening:
             return []
         out: dict[str, Word] = {}
         for (source, table), columns in sorted(self._beside.items()):
-            if (found := self._drafted_by(source, table)) is None:
+            if (found := self.drafted(source, table)) is None:
                 continue
             stored = {c.name: c for c in columns}
             for block in (b for b in found[0].blocks if b.query is None):
@@ -831,7 +831,7 @@ class Opening:
         """The tables whose looks have answered and differ on the facts: nothing of them is used until their evidence
         changes."""
         return sum(
-            self.record.is_done(QuestionKind.TABLE, [table_key(columns)]) and self._drafted_by(*at) is None
+            self.record.is_done(QuestionKind.TABLE, [table_key(columns)]) and self.drafted(*at) is None
             for at, columns in self._beside.items()
         )
 

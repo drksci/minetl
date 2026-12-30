@@ -16,7 +16,7 @@ import yaml
 from minetl.contracts.columns import SOURCE_ROW_HASH
 from minetl.contracts.metadata import META_FETCHED
 from minetl.contracts.types import ChangeOperation, ChangeState, MappingOrigin
-from minetl.unify.answers import MIN_SCORED, Agreed, Score, agreed, precision, scores
+from minetl.unify.answers import MIN_SCORED, Agreed, Score, agreed, precision, scores, share_lines, shares
 from minetl.unify.ask import ask
 from minetl.unify.calls import Call, CallBook
 from minetl.unify.columns import Column
@@ -182,6 +182,23 @@ def test_a_column_left_out_leaves_the_others_of_its_source_scored(tmp_path: Path
     catalog = _persons(tmp_path / "catalog")
     found = scores(_open(columns, calls), catalog, left_out={f"{SHAFTS}:data.DEPTH"})
     assert (found[FIRST_TABLE], found[FIRST_CODE]) == (Score(1, 1), Score(1, 2))
+
+
+def test_the_share_right_is_said_of_each_look_and_of_both_over_facts_and_columns_apart(tmp_path: Path) -> None:
+    def differ(call: Call, said: dict[str, Any]) -> None:
+        if call.kind == QuestionKind.TABLE and call.look == Look.SECOND:
+            next(r for r in said["blocks"][0]["columns"] if r["column"] == "DEPTH")["unit"] = "[ft_i]"
+
+    columns, calls = _answered(tmp_path, differ)
+    found = shares(_open(columns, calls), _persons(tmp_path / "catalog"))
+    for who in ("first", "second", "agreed"):
+        assert (found["kind", who], found["key", who], found["key space", who]) == (Score(1, 1),) * 3
+    assert (found["meanings", "first"], found["meanings", "second"]) == (Score(1, 2), Score(1, 2))
+    assert found["meanings", "agreed"] == Score(1, 1)  # the depth is left out, as the looks differ on it
+    # seven columns a person settled: the five set aside and `KIND` are right, and the depth that both drafts map is not
+    assert found["columns", "first"] == Score(6, 7)
+    assert found["columns", "agreed"] == Score(6, 7)
+    assert share_lines(found)[0].startswith("facts, first look: kind 1 of 1, key 1 of 1, key space 1 of 1")
 
 
 def test_too_few_answers_give_no_precision() -> None:
