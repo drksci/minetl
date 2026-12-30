@@ -46,7 +46,14 @@ comes first. Each group can be built, shown and stopped on its own. Each task na
 
 ## 2. One loop, end to end, on four sources
 
-- [ ] 2.1 `select_of` and `map_table`, a block at a time; queries with `_row` and their `item` number; the part `label`; what the writer always does (design section 4); `applies`, the first that holds. Check: golden facts for `au_qld_minocc`, `au_qld_minocc_db` and `cz_cgs_dulni_dila`; the counts of design section 4; `OreObs` gives a statement for every value.
+Built before the rest of group 1: [plan.md](plan.md) has the order, the files of each task and what can run beside it.
+
+- [ ] 2.0 The names, columns and schemas of the layer's tables in `contracts`, with `curated`, `mapping_origin`, `unknown` and `not_applicable`. Check: the scenarios of the `naming-and-contracts` delta; a conformance vector for each name and for a record's URN.
+- [ ] 2.1a The closed list as a pydantic model, and the loader of a source's mapping and its queries. Check: an unknown key fails and names it; a bare `of` that is no column, and `out_of_scope` on a column, are refused; `Location` of design section 4 loads as two blocks.
+- [ ] 2.1b `select_of`, a block at a time: a query sees the stored table with `_row` and `_ord` (the order of the file; no stored column), and gives its `item` number; the part `label`; what the writer always does (design section 4). Check: a test for each key and part; two rows that say two things have two statement ids.
+- [ ] 2.1c `map_table`: codes, units, and `applies`, the first that holds. Check: a fixture for each; then 2.1a to 2.1c and 2.2 are counted as design section 16 counts, and over 500 lines the work stops and the owner is asked.
+- [ ] 2.1d The mappings of `au_qld_minocc` and `cz_cgs_dulni_dila` as blocks. Check: their golden facts; the counts of design section 4.
+- [ ] 2.1e The mapping of `au_qld_minocc_db` as blocks and queries. Check: its golden facts; `OreObs` gives a statement for every value; the counts of `Text` below.
   - `Text` of `au_qld_minocc_db` is cut at 254 characters in the middle of a word, and today's rule (`text_join_v1`)
     puts a space there. Measured (review R4): of 6,202 cuts between two letters in full rows, 5,118 make a known word
     only when joined with nothing, in up to 7,407 sites; in shorter rows 1,060 need the space. The query joins with
@@ -54,26 +61,32 @@ comes first. Each group can be built, shown and stopped on its own. Each task na
     short piece keeps its space; over the stored table, a cut word counts as broken when the joined word stands whole
     elsewhere and a half does not, and as glued the other way round: broken falls, and glued rises by less. Counts only.
 - [ ] 2.2 Every stored column is set aside, has a row in a block with no query, or is read by a query; every column a query gives has a row; an unknown key fails. Check: a test for each, and one for a table of two blocks that says no column twice.
-- [ ] 2.3 A table gap: kind, key, key space, language, country, distance, with the bounds of design section 5. Check: the unseen source is mapped by the run, or its `change` rows say why not.
-- [ ] 2.4 `trial` and `settle` for `map` and `add`; the baseline is the file and the applied changes. Changes to one table are tried as one, then the run's set once. Check: a rebuild from nothing, with the engine's state deleted, gives the same tables and decides no change again; two columns that each pass and contradict each other are not both applied.
+- [ ] 2.3a Gaps and the bounds on a table's facts: kind, key, key space, language, country, distance (design section 5). The key bound holds only where a block's rows are its records. Check: a fixture for each bound, passing and failing; a table whose rows speak of another record is not called keyless.
+- [ ] 2.3b (lead) The unseen source is named here before the run, and the four are run. Check: the first success criterion of the proposal; the unseen source is mapped by the run, or its `change` rows say why not.
+- [ ] 2.4a `change` rows are read, written and laid over the file. Check: a property added by an applied row has its column after the next build with no file edited.
+- [ ] 2.4b `trial` and `settle` for `map` and `add`; the baseline is the file and the applied changes. Changes to one table are tried as one, then the run's set once. Check: a rebuild from nothing, with the engine's state deleted, gives the same tables and decides no change again; two columns that each pass and contradict each other are not both applied.
 - [ ] 2.5 A change that fails on a later build is undone by an `undo` row. Later changes that name what an undo takes away are tried again in the same run. Check: a test changes a column from feet to metres under a person's row and under a proposed one; a merge undone after columns were mapped to it leaves no row naming a property that is gone.
-- [ ] 2.6 `link` rows, `join` with the key spaces' numbers and distance in the order, `member`; ids by the order key spaces joined. Check: golden pairs; the result does not depend on the order of pairs; adding a source to a built fixture ends no id; a correction joins two records of one key space.
-- [ ] 2.7 The choice as one generated query; the kinds' tables with qualifiers and accuracy; `cell` with tolerance; the seven reasons. Check: the Lady Jane example of the guide as a test; a test for each reason.
-- [ ] 2.8 `statement` and the area files are written whole, memoised on what each step reads. Check: a changed code row redoes one table and its areas (run row counts); a second run does nothing.
-- 2.9 moved to `unify-inputs` (`catalog/key_spaces.yaml`), which task 2.6 needs.
+- [ ] 2.6a Pairs as `link` rows, by erratum, statement, place and name, and place; the name key. Check: golden pairs; two names that differ by a commodity keep two keys.
+- [ ] 2.6b `join` with the key spaces' numbers and distance in the order, `member`; ids by the order key spaces joined. Check: the result does not depend on the order of pairs; adding a source to a built fixture ends no id; a correction joins two records of one key space.
+- [ ] 2.7a The choice as one generated query; `cell` with tolerance; the seven reasons. Check: the Lady Jane example of the guide as a test; a test for each reason.
+- [ ] 2.7b The kinds' tables with qualifiers and accuracy, and computed properties. Check: a property added to a fixture's vocabulary has its column with no code edited; a value said as "at least" keeps its qualifier.
+- [ ] 2.8a The command `unify --only`; map is a step for each table, memoised on what it reads, and `statement` is written whole. Check: a changed code row redoes one table; a second run maps none.
+- [ ] 2.8b Pairs, the join, the staging by area, the choice and `check` as steps; the area files are written whole. Check: a changed code row redoes one table and its areas (run row counts); a second run does nothing.
+- 2.9 moved to `unify-inputs` (`catalog/key_spaces.yaml`), which task 2.6b needs.
 - [ ] 2.10 A column whose type changed is a gap again, and its table keeps its last statements until the row is tried. Check: a fixture changes a column from a number to text.
 
 ## 3. Every mapped source, and parity
 
-- [ ] 3.1 The other mappings as rows and queries. Check: a golden fact each.
-- [ ] 3.2 Errata applied in `map_table`; column errata; `erratum_use`. Check: the scenarios of the `errata` delta.
+- [ ] 3.1 The other mappings as rows and queries, in the three parts of [plan.md](plan.md). Check: a golden fact each.
+- [ ] 3.2a Errata of a record applied in `map_table`, read from the shadow of the table's source (`errata-sources`); `erratum_use`. Check: the scenarios of the `errata` delta but "About a column".
+- [ ] 3.2b An erratum about a column. Check: "About a column"; it outranks the loop's row.
 - [ ] 3.3 Workings, places and their links are kept (O8, O9); a compiled source joins one site and links to the rest. Check: counts against the frozen edition; a fixture with a national list.
 - [ ] 3.4 The checks of design section 11 as rows of `check`. Check: each has a failing fixture.
 - [ ] 3.5 Compare with the frozen edition. Check: `unexplained differences: 0`, and the list of wanted ones is in the repository.
 - [ ] 3.6 Precision and recall of each matching method and each proposer in `check`. Check: the figures are on the cards.
-- [ ] 3.7 Delete `compact.py`, the alias and conflict tables, and the old producers' wiring. Check: no import of them remains.
+- [ ] 3.7 Delete `compact.py`, the alias and conflict tables, and the wiring of the old `statement` and `site` producers; those of documents stay until group 5. Check: no import of them remains.
 - [ ] 3.8 A source under a licence that binds what is made from it (OpenStreetMap) has files of its own and takes no part in the choice of an area's files. Check: a fixture with such a source; no row of `cell` or of a kind's table names a statement of it; ADR 0005's check passes on the files.
-- [ ] 3.9 At the cutover: the 11 decisions on documents and grouped sites become rows of the errata list, and their YAML and its reader are deleted in the same step (from `errata-application` 1.5). Check: `errata` reports them `applied`, and nothing in `src/` reads `documents` or `members` from `catalog/dossier/sites/`.
+- [ ] 3.9 At the cutover: the 11 decisions on documents and grouped sites become rows of the shadows of their sources (`errata-sources`), and their YAML and its reader are deleted in the same step (from `errata-application` 1.5). Check: `errata` reports them `applied`, and nothing in `src/` reads `documents` or `members` from `catalog/dossier/sites/`.
 
 ## 4. The whole change path
 
@@ -92,6 +105,6 @@ comes first. Each group can be built, shown and stopped on its own. Each task na
 
 ## 6. Rules
 
-- [ ] 6.1 `catalog/rules.yaml` and the reconciler; `attempt`. Check: a killed run is made good by the next; a second run does nothing; a limit is kept.
+- [ ] 6.1 `catalog/rules.yaml`, with no `trigger`, and the reconciler; `attempt`. Check: a killed run is made good by the next; a second run does nothing; a limit is kept.
 - [ ] 6.2 Nothing on the reading side can write. Check: an architecture test.
 - [ ] 6.3 The guide's Unify page loses its proposal banner, part by part, as each group is proven. Check: `test_guide.py`, and the drawings.
