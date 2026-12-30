@@ -546,6 +546,20 @@ classes:
           records it.'}
       opening_profile: {title: Opening profile, range: opening_profile, description: The shape of the cross-section of
           the opening.}
+      identifier:
+        title: Identifier
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+        description: 'A number or code by which another register or list knows the record.'
+      condition:
+        title: State of repair
+        range: string
+        description: 'The grade the publisher gave the feature''s state of repair.'
+      edge_condition:
+        title: Edge
+        range: string
+        description: 'The state that the publisher records for the edge of the feature.'
       description:
         title: Description
         range: string
@@ -554,10 +568,12 @@ classes:
         title: Reef
         range: name
         description: 'The reef or lode that the working was sunk on, by name.'
-      source_dataset:
-        title: Source data set
+      source_reference:
+        title: Taken from
         range: string
-        description: 'The set of data that the publisher took the record from.'
+        multivalued: true
+        annotations: {choose: every}
+        description: 'The publication, map, database or set of data that the publisher says the record was taken from.'
       statements_subject:
         title: About the working
         range: working
@@ -570,7 +586,7 @@ classes:
         title: End of operation
         range: string
         description: 'When work at the working ended, as the publisher writes it: a year or a period in words.'
-      notified:
+      notified_year:
         title: Year notified
         range: year
         annotations: {choose: smallest}
@@ -578,11 +594,11 @@ classes:
       custodian:
         title: Custodian
         range: party
-        description: 'The person or body that the publisher names as looking after the working.'
-      authority_seat:
-        title: Seat of the mining authority
+        description: 'The person or body that the publisher names as responsible for the working.'
+      mining_authority:
+        title: Mining authority
         range: string
-        description: 'The town where the mining authority for the working has its office.'
+        description: 'The mining authority for the working, by its town or full name.'
       record_updated:
         title: Record last updated
         range: date
@@ -831,15 +847,15 @@ classes:
         title: Locality
         range: string
         description: 'Where the place is, or what area it covers, in words.'
-      next_down_id:
+      next_stream:
         title: Next stream downstream
-        range: name
-        description: 'The number of the stream segment that this one flows into.'
-      perennial:
-        title: Perennial
-        range: string
+        range: place
+        description: 'The stream segment that this one flows into.'
+      is_perennial:
+        title: Flows all year
+        range: boolean
         description: 'Whether the publisher records the stream as flowing all year.'
-      publication_date:
+      publication_year:
         title: Year published
         range: year
         description: 'The year in which the map of the place was published.'
@@ -866,7 +882,7 @@ classes:
         multivalued: true
         annotations: {choose: every}
         description: 'The address of a page about the place.'
-      year:
+      survey_year:
         title: Year of survey
         range: year
         description: 'The year in which the data of the place were captured.'

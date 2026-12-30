@@ -5,25 +5,29 @@ data:
   distance_m: 250  # as `site_from_nearest_position` of catalog/ontology/derivations.yaml says for sites
   aside:
     objectid: system
-    id_sdd: system  # the row's number in the publisher's layer of notified workings
     y_sour: projection  # the S-JTSK coordinates of the point
     x_sour: projection
   blocks:
     - record: {kind: working, key_space: cz_cgs_dulni_dila, key: id_dd}
       columns:
         nazev_dila: working_name
+        id_sdd: identifier  # the number in the publisher's register of notified workings (SDD)
         rozmery_usti: opening_size  # no unit is stated
         ukonceni_provozu: operation_ended  # a period in words
-        oznameno_rok: notified
-        sidlo_obu: authority_seat
+        oznameno_rok: notified_year
+        sidlo_obu: mining_authority
         datum_zmen: record_updated
-        spravce: {is: custodian, to: {kind: party, key_space: cz_cgs_spravce}, nothing: [Není znám, Neexistuje, Nerelevantní]}
+        spravce: {is: custodian, to: {kind: party, key_space: cz_cgs_spravce}, nothing: [Není znám, Neexistuje, Nerelevantní, Neexistuje nebo není znám]}
         cislo_oznameni: working_ref  # the number of the notification
         druh_dila: {is: working_type, by: label}  # its code rows: working_type.sssom.tsv, beside this file
-        kategorie_dila: {is: legal_category, by: label}
+        kategorie_dila: {is: legal_category, by: label}  # its code rows: legal_category.sssom.tsv
         profil_dila: {is: opening_profile, by: label}
-        surovina: {is: commodity, by: label}
-        hloubka_delka_dila: {is: [depth_m, length_m, extent_m], unit: m}  # depth or length; taken as metres
+        surovina: {is: commodity, by: label, nothing: [neuvedeno, Neuvedeno, surovina neznámá]}
+        # Depth or length by the kind of working. The publisher states no unit; metres are only plausible (median above 0 of a
+        # shaft 24, of an adit 108). 0 (75 rows) is kept: the publisher does not say that it means no value, and it
+        # may be what is left of a filled working.
+        hloubka_delka_dila: {is: [depth_m, length_m, extent_m], unit: m}
+        # No unit is stated; metres are plausible for a height above sea level in this country.
         z_sour: {is: elevation_m, unit: m, nothing: [0]}
         geometry_wkb: position  # served in EPSG:5514, the catalogue entry's `crs`
         katastr_cislo: {is: working_place, to: {kind: place, key_space: cz_katastr}}
@@ -35,4 +39,4 @@ data:
         signatury: {is: working_document, split: '-', to: {kind: document, key_space: cz_cgs_geofond}}
     - record: {kind: working, key_space: cz_cgs_dulni_dila, key: id_dd}  # the category also says the status
       columns:
-        kategorie_dila: {is: working_status, by: label}
+        kategorie_dila: {is: working_status, by: label}  # its code rows: working_status.sssom.tsv

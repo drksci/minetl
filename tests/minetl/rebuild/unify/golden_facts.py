@@ -6,7 +6,7 @@ from __future__ import annotations
 import datetime as dt
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import duckdb
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
@@ -29,6 +29,7 @@ class Value(_Closed):
     text: str | None = None
     number: float | None = None
     unit: str | None = None
+    measures: Literal["depth", "length"] | None = None  # which size a number is
     date: dt.date | None = None
     year: int | None = None
     word: str | None = None

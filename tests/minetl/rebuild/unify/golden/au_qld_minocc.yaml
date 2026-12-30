@@ -19,7 +19,7 @@
 - {record: au_qld_minocc/38268, column: group_code, says: "the publisher groups it under QMIN, major mine", value: {text: QMIN}}
 - {record: au_qld_minocc/38268, column: work_extent_comments, says: "a note on the workings", value: {text: "Operations cancelled to produce 150 000t per annum of high quality kaolin."}}
 - {record: au_qld_minocc/36112, column: explore_status, says: "it was an active prospect when recorded", value: {word: ACTIVE PROSPECT, term: ACTIVE}}
-- {record: au_qld_minocc/36112, column: exposure_type, says: "the exposure is given as mine", value: {text: MINE}}
-- {record: au_qld_minocc/36112, column: work_extent, says: "workings 15 m deep", value: {number: 15, unit: m, by_reader: dimensions_v1}}
+- {record: au_qld_minocc/36112, column: exposure_type, says: "the exposure is given as mine, which names no kind of working", value: {word: MINE, term: null}}
+- {record: au_qld_minocc/36112, column: work_extent, says: "workings 15 deep; the text states no unit, and metres are assumed", value: {number: 15, unit: m, by_reader: dimensions_v1}}
 - same: [au_qld_minocc.all_commodities, cz_cgs_dulni_dila.surovina]  # what there is of value at the place
 - different: [au_qld_minocc.date_recorded, au_qld_minocc.date_current]
