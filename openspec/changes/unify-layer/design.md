@@ -772,8 +772,8 @@ full run only if E7 shows that Sonnet finds what Haiku does not.
 `resolve_entities` takes names only (verified in its documentation and source: review F4). Splink gives probabilities;
 it may be tried as one more proposer of pairs and never decides.
 
-Every candidate is a `link` row: `from_id`, `relation`, `to_id`, `method`, `confidence`, `distance_m`, `origin`,
-`evidence`, `used`, `unused_reason`. For `same`:
+Every candidate is a `link` row: `from_id`, `relation`, `of`, `to_id`, `reference` (the publisher's text),
+`method`, `confidence`, `distance_m`, `origin`, `evidence`, `used`, `unused_reason`. For `same`:
 
 | Order | Method | A pair when | Origin |
 |---|---|---|---|
@@ -832,7 +832,7 @@ Measured by the review on the first version's rule (highest confidence first): a
 13,720 ids. With the order above it ends none, for any of 11 key spaces added last
 *(review, second look)*. D73 ("a layer added never moves a published id") holds again.
 
-`member` (`record_id`, `id`, `method`, `link_id`) says where every record is today. A reader who keeps any record id
+`member` (`id`, the record's; `thing_id`; `method`; `link_id`) says where every record is today. A reader who keeps any record id
 finds the thing after any join or split. Nothing reads the last build, and there is no alias table (D174; D118 is
 superseded and is marked so).
 
@@ -842,7 +842,7 @@ superseded and is marked so).
   A method's confidence is its measured precision, not a figure written by hand.
 - **Other relations** are resolved the same way: a working's `site`, a document's `about`. A reference that finds no
   record stays a link with an empty `to_id` and a reason, never dropped (row 21). Required relations are checked.
-- **A link has no level of its own** (settled after milestone 0). Today's mappings write one on 19 links: `site`,
+- **A link has no level of its own** (settled after milestone 0), but a document's, whose `link_level` D160 asks for. Today's mappings write one on 19 links: `site`,
   `group`, `field`, `region`. It is the kind of what the link leads to: a site, or a place whose kind its own table
   states. A reader takes it from there.
 - **A working with no stated site** is linked to the nearest site within its table's `distance_m`, by method `place`,
@@ -862,7 +862,8 @@ superseded and is marked so).
 `statement` (partition: the source): `id`, `record_id`, `kind`, `property`, `of`, the value in the column of its
 type (`text`, `number` with `unit` and `qualifier`, `term`, `geometry_wkb`, `ref_id`, `starts`, `ends`), `said` (the
 publisher's own text), `origin`, `mapping_origin`, `confidence`, `mapping_id`, `row`, `evidence` (table, key and
-column; or file, page, box and quote), `erratum_id`, and the common columns.
+column; or file, page, box and quote), `erratum_id`, `accuracy_m`, `is_invalid`, and the common columns.
+`as_at`: the stored table's `minetl.fetched_at`; not part of `row_hash`.
 
 **A statement's id** is the hash of record, property, `of`, mapping row, the source row (its key, or its hash where
 it has none), the shape query's `item` number where there is one, and the value's place in a list. The first version left out the row and `of`, and the review counted
@@ -884,7 +885,7 @@ publisher's value; what is in doubt is our reading of the column, and the row sa
 
 ```sql
 SELECT * FROM said                       -- statements joined to member
-QUALIFY row_number() OVER (PARTITION BY id, property, of ORDER BY
+QUALIFY row_number() OVER (PARTITION BY thing_id, property, of ORDER BY
     rank,                                 -- 1 curated value; 2 source under a person's mapping; 3 source under an
                                           -- accepted proposal; 4 derived; 5 inferred
     choose_key,                           -- largest: -number; smallest: number; else 0
@@ -896,8 +897,9 @@ QUALIFY row_number() OVER (PARTITION BY id, property, of ORDER BY
   default confidence in its mapping, which is what the old priority meant.
 - **A computed property** names its inputs and a SQL expression (`from: [length_m, width_m]`). It is worked out after
   the choice, in the same step, so it is made again whenever an input changes (row 49).
-- `cell` (partition: the area): `id`, `property`, `of`, `statement_id`, `origin`, `mapping_origin`, `confidence`,
-  `said_count`, `value_count`. **Two numbers within the property's `tolerance` are one value**, and two positions
+- `cell` (partition: the area): `id`, `thing_id`, `property`, `of`, `statement_id`, `origin`, `mapping_origin`,
+  `confidence`, `said_count`, `value_count`; `statement_id` and `mapping_origin` may be empty. The `id` of a `link`,
+  `cell`, `mapping` or `check` row is the hash of its key columns (`NAMING.md` section 3). **Two numbers within the property's `tolerance` are one value**, and two positions
   within the larger of their stated accuracies: 36.6 m and 36.58 m do not disagree (today's rule allows 10 m and six
   digits; the tolerances start from those). More than one value is a disagreement; `site_conflict` is the view
   `value_count > 1`.
