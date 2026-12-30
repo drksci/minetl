@@ -132,6 +132,8 @@ def map_table(
             raise MappingError(f"{table}: {ids - distinct} statements have the id of another")
         con.register("_reads", reads)
         con.register("_rules", rules(ontology))
+        given = [{"col": column, "origin": origin} for (of, column), origin in mapping.origins.items() if of == table]
+        con.register("_origin", pa.Table.from_pylist(given, pa.schema([("col", pa.string()), ("origin", pa.string())])))
         out = con.sql(
             _out(mapping.source, table, licence, fetched.isoformat()),
         ).to_arrow_table()
@@ -304,6 +306,7 @@ def _codes(con: duckdb.DuckDBPyConnection, mapping: SourceMapping, table: TableM
                             "vocabulary": c.vocabulary,
                             "confidence": c.confidence,
                             "exact": exact,
+                            "origin": c.origin,
                         }
                     )
     schema = pa.schema(
@@ -316,6 +319,7 @@ def _codes(con: duckdb.DuckDBPyConnection, mapping: SourceMapping, table: TableM
             ("vocabulary", pa.string()),
             ("confidence", pa.float64()),
             ("exact", pa.bool_()),
+            ("origin", pa.string()),
         ]
     )
     con.register("_code", pa.Table.from_pylist(out, schema))
@@ -353,7 +357,8 @@ def _coded(con: duckdb.DuckDBPyConnection, source: str) -> None:
     named_sql = (
         "SELECT s.* REPLACE ("
         f"CASE WHEN s.names_col IS NULL THEN s.property ELSE coalesce(n.term, s.names_col || {_text(RAW)}) END"
-        " AS property), n.confidence AS names_sure, s.names_col IS NOT NULL AND n.term IS NULL AS is_unnamed"
+        " AS property), n.confidence AS names_sure, n.origin AS names_origin,"
+        " s.names_col IS NOT NULL AND n.term IS NULL AS is_unnamed"
         " FROM _said s" + _join("n", _Role.NAMES, "s.names_col", "s.named")
     )
     con.execute(f"CREATE TEMP TABLE _named AS {named_sql}")
@@ -381,17 +386,18 @@ def _coded(con: duckdb.DuckDBPyConnection, source: str) -> None:
     of = f'CASE WHEN s.of_col IS NULL THEN s."of" WHEN o.value IS NULL THEN {own} || s.of_word ELSE o.term END'
     held = f"CASE WHEN {judged} OR s.is_unnamed THEN s.said WHEN {becomes} = {text} THEN coalesce(s.text, s.said) END"
     main = (
-        "SELECT s.* EXCLUDE (is_unnamed) REPLACE ("
+        "SELECT s.* EXCLUDE (is_unnamed, names_origin) REPLACE ("
         f"CASE WHEN {judged} THEN s.property || {_text(RAW)} ELSE s.property END AS property,"
         f' {becomes} AS vtype, {chosen} AS term, {held} AS text, {of} AS "of"),'
-        " least(coalesce(v.confidence, 1), coalesce(o.confidence, 1), coalesce(s.names_sure, 1)) AS sure"
+        " least(coalesce(v.confidence, 1), coalesce(o.confidence, 1), coalesce(s.names_sure, 1)) AS sure,"
+        " coalesce(v.origin, o.origin, s.names_origin) AS code_origin"
         + joined
         + f" WHERE NOT (s.of_col IS NOT NULL AND coalesce(s.property IN ({presence}), FALSE) AND o.term IS NULL)"
     )
     # the word of an `of` that has no term, where nothing else keeps it
     only = "EXISTS (SELECT 1 FROM _of_only y WHERE y.block = s.block AND y.col = s.of_col)"
     kept = (
-        "SELECT DISTINCT s.block, s.kind, s.key_space, s.key, s._row, s.item, s.of_col AS col,"
+        "SELECT DISTINCT o.origin AS code_origin, s.block, s.kind, s.key_space, s.key, s._row, s.item, s.of_col AS col,"
         f" p.of_list || {_text(RAW)} AS property,"
         f" CASE WHEN o.value IS NULL THEN {term} ELSE {text} END AS vtype,"
         f" CASE WHEN o.value IS NULL THEN {own} || s.of_word END AS term,"
@@ -486,7 +492,8 @@ def _units(con: duckdb.DuckDBPyConnection) -> None:
     unit_word, rest = known("s.unit_word", "u"), known("s.rest", "r")
     con.execute(
         "CREATE TEMP TABLE _sourced AS SELECT s.* REPLACE (least(s.sure, coalesce(u.confidence, 1),"
-        " coalesce(r.confidence, 1)) AS sure),"
+        " coalesce(r.confidence, 1)) AS sure,"
+        " coalesce(s.code_origin, u.origin, r.origin) AS code_origin),"
         f" coalesce({unit_word}, {rest}, s.unit, CASE WHEN p.unit = {_text(ONE)} OR p.ptype = {count}"
         f" THEN {_text(ONE)} END) AS source_unit,"
         f" s.unit_word IS NOT NULL AND {unit_word} IS NULL OR s.number IS NOT NULL AND s.rest IS NOT NULL"
@@ -712,7 +719,7 @@ def _out(source: str, table: str, licence: str, fetched: str) -> str:
         "ends": f"CASE WHEN s.vtype IN ({time}, {quantity}) THEN s.ends END",
         "said": "s.said",
         "origin": _text(Origin.SOURCE),
-        "mapping_origin": _text(MappingOrigin.CURATED),
+        "mapping_origin": f"coalesce(s.code_origin, g.origin, {_text(MappingOrigin.CURATED)})",
         "confidence": "s.sure",
         "mapping_id": f"{_text(f'{source}:{table}')} || coalesce('.' || s.col, '')",
         "row": "s._row",
@@ -727,6 +734,7 @@ def _out(source: str, table: str, licence: str, fetched: str) -> str:
     columns = ", ".join(f"{given[name]} AS {quoted(name)}" for name in STATEMENT_SCHEMA.names)
     made = (
         f"SELECT {columns}, s.gap AS _gap FROM _identified s LEFT JOIN _reads r ON r.block = s.block AND r.col = s.col"
+        " LEFT JOIN _origin g ON g.col = coalesce(s.col, '')"
     )
     # last, over the row as it is written: what has no other fault and no gap, and its column cannot hold
     unheld = f"NOT s.is_invalid AND s._gap IS NULL AND NOT {holds('r')}"

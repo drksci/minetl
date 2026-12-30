@@ -73,7 +73,7 @@ _RULE_SCHEMA = pa.schema(
         ("has_of", pa.bool_()),
     ]
 )
-_M_PER_DEGREE = 111_320.0
+M_PER_DEGREE = 111_320.0
 _BATCH = 100_000
 _POINT_BYTES = 37  # the longest WKB of one point, with two more axes; only a point has a distance
 _POINT = "STRUCT(lon DOUBLE, lat DOUBLE)"
@@ -92,6 +92,13 @@ def _points(values: Any) -> pa.Array:
     shapes = np.where(shapely.is_empty(shapes), None, shapes)  # pyright: ignore[reportArgumentType, reportCallIssue]  # an empty point has no coordinate to ask for
     lon, lat = (pa.array(axis, from_pandas=True) for axis in (shapely.get_x(shapes), shapely.get_y(shapes)))
     return pa.StructArray.from_arrays([lon, lat], ["lon", "lat"])
+
+
+def point_function(con: duckdb.DuckDBPyConnection) -> None:
+    """`minetl_point(wkb)`: the longitude and latitude of a point, for the distance between two."""
+    with _FUNCTION_LOCK:
+        if not con.execute("SELECT 1 FROM duckdb_functions() WHERE function_name = 'minetl_point'").fetchall():
+            con.create_function("minetl_point", _points, [BLOB], _POINT, type=ARROW)  # pyright: ignore[reportArgumentType]
 
 
 def rules(ontology: Ontology) -> pa.Table:
@@ -163,7 +170,7 @@ def choose_key(rule: str) -> str:
 ORDER = "rank, choose_key, confidence DESC NULLS LAST, as_at DESC NULLS LAST, statement_id"
 
 # what makes two statements say the very same value; a reference says a thing, whichever of its records it names
-_VALUE = """CASE
+VALUE_KEY = """CASE
     WHEN s.number IS NOT NULL THEN 'n' || CAST(s.number AS VARCHAR) || ' ' || coalesce(s.unit, '')
     WHEN s.term IS NOT NULL THEN 't' || s.term
     WHEN s.text IS NOT NULL THEN 'x' || s.text
@@ -184,7 +191,7 @@ _VALUES = f"""
         SELECT m.thing_id, s.property, s."of", s.id AS statement_id, s.origin, s.mapping_origin, s.confidence,
                s.source, s.licence, s.number, s.unit, s.accuracy_m, r.how, r.tolerance,
                CASE WHEN octet_length(s.geometry_wkb) <= {_POINT_BYTES} THEN s.geometry_wkb END AS point_wkb,
-               {_VALUE} AS value_key,
+               {VALUE_KEY} AS value_key,
                {RANK} AS rank,
                {choose_key("r")} AS choose_key,
                s.as_at
@@ -211,8 +218,8 @@ _VALUES = f"""
 _NEAR = f"""(
     (abs(r.number - x[1].number) <= tolerance + 1e-9 * greatest(1, abs(r.number))
      AND r.unit IS NOT DISTINCT FROM x[1].unit)
-    OR sqrt(pow((r.at.lat - x[1].at.lat) * {_M_PER_DEGREE!r}, 2)
-            + pow((r.at.lon - x[1].at.lon - 360 * round((r.at.lon - x[1].at.lon) / 360)) * {_M_PER_DEGREE!r}
+    OR sqrt(pow((r.at.lat - x[1].at.lat) * {M_PER_DEGREE!r}, 2)
+            + pow((r.at.lon - x[1].at.lon - 360 * round((r.at.lon - x[1].at.lon) / 360)) * {M_PER_DEGREE!r}
                   * cos(radians((r.at.lat + x[1].at.lat) / 2)), 2))
        <= coalesce(greatest(r.accuracy, x[1].accuracy), tolerance)
 )"""
@@ -275,9 +282,7 @@ def cells(
     register(con, statements, members)
     view(con, "choose_targets", targets, ID_SCHEMA)
     con.register("choose_rules", rules(ontology))
-    with _FUNCTION_LOCK:
-        if not con.execute("SELECT 1 FROM duckdb_functions() WHERE function_name = 'minetl_point'").fetchall():
-            con.create_function("minetl_point", _points, [BLOB], _POINT, type=ARROW)  # pyright: ignore[reportArgumentType]
+    point_function(con)
     con.execute(_VALUES)
     con.execute(_COVERED)
     reader = con.sql(_CELLS).to_arrow_reader(_BATCH)
