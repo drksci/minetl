@@ -20,8 +20,9 @@ pytestmark = pytest.mark.fast
 def test_the_mapping_accounts_for_every_stored_column(source: str, tmp_path: Path) -> None:
     table = load_mapping(CATALOG, source).tables["data"]
     stored = stored_of(source)
-    with open_table([write_stored(stored, tmp_path / "part.parquet")]) as con:
-        check_columns(con, table, load_mapping(CATALOG, source).queries)
+    files = [write_stored(stored, tmp_path / "part.parquet")]
+    with open_table(files) as con:
+        check_columns(con, table, load_mapping(CATALOG, source).queries, files)
 
 
 @pytest.mark.parametrize("source", SOURCES)
