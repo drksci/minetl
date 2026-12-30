@@ -20,10 +20,14 @@ from typing import Any, Literal
 
 import pyarrow as pa
 
+from minetl.connectors import fgdc
 from minetl.connectors.access import slugs
-from minetl.connectors.ports import Format, own_name, require_crs
+from minetl.connectors.ports import FIELD_ALIAS, FIELD_DESCRIPTION, Format, own_name, require_crs
 from minetl.core.arrow import with_added
 from minetl.core.errors import ChangedShapeError
+
+_GDAL_ALIAS = b"GDAL:OGR:alternative_name"  # of a field, in the Arrow schema GDAL gives
+_GDAL_COMMENT = b"GDAL:OGR:comment"
 
 
 def _datasets(archive: Path, kind: str) -> list[str]:
@@ -46,7 +50,16 @@ def vector_tables(
     max_features: int | None = None,
 ) -> dict[str, pa.Table]:
     """`max_features`, for a sample: only the first so many features of each layer are read."""
-    import pyogrio  # loaded here: see gml.py
+
+    slug, layers = _layers(archive, kind, members)
+    return {slug[name]: _layer(path, layer, kind, crs, max_features) for name, _, path, layer in layers}
+
+
+def _layers(
+    archive: Path, kind: str, members: tuple[str, ...]
+) -> tuple[dict[str, str], list[tuple[str, str, str, str | None]]]:
+    """The tables of the zip: name -> resource name, and each as (name, dataset in the zip, GDAL's path, layer)."""
+    import pyogrio
 
     found = _datasets(archive, kind)
     if members:
@@ -57,17 +70,43 @@ def vector_tables(
     if not found:
         raise ChangedShapeError(f"the zip holds no such {kind}")
     inside = f"/vsizip/{{{archive.resolve()}}}/"
-    layers: list[tuple[str, str, str | None]] = []  # table name, dataset, layer
+    layers: list[tuple[str, str, str, str | None]] = []
     for dataset in found:
         if kind == Format.SHAPEFILE:
-            layers.append((PurePosixPath(dataset).stem, inside + dataset, None))
+            layers.append((PurePosixPath(dataset).stem, dataset, inside + dataset, None))
         else:
-            layers.extend((str(n), inside + dataset, str(n)) for n, _ in pyogrio.list_layers(inside + dataset))
-    names = [name for name, _, _ in layers]
+            layers.extend((str(n), dataset, inside + dataset, str(n)) for n, _ in pyogrio.list_layers(inside + dataset))
+    names = [name for name, _, _, _ in layers]
     if len(set(names)) != len(names):
         raise ChangedShapeError("two layers of the zip have one name")
-    slug = slugs(names)
-    return {slug[name]: _layer(path, layer, kind, crs, max_features) for name, path, layer in layers}
+    return slugs(names), layers
+
+
+def column_words(archive: Path, kind: str, members: tuple[str, ...]) -> dict[str, fgdc.Columns]:
+    """Resource -> what the zip says of its columns: the FGDC record beside a shapefile or in a geodatabase's zip, and
+    the alias and comment a geodatabase holds for a field. No row is read past the first."""
+    import pyogrio
+
+    slug, layers = _layers(archive, kind, members)
+    every = [name for name, _, _, _ in _layers(archive, kind, ())[1]] if members else list(slug)
+    with zipfile.ZipFile(archive) as z:
+        xml = [n for n in z.namelist() if n.lower().endswith(".xml")]
+        records = {n: fgdc.entities(z.read(n)) for n in xml}
+    out: dict[str, fgdc.Columns] = {}
+    for name, dataset, path, layer in layers:
+        beside = f"{dataset}.xml" if kind == Format.SHAPEFILE else None
+        found = [e for n, entities in records.items() if beside in (None, n) for e in entities]
+        columns = {c: dict(said) for c, said in fgdc.of_table(found, name, [t for t in every if t != name]).items()}
+        if kind == Format.GDB:
+            _, table = pyogrio.read_arrow(path, layer=layer, max_features=1)
+            for field in table.schema:
+                held = field.metadata or {}
+                for key, what in ((_GDAL_ALIAS, FIELD_ALIAS), (_GDAL_COMMENT, FIELD_DESCRIPTION)):
+                    if (said := held.get(key, b"").decode()) and said != field.name:
+                        columns.setdefault(field.name, {})[what] = said
+        if columns:
+            out[slug[name]] = columns
+    return out
 
 
 def _layer(path: str, layer: str | None, kind: str, crs: str | None, max_features: int | None) -> pa.Table:

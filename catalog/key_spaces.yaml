@@ -1,0 +1,42 @@
+# The key spaces, in the order they joined: a line each, with the one source that is its own. A key space is
+# one publisher's numbering of its records; its number is its line. A new one is added at the end, by the
+# change that maps its source; no line moves or goes. First order: the day the own source's entry was first
+# committed, then the source id.
+- {key_space: au_act_minocc, source: au_act_minocc}
+- {key_space: au_nat_eno, source: au_nat_deposits}
+- {key_space: au_nsw_mineview, source: au_nsw_mineview}
+- {key_space: au_nt_modat, source: au_nt_modat}
+- {key_space: au_qld_minocc, source: au_qld_minocc}
+- {key_space: au_sa_mindep, source: au_sa_mindep}
+- {key_space: au_tas_minocc, source: au_tas_minocc}
+- {key_space: au_vic_mineralp, source: au_vic_mineralp}
+- {key_space: au_vic_minsite, source: au_vic_minsite}
+- {key_space: au_wa_minedex, source: au_wa_minedex}
+- {key_space: au_qld_abandonedmines, source: au_qld_abandonedmines}
+- {key_space: au_qld_am, source: au_qld_am}
+- {key_space: au_qld_am_ugw, source: au_qld_am_ugw}
+- {key_space: au_qld_coal, source: au_qld_coal}
+- {key_space: au_qld_mineopenings, source: au_qld_mineopenings}
+- {key_space: au_qld_minocc_db, source: au_qld_minocc_db}
+- {key_space: au_vic_shafts, source: au_vic_shafts}
+- {key_space: au_wa_wabmines, source: au_wa_wabmines}
+- {key_space: au_nat_geofabric_catchments, source: au_nat_geofabric_catchments}
+- {key_space: au_nat_geofabric_streams, source: au_nat_geofabric_streams}
+- {key_space: au_nsw_minocc, source: au_nsw_minocc}
+- {key_space: au_qld_am_program, source: au_qld_am_program}
+- {key_space: au_qld_am_ugo, source: au_qld_am_ugo}
+- {key_space: au_qld_county_maps, source: au_qld_county_maps}
+- {key_space: au_qld_drainage_basins, source: au_qld_drainage_basins}
+- {key_space: au_qld_drainage_subbasins, source: au_qld_drainage_subbasins}
+- {key_space: au_qld_gauges_closed, source: au_qld_gauges_closed}
+- {key_space: au_qld_gauges_open, source: au_qld_gauges_open}
+- {key_space: au_qld_lidar_project_extents, source: au_qld_lidar_project_extents}
+- {key_space: au_qld_mining_blocks_index, source: au_qld_mining_blocks_index}
+- {key_space: au_qld_mining_regions, source: au_qld_mining_regions}
+- {key_space: au_qld_parish_maps, source: au_qld_parish_maps}
+- {key_space: au_qld_sheets_100k, source: au_qld_sheets_100k}
+- {key_space: au_qld_sheets_250k, source: au_qld_sheets_250k}
+- {key_space: au_qld_stream_order, source: au_qld_stream_order}
+- {key_space: au_vic_former_mining, source: au_vic_former_mining}
+- {key_space: cz_cgs_dulni_dila, source: cz_cgs_dulni_dila}
+- {key_space: us_usgs_usmin, source: us_usgs_usmin}

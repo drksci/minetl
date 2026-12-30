@@ -44,6 +44,8 @@ flowchart TB
 | Word | Means | For example |
 |---|---|---|
 | **Body** | the bytes of one answer, exactly as served | the JSON of page 3 |
+| **Blob** | one file's content, whatever address it came from | a report's PDF, in `blob` |
+| **File origin** | one address at which a publisher's list offers a file | a row of `blob_origin` |
 | **SHA-256** | a fingerprint of those bytes, and the name they are kept under | the same file twice in one source is kept once |
 | **Snapshot** | the record of one fetch: every unit, its fingerprint and size | what a source held on one day |
 | **Partition** | the part of a table that is written by itself: one source, or all of it; by map area is designed | `facets/statement/town_hall` |
@@ -58,6 +60,7 @@ flowchart TB
 | **Facet** | a table that minetl makes, on the model all sources share | `site` |
 | **Producer** | a function, with a name and a version, that makes the rows of a facet | |
 | **Edition** | what one commit of the unified dataset holds; the commit is its version | |
+| **Key space** | one publisher's numbering of its records, with one source that is its own | a line of `catalog/key_spaces.yaml` |
 | **Statement** | one value that one source gives for one thing | "this list calls it RAVEN HALL" |
 | **Site** | one mine, prospect or occurrence, whoever recorded it | the records of two agencies, as one |
 | **Origin** | how a value came to be | `source`, `curated`, `derived` or `inferred`: [the four](polyfill.md#provenance) |

@@ -72,6 +72,10 @@ ontology's names keeps the S1 comparison a plain equality with no mapping table.
   for a small global one. Reserved: `t<period>` (`t2026-12`) and two levels. Never `key=value`.
 - The catalogue itself is published as facets: `catalog_source`, `catalog_resource`, `catalog_facet`,
   `catalog_property`, `catalog_mapping`, and `catalog_stat` (measured per commit).
+- Files are two facets: `blob` (partition `all`, `id` = the SHA-256 of a stored content) and `blob_origin`
+  (partition = the source that lists, `id` = SHA-256 of `<source>\n<url>`, `sha256` empty until fetched).
+- A **key space** has one line in `catalog/key_spaces.yaml` (`key_space`, its own `source`); its number is its line.
+  A new one is added at the end; no line moves or goes.
 - Small blobs in bulk (crops, thumbnails) are rows of a facet with a bytes column, not files.
 
 ### There is no application state
