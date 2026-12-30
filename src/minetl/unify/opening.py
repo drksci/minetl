@@ -529,6 +529,26 @@ class Opening:
             self._chosen(d) is None for d in disputes
         )
 
+    @property
+    def tables(self) -> dict[tuple[str, str], list[Column]]:
+        """Every table with all its columns, those that no question asks about included."""
+        return dict(sorted(self._beside.items()))
+
+    @property
+    def words(self) -> list[Word]:
+        """The words that `code` questions ask about."""
+        return self._words
+
+    def new_properties(self) -> Json:
+        """By `<kind>.<name>`, the properties that the answers propose and the vocabulary does not have."""
+        have = self._lists.ontology.classes if self._lists.ontology else {}
+        found = self._settled_before()
+        return {
+            n: s
+            for n, s in found.items()
+            if n.partition(".")[2] not in getattr(have.get(n.partition(".")[0]), "attributes", ())
+        }
+
     def _settled_before(self) -> Json:
         """The new properties that earlier `change` answers settled: a later one is compared with them."""
         kept = (p for p, _ in self._candidates[0].values() if p.key in self._placed)
@@ -777,19 +797,26 @@ class Opening:
         for word in self._words:
             if (word.column.source, word.column.table) != (source, table):
                 continue
-            if not self.record.is_done(QuestionKind.CODE, [word.key]):
+            found = self.judged(word)
+            if not found or found[0] is None or len({_judgement(r) for r in found}) > 1:
                 continue
-            found: list[Coded | None] = []
-            for look in self.record.looks(QuestionKind.CODE):
-                call, n = self.record.answered[QuestionKind.CODE, look][word.key]
-                value = (call.shown or {})["evidence"]["values"][f"v{n + 1}"]["value"]
-                rows = code_rows(call.question, call.answer or {})
-                found.append(next((r for r in rows if r.value == value), None))
-            said = {None if r is None else (r.term, r.vocabulary, r.is_new) for r in found}
             first, n = self.record.answered[QuestionKind.CODE, Look.FIRST][word.key]
-            if found[0] is not None and len(said) == 1 and self.is_worded(_word_prose(first, n)):
+            if self.is_worded(_word_prose(first, n)):
                 out.append(found[0])
         return out
+
+    def judged(self, word: Word) -> list[Coded | None]:
+        """What each look in turn says a word is, None where one did not understand it; empty until all have
+        answered."""
+        if not self.record.is_done(QuestionKind.CODE, [word.key]):
+            return []
+        found: list[Coded | None] = []
+        for look in self.record.looks(QuestionKind.CODE):
+            call, n = self.record.answered[QuestionKind.CODE, look][word.key]
+            value = (call.shown or {})["evidence"]["values"][f"v{n + 1}"]["value"]
+            rows = code_rows(call.question, call.answer or {})
+            found.append(next((r for r in rows if r.value == value), None))
+        return found
 
     # ---- wording
 
@@ -850,6 +877,11 @@ def _word_prose(call: Call, n: int) -> list[str]:
     row = next(r for r in answer["values"] if r["value"] == f"v{n + 1}")
     terms = [t for t in answer["new_terms"] if t["code"] == row["term"]]
     return [said[k] for said in (row, *terms) for k in _PROSE if isinstance(said.get(k), str) and said[k].strip()]
+
+
+def _judgement(row: Coded | None) -> tuple[str | None, str, bool] | None:
+    """What two looks must say alike of a word."""
+    return None if row is None else (row.term, row.vocabulary, row.is_new)
 
 
 def _not_understood(calls: Sequence[Call]) -> set[str]:
