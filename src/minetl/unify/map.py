@@ -48,7 +48,7 @@ from minetl.unify.mapping import (
 )
 from minetl.unify.model import Ontology, named
 from minetl.unify.names import ValueType
-from minetl.unify.select import identified, open_table, quoted, select_of, shape
+from minetl.unify.select import identified, open_table, quoted, select_of, shape, time_limited
 
 PRESENCE = ("working_presence", "working_count")  # never stated of a word that has no term
 RAW = "_raw"  # ends the property under which a word with no term is kept
@@ -91,11 +91,13 @@ def map_table(
     licence: str,
     errata: Sequence[Erratum] = (),
     config: Mapping[str, str | int] | None = None,
+    seconds: float | None = None,
 ) -> pa.Table:
     """The statements of one stored table, as `STATEMENT_SCHEMA`, ordered by record, property and id.
 
     `files` are the table's stored Parquet parts, in order; their metadata says when it was fetched and in which CRS its
-    geometry is. `catalog` holds the countries' boxes. `config` is DuckDB's (memory limit, spill folder). `errata` are
+    geometry is. `catalog` holds the countries' boxes. `config` is DuckDB's (memory limit, spill folder), and after
+    `seconds` its queries are interrupted. `errata` are
     taken and none is applied yet (task 3.2). Raises `MappingError` where the mapping does not fit the table or the
     vocabulary, or two statements have one id."""
     del errata
@@ -107,8 +109,8 @@ def map_table(
     crs = {m.get(META_CRS.encode(), b"").decode() for m in metas}
     if len(crs) > 1:
         raise MappingError(f"{table}: a table has one CRS, and its parts are in several: {sorted(crs)}")
-    box = _box(catalog, said.country.split("-")[0].upper()) if said.country else None
-    with open_table(files, config) as con:
+    box = box_of(catalog, said)
+    with open_table(files, config) as con, time_limited(con, seconds):
         check_columns(con, said, mapping.queries, files)
         _one_crs(con, table)
         _properties(con, ontology)
@@ -140,9 +142,13 @@ def map_table(
     return out.cast(STATEMENT_SCHEMA)
 
 
-def _box(catalog: Path, country: str) -> BBox | None:
-    """The box of a country for the layer: its own, else the catalogue's. The frozen pipeline admits sources by the
-    catalogue's (`sources/extract.py`), so a box that only the layer needs is not added there."""
+def box_of(catalog: Path, table: TableMapping) -> BBox | None:
+    """The box of a table's country for the layer: its own, else the catalogue's; none where the table says no country.
+    The frozen pipeline admits sources by the catalogue's (`sources/extract.py`), so a box that only the layer needs is
+    not added there."""
+    if not table.country:
+        return None
+    country = table.country.split("-")[0].upper()
     own = yaml.safe_load((catalog / BOXES).read_text()) if (catalog / BOXES).is_file() else {}
     return tuple(own[country]) if country in own else country_bbox(catalog, country)
 
@@ -434,7 +440,8 @@ def _applied(con: duckdb.DuckDBPyConnection, ontology: Ontology) -> None:
             things = " UNION ".join(f"SELECT {ours} FROM {t}" for t in terms)
             con.execute(
                 f"CREATE TEMP TABLE {table} AS SELECT _kind AS kind, _key_space AS key_space, _key AS key,"
-                f" bool_or({predicate}) AS ok FROM ({things}) {joins} GROUP BY {ours}"
+                # TRY, as in `choose`: a predicate that fails on a publisher's word is not true of its record
+                f" bool_or(TRY(({predicate}\n))) AS ok FROM ({things}) {joins} GROUP BY {ours}"
             )
             truths.append((kind, name, table))
     applies = {(kind, name): table for kind, name, table in truths}

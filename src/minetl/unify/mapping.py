@@ -181,12 +181,17 @@ class SourceMapping:
 _TABLES = TypeAdapter(dict[str, TableMapping])
 
 
+def read_tables(path: Path) -> dict[str, TableMapping]:
+    """The tables of a `mapping.yaml`, without the files it names."""
+    return _TABLES.validate_python(read_yaml(path))
+
+
 def load_mapping(catalog: Path, source: str) -> SourceMapping:
     """The mapping of one source and its queries. `MappingError` names the file, and the place in it."""
     folder = catalog / "mappings" / source
     path = folder / FILE
     try:
-        tables = _TABLES.validate_python(read_yaml(path))
+        tables = read_tables(path)
         names = {b.query for t in tables.values() for b in t.blocks if b.query is not None}
         queries = {name: (folder / name).read_text() for name in sorted(names)}
         for sql in queries.values():
@@ -235,6 +240,21 @@ def check_query(sql: str) -> None:
     if tree["error"]:
         raise MappingError(f"a query is one SELECT: {tree.get('error_message')}")
     _check_node(tree, frozenset({VIEW.lower()}), unstable)
+
+
+def parsed_query(sql: str) -> str:
+    """A query as DuckDB reads it, without the places of its words: a comment or a space changes nothing."""
+
+    def placeless(node: object) -> object:
+        if isinstance(node, list):
+            return [placeless(each) for each in cast("list[object]", node)]
+        if isinstance(node, dict):
+            return {k: placeless(v) for k, v in cast("dict[str, object]", node).items() if k != "query_location"}
+        return node
+
+    with duckdb.connect() as parser:
+        tree = parser.execute("SELECT json_serialize_sql(?)", [sql]).fetchall()[0][0]
+    return json.dumps(placeless(json.loads(tree)), sort_keys=True)
 
 
 def _check_node(node: object, tables: frozenset[str], unstable: set[str]) -> None:

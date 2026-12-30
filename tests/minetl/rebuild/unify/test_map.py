@@ -650,3 +650,16 @@ def test_a_crs_that_differs_by_row_is_refused(mapped: Mapped) -> None:
     columns = {"id": [1, 2], "g": pa.array([point, point], pa.binary()), "crs": ["EPSG:4326", "EPSG:5514"]}
     with pytest.raises(MappingError, match="CRS"):
         mapped(columns, {"g": "position"}, aside=["crs"])
+
+
+def test_a_predicate_that_fails_on_a_publishers_word_stops_nothing(tmp_path: Path) -> None:
+    file = tmp_path / "test.yaml"
+    file.write_text(VOCABULARY.replace("applies: \"kind = 'SHAFT'\"", 'applies: "CAST(kind AS INTEGER) > 0"'))
+    rows = Mapped(tmp_path, load(file))(
+        {"k": ["Shaft"], "v": ["5"]},
+        {"k": {"is": "kind", "by": "label", "codes": "kinds"}, "v": {"is": ["depth_m", "length_m"], "unit": "m"}},
+        codes={"kinds": [("Shaft", "SHAFT")]},
+        vocabulary={"kinds": "kind_of"},
+    )
+    (depth,) = [r for r in rows if r["property"] != "kind"]
+    assert depth["property"] == "length_m"  # not true of the record, so the next that applies

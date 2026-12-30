@@ -16,6 +16,8 @@
     errata [--file <csv>]      what would become of each erratum of the list in use, or of a local copy; writes nothing
     errata draft <source> <table> <key column> <key> <column>   a row for that cell, its guard filled in
     verify [source]            read a published source, or without one the facets, back anonymously and check it
+    unify [--only <source>...] map the stored tables of the sources that have a mapping folder, as `statement`;
+                               decodes a table again first where an older version decoded it; publishes nothing
     ask [source...]            what the columns mean: takes in the answers there are, asks what is open, says what is
                                left (--dry-run: counts only); who answers is set in `catalog/unify.yaml`
     withdraw <source> --reason "..."   what taking the source down would remove; with --confirm, delete it from both
@@ -34,6 +36,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import shutil
 from contextlib import nullcontext
 from datetime import UTC, datetime
 from pathlib import Path
@@ -44,6 +47,7 @@ import yaml
 
 from minetl.connectors import registry
 from minetl.connectors.ports import Backoff, ConnectorSpec, HttpClient
+from minetl.contracts.states import BuildStage
 from minetl.contracts.types import ErrorClass
 from minetl.core.errors import ChangedShapeError, MinetlError
 from minetl.core.http import FetchConfig
@@ -73,6 +77,7 @@ from minetl.runner.probe import probe as probe_url
 from minetl.runner.publish import Check, verify
 from minetl.runner.publish_facets import FACETS_REPO, verify_facets
 from minetl.runner.rehearse import RehearsalFullError, rehearsal
+from minetl.runner.run import run as build
 from minetl.runner.runlog import store_root
 from minetl.runner.status import SITE_ROW, errata_lines, history_lines, states, summary
 from minetl.runner.withdraw import NotMarkedError, marked, withdraw
@@ -81,6 +86,7 @@ from minetl.services.hf import client
 from minetl.services.http import BrowserSession, Client, Pace
 from minetl.store.files import FsFiles
 from minetl.unify import ask as unify_ask
+from minetl.unify import steps as unify_steps
 from minetl.unify.calls import CallBook
 from minetl.unify.providers import providers_of
 from minetl.unify.settings import Settings
@@ -354,6 +360,66 @@ def ask(
     for line in unify_ask.lines(done, settings):
         typer.echo(line)
     raise typer.Exit(1 if done.stopped or measured.failed else 0)
+
+
+SPILL = "spill-unify"  # DuckDB's folder of `unify`, on the store's disk
+
+
+async def _unify(files: FsFiles, catalog: Path, sources: list[str], work: Path, spill: Path) -> unify_steps.Mapped:
+    """Decode again what an older version decoded, from the stored originals, then map."""
+    raw, undecoded = StoreRaw(files, work / FETCH), dict[str, str]()
+
+    def say(line: str) -> None:
+        if "steps=0 " not in line:
+            typer.echo(line)
+
+    for source in sources:  # one at a time: one that cannot be decoded does not stop the others
+        try:
+            report = await build(files, raw, work, catalog, [source], stages=(BuildStage.TABLES,), log=say)
+        except Exception as exc:
+            undecoded[source] = f"not decoded: {type(exc).__name__}"
+            continue
+        if report.failure is not None:
+            undecoded[source] = f"not decoded: {type(report.failure).__name__}"
+    done = await unify_steps.map_sources(files, catalog, sources, work, spill, typer.echo)
+    done.failed = undecoded | done.failed
+    return done
+
+
+@app.command()
+def unify(
+    sources: Annotated[list[str] | None, typer.Argument()] = None,
+    only: Annotated[list[str] | None, typer.Option("--only", help="these sources; a comma parts them")] = None,
+    store: Store = DEFAULT_STORE,
+    catalog: Catalog = Path("catalog"),
+    work: Work = DEFAULT_WORK,
+) -> None:
+    """Map the stored tables of the sources that have a mapping folder, as `statement`. Nothing is published.
+
+    Without a source it maps all of them. A table is mapped again only when something that its rows depend on has
+    changed. Exits 1 when a source or a table could not be done."""
+    named = [name for given in (*(only or ()), *(sources or ())) for name in given.split(",") if name]
+    mapped = unify_steps.mapped_sources(catalog)
+    if unknown := set(named) - set(mapped):
+        raise typer.BadParameter(f"no mapping folder: {', '.join(sorted(unknown))}")
+    root = _root(store)
+    with only_run(root) as is_ours:
+        if not is_ours:
+            typer.echo("another run is working; nothing done")
+            return
+        spill = root / SPILL
+        shutil.rmtree(spill, ignore_errors=True)  # what a killed run left
+        try:
+            done = asyncio.run(_unify(FsFiles(store), catalog, list(dict.fromkeys(named)) or mapped, work, spill))
+        finally:
+            shutil.rmtree(spill, ignore_errors=True)
+    for source, rows in done.written.items():
+        said = f"rows={rows}" if rows else "removed, it says nothing"
+        typer.echo(f"{unify_steps.statement_path(source)}: {said}")
+    typer.echo(f"{done.tables} tables mapped")
+    for name, why in done.failed.items():
+        typer.echo(f"  {name}: {why}" + ("; last rows kept" if name in done.kept else ""), err=True)
+    raise typer.Exit(1 if done.failed else 0)
 
 
 @app.command()
