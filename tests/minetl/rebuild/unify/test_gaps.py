@@ -9,12 +9,13 @@ from typing import Any
 
 import pytest
 
-from minetl.unify.ask import ask
+from minetl.unify.ask import ask, lines
 from minetl.unify.calls import Call, CallBook
 from minetl.unify.columns import Column
 from minetl.unify.gaps import PROPERTIES_OF, Gap, GapKind, gaps
 from minetl.unify.names import Aside, CallState, CodeMeaning, Look, Meaning, QuestionKind
-from minetl.unify.opening import Opening
+from minetl.unify.opening import Opening, can_fit
+from minetl.unify.settings import Settings
 from minetl.unify.trial import Layer
 from minetl.unify.vocabulary import Vocabulary
 from rebuild.unify.fixtures import ABOUT, SETTINGS, SHAFTS, Answering, answer, at_every, profiled
@@ -101,14 +102,14 @@ def test_a_column_not_understood_is_asked_about_again_when_a_property_is_added(t
     columns = [c for c in profiled(tmp_path) if c.source == SHAFTS]
     _answered(tmp_path, columns, _Lost())
     assert not _open(tmp_path, columns).questions()
-    listed = {**LISTS.properties, "working.remarks": {"label": "Remarks", "definition": "d", "type": "text"}}
+    listed = {**LISTS.properties, "working.description": {"label": "Description", "definition": "d", "type": "text"}}
     more = Vocabulary(LISTS.kinds, listed, LISTS.terms, LISTS.ontology, LISTS.key_spaces)
     again = Opening(columns, ABOUT, more, SETTINGS, CallBook(tmp_path).calls).questions()
     assert {q.kind for q in again} == {QuestionKind.VOCABULARY}
     for question in again:
         asked = {c["name"] for c in question.shown["evidence"]["columns"].values()}
         assert "REMARKS" in asked and not asked & {"ID", "KIND", "DEPTH"}  # those were understood
-        assert "working.remarks" in question.shown["lists"]["properties"]
+        assert "working.description" in question.shown["lists"]["properties"]
     _answered(tmp_path, columns, _Lost(), more)
     assert not Opening(columns, ABOUT, more, SETTINGS, CallBook(tmp_path).calls).questions()
 
@@ -184,3 +185,156 @@ def test_nothing_applies_until_our_words_are_judged_and_none_makes_a_claim(tmp_p
     assert not found.questions()
     assert found.is_worded([]) and not found.is_worded(["never judged"])
     assert found.mapped(SHAFTS, "data") is None
+
+
+# ---- what the review found
+
+
+@pytest.mark.parametrize(("word", "fits"), [(None, True), ("M", True), ("km", True), ("t", False), ("?", True)])
+def test_a_column_of_another_dimension_cannot_be_the_new_property(word: str | None, fits: bool) -> None:
+    facts_ = {"type": "double", "unit": word, "low": "1", "shapes": None}
+    assert can_fit(facts_, {"type": "quantity", "unit": "m"}) == fits
+
+
+@pytest.mark.parametrize("kind", [k for k in QuestionKind if k != QuestionKind.WORDING])
+def test_only_wording_may_have_one_look(kind: QuestionKind) -> None:
+    said = SETTINGS.model_dump(mode="json", exclude_unset=True)
+    said["questions"][kind]["second"] = None
+    with pytest.raises(ValueError, match="second"):
+        Settings.model_validate(said)
+
+
+def test_answered_words_leave_their_places_to_the_others(tmp_path: Path) -> None:
+    columns = [c for c in profiled(tmp_path) if c.source == SHAFTS]
+    _answered(tmp_path, columns, Answering())
+    held = [Gap(GapKind.NO_TERM, SHAFTS, "data", "from_a_query", f"w{n:03}", "working_type", 1) for n in range(130)]
+
+    class _Unsure(Answering):
+        def send(self, calls: Sequence[Call]) -> list[Call]:
+            done = super().send(calls)
+            for n, call in enumerate(done):
+                if call.kind == QuestionKind.CODE:
+                    said = json.loads(json.dumps(call.answer))
+                    for row in said["values"]:
+                        row |= {"meaning": CodeMeaning.NOT_UNDERSTOOD, "term": None}
+                    done[n] = call.ended(CallState.ANSWERED, model="m", answer=said)
+            return done
+
+    provider = _Unsure()
+    _answered(tmp_path, columns, provider, gaps=held)
+    asked = {
+        v["value"]
+        for c in provider.sent
+        if c.kind == QuestionKind.CODE
+        for v in c.question.shown["evidence"]["values"].values()
+    }
+    assert asked >= {g.value for g in held}
+
+
+def _more(name: str, type_: str, unit: str | None = None) -> Vocabulary:
+    said = {"label": name, "definition": "d", "type": type_, "unit": unit}
+    listed = {**LISTS.properties, f"working.{name}": said}
+    return Vocabulary(LISTS.kinds, listed, LISTS.terms, LISTS.ontology, LISTS.key_spaces)
+
+
+@pytest.mark.parametrize(
+    ("type_", "unit", "reopened"),
+    [("text", None, ["METALS", "OWNER", "REMARKS", "SIZE"]), ("geometry", None, []), ("quantity", "m", [])],
+)
+def test_only_a_column_that_the_new_property_can_fit_is_asked_again(
+    tmp_path: Path, type_: str, unit: str | None, reopened: list[str]
+) -> None:
+    columns = [c for c in profiled(tmp_path) if c.source == SHAFTS]
+    _answered(tmp_path, columns, _Lost())
+    again = Opening(columns, ABOUT, _more("added", type_, unit), SETTINGS, CallBook(tmp_path).calls).questions()
+    asked = {
+        c["name"] for q in again if q.kind == QuestionKind.VOCABULARY for c in q.shown["evidence"]["columns"].values()
+    }
+    assert sorted(asked) == reopened
+
+
+def test_a_new_meaning_gets_to_the_mapping(tmp_path: Path) -> None:
+    columns = [c for c in profiled(tmp_path) if c.source == SHAFTS]
+    _answered(tmp_path, columns, _Lost())
+
+    class _Found(Answering):
+        def send(self, calls: Sequence[Call]) -> list[Call]:
+            done = super().send(calls)
+            for n, call in enumerate(done):
+                if call.kind == QuestionKind.VOCABULARY:
+                    said = json.loads(json.dumps(call.answer))
+                    shown = call.question.shown["evidence"]["columns"].values()
+                    for row, column_ in zip(said["columns"], shown, strict=True):
+                        if column_["name"] == "REMARKS":
+                            row |= {"meaning": Meaning.PROPERTY, "properties": ["working.description"]}
+                    done[n] = call.ended(CallState.ANSWERED, model="m", answer=said)
+            return done
+
+    provider = _Found()
+    _answered(tmp_path, columns, provider, _more("description", "text"))
+    tables = [c for c in provider.sent if c.kind == QuestionKind.TABLE]
+    assert tables
+    drafted = {c["name"]: c for c in tables[0].question.shown["evidence"]["columns"]}
+    assert drafted["REMARKS"]["proposed"]["properties"] == ["working.description"]
+
+
+@pytest.mark.parametrize(("lang", "country"), [("en-GB", "xx-a"), ("EN", "XX")])
+def test_looks_agree_on_a_country_and_a_language_as_the_bounds_read_them(
+    tmp_path: Path, lang: str, country: str
+) -> None:
+    def change(said: dict[str, Any]) -> dict[str, Any]:
+        return {**said, "lang": lang, "country": country}
+
+    class _Both(_Differs):
+        def send(self, calls: Sequence[Call]) -> list[Call]:
+            done = super().send(calls)
+            return [
+                c.ended(CallState.ANSWERED, model="m", answer={**(c.answer or {}), "lang": "en", "country": "XX"})
+                if c.kind == QuestionKind.TABLE and c.look == Look.FIRST
+                else c
+                for c in done
+            ]
+
+    _, found = _drafted(tmp_path, _Both(QuestionKind.TABLE, change))
+    assert found.mapped(SHAFTS, "data") is not None
+
+
+def test_what_holds_a_table_back_is_counted_and_reported(tmp_path: Path) -> None:
+    columns = [c for c in profiled(tmp_path) if c.source == SHAFTS]
+
+    def claim(said: dict[str, Any]) -> dict[str, Any]:
+        said["texts"][0]["claims"] = True
+        return said
+
+    for provider, at in (
+        (_Differs(QuestionKind.TABLE, _farther), 0),
+        (_Differs(QuestionKind.WORDING, claim, Look.FIRST), 1),
+    ):
+        root = tmp_path / str(at)
+        done = None
+        for _ in range(8):
+            done = ask(columns, ABOUT, LISTS, SETTINGS, at_every(SETTINGS, provider), CallBook(root), lambda _: None)
+        assert done is not None
+        assert (done.differing, done.claiming) == ((1, 0) if at == 0 else (0, 1))
+        assert any("differ" in line or "claim" in line for line in lines(done, SETTINGS))
+
+
+def test_a_flagged_word_keeps_no_other_back(tmp_path: Path) -> None:
+    def why(said: dict[str, Any]) -> dict[str, Any]:
+        said["values"][0]["why"] = "flagged"
+        return said
+
+    class _Flags(_Differs):
+        def send(self, calls: Sequence[Call]) -> list[Call]:
+            done = super().send(calls)
+            for n, call in enumerate(done):
+                if call.kind == QuestionKind.WORDING:
+                    said = json.loads(json.dumps(call.answer))
+                    texts = call.question.shown["evidence"]["texts"]
+                    for row in said["texts"]:
+                        row["claims"] = texts[row["text"]] == "flagged"
+                    done[n] = call.ended(CallState.ANSWERED, model="m", answer=said)
+            return done
+
+    _, found = _drafted(tmp_path, _Flags(QuestionKind.CODE, why, Look.FIRST))
+    assert [c.value for c in found.coded(SHAFTS, "data")] == ["Shaft"]

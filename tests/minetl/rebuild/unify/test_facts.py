@@ -15,13 +15,16 @@ import shapely
 
 from minetl.contracts.columns import SOURCE_ROW_HASH
 from minetl.contracts.keys import record_id
-from minetl.contracts.metadata import META_FETCHED
+from minetl.contracts.metadata import META_CRS, META_FETCHED
 from minetl.contracts.statement import STATEMENT_SCHEMA, Evidence, Invalid
 from minetl.contracts.types import ChangeState, MappingOrigin
 from minetl.unify import facts
 from minetl.unify.facts import FactBound, misses
+from minetl.unify.map import map_table
 from minetl.unify.mapping import SourceMapping, TableMapping
+from minetl.unify.model import load
 from minetl.unify.trial import Bound, Inputs, Table
+from rebuild.unify.fixtures import CATALOG
 from rebuild.unify.test_trial import SOURCE, column, failed, inputs, names, proposal, run
 
 pytestmark = pytest.mark.fast
@@ -234,3 +237,132 @@ def test_a_failed_bound_holds_the_facts_back_in_a_trial(tmp_path: Path) -> None:
     done = run(given, [proposal(f"{SOURCE}:data", _facts()), column("NAME", "name")])
     assert failed(done, ".NAME") == [FactBound.NAMES]
     assert isinstance(given.tables[0], Table)
+
+
+# ---- what the review found
+
+
+def test_a_table_that_says_it_lists_a_key_space_is_still_held_to_it(tmp_path: Path) -> None:
+    said = _facts(SITES)
+    said["blocks"][0]["record"]["lists"] = True
+    theirs = [{"record_id": record_id("site", SITES, "99"), "property": "name", "text": "A"}]
+    mine = [{"record_id": record_id("site", SITES, "1"), "property": "name", "text": "A"}]
+    assert _misses(tmp_path, said, _keys(2), mine, theirs, spaces={SITES: SITES}) == [FactBound.KEY_SPACE]
+
+
+def _rows(n: int, **said: Any) -> list[dict[str, Any]]:
+    return [{"record_id": record_id("site", SITES, str(i)), **said} for i in range(n)]
+
+
+def test_keys_that_nothing_can_be_compared_by_need_a_sibling_that_agrees(tmp_path: Path) -> None:
+    keys_only = _rows(10, property="note", text="x")
+    theirs = _rows(10, property="name", text="Mine")
+    got = _misses(tmp_path, _facts(SITES), _keys(10), keys_only, theirs, spaces={SITES: SITES})
+    assert got == [FactBound.KEY_SPACE]
+    files = {n: [_stored(tmp_path / f"{n}.parquet", _keys(10))] for n in ("data", "other")}
+    statements = {
+        (SOURCE, "data"): _statements(tmp_path / "s-data.parquet", keys_only),
+        (SOURCE, "other"): _statements(tmp_path / "s-other.parquet", theirs),
+        (SITES, "data"): _statements(tmp_path / "s-theirs.parquet", theirs),
+    }
+    tables = {n: TableMapping.model_validate(_facts(SITES)) for n in files}
+    found = misses(
+        catalog=_catalog(tmp_path, **{SITES: SITES}),
+        source=SOURCE,
+        table="data",
+        mapping=SourceMapping(SOURCE, tables, {}, {}),
+        files=files,
+        statements=statements,
+    )
+    assert found == []
+
+
+def test_a_table_with_points_and_no_country_fails(tmp_path: Path) -> None:
+    point = shapely.to_wkb(shapely.Point(1, 1))
+    assert _misses(tmp_path, _facts(), _keys(1), [{"geometry_wkb": point, "evidence": "{}"}]) == [FactBound.POINTS]
+
+
+@pytest.mark.parametrize("measured", [float("nan"), 0.5])
+def test_the_bar_holds_for_every_row_that_no_person_wrote(tmp_path: Path, measured: float) -> None:
+    given = inputs(tmp_path, {"NOTE": ["x"]}, precision={"a model": measured})
+    rows = [proposal(f"{SOURCE}:data", _facts()), column("NOTE", "note")]
+    derived = [r.model_copy(update={"origin": MappingOrigin.DERIVED}) for r in rows]
+    for said in (rows, derived):
+        assert {r.state for r in run(given, said).rows} == {ChangeState.WAITING}
+
+
+def test_a_register_and_its_detail_that_arrive_together_keep_their_keys(tmp_path: Path) -> None:
+    given = inputs(tmp_path, {"NAME": names(2)})
+    detail = given.tables[0].files[0]
+    detail.unlink()
+    _stored(detail, {"ID": ["1", "1"], "NAME": names(2)})
+    register = _stored(tmp_path / "register.parquet", {"ID": ["1", "2"], "NAME": names(2)})
+    given = replace(given, tables=(*given.tables, Table(SOURCE, "sites", (register,), "CC-BY-4.0")))
+    done = run(given, [proposal(f"{SOURCE}:data", _facts()), proposal(f"{SOURCE}:sites", _facts())])
+    [row] = [r for r in done.rows if r.subject.endswith(":data")]
+    assert "_row" not in (row.after or "")
+
+
+# ---- coordinates that are not what they are said to be, by way of `map_table`
+
+POSITION = {
+    "Y": {"is": "position", "part": "lat"},
+    "X": {"part": "lon", "with": "Y"},
+}
+
+
+def _placed(
+    root: Path, columns: Mapping[str, list[Any]], crs: str | None, mapped: dict[str, Any], country: str
+) -> list[FactBound]:
+    """What `misses` says of the statements that `map_table` gives of a table of points."""
+    part = _stored(root / "data.parquet", columns)
+    stored = pq.read_table(part)
+    metadata = dict(stored.schema.metadata or {}) | ({META_CRS.encode(): crs.encode()} if crs else {})
+    pq.write_table(stored.replace_schema_metadata(metadata), part)
+    said = TableMapping.model_validate(_facts(columns=mapped, country=country))
+    mapping = SourceMapping(SOURCE, {"data": said}, {}, {})
+    made = map_table(
+        [part],
+        catalog=CATALOG,
+        mapping=mapping,
+        table="data",
+        ontology=load(CATALOG / "unify" / "minetl.yaml"),
+        licence="CC-BY-4.0",
+    )
+    pq.write_table(made, root / "statement.parquet")
+    found = misses(
+        catalog=CATALOG,
+        source=SOURCE,
+        table="data",
+        mapping=mapping,
+        files={"data": [part]},
+        statements={(SOURCE, "data"): root / "statement.parquet"},
+    )
+    # the source of these fixtures has no line in the real `key_spaces.yaml`, which is not what they ask about
+    return [m.bound for m in found if m.bound is not FactBound.UNLISTED]
+
+
+@pytest.mark.parametrize(
+    ("lat", "lon", "country"),
+    [
+        (15.0, 50.0, "cz"),  # swapped: a Czech point, read as one in Yemen
+        (135.0, -25.0, "au"),  # swapped: off the globe
+        (-740000.0, -1040000.0, "cz"),  # metres of S-JTSK given as degrees
+        (7000000.0, 500000.0, "au"),  # a grid's northing and easting
+    ],
+)
+def test_coordinates_that_are_swapped_or_of_a_grid_fail(tmp_path: Path, lat: float, lon: float, country: str) -> None:
+    columns = {"ID": ["1"], "Y": [lat], "X": [lon]}
+    assert _placed(tmp_path, columns, "EPSG:4326", POSITION, country) == [FactBound.POINTS]
+
+
+@pytest.mark.parametrize("crs", [None, "EPSG:4326"])
+def test_a_geometry_in_a_grid_whose_system_is_not_the_stated_one_fails(tmp_path: Path, crs: str | None) -> None:
+    grid = shapely.to_wkb(shapely.Point(-740000, -1040000))
+    columns = {"ID": ["1"], "SHAPE": [grid]}
+    assert _placed(tmp_path, columns, crs, {"SHAPE": "position"}, "cz") == [FactBound.POINTS]
+
+
+def test_a_shift_of_a_datum_within_the_country_is_not_seen(tmp_path: Path) -> None:
+    columns = {"ID": ["1"], "Y": [-25.0], "X": [135.0]}
+    assert _placed(tmp_path, columns, "EPSG:4202", POSITION, "au") == []  # AGD66, some 200 m from WGS 84

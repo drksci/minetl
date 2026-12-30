@@ -118,6 +118,8 @@ class Asked:
     waiting: int = 0
     resting: int = 0
     disputed: int = 0  # properties and columns that the looks at a `change` question place differently
+    differing: int = 0  # tables whose looks differ on their facts
+    claiming: int = 0  # texts of ours that a look found a claim in
     understood: int = 0  # columns whose settled meaning has a property
     columns: int = 0  # that are asked about
     stopped: str | None = None
@@ -314,6 +316,7 @@ def ask(
     done.open.update((q.kind, q.look) for q in left.questions())
     done.waiting = sum(map(len, _waiting(book, settings, used).values()))
     done.resting, done.disputed = len(left.record.resting), left.disputed
+    done.differing, done.claiming = left.differing, left.claiming
     done.columns, done.understood = len(left.columns), sum(bool(left.meant(c)) for c in left.columns)
     if is_paid:
         spending = Spending(settings.cap)
@@ -345,6 +348,12 @@ def lines(done: Asked, settings: Settings) -> list[str]:
         out.append(f"resting after {settings.tries} tries: {done.resting} columns or properties")
     if done.disputed:
         out.append(f"disputed: {done.disputed} properties or columns that the looks place differently; none is used")
+    if done.differing:
+        out.append(
+            f"{done.differing} tables whose looks differ on their facts; none is used until its evidence changes"
+        )
+    if done.claiming:
+        out.append(f"{done.claiming} texts of ours found to claim access or safety; what rests on one is not used")
     if done.spent:
         month = done.spent_this_month
         out.append(f"spent at most: {done.spent:.4f} USD of {settings.cap.once_usd}, {month:.4f} this month")

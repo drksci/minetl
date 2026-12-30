@@ -166,17 +166,24 @@ def _name_misses(
 
 
 def _points_miss(con: duckdb.DuckDBPyConnection, statements: Path, country: str | None) -> Miss | None:
-    if not country:
-        return None
     fault = f"json_extract_string(evidence, '$.{Evidence.INVALID}')"
-    outside = f"{fault} IN ({literal(Invalid.OUTSIDE_COUNTRY)}, {literal(Invalid.OFF_THE_GLOBE)})"
+    # a geometry that no system places, or that cannot be read, lies in no country either
+    nowhere = (Invalid.OUTSIDE_COUNTRY, Invalid.OFF_THE_GLOBE, Invalid.NO_CRS, Invalid.NOT_A_GEOMETRY)
+    outside = f"{fault} IN ({', '.join(map(literal, nowhere))})"
     [(points, out)] = con.execute(
         f"SELECT count(*) FILTER (geometry_wkb IS NOT NULL OR {outside}), count(*) FILTER ({outside})"
         f" FROM read_parquet({literal(str(statements))})"
     ).fetchall()
+    if points and not country:
+        return Miss(FactBound.POINTS, f"{points} points, and no country is stated")
     if points and points - out < INSIDE * points:
         return Miss(FactBound.POINTS, f"{out} of {points} points lie outside {country}")
     return None
+
+
+def primary(tag: str) -> str:
+    """The language or the country that a tag such as `en-AU` or `au-qld` names, as the bounds compare them."""
+    return tag.split("-")[0].casefold()
 
 
 def _stated_misses(catalog: Path, source: str, said: TableMapping) -> list[Miss]:
@@ -187,7 +194,7 @@ def _stated_misses(catalog: Path, source: str, said: TableMapping) -> list[Miss]
         (FactBound.LANGUAGE, said.lang, entry.get("language")),
         (FactBound.COUNTRY, said.country, entry.get("country")),
     ):
-        if given and known and given.split("-")[0].casefold() != str(known).split("-")[0].casefold():
+        if given and known and primary(given) != primary(str(known)):
             out.append(Miss(bound, f"`{given}`, and the catalogue says `{known}`"))
     if said.country and box_of(catalog, said) is None:
         out.append(Miss(FactBound.COUNTRY, f"`{said.country}` has no box to hold points against"))
@@ -214,43 +221,82 @@ def _space_misses(
     catalog: Path,
     source: str,
     table: str,
-    said: TableMapping,
+    mapping: SourceMapping,
     spaces: Mapping[str, str],
     statements: Mapping[tuple[str, str], Path],
 ) -> list[Miss]:
     """A key space that is not listed, and one of another source whose records these are not."""
     out: list[Miss] = []
+    said = mapping.tables[table]
     for block in said.blocks:
         space = block.record.key_space
         if (owner := spaces.get(space)) is None:
             out.append(Miss(FactBound.UNLISTED, f"the key space {space} has no line in {KEY_SPACES}"))
             continue
-        if owner == source or block.record.lists:
+        if owner == source:
             continue
-        start = record_id(block.record.kind, space, "-")[:-1]
         theirs = [p for (s, _), p in statements.items() if s == owner]
-        view(con, "mine", [statements[source, table]], STATEMENT_SCHEMA)
-        view(con, "theirs", theirs or STATEMENT_SCHEMA.empty_table(), STATEMENT_SCHEMA)
-        for side in ("mine", "theirs"):
-            _said_of(con, catalog, side, start, said.lang)
-        near = said.distance_m if said.distance_m is not None else DISTANCE_M
-        metres = (
-            f"sqrt(pow((a.at.lat - b.at.lat) * {M_PER_DEGREE!r}, 2) + pow((a.at.lon - b.at.lon)"
-            f" * {M_PER_DEGREE!r} * cos(radians((a.at.lat + b.at.lat) / 2)), 2))"
-        )
-        [(keys, there)] = con.execute(
-            "SELECT count(DISTINCT id), count(DISTINCT id) FILTER (id IN (SELECT id FROM theirs_said)) FROM mine_said"
-        ).fetchall()
-        [(compared, agreed)] = con.execute(
-            "SELECT count(DISTINCT id), count(DISTINCT id) FILTER (same) FROM ("
-            f" SELECT a.id, bool_or(a.name = b.name OR {metres} <= {near!r}) AS same FROM mine_said a"
-            " JOIN theirs_said b ON a.id = b.id AND (a.name IS NOT NULL AND b.name IS NOT NULL"
-            " OR a.at IS NOT NULL AND b.at IS NOT NULL) GROUP BY a.id)"
-        ).fetchall()
-        if there < EXISTING * keys or agreed < EXISTING * compared:
+        keys, there, compared, agreed = _agreement(con, catalog, statements[source, table], theirs, block, said)
+        shown = compared > 0 and agreed >= EXISTING * compared
+        if not compared:  # keys alone say nothing: another table of the source has to show the numbering is meant
+            shown = _a_sibling_agrees(con, catalog, source, table, space, mapping, statements, theirs)
+        if there < EXISTING * keys or not shown:
             why = f"{there} of {keys} keys are records of {owner}, and {agreed} of {compared} agree"
             out.append(Miss(FactBound.KEY_SPACE, why))
     return out
+
+
+def _a_sibling_agrees(
+    con: duckdb.DuckDBPyConnection,
+    catalog: Path,
+    source: str,
+    table: str,
+    space: str,
+    mapping: SourceMapping,
+    statements: Mapping[tuple[str, str], Path],
+    theirs: Sequence[Path],
+) -> bool:
+    """Whether another table of the source speaks of records of `space` that agree with their own source's."""
+    for name, said in mapping.tables.items():
+        if name == table or (source, name) not in statements:
+            continue
+        for block in (b for b in said.blocks if b.record.key_space == space):
+            _, _, compared, agreed = _agreement(con, catalog, statements[source, name], theirs, block, said)
+            if compared and agreed >= EXISTING * compared:
+                return True
+    return False
+
+
+def _agreement(
+    con: duckdb.DuckDBPyConnection,
+    catalog: Path,
+    statements: Path,
+    theirs: Sequence[Path],
+    block: Block,
+    said: TableMapping,
+) -> tuple[int, int, int, int]:
+    """Of the records that a block speaks of: how many there are, how many are records of the key space's own source,
+    how many of those both sides give a name or a position, and how many agree."""
+    start = record_id(block.record.kind, block.record.key_space, "-")[:-1]
+    view(con, "mine", [statements], STATEMENT_SCHEMA)
+    view(con, "theirs", theirs or STATEMENT_SCHEMA.empty_table(), STATEMENT_SCHEMA)
+    for side in ("mine", "theirs"):
+        _said_of(con, catalog, side, start, said.lang)
+    near = said.distance_m if said.distance_m is not None else DISTANCE_M
+    metres = (
+        f"sqrt(pow((a.at.lat - b.at.lat) * {M_PER_DEGREE!r}, 2) + pow((a.at.lon - b.at.lon)"
+        f" * {M_PER_DEGREE!r} * cos(radians((a.at.lat + b.at.lat) / 2)), 2))"
+    )
+    [(keys, there)] = con.execute(
+        "SELECT count(DISTINCT id), count(DISTINCT id) FILTER (id IN (SELECT id FROM theirs_said)) FROM mine_said"
+    ).fetchall()
+    [(compared, agreed)] = con.execute(
+        "SELECT count(DISTINCT id), count(DISTINCT id) FILTER (same) FROM ("
+        f" SELECT a.id, bool_or(a.name = b.name OR {metres} <= {near!r}) AS same FROM mine_said a"
+        " JOIN theirs_said b ON a.id = b.id AND (a.name IS NOT NULL AND b.name IS NOT NULL"
+        " OR a.at IS NOT NULL AND b.at IS NOT NULL) GROUP BY a.id)"
+    ).fetchall()
+    return keys, there, compared, agreed
 
 
 def _said_of(con: duckdb.DuckDBPyConnection, catalog: Path, side: str, start: str, lang: str | None) -> None:
@@ -302,5 +348,5 @@ def misses(
         if miss := _points_miss(con, statements[source, table], said.country):
             out.append(miss)
         if spaces is not None:
-            out += _space_misses(con, catalog, source, table, said, spaces, statements)
+            out += _space_misses(con, catalog, source, table, mapping, spaces, statements)
     return out

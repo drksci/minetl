@@ -842,10 +842,34 @@ def _fact_failures(
 
 
 def _is_below_bar(row: Proposal, inputs: Inputs) -> bool:
-    return row.origin is MappingOrigin.INFERRED and inputs.precision.get(row.author, 0.0) < PRECISION
+    # `not >=`: a precision that is no number is below the bar
+    return row.origin is not MappingOrigin.CURATED and not inputs.precision.get(row.author, 0.0) >= PRECISION
 
 
-def _keyed(row: Proposal, inputs: Inputs, baseline: Layer, columns: Mapping[_TableKey, frozenset[str]]) -> Proposal:
+def _with_run_facts(
+    proposals: Sequence[Proposal], baseline: Layer, columns: Mapping[_TableKey, frozenset[str]]
+) -> dict[str, SourceMapping]:
+    """The baseline's mappings with the table facts of the run laid over them: a register and its detail table that
+    arrive together are read together."""
+    mappings = dict(baseline.mappings)
+    for row in proposals:
+        if row.operation is not ChangeOperation.MAP:
+            continue
+        try:
+            at = _subject(row.subject, columns)
+            if at.column is None:
+                mappings[at.source] = _laid(mappings[at.source], at, row.after, row.origin)
+        except (ValueError, KeyError, RecursionError):
+            continue  # the trial says what is wrong with it
+    return mappings
+
+
+def _keyed(
+    row: Proposal,
+    inputs: Inputs,
+    mappings: Mapping[str, SourceMapping],
+    columns: Mapping[_TableKey, frozenset[str]],
+) -> Proposal:
     """A table's facts as proposed, save that a key which fails its bound is the row's own hash: the table is then
     keyless. A person's key is left as written."""
     if row.operation is not ChangeOperation.MAP or row.origin is MappingOrigin.CURATED:
@@ -854,7 +878,7 @@ def _keyed(row: Proposal, inputs: Inputs, baseline: Layer, columns: Mapping[_Tab
         at = _subject(row.subject, columns)
         if at.column is not None:
             return row
-        mapping = _laid(baseline.mappings[at.source], at, row.after, row.origin)
+        mapping = _laid(mappings[at.source], at, row.after, row.origin)
         found = facts.key_misses(
             at.source,
             at.table,
@@ -1131,7 +1155,8 @@ def settle(
     baseline = build(inputs, stored)
     columns = _stored_columns(inputs.tables)
     known = _Known(columns, frozenset(_vocabulary_names(baseline.ontology)), inputs.tables)
-    proposals = [_keyed(p, inputs, baseline, columns) for p in proposals]
+    arriving = _with_run_facts(proposals, baseline, columns)
+    proposals = [_keyed(p, inputs, arriving, columns) for p in proposals]
     seen = {str(json.loads(c.trial).get(_KEY_FIGURE)) for c in stored if c.trial}
 
     # what the run would add, so that a row that names it is read with it

@@ -16,7 +16,7 @@ An answer of a table or of codes applies what both looks say alike: the two are 
 
 from __future__ import annotations
 
-from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from functools import cached_property
 from itertools import batched
@@ -25,9 +25,11 @@ from typing import Any, cast
 from minetl.contracts.keys import params_hash
 from minetl.unify.calls import Call
 from minetl.unify.columns import Column
+from minetl.unify.facts import primary
 from minetl.unify.gaps import PROPERTIES_OF, Gap, GapKind
+from minetl.unify.map import can_convert
 from minetl.unify.mapping import Block, ColumnRow, TableMapping, parsed_query
-from minetl.unify.model import Property
+from minetl.unify.model import GEOMETRY_TYPE, Property
 from minetl.unify.names import (
     Aside,
     Basis,
@@ -154,13 +156,16 @@ class Dispute:
 class Record:
     """What the calls on record say, by what they cover."""
 
-    def __init__(self, calls: Sequence[Call], settings: Settings, properties: Collection[str] = ()) -> None:
-        self._settings, self._properties = settings, frozenset(properties)
+    def __init__(
+        self, calls: Sequence[Call], settings: Settings, is_stale: Callable[[Call, str], bool] = lambda _c, _k: False
+    ) -> None:
+        """`is_stale` says which covers of a call are to be asked about again: they count as neither answered nor
+        taken."""
+        self._settings, self.is_stale = settings, is_stale
         self.calls = [c for c in calls if c.version == VERSIONS[c.kind]]
         self.answered: dict[tuple[QuestionKind, Look], dict[str, tuple[Call, int]]] = {}
         self._taken: dict[tuple[QuestionKind, Look], set[str]] = {}
         failed: dict[tuple[QuestionKind, Look, str], int] = {}
-        self._reopened = self._not_understood()
         for call in self.calls:
             at = (call.kind, call.look)
             covers = [(n, c) for n, c in enumerate(call.covers) if not self.is_stale(call, c)]
@@ -176,23 +181,6 @@ class Record:
                 for cover in call.covers:
                     failed[(*at, cover)] = failed.get((*at, cover), 0) + 1
         self.resting = {at for at, n in failed.items() if n >= settings.tries and at[2] not in self.taken(*at[:2])}
-
-    def _not_understood(self) -> set[str]:
-        """The columns that a `vocabulary` answer did not understand."""
-        out: set[str] = set()
-        for call in self.calls:
-            if call.kind != QuestionKind.VOCABULARY or call.state != CallState.ANSWERED:
-                continue
-            said = {r["column"]: r["meaning"] for r in (call.answer or {}).get("columns", ())}
-            out |= {c for n, c in enumerate(call.covers) if said.get(f"c{n + 1}") == Meaning.NOT_UNDERSTOOD}
-        return out
-
-    def is_stale(self, call: Call, cover: str) -> bool:
-        """Whether a call asked about a column that was not understood before a property was added: the column is then
-        asked about again, by both looks, with that property listed."""
-        if call.kind != QuestionKind.VOCABULARY or cover not in self._reopened or call.shown is None:
-            return False
-        return bool(self._properties - call.shown["lists"]["properties"].keys())
 
     def _is_as_set(self, call: Call) -> bool:
         if call.look not in self.looks(call.kind):
@@ -257,7 +245,40 @@ class Opening:
             self._beside.setdefault((column.source, column.table), []).append(column)
         self._about, self._lists, self._settings = about, lists, settings
         self._gaps = [g for g in gaps if g.kind == GapKind.NO_TERM]
-        self.record = Record(calls, settings, lists.properties)
+        self._not_understood = _not_understood(calls)
+        self.record = Record(calls, settings, self._is_stale_column)
+        if stale := self._stale_tables():
+            self.record = Record(calls, settings, lambda c, k: self._is_stale_column(c, k) or (c.id, k) in stale)
+
+    def _is_stale_column(self, call: Call, cover: str) -> bool:
+        """Whether a `vocabulary` call was asked about a column, which a look did not understand, before a property was
+        added that could be its meaning: the column is then asked about again, by both looks, with that listed."""
+        if call.kind != QuestionKind.VOCABULARY or cover not in self._not_understood or call.shown is None:
+            return False
+        column = next((c for c in self.columns if c.key == cover), None)
+        added = self._lists.properties.keys() - call.shown["lists"]["properties"].keys()
+        return column is not None and any(can_fit(column.facts, self._lists.properties[p]) for p in added)
+
+    def _stale_tables(self) -> set[tuple[str, str]]:
+        """The `table` calls, by id and cover, that were shown a column as meaning nothing which now has a meaning:
+        the draft is asked for again, so that the meaning gets to the mapping."""
+        calls = [c for c in self.record.calls if c.kind == QuestionKind.TABLE and c.shown]
+        if not calls or not self._not_understood:
+            return set()
+        tables = {table_key(columns): columns for columns in self._beside.values()}
+        resting = {cover for kind, _, cover in self.record.resting if kind == QuestionKind.VOCABULARY}
+        lost = self._not_understood - resting
+        out: set[tuple[str, str]] = set()
+        for call in calls:
+            assert call.shown is not None
+            shown = {c["name"]: c for c in call.shown["evidence"]["columns"]}
+            for cover in call.covers:
+                if any(
+                    c.key in lost and not shown[c.name].get("proposed", {}).get("properties") and self.meant(c)
+                    for c in tables.get(cover, ())
+                ):
+                    out.add((call.id, cover))
+        return out
 
     def questions(self) -> list[Question]:
         """What to ask now. A second look is asked with what the first was shown, so it is blind by construction."""
@@ -696,11 +717,15 @@ class Opening:
                 continue
             beside = self._beside.get((gap.source, gap.table), [])
             column = next((c for c in beside if c.name == gap.column), None) or _unprofiled(*at[:3])
-            taken[at] = taken.get(at, 0) + 1
-            if column.facts["names_people"] or taken[at] > self._settings.size.values:
+            if column.facts["names_people"]:
                 continue
             label = next((v.label for v in column.values if v.value == gap.value), None)
-            yield Word(column, gap.vocabulary, gap.value, label, gap.count)
+            word = Word(column, gap.vocabulary, gap.value, label, gap.count)
+            if self._open(QuestionKind.CODE, word.key):  # what is answered or waits takes no other's place
+                taken[at] = taken.get(at, 0) + 1
+                if taken[at] > self._settings.size.values:
+                    continue
+            yield word
 
     def _code(self) -> Iterator[Question]:
         kind = QuestionKind.CODE
@@ -761,8 +786,8 @@ class Opening:
                 rows = code_rows(call.question, call.answer or {})
                 found.append(next((r for r in rows if r.value == value), None))
             said = {None if r is None else (r.term, r.vocabulary, r.is_new) for r in found}
-            first, _ = self.record.answered[QuestionKind.CODE, Look.FIRST][word.key]
-            if found[0] is not None and len(said) == 1 and self.is_worded(_prose(first)):
+            first, n = self.record.answered[QuestionKind.CODE, Look.FIRST][word.key]
+            if found[0] is not None and len(said) == 1 and self.is_worded(_word_prose(first, n)):
                 out.append(found[0])
         return out
 
@@ -776,6 +801,25 @@ class Opening:
             calls |= {call.id: call for call, _ in self.record.answered.get((kind, Look.FIRST), {}).values()}
         return {_text_key(text): text for call in calls.values() for text in _prose(call)}
 
+    @property
+    def differing(self) -> int:
+        """The tables whose looks have answered and differ on the facts: nothing of them is used until their evidence
+        changes."""
+        return sum(
+            self.record.is_done(QuestionKind.TABLE, [table_key(columns)]) and self._drafted_by(*at) is None
+            for at, columns in self._beside.items()
+        )
+
+    @property
+    def claiming(self) -> int:
+        """The texts of ours that a look at `wording` found a claim in: what rests on one is not used."""
+        found: set[str] = set()
+        for look in self.record.looks(QuestionKind.WORDING):
+            for key, (call, n) in self.record.answered.get((QuestionKind.WORDING, look), {}).items():
+                if key in self._texts and _says_claim(call, n):
+                    found.add(key)
+        return len(found)
+
     def is_worded(self, texts: Iterable[str]) -> bool:
         """Whether every look at `wording` has judged each of `texts` and found no claim in it. What our filter of
         words lets through waits for this (`wording.py`)."""
@@ -784,8 +828,7 @@ class Opening:
             for text in texts:
                 if (found := judged.get(_text_key(text))) is None:
                     return False
-                call, n = found
-                if next(r["claims"] for r in (call.answer or {})["texts"] if r["text"] == f"t{n + 1}"):
+                if _says_claim(*found):
                     return False
         return True
 
@@ -795,6 +838,52 @@ class Opening:
         for some in batched(waiting, self._settings.size.values):
             evidence = {"texts": {f"t{n}": text for n, (_, text) in enumerate(some, 1)}}
             yield self._ask(kind, (key for key, _ in some), {}, evidence)
+
+
+def _says_claim(call: Call, n: int) -> bool:
+    return next(r["claims"] for r in (call.answer or {})["texts"] if r["text"] == f"t{n + 1}")
+
+
+def _word_prose(call: Call, n: int) -> list[str]:
+    """The texts of ours that a `code` answer gives one word: its reason, and those of the term it defines for it."""
+    answer = call.answer or {}
+    row = next(r for r in answer["values"] if r["value"] == f"v{n + 1}")
+    terms = [t for t in answer["new_terms"] if t["code"] == row["term"]]
+    return [said[k] for said in (row, *terms) for k in _PROSE if isinstance(said.get(k), str) and said[k].strip()]
+
+
+def _not_understood(calls: Sequence[Call]) -> set[str]:
+    """The columns that a `vocabulary` answer did not understand."""
+    out: set[str] = set()
+    for call in calls:
+        if call.kind != QuestionKind.VOCABULARY or call.state != CallState.ANSWERED:
+            continue
+        said = {r["column"]: r["meaning"] for r in (call.answer or {}).get("columns", ())}
+        out |= {c for n, c in enumerate(call.covers) if said.get(f"c{n + 1}") == Meaning.NOT_UNDERSTOOD}
+    return out
+
+
+def can_fit(facts: Mapping[str, Any], said: Mapping[str, Any]) -> bool:
+    """Whether a column, by its stored type and unit, can hold what a property is."""
+    held, wanted = str(facts["type"]), said.get("type")
+    is_binary = "binary" in held or GEOMETRY_TYPE in held
+    if wanted == ValueType.GEOMETRY or is_binary:
+        return wanted == ValueType.GEOMETRY and is_binary
+    is_number = held.startswith(("int", "uint", "float", "double", "halffloat", "decimal"))
+    is_text = "string" in held
+    if wanted in (ValueType.QUANTITY, ValueType.COUNT):
+        if not (is_number or (is_text and facts["low"] is not None)):
+            return False
+        word, unit = facts["unit"], said.get("unit")
+        return not (word and unit) or can_convert(word, unit)
+    if wanted == ValueType.TIME:
+        is_temporal = held.startswith(("date", "time"))
+        return is_temporal or is_number or any("9" in s for s in facts["shapes"] or ())
+    if wanted == ValueType.FLAG:
+        return held == "bool" or bool(facts.get("is_coded"))
+    if wanted in (ValueType.NAME, ValueType.TEXT):
+        return is_text
+    return True  # a term or a relation is named by a word or a number
 
 
 def _text_key(text: str) -> str:
@@ -836,6 +925,8 @@ def _facts(table: TableMapping, queries: Mapping[str, str]) -> Json:
     """What two looks must say alike of a table for anything of it to be used. A block with a query is compared whole,
     with what its query does."""
     out: Json = table.model_copy(update={"blocks": [], "aside": {}}).model_dump(mode="json", by_alias=True)
+    for name in ("lang", "country"):
+        out[name] = primary(out[name]) if out[name] else None
     out["out_of_scope"] = table.aside == Aside.OUT_OF_SCOPE
     blocks: list[Json] = []
     for block in table.blocks:
