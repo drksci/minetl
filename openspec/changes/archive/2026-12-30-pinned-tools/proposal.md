@@ -1,6 +1,6 @@
 # Proposal: pinned-tools
 
-**Status: proposed**, under the owner's request that a dependency is never a manual, fragile step. Implementer: Sonnet;
+**Status: approved by the architect, 2026-12-30**, under the owner's request that a dependency is never a manual, fragile step. Implementer: Sonnet;
 reviewer: the lead. Milestone: none (tooling). Time target: under an hour.
 
 ## Why
