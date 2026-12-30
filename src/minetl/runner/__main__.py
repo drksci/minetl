@@ -350,6 +350,7 @@ def ask(
             measured = unify_ask.profiles(steps, typer.echo)
         typer.echo(f"profiles made={measured.made} columns={len(measured.columns)} failed={len(measured.failed)}")
         for table, why in measured.failed.items():
+            measured.columns = asyncio.run(unify_ask.listed(files, entries, sorted(steps), measured.columns))
             typer.echo(f"  {table}: {why}", err=True)
         book = CallBook(root)
         done = unify_ask.ask(

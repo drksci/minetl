@@ -24,7 +24,7 @@ from typing import Any, cast
 
 from minetl.contracts.keys import params_hash
 from minetl.unify.calls import Call
-from minetl.unify.columns import Column, table_key
+from minetl.unify.columns import Column, table_key, with_names
 from minetl.unify.facts import primary
 from minetl.unify.gaps import PROPERTIES_OF, Gap, GapKind
 from minetl.unify.map import can_convert
@@ -620,6 +620,7 @@ class Opening:
         ]
         if said:
             out["equals"] = [*out.get("equals", []), *said]
+            with_names(out)
         resting = {cover for kind, _, cover in self.record.resting if kind == QuestionKind.VOCABULARY}
         if column.key not in resting and (side := self._side(column, Look.FIRST)) is not None:
             found = {

@@ -16,7 +16,7 @@ import yaml
 from minetl.unify.ask import ask
 from minetl.unify.calls import Call, CallBook
 from minetl.unify.columns import Column
-from minetl.unify.names import Basis, CallState, ChangeOp, Look, Meaning, ProviderName, QuestionKind
+from minetl.unify.names import MAY_REST_ON, Basis, CallState, ChangeOp, Look, Meaning, ProviderName, QuestionKind
 from minetl.unify.opening import Opening
 from minetl.unify.parts import Question
 from minetl.unify.questions import SCHEMAS, blocks, instructions, read_answer
@@ -400,7 +400,7 @@ def test_a_reason_to_set_aside_is_not_that_nothing_is_understood(vocabulary: Que
 
 def test_the_evidence_of_a_column_is_its_profile_and_its_table_and_nothing_else(vocabulary: Question) -> None:
     evidence = vocabulary.shown["evidence"]
-    profile = {*map(str, Basis), "of", "separator", "withheld"}
+    profile = {*map(str, Basis), MAY_REST_ON, "of", "separator", "withheld"}
     assert all(c.keys() <= profile for c in evidence["columns"].values())
     about = {"title", "publisher", "country", "language", "rows", "columns"}
     assert all(t.keys() == about for t in evidence["tables"].values())

@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from contextlib import nullcontext
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -24,7 +24,7 @@ from minetl.unify.opening import About, Opening
 from minetl.unify.parts import Question
 from minetl.unify.profile import PROFILE, profile_step
 from minetl.unify.providers.port import Provider, RefusedQuestionError, StopAskingError
-from minetl.unify.relations import RELATIONS, relations_step
+from minetl.unify.relations import RELATIONS, listed_keys, relations_step
 from minetl.unify.settings import Cap, Settings
 from minetl.unify.spending import CapError, Spending
 from minetl.unify.vocabulary import Vocabulary
@@ -37,13 +37,26 @@ SPEND_LIMIT = (
 )
 
 
-async def _steps(files: Files, catalogue: Catalogue, source: str, settings: Settings) -> list[Step]:
+async def _stored(files: Files, source: str) -> dict[str, list[Path]]:
+    """The files of each stored table of a source."""
     tables: dict[str, list[Path]] = {}
     for path in sorted(await files.list(tables_prefix(source))):
         local = files.local_path(path)
         if local is None:
             raise ValueError("a profile is made of a store on this machine")
         tables.setdefault(table_resource(path), []).append(Path(local))
+    return tables
+
+
+async def listed(files: Files, catalogue: Catalogue, sources: Sequence[str], columns: Sequence[Column]) -> list[Column]:
+    """The columns, each with the listed key spaces that hold its values, among those of the `sources`."""
+    spaces = {k.name: k.source for k in catalogue.key_spaces}
+    found = listed_keys({source: await _stored(files, source) for source in sources}, spaces)
+    return [replace(c, listed=tuple(found.get((c.source, c.table, c.name), ()))) for c in columns]
+
+
+async def _steps(files: Files, catalogue: Catalogue, source: str, settings: Settings) -> list[Step]:
+    tables = await _stored(files, source)
     if not tables:
         return []
     licence = catalogue.source(source).licence
