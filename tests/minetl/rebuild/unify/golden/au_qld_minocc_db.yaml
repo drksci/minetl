@@ -128,3 +128,6 @@
 - {table: text, row: 11, property: location_method, record: "urn:minetl:site:au_qld_minocc/45097", column: TEXT, says: "found by GPS", value: {word: GPS, term: GPS}}
 - {table: text, row: 11, property: field_checked, record: "urn:minetl:site:au_qld_minocc/45097", column: TEXT, says: "the text says nothing of a field check", value: null}
 - {table: text, row: 12, property: field_checked, record: "urn:minetl:site:au_qld_minocc/480939", column: TEXT, says: "the site was not field checked", value: {word: not been field checked, term: "false"}}
+- {table: text, row: 14, property: historic_tenure_ref, record: "urn:minetl:site:au_qld_minocc/506248", column: TEXT, says: "it was worked under ML 744", value: {ref: au_qld_minocc_db.old_tenure/ml-744}}
+- {table: text, row: 14, property: historic_tenure_ref, record: "urn:minetl:site:au_qld_minocc/506248", column: TEXT, says: "and under ML 5665", value: {ref: au_qld_minocc_db.old_tenure/ml-5665}}
+- {table: text, row: 2, property: historic_tenure_ref, record: "urn:minetl:site:au_qld_minocc/43621", column: TEXT, says: "MS is no kind of title", value: null}

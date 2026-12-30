@@ -134,6 +134,30 @@ def _location_note(text: str, _kind: str | None) -> list[Finding]:
     return out
 
 
+# A number may end in the letters of its mining field ("GML71LEYB"): all of them are the number's.
+_TITLE_NUMBER = r"\d+(?:[A-Z]{1,6}\b)?"
+_TITLES = re.compile(
+    r"\b(?:OLD\s+)?(GML|GMA|MLA|ML|MC|MF|GMH|MPL|ME|DL|AL|PA|EPM|MDL|TL|ATP)S?\s*(?:NOS?\.?\s*)?"
+    rf"({_TITLE_NUMBER}(?:\s*(?:,|&|AND)\s*{_TITLE_NUMBER})*)",
+    re.IGNORECASE,
+)
+_AND = re.compile(r"\s*(?:,|&|\bAND\b)\s*", re.IGNORECASE)
+_OLD_TITLES = "old_tenure"  # a key space of its own: a former title's number may be another title's today
+
+
+def _old_tenure(text: str, _kind: str | None) -> list[Finding]:
+    """Each former title that the text names, once: "MLs 8939 and 8940" is two."""
+    out: dict[str, Finding] = {}
+    for found in _TITLES.finditer(text):
+        for number in _AND.split(found.group(2)):
+            key = f"{found.group(1)}-{number}".lower()
+            out.setdefault(
+                key,
+                Finding("historic_tenure_ref", found.group(0), ref_kind="tenure", ref_space=_OLD_TITLES, ref_key=key),
+            )
+    return list(out.values())
+
+
 _NARRATIVES = frozenset(  # the kinds of `Text` that the frozen mapping allows a depth phrase in
     {
         "MINERAL OCCURRENCE REMARKS",
@@ -149,5 +173,8 @@ READERS: dict[ReaderName, Reader] = {
     ReaderName.DEPTH_PHRASE: Reader(_depth_phrase, frozenset({"depth_m"}), _NARRATIVES),
     ReaderName.LOCATION_NOTE: Reader(
         _location_note, frozenset({"location_method", "field_checked"}), frozenset({"LOCATION ACCURACY (MINOCC)"})
+    ),
+    ReaderName.OLD_TENURE: Reader(
+        _old_tenure, frozenset({"historic_tenure_ref"}), frozenset({"OLD MINING TENURE INFORMATION"})
     ),
 }

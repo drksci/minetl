@@ -71,3 +71,16 @@ def test_depth_phrase(text: str, said: Said) -> None:
 )
 def test_location_note(text: str, said: Said) -> None:
     assert _said(ReaderName.LOCATION_NOTE, text) == said
+
+
+@pytest.mark.parametrize(
+    ("text", "titles"),
+    [
+        ("HERBERTON: MLs 8939 and 8940", ["ml-8939", "ml-8940"]),
+        ("GML71LEYB, GML 3; GML71LEYB", ["gml-71leyb", "gml-3"]),  # a number keeps all its letters; each once
+        ("OLD MS 2668.", []),  # no kind of title
+        ("MINED IN 1952 AT 40 M", []),
+    ],
+)
+def test_old_tenure(text: str, titles: list[str]) -> None:
+    assert [key for _, key, _ in _said(ReaderName.OLD_TENURE, text)] == titles

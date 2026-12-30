@@ -363,6 +363,8 @@ classes:
         in_subset: [asked]
       historic_tenure_ref:
         range: tenure
+        multivalued: true
+        annotations: {choose: every}
         description: The number or name of a former title that the site was worked under.
         in_subset: [asked]
       record_updated:

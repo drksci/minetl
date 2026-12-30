@@ -51,3 +51,4 @@
 - {key_space: au_qld_minocc_db.total_alluvial_prod, source: au_qld_minocc_db}
 - {key_space: minocc-br, source: au_qld_minocc_db}
 - {key_space: qdex, source: au_qld_minocc_db}
+- {key_space: au_qld_minocc_db.old_tenure, source: au_qld_minocc_db}
