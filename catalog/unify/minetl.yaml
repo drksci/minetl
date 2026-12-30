@@ -420,7 +420,9 @@ classes:
         range: float
         unit: {ucum_code: m}
         annotations: {tolerance: 0.1, applies: 'working_type IN (''SHAFT'', ''SHALLOW_SHAFT'', ''PRODUCTION_SHAFT'', ''SERVICE_SHAFT'',
-            ''VENTILATION_SHAFT'', ''EMERGENCY_SHAFT'', ''VENT_SHAFT'', ''WINZE'', ''RAISE'', ''VENT_RAISE'', ''DRILLHOLE'')'}
+            ''VENTILATION_SHAFT'', ''EMERGENCY_SHAFT'', ''VENT_SHAFT'', ''WINZE'', ''RAISE'', ''VENT_RAISE'', ''DRILLHOLE'',
+            ''OTHER'', ''UNKNOWN'', ''UNDERGROUND_UNSPECIFIED'', ''SURFACE_UNSPECIFIED'', ''ESCAPEWAY'',
+            ''ORE_PASS'', ''WASTE_PASS'', ''MANWAY'', ''TRENCH'', ''COSTEAN'')'}
         description: How deep the working is.
         in_subset: [asked]
       working_direction:
@@ -508,7 +510,9 @@ classes:
         range: float
         unit: {ucum_code: m}
         description: How long the working is.
-        annotations: {tolerance: 0.1, applies: 'working_type IN (''ADIT'', ''INCLINE'')'}
+        annotations: {tolerance: 0.1, applies: 'working_type IN (''ADIT'', ''INCLINE'',
+            ''DECLINE'', ''DRIVE'', ''TUNNEL'', ''CROSSCUT'', ''LEVEL'', ''DRIFT'', ''HAULAGE'', ''ACCESS'', ''EXPLORATORY'',
+            ''OTHER'', ''UNKNOWN'', ''UNDERGROUND_UNSPECIFIED'', ''SURFACE_UNSPECIFIED'', ''ESCAPEWAY'', ''TRENCH'', ''COSTEAN'')'}
       extent_m:
         title: Extent
         range: float

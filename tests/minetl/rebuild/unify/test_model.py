@@ -193,6 +193,13 @@ def test_an_applies_that_names_no_property_or_term_is_refused(tmp_path: Path, pr
         load(_write(tmp_path, said))
 
 
+@pytest.mark.parametrize("range_", ["boolean", "float"])
+def test_an_applies_over_a_property_with_no_list_is_refused(tmp_path: Path, range_: str) -> None:
+    said = {"wet": {"range": range_}, "depth": {"range": "float", "annotations": {"applies": "wet IN ('RED')"}}}
+    with pytest.raises(ValueError, match="no list of terms: wet"):
+        load(_write(tmp_path, said))
+
+
 @pytest.mark.parametrize(
     ("said", "why"),
     [({"of": "shade"}, "of `shade`"), ({"from": ["shade"]}, "from names no property: shade")],
