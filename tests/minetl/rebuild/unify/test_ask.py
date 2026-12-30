@@ -604,7 +604,7 @@ def test_another_model_or_effort_reopens_a_question_that_rests(tmp_path: Path, f
     for look in raw["vocabulary"].values():
         look[changed] = {"model": "claude-sonnet-5-6", "effort": "low"}[changed]
     settings = _changed(questions=raw)
-    fake.stop = "end_turn"
+    fake.stop, fake.names = "end_turn", None  # a reply that names another model than the one asked is not used
     done = _ask(tmp_path, _provider(fake, settings), settings)
     assert done.taken == 2 and not done.resting
 

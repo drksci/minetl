@@ -42,6 +42,7 @@ class Call(BaseModel):
     effort: Effort | None = None
     max_tokens: int | None = None
     endpoint: str | None = None  # its name in the settings
+    replied: str | None = None  # the model as the reply names it, beside the model as set
     batch_id: str | None = None
     batch: dict[str, JsonValue] | None = None  # the library's handle on it, whole: all that a later run needs
     asked_at: datetime

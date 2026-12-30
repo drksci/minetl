@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
 from collections.abc import Callable, Coroutine, Iterator, Sequence
 from decimal import Decimal
 from http import HTTPStatus
@@ -311,7 +312,7 @@ class Api:
         text = "".join(part.content for part in response.parts if isinstance(part, TextPart))
         # what cannot be written down would lose the record of its cost
         text = text.encode(errors="backslashreplace").decode()
-        found: dict[str, Any] = {"reply": text}  # the model stays as set, unless there is an answer
+        found: dict[str, Any] = {"reply": text, "replied": response.model_name}
         # where no count comes back, the call keeps the most it could cost
         if self._said.counts_tokens and (usage.input_tokens or usage.output_tokens):
             written, read = usage.cache_write_tokens, usage.cache_read_tokens
@@ -334,10 +335,12 @@ class Api:
             state = CallState.DECLINED if details.get("refusal") else None
             state = state or _STATES.get(response.finish_reason, CallState.INVALID)
             return call.ended(state, reason=why, **found)
+        if not _is_the_model(call.model, response.model_name):  # a score belongs to one model
+            return call.ended(CallState.INVALID, reason=f"another model answered than {call.model}", **found)
         answer, faults = read_answer(call.question, text)
         if answer is None:
             return call.ended(CallState.INVALID, reason="; ".join(faults[:20]), **found)
-        return call.ended(CallState.ANSWERED, model=response.model_name, answer=answer, **found)
+        return call.ended(CallState.ANSWERED, answer=answer, **found)
 
     # ---- sending and collecting
 
@@ -471,6 +474,11 @@ def _batched(custom_id: str, request: _Request) -> BatchRequest:
 async def _lines(client: anthropic.AsyncAnthropic, batch_id: str) -> list[str]:
     async with client.beta.messages.batches.with_streaming_response.results(batch_id) as response:
         return [line async for line in response.iter_lines() if line.strip()]
+
+
+def _is_the_model(asked: str, replied: str | None) -> bool:
+    """Whether a reply names the model that was asked, or a dated release of it."""
+    return bool(re.fullmatch(rf"{re.escape(asked)}(-\d{{8}}|-\d{{4}}-\d{{2}}-\d{{2}})?", replied or ""))
 
 
 def _chain(exc: BaseException) -> Iterator[BaseException]:

@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import threading
 from collections.abc import Callable, Iterator
+from dataclasses import replace
+from datetime import UTC, datetime
 from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -13,10 +15,11 @@ from typing import Any
 import pytest
 
 from minetl.unify.ask import Asked, ask
-from minetl.unify.calls import CallBook
+from minetl.unify.calls import Call, CallBook
 from minetl.unify.names import CallState, Enforced, ProviderName, QuestionKind
+from minetl.unify.opening import Opening
 from minetl.unify.providers.api import Api
-from minetl.unify.questions import SCHEMAS, blocks
+from minetl.unify.questions import SCHEMAS, blocks, instructions
 from minetl.unify.settings import Settings
 from minetl.unify.spending import Spending
 from minetl.unify.vocabulary import present
@@ -143,3 +146,84 @@ def test_a_model_with_no_price_at_its_endpoint_is_not_asked(server: Server) -> N
     done = ask(profiled(server.root), ABOUT, LISTS, settings, provider, CallBook(server.root), lambda _: None)
     assert done.stopped and "no price" in done.stopped
     assert not server.requests and not CallBook(server.root).path.exists()
+
+
+def _most(root: Path) -> Decimal:
+    """The most that one call can cost at 1 USD a million tokens in and out, room for 2,000 of which are out."""
+    first = CallBook(root).calls[0]
+    lists, evidence = blocks(first.question)
+    return Decimal(len((lists + evidence).encode()) + 2000) / 1_000_000
+
+
+def test_what_a_reply_says_was_used_replaces_the_most(server: Server) -> None:
+    _ask(server, usd=1)
+    call = CallBook(server.root).calls[0]
+    assert (call.input_tokens, call.output_tokens, call.cost_usd) == (100, 20, Decimal("0.00012"))
+
+
+@pytest.mark.parametrize("counts", [True, False], ids=["a reply with no usage", "counts_tokens: false"])
+def test_a_priced_call_with_no_count_stays_at_the_most(server: Server, counts: bool) -> None:
+    if counts:
+        server.usage = None
+    _ask(server, usd=1, counts_tokens=counts)
+    call = CallBook(server.root).calls[0]
+    assert call.state == CallState.ANSWERED and call.input_tokens is None and call.output_tokens is None
+    assert call.cost_usd and call.cost_usd > _most(server.root)
+
+
+def test_a_filtered_reply_is_a_refusal_with_its_cost_and_is_not_asked_again_in_the_run(server: Server) -> None:
+    server.finish = "content_filter"
+    _ask(server, usd=1)
+    calls = CallBook(server.root).calls
+    assert [c.state for c in calls] == [CallState.DECLINED] * 2 == [CallState.DECLINED] * len(server.requests)
+    assert calls[0].reason == "content_filter" and calls[0].cost_usd == Decimal("0.00012")
+
+
+def test_a_reply_cut_at_its_length_is_tried_once_more_with_twice_the_room(server: Server) -> None:
+    server.finish = "length"
+    for _ in range(SETTINGS.tries + 1):
+        _ask(server)
+    assert [c.state for c in CallBook(server.root).calls] == [CallState.CUT_SHORT] * 4
+    assert sorted(body["max_tokens"] for _, body in server.requests) == [2000, 2000, 4000, 4000]
+
+
+@pytest.mark.parametrize("named", ["another-model", f"{MODEL}-mini"])
+def test_a_reply_of_another_model_is_recorded_and_not_used(server: Server, named: str) -> None:
+    server.model = named
+    assert _ask(server).taken == 0
+    call = CallBook(server.root).calls[0]
+    assert (call.state, call.model, call.replied, call.answer) == (CallState.INVALID, MODEL, named, None)
+
+
+def test_a_dated_release_of_the_model_is_the_model(server: Server) -> None:
+    server.model = f"{MODEL}-2026-12-01"
+    assert _ask(server).taken == 2
+    call = CallBook(server.root).calls[0]
+    assert (call.model, call.replied) == (MODEL, f"{MODEL}-2026-12-01")
+
+
+@pytest.mark.parametrize("text", ["shaft depth", "глубина ствола", "竖井深度", "عمق البئر", "⛏️🪨📏"])
+def test_the_most_is_never_under_what_a_reply_can_report_in_any_script(tmp_path: Path, text: str) -> None:
+    """A token is at least a byte: the most that a tokenizer can count of a prompt is its length in bytes."""
+    server = Server(tmp_path)
+    server.url = "http://127.0.0.1:9/v1"
+    provider = Api(_settings(server), _prices(1), AT)
+    columns = [replace(c, name=f"{c.name} {text * 5}") for c in profiled(tmp_path)]
+    question = Opening(columns, ABOUT, LISTS, _settings(server), ()).questions()[0]
+    call = Call(
+        id="x", key=question.key, kind=question.kind, version=question.version, look=question.look,
+        covers=question.covers, shown=question.shown, provider=ProviderName.OPENAI, endpoint=AT, model=MODEL,
+        max_tokens=2000, asked_at=datetime.now(UTC),
+    )  # fmt: skip
+    lists, evidence = blocks(call.question)
+    sent = len((lists + evidence + instructions(call.kind)).encode())
+    assert provider.most(call) >= Decimal(sent + 2000) / 1_000_000
+
+
+@pytest.mark.parametrize("cap", ["once_usd", "month_usd"])
+def test_with_no_cap_left_nothing_is_sent(server: Server, cap: str) -> None:
+    settings = _settings(server)
+    settings = settings.model_copy(update={"cap": settings.cap.model_copy(update={cap: 0.000001})})
+    provider = Api(settings, _prices(1), AT)
+    done = ask(profiled(server.root), ABOUT, LISTS, settings, provider, CallBook(server.root), lambda _: None)
+    assert done.stopped and cap in done.stopped and not server.requests
