@@ -49,3 +49,9 @@ people: [author, autor, auteur, geologist, geologo, geologue, owner, propietario
          holder, titular, titulaire, contact, contacto, contato, custodian, spravce, person, persona, pessoa, applicant,
          company, licensee, permittee, observer, collector, inspector, compiler, compiled, recorder, user, email, phone, rut,
          empresa, empreendedor, explorer]
+
+confidence:                     # of a link, by how it was found: only the order of pairs reads it (design section 6)
+  erratum: 1.0
+  stated: 1.0
+  place_name: 0.5               # not measured: the measured precision on golden pairs comes with task 3.6
+  place: 0.5                    # not measured
