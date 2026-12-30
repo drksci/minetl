@@ -13,9 +13,11 @@ from minetl.contracts.keys import (
     jcs,
     params_hash,
     plain,
+    record_id,
     row_hash,
     sha256_hex,
     snapshot_id,
+    unify_id,
     unit_id,
 )
 from minetl.contracts.names import check_name, check_source_id, resource_name
@@ -40,18 +42,34 @@ from minetl.contracts.paths import (
     table_staging_path,
     tables_prefix,
 )
-from minetl.contracts.types import Completion, ErrorClass, Missing, Origin, ResourceKind, Storage, UnitStatus
+from minetl.contracts.types import (
+    ChangeOperation,
+    ChangeState,
+    Completion,
+    ErrorClass,
+    MappingOrigin,
+    Missing,
+    Origin,
+    ResourceKind,
+    Storage,
+    UnifyTable,
+    UnitStatus,
+)
 
 __all__ = [
     "BASE_COLUMNS",
     "COMMON_COLUMNS",
+    "ChangeOperation",
+    "ChangeState",
     "Completion",
     "ContractError",
     "ErrorClass",
+    "MappingOrigin",
     "Missing",
     "Origin",
     "ResourceKind",
     "Storage",
+    "UnifyTable",
     "UnitStatus",
     "base32",
     "blob_path",
@@ -71,6 +89,7 @@ __all__ = [
     "raw_pack_path",
     "raw_path",
     "raw_prefix",
+    "record_id",
     "resource_name",
     "row_hash",
     "schema_path",
@@ -84,5 +103,6 @@ __all__ = [
     "table_resource",
     "table_staging_path",
     "tables_prefix",
+    "unify_id",
     "unit_id",
 ]
