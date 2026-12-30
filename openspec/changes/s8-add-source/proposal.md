@@ -20,6 +20,10 @@ task 1.4; group A, the command, is task 2.3; group B, storage and extent, is tas
 Revised on 2026-12-23 after S7: `probe` and `check` are commands of the runner, `discover` walks a server and drafts
 entries, and `status` names the kind of every source with no reader. `add` composes them; it does not probe again.
 
+**Ruled 2026-12-30** (`unify-layer/plan.md`, section 7): the draft of a mapping from names and types is no longer this
+change's. A new source's table and columns are gaps that the Unify layer fills by itself (`unify-layer` task 2.3), and
+names alone were measured at a precision of 0.58. The entry, its storage and extent stay here.
+
 ## What Changes
 
 - `python -m minetl.runner add <url> --licence <id>`: recognise the kind (a kind that has a connector: ArcGIS, WFS,
