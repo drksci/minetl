@@ -42,7 +42,7 @@ class CallState(Named):
     INVALID = "invalid_answer"  # it did not
     DECLINED = "declined"  # the model refused
     CUT_SHORT = "cut_short"  # it reached its token limit
-    BROKEN = "broken"  # the provider gave no reply, or not one to read
+    BROKEN = "broken"  # the provider gave no reply, or not one to read; or it refused every question of a run
     REFUSED = "refused"  # the provider would not take the question itself: free, and a try
 
 

@@ -103,9 +103,17 @@ class Record:
             elif call.provider != ProviderName.SESSION and call.state != CallState.ASKED:
                 if call.state == CallState.BROKEN and not call.cost_usd:
                     continue  # the provider took nothing on: that is no try
+                if not self._is_as_set(call):
+                    continue  # a try of another model or effort: the question is open to the one that is set
                 for cover in call.covers:
                     failed[(*at, cover)] = failed.get((*at, cover), 0) + 1
         self.resting = {at for at, n in failed.items() if n >= settings.tries and at[2] not in self.taken(*at[:2])}
+
+    def _is_as_set(self, call: Call) -> bool:
+        if call.look not in self.looks(call.kind):
+            return False
+        model = self._settings.model_for(call.kind, call.look)
+        return (call.model, call.effort) == (model.model, model.effort)
 
     def stands(self, call: Call) -> bool:
         """Whether a call is answered, or waits at the provider that is set."""

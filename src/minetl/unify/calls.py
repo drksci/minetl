@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import os
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -75,6 +75,23 @@ def append_lines(path: Path, lines: Sequence[str]) -> None:
         os.fsync(file.fileno())
 
 
+def drop_cut_line(path: Path, parse: Callable[[bytes], object]) -> bool:
+    """Take away a last line that was cut short, when `parse` refuses it: it was never whole on the disk, so nothing
+    was sent on the strength of it. Whether there was one."""
+    data = path.read_bytes() if path.is_file() else b""
+    start = data.rfind(b"\n") + 1
+    if not data[start:].strip():
+        return False
+    try:
+        parse(data[start:])
+    except ValueError:
+        with path.open("r+b") as file:
+            file.truncate(start)
+            os.fsync(file.fileno())
+        return True
+    return False
+
+
 class CallBook:
     """The calls on record. The latest line of a call stands."""
 
@@ -93,6 +110,13 @@ class CallBook:
     @property
     def calls(self) -> Sequence[Call]:
         return tuple(self._calls.values())
+
+    def mend(self) -> bool:
+        """Drop a last line that was cut short, before anything is added after it. Whether there was one."""
+        if not drop_cut_line(self.path, Call.model_validate_json):
+            return False
+        self.unread -= 1
+        return True
 
     def write(self, calls: Iterable[Call]) -> None:
         lines: list[str] = []

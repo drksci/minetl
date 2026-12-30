@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
+from uuid import uuid4
 
 from minetl.contracts import tables_prefix
 from minetl.contracts.paths import table_resource
@@ -130,7 +131,8 @@ def _call(question: Question, provider: Provider, settings: Settings, book: Call
     if any(c.state == CallState.CUT_SHORT for c in before):
         room = min(room * 2, 64_000)
     return Call(
-        id=f"{question.kind}-{question.key[:16]}-{len(before) + 1}",
+        # unlike any other store's: the ledger of the machine knows a call by its id alone
+        id=f"{question.kind}-{question.key[:16]}-{uuid4().hex[:16]}",
         key=question.key,
         kind=question.kind,
         version=question.version,
@@ -150,6 +152,8 @@ class _Keeper:
 
     def __init__(self, book: CallBook, spending: Spending | None, done: Asked) -> None:
         self.book, self._spending, self._done = book, spending, done
+        self._refused: list[Call] = []
+        self._is_heard = False  # whether anything but a refusal has come back, or is being waited for
 
     def ask(self, call: Call, cap: Cap) -> None:
         """Write a call down, or raise when it could pass a cap."""
@@ -166,6 +170,20 @@ class _Keeper:
             self._spending.settle(self.book, call, before)
         self._done.taken += call.state == CallState.ANSWERED
         self._done.refused += call.state not in (CallState.ANSWERED, CallState.ASKED)
+        if call.state == CallState.REFUSED:
+            self._refused.append(call)
+        else:
+            self._is_heard = True
+
+    def excuse(self) -> None:
+        """When every question since the last time was refused, the fault is taken to be in what all of them share,
+        such as a setting: the run stops, and no call is a try."""
+        if self._refused and not self._is_heard:
+            self.book.write([c.model_copy(update={"state": CallState.BROKEN}) for c in self._refused])  # free: no try
+            self._done.stopped = self._done.stopped or (
+                f"every question was refused: {self._refused[0].reason}. No try is counted; put right what refuses them"
+            )
+        self._refused, self._is_heard = [], False
 
 
 def _collect(provider: Provider, keeper: _Keeper, log: Log) -> None:
@@ -225,12 +243,18 @@ def ask(
         return Opening(columns, described, lists, settings, book.calls)
 
     if not is_dry:
+        if book.mend():
+            log(f"{book.path}: the last line was cut short: it is dropped")
         try:
             provider.ready()
             with Spending.held(settings.cap, book) if provider.is_paid else nullcontext() as spending:
+                if spending is not None and spending.was_cut:
+                    log(f"{spending.path}: the last line was cut short: it is dropped")
                 keeper = _Keeper(book, spending, done)
                 _collect(provider, keeper, log)
+                keeper.excuse()
                 _send(opening().questions(), provider, settings, keeper, done)
+                keeper.excuse()
         except (CapError, StopAskingError) as exc:
             done.stopped = str(exc)
     left = opening()

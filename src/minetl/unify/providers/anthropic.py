@@ -157,8 +157,7 @@ class Anthropic:
         text = "".join(block.text for block in message.content if isinstance(block, TextBlock))
         # what cannot be written down would lose the record of its cost
         text = text.encode(errors="backslashreplace").decode()
-        found: dict[str, Any] = {
-            "model": message.model,
+        found: dict[str, Any] = {  # the model stays as set, unless there is an answer: a try is counted against it
             "input_tokens": usage.input_tokens,
             "output_tokens": usage.output_tokens,
             "cache_write_tokens": written,
@@ -174,7 +173,7 @@ class Anthropic:
         answer, faults = read_answer(call.question, text)
         if answer is None:
             return call.ended(CallState.INVALID, reason="; ".join(faults[:20]), **found)
-        return call.ended(CallState.ANSWERED, answer=answer, **found)
+        return call.ended(CallState.ANSWERED, model=message.model, answer=answer, **found)
 
     # ---- sending and collecting
 

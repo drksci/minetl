@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict
 
 from minetl.core.lines import read_lines
 from minetl.runner.fill import only_run
-from minetl.unify.calls import Call, CallBook, append_lines
+from minetl.unify.calls import Call, CallBook, append_lines, drop_cut_line
 from minetl.unify.settings import Cap
 
 FILE = "spent.jsonl"
@@ -49,6 +49,7 @@ class Spending:
     def __init__(self, cap: Cap) -> None:
         self.path = folder_of(cap) / FILE
         self._lines, self.unread = read_lines(self.path, _Line.model_validate_json)
+        self.was_cut = False  # whether `held` dropped a last line that was cut short
 
     @classmethod
     @contextmanager
@@ -60,7 +61,9 @@ class Spending:
         with only_run(folder) as is_alone:
             if not is_alone:
                 raise CapError("another paid run is asking on this machine: nothing was sent")
+            was_cut = drop_cut_line(folder / FILE, _Line.model_validate_json)
             found = cls(cap)
+            found.was_cut = was_cut
             found._vouch(book)
             yield found
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import threading
 from collections.abc import Callable, Iterator, Mapping
@@ -258,6 +259,8 @@ class Fake:
         self.refuses = 0  # how many calls are refused before the next is taken, when the status is not 200
         self.counted = 5000  # tokens of every prompt
         self.batch_status, self.has_results = 200, True
+        self.names: str | None = None  # the model as a reply names it, else as asked
+        self.is_invalid = False  # whether every request of a batch ends as one that is not taken
         self.spoil: Callable[[str], str] = str  # what becomes of the text of a reply
         self.breaks: Breaks | None = None  # how a reply that began goes wrong
         self.requests: list[tuple[str, dict[str, Any]]] = []
@@ -281,7 +284,7 @@ class Fake:
             "cache_read_input_tokens": 0,
         }
         return {
-            "id": "msg_1", "type": "message", "role": "assistant", "model": params["model"],
+            "id": "msg_1", "type": "message", "role": "assistant", "model": self.names or params["model"],
             "content": [{"type": "text", "text": text}], "stop_reason": self.stop, "stop_sequence": None,
             "usage": usage,
         }  # fmt: skip
@@ -373,8 +376,14 @@ def fake(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Fake]:
                 return self._error(api.batch_status)
             if not self.path.split("?")[0].endswith("results"):
                 return self._give(self._batch())
+            refusal = {"type": "error", "error": {"type": "invalid_request_error", "message": "m"}}
             lines = [
-                {"custom_id": r["custom_id"], "result": {"type": "succeeded", "message": api.message(r["params"])}}
+                {
+                    "custom_id": r["custom_id"],
+                    "result": {"type": "errored", "error": refusal}
+                    if api.is_invalid
+                    else {"type": "succeeded", "message": api.message(r["params"])},
+                }
                 for r in reversed(api.batch)
             ]
             return self._give("".join(json.dumps(line) + "\n" for line in lines).encode(), "application/x-jsonl")
@@ -495,10 +504,67 @@ def test_a_question_that_is_refused_has_a_try_less_and_the_next_is_asked(tmp_pat
     done = _ask(tmp_path, _provider(fake), PAID)
     assert done.stopped is None and (done.taken, done.refused) == (1, 1)
     assert {c.state for c in CallBook(tmp_path).calls} == {CallState.REFUSED, CallState.ANSWERED}
-    fake.status, fake.refuses = 400, 0
-    for _ in range(PAID.tries):
+    assert done.spent == Decimal("0.0016")
+
+
+@pytest.mark.parametrize("is_batch", [False, True])
+def test_when_every_question_is_refused_the_run_stops_and_none_is_a_try(
+    tmp_path: Path, fake: Fake, is_batch: bool
+) -> None:
+    settings = _batched() if is_batch else PAID
+    fake.status, fake.said = 400, "effort xhigh is not supported by this model"
+    for _ in range(PAID.tries + 1):
+        done = _ask(tmp_path, _provider(fake, settings), settings)
+        assert done.stopped and "every question was refused" in done.stopped and "400" in done.stopped
+        assert not done.resting and sum(done.open.values()) == 2
+    assert {c.state for c in CallBook(tmp_path).calls} == {CallState.BROKEN} and done.spent == 0
+    fake.status = 200
+    done = _ask(tmp_path, _provider(fake, settings), settings)
+    assert done.stopped is None and (done.taken or done.waiting)
+
+
+def test_a_batch_whose_every_request_is_refused_counts_no_try(tmp_path: Path, fake: Fake) -> None:
+    fake.is_ended = False
+    _ask(tmp_path, _provider(fake, _batched()), _batched())
+    fake.is_ended, fake.is_invalid = True, True
+    done = _ask(tmp_path, _provider(fake, _batched()), _batched())
+    assert done.stopped and "every question was refused" in done.stopped and not done.resting
+
+
+@pytest.mark.parametrize("changed", ["model", "effort"])
+def test_another_model_or_effort_reopens_a_question_that_rests(tmp_path: Path, fake: Fake, changed: str) -> None:
+    fake.stop, fake.names = "refusal", "claude-haiku-5-5-20260101"  # a reply can name the model more exactly
+    for _ in range(PAID.tries + 1):
         done = _ask(tmp_path, _provider(fake), PAID)
-    assert done.resting and done.stopped is None and done.spent == Decimal("0.0016")
+    assert done.resting and not done.open
+    raw = yaml.safe_load((CATALOG / FILE).read_text())["questions"]
+    for look in raw["vocabulary"].values():
+        look[changed] = {"model": "claude-sonnet-5-6", "effort": "low"}[changed]
+    settings = _changed(provider="anthropic", questions=raw)
+    fake.stop = "end_turn"
+    done = _ask(tmp_path, _provider(fake, settings), settings)
+    assert done.taken == 2 and not done.resting
+
+
+def test_two_stores_do_not_give_their_calls_the_same_ids(tmp_path: Path) -> None:
+    for name in ("one", "other"):
+        _ask(tmp_path / name, Session(tmp_path / f"pack-{name}"))
+    one, other = ({c.id for c in CallBook(tmp_path / n).calls} for n in ("one", "other"))
+    assert one and not one & other and all(re.fullmatch(r"[A-Za-z0-9_-]{1,64}", i) for i in one | other)
+
+
+@pytest.mark.parametrize("which", ["ledger", "store"])
+def test_a_last_line_that_was_cut_short_is_dropped_and_said(tmp_path: Path, fake: Fake, which: str) -> None:
+    fake.stop = "refusal"
+    _ask(tmp_path, _provider(fake), PAID)
+    path = Spending(PAID.cap).path if which == "ledger" else CallBook(tmp_path).path
+    with path.open("ab") as file:
+        file.write(path.read_bytes().split(b"\n")[0][:40])
+    said: list[str] = []
+    done = ask(profiled(tmp_path), ABOUT, LISTS, PAID, _provider(fake), CallBook(tmp_path), said.append)
+    assert done.stopped is None and sum(done.sent.values()) == 2
+    assert [s for s in said if "cut short" in s and str(path.name) in s]
+    assert _ask(tmp_path, _provider(fake), PAID).stopped is None  # and it stays mended
 
 
 @pytest.mark.parametrize(
