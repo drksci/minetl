@@ -45,18 +45,6 @@ def _resolved(host: str, port: int) -> list[str]:
     return [str(sockaddr[0]) for *_, sockaddr in found]
 
 
-async def _listening(addresses: list[str], port: int) -> str:
-    """The first that takes a connection: `localhost` names two, and a server often listens on one."""
-    for address in addresses[:-1]:
-        try:
-            _, writer = await asyncio.wait_for(asyncio.open_connection(address, port), timeout=5)
-        except OSError:  # a time-out is one
-            continue
-        writer.close()
-        return address
-    return addresses[-1]
-
-
 def holding(endpoint: Endpoint) -> Hook:
     """What every request of an endpoint passes before it is sent."""
     assert endpoint.address is not None
@@ -73,8 +61,8 @@ def holding(endpoint: Endpoint) -> Hook:
             found = await asyncio.to_thread(_resolved, url.host, url.port or 80)
             if not found or not all(is_near(a) for a in found):
                 raise AddressError(f"plain http to {url.host}, which is not private: nothing was sent")
-            # to an address that was looked at, so that a second look-up cannot send it elsewhere
-            request.url = url.copy_with(host=await _listening(found, url.port or 80))
+            # to the address that was looked at, so that a second look-up cannot send it elsewhere
+            request.url = url.copy_with(host=found[0])
 
     return hold
 

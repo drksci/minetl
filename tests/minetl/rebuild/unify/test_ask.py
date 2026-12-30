@@ -896,3 +896,35 @@ def test_a_key_in_the_settings_is_refused() -> None:
     claude = {"provider": "anthropic", "address": "https://x.example", "key_env": "sk-ant-x", "timeout_s": 1}
     with pytest.raises(ValueError, match="key_env"):
         _changed(endpoints={"claude": claude, "session": {"provider": "session"}})
+
+
+def test_a_waiting_batch_whose_routes_moved_away_is_still_settled_in_the_ledger(tmp_path: Path, fake: Fake) -> None:
+    settings = _batched()
+    _ask(tmp_path, _provider(fake, settings), settings)
+    moved = _changed()  # every route back to a session
+    claude = moved.endpoints["claude"].model_copy(update={"address": fake.url})
+    moved = moved.model_copy(update={"endpoints": {**moved.endpoints, "claude": claude}})
+    providers: dict[str, Provider] = {"claude": Api(moved, PRICES, "claude")}
+    providers["session"] = Session(tmp_path / "pack")
+    assert providers["claude"].is_paid
+    ask(profiled(tmp_path), ABOUT, LISTS, moved, providers, CallBook(tmp_path), lambda _: None)
+    book = CallBook(tmp_path)
+    assert [c.state for c in book.calls[:2]] == [CallState.ANSWERED] * 2
+    assert Spending(settings.cap).spent() == book.spent()
+
+
+def test_a_paid_batch_answer_is_taken_after_its_look_was_turned_off(tmp_path: Path, fake: Fake) -> None:
+    settings = _batched()
+    _ask(tmp_path, _provider(fake, settings), settings)
+    raw = settings.model_dump(exclude_unset=True)
+    raw["questions"][QuestionKind.VOCABULARY]["second"] = None
+    alone = Settings.model_validate(raw)
+    _ask(tmp_path, _provider(fake, alone), alone)
+    assert [c.state for c in CallBook(tmp_path).calls[:2]] == [CallState.ANSWERED] * 2
+
+
+@pytest.mark.parametrize("cap", ["once_usd", "month_usd"])
+def test_with_a_cap_of_nothing_nothing_at_all_is_sent(tmp_path: Path, fake: Fake, cap: str) -> None:
+    settings = PAID.model_copy(update={"cap": PAID.cap.model_copy(update={cap: Decimal(0)})})
+    done = _ask(tmp_path, _provider(fake, settings), settings)
+    assert done.stopped and cap in done.stopped and not fake.requests

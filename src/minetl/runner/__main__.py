@@ -346,7 +346,7 @@ def ask(
             unify_ask.about(entries, sorted(steps)),
             present(catalog),
             settings,
-            providers_of(settings, catalog, pack),
+            providers_of(settings, catalog, pack, CallBook(root).calls),
             book,
             typer.echo,
             is_dry=dry_run,

@@ -31,7 +31,8 @@ dependencies = [
   "pyogrio>=0.13.0",
   "owslib>=0.36",
   "pystac-core>=1.16.1,<2",
-  "pydantic-ai-slim[anthropic,openai]==2.85.0",
+  "pydantic-ai-slim[anthropic]==2.82.0",
+  "openai==3.71.0",
 ]
 
 [project.scripts]
@@ -91,6 +92,13 @@ addopts = "-m 'not slow and not live'"
 
 [tool.uv]
 default-groups = ["dev", "streams", "doc"]
+# what pydantic-ai-slim brings, held at releases that are more than a week old
+constraint-dependencies = [
+  "pydantic-graph==2.82.0",
+  "genai-prices==0.3.0",
+  "griffelib==2.4.1",
+  "logfire-api==6.2.0",
+]
 
 [tool.ruff]
 line-length = 120

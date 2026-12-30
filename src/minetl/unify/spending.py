@@ -87,10 +87,20 @@ class Spending:
         at = (month.year, month.month) if month else None
         return sum((r.usd for r in self._lines if at in (None, (r.asked_at.year, r.asked_at.month))), Decimal(0))
 
+    def room(self, cap: Cap) -> None:
+        """Raise when a cap is used up: not even the count of a prompt is then asked for."""
+        for name, limit, so_far in self._against(cap):
+            if so_far >= limit:
+                raise CapError(
+                    f"the cap `{name}_usd` is {limit} USD, and {so_far:.2f} is spent or promised: nothing was sent"
+                )
+
+    def _against(self, cap: Cap) -> tuple[tuple[str, Decimal, Decimal], ...]:
+        return ("once", cap.once_usd, self.spent()), ("month", cap.month_usd, self.spent(datetime.now(UTC)))
+
     def promise(self, book: CallBook, call: Call, cap: Cap) -> None:
         """Count a call at the most that it can cost, or raise when that could pass a cap."""
-        spent = (("once", cap.once_usd, self.spent()), ("month", cap.month_usd, self.spent(datetime.now(UTC))))
-        for name, limit, so_far in spent:
+        for name, limit, so_far in self._against(cap):
             if so_far + call.cost_usd > limit:
                 raise CapError(
                     f"the cap `{name}_usd` is {limit} USD: {so_far:.2f} is spent or promised, and the next call can"

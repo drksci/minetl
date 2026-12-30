@@ -23,7 +23,7 @@ cap:                            # both hold, and are checked before each call at
                                 # run. null: minetl/unify in the user's state folder ($XDG_STATE_HOME, or ~/.local/state)
 
 tries: 2                        # attempts at one question through a paid provider; then it rests and `ask` says so
-max_input_tokens: 60000         # a question larger than this is not sent
+max_input_tokens: 90000         # a question larger than this is not sent; where nothing counts, bytes are tokens
 
 # A route for each kind of question and each look: an endpoint and, for an API, a model. A changed route asks no
 # answered question again. `second: null` turns the second look off.

@@ -151,6 +151,8 @@ def _call(question: Question, provider: Provider, settings: Settings, book: Call
         model=route.model,
         effort=route.effort,
         max_tokens=room,
+        revision=route.revision,
+        sha256=route.sha256,
         asked_at=now,
     )
 
@@ -170,6 +172,10 @@ class _Keeper:
             self._spending.promise(self.book, call, cap)
         self.book.write([call])
         self._done.sent[(call.kind, call.look)] += 1
+
+    def room(self, cap: Cap) -> None:
+        if self._spending is not None:
+            self._spending.room(cap)
 
     def take(self, call: Call) -> None:
         """Write what came of a call. The book is first: a run killed between the two counts too much, not less."""
@@ -207,23 +213,16 @@ class _Keeper:
         self._refused, self._heard = [], set()
 
 
-def _endpoint_of(call: Call, providers: Mapping[str, Provider]) -> str | None:
-    """Where a waiting call waits. A line from before endpoints had names waits where its API is spoken."""
-    if call.endpoint is not None:
-        return call.endpoint if call.endpoint in providers else None
-    return next((name for name, provider in providers.items() if provider.name == call.provider), None)
-
-
-def _waiting(book: CallBook, providers: Mapping[str, Provider]) -> dict[str, list[Call]]:
+def _waiting(book: CallBook, settings: Settings, providers: Mapping[str, Provider]) -> dict[str, list[Call]]:
     found: dict[str, list[Call]] = {}
     for call in book.calls:
-        if call.state == CallState.ASKED and (at := _endpoint_of(call, providers)) is not None:
+        if call.state == CallState.ASKED and (at := settings.endpoint_of(call)) in providers:
             found.setdefault(at, []).append(call)
     return found
 
 
-def _collect(providers: Mapping[str, Provider], keeper: _Keeper, log: Log) -> None:
-    for name, waiting in _waiting(keeper.book, providers).items():
+def _collect(settings: Settings, providers: Mapping[str, Provider], keeper: _Keeper, log: Log) -> None:
+    for name, waiting in _waiting(keeper.book, settings, providers).items():
         for call in providers[name].collect(waiting, log):
             keeper.take(call)
 
@@ -247,6 +246,8 @@ def _send(
             name = settings.route_for(question.kind, question.look).endpoint
             provider = providers[name]
             call = _call(question, provider, settings, keeper.book, datetime.now(UTC))
+            if provider.is_paid:
+                keeper.room(settings.cap)
             try:
                 call = call.model_copy(update={"cost_usd": provider.most(call)})
             except ValueError as exc:
@@ -288,8 +289,7 @@ def ask(
     def opening() -> Opening:
         return Opening(columns, described, lists, settings, book.calls)
 
-    # those that a route names, and those where a call still waits
-    needed = {route.endpoint for _, _, route in settings.routes()} | set(_waiting(book, providers))
+    needed = settings.needed(book.calls)
     used = {name: provider for name, provider in providers.items() if name in needed}
     is_paid = any(provider.is_paid for provider in used.values())
     if not is_dry:
@@ -302,7 +302,7 @@ def ask(
                 if spending is not None and spending.was_cut:
                     log(f"{spending.path}: the last line was cut short: it is dropped")
                 keeper = _Keeper(book, spending, done)
-                _collect(used, keeper, log)
+                _collect(settings, used, keeper, log)
                 keeper.excuse()
                 _send(opening().questions(), used, settings, keeper, done)
                 keeper.excuse()
@@ -310,7 +310,7 @@ def ask(
             done.stopped = str(exc)
     left = opening()
     done.open.update((q.kind, q.look) for q in left.questions())
-    done.waiting = sum(map(len, _waiting(book, used).values()))
+    done.waiting = sum(map(len, _waiting(book, settings, used).values()))
     done.resting, done.disputed = len(left.record.resting), left.disputed
     done.columns, done.understood = len(left.columns), sum(bool(left.meant(c)) for c in left.columns)
     if is_paid:

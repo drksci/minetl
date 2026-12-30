@@ -158,7 +158,9 @@ endpoints:
   nearby: {provider: openai, address: http://127.0.0.1:8080/v1, key_env: null, timeout_s: 600, answers: schema}
 questions:
   vocabulary:
-    first: {endpoint: nearby, model: an-example, max_tokens: 8000}
+    first:
+      {endpoint: nearby, model: an-example, max_tokens: 8000, revision: v1,
+       sha256: 0000000000000000000000000000000000000000000000000000000000000000}
     second: {endpoint: session}
 ```
 
@@ -168,9 +170,8 @@ questions:
 | `address` | where requests go. Plain `http` only to this machine or a private network; no redirect is followed |
 | `key_env` | the name of the environment variable that holds the key, or `null` to send none. The key is never written in a file |
 | `timeout_s` | how long one request may take |
-| `answers` | `openai` only: what the endpoint is asked to enforce, `schema`, `json` or `none`. The answer is checked here either way |
-| `counts_tokens` | `openai` only: `false` if its replies do not say what was used |
-| `extra` | `openai` only: sent in the body as it is, for a router's own switches |
+| `answers` | `openai` only: what the endpoint is asked to enforce, `schema` or `none`. The answer is checked here either way |
+| `extra` | `openai` only: sent in the body as it is, for a router's own switches. Not those that change who answers or what it costs (`models`, `tools`, `plugins`, `service_tier`) |
 
 | Of a route | Meaning |
 |---|---|
@@ -179,6 +180,7 @@ questions:
 | `max_tokens` | the room for one reply |
 | `effort` | how hard it is to think, `low` to `max`; needed for `anthropic` |
 | `batch` | `anthropic` only: send by Message Batches, at half the price and later |
+| `revision`, `sha256` | which release of a model of our own, and the SHA-256 of its file; needed over plain `http` |
 
 Every model needs a price at its endpoint in `catalog/minetl/prices.yaml`, also when that is nothing: a model with no price is not
 asked. A call is counted at the most it can cost before it is sent, and no call is sent that could pass a cap. A reply that names

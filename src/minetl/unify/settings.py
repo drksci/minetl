@@ -3,7 +3,7 @@ link is trusted."""
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from decimal import Decimal
 from pathlib import Path
 from typing import Annotated, Self
@@ -13,7 +13,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
 
 from minetl.unify.calls import Call
-from minetl.unify.names import Effort, Enforced, LinkMethod, Look, ProviderName, QuestionKind
+from minetl.unify.names import CallState, Effort, Enforced, LinkMethod, Look, ProviderName, QuestionKind
 
 FILE = "unify.yaml"
 
@@ -24,7 +24,9 @@ class _Part(BaseModel):
 
 # of the body of a request of the compatible protocol: ours to say, so `extra` cannot
 _OURS = {"model", "messages", "max_tokens", "max_completion_tokens", "response_format", "stream", "stream_options", "n"}
-_OF_OPENAI = ("answers", "counts_tokens", "extra")
+# a router's switches that change who answers or what it costs
+_REFUSED = {"models", "tools", "plugins", "service_tier"}
+_OF_OPENAI = ("answers", "extra")
 
 
 class Endpoint(_Part):
@@ -35,7 +37,6 @@ class Endpoint(_Part):
     key_env: str | None = Field(default=None, pattern=r"^[A-Z][A-Z0-9_]*$")  # none: no key is sent
     timeout_s: float | None = Field(default=None, gt=0)
     answers: Enforced = Enforced.NONE
-    counts_tokens: bool = True  # whether its replies say what was used
     extra: dict[str, JsonValue] = {}  # sent in the body as it is, for a router's own switches
 
     @field_validator("address")
@@ -64,7 +65,7 @@ class Endpoint(_Part):
             raise ValueError("an address and timeout_s are needed")
         if self.provider != ProviderName.OPENAI and (said := self.model_fields_set & set(_OF_OPENAI)):
             raise ValueError(f"{', '.join(sorted(said))}: of the compatible protocol only")
-        if ours := _OURS & self.extra.keys():
+        if ours := (_OURS | _REFUSED) & self.extra.keys():
             raise ValueError(f"extra cannot say {', '.join(sorted(ours))}")
         return self
 
@@ -77,6 +78,8 @@ class Route(_Part):
     effort: Effort | None = None
     max_tokens: int | None = Field(default=None, ge=1024, le=64_000)
     batch: bool = False
+    revision: str | None = None  # of a model of our own machine, with the SHA-256 of its file
+    sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
 
 class Cap(_Part):
@@ -140,6 +143,9 @@ class Settings(_Part):
                 if said:
                     raise ValueError(f"{at}: a session is asked with no {', '.join(sorted(said))}")
                 continue
+            is_plain = (endpoint.address or "").startswith("http:")  # this machine or a private network: our own
+            if is_plain and (route.revision is None or route.sha256 is None):
+                raise ValueError(f"{at}: a model over plain http is named with its revision and sha256")
             if route.model is None or route.max_tokens is None:
                 raise ValueError(f"{at}: model and max_tokens are needed")
             if endpoint.provider == ProviderName.ANTHROPIC and route.effort is None:
@@ -154,9 +160,23 @@ class Settings(_Part):
                 if route is not None:
                     yield kind, look, route
 
-    def route_for(self, kind: QuestionKind, look: Look) -> Route:
+    def at(self, kind: QuestionKind, look: Look) -> Route | None:
         asking = self.questions[kind]
-        found = asking.first if look == Look.FIRST else asking.second
+        return asking.first if look == Look.FIRST else asking.second
+
+    def endpoint_of(self, call: Call) -> str | None:
+        """Where a call was sent. A line from before endpoints had names was sent where its API is spoken."""
+        if call.endpoint is not None:
+            return call.endpoint if call.endpoint in self.endpoints else None
+        return next((name for name, e in self.endpoints.items() if e.provider == call.provider), None)
+
+    def needed(self, calls: Iterable[Call]) -> set[str]:
+        """The endpoints that a route names, and those where a call still waits."""
+        waiting = {self.endpoint_of(call) for call in calls if call.state == CallState.ASKED}
+        return {route.endpoint for _, _, route in self.routes()} | {name for name in waiting if name}
+
+    def route_for(self, kind: QuestionKind, look: Look) -> Route:
+        found = self.at(kind, look)
         if found is None:
             raise ValueError(f"{kind}: no second look is set")
         return found
@@ -164,8 +184,7 @@ class Settings(_Part):
     def is_at_route(self, call: Call) -> bool:
         """Whether a call is at the endpoint that its kind and look are routed to now. A line from before routes names
         no endpoint, and is at one that speaks the same API."""
-        asking = self.questions[call.kind]
-        route = asking.first if call.look == Look.FIRST else asking.second
+        route = self.at(call.kind, call.look)
         if route is None:
             return False
         if call.endpoint is None:

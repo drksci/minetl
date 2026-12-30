@@ -6,7 +6,7 @@ same day said yes to it with the workaround below.
 **Context.** Questions go to the Claude API and are to go to any endpoint of the OpenAI-compatible chat protocol, a local
 server among them. Both need messages shaped, replies read, usage counted and batches sent.
 
-**Decision.** `pydantic-ai-slim[anthropic,openai]`, at one exact version, behind our port (`unify/providers/api.py`): its model
+**Decision.** `pydantic-ai-slim[anthropic]` and `openai`, at exact versions, behind our port (`unify/providers/api.py`): its model
 classes and its direct request. What concerns money, keys and addresses is ours: the HTTP client it is given, the caps, the
 prices, the record and the check of every answer.
 

@@ -131,12 +131,15 @@ class Api:
                 yield CACHE_READ, route.model
                 if route.batch:
                     yield CACHE_WRITE_1H, route.model
+            elif self._prices.price_of(CACHE_WRITE, route.model, self._endpoint) is not None:
+                yield CACHE_WRITE, route.model  # optional here: with none, a write is counted as input
 
     @property
     def is_paid(self) -> bool:
         """Whether anything here has a price above nothing. A price that is not known is taken to be one."""
         prices = [self._prices.price_of(meter, model, self._endpoint) for meter, model in self._meters()]
-        return any(price is None or price.usd > 0 for price in prices)
+        # with no route left here, a call can still wait to be collected, and settled in the ledger
+        return not prices or any(price is None or price.usd > 0 for price in prices)
 
     def ready(self) -> None:
         for meter, model in self._meters():
@@ -159,8 +162,7 @@ class Api:
         if os.environ.get(headers := HEADERS_ENV[self.name]):
             raise StopAskingError(f"{headers} is set, and could replace the key: unset it. Nothing was sent")
         client = http_client(said, self._check)
-        # an address and a key that are given are the only ones: the SDK then reads neither from the environment. The
-        # key is said again as a header, so that nothing of the environment can replace it.
+        # an address and a key that are given are the only ones: the SDK then reads neither from the environment
         if self.name == ProviderName.ANTHROPIC:
             return anthropic.AsyncAnthropic(
                 api_key=key or _NO_KEY,
@@ -168,7 +170,6 @@ class Api:
                 max_retries=0,  # D180: no retries
                 timeout=said.timeout_s,
                 http_client=client,
-                default_headers={"X-Api-Key": key or _NO_KEY},
                 open_telemetry=False,
             )
         unsaid: Any = {"OpenAI-Organization": openai.Omit(), "OpenAI-Project": openai.Omit()}
@@ -178,7 +179,7 @@ class Api:
             max_retries=0,
             timeout=said.timeout_s,
             http_client=client,
-            default_headers={**unsaid, "Authorization": f"Bearer {key or _NO_KEY}"},
+            default_headers=unsaid,
         )
 
     async def _check(self, request: httpx2.Request) -> None:
@@ -204,7 +205,8 @@ class Api:
         return asyncio.run(opened())
 
     def goes_together(self, call: Call) -> bool:
-        return self._settings.route_for(call.kind, call.look).batch
+        route = self._settings.at(call.kind, call.look)  # none: the look was turned off since
+        return route is not None and route.batch
 
     # ---- what is sent
 
@@ -222,7 +224,7 @@ class Api:
             )
             parameters = enforced(schema)
         else:
-            settings = OpenAIChatModelSettings(max_tokens=call.max_tokens, openai_include_unmapped_response_data=True)
+            settings = OpenAIChatModelSettings(max_tokens=call.max_tokens)
             if call.effort is not None:
                 settings["openai_reasoning_effort"] = call.effort.value
             if self._said.extra:
@@ -230,8 +232,6 @@ class Api:
             match self._said.answers:
                 case Enforced.SCHEMA:
                     parameters = enforced(schema)
-                case Enforced.JSON:
-                    parameters = ModelRequestParameters(output_mode="prompted", prompted_output_template=False)
                 case Enforced.NONE:
                     parameters = ModelRequestParameters()
             if self._said.answers != Enforced.SCHEMA:  # not enforced, so said
@@ -285,11 +285,12 @@ class Api:
             raise ValueError(f"{counted} tokens to read, and {self._settings.max_input_tokens} are allowed")
         assert call.model is not None and call.max_tokens is not None
         is_batch = self.goes_together(call)
-        dearest = INPUT
         if self.name == ProviderName.ANTHROPIC:
-            dearest = CACHE_WRITE_1H if is_batch else CACHE_WRITE
             counted *= COUNT_MARGIN
-        cost = self._usd(dearest, counted, call.model) + self._usd(OUTPUT, call.max_tokens, call.model)
+            read = self._usd(CACHE_WRITE_1H if is_batch else CACHE_WRITE, counted, call.model)
+        else:  # any of the prompt may be billed as written to a cache
+            read = max(self._usd(meter, counted, call.model) for meter in (INPUT, CACHE_WRITE))
+        cost = read + self._usd(OUTPUT, call.max_tokens, call.model)
         return cost * BATCH_SHARE if is_batch else cost
 
     # ---- what came back
@@ -305,7 +306,9 @@ class Api:
             return call.ended(CallState.BROKEN, reason=f"the reply cannot be read: {type(exc).__name__}")
 
     def _read_whole(self, call: Call, response: ModelResponse) -> Call:
-        if response.finish_reason is None:  # it broke off, and what it says of its cost is not the whole
+        if response.finish_reason is None and not (response.provider_details or {}).get(
+            "finish_reason"
+        ):  # it broke off, and what it says of its cost is not the whole
             return call.ended(CallState.BROKEN, reason="the reply broke off")
         assert call.model is not None
         usage = response.usage
@@ -313,16 +316,15 @@ class Api:
         # what cannot be written down would lose the record of its cost
         text = text.encode(errors="backslashreplace").decode()
         details = response.provider_details or {}
-        said = {"finish_reason": response.finish_reason, **{k: v for k, v in details.items() if k != "unmapped"}}
+        said = {"finish_reason": response.finish_reason, **details}
         found: dict[str, Any] = {
             "reply": text,
             "replied": response.model_name,
-            "vendor": _vendor(details),
             "reply_id": response.provider_response_id,
             "reply_said": json.loads(json.dumps(said, default=str)),
         }
         # where no count comes back, the call keeps the most it could cost
-        if self._said.counts_tokens and (usage.input_tokens or usage.output_tokens):
+        if usage.input_tokens or usage.output_tokens:
             written, read = usage.cache_write_tokens, usage.cache_read_tokens
             long = usage.details.get(LONG_WRITE, 0)
             uncached = max(usage.input_tokens - written - read, 0)
@@ -336,13 +338,16 @@ class Api:
                 "cache_read_tokens": read,
                 "cost_usd": cost * BATCH_SHARE if call.batch_id else cost,
             }
+        is_the_model = _is_the_model(call.model, response.model_name)
+        if not is_the_model:  # its price is not known to be the one asked: no less than was held
+            found["cost_usd"] = max(found.get("cost_usd", call.cost_usd), call.cost_usd)
         stopped = str(details.get("finish_reason") or response.finish_reason)
         if stopped != WHOLE[self.name] or details.get("refusal"):
             why = ": ".join(str(w) for w in (stopped, details.get("refusal_category")) if w)
             state = CallState.DECLINED if details.get("refusal") else None
             state = state or _STATES.get(response.finish_reason, CallState.INVALID)
             return call.ended(state, reason=why, **found)
-        if not _is_the_model(call.model, response.model_name):  # a score belongs to one model
+        if not is_the_model:  # a score belongs to one model
             return call.ended(CallState.INVALID, reason=f"another model answered than {call.model}", **found)
         answer, faults = read_answer(call.question, text)
         if answer is None:
@@ -483,15 +488,6 @@ async def _lines(client: anthropic.AsyncAnthropic, batch_id: str) -> list[str]:
         return [line async for line in response.iter_lines() if line.strip()]
 
 
-def _vendor(details: Json) -> str | None:
-    """Who a router says it passed the request to: in a body, or in the chunks of a stream."""
-    unmapped = cast("Json", details.get("unmapped") or {})
-    for part in [unmapped, *cast("list[Json]", unmapped.get("chunks") or [])]:
-        if found := cast("Json", part.get("response") or {}).get("provider"):
-            return str(found)
-    return None
-
-
 def _is_the_model(asked: str, replied: str | None) -> bool:
     """Whether a reply names the model that was asked, or a dated release of it."""
     return bool(re.fullmatch(rf"{re.escape(asked)}(-\d{{8}}|-\d{{4}}-\d{{2}}-\d{{2}})?", replied or ""))
@@ -512,12 +508,14 @@ def _unsent(exc: Exception) -> BaseException | None:
 
 
 def _status(exc: Exception) -> int | None:
-    """The status of the reply itself. The library gives an error within a stream the status of its kind, though the
-    reply began with a 200: the SDK's error, which it wraps, says the truth."""
+    """The status that the reply itself had. None for an error within a stream: it followed a 200, so what was asked
+    can have been worked on, whatever code the error gives itself."""
     for at in _chain(exc):
+        if isinstance(at, ModelHTTPError):
+            return None if at.in_stream else at.status_code
         if isinstance(at, anthropic.APIStatusError | openai.APIStatusError):
             return at.status_code
-    return exc.status_code if isinstance(exc, ModelHTTPError) else None
+    return None
 
 
 def _is_of_the_endpoint(exc: Exception) -> bool:

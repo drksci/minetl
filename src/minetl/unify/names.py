@@ -17,7 +17,6 @@ class Enforced(Named):
     """What an endpoint of the compatible protocol can be asked to enforce on an answer."""
 
     SCHEMA = "schema"
-    JSON = "json"  # that it is JSON
     NONE = "none"
 
 

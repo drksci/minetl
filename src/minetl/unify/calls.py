@@ -42,11 +42,12 @@ class Call(BaseModel):
     effort: Effort | None = None
     max_tokens: int | None = None
     endpoint: str | None = None  # its name in the settings
+    revision: str | None = None  # of a model of our own machine, as the route declares it
+    sha256: str | None = None  # of its file
     host: str | None = None  # of the endpoint's address
     extra: dict[str, JsonValue] | None = None  # the endpoint's, as sent
     enforced: bool | None = None  # whether the endpoint was asked to enforce the schema
     replied: str | None = None  # the model as the reply names it, beside the model as set
-    vendor: str | None = None  # who a router passed it to, where the reply says
     reply_id: str | None = None
     reply_said: dict[str, JsonValue] | None = None  # what else the reply says of itself
     batch_id: str | None = None
