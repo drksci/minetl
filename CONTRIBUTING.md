@@ -58,7 +58,8 @@ pipeline that takes fixes only. New work goes to `contracts`, `store`, `landing`
 
 | Check | Command |
 |---|---|
-| Fast tests, the default tier: contract tests on small fixtures | `uv run pytest -q` |
+| The tests of the parts you changed, while working | `uv run pytest -q tests/minetl/rebuild/unify` (for example) |
+| Fast tests, the default tier, once before merging | `uv run pytest -q` |
 | Slow tests, once for a pull request that changes shared code | `uv run pytest -q -m slow` |
 | Live probes of publishers' services, only when needed | `uv run pytest -q -m live` |
 | Lint and format | `uv run ruff check . && uv run ruff format --check .` |
