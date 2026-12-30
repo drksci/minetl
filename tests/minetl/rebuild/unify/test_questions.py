@@ -492,7 +492,7 @@ def test_looks_that_give_one_property_two_new_names_agree(tmp_path: Path) -> Non
 def test_a_name_that_was_settled_before_stands_for_what_each_look_put_under_it(tmp_path: Path) -> None:
     """The second look called the property `depth_a` and is then shown the first look's `depth_b` as settled."""
     every = profiled(tmp_path)
-    merged = (ChangeOp.MERGE, ["working.depth_b"])
+    merged: tuple[ChangeOp, list[str]] = (ChangeOp.MERGE, ["working.depth_b"])
     provider = Saying({Look.FIRST: merged, Look.SECOND: (ChangeOp.MERGE, ["working.depth_a"])})
     _run(tmp_path, provider, [c for c in every if c.source == SHAFTS])
     provider.depth = {Look.FIRST: "working.reach", Look.SECOND: "working.reach"}

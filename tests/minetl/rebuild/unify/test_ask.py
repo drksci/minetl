@@ -513,11 +513,10 @@ def test_when_every_question_is_refused_the_run_stops_and_none_is_a_try(
 ) -> None:
     settings = _batched() if is_batch else PAID
     fake.status, fake.said = 400, "effort xhigh is not supported by this model"
-    for _ in range(PAID.tries + 1):
-        done = _ask(tmp_path, _provider(fake, settings), settings)
-        assert done.stopped and "every question was refused" in done.stopped and "400" in done.stopped
-        assert not done.resting and sum(done.open.values()) == 2
-    assert {c.state for c in CallBook(tmp_path).calls} == {CallState.BROKEN} and done.spent == 0
+    refused = [_ask(tmp_path, _provider(fake, settings), settings) for _ in range(PAID.tries + 1)]
+    assert all(d.stopped and "every question was refused" in d.stopped and "400" in d.stopped for d in refused)
+    assert all(not d.resting and sum(d.open.values()) == 2 and d.spent == 0 for d in refused)
+    assert {c.state for c in CallBook(tmp_path).calls} == {CallState.BROKEN}
     fake.status = 200
     done = _ask(tmp_path, _provider(fake, settings), settings)
     assert done.stopped is None and (done.taken or done.waiting)
@@ -534,8 +533,7 @@ def test_a_batch_whose_every_request_is_refused_counts_no_try(tmp_path: Path, fa
 @pytest.mark.parametrize("changed", ["model", "effort"])
 def test_another_model_or_effort_reopens_a_question_that_rests(tmp_path: Path, fake: Fake, changed: str) -> None:
     fake.stop, fake.names = "refusal", "claude-haiku-5-5-20260101"  # a reply can name the model more exactly
-    for _ in range(PAID.tries + 1):
-        done = _ask(tmp_path, _provider(fake), PAID)
+    done = [_ask(tmp_path, _provider(fake), PAID) for _ in range(PAID.tries + 1)][-1]
     assert done.resting and not done.open
     raw = yaml.safe_load((CATALOG / FILE).read_text())["questions"]
     for look in raw["vocabulary"].values():
