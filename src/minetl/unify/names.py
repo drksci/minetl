@@ -10,6 +10,14 @@ class ProviderName(Named):
 
     SESSION = "session"
     ANTHROPIC = "anthropic"
+    OPENAI = "openai"  # any address that offers the OpenAI-compatible chat protocol
+
+
+class Enforced(Named):
+    """What an endpoint of the compatible protocol can be asked to enforce on an answer."""
+
+    SCHEMA = "schema"
+    NONE = "none"
 
 
 class QuestionKind(Named):

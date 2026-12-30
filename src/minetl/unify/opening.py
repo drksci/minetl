@@ -103,8 +103,8 @@ class Record:
             elif call.provider != ProviderName.SESSION and call.state != CallState.ASKED:
                 if call.state == CallState.BROKEN and not call.cost_usd:
                     continue  # the provider took nothing on: that is no try
-                if not self._is_as_set(call):
-                    continue  # a try of another model or effort: the question is open to the one that is set
+                if not (self._is_as_set(call) and self._settings.is_at_route(call)):
+                    continue  # a try of another model, effort or endpoint: the question is open to what is set
                 for cover in call.covers:
                     failed[(*at, cover)] = failed.get((*at, cover), 0) + 1
         self.resting = {at for at, n in failed.items() if n >= settings.tries and at[2] not in self.taken(*at[:2])}
@@ -112,12 +112,12 @@ class Record:
     def _is_as_set(self, call: Call) -> bool:
         if call.look not in self.looks(call.kind):
             return False
-        model = self._settings.model_for(call.kind, call.look)
-        return (call.model, call.effort) == (model.model, model.effort)
+        route = self._settings.route_for(call.kind, call.look)
+        return (call.model, call.effort) == (route.model, route.effort)
 
     def stands(self, call: Call) -> bool:
-        """Whether a call is answered, or waits at the provider that is set."""
-        is_waiting = call.state == CallState.ASKED and call.provider == self._settings.provider
+        """Whether a call is answered, or waits where its question is routed to now."""
+        is_waiting = call.state == CallState.ASKED and self._settings.is_at_route(call)
         return call.state == CallState.ANSWERED or is_waiting
 
     def taken(self, kind: QuestionKind, look: Look) -> set[str]:

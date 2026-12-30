@@ -16,12 +16,12 @@ import yaml
 from minetl.unify.ask import ask
 from minetl.unify.calls import Call, CallBook
 from minetl.unify.columns import Column
-from minetl.unify.names import Basis, CallState, ChangeOp, Look, Meaning, QuestionKind
+from minetl.unify.names import Basis, CallState, ChangeOp, Look, Meaning, ProviderName, QuestionKind
 from minetl.unify.opening import Opening
 from minetl.unify.parts import Question
 from minetl.unify.questions import SCHEMAS, blocks, instructions, read_answer
 from minetl.unify.vocabulary import FIRST_TERMS, FOLDED, KINDS, present
-from rebuild.unify.fixtures import ABOUT, CATALOG, SETTINGS, SHAFTS, Answering, answer, profiled, property_
+from rebuild.unify.fixtures import ABOUT, CATALOG, SETTINGS, SHAFTS, Answering, answer, at_every, profiled, property_
 
 pytestmark = pytest.mark.fast
 type Json = dict[str, Any]
@@ -186,7 +186,7 @@ def _answered(root: Path, *looks: Json) -> tuple[Opening, CallBook]:
     """The two tables after `vocabulary`, each look with its own answer about DEPTH."""
     book, columns = CallBook(root), profiled(root)
     provider = Answering()
-    ask(columns, ABOUT, LISTS, SETTINGS, provider, CallBook(root / "other"), lambda _: None)
+    ask(columns, ABOUT, LISTS, SETTINGS, at_every(SETTINGS, provider), CallBook(root / "other"), lambda _: None)
     for call, given in zip(provider.sent, looks, strict=True):
         said = answer(call.question)
         at = next(k for k, c in call.question.shown["evidence"]["columns"].items() if c["name"] == "DEPTH")
@@ -230,7 +230,7 @@ def test_a_dispute_is_settled_for_either_side_or_for_neither(
         assert read_answer(question, json.dumps(said))[1] == []
         call = Call(
             id=f"change-{len(book.calls)}", key=question.key, kind=question.kind, version=question.version,
-            look=question.look, covers=question.covers, shown=question.shown, provider=SETTINGS.provider,
+            look=question.look, covers=question.covers, shown=question.shown, provider=ProviderName.SESSION,
             asked_at=datetime.now(UTC),
         )  # fmt: skip
         book.write([call, call.ended(CallState.ANSWERED, model="m", answer=said)])
@@ -244,7 +244,7 @@ def test_a_new_property_is_compared_with_those_that_were_settled_before(tmp_path
     provider, every = Answering(), profiled(tmp_path)
     shafts_only = [c for c in every if c.source == SHAFTS]
     for columns in (shafts_only, shafts_only, every, every):
-        ask(columns, ABOUT, LISTS, SETTINGS, provider, CallBook(tmp_path), lambda _: None)
+        ask(columns, ABOUT, LISTS, SETTINGS, at_every(SETTINGS, provider), CallBook(tmp_path), lambda _: None)
     book = CallBook(tmp_path)
     settled = Opening(shafts_only, ABOUT, LISTS, SETTINGS, book.calls)
     name = next(n for c in settled.columns if c.name == "DEPTH" for n, _ in settled.meant(c))
@@ -343,7 +343,7 @@ def _moved(root: Path, moves: dict[Look, dict[str, str]]) -> Opening:
         assert read_answer(question, json.dumps(said))[1] == []
         call = Call(
             id=f"change-{len(book.calls)}", key=question.key, kind=question.kind, version=question.version,
-            look=question.look, covers=question.covers, shown=question.shown, provider=SETTINGS.provider,
+            look=question.look, covers=question.covers, shown=question.shown, provider=ProviderName.SESSION,
             asked_at=datetime.now(UTC),
         )  # fmt: skip
         book.write([call, call.ended(CallState.ANSWERED, model="m", answer=said)])
@@ -456,7 +456,7 @@ class Saying(Answering):
 
 def _run(root: Path, provider: Answering, columns: list[Column]) -> Opening:
     for _ in range(2):
-        ask(columns, ABOUT, LISTS, SETTINGS, provider, CallBook(root), lambda _: None)
+        ask(columns, ABOUT, LISTS, SETTINGS, at_every(SETTINGS, provider), CallBook(root), lambda _: None)
     return Opening(columns, ABOUT, LISTS, SETTINGS, CallBook(root).calls)
 
 

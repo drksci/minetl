@@ -8,6 +8,11 @@ exact pin, on the iMac when the build starts. **If the proof fails, the change c
 else of it is built.** Nothing is built, downloaded or installed yet. Built after `unify-ai` is merged. Which machine is "local" is still open, and holds
 nothing up. A paid endpoint still needs the owner's word.
 
+**The proof, 2026-12-30.** Lines 6 and 11 failed: the library rewrites a sub-schema that sits in two places once for
+each place, so it could not send our schema to the Claude API and sent `{}` for a part of it to the compatible protocol.
+The owner said yes the same day to the library with the workaround: we hand it a copy that shares nothing, and our
+client sends no request whose schema is not ours.
+
 ## Why
 
 The Unify layer asks a model what columns mean. On the branch `unify-ai` two providers stand behind one port

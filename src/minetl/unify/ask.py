@@ -18,7 +18,7 @@ from minetl.runner.catalogue import Catalogue
 from minetl.store.files import Files
 from minetl.unify.calls import Call, CallBook
 from minetl.unify.columns import Column, read_columns
-from minetl.unify.names import CallState, Look, ProviderName, QuestionKind
+from minetl.unify.names import CallState, Enforced, Look, ProviderName, QuestionKind
 from minetl.unify.opening import About, Opening
 from minetl.unify.parts import Question
 from minetl.unify.profile import PROFILE, profile_step
@@ -125,10 +125,14 @@ class Asked:
 
 
 def _call(question: Question, provider: Provider, settings: Settings, book: CallBook, now: datetime) -> Call:
-    model = settings.model_for(question.kind, question.look)
+    route = settings.route_for(question.kind, question.look)
+    endpoint = settings.endpoints[route.endpoint]
+    enforced = None
+    if endpoint.provider != ProviderName.SESSION:
+        enforced = endpoint.provider == ProviderName.ANTHROPIC or endpoint.answers == Enforced.SCHEMA
     before = [c for c in book.calls if c.key == question.key]
-    room = model.max_tokens
-    if any(c.state == CallState.CUT_SHORT for c in before):
+    room = route.max_tokens
+    if room is not None and any(c.state == CallState.CUT_SHORT for c in before):
         room = min(room * 2, 64_000)
     return Call(
         # unlike any other store's: the ledger of the machine knows a call by its id alone
@@ -140,9 +144,15 @@ def _call(question: Question, provider: Provider, settings: Settings, book: Call
         covers=question.covers,
         shown=question.shown,
         provider=provider.name,
-        model=model.model if provider.is_paid else None,
-        effort=model.effort if provider.is_paid else None,
-        max_tokens=room if provider.is_paid else None,
+        endpoint=route.endpoint,
+        host=endpoint.host,
+        extra=endpoint.extra or None,
+        enforced=enforced,
+        model=route.model,
+        effort=route.effort,
+        max_tokens=room,
+        revision=route.revision,
+        sha256=route.sha256,
         asked_at=now,
     )
 
@@ -153,14 +163,19 @@ class _Keeper:
     def __init__(self, book: CallBook, spending: Spending | None, done: Asked) -> None:
         self.book, self._spending, self._done = book, spending, done
         self._refused: list[Call] = []
-        self._is_heard = False  # whether anything but a refusal has come back, or is being waited for
+        # the endpoints from which anything but a refusal has come back, or is being waited for
+        self._heard: set[str | None] = set()
 
     def ask(self, call: Call, cap: Cap) -> None:
-        """Write a call down, or raise when it could pass a cap."""
-        if self._spending is not None:
+        """Write a call down, or raise when it could pass a cap. One that can cost nothing takes none."""
+        if self._spending is not None and call.cost_usd:
             self._spending.promise(self.book, call, cap)
         self.book.write([call])
         self._done.sent[(call.kind, call.look)] += 1
+
+    def room(self, cap: Cap) -> None:
+        if self._spending is not None:
+            self._spending.room(cap)
 
     def take(self, call: Call) -> None:
         """Write what came of a call. The book is first: a run killed between the two counts too much, not less."""
@@ -173,47 +188,66 @@ class _Keeper:
         if call.state == CallState.REFUSED:
             self._refused.append(call)
         else:
-            self._is_heard = True
+            self._heard.add(call.endpoint)
 
     def _was_answered_as(self, call: Call) -> bool:
         """Whether a question of its kind and look was ever answered with its model and effort: then those are not at
         fault, and the refusal is of the question."""
         return any(
             c.state == CallState.ANSWERED
+            and c.endpoint in (call.endpoint, None)  # none: a line from before endpoints had names
             and (c.kind, c.look, c.effort) == (call.kind, call.look, call.effort)
             and (c.model or "").startswith(call.model or "")
             for c in self.book.calls
         )
 
     def excuse(self) -> None:
-        """When every question since the last time was refused, the fault is taken to be in what all of them share,
-        such as a setting: the run stops, and no call is a try."""
-        shared = [] if self._is_heard else [c for c in self._refused if not self._was_answered_as(c)]
+        """When an endpoint refused every question since the last time, the fault is taken to be in what all of them
+        share, such as a setting: the run stops, and no call of theirs is a try."""
+        shared = [c for c in self._refused if c.endpoint not in self._heard and not self._was_answered_as(c)]
         if shared:
             self.book.write([c.model_copy(update={"state": CallState.BROKEN}) for c in shared])  # free: no try
             self._done.stopped = self._done.stopped or (
                 f"every question was refused: {shared[0].reason}. No try is counted; put right what refuses them"
             )
-        self._refused, self._is_heard = [], False
+        self._refused, self._heard = [], set()
 
 
-def _collect(provider: Provider, keeper: _Keeper, log: Log) -> None:
-    waiting = [c for c in keeper.book.calls if c.state == CallState.ASKED and c.provider == provider.name]
-    for call in provider.collect(waiting, log) if waiting else ():
-        keeper.take(call)
+def _waiting(book: CallBook, settings: Settings, providers: Mapping[str, Provider]) -> dict[str, list[Call]]:
+    found: dict[str, list[Call]] = {}
+    for call in book.calls:
+        if call.state == CallState.ASKED and (at := settings.endpoint_of(call)) is not None and at in providers:
+            found.setdefault(at, []).append(call)
+    return found
 
 
-def _send(questions: Sequence[Question], provider: Provider, settings: Settings, keeper: _Keeper, done: Asked) -> None:
-    """Price, check against the caps, write down, send: in this order for every call."""
-    together: list[Call] = []
+def _collect(settings: Settings, providers: Mapping[str, Provider], keeper: _Keeper, log: Log) -> None:
+    for name, waiting in _waiting(keeper.book, settings, providers).items():
+        for call in providers[name].collect(waiting, log):
+            keeper.take(call)
 
-    def go(calls: Sequence[Call]) -> None:
-        for call in provider.send(calls):
+
+def _send(
+    questions: Sequence[Question],
+    providers: Mapping[str, Provider],
+    settings: Settings,
+    keeper: _Keeper,
+    done: Asked,
+) -> None:
+    """Price, check against the caps, write down, send: in this order for every call, each by its route's provider."""
+    together: dict[str, list[Call]] = {}
+
+    def go(name: str, calls: Sequence[Call]) -> None:
+        for call in providers[name].send(calls):
             keeper.take(call)
 
     try:
         for question in questions:
+            name = settings.route_for(question.kind, question.look).endpoint
+            provider = providers[name]
             call = _call(question, provider, settings, keeper.book, datetime.now(UTC))
+            if provider.is_paid:
+                keeper.room(settings.cap)
             try:
                 call = call.model_copy(update={"cost_usd": provider.most(call)})
             except ValueError as exc:
@@ -224,16 +258,16 @@ def _send(questions: Sequence[Question], provider: Provider, settings: Settings,
                 continue
             keeper.ask(call, settings.cap)
             if provider.goes_together(call):
-                together.append(call)
+                together.setdefault(name, []).append(call)
             else:
-                go([call])
+                go(name, [call])
     except (CapError, StopAskingError) as exc:
         done.stopped = str(exc)
-    try:
-        if together:
-            go(together)
-    except StopAskingError as exc:
-        done.stopped = str(exc)
+    for name, calls in together.items():  # on record already: each is handed over
+        try:
+            go(name, calls)
+        except StopAskingError as exc:
+            done.stopped = str(exc)
 
 
 def ask(
@@ -241,39 +275,45 @@ def ask(
     described: Mapping[str, About],
     lists: Vocabulary,
     settings: Settings,
-    provider: Provider,
+    providers: Mapping[str, Provider],
     book: CallBook,
     log: Log,
     *,
     is_dry: bool = False,
 ) -> Asked:
-    """Take in what is answered, then ask what is open. With `is_dry` nothing is asked, taken in or written."""
+    """Take in what is answered, then ask what is open. With `is_dry` nothing is asked, taken in or written.
+
+    `providers` has one for each endpoint of the settings, by its name."""
     done = Asked()
 
     def opening() -> Opening:
         return Opening(columns, described, lists, settings, book.calls)
 
+    needed = settings.needed(book.calls)
+    used = {name: provider for name, provider in providers.items() if name in needed}
+    is_paid = any(provider.is_paid for provider in used.values())
     if not is_dry:
         if book.mend():
             log(f"{book.path}: the last line was cut short: it is dropped")
         try:
-            provider.ready()
-            with Spending.held(settings.cap, book) if provider.is_paid else nullcontext() as spending:
+            for provider in used.values():
+                provider.ready()
+            with Spending.held(settings.cap, book) if is_paid else nullcontext() as spending:
                 if spending is not None and spending.was_cut:
                     log(f"{spending.path}: the last line was cut short: it is dropped")
                 keeper = _Keeper(book, spending, done)
-                _collect(provider, keeper, log)
+                _collect(settings, used, keeper, log)
                 keeper.excuse()
-                _send(opening().questions(), provider, settings, keeper, done)
+                _send(opening().questions(), used, settings, keeper, done)
                 keeper.excuse()
         except (CapError, StopAskingError) as exc:
             done.stopped = str(exc)
     left = opening()
     done.open.update((q.kind, q.look) for q in left.questions())
-    done.waiting = sum(c.state == CallState.ASKED and c.provider == provider.name for c in book.calls)
+    done.waiting = sum(map(len, _waiting(book, settings, used).values()))
     done.resting, done.disputed = len(left.record.resting), left.disputed
     done.columns, done.understood = len(left.columns), sum(bool(left.meant(c)) for c in left.columns)
-    if provider.is_paid:
+    if is_paid:
         spending = Spending(settings.cap)
         done.spent, done.spent_this_month = spending.spent(), spending.spent(datetime.now(UTC))
     return done
@@ -286,13 +326,18 @@ def lines(done: Asked, settings: Settings) -> list[str]:
         shown = [f"{kind}/{look}={counts[kind, look]}" for kind in QuestionKind for look in Look if counts[kind, look]]
         return " ".join(shown) or "none"
 
+    routes = [
+        " ".join(filter(None, (f"route {kind}/{look}:", route.endpoint, route.model)))
+        for kind, look, route in settings.routes()
+    ]
     out = [
-        f"provider={settings.provider} taken={done.taken} refused={done.refused}",
+        *routes,
+        f"taken={done.taken} refused={done.refused}",
         f"asked: {said(done.sent)}",
         f"open: {sum(done.open.values())} not asked ({said(done.open)}), {done.waiting} waiting for an answer",
         f"columns: {done.columns} to ask about, {done.understood} with a property",
     ]
-    if settings.provider == ProviderName.ANTHROPIC:
+    if any(settings.endpoints[r.endpoint].provider == ProviderName.ANTHROPIC for _, _, r in settings.routes()):
         out.append(SPEND_LIMIT)
     if done.resting:
         out.append(f"resting after {settings.tries} tries: {done.resting} columns or properties")

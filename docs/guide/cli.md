@@ -94,7 +94,7 @@ python -m minetl.runner add <url> --licence <licence>
 
 ### `ask`
 
-Ask what the stored columns mean, and take in the answers that have come. Without a source it asks about every stored one. Answers are kept in the store's root and are not asked again.
+Ask what the stored columns mean, and take in the answers that have come. Without a source it asks about every stored one. Answers are kept in the store's root and are not asked again. Who answers each kind of question is a route in `catalog/unify.yaml`.
 
 ```sh
 python -m minetl.runner ask [sources]
@@ -105,7 +105,7 @@ python -m minetl.runner ask [sources]
 | `--store` | `file://<here>/out/store` | the store's root URL |
 | `--catalog` | `catalog` | the catalogue folder |
 | `--work` | `out/work` | scratch: staging files, received pages, engine state |
-| `--pack` | `out/pack` | the folder of questions and answers of the provider `session` |
+| `--pack` | `out/pack` | the folder of questions and answers of a `session` endpoint |
 | `--dry-run` | - | count what is open; ask and take in nothing |
 
 ### `check`
