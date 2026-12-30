@@ -27,16 +27,18 @@ in the same pull request as any merge that changes it. The design is in [the gui
 asked that AI do the mapping and the vocabulary in all of it, first in a session of our own. It is built milestone by
 milestone. Documents, app tables and inference above it wait for it; deploys, the cutover and spending stay the owner's.
 
-**The owner's scope (2026-12-24) was the first layer only:** sources and their connectors, fetched as served, stored,
-and decoded by the engine into each source's own tables, running unattended. Nothing above it was planned or
-approved by the owner. The changes S2 to S9 in `openspec/changes/` were written by the architect and built by agents
-without that approval; their code is on `main` and their data is public, and none of it is to be built on.
+The changes S2 to S9 in `openspec/changes/` were built in part before their layers were approved. Their code is on `main`
+and their data is public; none of it is built on until its layer is taken up.
 
-**The circuit breaker.** Work stops, and the owner is asked, the moment any of these is true:
+**The circuit breaker.** The lead stops a task and puts it right, without asking the owner, when:
 
-- the task belongs to a layer that is not approved (the table below says which are);
-- a plan, ruling or task contradicts a decision in `openspec/config.yaml`;
-- the next task would be built on a layer that is not closed.
+- it belongs to a layer that no written approval covers (the table below), or stands on one that is not closed;
+- it contradicts a decision in `openspec/config.yaml`. Only this goes to the owner, when the decision itself has to change.
+
+**What the owner is asked**, and nothing else: spending, a deploy or the cutover, deleting published data, a change to a
+decision the owner recorded, and building our own in place of what a library or framework offers. A question is
+asked once, with a recommendation, and work that does not depend on it goes on. A figure in a plan (lines, days, counts) is
+an estimate and not a limit, unless the owner set it as one.
 
 **Owner, 2026-12-24: the lead does everything except spending and deploys.** The goal is parity: the rebuild
 supports everything the current pipeline and site do, in the same detail, and only then is it cut over, by the owner.
@@ -217,7 +219,7 @@ What a publisher's server did that our side cannot mend. Nothing is changed for 
 | Move `LocalObjectStore` out of `publish/stores.py`, which `runner/__main__.py` imports | `publish/` belongs to the current pipeline, which imports it from there. `test_connector_shared.py::test_the_rebuild_takes_one_module_of_the_frozen_publisher` holds that it is the only one | at the cutover |
 | Split `runner/cycle.py`: it runs layer 1 (fetch, decode, publish the sources) and also the facets and column holds of the layers above | their design is not approved, so where to cut is not known. `test_connector_shared.py::test_the_run_reaches_above_layer_1_by_these_modules_alone` holds what it reaches | when those layers are approved |
 | What comes after layer 1 | the unify layer, then what stands on it. The owner accepted the inference design (C1 to C12, and its one bespoke part) on 2026-12-28; it waits for the layers below it | 2026-12-28 |
-| A scheduled `run` | `AGENTS.md` and PLAN.md section 2: no schedule without the owner's decision | when layer 1 is closed |
+| A scheduled `run` | the lead decides scheduled jobs (`AGENTS.md`, "Live systems"); the daily run is specified in `unattended-runs`, which the owner paused until Unify is done | after Unify |
 | `mx_sgm_geoinfomex` and the other refused sources | a block stands unless the owner decides (D175) | at the cutover |
 
 ## A pull request, from task to merge
