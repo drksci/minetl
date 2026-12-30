@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
@@ -427,7 +427,7 @@ def test_a_schema_is_one_that_structured_outputs_accept(kind: QuestionKind) -> N
 class Saying(Answering):
     """A provider whose looks end the two depths as `into` says, and define it first as `depth` says."""
 
-    def __init__(self, into: dict[Look, tuple[ChangeOp, list[str]]], depth: dict[Look, str] | None = None) -> None:
+    def __init__(self, into: Mapping[Look, tuple[ChangeOp, list[str]]], depth: dict[Look, str] | None = None) -> None:
         super().__init__()
         self.into, self.depth = into, depth or {Look.FIRST: "working.depth_b", Look.SECOND: "working.depth_a"}
 
