@@ -4,8 +4,9 @@ twice."""
 from __future__ import annotations
 
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import replace
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -14,14 +15,14 @@ import pytest
 
 from minetl.connectors.ports import FIELD_CODES, FIELD_DESCRIPTION
 from minetl.unify.ask import ask
-from minetl.unify.calls import CallBook
+from minetl.unify.calls import Call, CallBook
 from minetl.unify.columns import Column, read_columns
 from minetl.unify.mapping import TableMapping, load_mapping
-from minetl.unify.names import Aside, CallState, CodeMeaning, Look, QuestionKind
+from minetl.unify.names import Aside, CallState, CodeMeaning, Look, ProviderName, QuestionKind
 from minetl.unify.opening import About, Opening
 from minetl.unify.parts import Question
 from minetl.unify.profile import profile_table
-from minetl.unify.questions import blocks, code_rows, instructions, mapping_of, read_answer
+from minetl.unify.questions import VERSIONS, blocks, code_rows, instructions, mapping_of, read_answer
 from minetl.unify.vocabulary import present
 from rebuild.unify.fixtures import (
     ABOUT,
@@ -78,7 +79,8 @@ def drafting(tmp_path: Path) -> Question:
 # ---- a table
 
 
-ASIDE = {c: Aside.NOT_UNDERSTOOD for c in ("DEPTH", "OWNER", "SIZE", "METALS", "REMARKS", "BLANK")}
+# a depth was proposed for `DEPTH`, so a draft that does not map it says what else it is
+ASIDE = {"DEPTH": Aside.SYSTEM} | {c: Aside.NOT_UNDERSTOOD for c in ("OWNER", "SIZE", "METALS", "REMARKS", "BLANK")}
 
 
 def _good(*rows: Json, **said: Any) -> Json:
@@ -104,6 +106,15 @@ def test_a_table_outside_the_subject_says_nothing_else(drafting: Question) -> No
     ]
 
 
+def _set_aside(column: str, reason: Aside) -> Callable[[], Json]:
+    def said() -> Json:
+        out = _good()
+        next(a for a in out["aside"] if a["column"] == column)["reason"] = reason
+        return out
+
+    return said
+
+
 def _queried(sql: str, *rows: Json) -> Callable[[], Json]:
     def said() -> Json:
         out = _good()
@@ -115,10 +126,11 @@ def _queried(sql: str, *rows: Json) -> Callable[[], Json]:
 
 
 SPLIT = (
-    "SELECT ID, _row, i AS item, x AS code"
-    " FROM (SELECT ID, _row, unnest(string_split(METALS, ';')) AS x, 1 AS i FROM T)"
+    "SELECT ID, _row, i AS item, x AS code FROM (SELECT ID, _row, unnest(string_split(METALS, ';')) AS x,"
+    " generate_subscripts(string_split(METALS, ';'), 1) AS i FROM T)"
 )
 CODE = row("code", "commodity", by="code")
+UNPLACED = SPLIT.replace("generate_subscripts(string_split(METALS, ';'), 1)", "1")
 EMPTY = "does not run on an empty table"
 UNLOADED = "does not load as a mapping: blocks.0."
 
@@ -188,6 +200,19 @@ REFUSED: list[tuple[str, Callable[[], Json], str]] = [
     ("no row of the table", _queried("SELECT ID, METALS AS code FROM T", CODE), "does not give `_row`"),
     ("no evidence", _size("identifier", rests_on=[]), "SIZE: rests on nothing"),
     ("unshown evidence", _size("identifier", rests_on=["description"]), "description, which it was not shown"),
+    ("proposed", _set_aside("DEPTH", Aside.NOT_UNDERSTOOD), "DEPTH: not_understood, and a property is proposed"),
+    ("not empty", _set_aside("SIZE", Aside.EMPTY), "SIZE: empty, and has filled cells"),
+    ("not constant", _set_aside("SIZE", Aside.CONSTANT), "SIZE: constant, and its values are not one"),
+    ("terms with no `by`", _size("working_type"), "SIZE: working_type has a list of terms, and no `by`"),
+    ("`by` with no terms", _size("identifier", by="label"), "SIZE: `by`, and no property of it has terms"),
+    ("a judgement of", _size("identifier", of="working_status.ACCESSIBLE"), "working_status.ACCESSIBLE: a judgement"),
+    (
+        "a judgement constant",
+        lambda: _good(constant=[{"property": "working_status", "value": "INACCESSIBLE"}]),
+        "working_status.INACCESSIBLE: a judgement term",
+    ),
+    ("unnest with no place", _queried(UNPLACED, CODE), "its place"),
+    ("unnest with no item", _queried(SPLIT.replace("i AS item, ", ""), CODE), "its place"),
     ("a sure thing", _size("identifier", confidence=2), "a confidence outside 0 to 1"),
 ]  # fmt: skip
 
@@ -199,7 +224,7 @@ def test_a_draft_is_refused_with_the_reason(drafting: Question, said: Callable[[
 
 
 def test_a_query_that_does_not_end_is_stopped(drafting: Question, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("minetl.unify.questions._SECONDS", 1.0)
+    monkeypatch.setattr("minetl.unify.mapping.SECONDS", 1.0)
     out = _good()
     out["blocks"].append(
         block("working", SHAFTS, ["ID"], CODE, query=ENDLESS.replace("FROM r, T", f"FROM T, ({COUNTS})"))
@@ -244,6 +269,10 @@ STORED = {
 _KINDS = {"timestamp": pa.timestamp("ms", tz="UTC"), "binary": pa.binary()}
 
 
+# a person's `by` on text, with code rows that judge its words: a draft has no code rows, and may not say it
+BY_HAND = {"exposure_type"}
+
+
 def _as_answer(table: TableMapping, queries: dict[str, str]) -> Json:
     """A person's mapping as a model would have to say it."""
     assert isinstance(table.aside, dict)
@@ -252,6 +281,8 @@ def _as_answer(table: TableMapping, queries: dict[str, str]) -> Json:
         rows: list[Json] = []
         for column, said in one.columns.items():
             keys = said.model_dump(by_alias=True, exclude={"readers", "codes", "is_"})
+            if column in BY_HAND:
+                keys["by"] = None
             rows.append(row(column, *said.is_, **{k: v for k, v in keys.items() if k != "is"}))
         out = block(one.record.kind, one.record.key_space, one.record.key, *rows)
         constant = [{"property": p, "value": str(v)} for p, v in one.constant.items()]
@@ -265,7 +296,11 @@ def _as_answer(table: TableMapping, queries: dict[str, str]) -> Json:
 def test_the_mapping_a_person_wrote_is_an_answer_that_passes(tmp_path: Path, source: str) -> None:
     columns = {name: t for name, _, t in (c.partition(":") for c in STORED[source].split())}
     kinds = {name: _KINDS.get(t) or pa.type_for_alias(t or "string") for name, t in columns.items()}
-    table = pa.table({n: pa.array([None] * 2, t) for n, t in kinds.items()})
+    # no value but where the mapping says that there is one on every row
+    aside = load_mapping(CATALOG, source).tables["data"].aside
+    assert isinstance(aside, dict)
+    one = {c: "x" for c, why in aside.items() if why == Aside.CONSTANT}
+    table = pa.table({n: pa.array([one.get(n)] * 2, t) for n, t in kinds.items()})
     about = {source: About("A register", None, "XX", None)}
     question = _asked(tmp_path, QuestionKind.TABLE, _columns(tmp_path, source, table), about)
     curated = load_mapping(CATALOG, source)
@@ -276,7 +311,8 @@ def test_the_mapping_a_person_wrote_is_an_answer_that_passes(tmp_path: Path, sou
     expected = curated.tables["data"].model_dump()
     for one, other in zip(expected["blocks"], drafted.blocks, strict=True):
         one["query"] = other.query
-        for said_of in one["columns"].values():
+        for column, said_of in one["columns"].items():
+            said_of.update({"by": None} if column in BY_HAND else {})
             said_of.update({k: [] for k in ("readers", "codes") if k in said_of})  # a person's: an answer has none
     assert drafted.model_dump() == expected
     defined = json.dumps(question.shown["lists"]["properties"])
@@ -393,3 +429,71 @@ def test_a_table_waits_for_every_column_and_for_the_properties_to_be_compared(tm
     opened = _open(tmp_path, every).questions()
     assert {q.kind for q in opened} == {QuestionKind.TABLE} and len(opened) == 4  # two tables, two looks
     assert answer(opened[0])["blocks"]
+
+
+# ---- what a review found
+
+
+class Drafting(Answering):
+    """A provider whose table answers give `KIND` this row."""
+
+    def __init__(self, **said: Any) -> None:
+        super().__init__()
+        self.said = said
+
+    def send(self, calls: Sequence[Call]) -> list[Call]:
+        out = super().send(calls)
+        for n, call in enumerate(out):
+            if call.kind == QuestionKind.TABLE:
+                drafted = json.loads(json.dumps(call.answer))
+                kind = next(r for r in drafted["blocks"][0]["columns"] if r["column"] == "KIND")
+                kind.update(self.said)
+                assert read_answer(call.question, json.dumps(drafted))[1] == []
+                out[n] = call.model_copy(update={"answer": drafted})
+        return out
+
+
+def _codes_of(root: Path, columns: list[Column], **said: Any) -> Question:
+    provider = Drafting(**said)
+    for _ in range(3):
+        ask(columns, ABOUT, LISTS, SETTINGS, at_every(SETTINGS, provider), CallBook(root), lambda _: None)
+    return next(q for q in _open(root, columns).questions() + [c.question for c in provider.sent] if q.kind == "code")
+
+
+def test_a_code_is_no_judgement_of_ours(tmp_path: Path) -> None:
+    columns = [c for c in profiled(tmp_path) if c.source == SHAFTS]
+    question = _codes_of(tmp_path, columns, **{"is": ["working_status"]})
+    taken, faults = read_answer(question, json.dumps(_words((CodeMeaning.TERM, "INACCESSIBLE"), NONE)))
+    assert taken is None and any("v1: INACCESSIBLE is a judgement term" in f for f in faults), faults
+
+
+def test_a_code_rests_on_nothing_that_it_was_not_shown(coding: Question) -> None:
+    said = _words(NONE, NONE)
+    said["values"][0]["rests_on"] = ["description"]
+    taken, faults = read_answer(coding, json.dumps(said))
+    assert taken is None and "v1: rests on description, which it was not shown" in faults, faults
+
+
+def test_a_number_that_means_nothing_is_no_word_however_it_is_written(tmp_path: Path) -> None:
+    table = shafts()
+    columns = _columns(tmp_path, SHAFTS, table.set_column(1, "KIND", pa.array(["0", "Adit"] * 20)))
+    question = _codes_of(tmp_path, columns, nothing=[0])
+    assert [v["value"] for v in question.shown["evidence"]["values"].values()] == ["Adit"]
+
+
+def test_a_column_that_rests_holds_back_no_table(tmp_path: Path) -> None:
+    columns = [c for c in profiled(tmp_path) if c.source == SHAFTS]
+    kind = next(c for c in columns if c.name == "KIND")
+    book = CallBook(tmp_path)
+    for n in range(SETTINGS.tries):
+        call = Call(
+            id=f"failed-{n}", key="k", kind=QuestionKind.VOCABULARY, version=VERSIONS[QuestionKind.VOCABULARY],
+            look=Look.FIRST, covers=(kind.key,), shown={}, provider=ProviderName.ANTHROPIC, endpoint="session",
+            asked_at=datetime.now(UTC),
+        )  # fmt: skip
+        book.write([call, call.ended(CallState.INVALID)])
+    _run(tmp_path, columns, runs=3)
+    assert _open(tmp_path, columns).record.resting
+    [first, *_] = [c.question for c in CallBook(tmp_path).calls if c.kind == QuestionKind.TABLE]
+    shown = {c["name"]: c for c in first.shown["evidence"]["columns"]}
+    assert "proposed" not in shown["KIND"] and "proposed" in shown["DEPTH"]

@@ -109,6 +109,18 @@ def _cut(shown: Mapping[str, Any]) -> Json:
     return out
 
 
+def _is_nothing(value: str, nothing: Sequence[str | float]) -> bool:
+    """Whether a word is one that means no value, as `select_of` reads `nothing`: a number is compared as a number."""
+    said = value.strip().lower()
+    if said in {v.strip().lower() for v in nothing if isinstance(v, str)}:
+        return True
+    try:
+        number = float(said)
+    except ValueError:
+        return False
+    return number in [v for v in nothing if not isinstance(v, str)]
+
+
 def table_key(columns: Sequence[Column]) -> str:
     """A table as its publisher describes its columns: what a `table` question is known by."""
     return params_hash(sorted(c.key for c in columns))
@@ -505,10 +517,12 @@ class Opening:
         if self._lists.ontology is None or not (self._is_answered and self._is_compared):
             return
         lists: Json | None = None
+        answered = self.record.answered.get((QuestionKind.VOCABULARY, Look.FIRST), {}).keys()
         for (source, table), columns in sorted(self._beside.items()):
-            # a column that rests has nothing proposed: its table waits until it is answered
-            named = {c.key for c in self.columns if (c.source, c.table) == (source, table)}
-            if self._open(kind, table_key(columns)) and self.record.is_done(QuestionKind.VOCABULARY, named):
+            asked = {c.key for c in self.columns if (c.source, c.table) == (source, table)}
+            if asked and not asked & answered:  # nothing is known of it: there is nothing to draft from
+                continue
+            if self._open(kind, table_key(columns)):
                 lists = lists or self._mapping_lists()
                 about = self._about[source]
                 meta = {
@@ -533,7 +547,8 @@ class Opening:
         ]
         if said:
             out["equals"] = [*out.get("equals", []), *said]
-        if (side := self._side(column, Look.FIRST)) is not None:
+        resting = {cover for kind, _, cover in self.record.resting if kind == QuestionKind.VOCABULARY}
+        if column.key not in resting and (side := self._side(column, Look.FIRST)) is not None:
             found = {
                 "meaning": side.meaning,
                 "properties": [name for name, _ in self.meant(column)],
@@ -564,6 +579,7 @@ class Opening:
             "properties": properties,
             "terms": {name: list(enum.permissible_values) for name, enum in ontology.enums.items()},
             "key_spaces": list(self._lists.key_spaces),
+            "judgement": {name: sorted(found) for name in ontology.enums if (found := ontology.judgements(name))},
         }
 
     def _property(self, said: Property) -> Json:
@@ -614,9 +630,8 @@ class Opening:
                     listed = next((r for r in ranges if r is not None and r in ontology.enums), None)
                     if listed is None:
                         continue
-                    nothing = {str(v).strip().lower() for v in row.nothing}
                     for v in stored[name].values:
-                        if v.value.strip().lower() not in nothing:
+                        if not _is_nothing(v.value, row.nothing):
                             word = Word(stored[name], listed, v.value, v.label, v.count)
                             out[word.key] = word
         return list(out.values())
@@ -656,7 +671,8 @@ class Opening:
                     for n, w in enumerate(some, 1)
                 }
                 evidence = {"table": meta, "column": beside, "values": values}
-                yield self._ask(kind, (w.key for w in some), {"list": listed, "terms": terms}, evidence)
+                lists = {"list": listed, "terms": terms, "judgement": sorted(ontology.judgements(listed))}
+                yield self._ask(kind, (w.key for w in some), lists, evidence)
 
     def coded(self, source: str, table: str) -> list[Coded]:
         """The words of a table that the first look judged, once every look has answered them."""

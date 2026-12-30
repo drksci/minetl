@@ -258,7 +258,7 @@ the three escapes are gone. What a mapping may say is a closed list, **as it sta
 | Fact | On | Says |
 |---|---|---|
 | `lang`, `country`, `distance_m`, `copied_m` | table | the language; where its points must fall; how near another record of an equal name must lie to be matched to one of its own; of a source that copies positions, how near any record must (section 6) |
-| `aside` | table | each stored column that no block reads, with one reason: `system`, `repeated`, `constant`, `projection`, `code_of`, `empty`, `not_understood` (not judged yet: it waits for the AI step; a model never gives it as a reason, as it is one of its meanings). A table outside the subject says `aside: out_of_scope` and nothing else: said of a whole table, never of a column |
+| `aside` | table | each stored column that no block reads, with one reason: `system`, `repeated`, `constant`, `projection`, `code_of`, `empty`, `not_understood` (not judged yet: it waits for the AI step; a model's draft of a table gives it only for a column with no settled property). A table outside the subject says `aside: out_of_scope` and nothing else: said of a whole table, never of a column |
 | `record` | block | the record a row speaks of, or is: kind, key space, key columns; `compiles` (section 6); `lists`: this table lists the key space's things as its own source does |
 | `query` | block | the file of a query that runs first (below) |
 | `point_is`, `constant` | block | what a point stands for; a property with one value for every row of the block |
@@ -804,16 +804,17 @@ This is the one case where a rule says what a column is, and it says only that a
 ### Questions and answers
 
 **Five kinds of question**, a closed set. Each has a version, typed evidence and a JSON schema for its answer. **Built:
-`vocabulary` and `change`.** The other three are built with the final form of a mapping (section 4).
+`vocabulary`, `change`, `table` and `code`.** `standard` waits for a landed standard (task 1.1).
 
 | Kind | Asks | Opens when | One question holds |
 |---|---|---|---|
 | `vocabulary` | which property each column is; new kinds and properties, named and defined | a column has no answer, and `relations` has not set it aside | up to 45 columns of any sources, put together by the class of their values, which needs no language |
 | `standard` | the match of a property to the landed standards, with the definition quoted | a property has no match, and a standard is landed (task 1.1) | 20 properties |
-| `table` | what a row is, its key, key space, language, country; each column's row; a shape query | all the table's columns have a property proposed | one table |
+| `table` | what a row is, its key, key space, language, country; each column's row; a shape query | every column has its answers or rests, and `change` has its own: a resting column does not stop its table | one table |
 | `code` | the term each value means; new terms | the table's answer says a column holds terms | 120 values |
 | `change` | which new properties are one, and which are two; which of two answers is right about a column | every column asked about has its answers, or rests | up to 60 properties of one kind |
 
+- A draft of a table gives no `codes`: a column's code rows come from the answers to `code` questions.
 - An answer to each part has a reason, a confidence, and the ids of the evidence it rests on. `not_understood` is an
   answer, and is recorded like one.
 - **One value on every row is an answer like any other.** If it means something of the records, such as one accuracy for all,

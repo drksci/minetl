@@ -8,8 +8,11 @@ from __future__ import annotations
 import csv
 import json
 import re
+import tempfile
+import threading
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Generator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Any, Literal, cast
@@ -38,6 +41,11 @@ UNION SELECT function_name FROM duckdb_functions(), unstable WHERE contains(macr
 """
 # with these off, a plan's scan of a table lists every column that the query reads
 _UNPRUNED = "statistics_propagation,empty_result_pullup,filter_pushdown"
+# for a query over no rows, as a draft's is tried: DuckDB still works out what is constant in it
+SECONDS = 10.0
+LIMITS = {"memory_limit": "1GB", "max_temp_directory_size": "1GB"}
+# take one value, of whichever row is first
+_BY_ORDER = frozenset({"first", "last", "any_value", "arbitrary", "first_value", "last_value"})
 FIXED_TERM = re.compile(r"[a-z_]+\.[A-Za-z0-9_]+")  # a term written with its list; a bare `of` is a column
 
 
@@ -215,9 +223,29 @@ def _code_rows(catalog: Path, folder: Path, stem: str) -> tuple[CodeRow, ...]:
     return tuple(out)
 
 
-def check_query(sql: str) -> None:
+@contextmanager
+def stopped_after(con: duckdb.DuckDBPyConnection) -> Generator[None]:
+    """Interrupt `con` after `SECONDS`, and refuse what took longer: DuckDB cannot break off every step."""
+    late = threading.Event()
+
+    def stop() -> None:
+        late.set()
+        con.interrupt()
+
+    timer = threading.Timer(SECONDS, stop)
+    timer.start()
+    try:
+        yield
+    finally:
+        timer.cancel()
+        if late.is_set():
+            raise MappingError(f"the query takes longer than {SECONDS:g} s over no rows")
+
+
+def check_query(sql: str) -> set[str]:
     """Refused unless it is one SELECT of the view `T` that gives the same rows every time: no other table, no
-    function that stands for one (a file or a URL), no sample and no function whose result can change."""
+    function that stands for one (a file or a URL), no sample, no function whose result can change and none that takes
+    a value by the order of rows without saying it. Gives the functions it calls."""
     with duckdb.connect() as parser:  # its own, as in `model`
         try:
             statements = parser.extract_statements(sql)
@@ -230,19 +258,21 @@ def check_query(sql: str) -> None:
     tree: dict[str, Any] = json.loads(rows[0][0])
     if tree["error"]:
         raise MappingError(f"a query is one SELECT: {tree.get('error_message')}")
-    _check_node(tree, frozenset({VIEW.lower()}), unstable)
+    called: set[str] = set()
+    _check_node(tree, frozenset({VIEW.lower()}), unstable, called)
+    return called
 
 
-def _check_node(node: object, tables: frozenset[str], unstable: set[str]) -> None:
+def _check_node(node: object, tables: frozenset[str], unstable: set[str], called: set[str]) -> None:
     """`tables` are those in scope: `T`, and the CTEs that this place of the query can see."""
     if isinstance(node, list):
         for each in cast("list[object]", node):
-            _check_node(each, tables, unstable)
+            _check_node(each, tables, unstable, called)
     if not isinstance(node, dict):
         return
     said = cast("dict[str, Any]", node)
     for entry in said.get("cte_map", {}).get("map", []):
-        _check_node(entry["value"], tables, unstable)  # a CTE sees those before it, and not itself
+        _check_node(entry["value"], tables, unstable, called)  # a CTE sees those before it, and not itself
         tables |= {entry["key"].lower()}
     kind, function = said.get("type"), said.get("function_name", "")
     names = cast("list[str]", said.get("column_names", []) if said.get("class") == "COLUMN_REF" else [])
@@ -254,11 +284,15 @@ def _check_node(node: object, tables: frozenset[str], unstable: set[str]) -> Non
     aged = function == "age" and len(said.get("arguments", [])) == 1  # from today
     if said.get("sample") or aged or function in unstable or (len(names) == 1 and names[0].lower() in _NOW):
         raise MappingError(f"a query gives the same rows every time: {function or names or 'a sample'}")
+    called.add(function)
+    ordered = said.get("orders") or cast("dict[str, Any]", said.get("order_bys") or {}).get("orders")
+    if function in _BY_ORDER and not ordered:
+        raise MappingError(f"a query gives the same rows every time: {function} needs an ORDER BY")
     for key, value in said.items():
         if key == "right" and kind == "RECURSIVE_CTE_NODE":
-            _check_node(value, tables | {said["cte_name"].lower()}, unstable)
+            _check_node(value, tables | {said["cte_name"].lower()}, unstable, called)
         elif key != "cte_map":
-            _check_node(value, tables, unstable)
+            _check_node(value, tables, unstable, called)
 
 
 def query_reads(con: duckdb.DuckDBPyConnection, sql: str) -> set[str]:
@@ -268,11 +302,12 @@ def query_reads(con: duckdb.DuckDBPyConnection, sql: str) -> set[str]:
 
 def _run_of(empty: pa.Table, sql: str) -> tuple[set[str], set[str]]:
     """The columns a query reads, lower-cased, and those it gives, by DuckDB's plan of it over `T` with no rows."""
-    with duckdb.connect() as con:
+    with tempfile.TemporaryDirectory() as spill, duckdb.connect(config={**LIMITS, "temp_directory": spill}) as con:
         con.from_arrow(empty).create(VIEW)
         con.execute(f"SET disabled_optimizers = '{_UNPRUNED}'")
-        given = set(con.sql(sql).columns)
-        nodes: list[dict[str, Any]] = json.loads(con.execute(f"EXPLAIN (FORMAT json) {sql}").fetchall()[0][1])
+        with stopped_after(con):
+            given = set(con.sql(sql).columns)
+            nodes: list[dict[str, Any]] = json.loads(con.execute(f"EXPLAIN (FORMAT json) {sql}").fetchall()[0][1])
     reads: set[str] = set()
     while nodes:
         node = nodes.pop()

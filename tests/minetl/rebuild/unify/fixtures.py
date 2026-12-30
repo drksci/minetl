@@ -141,12 +141,19 @@ def mapping(*blocks: dict[str, Any], **aside: str) -> dict[str, Any]:
 
 
 def _table(question: Question) -> dict[str, Any]:
-    """A working for each row, by its first column; a `KIND` is its type, and nothing else is understood."""
+    """A working for each row, by its first column: a column with a proposed property has a row for it, and nothing
+    else is understood."""
     evidence = question.shown["evidence"]
     key, *rest = [c["name"] for c in evidence["columns"]]
-    kinds = [row(c, "working_type", by="label") for c in rest if c == "KIND"]
-    aside = {c: Aside.NOT_UNDERSTOOD for c in rest if c != "KIND"}
-    return mapping(block("working", evidence["table"]["source"], [key], *kinds), **aside)
+    listed = question.shown["lists"]["properties"]["working"]
+    proposed = {c["name"]: c.get("proposed", {}).get("properties", []) for c in evidence["columns"]}
+    rows: list[dict[str, Any]] = []
+    for name in rest:
+        for kind, _, short in (p.partition(".") for p in proposed[name][:1]):
+            assert kind == "working"
+            rows.append(row(name, short, by="label" if "list" in listed[short] else None))
+    aside = {c: Aside.NOT_UNDERSTOOD for c in rest if not proposed[c]}
+    return mapping(block("working", evidence["table"]["source"], [key], *rows), **aside)
 
 
 def _code(question: Question) -> dict[str, Any]:
