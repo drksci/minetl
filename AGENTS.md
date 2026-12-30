@@ -58,6 +58,11 @@ Never add tasks to another change. Use the skills in `.claude/skills/`: `openspe
 - **A part and its page change together.** A pull request that changes how a part works updates its page in `docs/guide`.
   How to write and check a page is in the `minetl-docs` skill. After changing a connector or the catalogue, run
   `python -m minetl.runner.guide`; a test fails when a page is behind.
+- **Check what you changed, once.** While working and before a pull request, run the tests of the parts you changed,
+  and `ruff` and `pyright` on the files you touched; a few test files need no `heavy.sh`. The whole fast tier runs once,
+  on the exact merge, at the merge gate. Do not run it again for a tree that has passed, and do not ask a worker or a
+  reviewer to. A large part, such as `unify`, runs twice as fast with `pytest -n 4`; the whole tier that way is more
+  memory than `heavy.sh` allows.
 - **Tests state what the design promises.** Never change one to make it pass. Change it only when the design changes,
   and say so in the pull request.
 - **Done means it is proven to work, not how much data has landed.** Build what makes a source work unattended, prove it

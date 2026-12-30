@@ -37,6 +37,7 @@ from minetl.unify.choose import (
 from minetl.unify.held import ABOUT, literal, qualifier, stated, worked_out
 from minetl.unify.model import Choose, ColumnRole, Ontology, Property
 from minetl.unify.names import ValueType
+from minetl.unify.slices import parts
 
 # the things, and the bytes of their values, gathered at once: DuckDB's lists do not spill to disk
 _THINGS = 50_000
@@ -44,6 +45,7 @@ _BYTES = 64_000_000
 _CELL_BYTES = 64  # what a value costs beside its text or geometry
 _BATCH = 20_000
 _ID = "id"
+KIND_ORDER = f'"{_ID}"'  # of the rows of a kind's table
 _ARROW = {
     ValueType.QUANTITY: pa.float64(),
     ValueType.COUNT: pa.int64(),
@@ -93,20 +95,13 @@ def _said(kind: str) -> str:
 
 def _parts() -> str:
     """The things in parts, in the order of their ids, each of at most `_THINGS` things and about `_BYTES` of values."""
-    return f"""
-    CREATE OR REPLACE TEMP TABLE kinds_things AS
-    WITH sizes AS (
-        SELECT thing_id, sum(coalesce(strlen(t), 0) + coalesce(octet_length(b), 0) + {_CELL_BYTES}) AS size
-        FROM kinds_said GROUP BY thing_id
-    ),
-    placed AS (
-        SELECT thing_id, row_number() OVER w - 1 AS place, sum(coalesce(size, 0)) OVER w - coalesce(size, 0) AS before
-        FROM kinds_all LEFT JOIN sizes USING (thing_id)
-        WINDOW w AS (ORDER BY thing_id ROWS UNBOUNDED PRECEDING)
-    )
-    SELECT thing_id, dense_rank() OVER (ORDER BY CAST(before // {_BYTES} AS BIGINT), place // {_THINGS}) - 1 AS part
-    FROM placed
-"""
+    sizes = f"""(
+        SELECT thing_id, size FROM kinds_all LEFT JOIN (
+            SELECT thing_id, sum(coalesce(strlen(t), 0) + coalesce(octet_length(b), 0) + {_CELL_BYTES}) AS size
+            FROM kinds_said GROUP BY thing_id
+        ) USING (thing_id)
+    )"""
+    return f"CREATE OR REPLACE TEMP TABLE kinds_things AS {parts(sizes, 'thing_id', _THINGS, _BYTES)}"
 
 
 def _boxes(part: int) -> str:
@@ -241,7 +236,7 @@ def _wide(ontology: Ontology, kind: str, part: int) -> str:
                     f"ELSE '{Missing.NOT_ASKED}' END) END"
                 )
         columns.append(f"{text} AS {quoted(column.name)}")
-    return f'SELECT {", ".join(columns)} FROM ({rows}) ORDER BY "{_ID}"'
+    return f"SELECT {', '.join(columns)} FROM ({rows}) ORDER BY {KIND_ORDER}"
 
 
 def kind_table(

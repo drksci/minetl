@@ -241,6 +241,8 @@ _COVERED = f"""
     FROM firsts
 """
 
+CELL_ORDER = 'thing_id, property, "of" NULLS FIRST, statement_id'  # of the `cell` rows
+
 _CELLS = f"""
     SELECT thing_id, property, "of", statement_id, origin, mapping_origin, confidence, said_count, value_count,
            source, licence
@@ -252,7 +254,7 @@ _CELLS = f"""
         QUALIFY v.how = '{Choose.EVERY}' OR row_number() OVER (PARTITION BY v.thing_id, v.property, v."of"
                                                               ORDER BY v.n) = 1
     )
-    ORDER BY thing_id, property, "of" NULLS FIRST, statement_id
+    ORDER BY {CELL_ORDER}
 """
 
 
