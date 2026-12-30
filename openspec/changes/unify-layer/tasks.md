@@ -56,7 +56,7 @@ Built before the rest of group 1: [plan.md](plan.md) has the order, the files of
 
 - [x] 2.0 The names, columns and schemas of the layer's tables in `contracts`, with `curated`, `mapping_origin`, `unknown` and `not_applicable`. Check: the scenarios of the `naming-and-contracts` delta; a conformance vector for each name and for a record's URN.
 - [x] 2.1a The closed list as a pydantic model, and the loader of a source's mapping and its queries. Check: an unknown key fails and names it; a bare `of` that is no column, and `out_of_scope` on a column, are refused; `Location` of design section 4 loads as two blocks.
-- [ ] 2.1b `select_of`, a block at a time: a query sees the stored table with `_row` and `_ord` (the order of the file; no stored column), and gives its `item` number; the part `label`; what the writer always does (design section 4). Check: a test for each key and part; two rows that say two things have two statement ids.
+- [x] 2.1b `select_of`, a block at a time: a query sees the stored table with `_row` and `_ord` (the order of the file; no stored column), and gives its `item` number; the part `label`; what the writer always does (design section 4). Check: a test for each key and part; two rows that say two things have two statement ids.
 - [ ] 2.1c `map_table`: codes, units, and `applies`, the first that holds. Check: a fixture for each.
 - [ ] 2.1d The mappings of `au_qld_minocc` and `cz_cgs_dulni_dila` as blocks. Check: their golden facts; the counts of design section 4.
 - [ ] 2.1e The mapping of `au_qld_minocc_db` as blocks and queries. Check: its golden facts; `OreObs` gives a statement for every value; the counts of `Text` below.
@@ -66,7 +66,7 @@ Built before the rest of group 1: [plan.md](plan.md) has the order, the files of
     nothing after a piece of 254 characters or more, else a space. Check: a word cut at 254 characters is whole and a
     short piece keeps its space; over the stored table, a cut word counts as broken when the joined word stands whole
     elsewhere and a half does not, and as glued the other way round: broken falls, and glued rises by less. Counts only.
-- [ ] 2.2 Every stored column is set aside, has a row in a block with no query, or is read by a query; every column a query gives has a row; an unknown key fails. Check: a test for each, and one for a table of two blocks that says no column twice.
+- [x] 2.2 Every stored column is set aside, has a row in a block with no query, or is read by a query; every column a query gives has a row; an unknown key fails. Check: a test for each, and one for a table of two blocks that says no column twice.
 - [ ] 2.3a Gaps and the bounds on a table's facts: kind, key, key space, language, country, distance (design section 5). The key bound holds only where a block's rows are its records. Check: a fixture for each bound, passing and failing; a table whose rows speak of another record is not called keyless.
 - [ ] 2.3b (lead) The unseen source is named here before the run, and the four are run. Check: the first success criterion of the proposal; the unseen source is mapped by the run, or its `change` rows say why not.
 - [ ] 2.4a `change` rows are read, written and laid over the file. Check: a property added by an applied row has its column after the next build with no file edited.
