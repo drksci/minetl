@@ -541,10 +541,10 @@ def test_a_card_that_could_not_be_written_is_said(
             raise TransientError("the Hub did not answer: ConnectError")
         return write(*args, **kwargs)
 
-    world = World(tmp_path)
+    world, sleeps = World(tmp_path), Sleeps()
     with monkeypatch.context() as patch:
         patch.setattr(cycle_module, "card_and_clear", away)
-        assert world.run() == 0
+        assert world.run(clock=lambda: sleeps.at, sleep=sleeps) == 0
     said = f"publish: the Hub cannot be reached: {left} for the next run"
     assert world.states(GOOD, PUBLISH_ROW)[PUBLISH_ROW].reason == said
     assert world.run(AT + timedelta(hours=1)) == 0 and PUBLISH_ROW not in world.states(GOOD)
@@ -1345,9 +1345,9 @@ def test_the_row_and_status_name_what_the_hub_answered(tmp_path: Path, status: i
         def commit(self, parent: str | None, add: Mapping[str, Path], delete: Any, message: str) -> str:
             raise TransientError("the body, and a token", status=status)
 
-    world = World(tmp_path)
+    world, sleeps = World(tmp_path), Sleeps()
     world.source_repo = Answering(tmp_path / "source-repo", SOURCE_REPO)
-    world.run()
+    world.run(clock=lambda: sleeps.at, sleep=sleeps)
     said = f"publish: the Hub answered {status} (TransientError)"
     if status == 503:  # the Hub's own trouble, so not the source's: it waits
         said = f"publish: the Hub answered 503: {GOOD} stays in the store for the next run"

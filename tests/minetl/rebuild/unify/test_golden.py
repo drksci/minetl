@@ -1,17 +1,30 @@
 """The golden facts and the mappings they are of: both load, every stored column is accounted for, and each fact names
-a record and a column that are there. The facts against `map_table` wait for it (task 2.1c)."""
+a record and a column that are there; and each fact gives exactly one statement of `map_table`."""
+
+# (pyarrow, pyproj and shapely ship partial types)
+# pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false, reportMissingTypeStubs=false
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
+from typing import Any
+from urllib.parse import unquote
 
+import pyarrow.parquet as pq
 import pytest
+import shapely
+from pyproj import Transformer
 
+from minetl.contracts.keys import record_id
+from minetl.contracts.metadata import META_CRS, META_FETCHED
+from minetl.contracts.statement import Evidence
+from minetl.unify.map import map_table
 from minetl.unify.mapping import check_columns, load_mapping
 from minetl.unify.model import load
 from minetl.unify.select import open_table
 from rebuild.unify.fixtures import CATALOG
-from rebuild.unify.golden_facts import SOURCES, Fact, Same, facts_of, stored_of, write_stored
+from rebuild.unify.golden_facts import SOURCES, Fact, Same, Value, facts_of, stored_of, write_stored
 
 pytestmark = pytest.mark.fast
 
@@ -55,3 +68,71 @@ def test_each_pair_names_two_stored_columns_and_each_source_has_one_of_each(sour
         for said in pair.same if isinstance(pair, Same) else pair.different:
             of, column = said.split(".", 1)
             assert column in stored_of(of).columns
+
+
+CRS = {"au_qld_minocc": "EPSG:4283", "cz_cgs_dulni_dila": "EPSG:5514"}  # as each catalogue entry says
+
+
+@pytest.fixture(scope="module", params=SOURCES)
+def mapped(request: pytest.FixtureRequest, tmp_path_factory: pytest.TempPathFactory) -> tuple[str, list[Any]]:
+    source = str(request.param)
+    path = write_stored(stored_of(source), tmp_path_factory.mktemp(source) / "part.parquet")
+    meta = {META_FETCHED: "2026-12-22T00:00:00+00:00", META_CRS: CRS[source]}
+    pq.write_table(pq.read_table(path).replace_schema_metadata(meta), path)
+    found = map_table(
+        [path],
+        catalog=CATALOG,
+        mapping=load_mapping(CATALOG, source),
+        table="data",
+        ontology=load(CATALOG / "unify" / "minetl.yaml"),
+        licence="CC-BY-4.0",
+    )
+    return source, found.to_pylist()
+
+
+def _is(row: dict[str, Any], value: Value, crs: str) -> bool:
+    """Whether a statement holds the value of a fact, in the value's own form."""
+    if value.number is not None:
+        measured = value.measures is None or row["property"].startswith(value.measures)
+        return (row["number"], row["unit"]) == (value.number, value.unit) and measured
+    if value.text is not None:
+        return row["text"] == value.text
+    if value.date is not None:
+        return row["starts"] == row["ends"] == value.date.isoformat()
+    if value.year is not None:
+        return row["starts"] is not None and row["starts"][:4] == str(value.year)
+    if value.ref is not None:
+        return row["ref_id"] is not None and unquote(row["ref_id"].rsplit("/", 1)[1]) == value.ref
+    if value.word is not None:
+        if value.term is not None:
+            return (row["said"], row["term"]) == (value.word, value.term)
+        own = row["term"] is not None and row["term"].endswith(f":{value.word}")
+        return row["said"] == value.word and (own or row["text"] == value.word)
+    if row["geometry_wkb"] is None:
+        return False
+    at = shapely.from_wkb(row["geometry_wkb"])
+    if value.lat is not None:
+        return (at.y, at.x) == pytest.approx((value.lat, value.lon), abs=1e-5) and row["accuracy_m"] == value.accuracy_m
+    x, y = Transformer.from_crs("EPSG:4326", value.crs, always_xy=True).transform(at.x, at.y)
+    return crs == value.crs and (x, y) == pytest.approx((value.x, value.y), abs=1.0)
+
+
+def test_each_fact_gives_exactly_one_statement(mapped: tuple[str, list[Any]]) -> None:
+    source, statements = mapped
+    record = load_mapping(CATALOG, source).tables["data"].blocks[0].record
+    wrong: list[str] = []
+    for fact in facts_of(source):
+        if not isinstance(fact, Fact) or (fact.value is not None and fact.value.by_reader):
+            continue  # a reader states it, not the mapping
+        of = record_id(record.kind, record.key_space, fact.record.split("/", 1)[1])
+        found = [
+            r for r in statements if r["record_id"] == of and fact.column in json.loads(r["evidence"])[Evidence.COLUMNS]
+        ]
+        if fact.value is None:
+            if found:
+                wrong.append(f"{fact.record} {fact.column}: states {len(found)}")
+            continue
+        holding = [r for r in found if _is(r, fact.value, CRS[source])]
+        if len(holding) != 1 or holding[0]["is_invalid"]:
+            wrong.append(f"{fact.record} {fact.column} ({fact.says}): {len(holding)} of {len(found)}")
+    assert not wrong

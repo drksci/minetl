@@ -2,7 +2,8 @@
 # openspec/changes/unify-layer). LinkML's shape, read as plain YAML by src/minetl/unify/model.py. A kind is a class and
 # its properties are the class's attributes; a list of terms is an enum, in minetl/terms.yaml. Our annotations:
 # `choose`, `tolerance` (a position's is in metres), `applies`, `of` (the list that a value is about), `required`,
-# `from` and `expression` (a computed property) and `pinned`; on a term `judgement`, `group`, `realm`, `from_year`,
+# `from` and `expression` (a computed property), `past` (it records what has happened) and `pinned`; LinkML's `minimum_value`, `maximum_value` and `pattern`,
+# only where a value outside is impossible; on a term `judgement`, `group`, `realm`, `from_year`,
 # `to_year`, `summable` and `pinned`.
 id: https://github.com/drksci/minetl/ontology/minetl
 name: minetl
@@ -123,6 +124,7 @@ classes:
         description: How large the deposit is for one of its commodities, in classes.
         in_subset: [asked]
       main_commodity_size:
+        minimum_value: 0
         title: Main commodity size (contained)
         range: float
         unit: {ucum_code: t}
@@ -143,10 +145,11 @@ classes:
       discovery_year:
         title: Discovery year
         range: year
-        annotations: {choose: smallest}
+        annotations: {past: true, choose: smallest}
         description: The year in which the deposit was found.
         in_subset: [asked]
       depth_m:
+        minimum_value: 0
         title: Depth
         range: float
         unit: {ucum_code: m}
@@ -154,6 +157,7 @@ classes:
         description: The depth of the site's workings, for the site as a whole.
         in_subset: [asked]
       length_m:
+        minimum_value: 0
         title: Length of workings
         range: float
         unit: {ucum_code: m}
@@ -161,6 +165,7 @@ classes:
         description: The length of the site's workings, for the site as a whole.
         in_subset: [asked]
       width_m:
+        minimum_value: 0
         title: Width of workings
         range: float
         unit: {ucum_code: m}
@@ -179,6 +184,7 @@ classes:
         description: Whether the site has workings of a stated type.
         in_subset: [asked]
       working_count:
+        minimum_value: 0
         range: integer
         multivalued: true
         unit: {ucum_code: '1'}
@@ -306,14 +312,14 @@ classes:
       record_updated:
         title: Record last updated
         range: date
-        annotations: {choose: largest}
+        annotations: {past: true, choose: largest}
         description: The date on which the publisher last changed the record, or to which its data are current. Kept,
           and not bookkeeping.
         in_subset: [asked]
       record_created:
         title: Record created
         range: date
-        annotations: {choose: smallest}
+        annotations: {past: true, choose: smallest}
         description: The date on which the publisher made the record. Kept, and not bookkeeping.
         in_subset: [asked]
       admin1_reported: {range: string, description: 'The first-level region of the country, as the publisher writes it.'}
@@ -339,12 +345,12 @@ classes:
       first_worked_year:
         title: First worked
         range: year
-        annotations: {choose: smallest}
+        annotations: {past: true, choose: smallest}
         description: The first year in which the site is recorded as worked.
       last_worked_year:
         title: Last worked
         range: year
-        annotations: {choose: largest}
+        annotations: {past: true, choose: largest}
         description: The last year in which the site is recorded as worked.
       production_total:
         range: float
@@ -356,7 +362,7 @@ classes:
         range: boolean
         annotations: {choose: largest}
         description: Whether the newest release of the publisher holds the record.
-      document_count: {title: Documents, range: integer, description: How many documents are linked to the site.}
+      document_count: {title: Documents, range: integer, description: How many documents are linked to the site., minimum_value: 0}
       site_document:
         title: Documents cited
         range: document
@@ -432,6 +438,7 @@ classes:
         description: Where the working is, as a point. A coordinate or a zone is a part of it.
         in_subset: [asked]
       depth_m:
+        minimum_value: 0
         title: Depth
         range: float
         unit: {ucum_code: m}
@@ -492,16 +499,19 @@ classes:
         description: How a ventilation opening of the working is built.
         in_subset: [asked]
       area_m2:
+        minimum_value: 0
         range: float
         unit: {ucum_code: m2}
         description: The area of the outline of the working, worked out from its geometry.
       depth_min_m:
+        minimum_value: 0
         title: Depth (lower bound)
         range: float
         unit: {ucum_code: m}
         annotations: {tolerance: 0.1}
         description: The least that the depth of the working can be.
       depth_max_m:
+        minimum_value: 0
         title: Depth (upper bound)
         range: float
         unit: {ucum_code: m}
@@ -522,6 +532,7 @@ classes:
         description: A named place that the working is in.
         annotations: {choose: every}
       length_m:
+        minimum_value: 0
         title: Length
         range: float
         unit: {ucum_code: m}
@@ -530,6 +541,7 @@ classes:
             ''DECLINE'', ''DRIVE'', ''TUNNEL'', ''CROSSCUT'', ''LEVEL'', ''DRIFT'', ''HAULAGE'', ''ACCESS'', ''EXPLORATORY'',
             ''OTHER'', ''UNKNOWN'', ''UNDERGROUND_UNSPECIFIED'', ''SURFACE_UNSPECIFIED'', ''ESCAPEWAY'', ''TRENCH'', ''COSTEAN'')'}
       extent_m:
+        minimum_value: 0
         title: Extent
         range: float
         unit: {ucum_code: m}
@@ -589,7 +601,7 @@ classes:
       notified_year:
         title: Year notified
         range: year
-        annotations: {choose: smallest}
+        annotations: {past: true, choose: smallest}
         description: 'The year in which the working was reported to the body that keeps the register.'
       custodian:
         title: Custodian
@@ -602,7 +614,7 @@ classes:
       record_updated:
         title: Record last updated
         range: date
-        annotations: {choose: largest}
+        annotations: {past: true, choose: largest}
         description: 'The date on which the publisher last changed the record, or to which its data are current.'
   event:
     description: 'Something dated that happened or was measured at a site: production, a resource estimate, exploration.'
@@ -655,6 +667,7 @@ classes:
         description: The form in which the product was sold or counted, such as bullion or concentrate.
         in_subset: [asked]
       recovered_grade:
+        minimum_value: 0
         range: float
         multivalued: true
         annotations: {choose: every, of: commodity}
@@ -669,15 +682,18 @@ classes:
         description: The code by which a resource or reserve was reported.
         in_subset: [asked]
       as_at_year:
+        annotations: {past: true}
         range: year
         description: The year for which a resource or reserve was stated.
         in_subset: [asked]
       ore_tonnage:
+        minimum_value: 0
         range: float
         unit: {ucum_code: t}
         description: The tonnage of a resource or reserve in the ground.
         in_subset: [asked]
       grade:
+        minimum_value: 0
         range: float
         multivalued: true
         annotations: {choose: every, of: commodity}
@@ -759,6 +775,7 @@ classes:
         description: The title of a report, map, article or other document.
         in_subset: [asked]
       year:
+        annotations: {past: true}
         range: year
         description: The year in which the document was published or finished.
         in_subset: [asked]
@@ -811,6 +828,7 @@ classes:
         annotations: {choose: every}
         description: 'A number or code by which the area or point is known.'
       area_m2:
+        minimum_value: 0
         title: Area
         range: float
         unit: {ucum_code: m2}
@@ -856,10 +874,12 @@ classes:
         range: boolean
         description: 'Whether the publisher records the stream as flowing all year.'
       publication_year:
+        annotations: {past: true}
         title: Year published
         range: year
         description: 'The year in which the map of the place was published.'
       scale_denominator:
+        minimum_value: 1
         title: Map scale
         range: integer
         unit: {ucum_code: '1'}
@@ -873,6 +893,7 @@ classes:
         range: string
         description: 'Whether a station or other fixture at the place was in service, as the publisher recorded it.'
       stream_order:
+        minimum_value: 1
         title: Stream order
         range: integer
         description: 'The order of the stream in the network: 1 for a headwater, higher downstream.'
@@ -883,6 +904,7 @@ classes:
         annotations: {choose: every}
         description: 'The address of a page about the place.'
       survey_year:
+        annotations: {past: true}
         title: Year of survey
         range: year
         description: 'The year in which the data of the place were captured.'

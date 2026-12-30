@@ -34,44 +34,11 @@ from duckdb.sqltypes import BLOB
 
 from minetl.contracts import Origin
 from minetl.contracts.keys import UNIFY_KEYS
+from minetl.contracts.statement import STATEMENT_SCHEMA
 from minetl.contracts.types import MappingOrigin, Missing, UnifyTable
 from minetl.engine.stamp import row_hashes
-from minetl.unify.held import literal, stated, timestamp
+from minetl.unify.held import holds, literal, timestamp
 from minetl.unify.model import Choose, Ontology, named
-
-# The columns of `statement`, from design section 7 without the common ones but `source` and `licence`. It has no
-# schema in `contracts` yet: task 2.1c gives it one, which replaces this.
-STATEMENT_SCHEMA = pa.schema(
-    [
-        ("id", pa.string()),
-        ("record_id", pa.string()),
-        ("kind", pa.string()),
-        ("property", pa.string()),
-        ("of", pa.string()),
-        ("text", pa.string()),
-        ("number", pa.float64()),
-        ("unit", pa.string()),
-        ("qualifier", pa.string()),
-        ("term", pa.string()),
-        ("geometry_wkb", pa.binary()),
-        ("ref_id", pa.string()),
-        ("starts", pa.string()),  # ISO 8601
-        ("ends", pa.string()),
-        ("said", pa.string()),
-        ("origin", pa.string()),
-        ("mapping_origin", pa.string()),
-        ("confidence", pa.float64()),
-        ("mapping_id", pa.string()),
-        ("row", pa.string()),
-        ("evidence", pa.string()),  # JSON
-        ("erratum_id", pa.string()),
-        ("accuracy_m", pa.float64()),
-        ("is_invalid", pa.bool_()),
-        ("source", pa.string()),
-        ("licence", pa.string()),
-        ("as_at", pa.string()),  # the stored table's `minetl.fetched_at`, ISO 8601 in UTC
-    ]
-)
 
 CELL_SCHEMA = pa.schema(
     [
@@ -208,7 +175,7 @@ _VALUE = """CASE
 # whether a statement `s` says anything, and whether the column of its property, by the rules `r`, can hold it
 _SAYS = """(coalesce(CAST(s.number AS VARCHAR), s.term, s.text, s.ref_id, s.starts, s.ends) IS NOT NULL
     OR s.geometry_wkb IS NOT NULL)"""
-_HELD = f"(r.type IS NULL OR {' OR '.join(f'({value}) IS NOT NULL' for value in stated('r'))})"
+_HELD = holds("r")
 
 # every different value once, by its first statement in the order: `n` is its place there
 _VALUES = f"""

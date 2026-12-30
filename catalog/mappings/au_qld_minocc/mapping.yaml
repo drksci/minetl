@@ -17,7 +17,7 @@ data:
       columns:
         occur_name: name
         site_locality: locality
-        loc_method: {is: location_method, by: label}
+        loc_method: {is: location_method, by: label, codes: au_qld_minocc.location_method}
         latitude: {is: position, part: lat}
         longitude: {part: lon, with: latitude}
         loc_accuracy: {part: accuracy, with: latitude}  # metres: the publisher's alias is `Location accuracy (m)`
@@ -27,21 +27,21 @@ data:
         date_recorded: record_created
         group_code: site_group
         group_name: {part: label, with: group_code}
-        mine_status: {is: status, by: label}
-        explore_status: {is: exploration_status, by: label}
-        exposure_type: {is: exposure_type, by: label}  # code rows: catalog/crosswalks/au_qld_minocc.exposure_type
+        mine_status: {is: status, by: label, codes: au_qld_minocc.mine_status}
+        explore_status: {is: exploration_status, by: label, codes: au_qld_minocc.exploration_status}
+        exposure_type: {is: exposure_type, by: label, codes: au_qld_minocc.exposure_type}
         work_extent: {is: narrative, of: text_kind.WORK_EXTENT, readers: [dimensions_v1]}
         work_extent_comments: description
-        deposit_size: {is: size_class, by: label}
-        main_commodity_code: {is: primary_commodity, by: code}
+        deposit_size: {is: size_class, by: label, codes: au_qld_minocc.deposit_size}
+        main_commodity_code: {is: primary_commodity, by: code, codes: au_qld_minocc.commodity_code}
         main_commodity: {part: label, with: main_commodity_code}
-        main_occur_size: {is: commodity_size_class, of: main_commodity_code, by: label}
+        main_occur_size: {is: commodity_size_class, of: main_commodity_code, by: label, codes: au_qld_minocc.deposit_size}
         main_occur_size_def: {part: note, with: main_occur_size}  # the tonnes that the class stands for
     - record: {kind: site, key_space: au_qld_minocc, key: site_no}  # the status also says mine or occurrence
       columns:
-        mine_status: {is: site_kind, by: label}
+        mine_status: {is: site_kind, by: label, codes: au_qld_minocc.site_kind}
     - query: data.commodities.sql
       record: {kind: site, key_space: au_qld_minocc, key: site_no}
       columns:
-        code: {is: commodity, by: code}
-        mark: {is: commodity_size_class, of: code, by: code}
+        code: {is: commodity, by: code, codes: au_qld_minocc.commodity_code}
+        mark: {is: commodity_size_class, of: code, by: code, codes: au_qld_minocc.commodity_size}
