@@ -1,14 +1,16 @@
-"""`catalog/unify.yaml`: who answers the questions of the unify layer, how, and for how much at most."""
+"""`catalog/unify.yaml`: who answers the questions of the unify layer, how and for how much at most, and how far a
+link is trusted."""
 
 from __future__ import annotations
 
 from decimal import Decimal
 from pathlib import Path
+from typing import Annotated
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from minetl.unify.names import Effort, Look, ProviderName, QuestionKind
+from minetl.unify.names import Effort, LinkMethod, Look, ProviderName, QuestionKind
 
 FILE = "unify.yaml"
 
@@ -71,11 +73,14 @@ class Settings(_Part):
     size: Size
     profile: Profiling
     people: tuple[str, ...]
+    confidence: dict[LinkMethod, Annotated[float, Field(ge=0, le=1)]]  # of a link, by how it was found
 
     @model_validator(mode="after")
     def _every_kind(self) -> Settings:
         if missing := set(QuestionKind) - set(self.questions):
             raise ValueError(f"no model is set for: {', '.join(sorted(missing))}")
+        if unsure := set(LinkMethod) - set(self.confidence):
+            raise ValueError(f"no confidence is set for: {', '.join(sorted(unsure))}")
         return self
 
     def model_for(self, kind: QuestionKind, look: Look) -> Model:

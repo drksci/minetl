@@ -19,6 +19,7 @@ from datetime import date, datetime
 from typing import Any, cast
 
 import pyarrow as pa
+import pyarrow.compute as pc
 import shapely
 from pydantic import BaseModel, ConfigDict
 
@@ -83,6 +84,11 @@ DOCUMENT_FILES = "document_files"
 TABLES = {DOCUMENTS: ("urn",), DOCUMENT_FILES: ("urn",)}  # name -> key columns (upsert keys)
 
 
+def file_marker(size_bytes: int | None, modified_at: str | None) -> str:
+    """What changes when the publisher changes a file."""
+    return f"{size_bytes}/{modified_at}"
+
+
 class Split(BaseModel):
     model_config = ConfigDict(frozen=True, use_attribute_docstrings=True)
 
@@ -140,6 +146,8 @@ class _At:
 class CkanConnector(Paged):
     """One query of one portal, paged by the id of the last package read."""
 
+    lists_files = (DOCUMENT_FILES,)
+    offered_columns = ("urls", "size_bytes", "modified_at")
     traits = Traits(
         storage=(Storage.KEEP, Storage.NEVER),
         points_at=PointsAt.RECORD,
@@ -202,6 +210,13 @@ class CkanConnector(Paged):
         if not _results(body):
             return Fetched(answer=body)  # past the last package: nothing to keep as a page
         return super().answered(unit, body)
+
+    @classmethod
+    def offered(cls, table: pa.Table) -> pa.Table:
+        urls = table["urls"].combine_chunks()
+        sizes, times = table["size_bytes"].to_pylist(), table["modified_at"].to_pylist()
+        markers = pa.array([file_marker(s, t) for s, t in zip(sizes, times, strict=True)], pa.string())
+        return pa.table({"url": pc.list_flatten(urls), "marker": markers.take(pc.list_parent_indices(urls))})
 
     def key_column(self, table: str, parsed: pa.Table | None, bodies: Sequence[Body]) -> str | None:
         return "urn"

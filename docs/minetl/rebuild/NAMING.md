@@ -72,6 +72,10 @@ ontology's names keeps the S1 comparison a plain equality with no mapping table.
   for a small global one. Reserved: `t<period>` (`t2026-12`) and two levels. Never `key=value`.
 - The catalogue itself is published as facets: `catalog_source`, `catalog_resource`, `catalog_facet`,
   `catalog_property`, `catalog_mapping`, and `catalog_stat` (measured per commit).
+- Files are two facets: `blob` (partition `all`, `id` = the SHA-256 of a stored content) and `blob_origin`
+  (partition = the source that lists, `id` = SHA-256 of `<source>\n<url>`, `sha256` empty until fetched).
+- A **key space** has one line in `catalog/key_spaces.yaml` (`key_space`, its own `source`); its number is its line.
+  A new one is added at the end; no line moves or goes.
 - Small blobs in bulk (crops, thumbnails) are rows of a facet with a bytes column, not files.
 
 ### There is no application state
@@ -220,7 +224,7 @@ From S2 each has a JSON Schema in `src/minetl/contracts/schemas/`, published und
 | cell | `id`, `thing_id`, `property`, `of`, `statement_id`, `origin`, `mapping_origin`, `confidence`, `said_count`, `value_count` |
 | change | `id`, `at`, `run`, `commit` (filled only when a later commit is made anyway), `operation`, `subject`, `before`, `after`, `reason`, `evidence`, `trial`, `origin` (the values of `mapping_origin`), `author`, `profile`, `state`, `reverses` |
 | check | `id`, `name`, `subject`, `figure`, `bound`, `is_met` |
-| mapping | SSSOM's `subject_id`, `predicate_id`, `object_id`, `mapping_justification`, `confidence`, `author_id`, `mapping_tool`, `comment`; a column's facts `of`, `part`, `with`, `names`, `to`, `by`, `unit`, `nothing`, `split`, `readers`, `aside`; `id`, `block`, `order`, `pinned`, `repeats`; a table's or block's facts `lang`, `country`, `distance_m`, `kind`, `key_space`, `key`, `compiles`, `query`, `point_is`; `constant`; `profile`, `origin` (the values of `mapping_origin`) |
+| mapping | SSSOM's `subject_id`, `predicate_id`, `object_id`, `mapping_justification`, `confidence`, `author_id`, `mapping_tool`, `comment`; a column's facts `of`, `part`, `with`, `names`, `to`, `by`, `unit`, `nothing`, `split`, `readers`, `aside`; `id`, `block`, `order`, `pinned`, `repeats`; a table's or block's facts `lang`, `country`, `distance_m`, `copied_m`, `kind`, `key_space`, `key`, `compiles`, `query`, `point_is`; `constant`; `profile`, `origin` (the values of `mapping_origin`) |
 | property | `kind`, `name`, `definition`, `type`, `unit`, `range`, `is_many`, `required`, `choose`, `tolerance`, `applies`, `from`, `expression`, `pinned`, `column_count`, `table_count`, `source_count`, `publisher_count`, `country_count`, `filled_share` |
 | term | `vocabulary`, `code`, `label`, `definition`, `judgement`, `pinned`, `column_count`, `table_count`, `source_count`, `publisher_count`, `country_count`, `filled_share` |
 

@@ -20,7 +20,7 @@ from minetl.unify.names import Basis, CallState, ChangeOp, Look, Meaning, Questi
 from minetl.unify.opening import Opening
 from minetl.unify.parts import Question
 from minetl.unify.questions import SCHEMAS, blocks, instructions, read_answer
-from minetl.unify.vocabulary import DEFINITIONS, FIRST_TERMS, FOLDED, KINDS, present
+from minetl.unify.vocabulary import FIRST_TERMS, FOLDED, KINDS, present
 from rebuild.unify.fixtures import ABOUT, CATALOG, SETTINGS, SHAFTS, Answering, answer, profiled, property_
 
 pytestmark = pytest.mark.fast
@@ -139,7 +139,7 @@ def test_no_question_shows_what_a_person_wrote_of_the_source_it_asks_about(tmp_p
     bare = tmp_path / "catalog"
     for part in ("model", "ontology"):
         shutil.copytree(CATALOG / part, bare / part)
-    shutil.copy(CATALOG / DEFINITIONS, bare)
+    shutil.copytree(CATALOG / "unify", bare / "unify")
     assert present(bare) == LISTS  # no mapping, crosswalk or source entry is behind what is listed
 
     mappings = {f.stem: yaml.safe_load(f.read_text()) for f in (CATALOG / "mappings").glob("*.yaml")}

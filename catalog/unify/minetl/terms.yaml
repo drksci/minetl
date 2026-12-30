@@ -1,0 +1,1349 @@
+# The lists of terms of catalog/ontology/minetl.yaml, which includes this file.
+id: https://github.com/drksci/minetl/ontology/minetl/terms
+name: terms
+prefixes: {linkml: 'https://w3id.org/linkml/', minetl: 'https://github.com/drksci/minetl/ontology/'}
+default_prefix: minetl
+enums:
+  activity_type:
+    title: Activity type
+    description: Kinds of activity at a site; INSPIRE MR MiningActivity.activityType is the spine where it has a term
+    permissible_values:
+      PRODUCTION: {title: Production, description: Material won or product recovered over a period}
+      MINING_PERIOD: {title: Mining period, description: 'A period in which the site was worked, with no amount (QLD MineHist)'}
+      EXPLORATION: {title: Exploration, description: Exploration by a party over a period (INSPIRE ExplorationActivity)}
+      PROCESSING: {title: Processing, description: Treatment of ore or tailings}
+      REHABILITATION: {title: Rehabilitation, description: Remediation works on the site or a working}
+      OTHER: {title: Other}
+      UNKNOWN: {title: Unknown}
+  commodity:
+    title: Commodity
+    description: Commodities by symbol, with a category and a group
+    permissible_values:
+      AU:
+        title: Gold
+        annotations: {group: PRECIOUS}
+      AG:
+        title: Silver
+        annotations: {group: PRECIOUS}
+      PT:
+        title: Platinum
+        annotations: {group: PRECIOUS}
+      PD:
+        title: Palladium
+        annotations: {group: PRECIOUS}
+      RH:
+        title: Rhodium
+        annotations: {group: PRECIOUS}
+      IR:
+        title: Iridium
+        annotations: {group: PRECIOUS}
+      RU:
+        title: Ruthenium
+        annotations: {group: PRECIOUS}
+      OS:
+        title: Osmium
+        annotations: {group: PRECIOUS}
+      CU:
+        title: Copper
+        annotations: {group: BASE}
+      ZN:
+        title: Zinc
+        annotations: {group: BASE}
+      PB:
+        title: Lead
+        aliases: [CROCOITE]
+        annotations: {group: BASE}
+      SN:
+        title: Tin
+        aliases: [TIN OXIDE/CASSITERITE]
+        annotations: {group: BASE}
+      NI:
+        title: Nickel
+        annotations: {group: BASE}
+      AL:
+        title: Aluminium
+        aliases: [ALUMINA, HIGH PURITY ALUMINA]
+        annotations: {group: BASE}
+      FE:
+        title: Iron
+        aliases: [HEMATITE, IRON ORE, IRON OXIDE, IRONSTONE, LIMONITE, MAGNETITE, MAGNETITE - INDUSTRIAL, MICACEOUS HEMATITE,
+          TITANOMAGNETITE]
+        annotations: {group: FERROUS}
+      MN:
+        title: Manganese
+        aliases: [MANGANESE ORE, MANGANESE OXIDE]
+        annotations: {group: FERROUS}
+      CR:
+        title: Chromium
+        aliases: [CHROMITE, CHROMIUM OXIDE]
+        annotations: {group: FERROUS}
+      W:
+        title: Tungsten
+        aliases: [TUNGSTEN TRIOXIDE (WOLFRAMITE, TUNGSTEN TRIOXIDE (WOLFRAMITE), TUNGSTEN TRIOXIDE (WOLFRAMITE))]
+        annotations: {group: FERROUS}
+      MO:
+        title: Molybdenum
+        aliases: [MOLYBDENITE, MOLYBDENITE CONCENTRATE, MOLYBDENUM TRIOXIDE]
+        annotations: {group: FERROUS}
+      SB:
+        title: Antimony
+        annotations: {group: BASE}
+      BI:
+        title: Bismuth
+        annotations: {group: BASE}
+      CD:
+        title: Cadmium
+        annotations: {group: BASE}
+      GA:
+        title: Gallium
+        aliases: [GALLIUM OXIDE]
+        annotations: {group: TECH}
+      GE:
+        title: Germanium
+        annotations: {group: TECH}
+      IN:
+        title: Indium
+        annotations: {group: TECH}
+      TE:
+        title: Tellurium
+        annotations: {group: TECH}
+      SE:
+        title: Selenium
+        annotations: {group: TECH}
+      LI:
+        title: Lithium
+        aliases: [LITHIUM OXIDE]
+        annotations: {group: TECH}
+      CO:
+        title: Cobalt
+        annotations: {group: TECH}
+      GR:
+        title: Graphite
+        aliases: [GRAPHITE - FLAKE, GRAPHITE - VEIN]
+        annotations: {group: TECH}
+      V:
+        title: Vanadium
+        aliases: [VANADIUM OXIDE, VANADIUM PENTOXIDE]
+        annotations: {group: FERROUS}
+      REE:
+        title: Rare Earth Elements
+        aliases: [ALLANITE, MONAZITE, RARE EARTH OXIDES, RARE EARTHS, REE, TOTAL RARE EARTH OXIDES, XENOTIME]
+        annotations: {group: TECH}
+      SC:
+        title: Scandium
+        annotations: {group: TECH}
+      Y:
+        title: Yttrium
+        aliases: [YTTRIUM OXIDE]
+        annotations: {group: TECH}
+      LA:
+        title: Lanthanum
+        annotations: {group: TECH}
+      CE:
+        title: Cerium
+        annotations: {group: TECH}
+      PR:
+        title: Praseodymium
+        aliases: [PRASEODYMIUM(III) OXIDE, PRASEODYMIUM(III) OXIDE)]
+        annotations: {group: TECH}
+      ND:
+        title: Neodymium
+        aliases: [NEODYMIUM(III) OXIDE, NEODYMIUM(III) OXIDE)]
+        annotations: {group: TECH}
+      SM:
+        title: Samarium
+        annotations: {group: TECH}
+      EU:
+        title: Europium
+        aliases: [EUROPIUM(III) OXIDE]
+        annotations: {group: TECH}
+      GD:
+        title: Gadolinium
+        annotations: {group: TECH}
+      TB:
+        title: Terbium
+        aliases: [TERBIUM(III]
+        annotations: {group: TECH}
+      DY:
+        title: Dysprosium
+        aliases: [(DYSPROSIUM(III) OXIDE, DYSPROSIUM(III) OXIDE, DYSPROSIUM(III) OXIDE)]
+        annotations: {group: TECH}
+      HO:
+        title: Holmium
+        annotations: {group: TECH}
+      ER:
+        title: Erbium
+        annotations: {group: TECH}
+      TM:
+        title: Thulium
+        annotations: {group: TECH}
+      YB:
+        title: Ytterbium
+        annotations: {group: TECH}
+      LU:
+        title: Lutetium
+        annotations: {group: TECH}
+      KAOL:
+        title: Kaolin
+        aliases: [HALLOYSITE, KAOLIN / KAOLINITE, KAOLINISED GRANITE, KAOLINITE]
+        annotations: {group: INDUSTRIAL}
+      TALC:
+        title: Talc
+        aliases: [PYROPHYLLITE, TALC (STEATITE]
+        annotations: {group: INDUSTRIAL}
+      MICA:
+        title: Mica
+        annotations: {group: INDUSTRIAL}
+      FLSP:
+        title: Feldspar
+        aliases: [ALBITE, ANORTHOCLASE]
+        annotations: {group: INDUSTRIAL}
+      QTZ:
+        title: Quartz
+        aliases: [HIGH PURITY QUARTZ, LUMP SILICA, QUARTZ (LUMP FORM), QUARTZ - UNDIFFERENTIATED]
+        annotations: {group: INDUSTRIAL}
+      BAUX:
+        title: Bauxite
+        annotations: {group: BASE}
+      PHOS:
+        title: Phosphate
+        aliases: [APATITE, PHOSPHATE ROCK, PHOSPHATE ROCK (PHOSPHORITE, PHOSPHORUS, PHOSPHORUS OXIDE]
+        annotations: {group: INDUSTRIAL}
+      SALT:
+        title: Salt
+        aliases: [BRINE SALT]
+        annotations: {group: INDUSTRIAL}
+      GYPS:
+        title: Gypsum
+        annotations: {group: INDUSTRIAL}
+      LIME:
+        title: Limestone
+        aliases: [AGRICULTURAL LIME, CALCITE, LIME, LIME SAND, LIME SANDS, SHELL GRIT]
+        annotations: {group: CONSTRUCTION}
+      DOLO:
+        title: Dolomite
+        annotations: {group: CONSTRUCTION}
+      SAND:
+        title: Sand
+        annotations: {group: CONSTRUCTION}
+      GRAVEL:
+        title: Gravel
+        aliases: [GRAVEL - AGGREGATE]
+        annotations: {group: CONSTRUCTION}
+      CLAY:
+        title: Clay
+        aliases: [BRICK CLAY, POTTERY CLAY, SHALE]
+        annotations: {group: CONSTRUCTION}
+      BENT:
+        title: Bentonite
+        annotations: {group: INDUSTRIAL}
+      PERLITE:
+        title: Perlite
+        annotations: {group: INDUSTRIAL}
+      VERM:
+        title: Vermiculite
+        annotations: {group: INDUSTRIAL}
+      DIATO:
+        title: Diatomite
+        annotations: {group: INDUSTRIAL}
+      FLUOR:
+        title: Fluorite
+        aliases: [FLOURITE, FLUORINE]
+        annotations: {group: INDUSTRIAL}
+      BARITE:
+        title: Barite
+        aliases: [BARIUM]
+        annotations: {group: INDUSTRIAL}
+      MAGNESITE:
+        title: Magnesite
+        aliases: [MAGNESIA (MAGNESIUM OXIDE, MAGNESIA (MAGNESIUM OXIDE), MAGNESIA (MAGNESIUM OXIDE)), MAGNESIUM OXIDE]
+        annotations: {group: INDUSTRIAL}
+      POTASH:
+        title: Potash
+        aliases: [POTASSIUM, POTASSIUM SULFATE]
+        annotations: {group: INDUSTRIAL}
+      SULPHUR:
+        title: Sulphur
+        aliases: [PYRITE, SULPHUR AS PYRITE]
+        annotations: {group: INDUSTRIAL}
+      SILICA:
+        title: Silica Sand
+        aliases: [HIGH PURITY SILICA, SILICA, SILICON]
+        annotations: {group: INDUSTRIAL}
+      COAL:
+        title: Coal
+        aliases: [BLACK COAL, BROWN COAL, COAL - BLACK, COAL - BROWN, COAL - UNDIFFERENTIATED, COAL -BLACK, COAL -BROWN,
+          COAL -GENERAL, COAL -LIGNITE]
+        annotations: {group: ENERGY}
+      U:
+        title: Uranium
+        aliases: [URANIUM OXIDE]
+        annotations: {group: ENERGY}
+      TH:
+        title: Thorium
+        aliases: [THORIUM OXIDE]
+        annotations: {group: ENERGY}
+      OIL:
+        title: Oil/Petroleum
+        aliases: [BITUMEN, OIL, PETROLEUM]
+        annotations: {group: ENERGY}
+      GAS:
+        title: Natural Gas
+        aliases: [GAS]
+        annotations: {group: ENERGY}
+      SHALE:
+        title: Oil Shale
+        annotations: {group: ENERGY}
+      GEMS:
+        title: Gemstones
+        aliases: [AGATE, AMAZONITE, AMETHYST, AQUAMARINE, AZURITE, CHALCEDONY, CHIASTOLITE, CHRYSOPRASE, CITRINE, EPIDOTE,
+          GEMS, GEMSTONE, JASPER, PERIDOT, PETRIFIED WOOD, PREHNITE, RHODONITE, SCHOLZITE, THUNDER EGG, TOPAZ, TOURMALINE,
+          TURQUOISE, ZIRCON-GEM]
+        annotations: {group: GEMSTONES}
+      OPAL:
+        title: Opal
+        aliases: [OPALISED WOOD]
+        annotations: {group: GEMSTONES}
+      SAPH:
+        title: Sapphire
+        aliases: [CORUNDUM - SAPPHIRE]
+        annotations: {group: GEMSTONES}
+      RUBY:
+        title: Ruby
+        aliases: [CORUNDUM - RUBY]
+        annotations: {group: GEMSTONES}
+      EMER:
+        title: Emerald
+        annotations: {group: GEMSTONES}
+      DIAM:
+        title: Diamond
+        aliases: [DIAMOND - GEM AND CHEAP GEM, DIAMOND - INDUSTRIAL, DIAMOND - UNDIFFERENTIATED, DIAMONDS]
+        annotations: {group: GEMSTONES}
+      ZR:
+        title: Zircon
+        aliases: [ZIRCONIA, ZIRCONIUM]
+        annotations: {group: MINERAL_SANDS}
+      TI:
+        title: Titanium
+        aliases: [LEUCOXENE, TITANIUM DIOXIDE]
+        annotations: {group: MINERAL_SANDS}
+      ILMENITE:
+        title: Ilmenite
+        annotations: {group: MINERAL_SANDS}
+      RUTILE:
+        title: Rutile
+        annotations: {group: MINERAL_SANDS}
+      NB:
+        title: Niobium
+        aliases: [NIOBIUM / COLUMBIUM, NIOBIUM PENTOXIDE]
+        annotations: {group: TECH}
+      TA:
+        title: Tantalum
+        aliases: [TANTALUM PENTOXIDE]
+        annotations: {group: TECH}
+      AS:
+        title: Arsenic
+        annotations: {group: BASE}
+      HG:
+        title: Mercury
+        annotations: {group: BASE}
+      ASBESTOS:
+        title: Asbestos
+        aliases: [ASBESTOS - CROCIDOLITE]
+        annotations: {group: INDUSTRIAL}
+      BE:
+        title: Beryllium
+        aliases: [BERYL]
+        annotations: {group: TECH}
+      MG:
+        title: Magnesium
+        annotations: {group: INDUSTRIAL}
+      RE:
+        title: Rhenium
+        annotations: {group: TECH}
+      OTHER:
+        title: Other
+        aliases: [ALUNITE, ANDALUSITE, ATTAPULGITE, CARPHOSIDERITE, CELESTITE, CESIUM, CORUNDUM, CORUNDUM - UNDIFFERENTIATED,
+          EPSOMITE, EVAPORITES, GEOTHERMAL ENERGY, HAFNIUM, HAFNIUM OXIDE, KYANITE, PALYGORSKITE, PEAT, POZZOLAN (VOLCANIC
+            ASH, RADIUM, SILLIMANITE, STRONTIUM, TRONA, WOLLASTONITE, WOLLOSTONITE, ZEOLITE]
+        annotations: {group: OTHER}
+      UNKNOWN:
+        title: Unknown
+        annotations: {group: OTHER}
+      PGE:
+        title: Platinum-group elements
+        aliases: [OSMIRIDIUM, OSMIUM-IRIDIUM, PLATINOIDS, PLATINUM GROUP ELEMENTS, PLATINUM GROUP METAL, PLATINUM GROUP
+            METALS]
+        annotations: {group: PRECIOUS}
+      HMS:
+        title: Heavy mineral sands
+        aliases: [HEAVY, HEAVY MINERAL SAND, HEAVY MINERALS, MINERAL SANDS]
+        annotations: {group: MINERAL_SANDS}
+      DIMSTONE:
+        title: Dimension stone
+        aliases: [BUILDING STONE, DIMENSION, MARBLE, ORNAMENTAL STONE, SLATE]
+        annotations: {group: CONSTRUCTION}
+      STONE:
+        title: Construction stone and aggregate
+        aliases: [AGGREGATE, AGGREGATE - CRUSHED ROCK, AMPHIBOLITE, BASALT, CALCRETE, CONSTRUCTION MATERIAL, CONSTRUCTION
+            MATERIALS, DOLERITE, GABBRO, GNEISS, GRANITE, HORNFELS, IRONSTONE - CONSTRUCTION MATERIALS, METASILTSTONE,
+          NORITE, PEGMATITE, QUARRY ROCK, QUARTZITE, RHYODACITE, RHYOLITE, ROCK (UNSPECIFIED), SANDSTONE, SCHIST, SCORIA,
+          SEDIMENTARY ROCK, SILTSTONE, SOIL, TRACHYTE, TUFF]
+        annotations: {group: CONSTRUCTION}
+      GARNET:
+        title: Garnet
+        annotations: {group: INDUSTRIAL}
+      JADE:
+        title: Jade
+        aliases: [NEPHRITE]
+        annotations: {group: GEMSTONES}
+      OCHRE:
+        title: Ochre
+        annotations: {group: INDUSTRIAL}
+      RB:
+        title: Rubidium
+        annotations: {group: TECH}
+  commodity_group:
+    title: Commodity group
+    description: A small set of groups that every commodity belongs to
+    permissible_values:
+      PRECIOUS: {title: Precious metals, description: 'Gold, silver and the platinum-group metals'}
+      BASE: {title: Base and minor metals, description: 'Copper, lead, zinc, tin, nickel, aluminium and bauxite, and the
+          by-product metals antimony, bismuth, cadmium, arsenic and mercury'}
+      FERROUS: {title: Iron and alloy metals, description: 'Iron, manganese, chromium, tungsten, molybdenum and vanadium'}
+      TECH: {title: 'Battery, rare-earth and technology metals', description: 'Lithium, cobalt, graphite, rubidium, the
+          rare earths, scandium, yttrium, gallium, germanium, indium, tellurium, selenium, niobium, tantalum, beryllium
+          and rhenium'}
+      MINERAL_SANDS: {title: Mineral sands, description: 'Heavy mineral sands and their products: ilmenite, rutile, leucoxene
+          and titanium, zircon'}
+      ENERGY: {title: Energy, description: 'Coal, uranium, thorium, oil, gas and oil shale'}
+      GEMSTONES: {title: Gemstones, description: 'Diamond, opal, sapphire, ruby, emerald, jade and other gemstones'}
+      INDUSTRIAL: {title: Industrial minerals, description: 'Minerals used for their physical or chemical properties:
+          kaolin, talc, mica, feldspar, quartz, phosphate, salt, gypsum, barite, magnesite, potash, silica sand, garnet,
+          ochre and others'}
+      CONSTRUCTION: {title: Construction materials, description: 'Sand, gravel, limestone, dolomite, clay, crushed stone
+          and dimension stone; a mine whose only group is this one is a quarry'}
+      OTHER: {title: Other or unknown, description: 'Commodities with no specific term, and sources that say the commodity
+          is unknown'}
+  deposit_type:
+    title: Deposit Type
+    description: Geological classification of the mineral deposit
+    permissible_values:
+      VEIN: {title: Vein, description: Hydrothermal vein deposit}
+      STOCKWORK: {title: Stockwork, description: Network of small veins}
+      EPITHERMAL: {title: Epithermal, description: Low temperature hydrothermal}
+      MESOTHERMAL: {title: Mesothermal, description: Medium temperature hydrothermal}
+      HYPOTHERMAL: {title: Hypothermal, description: High temperature hydrothermal}
+      OROGENIC: {title: Orogenic, description: Orogenic gold deposit}
+      STRATABOUND: {title: Stratabound, description: Deposit conformable to bedding}
+      STRATIFORM: {title: Stratiform, description: Layered parallel to bedding}
+      SEDEX: {title: SEDEX, description: Sedimentary exhalative}
+      MVT: {title: MVT, description: Mississippi Valley Type}
+      BANDED_IRON: {title: Banded Iron Formation, description: BIF-hosted iron ore}
+      PORPHYRY: {title: Porphyry, description: Porphyry-related copper/gold/molybdenum}
+      SKARN: {title: Skarn, description: Contact metamorphic deposit}
+      MAGMATIC: {title: Magmatic, description: Magmatic segregation}
+      INTRUSION_RELATED: {title: Intrusion Related, description: Related to igneous intrusion}
+      PEGMATITE: {title: Pegmatite, description: Coarse-grained igneous}
+      GREISEN: {title: Greisen, description: Greisen-associated deposit}
+      MASSIVE_SULFIDE: {title: Massive Sulfide, description: VMS type}
+      VMS: {title: VMS, description: Volcanogenic massive sulfide}
+      PLACER: {title: Placer, description: Alluvial concentration}
+      ALLUVIAL: {title: Alluvial, description: Alluvial/colluvial deposit}
+      ELUVIAL: {title: Eluvial, description: Residual concentration}
+      LATERITE: {title: Laterite, description: Weathering-related deposit}
+      SUPERGENE: {title: Supergene, description: Secondary enrichment}
+      DISSEMINATED: {title: Disseminated, description: Fine-grained ore throughout rock}
+      REPLACEMENT: {title: Replacement, description: Replacement deposit}
+      BRECCIA: {title: Breccia, description: Breccia-hosted}
+      IOCG: {title: IOCG, description: Iron oxide copper gold}
+      CARLIN: {title: Carlin, description: Carlin-type gold}
+      OTHER: {title: Other, description: Other deposit type not listed}
+      UNKNOWN: {title: Unknown, description: Deposit type not determined}
+  document_type:
+    title: Document type
+    description: What a document is; INSPIRE MR cites sources as DocumentCitation
+    permissible_values:
+      COMPANY_REPORT: {title: Company report, description: A statutory exploration or mining report lodged with the regulator
+          (QLD CR numbers)}
+      SURVEY_PUBLICATION: {title: Geological survey publication, description: 'Records, bulletins, reports, memoirs of
+          a geological survey'}
+      GOVERNMENT_REPORT: {title: Other government report, description: 'Annual reports of mines departments, wardens''
+          reports'}
+      JOURNAL_ARTICLE: {title: Journal article, description: Including government mining journals}
+      BOOK: {title: Book or monograph}
+      THESIS: {title: Thesis}
+      MAP: {title: Map}
+      PLAN: {title: Mine plan or section}
+      WEB_PAGE: {title: Web page}
+      DATASET: {title: Dataset}
+      OTHER: {title: Other}
+      UNKNOWN: {title: Unknown}
+  exploration_status:
+    title: Exploration status
+    description: State of exploration at a prospect, separate from the mine's operating status
+    permissible_values:
+      ACTIVE: {title: Active prospect}
+      INACTIVE: {title: Inactive prospect}
+      ABANDONED: {title: Abandoned prospect}
+      UNKNOWN: {title: Unknown}
+  figure_kind:
+    title: Figure kind
+    description: The kind of a figure or page in a staged document (a plan, a section, a map, a photograph), as the documents/document_figures
+      facet tags it
+    permissible_values:
+      LEVEL_PLAN: {title: Level plan, description: A plan of the workings on one underground level}
+      MINE_PLAN: {title: Mine plan, description: 'A plan of a mine''s workings, several levels or the surface and underground
+          together'}
+      LONGITUDINAL_SECTION: {title: Longitudinal section, description: A vertical section or projection along the lode}
+      CROSS_SECTION: {title: Cross section, description: A vertical section across the lode}
+      COMPOSITE: {title: Composite plan, description: 'A plan combining geology, workings and survey data'}
+      SURFACE_PLAN: {title: Surface plan, description: 'A plan of surface workings, leases and plant'}
+      DRILL_SECTION: {title: Drill hole section or log}
+      LOCALITY_MAP: {title: Locality map}
+      GEOLOGICAL_MAP: {title: Geological map}
+      PHOTO: {title: Photograph}
+      TABLE: {title: Table}
+      GRAPH: {title: Graph or chart}
+      TEXT_PAGE: {title: Text page, description: A page of text with no figure worth cutting out}
+      OTHER: {title: Other}
+  geometry_represents:
+    title: Geometry represents
+    description: What a recorded geometry stands for
+    permissible_values:
+      COLLAR: {title: Shaft collar or hole collar}
+      PORTAL: {title: Adit or decline portal}
+      WORKINGS_CENTRE: {title: Centre of the workings}
+      SITE_CENTRE: {title: Centre of the site}
+      OUTLINE: {title: Outline of a feature}
+      TENURE_CENTRE: {title: Centre of a tenure}
+      PLANT: {title: Processing plant}
+      UNSPECIFIED: {title: Not specified}
+  legal_category:
+    title: Legal category
+    description: The category a register gives a working or site under its country's law; not its physical state
+    permissible_values:
+      OPERATED_WORKING: {title: Operated working, description: A working in use by an operator}
+      ABANDONED_WORKING: {title: Abandoned working, description: 'Abandoned, with an operator, legal successor or the
+          state liable for it'}
+      ABANDONED_EXPLORATION_WORKING: {title: Abandoned exploration working, description: Abandoned working made for exploration}
+      OLD_WORKING: {title: Old working, description: A working whose owner or legal successor does not exist or is not
+          known}
+      NOT_A_WORKING: {title: Not a working, description: 'Registered, then found not to be a mine working; kept, excluded
+          from default views'}
+      UNDETERMINED: {title: Undetermined, description: The register has not determined the category}
+  location_method:
+    title: Location method
+    description: How a recorded position was obtained
+    permissible_values:
+      GPS: {title: GPS observation}
+      FIELD_INSPECTION: {title: Field inspection}
+      AIR_PHOTO: {title: Air photo interpretation}
+      SATELLITE_IMAGE: {title: Digitised from satellite imagery}
+      TOPOGRAPHIC_MAP: {title: Topographic map}
+      GEOLOGICAL_MAP: {title: Geological map}
+      LEASE_PLAN: {title: Lease plan or lease file}
+      TENURE_SYSTEM: {title: Tenure location system}
+      PUBLISHED_REPORT: {title: Published report}
+      UNPUBLISHED_REPORT: {title: Unpublished report}
+      ADJUSTED: {title: Adjusted by validation}
+      OTHER: {title: Other}
+      UNKNOWN: {title: Unknown}
+  measure_category:
+    title: Measure category
+    description: Category of a resource, reserve or endowment estimate. CRIRSCO template categories are the spine (CRIRSCO-UNFC
+      bridging referenced, not copied); combined categories are kept as the source states them, never split
+    permissible_values:
+      MEASURED_RESOURCE: {title: Measured mineral resource}
+      INDICATED_RESOURCE: {title: Indicated mineral resource}
+      INFERRED_RESOURCE: {title: Inferred mineral resource}
+      MEASURED_INDICATED_RESOURCE: {title: Measured and indicated mineral resource (combined)}
+      MEASURED_INDICATED_INFERRED_RESOURCE: {title: 'Measured, indicated and inferred mineral resource (combined)'}
+      INDICATED_INFERRED_RESOURCE: {title: Indicated and inferred mineral resource (combined)}
+      PROVED_RESERVE: {title: Proved ore reserve}
+      PROBABLE_RESERVE: {title: Probable ore reserve}
+      PROVED_PROBABLE_RESERVE: {title: Proved and probable ore reserve (combined)}
+      HISTORICAL_ESTIMATE: {title: Historical estimate, description: An estimate made before or outside a reporting code;
+          never forced into a CRIRSCO category}
+      ENDOWMENT: {title: Endowment, description: Past production plus remaining resources (INSPIRE MR Endowment)}
+      UNCLASSIFIED: {title: Unclassified, description: An estimate the source gives without a category}
+      UNKNOWN: {title: Unknown}
+  mining_era:
+    title: Mining Era
+    description: Historical era of mining activity
+    permissible_values:
+      PREHISTORIC: {title: Prehistoric, description: Pre-recorded history mining}
+      ANCIENT:
+        title: Ancient
+        description: Ancient civilizations (before 500 CE)
+        annotations: {from_year: null, to_year: 500}
+      MEDIEVAL:
+        title: Medieval
+        description: Medieval period (500-1500 CE)
+        annotations: {from_year: 500, to_year: 1500}
+      PRE_INDUSTRIAL:
+        title: Pre-Industrial
+        description: Before industrial revolution
+        annotations: {from_year: 1500, to_year: 1750}
+      EARLY_INDUSTRIAL:
+        title: Early Industrial
+        description: Early industrial period (1750-1850)
+        annotations: {from_year: 1750, to_year: 1850}
+      MID_INDUSTRIAL:
+        title: Mid Industrial
+        description: Mid industrial (1850-1900)
+        annotations: {from_year: 1850, to_year: 1900}
+      LATE_INDUSTRIAL:
+        title: Late Industrial
+        description: Late industrial (1900-1950)
+        annotations: {from_year: 1900, to_year: 1945}
+      POST_WAR:
+        title: Post-War
+        description: Post-WWII era (1945-1980)
+        annotations: {from_year: 1945, to_year: 1980}
+      MODERN:
+        title: Modern
+        description: Modern era (1980-2010)
+        annotations: {from_year: 1980, to_year: 2010}
+      CONTEMPORARY:
+        title: Contemporary
+        description: Contemporary (2010-present)
+        annotations: {from_year: 2010, to_year: null}
+      MIXED: {title: Mixed, description: Multiple eras of activity}
+      OTHER: {title: Other, description: Other era not listed}
+      UNKNOWN: {title: Unknown, description: Era not determined}
+  mining_method:
+    title: Mining Method
+    description: Primary extraction method used
+    permissible_values:
+      OPEN_PIT: {title: Open Pit, description: Surface mining with open pit}
+      OPEN_CUT: {title: Open Cut, description: Surface mining with open cut}
+      STRIP: {title: Strip Mining, description: Surface strip mining}
+      QUARRY: {title: Quarry, description: Quarry extraction}
+      DREDGE: {title: Dredge, description: Dredge mining}
+      ALLUVIAL: {title: Alluvial, description: Alluvial/placer mining}
+      HYDRAULIC: {title: Hydraulic, description: Hydraulic mining}
+      UNDERGROUND: {title: Underground, description: General underground mining}
+      SHAFT: {title: Shaft, description: Mining by vertical shaft}
+      ADIT: {title: Adit, description: Mining by horizontal tunnel}
+      DECLINE: {title: Decline, description: Mining by sloped tunnel}
+      ROOM_AND_PILLAR: {title: Room and Pillar, description: Room and pillar method}
+      LONGWALL: {title: Longwall, description: Longwall mining}
+      CUT_AND_FILL: {title: Cut and Fill, description: Cut and fill stoping}
+      SUBLEVEL_STOPING: {title: Sublevel Stoping, description: Sublevel stoping}
+      BLOCK_CAVING: {title: Block Caving, description: Block cave mining}
+      SHRINKAGE: {title: Shrinkage Stoping, description: Shrinkage stope method}
+      IN_SITU: {title: In-Situ, description: In-situ recovery/leaching}
+      SOLUTION: {title: Solution Mining, description: Solution mining/ISR}
+      COMBINATION: {title: Combination, description: Multiple methods combined}
+      OTHER: {title: Other, description: Other method not listed}
+      UNKNOWN: {title: Unknown, description: Mining method not determined}
+  occurrence_status:
+    title: Occurrence Status
+    description: Status of a mineral occurrence or mine
+    permissible_values:
+      ACTIVE: {title: Active, description: The publisher records the site as operating.}
+      INACTIVE: {title: Inactive, description: The publisher records the site as not operating; it may resume.}
+      HISTORIC: {title: Historic, description: 'Historical occurrence, no longer operating'}
+      ABANDONED: {title: Abandoned, description: Permanently closed}
+      PROSPECT: {title: Prospect, description: 'Under exploration, not yet developed'}
+      CARE_MAINTENANCE: {title: Care & Maintenance, description: Temporarily suspended operations}
+      REHABILITATED: {title: Rehabilitated, description: Site has been rehabilitated}
+      DEVELOPMENT: {title: Development, description: 'Under development, not yet producing'}
+      OTHER: {title: Other, description: Other status not listed}
+      UNKNOWN: {title: Unknown, description: Status not determined}
+  ore_type:
+    title: Ore type
+    description: The class of material an activity worked, as sources state it
+    permissible_values:
+      HARD_ROCK: {title: Hard rock ore (reef)}
+      OXIDE: {title: Oxide ore}
+      SULPHIDE: {title: Sulphide ore}
+      ALLUVIAL: {title: Alluvium}
+      SOIL_REGOLITH: {title: Soil or regolith}
+      SANDS: {title: Marine or dune sands}
+      TAILINGS: {title: Tailings}
+      DUMP: {title: Dump}
+      WATER: {title: Water}
+      OIL: {title: Oil}
+      UNSPECIFIED: {title: Not specified, description: The source records production without a material class}
+      UNKNOWN: {title: Unknown}
+  party_kind:
+    title: Party kind
+    description: Whether a party is an organisation or a natural person
+    permissible_values:
+      ORGANISATION: {title: Organisation}
+      GOVERNMENT: {title: Government body}
+      PERSON: {title: Natural person}
+      UNKNOWN: {title: Unknown}
+  party_role:
+    title: Party role
+    description: The role a party has towards a site, tenure or document over a period
+    permissible_values:
+      OWNER: {title: Owner}
+      OPERATOR: {title: Operator}
+      EXPLORER: {title: Explorer, description: Held exploration title or explored the site}
+      TENURE_HOLDER: {title: Tenure holder, description: Principal holder of a tenure}
+      AUTHOR: {title: Author}
+      PUBLISHER: {title: Publisher}
+      OTHER: {title: Other}
+      UNKNOWN: {title: Unknown}
+  period_type:
+    title: Period type
+    description: What the time of an activity or measure means; decides whether amounts may be summed
+    permissible_values:
+      INTERVAL:
+        title: Stated interval
+        description: A from and to date or year as the source gives them
+        annotations: {summable: true}
+      CALENDAR_YEAR:
+        title: Calendar year
+        description: 1 January to 31 December
+        annotations: {summable: true}
+      FINANCIAL_YEAR:
+        title: Financial year
+        description: 1 July to 30 June (Australian reporting year)
+        annotations: {summable: true}
+      UNDATED:
+        title: Undated
+        description: An amount with no period stated; summable with other undated rows of the same record set only
+        annotations: {summable: true}
+      CUMULATIVE:
+        title: Cumulative to a date
+        description: A running total to the stated end; never added to intervals
+        annotations: {summable: false}
+      SUMMARY_TOTAL:
+        title: Publisher's total of other rows
+        description: A total the publisher computed from rows also landed (e.g. QLD Total_Ores_Prod); used to check, never
+          summed
+        annotations: {summable: false}
+      AS_AT:
+        title: As at a date
+        description: 'A state at one date: an estimate, a holding, a status'
+        annotations: {summable: false}
+      UNKNOWN:
+        title: Unknown
+        annotations: {summable: false}
+  place_kind:
+    title: Place kind
+    description: Kinds of node in the geography
+    permissible_values:
+      COUNTRY: {title: Country}
+      ADMIN1: {title: First-level region}
+      ADMIN2: {title: Second-level region}
+      MINING_FIELD: {title: Mining field or goldfield}
+      MINING_DISTRICT: {title: Mining district}
+      MAP_SHEET: {title: Map sheet, description: A topographic or geological map sheet used as an index}
+      DRAINAGE: {title: Stream or drainage}
+      PROGRAM_SITE: {title: Program site, description: A remediation program's site (QLD Abandoned Mines program)}
+      OTHER: {title: Other}
+  plan_feature:
+    title: Plan feature
+    description: What a plan or section shows that lets it be scaled and placed, as the documents/document_figures facet
+      tags it
+    permissible_values:
+      SCALE_STATED: {title: Scale stated, description: 'A ratio or an inches-to-feet scale in the text (1:960, 1" = 80'')'}
+      SCALE_BAR: {title: Scale bar}
+      NORTH_ARROW: {title: North arrow or north point}
+      GRID_COORDINATES: {title: Grid coordinates, description: 'Eastings and northings, a local mine grid or AMG/MGA values
+          on the margins'}
+      REDUCED_LEVELS: {title: Reduced levels, description: R.L. or elevation lines on a section}
+      LEVEL_LABELS: {title: Level labels, description: 'Named or numbered levels (100'' level, No. 4 level)'}
+      SHAFT_LABEL: {title: Named shaft or adit, description: 'A named collar or portal, which can tie the drawing to the
+          ground'}
+      LEGEND: {title: Legend}
+      TITLE_BLOCK: {title: Title block, description: 'Drawing number, company, date or draughtsman'}
+  product_form:
+    title: Product form
+    description: The form in which a produced commodity was recorded
+    permissible_values:
+      BULLION: {title: Bullion}
+      FINE: {title: Fine (refined content)}
+      METAL: {title: Metal}
+      MATTE: {title: Matte}
+      CONCENTRATE: {title: Concentrate}
+      UPGRADED_CONCENTRATE: {title: Upgraded concentrate}
+      ALLUVIAL_CONCENTRATE: {title: Alluvial concentrate}
+      ORE: {title: Ore}
+      ALLUVIAL_ORE: {title: Alluvial ore}
+      BENEFICIATED_ORE: {title: Beneficiated ore}
+      METALLURGICAL_ORE: {title: Metallurgical ore}
+      HAND_SORTED: {title: Hand sorted}
+      PRECIPITATE: {title: Precipitate}
+      PLATE: {title: Plate}
+      ROUGH_GEMSTONE: {title: Rough gemstone}
+      SPECIMEN: {title: Specimen}
+      CRUSHED_ROCK: {title: Crushed rock}
+      DIMENSION_STONE: {title: Dimension stone}
+      AGGREGATE: {title: Aggregate or decorative aggregate}
+      ABRASIVE: {title: Abrasive}
+      CRUDE_PETROLEUM: {title: Crude petroleum}
+      OTHER: {title: Other}
+      UNKNOWN: {title: Unknown}
+  remediation_status:
+    title: Remediation status
+    description: Remediation of a working or site. `compat` is the value in the gold features table (schema.REMEDIATION_STATUS)
+    permissible_values:
+      REMEDIATED:
+        title: Remediated
+        annotations: {judgement: true}
+      PARTLY_REMEDIATED:
+        title: Partly remediated
+        annotations: {judgement: true}
+      IN_PROGRESS:
+        title: Remediation in progress
+        annotations: {judgement: true}
+      NOT_REMEDIATED:
+        title: Not remediated
+        annotations: {judgement: true}
+      NOT_APPLICABLE: {title: Not applicable}
+      UNKNOWN: {title: Unknown}
+  reporting_code:
+    title: Reporting code
+    description: The code under which an estimate was reported; CRIRSCO family members and the pre-code state
+    permissible_values:
+      JORC: {title: JORC Code (edition not stated)}
+      JORC_1989: {title: JORC Code 1989}
+      JORC_1996: {title: JORC Code 1996}
+      JORC_1999: {title: JORC Code 1999}
+      JORC_2004: {title: JORC Code 2004}
+      JORC_2012: {title: JORC Code 2012}
+      NI_43_101: {title: NI 43-101 / CIM}
+      SAMREC: {title: SAMREC}
+      PERC: {title: PERC}
+      SK_1300: {title: S-K 1300}
+      PRE_CODE: {title: Before any reporting code, description: Dated before the first JORC Code (1989) in Australia}
+      NOT_STATED: {title: Not stated, description: The source gives a category but not the code}
+      UNKNOWN: {title: Unknown}
+  site_kind:
+    title: Site kind
+    description: The kind of record, independent of status
+    permissible_values:
+      MINE: {title: Mine, description: A place where material was or is extracted}
+      QUARRY: {title: Quarry, description: 'A mine or pit for construction materials: stone, gravel, sand, limestone,
+          clay'}
+      WORKINGS: {title: Workings, description: 'Minor or informal extraction recorded as an area: diggings, alluvial and
+          shallow workings, pits, dryblowing, scrapings'}
+      TREATMENT: {title: Treatment site, description: 'A mill, battery, smelter or processing site'}
+      DEPOSIT: {title: Deposit, description: A defined body of mineralisation with or without workings}
+      PROSPECT: {title: Prospect, description: An explored target with no production}
+      OCCURRENCE: {title: Occurrence, description: A recorded showing of mineralisation}
+      AREA: {title: Area, description: 'A named field or area rather than a point site: mineral field, resource area,
+          extractive interest area'}
+      INFRASTRUCTURE: {title: Infrastructure, description: 'Roads, dams, plant, dumps, tailings and other facilities recorded
+          as rows'}
+      OTHER: {title: Other, description: 'Drillholes, targets, observations and anything else that is not a site'}
+      UNKNOWN: {title: Unknown, description: The source does not say}
+  site_status:
+    title: Site status
+    description: Lifecycle status of a mine site or occurrence, harmonised across sources
+    permissible_values:
+      OPERATING: {title: Operating, description: The publisher records the site as producing.}
+      INTERMITTENT: {title: Intermittent, description: Worked seasonally or on and off}
+      CARE_MAINTENANCE: {title: Mothballed, description: 'Not operating, kept under care and maintenance by an operator;
+          may restart'}
+      CLOSED: {title: Closed, description: 'Ceased, shut or historic; no remediation information'}
+      ABANDONED: {title: Abandoned, description: The source explicitly says abandoned}
+      REHABILITATED:
+        title: Rehabilitated
+        description: Closed and remediated
+        annotations: {judgement: true}
+      UNDEVELOPED: {title: Undeveloped, description: 'Occurrence, prospect or project never worked'}
+      OTHER: {title: Other, description: A status outside the list}
+      UNKNOWN: {title: Unknown, description: The source gives no status}
+  size_class:
+    title: Size class
+    description: Harmonised size or significance of a site
+    permissible_values:
+      '5': {title: World class, description: 'Of world-wide significance, or giant'}
+      '4': {title: Major, description: 'Of national significance, or large'}
+      '3': {title: Significant, description: 'Of state significance, or medium'}
+      '2': {title: Minor, description: 'Locally significant, or small'}
+      '1': {title: Trivial, description: 'Low significance, very small, or an occurrence only'}
+  tenure_type:
+    title: Tenure type
+    description: Kinds of mining and exploration title
+    permissible_values:
+      MINING_LEASE: {title: Mining lease}
+      MINING_LEASE_APPLICATION: {title: Mining lease application}
+      MINING_CLAIM: {title: Mining claim}
+      EXPLORATION_PERMIT: {title: Exploration permit}
+      MINERAL_DEVELOPMENT_LICENCE: {title: Mineral development licence}
+      HISTORIC_LEASE: {title: Historic lease, description: 'A lease of a superseded act: gold mining lease, mineral lease,
+          dredging lease'}
+      PROSPECTING_TITLE: {title: Prospecting title, description: 'Prospecting area, prospecting permit'}
+      OTHER: {title: Other}
+      UNKNOWN: {title: Unknown}
+  text_kind:
+    title: Text kind
+    description: What a narrative text is about; decides its extraction facets
+    permissible_values:
+      REMARKS: {title: Remarks, description: 'General narrative about the occurrence: geology, workings, history mixed'}
+      SUMMARY: {title: Summary, description: A summary or abstract of the site}
+      HISTORY: {title: History, description: Historical information about the site}
+      WORKINGS: {title: Workings, description: Comments on the mine workings}
+      WORK_EXTENT: {title: Extent of workings, description: Dimensions of the workings (QLD WORK_EXTENT)}
+      LOCATION_NOTE: {title: Location note, description: How the position was obtained and how accurate it is}
+      LOCALITY: {title: Locality, description: A description of where the site is relative to places}
+      TENURE_HISTORY: {title: Tenure history, description: Old leases and claims over the site}
+      OWNERSHIP: {title: Ownership, description: Ownership details or history}
+      PLACE_NAME: {title: Place name, description: 'A mining field, stream or drainage name'}
+      SITE_CONDITIONS: {title: Site conditions, description: 'Vegetation, topography, fauna and other conditions at the
+          site'}
+      FIELD_RECORD: {title: Field record, description: 'Sketches, photographs, notebooks, GPS settings, map details'}
+      DEVELOPMENT: {title: Development, description: Proposed expansion or development potential}
+      SIGNIFICANCE: {title: Significance, description: 'Geological, cultural or other significance of the site'}
+      WEB_LINK: {title: Web link, description: An address on the web}
+      COMMENT: {title: Comment, description: Any other comment}
+      OTHER: {title: Other}
+  working_category:
+    title: Working Category
+    description: High-level category of mine working
+    permissible_values:
+      UNDERGROUND_ACCESS: {title: Underground Access, description: Vertical or inclined workings driven from the surface}
+      UNDERGROUND_DEVELOPMENT: {title: Underground Development, description: Horizontal underground development}
+      UNDERGROUND_EXTRACTION: {title: Underground Extraction, description: Extraction voids and stopes}
+      VENTILATION_SERVICES: {title: Ventilation & Services, description: Ventilation and service infrastructure}
+      SURFACE_WORKINGS: {title: Surface Workings, description: Surface excavations and workings}
+      INFRASTRUCTURE: {title: Infrastructure, description: Surface infrastructure}
+      EXPLORATION: {title: Exploration, description: Exploration workings}
+      OTHER: {title: Other, description: Other category not listed}
+      UNKNOWN: {title: Unknown, description: Category not determined}
+  working_facet:
+    title: Working type facet
+    description: Kinds of working the index pages drill down by, each a group of near-synonym working types
+    permissible_values:
+      SHAFT: {title: Shafts}
+      DECLINE: {title: Declines and inclines}
+      ADIT: {title: Adits and tunnels}
+      STOPE: {title: Stopes}
+      OPEN_CUT: {title: Open cuts}
+      PIT: {title: Pits}
+      TRENCH: {title: Trenches and costeans}
+      ALLUVIAL: {title: Alluvial workings}
+      QUARRY: {title: Quarries}
+      DUMP: {title: Dumps and tailings}
+      SUBSIDENCE: {title: Subsidence}
+  working_presence:
+    title: Working presence
+    description: Whether a source states that a site has a kind of working, independent of a count or a position
+    permissible_values:
+      PRESENT: {title: Present, description: 'The source states the working exists (a flag, or a count above zero)'}
+      ABSENT: {title: Absent, description: The source positively states none (a count of zero)}
+      UNKNOWN: {title: Unknown, description: The source is silent}
+  working_realm:
+    title: Working realm
+    description: Underground, surface, infrastructure or exploration
+    permissible_values:
+      UNDERGROUND: {title: Underground, description: 'Shafts, adits, declines, drives, stopes and other underground workings'}
+      SURFACE: {title: Surface workings, description: 'Open cuts, pits, quarries, trenches, costeans, alluvial workings,
+          dumps and tailings'}
+      INFRASTRUCTURE: {title: Infrastructure, description: 'Plant, dams, ponds, camps and other facilities'}
+      EXPLORATION: {title: Exploration, description: Drill sites and drillholes}
+      OTHER: {title: Other or unknown, description: A working of another or unknown type}
+  working_status:
+    title: Working Status
+    description: Physical state of the working, as a publisher records it
+    permissible_values:
+      ACTIVE: {title: Active, description: The publisher records the working as in use.}
+      INACTIVE: {title: Inactive, description: The publisher records the working as not in use and maintained.}
+      ABANDONED: {title: Abandoned, description: 'Abandoned, not maintained'}
+      COLLAPSED: {title: Collapsed, description: Collapsed or caved}
+      FLOODED: {title: Flooded, description: Flooded with water}
+      PARTIALLY_FLOODED: {title: Partially Flooded, description: Partially flooded}
+      BACKFILLED: {title: Backfilled, description: Backfilled with material}
+      CAPPED: {title: Capped, description: The publisher records the working as capped.}
+      FENCED: {title: Fenced, description: The publisher records the working as fenced.}
+      REHABILITATED:
+        title: Rehabilitated
+        description: The publisher records the working as rehabilitated.
+        annotations: {judgement: true}
+      ACCESSIBLE:
+        title: Accessible
+        description: The publisher records the working as accessible.
+        annotations: {judgement: true}
+      INACCESSIBLE:
+        title: Inaccessible
+        description: The publisher records the working as inaccessible.
+        annotations: {judgement: true}
+      UNSTABLE:
+        title: Unstable
+        description: The publisher records the working as unstable.
+        annotations: {judgement: true}
+      SUBSIDED: {title: Subsided, description: Surface subsidence occurred}
+      OTHER: {title: Other, description: Other status not listed}
+      UNKNOWN: {title: Unknown, description: Status not determined}
+  working_type:
+    title: Working Type
+    description: Specific type of mine working or feature
+    permissible_values:
+      SHAFT:
+        title: Shaft
+        description: Vertical excavation for hoisting and ventilation
+        annotations: {realm: UNDERGROUND}
+      PRODUCTION_SHAFT:
+        title: Production Shaft
+        description: Main hoisting shaft for ore
+        annotations: {realm: UNDERGROUND}
+      SERVICE_SHAFT:
+        title: Service Shaft
+        description: Personnel and materials shaft
+        annotations: {realm: UNDERGROUND}
+      VENTILATION_SHAFT:
+        title: Ventilation Shaft
+        description: Primary ventilation shaft
+        annotations: {realm: UNDERGROUND}
+      EMERGENCY_SHAFT:
+        title: Emergency Shaft
+        description: Emergency egress shaft
+        annotations: {realm: UNDERGROUND}
+      WINZE:
+        title: Winze
+        description: Internal shaft sunk from one level to lower level
+        annotations: {realm: UNDERGROUND}
+      RAISE:
+        title: Raise
+        description: Internal shaft driven upward from one level to higher level
+        annotations: {realm: UNDERGROUND}
+      DECLINE:
+        title: Decline
+        description: Inclined ramp for vehicles
+        annotations: {realm: UNDERGROUND}
+      INCLINE:
+        title: Incline
+        description: Inclined shaft (historic term)
+        annotations: {realm: UNDERGROUND}
+      ADIT:
+        title: Adit
+        description: Horizontal tunnel driven into hillside
+        annotations: {realm: UNDERGROUND}
+      PORTAL:
+        title: Portal
+        description: Mouth of an adit or decline
+        annotations: {realm: UNDERGROUND}
+      DRIVE:
+        title: Drive
+        description: Horizontal tunnel along ore body
+        annotations: {realm: UNDERGROUND}
+      TUNNEL:
+        title: Tunnel
+        description: Horizontal underground passage
+        annotations: {realm: UNDERGROUND}
+      CROSSCUT:
+        title: Crosscut
+        description: Tunnel driven across the strike of ore body
+        annotations: {realm: UNDERGROUND}
+      LEVEL:
+        title: Level
+        description: Horizontal working at specific depth
+        annotations: {realm: UNDERGROUND}
+      DRIFT:
+        title: Drift
+        description: Horizontal passage following ore
+        annotations: {realm: UNDERGROUND}
+      HAULAGE:
+        title: Haulage
+        description: Main transport drive
+        annotations: {realm: UNDERGROUND}
+      ACCESS:
+        title: Access Drive
+        description: Working driven to reach other workings
+        annotations: {realm: UNDERGROUND}
+      EXPLORATORY:
+        title: Exploratory Drive
+        description: Drive for exploration purposes
+        annotations: {realm: UNDERGROUND}
+      STOPE:
+        title: Stope
+        description: Excavation where ore is extracted (general)
+        annotations: {realm: UNDERGROUND}
+      OPEN_STOPE:
+        title: Open Stope
+        description: Unsupported stope
+        annotations: {realm: UNDERGROUND}
+      CUT_AND_FILL_STOPE:
+        title: Cut and Fill Stope
+        description: Cut and fill stoping void
+        annotations: {realm: UNDERGROUND}
+      SHRINKAGE_STOPE:
+        title: Shrinkage Stope
+        description: Shrinkage stoping void
+        annotations: {realm: UNDERGROUND}
+      LONGHOLE_STOPE:
+        title: Longhole Stope
+        description: Longhole open stope
+        annotations: {realm: UNDERGROUND}
+      SUBLEVEL_STOPE:
+        title: Sublevel Stope
+        description: Sublevel stoping void
+        annotations: {realm: UNDERGROUND}
+      BLOCK_CAVE:
+        title: Block Cave
+        description: Block cave extraction zone
+        annotations: {realm: UNDERGROUND}
+      PANEL_CAVE:
+        title: Panel Cave
+        description: Panel cave extraction zone
+        annotations: {realm: UNDERGROUND}
+      ROOM_AND_PILLAR:
+        title: Room and Pillar
+        description: Room and pillar working
+        annotations: {realm: UNDERGROUND}
+      LONGWALL:
+        title: Longwall
+        description: Longwall extraction face
+        annotations: {realm: UNDERGROUND}
+      CHAMBER:
+        title: Chamber
+        description: Large underground void/chamber
+        annotations: {realm: UNDERGROUND}
+      GLORY_HOLE:
+        title: Glory Hole
+        description: Vertical or near-vertical ore pass/extraction void
+        annotations: {realm: UNDERGROUND}
+      DRAWPOINT:
+        title: Drawpoint
+        description: Block cave drawpoint
+        annotations: {realm: UNDERGROUND}
+      UNDERCUT:
+        title: Undercut
+        description: Block/panel cave undercut level
+        annotations: {realm: UNDERGROUND}
+      VENT_SHAFT:
+        title: Ventilation Shaft
+        description: Vertical ventilation opening
+        annotations: {realm: UNDERGROUND}
+      VENT_RAISE:
+        title: Ventilation Raise
+        description: Internal ventilation raise
+        annotations: {realm: UNDERGROUND}
+      ESCAPEWAY:
+        title: Escapeway
+        description: Emergency escape route
+        annotations: {realm: UNDERGROUND}
+      ORE_PASS:
+        title: Ore Pass
+        description: Vertical/inclined ore transfer opening
+        annotations: {realm: UNDERGROUND}
+      WASTE_PASS:
+        title: Waste Pass
+        description: Vertical/inclined waste rock transfer
+        annotations: {realm: UNDERGROUND}
+      MANWAY:
+        title: Manway
+        description: Raise or ladder way for personnel
+        annotations: {realm: UNDERGROUND}
+      SUMP:
+        title: Sump
+        description: Underground water collection point
+        annotations: {realm: UNDERGROUND}
+      PUMP_STATION:
+        title: Pump Station
+        description: Underground pump station
+        annotations: {realm: UNDERGROUND}
+      REFUGE:
+        title: Refuge Chamber
+        description: Emergency refuge chamber
+        annotations: {realm: UNDERGROUND}
+      MAGAZINE:
+        title: Magazine
+        description: Explosives storage
+        annotations: {realm: UNDERGROUND}
+      WORKSHOP:
+        title: Underground Workshop
+        description: Underground maintenance area
+        annotations: {realm: UNDERGROUND}
+      OPEN_PIT:
+        title: Open Pit
+        description: Large open pit mine excavation
+        annotations: {realm: SURFACE}
+      OPEN_CUT:
+        title: Open Cut
+        description: Surface open cut mine
+        annotations: {realm: SURFACE}
+      PIT:
+        title: Pit
+        description: General pit/surface excavation
+        annotations: {realm: SURFACE}
+      TRENCH:
+        title: Trench
+        description: Exploration or extraction trench
+        annotations: {realm: SURFACE}
+      COSTEAN:
+        title: Costean
+        description: Shallow exploration trench
+        annotations: {realm: SURFACE}
+      COSTEANING:
+        title: Costeaning
+        description: Multiple shallow trenches
+        annotations: {realm: SURFACE}
+      ALLUVIAL:
+        title: Alluvial Workings
+        description: Alluvial/placer workings
+        annotations: {realm: SURFACE}
+      SLUICE:
+        title: Sluice
+        description: Sluice box location
+        annotations: {realm: SURFACE}
+      RACE:
+        title: Race
+        description: Water race for alluvial mining
+        annotations: {realm: SURFACE}
+      QUARRY:
+        title: Quarry
+        description: Quarry excavation
+        annotations: {realm: SURFACE}
+      BORROW_PIT:
+        title: Borrow Pit
+        description: Material borrow pit
+        annotations: {realm: SURFACE}
+      DIGGINGS:
+        title: Diggings
+        description: Historic diggings area
+        annotations: {realm: SURFACE}
+      FOSSICK:
+        title: Fossicking Area
+        description: Fossicking/prospecting area
+        annotations: {realm: SURFACE}
+      MULLOCK:
+        title: Mullock Heap
+        description: Waste rock heap from underground
+        annotations: {realm: SURFACE}
+      DUMP:
+        title: Waste Dump
+        description: Waste rock dump
+        annotations: {realm: SURFACE}
+      STOCKPILE:
+        title: Stockpile
+        description: Ore or material stockpile
+        annotations: {realm: SURFACE}
+      HEADFRAME:
+        title: Headframe
+        description: Shaft headframe/poppet head
+        annotations: {realm: INFRASTRUCTURE}
+      WINDER:
+        title: Winder House
+        description: Hoisting winder building
+        annotations: {realm: INFRASTRUCTURE}
+      PLANT:
+        title: Processing Plant
+        description: Ore processing facility
+        annotations: {realm: INFRASTRUCTURE}
+      MILL:
+        title: Mill
+        description: Grinding/milling facility
+        annotations: {realm: INFRASTRUCTURE}
+      CRUSHER:
+        title: Crusher
+        description: Crushing facility
+        annotations: {realm: INFRASTRUCTURE}
+      BATTERY:
+        title: Battery
+        description: Historic stamp battery
+        annotations: {realm: INFRASTRUCTURE}
+      CYANIDE:
+        title: Cyanide Plant
+        description: Cyanide processing facility
+        annotations: {realm: INFRASTRUCTURE}
+      LEACH_PAD:
+        title: Leach Pad
+        description: Heap leach pad
+        annotations: {realm: INFRASTRUCTURE}
+      DAM:
+        title: Dam
+        description: Water supply or process dam
+        annotations: {realm: INFRASTRUCTURE}
+      TAILINGS:
+        title: Tailings
+        description: Tailings storage facility
+        annotations: {realm: SURFACE}
+      SETTLING_POND:
+        title: Settling Pond
+        description: Process water settling pond
+        annotations: {realm: INFRASTRUCTURE}
+      TANK:
+        title: Tank
+        description: Storage tank
+        annotations: {realm: INFRASTRUCTURE}
+      OFFICE:
+        title: Office
+        description: Mine office building
+        annotations: {realm: INFRASTRUCTURE}
+      MAGAZINE_SURFACE:
+        title: Surface Magazine
+        description: Surface explosives storage
+        annotations: {realm: INFRASTRUCTURE}
+      WORKSHOP_SURFACE:
+        title: Surface Workshop
+        description: Surface maintenance workshop
+        annotations: {realm: INFRASTRUCTURE}
+      POWER:
+        title: Power Station
+        description: Power generation facility
+        annotations: {realm: INFRASTRUCTURE}
+      BOILER:
+        title: Boiler House
+        description: Boiler/steam plant
+        annotations: {realm: INFRASTRUCTURE}
+      SHACK:
+        title: Shack
+        description: Small building/shelter
+        annotations: {realm: INFRASTRUCTURE}
+      HUT:
+        title: Hut
+        description: Small hut/shelter
+        annotations: {realm: INFRASTRUCTURE}
+      CAMP:
+        title: Camp
+        description: Mining camp
+        annotations: {realm: INFRASTRUCTURE}
+      FOUNDATION:
+        title: Foundation
+        description: Building/machinery foundation
+        annotations: {realm: INFRASTRUCTURE}
+      CHIMNEY:
+        title: Chimney
+        description: Smelter/boiler chimney
+        annotations: {realm: INFRASTRUCTURE}
+      OTHER:
+        title: Other
+        description: Other working type not listed
+        annotations: {realm: OTHER}
+      UNKNOWN:
+        title: Unknown
+        description: Working type not determined
+        annotations: {realm: OTHER}
+      UNDERGROUND_UNSPECIFIED:
+        title: Underground workings
+        description: Underground workings whose type the source does not state
+        annotations: {realm: UNDERGROUND}
+      SURFACE_UNSPECIFIED:
+        title: Surface workings
+        description: Surface workings or an excavation whose type the source does not state
+        annotations: {realm: SURFACE}
+      DRILLHOLE:
+        title: Drillhole
+        description: A drill site or drillhole recorded as the location
+        annotations: {realm: EXPLORATION}
+      FACILITY:
+        title: Other facility
+        description: Roads, railways, airstrips, ports, pipelines, borefields, wells, buildings, loading and storage
+        annotations: {realm: INFRASTRUCTURE}
+      SUBSIDENCE:
+        title: Subsidence
+        description: Surface collapse over underground workings
+        annotations: {realm: UNDERGROUND}
+      SHALLOW_SHAFT:
+        title: Shallow shaft
+        description: A small, shallow shaft sunk by hand, usually for exploration, without hoisting plant
+        annotations: {realm: UNDERGROUND}
+  opening_profile:
+    title: Opening profile
+    description: Cross-section shape of a shaft or adit at its collar or portal
+    permissible_values:
+      CIRCULAR: {title: Circular}
+      RECTANGULAR: {title: Rectangular}
+      SQUARE: {title: Square}
+      OVAL: {title: Oval}
+      OTHER: {title: Other}
+      UNKNOWN: {title: Unknown}

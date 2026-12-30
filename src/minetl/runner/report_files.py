@@ -23,7 +23,7 @@ from typing import Any, ClassVar, cast
 import pyarrow as pa
 import pyarrow.compute as pc
 
-from minetl.connectors.ckan import DOCUMENT_FILES, DOCUMENTS
+from minetl.connectors.ckan import DOCUMENT_FILES, DOCUMENTS, file_marker
 from minetl.connectors.kind import LISTED, Ask, Body, Collection, Get, Traits, Unit
 from minetl.connectors.ports import JSON
 from minetl.connectors.registry import connector
@@ -90,7 +90,7 @@ class CkanFilesConnector(Collection):
                         file_id,
                         ask,
                         media_type,
-                        version=f"{row['size_bytes']}/{row['modified_at']}",
+                        version=file_marker(row["size_bytes"], row["modified_at"]),
                         size_bytes=row["size_bytes"],
                         at=records[row["document_urn"]],  # the record the file belongs to
                     ),

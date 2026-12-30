@@ -1,8 +1,20 @@
-# The words a name key drops, by the language of the mapping that says the name (design section 6). Words for a kind
-# of place only: never a commodity, so "Lady Jane Gold" and "Lady Jane Copper" stay two names. Quoted: YAML reads a
-# bare `no` as false. The words are folded as names are before they are compared.
-"en": ["adit", "claim", "colliery", "deposit", "deposits", "diggings", "lode", "mine", "mines", "no", "number",
-       "occurrence", "opencut", "pit", "pits", "prospect", "prospects", "quarries", "quarry", "shaft", "shafts",
-       "working", "workings"]
-"cs": ["č", "číslo", "dílo", "dobývka", "doly", "dolu", "důl", "důlní", "jáma", "komín", "ložisko", "lom", "pinka",
-       "propad", "šachta", "šachtice", "štola", "štoly", "úpadnice", "vrt"]
+# The words a name key reads, by the language of the mapping that says the name (design section 6). Quoted: YAML reads
+# a bare `no` as false. The words are folded as names are before they are compared.
+#   noise:    words for a kind of place, which the key drops, and the article. Never a commodity, so "Lady Jane Gold"
+#             and "Lady Jane Copper" stay two names.
+#   nameless: a name that contains one of these has no key.
+#   empty:    words that name nothing: a name with no other word that has a letter, noise apart, has no key.
+#   alike:    a word and the form it is read as. `&` is a word of its own.
+"en":
+  noise: ["adit", "claim", "colliery", "deposit", "deposits", "diggings", "lode", "mine", "mines", "no", "number",
+          "occurrence", "opencut", "pit", "pits", "prospect", "prospects", "quarries", "quarry", "shaft", "shafts", "the",
+          "working", "workings"]
+  nameless: ["unnamed", "un-named", "un named", "unrecorded"]
+  empty: ["unknown", "abandoned", "disused", "name"]
+  alike: {"mount": "mt", "saint": "st", "creek": "ck", "&": "and"}
+"cs":
+  noise: ["č", "číslo", "dílo", "dobývka", "doly", "dolu", "důl", "důlní", "jáma", "komín", "ložisko", "lom",
+          "pinka", "propad", "šachta", "šachtice", "štola", "štoly", "úpadnice", "vrt"]
+  nameless: ["bezejmenn", "nepojmenovan"]
+  empty: ["neznámý", "neznámá", "neznámé", "opuštěný", "opuštěná", "opuštěné", "název"]
+  alike: {"svatý": "sv", "svatá": "sv", "svaté": "sv"}

@@ -55,7 +55,7 @@ comes first. Each group can be built, shown and stopped on its own. Each task na
 Built before the rest of group 1: [plan.md](plan.md) has the order, the files of each task and what can run beside it.
 
 - [x] 2.0 The names, columns and schemas of the layer's tables in `contracts`, with `curated`, `mapping_origin`, `unknown` and `not_applicable`. Check: the scenarios of the `naming-and-contracts` delta; a conformance vector for each name and for a record's URN.
-- [ ] 2.1a The closed list as a pydantic model, and the loader of a source's mapping and its queries. Check: an unknown key fails and names it; a bare `of` that is no column, and `out_of_scope` on a column, are refused; `Location` of design section 4 loads as two blocks.
+- [x] 2.1a The closed list as a pydantic model, and the loader of a source's mapping and its queries. Check: an unknown key fails and names it; a bare `of` that is no column, and `out_of_scope` on a column, are refused; `Location` of design section 4 loads as two blocks.
 - [ ] 2.1b `select_of`, a block at a time: a query sees the stored table with `_row` and `_ord` (the order of the file; no stored column), and gives its `item` number; the part `label`; what the writer always does (design section 4). Check: a test for each key and part; two rows that say two things have two statement ids.
 - [ ] 2.1c `map_table`: codes, units, and `applies`, the first that holds. Check: a fixture for each; then 2.1a to 2.1c and 2.2 are counted as design section 16 counts, and over 500 lines the work stops and the owner is asked.
 - [ ] 2.1d The mappings of `au_qld_minocc` and `cz_cgs_dulni_dila` as blocks. Check: their golden facts; the counts of design section 4.

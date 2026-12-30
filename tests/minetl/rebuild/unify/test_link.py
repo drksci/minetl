@@ -14,12 +14,13 @@ import pyarrow as pa
 import pytest
 
 from minetl.contracts import record_id, unify_id
+from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.contracts.records import SCHEMA_FOLDER
 from minetl.contracts.types import ErratumOp, UnifyTable
 from minetl.engine.stamp import stamp
 from minetl.producers.spec import Output
 from minetl.unify.link import (
-    LinkMethod,
+    LicenceCondition,
     LinkRelation,
     UnusedReason,
     load_noise,
@@ -27,14 +28,24 @@ from minetl.unify.link import (
     near_links,
     said_links,
 )
+from minetl.unify.names import LinkMethod
+from minetl.unify.settings import Settings
 
 CATALOG = Path(__file__).resolve().parents[4] / "catalog"
 NOISE = load_noise(CATALOG)
-# the order of the methods, not a measure of any
-CONFIDENCE = {LinkMethod.ERRATUM: 1.0, LinkMethod.STATED: 1.0, LinkMethod.PLACE_NAME: 0.9, LinkMethod.PLACE: 0.7}
+CONFIDENCE = Settings.load(CATALOG).confidence
+CC_BY, SHARE_ALIKE = "CC-BY-4.0", "ODbL-1.0"
+CONDITIONS = {
+    CC_BY: [LicenceCondition.ATTRIBUTION],
+    SHARE_ALIKE: [LicenceCondition.ATTRIBUTION, LicenceCondition.SHARE_ALIKE],
+    NOT_STATED_LICENCE: [],
+}
 _TEXT, _NUMBER = pa.string(), pa.float64()
 RECORDS = pa.schema(
-    [("record_id", _TEXT), ("lon", _NUMBER), ("lat", _NUMBER), ("distance_m", _NUMBER), ("copied_m", _NUMBER)]
+    [
+        *[("record_id", _TEXT), ("lon", _NUMBER), ("lat", _NUMBER), ("distance_m", _NUMBER), ("copied_m", _NUMBER)],
+        *[("source", _TEXT), ("licence", _TEXT), ("conditions", pa.list_(_TEXT))],
+    ]
 )
 NAMES = pa.schema([("record_id", pa.string()), ("name", pa.string()), ("lang", pa.string())])
 COMMODITIES = pa.schema([("record_id", pa.string()), ("code", pa.string())])
@@ -54,9 +65,18 @@ def table(schema: pa.Schema, rows: Sequence[Mapping[str, Any]]) -> pa.Table:
     return pa.Table.from_pylist([dict(r) for r in rows], schema=schema)
 
 
-def at(record: str, north_m: float = 0, east: float = 145.0, within: float | None = 100, copied: float | None = None):
+def at(
+    record: str,
+    north_m: float = 0,
+    east: float = 145.0,
+    within: float | None = 100,
+    copied: float | None = None,
+    licence: str = CC_BY,
+):
     lat = -20.0 + north_m * METRE
-    return {"record_id": record, "lon": east, "lat": lat, "distance_m": within, "copied_m": copied}
+    source = record.split(":")[3].split("/")[0]
+    own = {"record_id": record, "lon": east, "lat": lat, "distance_m": within, "copied_m": copied}
+    return {**own, "source": source, "licence": licence, "conditions": CONDITIONS[licence]}
 
 
 def named(record: str, name: str, lang: str = "en") -> dict[str, str]:
@@ -157,13 +177,37 @@ def test_letters_and_digits_of_any_script_are_kept(con: duckdb.DuckDBPyConnectio
     assert found == {"Шахта №1": "шахта no1", "大立坑": "大立坑", wide: "wheal sarah", "?? -": None}
 
 
-def test_every_czech_name_keeps_a_key(con: duckdb.DuckDBPyConnection) -> None:
-    names = ["Štola Šárka č. 2", "Jáma Václav", "Důl Řimbaba", "Šachtice", "Štola", "Komín č. 3", "Lom U Lesa", "12"]
-    found = keys(con, [(n, "cs") for n in names])
-    assert all(found[n] for n in names)
+def test_a_czech_name_keeps_a_key_unless_it_names_nothing(con: duckdb.DuckDBPyConnection) -> None:
+    named_ones = ["Štola Šárka č. 2", "Jáma Václav", "Důl Řimbaba", "Komín č. 3 Barbora", "Lom U Lesa", "Svatá Anna"]
+    nameless = ["Šachtice", "Štola", "Komín č. 3", "12", "Bezejmenná štola", "Neznámé důlní dílo", "Opuštěný lom 4"]
+    found = keys(con, [(n, "cs") for n in named_ones + nameless])
+    assert all(found[n] for n in named_ones)
+    assert [found[n] for n in nameless] == [None] * len(nameless)
     assert found["Štola Šárka č. 2"] == "šárka 2"
-    assert found["Štola"] == "štola"  # nothing but a kind of place: the name is all there is
     assert found["Lom U Lesa"] == "u lesa"
+    assert found["Svatá Anna"] == "sv anna"
+
+
+def test_a_name_that_names_nothing_has_no_key(con: duckdb.DuckDBPyConnection) -> None:
+    nameless = [
+        "Shaft",
+        "Adit No 1",
+        "Unnamed Gold",
+        "Un-named",
+        "Unrecorded Mine",
+        "Abandoned shaft 2",
+        "Name unknown",
+    ]
+    found = keys(con, [(n, "en") for n in nameless])
+    assert [found[n] for n in nameless] == [None] * len(nameless)
+    assert keys(con, [("Abandoned Hope", "en")]) == {"Abandoned Hope": "abandoned hope"}
+
+
+def test_a_word_and_its_short_form_are_one(con: duckdb.DuckDBPyConnection) -> None:
+    found = keys(con, [(n, "en") for n in ("Mount Saint Creek", "Mt St Ck")])
+    assert set(found.values()) == {"mt st ck"}
+    found = keys(con, [(n, "en") for n in ("Hammer & Tap", "The Hammer and Tap")])
+    assert set(found.values()) == {"hammer and tap"}
 
 
 def test_noise_is_of_the_names_language(con: duckdb.DuckDBPyConnection) -> None:
@@ -203,12 +247,48 @@ def test_a_source_that_copies_positions_pairs_whatever_the_name(con: duckdb.Duck
     }
 
 
-def test_the_smaller_distance_of_the_two_holds_and_one_given_is_enough(con: duckdb.DuckDBPyConnection) -> None:
+def test_of_two_copy_distances_the_smaller_holds(con: duckdb.DuckDBPyConnection) -> None:
+    names = [named(A, "Comet"), named(B, "Rocket")]
+    assert not near(con, [at(A, copied=50), at(B, 20, copied=10)], names)
+    assert near(con, [at(A, copied=50), at(B, 20, copied=None)], names)
+
+
+def test_the_larger_name_distance_of_the_two_holds_and_one_given_is_enough(con: duckdb.DuckDBPyConnection) -> None:
     names = [named(A, "Comet"), named(B, "Comet")]
-    assert not near(con, [at(A, within=500), at(B, 200, within=100)], names)
+    assert near(con, [at(A, within=500), at(B, 200, within=100)], names)
+    assert near(con, [at(A, within=100), at(B, 200, within=500)], names)
     assert near(con, [at(A, within=500), at(B, 200, within=None)], names)
     assert near(con, [at(A, within=None), at(B, 200, within=500)], names)
+    assert not near(con, [at(A, within=100), at(B, 200, within=100)], names)
     assert not near(con, [at(A, within=None), at(B, within=None)], names)
+
+
+def test_nameless_records_do_not_pair_by_name(con: duckdb.DuckDBPyConnection) -> None:
+    assert not near(con, [at(A), at(B, 1)], [named(A, "Shaft"), named(B, "Shaft")])
+    assert not near(con, [at(A), at(B, 1)], [named(A, "Adit No 1"), named(B, "Shaft No 1")])
+
+
+def test_a_position_that_is_none_pairs_with_nothing(con: duckdb.DuckDBPyConnection) -> None:
+    names = [named(r, "Comet") for r in (A, B, C, D)]
+    for lon, lat in ((-1.8e308, -1.8e308), (1e30, -20.0), (145.0, 91.0), (0.0, 0.0), (float("nan"), -20.0)):
+        records = [{**at(r, copied=10), "lon": lon, "lat": lat} for r in (A, B)]
+        assert not near(con, [*records, at(C), at(D, 1)], names)[1:]
+
+
+def test_a_row_of_two_sources_has_no_source_and_the_more_restrictive_licence(
+    con: duckdb.DuckDBPyConnection,
+) -> None:
+    def rights(a: str, b: str, one_licence: str, other: str) -> tuple[str | None, str]:
+        records = [at(a, licence=one_licence), at(b, 1, licence=other)]
+        [row] = near(con, records, [named(a, "Comet"), named(b, "Comet")])
+        return row["source"], row["licence"]
+
+    assert rights(A, C, CC_BY, CC_BY) == ("xx_example_shafts", CC_BY)
+    assert rights(A, B, CC_BY, NOT_STATED_LICENCE) == (None, NOT_STATED_LICENCE)
+    assert rights(A, B, NOT_STATED_LICENCE, SHARE_ALIKE) == (None, SHARE_ALIKE)
+    assert rights(A, B, SHARE_ALIKE, CC_BY) == (None, SHARE_ALIKE)
+    [row] = said(con, [A], [says(A, None, "gone")])
+    assert (row["source"], row["licence"]) == ("xx_example_shafts", CC_BY)
 
 
 def test_commodities_that_share_nothing_lower_the_confidence(con: duckdb.DuckDBPyConnection) -> None:
@@ -247,7 +327,7 @@ def test_every_pair_within_reach_is_found(con: duckdb.DuckDBPyConnection) -> Non
 
 def test_the_order_of_the_input_changes_nothing(con: duckdb.DuckDBPyConnection) -> None:
     ids = [one(str(i)) for i in range(40)]
-    records = [at(r, i * 7) for i, r in enumerate(ids)] + [at(ids[0], 3)]
+    records = [at(r, i * 7, copied=8) for i, r in enumerate(ids)] + [at(ids[0], 3)]
     names = [named(r, "Comet" if i % 2 else "Rocket") for i, r in enumerate(ids)] + [named(ids[0], "Comet")]
     wares = [(r, "AU" if i % 3 else "CU") for i, r in enumerate(ids)]
     errata = [erratum("e1", ErratumOp.UNLINK, ids[3], ids[1]), erratum("e2", ErratumOp.UNLINK, ids[1], ids[3])]
@@ -271,7 +351,9 @@ def test_an_unlink_forbids_the_pair_whichever_way_it_is_said(con: duckdb.DuckDBP
     assert [(r["used"], r["unused_reason"]) for r in rows] == [(False, UnusedReason.UNLINKED)]
     assert json.loads(rows[0]["evidence"])["erratum_id"] == "e1"
 
-    rows = said(con, [A, B], [says(A, B)], never)
+    rows = said(con, [A, B], [{**says(A, B), "evidence": '{"column": "same_as"}'}], never)
+    stated = next(r for r in rows if r["method"] == LinkMethod.STATED)
+    assert json.loads(stated["evidence"]) == {"column": "same_as", "erratum_id": "e1"}
     found = {(r["method"], r["used"], r["unused_reason"]) for r in rows}
     assert found == {
         (LinkMethod.STATED, False, UnusedReason.UNLINKED),

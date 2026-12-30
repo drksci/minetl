@@ -51,7 +51,7 @@ _NEW_PROPERTY = object_of(
 )
 
 # `not_understood` is a meaning. As a reason it is what a mapping says of a column that nobody has read.
-_ASIDE = or_null(one_of(a for a in Aside if a != Aside.NOT_UNDERSTOOD))
+_ASIDE = or_null(one_of(a for a in Aside if a not in (Aside.NOT_UNDERSTOOD, Aside.OUT_OF_SCOPE)))
 
 SCHEMAS: dict[QuestionKind, Json] = {
     QuestionKind.VOCABULARY: object_of(

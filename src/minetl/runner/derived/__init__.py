@@ -10,7 +10,7 @@ What a producer is given and how it is declared: `reader.py`.
 
 from __future__ import annotations
 
-from minetl.runner.derived import history, links, text
+from minetl.runner.derived import blobs, history, links, text
 from minetl.runner.derived.reader import Registered
 
 REGISTRY: tuple[Registered, ...] = (  # in build order; `run` stays last: it is made when anything before it changed
@@ -18,5 +18,7 @@ REGISTRY: tuple[Registered, ...] = (  # in build order; `run` stays last: it is 
     Registered(links.RESOLVE, ("statement", "site"), links.link_steps),
     Registered(text.READ_TEXT, (), text.document_steps),
     Registered(text.CHUNK_TEXT, (text.READ_TEXT.id,), text.chunk_steps),
+    Registered(blobs.BLOB, (), blobs.blob_steps),
+    Registered(blobs.BLOB_ORIGIN, (), blobs.origin_steps),
     Registered(history.RUN, (), history.run_steps),
 )

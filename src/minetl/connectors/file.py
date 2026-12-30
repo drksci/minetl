@@ -23,7 +23,7 @@ import io
 import shutil
 import tempfile
 import zipfile
-from collections.abc import Generator, Iterable, Mapping
+from collections.abc import Generator, Iterable, Mapping, Sequence
 from contextlib import contextmanager
 from enum import StrEnum
 from pathlib import Path, PurePosixPath
@@ -33,7 +33,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 from pydantic import BaseModel, ConfigDict, Field
 
-from minetl.connectors import mdbtools
+from minetl.connectors import fgdc, mdbtools
 from minetl.connectors.access import export_table, slugs
 from minetl.connectors.file_tables import (
     Position,
@@ -48,7 +48,7 @@ from minetl.connectors.file_tables import (
 )
 from minetl.connectors.kind import AUX, Answer, Ask, Body, Fetched, Get, Kind, PointsAt, Traits, Unit
 from minetl.connectors.mirrored import Storage
-from minetl.connectors.ogr import vector_tables
+from minetl.connectors.ogr import column_words, vector_tables
 from minetl.connectors.osm_pbf import OsmTable, osm_tables
 from minetl.connectors.ports import (
     DATA,
@@ -147,6 +147,7 @@ class FileConnector(Kind):
     Options = FileOptions
     options: FileOptions
     spools = True
+    describes_from_pages = True
 
     def __init__(self, spec: ConnectorSpec, options: FileOptions, context: ConnectorContext) -> None:
         if options.format == Format.XML and not options.record_tag:
@@ -247,6 +248,35 @@ class FileConnector(Kind):
             body = stream.read()
         by_crs = {Format.GEOJSON: geojson_table, Format.KML: kml_table, Format.PARQUET: parquet_table}.get(o.format)
         return {DATA: by_crs(body, self.spec.crs) if by_crs else sparql_json_table(body)}
+
+    def described(self, table: str, bodies: Sequence[Body]) -> Mapping[str, Mapping[str, str]]:
+        """Of the formats that hold or are zipped with words for their columns. A document that cannot be read says
+        nothing here; its decode says why."""
+        o = self.options
+        held = [b for b in bodies if b.part != AUX]
+        if o.format not in (Format.SHAPEFILE, Format.GDB) and (o.format != Format.CSV or o.archive is None):
+            return {}
+        if not held:
+            return {}
+        only = held[0].data if len(held) == 1 else None
+        try:
+            with _as_file(only if isinstance(only, Path) else None, held) as file:
+                if o.format != Format.CSV:
+                    named = o.member if isinstance(o.member, tuple) else (o.member,) if o.member else ()
+                    return column_words(file, o.format, named).get(table, {})
+                member = PurePosixPath(str(o.member))
+                with zipfile.ZipFile(file) as z:
+                    names = z.namelist()
+                    xml = sorted(n for n in names if n.lower().endswith(".xml"))
+                    found = [e for n in xml for e in fgdc.entities(z.read(n))]
+        except (ChangedShapeError, zipfile.BadZipFile):
+            return {}
+        others = [
+            PurePosixPath(n).stem
+            for n in names
+            if PurePosixPath(n).suffix.lower() == member.suffix.lower() and n != str(o.member)
+        ]
+        return fgdc.of_table(found, member.stem, others)
 
     def _csv(self, stream: IO[bytes], size: int) -> pa.Table:
         o = self.options

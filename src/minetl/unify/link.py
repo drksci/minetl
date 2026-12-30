@@ -12,13 +12,17 @@ join's. An `unlink` is itself a row, `used` false with the reason `unlink`, so t
 however far apart the pairs that would reach it.
 
 An input is a table or a dataset of the columns its parameter names; several rows of one record are read together.
-The rows come with the columns of `LINK_SCHEMA`, ordered; the common columns are the engine's to stamp.
+The rows come with the columns of `LINK_SCHEMA`, ordered; the other common columns are the engine's to stamp.
+
+`source` and `licence` are the records' own (ADR 0005): a row of two sources has no `source` and the more restrictive
+licence. That a row under a share-alike licence goes to that source's own files is task 3.8's, not done here.
 """
 
 from __future__ import annotations
 
 import unicodedata
 from collections.abc import Iterator, Mapping
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
 
@@ -29,25 +33,18 @@ from duckdb.func import ARROW
 from duckdb.sqltypes import VARCHAR
 
 from minetl.contracts import Origin
+from minetl.contracts.columns import NOT_STATED_LICENCE
 from minetl.contracts.keys import UNIFY_KEYS
 from minetl.contracts.states import Named
 from minetl.contracts.types import ErratumOp, UnifyTable
 from minetl.engine.stamp import row_hashes
+from minetl.unify.names import LinkMethod
 
 NAME_NOISE = "unify/name_noise.yaml"  # in the catalogue
 # Two records whose commodities share nothing lose the pair to any other candidate: only the order of pairs reads it.
 DISJOINT_FACTOR = 0.5
 _M_PER_DEGREE = 111_320.0
 _BATCH = 100_000
-
-
-class LinkMethod(Named):
-    """How a pair was found, in the order in which `join` takes them."""
-
-    ERRATUM = "erratum"
-    STATED = "stated"
-    PLACE_NAME = "place_name"
-    PLACE = "place"
 
 
 class LinkRelation(Named):
@@ -65,6 +62,24 @@ class UnusedReason(Named):
     UNLINKED = "unlinked"  # an `unlink` forbids the pair
 
 
+class LicenceCondition(Named):
+    """What a source's entry says its licence asks (`licence_conditions`)."""
+
+    ATTRIBUTION = "attribution"
+    NON_COMMERCIAL = "non-commercial"
+    NO_DERIVATIVES = "no-derivatives"
+    SHARE_ALIKE = "share-alike"
+
+
+# The more restrictive of two licences has the higher rank. A licence that is not stated grants nothing, and a
+# share-alike one is above it because what rests on it is published as it says.
+_RANK = f"""CASE WHEN list_contains(conditions, '{LicenceCondition.SHARE_ALIKE}') THEN 5
+    WHEN licence = '{NOT_STATED_LICENCE}' THEN 4
+    WHEN list_contains(conditions, '{LicenceCondition.NO_DERIVATIVES}') THEN 3
+    WHEN list_contains(conditions, '{LicenceCondition.NON_COMMERCIAL}') THEN 2
+    WHEN list_contains(conditions, '{LicenceCondition.ATTRIBUTION}') THEN 1 ELSE 0 END"""
+
+
 LINK_SCHEMA = pa.schema(
     [
         ("id", pa.string()),
@@ -80,6 +95,8 @@ LINK_SCHEMA = pa.schema(
         ("evidence", pa.string()),  # JSON
         ("used", pa.bool_()),
         ("unused_reason", pa.string()),
+        ("source", pa.string()),
+        ("licence", pa.string()),
     ]
 )
 
@@ -98,44 +115,88 @@ def _folded(values: Any) -> pa.Array:
     return pa.array([None if v is None else _fold(v) for v in values.to_pylist()], pa.string())
 
 
-def load_noise(catalog: Path) -> dict[str, frozenset[str]]:
-    """The noise words of each language."""
-    said = cast("dict[str, list[str]]", yaml.safe_load((catalog / NAME_NOISE).read_text()))
-    return {lang: frozenset(_fold(w) for w in words) for lang, words in said.items()}
+@dataclass(frozen=True)
+class Words:
+    """What one language's words do to a name (`name_noise.yaml`)."""
+
+    noise: frozenset[str]
+    nameless: frozenset[str]
+    empty: frozenset[str]
+    alike: Mapping[str, str]
 
 
-def name_keys(con: duckdb.DuckDBPyConnection, names: Rows, noise: Mapping[str, frozenset[str]]) -> str:
+def load_noise(catalog: Path) -> dict[str, Words]:
+    """The words of each language, folded."""
+    said = cast("dict[str, dict[str, Any]]", yaml.safe_load((catalog / NAME_NOISE).read_text()))
+    return {
+        lang: Words(
+            noise=frozenset(map(_fold, words["noise"])),
+            nameless=frozenset(map(_fold, words["nameless"])),
+            empty=frozenset(map(_fold, words["empty"])),
+            alike={_fold(word): _fold(as_) for word, as_ in words["alike"].items()},
+        )
+        for lang, words in said.items()
+    }
+
+
+_WORDS_SCHEMA = pa.schema(
+    [
+        ("lang", pa.string()),
+        ("noise", pa.list_(pa.string())),
+        ("nameless", pa.list_(pa.string())),
+        ("empty", pa.list_(pa.string())),
+        ("short", pa.list_(pa.string())),
+        ("long", pa.list_(pa.string())),
+    ]
+)
+
+
+def name_keys(con: duckdb.DuckDBPyConnection, names: Rows, noise: Mapping[str, Words]) -> str:
     """The SQL of `(name, lang, name_key)`, one row for each distinct name and language of `names` (`name`, `lang`).
 
-    The key is the name folded, its letters, digits and marks of any script as words, without the noise words of its
-    language. A name of nothing but noise words keeps them all. It is null only for a name with no letter or digit.
+    The key is the name folded, its letters, digits and marks of any script as words, short forms read as one, without
+    the noise words of its language. It is null for a name that says it has none, and for one where no word with a
+    letter is left beyond noise and the words that name nothing: a number or a kind of place names no one thing.
     `lang` is a BCP 47 tag, of which the first part is read.
     """
     if not con.execute("SELECT 1 FROM duckdb_functions() WHERE function_name = 'minetl_fold'").fetchall():
         con.create_function("minetl_fold", _folded, [VARCHAR], VARCHAR, type=ARROW)
-    words = [(lang, word) for lang, all_of in sorted(noise.items()) for word in sorted(all_of)]
+    said = sorted(noise.items())
     con.register("link_name_rows", names)
     con.register(
-        "link_noise",
-        pa.table({"lang": [w[0] for w in words], "word": [w[1] for w in words]}, schema=_NOISE_SCHEMA),
+        "link_words",
+        pa.table(
+            {
+                "lang": [lang for lang, _ in said],
+                "noise": [sorted(w.noise) for _, w in said],
+                "nameless": [sorted(w.nameless) for _, w in said],
+                "empty": [sorted(w.empty) for _, w in said],
+                "long": [sorted(w.alike) for _, w in said],
+                "short": [[w.alike[long] for long in sorted(w.alike)] for _, w in said],
+            },
+            schema=_WORDS_SCHEMA,
+        ),
     )
     return r"""
-        SELECT name, lang, coalesce(
-                 nullif(array_to_string(list_filter(words, lambda w: NOT list_contains(dropped, w)), ' '), ''),
-                 nullif(array_to_string(words, ' '), '')) AS name_key
+        SELECT name, said_in AS lang,
+               CASE WHEN NOT is_nameless AND len(list_filter(words, lambda w:
+                             regexp_matches(w, '\p{L}') AND NOT list_contains(noise, w)
+                             AND NOT list_contains(empty, w))) > 0
+                    THEN array_to_string(list_filter(words, lambda w: NOT list_contains(noise, w)), ' ') END
+                 AS name_key
         FROM (
-          SELECT name, lang,
-                 list_filter(regexp_split_to_array(minetl_fold(name), '[^\p{L}\p{N}\p{M}]+'), lambda w: w <> '')
-                   AS words,
-                 coalesce(n.dropped, []::VARCHAR[]) AS dropped
-          FROM (SELECT DISTINCT name, lang FROM link_name_rows WHERE name IS NOT NULL)
-          LEFT JOIN (SELECT lang AS code, list(word) AS dropped FROM link_noise GROUP BY lang) n
-            ON n.code = lower(split_part(lang, '-', 1))
+          SELECT name, said_in, coalesce(n.noise, []) AS noise, coalesce(n.empty, []) AS empty,
+                 len(list_filter(coalesce(n.nameless, []), lambda m: contains(folded, m))) > 0 AS is_nameless,
+                 list_transform(
+                   regexp_extract_all(folded, '&|[\p{L}\p{N}\p{M}]+'),
+                   lambda w: coalesce(n.short[list_position(n.long, w)], w)) AS words
+          FROM (
+            SELECT name, lang AS said_in, minetl_fold(name) AS folded
+            FROM (SELECT DISTINCT name, lang FROM link_name_rows WHERE name IS NOT NULL)
+          )
+          LEFT JOIN link_words n ON n.lang = lower(split_part(said_in, '-', 1))
         )
     """
-
-
-_NOISE_SCHEMA = pa.schema([("lang", pa.string()), ("word", pa.string())])
 
 
 # ---- rows
@@ -156,10 +217,26 @@ _FORBIDDEN = f"""
 
 
 def _links(con: duckdb.DuckDBPyConnection, query: str) -> pa.RecordBatchReader:
-    """The rows of `query` (every column of `LINK_SCHEMA` but `id`), in the order of their key columns."""
+    """The rows of `query` (every column of `LINK_SCHEMA` but `id`, `source` and `licence`), in the order of their key
+    columns, with the source and the licence of the records of `link_records` that they link."""
     keys = UNIFY_KEYS[UnifyTable.LINK]
     order = ", ".join(f'"{c}" NULLS FIRST' for c in keys)
-    reader = con.sql(f"SELECT * FROM ({query}) ORDER BY {order}").to_arrow_reader(_BATCH)
+    con.execute(f"""
+        CREATE OR REPLACE TEMP TABLE link_rights AS
+        SELECT record_id, CASE WHEN count(DISTINCT source) = 1 THEN min(source) END AS source,
+               max({{'rank': {_RANK}, 'licence': licence}}) AS most
+        FROM link_records GROUP BY record_id
+    """)
+    reader = con.sql(f"""
+        SELECT q.*,
+               CASE WHEN b.record_id IS NULL OR a.source = b.source THEN a.source
+                    WHEN a.record_id IS NULL THEN b.source END AS source,
+               greatest(a.most, b.most).licence AS licence
+        FROM ({query}) q
+        LEFT JOIN link_rights a ON a.record_id = q.from_id
+        LEFT JOIN link_rights b ON b.record_id = q.to_id
+        ORDER BY {order}
+    """).to_arrow_reader(_BATCH)
 
     def batches() -> Iterator[pa.RecordBatch]:
         for batch in reader:
@@ -185,9 +262,10 @@ def said_links(
 ) -> pa.RecordBatchReader:
     """The links that errata and publishers state.
 
-    - `records`: `record_id`, every record there is.
+    - `records`: `record_id`, `source`, `licence`, `conditions` (the entry's `licence_conditions`): every record there
+      is.
     - `references`: `from_id`, `relation`, `of`, `to_id` (the URN the column's value forms, or null), `reference` (the
-      publisher's text), `evidence` (JSON): one row for each value of a mapped column that names a record.
+      publisher's text), `evidence` (a JSON object): one row for each value of a mapped column that names a record.
     - `errata`: `erratum_id`, `op`, `from_id`, `relation`, `to_id`: the `link` and `unlink` errata that fit, the
       record ids formed and the relation as this layer names it.
 
@@ -223,7 +301,9 @@ def said_links(
         judged AS (
             SELECT from_id, relation, "of", to_id, reference, method, origin,
                    CASE WHEN unlinked_by IS NULL THEN evidence
-                        ELSE CAST(json_object('erratum_id', unlinked_by) AS VARCHAR) END AS evidence,
+                        ELSE CAST(json_merge_patch(coalesce(evidence, '{{}}'),
+                                                   json_object('erratum_id', unlinked_by)) AS VARCHAR)
+                   END AS evidence,
                    CASE WHEN NOT is_found THEN '{UnusedReason.NO_RECORD}'
                         WHEN op = '{ErratumOp.UNLINK}' THEN '{UnusedReason.UNLINK}'
                         WHEN unlinked_by IS NOT NULL THEN '{UnusedReason.UNLINKED}' END AS unused_reason
@@ -247,50 +327,34 @@ def near_links(
     names: Rows,
     commodities: Rows,
     errata: Rows,
-    noise: Mapping[str, frozenset[str]],
+    noise: Mapping[str, Words],
     confidence: Mapping[LinkMethod, float],
 ) -> pa.RecordBatchReader:
     """The pairs of records of one kind that place and name give, `from_id` the lesser id.
 
-    - `records`: `record_id`, `lon`, `lat` (degrees, WGS 84 or as near), `distance_m` (the mapping's: how near a record
-      of an equal name must lie), `copied_m` (of a source that copies positions: how near any record must lie; null
-      for every other).
+    - `records`: as `said_links`, and `lon`, `lat` (degrees, WGS 84 or as near), `distance_m` (the mapping's: how near
+      a record of an equal name must lie), `copied_m` (of a source that copies positions: how near any record must
+      lie; null for every other). A position outside the globe, or at 0, 0, is none.
     - `names`: `record_id`, `name`, `lang`.
     - `commodities`: `record_id`, `code`.
     - `errata`: as `said_links`; only the `unlink`s are read.
 
-    A pair is as near as its records' nearest positions. Its limit is the smaller of the two records' distances, or
-    the one that is given. `place_name`: within `distance_m` and a name key in common. Else `place`: within
-    `copied_m`. Where both records say commodities and share none, the confidence is lowered.
+    A pair is as near as its records' nearest positions. `place_name`: a name key in common, within the larger
+    `distance_m` of the two. Else `place`: within the smaller `copied_m`. Where one record alone gives a distance, it
+    holds. Where both records say commodities and share none, the confidence is lowered.
     """
     con = con.cursor()
     keyed = name_keys(con, names, noise)
     con.register("link_records", records)
     con.register("link_commodities", commodities)
     con.register("link_errata", errata)
-    placed = "lon IS NOT NULL AND lat IS NOT NULL AND isfinite(lon) AND isfinite(lat)"
-    [(furthest,)] = con.execute(
-        f"SELECT max(greatest(coalesce(distance_m, 0), coalesce(copied_m, 0))) FROM link_records WHERE {placed}"
-    ).fetchall()
-    reach = float(furthest or 0)
-    # the side of a grid cell in degrees: no pair is further apart than one cell, north or east
-    side = max(reach, 1.0) / _M_PER_DEGREE
+    placed = "lat BETWEEN -90 AND 90 AND lon BETWEEN -180 AND 180 AND NOT (lat = 0 AND lon = 0)"
     con.execute(f"""
         CREATE OR REPLACE TEMP TABLE link_at AS
         SELECT record_id, split_part(record_id, ':', 3) AS kind, lon, lat,
-               min(min(distance_m)) OVER (PARTITION BY record_id) AS distance_m,
-               min(min(copied_m)) OVER (PARTITION BY record_id) AS copied_m,
-               CAST(floor(lat / {side!r}) AS BIGINT) AS y
+               max(max(distance_m)) OVER (PARTITION BY record_id) AS distance_m,
+               min(min(copied_m)) OVER (PARTITION BY record_id) AS copied_m
         FROM link_records WHERE {placed} GROUP BY record_id, lon, lat
-    """)
-    con.execute(f"""
-        CREATE OR REPLACE TEMP TABLE link_grid AS
-        SELECT y, {side!r} / greatest(cos(radians(least((abs(y) + 2) * {side!r}, 89.9))), 0.001) AS width
-        FROM (SELECT DISTINCT y + d AS y FROM link_at, range(-1, 2) AS r(d))
-    """)
-    con.execute("""
-        CREATE OR REPLACE TEMP TABLE link_cells AS
-        SELECT a.*, CAST(floor(a.lon / g.width) AS BIGINT) AS x FROM link_at a JOIN link_grid g USING (y)
     """)
     con.execute(f"CREATE OR REPLACE TEMP TABLE link_keys AS SELECT * FROM ({keyed}) WHERE name_key IS NOT NULL")
     con.execute("""
@@ -298,57 +362,33 @@ def near_links(
         SELECT DISTINCT n.record_id, k.name_key
         FROM link_name_rows n JOIN link_keys k ON k.name = n.name AND k.lang IS NOT DISTINCT FROM n.lang
     """)
-    # only a record with a distance of its own looks; a pair's other record may have none
-    con.execute(f"""
-        CREATE OR REPLACE TEMP TABLE link_close AS
-        WITH looks AS (
-            SELECT a.record_id, a.kind, a.lon, a.lat, a.distance_m, a.copied_m, g.y, g.width,
-                   a.lon + turn AS turned
-            FROM link_at a
-            CROSS JOIN range(-1, 2) AS r(d)
-            JOIN link_grid g ON g.y = a.y + r.d
-            CROSS JOIN (VALUES (-360.0), (0.0), (360.0)) AS t(turn)
-            WHERE (a.distance_m IS NOT NULL OR a.copied_m IS NOT NULL)
-              AND (turn = 0 OR abs(a.lon + turn) <= 180 + g.width)
-        ),
-        probes AS (
-            SELECT * EXCLUDE (turned, width, d), CAST(floor(turned / width) AS BIGINT) + d AS x
-            FROM looks, range(-1, 2) AS r(d)
-        ),
-        met AS (
-            SELECT least(a.record_id, b.record_id) AS from_id, greatest(a.record_id, b.record_id) AS to_id,
-                   sqrt(pow((a.lat - b.lat) * {_M_PER_DEGREE!r}, 2) + pow(
-                       (a.lon - b.lon - 360 * round((a.lon - b.lon) / 360)) * {_M_PER_DEGREE!r}
-                       * cos(radians((a.lat + b.lat) / 2)), 2)) AS metres,
-                   least(a.distance_m, b.distance_m) AS near_m, least(a.copied_m, b.copied_m) AS copied_m
-            FROM probes a JOIN link_cells b ON b.y = a.y AND b.x = a.x AND b.kind = a.kind
-            WHERE a.record_id <> b.record_id
-        )
-        SELECT from_id, to_id, min(metres) AS metres, min(near_m) AS near_m, min(copied_m) AS copied_m
-        FROM met WHERE metres <= greatest(near_m, copied_m) GROUP BY from_id, to_id
-    """)
+    # names first: only records that share a key ever meet, however far a mapping says to look
+    _meet(
+        con,
+        "link_by_name",
+        "(SELECT * FROM link_at JOIN link_named USING (record_id))",
+        "distance_m",
+        larger=True,
+        by_name=True,
+    )
+    # then place alone, for the sources that copy positions, as far as their own smaller distance
+    _meet(con, "link_by_place", "link_at", "copied_m", larger=False, by_name=False)
     query = f"""
         WITH wares AS (
             SELECT record_id, list(DISTINCT code) AS codes FROM link_commodities
             WHERE code IS NOT NULL GROUP BY record_id
         ),
-        shared AS (
-            SELECT c.from_id, c.to_id, min(a.name_key) AS name_key
-            FROM link_close c
-            JOIN link_named a ON a.record_id = c.from_id
-            JOIN link_named b ON b.record_id = c.to_id AND b.name_key = a.name_key
-            WHERE c.metres <= c.near_m
-            GROUP BY c.from_id, c.to_id
-        ),
         paired AS (
-            SELECT c.from_id, c.to_id, c.metres, s.name_key,
-                   CASE WHEN s.name_key IS NOT NULL THEN '{LinkMethod.PLACE_NAME}'
-                        WHEN c.metres <= c.copied_m THEN '{LinkMethod.PLACE}' END AS method,
-                   coalesce(NOT list_has_any(a.codes, b.codes), false) AS is_disjoint
-            FROM link_close c
-            LEFT JOIN shared s ON s.from_id = c.from_id AND s.to_id = c.to_id
-            LEFT JOIN wares a ON a.record_id = c.from_id
-            LEFT JOIN wares b ON b.record_id = c.to_id
+            SELECT from_id, to_id, coalesce(n.metres, p.metres) AS metres, n.name_key,
+                   CASE WHEN n.name_key IS NOT NULL THEN '{LinkMethod.PLACE_NAME}' ELSE '{LinkMethod.PLACE}' END
+                     AS method
+            FROM link_by_name n FULL JOIN link_by_place p USING (from_id, to_id)
+        ),
+        judged AS (
+            SELECT p.*, coalesce(NOT list_has_any(a.codes, b.codes), false) AS is_disjoint
+            FROM paired p
+            LEFT JOIN wares a ON a.record_id = p.from_id
+            LEFT JOIN wares b ON b.record_id = p.to_id
         )
         SELECT p.from_id, '{LinkRelation.SAME}' AS relation, CAST(NULL AS VARCHAR) AS "of", p.to_id,
                CAST(NULL AS VARCHAR) AS reference, method,
@@ -360,9 +400,57 @@ def near_links(
                END AS evidence,
                x.erratum_id IS NULL AS used,
                CASE WHEN x.erratum_id IS NOT NULL THEN '{UnusedReason.UNLINKED}' END AS unused_reason
-        FROM paired p
+        FROM judged p
         LEFT JOIN ({_FORBIDDEN}) x
           ON x.relation = '{LinkRelation.SAME}' AND x.a = p.from_id AND x.b = p.to_id
-        WHERE p.method IS NOT NULL
     """
     return _links(con, query)
+
+
+def _meet(con: duckdb.DuckDBPyConnection, into: str, rows: str, limit: str, *, larger: bool, by_name: bool) -> None:
+    """Makes `into`: `(from_id, to_id, metres, name_key)`, the pairs of `rows` of one kind that lie within the `limit`
+    of the two records (the larger of theirs, or the smaller), and with `by_name` share a `name_key`. Only a row
+    with a limit of its own looks; the other of a pair may have none."""
+    both = f"{'greatest' if larger else 'least'}(a.{limit}, b.{limit})"
+    key = "a.name_key" if by_name else "CAST(NULL AS VARCHAR)"
+    same_key = "AND b.name_key = a.name_key" if by_name else ""
+    [(furthest,)] = con.execute(f"SELECT max({limit}) FROM {rows}").fetchall()
+    # the side of a grid cell in degrees: no pair is further apart than one cell, north or east
+    side = max(float(furthest or 0), 1.0) / _M_PER_DEGREE
+    con.execute(f"""
+        CREATE OR REPLACE TEMP TABLE link_grid AS
+        SELECT y, {side!r} / greatest(cos(radians(least((abs(y) + 2) * {side!r}, 89.9))), 0.001) AS width
+        FROM (SELECT DISTINCT CAST(floor(lat / {side!r}) AS BIGINT) + d AS y FROM link_at, range(-1, 2) AS r(d))
+    """)
+    con.execute(f"""
+        CREATE OR REPLACE TEMP TABLE link_cells AS
+        SELECT a.*, g.y, CAST(floor(a.lon / g.width) AS BIGINT) AS x
+        FROM {rows} a JOIN link_grid g ON g.y = CAST(floor(a.lat / {side!r}) AS BIGINT)
+    """)
+    con.execute(f"""
+        CREATE OR REPLACE TEMP TABLE {into} AS
+        WITH looks AS (
+            SELECT a.* EXCLUDE (y, x), g.y, g.width, a.lon + turn AS turned
+            FROM link_cells a
+            CROSS JOIN range(-1, 2) AS r(d)
+            JOIN link_grid g ON g.y = a.y + r.d
+            CROSS JOIN (VALUES (-360.0), (0.0), (360.0)) AS t(turn)
+            WHERE a.{limit} IS NOT NULL AND (turn = 0 OR abs(a.lon + turn) <= 180 + g.width)
+        ),
+        probes AS (
+            SELECT * EXCLUDE (turned, width, d), CAST(floor(turned / width) AS BIGINT) + d AS x
+            FROM looks, range(-1, 2) AS r(d)
+        ),
+        met AS (
+            SELECT least(a.record_id, b.record_id) AS from_id, greatest(a.record_id, b.record_id) AS to_id,
+                   sqrt(pow((a.lat - b.lat) * {_M_PER_DEGREE!r}, 2) + pow(
+                       (a.lon - b.lon - 360 * round((a.lon - b.lon) / 360)) * {_M_PER_DEGREE!r}
+                       * cos(radians((a.lat + b.lat) / 2)), 2)) AS metres,
+                   {both} AS within_m, {key} AS name_key
+            FROM probes a
+            JOIN link_cells b ON b.y = a.y AND b.x = a.x AND b.kind = a.kind {same_key}
+            WHERE a.record_id <> b.record_id
+        )
+        SELECT from_id, to_id, min(metres) AS metres, min(name_key) AS name_key
+        FROM met WHERE metres <= within_m GROUP BY from_id, to_id
+    """)
