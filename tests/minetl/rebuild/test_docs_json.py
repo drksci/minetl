@@ -71,6 +71,7 @@ def test_every_command_and_enumeration_is_named() -> None:
         "status",
         "errata",
         "verify",
+        "ask",
         "withdraw",
     }
     assert "--offline" in {o["name"] for o in commands["run"]["options"]}

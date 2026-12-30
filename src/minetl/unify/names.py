@@ -1,0 +1,122 @@
+"""The names of the unify layer: every value with a meaning that its settings, questions, answers and records hold."""
+
+from __future__ import annotations
+
+from minetl.contracts.states import Named
+
+
+class ProviderName(Named):
+    """Who answers questions."""
+
+    SESSION = "session"
+    ANTHROPIC = "anthropic"
+
+
+class QuestionKind(Named):
+    """The closed set of questions, in the order in which they open."""
+
+    VOCABULARY = "vocabulary"
+    CHANGE = "change"
+
+
+class Look(Named):
+    """The first answer, or the blind second that is compared with it."""
+
+    FIRST = "first"
+    SECOND = "second"
+
+
+class Effort(Named):
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    XHIGH = "xhigh"
+    MAX = "max"
+
+
+class CallState(Named):
+    """What a call came to."""
+
+    ASKED = "asked"  # handed to the provider; no answer yet
+    ANSWERED = "answered"  # the answer passed its schema and its checks
+    INVALID = "invalid_answer"  # it did not
+    DECLINED = "declined"  # the model refused
+    CUT_SHORT = "cut_short"  # it reached its token limit
+    BROKEN = "broken"  # the provider gave no reply, or not one to read; or it refused every question of a run
+    REFUSED = "refused"  # the provider would not take the question itself: free, and a try
+
+
+class Basis(Named):
+    """What an answer can rest on: the parts of the evidence."""
+
+    NAME = "name"
+    ALIAS = "alias"
+    DESCRIPTION = "description"
+    TYPE = "type"
+    UNIT = "unit"
+    FILL = "fill"
+    VALUES = "values"
+    SHAPES = "shapes"
+    WORDS = "words"
+    RANGE = "range"
+    CODES = "codes"
+    EQUALS = "equals"  # the columns whose values its values nearly equal, or go one to one with
+    TABLE = "table"  # what the table is, and the columns beside it
+    LISTS = "lists"  # the definitions already there
+
+
+class Meaning(Named):
+    """What a `vocabulary` answer says of a column."""
+
+    PROPERTY = "property"  # one that is listed
+    NEW_PROPERTY = "new_property"  # one that the answer defines
+    DEPENDS_ON = "depends_on"  # another column of the row decides it
+    SEVERAL = "several"  # one cell states several properties
+    KEY = "key"  # it identifies a record, of this table or another
+    ASIDE = "aside"
+    NOT_UNDERSTOOD = "not_understood"
+
+
+class Relation(Named):
+    """What a join says of two columns of one source."""
+
+    REPEATED = "repeated"  # it says what a column of another table says, on every row
+    CODE_OF = "code_of"  # it is the code of a label beside it, as the publisher declares or names it
+    NEAR = "near"  # most of it is the same, or it goes one to one with it: evidence, and no more
+
+
+class Aside(Named):
+    """Why a column is set aside."""
+
+    SYSTEM = "system"
+    REPEATED = "repeated"
+    CONSTANT = "constant"
+    PROJECTION = "projection"
+    CODE_OF = "code_of"
+    EMPTY = "empty"
+    NOT_UNDERSTOOD = "not_understood"
+
+
+class ValueType(Named):
+    """The type of a property's values."""
+
+    NAME = "name"
+    TEXT = "text"
+    TERM = "term"
+    QUANTITY = "quantity"
+    COUNT = "count"
+    FLAG = "flag"
+    TIME = "time"
+    GEOMETRY = "geometry"
+    RELATION = "relation"
+
+
+class ChangeOp(Named):
+    """What a `change` answer does with the properties it was shown."""
+
+    KEEP = "keep"
+    MERGE = "merge"
+    RENAME = "rename"
+    SPLIT = "split"
+    RESTRUCTURE = "restructure"
+    NOT_UNDERSTOOD = "not_understood"

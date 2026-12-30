@@ -29,11 +29,13 @@ LOG_TAIL, LINE_LIMIT, HISTORY = 40, 300, 20
 DATA_PATHS = ("src/minetl/", "catalog/", "pyproject.toml", "uv.lock", "scripts/minetl-edition.sh")
 # Under those, what the Job does not read: request-only (dossier, AI) configuration, the scheduler itself, and the
 # rebuild's own packages, which nothing the Job runs may import (test_edition_schedule.py).
-REBUILD = ("contracts", "store", "landing", "producers", "engine", "harness", "runner")
+REBUILD = ("contracts", "store", "landing", "producers", "engine", "harness", "runner", "unify")
 NOT_DATA = (
     "src/minetl/jobs/edition_schedule.py",
     *(f"src/minetl/{package}/" for package in REBUILD),
     "catalog/enrich/",
+    "catalog/unify.yaml",
+    "catalog/unify_definitions.yaml",
     "catalog/minetl/prompts/",
     "catalog/minetl/budgets.yaml",
     "catalog/minetl/prices.yaml",
