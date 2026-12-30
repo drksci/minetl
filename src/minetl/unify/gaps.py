@@ -9,13 +9,17 @@ A gap is worked out from the mappings, the stored tables and the built statement
 
 from __future__ import annotations
 
-from collections.abc import Collection, Mapping, Sequence
+import json
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
 import duckdb
 
 from minetl.contracts.states import Named
+from minetl.contracts.types import ChangeOperation
+from minetl.unify.changes import Change
 from minetl.unify.choose import quoted
+from minetl.unify.columns import Column, table_key
 from minetl.unify.held import literal
 from minetl.unify.mapping import CodeRow, SourceMapping, TableMapping
 from minetl.unify.model import Ontology
@@ -31,6 +35,7 @@ class GapKind(Named):
     NO_ROW = "no_row"  # a column, or one that is set aside as not understood
     NO_TERM = "no_term"  # a word of a column
     NO_LINE = "no_line"  # a key space that `key_spaces.yaml` does not list
+    CHANGED = "changed"  # a column or a table whose row was written for another profile of it
 
 
 @dataclass(frozen=True)
@@ -44,15 +49,57 @@ class Gap:
     count: int = 0  # the statements or rows that hold a word
 
 
+@dataclass(frozen=True)
+class Stale:
+    """An applied `map` row whose column, or whose table where it says what several columns mean, has another profile
+    now than the one that it was written for."""
+
+    row: str  # its id
+    source: str
+    table: str
+    column: str | None
+    profile: str | None  # as it is now; None: the column is gone
+
+
+def stale(rows: Sequence[Change], columns: Sequence[Column]) -> list[Stale]:
+    """Of the live `map` rows, in their order, the last one of each subject, where its profile is not that of now. A
+    table's facts are compared only where they carry columns: they are otherwise tried with the columns' rows."""
+    tables: dict[tuple[str, str], list[Column]] = {}
+    for column in columns:
+        tables.setdefault((column.source, column.table), []).append(column)
+    last = {r.subject: r for r in rows if r.operation is ChangeOperation.MAP and r.profile is not None}
+    out: list[Stale] = []
+    for subject, row in last.items():
+        source, _, rest = subject.partition(":")
+        for (of, table), held in tables.items():
+            if of != source or not (rest == table or rest.startswith(f"{table}.")):
+                continue
+            if rest == table:
+                said = json.loads(row.after or "{}")
+                if not any(block.get("columns") for block in said.get("blocks", ())):
+                    continue
+                column, now = None, table_key(held)
+            else:
+                column = rest.removeprefix(f"{table}.")
+                if column not in {c.name for c in held}:
+                    column = column.partition("=")[0]
+                now = next((c.key for c in held if c.name == column), None)
+            if now != row.profile:
+                out.append(Stale(row.id, source, table, column, now))
+    return out
+
+
 def gaps(
     tables: Sequence[Table],
     layer: Layer,
     key_spaces: Collection[str] | None,
     config: Mapping[str, str | int] | None = None,
+    changed: Iterable[Stale] = (),
 ) -> list[Gap]:
     """The gaps of the stored `tables` under the mappings and statements of `layer`. Without `key_spaces` nothing is
-    said of any."""
-    out: list[Gap] = []
+    said of any. `changed` are the rows that `stale` finds."""
+    moved = {Gap(GapKind.CHANGED, s.source, s.table, s.column) for s in changed}
+    out = sorted(moved, key=lambda g: (g.source, g.table, str(g.column)))
     for table in tables:
         source, name = table.source, table.name
         mapping = layer.mappings[source]

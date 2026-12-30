@@ -151,7 +151,11 @@ def _table(question: Question) -> dict[str, Any]:
     for name in rest:
         for kind, _, short in (p.partition(".") for p in proposed[name][:1]):
             assert kind == "working"
-            rows.append(row(name, short, by="label" if "list" in listed[short] else None))
+            said = {
+                "by": "label" if "list" in listed[short] else None,
+                "unit": "m" if short.startswith("depth") else None,
+            }
+            rows.append(row(name, short, **said))
     aside = {c: Aside.NOT_UNDERSTOOD for c in rest if not proposed[c]}
     return mapping(block("working", evidence["table"]["source"], [key], *rows), **aside)
 

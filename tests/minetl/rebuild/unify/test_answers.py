@@ -128,7 +128,7 @@ def test_what_the_looks_say_differently_gives_nothing_and_is_counted(tmp_path: P
         if call.look != Look.SECOND:
             return
         if call.kind == QuestionKind.TABLE:
-            next(r for r in said["blocks"][0]["columns"] if r["column"] == "DEPTH")["unit"] = "m"
+            next(r for r in said["blocks"][0]["columns"] if r["column"] == "DEPTH")["unit"] = "[ft_i]"
         if call.kind == QuestionKind.CODE:
             said["values"][0] |= {"meaning": CodeMeaning.TERM, "term": "ADIT"}
 
@@ -175,6 +175,13 @@ def test_an_author_is_scored_on_what_a_person_wrote_too(tmp_path: Path) -> None:
     assert found == dict.fromkeys([FIRST_CODE, FIRST_TABLE, *second], Score(1, 2))
     assert scores(_open(columns, calls), catalog, left_out={SHAFTS}) == {}
     assert agreed(_open(columns, calls), catalog).sources == {SHAFTS}  # a property of ours is no person's
+
+
+def test_a_column_left_out_leaves_the_others_of_its_source_scored(tmp_path: Path) -> None:
+    columns, calls = _answered(tmp_path)
+    catalog = _persons(tmp_path / "catalog")
+    found = scores(_open(columns, calls), catalog, left_out={f"{SHAFTS}:data.DEPTH"})
+    assert (found[FIRST_TABLE], found[FIRST_CODE]) == (Score(1, 1), Score(1, 2))
 
 
 def test_too_few_answers_give_no_precision() -> None:

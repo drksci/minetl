@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -113,3 +113,8 @@ def read_columns(files: Iterable[Path], relations: Iterable[Path] = ()) -> list[
         Column(*at, facts=facts, values=tuple(values.get(at, ())), relations=tuple(said.get(at, ())))
         for at, facts in own.items()
     ]
+
+
+def table_key(columns: Sequence[Column]) -> str:
+    """A table as its publisher describes its columns: what a `table` question is known by."""
+    return params_hash(sorted(c.key for c in columns))
