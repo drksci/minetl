@@ -1,7 +1,9 @@
 # The vocabulary of the unify layer: what a person has written or pinned, and what has been adopted (design section 3 of
 # openspec/changes/unify-layer). LinkML's shape, read as plain YAML by src/minetl/unify/model.py. A kind is a class and
 # its properties are the class's attributes; a list of terms is an enum, in minetl/terms.yaml. Our annotations:
-# `choose`, `tolerance` (a position's is in metres), `applies`, `judgement`, `pinned`.
+# `choose`, `tolerance` (a position's is in metres), `applies`, `of` (the list that a value is about), `required`,
+# `from` and `expression` (a computed property) and `pinned`; on a term `judgement`, `group`, `realm`, `from_year`,
+# `to_year`, `summable` and `pinned`.
 id: https://github.com/drksci/minetl/ontology/minetl
 name: minetl
 prefixes: {linkml: 'https://w3id.org/linkml/', minetl: 'https://github.com/drksci/minetl/ontology/'}
@@ -117,7 +119,7 @@ classes:
         title: Size class by commodity
         range: size_class
         multivalued: true
-        annotations: {choose: every}
+        annotations: {choose: every, of: commodity}
         description: How large the deposit is for one of its commodities, in classes.
         in_subset: [asked]
       main_commodity_size:
@@ -173,14 +175,14 @@ classes:
       working_presence:
         range: working_presence
         multivalued: true
-        annotations: {choose: every}
+        annotations: {choose: every, of: working_type}
         description: Whether the site has workings of a stated type.
         in_subset: [asked]
       working_count:
         range: integer
         multivalued: true
         unit: {ucum_code: '1'}
-        annotations: {choose: largest}
+        annotations: {choose: largest, of: working_type}
         description: How many workings of a stated type the site has.
         in_subset: [asked]
       exposure_type:
@@ -347,7 +349,7 @@ classes:
       production_total:
         range: float
         multivalued: true
-        annotations: {choose: every}
+        annotations: {choose: every, of: commodity}
         description: The sum of a commodity produced at the site, over the periods that can be added.
       in_current_release:
         title: In the current release
@@ -355,6 +357,36 @@ classes:
         annotations: {choose: largest}
         description: Whether the newest release of the publisher holds the record.
       document_count: {title: Documents, range: integer, description: How many documents are linked to the site.}
+      site_document:
+        title: Documents cited
+        range: document
+        multivalued: true
+        description: A document that the row of the site cites or that reports on it.
+        annotations: {choose: every}
+      site_place:
+        title: Places
+        range: place
+        multivalued: true
+        description: A named place that the site is in, such as a mining field or a map sheet.
+        annotations: {choose: every}
+      site_tenure:
+        title: Titles
+        range: tenure
+        multivalued: true
+        description: A title to mine or explore that covers the site.
+        annotations: {choose: every}
+      tenure_party:
+        title: Title holders
+        range: party
+        multivalued: true
+        description: A person or body that holds a title over the site.
+        annotations: {choose: every}
+      same_as:
+        title: Same as
+        range: site
+        multivalued: true
+        description: Another record that the publisher says is this site.
+        annotations: {choose: every}
   working:
     description: 'One physical feature of mining: a shaft, adit, pit, dump or opening.'
     attributes:
@@ -387,7 +419,8 @@ classes:
         title: Depth
         range: float
         unit: {ucum_code: m}
-        annotations: {tolerance: 0.1}
+        annotations: {tolerance: 0.1, applies: 'working_type IN (''SHAFT'', ''SHALLOW_SHAFT'', ''PRODUCTION_SHAFT'', ''SERVICE_SHAFT'',
+            ''VENTILATION_SHAFT'', ''EMERGENCY_SHAFT'', ''VENT_SHAFT'', ''WINZE'', ''RAISE'', ''VENT_RAISE'', ''DRILLHOLE'')'}
         description: How deep the working is.
         in_subset: [asked]
       working_direction:
@@ -458,6 +491,43 @@ classes:
         description: The most that the depth of the working can be.
       country: {title: Country, range: string, description: The country that the working is in.}
       admin1: {title: Region, range: string, description: The first-level region of the country that the working is in.}
+      site_working: {title: Site of the working, range: site, description: The site that the publisher says the working
+          is part of.}
+      working_document:
+        title: Plans and documents
+        range: document
+        multivalued: true
+        description: A plan or other document of the working.
+        annotations: {choose: every}
+      working_place:
+        title: Places
+        range: place
+        multivalued: true
+        description: A named place that the working is in.
+        annotations: {choose: every}
+      length_m:
+        title: Length
+        range: float
+        unit: {ucum_code: m}
+        description: How long the working is.
+        annotations: {tolerance: 0.1, applies: 'working_type IN (''ADIT'', ''INCLINE'')'}
+      extent_m:
+        title: Extent
+        range: float
+        unit: {ucum_code: m}
+        description: A size of the working whose direction the publisher does not say.
+        annotations: {tolerance: 0.1}
+      elevation_m:
+        title: Elevation
+        range: float
+        unit: {ucum_code: m}
+        description: The height of the collar of the working above the publisher's datum.
+      legal_category: {title: Legal category, range: legal_category, description: The category that the law of the country
+          gives the working.}
+      working_status: {title: Status, range: working_status, description: 'The state of the working, as the publisher
+          records it.'}
+      opening_profile: {title: Opening profile, range: opening_profile, description: The shape of the cross-section of
+          the opening.}
   event:
     description: 'Something dated that happened or was measured at a site: production, a resource estimate, exploration.'
     attributes:
@@ -499,19 +569,19 @@ classes:
       commodity_amount:
         range: float
         multivalued: true
-        annotations: {choose: every}
+        annotations: {choose: every, of: commodity}
         description: How much of a commodity was produced, or is contained in a resource. Its unit is a part of it.
         in_subset: [asked]
       product_form:
         range: product_form
         multivalued: true
-        annotations: {choose: every}
+        annotations: {choose: every, of: commodity}
         description: The form in which the product was sold or counted, such as bullion or concentrate.
         in_subset: [asked]
       recovered_grade:
         range: float
         multivalued: true
-        annotations: {choose: every}
+        annotations: {choose: every, of: commodity}
         description: The grade worked out from what was recovered, not measured in the ground.
         in_subset: [asked]
       category:
@@ -534,13 +604,33 @@ classes:
       grade:
         range: float
         multivalued: true
-        annotations: {choose: every}
+        annotations: {choose: every, of: commodity}
         description: The grade of a resource or reserve in the ground.
         in_subset: [asked]
       size_class:
         range: size_class
         description: The class of size of the amount stated.
         in_subset: [asked]
+      event_type: {title: Type of event, range: activity_type, description: What kind of event it is.}
+      site: {title: Site, range: site, description: The site at which it happened.}
+      activity_party:
+        title: Parties
+        range: party
+        multivalued: true
+        description: A person or body that took part, such as an explorer.
+        annotations: {choose: every}
+      activity_tenure:
+        title: Titles
+        range: tenure
+        multivalued: true
+        description: A title under which it was done.
+        annotations: {choose: every}
+      measure_document:
+        title: Sources
+        range: document
+        multivalued: true
+        description: A document that the figure is taken from.
+        annotations: {choose: every}
   party:
     description: A person or body with a role.
     attributes:

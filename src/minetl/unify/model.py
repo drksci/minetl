@@ -42,6 +42,7 @@ BUILTIN = "linkml:"
 NUMBERS = frozenset({"decimal", "double", "float", "integer"})
 INCLUDABLE = frozenset({"id", "name", "prefixes", "default_prefix", "types", "classes", "enums"})
 SHARED = ("types", "classes", "enums")  # what an include adds to
+TERMS_NAMED_BY = {"group": "commodity_group", "realm": "working_realm"}  # a term's annotation, and the list it is of
 
 
 class Choose(Named):
@@ -57,13 +58,28 @@ class _Part(BaseModel):
 
 
 class Annotations(_Part):
-    """Our additions to LinkML, and the only ones."""
+    """Our additions to LinkML, on a property."""
 
     choose: Choose | None = None
     tolerance: float | None = Field(default=None, ge=0)
     applies: str | None = None
+    of: str | None = None  # the list of terms that each value is about one of
+    required: bool = False
+    from_: tuple[str, ...] = Field(default=(), alias="from")  # the properties a computed one is worked out from
+    expression: str | None = None
+    pinned: bool = False
+
+
+class TermAnnotations(_Part):
+    """Our additions to LinkML, on a term."""
+
     judgement: bool = False
     pinned: bool = False
+    group: str | None = None  # of a commodity, a term of `commodity_group`
+    realm: str | None = None  # of a type of working, a term of `working_realm`
+    from_year: int | None = None  # of an era: the first year in it
+    to_year: int | None = None  # and the first after it
+    summable: bool | None = None  # of a type of period: whether amounts over it may be added
 
 
 class _Element(_Part):
@@ -74,11 +90,10 @@ class _Element(_Part):
     close_mappings: tuple[str, ...] = ()
     broad_mappings: tuple[str, ...] = ()
     in_subset: tuple[str, ...] = ()
-    annotations: Annotations = Annotations()
 
 
 class Term(_Element):
-    pass
+    annotations: TermAnnotations = TermAnnotations()
 
 
 class Enum(_Element):
@@ -93,6 +108,7 @@ class Property(_Element):
     range: str | None = None
     multivalued: bool = False
     unit: Unit | None = None
+    annotations: Annotations = Annotations()
 
 
 class Kind(_Element):
@@ -144,8 +160,19 @@ class Ontology(_Part):
             for name, said in holder.attributes.items():
                 if said.unit and self._base(said.range or self.default_range) not in NUMBERS:
                     faults.append(f"{kind}.{name}: a unit, and no number")
-                if (predicate := said.annotations.applies) is not None and (why := self._unread(holder, predicate)):
+                ours = said.annotations
+                if ours.applies is not None and (why := self._unread(holder, ours.applies)):
                     faults.append(f"{kind}.{name}: applies {why}")
+                if ours.of is not None and ours.of not in self.enums:
+                    faults.append(f"{kind}.{name}: of `{ours.of}`, which is no list")
+                if unknown := set(ours.from_) - holder.attributes.keys():
+                    faults.append(f"{kind}.{name}: from names no property: {', '.join(sorted(unknown))}")
+        for listed, enum in self.enums.items():
+            for code, term in enum.permissible_values.items():
+                for key, of in TERMS_NAMED_BY.items():
+                    value = getattr(term.annotations, key)
+                    if value is not None and (of not in self.enums or value not in self.enums[of].permissible_values):
+                        faults.append(f"{listed}.{code}: {key} `{value}` is no term of {of}")
         if faults:
             raise ValueError("; ".join(faults))
         return self

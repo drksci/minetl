@@ -79,11 +79,20 @@ def test_a_range_that_names_no_enum_is_refused_and_named(tmp_path: Path) -> None
         load(_write(tmp_path, {"paint": {"range": "shade"}}))
 
 
-def test_an_included_enum_and_the_five_annotations_are_read(tmp_path: Path) -> None:
-    said = {"choose": "largest", "tolerance": 0.1, "applies": "paint IN ('RED')", "judgement": True, "pinned": True}
+def test_an_included_enum_and_our_annotations_are_read(tmp_path: Path) -> None:
+    said = {
+        "choose": "largest",
+        "tolerance": 0.1,
+        "applies": "paint IN ('RED')",
+        "of": "colour",
+        "required": True,
+        "from": ["paint"],
+        "expression": "paint",
+        "pinned": True,
+    }
     read = load(_write(tmp_path, {"paint": {"range": "colour", "annotations": said}}))
     annotations = read.classes["site"].attributes["paint"].annotations
-    assert annotations.model_dump() == said | {"choose": Choose.LARGEST}
+    assert annotations.model_dump(by_alias=True) == said | {"choose": Choose.LARGEST, "from": ("paint",)}
 
 
 def test_an_annotation_that_is_not_ours_is_refused(tmp_path: Path) -> None:
@@ -182,3 +191,66 @@ def test_an_applies_that_names_no_property_or_term_is_refused(tmp_path: Path, pr
     said = {"paint": {"range": "colour"}, "depth": {"range": "float", "annotations": {"applies": predicate}}}
     with pytest.raises(ValueError, match=why):
         load(_write(tmp_path, said))
+
+
+@pytest.mark.parametrize(
+    ("said", "why"),
+    [({"of": "shade"}, "of `shade`"), ({"from": ["shade"]}, "from names no property: shade")],
+)
+def test_an_annotation_that_names_nothing_is_refused(tmp_path: Path, said: dict[str, Any], why: str) -> None:
+    with pytest.raises(ValueError, match=why):
+        load(_write(tmp_path, {"paint": {"annotations": said}}))
+
+
+def test_a_term_of_no_group_is_refused(tmp_path: Path) -> None:
+    file = _write(tmp_path, {})
+    lists = {"commodity": {"permissible_values": {"AU": {"annotations": {"group": "NONE"}}}}}
+    (tmp_path / "lists.yaml").write_text(yaml.safe_dump({"enums": lists}))
+    with pytest.raises(ValueError, match=r"commodity\.AU: group `NONE`"):
+        load(file)
+
+
+def test_what_computed_properties_need_of_a_term_is_that_of_todays_lists() -> None:
+    enums = load(FILE).enums
+    for name, keys in {
+        "commodity": ["group"],
+        "working_type": ["realm"],
+        "mining_era": ["from_year", "to_year"],
+        "period_type": ["summable"],
+    }.items():
+        for code, term in _yaml(CATALOG / "ontology" / f"{name}.yaml")["terms"].items():
+            said = enums[name].permissible_values[str(code)].annotations
+            assert {k: getattr(said, k) for k in keys} == {k: term.get(k) for k in keys}, (name, code)
+
+
+def test_a_property_of_a_term_names_the_registrys_list() -> None:
+    wanted = {
+        (FOLDED.get(row["entity"], row["entity"]), row["id"]): row["per_term"]
+        for row in _yaml(CATALOG / "model" / "attributes.yaml")["attributes"]
+        if "per_term" in row
+    }
+    have = {
+        (kind, name): said.annotations.of
+        for kind, holder in load(FILE).classes.items()
+        for name, said in holder.attributes.items()
+        if said.annotations.of
+    }
+    assert len(wanted) == 8 and have == wanted
+
+
+def test_what_the_first_mappings_name_of_kinds_yaml_and_the_design_is_in_the_file() -> None:
+    classes = load(FILE).classes
+    wanted = {
+        "site": "site_document site_place site_tenure tenure_party same_as",
+        "working": "site_working working_document working_place length_m extent_m elevation_m legal_category"
+        " working_status opening_profile",
+        "event": "event_type site activity_party activity_tenure measure_document",
+    }
+    assert {k: set(v.split()) - classes[k].attributes.keys() for k, v in wanted.items()} == {k: set() for k in wanted}
+
+
+def test_a_depth_applies_to_every_kind_of_shaft_and_winze() -> None:
+    read = load(FILE)
+    depth = read.classes["working"].attributes["depth_m"].annotations.applies
+    shafts = [c for c in read.enums["working_type"].permissible_values if "SHAFT" in c or "WINZE" in c]
+    assert depth and len(shafts) > 5 and [c for c in shafts if f"'{c}'" not in depth] == []

@@ -197,7 +197,8 @@ could not be put in one question, and the class of a column's values, which need
   loads a range that names no enum without a word, which our check refuses.
 - **Our additions**, in LinkML's `annotations`: `choose` (which value wins), `tolerance` (how near two numbers are
   one value), `applies` (when the property applies to a record: a SQL predicate over the record's own terms),
-  `judgement: true` (a term that judges access or safety), `pinned: true` (the loop never changes it).
+  `judgement: true` (a term that judges access or safety), `pinned: true` (the loop never changes it). Also, for the tables: `of`, `required`, `from`, `expression`;
+  on a term `group`, `realm`, `from_year`, `to_year`, `summable`.
 - **Names in code.** Tables and their columns are built at run time from the vocabulary as it stands. Code is
   generated only for the names that code itself uses: the kinds, the common columns, `origin`, `missing`, the
   operations of a change. A property that the loop adds needs no release.
@@ -1327,7 +1328,7 @@ touches this layer, and where it goes:
 
 | Part | Framework or standard way | Ours | Owner |
 |---|---|---|---|
-| vocabulary | LinkML's shape, SKOS-style labels and mappings, UCUM units | five annotations; our loader and its check | no: the standard's own place for additions |
+| vocabulary | LinkML's shape, SKOS-style labels and mappings, UCUM units | our annotations; our loader and its check | no: the standard's own place for additions |
 | code mappings; matches to standards | SSSOM | none | no |
 | column mappings | SSSOM's columns for publishing; a plain function in CocoIndex | rows, and the writer of their query | about 440 lines, agreed 2026-12-29; 444 measured (section 16) |
 | reshaping a table; running a mapping | DuckDB SQL | none | no |
