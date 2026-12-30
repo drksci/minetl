@@ -10,8 +10,9 @@ A row that adds says what it adds in LinkML's own shape. `subject` is the path t
 | `enums.<list>` | a list with its terms |
 
 An addition is laid over the file as an include is: it adds, and a name that is already there is refused. The rows of
-one run go live in one commit, so they are laid together and may name one another in any order. A `map` row is a mapping
-and no part of the vocabulary. A change that an applied `undo` reverses is left out.
+one run go live in one commit, so they are laid together, lists first, and may name one another in any order. A `map`
+row is a mapping and no part of the vocabulary. A change that an applied `undo` reverses is left out; an undo is never
+undone.
 """
 
 from __future__ import annotations
@@ -25,7 +26,6 @@ from itertools import groupby
 from pathlib import Path
 from typing import Annotated, Any, cast
 
-import duckdb
 import pyarrow as pa
 import pyarrow.parquet as pq
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, ValidationError
@@ -34,13 +34,20 @@ from minetl.contracts.errors import ContractError
 from minetl.contracts.names import check_name
 from minetl.contracts.types import ChangeOperation, ChangeState, MappingOrigin
 from minetl.core.arrow import parquet_bytes
-from minetl.unify.model import Ontology, read_whole
+from minetl.unify.model import ColumnRole, Ontology, read_whole
 
 # LinkML's names of the parts of a schema
 _CLASSES = "classes"
 _ATTRIBUTES = "attributes"
 _ENUMS = "enums"
 _VALUES = "permissible_values"
+# what a property's further columns add to its name
+_BESIDE = (
+    f"_{ColumnRole.QUALIFIER}",
+    f"_{ColumnRole.UNIT}",
+    f"_{ColumnRole.ACCURACY}_m",
+    f"_{ColumnRole.MISSING}",
+)
 
 
 def _timed(text: str) -> str:
@@ -138,25 +145,46 @@ def read(path: Path) -> tuple[Change, ...]:
 
 def lay(file: Path, changes: Iterable[Change]) -> Laid:
     """The vocabulary of `file` with the applied rows laid over it in their order. It passes the load checks of the
-    file: a row that would make it fail is refused, and the vocabulary stands as it was before that row. A file that
-    fails them by itself raises, as `model.load` does."""
+    file: a row that would make it fail is refused, whatever it holds, and the vocabulary stands as it was without that
+    row. A file that fails them by itself raises, as `model.load` does, and so does an id given twice."""
+    rows = in_order(changes)
     # ordered again without the other rows, so that none of them moves a run
-    applied = in_order(c for c in in_order(changes) if c.state is ChangeState.APPLIED)
-    undone = {c.reverses for c in applied if c.operation is ChangeOperation.UNDO}
-    vocabulary = [c for c in applied if c.operation not in _NO_PART and c.id not in undone]
+    applied = in_order(c for c in rows if c.state is ChangeState.APPLIED)
+    by_id = {c.id: c for c in rows}
+    faults = {c.id: why for c in applied if (why := _wrong_reverse(c, by_id))}
+    sound = [c for c in applied if c.id not in faults]
+    undone = {c.reverses for c in sound if c.operation is ChangeOperation.UNDO}
+    vocabulary = [c for c in sound if c.operation not in _NO_PART and c.id not in undone]
     whole: Mapping[str, Any] = read_whole(file)
     ontology = Ontology.model_validate(whole)
-    refused: list[Refused] = []
     for _, of_run in groupby(vocabulary, key=lambda c: c.run):
-        run = list(of_run)
+        run = sorted(of_run, key=lambda c: not _is_list(c))  # a term needs its list; the order is otherwise kept
         try:  # all at once, which is one check for a run
             whole, ontology = _checked(whole, run)
-        except _FAULTS:
-            held, faults = _landing(whole, run)
-            refused += (Refused(c.id, faults[c.id]) for c in run if c.id in faults)
+        except Exception:  # whatever a row holds, it is refused and the build goes on
+            held, found = _landing(whole, run)
+            faults |= found
             if held:  # in the order of the rows, so that a column's place does not hang on when its row landed
                 whole, ontology = _checked(whole, [c for c in run if c.id in held])
-    return Laid(ontology, tuple(refused))
+    return Laid(ontology, tuple(Refused(c.id, faults[c.id]) for c in applied if c.id in faults))
+
+
+def _wrong_reverse(row: Change, by_id: Mapping[str, Change]) -> str | None:
+    """Why a row may not say what it says of `reverses`."""
+    if row.operation is not ChangeOperation.UNDO:
+        return None if row.reverses is None else "only an undo reverses a change"
+    if row.reverses is None:
+        return "an undo that reverses nothing"
+    if (target := by_id.get(row.reverses)) is None:
+        return f"reverses no change `{row.reverses}`"
+    if target.operation is ChangeOperation.UNDO:
+        return f"`{row.reverses}` is itself an undo, which is never undone"
+    return None
+
+
+def _is_list(row: Change) -> bool:
+    parts = row.subject.split(".", 3)
+    return len(parts) == 2 and parts[0] == _ENUMS
 
 
 def _checked(whole: Mapping[str, Any], rows: Iterable[Change]) -> tuple[Mapping[str, Any], Ontology]:
@@ -166,25 +194,49 @@ def _checked(whole: Mapping[str, Any], rows: Iterable[Change]) -> tuple[Mapping[
     return whole, Ontology.model_validate(whole)
 
 
+def _rivals(run: Sequence[Change]) -> set[str]:
+    """The rows of a run of which only one of two can stand: those that name one element, or one column."""
+    said = Counter(c.subject for c in run)
+    names = {s for s, n in said.items() if n > 1}
+    for subject in said:
+        for suffix in _BESIDE:
+            if subject.endswith(suffix) and (stem := subject.removesuffix(suffix)) in said:
+                names |= {subject, stem}
+    return {c.id for c in run if c.subject in names}
+
+
 def _landing(whole: Mapping[str, Any], run: Sequence[Change]) -> tuple[set[str], dict[str, str]]:
-    """The rows of a run that can be laid, and why each other cannot. They are laid one by one until none of the rest
-    lands, for a row may name one that comes after it."""
+    """The rows of a run that can be laid, and why each other cannot: what laying them one by one, until none of the
+    rest lands, would give. A part of the run that fails is halved until its bad rows stand alone; rivals are laid
+    one by one, so that the first of them wins."""
     held: set[str] = set()
     faults: dict[str, str] = {}
-    landed = True
-    while landed:
-        landed = False
-        for row in run:
-            if row.id in held:
-                continue
-            try:
-                whole, _ = _checked(whole, [row])
-            except _FAULTS as error:
-                faults[row.id] = _why(error)
+    again = False  # a row landed after one failed, which may have named it
+    alone = _rivals(run)
+
+    def place(rows: Sequence[Change]) -> None:
+        nonlocal whole, again
+        try:
+            whole, _ = _checked(whole, rows)
+        except Exception as error:
+            if len(rows) == 1:
+                faults[rows[0].id] = _why(error)
             else:
-                faults.pop(row.id, None)
-                held.add(row.id)
-                landed = True
+                place(rows[: len(rows) // 2])
+                place(rows[len(rows) // 2 :])
+        else:
+            held.update(c.id for c in rows)
+            again = again or bool(faults)
+
+    todo: list[Change] = list(run)
+    while todo:
+        faults.clear()
+        again = False
+        for _, part in groupby(todo, key=lambda c: c.id if c.id in alone else None):
+            place(list(part))
+        todo = [c for c in todo if c.id in faults]
+        if not again:
+            break
     return held, faults
 
 
@@ -198,6 +250,7 @@ def _definition(row: Change) -> dict[str, Any]:
     said = json.loads(row.after or "null", object_pairs_hook=_one_of_each)
     if not isinstance(said, dict):
         raise ValueError("`after` is no definition")
+    json.dumps(said, ensure_ascii=False).encode()  # half of a surrogate pair is no text, and no table holds it
     return cast("dict[str, Any]", said)
 
 
@@ -233,7 +286,6 @@ def _added(whole: Mapping[str, Any], row: Change) -> dict[str, Any]:
 _LAID: Mapping[ChangeOperation, Callable[[Mapping[str, Any], Change], dict[str, Any]]] = {ChangeOperation.ADD: _added}
 # a mapping is read by the mapping's loader, and an undo is the absence of what it reverses
 _NO_PART = frozenset({ChangeOperation.MAP, ChangeOperation.UNDO})
-_FAULTS = (ValueError, duckdb.Error, RecursionError)
 
 
 def _over(whole: Mapping[str, Any], row: Change) -> dict[str, Any]:

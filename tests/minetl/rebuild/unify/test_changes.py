@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import random
 from pathlib import Path
 from typing import Any
 
@@ -11,8 +12,10 @@ import pytest
 import yaml
 
 from minetl.contracts.errors import ContractError
+from minetl.contracts.keys import record_id
 from minetl.contracts.rows import row_faults
 from minetl.contracts.types import ChangeOperation, ChangeState, MappingOrigin, UnifyTable
+from minetl.unify import changes
 from minetl.unify.changes import (
     CHANGE_SCHEMA,
     Change,
@@ -28,6 +31,9 @@ from minetl.unify.changes import (
 from minetl.unify.choose import STATEMENT_SCHEMA
 from minetl.unify.kinds import kind_schema, kind_table
 from minetl.unify.model import load
+
+from .test_choose import said
+from .test_kinds import table, vocabulary
 
 pytestmark = pytest.mark.fast
 
@@ -99,10 +105,10 @@ def test_the_built_table_has_the_column() -> None:
 
 
 def test_a_term_added_is_accepted(tmp_path: Path) -> None:
-    rows = [_row("a", term_subject("colour", "BLUE.2"), {"title": "Blue"})]
+    rows = [_row("a", term_subject("colour", "BLUE_2"), {"title": "Blue"})]
     laid = lay(_vocabulary(tmp_path), rows)
     assert laid.refused == ()
-    assert list(laid.ontology.enums["colour"].permissible_values) == ["RED", "BLUE.2"]
+    assert list(laid.ontology.enums["colour"].permissible_values) == ["RED", "BLUE_2"]
 
 
 @pytest.mark.parametrize("state", [s for s in ChangeState if s is not ChangeState.APPLIED])
@@ -252,3 +258,156 @@ def test_an_id_given_twice_is_refused(tmp_path: Path) -> None:
 def test_a_time_without_a_zone_is_refused() -> None:
     with pytest.raises(ValueError, match="zone"):
         _depth(at="2027-01-01T00:00:00")
+
+
+@pytest.mark.parametrize("ids", [("a", "b"), ("b", "a")])
+def test_a_term_and_its_new_list_land_whatever_their_ids(tmp_path: Path, ids: tuple[str, str]) -> None:
+    rows = [
+        _row(ids[0], term_subject("shade", "PALE"), {}),
+        _row(ids[1], list_subject("shade"), {"permissible_values": {"DARK": {}}}),
+    ]
+    laid = lay(_vocabulary(tmp_path), rows)
+    assert laid.refused == ()
+    assert list(laid.ontology.enums["shade"].permissible_values) == ["DARK", "PALE"]
+
+
+_SITE = property_subject("site", "deep")
+_HOSTILE: list[tuple[str, Any]] = [
+    (_SITE, {"title": "\ud800"}),
+    (_SITE, {"aliases": ["\udfff"]}),
+    (_SITE, {"range": "float", "annotations": {"tolerance": float("inf")}}),
+    (_SITE, '{"range": "float", "annotations": {"tolerance": "NaN"}}'),
+    (_SITE, "[" * 100_000),
+    (_SITE, "[1]"),
+    (_SITE, "null"),
+    (_SITE, {"range": ["float"]}),
+    (_SITE, {"annotations": {"applies": "paint"}}),
+    (_SITE, {"annotations": {"applies": "abs(paint) = 1"}}),
+    (_SITE, {"annotations": {"applies": "paint::site = 'RED'"}}),
+    (_SITE, {"annotations": {"from": ["deep"], "expression": "("}}),
+    (term_subject("colour", " "), {}),
+    (term_subject("colour", "A\x00"), {}),
+    (term_subject("colour", "A" * 100_000), {}),
+    (term_subject("colour", "BLUE.2"), {}),
+    (term_subject("colour", "\ud7ff"), {}),
+    (list_subject("shade"), {"permissible_values": 5}),
+    (list_subject("shade"), {"permissible_values": {"a b": {}}}),
+    (list_subject("shade"), {}),
+    *((list_subject(n), {"permissible_values": {"X": {}}}) for n in ("string", "float", "integer", "site")),
+    ("classes..attributes.", {}),
+    ("enums.colour.permissible_values.", {}),
+    ("." * 50, {}),
+]
+
+
+@pytest.mark.parametrize(("subject", "after"), _HOSTILE)
+def test_whatever_a_row_holds_it_is_refused_and_nothing_raises(tmp_path: Path, subject: str, after: Any) -> None:
+    file = _vocabulary(tmp_path)
+    laid = lay(file, [_row("bad", subject, after)])
+    assert [r.id for r in laid.refused] == ["bad"]
+    assert laid.ontology == load(file)
+
+
+@pytest.mark.parametrize("name", ["string", "float", "name", "site"])
+def test_a_list_may_not_take_the_name_of_a_type_or_a_kind(tmp_path: Path, name: str) -> None:
+    laid = lay(FILE, [_row("bad", list_subject(name), {"permissible_values": {"X": {}}})])
+    assert [r.id for r in laid.refused] == ["bad"]
+    assert f"`{name}`" in laid.refused[0].reason
+
+
+@pytest.mark.parametrize(
+    ("predicate", "why"),
+    [("status", "not true or false"), ("abs(status)", "does not bind"), ("status::site = 'A'", "does not bind")],
+)
+def test_an_applies_that_is_no_condition_over_text_is_not_loaded(tmp_path: Path, predicate: str, why: str) -> None:
+    attributes = {"status": {"range": "state"}, "deep": {"range": "float", "annotations": {"applies": predicate}}}
+    with pytest.raises(ValueError, match=why):
+        vocabulary(tmp_path, attributes, {"state": {"permissible_values": {"A": {}}}})
+
+
+def test_an_applies_that_fails_on_a_term_does_not_stop_the_build(tmp_path: Path) -> None:
+    attributes = {"status": {"range": "state"}, "deep": {"range": "float", "annotations": {"applies": "status = 1"}}}
+    ontology = vocabulary(tmp_path, attributes, {"state": {"permissible_values": {"A": {}}}})
+    record = record_id("working", "xx_example_survey", "1")
+    stated = said(record, "status", term="A", kind="working")
+    assert table([stated], "working", ontology=ontology)[record]["deep_missing"] is not None
+
+
+def _undo(id: str, reverses: str | None) -> Change:
+    return _row(id, property_subject("site", "shaft_depth_m"), operation=ChangeOperation.UNDO, reverses=reverses)
+
+
+@pytest.mark.parametrize(
+    ("rows", "bad", "why"),
+    [
+        ([_undo("u", None)], "u", "reverses nothing"),
+        ([_undo("u", "nobody")], "u", "no change `nobody`"),
+        ([_depth(), _undo("t", "a"), _undo("u", "t")], "u", "is itself an undo"),
+        ([_depth(reverses="x")], "a", "only an undo"),
+    ],
+)
+def test_reverses_is_of_an_undo_and_names_a_change(tmp_path: Path, rows: list[Change], bad: str, why: str) -> None:
+    laid = lay(_vocabulary(tmp_path), rows)
+    assert [r.id for r in laid.refused] == [bad]
+    assert why in laid.refused[0].reason
+
+
+def _many(n: int) -> list[Change]:
+    return [_row(f"{i:04}", term_subject("colour", f"C{i}"), {}) for i in range(n)]
+
+
+def test_one_bad_row_in_a_long_run_costs_few_checks(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    checked = changes._checked  # pyright: ignore[reportPrivateUsage]
+    calls: list[int] = []
+
+    def counted(*args: Any) -> Any:
+        calls.append(1)
+        return checked(*args)
+
+    monkeypatch.setattr(changes, "_checked", counted)
+    rows = [*_many(256), _row("0100x", term_subject("colour", "RED"), {})]
+    laid = lay(_vocabulary(tmp_path), rows)
+    assert [r.id for r in laid.refused] == ["0100x"]
+    assert len(laid.ontology.enums["colour"].permissible_values) == 257
+    assert len(calls) < 30
+
+
+def _row_by_row(file: Path, rows: list[Change]) -> tuple[Any, set[str]]:
+    """One at a time, lists first, until none of the rest lands."""
+    whole: Any = changes.read_whole(file)
+    held: set[str] = set()
+    landed = True
+    while landed:
+        landed = False
+        for row in sorted(rows, key=lambda c: (len(c.subject.split(".", 3)) != 2, c.id)):
+            if row.id not in held:
+                try:
+                    whole, _ = changes._checked(whole, [row])  # pyright: ignore[reportPrivateUsage]
+                except Exception:
+                    continue
+                held.add(row.id)
+                landed = True
+    return whole, held
+
+
+@pytest.mark.parametrize("seed", range(12))
+def test_a_run_with_bad_rows_gives_what_row_by_row_gives(tmp_path: Path, seed: int) -> None:
+    said_: list[tuple[str, Any]] = [
+        (list_subject("shade"), {"permissible_values": {"DARK": {}}}),
+        (term_subject("shade", "PALE"), {}),
+        (property_subject("site", "shade"), {"range": "shade"}),
+        (property_subject("site", "deep"), {"annotations": {"from": ["wide"], "expression": "wide"}}),
+        (property_subject("site", "wide"), {}),
+        (property_subject("site", "wide"), {"title": "Again"}),
+        (property_subject("site", "wide_missing"), {}),
+        (property_subject("site", "name"), {}),
+        (property_subject("site", "lost"), {"range": "nowhere"}),
+        (term_subject("colour", "BLUE"), {}),
+        (term_subject("colour", "BLUE"), {"title": "Again"}),
+    ]
+    random.Random(seed).shuffle(said_)
+    rows = [_row(f"{i:02}", subject, after) for i, (subject, after) in enumerate(said_)]
+    file = _vocabulary(tmp_path)
+    _, held = _row_by_row(file, rows)
+    laid = lay(file, rows)
+    assert {r.id for r in laid.refused} == {r.id for r in rows} - held
