@@ -2,12 +2,12 @@
 data:
   lang: cs
   country: CZ
+  distance_m: 250  # as `site_from_nearest_position` of catalog/ontology/derivations.yaml says for sites
   aside:
     objectid: system
     id_sdd: system  # the row's number in the publisher's layer of notified workings
     y_sour: projection  # the S-JTSK coordinates of the point
     x_sour: projection
-    spravce: not_understood  # the custodian (`custodian`), left out: some of its values name private people
   blocks:
     - record: {kind: working, key_space: cz_cgs_dulni_dila, key: id_dd}
       columns:
@@ -17,8 +17,9 @@ data:
         oznameno_rok: notified
         sidlo_obu: authority_seat
         datum_zmen: record_updated
+        spravce: {is: custodian, to: {kind: party, key_space: cz_cgs_spravce}, nothing: [Není znám, Neexistuje, Nerelevantní]}
         cislo_oznameni: working_ref  # the number of the notification
-        druh_dila: {is: working_type, by: label}  # catalog/crosswalks/cz_cgs_dulni_dila.working_type.sssom.tsv
+        druh_dila: {is: working_type, by: label}  # its code rows: working_type.sssom.tsv, beside this file
         kategorie_dila: {is: legal_category, by: label}
         profil_dila: {is: opening_profile, by: label}
         surovina: {is: commodity, by: label}

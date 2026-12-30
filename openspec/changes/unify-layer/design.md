@@ -269,9 +269,10 @@ the three escapes are gone. What a mapping may say is a closed list, **as it sta
 | `to` | column | a relation: the kind and key space the column's value is a key in |
 | `by` | column | terms are found by the publisher's `code` or by its `label`. A value with no code row has not been judged: it is a term of the publisher's own list, kept under the source's name, with the publisher's word as its label, until `derive` groups it. A code row with no term (`sssom:NoTermFound`) has been judged: the word names nothing of this list, so it makes no statement of that property and is kept as text in `<property>_raw`. A publisher's text is never lost |
 | `unit`, `nothing`, `split` | column | the unit (UCUM); values that mean no value; a list in one cell, by a pattern DuckDB reads |
+| `codes` | column | the file of the column's code rows, by its stem, in the source's mapping folder (approved 30 December; built with `map_table`, task 2.1c) |
 | `readers` | column | the readers of free text allowed on it (the owner's "polyfills": the source says) |
 
-That is 5 keys on a table (`copied_m` was added on 30 December), 4 on a block and 11 on a column, with 10 parts and 8 reasons (the eighth, `out_of_scope`, was added on 29 December). Against the list the owner
+That is 5 keys on a table (`copied_m` was added on 30 December), 4 on a block and 12 on a column (`codes` was added on 30 December), with 10 parts and 8 reasons (the eighth, `out_of_scope`, was added on 29 December). Against the list the owner
 read: `shape` is `query` and stands on a block; `aside` stands on the table; one part (`label`) and one reason
 (`constant`) are added. Nothing else is, and each misfit of milestone 0 is taken below.
 
@@ -282,6 +283,9 @@ text is trimmed, and empty text is no value; a key that is a whole number served
 codes and labels are matched trimmed and without regard to case, and exactly only in a column where two code rows
 differ by case alone; a number written with its unit ("999 metres") is read as the number and the unit, which must be
 one UCUM knows or the value is `invalid`; the publisher's own text of every value is kept in the statement's `said`.
+
+A crosswalk of the rebuild lies beside the mapping and its queries, in `catalog/mappings/<source>/`, which the
+frozen pipeline's harmoniser does not read; a column names its file with `codes: <file stem>`.
 
 Codes are rows too, in the 49 crosswalk files as they are (SSSOM): this value of this column is that term, or, for a
 column that `names`, that property.

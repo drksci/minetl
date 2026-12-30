@@ -2,6 +2,7 @@
 data:
   lang: en
   country: au-qld
+  distance_m: 250  # as `site_from_nearest_position` of catalog/ontology/derivations.yaml says for sites
   aside:
     objectid: system
     geometry_wkb: repeated  # the point of `latitude` and `longitude`

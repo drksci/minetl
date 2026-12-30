@@ -1,10 +1,10 @@
 # curie_map:
-#   czft: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/cz_cgs_dulni_dila.working_type.sssom.tsv#
+#   czft: https://github.com/drksci/minetl/blob/main/catalog/mappings/cz_cgs_dulni_dila/working_type.sssom.tsv#
 #   amaterm: ama://term/
 #   skos: http://www.w3.org/2004/02/skos/core#
 #   semapv: https://w3id.org/semapv/vocab/
 #   sssom: https://w3id.org/sssom/
-# mapping_set_id: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/cz_cgs_dulni_dila.working_type.sssom.tsv
+# mapping_set_id: https://github.com/drksci/minetl/blob/main/catalog/mappings/cz_cgs_dulni_dila/working_type.sssom.tsv
 # mapping_set_version: '1'
 # license: https://creativecommons.org/licenses/by/4.0/
 # subject_source: Czech Geological Survey, register of mine workings, druh_dila (kind of working)
