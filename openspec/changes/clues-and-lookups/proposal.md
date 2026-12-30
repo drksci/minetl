@@ -1,7 +1,6 @@
 # Proposal: clues and lookups
 
-**Status: proposed on 2026-12-31. Not approved. No task starts until the architect writes the approval and its date
-here.** Design: [design.md](design.md).
+**Status: approved by the architect on 2026-12-31. It starts after `unify-layer` task 2.3b.** Design: [design.md](design.md).
 
 ## Why
 
@@ -97,6 +96,11 @@ Anything else is out of scope. No other change is edited: what this takes over f
 In the design, "Open Questions", each with a recommendation: (1) text vectors: none, a static local model, a paid
 service, or a transformer; (2) the satellite set as a source read at sites; (3) `clue` and `resolve` as our own;
 (4) a published full-text index.
+
+**Answers, 2026-12-31.** (3) The owner agreed that `clue` and `resolve` are our own, on DuckDB; task 6.3 writes the ADR.
+The architect ruled on the rest, as recommended: (1) no text vectors until words measurably miss, and then a local model
+or a paid service is the owner's to choose; (2) the satellite set is read at sites, last, and only proposes; (4) no
+published full-text index now. The seven parts of the page that have no home (design, decision 13) are not taken in here.
 
 ## Capabilities
 

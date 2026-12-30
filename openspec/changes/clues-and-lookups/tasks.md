@@ -1,6 +1,6 @@
 # Tasks
 
-Not approved: see `proposal.md`. One pull request a task, with its tests, this file's tick and the documents it names.
+Approved: see `proposal.md`. One pull request a task, with its tests, this file's tick and the documents it names.
 Targeted tests while working; the whole fast tier once, at the gate. Groups 1 to 4 use no model, no network and no
 money. **Needs** names what must be merged first; where it names nothing, `unify-run` is enough.
 
