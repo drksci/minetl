@@ -82,6 +82,8 @@ def test_an_unknown_key_fails_and_names_the_file_and_the_key(tmp_path: Path, tex
     [
         (table(aside={"a": "out_of_scope"}), "never of a column"),
         (table(aside="out_of_scope", lang="en"), "says nothing else"),
+        (table(aside="out_of_scope", copied_m=10), "says nothing else"),
+        (table(copied_m=-1), "copied_m"),
         (table(aside={"a": "boring"}), "boring"),
         (block(a={"part": "lat"}), "part of nothing"),
         (block(a={"is": "name", "with": "a"}), "needs a `part`"),
@@ -125,3 +127,9 @@ def test_a_column_that_is_said_twice_is_refused(tmp_path: Path) -> None:
     text = LOCATION.replace("        Mine Name: name\n", "        Mine Name: name\n        Mine Name: other_name\n")
     with pytest.raises(MappingError, match=r"given twice.*Mine Name"):
         load(tmp_path, text)
+
+
+def test_a_table_may_say_how_near_a_copied_position_lies(tmp_path: Path) -> None:
+    mapping = load(tmp_path, table(distance_m=250, copied_m=10))
+    assert [(t.distance_m, t.copied_m) for t in mapping.tables.values()] == [(250, 10)]
+    assert "copied_m" in json.loads(SCHEMA.read_text())["properties"]

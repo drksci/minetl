@@ -85,6 +85,15 @@ class Relation(Named):
     NEAR = "near"  # most of it is the same, or it goes one to one with it: evidence, and no more
 
 
+class LinkMethod(Named):
+    """How a pair of records was found, in the order in which `join` takes them."""
+
+    ERRATUM = "erratum"
+    STATED = "stated"
+    PLACE_NAME = "place_name"
+    PLACE = "place"
+
+
 class Aside(Named):
     """Why a column is set aside."""
 
