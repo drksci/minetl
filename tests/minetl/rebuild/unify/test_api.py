@@ -1,0 +1,145 @@
+"""An endpoint of the compatible protocol, replayed on this machine, and what is ours in reading a batch."""
+
+from __future__ import annotations
+
+import json
+import threading
+from collections.abc import Callable, Iterator
+from decimal import Decimal
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from minetl.unify.ask import Asked, ask
+from minetl.unify.calls import CallBook
+from minetl.unify.names import CallState, Enforced, ProviderName, QuestionKind
+from minetl.unify.providers.api import Api
+from minetl.unify.questions import SCHEMAS, blocks
+from minetl.unify.settings import Settings
+from minetl.unify.spending import Spending
+from minetl.unify.vocabulary import present
+from minetl.usage.pricebook import Price, PriceBook
+from rebuild.unify.fixtures import ABOUT, CATALOG, SETTINGS, answer, profiled
+
+pytestmark = pytest.mark.fast
+LISTS = present(CATALOG)
+MODEL, AT = "local-model", "nearby"
+
+
+class Server:
+    """A compatible endpoint: it answers each question that is on record, or says what a test puts in its place."""
+
+    def __init__(self, root: Path) -> None:
+        self.root, self.url = root, ""
+        self.requests: list[tuple[dict[str, str], dict[str, Any]]] = []
+        self.text: Callable[[str], str] = str  # what becomes of the answer
+        self.finish = "stop"
+        self.model = MODEL
+        self.usage: dict[str, Any] | None = {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}
+
+    def chunks(self, body: dict[str, Any]) -> bytes:
+        said = body["messages"][-1]["content"]
+        asked = [c for c in CallBook(self.root).calls if c.state == CallState.ASKED]
+        call = next(c for c in asked if "".join(blocks(c.question)) == said)
+        head = {"id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": self.model}
+        text = self.text(json.dumps(answer(call.question)))
+        delta = {"index": 0, "delta": {"role": "assistant", "content": text}, "finish_reason": None}
+        found: list[dict[str, Any]] = [{**head, "choices": [delta]}]
+        found += [{**head, "choices": [{"index": 0, "delta": {}, "finish_reason": self.finish}], "provider": "Some"}]
+        if self.usage:
+            found += [{**head, "choices": [], "usage": self.usage}]
+        return b"".join(f"data: {json.dumps(c)}\n\n".encode() for c in found) + b"data: [DONE]\n\n"
+
+
+@pytest.fixture
+def server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Server]:
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path.parent / f"{tmp_path.name}-state"))
+    made = Server(tmp_path)
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, format: str, *args: Any) -> None: ...
+
+        def do_POST(self) -> None:
+            body = json.loads(self.rfile.read(int(self.headers["content-length"])))
+            made.requests.append(({k.lower(): v for k, v in self.headers.items()}, body))
+            content = made.chunks(body)
+            self.send_response(200)
+            self.send_header("content-type", "text/event-stream")
+            self.send_header("content-length", str(len(content)))
+            self.end_headers()
+            self.wfile.write(content)
+
+    listening = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    made.url = f"http://127.0.0.1:{listening.server_port}/v1"
+    threading.Thread(target=listening.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True).start()
+    yield made
+    listening.shutdown()
+    listening.server_close()
+
+
+def _settings(server: Server, **said: Any) -> Settings:
+    raw = SETTINGS.model_dump(exclude_unset=True)
+    endpoint = {"provider": "openai", "address": server.url, "key_env": None, "timeout_s": 10, **said}
+    route = {"endpoint": AT, "model": MODEL, "max_tokens": 2000}
+    raw["endpoints"] = {**raw["endpoints"], AT: endpoint}
+    raw["questions"] = {str(kind): {"first": route, "second": route} for kind in QuestionKind}
+    return Settings.model_validate(raw)
+
+
+def _prices(usd: float) -> PriceBook:
+    rows = [Price(meter=m, endpoint=AT, model=MODEL, per=1e6, usd=usd) for m in ("ai.input_tokens", "ai.output_tokens")]
+    return PriceBook(version="t", prices=tuple(rows))
+
+
+def _ask(server: Server, usd: float = 0, **said: Any) -> Asked:
+    settings = _settings(server, **said)
+    provider = Api(settings, _prices(usd), AT)
+    return ask(profiled(server.root), ABOUT, LISTS, settings, provider, CallBook(server.root), lambda _: None)
+
+
+@pytest.mark.parametrize("enforced", list(Enforced))
+def test_an_answer_comes_back_however_much_the_endpoint_enforces(server: Server, enforced: Enforced) -> None:
+    done = _ask(server, answers=enforced)
+    assert (done.taken, done.stopped) == (2, None)
+    headers, body = server.requests[0]
+    assert "authorization" not in headers and "openai-organization" not in headers
+    assert body["max_tokens"] == 2000 and "max_completion_tokens" not in body and "tools" not in body
+    system = body["messages"][0]["content"]
+    schema = json.dumps(SCHEMAS[QuestionKind.VOCABULARY])
+    assert (schema in system) is (enforced != Enforced.SCHEMA)
+    said = body.get("response_format")
+    match enforced:
+        case Enforced.SCHEMA:
+            assert said and said["json_schema"]["schema"] == SCHEMAS[QuestionKind.VOCABULARY]
+        case Enforced.JSON:
+            assert said == {"type": "json_object"}
+        case Enforced.NONE:
+            assert said is None
+    call = CallBook(server.root).calls[0]
+    assert (call.provider, call.endpoint, call.cost_usd) == (ProviderName.OPENAI, AT, Decimal(0))
+
+
+@pytest.mark.parametrize("enforced", list(Enforced))
+def test_an_answer_that_breaks_its_schema_is_refused_with_a_reason(server: Server, enforced: Enforced) -> None:
+    server.text = lambda text: json.dumps({**json.loads(text), "columns": "none"})
+    done = _ask(server, answers=enforced)
+    assert (done.taken, done.refused) == (0, 2)
+    assert all(c.state == CallState.INVALID and c.reason for c in CallBook(server.root).calls)
+
+
+def test_what_costs_nothing_takes_no_lock_and_needs_no_ledger(server: Server) -> None:
+    provider = Api(_settings(server), _prices(0), AT)
+    assert not provider.is_paid
+    with Spending.held(SETTINGS.cap, CallBook(server.root)):  # another paid run holds it
+        assert _ask(server).taken == 2
+    assert Api(_settings(server), _prices(1), AT).is_paid
+
+
+def test_a_model_with_no_price_at_its_endpoint_is_not_asked(server: Server) -> None:
+    settings = _settings(server)
+    provider = Api(settings, PriceBook(version="t"), AT)
+    done = ask(profiled(server.root), ABOUT, LISTS, settings, provider, CallBook(server.root), lambda _: None)
+    assert done.stopped and "no price" in done.stopped
+    assert not server.requests and not CallBook(server.root).path.exists()

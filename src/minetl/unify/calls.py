@@ -15,7 +15,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, cast
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, JsonValue
 
 from minetl.core.lines import read_lines
 from minetl.unify.names import CallState, Effort, Look, ProviderName, QuestionKind
@@ -43,6 +43,7 @@ class Call(BaseModel):
     max_tokens: int | None = None
     endpoint: str | None = None  # its name in the settings
     batch_id: str | None = None
+    batch: dict[str, JsonValue] | None = None  # the library's handle on it, whole: all that a later run needs
     asked_at: datetime
     ended_at: datetime | None = None
     input_tokens: int | None = None

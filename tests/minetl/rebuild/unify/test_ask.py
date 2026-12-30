@@ -24,7 +24,7 @@ from minetl.unify.columns import Column
 from minetl.unify.names import CallState, Look, QuestionKind
 from minetl.unify.opening import Opening
 from minetl.unify.providers import provider_of
-from minetl.unify.providers.anthropic import COUNT_MARGIN, Anthropic
+from minetl.unify.providers.api import COUNT_MARGIN, Api
 from minetl.unify.providers.port import Provider, StopAskingError
 from minetl.unify.providers.session import Session
 from minetl.unify.questions import blocks
@@ -274,6 +274,7 @@ class Fake:
         self.batch_status, self.has_results = 200, True
         self.names: str | None = None  # the model as a reply names it, else as asked
         self.is_invalid = False  # whether every request of a batch ends as one that is not taken
+        self.is_spoilt = False  # whether the first line of a batch's results cannot be read
         self.bad: str | None = None  # the evidence of the one question that is always refused
         self.spoil: Callable[[str], str] = str  # what becomes of the text of a reply
         self.breaks: Breaks | None = None  # how a reply that began goes wrong
@@ -323,6 +324,7 @@ def _events(message: dict[str, Any]) -> bytes:
 def fake(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Fake]:
     """With a ledger of its own: no test writes in that of the machine."""
     monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path.parent / f"{tmp_path.name}-state"))
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "none")
     api = Fake()
     api.root = tmp_path
 
@@ -400,7 +402,10 @@ def fake(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Fake]:
                 }
                 for r in reversed(api.batch)
             ]
-            return self._give("".join(json.dumps(line) + "\n" for line in lines).encode(), "application/x-jsonl")
+            written = [json.dumps(line) for line in lines]
+            if api.is_spoilt:
+                written[0] = "{spoilt"
+            return self._give("".join(f"{line}\n" for line in written).encode(), "application/x-jsonl")
 
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     api.url = f"http://127.0.0.1:{server.server_port}"
@@ -413,9 +418,10 @@ def fake(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Fake]:
 PAID = _changed(is_paid=True)
 
 
-def _provider(fake: Fake, settings: Settings = PAID) -> Anthropic:
-    client = anthropic.Anthropic(api_key="none", base_url=fake.url, max_retries=0)
-    return Anthropic(settings, PRICES, client)
+def _provider(fake: Fake, settings: Settings = PAID) -> Api:
+    """The settings' `claude` endpoint, at the fake server."""
+    claude = settings.endpoints["claude"].model_copy(update={"address": fake.url})
+    return Api(settings.model_copy(update={"endpoints": {**settings.endpoints, "claude": claude}}), PRICES, "claude")
 
 
 def test_a_direct_call_is_typed_cached_and_recorded_at_its_real_cost(tmp_path: Path, fake: Fake) -> None:
@@ -451,6 +457,17 @@ def test_a_batch_is_sent_once_and_collected_when_it_has_ended_at_half_the_price(
     assert (first.state, first.cost_usd) == (second.state, second.cost_usd) == (CallState.ANSWERED, Decimal("0.0008"))
     assert done.taken >= 2 and {c.kind for c in later} == {QuestionKind.CHANGE}
     assert fake.batch[0]["params"]["messages"][0]["content"][0]["cache_control"]["ttl"] == "1h"
+
+
+def test_one_unreadable_line_of_a_batch_costs_only_its_own_question(tmp_path: Path, fake: Fake) -> None:
+    settings = _batched()
+    _ask(tmp_path, _provider(fake, settings), settings)
+    first = CallBook(tmp_path).calls[0]
+    assert first.batch and first.batch["id"] == first.batch_id
+    fake.is_spoilt = True
+    _ask(tmp_path, _provider(fake, settings), settings)
+    states = sorted(c.state for c in CallBook(tmp_path).calls[:2])
+    assert states == [CallState.ANSWERED, CallState.BROKEN]
 
 
 @pytest.mark.parametrize(
@@ -822,14 +839,15 @@ def test_the_client_has_its_address_and_its_key_from_the_settings_alone(monkeypa
     monkeypatch.setenv("ANTHROPIC_BASE_URL", "http://elsewhere.example")
     monkeypatch.setenv("ANTHROPIC_AUTH_TOKEN", "token")
     monkeypatch.setenv("ANTHROPIC_PROFILE", "other")
-    provider = Anthropic(PAID, PRICES)
+    provider = Api(PAID, PRICES, "claude")
     provider.ready()
-    client = provider._api  # pyright: ignore[reportPrivateUsage]
+    client = provider._build()  # pyright: ignore[reportPrivateUsage]
     assert str(client.base_url).rstrip("/") == PAID.endpoints["claude"].address == "https://api.anthropic.com"
+    assert isinstance(client, anthropic.AsyncAnthropic)
     assert client.auth_token is None and client.credentials is None and "Authorization" not in client.auth_headers
     monkeypatch.setenv("ANTHROPIC_CUSTOM_HEADERS", "X-Api-Key: another")
     with pytest.raises(StopAskingError, match="ANTHROPIC_CUSTOM_HEADERS"):
-        Anthropic(PAID, PRICES).ready()
+        Api(PAID, PRICES, "claude").ready()
 
 
 def test_a_call_whose_run_was_killed_is_counted_at_the_most_it_can_have_cost(tmp_path: Path, fake: Fake) -> None:

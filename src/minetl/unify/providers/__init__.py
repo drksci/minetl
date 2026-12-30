@@ -18,9 +18,7 @@ def provider_of(settings: Settings, catalog: Path, pack: Path) -> Provider:
             from minetl.unify.providers.session import Session
 
             return Session(pack)
-        case ProviderName.ANTHROPIC:
-            from minetl.unify.providers.anthropic import Anthropic
+        case ProviderName.ANTHROPIC | ProviderName.OPENAI:
+            from minetl.unify.providers.api import Api
 
-            return Anthropic(settings, PriceBook.load(catalog / "minetl" / "prices.yaml"), endpoint=endpoint)
-        case ProviderName.OPENAI:
-            raise ValueError(f"endpoint `{endpoint}`: no provider speaks the compatible protocol yet")
+            return Api(settings, PriceBook.load(catalog / "minetl" / "prices.yaml"), endpoint)

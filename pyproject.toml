@@ -31,7 +31,6 @@ dependencies = [
   "pyogrio>=0.13.0",
   "owslib>=0.36",
   "pystac-core>=1.16.1,<2",
-  "anthropic>=1.17,<2",
   "pydantic-ai-slim[anthropic,openai]==2.85.0",
 ]
 

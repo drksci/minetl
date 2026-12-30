@@ -44,11 +44,9 @@ from pydantic_ai.providers.openai import OpenAIProvider
 from minetl.unify.ask import ask
 from minetl.unify.calls import Call, CallBook
 from minetl.unify.names import Effort
-from minetl.unify.providers.anthropic import Anthropic
 from minetl.unify.providers.api import SchemaError, check_schemas, enforced
 from minetl.unify.questions import SCHEMAS, blocks, instructions
 from minetl.unify.vocabulary import present
-from minetl.usage.pricebook import PriceBook
 from rebuild.unify.fixtures import ABOUT, CATALOG, SETTINGS, Answering, profiled
 
 pytestmark = pytest.mark.fast
@@ -532,12 +530,18 @@ def _call(tmp_path: Path, is_batch: bool) -> Call:
     return call.model_copy(update={"model": CLAUDE, "effort": Effort.HIGH, "max_tokens": MAX_TOKENS})
 
 
-def _today(url: str, is_batch: bool) -> Anthropic:
-    agreed = {"endpoint": "claude", "model": CLAUDE, "effort": "high", "max_tokens": MAX_TOKENS, "batch": is_batch}
-    raw = SETTINGS.model_dump(exclude_unset=True)
-    raw["questions"] = {str(kind): {"first": agreed, "second": agreed} for kind in SETTINGS.questions}
-    client = anthropic.Anthropic(api_key=KEY, base_url=url, max_retries=0)
-    return Anthropic(type(SETTINGS).model_validate(raw), PriceBook.load(CATALOG / "minetl" / "prices.yaml"), client)
+def _as_anthropic_py_sent(call: Call, is_batch: bool) -> dict[str, Any]:
+    """The body of `anthropic.py`, the provider that the library took the place of, as it was when this was proved."""
+    lists, evidence = blocks(call.question)
+    ttl = "1h" if is_batch else "5m"
+    shared = {"type": "text", "text": lists, "cache_control": {"type": "ephemeral", "ttl": ttl}}
+    return {
+        "model": CLAUDE,
+        "max_tokens": MAX_TOKENS,
+        "system": [{"type": "text", "text": instructions(call.kind)}],
+        "messages": [{"role": "user", "content": [shared, {"type": "text", "text": evidence}]}],
+        "output_config": {"effort": "high", "format": {"type": "json_schema", "schema": SCHEMAS[call.kind]}},
+    }
 
 
 def _ours(call: Call, is_batch: bool) -> tuple[list[ModelMessage], AnthropicModelSettings, ModelRequestParameters]:
@@ -564,15 +568,6 @@ def test_line_6_the_request_body_is_the_one_anthropic_py_sends(
     endpoint: Callable[..., Endpoint], tmp_path: Path, stream: bool, ttl_of_batch: bool
 ) -> None:
     call = _call(tmp_path, ttl_of_batch)
-    theirs = endpoint(of_claude(message()))
-    provider = _today(theirs.url, is_batch=False)
-    params = provider._params(call)  # pyright: ignore[reportPrivateUsage]
-    if ttl_of_batch:  # sent alone, as a batch's requests carry it
-        params = _today(theirs.url, is_batch=True)._params(call)  # pyright: ignore[reportPrivateUsage]
-    client = anthropic.Anthropic(api_key=KEY, base_url=theirs.url, max_retries=0)
-    with client.messages.stream(**cast("Any", params)) as reply:
-        reply.get_final_message()
-
     ours = endpoint(of_claude(message()))
     messages, settings, parameters = _ours(call, ttl_of_batch)
     if stream:
@@ -590,15 +585,13 @@ def test_line_6_the_request_body_is_the_one_anthropic_py_sends(
     lifetime = "1h" if ttl_of_batch else "5m"
     assert body["messages"][0]["content"][0]["cache_control"] == {"type": "ephemeral", "ttl": lifetime}
     assert bool(body.get("stream")) is stream
-    _same({**body, "stream": True}, theirs.requests[0].body)
+    _same({**body, "stream": True}, {**_as_anthropic_py_sent(call, ttl_of_batch), "stream": True})
 
 
 def test_line_7_the_tokens_are_counted_at_the_counting_endpoint_before_sending(
     endpoint: Callable[..., Endpoint], tmp_path: Path
 ) -> None:
     call = _call(tmp_path, False)
-    theirs = endpoint(said({"input_tokens": 5000}))
-    _today(theirs.url, is_batch=False).most(call)
     ours = endpoint(said({"input_tokens": 5000}))
     messages, settings, parameters = _ours(call, False)
 
@@ -607,7 +600,9 @@ def test_line_7_the_tokens_are_counted_at_the_counting_endpoint_before_sending(
 
     assert asyncio.run(count()) == 5000
     assert [r.path.partition("?")[0] for r in ours.requests] == ["/v1/messages/count_tokens"]
-    _same(ours.requests[0].body, theirs.requests[0].body)
+    counted = _as_anthropic_py_sent(call, False)
+    del counted["max_tokens"]
+    _same(ours.requests[0].body, counted)
 
 
 # ---- 8: a Message Batch
@@ -730,7 +725,7 @@ def test_line_8_a_batch_that_is_gone_says_so(endpoint: Callable[..., Endpoint]) 
 def test_line_8_does_not_come_through_one_unreadable_line_of_the_results_loses_them_all(
     endpoint: Callable[..., Endpoint],
 ) -> None:
-    """`anthropic.py` reads the lines one by one and keeps those before the spoilt one; the library gives one list."""
+    """The library gives one list or none, so `api.py` reads the lines itself, through Anthropic's SDK."""
     server = endpoint()
     server.replies += [said(_batch("ended", server.url)), _results([json.dumps(LINES[0]), "{spoilt"])]
 
