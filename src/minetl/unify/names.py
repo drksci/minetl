@@ -95,6 +95,29 @@ class Aside(Named):
     CODE_OF = "code_of"
     EMPTY = "empty"
     NOT_UNDERSTOOD = "not_understood"
+    OUT_OF_SCOPE = "out_of_scope"  # said of a whole table, never of a column
+
+
+class ColumnPart(Named):
+    """What a column is of another column's value."""
+
+    LAT = "lat"
+    LON = "lon"
+    ZONE = "zone"
+    FROM = "from"
+    TO = "to"
+    UNIT = "unit"
+    QUALIFIER = "qualifier"
+    ACCURACY = "accuracy"
+    NOTE = "note"
+    LABEL = "label"  # the publisher's own name for the term, or for the record, that the other column holds
+
+
+class FoundBy(Named):
+    """How a column's terms are found."""
+
+    CODE = "code"
+    LABEL = "label"
 
 
 class ValueType(Named):
