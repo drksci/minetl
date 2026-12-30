@@ -5,6 +5,7 @@ enum."""
 from __future__ import annotations
 
 import json
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any, cast
 
@@ -40,6 +41,8 @@ LINKML_TYPES = frozenset(
 )
 BUILTIN = "linkml:"
 NUMBERS = frozenset({"decimal", "double", "float", "integer"})
+YEAR = "year"  # the vocabulary's type of a calendar year
+TIMES = frozenset({"date", "datetime", "date_or_datetime"})  # LinkML's types of a day
 INCLUDABLE = frozenset({"id", "name", "prefixes", "default_prefix", "types", "classes", "enums"})
 SHARED = ("types", "classes", "enums")  # what an include adds to
 TERMS_NAMED_BY = {"group": "commodity_group", "realm": "working_realm"}  # a term's annotation, and the list it is of
@@ -108,6 +111,9 @@ class Property(_Element):
     range: str | None = None
     multivalued: bool = False
     unit: Unit | None = None
+    minimum_value: float | None = None  # LinkML's own words, each said of every value; both bounds are a value
+    maximum_value: float | None = None
+    pattern: str | None = None  # searched for, as JSON Schema does: anchored where it has to be the whole text
     annotations: Annotations = Annotations()
 
 
@@ -161,6 +167,7 @@ class Ontology(_Part):
                 if said.unit and self._base(said.range or self.default_range) not in NUMBERS:
                     faults.append(f"{kind}.{name}: a unit, and no number")
                 ours = said.annotations
+                faults += [f"{kind}.{name}: {why}" for why in self._unbounded(said)]
                 if ours.applies is not None and (why := self._unread(holder, ours.applies)):
                     faults.append(f"{kind}.{name}: applies {why}")
                 if ours.of is not None and ours.of not in self.enums:
@@ -176,6 +183,26 @@ class Ontology(_Part):
         if faults:
             raise ValueError("; ".join(faults))
         return self
+
+    def _unbounded(self, said: Property) -> Iterator[str]:
+        """Why a bound of a property is not one on its values."""
+        range_ = said.range or self.default_range
+        base = self._base(range_)
+        low, high = said.minimum_value, said.maximum_value
+        if (low is not None or high is not None) and base not in NUMBERS:
+            yield "a bound, and no number or year"
+        if low is not None and high is not None and low > high:
+            yield "minimum_value is above maximum_value"
+        if said.pattern is None:
+            return
+        if range_ in self.enums or range_ in self.classes or base != "string":
+            yield "a pattern, and no text"
+            return
+        with duckdb.connect() as parser:
+            try:
+                parser.execute("SELECT regexp_matches('', ?)", [said.pattern]).fetchall()
+            except duckdb.Error:
+                yield "its pattern is no regular expression"
 
     def _base(self, range_: str) -> str:
         seen: set[str] = set()

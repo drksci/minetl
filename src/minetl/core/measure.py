@@ -17,7 +17,7 @@ from typing import NamedTuple
 
 DIMENSIONS_V1 = 1  # bump when the rule's behaviour changes: it is stamped on every value it derives
 
-_LENGTH_TO_M: dict[str | None, float] = {
+LENGTH_TO_M: dict[str | None, float] = {
     None: 1.0,
     "M": 1.0,
     "METRE": 1.0,
@@ -67,7 +67,7 @@ def parse_dimensions(text: str | None) -> dict[str, Dimension]:
         axis = _AXIS[m.group("axis")]
         if axis in out:
             continue
-        scale = _LENGTH_TO_M[m.group("u")]
+        scale = LENGTH_TO_M[m.group("u")]
         a = float(m.group(2)) * scale
         b = float(m.group(3)) * scale if m.group(3) else None
         q = (m.group("q") or "").strip()

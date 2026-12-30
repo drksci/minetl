@@ -34,43 +34,10 @@ from duckdb.sqltypes import BLOB
 
 from minetl.contracts import Origin
 from minetl.contracts.keys import UNIFY_KEYS
+from minetl.contracts.statement import STATEMENT_SCHEMA
 from minetl.contracts.types import MappingOrigin, Missing, UnifyTable
 from minetl.engine.stamp import row_hashes
 from minetl.unify.model import Choose, Ontology, named
-
-# The columns of `statement`, from design section 7 without the common ones but `source` and `licence`. It has no
-# schema in `contracts` yet: task 2.1c gives it one, which replaces this.
-STATEMENT_SCHEMA = pa.schema(
-    [
-        ("id", pa.string()),
-        ("record_id", pa.string()),
-        ("kind", pa.string()),
-        ("property", pa.string()),
-        ("of", pa.string()),
-        ("text", pa.string()),
-        ("number", pa.float64()),
-        ("unit", pa.string()),
-        ("qualifier", pa.string()),
-        ("term", pa.string()),
-        ("geometry_wkb", pa.binary()),
-        ("ref_id", pa.string()),
-        ("starts", pa.string()),  # ISO 8601
-        ("ends", pa.string()),
-        ("said", pa.string()),
-        ("origin", pa.string()),
-        ("mapping_origin", pa.string()),
-        ("confidence", pa.float64()),
-        ("mapping_id", pa.string()),
-        ("row", pa.string()),
-        ("evidence", pa.string()),  # JSON
-        ("erratum_id", pa.string()),
-        ("accuracy_m", pa.float64()),
-        ("is_invalid", pa.bool_()),
-        ("source", pa.string()),
-        ("licence", pa.string()),
-        ("as_at", pa.string()),  # the stored table's `minetl.fetched_at`, ISO 8601 in UTC
-    ]
-)
 
 CELL_SCHEMA = pa.schema(
     [

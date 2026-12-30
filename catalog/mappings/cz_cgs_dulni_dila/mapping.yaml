@@ -19,8 +19,8 @@ data:
         datum_zmen: record_updated
         spravce: {is: custodian, to: {kind: party, key_space: cz_cgs_spravce}, nothing: [Není znám, Neexistuje, Nerelevantní, Neexistuje nebo není znám]}
         cislo_oznameni: working_ref  # the number of the notification
-        druh_dila: {is: working_type, by: label}  # its code rows: working_type.sssom.tsv, beside this file
-        kategorie_dila: {is: legal_category, by: label}  # its code rows: legal_category.sssom.tsv
+        druh_dila: {is: working_type, by: label, codes: working_type}
+        kategorie_dila: {is: legal_category, by: label, codes: legal_category}
         profil_dila: {is: opening_profile, by: label}
         surovina: {is: commodity, by: label, nothing: [neuvedeno, Neuvedeno, surovina neznámá]}
         # Depth or length by the kind of working. The publisher states no unit; metres are only plausible (median above 0 of a
@@ -39,4 +39,4 @@ data:
         signatury: {is: working_document, split: '-', to: {kind: document, key_space: cz_cgs_geofond}}
     - record: {kind: working, key_space: cz_cgs_dulni_dila, key: id_dd}  # the category also says the status
       columns:
-        kategorie_dila: {is: working_status, by: label}  # its code rows: working_status.sssom.tsv
+        kategorie_dila: {is: working_status, by: label, codes: working_status}

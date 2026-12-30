@@ -23,12 +23,11 @@ from minetl.unify.mapping import (
     Record,
     check_query,
 )
-from minetl.unify.model import NUMBERS
+from minetl.unify.model import NUMBERS, TIMES, YEAR
 from minetl.unify.names import ColumnPart, ValueType
 
 RESULT = "Q"  # what a block's query gave
 _CONSTANT = "_constant"  # the column that a constant of a block is read as
-TIMES = frozenset({"year", "date", "datetime", "date_or_datetime"})  # the vocabulary's ranges that are periods
 TEXTS = frozenset({"string", "name", "boolean"})
 _TEXT = (
     f"{ROW} col property names_col named of of_col of_word vtype said word text term unit unit_word unit_col rest"
@@ -59,6 +58,7 @@ def open_table(files: Sequence[Path], config: Mapping[str, str | int] | None = N
     the order of the files), and that can read no other file."""
     con = duckdb.connect(config=dict(config or {}))
     con.execute("SET TimeZone = 'UTC'")
+    con.execute("SET enable_geoparquet_conversion = false")  # a geometry is the WKB that is stored
     selects: list[str] = []
     before = 0
     for file in files:
@@ -143,7 +143,7 @@ def _fields(given: Mapping[str, str]) -> str:
 def _type_of(range_: str | None) -> ValueType:
     if range_ is None or range_ in TEXTS:
         return ValueType.TEXT
-    if range_ in TIMES:
+    if range_ == YEAR or range_ in TIMES:
         return ValueType.TIME
     return ValueType.QUANTITY if range_ in NUMBERS else ValueType.TERM
 
