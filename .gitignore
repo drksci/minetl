@@ -20,3 +20,6 @@ __pycache__/
 
 # What `examples/acme.py` keeps
 /examples/acme/out/
+
+# Tools installed by `npm ci`
+/node_modules/
