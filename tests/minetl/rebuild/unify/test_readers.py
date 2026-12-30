@@ -106,6 +106,7 @@ def test_a_finding_quotes_the_words_it_was_read_from() -> None:
         ("a shaft > 30 m deep", [("depth_m", 30.0, "at least")]),
         ("sunk to a depth of more than 24 m", [("depth_m", 24.0, "at least")]),
         ("Less than 10 m deep", [("depth_m", 10.0, "at most")]),
+        ("a shaft 20mdeep", [("depth_m", 20.0, None)]),  # no space, as one text has it
         ("not more than 10 m deep", [("depth_m", 10.0, "at most")]),
         (
             "excavated to a depth of 2 to 3 m",
@@ -126,6 +127,7 @@ def test_depth_phrase(text: str, said: Said) -> None:
     [
         ("Field inspection/100m.", [("location_method", "FIELD_INSPECTION", None)]),
         ("FIELD CHECK/100m", [("location_method", "FIELD_INSPECTION", None)]),
+        ("Field ispection/100m", [("location_method", "FIELD_INSPECTION", None)]),  # as the publisher wrote it
         # a field sheet, a place's name and a season are no visit
         ("Dry River2mile Field Sheet/1000m.", [("location_method", "OTHER", None)]),
         ("Field compilation sheet 7860(6) (1986) / 100 m.", [("location_method", "PUBLISHED_REPORT", None)]),
@@ -157,6 +159,7 @@ def test_location_note(text: str, said: Said) -> None:
         ("ML 1533-36", ["ml-1533", "ml-1536"]),
         ("ML 758-760 CHRT", ["ml-758chrt", "ml-760chrt"]),
         ("GML 39 - 1910", ["gml-39"]),  # a year
+        ("ML 5568 - 3264 ha", ["ml-5568"]),  # an area: the second number is not higher
         ("(ML's 1784, 1834)", ["ml-1784", "ml-1834"]),
     ],
 )

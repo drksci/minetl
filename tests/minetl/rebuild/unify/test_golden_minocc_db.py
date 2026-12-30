@@ -85,6 +85,23 @@ def test_each_fact_cites_a_row_and_a_column_that_are_there() -> None:
     assert not wrong
 
 
+def test_a_history_rows_depth_and_its_ends_are_said_of_the_site(tmp_path: Path) -> None:
+    stored = _stored()["minehist"]
+    rows = [{**stored.rows[0], "COMMENTS": "excavated to a depth of 2 to 3 m"}]
+    path = write_stored(stored.model_copy(update={"rows": rows}), tmp_path / "part.parquet")
+    pq.write_table(pq.read_table(path).replace_schema_metadata({META_FETCHED: "2026-12-23T00:00:00+00:00"}), path)
+    found = map_table(
+        [path],
+        catalog=CATALOG,
+        mapping=load_mapping(CATALOG, SOURCE),
+        table="minehist",
+        ontology=load(CATALOG / "unify" / "minetl.yaml"),
+        licence="CC-BY-4.0",
+    )
+    said = {(s["kind"], s["property"], s["number"]) for s in found.to_pylist() if s["origin"] == "derived"}
+    assert said == {("site", "depth_m", 3.0), ("site", "depth_m_min", 2.0), ("site", "depth_m_max", 3.0)}
+
+
 def _holds(statement: dict[str, Any], value: RowValue) -> bool:
     evidence = json.loads(statement["evidence"])
     if value.note is not None and evidence.get(Evidence.NOTE) != value.note:

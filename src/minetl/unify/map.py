@@ -493,7 +493,8 @@ def _read(con: duckdb.DuckDBPyConnection, table: TableMapping, ontology: Ontolog
     if not found:
         return
     con.register("_found", pa.Table.from_pylist(found, _FOUND))
-    of_site = " OR ".join(f"f.block = {n} AND f.property = {_text(p)}" for n, p in sorted(elsewhere)) or "FALSE"
+    of_site = " OR ".join(f"(f.block = {n} AND f.property = {_text(p)})" for n, p in sorted(elsewhere)) or "FALSE"
+    of_site = f"({of_site})"
     con.execute(
         "CREATE TEMP TABLE _read AS SELECT c.block,"
         f" CASE WHEN {of_site} THEN a.ref_kind ELSE c.kind END AS kind,"

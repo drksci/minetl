@@ -119,7 +119,7 @@ def _dimensions(text: str, _kind: str | None, _row: ReaderRow) -> list[Finding]:
 # depth_phrase_v1, location_note_v1, old_tenure_v1, mining_field_v1 and url_v1 were AMA's `rules/text.py`, deleted
 # with it (commit 40187f4d) and in no module that stays: their patterns are here. The frozen pipeline never ran them.
 _NUMBER = r"\d+(?:\.\d+)?"
-_UNIT = r"(?:METRES?|METERS?|FEET|FT|M|')(?![A-Z])"
+_UNIT = r"(?:METRES?|METERS?|FEET|FT|M|')(?!(?!DEEP)[A-Z])"
 _TO = r"\s*(?:-|TO)\s*"
 _DEPTHS = (
     re.compile(
@@ -195,7 +195,9 @@ def _depth_phrase(text: str, _kind: str | None, _row: ReaderRow) -> list[Finding
 
 _ACCURACY = re.compile(r"^\s*(?P<method>[^/]+?)\s*/\s*\d+(?:\.\d+)?\s*(?:M|KM)\b\.?\s*$", re.IGNORECASE)
 _UNCHECKED = re.compile(r"\bNOT(?:\s+BEEN)?\s+FIELD[-\s]+CHECKED?\b", re.IGNORECASE)
-_VISITED = re.compile(r"\bFIELD[-\s]+(?:INSPECTION|CHECK)", re.IGNORECASE)  # "field" alone is a sheet or a season
+_VISITED = re.compile(
+    r"\bFIELD[-\s]+(?:IN?SPECTION|CHECK)", re.IGNORECASE
+)  # one row lacks the "n"  # "field" alone is a sheet or a season
 _NOT = re.compile(r"\bNOT?\b", re.IGNORECASE)
 _CITATION = re.compile(r"\(\d{4}[A-Z]?\)|CR\s*\d+", re.IGNORECASE)
 _METHODS = (  # the first whose words are all in the method's text
@@ -257,6 +259,8 @@ def _ends(span: str) -> list[str]:
     if len(low) < 4 and len(high) == 4 and int(high) in _DATES:
         return [first]  # a year
     high = low[: len(low) - len(high)] + high if len(high) < len(low) else high
+    if int(high) <= int(low):
+        return [first]  # "ML 5568 - 3264 ha": no span, and the second number may be an area
     return [low + (digits[2] or district), high + district]
 
 
