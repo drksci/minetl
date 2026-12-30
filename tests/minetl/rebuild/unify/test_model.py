@@ -2,17 +2,24 @@
 
 from __future__ import annotations
 
+import re
+import shutil
 import time
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
 import yaml
 
+from minetl.jobs import minetl_ingest
+from minetl.jobs.harmonise import catalogue_digest, source_catalogue_digest
+from minetl.runner import publish_facets
+from minetl.runner.catalogue import Catalogue
 from minetl.unify.model import Choose, load
 
 CATALOG = Path(__file__).parents[4] / "catalog"
-FILE = CATALOG / "ontology" / "minetl.yaml"
+FILE = CATALOG / "unify" / "minetl.yaml"
 # The entities of today's lists that are one kind here (design section 2).
 FOLDED = {"feature": "working", "activity": "event", "measure": "event"}
 
@@ -87,3 +94,44 @@ def test_an_annotation_that_is_not_ours_is_refused(tmp_path: Path) -> None:
 def test_a_name_that_an_include_gives_twice_is_refused(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="colour"):
         load(_write(tmp_path, {}, enums={"colour": {"permissible_values": {}}}))
+
+
+def test_the_vocabulary_is_no_input_of_the_frozen_pipeline(tmp_path: Path) -> None:
+    """Its hashes of the catalogue are those of a catalogue with no vocabulary file, so no source is redone."""
+    bare = tmp_path / "catalog"
+    shutil.copytree(CATALOG, bare, ignore=shutil.ignore_patterns("unify"))
+    assert _frozen_hashes(CATALOG) == _frozen_hashes(bare)
+
+
+def _frozen_hashes(catalog: Path) -> tuple[str, ...]:
+    return (
+        catalogue_digest(catalog),
+        *(source_catalogue_digest(catalog, m) for m in sorted((catalog / "mappings").glob("*.yaml"))),
+        minetl_ingest._ontology_version(catalog),  # pyright: ignore[reportPrivateUsage]
+        Catalogue(catalog).shared_sha256,
+        publish_facets._catalog_hash(catalog),  # pyright: ignore[reportPrivateUsage]
+    )
+
+
+# A definition of ours may not say or imply that a mine is safe, open or accessible. The names of types of working are
+# not such a claim, and what a publisher records is said to be the publisher's.
+_CLAIM = re.compile(r"\b(safe|safely|safety|access|accessible|accessibility|open)\b", re.IGNORECASE)
+_NAMES = re.compile(r"\bopen[ -](pit|cut|stope)s?\b", re.IGNORECASE)
+
+
+def _descriptions(said: Any) -> Iterator[str]:
+    if isinstance(said, dict):
+        for key, value in cast("dict[str, Any]", said).items():
+            if key == "description" and isinstance(value, str):
+                yield value
+            else:
+                yield from _descriptions(value)
+
+
+def test_no_definition_says_that_a_mine_is_safe_open_or_accessible() -> None:
+    found = [
+        said
+        for said in _descriptions(load(FILE).model_dump())
+        if not said.startswith("The publisher records ") and _CLAIM.search(_NAMES.sub("", said))
+    ]
+    assert found == []

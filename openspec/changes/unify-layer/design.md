@@ -187,7 +187,7 @@ could not be put in one question, and the class of a column's values, which need
 
 ### The form of the vocabulary
 
-- **The truth is a file plus the changes.** `catalog/ontology/minetl.yaml` holds what a person has written or
+- **The truth is a file plus the changes.** `catalog/unify/minetl.yaml` holds what a person has written or
   pinned, and what has been adopted (below). The `change` rows in the repository that are `applied` are laid over it at the
   start of a build. The result is published as the tables `property` and `term`, and as the same file as built.
 - **The file has LinkML's shape** (classes, slots, enums, `unit: {ucum_code}`, `exact_mappings`,

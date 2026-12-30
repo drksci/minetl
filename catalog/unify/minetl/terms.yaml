@@ -441,9 +441,9 @@ enums:
       ALLUVIAL: {title: Alluvial, description: Alluvial/placer mining}
       HYDRAULIC: {title: Hydraulic, description: Hydraulic mining}
       UNDERGROUND: {title: Underground, description: General underground mining}
-      SHAFT: {title: Shaft, description: Vertical shaft access}
-      ADIT: {title: Adit, description: Horizontal tunnel access}
-      DECLINE: {title: Decline, description: Sloped tunnel access}
+      SHAFT: {title: Shaft, description: Mining by vertical shaft}
+      ADIT: {title: Adit, description: Mining by horizontal tunnel}
+      DECLINE: {title: Decline, description: Mining by sloped tunnel}
       ROOM_AND_PILLAR: {title: Room and Pillar, description: Room and pillar method}
       LONGWALL: {title: Longwall, description: Longwall mining}
       CUT_AND_FILL: {title: Cut and Fill, description: Cut and fill stoping}
@@ -459,8 +459,8 @@ enums:
     title: Occurrence Status
     description: Status of a mineral occurrence or mine
     permissible_values:
-      ACTIVE: {title: Active, description: Currently operating}
-      INACTIVE: {title: Inactive, description: Not currently operating but may resume}
+      ACTIVE: {title: Active, description: The publisher records the site as operating.}
+      INACTIVE: {title: Inactive, description: The publisher records the site as not operating; it may resume.}
       HISTORIC: {title: Historic, description: 'Historical occurrence, no longer operating'}
       ABANDONED: {title: Abandoned, description: Permanently closed}
       PROSPECT: {title: Prospect, description: 'Under exploration, not yet developed'}
@@ -633,7 +633,7 @@ enums:
     title: Site status
     description: Lifecycle status of a mine site or occurrence, harmonised across sources
     permissible_values:
-      OPERATING: {title: Operating, description: Producing now}
+      OPERATING: {title: Operating, description: The publisher records the site as producing.}
       INTERMITTENT: {title: Intermittent, description: Worked seasonally or on and off}
       CARE_MAINTENANCE: {title: Mothballed, description: 'Not operating, kept under care and maintenance by an operator;
           may restart'}
@@ -695,7 +695,7 @@ enums:
     title: Working Category
     description: High-level category of mine working
     permissible_values:
-      UNDERGROUND_ACCESS: {title: Underground Access, description: Vertical/inclined access to underground}
+      UNDERGROUND_ACCESS: {title: Underground Access, description: Vertical or inclined workings driven from the surface}
       UNDERGROUND_DEVELOPMENT: {title: Underground Development, description: Horizontal underground development}
       UNDERGROUND_EXTRACTION: {title: Underground Extraction, description: Extraction voids and stopes}
       VENTILATION_SERVICES: {title: Ventilation & Services, description: Ventilation and service infrastructure}
@@ -738,41 +738,32 @@ enums:
       OTHER: {title: Other or unknown, description: A working of another or unknown type}
   working_status:
     title: Working Status
-    description: Current physical status/condition of the working
+    description: Physical state of the working, as a publisher records it
     permissible_values:
-      ACTIVE: {title: Active, description: Currently in active use}
-      INACTIVE: {title: Inactive, description: Not in use but maintained}
+      ACTIVE: {title: Active, description: The publisher records the working as in use.}
+      INACTIVE: {title: Inactive, description: The publisher records the working as not in use and maintained.}
       ABANDONED: {title: Abandoned, description: 'Abandoned, not maintained'}
       COLLAPSED: {title: Collapsed, description: Collapsed or caved}
       FLOODED: {title: Flooded, description: Flooded with water}
       PARTIALLY_FLOODED: {title: Partially Flooded, description: Partially flooded}
-      BACKFILLED:
-        title: Backfilled
-        description: Backfilled with material
-        annotations: {judgement: true}
-      CAPPED:
-        title: Capped
-        description: Sealed with cap/cover
-        annotations: {judgement: true}
-      FENCED:
-        title: Fenced
-        description: Fenced for safety
-        annotations: {judgement: true}
+      BACKFILLED: {title: Backfilled, description: Backfilled with material}
+      CAPPED: {title: Capped, description: The publisher records the working as capped.}
+      FENCED: {title: Fenced, description: The publisher records the working as fenced.}
       REHABILITATED:
         title: Rehabilitated
-        description: Rehabilitated and made safe
+        description: The publisher records the working as rehabilitated.
         annotations: {judgement: true}
       ACCESSIBLE:
         title: Accessible
-        description: Physically accessible
+        description: The publisher records the working as accessible.
         annotations: {judgement: true}
       INACCESSIBLE:
         title: Inaccessible
-        description: Not physically accessible
+        description: The publisher records the working as inaccessible.
         annotations: {judgement: true}
       UNSTABLE:
         title: Unstable
-        description: Ground conditions unstable
+        description: The publisher records the working as unstable.
         annotations: {judgement: true}
       SUBSIDED: {title: Subsided, description: Surface subsidence occurred}
       OTHER: {title: Other, description: Other status not listed}
@@ -781,27 +772,27 @@ enums:
     title: Working Type
     description: Specific type of mine working or feature
     permissible_values:
-      SHAFT: {title: Shaft, description: 'Vertical excavation for access, hoisting, ventilation'}
+      SHAFT: {title: Shaft, description: Vertical excavation for hoisting and ventilation}
       PRODUCTION_SHAFT: {title: Production Shaft, description: Main hoisting shaft for ore}
       SERVICE_SHAFT: {title: Service Shaft, description: Personnel and materials shaft}
       VENTILATION_SHAFT: {title: Ventilation Shaft, description: Primary ventilation shaft}
       EMERGENCY_SHAFT: {title: Emergency Shaft, description: Emergency egress shaft}
       WINZE: {title: Winze, description: Internal shaft sunk from one level to lower level}
       RAISE: {title: Raise, description: Internal shaft driven upward from one level to higher level}
-      DECLINE: {title: Decline, description: Inclined ramp for vehicle access}
+      DECLINE: {title: Decline, description: Inclined ramp for vehicles}
       INCLINE: {title: Incline, description: Inclined shaft (historic term)}
       ADIT: {title: Adit, description: Horizontal tunnel driven into hillside}
-      PORTAL: {title: Portal, description: Entrance to adit or decline}
+      PORTAL: {title: Portal, description: Mouth of an adit or decline}
       DRIVE: {title: Drive, description: Horizontal tunnel along ore body}
       TUNNEL: {title: Tunnel, description: Horizontal underground passage}
       CROSSCUT: {title: Crosscut, description: Tunnel driven across the strike of ore body}
       LEVEL: {title: Level, description: Horizontal working at specific depth}
       DRIFT: {title: Drift, description: Horizontal passage following ore}
       HAULAGE: {title: Haulage, description: Main transport drive}
-      ACCESS: {title: Access Drive, description: Access to working areas}
+      ACCESS: {title: Access Drive, description: Working driven to reach other workings}
       EXPLORATORY: {title: Exploratory Drive, description: Drive for exploration purposes}
       STOPE: {title: Stope, description: Excavation where ore is extracted (general)}
-      OPEN_STOPE: {title: Open Stope, description: Open/unsupported stope}
+      OPEN_STOPE: {title: Open Stope, description: Unsupported stope}
       CUT_AND_FILL_STOPE: {title: Cut and Fill Stope, description: Cut and fill stoping void}
       SHRINKAGE_STOPE: {title: Shrinkage Stope, description: Shrinkage stoping void}
       LONGHOLE_STOPE: {title: Longhole Stope, description: Longhole open stope}
@@ -819,7 +810,7 @@ enums:
       ESCAPEWAY: {title: Escapeway, description: Emergency escape route}
       ORE_PASS: {title: Ore Pass, description: Vertical/inclined ore transfer opening}
       WASTE_PASS: {title: Waste Pass, description: Vertical/inclined waste rock transfer}
-      MANWAY: {title: Manway, description: Personnel access raise/ladder way}
+      MANWAY: {title: Manway, description: Raise or ladder way for personnel}
       SUMP: {title: Sump, description: Underground water collection point}
       PUMP_STATION: {title: Pump Station, description: Underground pump station}
       REFUGE: {title: Refuge Chamber, description: Emergency refuge chamber}

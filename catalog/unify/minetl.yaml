@@ -48,17 +48,17 @@ classes:
         title: Depth
         range: float
         unit: {ucum_code: m}
-        annotations: {choose: largest}
+        annotations: {choose: largest, tolerance: 0.1}
       length_m:
         title: Length of workings
         range: float
         unit: {ucum_code: m}
-        annotations: {choose: largest}
+        annotations: {choose: largest, tolerance: 0.1}
       width_m:
         title: Width of workings
         range: float
         unit: {ucum_code: m}
-        annotations: {choose: largest}
+        annotations: {choose: largest, tolerance: 0.1}
       description: {title: Description, range: string}
       country: {title: Country, range: string}
       admin1: {title: Region, range: string}
@@ -69,24 +69,39 @@ classes:
         range: commodity
         multivalued: true
         annotations: {choose: every}
-      commodity_groups: {title: Commodity groups, range: commodity_group, multivalued: true}
+      commodity_groups:
+        title: Commodity groups
+        range: commodity_group
+        multivalued: true
+        annotations: {choose: every}
       working_types:
         title: Kinds of workings
         range: working_type
         multivalued: true
         annotations: {choose: every}
-      working_realms: {title: Realms of workings, range: working_realm, multivalued: true}
+      working_realms:
+        title: Realms of workings
+        range: working_realm
+        multivalued: true
+        annotations: {choose: every}
       size_class: {title: Size class, range: size_class}
       size_basis: {title: Size graded by, range: string}
       era: {title: Era, range: mining_era}
       primary_commodity: {title: Main commodity, range: commodity}
-      commodity_size_class: {title: Size class by commodity, range: size_class, multivalued: true}
+      commodity_size_class:
+        title: Size class by commodity
+        range: size_class
+        multivalued: true
+        annotations: {choose: every}
       main_commodity_size:
         title: Main commodity size (contained)
         range: float
         unit: {ucum_code: t}
       exploration_status: {title: Exploration status, range: exploration_status}
-      working_presence: {range: working_presence, multivalued: true}
+      working_presence:
+        range: working_presence
+        multivalued: true
+        annotations: {choose: every}
       working_count:
         range: integer
         multivalued: true
@@ -100,7 +115,10 @@ classes:
         title: Last worked
         range: integer
         annotations: {choose: largest}
-      production_total: {range: float}
+      production_total:
+        range: float
+        multivalued: true
+        annotations: {choose: every}
       exposure_type: {title: Exposure, range: string}
       site_group:
         title: Publisher grouping
@@ -149,7 +167,7 @@ classes:
         annotations: {choose: every}
       mineralisation_age:
         title: Mineralisation age
-        range: date
+        range: string
         multivalued: true
         annotations: {choose: every}
       ore_mineral:
@@ -181,6 +199,7 @@ classes:
         range: float
         multivalued: true
         unit: {ucum_code: deg}
+        annotations: {choose: every}
       narrative:
         range: string
         multivalued: true
@@ -201,17 +220,27 @@ classes:
         title: Depth
         range: float
         unit: {ucum_code: m}
+        annotations: {tolerance: 0.1}
       position:
         title: Position
         range: geometry
         annotations: {tolerance: 10}
       site_link: {title: Site, range: site}
       working_type: {range: working_type}
-      working_name: {range: string, multivalued: true}
+      working_name:
+        range: string
+        multivalued: true
+        annotations: {choose: every}
       working_direction: {range: string}
       rehabilitation_year: {range: integer}
-      rehabilitation_method: {range: string, multivalued: true}
-      commodity: {range: commodity, multivalued: true}
+      rehabilitation_method:
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+      commodity:
+        range: commodity
+        multivalued: true
+        annotations: {choose: every}
       working_ref: {range: string}
       mine_seam: {range: string}
       vent_position: {range: geometry}
@@ -225,17 +254,19 @@ classes:
         title: Depth (lower bound)
         range: float
         unit: {ucum_code: m}
+        annotations: {tolerance: 0.1}
       depth_max_m:
         title: Depth (upper bound)
         range: float
         unit: {ucum_code: m}
+        annotations: {tolerance: 0.1}
       country: {title: Country, range: string}
       admin1: {title: Region, range: string}
   document:
     description: A report, plan, map, article or image set, with its files.
     attributes:
       title: {range: string}
-      year: {range: date}
+      year: {range: integer}
       authors: {range: string}
       citation_source: {range: string}
       document_type: {range: document_type}
@@ -245,7 +276,10 @@ classes:
       place_geometry: {range: geometry}
       program_class: {range: string}
       program_status: {range: string}
-      commodity: {range: commodity, multivalued: true}
+      commodity:
+        range: commodity
+        multivalued: true
+        annotations: {choose: every}
       place_name: {range: string}
       place_kind: {range: place_kind}
   party:
@@ -268,18 +302,33 @@ classes:
       ore_amount:
         range: float
         unit: {ucum_code: t}
-      commodity_amount: {range: float, multivalued: true}
-      product_form: {range: product_form, multivalued: true}
-      recovered_grade: {range: float, multivalued: true}
+      commodity_amount:
+        range: float
+        multivalued: true
+        annotations: {choose: every}
+      product_form:
+        range: product_form
+        multivalued: true
+        annotations: {choose: every}
+      recovered_grade:
+        range: float
+        multivalued: true
+        annotations: {choose: every}
       sequence: {range: integer}
       mine_life_flag: {range: boolean}
       activity_name: {range: string}
-      activity_note: {range: string, multivalued: true}
+      activity_note:
+        range: string
+        multivalued: true
+        annotations: {choose: every}
       category: {range: measure_category}
       reporting_code: {range: reporting_code}
       as_at_year: {range: integer}
       ore_tonnage:
         range: float
         unit: {ucum_code: t}
-      grade: {range: float, multivalued: true}
+      grade:
+        range: float
+        multivalued: true
+        annotations: {choose: every}
       size_class: {range: size_class}

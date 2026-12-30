@@ -1,4 +1,4 @@
-"""The vocabulary file, `catalog/ontology/minetl.yaml`: LinkML's shape read as plain YAML (design section 3 of
+"""The vocabulary file, `catalog/unify/minetl.yaml`: LinkML's shape read as plain YAML (design section 3 of
 `openspec/changes/unify-layer`). A kind is a class, its properties are the class's attributes, a list of terms is an
 enum."""
 
