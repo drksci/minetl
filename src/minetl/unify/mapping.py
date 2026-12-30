@@ -5,6 +5,7 @@ blocks name beside it."""
 
 from __future__ import annotations
 
+import csv
 import json
 import re
 from collections import Counter
@@ -82,6 +83,7 @@ class ColumnRow(_Closed):
     nothing: list[str | float] = []
     split: str | None = None
     readers: list[str] = []
+    codes: Names = []  # files of code rows, by stem, beside the mapping or in `catalog/crosswalks/`
 
     @model_validator(mode="before")
     @classmethod
@@ -96,6 +98,8 @@ class ColumnRow(_Closed):
             raise ValueError("`with` needs a `part`")
         if not (self.is_ or self.part or self.names or self.by or self.of):
             raise ValueError("the row says nothing")
+        if self.codes and not (self.is_ or self.by or self.names or self.part is ColumnPart.UNIT):
+            raise ValueError("`codes` on a column that has no words to look up")
         return self
 
 
@@ -130,6 +134,19 @@ class TableMapping(_Closed):
     blocks: list[Block] = []
 
     @model_validator(mode="after")
+    def _nothing_is_said_twice(self) -> TableMapping:
+        """Blocks of one query and record share the ids of their statements, so no column is one property in two."""
+        said: Counter[tuple[object, ...]] = Counter()
+        for block in self.blocks:
+            record = block.record
+            of = (block.query, record.kind, record.key_space, str(record.key))
+            said.update({(*of, column, p) for column, row in block.columns.items() for p in row.is_})
+            said.update((*of, None, p) for p in block.constant)
+        if twice := sorted(f"{column or 'constant'} as {p}" for (*_, column, p), n in said.items() if n > 1):
+            raise ValueError(f"said twice in blocks of one query and record: {twice}")
+        return self
+
+    @model_validator(mode="after")
     def _scope_is_the_whole_table(self) -> TableMapping:
         if isinstance(self.aside, dict):
             if columns := [c for c, why in self.aside.items() if why == Aside.OUT_OF_SCOPE]:
@@ -140,10 +157,21 @@ class TableMapping(_Closed):
 
 
 @dataclass(frozen=True)
+class CodeRow:
+    """One row of an SSSOM file: a publisher's word, and the term it is of which list."""
+
+    value: str
+    term: str | None  # None: judged to name nothing of the list (`sssom:NoTermFound`)
+    vocabulary: str | None  # None: with no term
+    confidence: float
+
+
+@dataclass(frozen=True)
 class SourceMapping:
     source: str  # the name of the folder
     tables: dict[str, TableMapping]
     queries: dict[str, str]  # the SQL of each file a block names
+    codes: dict[str, tuple[CodeRow, ...]]  # the rows of each file a column names
 
 
 _TABLES = TypeAdapter(dict[str, TableMapping])
@@ -159,9 +187,32 @@ def load_mapping(catalog: Path, source: str) -> SourceMapping:
         queries = {name: (folder / name).read_text() for name in sorted(names)}
         for sql in queries.values():
             check_query(sql)
+        stems = {s for t in tables.values() for b in t.blocks for r in b.columns.values() for s in r.codes}
+        codes = {stem: _code_rows(catalog, folder, stem) for stem in sorted(stems)}
     except (OSError, yaml.YAMLError, ValueError) as error:
         raise MappingError(f"{path}: {error}") from error
-    return SourceMapping(source, tables, queries)
+    return SourceMapping(source, tables, queries, codes)
+
+
+_NO_TERM = "sssom:NoTermFound"
+_TERM = "amaterm:"  # `amaterm:<list>/<code>`
+
+
+def _code_rows(catalog: Path, folder: Path, stem: str) -> tuple[CodeRow, ...]:
+    """The rows of `<stem>.sssom.tsv`, from the source's folder or else `catalog/crosswalks/`."""
+    name = f"{stem}.sssom.tsv"
+    path = folder / name if (folder / name).is_file() else catalog / "crosswalks" / name
+    lines = [line for line in path.read_text(encoding="utf-8").splitlines() if line and not line.startswith("#")]
+    out: list[CodeRow] = []
+    for row in csv.DictReader(lines, delimiter="\t", quoting=csv.QUOTE_NONE):
+        object_id, vocabulary, term = row["object_id"] or _NO_TERM, None, None
+        if object_id != _NO_TERM:
+            if not object_id.startswith(_TERM):
+                raise ValueError(f"{name}: `{object_id}` is no term of ours")
+            vocabulary, _, term = object_id.removeprefix(_TERM).partition("/")
+        confidence = float(row.get("confidence") or 1.0)
+        out.append(CodeRow(row["subject_label"].strip(), term, vocabulary, confidence))
+    return tuple(out)
 
 
 def check_query(sql: str) -> None:
@@ -208,6 +259,11 @@ def _check_node(node: object, tables: frozenset[str], unstable: set[str]) -> Non
             _check_node(value, tables | {said["cte_name"].lower()}, unstable)
         elif key != "cte_map":
             _check_node(value, tables, unstable)
+
+
+def query_reads(con: duckdb.DuckDBPyConnection, sql: str) -> set[str]:
+    """The columns of the view `T` of `con` that a query reads, lower-cased."""
+    return _run_of(con.sql(f"FROM {VIEW} LIMIT 0").to_arrow_table(), sql)[0]
 
 
 def _run_of(empty: pa.Table, sql: str) -> tuple[set[str], set[str]]:

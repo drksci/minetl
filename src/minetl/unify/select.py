@@ -23,12 +23,11 @@ from minetl.unify.mapping import (
     Record,
     check_query,
 )
-from minetl.unify.model import NUMBERS
+from minetl.unify.model import NUMBERS, TIMES, YEAR_TYPE
 from minetl.unify.names import ColumnPart, ValueType
 
 RESULT = "Q"  # what a block's query gave
 _CONSTANT = "_constant"  # the column that a constant of a block is read as
-TIMES = frozenset({"year", "date", "datetime", "date_or_datetime"})  # the vocabulary's ranges that are periods
 TEXTS = frozenset({"string", "name", "boolean"})
 _TEXT = (
     f"{ROW} col property names_col named of of_col of_word vtype said word text term unit unit_word unit_col rest"
@@ -59,6 +58,7 @@ def open_table(files: Sequence[Path], config: Mapping[str, str | int] | None = N
     the order of the files), and that can read no other file."""
     con = duckdb.connect(config=dict(config or {}))
     con.execute("SET TimeZone = 'UTC'")
+    con.execute("SET enable_geoparquet_conversion = false")  # a geometry is the WKB that is stored
     selects: list[str] = []
     before = 0
     for file in files:
@@ -143,7 +143,7 @@ def _fields(given: Mapping[str, str]) -> str:
 def _type_of(range_: str | None) -> ValueType:
     if range_ is None or range_ in TEXTS:
         return ValueType.TEXT
-    if range_ in TIMES:
+    if range_ == YEAR_TYPE or range_ in TIMES:
         return ValueType.TIME
     return ValueType.QUANTITY if range_ in NUMBERS else ValueType.TERM
 
@@ -294,7 +294,7 @@ def _column(
 
 def identified(statements: str, record: Record, mapping: str) -> str:
     """`statements` with `record_id` and `statement_id`, once `property` and `of` are what they will be. `mapping`
-    names the block: its source, table and number."""
+    names the block: its source, table and what the block says it is, so that no other block's place changes an id."""
     rid = f"minetl_record_id({_value(record.kind)}, {_value(record.key_space)}, key)"
     said = ["property", quoted("of"), _value(mapping), "col", ROW, f"CAST({ITEM} AS VARCHAR)", "CAST(place AS VARCHAR)"]
     hashed = ", ".join([rid, *said])

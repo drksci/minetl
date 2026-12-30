@@ -9,6 +9,7 @@ import os
 import signal
 import subprocess
 import sys
+import time
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -91,6 +92,7 @@ class Heavy(Images):
                 book.write(f"{named[0]},{len(named)}\n")
             if len(self.book.read_text().split()) == self.deadly:
                 os.kill(os.getpid(), signal.SIGKILL)
+                time.sleep(60)  # the thread runs on for a moment, and would ask for another page
             if len(named) > self.most:
                 raise TransientError("timed out")
         return super().get(url, params, **kw)

@@ -1,0 +1,151 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "statement",
+ "description": "One value that a source states of a record, a row of `statement`. A value that fails a check is kept as stated and marked `is_invalid`, with why in `evidence`. A position is in longitude and latitude, WGS 84.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "record_id",
+  "kind",
+  "property",
+  "origin",
+  "confidence",
+  "is_invalid",
+  "row_hash",
+  "producer",
+  "producer_version",
+  "input_hash"
+ ],
+ "properties": {
+  "id": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "record_id": {
+   "type": "string",
+   "pattern": "^urn:minetl:"
+  },
+  "kind": {
+   "type": "string",
+   "minLength": 1
+  },
+  "property": {
+   "type": "string",
+   "minLength": 1
+  },
+  "of": {
+   "type": "string",
+   "minLength": 1
+  },
+  "text": {
+   "type": "string",
+   "minLength": 1
+  },
+  "number": {
+   "type": "number"
+  },
+  "unit": {
+   "type": "string",
+   "minLength": 1
+  },
+  "qualifier": {
+   "type": "string",
+   "minLength": 1
+  },
+  "term": {
+   "type": "string",
+   "minLength": 1
+  },
+  "geometry_wkb": {
+   "type": "string",
+   "contentEncoding": "base16"
+  },
+  "ref_id": {
+   "type": "string",
+   "pattern": "^urn:minetl:"
+  },
+  "starts": {
+   "type": "string",
+   "minLength": 1
+  },
+  "ends": {
+   "type": "string",
+   "minLength": 1
+  },
+  "said": {
+   "type": "string",
+   "minLength": 1
+  },
+  "origin": {
+   "enum": [
+    "source",
+    "derived",
+    "inferred",
+    "curated"
+   ]
+  },
+  "mapping_origin": {
+   "enum": [
+    "curated",
+    "derived",
+    "inferred"
+   ]
+  },
+  "confidence": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "mapping_id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "row": {
+   "type": "string",
+   "minLength": 1
+  },
+  "evidence": {
+   "type": "string",
+   "minLength": 1
+  },
+  "erratum_id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "accuracy_m": {
+   "type": "number"
+  },
+  "is_invalid": {
+   "type": "boolean"
+  },
+  "source": {
+   "type": "string",
+   "pattern": "^[a-z]{2}(_[a-z0-9]+){2,}$"
+  },
+  "licence": {
+   "type": "string",
+   "minLength": 1
+  },
+  "as_at": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "row_hash": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "producer": {
+   "type": "string",
+   "minLength": 1
+  },
+  "producer_version": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "input_hash": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  }
+ }
+}

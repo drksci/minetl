@@ -25,6 +25,15 @@ def timestamp(date: str) -> str:
     )
 
 
+def is_whole(number: str) -> str:
+    """Whether `number` is one that a count can hold."""
+    return f"{number} = trunc({number}) AND abs({number}) < 9e18"
+
+
+def is_flag(term: str) -> str:
+    return f"{term} IN ('true', 'false')"
+
+
 def _is_period(text: str) -> str:
     """Whether `text` is a date, or a period of ISO 8601-2: two dates, the first of which may be `..`."""
     return (
@@ -41,8 +50,7 @@ def stated(rule: str, target: str | None = None) -> tuple[str, str, str]:
     """The value of a statement `s` as its property holds it, by the row `rule` of the property's rules: what is text,
     a term or a flag; a number; a geometry. All three are null where the column cannot hold what was said. `target` is
     the row of the record that a reference names."""
-    number = f"""CASE WHEN isfinite(s.number) AND ({rule}.unit IS NULL OR s.unit IS NULL OR s.unit = {rule}.unit)
-        THEN s.number
+    number = f"""CASE WHEN isfinite(s.number) AND ({rule}.unit IS NULL OR s.unit = {rule}.unit) THEN s.number
         WHEN {rule}.is_year AND s.number IS NULL THEN year({timestamp(_end(rule))}) END"""
     thing = f"{target}.thing_id, " if target else ""
     text = f"""CASE {rule}.type
@@ -51,12 +59,12 @@ def stated(rule: str, target: str | None = None) -> tuple[str, str, str]:
         WHEN '{ValueType.TIME}' THEN CASE
             WHEN s.starts IS NULL AND s.ends IS NULL THEN CASE WHEN {_is_period("s.text")} THEN s.text END
             WHEN {_is_period(f"({_PERIOD})")} THEN {_PERIOD} END
-        WHEN '{ValueType.FLAG}' THEN CASE WHEN s.term IN ('true', 'false') THEN s.term END
+        WHEN '{ValueType.FLAG}' THEN CASE WHEN {is_flag("s.term")} THEN s.term END
         WHEN '{ValueType.NAME}' THEN coalesce(s.text, s.term)
         WHEN '{ValueType.TEXT}' THEN coalesce(s.text, s.term) END"""
     numbers = f"""CASE {rule}.type
         WHEN '{ValueType.QUANTITY}' THEN {number}
-        WHEN '{ValueType.COUNT}' THEN CASE WHEN ({number}) = trunc({number}) AND abs({number}) < 9e18
+        WHEN '{ValueType.COUNT}' THEN CASE WHEN {is_whole(f"({number})")}
             THEN {number} END END"""
     return text, numbers, f"CASE WHEN {rule}.type = '{ValueType.GEOMETRY}' THEN s.geometry_wkb END"
 
@@ -64,6 +72,12 @@ def stated(rule: str, target: str | None = None) -> tuple[str, str, str]:
 def _end(rule: str) -> str:
     """The date of a period that stands for a year: its end where the largest is taken, else its start."""
     return f"CASE WHEN {rule}.how = 'largest' THEN coalesce(s.ends, s.starts) ELSE coalesce(s.starts, s.ends) END"
+
+
+def holds(rule: str) -> str:
+    """Whether the column of its property, by the row `rule`, can hold a statement `s`; a property with no row has no
+    column to keep it out of."""
+    return f"({rule}.type IS NULL OR {' OR '.join(f'({value}) IS NOT NULL' for value in stated(rule))})"
 
 
 def qualifier(rule: str) -> str:
@@ -89,7 +103,7 @@ def worked_out(
             case ValueType.TERM:
                 return among(x, terms)
             case ValueType.COUNT:
-                return f"{number} = trunc({number}) AND abs({number}) < 9e18"
+                return is_whole(number)
             case ValueType.QUANTITY:
                 return f"isfinite({number})"
             case ValueType.FLAG:

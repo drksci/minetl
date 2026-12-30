@@ -292,8 +292,8 @@ def test_computed_from_computed_and_from_lists(tmp_path: Path) -> None:
     attributes["loud"]["annotations"]["choose"] = "every"
     ontology = vocabulary(tmp_path, attributes, {"shade": {"permissible_values": {"A": {}, "B": {}}}})
     stated = [
-        said(WORKING, "parts", of="A", number=1.0),
-        said(WORKING, "parts", of="B", number=2.0, qualifier="about"),
+        said(WORKING, "parts", of="A", number=1.0, unit="m"),
+        said(WORKING, "parts", of="B", number=2.0, unit="m", qualifier="about"),
         said(WORKING, "names", text="a"),
     ]
     row = table(stated, "working", ontology=ontology)[WORKING]
