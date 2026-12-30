@@ -125,3 +125,6 @@
 
 # What the readers find in the texts
 - {table: text, row: 10, property: depth_m, record: "urn:minetl:site:au_qld_minocc/541937", column: TEXT, says: "a tunnel 7.9 m deep", value: {number: 7.9, unit: m}}
+- {table: text, row: 11, property: location_method, record: "urn:minetl:site:au_qld_minocc/45097", column: TEXT, says: "found by GPS", value: {word: GPS, term: GPS}}
+- {table: text, row: 11, property: field_checked, record: "urn:minetl:site:au_qld_minocc/45097", column: TEXT, says: "the text says nothing of a field check", value: null}
+- {table: text, row: 12, property: field_checked, record: "urn:minetl:site:au_qld_minocc/480939", column: TEXT, says: "the site was not field checked", value: {word: not been field checked, term: "false"}}

@@ -57,3 +57,17 @@ def test_a_finding_quotes_the_words_it_was_read_from() -> None:
 )
 def test_depth_phrase(text: str, said: Said) -> None:
     assert _said(ReaderName.DEPTH_PHRASE, text) == said
+
+
+@pytest.mark.parametrize(
+    ("text", "said"),
+    [
+        ("Field inspection/100m.", [("location_method", "FIELD_INSPECTION", None)]),
+        ("CR18273/100m.", [("location_method", "PUBLISHED_REPORT", None)]),
+        ("NOT BEEN FIELD-CHECKED", [("field_checked", "false", None)]),
+        ("FIELD CHECKED IN 2003", []),
+        ("GRID REFERENCE 100m east", []),  # no method before a slash
+    ],
+)
+def test_location_note(text: str, said: Said) -> None:
+    assert _said(ReaderName.LOCATION_NOTE, text) == said

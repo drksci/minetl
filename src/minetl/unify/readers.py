@@ -103,6 +103,37 @@ def _depth_phrase(text: str, _kind: str | None) -> list[Finding]:
     return [Finding("depth_m", best[1], number=best[0], unit="m", confidence=_NARRATIVE)]
 
 
+_ACCURACY = re.compile(r"^\s*(?P<method>[^/]+?)\s*/\s*\d+(?:\.\d+)?\s*(?:M|KM)\b\.?\s*$", re.IGNORECASE)
+_UNCHECKED = re.compile(r"NOT\s+BEEN\s+FIELD[-\s]+CHECKED", re.IGNORECASE)
+_CITATION = re.compile(r"\(\d{4}[A-Z]?\)|CR\s*\d+", re.IGNORECASE)
+_METHODS = (  # the first whose words are all in the method's text
+    ("GPS", ("GPS",)),
+    ("FIELD_INSPECTION", ("FIELD",)),
+    ("AIR_PHOTO", ("AIR", "PHOTO")),
+    ("LEASE_PLAN", ("LEASE",)),
+    ("LEASE_PLAN", ("PLAN",)),
+    ("TOPOGRAPHIC_MAP", ("MAP",)),
+)
+
+
+def _method(words: str) -> str:
+    upper = words.upper()
+    for term, wanted in _METHODS:
+        if all(word in upper for word in wanted):
+            return term
+    return "PUBLISHED_REPORT" if _CITATION.search(words) else "OTHER"
+
+
+def _location_note(text: str, _kind: str | None) -> list[Finding]:
+    """ "METHOD/100m" says how the position was found; its accuracy is a note and replaces no stated accuracy."""
+    out: list[Finding] = []
+    if found := _ACCURACY.match(text):
+        out.append(Finding("location_method", found.group("method"), term=_method(found.group("method"))))
+    if unchecked := _UNCHECKED.search(text):
+        out.append(Finding("field_checked", unchecked.group(0), term="false"))
+    return out
+
+
 _NARRATIVES = frozenset(  # the kinds of `Text` that the frozen mapping allows a depth phrase in
     {
         "MINERAL OCCURRENCE REMARKS",
@@ -116,4 +147,7 @@ _NARRATIVES = frozenset(  # the kinds of `Text` that the frozen mapping allows a
 READERS: dict[ReaderName, Reader] = {
     ReaderName.DIMENSIONS: Reader(_dimensions, frozenset(_MOST_M)),
     ReaderName.DEPTH_PHRASE: Reader(_depth_phrase, frozenset({"depth_m"}), _NARRATIVES),
+    ReaderName.LOCATION_NOTE: Reader(
+        _location_note, frozenset({"location_method", "field_checked"}), frozenset({"LOCATION ACCURACY (MINOCC)"})
+    ),
 }
