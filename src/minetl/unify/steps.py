@@ -120,7 +120,7 @@ def used_vocabulary(ontology: Ontology, said: TableMapping, mapping: SourceMappi
         for row in block.columns.values():
             codes = [c for stem in row.codes for c in mapping.codes[stem]]
             names.update(row.is_)
-            names.update(p for r in row.readers if r in READERS for p in READERS[r].states)
+            names.update(p for r in row.readers for p in READERS[r].states)
             lists.update(c.vocabulary for c in codes if c.vocabulary)
             if row.names:
                 names.update(c.term for c in codes if c.term)

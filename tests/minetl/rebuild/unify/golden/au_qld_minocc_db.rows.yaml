@@ -65,6 +65,25 @@ location:
     WORK_EXTENT: 100M LONG X 30M WIDE X 17M DEEP
     WORK_EXTENT_COMMENTS: Main zone worked is 50m long by 10m wide. The remains of older underground workings are visible
       in the walls of the open cut.
+  - SITE_NO: 481797
+    Mine Name: THE WALLAROO
+    LAT94: '-20.4456888888888888'
+    long94: '146.751602777777777'
+    MGA_ZONE: 55
+    EASTING94: 474090
+    NORTHING94: 7739170
+    LOCALITY: 40.8 KM SSW OF RAVENSWOOD
+    Mine Status: ABANDONED MINE
+    Deposit Size: VERY SMALL
+    Size Order: 1
+    Data Date: '1994-03-23 00:00:00'
+    Location Accuracy (m): 10
+    Main Commodity: GOLD
+    Main Commodity Size: VERY SMALL <0.5 TONNES
+    All Commodities: 'AU         '
+    Map Name (100,000): RAVENSWOOD
+    WORK_EXTENT: 20 M LONG X 5 M WIDE X 5 M DEEP
+    WORK_EXTENT_COMMENTS: Two shafts approximately 5 m deep.
 workings:
   columns:
     SITE_NO: BIGINT
@@ -456,6 +475,17 @@ minehist:
     Start Year: 2000
     End Year: 2001
     COMMENTS: Placed on care and maintenance.
+  - SITE_NO: 494864
+    Sequence Number: 1
+    Deposit Name: SUNSET
+    LAT94: '-20.7648972222222222'
+    long94: '139.975030555555555'
+    MGA_ZONE: 54
+    EASTING94: 393306
+    NORTHING94: 7703525
+    Sheet name (100,000): MARY KATHLEEN
+    End Year: 1906
+    COMMENTS: The shaft was 9m deep.
 production:
   columns:
     SITE_NO: BIGINT

@@ -451,7 +451,7 @@ def _read(con: duckdb.DuckDBPyConnection, source: str, table: TableMapping, onto
     elsewhere: set[tuple[int, str]] = set()  # the block and property that the record's kind lacks
     for n, block in enumerate(table.blocks):
         for col, row in block.columns.items():
-            if not (readers := [(name, READERS[name]) for name in row.readers if name in READERS]):
+            if not (readers := [(name, READERS[name]) for name in row.readers]):
                 continue
             texts = con.execute(
                 'SELECT DISTINCT text, of_word FROM _coded WHERE block = ? AND col = ? AND "text" IS NOT NULL'

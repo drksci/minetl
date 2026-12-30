@@ -134,3 +134,5 @@
 - {table: text, row: 13, property: site_place, record: "urn:minetl:site:au_qld_minocc/480518", column: TEXT, says: "it is in the Cracow goldfield", value: {ref: au_qld_minocc_db.mining_field_name/cracow-goldfield}}
 - {table: text, row: 15, property: site_place, record: "urn:minetl:site:au_qld_minocc/493530", column: TEXT, says: "a sentence about a field is no name of one", value: null}
 - {table: text, row: 3, property: web_link, record: "urn:minetl:site:au_qld_minocc/43621", column: TEXT, says: "a page about the site", value: {text: "http://www.malachite.com.au"}}
+- {table: minehist, row: 2, property: depth_m, record: "urn:minetl:site:au_qld_minocc/494864", column: COMMENTS, says: "a shaft 9 m deep, said in a mining period and so of its site", value: {number: 9, unit: m}}
+- {table: location, row: 2, property: depth_m, record: "urn:minetl:site:au_qld_minocc/481797", column: WORK_EXTENT_COMMENTS, says: "shafts about 5 m deep", value: {number: 5, unit: m}}

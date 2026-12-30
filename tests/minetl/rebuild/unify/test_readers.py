@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import pytest
+from pydantic import ValidationError
 
+from minetl.unify.mapping import ColumnRow
 from minetl.unify.names import ReaderName
 from minetl.unify.readers import READERS
 
@@ -111,3 +113,12 @@ def test_mining_field(text: str, kind: str, said: Said) -> None:
 def test_url(text: str, addresses: list[str]) -> None:
     found = READERS[ReaderName.URL].read(text, None)
     assert [f.text for f in found] == addresses
+
+
+def test_every_name_that_a_mapping_can_give_has_a_reader() -> None:
+    assert set(READERS) == set(ReaderName)
+
+
+def test_a_mapping_that_names_no_reader_of_ours_is_refused() -> None:
+    with pytest.raises(ValidationError, match="readers"):
+        ColumnRow.model_validate({"is": "narrative", "readers": ["depth_v9"]})
