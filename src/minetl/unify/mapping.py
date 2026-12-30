@@ -10,7 +10,7 @@ import json
 import re
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Annotated, Any, Literal, cast
 
@@ -20,6 +20,7 @@ import pyarrow.parquet as pq
 import yaml
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, TypeAdapter, model_validator
 
+from minetl.contracts.types import MappingOrigin
 from minetl.core.arrow import is_added
 from minetl.unify.model import read_yaml
 from minetl.unify.names import Aside, ColumnPart, FoundBy
@@ -164,6 +165,7 @@ class CodeRow:
     term: str | None  # None: judged to name nothing of the list (`sssom:NoTermFound`)
     vocabulary: str | None  # None: with no term
     confidence: float
+    origin: MappingOrigin | None = None  # who gave it, where not the column's row did
 
 
 @dataclass(frozen=True)
@@ -172,6 +174,8 @@ class SourceMapping:
     tables: dict[str, TableMapping]
     queries: dict[str, str]  # the SQL of each file a block names
     codes: dict[str, tuple[CodeRow, ...]]  # the rows of each file a column names
+    # who gave a column its meaning, where not a person, by (table, column); the column "" is a block's constants
+    origins: dict[tuple[str, str], MappingOrigin] = field(default_factory=lambda: {})
 
 
 _TABLES = TypeAdapter(dict[str, TableMapping])

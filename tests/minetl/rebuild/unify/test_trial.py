@@ -1,10 +1,10 @@
-"""`trial` and `settle` for `map` and `add` (`openspec/changes/unify-layer`, task 2.4b), with a small stand-in for
-`map_table`: each value of a column that a row gives a property is one statement."""
+"""`trial` and `settle` for `map` and `add` (`openspec/changes/unify-layer`, task 2.4b)."""
 
 from __future__ import annotations
 
 import json
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -14,16 +14,13 @@ import pyarrow.parquet as pq
 import pytest
 import yaml
 
+from minetl.contracts.columns import SOURCE_ROW_HASH
 from minetl.contracts.errors import ContractError
-from minetl.contracts.keys import record_id
-from minetl.contracts.records import Erratum
-from minetl.contracts.types import ChangeOperation, ChangeState, MappingOrigin, Origin
-from minetl.unify.changes import list_subject, property_subject, read, write
-from minetl.unify.choose import STATEMENT_SCHEMA
-from minetl.unify.mapping import SourceMapping
-from minetl.unify.model import Ontology
-from minetl.unify.names import ValueType
-from minetl.unify.trial import Bound, Inputs, Proposal, Settled, Table, build, settle
+from minetl.contracts.metadata import META_FETCHED
+from minetl.contracts.types import ChangeOperation, ChangeState, MappingOrigin
+from minetl.unify.changes import in_order, list_subject, property_subject, read, write
+from minetl.unify.map import map_table
+from minetl.unify.trial import Bound, Inputs, Layer, Proposal, Settled, Table, build, settle
 from minetl.unify.wording import claims
 
 pytestmark = pytest.mark.fast
@@ -35,13 +32,19 @@ VOCABULARY: dict[str, Any] = {
     "name": "t",
     "imports": ["linkml:types"],
     "types": {"name": {"typeof": "string"}},
+    "enums": {
+        "status": {"permissible_values": {"REHABILITATED": {"annotations": {"judgement": True}}, "PROSPECT": {}}}
+    },
     "classes": {
         "site": {
             "attributes": {
                 "name": {"range": "name"},
                 "depth": {"range": "decimal", "unit": {"ucum_code": "m"}},
+                "length": {"range": "decimal"},
                 "note": {"range": "string"},
                 "remark": {"range": "string"},
+                "status": {"range": "status"},
+                "tags": {"range": "string", "annotations": {"choose": "every"}},
             }
         }
     },
@@ -49,72 +52,23 @@ VOCABULARY: dict[str, Any] = {
 FACTS = {"blocks": [{"record": {"kind": "site", "key_space": SOURCE, "key": "ID"}}]}
 
 
-def stand_in(
-    files: Sequence[Path],
-    *,
-    catalog: Path,
-    mapping: SourceMapping,
-    table: str,
-    ontology: Ontology,
-    licence: str,
-    errata: Sequence[Erratum] = (),
-    config: Mapping[str, str | int] | None = None,
-) -> pa.Table:
-    stored = [row for f in files for row in pq.read_table(f).to_pylist()]
-    out: list[dict[str, Any]] = []
-    for block in mapping.tables[table].blocks:
-        kind = block.record.kind
-        for column, said in block.columns.items():
-            for name in said.is_[:1]:
-                held = ontology.classes[kind].attributes.get(name)
-                if held is None:
-                    raise ValueError(f"no property {name}")
-                numeric = ontology.value_type(held) is ValueType.QUANTITY
-                for n, row in enumerate(stored):
-                    if row[column] is None:
-                        continue
-                    value = str(row[column])
-                    number = float(value) if numeric and value.replace(".", "", 1).isdigit() else None
-                    mapping_id = f"{mapping.source}:{table}.{column}"
-                    out.append(
-                        dict.fromkeys(STATEMENT_SCHEMA.names)
-                        | {
-                            "id": f"{mapping_id}/{n}/{name}",
-                            "record_id": record_id(kind, block.record.key_space, str(row["ID"])),
-                            "kind": kind,
-                            "property": name,
-                            "number": number,
-                            "unit": "m" if number is not None else None,
-                            "text": None if numeric else value,
-                            "said": value,
-                            "origin": Origin.SOURCE,
-                            "mapping_origin": MappingOrigin.CURATED,  # as `map_table` stamps it
-                            "confidence": 1.0,
-                            "mapping_id": mapping_id,
-                            "row": str(n),
-                            "is_invalid": numeric and number is None,
-                            "source": mapping.source,
-                            "licence": licence,
-                            "as_at": "2027-01-01T00:00:00+00:00",
-                        }
-                    )
-    return pa.Table.from_pylist(out, STATEMENT_SCHEMA)
-
-
-def inputs(tmp_path: Path, columns: dict[str, list[Any]], person: dict[str, str] | None = None, **said: Any) -> Inputs:
+def inputs(tmp_path: Path, columns: dict[str, Any], person: dict[str, Any] | None = None, **said: Any) -> Inputs:
     """One stored table, `data`, and the person's mapping of `person`'s columns."""
     file = tmp_path / "v.yaml"
     file.write_text(yaml.safe_dump(VOCABULARY))
     rows = len(next(iter(columns.values())))
     part = tmp_path / "part.parquet"
-    pq.write_table(pa.table({"ID": [str(i) for i in range(rows)], **columns}), part)
+    stored = pa.table({"ID": [str(i) for i in range(rows)], **columns, SOURCE_ROW_HASH: [f"r{i}" for i in range(rows)]})
+    pq.write_table(stored.replace_schema_metadata({META_FETCHED: "2026-12-01T00:00:00+00:00"}), part)
     if person is not None:
         folder = tmp_path / "catalog" / "mappings" / SOURCE
         folder.mkdir(parents=True)
         block = FACTS["blocks"][0] | {"columns": person}
-        (folder / "mapping.yaml").write_text(yaml.safe_dump({"data": {"blocks": [block]}}))
+        unjudged = {name: "not_understood" for name in columns if name not in person}
+        (folder / "mapping.yaml").write_text(yaml.safe_dump({"data": {"blocks": [block], "aside": unjudged}}))
     table = Table(SOURCE, "data", (part,), "CC-BY-4.0")
-    return Inputs(file, tmp_path / "catalog", (table,), stand_in, **said)
+    given: dict[str, Any] = {"map_table": map_table, "work": tmp_path / "work"} | said
+    return Inputs(file=file, catalog=tmp_path / "catalog", tables=(table,), **given)
 
 
 def proposal(subject: str, after: Any, operation: ChangeOperation = ChangeOperation.MAP, **said: Any) -> Proposal:
@@ -161,8 +115,12 @@ def failed(done: Settled, subject: str) -> list[str]:
     return [f["bound"] for f in figures(done, subject).get("failed", [])]
 
 
+def read_statements(layer: Layer) -> pa.Table:
+    return pq.read_table(layer.statements[SOURCE, "data"])
+
+
 def statements(done: Settled) -> pa.Table:
-    return done.layer.statements[SOURCE, "data"]
+    return read_statements(done.layer)
 
 
 def test_a_new_table_is_mapped_and_its_figures_are_in_each_row(tmp_path: Path) -> None:
@@ -172,8 +130,14 @@ def test_a_new_table_is_mapped_and_its_figures_are_in_each_row(tmp_path: Path) -
     assert statements(done).num_rows == 4
     assert set(statements(done)["mapping_origin"].to_pylist()) == {MappingOrigin.INFERRED}
     found = figures(done, ".DEPTH")
-    assert (found["lost"], found["moved"], found["shown"], found["things"]) == (0, 0, 0, 2)
-    assert found["columns"][f"{SOURCE}:data.DEPTH"] == {"statements": 2, "invalid": 0, "both": 0, "differ": 0}
+    assert (found["lost"], found["moved"], found["shown"], found["things"]) == (0, 0, {SOURCE: 0}, {SOURCE: 2})
+    assert found["columns"][f"{SOURCE}:data.DEPTH"] == {
+        "statements": 2,
+        "invalid": 0,
+        "filled": 2,
+        "both": 0,
+        "differ": 0,
+    }
 
 
 @pytest.mark.parametrize(("bad", "state"), [(1, ChangeState.APPLIED), (2, ChangeState.WAITING)])
@@ -193,7 +157,7 @@ def test_a_replacement_that_changes_a_shown_value_on_too_many_things_waits(
     first = run(given, [facts(), column("NAME", "name"), column("NOTE", "note")])
     done = run(given, [column("NOTE", "remark")], first, "run-2")
     assert states(done) == [("NOTE", state)]
-    assert figures(done, ".NOTE")["shown"] == filled
+    assert figures(done, ".NOTE")["shown"] == {SOURCE: filled}
     assert failed(done, ".NOTE") == ([] if state is ChangeState.APPLIED else [Bound.SHOWN])
     assert done.rows[0].before == '{"is":["note"]}'
 
@@ -214,7 +178,7 @@ def test_two_columns_that_each_pass_and_contradict_each_other_are_not_both_appli
     for name in ("A", "B"):
         assert states(run(given, [facts(), column(name, "depth")]))[1] == (name, ChangeState.APPLIED)
     done = run(given, [facts(), column("A", "depth"), column("B", "depth")])
-    assert states(done)[1:] == [("A", ChangeState.APPLIED), ("B", ChangeState.WAITING)]
+    assert states(done)[1:] == [("A", ChangeState.WAITING), ("B", ChangeState.WAITING)]
     assert failed(done, ".B") == [Bound.CONTRADICTS]
 
 
@@ -244,8 +208,9 @@ def test_a_column_that_the_table_cannot_be_built_with_waits_and_the_rest_go_live
 
 
 def test_a_golden_fact_that_would_no_longer_hold_stops_a_change(tmp_path: Path) -> None:
-    def golden(statements: Mapping[tuple[str, str], pa.Table]) -> list[str]:
-        return ["no note"] if "note" in statements[SOURCE, "data"]["property"].to_pylist() else []
+    def golden(statements: Mapping[tuple[str, str], Path]) -> list[str]:
+        found = pq.read_table(statements[SOURCE, "data"])["property"].to_pylist()
+        return ["no note"] if "note" in found else []
 
     given = inputs(tmp_path, {"NAME": ["a"], "NOTE": ["x"]}, golden=golden)
     done = run(given, [facts(), column("NAME", "name"), column("NOTE", "note")])
@@ -278,7 +243,7 @@ def test_an_addition_that_takes_values_that_had_a_meaning_waits(tmp_path: Path) 
     assert [state for _, state in states(done)] == [ChangeState.WAITING] * 2
     assert figures(done, ".NOTE")["moved"] == 1
     assert Bound.MOVED in failed(done, ".NOTE")
-    assert failed(done, "hue") == [Bound.STATED]  # alone, nothing states it
+    assert Bound.MOVED in failed(done, "hue")
     assert statements(done).equals(statements(first))
 
 
@@ -333,7 +298,7 @@ def test_wording_that_says_a_mine_is_open_safe_or_accessible_is_refused(
 @pytest.mark.parametrize("name", ["is_open", "safe_entry", "public_access"])
 def test_a_name_is_read_as_words(tmp_path: Path, name: str) -> None:
     done = run(inputs(tmp_path, {"A": ["x"]}), [add(name)])
-    assert failed(done, name) == [Bound.WORDING]
+    assert bounds(done) == [Bound.WORDING]
 
 
 @pytest.mark.parametrize("said", ["An open cut.", "The open pit.", "A safety fuse.", "The access shaft.", "open_pit"])
@@ -348,23 +313,23 @@ def test_only_a_person_may_report_the_publisher_and_text_is_bounded(tmp_path: Pa
     for n, (row, bound) in enumerate(
         [
             (add("hue", {"range": "string", "description": said}), Bound.WORDING),
-            (add("hue", {"range": "string", "description": said}, **by_person), Bound.STATED),
+            (add("hue", {"range": "string", "description": said}, **by_person), None),
             (add("hue", {"range": "string", "description": "x" * 501}), Bound.WORDING),
             (add("hue", reason="x" * 301), Bound.WORDING),
             (add("h" * 65), Bound.WORDING),
         ]
     ):
         done = run(given, [row], id=f"run-{n}")
-        assert [f["bound"] for f in json.loads(done.rows[0].trial or "")["failed"]] == [bound]
+        assert failed(done, done.rows[0].subject) == ([] if bound is None else [bound])
 
 
 @pytest.mark.parametrize("mark", ["judgement", "pinned"])
 def test_only_a_person_marks_a_judgement_or_a_pin(tmp_path: Path, mark: str) -> None:
     definition = {"permissible_values": {"RED": {"annotations": {mark: True}}}}
     given = inputs(tmp_path, {"A": ["x"]})
-    for origin, bound in ((MappingOrigin.INFERRED, Bound.BARRED), (MappingOrigin.CURATED, Bound.STATED)):
+    for origin, bounds_ in ((MappingOrigin.INFERRED, [Bound.BARRED]), (MappingOrigin.CURATED, [])):
         row = proposal(list_subject("hues"), definition, ChangeOperation.ADD, origin=origin)
-        assert failed(run(given, [row]), "hues") == [bound]
+        assert failed(run(given, [row]), "hues") == bounds_
     pinned = add("hue", {"range": "string", "annotations": {mark: "yes"}})
     assert failed(run(given, [pinned]), "hue") == [Bound.BARRED]
 
@@ -384,10 +349,10 @@ def test_trying_twice_gives_the_same_rows_and_a_rebuild_decides_nothing_again(tm
     assert run(given, proposals).rows == done.rows
     write(done.rows, tmp_path / "change.parquet")
     kept = read(tmp_path / "change.parquet")
-    assert kept == done.rows
+    assert kept == tuple(in_order(done.rows))
     again = build(given, kept)  # nothing of the trial is kept
     assert again.ontology == done.layer.ontology
-    assert statements(done).equals(again.statements[SOURCE, "data"])
+    assert statements(done).equals(read_statements(again))
     assert run(given, proposals, done, "run-2").rows == ()
 
 
@@ -398,7 +363,7 @@ def test_a_rejected_change_leaves_the_vocabulary_and_the_tables_as_they_were(tmp
     assert {state for _, state in states(done)} == {ChangeState.WAITING}
     assert done.layer.ontology == before.ontology
     assert done.layer.mappings == before.mappings
-    assert statements(done).equals(before.statements[SOURCE, "data"])
+    assert statements(done).equals(read_statements(before))
 
 
 def test_a_run_id_is_used_once_and_rows_are_later_than_those_stored(tmp_path: Path) -> None:
@@ -415,3 +380,265 @@ def test_a_code_row_waits(tmp_path: Path) -> None:
     done = run(given, [facts(), proposal(f"{SOURCE}:data.NOTE=x", {"term": "RED"})])
     assert states(done)[1][1] is ChangeState.WAITING
     assert [f["bound"] for f in json.loads(done.rows[1].trial or "")["failed"]] == [Bound.LAYS]
+
+
+# --- what the review found ----------------------------------------------------------------------------------------
+
+
+def bounds(done: Settled, n: int = 0) -> list[str]:
+    return [f["bound"] for f in json.loads(done.rows[n].trial or "")["failed"]]
+
+
+def test_a_column_inside_a_facts_row_is_bounded_like_any_other(tmp_path: Path) -> None:
+    block = FACTS["blocks"][0] | {"columns": {"DEPTH": "depth"}}
+    given = inputs(tmp_path, {"DEPTH": ["x", "y"]})
+    done = run(given, [proposal(f"{SOURCE}:data", {"blocks": [block]})])
+    assert bounds(done) == [Bound.PARSED]
+
+
+@pytest.mark.parametrize(
+    "block",
+    [
+        {"constant": {"status": "REHABILITATED"}},
+        {"constant": {"status": "rehabilitated"}},
+        {"columns": {"A": {"is": "note", "of": "status.REHABILITATED"}}},
+    ],
+)
+def test_a_model_says_no_judgement_of_a_thing(tmp_path: Path, block: dict[str, Any]) -> None:
+    given = inputs(tmp_path, {"A": ["x"]})
+    done = run(given, [proposal(f"{SOURCE}:data", {"blocks": [FACTS["blocks"][0] | block]})])
+    assert bounds(done) == [Bound.BARRED]
+    assert done.rows[0].state is ChangeState.REFUSED
+
+
+def test_another_unit_changes_what_is_shown(tmp_path: Path) -> None:
+    given = inputs(tmp_path, {"SIZE": ["3"] * 50})
+    first = run(given, [facts(), column("SIZE", {"is": "length", "unit": "m"})])
+    done = run(given, [column("SIZE", {"is": "length", "unit": "[ft_i]"})], first, "run-2")
+    assert figures(done, ".SIZE")["shown"] == {SOURCE: 50}
+    assert states(done) == [("SIZE", ChangeState.WAITING)]
+
+
+@pytest.mark.parametrize(
+    ("values", "row"),
+    [(["x"] * 90 + ["y"], {"is": "note", "nothing": ["x"]}), ([None] * 3, {"is": "note"})],
+)
+def test_a_column_is_judged_by_its_filled_cells(tmp_path: Path, values: list[Any], row: dict[str, Any]) -> None:
+    given = inputs(tmp_path, {"NOTE": pa.array(values, pa.string()), "NAME": ["a"] * len(values)})
+    done = run(given, [facts(), column("NAME", "name"), column("NOTE", row)])
+    assert states(done)[2] == ("NOTE", ChangeState.WAITING)
+    assert failed(done, ".NOTE") == [Bound.PARSED]
+
+
+def test_a_column_is_held_against_every_live_column(tmp_path: Path) -> None:
+    given = inputs(tmp_path, {"A": ["1", "2"], "B": ["3", "4"]})
+    first = run(given, [facts(), column("A", "depth")])
+    done = run(given, [column("B", "depth")], first, "run-2")
+    assert states(done) == [("B", ChangeState.WAITING)]
+    assert failed(done, ".B") == [Bound.CONTRADICTS]
+
+
+CLAIM = "the mine is open"
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        add("hue", evidence=json.dumps({"says": CLAIM})),
+        add("hue", author=CLAIM),
+        add("hue", profile=CLAIM),
+        add(CLAIM),
+        proposal(f"classes.{CLAIM}.attributes.hue", {}, ChangeOperation.ADD),
+        proposal(f"{SOURCE}:data.{CLAIM}", {"is": "note"}),
+        column("A", {"is": "note", "split": CLAIM}),
+        proposal(f"{SOURCE}:data.A={CLAIM}", {"term": None}),
+    ],
+)
+def test_every_text_of_a_row_is_checked_and_a_refused_one_says_little(tmp_path: Path, row: Proposal) -> None:
+    done = run(inputs(tmp_path, {"A": ["x"]}), [row])
+    [made] = done.rows
+    assert bounds(done) == [Bound.WORDING]
+    assert CLAIM not in str(made.model_dump())
+    assert row.subject.startswith(made.subject)
+    assert made.subject != row.subject
+
+
+def test_a_publishers_own_names_and_words_are_let_through(tmp_path: Path) -> None:
+    given = inputs(tmp_path, {"public_access": ["Open"]})
+    row = proposal(f"{SOURCE}:data.public_access=Open", {"term": None})
+    done = run(given, [facts(), column("public_access", {"is": "note", "by": "label"}), row])
+    assert [state for _, state in states(done)] == [ChangeState.APPLIED] * 3
+
+
+@pytest.mark.parametrize(
+    ("row", "bound"),
+    [
+        (proposal(f"{SOURCE}:data.A", "[" * 100_000 + "]" * 100_000), Bound.LAYS),
+        (add("hue", {"range": "string", "annotations": {"from": ["note"], "expression": "note"}}), Bound.BARRED),
+    ],
+)
+def test_a_row_that_could_end_the_run_is_a_failed_row(tmp_path: Path, row: Proposal, bound: Bound) -> None:
+    done = run(inputs(tmp_path, {"A": ["x"]}), [row])
+    assert bounds(done) == [bound]
+
+
+def test_a_golden_check_that_raises_is_a_failed_row(tmp_path: Path) -> None:
+    def golden(statements: Mapping[tuple[str, str], Path]) -> list[str]:
+        raise RuntimeError("a fact that cannot be read")
+
+    done = run(inputs(tmp_path, {"A": ["x"]}, golden=golden), [facts(), column("A", "note")])
+    assert [state for _, state in states(done)] == [ChangeState.WAITING] * 2
+    assert failed(done, ".A") == [Bound.GOLDEN]
+
+
+PERSONS = {"origin": MappingOrigin.CURATED, "author": "Alex Example"}
+
+
+def then(given: Inputs, stored: list[Any], proposals: Sequence[Proposal], id: str) -> Settled:
+    done = settle(proposals, inputs=given, stored=tuple(stored), run=id, now=NOW)
+    stored.extend(done.rows)
+    return done
+
+
+def test_a_persons_row_waits_only_if_it_cannot_be_laid_or_built(tmp_path: Path) -> None:
+    given = inputs(tmp_path, {"DEPTH": ["1"], "OTHER": ["x"]}, person={"DEPTH": "depth"})
+    done = run(given, [column("DEPTH", "note", **PERSONS), column("OTHER", "depth", **PERSONS)])
+    assert [state for _, state in states(done)] == [ChangeState.APPLIED] * 2
+
+
+def test_a_person_may_say_again_what_was_said_and_take_it_back(tmp_path: Path) -> None:
+    given = inputs(tmp_path, {"A": ["x"]})
+    stored: list[Any] = []
+    then(given, stored, [facts(), column("A", "note", **PERSONS)], "r1")
+    assert then(given, stored, [column("A", "note", **PERSONS)], "r2").rows == ()  # it stands
+    assert states(then(given, stored, [column("A", "remark", **PERSONS)], "r3")) == [("A", ChangeState.APPLIED)]
+    assert states(then(given, stored, [column("A", "note", **PERSONS)], "r4")) == [("A", ChangeState.APPLIED)]
+
+
+def test_a_waiting_map_comes_back_with_the_add_that_it_names(tmp_path: Path) -> None:
+    given = inputs(tmp_path, {"HUE": ["red"]})
+    stored: list[Any] = []
+    then(given, stored, [facts(), column("HUE", "hue")], "r1")
+    done = then(given, stored, [add("hue"), column("HUE", "hue")], "r2")
+    assert [state for _, state in states(done)] == [ChangeState.APPLIED] * 2
+
+
+def test_what_failed_comes_back_only_when_something_of_it_changes(tmp_path: Path) -> None:
+    given = inputs(tmp_path, {"DEPTH": ["x"], "A": ["y"]})
+    stored: list[Any] = []
+    proposals = [facts(), column("DEPTH", "depth"), add("is_open")]
+    then(given, stored, proposals, "r1")
+    assert then(given, stored, proposals, "r2").rows == ()
+    changed = column("DEPTH", "depth", profile="another")
+    assert states(then(given, stored, [changed], "r3")) == [("DEPTH", ChangeState.WAITING)]
+    by_person = column("DEPTH", "depth", **PERSONS)
+    assert states(then(given, stored, [by_person], "r4")) == [("DEPTH", ChangeState.APPLIED)]
+
+
+@pytest.mark.parametrize("order", [("note", "remark"), ("remark", "note")])
+def test_the_order_of_proposals_picks_no_winner(tmp_path: Path, order: tuple[str, str]) -> None:
+    given = inputs(tmp_path, {"A": ["x"]})
+    done = run(given, [facts(), *(column("A", name) for name in order)])
+    assert [state for _, state in states(done)] == [ChangeState.APPLIED, ChangeState.WAITING, ChangeState.WAITING]
+
+
+def test_an_add_is_shown_only_where_there_was_nothing(tmp_path: Path) -> None:
+    given = inputs(tmp_path, {"NOTE": ["x"] + [None] * 999, "NAME": ["a"] * 1000})
+    first = run(given, [facts(), column("NAME", "name"), column("NOTE", "note")])
+    done = run(given, [add("hue"), column("NOTE", "hue")], first, "run-2")
+    assert Bound.ADD_SHOWN in failed(done, ".NOTE")
+
+
+def test_what_a_source_shows_adds_up_since_the_last_persons_row(tmp_path: Path) -> None:
+    sparse = {"A": ["x"] + [None] * 999, "B": [None, "y"] + [None] * 998, "NAME": ["a"] * 1000}
+    given = inputs(tmp_path, sparse)
+    stored: list[Any] = []
+    then(given, stored, [facts(), column("NAME", "name"), column("A", "note"), column("B", "note")], "r1")
+    assert states(then(given, stored, [column("A", "remark")], "r2")) == [("A", ChangeState.APPLIED)]
+    done = then(given, stored, [column("B", "remark")], "r3")
+    assert failed(done, ".B") == [Bound.SHOWN]
+    then(given, stored, [column("A", "note", **PERSONS)], "r4")
+    assert states(then(given, stored, [column("B", "status")], "r5")) != []
+    assert Bound.SHOWN not in failed(then(given, stored, [column("B", "name")], "r6"), ".B")
+
+
+def test_more_values_of_a_property_that_keeps_every_one_change_nothing_shown(tmp_path: Path) -> None:
+    given = inputs(tmp_path, {"A": ["x"], "B": ["y"]})
+    first = run(given, [facts(), column("A", "tags")])
+    done = run(given, [column("B", "tags")], first, "run-2")
+    assert states(done) == [("B", ChangeState.APPLIED)]
+    assert figures(done, ".B")["shown"] == {SOURCE: 0}
+
+
+def test_every_row_that_a_failure_names_is_dropped_at_once(tmp_path: Path) -> None:
+    calls: list[str] = []
+
+    def counted(*args: Any, **kwargs: Any) -> pa.Table:
+        calls.append(kwargs["table"])
+        return map_table(*args, **kwargs)
+
+    given = inputs(tmp_path, {name: ["x"] for name in ("A", "B", "C")} | {"NAME": ["a"]}, map_table=counted)
+    run(given, [facts(), column("NAME", "name"), *(column(n, "depth") for n in ("A", "B", "C"))])
+    assert len(calls) == 2  # as proposed, and without the three
+
+
+def test_the_baseline_that_is_stored_is_not_built_again(tmp_path: Path) -> None:
+    given = inputs(tmp_path, {"A": ["x"]}, person={"A": "note"})
+    stored = build(given, ()).statements
+
+    def never(*args: Any, **kwargs: Any) -> pa.Table:
+        raise AssertionError("the stored baseline is read")
+
+    again = build(replace(given, map_table=never, baseline=stored), ())
+    assert again.statements == stored
+
+
+def test_only_what_a_row_of_a_model_said_is_stamped_as_its(tmp_path: Path) -> None:
+    given = inputs(tmp_path, {"A": ["x", "y"]}, person={"A": {"is": "status", "by": "label"}})
+    done = run(given, [proposal(f"{SOURCE}:data.A=x", {"term": "PROSPECT", "vocabulary": "status"})])
+    assert states(done) == [("A=x", ChangeState.APPLIED)]
+    found = statements(done).to_pylist()
+    assert {(s["said"], s["term"], s["mapping_origin"]) for s in found} == {
+        ("x", "PROSPECT", MappingOrigin.INFERRED),
+        ("y", f"{SOURCE}:y", MappingOrigin.CURATED),
+    }
+
+
+def test_a_code_row_of_a_model_may_not_give_a_judgement_term(tmp_path: Path) -> None:
+    given = inputs(tmp_path, {"A": ["x"]})
+    row = proposal(f"{SOURCE}:data.A=x", {"term": "REHABILITATED", "vocabulary": "status"})
+    done = run(given, [facts(), column("A", {"is": "status", "by": "label"}), row])
+    assert bounds(done, 2) == [Bound.BARRED]
+
+
+@pytest.mark.parametrize(
+    ("said", "claimed"),
+    [
+        ("The mine is not closed.", True),
+        ("There are no hazards.", True),
+        ("Without any risk.", True),
+        ("You can walk in.", True),
+        ("\uff2f\uff50\uff45\uff4e to all.", True),  # full width
+        ("Op\u00aden.", True),  # a soft hyphen
+        ("Ópen.", True),
+        ("Der Stollen ist offen.", True),
+        ("Štola je přístupná.", True),
+        ("Důl je otevřený.", True),
+        ("La mina está abierta.", True),
+        ("La mine est ouverte.", True),
+        ("Sztolnia jest dostępna.", True),
+        ("Штольня.", True),  # not Latin
+        ("\u041epen.", True),  # a Cyrillic letter among Latin ones
+        ("The publisher's word is «Штольня».", False),
+        ("date_opened", False),
+        ("The year it was first opened.", False),
+        ("An access road.", False),
+        ("A safety pillar.", False),
+        ("An open file report.", False),
+        ("The open cut and its access decline.", False),
+        ("A mine opening.", False),
+        ("Ore of 3 µg in a closed shaft.", False),
+    ],
+)
+def test_the_first_filter_of_wording(said: str, claimed: bool) -> None:
+    assert claims(said) is claimed
