@@ -201,8 +201,9 @@ class Ontology(_Part):
 
 def _named(predicate: str) -> tuple[set[str], set[str]]:
     """The columns and the text constants of an SQL predicate, by DuckDB's own parser; none if it is not one."""
-    row = duckdb.execute("SELECT json_serialize_sql(?)", [f"SELECT 1 WHERE {predicate}"]).fetchone()
-    tree: dict[str, Any] = json.loads(row[0]) if row else {"error": True}
+    with duckdb.connect() as parser:  # its own: a result left unread on the shared one would stop the next user of it
+        rows = parser.execute("SELECT json_serialize_sql(?)", [f"SELECT 1 WHERE {predicate}"]).fetchall()
+    tree: dict[str, Any] = json.loads(rows[0][0])
     columns: set[str] = set()
     words: set[str] = set()
     nodes: list[object] = [] if tree["error"] or len(tree["statements"]) != 1 else [tree]
