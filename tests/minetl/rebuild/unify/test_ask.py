@@ -436,6 +436,8 @@ def test_a_direct_call_is_typed_cached_and_recorded_at_its_real_cost(tmp_path: P
     assert (call.model, call.input_tokens, call.output_tokens) == ("claude-haiku-5-5", 1000, 2000)
     assert call.cost_usd == Decimal("0.0016")  # 1,000 read at 0.10, 4,000 cached at 0.125, 2,000 written at 0.50
     assert call.reply and json.loads(call.reply) == call.answer
+    assert (call.endpoint, call.replied, call.reply_id, call.enforced) == ("claude", call.model, "msg_1", True)
+    assert call.reply_said and call.reply_said["finish_reason"] == "end_turn"
 
 
 def _batched() -> Settings:

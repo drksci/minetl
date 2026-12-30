@@ -227,3 +227,14 @@ def test_with_no_cap_left_nothing_is_sent(server: Server, cap: str) -> None:
     provider = Api(settings, _prices(1), AT)
     done = ask(profiled(server.root), ABOUT, LISTS, settings, provider, CallBook(server.root), lambda _: None)
     assert done.stopped and cap in done.stopped and not server.requests
+
+
+@pytest.mark.parametrize("enforced", [Enforced.SCHEMA, Enforced.NONE])
+def test_the_record_of_a_call_leads_to_the_model_that_answered(server: Server, enforced: Enforced) -> None:
+    _ask(server, answers=enforced, extra={"route": "cheapest"})
+    call = CallBook(server.root).calls[0]
+    assert (call.provider, call.endpoint, call.host) == (ProviderName.OPENAI, AT, "127.0.0.1")
+    assert (call.model, call.replied, call.vendor, call.reply_id) == (MODEL, MODEL, "Some", "chatcmpl-1")
+    assert (call.max_tokens, call.extra, call.enforced) == (2000, {"route": "cheapest"}, enforced == Enforced.SCHEMA)
+    assert call.reply_said and call.reply_said["finish_reason"] == "stop"
+    assert server.requests[0][1]["route"] == "cheapest"

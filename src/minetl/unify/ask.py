@@ -18,7 +18,7 @@ from minetl.runner.catalogue import Catalogue
 from minetl.store.files import Files
 from minetl.unify.calls import Call, CallBook
 from minetl.unify.columns import Column, read_columns
-from minetl.unify.names import CallState, Look, ProviderName, QuestionKind
+from minetl.unify.names import CallState, Enforced, Look, ProviderName, QuestionKind
 from minetl.unify.opening import About, Opening
 from minetl.unify.parts import Question
 from minetl.unify.profile import PROFILE, profile_step
@@ -126,6 +126,10 @@ class Asked:
 
 def _call(question: Question, provider: Provider, settings: Settings, book: CallBook, now: datetime) -> Call:
     route = settings.route_for(question.kind, question.look)
+    endpoint = settings.endpoints[route.endpoint]
+    enforced = None
+    if endpoint.provider != ProviderName.SESSION:
+        enforced = endpoint.provider == ProviderName.ANTHROPIC or endpoint.answers == Enforced.SCHEMA
     before = [c for c in book.calls if c.key == question.key]
     room = route.max_tokens
     if room is not None and any(c.state == CallState.CUT_SHORT for c in before):
@@ -141,6 +145,9 @@ def _call(question: Question, provider: Provider, settings: Settings, book: Call
         shown=question.shown,
         provider=provider.name,
         endpoint=route.endpoint,
+        host=endpoint.host,
+        extra=endpoint.extra or None,
+        enforced=enforced,
         model=route.model,
         effort=route.effort,
         max_tokens=room,
