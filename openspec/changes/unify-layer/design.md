@@ -259,7 +259,7 @@ the three escapes are gone. What a mapping may say is a closed list, **as it sta
 |---|---|---|
 | `lang`, `country`, `distance_m`, `copied_m` | table | the language; where its points must fall; how near another record of an equal name must lie to be matched to one of its own; of a source that copies positions, how near any record must (section 6) |
 | `aside` | table | each stored column that no block reads, with one reason: `system`, `repeated`, `constant`, `projection`, `code_of`, `empty`, `not_understood` (not judged yet: it waits for the AI step; a model never gives it as a reason, as it is one of its meanings). A table outside the subject says `aside: out_of_scope` and nothing else: said of a whole table, never of a column |
-| `record` | block | the record a row speaks of, or is: kind, key space, key columns; `compiles` (section 6) |
+| `record` | block | the record a row speaks of, or is: kind, key space, key columns; `compiles` (section 6); `lists`: this table lists the key space's things as its own source does |
 | `query` | block | the file of a query that runs first (below) |
 | `point_is`, `constant` | block | what a point stands for; a property with one value for every row of the block |
 | `is` | column | the property. Several: the value goes to the first in the list that applies to the record (the vocabulary's `applies`); one with no `applies` always does, so it stands last |
@@ -959,7 +959,7 @@ Every candidate is a `link` row: `from_id`, `relation`, `of`, `to_id`, `referenc
 
 ```python
 def join(pairs: Iterable[Link]) -> Members:
-    """Pairs in the order (the later of the two key spaces' numbers, method, confidence descending, distance
+    """The errata's pairs first; then pairs in the order (the later of the two key spaces' numbers, method, confidence descending, distance
     ascending, ids), so a pair of older sources is settled before any pair with a newer one, and an added source
     can move no record (review, R6: no id ended and no record moved over 11 key spaces, each added last in turn).
     An erratum is never out-ordered: an `unlink` forbids whatever the order. A pair of method 3 to 5 is not
@@ -994,6 +994,13 @@ def join(pairs: Iterable[Link]) -> Members:
   rule methods, not measured until task 3.6.
 - **For `join`** (task 2.6b): an `unlink` forbids the whole group and not only its pair; rule pairs within one key
   space are refused; for `place`, the nearest is taken; self-links are ignored.
+
+**Settled by the review of `join`** (30 December). An erratum's pairs are taken before every other, so that a correction
+to the right site is not welded to one that a rule chose first. A `same` between records of two kinds is not used. A
+compiling list may number as two what a register numbers as one, so two of its records may join one thing through
+the register's (Geoscience Australia numbers a deposit and its zones apart). An `unlink` of `compiles` keeps that link
+from being made, and a `compiles` link runs from the compiled record. A table of another source may list a key
+space's things (`lists`): `Location` of `au_qld_minocc_db` holds nine sites that no other table lists.
 
 ### Ids
 
@@ -1033,11 +1040,11 @@ superseded and is marked so).
 - **Which records make a thing.** Each key space has one source of its own, said where its number is (below). A
   block of another source that names the key space speaks of its records and makes none (the 19 tables of
   `au_qld_minocc_db` speak of the sites of `au_qld_minocc`). A key that the key space's own source does not hold
-  makes no thing: its statements are kept, and `check` counts them. That is what `attach_only` and `exclude_keys_in`
+  makes no thing, unless a table that `lists` holds it: its statements are kept, and `check` counts them. That is what `attach_only` and `exclude_keys_in`
   were for; neither is read by any code today.
 - **The number of a key space** is its line in `catalog/key_spaces.yaml`: one line a key space, with its own source,
-  in the order they joined. A new one is added at the end, by the change that maps its source. No line moves or
-  goes. The file is the change `unify-inputs`'.
+  in the order they joined. A new one is added at the end, by the change that maps its source. From the first
+  publication on, no line moves or goes (change `key-space-order`).
 
 ## 7. Values
 

@@ -65,6 +65,7 @@ class Record(_Closed):
     key_space: str
     key: Names = Field(min_length=1)
     compiles: bool = False
+    lists: bool = False  # this table lists the key space's things as its own source does
 
 
 class ColumnRow(_Closed):
