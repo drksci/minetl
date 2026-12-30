@@ -6,9 +6,18 @@ from enum import StrEnum
 
 
 class Origin(StrEnum):
-    """Where a value came from: stated by a publisher, derived from what is stated by a rule, or inferred."""
+    """Who said a value: a publisher, a rule that derives it, a model that inferred it, or a named person."""
 
     SOURCE = "source"
+    DERIVED = "derived"
+    INFERRED = "inferred"
+    CURATED = "curated"
+
+
+class MappingOrigin(StrEnum):
+    """Who gave a column its meaning."""
+
+    CURATED = "curated"
     DERIVED = "derived"
     INFERRED = "inferred"
 
@@ -16,6 +25,8 @@ class Origin(StrEnum):
 class Missing(StrEnum):
     """Why a cell has no value."""
 
+    UNKNOWN = "unknown"  # the publisher says that it is not known
+    NOT_APPLICABLE = "not_applicable"  # the property does not apply to this record
     NOT_ASKED = "not_asked"
     PENDING = "pending"
     ERROR = "error"
@@ -95,3 +106,40 @@ class ErratumState(StrEnum):
     STALE = "stale"
     UNMATCHED = "unmatched"
     CONFLICT = "conflict"
+
+
+class UnifyTable(StrEnum):
+    """The tables of the unify layer that are not a kind's: a kind's table is named for its kind."""
+
+    STATEMENT = "statement"
+    LINK = "link"
+    MEMBER = "member"
+    CELL = "cell"
+    CHANGE = "change"
+    CHECK = "check"
+    MAPPING = "mapping"
+    PROPERTY = "property"
+    TERM = "term"
+
+
+class ChangeOperation(StrEnum):
+    """What a change does to the vocabulary or to a mapping."""
+
+    MAP = "map"
+    ADD = "add"
+    RENAME = "rename"
+    MERGE = "merge"
+    SPLIT = "split"
+    RESTRUCTURE = "restructure"
+    CHOOSE = "choose"
+    UNDO = "undo"
+
+
+class ChangeState(StrEnum):
+    """What became of a change."""
+
+    APPLIED = "applied"
+    WAITING = "waiting"
+    REFUSED = "refused"
+    UNDONE = "undone"
+    ADOPTED = "adopted"
