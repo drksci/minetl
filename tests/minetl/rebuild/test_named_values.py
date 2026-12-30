@@ -57,6 +57,7 @@ EXCEPTIONS: dict[tuple[str, str, str], str] = {
     ("runner/catalog_tables.py", "catalog_tables", "statement"): "the facet `statement` of today, not the unify table",
     ("runner/__main__.py", "add_command", "add"): "the command `add`, not a change's operation",
     ("runner/add.py", "_draft", "add"): "the command `add`, not a change's operation",
+    ("unify/model.py", "Annotations", "from"): "what a computed property is worked out from, not a part of a range",
 }  # fmt: skip
 
 
