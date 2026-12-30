@@ -182,11 +182,19 @@ The provider, the model, effort and limits for each kind of question, and the sp
 - **THEN** nothing of it is used, its cost is recorded, and the question stays open until its tries are used
 
 ### Requirement: Every column has a mapping row
-For every column of every stored table of a mapped source there SHALL be a mapping row that gives it a meaning, sets it aside with a reason, or says that it is not understood; or the column SHALL be read by the table's shape query. A mapping row SHALL state only facts of a closed list, and SHALL hold no expression.
+A table's mapping SHALL be one or more blocks, each an optional query, the record its rows are about, and rows for columns. For every column of every stored table of a mapped source there SHALL be a mapping row that gives it a meaning, sets it aside with a reason, or says that it is not understood; or the column SHALL be read by a block's query. A mapping row SHALL state only facts of a closed list, and SHALL hold no expression.
 
 #### Scenario: A column nobody mapped
 - **WHEN** a table gains a column and no row names it
 - **THEN** a row says it is not understood, or that it repeats a column it was measured against, the coverage of the source counts it, and no value of it is published as a statement
+
+#### Scenario: A table that needs two blocks
+- **WHEN** a table has plain columns and one column that holds a list
+- **THEN** one block maps the plain columns, a second maps the result of a query over the list, and no column's value is stated twice
+
+#### Scenario: A record of another kind
+- **WHEN** a table of sites also gives the author and year of a report
+- **THEN** a block whose record is the document states them of the document
 
 #### Scenario: An unknown key
 - **WHEN** a mapping file has a key the loader does not read
@@ -353,3 +361,17 @@ Nothing the layer writes in its own words SHALL say or imply that a mine is open
 #### Scenario: A status on a card
 - **WHEN** a card shows a status
 - **THEN** it is the vocabulary's term for the publisher's word, and no sentence about access is generated
+
+### Requirement: A reference that finds nothing is kept
+A relation whose value names no published record SHALL be kept as a link with an empty target and the reason, and SHALL be counted.
+
+#### Scenario: A record that is gone
+- **WHEN** a link names a record that no source holds
+- **THEN** the link is published with no target, says why, and `check` counts it
+
+### Requirement: A binding licence stays in its own files
+Rows of a source whose licence binds what is made from them SHALL be written only to files stamped with that licence, and SHALL take no part in the choice that fills an area's files.
+
+#### Scenario: An OpenStreetMap source
+- **WHEN** a build has a source under ODbL
+- **THEN** its statements and links are in files of their own, and no row of `cell` or of a kind's table names one
