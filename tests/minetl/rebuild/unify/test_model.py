@@ -242,7 +242,9 @@ def test_a_property_of_a_term_names_the_registrys_list() -> None:
         for name, said in holder.attributes.items()
         if said.annotations.of
     }
-    assert len(wanted) == 8 and have == wanted
+    # ruled on 2026-12-30, so that the wide table keeps what a text and an angle are about
+    ruled = {("site", "narrative"): "text_kind", ("site", "orientation"): "orientation_kind"}
+    assert len(wanted) == 8 and have == wanted | ruled
 
 
 def test_what_the_first_mappings_name_of_kinds_yaml_and_the_design_is_in_the_file() -> None:

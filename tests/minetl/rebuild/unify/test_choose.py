@@ -125,11 +125,15 @@ def test_nearness_is_not_transitive() -> None:
 
 
 def test_numbers_of_two_units_are_two_values() -> None:
-    row = one(
-        [said(SURVEY, "depth_m", number=5.0, unit="m"), said(REGISTER, "depth_m", number=5.0, unit="ft")],
-        "depth_m",
-        BOTH,
+    ontology = Ontology.model_validate(
+        {
+            "id": "x",
+            "name": "x",
+            "classes": {"site": {"attributes": {"amount": {"range": "float", "annotations": {"tolerance": 0.1}}}}},
+        }
     )
+    stated = [said(SURVEY, "amount", number=5.0, unit="m"), said(REGISTER, "amount", number=5.0, unit="ft")]
+    [row] = chosen(stated, BOTH, ontology=ontology)[0]
     assert row["value_count"] == 2
 
 

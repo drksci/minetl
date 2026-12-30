@@ -36,6 +36,7 @@ from minetl.contracts import Origin
 from minetl.contracts.keys import UNIFY_KEYS
 from minetl.contracts.types import MappingOrigin, Missing, UnifyTable
 from minetl.engine.stamp import row_hashes
+from minetl.unify.held import literal, stated, timestamp
 from minetl.unify.model import Choose, Ontology, named
 
 # The columns of `statement`, from design section 7 without the common ones but `source` and `licence`. It has no
@@ -94,7 +95,16 @@ REASON_SCHEMA = pa.schema([("thing_id", pa.string()), ("property", pa.string()),
 UNKNOWN_TERM = "UNKNOWN"  # the term by which a publisher says that a value is not known: no value, but a reason
 
 _RULE_SCHEMA = pa.schema(
-    [("kind", pa.string()), ("property", pa.string()), ("how", pa.string()), ("tolerance", pa.float64())]
+    [
+        ("kind", pa.string()),
+        ("property", pa.string()),
+        ("how", pa.string()),
+        ("tolerance", pa.float64()),
+        ("type", pa.string()),
+        ("unit", pa.string()),
+        ("is_year", pa.bool_()),
+        ("has_of", pa.bool_()),
+    ]
 )
 _M_PER_DEGREE = 111_320.0
 _BATCH = 100_000
@@ -117,10 +127,19 @@ def _points(values: Any) -> pa.Array:
     return pa.StructArray.from_arrays([lon, lat], ["lon", "lat"])
 
 
-def _rules(ontology: Ontology) -> pa.Table:
-    """What each property of each kind says of the choice."""
+def rules(ontology: Ontology) -> pa.Table:
+    """What each property of each kind says of the choice and of what its column holds."""
     rows = [
-        {"kind": kind, "property": name, "how": said.annotations.choose, "tolerance": said.annotations.tolerance}
+        {
+            "kind": kind,
+            "property": name,
+            "how": said.annotations.choose,
+            "tolerance": said.annotations.tolerance,
+            "type": ontology.value_type(said),
+            "unit": said.unit.ucum_code if said.unit else None,
+            "is_year": ontology.is_year(said),
+            "has_of": said.annotations.of is not None,
+        }
         for kind, holder in ontology.classes.items()
         for name, said in holder.attributes.items()
     ]
@@ -143,22 +162,10 @@ def register(con: duckdb.DuckDBPyConnection, statements: Rows, members: Rows) ->
     view(con, "choose_members", members, ID_SCHEMA)
 
 
-def literal(value: str) -> str:
-    """A string constant of SQL."""
-    return "'" + value.replace("'", "''") + "'"
-
-
 def quoted(name: str) -> str:
     """A column's name in SQL."""
     return '"' + name.replace('"', '""') + '"'
 
-
-# a value as a number, for `largest` and `smallest`: a number, a flag, or the start of a period, where a year or a
-# month stands for its first day
-ORDINAL = """coalesce(s.number,
-    CASE s.term WHEN 'true' THEN 1 WHEN 'false' THEN 0 END,
-    epoch(TRY_CAST(s.starts || CASE length(s.starts) WHEN 4 THEN '-01-01' WHEN 7 THEN '-01' ELSE '' END
-                   AS TIMESTAMP)))"""
 
 RANK = f"""CASE
     WHEN s.origin = '{Origin.CURATED}' THEN 1
@@ -168,9 +175,21 @@ RANK = f"""CASE
     ELSE 5 END"""
 
 
-def choose_key(how: str) -> str:
-    """The sort key that a property's `choose`, the SQL expression `how`, gives a statement `s`."""
-    return f"CASE {how} WHEN '{Choose.LARGEST}' THEN -({ORDINAL}) WHEN '{Choose.SMALLEST}' THEN {ORDINAL} ELSE 0 END"
+def choose_key(rule: str) -> str:
+    """The sort key that a property's `choose`, in the row `rule` of the rules, gives a statement `s`: its value as a
+    number, a flag, or a period's end where the largest is taken and its start where the smallest is."""
+
+    def ordinal(date: str) -> str:
+        time = timestamp(date)
+        # a date of a year property is years, to be compared with a number of them
+        in_years = f"year({time}) + (dayofyear({time}) - 1) / 366"
+        since = f"CASE WHEN {rule}.is_year THEN {in_years} ELSE epoch({time}) END"
+        return f"coalesce(s.number, CASE s.term WHEN 'true' THEN 1 WHEN 'false' THEN 0 END, {since})"
+
+    return (
+        f"CASE {rule}.how WHEN '{Choose.LARGEST}' THEN -({ordinal('coalesce(s.ends, s.starts)')}) "
+        f"WHEN '{Choose.SMALLEST}' THEN {ordinal('coalesce(s.starts, s.ends)')} ELSE 0 END"
+    )
 
 
 # the order of the statements of one value's group, over the columns `rank` and `choose_key`; it is total
@@ -186,6 +205,11 @@ _VALUE = """CASE
     WHEN s.starts IS NOT NULL OR s.ends IS NOT NULL THEN 'p' || coalesce(s.starts, '') || '/' || coalesce(s.ends, '')
     END"""
 
+# whether a statement `s` says anything, and whether the column of its property, by the rules `r`, can hold it
+_SAYS = """(coalesce(CAST(s.number AS VARCHAR), s.term, s.text, s.ref_id, s.starts, s.ends) IS NOT NULL
+    OR s.geometry_wkb IS NOT NULL)"""
+_HELD = f"(r.type IS NULL OR {' OR '.join(f'({value}) IS NOT NULL' for value in stated('r'))})"
+
 # every different value once, by its first statement in the order: `n` is its place there
 _VALUES = f"""
     CREATE OR REPLACE TEMP TABLE choose_values AS
@@ -195,7 +219,7 @@ _VALUES = f"""
                CASE WHEN octet_length(s.geometry_wkb) <= {_POINT_BYTES} THEN s.geometry_wkb END AS point_wkb,
                {_VALUE} AS value_key,
                {RANK} AS rank,
-               {choose_key("r.how")} AS choose_key,
+               {choose_key("r")} AS choose_key,
                s.as_at
         FROM (
             SELECT * REPLACE (CASE WHEN isfinite(number) THEN number END AS number,
@@ -205,7 +229,7 @@ _VALUES = f"""
         JOIN choose_members m ON m.id = s.record_id
         LEFT JOIN choose_targets t ON t.id = s.ref_id
         LEFT JOIN choose_rules r ON r.kind = s.kind AND r.property = s.property
-        WHERE s.is_invalid IS NOT TRUE AND s.term IS DISTINCT FROM '{UNKNOWN_TERM}'
+        WHERE s.is_invalid IS NOT TRUE AND s.term IS DISTINCT FROM '{UNKNOWN_TERM}' AND {_HELD}
     ),
     ordered AS (
         SELECT * EXCLUDE (rank, choose_key, as_at),
@@ -281,7 +305,7 @@ def cells(
     con = con.cursor()
     register(con, statements, members)
     view(con, "choose_targets", targets, ID_SCHEMA)
-    con.register("choose_rules", _rules(ontology))
+    con.register("choose_rules", rules(ontology))
     with _FUNCTION_LOCK:
         if not con.execute("SELECT 1 FROM duckdb_functions() WHERE function_name = 'minetl_point'").fetchall():
             con.create_function("minetl_point", _points, [BLOB], _POINT, type=ARROW)  # pyright: ignore[reportArgumentType]
@@ -321,7 +345,7 @@ def _not_applicable(ontology: Ontology) -> Iterator[str]:
             joins = " ".join(f"LEFT JOIN {one} AS t{i} USING (thing_id)" for i, one in enumerate(shown))
             yield (
                 f"SELECT thing_id, {literal(name)} AS property, 2 AS place, '{Missing.NOT_APPLICABLE}' AS missing "
-                f"FROM ({things}) {joins} GROUP BY thing_id HAVING NOT bool_or({predicate})"
+                f"FROM ({things}) {joins} GROUP BY thing_id HAVING NOT bool_or({predicate}\n)"
             )
 
 
@@ -331,7 +355,7 @@ def reasons(
     """Why a property of a thing has no value, where the statements and the vocabulary say: one row a thing and
     property that has no row in `cells`, which `cells()` gave for the same input. The first that holds is given:
 
-    - `invalid`: it was stated, and every value failed a check;
+    - `invalid`: it was stated, and every value failed a check or is one that the column cannot hold;
     - `not_applicable`: the property's `applies` is false of the thing;
     - `unknown`: a publisher says that it is not known.
 
@@ -341,14 +365,21 @@ def reasons(
     con = con.cursor()
     register(con, statements, members)
     view(con, "choose_cells", cells, CELL_SCHEMA)
-    stated = f"""
-        SELECT m.thing_id, s.property,
-               CASE WHEN s.is_invalid THEN 1 ELSE 3 END AS place,
-               CASE WHEN s.is_invalid THEN '{Missing.INVALID}' ELSE '{Missing.UNKNOWN}' END AS missing
-        FROM choose_statements s JOIN choose_members m ON m.id = s.record_id
-        WHERE s.is_invalid OR s.term = '{UNKNOWN_TERM}'
+    con.register("choose_rules", rules(ontology))
+    failed = f"""
+        SELECT thing_id, property,
+               CASE WHEN is_bad THEN 1 ELSE 3 END AS place,
+               CASE WHEN is_bad THEN '{Missing.INVALID}' ELSE '{Missing.UNKNOWN}' END AS missing
+        FROM (
+            SELECT m.thing_id, s.property, s.term,
+                   s.is_invalid IS TRUE OR (s.term IS DISTINCT FROM '{UNKNOWN_TERM}' AND {_SAYS} AND NOT {_HELD})
+                       AS is_bad
+            FROM choose_statements s JOIN choose_members m ON m.id = s.record_id
+            LEFT JOIN choose_rules r ON r.kind = s.kind AND r.property = s.property
+        )
+        WHERE is_bad OR term = '{UNKNOWN_TERM}'
     """
-    found = " UNION ALL ".join([stated, *_not_applicable(ontology)])
+    found = " UNION ALL ".join([failed, *_not_applicable(ontology)])
     reader = con.sql(f"""
         SELECT thing_id, property, arg_min(missing, place) AS missing
         FROM ({found}) f ANTI JOIN choose_cells c USING (thing_id, property)

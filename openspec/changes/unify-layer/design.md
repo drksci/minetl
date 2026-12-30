@@ -1101,9 +1101,17 @@ QUALIFY row_number() OVER (PARTITION BY thing_id, property, of ORDER BY
   - A flag is written to `term`, as `true` or `false`.
 - **Each kind's table** has `id`, one column for each property, `<property>_missing` where it can be missing,
   `<property>_qualifier` where the property can be "at least" or "about" (a site that says 5 m when the source said
-  "at least 5 m" would mislead), `position_accuracy_m`, `country`, `region`, and the common columns. A property with
+  "at least 5 m" would mislead), `position_accuracy_m` and the common columns. A property with
   `of` is a list of term and value. Every property of the vocabulary has a column in its kind's table or is a
   relation with a link; none exists only in `statement` (row 15).
+- **Ruled when the tables were built** (2.7b):
+  - `country` and `admin1` are the properties, and there is no second `region`.
+  - `<property>_unit` stands only where the vocabulary fixes no unit, and an expression may not read such a property (refused at load).
+  - A period is written in ISO 8601-2 (`1902/1905`, `../1905`, a start alone as that date), and text that is no date is `invalid`.
+  - A stated value beats a computed one, which replaces only a reason.
+  - One input that is present is enough for a computed property to be worked out.
+  - A list without `of` holds plain distinct values, and a property is such a list only where its statements carry no `of`.
+  - There is no `_raw` column: the publisher's text is `statement.said`, reached by `cell.statement_id`, or by `member` where it is invalid.
 
 | `missing` | Means |
 |---|---|

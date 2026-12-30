@@ -278,13 +278,13 @@ classes:
         range: float
         multivalued: true
         unit: {ucum_code: deg}
-        annotations: {choose: every}
+        annotations: {choose: every, of: orientation_kind}
         description: A direction or an angle of the orebody or its structure, such as its strike, dip or plunge.
         in_subset: [asked]
       narrative:
         range: string
         multivalued: true
-        annotations: {choose: every}
+        annotations: {choose: every, of: text_kind}
         description: Free text about the site, of a stated kind such as geology, history or workings.
         in_subset: [asked]
       description:

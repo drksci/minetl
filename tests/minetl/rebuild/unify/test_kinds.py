@@ -20,7 +20,7 @@ from minetl.unify.choose import STATEMENT_SCHEMA, UNKNOWN_TERM, cells
 from minetl.unify.kinds import kind_schema, kind_table
 from minetl.unify.model import Ontology, load
 
-from .test_choose import BOTH, LADY_JANE, ONTOLOGY, REGISTER, SURVEY, WORKING, Row, members_of, point, said
+from .test_choose import BOTH, LADY_JANE, ONTOLOGY, REGISTER, SURVEY, WORKING, Row, chosen, members_of, point, said
 
 pytestmark = pytest.mark.fast
 
@@ -60,6 +60,9 @@ def vocabulary(
     }
     file.write_text(yaml.safe_dump(said_, sort_keys=False))
     return load(file)
+
+
+METRES = {"range": "float", "unit": {"ucum_code": "m"}}
 
 
 def computed(inputs: Sequence[str], expression: str, range_: str = "float", **more: Any) -> dict[str, Any]:
@@ -122,11 +125,12 @@ def test_at_least_keeps_its_qualifier() -> None:
 
 def test_a_list_has_its_qualifiers_beside_it_in_its_order() -> None:
     stated = [
-        said(SURVEY, "orientation", number=90.0, confidence=1.0),
-        said(SURVEY, "orientation", number=45.0, qualifier="about", confidence=0.5),
+        said(SURVEY, "orientation", of="DIP", number=90.0, confidence=1.0),
+        said(SURVEY, "orientation", of="DIP", number=45.0, qualifier="about", confidence=0.5),
     ]
     [row] = table(stated).values()
-    assert (row["orientation"], row["orientation_qualifier"]) == ([90.0, 45.0], [None, "about"])
+    assert row["orientation"] == [{"of": "DIP", "value": 90.0}, {"of": "DIP", "value": 45.0}]
+    assert row["orientation_qualifier"] == [None, "about"]
 
 
 def test_every_is_a_list_of_the_different_values() -> None:
@@ -255,7 +259,7 @@ def test_what_is_worked_out_drops_its_reason_and_keeps_a_qualifier(tmp_path: Pat
         said(WORKING, "area_m2", term=UNKNOWN_TERM),
     ]
     row = table(stated, "working", ontology=ontology)[WORKING]
-    assert (row["area_m2"], row["area_m2_missing"], row["area_m2_qualifier"]) == (8.0, None, "at least")
+    assert (row["area_m2"], row["area_m2_missing"], row["area_m2_qualifier"]) == (8.0, None, "about")
 
 
 def test_a_stated_value_stands(tmp_path: Path) -> None:
@@ -267,8 +271,8 @@ def test_a_stated_value_stands(tmp_path: Path) -> None:
 def test_a_computed_property_that_does_not_apply_is_not_worked_out(tmp_path: Path) -> None:
     attributes: dict[str, Any] = {
         "shape": {"range": "shape"},
-        "width_m": {"range": "float"},
-        "twice": computed(["width_m"], "2 * width_m"),
+        "width_m": METRES,
+        "twice": computed(["width_m"], "2 * width_m", unit={"ucum_code": "m"}),
     }
     attributes["twice"]["annotations"]["applies"] = "shape IN ('ROUND')"
     ontology = vocabulary(tmp_path, attributes, {"shape": {"permissible_values": {"ROUND": {}, "FLAT": {}}}})
@@ -279,9 +283,9 @@ def test_a_computed_property_that_does_not_apply_is_not_worked_out(tmp_path: Pat
 
 def test_computed_from_computed_and_from_lists(tmp_path: Path) -> None:
     attributes: dict[str, Any] = {
-        "double": computed(["total"], "2 * total"),
-        "total": computed(["parts"], "list_sum(list_transform(parts, lambda p: p.value))"),
-        "parts": {"range": "float", "multivalued": True, "annotations": {"choose": "every", "of": "shade"}},
+        "double": computed(["total"], "2 * total", unit={"ucum_code": "m"}),
+        "total": computed(["parts"], "list_sum(list_transform(parts, lambda p: p.value))", unit={"ucum_code": "m"}),
+        "parts": METRES | {"multivalued": True, "annotations": {"choose": "every", "of": "shade"}},
         "names": {"range": "string", "multivalued": True, "annotations": {"choose": "every"}},
         "loud": computed(["names"], "list_transform(names, lambda x: upper(x))", "string", multivalued=True),
     }
@@ -298,9 +302,10 @@ def test_computed_from_computed_and_from_lists(tmp_path: Path) -> None:
 
 
 def test_an_error_of_an_expression_leaves_the_value_missing(tmp_path: Path) -> None:
-    attributes: dict[str, Any] = {"width_m": {"range": "float"}, "log": computed(["width_m"], "ln(width_m)")}
-    row = table([said(WORKING, "width_m", number=0.0)], "working", ontology=vocabulary(tmp_path, attributes))[WORKING]
-    assert (row["log"], row["log_missing"]) == (None, Missing.NOT_ASKED)
+    broken = "CAST(concat('x', width_m) AS DOUBLE)"
+    attributes: dict[str, Any] = {"width_m": METRES, "made": computed(["width_m"], broken)}
+    row = table([said(WORKING, "width_m", number=1.0)], "working", ontology=vocabulary(tmp_path, attributes))[WORKING]
+    assert (row["made"], row["made_missing"]) == (None, Missing.NOT_ASKED)
 
 
 @pytest.mark.parametrize(
@@ -419,8 +424,122 @@ def test_files_give_the_rows_that_tables_give(tmp_path: Path) -> None:
     assert read == held
 
 
-def test_a_table_gathered_part_by_part_is_the_same(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_value_the_column_cannot_hold_hides_none_that_it_can() -> None:
+    stated = [said(SURVEY, "depth_m", number=12.0, unit="ft"), said(REGISTER, "depth_m", number=5.0, unit="m")]
+    [row] = table(stated, things=BOTH).values()
+    assert (row["depth_m"], row["depth_m_missing"]) == (5.0, None)
+    [cell] = [c for c in chosen(stated, BOTH)[0]]
+    assert (cell["statement_id"], cell["said_count"]) == (stated[1]["id"], 1)
+    assert chosen(stated[:1])[1] == {(SURVEY, "depth_m"): Missing.INVALID}
+
+
+@pytest.mark.parametrize(
+    "value", [{"starts": "soon"}, {"text": "soon"}, {"starts": "1902-13"}, {"starts": "1902", "ends": "later"}]
+)
+def test_text_that_is_no_date_is_invalid(value: Row) -> None:
+    event = record_id("event", "xx_example_register", "1")
+    row = table([said(event, "period", **value)], "event")[event]
+    assert (row["period"], row["period_missing"]) == (None, Missing.INVALID)
+
+
+def test_a_year_for_a_period_is_its_end_where_the_largest_is_taken() -> None:
+    stated = [
+        said(SURVEY, "first_worked_year", starts="1902", ends="1905"),
+        said(SURVEY, "last_worked_year", starts="1902", ends="1905"),
+        said(SURVEY, "last_worked_year", number=1904.0, confidence=1.0),
+    ]
+    [row] = table(stated).values()
+    assert (row["first_worked_year"], row["first_worked_year_qualifier"]) == (1902, "about")
+    assert (row["last_worked_year"], row["last_worked_year_qualifier"]) == (1905, "about")
+
+
+def test_what_a_text_and_a_direction_are_about_is_kept() -> None:
+    stated = [said(SURVEY, "narrative", text="t", of="HISTORY"), said(SURVEY, "orientation", number=40.0, of="DIP")]
+    [row] = table(stated).values()
+    assert row["narrative"] == [{"of": "HISTORY", "value": "t"}]
+    assert row["orientation"] == [{"of": "DIP", "value": 40.0}]
+
+
+def test_every_value_comes_before_what_is_said_beside_them() -> None:
+    names = kind_schema(ONTOLOGY, "site").names
+    values = 1 + len(ONTOLOGY.classes["site"].attributes)
+    assert names[:values] == ["id", *ONTOLOGY.classes["site"].attributes]
+
+
+@pytest.mark.parametrize(
+    ("expression", "range_", "why"),
+    [
+        ("width_m", "boolean", None),
+        ("[width_m]", "float", "a list where one value is held"),
+        ("lower(width_m)", "string", "does not bind"),
+        ("width_m + lower('a')", "float", "does not bind"),
+    ],
+)
+def test_an_expression_is_bound_when_the_vocabulary_is_read(
+    tmp_path: Path, expression: str, range_: str, why: str | None
+) -> None:
+    attributes: dict[str, Any] = {"width_m": METRES, "made": computed(["width_m"], expression, range_)}
+    if why is None:
+        vocabulary(tmp_path, attributes)
+        return
+    with pytest.raises(ValueError, match=why):
+        vocabulary(tmp_path, attributes)
+
+
+@pytest.mark.parametrize(
+    ("expression", "range_", "more"),
+    [
+        ("2.7", "integer", {}),
+        ("'NOPE'", "shade", {}),
+        ("'soon'", "date", {}),
+        ("1", "boolean", {}),
+        ("[NULL]", "string", {"multivalued": True}),
+    ],
+)
+def test_what_is_worked_out_is_checked_as_what_is_stated(
+    tmp_path: Path, expression: str, range_: str, more: dict[str, Any]
+) -> None:
+    made = computed(["width_m"], expression, range_, **more)
+    if more:
+        made["annotations"]["choose"] = "every"
+    ontology = vocabulary(tmp_path, {"width_m": METRES, "made": made}, {"shade": {"permissible_values": {"A": {}}}})
+    row = table([said(WORKING, "width_m", number=1.0)], "working", ontology=ontology)[WORKING]
+    assert (row["made"], row["made_missing"]) == (None, Missing.INVALID)
+
+
+def test_an_expression_may_not_read_a_quantity_with_no_one_unit(tmp_path: Path) -> None:
+    attributes: dict[str, Any] = {"grade": {"range": "float"}, "twice": computed(["grade"], "2 * grade")}
+    with pytest.raises(ValueError, match="no one unit: grade"):
+        vocabulary(tmp_path, attributes)
+
+
+@pytest.mark.parametrize(
+    ("predicate", "why"),
+    [
+        ("shape IN ('ROUND') AND random() > 0", "may not call `random`"),
+        ("shape = (SELECT 'ROUND')", "may not hold a subquery"),
+        ("shape IN ('ROUND') LIMIT 1", "is not one expression"),
+    ],
+)
+def test_an_applies_that_is_no_plain_predicate_is_refused(tmp_path: Path, predicate: str, why: str) -> None:
+    attributes: dict[str, Any] = {"shape": {"range": "shape"}, "size": {"annotations": {"applies": predicate}}}
+    with pytest.raises(ValueError, match=why):
+        vocabulary(tmp_path, attributes, {"shape": {"permissible_values": {"ROUND": {}}}})
+
+
+def test_an_applies_may_end_in_a_comment(tmp_path: Path) -> None:
+    attributes: dict[str, Any] = {
+        "shape": {"range": "shape"},
+        "size": {"annotations": {"applies": "shape IN ('ROUND') -- only these"}},
+    }
+    ontology = vocabulary(tmp_path, attributes, {"shape": {"permissible_values": {"ROUND": {}, "FLAT": {}}}})
+    row = table([said(WORKING, "shape", term="FLAT")], "working", ontology=ontology)[WORKING]
+    assert row["size_missing"] == Missing.NOT_APPLICABLE
+
+
+@pytest.mark.parametrize("bound", ["_THINGS", "_BYTES"])
+def test_a_table_gathered_in_parts_of_either_bound_is_the_same(monkeypatch: pytest.MonkeyPatch, bound: str) -> None:
     stated, things = many()
     whole = table(stated, things=things)
-    monkeypatch.setattr(kinds, "_THINGS", 3)
+    monkeypatch.setattr(kinds, bound, 1)
     assert list(table(stated, things=things).items()) == list(whole.items())
