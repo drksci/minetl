@@ -22,6 +22,8 @@ from minetl.store.files import FsFiles
 from minetl.unify import loop
 from minetl.unify.answers import Score
 from minetl.unify.changes import Change, read, write
+from minetl.unify.names import QuestionKind
+from minetl.unify.questions import VERSIONS
 from minetl.unify.steps import CHANGES, LAYER, statement_path
 from rebuild.unify.fixtures import CATALOG, Answering, shafts
 
@@ -75,7 +77,9 @@ def _answering(*_: object) -> dict[str, Answering]:
 
 
 def _measured(counted: dict[str, Score]) -> dict[str, float]:
-    return dict.fromkeys(counted, 1.0) | {f"session:m/first/{kind}:1": 1.0 for kind in ("table", "code")}
+    return dict.fromkeys(counted, 1.0) | {
+        f"session:m/first/{kind}:{VERSIONS[kind]}": 1.0 for kind in (QuestionKind.TABLE, QuestionKind.CODE)
+    }
 
 
 def _here(fn: Callable[..., Any], *given: Any) -> tuple[Any, int]:
