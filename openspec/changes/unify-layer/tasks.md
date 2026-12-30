@@ -75,7 +75,7 @@ Built before the rest of group 1: [plan.md](plan.md) has the order, the files of
 - [x] 2.6a Pairs as `link` rows, by erratum, statement, place and name, and place; the name key. Check: golden pairs; two names that differ by a commodity keep two keys.
 - [x] 2.6b `join` with the key spaces' numbers and distance in the order, `member`; ids by the order key spaces joined. Check: the result does not depend on the order of pairs; adding a source to a built fixture ends no id; a correction joins two records of one key space.
 - [x] 2.7a The choice as one generated query; `cell` with tolerance; the reasons `invalid`, `not_applicable` and `unknown` (`not_asked` comes with 2.7b, the other three with 6.1b). Check: the Lady Jane example of the guide as a test; a test for each reason.
-- [ ] 2.7b The kinds' tables with qualifiers and accuracy, and computed properties. Check: a property added to a fixture's vocabulary has its column with no code edited; a value said as "at least" keeps its qualifier.
+- [x] 2.7b The kinds' tables with qualifiers and accuracy, and computed properties. Check: a property added to a fixture's vocabulary has its column with no code edited; a value said as "at least" keeps its qualifier.
 - [ ] 2.8a The command `unify --only`; map is a step for each table, memoised on what it reads, and `statement` is written whole. Check: a changed code row redoes one table; a second run maps none.
 - [ ] 2.8b Pairs, the join, the staging by area, the choice and `check` as steps; the area files are written whole. Check: a changed code row redoes one table and its areas (run row counts); a second run does nothing.
 - 2.9 moved to `unify-inputs` (`catalog/key_spaces.yaml`), which task 2.6b needs.
