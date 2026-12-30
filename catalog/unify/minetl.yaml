@@ -170,6 +170,22 @@ classes:
         annotations: {choose: largest, tolerance: 0.1}
         description: The depth of the site's workings, for the site as a whole.
         in_subset: [asked]
+      depth_m_min:
+        minimum_value: 0
+        title: Depth, lower end
+        range: float
+        unit: {ucum_code: m}
+        annotations: {choose: smallest, tolerance: 0.1}
+        description: The lower end of a range of the depth of the site's workings.
+        in_subset: [asked]
+      depth_m_max:
+        minimum_value: 0
+        title: Depth, upper end
+        range: float
+        unit: {ucum_code: m}
+        annotations: {choose: largest, tolerance: 0.1}
+        description: The upper end of a range of the depth of the site's workings.
+        in_subset: [asked]
       length_m:
         minimum_value: 0
         title: Length of workings
@@ -178,6 +194,22 @@ classes:
         annotations: {choose: largest, tolerance: 0.1}
         description: The length of the site's workings, for the site as a whole.
         in_subset: [asked]
+      length_m_min:
+        minimum_value: 0
+        title: Length of workings, lower end
+        range: float
+        unit: {ucum_code: m}
+        annotations: {choose: smallest, tolerance: 0.1}
+        description: The lower end of a range of the length of the site's workings.
+        in_subset: [asked]
+      length_m_max:
+        minimum_value: 0
+        title: Length of workings, upper end
+        range: float
+        unit: {ucum_code: m}
+        annotations: {choose: largest, tolerance: 0.1}
+        description: The upper end of a range of the length of the site's workings.
+        in_subset: [asked]
       width_m:
         minimum_value: 0
         title: Width of workings
@@ -185,6 +217,22 @@ classes:
         unit: {ucum_code: m}
         annotations: {choose: largest, tolerance: 0.1}
         description: The width of the site's workings, for the site as a whole.
+        in_subset: [asked]
+      width_m_min:
+        minimum_value: 0
+        title: Width of workings, lower end
+        range: float
+        unit: {ucum_code: m}
+        annotations: {choose: smallest, tolerance: 0.1}
+        description: The lower end of a range of the width of the site's workings.
+        in_subset: [asked]
+      width_m_max:
+        minimum_value: 0
+        title: Width of workings, upper end
+        range: float
+        unit: {ucum_code: m}
+        annotations: {choose: largest, tolerance: 0.1}
+        description: The upper end of a range of the width of the site's workings.
         in_subset: [asked]
       working_type:
         title: Working type

@@ -29,8 +29,32 @@ def _said(name: ReaderName, text: str, kind: str | None = None) -> Said:
             [("length_m", 12.0, None), ("width_m", 3.0, None), ("depth_m", 5.0, "at least")],
         ),
         ("10 FT DEEP", [("depth_m", pytest.approx(3.048), None)]),
-        ("ABOUT 3-6 M DEEP", [("depth_m", 6.0, "range")]),
+        ("ABOUT 3-6 M DEEP", [("depth_m", 6.0, "range"), ("depth_m_min", 3.0, None), ("depth_m_max", 6.0, None)]),
+        (
+            "1 000 LONG AND 20-30 WIDE",
+            [
+                ("length_m", 1000.0, None),
+                ("width_m", 30.0, "range"),
+                ("width_m_min", 20.0, None),
+                ("width_m_max", 30.0, None),
+            ],
+        ),
         ("50 M WIDE", [("width_m", 50.0, None)]),  # a width is no depth
+        ("7 000 LONG", [("length_m", 7000.0, None)]),  # thousands after a space
+        (">10 000 M LONG", [("length_m", 10000.0, "at least")]),
+        (
+            "200M LONG X 10M WIDE X 5,8M DEEP",  # a decimal comma
+            [("length_m", 200.0, None), ("width_m", 10.0, None), ("depth_m", 5.8, None)],
+        ),
+        (
+            "30 LONG, 2 WIDE AND ~.9 DEEP",
+            [("length_m", 30.0, None), ("width_m", 2.0, None), ("depth_m", 0.9, "about")],
+        ),
+        ("1,000 LONG", [("length_m", 1000.0, None)]),
+        ("X > 15M DEEP", [("depth_m", 15.0, "at least")]),
+        ("< 6 DEEP", [("depth_m", 6.0, "at most")]),
+        ("MORE THAN 100M DEEP", [("depth_m", 100.0, "at least")]),
+        ("Less than 10 m deep", [("depth_m", 10.0, "at most")]),
         ("8 KM DEEP", []),  # a slip: deeper than any working
         ("OPENED 1902, BACKFILLED", []),  # a number that is a date
         ("NOT DEEP", []),
@@ -43,6 +67,10 @@ def test_dimensions(text: str, said: Said) -> None:
 def test_a_finding_quotes_the_words_it_was_read_from() -> None:
     [found] = READERS[ReaderName.DIMENSIONS].read("shaft, 36.6m deep, timbered", None)
     assert found.quote == "36.6m deep"
+    [found] = READERS[ReaderName.DIMENSIONS].read("shaft > 15M DEEP", None)
+    assert found.quote == "> 15M DEEP"
+    [found] = READERS[ReaderName.DIMENSIONS].read("shaft 5,8M DEEP, dry", None)
+    assert found.quote == "5,8M DEEP"  # the publisher's own characters
 
 
 @pytest.mark.parametrize(
@@ -55,6 +83,26 @@ def test_a_finding_quotes_the_words_it_was_read_from() -> None:
         ("IN 1902 DEEP LEADS WERE WORKED", []),  # a number that is a date
         ("the shaft is not 30 m deep", []),
         ("3000 m deep", []),  # a slip
+        # drilling and no working: the depth of a hole is not the site's
+        ("This hole was drilled to a depth of 200 m", []),
+        ("Three holes were drilled to test the oxide zone to a depth of 50 m", []),
+        ("The percussion holes were 30m deep", []),
+        ("The shaft beside the drill hole is 12 m deep.", [("depth_m", 12.0, None)]),
+        ("Drilling failed. The old shaft is 12 m deep.", [("depth_m", 12.0, None)]),
+        ("Pits up to 3 m deep", [("depth_m", 3.0, "at most")]),
+        ("worked to a depth of about 20 m", [("depth_m", 20.0, "about")]),
+        ("a shaft > 30 m deep", [("depth_m", 30.0, "at least")]),
+        ("sunk to a depth of more than 24 m", [("depth_m", 24.0, "at least")]),
+        ("Less than 10 m deep", [("depth_m", 10.0, "at most")]),
+        ("not more than 10 m deep", [("depth_m", 10.0, "at most")]),
+        (
+            "excavated to a depth of 2 to 3 m",
+            [("depth_m", 3.0, "range"), ("depth_m_min", 2.0, None), ("depth_m_max", 3.0, None)],
+        ),
+        (
+            "a 5-20m deep open cut",
+            [("depth_m", 20.0, "range"), ("depth_m_min", 5.0, None), ("depth_m_max", 20.0, None)],
+        ),
     ],
 )
 def test_depth_phrase(text: str, said: Said) -> None:

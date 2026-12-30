@@ -48,59 +48,148 @@ class Reader:
 _MOST_M = {"depth_m": 2500.0, "length_m": 20000.0, "width_m": 5000.0}  # above it, a slip: nothing is read
 _QUALIFIERS = {"at_least": "at least", "at_most": "at most", "approx": "about", "range": "range"}
 _QUALIFIED = 0.9
+_SIGNS = (  # the words before a number that qualify it; the first that fits: "not more than" is "at most"
+    ("at_most", r"(?:NOT|NO)\s+MORE\s+THAN|LESS\s+THAN|UP\s+TO|AT\s+MOST|<+"),
+    ("at_least", r"(?:NOT|NO)\s+LESS\s+THAN|MORE\s+THAN|GREATER\s+THAN|AT\s+LEAST|IN\s+EXCESS\s+OF|OVER|>+"),
+    ("approx", r"ABOUT|APPROXIMATELY|APPROX\.?|AROUND|ROUGHLY|CIRCA|~"),
+)
+_SIGN = "|".join(rf"(?P<{name}>{words})" for name, words in _SIGNS)
+_BEFORE = re.compile(rf"(?<![A-Za-z])(?:{_SIGN})\s*(?:A\s+)?$", re.IGNORECASE)
+
+
+def _sign(before: str) -> tuple[str | None, int]:
+    """The qualifier that the end of `before` states, and where its words begin."""
+    found = _BEFORE.search(before)
+    return (found.lastgroup, found.start()) if found else (None, len(before))
+
+
+def _sized(name: str, quote: str, high: float, low: float | None, sign: str | None, confidence: float) -> list[Finding]:
+    """A size, of a range its larger end, and both ends of a range."""
+    qualifier = _QUALIFIERS[sign] if sign else None
+    out = [Finding(name, quote, number=high, unit="m", qualifier=qualifier, confidence=confidence)]
+    if low is not None and low < high:
+        out += [
+            Finding(f"{name}{end}", quote, number=value, unit="m", confidence=confidence)
+            for end, value in (("_min", low), ("_max", high))
+        ]
+    return out
+
+
+# What `_DIM` would read as its last digits alone: thousands after a space or a comma, a decimal comma and ".9"
+_SPLIT = re.compile(r"(?<=\d) (?=000(?!\d))|(?<=\d),(?=\d{3}(?!\d))|(?P<decimal>(?<=\d),(?=\d))|(?<![\w.])(?=\.\d)")
+
+
+def _plain(text: str) -> tuple[str, list[int]]:
+    """`text` with its numbers written plainly, and where in `text` each character of it stands."""
+    out: list[str] = []
+    at: list[int] = []
+    done = 0
+    for found in _SPLIT.finditer(text):
+        out.append(text[done : found.start()])
+        at += range(done, found.start())
+        new = "." if found.group("decimal") else "" if found.group(0) else "0"
+        out.append(new)
+        at += [found.start()] * len(new)
+        done = found.end()
+    out.append(text[done:])
+    at += range(done, len(text))
+    return "".join(out), at
 
 
 def _dimensions(text: str, _kind: str | None) -> list[Finding]:
-    upper = text.upper()
-    quotes: dict[str, str] = {}
-    for found in _DIM.finditer(upper):
-        quotes.setdefault(_AXIS[found.group("axis")], text[found.start() : found.end()].strip())
+    plain, at = _plain(text)
+    where: dict[str, tuple[int, int]] = {}
+    for found in _DIM.finditer(plain.upper()):
+        where.setdefault(_AXIS[found.group("axis")], found.span())
     out: list[Finding] = []
-    for axis, got in parse_dimensions(text).items():
+    for axis, got in parse_dimensions(plain).items():
         name = f"{axis}_m"
         if name not in _MOST_M or got.metres > _MOST_M[name]:
             continue
-        qualifier = _QUALIFIERS[got.qualifier] if got.qualifier else None
-        out.append(
-            Finding(
-                name,
-                quotes[axis],
-                number=got.metres,  # of a range, the larger end; both ends are in the quote
-                unit="m",
-                qualifier=qualifier,
-                confidence=_QUALIFIED if qualifier else 1.0,
-            )
-        )
+        start, end = at[where[axis][0]], at[where[axis][1] - 1] + 1
+        sign = got.qualifier
+        if sign is None:  # words that `_DIM` does not take: "> 15M", "LESS THAN"
+            sign, start = _sign(text[:start])[0], min(start, _sign(text[:start])[1])
+        low = got.value_min if got.value_max is not None else None
+        out += _sized(name, text[start:end].strip(), got.metres, low, sign, _QUALIFIED if sign else 1.0)
     return out
 
 
 # depth_phrase_v1, location_note_v1, old_tenure_v1, mining_field_v1 and url_v1 were AMA's `rules/text.py`, deleted
 # with it (commit 40187f4d) and in no module that stays: their patterns are here. The frozen pipeline never ran them.
+_NUMBER = r"\d+(?:\.\d+)?"
+_UNIT = r"(?:METRES?|METERS?|FEET|FT|M|')(?![A-Z])"
+_TO = r"\s*(?:-|TO)\s*"
 _DEPTHS = (
-    re.compile(r"(\d+(?:\.\d+)?)\s*(M|METRES?|METERS?|FT|FEET|')?\s*(?:DEEP|IN\s+DEPTH)\b", re.IGNORECASE),
-    re.compile(r"\bDEPTH\s+OF\s*(\d+(?:\.\d+)?)\s*(M|METRES?|FT|FEET)?", re.IGNORECASE),
+    re.compile(
+        rf"(?P<a>{_NUMBER})\s*(?P<u>{_UNIT})?(?:{_TO}(?P<b>{_NUMBER})\s*(?P<v>{_UNIT})?)?"
+        rf"\s*(?:DEEP|IN\s+DEPTH)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        rf"\bDEPTH\s+OF\s*(?P<sign>(?:{'|'.join(words for _, words in _SIGNS)})\s*(?:A\s+)?)?"
+        rf"(?P<a>{_NUMBER})(?:\s*(?P<u>{_UNIT}))?"
+        rf"(?:{_TO}(?P<b>{_NUMBER})(?![\d.])(?!\s*(?:%|G/T|LEVEL|(?:M\s*)?(?:WIDE|LONG)))(?:\s*(?P<v>{_UNIT}))?)?",
+        re.IGNORECASE,
+    ),
 )
 _FEET = ("FT", "FEET", "'")
 _NEGATED = re.compile(r"\b(?:NOT|NEVER)\s+$", re.IGNORECASE)
 _DATES = range(1800, 2031)  # a whole number here with no unit is a year, and no depth
-_NARRATIVE = 0.6  # a depth in a narrative may be a drillhole's or an orebody's
+_NARRATIVE = 0.6  # a depth in a narrative may be an orebody's
+_SENTENCE_END = re.compile(r"[.!?;]\s+(?=[A-Z])")
+_DRILLING = re.compile(r"\b(?:DRILL\w*|DDH\w*|(?:BORE)?HOLES?|BORE[DS]?|PERCUSSION|AUGER\w*|RAB|RC)\b", re.IGNORECASE)
+_WORKING = re.compile(
+    r"\b(?:SHAFTS?|PITS?|ADITS?|TUNNELS?|WINZES?|STOP(?:ES?|ED|ING)|WORKINGS?|WORKED|OPEN[- ]?CUTS?|COSTEAN\w*"
+    r"|TRENCH\w*|EXCAVAT\w*|DRIVES?|DRIVEN|MINE[SD]?|MINING|SHOAD\w*|POTHOLES?|SUNK|SINKING|DUG|QUARR\w*"
+    r"|DECLINE|LEVELS?|CROSS[- ]?CUTS?)\b",
+    re.IGNORECASE,
+)
+
+
+def _drilled(text: str, start: int, end: int) -> bool:
+    """Whether the sentence of `text[start:end]` names drilling and no working."""
+    ends = list(_SENTENCE_END.finditer(text))
+    first = max((e.end() for e in ends if e.end() <= start), default=0)
+    last = min((e.start() for e in ends if e.start() >= end), default=len(text))
+    sentence = text[first:last]
+    return bool(_DRILLING.search(sentence)) and not _WORKING.search(sentence)
+
+
+def _metres(number: str, unit: str) -> float | None:
+    """The depth that a number with this unit states; no unit is metres. None: a date, or a slip."""
+    value = float(number)
+    metres = value * LENGTH_TO_M["FT"] if unit.upper() in _FEET else value
+    dated = not unit and value.is_integer() and int(value) in _DATES
+    return None if dated or metres > _MOST_M["depth_m"] else metres
 
 
 def _depth_phrase(text: str, _kind: str | None) -> list[Finding]:
-    """The greatest depth that the text states; no unit is metres."""
-    best: tuple[float, str] | None = None
+    """The greatest depth that the text states, leaving out those of drillholes."""
+    best: tuple[float, float | None, str, str | None] | None = None
     for pattern in _DEPTHS:
         for found in pattern.finditer(text):
-            value, unit = float(found.group(1)), (found.group(2) or "").upper()
-            metres = value * LENGTH_TO_M["FT"] if unit in _FEET else value
-            dated = not unit and value.is_integer() and int(value) in _DATES
-            if dated or metres > _MOST_M["depth_m"] or _NEGATED.search(text[: found.start()]):
+            said = found.groupdict()
+            if "sign" in said:
+                sign, start = _sign(said["sign"] or "")[0], found.start()
+            else:
+                sign, start = _sign(text[: found.start()])
+            if _NEGATED.search(text[:start]) or _drilled(text, found.start(), found.end()):
                 continue
-            if best is None or metres > best[0]:
-                best = (metres, found.group(0))
+            unit, other = said["u"] or "", said["v"] or ""
+            first = _metres(said["a"], unit or other)
+            second = None if said["b"] is None else _metres(said["b"], other or unit)
+            if first is not None and second is not None and first < second:
+                low, high, sign = first, second, "range"
+            else:  # one depth: the number next to "deep", or the one after "depth of"
+                low, high = None, second if said["b"] is not None and "sign" not in said else first
+            if high is not None and (best is None or high > best[0]):
+                quote = text[min(start, found.start()) : found.end()].strip()
+                best = (high, low, quote, sign)
     if best is None:
         return []
-    return [Finding("depth_m", best[1], number=best[0], unit="m", confidence=_NARRATIVE)]
+    high, low, quote, sign = best
+    return _sized("depth_m", quote, high, low, sign, _NARRATIVE)
 
 
 _ACCURACY = re.compile(r"^\s*(?P<method>[^/]+?)\s*/\s*\d+(?:\.\d+)?\s*(?:M|KM)\b\.?\s*$", re.IGNORECASE)
@@ -207,9 +296,13 @@ _NARRATIVES = frozenset(  # the kinds of `Text` that the frozen mapping allows a
 )
 
 
+def _with_ends(*sizes: str) -> frozenset[str]:
+    return frozenset(f"{size}{end}" for size in sizes for end in ("", "_min", "_max"))
+
+
 READERS: dict[ReaderName, Reader] = {
-    ReaderName.DIMENSIONS: Reader(_dimensions, frozenset(_MOST_M)),
-    ReaderName.DEPTH_PHRASE: Reader(_depth_phrase, frozenset({"depth_m"}), _NARRATIVES),
+    ReaderName.DIMENSIONS: Reader(_dimensions, _with_ends(*_MOST_M)),
+    ReaderName.DEPTH_PHRASE: Reader(_depth_phrase, _with_ends("depth_m"), _NARRATIVES),
     ReaderName.LOCATION_NOTE: Reader(
         _location_note, frozenset({"location_method", "field_checked"}), frozenset({"LOCATION ACCURACY (MINOCC)"})
     ),
