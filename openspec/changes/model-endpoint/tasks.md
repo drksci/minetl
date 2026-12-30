@@ -1,6 +1,6 @@
 # Tasks: model-endpoint
 
-Waits for the owner's approval, and for `unify-ai` to be merged. In this order; 1.2 and 1.4 can be built beside each
+Approved by the owner, 2026-12-30. Waits for `unify-ai` to be merged. In this order; 1.2 and 1.4 can be built beside each
 other. Every test runs on a fake endpoint in the test's own process: no network, no download, no paid call, no install
 but the SDK of 1.3.
 

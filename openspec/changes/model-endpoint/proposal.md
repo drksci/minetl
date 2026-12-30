@@ -1,7 +1,7 @@
 # Proposal: model-endpoint
 
-**Status: waits for the owner's approval.** A specification only: nothing of it is built, downloaded, installed or paid
-for. Written 2026-12-30 on the owner's request that where a model runs, on our own machine or in a cloud, be a setting
+**Status: approved by the owner, 2026-12-30**, without LiteLLM as a dependency. Built after `unify-ai` is merged. Which
+machine is "local" is still open, and holds nothing up. A paid endpoint still needs the owner's word. Written 2026-12-30 on the owner's request that where a model runs, on our own machine or in a cloud, be a setting
 behind a router or one API, "LiteLLM or similar", and that it be specified first.
 
 ## Why
@@ -20,7 +20,7 @@ has to be `https`, so a model on our own machine cannot be named at all.
   and that changing who answers asks nothing again.
 - **A model's answers go live only after it is scored** on the curated mappings, model by model and revision by revision.
 
-**The recommendation differs from the owner's example, and that is the owner's to decide.** LiteLLM is not made a
+**The recommendation differs from the owner's example, and the owner agreed to it (2026-12-30).** LiteLLM is not made a
 dependency of ours, as a library or as a gateway we run. Releases of it on PyPI carried a credential stealer twice in
 2026, the second time in its official container images too; the machine that runs minetl holds our Hugging Face token
 and would hold the model keys. Its gateway had ten security advisories in three days of December 2026, two of them
@@ -59,5 +59,5 @@ compatibility layer: the old keys are refused); "no lock-in: model provider behi
 maintained libraries before our own code" (`openspec/config.yaml`); no spending without the owner (a paid endpoint is
 under the same caps, and none is set by this change).
 
-**For the owner:** the recommendation above; and which machine is "local". The iMac is an i5-7500 with 16 GB, and
+**For the owner, still open:** which machine is "local". The iMac is an i5-7500 with 16 GB, and
 whether a model that passes the bar of section 5 of the design runs on it usefully is not measured.
