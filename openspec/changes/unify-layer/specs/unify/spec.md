@@ -17,8 +17,12 @@ The kinds, properties, relations and terms of the unify layer SHALL be one vocab
 The vocabulary SHALL be derived from the columns, codes and descriptions of every stored source and from the named standards, before any mapping; the lists that exist today SHALL be one input. Every property and term SHALL state the evidence it rests on, and every match to a standard SHALL be one of `exact`, `close`, `broad` and `none` with the standard's definition quoted. The measures of the vocabulary's quality SHALL be published with every build.
 
 #### Scenario: Without a model
-- **WHEN** the vocabulary is derived with no model and no network
-- **THEN** it is derived from names, descriptions, units, values and a local embedding, no match is called `exact`, and the measures say what was reached
+- **WHEN** the vocabulary is built with no model and no network
+- **THEN** it is built from the recorded answers, a column with no answer is listed as not understood, and nothing is asked
+
+#### Scenario: A match to a standard
+- **WHEN** an answer quotes a definition that is not in the standard's own text
+- **THEN** the answer is refused
 
 #### Scenario: Two columns that mean one thing
 - **WHEN** two publishers state the same property under different names
@@ -32,12 +36,168 @@ The vocabulary SHALL be derived from the columns, codes and descriptions of ever
 - **WHEN** the vocabulary is derived with a tenth of the sources left out
 - **THEN** the share of columns that land in the same group, and the share of the left-out columns that find a property, are published
 
+### Requirement: A model proposes the vocabulary and the mappings
+The kinds, properties, terms, groups of columns, matches to standards, table facts, column and code mappings, merges, splits and restructurings SHALL be proposed by an AI model, asked typed questions of a closed set. Each question SHALL have a version, its evidence and a schema for its answer; each answer SHALL cite its evidence, state its confidence, and be able to say that it does not understand. Rules SHALL supply the evidence and check the answer, and SHALL NOT be a proposer of meaning.
+
+#### Scenario: An answer breaks its schema or its checks
+- **WHEN** an answer lacks a column it was asked about, names a property nobody defined, or cites evidence it was not shown
+- **THEN** it is refused with the reason, nothing of it is used, and the question stays open
+
+#### Scenario: A publisher's text that reads like an instruction
+- **WHEN** a column's description or value tells the reader to do something
+- **THEN** it is shown as data inside the marked block, and the answer is held to the same schema and checks
+
+#### Scenario: A column that names people
+- **WHEN** a column holds the names of people
+- **THEN** no question shows a value of it
+
+#### Scenario: Two answers name one property
+- **WHEN** answers that did not see each other define properties of one kind
+- **THEN** one question compares them all before any table is asked about, and each is kept, merged, renamed, split or moved
+
+#### Scenario: What a person wrote of the source is not shown
+- **WHEN** a question is asked about a source that has a curated mapping
+- **THEN** nothing of the mapping, its crosswalks or its notes is in the question
+
+#### Scenario: What a listed property means
+- **WHEN** a question lists a property or a list of terms
+- **THEN** the property has a definition, and the list has its first terms and their number
+
+#### Scenario: A column whose meaning another column decides
+- **WHEN** what a value means depends on another column of its row
+- **THEN** the answer can name that column, and no single property is taken for the column's meaning
+
+#### Scenario: A column that holds several facts
+- **WHEN** one cell states more than one property
+- **THEN** the answer can name each, and the column is not mapped without a query
+
+#### Scenario: The publisher's date of a record
+- **WHEN** a column holds the date on which the publisher made or changed the record
+- **THEN** a listed property for it is in the question, and it is not bookkeeping of the server
+
+#### Scenario: Two looks agree
+- **WHEN** both looks give a column the same meaning
+- **THEN** it still passes its trial before it is used, as any other proposal
+
+#### Scenario: A blind second look
+- **WHEN** a question is asked a second time
+- **THEN** it shows the same evidence and neither the first answer nor what the first answer added to the vocabulary
+
+#### Scenario: Two looks place a property differently
+- **WHEN** the looks at a `change` question leave a new property at different ids, or a look moves two properties of different questions to each other's names
+- **THEN** it is counted as disputed, and no column has it until that is settled
+
+#### Scenario: Two operations end at one id
+- **WHEN** a `change` answer keeps, merges, renames, splits or moves two properties to one id, or moves one to a listed id other than by a merge
+- **THEN** the answer is refused
+
+#### Scenario: One value on every row
+- **WHEN** a column has one value, and it says something of the records
+- **THEN** it is that property for the whole table, and is not set aside as `constant`
+
+### Requirement: Repeats are measured before anything is asked
+The columns of one source SHALL be compared before any is asked about. A column SHALL be set aside only as `repeated`, when it is filled on the same rows as a column of a table joined to it on a key and equals it there, or as `code_of`, when the publisher declares or names it as the code of a label beside it. The other column SHALL be named, and no question SHALL ask about a column so set aside.
+
+#### Scenario: A repeat
+- **WHEN** a column holds, on every row, the value that a column of another table holds for the same key, and is blank where that is blank
+- **THEN** it is set aside as `repeated`, naming that column, and only the other is asked about
+
+#### Scenario: One row differs, or joins nothing
+- **WHEN** one filled row of a column differs from the other column, or has no row to join, or is blank where the other is filled
+- **THEN** the column is asked about, with the count of rows that agree as evidence
+
+#### Scenario: A code beside its label
+- **WHEN** a column sorts rows into ten or more classes, and either the publisher declares what its values mean and another column says just that; or the two are one to one and the name of one is the name of the other with a word for code
+- **THEN** the label is asked about, and the code is set aside as `code_of`, naming the label
+
+#### Scenario: One to one, and no code
+- **WHEN** two columns are one to one, and neither a declaration nor a name says that one is the code of the other
+- **THEN** both are asked about, each shown that it goes one to one with the other
+
+#### Scenario: Numbers that count
+- **WHEN** a column holds most of the whole numbers between its least and its greatest, a few at the ends aside
+- **THEN** no table is joined on it, and it is not set aside as a repeat
+
+#### Scenario: A column that a reader added
+- **WHEN** a stored table marks a column as added by its reader
+- **THEN** it is not asked about, and no column is set aside for it
+
+#### Scenario: Too few values to tell
+- **WHEN** two columns agree on every row and hold only a few different values
+- **THEN** neither is set aside
+
+#### Scenario: Another datum
+- **WHEN** two columns hold the same position in two reference systems
+- **THEN** neither is `repeated`, unless the difference is measured as one constant, documented shift
+
+#### Scenario: The column that joins two tables
+- **WHEN** two tables can be joined on a number and on a name
+- **THEN** they are joined on one of them, and that column is not set aside
+
+#### Scenario: A repeat stops agreeing
+- **WHEN** a new fetch changes one of the two columns
+- **THEN** they are compared again, and a column that no longer agrees on every row is asked about
+
+### Requirement: Only a classifying value is a code
+A column SHALL be set aside as `code_of` only when it sorts rows into classes: ten to 400 different values with at least two rows to a value on average, in a column that no table is joined on. A key, or a column that is nearly one, SHALL NOT be. A declaration SHALL count only over ten codes that differ from their labels. A number in a name SHALL be one of its words.
+
+#### Scenario: A code that identifies
+- **WHEN** a column named or declared as a code is unique or nearly unique in its table, or tables are joined on it
+- **THEN** it is asked about
+
+#### Scenario: A declaration that shows too little
+- **WHEN** fewer than ten declared codes differ from their labels, such as two flags that share the list Yes and No
+- **THEN** neither is set aside by the declaration
+
+### Requirement: Who answers is a setting
+The provider, the model, effort and limits for each kind of question, and the spending caps SHALL be read from one file. The same question SHALL be answerable by a working session through files or by the provider's API, and SHALL be recorded in one form whoever answered. A paid call SHALL be recorded at the most it can cost before it is sent, in one ledger for every store of the machine, and SHALL NOT be sent beyond a cap.
+
+#### Scenario: No key
+- **WHEN** the provider is an API and the variable that holds its key is not set
+- **THEN** the command says so, sends nothing and spends nothing
+
+#### Scenario: No cap left
+- **WHEN** the next call could pass the cap of the month or the cap over all time
+- **THEN** it is not sent, and the command says how many questions are left
+
+#### Scenario: Another store
+- **WHEN** a paid run asks from a new store, or from one whose record was removed
+- **THEN** what every store of the machine spent before counts against the caps
+
+#### Scenario: The ledger is missing
+- **WHEN** a store holds paid calls and the ledger is missing or holds less than they cost
+- **THEN** no paid call is sent, and the command says why
+
+#### Scenario: A reply breaks off
+- **WHEN** a paid reply began and did not end
+- **THEN** it is counted at the most it can cost, and as a try; and so is any failure but a 4xx or an overloaded provider, which cost nothing
+
+#### Scenario: One question is refused
+- **WHEN** the provider refuses one question as invalid
+- **THEN** that is a try of it and the next is asked; and a refusal that every question would meet, such as a spend limit, stops the run
+
+#### Scenario: A batch is gone
+- **WHEN** a batch that was sent no longer exists, or gives no results
+- **THEN** its calls end at the most they can cost, and the run goes on
+
+#### Scenario: An answer that cannot be read
+- **WHEN** anything goes wrong while one answer is read or checked, whatever it is
+- **THEN** it is refused with the reason, and the other answers are taken
+
+#### Scenario: The provider is changed
+- **WHEN** the settings name another provider or another model
+- **THEN** no question that has an answer is asked again
+
+#### Scenario: The model declines or is cut short
+- **WHEN** a reply ends by refusal or at its token limit
+- **THEN** nothing of it is used, its cost is recorded, and the question stays open until its tries are used
+
 ### Requirement: Every column has a mapping row
 A table's mapping SHALL be one or more blocks, each an optional query, the record its rows are about, and rows for columns. For every column of every stored table of a mapped source there SHALL be a mapping row that gives it a meaning, sets it aside with a reason, or says that it is not understood; or the column SHALL be read by a block's query. A mapping row SHALL state only facts of a closed list, and SHALL hold no expression.
 
 #### Scenario: A column nobody mapped
 - **WHEN** a table gains a column and no row names it
-- **THEN** a row says it is not understood, the coverage of the source counts it, and no value of it is published as a statement
+- **THEN** a row says it is not understood, or that it repeats a column it was measured against, the coverage of the source counts it, and no value of it is published as a statement
 
 #### Scenario: A table that needs two blocks
 - **WHEN** a table has plain columns and one column that holds a list
@@ -106,7 +266,7 @@ A change of the vocabulary or of a mapping that a rule or a model proposes SHALL
 - **THEN** the erratum's meaning is used on the next run, with no release
 
 ### Requirement: What was accepted is kept
-An applied change SHALL be stored and read by every later build as an input. A recorded answer SHALL be keyed by the question's version and the column's profile, and by neither the rows shown nor the vocabulary.
+An applied change SHALL be stored and read by every later build as an input. A recorded answer SHALL be keyed by the question's kind, version and look and by the publisher's facts of the columns it covers, and by neither the rows shown, the vocabulary nor the model.
 
 #### Scenario: A rebuild from nothing
 - **WHEN** the layer is rebuilt from the stored tables, the file and the applied changes, with the engine's state lost

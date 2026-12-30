@@ -54,6 +54,9 @@ A column name is a poor guide: `Geister` says nothing to a rule written in Engli
 - **"Not understood" is an answer.** The column is shown as a gap, not guessed at.
 - **Rules check the answer.** Types, units, ranges and the values themselves have to fit.
 - **Each answer is stored** with the evidence and the name of the AI. It is asked again only when the column changes.
+- **A column that only repeats another is not asked about.** A source's tables are joined first, and the repeat is set aside and named.
+- **No row is shown**, and no value of a column that names people.
+- **Who answers is a setting** in [`catalog/unify.yaml`](../../catalog/unify.yaml): a Claude Code session, at no API cost, or the Claude API, under spending caps. The [`ask`](cli.md#ask) command asks; so far it asks about columns and properties, and not yet about mappings.
 
 In a first test on columns whose meaning people had written, matching by name alone was right for about one in four. How well the AI does is not
 measured yet.
