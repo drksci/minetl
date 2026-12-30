@@ -82,6 +82,7 @@ def test_location_note(text: str, said: Said) -> None:
         ("GML71LEYB, GML 3; GML71LEYB", ["gml-71leyb", "gml-3"]),  # a number keeps all its letters; each once
         ("OLD MS 2668.", []),  # no kind of title
         ("MINED IN 1952 AT 40 M", []),
+        ("(ML96WARW, 14/09/1989 to 16/11/1994)", ["ml-96warw"]),  # a number that is a date
     ],
 )
 def test_old_tenure(text: str, titles: list[str]) -> None:

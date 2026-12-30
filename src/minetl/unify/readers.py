@@ -135,7 +135,7 @@ def _location_note(text: str, _kind: str | None) -> list[Finding]:
 
 
 # A number may end in the letters of its mining field ("GML71LEYB"): all of them are the number's.
-_TITLE_NUMBER = r"\d+(?:[A-Z]{1,6}\b)?"
+_TITLE_NUMBER = r"\d+(?:[A-Z]{1,6}\b)?(?![\d]|[/.]\d)"  # "14/09/1989" is a date, and no number
 _TITLES = re.compile(
     r"\b(?:OLD\s+)?(GML|GMA|MLA|ML|MC|MF|GMH|MPL|ME|DL|AL|PA|EPM|MDL|TL|ATP)S?\s*(?:NOS?\.?\s*)?"
     rf"({_TITLE_NUMBER}(?:\s*(?:,|&|AND)\s*{_TITLE_NUMBER})*)",
@@ -168,7 +168,7 @@ _PLACES = {  # by the publisher's kind of the text: the kind of place, and its k
 
 def _mining_field(text: str, kind: str | None) -> list[Finding]:
     """The place that a text of one name is: a mining field, or the stream of a text that the publisher says is one."""
-    name = text.strip().rstrip(".").strip()
+    name = " ".join(text.split()).rstrip(".").strip()
     if kind not in _PLACES or not name or len(name.split()) > _NAME_WORDS:
         return []
     key = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
