@@ -80,7 +80,7 @@ Built before the rest of group 1: [plan.md](plan.md) has the order, the files of
 - [x] 2.8a The command `unify --only`; map is a step for each table, memoised on what it reads, and `statement` is written whole. Check: a changed code row redoes one table; a second run maps none.
 - [x] 2.8b Pairs, the join, the staging by area, the choice and `check` as steps; the area files are written whole. Check: a changed code row redoes one table and its areas (run row counts); a second run does nothing.
 - 2.9 moved to `unify-inputs` (`catalog/key_spaces.yaml`), which task 2.6b needs.
-- [ ] 2.10 A column whose profile changed (type, description, unit or codes) is a gap again, and its table keeps its last statements until the row is tried. Check: a fixture changes a column from a number to text.
+- [x] 2.10 A column whose profile changed (type, description, unit or codes) is a gap again, and its table keeps its last statements until the row is tried. Check: a fixture changes a column from a number to text.
 
 ## 3. Every mapped source, and parity
 
