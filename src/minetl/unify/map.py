@@ -48,6 +48,7 @@ from minetl.unify.mapping import (
 )
 from minetl.unify.model import Ontology, named
 from minetl.unify.names import ValueType
+from minetl.unify.readers import READERS, Finding
 from minetl.unify.select import identified, open_table, quoted, select_of, shape, time_limited
 
 PRESENCE = ("working_presence", "working_count")  # never stated of a word that has no term
@@ -117,14 +118,13 @@ def map_table(
         reads = _said(con, mapping, said, ontology)
         _codes(con, mapping, said, ontology)
         _coded(con, mapping.source)
+        _read(con, said, ontology)
         _applied(con, ontology)
         _units(con)
         _placed(con, crs.pop(), box)
         _checked(con, fetched.date())
         selects = [
-            identified(
-                f"SELECT * FROM _checked WHERE block = {n}", block.record, _block_name(mapping.source, table, block)
-            )
+            identified(f"SELECT * FROM _checked WHERE block = {n}", None, _block_name(mapping.source, table, block))
             for n, block in enumerate(said.blocks)
         ]
         con.execute(f"CREATE TEMP TABLE _identified AS {' UNION ALL BY NAME '.join(f'({s})' for s in selects)}")
@@ -415,6 +415,111 @@ def _coded(con: duckdb.DuckDBPyConnection, source: str) -> None:
     )
     con.execute(f"CREATE TEMP TABLE _coded AS ({main}) UNION ALL BY NAME ({kept})")
     _drop(con, "_named")
+
+
+_FOUND = pa.schema(
+    [
+        ("block", pa.int32()),
+        ("col", pa.string()),
+        ("whole", pa.string()),
+        ("publisher_kind", pa.string()),
+        ("place", pa.int64()),
+        ("reader", pa.string()),
+        ("quote", pa.string()),
+        ("property", pa.string()),
+        ("vtype", pa.string()),
+        ("number", pa.float64()),
+        ("unit", pa.string()),
+        ("value_text", pa.string()),
+        ("term", pa.string()),
+        ("ref_kind", pa.string()),
+        ("ref_space", pa.string()),
+        ("ref_key", pa.string()),
+        ("of", pa.string()),
+        ("qualifier", pa.string()),
+        ("confidence", pa.float64()),
+    ]
+)
+
+
+def _read(con: duckdb.DuckDBPyConnection, table: TableMapping, ontology: Ontology) -> None:
+    """What the readers of the table's columns find in their texts, added to `_coded` as statements to be converted
+    and checked as any other. A property that the record's kind does not have is said of the record's site."""
+    con.execute("ALTER TABLE _coded ADD COLUMN reader VARCHAR")
+    con.execute("ALTER TABLE _coded ADD COLUMN quote VARCHAR")
+    found: list[dict[str, Any]] = []
+    elsewhere: set[tuple[int, str]] = set()  # the block and property that the record's kind lacks
+    for n, block in enumerate(table.blocks):
+        for col, row in block.columns.items():
+            if not (readers := [(said, READERS[said.read]) for said in row.readers]):
+                continue
+            texts = con.execute(
+                'SELECT DISTINCT text, of_word FROM _coded WHERE block = ? AND col = ? AND "text" IS NOT NULL'
+                " AND property NOT LIKE ?",
+                [n, col, f"%{RAW}"],
+            ).fetchall()
+            for whole, publisher_kind in texts:
+                place = 0
+                for said, reader in readers:
+                    if publisher_kind is not None and said.kinds and publisher_kind not in said.kinds:
+                        continue
+                    for finding in reader.read(whole, publisher_kind, said):
+                        place += 1
+                        if finding.property not in ontology.classes[block.record.kind].attributes:
+                            elsewhere.add((n, finding.property))
+                        found.append(
+                            {
+                                "block": n,
+                                "col": col,
+                                "whole": whole,
+                                "publisher_kind": publisher_kind,
+                                "place": place,
+                                "reader": said.read,
+                                "quote": finding.quote,
+                                "property": finding.property,
+                                "vtype": _found_type(finding),
+                                "number": finding.number,
+                                "unit": finding.unit,
+                                "value_text": finding.text,
+                                "term": finding.term,
+                                "ref_kind": finding.ref_kind,
+                                "ref_space": finding.ref_space,
+                                "of": finding.of,
+                                "ref_key": finding.ref_key,
+                                "qualifier": finding.qualifier,
+                                "confidence": finding.confidence,
+                            }
+                        )
+    if not found:
+        return
+    con.register("_found", pa.Table.from_pylist(found, _FOUND))
+    of_site = " OR ".join(f"(f.block = {n} AND f.property = {_text(p)})" for n, p in sorted(elsewhere)) or "FALSE"
+    of_site = f"({of_site})"
+    con.execute(
+        "CREATE TEMP TABLE _read AS SELECT c.block,"
+        f" CASE WHEN {of_site} THEN a.ref_kind ELSE c.kind END AS kind,"
+        f" CASE WHEN {of_site} THEN a.ref_space ELSE c.key_space END AS key_space,"
+        f" CASE WHEN {of_site} THEN [a.ref_key] ELSE c.key END AS key,"
+        " c._row, c.item, c.col, f.place, f.property, f.vtype, f.number, f.unit, f.value_text AS text, f.term,"
+        ' f.ref_kind, f.ref_space, f.ref_key, f."of", f.qualifier, f.quote AS said, f.quote AS word, f.quote, f.reader,'
+        " least(c.sure, f.confidence) AS sure, c.code_origin"
+        " FROM _coded c JOIN _found f ON f.block = c.block AND f.col = c.col AND f.whole = c.text"
+        " AND f.publisher_kind IS NOT DISTINCT FROM c.of_word"
+        " LEFT JOIN (SELECT DISTINCT block, _row, item, ref_kind, ref_space, ref_key FROM _coded"
+        " WHERE property = 'site' AND ref_key IS NOT NULL) a"
+        " ON a.block = c.block AND a._row = c._row AND a.item IS NOT DISTINCT FROM c.item"
+        f" WHERE c.reader IS NULL AND NOT ({of_site} AND a.ref_key IS NULL)"
+    )
+    con.execute("INSERT INTO _coded BY NAME SELECT * FROM _read")
+    _drop(con, "_read")
+
+
+def _found_type(finding: Finding) -> ValueType:
+    if finding.number is not None:
+        return ValueType.QUANTITY
+    if finding.ref_key is not None:
+        return ValueType.RELATION
+    return ValueType.TERM if finding.term is not None else ValueType.TEXT
 
 
 def _applied(con: duckdb.DuckDBPyConnection, ontology: Ontology) -> None:
@@ -713,6 +818,8 @@ def _out(source: str, table: str, licence: str, fetched: str) -> str:
         Evidence.NOTE: "s.note",
         Evidence.ZONE: "s.zone",
         Evidence.LABEL: "s.label",
+        Evidence.READER: "s.reader",
+        Evidence.QUOTE: "s.quote",
     }
     pairs = ", ".join(f"{_text(key)}, {value}" for key, value in evidence.items())
     # a key with no value is left out
@@ -733,7 +840,7 @@ def _out(source: str, table: str, licence: str, fetched: str) -> str:
         "starts": f"CASE WHEN s.vtype IN ({time}, {quantity}) THEN s.starts END",
         "ends": f"CASE WHEN s.vtype IN ({time}, {quantity}) THEN s.ends END",
         "said": "s.said",
-        "origin": _text(Origin.SOURCE),
+        "origin": f"CASE WHEN s.reader IS NULL THEN {_text(Origin.SOURCE)} ELSE {_text(Origin.DERIVED)} END",
         "mapping_origin": f"coalesce(s.code_origin, g.origin, {_text(MappingOrigin.CURATED)})",
         "confidence": "s.sure",
         "mapping_id": f"{_text(f'{source}:{table}')} || coalesce('.' || s.col, '')",

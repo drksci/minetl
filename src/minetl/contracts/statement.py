@@ -60,6 +60,8 @@ class Evidence:
     NOTE: Final = "note"
     ZONE: Final = "zone"
     LABEL: Final = "label"
+    READER: Final = "reader"  # of a `derived` value read out of a text: the reader, and the words it read
+    QUOTE: Final = "quote"
 
 
 class Invalid(Named):

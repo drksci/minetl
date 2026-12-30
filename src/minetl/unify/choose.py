@@ -166,8 +166,12 @@ def choose_key(rule: str) -> str:
     )
 
 
-# the order of the statements of one value's group, over the columns `rank` and `choose_key`; it is total
-ORDER = "rank, choose_key, confidence DESC NULLS LAST, as_at DESC NULLS LAST, statement_id"
+# the order of the statements of one value's group, over the columns `rank` and `choose_key`; it is total. Among what we
+# derived or inferred, the surer comes before the property's rule: a larger depth in a narrative is not the site's.
+ORDER = (
+    "rank, CASE WHEN rank >= 4 THEN -confidence END, choose_key, confidence DESC NULLS LAST,"
+    " as_at DESC NULLS LAST, statement_id"
+)
 
 # what makes two statements say the very same value; a reference says a thing, whichever of its records it names
 VALUE_KEY = """CASE

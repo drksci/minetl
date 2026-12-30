@@ -3,7 +3,7 @@
 - {record: au_qld_minocc/41087, column: occur_name, says: "it is named Teebar Copper Mine, main lode", value: {text: "TEEBAR COPPER MINE - MAIN LODE"}}
 - {record: au_qld_minocc/41087, column: latitude, says: "it is at this point, to within 10 m", value: {lat: -25.611376, lon: 152.218208, accuracy_m: 10}}
 - {record: au_qld_minocc/41087, column: work_extent, says: "the extent of its workings is put in these words", value: {text: "450M LONG X 10M WIDE X 36.6M DEEP"}}
-- {record: au_qld_minocc/41087, column: work_extent, says: "workings 36.6 m deep", value: {number: 36.6, unit: m, by_reader: dimensions_v1}}
+- {record: au_qld_minocc/41087, column: work_extent, says: "workings 36.6 m deep", value: {number: 36.6, unit: m, measures: depth}}
 - {record: au_qld_minocc/41087, column: date_recorded, says: "the record was made on 7 June 1988", value: {date: "1988-06-07"}}
 - {record: au_qld_minocc/41087, column: date_current, says: "the record is current to 3 August 2005", value: {date: "2005-08-03"}}
 - {record: au_qld_minocc/41087, column: sheet_100_no, says: "it is on the 1:100,000 map sheet 9346", value: {ref: "9346"}}
@@ -20,6 +20,8 @@
 - {record: au_qld_minocc/38268, column: work_extent_comments, says: "a note on the workings", value: {text: "Operations cancelled to produce 150 000t per annum of high quality kaolin."}}
 - {record: au_qld_minocc/36112, column: explore_status, says: "it was an active prospect when recorded", value: {word: ACTIVE PROSPECT, term: ACTIVE}}
 - {record: au_qld_minocc/36112, column: exposure_type, says: "the exposure is given as mine, which names no kind of working", value: {word: MINE, term: null}}
-- {record: au_qld_minocc/36112, column: work_extent, says: "workings 15 deep; the text states no unit, and metres are assumed", value: {number: 15, unit: m, by_reader: dimensions_v1}}
+- {record: au_qld_minocc/36112, column: work_extent, says: "workings 15 deep; the text states no unit, and metres are assumed", value: {number: 15, unit: m, measures: depth}}
+- {record: au_qld_minocc/41087, column: work_extent, says: "workings 450 m long", value: {number: 450, unit: m, measures: length}}
+- {record: au_qld_minocc/41087, column: work_extent, says: "workings 10 m wide", value: {number: 10, unit: m, measures: width}}
 - same: [au_qld_minocc.all_commodities, cz_cgs_dulni_dila.surovina]  # what there is of value at the place
 - different: [au_qld_minocc.date_recorded, au_qld_minocc.date_current]
