@@ -29,9 +29,9 @@ Read these when the task needs them, not before.
 | How a framework does something | its skill, loaded before designing with it: `cocoindex` (`.claude/skills/cocoindex`), `hf-cli`, `wrangler`; then its current documentation |
 
 OpenSpec is the one place for requirements and tasks. A requirement is written as a spec in a change, approved by the
-owner, built, and archived into `openspec/specs/`; nothing is built from a plan or a sprint table alone. The CLI is on
-the iMac: `openspec list`, `openspec show <change>`, `openspec validate --all --strict`
-(`PATH=$HOME/.local/node/bin:$HOME/minetl-runs/tools/openspec-cli/node_modules/.bin:$PATH`).
+owner, built, and archived into `openspec/specs/`; nothing is built from a plan or a sprint table alone. The CLI is
+pinned in `package.json`: `npm ci && npx --no -- openspec validate --all --strict`, with the Node of `.node-version`;
+then `npx --no -- openspec list` or `show <change>`. On a machine without it, run it on the iMac.
 
 Every piece of work is its own change, made with `openspec new change <name>`: proposal, tasks and spec deltas. The architect approves a change and records it in its
 `proposal.md`; a change that contradicts a decision the owner recorded, and anything under "Live systems", go to the
@@ -62,6 +62,8 @@ Never add tasks to another change. Use the skills in `.claude/skills/`: `openspe
   and say so in the pull request.
 - **Done means it is proven to work, not how much data has landed.** Build what makes a source work unattended, prove it
   with a test and one live check, and leave the loading to the run. Never watch a load or report its volume.
+- **Nothing is installed by hand.** Every tool, library or model file the work needs is declared in the repository at
+  an exact version (a file with its checksum or revision) and is fetched by a command.
 - **Do nothing twice.** Work whose inputs haven't changed is not fetched, computed or uploaded again (D79). Read
   `docs/COSTS.md` before using a metered service, and update it in the same pull request.
 
