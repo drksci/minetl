@@ -114,7 +114,7 @@ class Anthropic:
     # ---- what it costs
 
     def _usd(self, meter: str, tokens: Decimal | int, model: str) -> Decimal:
-        cost = self._prices.cost(meter, float(tokens), model)
+        cost = self._prices.cost(meter, float(tokens), model, self._endpoint)
         if cost is None:
             raise StopAskingError(f"catalog/minetl/prices.yaml has no price of {meter} for {model}")
         return cost

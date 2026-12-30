@@ -3,8 +3,9 @@
 # quantities. A meter with no row here is stored unpriced (cost empty), never guessed.
 #
 # `per` is how many units one `usd` buys; cost = quantity / per * usd. `model` narrows a row to one model or one hardware
-# flavour; a row with no `model` is the fallback for the meter. Every paid row carries `source` (the page read) and `as_of`.
-version: "2026-12-28.1"
+# flavour; a row with no `model` is the fallback for the meter. A row of a model's answers (`ai.*`) also names the
+# `endpoint` of `catalog/unify.yaml` whose price it is: a model with no row at its endpoint is not asked. Every paid row carries `source` (the page read) and `as_of`.
+version: "2026-12-30.1"
 currency: USD
 prices:
   # Free: public upstream servers and the Cloudflare free plan.
@@ -32,31 +33,31 @@ prices:
 
   # Anthropic API, USD per million tokens. https://platform.claude.com/docs/en/about-claude/pricing, read 2026-12-22.
   # cache_write is the 5-minute write. Haiku 5.5 is shown for prompts up to 100,000 tokens (over that: 0.50 in, 2.50 out).
-  - {meter: ai.input_tokens, model: claude-fable-5-2, per: 1000000, usd: 8, source: &anthropic "https://platform.claude.com/docs/en/about-claude/pricing", as_of: "2026-12-22"}
-  - {meter: ai.output_tokens, model: claude-fable-5-2, per: 1000000, usd: 40, source: *anthropic, as_of: "2026-12-22"}
-  - {meter: ai.cache_write_tokens, model: claude-fable-5-2, per: 1000000, usd: 10, source: *anthropic, as_of: "2026-12-22"}
-  - {meter: ai.cache_read_tokens, model: claude-fable-5-2, per: 1000000, usd: 0.20, source: *anthropic, as_of: "2026-12-22"}
-  - {meter: ai.input_tokens, model: claude-opus-5-5, per: 1000000, usd: 4, source: *anthropic, as_of: "2026-12-22"}
-  - {meter: ai.output_tokens, model: claude-opus-5-5, per: 1000000, usd: 20, source: *anthropic, as_of: "2026-12-22"}
-  - {meter: ai.cache_write_tokens, model: claude-opus-5-5, per: 1000000, usd: 5, source: *anthropic, as_of: "2026-12-22"}
-  - {meter: ai.cache_read_tokens, model: claude-opus-5-5, per: 1000000, usd: 0.20, source: *anthropic, as_of: "2026-12-22"}
-  - {meter: ai.input_tokens, model: claude-sonnet-5-5, per: 1000000, usd: 2, source: *anthropic, as_of: "2026-12-22"}
-  - {meter: ai.output_tokens, model: claude-sonnet-5-5, per: 1000000, usd: 10, source: *anthropic, as_of: "2026-12-22"}
-  - {meter: ai.cache_write_tokens, model: claude-sonnet-5-5, per: 1000000, usd: 2.50, source: *anthropic, as_of: "2026-12-22"}
-  - {meter: ai.cache_read_tokens, model: claude-sonnet-5-5, per: 1000000, usd: 0.10, source: *anthropic, as_of: "2026-12-22"}
-  - {meter: ai.input_tokens, model: claude-haiku-5-5, per: 1000000, usd: 0.10, source: *anthropic, as_of: "2026-12-22"}
-  - {meter: ai.output_tokens, model: claude-haiku-5-5, per: 1000000, usd: 0.50, source: *anthropic, as_of: "2026-12-22"}
-  - {meter: ai.cache_write_tokens, model: claude-haiku-5-5, per: 1000000, usd: 0.125, source: *anthropic, as_of: "2026-12-22"}
-  - {meter: ai.cache_read_tokens, model: claude-haiku-5-5, per: 1000000, usd: 0.01, source: *anthropic, as_of: "2026-12-22"}
+  - {meter: ai.input_tokens, endpoint: claude, model: claude-fable-5-2, per: 1000000, usd: 8, source: &anthropic "https://platform.claude.com/docs/en/about-claude/pricing", as_of: "2026-12-22"}
+  - {meter: ai.output_tokens, endpoint: claude, model: claude-fable-5-2, per: 1000000, usd: 40, source: *anthropic, as_of: "2026-12-22"}
+  - {meter: ai.cache_write_tokens, endpoint: claude, model: claude-fable-5-2, per: 1000000, usd: 10, source: *anthropic, as_of: "2026-12-22"}
+  - {meter: ai.cache_read_tokens, endpoint: claude, model: claude-fable-5-2, per: 1000000, usd: 0.20, source: *anthropic, as_of: "2026-12-22"}
+  - {meter: ai.input_tokens, endpoint: claude, model: claude-opus-5-5, per: 1000000, usd: 4, source: *anthropic, as_of: "2026-12-22"}
+  - {meter: ai.output_tokens, endpoint: claude, model: claude-opus-5-5, per: 1000000, usd: 20, source: *anthropic, as_of: "2026-12-22"}
+  - {meter: ai.cache_write_tokens, endpoint: claude, model: claude-opus-5-5, per: 1000000, usd: 5, source: *anthropic, as_of: "2026-12-22"}
+  - {meter: ai.cache_read_tokens, endpoint: claude, model: claude-opus-5-5, per: 1000000, usd: 0.20, source: *anthropic, as_of: "2026-12-22"}
+  - {meter: ai.input_tokens, endpoint: claude, model: claude-sonnet-5-5, per: 1000000, usd: 2, source: *anthropic, as_of: "2026-12-22"}
+  - {meter: ai.output_tokens, endpoint: claude, model: claude-sonnet-5-5, per: 1000000, usd: 10, source: *anthropic, as_of: "2026-12-22"}
+  - {meter: ai.cache_write_tokens, endpoint: claude, model: claude-sonnet-5-5, per: 1000000, usd: 2.50, source: *anthropic, as_of: "2026-12-22"}
+  - {meter: ai.cache_read_tokens, endpoint: claude, model: claude-sonnet-5-5, per: 1000000, usd: 0.10, source: *anthropic, as_of: "2026-12-22"}
+  - {meter: ai.input_tokens, endpoint: claude, model: claude-haiku-5-5, per: 1000000, usd: 0.10, source: *anthropic, as_of: "2026-12-22"}
+  - {meter: ai.output_tokens, endpoint: claude, model: claude-haiku-5-5, per: 1000000, usd: 0.50, source: *anthropic, as_of: "2026-12-22"}
+  - {meter: ai.cache_write_tokens, endpoint: claude, model: claude-haiku-5-5, per: 1000000, usd: 0.125, source: *anthropic, as_of: "2026-12-22"}
+  - {meter: ai.cache_read_tokens, endpoint: claude, model: claude-haiku-5-5, per: 1000000, usd: 0.01, source: *anthropic, as_of: "2026-12-22"}
   # Read 2026-12-28. `ai.cache_write_1h_tokens` is a cache kept an hour; `ai.cache_write_tokens` one kept 5 minutes.
-  - {meter: ai.input_tokens, model: claude-opus-5-6, per: 1000000, usd: 4, source: *anthropic, as_of: "2026-12-28"}
-  - {meter: ai.output_tokens, model: claude-opus-5-6, per: 1000000, usd: 20, source: *anthropic, as_of: "2026-12-28"}
-  - {meter: ai.cache_write_tokens, model: claude-opus-5-6, per: 1000000, usd: 5, source: *anthropic, as_of: "2026-12-28"}
-  - {meter: ai.cache_write_1h_tokens, model: claude-opus-5-6, per: 1000000, usd: 8, source: *anthropic, as_of: "2026-12-28"}
-  - {meter: ai.cache_read_tokens, model: claude-opus-5-6, per: 1000000, usd: 0.2, source: *anthropic, as_of: "2026-12-28"}
-  - {meter: ai.input_tokens, model: claude-sonnet-5-6, per: 1000000, usd: 2, source: *anthropic, as_of: "2026-12-28"}
-  - {meter: ai.output_tokens, model: claude-sonnet-5-6, per: 1000000, usd: 10, source: *anthropic, as_of: "2026-12-28"}
-  - {meter: ai.cache_write_tokens, model: claude-sonnet-5-6, per: 1000000, usd: 2.5, source: *anthropic, as_of: "2026-12-28"}
-  - {meter: ai.cache_write_1h_tokens, model: claude-sonnet-5-6, per: 1000000, usd: 4, source: *anthropic, as_of: "2026-12-28"}
-  - {meter: ai.cache_read_tokens, model: claude-sonnet-5-6, per: 1000000, usd: 0.1, source: *anthropic, as_of: "2026-12-28"}
-  - {meter: ai.cache_write_1h_tokens, model: claude-haiku-5-5, per: 1000000, usd: 0.2, source: *anthropic, as_of: "2026-12-28"}
+  - {meter: ai.input_tokens, endpoint: claude, model: claude-opus-5-6, per: 1000000, usd: 4, source: *anthropic, as_of: "2026-12-28"}
+  - {meter: ai.output_tokens, endpoint: claude, model: claude-opus-5-6, per: 1000000, usd: 20, source: *anthropic, as_of: "2026-12-28"}
+  - {meter: ai.cache_write_tokens, endpoint: claude, model: claude-opus-5-6, per: 1000000, usd: 5, source: *anthropic, as_of: "2026-12-28"}
+  - {meter: ai.cache_write_1h_tokens, endpoint: claude, model: claude-opus-5-6, per: 1000000, usd: 8, source: *anthropic, as_of: "2026-12-28"}
+  - {meter: ai.cache_read_tokens, endpoint: claude, model: claude-opus-5-6, per: 1000000, usd: 0.2, source: *anthropic, as_of: "2026-12-28"}
+  - {meter: ai.input_tokens, endpoint: claude, model: claude-sonnet-5-6, per: 1000000, usd: 2, source: *anthropic, as_of: "2026-12-28"}
+  - {meter: ai.output_tokens, endpoint: claude, model: claude-sonnet-5-6, per: 1000000, usd: 10, source: *anthropic, as_of: "2026-12-28"}
+  - {meter: ai.cache_write_tokens, endpoint: claude, model: claude-sonnet-5-6, per: 1000000, usd: 2.5, source: *anthropic, as_of: "2026-12-28"}
+  - {meter: ai.cache_write_1h_tokens, endpoint: claude, model: claude-sonnet-5-6, per: 1000000, usd: 4, source: *anthropic, as_of: "2026-12-28"}
+  - {meter: ai.cache_read_tokens, endpoint: claude, model: claude-sonnet-5-6, per: 1000000, usd: 0.1, source: *anthropic, as_of: "2026-12-28"}
+  - {meter: ai.cache_write_1h_tokens, endpoint: claude, model: claude-haiku-5-5, per: 1000000, usd: 0.2, source: *anthropic, as_of: "2026-12-28"}
