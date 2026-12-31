@@ -44,6 +44,7 @@ from minetl.unify.names import (
 )
 from minetl.unify.parts import Json, Question
 from minetl.unify.questions import VERSIONS, Coded, code_rows, mapping_of, no_rows
+from minetl.unify.select import cut
 from minetl.unify.settings import Settings
 from minetl.unify.vocabulary import Vocabulary
 
@@ -692,7 +693,8 @@ class Opening:
             found.append(mapping_of(table, call.answer or {}))
         if len(found) == 1:
             return found[0]
-        return _agreed(found[0], found[1], {c.name: str(c.facts["type"]) for c in self._beside[source, table]})
+        stored = {c.name: str(c.facts["type"]) for c in self._beside[source, table]}
+        return _agreed(found[0], found[1], stored, {c.name: _cells(c) for c in columns})
 
     # ---- code
 
@@ -717,9 +719,9 @@ class Opening:
                     listed = next((r for r in ranges if r is not None and r in ontology.enums), None)
                     if listed is None:
                         continue
-                    for v in stored[name].values:
-                        if not _is_nothing(v.value, row.nothing):
-                            word = Word(stored[name], listed, v.value, v.label, v.count)
+                    for value, label, count in _said_words(stored[name], row.split):
+                        if not _is_nothing(value, row.nothing):
+                            word = Word(stored[name], listed, value, label, count)
                             out[word.key] = word
         return [*out.values(), *self._gap_words(out.values())]
 
@@ -976,6 +978,39 @@ def _identity(block: Block, queries: Mapping[str, str], stored: Mapping[str, str
     return params_hash(said)
 
 
+def _said_words(column: Column, split: str | None) -> list[tuple[str, str | None, int]]:
+    """The words of a column's values with their labels and rows, the commonest first: each value, or where a cell
+    holds a list, each piece once, with the rows of every value that holds it. The values are those that the profile
+    holds, which of a column with many are the commonest ones only."""
+    if split is None:
+        return [(v.value, v.label, v.count) for v in column.values]
+    rows: dict[str, int] = {}
+    for pieces, value in zip(cut([v.value for v in column.values], split) or [], column.values, strict=False):
+        for piece in dict.fromkeys(pieces):
+            rows[piece] = rows.get(piece, 0) + value.count
+    labels = {v.value: v.label for v in column.values}
+    return [(piece, labels.get(piece), count) for piece, count in sorted(rows.items(), key=lambda r: (-r[1], r[0]))]
+
+
+def _cells(column: Column) -> list[str]:
+    """What the profile holds of a column's cells, to try a pattern on: the values, which of a column with many are
+    the commonest only. Where it holds the items of lists in place of the cells, they are joined again by its mark,
+    with and without a space."""
+    values = [v.value for v in column.values]
+    mark = column.facts.get("separator")
+    return [mark.join(values), f"{mark} ".join(values)] if mark and values else values
+
+
+def _alike(mine: ColumnRow, theirs: ColumnRow, values: Sequence[str]) -> bool:
+    """Whether two looks say the same of a column. Two `split` patterns are the same where they cut each of `values`
+    into the same pieces."""
+    if mine.split and theirs.split and mine.split != theirs.split:
+        pieces = cut(values, mine.split)
+        if pieces is not None and pieces == cut(values, theirs.split):
+            theirs = theirs.model_copy(update={"split": mine.split})
+    return _row_said(mine) == _row_said(theirs)
+
+
 def _row_said(row: ColumnRow) -> Json:
     out = row.model_dump(mode="json", by_alias=True)
     out["nothing"] = sorted(map(str, row.nothing))
@@ -999,11 +1034,13 @@ def _agreed(
     first: tuple[TableMapping, dict[str, str]],
     second: tuple[TableMapping, dict[str, str]],
     stored: Mapping[str, str],
+    values: Mapping[str, Sequence[str]],
 ) -> tuple[TableMapping, dict[str, str]] | None:
     """Of the first look's mapping of a table, what the second says too, and where they differ on a matter that neither
     identifies nor counts, what claims least. A column that they say something else of is set aside as not understood,
     as is one that hangs on such a column, or that only a block reads that is left out. `stored` is the type of each
-    column of the table. None where they differ on the table's facts, or on the first block with no query of either."""
+    column of the table, and `values` what the profile holds of each, by which two `split` patterns are compared; the
+    first look's is kept. None where they differ on the table's facts, or on the first block with no query of either."""
     table, queries = first
     if _facts(table) != _facts(second[0]):
         return None
@@ -1031,7 +1068,9 @@ def _agreed(
             names = block.columns.keys() | other.columns.keys()
             mine, theirs = block.columns, other.columns
             differ |= {
-                n for n in names if n not in mine or n not in theirs or _row_said(mine[n]) != _row_said(theirs[n])
+                n
+                for n in names
+                if n not in mine or n not in theirs or not _alike(mine[n], theirs[n], values.get(n, []))
             }
         claimed = block.model_dump(by_alias=True)
         claimed["record"] |= {"key": _key(block, stored), "lists": block.record.lists and other.record.lists}

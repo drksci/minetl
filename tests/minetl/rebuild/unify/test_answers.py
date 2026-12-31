@@ -20,11 +20,12 @@ from minetl.engine.stamp import hashed
 from minetl.unify.answers import MIN_SCORED, Agreed, Score, agreed, precision, scores, share_lines, shares
 from minetl.unify.ask import ask
 from minetl.unify.calls import Call, CallBook
-from minetl.unify.columns import Column
+from minetl.unify.columns import Column, read_columns
 from minetl.unify.map import map_table
 from minetl.unify.mapping import TableMapping
 from minetl.unify.names import CallState, CodeMeaning, Look, QuestionKind, Verdict
 from minetl.unify.opening import Opening
+from minetl.unify.profile import profile_table
 from minetl.unify.questions import Coded
 from minetl.unify.score import Judge, Judged, verdicts
 from minetl.unify.trial import PRECISION, Bound, Inputs, Settled, Table, settle
@@ -39,6 +40,7 @@ from rebuild.unify.fixtures import (
     profiled,
     row,
     shafts,
+    write,
 )
 from rebuild.unify.test_drafting import LISTS
 from rebuild.unify.test_trial import NOW
@@ -150,6 +152,55 @@ def test_the_same_answers_give_the_same_proposals_in_any_order(tmp_path: Path) -
     columns, calls = _answered(tmp_path, _new_term)
     first = agreed(_open(columns, calls), CATALOG)
     assert agreed(_open(columns[::-1], calls[::-1]), CATALOG) == first
+
+
+def _cut_by(first: str, second: str) -> Changed:
+    """Each look reads `METALS` as a list in one cell, cut by its own pattern."""
+
+    def change(call: Call, said: dict[str, Any]) -> None:
+        if call.kind == QuestionKind.TABLE:
+            split = first if call.look == Look.FIRST else second
+            said["blocks"][0]["columns"].append(row("METALS", "commodity", by="label", split=split))
+            said["aside"] = [a for a in said["aside"] if a["column"] != "METALS"]
+
+    return change
+
+
+def _listed_in_cells(root: Path, mark: str, change: Changed) -> tuple[list[Column], list[Call]]:
+    """`_answered` of the shafts with the metals of a cell parted by `mark`."""
+    metals = shafts()["METALS"].to_pylist()
+    table = shafts().set_column(5, "METALS", pa.array([str(v).replace(";", mark) for v in metals]))
+    profile = profile_table(SHAFTS, "data", [write(table, root / "cells.parquet")], SETTINGS)
+    said = profile.append_column("source", pa.array([SHAFTS] * profile.num_rows))
+    columns = read_columns([write(said, root / "cells-p.parquet")])
+    provider = _Says(change)
+    for _ in range(8):
+        ask(columns, ABOUT, LISTS, SETTINGS, at_every(SETTINGS, provider), CallBook(root), lambda _: None)
+    return columns, list(CallBook(root).calls)
+
+
+# `;` is a mark that the profile knows, and it holds the items; `+` is none, and it holds the cells
+@pytest.mark.parametrize("mark", [";", "+"], ids=["items", "cells"])
+@pytest.mark.parametrize("is_kept", [True, False], ids=["the same pieces", "other pieces"])
+def test_two_patterns_that_cut_alike_are_the_same(tmp_path: Path, mark: str, is_kept: bool) -> None:
+    first = rf"\s*[{mark}]\s*"
+    columns, calls = _listed_in_cells(tmp_path, mark, _cut_by(first, f"[{mark}]" if is_kept else ","))
+    found = _open(columns, calls).drafted(SHAFTS, "data")
+    assert found is not None
+    rows = found[0].blocks[0].columns
+    assert (rows["METALS"].split if "METALS" in rows else None) == (first if is_kept else None)
+
+
+def test_the_words_of_a_cut_column_are_its_pieces(tmp_path: Path) -> None:
+    _, calls = _listed_in_cells(tmp_path, "+", _cut_by("[+]", "[+]"))
+    asked = [
+        (v["value"], v["rows"])
+        for call in calls
+        if call.kind == QuestionKind.CODE and call.look == Look.FIRST
+        for v in (call.shown or {})["evidence"]["values"].values()
+        if v["value"] not in ("Adit", "Shaft")
+    ]
+    assert sorted(asked) == [("Au", 20), ("Cu", 20), ("Pb", 15), ("Sn", 15)]
 
 
 def _persons(catalog: Path) -> Path:

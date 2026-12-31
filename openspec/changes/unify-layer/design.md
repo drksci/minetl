@@ -652,7 +652,9 @@ apart by most of its values, and what share.
 **Where the two looks differ.** A disagreement on a column sets aside that column and what depends on it. The table is
 stopped only for what decides identity or counting (language and country, read as the bounds read them, out of scope, and
 of its first block with no query the kind, key, key space and `compiles`); elsewhere the value that claims least is used,
-or the further or queried block is left out with the columns that only it reads. A disagreement is reported and comes
+or the further or queried block is left out with the columns that only it reads. Two `split` patterns that cut every value
+that the profile holds of the column into the same pieces are one, the first look's; the words of a cut column are its
+pieces. A disagreement is reported and comes
 back only when its evidence changes. A changed profile (type, description, unit or codes) is a gap, built in task 2.10.
 
 ### Proposers
