@@ -1,0 +1,34 @@
+# IGME (Spain), mines and quarries of rocks and industrial minerals, one row a working.
+# Drafted by a model (claude-sonnet-5-6, its two looks at the `table` and `code` questions) and approved by a person,
+# who checked it against the 18,829 rows.
+data:
+  lang: es
+  country: es
+  distance_m: 250  # as `site_from_nearest_position` of catalog/ontology/derivations.yaml says for sites
+  aside:
+    Codigo_simbolizacion: system  # the code of the map symbol
+    ESRI_OID: system
+    geometry_wkb: repeated  # the point of `Y` and `X`
+  blocks:
+    - record: {kind: site, key_space: es_igme_mine_workings, key: Codigo_roca}
+      columns:
+        Codigo_roca: identifier
+        Y: {is: position, part: lat}
+        X: {part: lon, with: Y}
+        Sustancia: {is: commodity, by: label, split: ',', codes: commodity}
+        Estado_Explotacion: {is: status, by: label, codes: site_status}
+        Forma_Explotacion: {is: mining_method, by: label, codes: mining_method}
+        Usos: {is: material_use, split: ','}  # free words
+        # both say the tectonic unit: the zone of the national map GEODE, and a finer unit where one is given
+        Zona_Geode: tectonic_unit
+        Unidad_Geotectonica: tectonic_unit
+        # the age of the rock worked: `inferior` is the older bound
+        Edad_inferior: {is: host_age, of: age_bound.FROM}
+        Edad_superior: {is: host_age, of: age_bound.TO}
+        Provincia: {is: site_place, of: place_kind.ADMIN2, to: {kind: place, key_space: es_igme_mine_workings.provincia}}
+    # A town's name stands in more than one province, so a town is keyed by province and name.
+    - query: data.towns.sql
+      record: {kind: site, key_space: es_igme_mine_workings, key: Codigo_roca}
+      columns:
+        town: {is: site_place, of: place_kind.OTHER, to: {kind: place, key_space: es_igme_mine_workings.municipio}}
+        name: {part: label, with: town}

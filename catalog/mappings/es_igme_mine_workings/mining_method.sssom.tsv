@@ -1,0 +1,22 @@
+# curie_map:
+#   esigme: https://github.com/drksci/minetl/blob/main/catalog/mappings/es_igme_mine_workings/mining_method.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+# mapping_set_id: https://github.com/drksci/minetl/blob/main/catalog/mappings/es_igme_mine_workings/mining_method.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: IGME, mines and quarries of rocks and industrial minerals, Forma_Explotacion
+# object_source: amaterm:mining_method
+# comment: "Written for a column that no code question asked about: the choice of term for each word was not put to a person. A word not listed here is not judged."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+esigme:cielo-abierto-ladera	Cielo abierto (ladera)	skos:exactMatch	amaterm:mining_method/open_cut	OPEN_CUT	semapv:ManualMappingCuration	0.80	minetl:unify	open air, on a hillside: no term says hillside; rows=7045
+esigme:cielo-abierto-corta	Cielo abierto (corta)	skos:exactMatch	amaterm:mining_method/open_pit	OPEN_PIT	semapv:ManualMappingCuration	1.00	minetl:unify	open air, a `corta`: an open pit; rows=1944
+esigme:aluviales	Aluviales	skos:exactMatch	amaterm:mining_method/alluvial	ALLUVIAL	semapv:ManualMappingCuration	1.00	minetl:unify	alluvial workings; rows=507
+esigme:camaras-y-pilares	Cámaras y pilares	skos:exactMatch	amaterm:mining_method/room_and_pillar	ROOM_AND_PILLAR	semapv:ManualMappingCuration	1.00	minetl:unify	room and pillar; rows=262
+esigme:cielo-abierto-trinchera	Cielo abierto (trinchera)	skos:exactMatch	amaterm:mining_method/open_cut	OPEN_CUT	semapv:ManualMappingCuration	1.00	minetl:unify	open air, a trench; rows=162
+esigme:disolucion-evaporacion	Disolución-Evaporación	skos:exactMatch	amaterm:mining_method/solution	SOLUTION	semapv:ManualMappingCuration	1.00	minetl:unify	solution and evaporation; rows=123
+esigme:tajos-largos	Tajos largos	skos:exactMatch	amaterm:mining_method/longwall	LONGWALL	semapv:ManualMappingCuration	1.00	minetl:unify	long faces; rows=49
+esigme:otros	Otros	skos:exactMatch	amaterm:mining_method/other	OTHER	semapv:ManualMappingCuration	1.00	minetl:unify	others; rows=46
+esigme:corte-y-relleno	Corte y relleno	skos:exactMatch	amaterm:mining_method/cut_and_fill	CUT_AND_FILL	semapv:ManualMappingCuration	1.00	minetl:unify	cut and fill; rows=1

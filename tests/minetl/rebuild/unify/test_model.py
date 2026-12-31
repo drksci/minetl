@@ -243,6 +243,7 @@ def test_a_property_of_a_term_names_the_registrys_list() -> None:
     angles = ("dip", "dip_azimuth", "strike", "plunge")  # each of the structure it was measured on
     ruled = {("site", "narrative"): "text_kind"} | {("site", angle): "structure_kind" for angle in angles}
     ruled |= {("site", age): "age_bound" for age in ("mineralisation_age", "mineralisation_age_ma")}
+    ruled |= {("site", "host_age"): "age_bound"}  # the Spanish mapping's two ages are the two bounds of one
     assert len(wanted) == 8 and have == wanted | ruled
 
 

@@ -1,0 +1,97 @@
+# curie_map:
+#   esigme: https://github.com/drksci/minetl/blob/main/catalog/mappings/es_igme_mine_workings/commodity.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+# mapping_set_id: https://github.com/drksci/minetl/blob/main/catalog/mappings/es_igme_mine_workings/commodity.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: IGME, mines and quarries of rocks and industrial minerals, Sustancia
+# object_source: amaterm:commodity
+# comment: "Drafted by a model (claude-sonnet-5-6) and approved by a person. A word not listed here is not judged."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+esigme:caliza	Caliza	skos:exactMatch	amaterm:commodity/lime	LIME	semapv:ManualMappingCuration	1.00	minetl:unify	rows=4215
+esigme:grava	Grava	skos:exactMatch	amaterm:commodity/gravel	GRAVEL	semapv:ManualMappingCuration	1.00	minetl:unify	rows=3110
+esigme:arena	Arena	skos:exactMatch	amaterm:commodity/sand	SAND	semapv:ManualMappingCuration	1.00	minetl:unify	rows=2607
+esigme:arcilla	Arcilla	skos:exactMatch	amaterm:commodity/clay	CLAY	semapv:ManualMappingCuration	1.00	minetl:unify	rows=2305
+esigme:granito-granitoide	Granito / Granitoide	skos:exactMatch	amaterm:commodity/granite	GRANITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=1365
+esigme:arenisca	Arenisca	skos:exactMatch	amaterm:commodity/sandstone	SANDSTONE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=724
+esigme:pizarra	Pizarra	skos:exactMatch	amaterm:commodity/slate	SLATE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=652
+esigme:cuarcita	Cuarcita	skos:exactMatch	amaterm:commodity/quartzite	QUARTZITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=606
+esigme:dolomia	Dolomía	skos:exactMatch	amaterm:commodity/dolo	DOLO	semapv:ManualMappingCuration	1.00	minetl:unify	rows=584
+esigme:yeso	Yeso	skos:exactMatch	amaterm:commodity/gyps	GYPS	semapv:ManualMappingCuration	1.00	minetl:unify	rows=492
+esigme:marmol	Mármol	skos:exactMatch	amaterm:commodity/marble	MARBLE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=372
+esigme:arena-silicea	Arena Silícea	skos:exactMatch	amaterm:commodity/silica	SILICA	semapv:ManualMappingCuration	1.00	minetl:unify	rows=295
+esigme:marga	Marga	skos:exactMatch	amaterm:commodity/marl	MARL	semapv:ManualMappingCuration	1.00	minetl:unify	rows=281
+esigme:fluor-fluorita	Flúor / Fluorita	skos:exactMatch	amaterm:commodity/fluor	FLUOR	semapv:ManualMappingCuration	1.00	minetl:unify	rows=246
+esigme:caolin-grupo	Caolín (grupo)	skos:exactMatch	amaterm:commodity/kaol	KAOL	semapv:ManualMappingCuration	1.00	minetl:unify	rows=166
+esigme:halita	Halita	skos:exactMatch	amaterm:commodity/salt	SALT	semapv:ManualMappingCuration	1.00	minetl:unify	rows=161
+esigme:sal-gema	sal gema	skos:exactMatch	amaterm:commodity/salt	SALT	semapv:ManualMappingCuration	1.00	minetl:unify	rows=161
+esigme:conglomerado	Conglomerado	skos:exactMatch	amaterm:commodity/conglomerate	CONGLOMERATE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=154
+esigme:diabasa-ofita	Diabasa / Ofita	skos:exactMatch	amaterm:commodity/diabase	DIABASE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=153
+esigme:cuarzo	Cuarzo	skos:exactMatch	amaterm:commodity/qtz	QTZ	semapv:ManualMappingCuration	1.00	minetl:unify	rows=152
+esigme:basalto	Basalto	skos:exactMatch	amaterm:commodity/basalt	BASALT	semapv:ManualMappingCuration	1.00	minetl:unify	rows=145
+esigme:arena-feldespatica	Arena Feldespática	skos:exactMatch	amaterm:commodity/feldspathic_sand	FELDSPATHIC_SAND	semapv:ManualMappingCuration	1.00	minetl:unify	rows=119
+esigme:puzzolana	Puzzolana	skos:exactMatch	amaterm:commodity/pozzolan	POZZOLAN	semapv:ManualMappingCuration	1.00	minetl:unify	rows=108
+esigme:alabastro	Alabastro	skos:exactMatch	amaterm:commodity/alabaster	ALABASTER	semapv:ManualMappingCuration	1.00	minetl:unify	rows=99
+esigme:bario-baritina	Bario/Baritina	skos:exactMatch	amaterm:commodity/barite	BARITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=92
+esigme:esquisto	Esquisto	skos:exactMatch	amaterm:commodity/schist	SCHIST	semapv:ManualMappingCuration	1.00	minetl:unify	rows=90
+esigme:gneis	Gneis	skos:exactMatch	amaterm:commodity/gneiss	GNEISS	semapv:ManualMappingCuration	1.00	minetl:unify	rows=90
+esigme:ocres	Ocres	skos:exactMatch	amaterm:commodity/ochre	OCHRE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=78
+esigme:feldespatos-grupo	Feldespatos (grupo)	skos:exactMatch	amaterm:commodity/flsp	FLSP	semapv:ManualMappingCuration	1.00	minetl:unify	rows=69
+esigme:turba	Turba	skos:exactMatch	amaterm:commodity/peat	PEAT	semapv:ManualMappingCuration	1.00	minetl:unify	rows=69
+esigme:bentonita-montmorillonita	Bentonita / Montmorillonita	skos:exactMatch	amaterm:commodity/bent	BENT	semapv:ManualMappingCuration	1.00	minetl:unify	rows=61
+esigme:serpentinita	Serpentinita	skos:exactMatch	amaterm:commodity/serpentinite	SERPENTINITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=61
+esigme:porfido	Pórfido	skos:exactMatch	amaterm:commodity/porphyry_rock	PORPHYRY_ROCK	semapv:ManualMappingCuration	1.00	minetl:unify	rows=59
+esigme:fonolita	Fonolita	skos:exactMatch	amaterm:commodity/phonolite	PHONOLITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=48
+esigme:talco-pirofilita	Talco/Pirofilita	skos:exactMatch	amaterm:commodity/talc_pyrophyllite	TALC_PYROPHYLLITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=44
+esigme:travertino	Travertino	skos:exactMatch	amaterm:commodity/travertine	TRAVERTINE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=43
+esigme:arcilla-magnesica	Arcilla magnésica	skos:exactMatch	amaterm:commodity/magnesian_clay	MAGNESIAN_CLAY	semapv:ManualMappingCuration	1.00	minetl:unify	rows=33
+esigme:traquita	Traquita	skos:exactMatch	amaterm:commodity/trachyte	TRACHYTE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=33
+esigme:falsa-agata	Falsa Ágata	skos:exactMatch	amaterm:commodity/false_agate	FALSE_AGATE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=32
+esigme:pumita	Pumita	skos:exactMatch	amaterm:commodity/pumice	PUMICE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=27
+esigme:diatomita	Diatomita	skos:exactMatch	amaterm:commodity/diato	DIATO	semapv:ManualMappingCuration	1.00	minetl:unify	rows=25
+esigme:peridotita	Peridotita	skos:exactMatch	amaterm:commodity/peridotite	PERIDOTITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=23
+esigme:gabro	Gabro	skos:exactMatch	amaterm:commodity/gabbro	GABBRO	semapv:ManualMappingCuration	1.00	minetl:unify	rows=19
+esigme:micas-grupo	Micas (grupo)	skos:exactMatch	amaterm:commodity/mica	MICA	semapv:ManualMappingCuration	1.00	minetl:unify	rows=19
+esigme:sepiolita	Sepiolita	skos:exactMatch	amaterm:commodity/sepiolite	SEPIOLITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=18
+esigme:bauxita	Bauxita	skos:exactMatch	amaterm:commodity/baux	BAUX	semapv:ManualMappingCuration	1.00	minetl:unify	rows=14
+esigme:tripoli	Trípoli	skos:exactMatch	amaterm:commodity/tripoli	TRIPOLI	semapv:ManualMappingCuration	1.00	minetl:unify	rows=14
+esigme:calcita	Calcita	skos:exactMatch	amaterm:commodity/calcite	CALCITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=13
+esigme:magnesita	Magnesita	skos:exactMatch	amaterm:commodity/magnesite	MAGNESITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=13
+esigme:riolita	Riolita	skos:exactMatch	amaterm:commodity/rhyolite	RHYOLITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=13
+esigme:andalucita	Andalucita	skos:exactMatch	amaterm:commodity/andalusite	ANDALUSITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=12
+esigme:anfibolita	Anfibolita	skos:exactMatch	amaterm:commodity/amphibolite	AMPHIBOLITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=12
+esigme:andesita	Andesita	skos:exactMatch	amaterm:commodity/andesite	ANDESITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=10
+esigme:estroncio	Estroncio	skos:exactMatch	amaterm:commodity/strontium	STRONTIUM	semapv:ManualMappingCuration	1.00	minetl:unify	rows=8
+esigme:palygorskita-attapulgita	Palygorskita/Attapulgita	skos:exactMatch	amaterm:commodity/palygorskite	PALYGORSKITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=8
+esigme:litio	Litio	skos:exactMatch	amaterm:commodity/li	LI	semapv:ManualMappingCuration	1.00	minetl:unify	rows=7
+esigme:zeolitas-grupo	Zeolitas (grupo)	skos:exactMatch	amaterm:commodity/zeolite	ZEOLITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=7
+esigme:aplita	Aplita	skos:exactMatch	amaterm:commodity/aplite	APLITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=6
+esigme:asbesto	Asbesto	skos:exactMatch	amaterm:commodity/asbestos	ASBESTOS	semapv:ManualMappingCuration	1.00	minetl:unify	rows=6
+esigme:hierro	Hierro	skos:exactMatch	amaterm:commodity/fe	FE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=6
+esigme:alunita	Alunita	skos:exactMatch	amaterm:commodity/alunite	ALUNITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=5
+esigme:pegmatita	Pegmatita	skos:exactMatch	amaterm:commodity/pegmatite_rock	PEGMATITE_ROCK	semapv:ManualMappingCuration	1.00	minetl:unify	rows=5
+esigme:pirita	Pirita	skos:exactMatch	amaterm:commodity/pyrite	PYRITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=5
+esigme:grafito	Grafito	skos:exactMatch	amaterm:commodity/gr	GR	semapv:ManualMappingCuration	1.00	minetl:unify	rows=4
+esigme:aluminio	Aluminio	skos:exactMatch	amaterm:commodity/al	AL	semapv:ManualMappingCuration	1.00	minetl:unify	rows=3
+esigme:fosforo-fosfatos	Fósforo / Fosfatos	skos:exactMatch	amaterm:commodity/phos	PHOS	semapv:ManualMappingCuration	1.00	minetl:unify	rows=3
+esigme:glauberita	Glauberita	skos:exactMatch	amaterm:commodity/glauberite	GLAUBERITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=3
+esigme:migmatita	Migmatita	skos:exactMatch	amaterm:commodity/migmatite	MIGMATITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=3
+esigme:perlita	Perlita	skos:exactMatch	amaterm:commodity/perlite	PERLITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=3
+esigme:sienita	Sienita	skos:exactMatch	amaterm:commodity/syenite	SYENITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=3
+esigme:azabache	Azabache	skos:exactMatch	amaterm:commodity/jet	JET	semapv:ManualMappingCuration	1.00	minetl:unify	rows=2
+esigme:wollastonita	Wollastonita	skos:exactMatch	amaterm:commodity/wollastonite	WOLLASTONITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=2
+esigme:anhidrita	Anhidrita	skos:exactMatch	amaterm:commodity/anhydrite	ANHYDRITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=1
+esigme:antimonio	Antimonio	skos:exactMatch	amaterm:commodity/sb	SB	semapv:ManualMappingCuration	1.00	minetl:unify	rows=1
+esigme:asfalto	Asfalto	skos:exactMatch	amaterm:commodity/asphalt	ASPHALT	semapv:ManualMappingCuration	1.00	minetl:unify	rows=1
+esigme:azufre	Azufre	skos:exactMatch	amaterm:commodity/sulphur	SULPHUR	semapv:ManualMappingCuration	1.00	minetl:unify	rows=1
+esigme:feldespatoides-grupo	Feldespatoides (grupo)	skos:exactMatch	amaterm:commodity/feldspathoid	FELDSPATHOID	semapv:ManualMappingCuration	1.00	minetl:unify	rows=1
+esigme:granate	Granate	skos:exactMatch	amaterm:commodity/garnet	GARNET	semapv:ManualMappingCuration	1.00	minetl:unify	rows=1
+esigme:manganeso	Manganeso	skos:exactMatch	amaterm:commodity/mn	MN	semapv:ManualMappingCuration	1.00	minetl:unify	rows=1
+esigme:pizarra-bituminosa	Pizarra bituminosa	skos:exactMatch	amaterm:commodity/shale	SHALE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=1
+esigme:potasio	Potasio	skos:exactMatch	amaterm:commodity/potash	POTASH	semapv:ManualMappingCuration	1.00	minetl:unify	rows=1
+esigme:sillimanita	Sillimanita	skos:exactMatch	amaterm:commodity/sillimanite	SILLIMANITE	semapv:ManualMappingCuration	1.00	minetl:unify	rows=1
+esigme:tantalio	Tantalio	skos:exactMatch	amaterm:commodity/ta	TA	semapv:ManualMappingCuration	1.00	minetl:unify	rows=1
+esigme:zirconio	Zirconio	skos:exactMatch	amaterm:commodity/zr	ZR	semapv:ManualMappingCuration	1.00	minetl:unify	rows=1

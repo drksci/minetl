@@ -54,3 +54,6 @@
 - {key_space: au_qld_minocc_db.old_tenure, source: au_qld_minocc_db}
 - {key_space: au_qld_minocc_db.mining_field_name, source: au_qld_minocc_db}
 - {key_space: au_qld_minocc_db.drainage_name, source: au_qld_minocc_db}
+- {key_space: es_igme_mine_workings, source: es_igme_mine_workings}
+- {key_space: es_igme_mine_workings.provincia, source: es_igme_mine_workings}
+- {key_space: es_igme_mine_workings.municipio, source: es_igme_mine_workings}

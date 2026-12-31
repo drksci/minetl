@@ -1,0 +1,17 @@
+# curie_map:
+#   esigme: https://github.com/drksci/minetl/blob/main/catalog/mappings/es_igme_mine_workings/site_status.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+# mapping_set_id: https://github.com/drksci/minetl/blob/main/catalog/mappings/es_igme_mine_workings/site_status.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: IGME, mines and quarries of rocks and industrial minerals, Estado_Explotacion
+# object_source: amaterm:site_status
+# comment: "Drafted by a model (claude-sonnet-5-6) and approved by a person. A word not listed here is not judged."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+esigme:abandonada	Abandonada	skos:exactMatch	amaterm:site_status/abandoned	ABANDONED	semapv:ManualMappingCuration	1.00	minetl:unify	rows=11032
+esigme:activa-continua	Activa continua	skos:exactMatch	amaterm:site_status/operating	OPERATING	semapv:ManualMappingCuration	1.00	minetl:unify	rows=3882
+esigme:activa-intermitente	Activa intermitente	skos:exactMatch	amaterm:site_status/intermittent	INTERMITTENT	semapv:ManualMappingCuration	1.00	minetl:unify	rows=1947
+esigme:indicio	Indicio	skos:exactMatch	amaterm:site_status/undeveloped	UNDEVELOPED	semapv:ManualMappingCuration	1.00	minetl:unify	rows=642

@@ -403,6 +403,191 @@ enums:
       RB:
         title: Rubidium
         annotations: {group: TECH}
+      ALABASTER:
+        title: Alabaster
+        description: A fine-grained massive gypsum, worked as ornamental stone.
+        annotations: {group: CONSTRUCTION}
+      ALUNITE:
+        title: Alunite
+        description: A hydrous sulphate of potassium and aluminium, a source of alum.
+        annotations: {group: INDUSTRIAL}
+      AMPHIBOLITE:
+        title: Amphibolite
+        description: A metamorphic rock made mostly of amphibole.
+        annotations: {group: CONSTRUCTION}
+      ANDALUSITE:
+        title: Andalusite
+        description: An aluminium silicate used in refractories.
+        annotations: {group: INDUSTRIAL}
+      ANDESITE:
+        title: Andesite
+        description: A volcanic rock of intermediate composition.
+        annotations: {group: CONSTRUCTION}
+      ANHYDRITE:
+        title: Anhydrite
+        description: Calcium sulphate without water.
+        annotations: {group: INDUSTRIAL}
+      APLITE:
+        title: Aplite
+        description: A fine-grained rock of quartz and feldspar.
+        annotations: {group: INDUSTRIAL}
+      ASPHALT:
+        title: Asphalt
+        description: Natural asphalt.
+        annotations: {group: ENERGY}
+      BASALT:
+        title: Basalt
+        annotations: {group: CONSTRUCTION}
+      CALCITE:
+        title: Calcite
+        description: The mineral form of calcium carbonate.
+        annotations: {group: INDUSTRIAL}
+      CONGLOMERATE:
+        title: Conglomerate
+        description: A rock of rounded pebbles in a cement.
+        annotations: {group: CONSTRUCTION}
+      DIABASE:
+        title: Diabase
+        description: Diabase, including ophite.
+        annotations: {group: CONSTRUCTION}
+      FALSE_AGATE:
+        title: False agate
+        description: Stone that the publisher calls false agate.
+        annotations: {group: GEMSTONES}
+      FELDSPATHIC_SAND:
+        title: Feldspathic sand
+        description: Sand rich in feldspar.
+        annotations: {group: INDUSTRIAL}
+      FELDSPATHOID:
+        title: Feldspathoids
+        description: Minerals like feldspar with less silica, such as nepheline.
+        annotations: {group: INDUSTRIAL}
+      GABBRO:
+        title: Gabbro
+        annotations: {group: CONSTRUCTION}
+      GLAUBERITE:
+        title: Glauberite
+        description: A sulphate of sodium and calcium.
+        annotations: {group: INDUSTRIAL}
+      GNEISS:
+        title: Gneiss
+        annotations: {group: CONSTRUCTION}
+      GRANITE:
+        title: Granite
+        description: Granite and granite-like rock.
+        annotations: {group: CONSTRUCTION}
+      JET:
+        title: Jet
+        description: A black gem material from coalified wood.
+        annotations: {group: GEMSTONES}
+      MAGNESIAN_CLAY:
+        title: Magnesian clay
+        description: Clay rich in magnesium minerals.
+        annotations: {group: INDUSTRIAL}
+      MARBLE:
+        title: Marble
+        annotations: {group: CONSTRUCTION}
+      MARL:
+        title: Marl
+        description: A lime-rich mudstone.
+        annotations: {group: CONSTRUCTION}
+      MIGMATITE:
+        title: Migmatite
+        description: A rock partly melted in metamorphism.
+        annotations: {group: CONSTRUCTION}
+      PALYGORSKITE:
+        title: Palygorskite
+        description: A clay mineral, also called attapulgite.
+        annotations: {group: INDUSTRIAL}
+      PEAT:
+        title: Peat
+        annotations: {group: ENERGY}
+      PEGMATITE_ROCK:
+        title: Pegmatite
+        description: Pegmatite worked as a material.
+        annotations: {group: INDUSTRIAL}
+      PERIDOTITE:
+        title: Peridotite
+        description: A rock made mostly of olivine.
+        annotations: {group: CONSTRUCTION}
+      PHONOLITE:
+        title: Phonolite
+        description: A volcanic rock rich in alkali feldspar and feldspathoids.
+        annotations: {group: CONSTRUCTION}
+      PORPHYRY_ROCK:
+        title: Porphyry
+        description: Porphyritic rock worked as a material.
+        annotations: {group: CONSTRUCTION}
+      POZZOLAN:
+        title: Pozzolan
+        description: Volcanic material that sets with lime.
+        annotations: {group: CONSTRUCTION}
+      PUMICE:
+        title: Pumice
+        description: A light volcanic rock full of gas holes.
+        annotations: {group: INDUSTRIAL}
+      PYRITE:
+        title: Pyrite
+        description: The iron sulphide mineral pyrite.
+        annotations: {group: INDUSTRIAL}
+      QUARTZITE:
+        title: Quartzite
+        annotations: {group: CONSTRUCTION}
+      RHYOLITE:
+        title: Rhyolite
+        annotations: {group: CONSTRUCTION}
+      SANDSTONE:
+        title: Sandstone
+        annotations: {group: CONSTRUCTION}
+      SCHIST:
+        title: Schist
+        annotations: {group: CONSTRUCTION}
+      SEPIOLITE:
+        title: Sepiolite
+        description: A clay mineral of magnesium.
+        annotations: {group: INDUSTRIAL}
+      SERPENTINITE:
+        title: Serpentinite
+        description: A rock made mostly of serpentine minerals.
+        annotations: {group: CONSTRUCTION}
+      SILLIMANITE:
+        title: Sillimanite
+        description: An aluminium silicate used in refractories.
+        annotations: {group: INDUSTRIAL}
+      SLATE:
+        title: Slate
+        annotations: {group: CONSTRUCTION}
+      STRONTIUM:
+        title: Strontium
+        description: Strontium and its minerals.
+        annotations: {group: INDUSTRIAL}
+      SYENITE:
+        title: Syenite
+        description: A coarse-grained rock of feldspar with little quartz.
+        annotations: {group: CONSTRUCTION}
+      TALC_PYROPHYLLITE:
+        title: Talc and pyrophyllite
+        description: Talc or pyrophyllite, taken together.
+        annotations: {group: INDUSTRIAL}
+      TRACHYTE:
+        title: Trachyte
+        annotations: {group: CONSTRUCTION}
+      TRAVERTINE:
+        title: Travertine
+        description: Limestone laid down by springs.
+        annotations: {group: CONSTRUCTION}
+      TRIPOLI:
+        title: Tripoli
+        description: A fine porous siliceous rock.
+        annotations: {group: INDUSTRIAL}
+      WOLLASTONITE:
+        title: Wollastonite
+        description: A calcium silicate mineral.
+        annotations: {group: INDUSTRIAL}
+      ZEOLITE:
+        title: Zeolites
+        description: Zeolite minerals.
+        annotations: {group: INDUSTRIAL}
   commodity_group:
     title: Commodity group
     description: A small set of groups that every commodity belongs to

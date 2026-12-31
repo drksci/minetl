@@ -276,8 +276,29 @@ classes:
         title: Host rock ages
         range: string
         multivalued: true
-        annotations: {choose: every}
+        annotations: {choose: every, of: age_bound}
         description: The geological age of the rock that holds the mineralisation.
+        in_subset: [asked]
+      mining_method:
+        title: Mining method
+        range: mining_method
+        multivalued: true
+        annotations: {choose: every}
+        description: How the material was or is won, such as by open pit or by room and pillar.
+        in_subset: [asked]
+      material_use:
+        title: Use of material
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+        description: What the material of the site is used for, in the publisher's words, such as aggregate or cement.
+        in_subset: [asked]
+      tectonic_unit:
+        title: Tectonic unit
+        range: string
+        multivalued: true
+        annotations: {choose: every}
+        description: The tectonic zone or unit that the site lies in, by the publisher's name.
         in_subset: [asked]
       host_lithology:
         title: Host rock
