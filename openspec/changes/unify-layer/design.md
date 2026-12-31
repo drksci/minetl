@@ -676,14 +676,18 @@ understood* in coverage. Names alone score 0.58, so the loop cannot rest on them
 
 **What is scored so far** (`unify/answers.py` and `unify/score.py`, task 2.3c): the columns of `table` answers and the
 words of `code` answers, by author (provider, model, look, question version). A column is scored by its statements: the
-draft and the person's mapping of its source are mapped over the same stored records (those of one value in *n* of the
-person's first key column, about 3,000 rows of the source's largest table, the same every run), and the column is right
-when at least 99% of its statements are said by the person's mapping too, of any column or table: the same record,
-property, `of`, and a value that the choice would take as the same. A column's words are read with the person's code rows
-but where a `code` answer judged one. A column with no statements is right when the person set it aside or says what it
-says elsewhere. Else it is wrong: `contradicts`, `unsaid` (nobody has confirmed it), or `missed` (set aside, and a
-statement is lost). A word is right when the person's code row gives the same term, or none. An author with fewer than 59
-scored answers has no precision: a proposer under 0.95 gets 59 of 59 right less than one time in twenty.
+draft and the person's mapping of its source are mapped over the same stored records, the same every run: those of one
+value in *n* of the person's first key column (about 3,000 rows of the source's largest table), and for every column of
+every table at least 20 of its filled rows. A statement is said when the other side has one of the same record,
+property, `of` and value, in the same unit; of a column that is a part of another's value (unit, label, note, accuracy,
+qualifier, a place's longitude), the field that it fills has to be the same. An invalid statement is never a match. A
+column that the draft gives a meaning is right when at least 99% of its statements are said by the person's mapping, and
+the draft says at least 99% of what the person's mapping makes of the column; else it is `contradicts` or `unsaid`
+(nobody has confirmed it). A column set aside is right when what the person's mapping says of it is said of another
+column too, else `missed`. A column of which neither says anything is `unscored`. A column's words are read with the
+person's code rows but where a `code` answer judged one. A word is right when the person's code row gives the same term,
+or none. Only words and columns given a meaning count towards an author's precision. An author with fewer than 59 scored
+answers has none: a proposer under 0.95 gets 59 of 59 right less than one time in twenty.
 
 ### What may change, and when it goes live
 

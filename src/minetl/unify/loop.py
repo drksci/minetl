@@ -272,6 +272,8 @@ def run_loop(
             counted = scores(first, judge, left_out=found.unsaid)
             for name, of in counted.items():
                 log(f"precision {name}: {of.right} of {of.scored}")
+            for note in judge.notes:
+                log(note)
             inputs = replace(inputs, precision=(measured_by or precision)(counted))
         settled = settle(proposals, inputs=inputs, stored=rows, run=run, now=now)
         new = [*retried.rows, *settled.rows]

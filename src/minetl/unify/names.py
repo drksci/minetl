@@ -202,3 +202,4 @@ class Verdict(Named):
     CONTRADICTS = "contradicts"  # the person's mapping says another value of the property for the record
     UNSAID = "unsaid"  # it says nothing of it
     MISSED = "missed"  # set aside, and a statement that no other column makes is lost
+    UNSCORED = "unscored"  # neither the draft nor the person's mapping states anything of it: no verdict

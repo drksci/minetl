@@ -25,7 +25,7 @@ from minetl.unify.names import Aside, CodeMeaning, Look, QuestionKind, ValueType
 from minetl.unify.opening import Opening
 from minetl.unify.parts import Json
 from minetl.unify.questions import VERSIONS, Coded, code_rows, mapping_of
-from minetl.unify.score import Judge, verdicts
+from minetl.unify.score import Judge, Judged, verdicts
 from minetl.unify.trial import REASON_LENGTH, Proposal
 
 # The fewest scored answers that give an author a precision: with all of 59 right, a proposer that is right less often
@@ -336,8 +336,9 @@ def scores(opening: Opening, judge: Judge, left_out: Collection[str] = ()) -> di
     about what `left_out` names counts, a source or one of its columns: give it the columns of what the figure is to
     decide (`Agreed.unsaid`).
 
-    A column is right as `Judge.judge` says: what the draft states of it is true, or nothing is lost by setting it
-    aside. A word is right when a person's code row for it gives the same term, or none as it does."""
+    A column counts where a draft gives it a meaning and `Judge.judge` has a verdict: a column that it sets aside, and
+    one that is unscored, is in neither number. A word is right when a person's code row for it gives the same term,
+    or none as it does."""
     counted: dict[str, list[int]] = {}
     record = opening.record
 
@@ -350,9 +351,10 @@ def scores(opening: Opening, judge: Judge, left_out: Collection[str] = ()) -> di
         if source in left_out:
             continue
         for call, draft, queries, words in _drafts(opening, source, name).values():
-            for column, verdict in judge.judge(source, name, draft, queries, words).items():
-                if f"{source}:{name}.{column}" not in left_out:
-                    count(call, verdict == Verdict.RIGHT)
+            for column, found in judge.judge(source, name, draft, queries, words).items():
+                is_scored = found.is_row and found.verdict != Verdict.UNSCORED
+                if is_scored and f"{source}:{name}.{column}" not in left_out:
+                    count(call, found.verdict == Verdict.RIGHT)
     for word in opening.words:
         source = word.column.source
         if source in left_out or f"{source}:{word.column.table}.{word.column.name}" in left_out:
@@ -388,12 +390,13 @@ class Shares:
     """What a run's drafts hold true, of each look and of what they agree on (`AGREED`)."""
 
     facts: dict[tuple[str, str], list[int]]  # by fact and who: right, and scored
-    columns: dict[str, dict[tuple[str, str, str], Verdict]]  # by who, the verdict on each column
+    columns: dict[str, dict[tuple[str, str, str], Judged]]  # by who, the verdict on each column
     tables: list[int]  # those with an agreed mapping, of those that every look drafted
+    notes: list[str]  # what a person mapped and nothing is judged by
 
 
 def shares(opening: Opening, judge: Judge) -> Shares:
-    out = Shares({}, {}, [0, 0])
+    out = Shares({}, {}, [0, 0], [])
     looks = opening.record.looks(QuestionKind.TABLE)
     for source, name in opening.tables:
         drafts = _drafts(opening, source, name)
@@ -415,8 +418,9 @@ def shares(opening: Opening, judge: Judge) -> Shares:
                     of = out.facts.setdefault((what, who), [0, 0])
                     of[0] += said == true
                     of[1] += 1
-            for column, verdict in judge.judge(source, name, draft, queries, words).items():
-                out.columns.setdefault(who, {})[source, name, column] = verdict
+            for column, judged in judge.judge(source, name, draft, queries, words).items():
+                out.columns.setdefault(who, {})[source, name, column] = judged
+    out.notes.extend(judge.notes)
     return out
 
 
@@ -431,12 +435,15 @@ def share_lines(found: Shares) -> list[str]:
         ]:
             out.append(f"facts, {named}: {', '.join(facts)}")
         if columns := found.columns.get(who):
-            of = verdicts(columns.values())
-            wrong = ", ".join(f"{v} {of[v]}" for v in Verdict if v != Verdict.RIGHT)
-            said = f"right {of[Verdict.RIGHT]}, {wrong}"
-            out.append(f"columns, {named}: {said}, of {len(columns)}")
+            for is_row, what in ((True, "given a meaning"), (False, "set aside")):
+                of = verdicts(columns.values(), is_row)
+                shown = (Verdict.CONTRADICTS, Verdict.UNSAID) if is_row else (Verdict.MISSED,)
+                wrong = ", ".join(f"{v} {of[v]}" for v in (*shown, Verdict.UNSCORED))
+                total = sum(of.values())
+                out.append(f"columns {what}, {named}: right {of[Verdict.RIGHT]}, {wrong}, of {total}")
     if every:
         out.append(f"tables with an agreed mapping: {found.tables[0]} of {found.tables[1]}")
+    out += found.notes
     return out
 
 

@@ -1,20 +1,24 @@
 """Whether what a draft says of a stored column is true, by what a person's mapping of its source says.
 
 A draft and the person's mapping are both mapped over the stored rows, and their statements compared: the same record,
-property and `of`, and a value that the choice would take as the same. Which column or table of the source says it does
-not matter. How a publisher's words are read into terms is judged by its own questions, so a draft's column is read with
-the person's code rows of the same words, but for a word that a `code` answer judged."""
+property and `of`, and a value that the choice would take as the same, in the same unit; of a column that is a part of
+another's value, the field that it fills. An invalid statement is never a match. A column is judged by what it says and
+by what the person's mapping says of it, and with neither it has no verdict. Which column or table of the source says
+it does not matter. How a publisher's words are read into terms is judged by its own questions, so a draft's column is
+read with the person's code rows of the same words, but for a word that a `code` answer judged."""
 
 from __future__ import annotations
 
 import hashlib
 import tempfile
-from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import replace
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from pathlib import Path
+from typing import NamedTuple
 
 import duckdb
+import numpy as np
 import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
@@ -43,6 +47,7 @@ from minetl.unify.trial import Table, completed, unread_columns
 
 AGREE = 0.99  # of a column's statements that the person's mapping has to say too
 RECORDS = 3000  # about how many rows of a source's largest table are judged: the same records of every table
+FILLED = 20  # and at least this many of the filled rows of every column of every table
 _SEED = "1"
 _UNIT = "a unit"
 _OF = "of "  # begins what the words of a column that an `of` names are read as
@@ -53,7 +58,11 @@ _FAULTS = (MappingError, duckdb.Error, ValueError)
 _SAID = f"""CREATE OR REPLACE TEMP TABLE {{into}} AS
 SELECT row_number() OVER () AS n, of_table, s.record_id, s.property, s."of", s.number, s.unit, s.accuracy_m,
        r.tolerance, {VALUE_KEY} AS value_key, minetl_point(s.geometry_wkb) AS at,
-       from_json(json_extract(s.evidence, '$.{Evidence.COLUMNS}'), '["VARCHAR"]') AS columns
+       from_json(json_extract(s.evidence, '$.{Evidence.COLUMNS}'), '["VARCHAR"]') AS columns,
+       s.is_invalid AS bad, s.qualifier, s.starts, s.ends,
+       coalesce(json_extract_string(s.evidence, '$.{Evidence.UNIT_AS_SERVED}'), s.unit) AS served,
+       json_extract_string(s.evidence, '$.{Evidence.LABEL}') AS label,
+       json_extract_string(s.evidence, '$.{Evidence.NOTE}') AS note
 FROM (
     SELECT * REPLACE (
         CASE WHEN starts_with(term, {{own}}) THEN NULL ELSE term END AS term,
@@ -65,11 +74,42 @@ LEFT JOIN _rules r ON r.kind = s.kind AND r.property = s.property
 LEFT JOIN (SELECT NULL::VARCHAR AS id, NULL::VARCHAR AS thing_id) t ON t.id = s.ref_id
 WHERE s.term IS DISTINCT FROM '{UNKNOWN_TERM}'
 """
-# of each statement of `a`: whether one of `b` says the same, and whether one says anything of it
-_FOUND = f"""SELECT a.n, coalesce(bool_or({SAME_VALUE}), FALSE) AS is_said, count(b.n) > 0 AS is_spoken
-FROM {{a}} a LEFT JOIN {{b}} b
-  ON b.record_id = a.record_id AND b.property = a.property AND b."of" IS NOT DISTINCT FROM a."of" {{more}}
-WHERE a.value_key IS NOT NULL {{of}} GROUP BY a.n"""
+_SAME_STATED = f"{SAME_VALUE} AND (a.served IS NULL OR b.served IS NULL OR a.served = b.served)"  # also of zeros
+# by column, of its statements of `a`: how many there are, how many one of `b` says too, and how many `b` says otherwise
+_FOUND = """SELECT c, count(*), count(*) FILTER (is_said), count(*) FILTER (is_spoken AND NOT is_said)
+FROM (
+    SELECT a.c, a.n, coalesce(bool_or(NOT a.bad AND {same}), FALSE) AS is_said, count(b.n) > 0 AS is_spoken
+    FROM (SELECT * FROM (SELECT *, unnest(columns) AS c FROM {a}) WHERE list_contains($1, c) AND {mine}) a
+    LEFT JOIN (SELECT * FROM {b} WHERE NOT bad AND {theirs}) b
+      ON b.record_id = a.record_id AND b.property = a.property AND b."of" IS NOT DISTINCT FROM a."of" {more}
+    GROUP BY a.c, a.n
+) GROUP BY c"""
+# the field of a statement that a part fills; a part of a place fills the value
+_FIELDS = {
+    ColumnPart.UNIT: "served",
+    ColumnPart.FROM: "starts",
+    ColumnPart.TO: "ends",
+    ColumnPart.QUALIFIER: "qualifier",
+    ColumnPart.ACCURACY: "accuracy_m",
+    ColumnPart.NOTE: Evidence.NOTE,
+    ColumnPart.LABEL: Evidence.LABEL,
+}
+_VALUE = "value_key"
+
+
+class Judged(NamedTuple):
+    verdict: Verdict
+    is_row: bool  # the draft gives the column a meaning, and does not set it aside
+
+
+@dataclass
+class _Count:
+    stated: int = 0
+    said: int = 0
+    otherwise: int = 0
+
+    def add(self, stated: int, said: int, otherwise: int) -> None:
+        self.stated, self.said, self.otherwise = self.stated + stated, self.said + said, self.otherwise + otherwise
 
 
 class Judge:
@@ -92,9 +132,11 @@ class Judge:
         self._con.register("_rules", rules(ontology))
         point_function(self._con)
         self._of: dict[str, str] = {}  # by source, its table of statements
-        self._done: dict[str, dict[str, Verdict]] = {}
+        self._done: dict[str, dict[str, Judged]] = {}
         self._sampled: dict[tuple[str, str], Table] = {}
+        self._picked: dict[str, tuple[int, np.ndarray]] = {}  # by source, one record in how many, and those added
         self._records = records
+        self.notes: list[str] = []  # what a person mapped and nothing is judged by
 
     def persons(self, source: str) -> SourceMapping | None:
         if source not in self._persons:
@@ -104,11 +146,13 @@ class Judge:
 
     def judge(
         self, source: str, table: str, draft: TableMapping, queries: Mapping[str, str], words: Sequence[Coded]
-    ) -> dict[str, Verdict]:
+    ) -> dict[str, Judged]:
         """By stored column, the verdict on each that the draft gives a row or sets aside. Empty for a source that no
-        person has mapped. A column that only a key names says nothing, and has none."""
+        person has mapped a stored table of. A column that only a key names says nothing, and has none."""
         person = self.persons(source)
         if person is None or all((t.source, t.name) != (source, table) for t in self._tables):
+            return {}
+        if self._statements(person) is None:
             return {}
         stored = self._sample(person, table)
         key = params_hash(
@@ -125,8 +169,9 @@ class Judge:
         draft: TableMapping,
         queries: Mapping[str, str],
         words: Sequence[Coded],
-    ) -> dict[str, Verdict]:
+    ) -> dict[str, Judged]:
         theirs = self._statements(person)
+        assert theirs is not None
         empty = SourceMapping(stored.source, {stored.name: TableMapping()}, dict(queries), {})
         names = unread_columns(empty, stored, self._config)
         aside = set(names) if isinstance(draft.aside, str) else set(draft.aside)
@@ -137,80 +182,127 @@ class Judge:
         given_ = "(SELECT *, '' AS of_table FROM _draft)"
         self._con.execute(_SAID.format(into="drafted", given=given_, own=literal(f"{stored.source}:")))
         self._con.unregister("_draft")
-        found = _FOUND.format(a="drafted", b=theirs, more="", of="")
-        counted = {
-            str(column): (int(n), int(said), int(differ))
-            for column, n, said, differ in self._con.execute(
-                "SELECT c, count(*), count(*) FILTER (is_said), count(*) FILTER (is_spoken AND NOT is_said) FROM"
-                f" (SELECT unnest(d.columns) AS c, f.* FROM drafted d JOIN ({found}) f USING (n)) GROUP BY c"
-            ).fetchall()
-        }
         held = person.tables.get(stored.name)
-        out: dict[str, Verdict] = {}
+        mine = f"of_table = {literal(stored.name)}"
+        # a value that fails as the person's mapping reads it too is the data's fault, and counts neither way
+        sound = (
+            f"NOT (bad AND (record_id, property, coalesce(\"of\", '')) IN (SELECT (record_id, property,"
+            f" coalesce(\"of\", '')) FROM {theirs} WHERE bad))"
+        )
+        drafted = self._counted(
+            "drafted", theirs, _fields(draft, names), lambda f: f"({f} IS NOT NULL OR bad) AND {sound}"
+        )
+        kept = self._counted(
+            theirs, "drafted", _fields(held, names), lambda f: f"{f} IS NOT NULL AND NOT bad AND {mine}"
+        )
+        elsewhere = self._counted(
+            theirs,
+            theirs,
+            _fields(held, names),
+            lambda f: f"{f} IS NOT NULL AND NOT bad AND {mine}",
+            f"AND NOT (b.{mine} AND list_contains(b.columns, a.c))",
+        )
+        out: dict[str, Judged] = {}
         for column in names:
             if column in failed | unsayable:
-                out[column] = Verdict.UNSAID
-            elif column in counted:
-                n, said, differ = counted[column]
-                if said >= AGREE * n:
-                    out[column] = Verdict.RIGHT
+                out[column] = Judged(Verdict.UNSAID, True)
+            elif column in aside:
+                lost = elsewhere.get(column)
+                if lost is None:
+                    out[column] = Judged(Verdict.UNSCORED, False)
                 else:
-                    out[column] = Verdict.CONTRADICTS if differ > (1 - AGREE) * n else Verdict.UNSAID
-            elif (column in aside or column in given) and held is not None:
-                is_aside = isinstance(held.aside, str) or column in held.aside
-                out[column] = (
-                    Verdict.RIGHT if is_aside or self._is_said(theirs, stored.name, column) else Verdict.MISSED
-                )
+                    out[column] = Judged(Verdict.RIGHT if lost.said == lost.stated else Verdict.MISSED, False)
+            elif column in given or column in drafted:
+                says, should = drafted.get(column, _Count()), kept.get(column, _Count())
+                if not says.stated + should.stated:
+                    verdict = Verdict.UNSCORED
+                elif says.said >= AGREE * says.stated and should.said >= AGREE * should.stated:
+                    verdict = Verdict.RIGHT
+                elif says.otherwise > (1 - AGREE) * says.stated:
+                    verdict = Verdict.CONTRADICTS
+                else:
+                    verdict = Verdict.UNSAID
+                out[column] = Judged(verdict, True)
         return out
 
-    def _is_said(self, theirs: str, table: str, column: str) -> bool:
-        """Whether every statement that the person's mapping makes of a column is made of another column too."""
-        mine = "a.of_table = $1 AND list_contains(a.columns, $2)"
-        other = "AND NOT (b.of_table = $1 AND list_contains(b.columns, $2))"
-        found = _FOUND.format(a=theirs, b=theirs, more=other, of=f"AND {mine}")
-        [(left,)] = self._con.execute(
-            f"SELECT count(*) FILTER (NOT is_said) FROM ({found})", [table, column]
-        ).fetchall()
-        return left == 0
+    def _counted(
+        self,
+        a: str,
+        b: str,
+        fields: Mapping[str, Sequence[str]],
+        has: Callable[[str], str],
+        more: str = "",
+    ) -> dict[str, _Count]:
+        """By column, how what the table `a` states of it is said by `b`, over the field that it fills. `has` is what a
+        statement of `a` has to hold of that field to be counted."""
+        out: dict[str, _Count] = {}
+        for field, columns in fields.items():
+            same = _SAME_STATED if field == _VALUE else f"a.{field} = b.{field}"
+            sql = _FOUND.format(a=a, b=b, same=same, mine=has(field), theirs=f"{field} IS NOT NULL", more=more)
+            for column, *counts in self._con.execute(sql, [list(columns)]).fetchall():
+                out.setdefault(str(column), _Count()).add(*(int(n) for n in counts))
+        return out
 
-    def _statements(self, person: SourceMapping) -> str:
-        """The name of the table of what the person's mapping says, over every stored table of the source."""
+    def _statements(self, person: SourceMapping) -> str | None:
+        """The name of the table of what the person's mapping says, over every stored table of the source. A table
+        that it maps and that is not stored is left out, and `notes` says so. None where none is stored."""
         source = person.source
         if source not in self._of:
-            name = f"theirs_{len(self._of)}"
+            stored = {t.name for t in self._tables if t.source == source}
+            self.notes += [
+                f"not judged by {source}:{name}: it is not stored"
+                for name, said in sorted(person.tables.items())
+                if said.blocks and name not in stored
+            ]
             made: list[pa.Table] = []
-            for each in self._tables:
-                if each.source != source or each.name not in person.tables:
-                    continue
-                stored = self._sample(person, each.name)
-                said = self._map(stored, person)
-                made.append(said.append_column("of_table", pa.array([stored.name] * said.num_rows, pa.string())))
-            if not made:
-                raise MappingError(f"{source}: the person's mapping maps no stored table of it")
-            self._con.register("_theirs", pa.concat_tables(made))
-            self._con.execute(_SAID.format(into=name, given="_theirs", own=literal(f"{source}:")))
-            self._con.unregister("_theirs")
-            self._of[source] = name
-        return self._of[source]
+            for name in sorted(stored & person.tables.keys()):
+                table = self._sample(person, name)
+                said = self._map(table, person)
+                made.append(said.append_column("of_table", pa.array([name] * said.num_rows, pa.string())))
+            into = ""
+            if made:
+                into = f"theirs_{len(self._of)}"
+                self._con.register("_theirs", pa.concat_tables(made))
+                self._con.execute(_SAID.format(into=into, given="_theirs", own=literal(f"{source}:")))
+                self._con.unregister("_theirs")
+            self._of[source] = into
+        return self._of[source] or None
+
+    def _chosen(self, person: SourceMapping) -> tuple[int, np.ndarray]:
+        """One record in how many of the source is judged, and the records that are judged besides: of every column of
+        every table, the `FILLED` filled rows that come first by their record's hash."""
+        source = person.source
+        if source not in self._picked:
+            tables = [t for t in self._tables if t.source == source]
+            largest = max(sum(pq.read_metadata(f).num_rows for f in t.files) for t in tables)
+            step = -(-largest // self._records)
+            added = [np.empty(0, np.uint64)]
+            for table in tables if step > 1 else []:
+                for file in table.files:
+                    rows = pq.read_table(file)
+                    hashes = _hashes(person, table.name, rows)
+                    order = np.argsort(hashes, kind="stable")
+                    for column in rows.columns:
+                        filled = _filled(column)
+                        added.append(hashes[order[filled[order]][:FILLED]])
+            self._picked[source] = step, np.unique(np.concatenate(added))
+        return self._picked[source]
 
     def _sample(self, person: SourceMapping, name: str) -> Table:
-        """The stored table, cut to the records that are judged. A record is picked by its own number: the first column
-        of the person's key, so that the tables of one source keep the same records; else the row's own hash."""
+        """The stored table, cut to the records that are judged. A record is picked by the hash of its own number: the
+        first column of the person's key, so that the tables of one source keep the same records; else the row's own
+        hash."""
         source = person.source
         if (source, name) not in self._sampled:
             stored = next(t for t in self._tables if (t.source, t.name) == (source, name))
-            largest = max(
-                sum(pq.read_metadata(f).num_rows for f in t.files) for t in self._tables if t.source == source
-            )
-            step = -(-largest // self._records)
+            step, added = self._chosen(person)
             if step > 1:
-                said = person.tables.get(name)
-                key = said.blocks[0].record.key[0] if said and said.blocks else SOURCE_ROW_HASH
                 files: list[Path] = []
                 for n, file in enumerate(stored.files):
                     rows = pq.read_table(file)
-                    by = next((c for c in rows.column_names if c.lower() == key.lower()), SOURCE_ROW_HASH)
-                    kept = rows.filter(pa.array([_picked(v, step) for v in rows[by].to_pylist()], pa.bool_()))
+                    hashes = _hashes(person, name, rows)
+                    is_kept = (hashes % np.uint64(step) == 0) | np.isin(hashes, added)
+                    kept = rows.filter(pa.array(is_kept, pa.bool_()))
                     files.append(Path(self._spill.name) / f"{source}.{len(self._sampled)}.{n}.parquet")
                     pq.write_table(kept, files[-1])
                 stored = replace(stored, files=tuple(files))
@@ -357,16 +449,44 @@ class Judge:
         return completed(mapping, stored, self._config, is_every=True)
 
 
-def _picked(value: object, step: int) -> bool:
-    """One value in `step`, the same however a table types a number."""
-    if isinstance(value, float | Decimal) and value == int(value):
-        value = int(value)
-    digest = hashlib.sha256(f"{_SEED}:{value}".encode()).digest()
-    return int.from_bytes(digest[:8]) % step == 0
+def _fields(table: TableMapping | None, names: Sequence[str]) -> dict[str, list[str]]:
+    """By the field that a column fills, the columns of a table: the value, but for a part."""
+    parts: dict[str, set[str]] = {}
+    for block in table.blocks if table else []:
+        for column, row in block.columns.items():
+            field = _FIELDS.get(row.part, _VALUE) if row.part else _VALUE
+            parts.setdefault(column.lower(), set()).add(field)
+    out: dict[str, list[str]] = {}
+    for column in names:
+        for field in parts.get(column.lower(), {_VALUE}):
+            out.setdefault(field, []).append(column)
+    return out
 
 
-def verdicts(found: Iterable[Verdict]) -> dict[Verdict, int]:
+def _hashes(person: SourceMapping, name: str, rows: pa.Table) -> np.ndarray:
+    """Of each row, the hash of its record's number, the same however a table types a number."""
+    said = person.tables.get(name)
+    key = said.blocks[0].record.key[0] if said and said.blocks else SOURCE_ROW_HASH
+    by = next((c for c in rows.column_names if c.lower() == key.lower()), SOURCE_ROW_HASH)
+    out = np.empty(rows.num_rows, np.uint64)
+    for n, value in enumerate(rows[by].to_pylist()):
+        if isinstance(value, float | Decimal) and value == int(value):
+            value = int(value)
+        out[n] = int.from_bytes(hashlib.sha256(f"{_SEED}:{value}".encode()).digest()[:8])
+    return out
+
+
+def _filled(column: pa.ChunkedArray) -> np.ndarray:
+    """Which rows of a column hold a value."""
+    return np.fromiter(
+        (v is not None and (not isinstance(v, str) or v.strip() != "") for v in column.to_pylist()), bool
+    )
+
+
+def verdicts(found: Iterable[Judged], is_row: bool) -> dict[Verdict, int]:
+    """How many of the columns that a draft gives a meaning, or of those that it sets aside, have each verdict."""
     out = dict.fromkeys(Verdict, 0)
     for one in found:
-        out[one] += 1
+        if one.is_row == is_row:
+            out[one.verdict] += 1
     return out

@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -22,9 +22,11 @@ from minetl.unify.ask import ask
 from minetl.unify.calls import Call, CallBook
 from minetl.unify.columns import Column
 from minetl.unify.map import map_table
+from minetl.unify.mapping import TableMapping
 from minetl.unify.names import CallState, CodeMeaning, Look, QuestionKind, Verdict
 from minetl.unify.opening import Opening
-from minetl.unify.score import Judge, verdicts
+from minetl.unify.questions import Coded
+from minetl.unify.score import Judge, Judged, verdicts
 from minetl.unify.trial import PRECISION, Bound, Inputs, Settled, Table, settle
 from rebuild.unify.fixtures import (
     ABOUT,
@@ -186,9 +188,9 @@ def test_an_author_is_scored_on_what_a_person_wrote_too(tmp_path: Path) -> None:
     judge = _judge(tmp_path)
     found = scores(_open(columns, calls), judge)
     second = [name.replace("first", "second") for name in (FIRST_CODE, FIRST_TABLE)]
-    # of seven columns two are wrong: the depth's draft names a property that no list has, and the kind states what one
-    # of its words was judged to be, which the person's code row does not say
-    assert (found[FIRST_TABLE], found[FIRST_CODE]) == (Score(5, 7), Score(1, 2))
+    # of seven columns the drafts give two a meaning, and both are wrong: the depth's names a property that no list has,
+    # and the kind states what one of its words was judged to be, which the person's code row does not say
+    assert (found[FIRST_TABLE], found[FIRST_CODE]) == (Score(0, 2), Score(1, 2))
     assert found.keys() == {FIRST_CODE, FIRST_TABLE, *second}
     assert scores(_open(columns, calls), judge, left_out={SHAFTS}) == {}
     catalog = tmp_path / "catalog"
@@ -198,7 +200,28 @@ def test_an_author_is_scored_on_what_a_person_wrote_too(tmp_path: Path) -> None:
 def test_a_column_left_out_leaves_the_others_of_its_source_scored(tmp_path: Path) -> None:
     columns, calls = _answered(tmp_path)
     found = scores(_open(columns, calls), _judge(tmp_path), left_out={f"{SHAFTS}:data.DEPTH"})
-    assert (found[FIRST_TABLE], found[FIRST_CODE]) == (Score(5, 6), Score(1, 2))
+    assert (found[FIRST_TABLE], found[FIRST_CODE]) == (Score(0, 1), Score(1, 2))
+
+
+def test_only_a_column_given_a_meaning_counts_towards_the_bar(tmp_path: Path) -> None:
+    said = {
+        "KIND": Judged(Verdict.UNSAID, True),
+        "DEPTH": Judged(Verdict.RIGHT, True),
+        "OWNER": Judged(Verdict.UNSCORED, True),
+        "SIZE": Judged(Verdict.RIGHT, False),
+        "METALS": Judged(Verdict.MISSED, False),
+    }
+
+    class Said(Judge):
+        def judge(
+            self, source: str, table: str, draft: TableMapping, queries: Mapping[str, str], words: Sequence[Coded]
+        ) -> dict[str, Judged]:
+            return said
+
+    columns, calls = _answered(tmp_path)
+    assert LISTS.ontology is not None
+    found = scores(_open(columns, calls), Said(_persons(tmp_path / "catalog"), [], LISTS.ontology))
+    assert found[FIRST_TABLE] == Score(1, 2)
 
 
 def test_the_share_right_is_said_of_each_look_and_of_both_over_facts_and_columns_apart(tmp_path: Path) -> None:
@@ -210,13 +233,18 @@ def test_the_share_right_is_said_of_each_look_and_of_both_over_facts_and_columns
     found = shares(_open(columns, calls), _judge(tmp_path))
     for who in ("first", "second", "agreed"):
         assert [found.facts[what, who] for what in ("kind", "key", "key space")] == [[1, 1]] * 3
-    first, both = verdicts(found.columns["first"].values()), verdicts(found.columns["agreed"].values())
-    assert (first[Verdict.RIGHT], first[Verdict.CONTRADICTS], first[Verdict.UNSAID]) == (5, 1, 1)
+    first, both = (verdicts(found.columns[who].values(), True) for who in ("first", "agreed"))
+    assert (first[Verdict.CONTRADICTS], first[Verdict.UNSAID], sum(first.values())) == (1, 1, 2)
     # the looks differ on the depth, so it is set aside, and what it says is said by no other column
-    assert (both[Verdict.RIGHT], both[Verdict.CONTRADICTS], both[Verdict.MISSED]) == (5, 1, 1)
+    assert (both[Verdict.CONTRADICTS], sum(both.values())) == (1, 1)
+    aside = verdicts(found.columns["agreed"].values(), False)
+    assert (aside[Verdict.MISSED], aside[Verdict.UNSCORED]) == (1, 5)  # a column of which nothing is said
     lines = share_lines(found)
     assert lines[0] == "facts, first look: kind 1 of 1, key 1 of 1, key space 1 of 1"
-    assert lines[1] == "columns, first look: right 5, contradicts 1, unsaid 1, missed 0, of 7"
+    assert lines[1:3] == [
+        "columns given a meaning, first look: right 0, contradicts 1, unsaid 1, unscored 0, of 2",
+        "columns set aside, first look: right 0, missed 0, unscored 5, of 5",
+    ]
 
 
 def test_too_few_answers_give_no_precision() -> None:
