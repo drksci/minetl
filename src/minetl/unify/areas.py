@@ -16,6 +16,7 @@ import os
 import resource
 import sys
 import threading
+import traceback
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -70,8 +71,11 @@ class CheckName(Named):
     LINKS_UNUSED = "links_unused"  # by reason
 
 
+_OURS = Path(__file__).parents[1]  # the package
+
+
 class StepError(MinetlError):
-    """A step failed in its own process; the message is ours or the class of the error, and quotes no data."""
+    """A step failed in its own process; the message is ours, or says where in our code, and quotes no data."""
 
 
 def own_peak() -> int:
@@ -80,13 +84,27 @@ def own_peak() -> int:
     return used if sys.platform == "darwin" else used * 1024
 
 
+def where(error: Exception, ours: Path = _OURS) -> str:
+    """The class of an error and the last line of our own code that it passed, with nothing of a publisher's data:
+    its message may quote values, so none of it is said but a missing key that the line itself writes."""
+    said = type(error).__name__
+    frames = [f for f in traceback.extract_tb(error.__traceback__) if Path(f.filename).is_relative_to(ours)]
+    if not frames:
+        return said
+    last = frames[-1]
+    key = error.args[0] if isinstance(error, KeyError) and error.args else None
+    if isinstance(key, str) and any(f"{mark}{key}{mark}" in (last.line or "") for mark in ("'", '"')):
+        said = f"{said} {key!r}"
+    return f"{said} at {Path(last.filename).relative_to(ours)}:{last.lineno}"
+
+
 def _guarded(fn: Callable[..., Any], args: tuple[Any, ...]) -> tuple[bool, Any, int]:
     try:
         return True, fn(*args), own_peak()
     except MinetlError as error:
         return False, str(error), own_peak()
     except Exception as error:  # a publisher's values may be in its message
-        return False, type(error).__name__, own_peak()
+        return False, where(error), own_peak()
 
 
 def _end_with_the_run() -> None:

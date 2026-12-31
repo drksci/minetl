@@ -23,7 +23,7 @@ from minetl.unify.calls import Call, CallBook
 from minetl.unify.columns import Column, read_columns
 from minetl.unify.map import map_table
 from minetl.unify.mapping import TableMapping
-from minetl.unify.names import CallState, CodeMeaning, Look, QuestionKind, Verdict
+from minetl.unify.names import CallState, CodeMeaning, Look, QuestionKind, ValueType, Verdict
 from minetl.unify.opening import Opening
 from minetl.unify.profile import profile_table
 from minetl.unify.questions import Coded
@@ -208,6 +208,21 @@ def test_the_words_of_a_cut_column_are_its_pieces(tmp_path: Path) -> None:
         if v["value"] not in ("Adit", "Shaft")
     ]
     assert sorted(asked) == [("Au", 20), ("Cu", 20), ("Pb", 15), ("Sn", 15)]
+
+
+def test_a_new_property_says_all_of_itself_with_no_unit_too(tmp_path: Path) -> None:
+    def unitless(call: Call, said: dict[str, Any]) -> None:
+        for new in said.get("new_properties", ()):
+            new |= {"type": ValueType.TEXT, "unit": None}
+        for block in said.get("blocks", ()):
+            for one in block["columns"]:
+                one["unit"] = None
+
+    columns, calls = _answered(tmp_path, unitless)
+    opening = _open(columns, calls)
+    found = opening.new_properties()
+    assert found and all({"label", "definition", "type", "unit", "terms"} == set(said) for said in found.values())
+    agreed(opening, CATALOG)
 
 
 def _persons(catalog: Path) -> Path:

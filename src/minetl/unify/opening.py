@@ -400,7 +400,7 @@ class Opening:
         }
         lists = {
             "kinds": dict(self._lists.kinds),
-            "properties": {**self._settled_before(), **self._listed()},
+            "properties": {**_stated(self._settled_before()), **self._listed()},
             "terms": sorted(self._lists.terms),
         }
         covers = (*(p.key for p in proposed), *(d.key for d in disputes))
@@ -437,7 +437,7 @@ class Opening:
         known |= {p["id"]: p for p in answer["new_properties"]}
         return (
             [
-                (name, {k: v for k, v in known.get(name, given.said).items() if k in _SAID and v is not None})
+                (name, {k: known.get(name, given.said).get(k) for k in _SAID})  # all of them, None where unsaid
                 for name in operation["into"]
             ],
             call,
@@ -976,6 +976,11 @@ def _identity(block: Block, queries: Mapping[str, str], stored: Mapping[str, str
         said["columns"] = {name: _row_said(row) for name, row in block.columns.items()}
         said["constant"] = block.constant
     return params_hash(said)
+
+
+def _stated(properties: Json) -> Json:
+    """What a question shows of new properties: of each, only what is said of it."""
+    return {name: {k: v for k, v in said.items() if v is not None} for name, said in properties.items()}
 
 
 def _said_words(column: Column, split: str | None) -> list[tuple[str, str | None, int]]:
