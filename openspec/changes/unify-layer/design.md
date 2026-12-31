@@ -653,7 +653,7 @@ apart by most of its values, and what share.
 stopped only for what decides identity or counting (language and country, read as the bounds read them, out of scope, and
 of its first block with no query the kind, key, key space and `compiles`); elsewhere the value that claims least is used,
 or the further or queried block is left out with the columns that only it reads. Two `split` patterns that cut every value
-that the profile holds of the column into the same pieces are one, the first look's; the words of a cut column are its
+that the profile holds of the column into the same pieces, and at least one into several, are one, the first look's; the words of a cut column are its
 pieces. A disagreement is reported and comes
 back only when its evidence changes. A changed profile (type, description, unit or codes) is a gap, built in task 2.10.
 
@@ -681,8 +681,9 @@ words of `code` answers, by author (provider, model, look, question version). A 
 draft and the person's mapping of its source are mapped over the same stored records, the same every run: those of one
 value in *n* of the person's first key column (about 3,000 rows of the source's largest table), and for every column of
 every table at least 20 of its filled rows. A statement is said when the other side has one of the same record,
-property, `of` and value, in the same unit; of a column that is a part of another's value (unit, label, note, accuracy,
-qualifier, a place's longitude), the field that it fills has to be the same. An invalid statement is never a match. A
+property, `of` and value, in the same unit; of a column that is a part of another's value, the field that it fills has
+to be the same. A part is right where the person's mapping gives the column the same part of the same property, or where
+what it changes of the draft's statements is said; where it changes nothing it is `unscored`. An invalid statement is never a match, and one that the person's mapping reads as invalid from the same column counts neither way. A
 column that the draft gives a meaning is right when at least 99% of its statements are said by the person's mapping, and
 the draft says at least 99% of what the person's mapping makes of the column; else it is `contradicts` or `unsaid`
 (nobody has confirmed it). A column set aside is right when what the person's mapping says of it is said of another

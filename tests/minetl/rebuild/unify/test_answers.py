@@ -191,6 +191,13 @@ def test_two_patterns_that_cut_alike_are_the_same(tmp_path: Path, mark: str, is_
     assert (rows["METALS"].split if "METALS" in rows else None) == (first if is_kept else None)
 
 
+def test_two_patterns_that_cut_no_value_are_not_the_same(tmp_path: Path) -> None:
+    columns, calls = _listed_in_cells(tmp_path, "+", _cut_by(",", "[|]"))
+    found = _open(columns, calls).drafted(SHAFTS, "data")
+    assert found is not None
+    assert "METALS" not in found[0].blocks[0].columns
+
+
 def test_the_words_of_a_cut_column_are_its_pieces(tmp_path: Path) -> None:
     _, calls = _listed_in_cells(tmp_path, "+", _cut_by("[+]", "[+]"))
     asked = [

@@ -15,7 +15,7 @@ import yaml
 from minetl.contracts.metadata import META_CONTENT, META_FETCHED
 from minetl.engine.stamp import hashed
 from minetl.unify.mapping import TableMapping
-from minetl.unify.names import Verdict
+from minetl.unify.names import ColumnPart, Verdict
 from minetl.unify.questions import Coded
 from minetl.unify.score import Judge
 from minetl.unify.trial import Table
@@ -93,6 +93,7 @@ def _draft(columns: dict[str, Any], record: dict[str, Any] = RECORD, aside: Sequ
 KIND = {"is": ["working_type"], "by": "label"}
 DEPTH = {"is": ["depth_m"], "unit": "m"}
 ZERO = {"is": ["depth_min_m"], "unit": "m"}
+DEPTH_ROW = {"is": ["depth_m"], "unit": "m"}
 GOOD = {"KIND": KIND, "DEPTH": DEPTH, "ZERO": ZERO}
 
 
@@ -157,6 +158,32 @@ def test_a_wrong_part_is_not_credited_with_what_the_other_column_says(tmp_path: 
     assert Verdict.RIGHT not in (found["NOTE"], found["DEPTH"])
     labelled = _verdicts(_judge(tmp_path / "label"), _draft({**GOOD, "NOTE": {"part": "label", "with": "KIND"}}))
     assert (labelled["NOTE"], labelled["KIND"]) == (Verdict.UNSAID, Verdict.RIGHT)
+
+
+@pytest.mark.parametrize("part", list(ColumnPart))  # every part: none takes the credit of the column it hangs on
+def test_no_part_takes_the_other_column_s_credit(tmp_path: Path, part: ColumnPart) -> None:
+    found = _verdicts(_judge(tmp_path), _draft({**GOOD, "NOTE": {"part": part.value, "with": "DEPTH"}}))
+    assert found["NOTE"] != Verdict.RIGHT
+
+
+@pytest.mark.parametrize("part", [ColumnPart.NOTE, ColumnPart.ZONE, ColumnPart.QUALIFIER, ColumnPart.LABEL])
+def test_a_part_that_the_person_gave_too_is_right(tmp_path: Path, part: ColumnPart) -> None:
+    held = {"ID": [f"S-{i}" for i in range(len(DEPTHS))], "DEPTH": DEPTHS, "SAID": ["x"] * len(DEPTHS)}
+    columns = {"DEPTH": {"is": "depth_m", "unit": "m"}, "SAID": {"part": part.value, "with": "DEPTH"}}
+    judge = _judge(tmp_path, {"more": (held, {"blocks": [{"record": RECORD, "columns": columns}]})})
+    said = {"DEPTH": DEPTH, "SAID": {"part": part.value, "with": "DEPTH"}}
+    draft = TableMapping.model_validate({"blocks": [{"record": RECORD, "columns": said}]})
+    assert judge.judge(SOURCE, "more", draft, {}, ())["SAID"].verdict == Verdict.RIGHT
+
+
+@pytest.mark.parametrize("column", ["NEG", "OTHER"], ids=["the same column", "another"])
+def test_a_value_invalid_on_both_sides_counts_neither_way_in_its_own_column(tmp_path: Path, column: str) -> None:
+    held = {"ID": [f"N-{i}" for i in range(len(DEPTHS))], "NEG": [-1.0] * len(DEPTHS), "OTHER": [-1.0] * len(DEPTHS)}
+    said = {"blocks": [{"record": RECORD, "columns": {"NEG": {"is": "depth_m", "unit": "m"}}}]}
+    judge = _judge(tmp_path, {"bad": (held, {**said, "aside": {"OTHER": "system"}})})
+    draft = TableMapping.model_validate({"blocks": [{"record": RECORD, "columns": {column: DEPTH_ROW}}]})
+    found = judge.judge(SOURCE, "bad", draft, {}, ())[column].verdict
+    assert found == (Verdict.UNSCORED if column == "NEG" else Verdict.UNSAID)
 
 
 def test_what_changes_nothing_is_not_scored(tmp_path: Path) -> None:

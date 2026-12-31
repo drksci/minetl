@@ -1003,10 +1003,11 @@ def _cells(column: Column) -> list[str]:
 
 def _alike(mine: ColumnRow, theirs: ColumnRow, values: Sequence[str]) -> bool:
     """Whether two looks say the same of a column. Two `split` patterns are the same where they cut each of `values`
-    into the same pieces."""
+    into the same pieces, and at least one of them into more than one."""
     if mine.split and theirs.split and mine.split != theirs.split:
-        pieces = cut(values, mine.split)
-        if pieces is not None and pieces == cut(values, theirs.split):
+        first, second = cut(values, mine.split), cut(values, theirs.split)
+        is_tried = first is not None and second is not None
+        if is_tried and first == second and any(len(pieces) > 1 for pieces in first or []):
             theirs = theirs.model_copy(update={"split": mine.split})
     return _row_said(mine) == _row_said(theirs)
 

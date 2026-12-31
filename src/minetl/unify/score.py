@@ -12,7 +12,7 @@ from __future__ import annotations
 import hashlib
 import tempfile
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import astuple, dataclass, replace
 from decimal import Decimal
 from pathlib import Path
 from typing import NamedTuple
@@ -62,7 +62,8 @@ SELECT row_number() OVER () AS n, of_table, s.record_id, s.property, s."of", s.n
        s.is_invalid AS bad, s.qualifier, s.starts, s.ends,
        coalesce(json_extract_string(s.evidence, '$.{Evidence.UNIT_AS_SERVED}'), s.unit) AS served,
        json_extract_string(s.evidence, '$.{Evidence.LABEL}') AS label,
-       json_extract_string(s.evidence, '$.{Evidence.NOTE}') AS note
+       json_extract_string(s.evidence, '$.{Evidence.NOTE}') AS note,
+       json_extract_string(s.evidence, '$.{Evidence.ZONE}') AS zone
 FROM (
     SELECT * REPLACE (
         CASE WHEN starts_with(term, {{own}}) THEN NULL ELSE term END AS term,
@@ -93,6 +94,7 @@ _FIELDS = {
     ColumnPart.ACCURACY: "accuracy_m",
     ColumnPart.NOTE: Evidence.NOTE,
     ColumnPart.LABEL: Evidence.LABEL,
+    ColumnPart.ZONE: Evidence.ZONE,
 }
 _VALUE = "value_key"
 
@@ -184,10 +186,14 @@ class Judge:
         self._con.unregister("_draft")
         held = person.tables.get(stored.name)
         mine = f"of_table = {literal(stored.name)}"
-        # a value that fails as the person's mapping reads it too is the data's fault, and counts neither way
+        parts = _parts(sayable, is_queried=False)
+        of_person = _parts(held, is_queried=True)
+        agreed_parts = {c for c, found in parts.items() if found & of_person.get(c, set())}
+        # a value that fails as the person's mapping reads the same column too is the data's fault: neither way
         sound = (
-            f"NOT (bad AND (record_id, property, coalesce(\"of\", '')) IN (SELECT (record_id, property,"
-            f" coalesce(\"of\", '')) FROM {theirs} WHERE bad))"
+            "NOT (bad AND (record_id, property, coalesce(\"of\", ''), c) IN (SELECT (record_id, property, o, c)"
+            f" FROM (SELECT record_id, property, coalesce(\"of\", '') AS o, unnest(columns) AS c FROM {theirs}"
+            f" WHERE bad AND {mine})))"
         )
         drafted = self._counted(
             "drafted", theirs, _fields(draft, names), lambda f: f"({f} IS NOT NULL OR bad) AND {sound}"
@@ -202,6 +208,9 @@ class Judge:
             lambda f: f"{f} IS NOT NULL AND NOT bad AND {mine}",
             f"AND NOT (b.{mine} AND list_contains(b.columns, a.c))",
         )
+        for column in parts.keys() - agreed_parts - failed - unsayable - aside:
+            without = self._without(person, stored, sayable, column, queries, words)
+            drafted[column] = self._changed(theirs, without, column, _fields(draft, [column]), sound)
         out: dict[str, Judged] = {}
         for column in names:
             if column in failed | unsayable:
@@ -214,15 +223,62 @@ class Judge:
                     out[column] = Judged(Verdict.RIGHT if lost.said == lost.stated else Verdict.MISSED, False)
             elif column in given or column in drafted:
                 says, should = drafted.get(column, _Count()), kept.get(column, _Count())
-                if not says.stated + should.stated:
-                    verdict = Verdict.UNSCORED
-                elif says.said >= AGREE * says.stated and should.said >= AGREE * should.stated:
+                is_held = should.said >= AGREE * should.stated
+                if column in agreed_parts and says.stated + should.stated:
+                    verdict = Verdict.RIGHT  # the person gave the column the same part of the same property
+                elif not says.stated + should.stated or (column in parts and not says.stated and is_held):
+                    verdict = Verdict.UNSCORED  # nothing is stated, or a part changes nothing
+                elif says.said >= AGREE * says.stated and is_held:
                     verdict = Verdict.RIGHT
                 elif says.otherwise > (1 - AGREE) * says.stated:
                     verdict = Verdict.CONTRADICTS
                 else:
                     verdict = Verdict.UNSAID
                 out[column] = Judged(verdict, True)
+        return out
+
+    def _without(
+        self,
+        person: SourceMapping,
+        stored: Table,
+        draft: TableMapping,
+        column: str,
+        queries: Mapping[str, str],
+        words: Sequence[Coded],
+    ) -> str:
+        """The name of the table of what the draft states without the row of one column."""
+        blocks = [
+            b.model_copy(update={"columns": {c: r for c, r in b.columns.items() if c != column or b.query}})
+            for b in draft.blocks
+        ]
+        said, _ = self._mapped(person, stored, draft.model_copy(update={"blocks": blocks}), queries, words)
+        self._con.register("_draft", said)
+        given = "(SELECT *, '' AS of_table FROM _draft)"
+        self._con.execute(_SAID.format(into="without", given=given, own=literal(f"{stored.source}:")))
+        self._con.unregister("_draft")
+        return "without"
+
+    def _changed(
+        self, theirs: str, without: str, column: str, fields: Mapping[str, Sequence[str]], sound: str
+    ) -> _Count:
+        """What a part changes of what the draft states: of the statements that have another field with it, or that it
+        takes away, how many the person's mapping says."""
+        out = _Count()
+        keys = 'b.record_id = a.record_id AND b.property = a.property AND b."of" IS NOT DISTINCT FROM a."of"'
+        for field, columns in fields.items():
+            unit = " AND a.served IS NOT DISTINCT FROM b.served" if field == _VALUE else ""
+            self._con.execute(
+                "CREATE OR REPLACE TEMP TABLE changed AS SELECT * FROM drafted a WHERE list_contains(columns, $1)"
+                f" AND NOT EXISTS (SELECT 1 FROM {without} b WHERE {keys} AND a.bad = b.bad"
+                f" AND a.{field} IS NOT DISTINCT FROM b.{field}{unit})",
+                [column],
+            )
+            found = self._counted("changed", theirs, {field: columns}, lambda _: sound)
+            out.add(*astuple(found.get(column, _Count())))
+        [(gone,)] = self._con.execute(
+            f"SELECT count(*) FROM {without} b WHERE NOT EXISTS (SELECT 1 FROM drafted a WHERE {keys})"
+        ).fetchall()
+        out.add(int(gone), 0, 0)
         return out
 
     def _counted(
@@ -447,6 +503,21 @@ class Judge:
             said = said.model_copy(update={"aside": {c: w for c, w in said.aside.items() if c not in rows}})
         mapping = SourceMapping(stored.source, {stored.name: said}, dict(queries), codes)
         return completed(mapping, stored, self._config, is_every=True)
+
+
+def _parts(table: TableMapping | None, is_queried: bool) -> dict[str, set[tuple[ColumnPart, frozenset[str], str]]]:
+    """By column that is a part, the part, the properties that it is a part of, and their `of`."""
+    out: dict[str, set[tuple[ColumnPart, frozenset[str], str]]] = {}
+    for block in table.blocks if table else []:
+        if block.query is not None and not is_queried:
+            continue
+        for column, row in block.columns.items():
+            if row.part is None:
+                continue
+            whole = block.columns.get(row.with_) if row.with_ else None
+            properties = frozenset(whole.is_ if whole else row.is_)
+            out.setdefault(column, set()).add((row.part, properties, (whole.of if whole else row.of) or ""))
+    return out
 
 
 def _fields(table: TableMapping | None, names: Sequence[str]) -> dict[str, list[str]]:
