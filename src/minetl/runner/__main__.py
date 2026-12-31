@@ -44,11 +44,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
 
+import pyarrow.parquet as pq
 import typer
 import yaml
 
 from minetl.connectors import registry
 from minetl.connectors.ports import Backoff, ConnectorSpec, HttpClient
+from minetl.contracts.columns import SOURCE_ROW_HASH
 from minetl.contracts.errors import ContractError
 from minetl.contracts.states import BuildStage
 from minetl.contracts.types import ErrorClass
@@ -96,6 +98,7 @@ from minetl.unify.answers import share_lines, shares
 from minetl.unify.calls import CallBook
 from minetl.unify.opening import Opening
 from minetl.unify.providers import providers_of
+from minetl.unify.score import Judge
 from minetl.unify.settings import Settings
 from minetl.unify.vocabulary import present
 
@@ -371,8 +374,13 @@ def ask(
     for line in unify_ask.lines(done, settings):
         typer.echo(line)
     opening = Opening(measured.columns, about, lists, settings, CallBook(root).calls)
-    for line in share_lines(shares(opening, catalog)):  # only where a person has mapped one of the sources
-        typer.echo(line)
+    if lists.ontology is not None:  # nothing is printed but where a person has mapped one of the sources
+        tables = asyncio.run(unify_loop.stored_tables(files, entries, sorted(steps)))
+        if all(SOURCE_ROW_HASH in pq.read_schema(path).names for t in tables for path in t.files):
+            for line in share_lines(shares(opening, Judge(catalog, tables, lists.ontology))):
+                typer.echo(line)
+        else:  # an older decode: `unify` decodes such a table again
+            typer.echo("drafts not scored: a stored table has no row hashes")
     raise typer.Exit(1 if done.stopped or measured.failed else 0)
 
 

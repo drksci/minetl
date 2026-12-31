@@ -252,6 +252,17 @@ _COVERED = f"""
     FROM firsts
 """
 
+# whether two statements `a` and `b` of one property say one value, each with its `value_key`, `number`, `unit`,
+# `accuracy_m`, `at` (`minetl_point`) and `a` with the property's `tolerance`
+SAME_VALUE = (
+    "(a.value_key = b.value_key"
+    " OR abs(a.number - b.number) <= coalesce(a.tolerance, 0) + 1e-9 * greatest(1, abs(a.number))"
+    " AND a.unit IS NOT DISTINCT FROM b.unit"
+    f" OR sqrt(pow((a.at.lat - b.at.lat) * {M_PER_DEGREE!r}, 2) + pow((a.at.lon - b.at.lon)"
+    f" * {M_PER_DEGREE!r} * cos(radians((a.at.lat + b.at.lat) / 2)), 2))"
+    " <= coalesce(greatest(a.accuracy_m, b.accuracy_m), a.tolerance))"
+)
+
 CELL_ORDER = 'thing_id, property, "of" NULLS FIRST, statement_id'  # of the `cell` rows
 
 _CELLS = f"""

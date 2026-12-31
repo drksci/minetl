@@ -41,6 +41,7 @@ from minetl.unify.matching import members_of
 from minetl.unify.names import CallState, QuestionKind
 from minetl.unify.opening import Opening
 from minetl.unify.profile import stated
+from minetl.unify.score import Judge
 from minetl.unify.settings import FILE as SETTINGS_FILE
 from minetl.unify.settings import Settings
 from minetl.unify.steps import CHANGES, LAYER, MAP, changes_of, duckdb_config, layer_sources, mapped_sources
@@ -116,7 +117,7 @@ def _digest(path: Path) -> str:
     return sha256(path.read_bytes()).hexdigest() if path.is_file() else ""
 
 
-async def _tables(files: Files, catalogue: Catalogue, sources: Sequence[str]) -> list[Table]:
+async def stored_tables(files: Files, catalogue: Catalogue, sources: Sequence[str]) -> list[Table]:
     out: list[Table] = []
     for source in sources:
         licence = catalogue.source(source).licence
@@ -198,7 +199,7 @@ def run_loop(
         return None
     catalogue = Catalogue(catalog)
     of_layer = set(sources) | set(layer_sources(catalog, stored))
-    tables = asyncio.run(_tables(files, catalogue, sorted(of_layer - catalogue.withdrawn)))
+    tables = asyncio.run(stored_tables(files, catalogue, sorted(of_layer - catalogue.withdrawn)))
     # named before the work: what is edited while it runs is new to the next one
     seen = _seen(catalog, sources, tables, book.calls)
     before = seen["changes"]
@@ -267,7 +268,8 @@ def run_loop(
             found = agreed(first, catalog)
             proposals = _in_scope(found, [t for t in inputs.tables if t.source in sources])
             done.queries = dict(sorted(found.queries.items()))
-            counted = scores(first, catalog, left_out=found.unsaid)
+            judge = Judge(catalog, tables, layer.ontology, config)
+            counted = scores(first, judge, left_out=found.unsaid)
             for name, of in counted.items():
                 log(f"precision {name}: {of.right} of {of.scored}")
             inputs = replace(inputs, precision=(measured_by or precision)(counted))

@@ -46,7 +46,7 @@ from minetl.unify import facts
 from minetl.unify.changes import Change, in_order, lay
 from minetl.unify.choose import (
     ID_SCHEMA,
-    M_PER_DEGREE,
+    SAME_VALUE,
     UNKNOWN_TERM,
     VALUE_KEY,
     cells,
@@ -816,19 +816,11 @@ def _contradictions(
         " LEFT JOIN member_now t ON t.id = s.ref_id"
         f" WHERE s.is_invalid IS NOT TRUE AND s.term IS DISTINCT FROM {literal(UNKNOWN_TERM)}"
     )
-    near = (
-        "a.value_key = b.value_key"
-        " OR abs(a.number - b.number) <= coalesce(a.tolerance, 0) + 1e-9 * greatest(1, abs(a.number))"
-        " AND a.unit IS NOT DISTINCT FROM b.unit"
-        f" OR sqrt(pow((a.at.lat - b.at.lat) * {M_PER_DEGREE!r}, 2) + pow((a.at.lon - b.at.lon)"
-        f" * {M_PER_DEGREE!r} * cos(radians((a.at.lat + b.at.lat) / 2)), 2))"
-        " <= coalesce(greatest(a.accuracy_m, b.accuracy_m), a.tolerance)"
-    )
     wanted = ", ".join(map(literal, columns)) or "NULL"
     found = con.execute(
         "SELECT mapping_id, count(DISTINCT (thing_id, property)),"
         " count(DISTINCT (thing_id, property)) FILTER (ok IS NOT TRUE) FROM ("
-        f" SELECT a.mapping_id, a.thing_id, a.property, a.id, bool_or({near}) AS ok FROM spoken a JOIN spoken b"
+        f" SELECT a.mapping_id, a.thing_id, a.property, a.id, bool_or({SAME_VALUE}) AS ok FROM spoken a JOIN spoken b"
         " ON b.thing_id = a.thing_id AND b.kind = a.kind AND b.property = a.property AND b.mapping_id <> a.mapping_id"
         f" WHERE a.mapping_id IN ({wanted}) AND a.value_key IS NOT NULL AND b.value_key IS NOT NULL GROUP BY ALL)"
         " GROUP BY mapping_id"

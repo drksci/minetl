@@ -193,3 +193,12 @@ class ChangeOp(Named):
 
 
 MAY_REST_ON = "may_rest_on"  # in a column's evidence: the names that an answer's `rests_on` may take for it
+
+
+class Verdict(Named):
+    """What a drafted column is, by the statements of a person's mapping of its source."""
+
+    RIGHT = "correct"  # not "right", which is a name in a parsed query
+    CONTRADICTS = "contradicts"  # the person's mapping says another value of the property for the record
+    UNSAID = "unsaid"  # it says nothing of it
+    MISSED = "missed"  # set aside, and a statement that no other column makes is lost
