@@ -652,7 +652,9 @@ apart by most of its values, and what share.
 **Where the two looks differ.** A disagreement on a column sets aside that column and what depends on it. The table is
 stopped only for what decides identity or counting (language and country, read as the bounds read them, out of scope, and
 of its first block with no query the kind, key, key space and `compiles`); elsewhere the value that claims least is used,
-or the further or queried block is left out with the columns that only it reads. A disagreement is reported and comes
+or the further or queried block is left out with the columns that only it reads. Two `split` patterns that cut every value
+that the profile holds of the column into the same pieces, and at least one into several, are one, the first look's; the words of a cut column are its
+pieces. A disagreement is reported and comes
 back only when its evidence changes. A changed profile (type, description, unit or codes) is a gap, built in task 2.10.
 
 ### Proposers
@@ -674,12 +676,21 @@ proposer's change is applied by itself only while its measured precision is 0.95
 second look agrees. Below the bar its changes are kept as candidates: shown, not used, and counted as *not
 understood* in coverage. Names alone score 0.58, so the loop cannot rest on them.
 
-**What is scored so far** (`unify/answers.py`, task 2.3c): the rows of `table` answers and the words of `code` answers,
-by author (provider, model, look, question version). A column's row is right when a person's row for it, of a record of
-the same kind, says the same properties, `of`, `part`, `with`, `names`, unit and kind of related thing, and wrong when the
-person set the column aside; a word's when the person's code row gives the same term, or none. A property is compared by
-its name, as a `table` question lists it: scoring by group is not built. An author with fewer than 59 scored answers has
-no precision: a proposer under 0.95 gets 59 of 59 right less than one time in twenty.
+**What is scored so far** (`unify/answers.py` and `unify/score.py`, task 2.3c): the columns of `table` answers and the
+words of `code` answers, by author (provider, model, look, question version). A column is scored by its statements: the
+draft and the person's mapping of its source are mapped over the same stored records, the same every run: those of one
+value in *n* of the person's first key column (about 3,000 rows of the source's largest table), and for every column of
+every table at least 20 of its filled rows. A statement is said when the other side has one of the same record,
+property, `of` and value, in the same unit; of a column that is a part of another's value, the field that it fills has
+to be the same. A part is right where the person's mapping gives the column the same part of the same property, or where
+what it changes of the draft's statements is said; where it changes nothing it is `unscored`. An invalid statement is never a match, and one that the person's mapping reads as invalid from the same column counts neither way. A
+column that the draft gives a meaning is right when at least 99% of its statements are said by the person's mapping, and
+the draft says at least 99% of what the person's mapping makes of the column; else it is `contradicts` or `unsaid`
+(nobody has confirmed it). A column set aside is right when what the person's mapping says of it is said of another
+column too, else `missed`. A column of which neither says anything is `unscored`. A column's words are read with the
+person's code rows but where a `code` answer judged one. A word is right when the person's code row gives the same term,
+or none. Only words and columns given a meaning count towards an author's precision. An author with fewer than 59 scored
+answers has none: a proposer under 0.95 gets 59 of 59 right less than one time in twenty.
 
 ### What may change, and when it goes live
 

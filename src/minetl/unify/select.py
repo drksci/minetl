@@ -9,6 +9,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import duckdb
+import pyarrow as pa
 import pyarrow.parquet as pq
 
 from minetl.contracts.columns import SOURCE_ROW_HASH
@@ -117,6 +118,20 @@ def shape(con: duckdb.DuckDBPyConnection, block: Block, queries: Mapping[str, st
 
 def _trimmed(expr: str) -> str:
     return rf"nullif(regexp_replace(CAST({expr} AS VARCHAR), '^\s+|\s+$', '', 'g'), '')"
+
+
+def cut(values: Sequence[str], pattern: str) -> list[list[str]] | None:
+    """The pieces of each value of a list in one cell, as a column's `split` gives them: cut and trimmed, without the
+    empty ones. None where the pattern is not one."""
+    pieces = f"regexp_split_to_array({_trimmed('value')}, $1)"
+    kept = f"list_filter(list_transform({pieces}, lambda x: {_trimmed('x')}), lambda x: x IS NOT NULL)"
+    with duckdb.connect() as con:
+        con.register("_values", pa.table({"value": pa.array(values, pa.string())}))
+        try:
+            found = con.execute(f"SELECT coalesce({kept}, []) FROM _values", [pattern]).fetchall()
+        except duckdb.Error:
+            return None
+    return [list(row) for (row,) in found]
 
 
 def _whole(expr: str) -> str:

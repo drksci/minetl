@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -14,15 +14,20 @@ import pytest
 import yaml
 
 from minetl.contracts.columns import SOURCE_ROW_HASH
-from minetl.contracts.metadata import META_FETCHED
+from minetl.contracts.metadata import META_CONTENT, META_FETCHED
 from minetl.contracts.types import ChangeOperation, ChangeState, MappingOrigin
+from minetl.engine.stamp import hashed
 from minetl.unify.answers import MIN_SCORED, Agreed, Score, agreed, precision, scores, share_lines, shares
 from minetl.unify.ask import ask
 from minetl.unify.calls import Call, CallBook
-from minetl.unify.columns import Column
+from minetl.unify.columns import Column, read_columns
 from minetl.unify.map import map_table
-from minetl.unify.names import CallState, CodeMeaning, Look, QuestionKind
+from minetl.unify.mapping import TableMapping
+from minetl.unify.names import CallState, CodeMeaning, Look, QuestionKind, ValueType, Verdict
 from minetl.unify.opening import Opening
+from minetl.unify.profile import profile_table
+from minetl.unify.questions import Coded
+from minetl.unify.score import Judge, Judged, verdicts
 from minetl.unify.trial import PRECISION, Bound, Inputs, Settled, Table, settle
 from rebuild.unify.fixtures import (
     ABOUT,
@@ -35,6 +40,7 @@ from rebuild.unify.fixtures import (
     profiled,
     row,
     shafts,
+    write,
 )
 from rebuild.unify.test_drafting import LISTS
 from rebuild.unify.test_trial import NOW
@@ -148,6 +154,77 @@ def test_the_same_answers_give_the_same_proposals_in_any_order(tmp_path: Path) -
     assert agreed(_open(columns[::-1], calls[::-1]), CATALOG) == first
 
 
+def _cut_by(first: str, second: str) -> Changed:
+    """Each look reads `METALS` as a list in one cell, cut by its own pattern."""
+
+    def change(call: Call, said: dict[str, Any]) -> None:
+        if call.kind == QuestionKind.TABLE:
+            split = first if call.look == Look.FIRST else second
+            said["blocks"][0]["columns"].append(row("METALS", "commodity", by="label", split=split))
+            said["aside"] = [a for a in said["aside"] if a["column"] != "METALS"]
+
+    return change
+
+
+def _listed_in_cells(root: Path, mark: str, change: Changed) -> tuple[list[Column], list[Call]]:
+    """`_answered` of the shafts with the metals of a cell parted by `mark`."""
+    metals = shafts()["METALS"].to_pylist()
+    table = shafts().set_column(5, "METALS", pa.array([str(v).replace(";", mark) for v in metals]))
+    profile = profile_table(SHAFTS, "data", [write(table, root / "cells.parquet")], SETTINGS)
+    said = profile.append_column("source", pa.array([SHAFTS] * profile.num_rows))
+    columns = read_columns([write(said, root / "cells-p.parquet")])
+    provider = _Says(change)
+    for _ in range(8):
+        ask(columns, ABOUT, LISTS, SETTINGS, at_every(SETTINGS, provider), CallBook(root), lambda _: None)
+    return columns, list(CallBook(root).calls)
+
+
+# `;` is a mark that the profile knows, and it holds the items; `+` is none, and it holds the cells
+@pytest.mark.parametrize("mark", [";", "+"], ids=["items", "cells"])
+@pytest.mark.parametrize("is_kept", [True, False], ids=["the same pieces", "other pieces"])
+def test_two_patterns_that_cut_alike_are_the_same(tmp_path: Path, mark: str, is_kept: bool) -> None:
+    first = rf"\s*[{mark}]\s*"
+    columns, calls = _listed_in_cells(tmp_path, mark, _cut_by(first, f"[{mark}]" if is_kept else ","))
+    found = _open(columns, calls).drafted(SHAFTS, "data")
+    assert found is not None
+    rows = found[0].blocks[0].columns
+    assert (rows["METALS"].split if "METALS" in rows else None) == (first if is_kept else None)
+
+
+def test_two_patterns_that_cut_no_value_are_not_the_same(tmp_path: Path) -> None:
+    columns, calls = _listed_in_cells(tmp_path, "+", _cut_by(",", "[|]"))
+    found = _open(columns, calls).drafted(SHAFTS, "data")
+    assert found is not None
+    assert "METALS" not in found[0].blocks[0].columns
+
+
+def test_the_words_of_a_cut_column_are_its_pieces(tmp_path: Path) -> None:
+    _, calls = _listed_in_cells(tmp_path, "+", _cut_by("[+]", "[+]"))
+    asked = [
+        (v["value"], v["rows"])
+        for call in calls
+        if call.kind == QuestionKind.CODE and call.look == Look.FIRST
+        for v in (call.shown or {})["evidence"]["values"].values()
+        if v["value"] not in ("Adit", "Shaft")
+    ]
+    assert sorted(asked) == [("Au", 20), ("Cu", 20), ("Pb", 15), ("Sn", 15)]
+
+
+def test_a_new_property_says_all_of_itself_with_no_unit_too(tmp_path: Path) -> None:
+    def unitless(call: Call, said: dict[str, Any]) -> None:
+        for new in said.get("new_properties", ()):
+            new |= {"type": ValueType.TEXT, "unit": None}
+        for block in said.get("blocks", ()):
+            for one in block["columns"]:
+                one["unit"] = None
+
+    columns, calls = _answered(tmp_path, unitless)
+    opening = _open(columns, calls)
+    found = opening.new_properties()
+    assert found and all({"label", "definition", "type", "unit", "terms"} == set(said) for said in found.values())
+    agreed(opening, CATALOG)
+
+
 def _persons(catalog: Path) -> Path:
     """A person's mapping of the shafts: the depth is `depth_m`, and `Adit` is a term."""
     folder = catalog / "mappings" / SHAFTS
@@ -166,22 +243,58 @@ def _persons(catalog: Path) -> Path:
     return catalog
 
 
+def _judge(root: Path) -> Judge:
+    """The person's mapping of the shafts over their stored table."""
+    rows, content = hashed(shafts())
+    said = {META_CONTENT: content, META_FETCHED: "2026-01-01T00:00:00+00:00"}
+    stored = root / "stored.parquet"
+    pq.write_table(rows.replace_schema_metadata(said), stored)
+    catalog = _persons(root / "catalog")
+    for name in ("sources", "unify"):
+        (catalog / name).symlink_to((CATALOG / name).resolve())
+    assert LISTS.ontology is not None
+    return Judge(catalog, [Table(SHAFTS, "data", (stored,), "CC-BY-4.0")], LISTS.ontology)
+
+
 def test_an_author_is_scored_on_what_a_person_wrote_too(tmp_path: Path) -> None:
     columns, calls = _answered(tmp_path)
-    catalog = _persons(tmp_path / "catalog")
-    found = scores(_open(columns, calls), catalog)
+    judge = _judge(tmp_path)
+    found = scores(_open(columns, calls), judge)
     second = [name.replace("first", "second") for name in (FIRST_CODE, FIRST_TABLE)]
-    # KIND is right and DEPTH is not; `Shaft` names no term, as the person says, and `Adit` does
-    assert found == dict.fromkeys([FIRST_CODE, FIRST_TABLE, *second], Score(1, 2))
-    assert scores(_open(columns, calls), catalog, left_out={SHAFTS}) == {}
+    # of seven columns the drafts give two a meaning, and both are wrong: the depth's names a property that no list has,
+    # and the kind states what one of its words was judged to be, which the person's code row does not say
+    assert (found[FIRST_TABLE], found[FIRST_CODE]) == (Score(0, 2), Score(1, 2))
+    assert found.keys() == {FIRST_CODE, FIRST_TABLE, *second}
+    assert scores(_open(columns, calls), judge, left_out={SHAFTS}) == {}
+    catalog = tmp_path / "catalog"
     assert agreed(_open(columns, calls), catalog).sources == {SHAFTS}  # a property of ours is no person's
 
 
 def test_a_column_left_out_leaves_the_others_of_its_source_scored(tmp_path: Path) -> None:
     columns, calls = _answered(tmp_path)
-    catalog = _persons(tmp_path / "catalog")
-    found = scores(_open(columns, calls), catalog, left_out={f"{SHAFTS}:data.DEPTH"})
-    assert (found[FIRST_TABLE], found[FIRST_CODE]) == (Score(1, 1), Score(1, 2))
+    found = scores(_open(columns, calls), _judge(tmp_path), left_out={f"{SHAFTS}:data.DEPTH"})
+    assert (found[FIRST_TABLE], found[FIRST_CODE]) == (Score(0, 1), Score(1, 2))
+
+
+def test_only_a_column_given_a_meaning_counts_towards_the_bar(tmp_path: Path) -> None:
+    said = {
+        "KIND": Judged(Verdict.UNSAID, True),
+        "DEPTH": Judged(Verdict.RIGHT, True),
+        "OWNER": Judged(Verdict.UNSCORED, True),
+        "SIZE": Judged(Verdict.RIGHT, False),
+        "METALS": Judged(Verdict.MISSED, False),
+    }
+
+    class Said(Judge):
+        def judge(
+            self, source: str, table: str, draft: TableMapping, queries: Mapping[str, str], words: Sequence[Coded]
+        ) -> dict[str, Judged]:
+            return said
+
+    columns, calls = _answered(tmp_path)
+    assert LISTS.ontology is not None
+    found = scores(_open(columns, calls), Said(_persons(tmp_path / "catalog"), [], LISTS.ontology))
+    assert found[FIRST_TABLE] == Score(1, 2)
 
 
 def test_the_share_right_is_said_of_each_look_and_of_both_over_facts_and_columns_apart(tmp_path: Path) -> None:
@@ -190,15 +303,21 @@ def test_the_share_right_is_said_of_each_look_and_of_both_over_facts_and_columns
             next(r for r in said["blocks"][0]["columns"] if r["column"] == "DEPTH")["unit"] = "[ft_i]"
 
     columns, calls = _answered(tmp_path, differ)
-    found = shares(_open(columns, calls), _persons(tmp_path / "catalog"))
+    found = shares(_open(columns, calls), _judge(tmp_path))
     for who in ("first", "second", "agreed"):
-        assert (found["kind", who], found["key", who], found["key space", who]) == (Score(1, 1),) * 3
-    assert (found["meanings", "first"], found["meanings", "second"]) == (Score(1, 2), Score(1, 2))
-    assert found["meanings", "agreed"] == Score(1, 1)  # the depth is left out, as the looks differ on it
-    # seven columns a person settled: the five set aside and `KIND` are right, and the depth that both drafts map is not
-    assert found["columns", "first"] == Score(6, 7)
-    assert found["columns", "agreed"] == Score(6, 7)
-    assert share_lines(found)[0].startswith("facts, first look: kind 1 of 1, key 1 of 1, key space 1 of 1")
+        assert [found.facts[what, who] for what in ("kind", "key", "key space")] == [[1, 1]] * 3
+    first, both = (verdicts(found.columns[who].values(), True) for who in ("first", "agreed"))
+    assert (first[Verdict.CONTRADICTS], first[Verdict.UNSAID], sum(first.values())) == (1, 1, 2)
+    # the looks differ on the depth, so it is set aside, and what it says is said by no other column
+    assert (both[Verdict.CONTRADICTS], sum(both.values())) == (1, 1)
+    aside = verdicts(found.columns["agreed"].values(), False)
+    assert (aside[Verdict.MISSED], aside[Verdict.UNSCORED]) == (1, 5)  # a column of which nothing is said
+    lines = share_lines(found)
+    assert lines[0] == "facts, first look: kind 1 of 1, key 1 of 1, key space 1 of 1"
+    assert lines[1:3] == [
+        "columns given a meaning, first look: right 0, contradicts 1, unsaid 1, unscored 0, of 2",
+        "columns set aside, first look: right 0, missed 0, unscored 5, of 5",
+    ]
 
 
 def test_too_few_answers_give_no_precision() -> None:

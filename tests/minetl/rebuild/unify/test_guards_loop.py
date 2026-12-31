@@ -124,9 +124,9 @@ def test_a_word_that_no_person_has_said_leaves_out_its_column_alone(
 ) -> None:
     left: list[Any] = []
 
-    def watched(opening: Any, catalog: Any, left_out: Any = ()) -> dict[str, Score]:
+    def watched(opening: Any, judge: Any, left_out: Any = ()) -> dict[str, Score]:
         left.extend(left_out)
-        return scores(opening, catalog, left_out)
+        return scores(opening, judge, left_out)
 
     monkeypatch.setattr(loop, "scores", watched)
     world.unify()
